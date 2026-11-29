@@ -4,6 +4,7 @@ import type { CharacterState, GameCatalog } from '../engine/types';
 import {
   ADULT_AGE,
   formatGalacticYear,
+  getAnnualPensionTotal,
   getCurrentPlanet,
   getEraById,
   getFactionById,
@@ -75,9 +76,10 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = ({
   }
   const baseLivingCost =
     state.age >= ADULT_AGE ? (currentPlanet?.cost_of_living ?? era?.costOfLivingBase ?? 1200) : 0;
+  const pensionIncome = getAnnualPensionTotal(state);
   const milestoneStipend = state.prison ? 0 : getMilestoneAnnualStipendTotal(state);
   const annualNet =
-    (job?.salary ?? 0) + milestoneStipend + assetIncome - baseLivingCost - assetUpkeep;
+    (job?.salary ?? 0) + pensionIncome + milestoneStipend + assetIncome - baseLivingCost - assetUpkeep;
 
   const healthStatus =
     state.stats.health <= 25 ? 'Critical' : state.stats.health <= 50 ? 'Wounded' : undefined;
@@ -126,9 +128,11 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = ({
               ? `Incarcerated — ${state.prison.facilityName} (${state.prison.yearsRemaining} yr left)`
               : job
                 ? `${job.title} (${job.rankLabel})`
-                : state.age < ADULT_AGE
-                  ? 'Youth Dependent'
-                  : 'Unassigned Citizen'}
+                : state.retirement
+                  ? `Retired ${state.retirement.formerJobTitle} (${state.retirement.annualPension.toLocaleString()} cr/yr)`
+                  : state.age < ADULT_AGE
+                    ? 'Youth Dependent'
+                    : 'Unassigned Citizen'}
           </p>
         </div>
       </div>

@@ -257,5 +257,299 @@
     },
     "risk_chance": 0,
     "description": "Sponsor starfighter munitions, medical frigates, or sector relief funds for your active faction, earning major standing and lowering authority heat."
+  },
+  {
+    "id": "act_cyber_clinic",
+    "name": "Cybernetic Reflex Augmentation",
+    "category": "mind_body",
+    "cost": 3200,
+    "required_service": "medical_bay",
+    "max_per_year": 1,
+    "min_age": 18,
+    "stat_effects": {
+      "combat": 10,
+      "health": 6
+    },
+    "risk_chance": 8,
+    "description": "Install micro-synaptic reflex enhancers at a premier surgical bay."
+  },
+  {
+    "id": "act_jedi_sparring_hall",
+    "name": "Temple Lightsaber Kata Hall",
+    "category": "mind_body",
+    "cost": 400,
+    "required_service": "jedi_temple",
+    "max_per_year": 1,
+    "min_age": 10,
+    "stat_effects": {
+      "combat": 9,
+      "forceLevel": 6,
+      "forceAlignment": 4
+    },
+    "risk_chance": 5,
+    "description": "Drill classic Shii-Cho and Soresu sequences with temple training remotes."
+  },
+  {
+    "id": "act_holo_university_lecture",
+    "name": "Core Worlds Tech Symposium",
+    "category": "mind_body",
+    "cost": 750,
+    "required_service": "senate_hall",
+    "max_per_year": 1,
+    "min_age": 15,
+    "stat_effects": {
+      "intellect": 10,
+      "charisma": 4
+    },
+    "risk_chance": 0,
+    "description": "Attend keynote holo-lectures on hyperspace physics and galactic law."
+  },
+  {
+    "id": "act_wilderness_survival",
+    "name": "Frontier Wilderness Survival Trek",
+    "category": "mind_body",
+    "cost": 300,
+    "required_service": null,
+    "max_per_year": 1,
+    "min_age": 12,
+    "stat_effects": {
+      "health": 10,
+      "combat": 6,
+      "morale": 5
+    },
+    "risk_chance": 10,
+    "description": "Trek across untamed planetary badlands to harden endurance and fieldcraft."
+  },
+  {
+    "id": "act_pazaak_tournament",
+    "name": "High-Roller Pazaak Championship",
+    "category": "cantina_gambling",
+    "cost": 1200,
+    "required_service": "cantina",
+    "max_per_year": 1,
+    "min_age": 18,
+    "stat_effects": {
+      "morale": 7,
+      "charisma": 5
+    },
+    "risk_chance": 12,
+    "gambling": {
+      "type": "sabacc",
+      "min_payout": 2200,
+      "max_payout": 6500,
+      "stat": "intellect"
+    },
+    "description": "Enter an underground Pazaak bracket where nerves of durasteel win massive pots."
+  },
+  {
+    "id": "act_canto_fathier_bet",
+    "name": "Fathier Track Luxury Wager",
+    "category": "cantina_gambling",
+    "cost": 2500,
+    "required_service": "cantina",
+    "max_per_year": 1,
+    "min_age": 18,
+    "stat_effects": {
+      "morale": 9,
+      "charisma": 4
+    },
+    "risk_chance": 10,
+    "gambling": {
+      "type": "podrace",
+      "min_payout": 4500,
+      "max_payout": 14000,
+      "stat": "charisma"
+    },
+    "description": "Place a tuxedo-tier wager on champion fathiers at a glittering casino track."
+  },
+  {
+    "id": "act_pit_droid_brawl",
+    "name": "Underground Droid Arena Bet",
+    "category": "cantina_gambling",
+    "cost": 600,
+    "required_service": "black_market",
+    "max_per_year": 1,
+    "min_age": 16,
+    "stat_effects": {
+      "morale": 6,
+      "galactic_heat": 4
+    },
+    "risk_chance": 14,
+    "gambling": {
+      "type": "dejarik",
+      "min_payout": 1200,
+      "max_payout": 3600,
+      "stat": "intellect"
+    },
+    "description": "Back a custom-welded gladiator droid in an illegal sub-level scrap arena."
+  },
+  {
+    "id": "act_galactic_lottery",
+    "name": "Galactic Mega-Credit Holo-Lottery",
+    "category": "cantina_gambling",
+    "cost": 250,
+    "required_service": null,
+    "max_per_year": 2,
+    "min_age": 16,
+    "stat_effects": {
+      "morale": 3
+    },
+    "risk_chance": 0,
+    "gambling": {
+      "type": "sabacc",
+      "min_payout": 500,
+      "max_payout": 25000,
+      "stat": "charisma"
+    },
+    "description": "Buy a sector-wide holo-ticket—slim odds, life-changing jackpot!"
+  },
+  {
+    "id": "act_bribe_sector_marshal",
+    "name": "Pay Off Sector Patrol Marshals",
+    "category": "underworld_heat",
+    "cost": 2800,
+    "required_service": "black_market",
+    "max_per_year": 1,
+    "min_age": 18,
+    "stat_effects": {
+      "galactic_heat": -30,
+      "clear_minor_rivalries": 1
+    },
+    "risk_chance": 12,
+    "description": "Grease the palms of local customs captains to make active warrants vanish."
+  },
+  {
+    "id": "act_shadow_intel_broker",
+    "name": "Trade Secrets with Shadow Brokers",
+    "category": "underworld_heat",
+    "cost": 1400,
+    "required_service": "black_market",
+    "max_per_year": 1,
+    "min_age": 18,
+    "stat_effects": {
+      "intellect": 8,
+      "faction_rep": 8,
+      "galactic_heat": 10
+    },
+    "risk_chance": 16,
+    "description": "Buy and sell encrypted diplomatic dossiers in smoky lower-level booths."
+  },
+  {
+    "id": "act_black_market_stims",
+    "name": "Experimental Combat Stimulants",
+    "category": "underworld_heat",
+    "cost": 1100,
+    "required_service": "black_market",
+    "max_per_year": 1,
+    "min_age": 18,
+    "stat_effects": {
+      "combat": 12,
+      "health": -6,
+      "galactic_heat": 6
+    },
+    "risk_chance": 20,
+    "description": "Inject unlicensed Mandalorian battle-stims for rapid martial conditioning."
+  },
+  {
+    "id": "act_smuggle_relic_fence",
+    "name": "Fence Unregistered Artifacts",
+    "category": "underworld_heat",
+    "cost": 900,
+    "required_service": "black_market",
+    "max_per_year": 1,
+    "min_age": 18,
+    "stat_effects": {
+      "galactic_heat": 12,
+      "charisma": 4
+    },
+    "risk_chance": 18,
+    "gambling": {
+      "type": "fence",
+      "min_payout": 2800,
+      "max_payout": 8200,
+      "stat": "charisma"
+    },
+    "description": "Move undocumented antique sculptures and blaster prototypes through private collectors."
+  },
+  {
+    "id": "act_host_banquet",
+    "name": "Host Private Diplomatic Banquet",
+    "category": "social_status",
+    "cost": 3500,
+    "required_service": "senate_hall",
+    "max_per_year": 1,
+    "min_age": 20,
+    "stat_effects": {
+      "charisma": 11,
+      "faction_rep": 14,
+      "morale": 10
+    },
+    "risk_chance": 0,
+    "description": "Cater Corellian delicacies and vintage wines for sector governors and admirals."
+  },
+  {
+    "id": "act_sponsor_swoop_team",
+    "name": "Sponsor Local Swoop Racing Team",
+    "category": "social_status",
+    "cost": 2200,
+    "required_service": "shipyard",
+    "max_per_year": 1,
+    "min_age": 18,
+    "stat_effects": {
+      "charisma": 8,
+      "morale": 11,
+      "faction_rep": 6
+    },
+    "risk_chance": 4,
+    "description": "Put your crest on a sleek local racing team and bask in holo-press fame."
+  },
+  {
+    "id": "act_endow_academy_scholarship",
+    "name": "Fund Frontier Youth Scholarships",
+    "category": "social_status",
+    "cost": 4000,
+    "required_service": null,
+    "max_per_year": 1,
+    "min_age": 21,
+    "stat_effects": {
+      "morale": 14,
+      "charisma": 9,
+      "faction_rep": 12,
+      "forceAlignment": 10
+    },
+    "risk_chance": 0,
+    "description": "Send talented Outer Rim students to Core Worlds academies under your patronage."
+  },
+  {
+    "id": "act_shipyard_custom_tune",
+    "name": "Custom Starship Hull & Engine Polish",
+    "category": "social_status",
+    "cost": 1600,
+    "required_service": "shipyard",
+    "max_per_year": 1,
+    "min_age": 16,
+    "stat_effects": {
+      "intellect": 6,
+      "morale": 9,
+      "charisma": 5
+    },
+    "risk_chance": 3,
+    "description": "Work with master shipwrights to chrome-plate cowlings and tune sublight thrusters."
+  },
+  {
+    "id": "act_temple_pilgrimage",
+    "name": "Force Nexus Meditation Pilgrimage",
+    "category": "mind_body",
+    "cost": 500,
+    "required_service": "jedi_temple",
+    "max_per_year": 1,
+    "min_age": 10,
+    "stat_effects": {
+      "forceLevel": 10,
+      "morale": 10,
+      "health": 8
+    },
+    "risk_chance": 0,
+    "description": "Spend a quiet week meditating amid ancient kyber pillars to harmonize body and spirit."
   }
 ]

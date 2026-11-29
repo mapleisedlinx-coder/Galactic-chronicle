@@ -18,11 +18,15 @@ import type {
 } from '../engine/types';
 import {
   ADULT_AGE,
+  MIN_RETIREMENT_AGE,
+  MIN_RETIREMENT_SERVICE_YEARS,
   checkJobEligibility,
   checkPromotionEligibility,
+  checkRetirementEligibility,
   evaluateStatCheck,
   formatGalacticYear,
   getActiveFactionsForEra,
+  getCharacterCareerTier,
   getFactionById,
   getJobArchetype,
   getJobById,
@@ -39,6 +43,8 @@ interface CareerPanelProps {
   onApplyJob: (jobId: string) => void;
   onPromote: (targetJobId?: string) => void;
   onResign: () => void;
+  onRetire: () => void;
+  onEndRetirement: () => void;
   onLaunchJobMinigame: (mg: JobMinigameDef) => void;
   onPoliticalAction: (actionId: PoliticalActionId) => void;
 }
@@ -57,6 +63,8 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
   onApplyJob,
   onPromote,
   onResign,
+  onRetire,
+  onEndRetirement,
   onLaunchJobMinigame,
   onPoliticalAction,
 }) => {
@@ -75,6 +83,8 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
   const currentJob = getJobById(catalog, state.currentJobId);
   const currentFaction = currentJob ? getFactionById(catalog, currentJob.faction) : undefined;
   const promoCheck = checkPromotionEligibility(state, catalog);
+  const playerTier = getCharacterCareerTier(state, catalog);
+  const retirementCheck = checkRetirementEligibility(state, catalog);
   const politicalSummary = useMemo(
     () => getPoliticalMenuSummary(state, catalog),
     [state, catalog]
@@ -132,11 +142,15 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
           <h2 className="font-display text-2xl font-bold tracking-wide text-white">
             Current Assignment
           </h2>
-          {currentJob && (
+          {currentJob ? (
             <span className="font-mono-tabular text-xs text-[#E0A43E]">
               {currentJob.salary.toLocaleString()} cr / year
             </span>
-          )}
+          ) : state.retirement ? (
+            <span className="font-mono-tabular text-xs text-[#4EBA87]">
+              +{state.retirement.annualPension.toLocaleString()} cr / year pension
+            </span>
+          ) : null}
         </div>
 
         {state.prison ? (
@@ -418,6 +432,63 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
               >
                 Resign Position
               </button>
+              <button
+                type="button"
+                disabled={!retirementCheck.eligible}
+                onClick={onRetire}
+                title={
+                  retirementCheck.eligible
+                    ? `Retire with ${retirementCheck.estimatedAnnualPension.toLocaleString()} cr/yr pension + ${retirementCheck.estimatedBonus.toLocaleString()} cr bonus`
+                    : retirementCheck.reasons[0]
+                }
+                className={`min-h-[44px] rounded-lg px-4 text-sm font-semibold transition-colors whitespace-nowrap ${
+                  retirementCheck.eligible
+                    ? 'border border-[#4EBA87]/70 bg-[#12261F] text-[#7BE3B0] hover:bg-[#19352B] hover:border-[#4EBA87]'
+                    : 'border border-[#253142] bg-[#141C26] text-[#64748B] cursor-not-allowed'
+                }`}
+              >
+                {retirementCheck.eligible
+                  ? `Retire (${retirementCheck.estimatedAnnualPension.toLocaleString()} cr/yr)`
+                  : `Retire (Age ${MIN_RETIREMENT_AGE}+ or ${MIN_RETIREMENT_SERVICE_YEARS}+ yrs)`}
+              </button>
+            </div>
+            {!retirementCheck.eligible && retirementCheck.reasons[0] && (
+              <p className="text-[11px] text-[#7B8BA0]">
+                Retirement eligibility: {retirementCheck.reasons[0]}
+              </p>
+            )}
+          </div>
+        ) : state.retirement ? (
+          <div className="space-y-3.5" data-testid="retirement-summary-card">
+            <div className="rounded-xl border border-[#4EBA87]/40 bg-[#0F1E1A] p-4 space-y-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div className="text-base font-semibold text-[#E6EDF5]">
+                  Retired — Former {state.retirement.formerJobTitle}
+                </div>
+                <span className="font-mono-tabular text-xs font-semibold text-[#4EBA87]">
+                  Tier {state.retirement.formerRankTier} Veteran
+                </span>
+              </div>
+              <div className="font-mono-tabular text-xs text-[#9FB0C3]">
+                Retired in {formatGalacticYear(state.retirement.retiredYear)} (Age {state.retirement.retiredAge}) ·{' '}
+                {state.retirement.totalYearsServed} yr{state.retirement.totalYearsServed === 1 ? '' : 's'} total service
+              </div>
+              <p className="text-sm text-[#B8D4C7] leading-relaxed">
+                You receive a guaranteed{' '}
+                <strong className="text-white">
+                  {state.retirement.annualPension.toLocaleString()} cr/year
+                </strong>{' '}
+                pension and +2 annual morale with zero occupational hazard. Applying for a new role or returning to active duty suspends your pension until you retire again.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={onEndRetirement}
+                className="min-h-[44px] rounded-lg border border-[#2C3A4F] bg-[#161F2B] px-4 text-sm font-medium text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white whitespace-nowrap"
+              >
+                Return to Active Duty
+              </button>
             </div>
           </div>
         ) : state.age < ADULT_AGE ? (
@@ -425,9 +496,20 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
             Youth Years (Age {state.age}): Focus on growing up and playing holo-minigames in the Life tab. Adult careers open at Age {ADULT_AGE}, though select Force Orders and Mandalorian clans accept initiates earlier.
           </p>
         ) : (
-          <p className="text-sm text-[#94A3B8] leading-relaxed">
-            You are currently unassigned. Review the galactic career registry below—every role includes 3 interactive duty minigames once commissioned.
-          </p>
+          <div className="space-y-3">
+            <p className="text-sm text-[#94A3B8] leading-relaxed">
+              You are currently unassigned. Review the galactic career registry below—every role includes 5 interactive duty minigames once commissioned.
+            </p>
+            {state.careerHistory.length > 0 && retirementCheck.eligible && (
+              <button
+                type="button"
+                onClick={onRetire}
+                className="min-h-[44px] rounded-lg border border-[#4EBA87]/70 bg-[#12261F] px-4 text-sm font-semibold text-[#7BE3B0] hover:bg-[#19352B] hover:border-[#4EBA87] whitespace-nowrap"
+              >
+                Retire from Career ({retirementCheck.estimatedAnnualPension.toLocaleString()} cr/yr pension)
+              </button>
+            )}
+          </div>
         )}
       </section>
 
@@ -502,9 +584,14 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
       {/* Job Board Filter & Listings */}
       <section className="space-y-3.5">
         <div className="flex flex-col gap-2.5">
-          <h3 className="font-display text-xl font-bold tracking-wide text-white">
-            Era Career Registry ({eraJobs.length})
-          </h3>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="font-display text-xl font-bold tracking-wide text-white">
+              Era Career Registry ({eraJobs.length})
+            </h3>
+            <span className="font-mono-tabular text-xs text-[#E0A43E]">
+              Unlocked Tier: Tier {playerTier} · Apply to Tier {playerTier} or lower (higher tiers via promotion)
+            </span>
+          </div>
           <div
             className="flex items-center gap-1 overflow-x-auto max-w-full rounded-lg bg-[#111720] p-1 border border-[#253142]"
             role="tablist"
@@ -550,6 +637,8 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
               { id: 'all', label: 'All Branches' },
               { id: 'politics_intel', label: 'Politics & Gov' },
               { id: 'civilian_tech', label: 'Independent & Civilian' },
+              { id: 'medical_science', label: 'Medical & Science' },
+              { id: 'artisan_merchant', label: 'Trade & Artisan' },
               { id: 'military_combat', label: 'Army & Ground' },
               { id: 'pilot_navy', label: 'Navy & Starfighter' },
               { id: 'force_order', label: 'Force Orders' },
@@ -654,7 +743,11 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
                           : 'bg-[#17202C] text-[#64748B] cursor-not-allowed'
                     }`}
                   >
-                    {isCurrent ? 'Active Role' : 'Apply'}
+                    {isCurrent
+                      ? 'Active Role'
+                      : job.rankTier > playerTier
+                        ? 'Promotion Only'
+                        : 'Apply'}
                   </button>
                 </div>
 
@@ -669,7 +762,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
                     Injury {Math.round(job.riskLevel.annualInjuryChance * 100)}% / Fatality{' '}
                     {Math.round(job.riskLevel.annualFatalityChance * 100)}%
                   </span>
-                  <span className="text-[#4EA8DE]">3 Duty Minigames</span>
+                  <span className="text-[#4EA8DE]">5 Duty Minigames</span>
                 </div>
 
                 {!check.eligible && !isCurrent && (

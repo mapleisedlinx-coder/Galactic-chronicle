@@ -25,6 +25,7 @@ import {
   checkGalacticActivityEligibility,
   checkJobEligibility,
   checkPromotionEligibility,
+  checkRetirementEligibility,
   clampStartYearForEra,
   clearEraDataCaches,
   commitCrimeSidegig,
@@ -33,11 +34,14 @@ import {
   createCharacter,
   DEFAULT_DATA_BASE_PATH,
   defectToFaction,
+  endRetirement,
   evaluateStatCheck,
   evaluateTransitionJobEligibility,
   formatGalacticYear,
   getActiveFactionsForEra,
   getActivitiesUrl,
+  getAnnualPensionTotal,
+  getCharacterCareerTier,
   getAvailableActivitiesForCharacter,
   getPlayableChildren,
   haveChildWithPartner,
@@ -76,6 +80,7 @@ import {
   purchaseAsset,
   purchaseStarship,
   resolveCareerMilestone,
+  retireFromCareer,
   resolveEraTransition,
   resolveEventChoice,
   selectWeightedEvent,
@@ -83,6 +88,27 @@ import {
   trainForcePower,
   travelToPlanet,
   validateCatalog,
+  adoptPet,
+  bribePrisonGuard,
+  buyMarketAsset,
+  donateGalacticCharity,
+  enrollEducation,
+  evaluateLifeRibbons,
+  fundEndgameProject,
+  getCrimeRankLabel,
+  getEducationSalaryMultiplier,
+  getLegacyScore,
+  getMarketPrice,
+  hirePrisonLawyer,
+  interactWithPet,
+  interactWithRelationship,
+  joinPrisonGang,
+  launderCredits,
+  prisonYardWorkout,
+  publishHoloMemoirs,
+  sellAsset,
+  sellMarketAsset,
+  startPrisonRiot,
 } from './engine';
 
 const fixedRng = (value: number) => () => value;
@@ -117,7 +143,7 @@ test('all 10 per-era job & event files and transitions.json pass full cross-refe
     assert.equal(hydrated.jobs.length, ERA_JOB_COUNTS[era.id], `Era ${era.id} job count mismatch`);
     assert.ok(hydrated.events.length >= 6, `Era ${era.id} should have rich era-specific events`);
     if (era.id === 'clone_wars') {
-      assert.equal(hydrated.events.length, 30, 'Clone Wars must have exactly 30 branching events');
+      assert.equal(hydrated.events.length, 37, 'Clone Wars must have 37 expanded branching events');
     }
 
     totalJobs += hydrated.jobs.length;
@@ -129,12 +155,12 @@ test('all 10 per-era job & event files and transitions.json pass full cross-refe
       assert.ok(facJobs.length >= 2, `Era ${era.id} faction ${fac.id} must have >= 2 career tiers`);
     }
 
-    // Verify every single job across all 10 eras gets 3 tailored interactive minigames
+    // Verify every single job across all 10 eras gets 5 tailored interactive minigames
     for (const job of hydrated.jobs) {
       assert.ok(!globalJobIds.has(job.id), `Duplicate job ID "${job.id}" across era files`);
       globalJobIds.add(job.id);
       const jobMinigames = getMinigamesForJob(job, hydrated);
-      assert.equal(jobMinigames.length, 3, `Job ${job.id} must expose 3 duty minigames`);
+      assert.equal(jobMinigames.length, 5, `Job ${job.id} must expose 5 duty minigames`);
     }
   }
 
@@ -170,13 +196,13 @@ test('hydrateCatalogForEra fetches ONLY the requested era jobs & events plus sha
 
   const cw = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
   assert.equal(cw.jobs.length, 117);
-  assert.equal(cw.events.length, 30);
+  assert.equal(cw.events.length, 37);
   assert.equal(cw.transitions.length, 6);
-  assert.equal(cw.planets.length, 15);
-  assert.equal(cw.starships.length, 15);
-  assert.equal(cw.forcePowers.length, 18);
-  assert.equal(cw.careerMilestones.length, 20);
-  assert.equal(cw.activities.length, 15);
+  assert.equal(cw.planets.length, 21);
+  assert.equal(cw.starships.length, 28);
+  assert.equal(cw.forcePowers.length, 24);
+  assert.equal(cw.careerMilestones.length, 24);
+  assert.equal(cw.activities.length, 32);
   assert.deepEqual(calls.sort(), [
     './data/activities.json',
     './data/career_milestones.json',
@@ -366,7 +392,7 @@ test('fun minigames and job duty minigames award rewards cleanly', async () => {
   pilot = hire.state;
 
   const jobMgs = getMinigamesForJob(cwCatalog.jobs.find((j) => j.id === 'cw_rep_senate_aide')!, cwCatalog);
-  assert.equal(jobMgs.length, 3);
+  assert.equal(jobMgs.length, 5);
 
   const jobMgRes = applyMinigameOutcome(
     pilot,
@@ -383,7 +409,7 @@ test('fun minigames and job duty minigames award rewards cleanly', async () => {
     cwCatalog
   );
   assert.equal(funMgRes.success, true);
-  assert.equal(funMgRes.state.credits, jobMgRes.state.credits + 160);
+  assert.equal(funMgRes.state.credits, jobMgRes.state.credits + 200);
 });
 
 test('premature death can trigger during hazardous wartime age-up when fatal RNG hits', async () => {
@@ -616,12 +642,12 @@ test('Expansion Part A: planets travel, starship hangar & hyperdrive discount, a
   const fetcher = createLocalFileFetcher();
   const gcwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'age_of_rebellion', { fetcher });
 
-  assert.equal(gcwCatalog.planets.length, 15);
-  assert.equal(gcwCatalog.starships.length, 15);
-  assert.equal(gcwCatalog.forcePowers.length, 18);
-  assert.equal(gcwCatalog.forcePowers.filter((p) => p.alignment === 'light').length, 6);
-  assert.equal(gcwCatalog.forcePowers.filter((p) => p.alignment === 'dark').length, 6);
-  assert.equal(gcwCatalog.forcePowers.filter((p) => p.alignment === 'neutral').length, 6);
+  assert.equal(gcwCatalog.planets.length, 21);
+  assert.equal(gcwCatalog.starships.length, 28);
+  assert.equal(gcwCatalog.forcePowers.length, 24);
+  assert.equal(gcwCatalog.forcePowers.filter((p) => p.alignment === 'light').length, 8);
+  assert.equal(gcwCatalog.forcePowers.filter((p) => p.alignment === 'dark').length, 9);
+  assert.equal(gcwCatalog.forcePowers.filter((p) => p.alignment === 'neutral').length, 7);
 
   let hero = createCharacter(
     gcwCatalog,
@@ -686,11 +712,11 @@ test('career_milestones.json validates all trigger job IDs across all 7 eras and
   }
 
   const empCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'reign_of_empire', { fetcher });
-  assert.equal(empCatalog.careerMilestones.length, 20);
-  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'military').length, 5);
-  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'civilian').length, 5);
-  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'political').length, 5);
-  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'force').length, 5);
+  assert.equal(empCatalog.careerMilestones.length, 24);
+  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'military').length, 6);
+  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'civilian').length, 6);
+  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'political').length, 6);
+  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'force').length, 6);
 
   for (const ms of empCatalog.careerMilestones) {
     for (const jid of ms.trigger_job_ids) {
@@ -717,6 +743,7 @@ test('career_milestones.json validates all trigger job IDs across all 7 eras and
   admiral.stats.charisma = 75;
   admiral.stats.combat = 40;
   admiral.factionRep.galactic_empire = 85;
+  admiral.highestRankTier = 7;
   admiral = applyForJob(admiral, 'imp_navy_commander', empCatalog).state;
   admiral.yearsInCurrentJob = 2;
 
@@ -755,6 +782,7 @@ test('career_milestones.json validates all trigger job IDs across all 7 eras and
   senator.stats.charisma = 85;
   senator.stats.intellect = 80;
   senator.factionRep.galactic_republic = 85;
+  senator.highestRankTier = 3;
   const senHire = applyForJob(senator, 'cw_rep_galactic_senator', cwCatalog);
   assert.equal(senHire.success, true, senHire.message);
   assert.equal(senHire.state.pendingCareerMilestoneId, 'ms_pol_galactic_senate_yacht');
@@ -777,6 +805,7 @@ test('career_milestones.json validates all trigger job IDs across all 7 eras and
   hunter.stats.intellect = 65;
   hunter.stats.charisma = 55;
   hunter.factionRep.bounty_hunters_guild = 85;
+  hunter.highestRankTier = 3;
   const bhHire = applyForJob(hunter, 'cw_bhg_master_contractor', cwCatalog);
   assert.equal(bhHire.success, true, bhHire.message);
   assert.equal(bhHire.state.pendingCareerMilestoneId, 'ms_civ_bounty_guild_legend');
@@ -802,6 +831,7 @@ test('career_milestones.json validates all trigger job IDs across all 7 eras and
   darth.stats.intellect = 85;
   darth.stats.charisma = 75;
   darth.factionRep.sith_empire = 90;
+  darth.highestRankTier = 3;
   const sithHire = applyForJob(darth, 'or_sith_lord', orCatalog);
   assert.equal(sithHire.success, true, sithHire.message);
   assert.equal(sithHire.state.pendingCareerMilestoneId, 'ms_force_sith_dark_council_citadel');
@@ -827,46 +857,46 @@ test('Quick-Travel Astrogation summary accurately distinguishes Home Base, comme
   pilot.currentPlanetId = 'corellia';
   pilot.credits = 2000;
 
-  // 1) No starships: Corellia is Home Base, 13 known-galaxy planets are commercial (650 cr), Csilla (Unknown Regions) is locked_ship
+  // 1) No starships: Corellia is Home Base, 18 known-galaxy planets are commercial (650 cr), Csilla & Exegol (Unknown Regions) are locked_ship
   const noShipSummary = getQuickTravelSummary(pilot, gcwCatalog);
   assert.equal(noShipSummary.homeBasePlanet?.id, 'corellia');
   assert.equal(noShipSummary.hasHyperdrive, false);
   assert.equal(noShipSummary.canReachUnknownRegions, false);
-  assert.equal(noShipSummary.commercialCount, 13);
+  assert.equal(noShipSummary.commercialCount, 18);
   assert.equal(noShipSummary.shipDirectCount, 0);
-  assert.equal(noShipSummary.lockedCount, 1);
+  assert.equal(noShipSummary.lockedCount, 2);
   assert.equal(noShipSummary.entries.find((e) => e.planet.id === 'corellia')?.status, 'home_base');
   assert.equal(noShipSummary.entries.find((e) => e.planet.id === 'coruscant')?.status, 'commercial');
   assert.equal(noShipSummary.entries.find((e) => e.planet.id === 'csilla')?.status, 'locked_ship');
   assert.equal(travelToPlanet(pilot, 'csilla', gcwCatalog).success, false);
 
-  // 2) Sublight repulsorcraft only (X-34 Landspeeder): still no hyperdrive, commercial fares & Csilla locked
+  // 2) Sublight repulsorcraft only (X-34 Landspeeder): still no hyperdrive, commercial fares & Unknown Regions locked
   pilot.ownedStarshipIds = ['ship_x34_landspeeder'];
   assert.equal(getBestHyperdriveShip(pilot, gcwCatalog), null);
   const sublightSummary = getQuickTravelSummary(pilot, gcwCatalog);
   assert.equal(sublightSummary.hasHyperdrive, false);
-  assert.equal(sublightSummary.lockedCount, 1);
+  assert.equal(sublightSummary.lockedCount, 2);
   assert.equal(sublightSummary.entries.find((e) => e.planet.id === 'naboo')?.fare, 650);
 
-  // 3) Class 3.0 Hyperdrive (Z-95 Headhunter): unlocks 150 cr personal jumps across Core/Rim, but Csilla stays ship-locked (> Class 1.8)
+  // 3) Class 3.0 Hyperdrive (Z-95 Headhunter): unlocks 150 cr personal jumps across Core/Rim, but Unknown Regions stay ship-locked (> Class 1.8)
   pilot.ownedStarshipIds = ['ship_x34_landspeeder', 'ship_z95_headhunter'];
   const slowShipSummary = getQuickTravelSummary(pilot, gcwCatalog);
   assert.equal(slowShipSummary.bestHyperdriveShip?.id, 'ship_z95_headhunter');
   assert.equal(slowShipSummary.hasHyperdrive, true);
   assert.equal(slowShipSummary.canReachUnknownRegions, false);
-  assert.equal(slowShipSummary.shipDirectCount, 13);
-  assert.equal(slowShipSummary.lockedCount, 1);
+  assert.equal(slowShipSummary.shipDirectCount, 18);
+  assert.equal(slowShipSummary.lockedCount, 2);
   assert.equal(slowShipSummary.entries.find((e) => e.planet.id === 'naboo')?.status, 'ship_direct');
   assert.equal(slowShipSummary.entries.find((e) => e.planet.id === 'naboo')?.fare, 150);
   assert.equal(slowShipSummary.entries.find((e) => e.planet.id === 'csilla')?.status, 'locked_ship');
   assert.equal(travelToPlanet(pilot, 'csilla', gcwCatalog).success, false);
 
-  // 4) Class 0.5 Hyperdrive (YT-1300): bestHyperdriveShip upgrades to YT-1300, ALL 14 non-home worlds including Csilla become ship_direct @ 150 cr
+  // 4) Class 0.5 Hyperdrive (YT-1300): bestHyperdriveShip upgrades to YT-1300, ALL 20 non-home worlds including Csilla & Exegol become ship_direct @ 150 cr
   pilot.ownedStarshipIds = ['ship_z95_headhunter', 'ship_yt1300_freighter'];
   const fastShipSummary = getQuickTravelSummary(pilot, gcwCatalog);
   assert.equal(fastShipSummary.bestHyperdriveShip?.id, 'ship_yt1300_freighter');
   assert.equal(fastShipSummary.canReachUnknownRegions, true);
-  assert.equal(fastShipSummary.shipDirectCount, 14);
+  assert.equal(fastShipSummary.shipDirectCount, 20);
   assert.equal(fastShipSummary.lockedCount, 0);
   assert.equal(fastShipSummary.entries.find((e) => e.planet.id === 'csilla')?.status, 'ship_direct');
   assert.equal(fastShipSummary.entries.find((e) => e.planet.id === 'csilla')?.fare, 150);
@@ -1150,6 +1180,7 @@ test('Politics action menu: Campaign/Lobby, Corporate Bribes, Draft Legislation,
   senator.stats.charisma = 85;
   senator.stats.intellect = 85;
   senator.factionRep.galactic_republic = 80;
+  senator.highestRankTier = 3;
   senator = applyForJob(senator, 'cw_rep_galactic_senator', cwCatalog).state;
   senator.pendingCareerMilestoneId = null; // clear Senator yacht milestone so actions are unblocked
   senator.politicalPromotionBoost = 30;
@@ -1191,14 +1222,14 @@ test('Activities Expansion: 15 activities across 4 categories, planet service lo
   const fetcher = createLocalFileFetcher();
   const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
 
-  // 1) Verify all 15 activities load cleanly across all 4 required categories
+  // 1) Verify all 32 expanded activities load cleanly across all 4 required categories
   const directActivities = await loadActivities({ fetcher });
-  assert.equal(directActivities.length, 15);
-  assert.equal(cwCatalog.activities.length, 15);
-  assert.equal(cwCatalog.activities.filter((a) => a.category === 'mind_body').length, 4);
-  assert.equal(cwCatalog.activities.filter((a) => a.category === 'cantina_gambling').length, 4);
-  assert.equal(cwCatalog.activities.filter((a) => a.category === 'underworld_heat').length, 4);
-  assert.equal(cwCatalog.activities.filter((a) => a.category === 'social_status').length, 3);
+  assert.equal(directActivities.length, 32);
+  assert.equal(cwCatalog.activities.length, 32);
+  assert.equal(cwCatalog.activities.filter((a) => a.category === 'mind_body').length, 9);
+  assert.equal(cwCatalog.activities.filter((a) => a.category === 'cantina_gambling').length, 8);
+  assert.equal(cwCatalog.activities.filter((a) => a.category === 'underworld_heat').length, 8);
+  assert.equal(cwCatalog.activities.filter((a) => a.category === 'social_status').length, 7);
   assert.deepEqual(validateCatalog(cwCatalog), []);
 
   let citizen = createCharacter(
@@ -1935,3 +1966,259 @@ test('custom startingYear, 3 new eras, Exegol transition, randomizer year, and c
   assert.equal(previewMando.headFeature, 'chiss_hair');
   assert.equal(previewMando.wearsMandoHelmet, false, 'Creator preview must keep species face visible');
 });
+
+
+test('Job applications are restricted to current tier or lower; higher tiers require promotion', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+  const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+
+  let char = createCharacter(
+    cwCatalog,
+    {
+      name: 'Kaelen Voss',
+      eraId: 'clone_wars',
+      speciesId: 'human',
+      factionId: 'galactic_republic',
+      startingAge: 24,
+    },
+    fixedRng(0.5)
+  );
+  char.stats.intellect = 90;
+  char.stats.combat = 90;
+  char.stats.charisma = 90;
+  char.factionRep.galactic_republic = 90;
+
+  assert.equal(getCharacterCareerTier(char, cwCatalog), 1);
+
+  // Cannot apply directly to a Tier 3 role while at Tier 1
+  const blockedHigher = applyForJob(char, 'cw_rep_galactic_senator', cwCatalog);
+  assert.equal(blockedHigher.success, false);
+  assert.match(blockedHigher.message, /promotion/i);
+
+  // Can apply to a Tier 1 role
+  const tier1Hire = applyForJob(char, 'cw_rep_senate_aide', cwCatalog);
+  assert.equal(tier1Hire.success, true, tier1Hire.message);
+  char = tier1Hire.state;
+  assert.equal(getCharacterCareerTier(char, cwCatalog), 1);
+
+  // Promote from Tier 1 (Senate Aide) -> Tier 2 (Junior Representative)
+  char.yearsInCurrentJob = 4;
+  const promoRes = promoteCharacter(char, cwCatalog);
+  assert.equal(promoRes.success, true, promoRes.message);
+  char = promoRes.state;
+  assert.ok(getCharacterCareerTier(char, cwCatalog) >= 2);
+
+  // Now eligible to apply laterally to another Tier 2 or Tier 1 job, but still blocked from Tier 3+
+  const tier3Job = cwCatalog.jobs.find(
+    (j) => j.era.includes('clone_wars') && j.faction === 'galactic_republic' && j.rankTier === 3
+  );
+  if (tier3Job && getCharacterCareerTier(char, cwCatalog) < 3) {
+    const stillBlocked = checkJobEligibility(char, tier3Job, cwCatalog);
+    assert.equal(stillBlocked.eligible, false);
+    assert.ok(stillBlocked.reasons.some((r) => /promotion/i.test(r)));
+  }
+
+  const tier1Lateral = applyForJob(char, 'cw_rep_senate_page', cwCatalog);
+  assert.equal(tier1Lateral.success, true, tier1Lateral.message);
+});
+
+test('Retirement requires age 60+ or 25+ years service, pays annual pension, and ends cleanly on return to duty', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+  const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+
+  let vet = createCharacter(
+    cwCatalog,
+    {
+      name: 'Orson Vance',
+      eraId: 'clone_wars',
+      speciesId: 'human',
+      factionId: 'galactic_republic',
+      startingAge: 25,
+    },
+    fixedRng(0.5)
+  );
+  vet.stats.intellect = 80;
+  vet.stats.charisma = 80;
+  vet.factionRep.galactic_republic = 60;
+  vet = applyForJob(vet, 'cw_rep_senate_aide', cwCatalog).state;
+
+  // Too young & too few years served
+  const earlyCheck = checkRetirementEligibility(vet, cwCatalog);
+  assert.equal(earlyCheck.eligible, false);
+
+  // Still ineligible at Age 55 with 10 years served
+  vet.age = 55;
+  vet.yearsInCurrentJob = 10;
+  vet.careerHistory[vet.careerHistory.length - 1].yearsServed = 10;
+  assert.equal(checkRetirementEligibility(vet, cwCatalog).eligible, false);
+
+  // Eligible with 25+ years served even under Age 60
+  vet.careerHistory[vet.careerHistory.length - 1].yearsServed = 25;
+  assert.equal(checkRetirementEligibility(vet, cwCatalog).eligible, true);
+
+  // Eligible at Age 60+
+  vet.age = 60;
+  vet.yearsInCurrentJob = 10;
+  vet.careerHistory[vet.careerHistory.length - 1].yearsServed = 10;
+  const readyCheck = checkRetirementEligibility(vet, cwCatalog);
+  assert.equal(readyCheck.eligible, true, readyCheck.reasons.join(', '));
+  assert.ok(readyCheck.estimatedAnnualPension > 0);
+
+  const creditsBefore = vet.credits;
+  const retired = retireFromCareer(vet, cwCatalog);
+  assert.equal(retired.success, true, retired.message);
+  assert.equal(retired.state.currentJobId, null);
+  assert.ok(retired.state.retirement !== null);
+  assert.equal(getAnnualPensionTotal(retired.state), retired.annualPension);
+  assert.equal(retired.state.credits, creditsBefore + retired.retirementBonus);
+
+  // Annual pension is paid during ageUpYear
+  const preAgeCredits = retired.state.credits;
+  const aged = ageUpYear(
+    { ...retired.state, currentYear: -21, pendingEventId: null, pendingTransitionId: null, pendingCareerMilestoneId: null },
+    cwCatalog,
+    fixedRng(0.99)
+  );
+  assert.ok(aged.credits > preAgeCredits - 2000, 'Pension should offset living costs and contribute income');
+
+  // Returning to active duty clears retirement & stops pension
+  const unretired = endRetirement(aged);
+  assert.equal(unretired.retirement, null);
+  assert.equal(getAnnualPensionTotal(unretired), 0);
+});
+
+test('v2.0 Expanded systems: Academies, Pets, Galactic Exchange, Resale, Notoriety, Prison, Endgame Projects & Ribbons', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+  const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+
+  let char = createCharacter(
+    cwCatalog,
+    {
+      name: 'Vesper Antilles',
+      eraId: 'clone_wars',
+      speciesId: 'human',
+      factionId: 'galactic_republic',
+      forceSensitive: true,
+      startingAge: 26,
+    },
+    fixedRng(0.5)
+  );
+  char.credits = 500000;
+  char.highestRankTier = 5;
+
+  // 1. Academy Enrollment & Graduation
+  const firstEdu = cwCatalog.life.educationPrograms![0];
+  const enrolled = enrollEducation(char, firstEdu.id, cwCatalog);
+  assert.equal(enrolled.success, true, enrolled.message);
+  char = enrolled.state;
+  assert.equal(char.activeEducation?.programId, firstEdu.id);
+  for (let i = 0; i < firstEdu.years; i++) {
+    char = ageUpYear(
+      { ...char, currentYear: -21, pendingEventId: null, pendingTransitionId: null, pendingCareerMilestoneId: null },
+      cwCatalog,
+      fixedRng(0.99)
+    );
+  }
+  assert.equal(char.activeEducation, null);
+  assert.ok((char.completedEducationIds ?? []).includes(firstEdu.id));
+  assert.ok(getEducationSalaryMultiplier(char, cwCatalog) > 1);
+
+  // 2. Pets Adoption & Interaction
+  const firstPet = cwCatalog.life.pets![0];
+  const petRes = adoptPet(char, firstPet.id, cwCatalog, 'BD-Scout');
+  assert.equal(petRes.success, true, petRes.message);
+  char = petRes.state;
+  assert.equal((char.ownedPets ?? []).length, 1);
+  const playRes = interactWithPet(char, char.ownedPets![0].id, 'train');
+  assert.equal(playRes.success, true);
+  char = playRes.state;
+
+  // 3. Galactic Exchange Buy & Sell
+  const securities = cwCatalog.life.galacticMarket!;
+  assert.ok(securities.length >= 3);
+  for (let i = 0; i < 3; i++) {
+    const buy = buyMarketAsset(char, securities[i].id, 2, cwCatalog);
+    assert.equal(buy.success, true, buy.message);
+    char = buy.state;
+  }
+  assert.ok((char.unlockedRibbonIds ?? []).includes('rib_market_shark'));
+  const sellStock = sellMarketAsset(char, securities[0].id, 1, cwCatalog);
+  assert.equal(sellStock.success, true);
+  char = sellStock.state;
+  assert.ok(getMarketPrice(char, securities[0]) > 0);
+
+  // 4. Asset Purchase & Resale
+  const nonStarter = cwCatalog.life.assets.find((a) => a.price > 0 && a.price <= 50000)!;
+  char.ownedAssetIds = [...char.ownedAssetIds, nonStarter.id];
+  const sold = sellAsset(char, nonStarter.id, cwCatalog);
+  assert.equal(sold.success, true);
+  assert.equal(sold.salePrice, Math.round(nonStarter.price * 0.72));
+  char = sold.state;
+  assert.ok(!char.ownedAssetIds.includes(nonStarter.id));
+
+  // 5. Relationship Deep Interactions & Charity/Memoirs
+  char.relationships = [
+    { id: 'rel_1', name: 'Talia Kryze', role: 'Partner', species: 'Human', affinity: 60 },
+  ];
+  const giftRes = interactWithRelationship(char, 'rel_1', 'gift');
+  assert.equal(giftRes.success, true);
+  char = giftRes.state;
+  assert.equal(char.relationships[0].affinity, 76);
+
+  char.age = 38;
+  const memoirs = publishHoloMemoirs(char);
+  assert.equal(memoirs.success, true);
+  char = memoirs.state;
+  const charity = donateGalacticCharity(char, 10000);
+  assert.equal(charity.success, true);
+  char = charity.state;
+
+  // 6. Endgame Megastructure & Legacy Score
+  const proj = cwCatalog.life.endgameProjects!.find((p) => p.minRankTier <= 5 && !p.requiresForceSensitive)!;
+  const endRes = fundEndgameProject(char, proj.id, cwCatalog);
+  assert.equal(endRes.success, true, endRes.message);
+  char = endRes.state;
+  assert.ok((char.ownedEndgameProjectIds ?? []).includes(proj.id));
+  assert.ok(getLegacyScore(char, cwCatalog) > 0);
+
+  // 7. Crime Notoriety, Laundering & Prison Actions
+  assert.equal(getCrimeRankLabel(95), 'Galactic Kingpin');
+  char.stats.charisma = 90;
+  char.stats.combat = 90;
+  char.stats.intellect = 90;
+  const crime = cwCatalog.crimes[0];
+  const crimeWin = commitCrimeSidegig(char, crime.id, cwCatalog, 20, fixedRng(0.1));
+  assert.equal(crimeWin.success, true);
+  char = crimeWin.state;
+  assert.ok((char.crimeNotoriety ?? 0) > 0);
+  const laundered = launderCredits(char, fixedRng(0.1));
+  assert.equal(laundered.success, true);
+  char = laundered.state;
+
+  char.prison = {
+    facilityName: 'Republic Judiciary Detention',
+    rulingFactionId: 'galactic_republic',
+    yearsRemaining: 4,
+    totalSentence: 4,
+    securityLevel: 50,
+    crimeReason: 'Test',
+    escapeAttempts: 0,
+  };
+  char.actionsRemaining = 3;
+  const gangRes = joinPrisonGang(char, 'Black Sun');
+  assert.equal(gangRes.success, true);
+  const riotRes = startPrisonRiot(gangRes.state, fixedRng(0.05));
+  assert.equal(riotRes.success, true);
+  assert.equal(riotRes.state.prison, null);
+
+  // Verify Ribbons evaluate cleanly
+  const ribs = evaluateLifeRibbons(riotRes.state, cwCatalog);
+  assert.ok(ribs.unlockedRibbonIds.length >= 2);
+  void bribePrisonGuard;
+  void hirePrisonLawyer;
+  void prisonYardWorkout;
+});
+

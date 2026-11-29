@@ -37,7 +37,16 @@ import type {
   QuickTravelPlanetEntry,
   QuickTravelReachStatus,
   QuickTravelSummary,
+  ActiveEducationState,
+  EndgameProject,
+  GalacticMarketSecurity,
+  OwnedPetRecord,
+  PortfolioHolding,
+  RelationshipInteractionType,
   RelationshipRecord,
+  RetireActionResult,
+  RetirementEligibilityResult,
+  RetirementState,
   StarshipData,
   StatCheck,
   StatModifiers,
@@ -51,6 +60,8 @@ export const SAVE_SCHEMA_VERSION = 3;
 export const ADULT_AGE = 16;
 export const MIN_DEFECTION_AGE = 14;
 export const MIN_MARRIAGE_AGE = 18;
+export const MIN_RETIREMENT_AGE = 60;
+export const MIN_RETIREMENT_SERVICE_YEARS = 25;
 export const DEFAULT_DATA_BASE_PATH = './data';
 export const DEFAULT_JOBS_BASE_PATH = DEFAULT_DATA_BASE_PATH;
 export const RANDOM_EVENT_CHANCE = 0.65;
@@ -646,26 +657,49 @@ export function getMilestoneAnnualStipendTotal(state: CharacterState): number {
 export function findTriggeredCareerMilestone(
   state: CharacterState,
   job: JobData | undefined,
-  catalog: GameCatalog
+  catalog: GameCatalog,
+  allowGeneric = true
 ): CareerMilestoneData | null {
   if (!state.alive || !job || state.age < ADULT_AGE) return null;
   const alreadyUnlocked = new Set(state.unlockedMilestoneIds ?? []);
   const milestones = catalog.careerMilestones ?? [];
 
-  for (const ms of milestones) {
-    if (alreadyUnlocked.has(ms.id)) continue;
-    if (job.rankTier < ms.min_rank_tier) continue;
-    if (!ms.trigger_job_ids.includes(job.id)) continue;
-    if (ms.eras.length > 0 && !ms.eras.includes(state.eraId)) continue;
+  const matchesBaseCriteria = (ms: CareerMilestoneData): boolean => {
+    if (alreadyUnlocked.has(ms.id)) return false;
+    if (job.rankTier < ms.min_rank_tier) return false;
+    if (ms.eras.length > 0 && !ms.eras.includes(state.eraId)) return false;
     if (
       Array.isArray(ms.required_faction_ids) &&
       ms.required_faction_ids.length > 0 &&
       !ms.required_faction_ids.includes(job.faction)
     ) {
-      continue;
+      return false;
     }
-    return ms;
+    return true;
+  };
+
+  // Pass 1: Specific job-linked milestones take priority over generic path milestones
+  for (const ms of milestones) {
+    if (ms.trigger_job_ids.length > 0 && ms.trigger_job_ids.includes(job.id) && matchesBaseCriteria(ms)) {
+      return ms;
+    }
   }
+
+  // Pass 2: Path-wide milestones trigger on career advancement (promotions)
+  if (allowGeneric) {
+    const arch = getJobArchetype(job);
+    for (const ms of milestones) {
+      if (ms.trigger_job_ids.length > 0 || !matchesBaseCriteria(ms)) continue;
+      const pathMatch =
+        (ms.path === 'force' && arch === 'force_order') ||
+        (ms.path === 'military' && (arch === 'military_combat' || arch === 'pilot_navy')) ||
+        (ms.path === 'political' && arch === 'politics_intel') ||
+        (ms.path === 'civilian' &&
+          (arch === 'civilian_tech' || arch === 'underworld_bounty' || arch === 'medical_science' || arch === 'artisan_merchant'));
+      if (pathMatch) return ms;
+    }
+  }
+
   return null;
 }
 
@@ -730,7 +764,7 @@ export function checkActivityEligibility(
   const maxAge = activity.maxAge ?? 200;
   if (state.age < minAge) reasons.push(`Unlocks at Age ${minAge}+`);
   if (state.age > maxAge) reasons.push(`Only available up to Age ${maxAge}`);
-  if (state.credits < activity.cost) {
+  if (activity.cost > 0 && state.credits < activity.cost) {
     reasons.push(`Need ${activity.cost.toLocaleString()} credits`);
   }
   if (state.actionsRemaining <= 0) reasons.push('No annual actions remaining');
@@ -823,6 +857,20 @@ export function getJobArchetype(job: JobData): string {
     return 'politics_intel';
   }
   if (
+    /medic|doctor|surgeon|healer|biolog|scient|research|bacta|xenobiol|chemist|genetic|cloner|cyberneticist|physician/.test(
+      `${titleLower} ${labelLower}`
+    )
+  ) {
+    return 'medical_science';
+  }
+  if (
+    /merchant|trader|broker|guild|banker|magnate|baron|artisan|smith|armorer|cantina|chef|auction|mogul|executive|ceo|director|financier|entrepreneur/.test(
+      `${titleLower} ${labelLower}`
+    )
+  ) {
+    return 'artisan_merchant';
+  }
+  if (
     job.faction === 'mandalorians' ||
     /army|trooper|corporal|sergeant|lieutenant|captain|major|colonel|brigadier|general|commander|marshal|commando|soldier|ranger|guard|warrior|sniper|scout|specforce|spec-ops|militia|saboteur|executioner/.test(
       `${titleLower} ${labelLower}`
@@ -869,7 +917,7 @@ export function checkFunMinigameEligibility(
     reasons.push('Requires Force Sensitivity');
   }
   if (state.age < mg.minAge) reasons.push(`Unlocks at Age ${mg.minAge}+`);
-  if (state.credits < mg.cost) reasons.push(`Need ${mg.cost.toLocaleString()} credits`);
+  if (mg.cost > 0 && state.credits < mg.cost) reasons.push(`Need ${mg.cost.toLocaleString()} credits`);
   if (state.actionsRemaining <= 0) reasons.push('No annual actions remaining');
   return { eligible: reasons.length === 0, reasons };
 }
@@ -1008,8 +1056,8 @@ export function validateCatalog(catalog: GameCatalog): string[] {
     if (!validPaths.has(ms.path)) {
       errors.push(`Career milestone "${ms.id}" has invalid path "${ms.path}"`);
     }
-    if (!Array.isArray(ms.trigger_job_ids) || ms.trigger_job_ids.length === 0) {
-      errors.push(`Career milestone "${ms.id}" must declare at least one trigger_job_ids entry`);
+    if (!Array.isArray(ms.trigger_job_ids)) {
+      errors.push(`Career milestone "${ms.id}" must declare trigger_job_ids array`);
     }
     for (const eid of ms.eras) {
       if (!eraIds.has(eid)) {
@@ -1241,9 +1289,21 @@ export function createCharacter(
     learnedForcePowerIds: [],
     currentJobId: null,
     yearsInCurrentJob: 0,
+    highestRankTier: 1,
+    retirement: null,
     careerHistory: [],
     ownedAssetIds: starterAsset ? [starterAsset.id] : [],
     ownedStarshipIds: [],
+    completedEducationIds: [],
+    activeEducation: null,
+    ownedPets: [],
+    portfolio: {},
+    marketPrices: {},
+    ownedEndgameProjectIds: [],
+    unlockedRibbonIds: [],
+    crimeNotoriety: 0,
+    prisonGang: null,
+    memoirsPublished: false,
     unlockedMilestoneIds: [],
     ownedUniqueGear: [],
     relationships: [],
@@ -1268,6 +1328,40 @@ export function createCharacter(
   };
 }
 
+/**
+ * Returns the character's current unlocked career tier (minimum 1).
+ * Players can only apply to jobs at or below this tier; higher tiers must be earned via promotion.
+ */
+export function getCharacterCareerTier(
+  state: CharacterState,
+  catalog: GameCatalog
+): number {
+  const currentTier = getJobById(catalog, state.currentJobId)?.rankTier ?? 1;
+  const historyMaxTier = (state.careerHistory ?? []).reduce(
+    (max, entry) => Math.max(max, entry.rankTier ?? 1),
+    1
+  );
+  const recordedMaxTier = state.highestRankTier ?? 1;
+  return Math.max(1, currentTier, historyMaxTier, recordedMaxTier);
+}
+
+export function getTotalCareerYearsServed(state: CharacterState): number {
+  const historyYears = (state.careerHistory ?? []).reduce(
+    (sum, entry) => sum + (entry.yearsServed ?? 0),
+    0
+  );
+  const hasOpenEntry = (state.careerHistory ?? []).some((e) => e.endYear === null);
+  if (!hasOpenEntry && state.currentJobId && state.yearsInCurrentJob > 0) {
+    return historyYears + state.yearsInCurrentJob;
+  }
+  return historyYears;
+}
+
+export function getAnnualPensionTotal(state: CharacterState): number {
+  if (state.prison || !state.retirement) return 0;
+  return Math.max(0, state.retirement.annualPension ?? 0);
+}
+
 export function checkJobEligibility(
   state: CharacterState,
   job: JobData,
@@ -1279,6 +1373,13 @@ export function checkJobEligibility(
   if (state.prison) reasons.push('Cannot apply while incarcerated');
   if (!job.era.includes(state.eraId)) reasons.push('Unavailable in the current galactic era');
   if (state.currentJobId === job.id) reasons.push('Current active assignment');
+
+  const playerTier = getCharacterCareerTier(state, catalog);
+  if (job.rankTier > playerTier) {
+    reasons.push(
+      `Requires Tier ${job.rankTier} (Current Tier: ${playerTier}) — earn higher tiers through promotion`
+    );
+  }
 
   const minAge = job.requirements.minAge ?? job.requirements.min_age ?? ADULT_AGE;
   if (state.age < minAge) reasons.push(`Requires Age ${minAge}+`);
@@ -1388,29 +1489,38 @@ export function applyForJob(
     yearsServed: 0,
   });
 
+  const returningFromRetirement = Boolean(state.retirement);
   const newEntry: ChronicleEntry = {
     id: makeLogId('job', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
     age: state.age,
     type: 'career',
-    title: `Commissioned: ${job.title}`,
-    body: `Accepted a ${job.rankLabel} post with ${faction?.name ?? job.faction} at ${job.salary.toLocaleString()} credits per year.`,
+    title: returningFromRetirement
+      ? `Returned from Retirement: ${job.title}`
+      : `Commissioned: ${job.title}`,
+    body: returningFromRetirement
+      ? `Came out of retirement to accept a ${job.rankLabel} post with ${faction?.name ?? job.faction} at ${job.salary.toLocaleString()} credits per year. Retirement pension is suspended while on active duty.`
+      : `Accepted a ${job.rankLabel} post with ${faction?.name ?? job.faction} at ${job.salary.toLocaleString()} credits per year.`,
   };
 
   const nextFactionId =
     job.faction !== 'independent_civilian' ? job.faction : state.factionId;
+
+  const unlockedTier = getCharacterCareerTier(state, catalog);
 
   const nextState: CharacterState = {
     ...state,
     factionId: nextFactionId,
     currentJobId: job.id,
     yearsInCurrentJob: 0,
+    highestRankTier: unlockedTier,
+    retirement: null,
     politicalPromotionBoost: 0,
     careerHistory: updatedHistory,
     chronicle: [newEntry, ...state.chronicle].slice(0, 120),
   };
 
-  const triggeredMilestone = findTriggeredCareerMilestone(nextState, job, catalog);
+  const triggeredMilestone = findTriggeredCareerMilestone(nextState, job, catalog, false);
   if (triggeredMilestone && !nextState.pendingCareerMilestoneId) {
     nextState.pendingCareerMilestoneId = triggeredMilestone.id;
   }
@@ -1447,6 +1557,157 @@ export function resignFromJob(
     yearsInCurrentJob: 0,
     politicalPromotionBoost: 0,
     careerHistory: updatedHistory,
+    chronicle: [entry, ...state.chronicle].slice(0, 120),
+  };
+}
+
+export function checkRetirementEligibility(
+  state: CharacterState,
+  catalog: GameCatalog
+): RetirementEligibilityResult {
+  const reasons: string[] = [];
+  const currentJob = getJobById(catalog, state.currentJobId);
+  const totalYearsServed = getTotalCareerYearsServed(state);
+
+  // Determine reference role & salary (prefer active job; otherwise highest-tier/latest career record)
+  let referenceJobTitle: string | null = currentJob?.title ?? null;
+  let referenceSalary = currentJob?.salary ?? 0;
+
+  if (!currentJob && state.careerHistory.length > 0) {
+    const bestHistoryEntry = state.careerHistory.reduce((best, entry) =>
+      entry.rankTier >= best.rankTier ? entry : best
+    );
+    referenceJobTitle = bestHistoryEntry.title;
+    const matchedJob = getJobById(catalog, bestHistoryEntry.jobId);
+    referenceSalary = matchedJob?.salary ?? Math.max(2400, bestHistoryEntry.rankTier * 2600);
+  }
+
+  const pensionRate = Math.min(0.75, 0.25 + totalYearsServed * 0.02);
+  const estimatedAnnualPension =
+    referenceSalary > 0 ? Math.max(600, Math.round(referenceSalary * pensionRate)) : 0;
+  const estimatedBonus = Math.round(estimatedAnnualPension * 0.5);
+
+  if (!state.alive) reasons.push('Character is no longer living');
+  if (state.prison) reasons.push('Cannot retire while incarcerated');
+  if (state.retirement) reasons.push('Already retired');
+  if (!currentJob && state.careerHistory.length === 0) {
+    reasons.push('Must hold a career role before retiring');
+  }
+  if (
+    state.age < MIN_RETIREMENT_AGE &&
+    totalYearsServed < MIN_RETIREMENT_SERVICE_YEARS
+  ) {
+    reasons.push(
+      `Requires Age ${MIN_RETIREMENT_AGE}+ or ${MIN_RETIREMENT_SERVICE_YEARS}+ yrs total service (Age ${state.age}, ${totalYearsServed} yr${totalYearsServed === 1 ? '' : 's'})`
+    );
+  }
+
+  return {
+    eligible: reasons.length === 0,
+    reasons,
+    totalYearsServed,
+    estimatedAnnualPension,
+    estimatedBonus,
+    formerJobTitle: referenceJobTitle,
+  };
+}
+
+export function retireFromCareer(
+  state: CharacterState,
+  catalog: GameCatalog
+): RetireActionResult {
+  const check = checkRetirementEligibility(state, catalog);
+  if (!check.eligible) {
+    return {
+      state,
+      success: false,
+      message: check.reasons[0] ?? 'Not eligible to retire.',
+      annualPension: 0,
+      retirementBonus: 0,
+    };
+  }
+
+  const currentJob = getJobById(catalog, state.currentJobId);
+  const bestHistoryEntry =
+    state.careerHistory.length > 0
+      ? state.careerHistory.reduce((best, entry) =>
+          entry.rankTier >= best.rankTier ? entry : best
+        )
+      : null;
+
+  const formerJobTitle = currentJob?.title ?? bestHistoryEntry?.title ?? 'Galactic Veteran';
+  const formerFactionId = currentJob?.faction ?? bestHistoryEntry?.factionId ?? state.factionId;
+  const formerRankTier = Math.max(
+    currentJob?.rankTier ?? 1,
+    bestHistoryEntry?.rankTier ?? 1,
+    state.highestRankTier ?? 1
+  );
+
+  const updatedHistory = closeCurrentCareerEntry(state.careerHistory, state.currentYear);
+  const annualPension = check.estimatedAnnualPension;
+  const retirementBonus = check.estimatedBonus;
+  const nextCredits = state.credits + retirementBonus;
+
+  const retirement: RetirementState = {
+    retiredYear: state.currentYear,
+    retiredAge: state.age,
+    formerJobTitle,
+    formerFactionId,
+    formerRankTier,
+    totalYearsServed: check.totalYearsServed,
+    annualPension,
+  };
+
+  const entry: ChronicleEntry = {
+    id: makeLogId('retire', state.currentYear, state.age, state.chronicle.length + 1),
+    year: state.currentYear,
+    age: state.age,
+    type: 'career',
+    title: `Retired from Active Service: ${formerJobTitle}`,
+    body: `After ${check.totalYearsServed} year${check.totalYearsServed === 1 ? '' : 's'} of service, you retired with honors, receiving a ${retirementBonus.toLocaleString()} cr commendation bonus and an annual pension of ${annualPension.toLocaleString()} cr/yr.`,
+  };
+
+  const retiredState: CharacterState = {
+    ...state,
+    currentJobId: null,
+    yearsInCurrentJob: 0,
+    highestRankTier: Math.max(state.highestRankTier ?? 1, formerRankTier),
+    retirement,
+    politicalPromotionBoost: 0,
+    credits: nextCredits,
+    peakCredits: Math.max(state.peakCredits, nextCredits),
+    stats: {
+      ...state.stats,
+      morale: clamp(state.stats.morale + 12, 0, 100),
+    },
+    careerHistory: updatedHistory,
+    chronicle: [entry, ...state.chronicle].slice(0, 120),
+  };
+  retiredState.unlockedRibbonIds = evaluateLifeRibbons(retiredState, catalog).unlockedRibbonIds;
+
+  return {
+    success: true,
+    annualPension,
+    retirementBonus,
+    message: `Retired as ${formerJobTitle}! +${retirementBonus.toLocaleString()} cr bonus & ${annualPension.toLocaleString()} cr/yr pension.`,
+    state: retiredState,
+  };
+}
+
+export function endRetirement(state: CharacterState): CharacterState {
+  if (!state.retirement) return state;
+  const prevTitle = state.retirement.formerJobTitle;
+  const entry: ChronicleEntry = {
+    id: makeLogId('unretire', state.currentYear, state.age, state.chronicle.length + 1),
+    year: state.currentYear,
+    age: state.age,
+    type: 'career',
+    title: 'Returned to Active Duty',
+    body: `Stepped out of retirement (${prevTitle}) to rejoin the galactic workforce. Your annual pension is suspended while seeking new assignments.`,
+  };
+  return {
+    ...state,
+    retirement: null,
     chronicle: [entry, ...state.chronicle].slice(0, 120),
   };
 }
@@ -1633,6 +1894,12 @@ export function promoteCharacter(
     ...state,
     currentJobId: nextJob.id,
     yearsInCurrentJob: 0,
+    highestRankTier: Math.max(
+      state.highestRankTier ?? 1,
+      getCharacterCareerTier(state, catalog),
+      nextJob.rankTier
+    ),
+    retirement: null,
     politicalPromotionBoost: 0,
     stats: { ...state.stats, morale: clamp(state.stats.morale + 10, 0, 100) },
     careerHistory: updatedHistory,
@@ -2542,23 +2809,27 @@ export function commitCrimeSidegig(
       body: `You executed the job cleanly and vanished into the starport traffic with ${payout.toLocaleString()} untraceable credits!`,
     };
 
+    const wonState: CharacterState = {
+      ...baseState,
+      credits: nextCredits,
+      peakCredits: Math.max(baseState.peakCredits, nextCredits),
+      criminalRecord: baseState.criminalRecord + 1,
+      crimeNotoriety: clamp((baseState.crimeNotoriety ?? 0) + (crime.notorietyGain ?? 7), 0, 100),
+      galactic_heat: clamp((baseState.galactic_heat ?? 0) + 14, 0, 100),
+      factionRep: nextRep,
+      stats: {
+        ...baseState.stats,
+        [crime.stat]: clamp(baseState.stats[crime.stat] + 3, 0, 100),
+        morale: clamp(baseState.stats.morale + 5, 0, 100),
+      },
+      chronicle: [entry, ...baseState.chronicle].slice(0, 120),
+    };
+    wonState.unlockedRibbonIds = evaluateLifeRibbons(wonState, catalog).unlockedRibbonIds;
+
     return {
       success: true,
       message: `${crime.name} succeeded! +${payout.toLocaleString()} credits (+14 Galactic Heat).`,
-      state: {
-        ...baseState,
-        credits: nextCredits,
-        peakCredits: Math.max(baseState.peakCredits, nextCredits),
-        criminalRecord: baseState.criminalRecord + 1,
-        galactic_heat: clamp((baseState.galactic_heat ?? 0) + 14, 0, 100),
-        factionRep: nextRep,
-        stats: {
-          ...baseState.stats,
-          [crime.stat]: clamp(baseState.stats[crime.stat] + 3, 0, 100),
-          morale: clamp(baseState.stats.morale + 5, 0, 100),
-        },
-        chronicle: [entry, ...baseState.chronicle].slice(0, 120),
-      },
+      state: wonState,
     };
   }
 
@@ -2597,6 +2868,7 @@ export function commitCrimeSidegig(
       crime.name,
       catalog
     );
+    jailed.unlockedRibbonIds = evaluateLifeRibbons(jailed, catalog).unlockedRibbonIds;
     return {
       success: false,
       message: `Busted during ${crime.name}! Sentenced to ${crime.sentenceYears} yr(s) in ${jailed.prison?.facilityName}.`,
@@ -3117,6 +3389,7 @@ export function purchaseAsset(
     body: `Purchased ${asset.name} for ${asset.price.toLocaleString()} credits.`,
   };
 
+  const sb = asset.statBonus ?? {};
   return {
     success: true,
     message: `Acquired ${asset.name}.`,
@@ -3124,7 +3397,16 @@ export function purchaseAsset(
       ...state,
       credits: state.credits - asset.price,
       ownedAssetIds: [...state.ownedAssetIds, asset.id],
-      stats: { ...state.stats, morale: clamp(state.stats.morale + 6, 0, 100) },
+      stats: {
+        health: clamp(state.stats.health + (sb.health ?? 0), 0, 100),
+        morale: clamp(state.stats.morale + 6 + (sb.morale ?? 0), 0, 100),
+        intellect: clamp(state.stats.intellect + (sb.intellect ?? 0), 0, 100),
+        combat: clamp(state.stats.combat + (sb.combat ?? 0), 0, 100),
+        charisma: clamp(state.stats.charisma + (sb.charisma ?? 0), 0, 100),
+      },
+      forceLevel: state.forceSensitive
+        ? clamp(state.forceLevel + (sb.forceLevel ?? 0), 0, 100)
+        : state.forceLevel,
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
   };
@@ -3764,19 +4046,101 @@ export function ageUpYear(
     }
   }
 
-  const salaryEarned = activeJob ? activeJob.salary : 0;
+  const eduMultiplier = getEducationSalaryMultiplier(state, catalog);
+  const salaryEarned = activeJob ? Math.round(activeJob.salary * eduMultiplier) : 0;
+
+  // Endgame project annual income
+  for (const pid of state.ownedEndgameProjectIds ?? []) {
+    const proj = (catalog.life.endgameProjects ?? []).find((p) => p.id === pid);
+    if (proj) {
+      assetIncome += proj.annualIncome;
+    }
+  }
+
+  // Pet upkeep, aging & morale bonuses
+  const nextPets: OwnedPetRecord[] = [];
+  for (const pet of state.ownedPets ?? []) {
+    const aged = pet.age + 1;
+    if (aged > pet.maxLifespan) {
+      pushLog(
+        'life',
+        `Farewell, ${pet.name}`,
+        `Your loyal ${pet.species} companion ${pet.name} passed away peacefully at age ${pet.age}.`
+      );
+      morale = clamp(morale - 6, 0, 100);
+    } else {
+      assetUpkeep += pet.annualUpkeep;
+      assetMorale += Math.ceil(pet.moraleBonus / 2);
+      nextPets.push({
+        ...pet,
+        age: aged,
+        happiness: clamp(pet.happiness - 4, 20, 100),
+      });
+    }
+  }
+
+  // Galactic Exchange annual price step & dividend payout
+  const nextMarketPrices: Record<string, number> = { ...(state.marketPrices ?? {}) };
+  const portfolio = state.portfolio ?? {};
+  for (const sec of catalog.life.galacticMarket ?? []) {
+    const prevPrice = nextMarketPrices[sec.id] ?? sec.basePrice;
+    const drift = (rng() * 2 - 0.94) * sec.volatility;
+    const meanRev = ((sec.basePrice - prevPrice) / Math.max(1, sec.basePrice)) * 0.14;
+    const updatedPrice = Math.max(
+      Math.round(sec.basePrice * 0.25),
+      Math.round(prevPrice * (1 + drift + meanRev))
+    );
+    nextMarketPrices[sec.id] = updatedPrice;
+    const holding = portfolio[sec.id];
+    if (holding && holding.shares > 0 && !nextPrison) {
+      assetIncome += Math.round(holding.shares * updatedPrice * sec.dividendYield);
+    }
+  }
+
+  // Active Education progression & graduation
+  let nextActiveEducation: ActiveEducationState | null = state.activeEducation ?? null;
+  let nextCompletedEducationIds = [...(state.completedEducationIds ?? [])];
+  if (nextActiveEducation && !nextPrison) {
+    const remaining = nextActiveEducation.yearsRemaining - 1;
+    if (remaining <= 0) {
+      const prog = (catalog.life.educationPrograms ?? []).find(
+        (p) => p.id === nextActiveEducation?.programId
+      );
+      if (prog && !nextCompletedEducationIds.includes(prog.id)) {
+        nextCompletedEducationIds.push(prog.id);
+        intellect = clamp(intellect + (prog.statBonus.intellect ?? 0), 0, 100);
+        combat = clamp(combat + (prog.statBonus.combat ?? 0), 0, 100);
+        charisma = clamp(charisma + (prog.statBonus.charisma ?? 0), 0, 100);
+        health = clamp(health + (prog.statBonus.health ?? 0), 1, 100);
+        morale = clamp(morale + (prog.statBonus.morale ?? 8), 0, 100);
+        if (state.forceSensitive && prog.statBonus.forceLevel) {
+          forceLevel = clamp(forceLevel + prog.statBonus.forceLevel, 0, 100);
+        }
+        pushLog(
+          'milestone',
+          `Graduated: ${prog.name}`,
+          `You completed ${prog.name}! Career salary permanently boosted by +${prog.salaryBonusPct}%.`
+        );
+      }
+      nextActiveEducation = null;
+    } else {
+      nextActiveEducation = { ...nextActiveEducation, yearsRemaining: remaining };
+    }
+  }
+  const pensionEarned = nextPrison ? 0 : getAnnualPensionTotal(state);
   const milestoneStipend = nextPrison ? 0 : getMilestoneAnnualStipendTotal(state);
   const planetLivingCost = currentPlanet ? currentPlanet.cost_of_living : era.costOfLivingBase;
   const baseLivingCost = isNowAdult && !nextPrison ? planetLivingCost : 0;
   const totalExpenses = baseLivingCost + (nextPrison ? 0 : assetUpkeep);
   const netCredits =
-    salaryEarned + milestoneStipend + (nextPrison ? 0 : assetIncome) - totalExpenses;
+    salaryEarned + pensionEarned + milestoneStipend + (nextPrison ? 0 : assetIncome) - totalExpenses;
   credits = credits + netCredits;
 
   if (credits < 0) {
     morale = clamp(morale - 6, 0, 100);
   } else if (!nextPrison) {
-    morale = clamp(morale + Math.min(4, Math.floor(assetMorale / 2)), 0, 100);
+    const retirementMorale = state.retirement ? 2 : 0;
+    morale = clamp(morale + Math.min(4, Math.floor(assetMorale / 2)) + retirementMorale, 0, 100);
   }
 
   // Passive Force power + Career Milestone unique gear annual regeneration
@@ -4054,8 +4418,29 @@ export function ageUpYear(
     politicalPromotionBoost,
     galactic_heat: galacticHeat,
     activities_this_year: {},
+    ownedPets: nextPets,
+    marketPrices: nextMarketPrices,
+    activeEducation: nextActiveEducation,
+    completedEducationIds: nextCompletedEducationIds,
     chronicle: chronicle.slice(0, 120),
   };
+
+  // Evaluate newly earned BitLife-style Life Ribbons
+  const ribbonCheck = evaluateLifeRibbons(nextState, catalog);
+  nextState.unlockedRibbonIds = ribbonCheck.unlockedRibbonIds;
+  if (ribbonCheck.newlyUnlocked.length > 0) {
+    nextState.chronicle = [
+      ...ribbonCheck.newlyUnlocked.map((r, i) => ({
+        id: makeLogId(`rib_${i}`, nextYear, nextAge, nextState.chronicle.length + 1 + i),
+        year: nextYear,
+        age: nextAge,
+        type: 'milestone' as const,
+        title: `Life Ribbon Earned: ${r.name}`,
+        body: r.description,
+      })),
+      ...nextState.chronicle,
+    ].slice(0, 120);
+  }
 
   // If a major galactic transition fired, pause the turn for the Red/Gold Galactic Alert modal
   if (matchedTransition && alive) {
@@ -4593,6 +4978,14 @@ export function loadGameState(): CharacterState | null {
           ? parsed.dynastyName
           : extractDynastySurname(parsed.name ?? 'Citizen'),
       parentSummary: parsed.parentSummary ?? null,
+      highestRankTier: Math.max(
+        1,
+        typeof parsed.highestRankTier === 'number' ? parsed.highestRankTier : 1,
+        ...(Array.isArray(parsed.careerHistory)
+          ? parsed.careerHistory.map((e) => (typeof e?.rankTier === 'number' ? e.rankTier : 1))
+          : [])
+      ),
+      retirement: parsed.retirement ?? null,
     };
   } catch {
     return null;
@@ -4644,7 +5037,7 @@ export function checkGalacticActivityEligibility(
 
   const minAge = activity.min_age ?? 0;
   const ageLocked = state.age < minAge;
-  const insufficientCredits = state.credits < activity.cost;
+  const insufficientCredits = activity.cost > 0 && state.credits < activity.cost;
 
   if (!state.alive) reasons.push('Character is deceased');
   if (state.prison) reasons.push('Unavailable while incarcerated');
@@ -5571,9 +5964,21 @@ export function continueAsChild(
     learnedForcePowerIds: [],
     currentJobId: null,
     yearsInCurrentJob: 0,
+    highestRankTier: 1,
+    retirement: null,
     careerHistory: [],
     ownedAssetIds,
     ownedStarshipIds: inheritance.starshipIds,
+    completedEducationIds: [],
+    activeEducation: null,
+    ownedPets: [],
+    portfolio: {},
+    marketPrices: { ...(parentState.marketPrices ?? {}) },
+    ownedEndgameProjectIds: isPosthumous ? [...(parentState.ownedEndgameProjectIds ?? [])] : [],
+    unlockedRibbonIds: [],
+    crimeNotoriety: 0,
+    prisonGang: null,
+    memoirsPublished: false,
     unlockedMilestoneIds: [],
     ownedUniqueGear: [],
     relationships: childRelationships,
@@ -5616,3 +6021,791 @@ export function continueAsChild(
   };
 }
 
+
+
+// ============================================================================
+// EXPANSION SYSTEMS: BITLIFE, SHOP SELLING, PETS, EDUCATION, EXCHANGE,
+// DEEP CRIME & PRISON, ENDGAME MEGASTRUCTURES & LIFE RIBBONS
+// ============================================================================
+
+export function sellAsset(
+  state: CharacterState,
+  assetId: string,
+  catalog: GameCatalog
+): { state: CharacterState; success: boolean; message: string; salePrice: number } {
+  if (!state.alive || state.prison) {
+    return { state, success: false, message: 'Cannot sell assets right now.', salePrice: 0 };
+  }
+  if (!state.ownedAssetIds.includes(assetId)) {
+    return { state, success: false, message: 'You do not own this asset.', salePrice: 0 };
+  }
+  const asset = catalog.life.assets.find((a) => a.id === assetId);
+  if (!asset || asset.price <= 0) {
+    return { state, success: false, message: 'Basic quarters cannot be sold.', salePrice: 0 };
+  }
+  const salePrice = Math.round(asset.price * 0.72);
+  const nextCredits = state.credits + salePrice;
+  const entry: ChronicleEntry = {
+    id: makeLogId('sell_asset', state.currentYear, state.age, state.chronicle.length + 1),
+    year: state.currentYear,
+    age: state.age,
+    type: 'life',
+    title: `Sold Asset: ${asset.name}`,
+    body: `Liquidated ${asset.name} on the sector exchange for ${salePrice.toLocaleString()} credits.`,
+  };
+  return {
+    success: true,
+    salePrice,
+    message: `Sold ${asset.name} for +${salePrice.toLocaleString()} cr.`,
+    state: {
+      ...state,
+      credits: nextCredits,
+      peakCredits: Math.max(state.peakCredits, nextCredits),
+      ownedAssetIds: state.ownedAssetIds.filter((id) => id !== assetId),
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    },
+  };
+}
+
+export function adoptPet(
+  state: CharacterState,
+  petTemplateId: string,
+  catalog: GameCatalog,
+  customName?: string
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || state.prison) {
+    return { state, success: false, message: 'Cannot adopt a companion right now.' };
+  }
+  const tpl = (catalog.life.pets ?? []).find((p) => p.id === petTemplateId);
+  if (!tpl) {
+    return { state, success: false, message: 'Pet species not found.' };
+  }
+  const currentPets = state.ownedPets ?? [];
+  if (currentPets.length >= 6) {
+    return { state, success: false, message: 'Maximum of 6 galactic pets/droids reached.' };
+  }
+  if (state.credits < tpl.price) {
+    return { state, success: false, message: `Requires ${tpl.price.toLocaleString()} credits.` };
+  }
+  const petName = customName?.trim() || tpl.name;
+  const record: OwnedPetRecord = {
+    id: `pet_${tpl.id}_${Date.now().toString(36)}_${currentPets.length}`,
+    templateId: tpl.id,
+    name: petName,
+    species: tpl.species,
+    age: 1,
+    maxLifespan: tpl.lifespan,
+    happiness: 85,
+    health: 95,
+    annualUpkeep: tpl.annualUpkeep,
+    moraleBonus: tpl.moraleBonus,
+    combatBonus: tpl.combatBonus,
+  };
+  const entry: ChronicleEntry = {
+    id: makeLogId('adopt_pet', state.currentYear, state.age, state.chronicle.length + 1),
+    year: state.currentYear,
+    age: state.age,
+    type: 'life',
+    title: `Adopted ${petName}`,
+    body: `Welcomed a ${tpl.name} (${tpl.species}) into your crew for ${tpl.price.toLocaleString()} credits.`,
+  };
+  const adoptedState: CharacterState = {
+    ...state,
+    credits: state.credits - tpl.price,
+    ownedPets: [...currentPets, record],
+    stats: {
+      ...state.stats,
+      morale: clamp(state.stats.morale + tpl.moraleBonus, 0, 100),
+      combat: clamp(state.stats.combat + Math.min(4, tpl.combatBonus), 0, 100),
+    },
+    chronicle: [entry, ...state.chronicle].slice(0, 120),
+  };
+  adoptedState.unlockedRibbonIds = evaluateLifeRibbons(adoptedState, catalog).unlockedRibbonIds;
+  return {
+    success: true,
+    message: `Adopted ${petName}! +${tpl.moraleBonus} Morale.`,
+    state: adoptedState,
+  };
+}
+
+export function interactWithPet(
+  state: CharacterState,
+  petId: string,
+  action: 'play' | 'train' | 'treat'
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || state.prison) {
+    return { state, success: false, message: 'Unavailable right now.' };
+  }
+  if (state.actionsRemaining <= 0) {
+    return { state, success: false, message: 'No actions remaining this year.' };
+  }
+  const pets = state.ownedPets ?? [];
+  const target = pets.find((p) => p.id === petId);
+  if (!target) {
+    return { state, success: false, message: 'Pet not found.' };
+  }
+  const cost = action === 'treat' ? 180 : 0;
+  if (state.credits < cost) {
+    return { state, success: false, message: `Requires ${cost} credits.` };
+  }
+  const updated = pets.map((p) => {
+    if (p.id !== petId) return p;
+    if (action === 'play') return { ...p, happiness: clamp(p.happiness + 18, 0, 100) };
+    if (action === 'train') return { ...p, happiness: clamp(p.happiness + 8, 0, 100), combatBonus: p.combatBonus + 1 };
+    return { ...p, health: 100, happiness: clamp(p.happiness + 10, 0, 100) };
+  });
+  const moraleGain = action === 'play' ? 6 : action === 'treat' ? 4 : 3;
+  const combatGain = action === 'train' ? 3 : 0;
+  return {
+    success: true,
+    message:
+      action === 'play'
+        ? `Played with ${target.name}! (+${moraleGain} Morale)`
+        : action === 'train'
+          ? `Trained ${target.name}! (+${combatGain} Combat, +${moraleGain} Morale)`
+          : `${target.name} received a full med-bay checkup!`,
+    state: {
+      ...state,
+      credits: state.credits - cost,
+      actionsRemaining: state.actionsRemaining - 1,
+      ownedPets: updated,
+      stats: {
+        ...state.stats,
+        morale: clamp(state.stats.morale + moraleGain, 0, 100),
+        combat: clamp(state.stats.combat + combatGain, 0, 100),
+      },
+    },
+  };
+}
+
+export function getEducationSalaryMultiplier(state: CharacterState, catalog: GameCatalog): number {
+  const done = state.completedEducationIds ?? [];
+  if (done.length === 0) return 1;
+  let pct = 0;
+  for (const id of done) {
+    const prog = (catalog.life.educationPrograms ?? []).find((p) => p.id === id);
+    if (prog) pct += prog.salaryBonusPct;
+  }
+  return 1 + Math.min(1.2, pct / 100);
+}
+
+export function enrollEducation(
+  state: CharacterState,
+  programId: string,
+  catalog: GameCatalog
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || state.prison) {
+    return { state, success: false, message: 'Cannot enroll while incarcerated.' };
+  }
+  if (state.activeEducation) {
+    return {
+      state,
+      success: false,
+      message: `Already enrolled in ${state.activeEducation.programName} (${state.activeEducation.yearsRemaining} yr left).`,
+    };
+  }
+  const prog = (catalog.life.educationPrograms ?? []).find((p) => p.id === programId);
+  if (!prog) {
+    return { state, success: false, message: 'Education program not found.' };
+  }
+  if ((state.completedEducationIds ?? []).includes(prog.id)) {
+    return { state, success: false, message: 'Degree already earned.' };
+  }
+  if (state.age < prog.minAge) {
+    return { state, success: false, message: `Requires age ${prog.minAge}+.` };
+  }
+  if (prog.requiresForceSensitive && !state.forceSensitive) {
+    return { state, success: false, message: 'Requires Force sensitivity.' };
+  }
+  if (state.credits < prog.cost) {
+    return { state, success: false, message: `Tuition requires ${prog.cost.toLocaleString()} cr.` };
+  }
+  const entry: ChronicleEntry = {
+    id: makeLogId('edu_enroll', state.currentYear, state.age, state.chronicle.length + 1),
+    year: state.currentYear,
+    age: state.age,
+    type: 'career',
+    title: `Enrolled: ${prog.name}`,
+    body: `Paid ${prog.cost.toLocaleString()} credits tuition to begin ${prog.name} (${prog.years}-year program).`,
+  };
+  return {
+    success: true,
+    message: `Enrolled in ${prog.name} (${prog.years} years).`,
+    state: {
+      ...state,
+      credits: state.credits - prog.cost,
+      activeEducation: {
+        programId: prog.id,
+        programName: prog.name,
+        yearsRemaining: prog.years,
+        totalYears: prog.years,
+      },
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    },
+  };
+}
+
+export function interactWithRelationship(
+  state: CharacterState,
+  relId: string,
+  action: RelationshipInteractionType,
+  rng: () => number = Math.random
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive) {
+    return { state, success: false, message: 'Character is deceased.' };
+  }
+  if (state.actionsRemaining <= 0) {
+    return { state, success: false, message: 'No actions remaining this year.' };
+  }
+  const rel = state.relationships.find((r) => r.id === relId);
+  if (!rel) {
+    return { state, success: false, message: 'Relationship not found.' };
+  }
+
+  if (action === 'breakup') {
+    const entry: ChronicleEntry = {
+      id: makeLogId('breakup', state.currentYear, state.age, state.chronicle.length + 1),
+      year: state.currentYear,
+      age: state.age,
+      type: 'life',
+      title: rel.married ? `Divorced ${rel.name}` : `Parted Ways with ${rel.name}`,
+      body: `You ended your relationship with ${rel.name}.`,
+    };
+    return {
+      success: true,
+      message: rel.married ? `Divorced ${rel.name}.` : `Parted ways with ${rel.name}.`,
+      state: {
+        ...state,
+        actionsRemaining: state.actionsRemaining - 1,
+        relationships: state.relationships.filter((r) => r.id !== relId),
+        stats: { ...state.stats, morale: clamp(state.stats.morale - 6, 0, 100) },
+        chronicle: [entry, ...state.chronicle].slice(0, 120),
+      },
+    };
+  }
+
+  let cost = 0;
+  let affinityDelta = 0;
+  let moraleDelta = 0;
+  let charismaDelta = 0;
+  let intellectDelta = 0;
+  let creditsGain = 0;
+  let msg = '';
+
+  if (action === 'gift') {
+    cost = 350;
+    if (state.credits < cost) {
+      return { state, success: false, message: 'Gift requires 350 credits.' };
+    }
+    affinityDelta = 16;
+    moraleDelta = 5;
+    msg = `Gifted a Corellian keepsake to ${rel.name} (+16 Affinity).`;
+  } else if (action === 'compliment') {
+    affinityDelta = 8;
+    moraleDelta = 3;
+    charismaDelta = 1;
+    msg = `Shared a heartfelt compliment with ${rel.name} (+8 Affinity).`;
+  } else if (action === 'deep_talk') {
+    affinityDelta = 11;
+    moraleDelta = 4;
+    intellectDelta = 1;
+    msg = `Had a deep conversation over caf with ${rel.name} (+11 Affinity).`;
+  } else if (action === 'argue') {
+    affinityDelta = -18;
+    moraleDelta = -4;
+    msg = `Got into a heated argument with ${rel.name} (-18 Affinity).`;
+  } else if (action === 'mentor_child') {
+    affinityDelta = 14;
+    moraleDelta = 6;
+    intellectDelta = 2;
+    msg = `Mentored ${rel.name} in galactic skills (+14 Affinity, +6 Morale).`;
+  } else if (action === 'ask_loan') {
+    const chance = Math.min(0.88, Math.max(0.15, rel.affinity / 110));
+    if (rng() < chance) {
+      creditsGain = 400 + Math.floor(rng() * 1100);
+      affinityDelta = -6;
+      msg = `${rel.name} wired you ${creditsGain.toLocaleString()} credits! (-6 Affinity)`;
+    } else {
+      affinityDelta = -10;
+      moraleDelta = -3;
+      msg = `${rel.name} politely refused your credit request (-10 Affinity).`;
+    }
+  }
+
+  const nextCredits = state.credits - cost + creditsGain;
+  return {
+    success: true,
+    message: msg,
+    state: {
+      ...state,
+      credits: nextCredits,
+      peakCredits: Math.max(state.peakCredits, nextCredits),
+      actionsRemaining: state.actionsRemaining - 1,
+      relationships: state.relationships.map((r) =>
+        r.id === relId ? { ...r, affinity: clamp(r.affinity + affinityDelta, 0, 100) } : r
+      ),
+      stats: {
+        ...state.stats,
+        morale: clamp(state.stats.morale + moraleDelta, 0, 100),
+        charisma: clamp(state.stats.charisma + charismaDelta, 0, 100),
+        intellect: clamp(state.stats.intellect + intellectDelta, 0, 100),
+      },
+    },
+  };
+}
+
+export function getMarketPrice(state: CharacterState, sec: GalacticMarketSecurity): number {
+  return state.marketPrices?.[sec.id] ?? sec.basePrice;
+}
+
+export function buyMarketAsset(
+  state: CharacterState,
+  securityId: string,
+  shares: number,
+  catalog: GameCatalog
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || state.prison || shares <= 0) {
+    return { state, success: false, message: 'Trade unavailable.' };
+  }
+  const sec = (catalog.life.galacticMarket ?? []).find((s) => s.id === securityId);
+  if (!sec) return { state, success: false, message: 'Security not found.' };
+  const price = getMarketPrice(state, sec);
+  const totalCost = price * shares;
+  if (state.credits < totalCost) {
+    return { state, success: false, message: `Requires ${totalCost.toLocaleString()} cr.` };
+  }
+  const prev = state.portfolio?.[sec.id] ?? { shares: 0, avgCost: 0 };
+  const newShares = prev.shares + shares;
+  const newAvg = Math.round((prev.shares * prev.avgCost + totalCost) / newShares);
+  const boughtState: CharacterState = {
+    ...state,
+    credits: state.credits - totalCost,
+    portfolio: {
+      ...(state.portfolio ?? {}),
+      [sec.id]: { shares: newShares, avgCost: newAvg },
+    },
+    marketPrices: {
+      ...(state.marketPrices ?? {}),
+      [sec.id]: price,
+    },
+  };
+  boughtState.unlockedRibbonIds = evaluateLifeRibbons(boughtState, catalog).unlockedRibbonIds;
+  return {
+    success: true,
+    message: `Bought ${shares} ${sec.ticker} @ ${price.toLocaleString()} cr.`,
+    state: boughtState,
+  };
+}
+
+export function sellMarketAsset(
+  state: CharacterState,
+  securityId: string,
+  shares: number,
+  catalog: GameCatalog
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || state.prison || shares <= 0) {
+    return { state, success: false, message: 'Trade unavailable.' };
+  }
+  const sec = (catalog.life.galacticMarket ?? []).find((s) => s.id === securityId);
+  if (!sec) return { state, success: false, message: 'Security not found.' };
+  const prev = state.portfolio?.[sec.id];
+  if (!prev || prev.shares <= 0) {
+    return { state, success: false, message: 'No shares owned.' };
+  }
+  const qty = Math.min(shares, prev.shares);
+  const price = getMarketPrice(state, sec);
+  const proceeds = qty * price;
+  const nextCredits = state.credits + proceeds;
+  const nextPortfolio: Record<string, PortfolioHolding> = { ...(state.portfolio ?? {}) };
+  if (prev.shares - qty <= 0) {
+    delete nextPortfolio[sec.id];
+  } else {
+    nextPortfolio[sec.id] = { shares: prev.shares - qty, avgCost: prev.avgCost };
+  }
+  return {
+    success: true,
+    message: `Sold ${qty} ${sec.ticker} for +${proceeds.toLocaleString()} cr.`,
+    state: {
+      ...state,
+      credits: nextCredits,
+      peakCredits: Math.max(state.peakCredits, nextCredits),
+      portfolio: nextPortfolio,
+    },
+  };
+}
+
+export function getCrimeRankLabel(notoriety: number): string {
+  if (notoriety >= 90) return 'Galactic Kingpin';
+  if (notoriety >= 70) return 'Syndicate Boss';
+  if (notoriety >= 50) return 'Underworld Captain';
+  if (notoriety >= 30) return 'Notorious Fixer';
+  if (notoriety >= 15) return 'Rim Smuggler';
+  if (notoriety >= 5) return 'Street Hustler';
+  return 'Clean Citizen';
+}
+
+export function launderCredits(
+  state: CharacterState,
+  rng: () => number = Math.random
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || state.prison) {
+    return { state, success: false, message: 'Unavailable right now.' };
+  }
+  const cost = 2500;
+  if (state.credits < cost) {
+    return { state, success: false, message: 'Requires 2,500 cr to launder & scrub records.' };
+  }
+  const success = rng() < 0.78;
+  const heatDrop = success ? 35 : 10;
+  const entry: ChronicleEntry = {
+    id: makeLogId('launder', state.currentYear, state.age, state.chronicle.length + 1),
+    year: state.currentYear,
+    age: state.age,
+    type: 'event',
+    title: success ? 'Syndicate Ledger Scrubbed' : 'Partial Record Scrub',
+    body: success
+      ? 'A Canto Bight shell broker washed your trail and dropped your Galactic Heat by 35.'
+      : 'Imperial auditors caught part of the transfer—heat reduced by only 10.',
+  };
+  return {
+    success,
+    message: success ? 'Heat reduced by -35!' : 'Partial scrub: Heat reduced by -10.',
+    state: {
+      ...state,
+      credits: state.credits - cost,
+      galactic_heat: clamp((state.galactic_heat ?? 0) - heatDrop, 0, 100),
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    },
+  };
+}
+
+export function bribePrisonGuard(
+  state: CharacterState,
+  rng: () => number = Math.random
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || !state.prison) return { state, success: false, message: 'Not incarcerated.' };
+  const cost = 3500;
+  if (state.credits < cost) return { state, success: false, message: 'Bribe requires 3,500 credits.' };
+  if (state.actionsRemaining <= 0) return { state, success: false, message: 'No actions remaining.' };
+  const chance = clamp(0.45 + state.stats.charisma / 220 - state.prison.securityLevel / 250, 0.15, 0.75);
+  const ok = rng() < chance;
+  if (ok) {
+    const newRem = Math.max(0, state.prison.yearsRemaining - 2);
+    const freed = newRem === 0;
+    return {
+      success: true,
+      message: freed ? 'Bribed the cellblock warden—you walked out free!' : 'Guard shaved 2 years off your sentence!',
+      state: {
+        ...state,
+        credits: state.credits - cost,
+        actionsRemaining: state.actionsRemaining - 1,
+        prison: freed ? null : { ...state.prison, yearsRemaining: newRem },
+      },
+    };
+  }
+  return {
+    success: false,
+    message: 'Guard pocketed your credits and added +1 year for bribery!',
+    state: {
+      ...state,
+      credits: state.credits - cost,
+      actionsRemaining: state.actionsRemaining - 1,
+      prison: { ...state.prison, yearsRemaining: state.prison.yearsRemaining + 1 },
+    },
+  };
+}
+
+export function hirePrisonLawyer(
+  state: CharacterState,
+  rng: () => number = Math.random
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || !state.prison) return { state, success: false, message: 'Not incarcerated.' };
+  const cost = 6000;
+  if (state.credits < cost) return { state, success: false, message: 'Holo-Attorney requires 6,000 credits.' };
+  if (state.actionsRemaining <= 0) return { state, success: false, message: 'No actions remaining.' };
+  const ok = rng() < clamp(0.42 + state.stats.intellect / 250, 0.25, 0.78);
+  if (ok) {
+    return {
+      success: true,
+      message: 'Your Core Worlds Holo-Attorney overturned your conviction—you are FREE!',
+      state: {
+        ...state,
+        credits: state.credits - cost,
+        actionsRemaining: state.actionsRemaining - 1,
+        prison: null,
+        galactic_heat: clamp((state.galactic_heat ?? 0) - 20, 0, 100),
+      },
+    };
+  }
+  return {
+    success: false,
+    message: 'Appeal denied by the sector tribunal.',
+    state: {
+      ...state,
+      credits: state.credits - cost,
+      actionsRemaining: state.actionsRemaining - 1,
+    },
+  };
+}
+
+export function prisonYardWorkout(state: CharacterState): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || !state.prison) return { state, success: false, message: 'Not incarcerated.' };
+  if (state.actionsRemaining <= 0) return { state, success: false, message: 'No actions remaining.' };
+  return {
+    success: true,
+    message: 'Trained hard in the detention yard (+5 Combat, +4 Health, +3 Morale).',
+    state: {
+      ...state,
+      actionsRemaining: state.actionsRemaining - 1,
+      stats: {
+        ...state.stats,
+        combat: clamp(state.stats.combat + 5, 0, 100),
+        health: clamp(state.stats.health + 4, 0, 100),
+        morale: clamp(state.stats.morale + 3, 0, 100),
+      },
+    },
+  };
+}
+
+export function joinPrisonGang(
+  state: CharacterState,
+  gangName: string
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || !state.prison) return { state, success: false, message: 'Not incarcerated.' };
+  if (state.actionsRemaining <= 0) return { state, success: false, message: 'No actions remaining.' };
+  return {
+    success: true,
+    message: `Joined ${gangName}! (+6 Combat, +8 Crime Notoriety, +5 Morale).`,
+    state: {
+      ...state,
+      actionsRemaining: state.actionsRemaining - 1,
+      prisonGang: gangName,
+      crimeNotoriety: clamp((state.crimeNotoriety ?? 0) + 8, 0, 100),
+      stats: {
+        ...state.stats,
+        combat: clamp(state.stats.combat + 6, 0, 100),
+        morale: clamp(state.stats.morale + 5, 0, 100),
+      },
+    },
+  };
+}
+
+export function startPrisonRiot(
+  state: CharacterState,
+  rng: () => number = Math.random
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || !state.prison) return { state, success: false, message: 'Not incarcerated.' };
+  if (state.actionsRemaining <= 0) return { state, success: false, message: 'No actions remaining.' };
+  const gangBonus = state.prisonGang ? 0.14 : 0;
+  const chance = clamp(0.24 + state.stats.combat / 220 + gangBonus, 0.15, 0.7);
+  if (rng() < chance) {
+    const entry: ChronicleEntry = {
+      id: makeLogId('riot_win', state.currentYear, state.age, state.chronicle.length + 1),
+      year: state.currentYear,
+      age: state.age,
+      type: 'milestone',
+      title: `Prison Riot Breakout!`,
+      body: `One Way Out! You led a roaring cellblock uprising at ${state.prison.facilityName} and escaped in a stolen shuttle!`,
+    };
+    return {
+      success: true,
+      message: 'ONE WAY OUT! The riot overwhelmed the guards—you escaped!',
+      state: {
+        ...state,
+        actionsRemaining: state.actionsRemaining - 1,
+        prison: null,
+        crimeNotoriety: clamp((state.crimeNotoriety ?? 0) + 18, 0, 100),
+        galactic_heat: clamp((state.galactic_heat ?? 0) + 25, 0, 100),
+        stats: { ...state.stats, morale: clamp(state.stats.morale + 20, 0, 100) },
+        chronicle: [entry, ...state.chronicle].slice(0, 120),
+      },
+    };
+  }
+  return {
+    success: false,
+    message: 'Security droids crushed the riot! -15 Health, +2 years added.',
+    state: {
+      ...state,
+      actionsRemaining: state.actionsRemaining - 1,
+      prison: { ...state.prison, yearsRemaining: state.prison.yearsRemaining + 2 },
+      stats: { ...state.stats, health: clamp(state.stats.health - 15, 5, 100), morale: clamp(state.stats.morale - 10, 0, 100) },
+    },
+  };
+}
+
+export function fundEndgameProject(
+  state: CharacterState,
+  projectId: string,
+  catalog: GameCatalog
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || state.prison) {
+    return { state, success: false, message: 'Unavailable right now.' };
+  }
+  const proj = (catalog.life.endgameProjects ?? []).find((p) => p.id === projectId);
+  if (!proj) return { state, success: false, message: 'Endgame project not found.' };
+  const owned = state.ownedEndgameProjectIds ?? [];
+  if (owned.includes(proj.id)) {
+    return { state, success: false, message: 'Already constructed.' };
+  }
+  if (proj.requiresForceSensitive && !state.forceSensitive) {
+    return { state, success: false, message: 'Requires Force sensitivity.' };
+  }
+  const tier = getCharacterCareerTier(state, catalog);
+  if (tier < proj.minRankTier) {
+    return { state, success: false, message: `Requires Career Rank Tier ${proj.minRankTier}+.` };
+  }
+  if (state.credits < proj.cost) {
+    return { state, success: false, message: `Requires ${proj.cost.toLocaleString()} credits.` };
+  }
+  const sb = proj.statBonus ?? {};
+  const entry: ChronicleEntry = {
+    id: makeLogId('endgame', state.currentYear, state.age, state.chronicle.length + 1),
+    year: state.currentYear,
+    age: state.age,
+    type: 'milestone',
+    title: `Endgame Monument Completed: ${proj.name}`,
+    body: `Invested ${proj.cost.toLocaleString()} credits to establish ${proj.name} (+${proj.annualIncome.toLocaleString()} cr/yr, +${proj.legacyPoints} Legacy Score).`,
+  };
+  const nextState: CharacterState = {
+    ...state,
+    credits: state.credits - proj.cost,
+    ownedEndgameProjectIds: [...owned, proj.id],
+    stats: {
+      health: clamp(state.stats.health + (sb.health ?? 0), 0, 100),
+      morale: clamp(state.stats.morale + (sb.morale ?? 10), 0, 100),
+      intellect: clamp(state.stats.intellect + (sb.intellect ?? 0), 0, 100),
+      combat: clamp(state.stats.combat + (sb.combat ?? 0), 0, 100),
+      charisma: clamp(state.stats.charisma + (sb.charisma ?? 0), 0, 100),
+    },
+    forceLevel: state.forceSensitive
+      ? clamp(state.forceLevel + (sb.forceLevel ?? 0), 0, 100)
+      : state.forceLevel,
+    chronicle: [entry, ...state.chronicle].slice(0, 120),
+  };
+  const rib = evaluateLifeRibbons(nextState, catalog);
+  nextState.unlockedRibbonIds = rib.unlockedRibbonIds;
+  return {
+    success: true,
+    message: `Constructed ${proj.name}! +${proj.annualIncome.toLocaleString()} cr/yr.`,
+    state: nextState,
+  };
+}
+
+export function publishHoloMemoirs(state: CharacterState): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || state.prison) return { state, success: false, message: 'Unavailable right now.' };
+  if (state.memoirsPublished) return { state, success: false, message: 'Holo-Memoirs already published.' };
+  if (state.age < 35) return { state, success: false, message: 'Requires age 35+ to publish memoirs.' };
+  const royalties = 8000 + state.stats.charisma * 180 + state.stats.intellect * 120 + (state.unlockedMilestoneIds.length * 4500);
+  const nextCredits = state.credits + royalties;
+  const entry: ChronicleEntry = {
+    id: makeLogId('memoirs', state.currentYear, state.age, state.chronicle.length + 1),
+    year: state.currentYear,
+    age: state.age,
+    type: 'milestone',
+    title: `Bestselling Holo-Memoirs Published!`,
+    body: `Your life chronicle topped the Core Worlds HoloNet charts, earning ${royalties.toLocaleString()} credits in royalties.`,
+  };
+  return {
+    success: true,
+    message: `Memoirs published! Earned +${royalties.toLocaleString()} cr in royalties.`,
+    state: {
+      ...state,
+      credits: nextCredits,
+      peakCredits: Math.max(state.peakCredits, nextCredits),
+      memoirsPublished: true,
+      stats: { ...state.stats, charisma: clamp(state.stats.charisma + 6, 0, 100), morale: clamp(state.stats.morale + 10, 0, 100) },
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    },
+  };
+}
+
+export function donateGalacticCharity(
+  state: CharacterState,
+  amount: number
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || state.prison || amount <= 0) return { state, success: false, message: 'Unavailable.' };
+  if (state.credits < amount) return { state, success: false, message: `Requires ${amount.toLocaleString()} cr.` };
+  const repBoost = Math.min(25, Math.max(4, Math.floor(amount / 2500)));
+  const nextRep = { ...state.factionRep };
+  nextRep[state.factionId] = clamp((nextRep[state.factionId] ?? 0) + repBoost, -100, 100);
+  const entry: ChronicleEntry = {
+    id: makeLogId('charity', state.currentYear, state.age, state.chronicle.length + 1),
+    year: state.currentYear,
+    age: state.age,
+    type: 'life',
+    title: `Galactic Philanthropy Donation`,
+    body: `Donated ${amount.toLocaleString()} credits to Outer Rim refugee relief (+${repBoost} Faction Rep, +10 Morale).`,
+  };
+  return {
+    success: true,
+    message: `Donated ${amount.toLocaleString()} cr! (+${repBoost} Rep, +10 Morale)`,
+    state: {
+      ...state,
+      credits: state.credits - amount,
+      factionRep: nextRep,
+      forceAlignment: state.forceSensitive ? clamp(state.forceAlignment + 8, -100, 100) : state.forceAlignment,
+      stats: { ...state.stats, morale: clamp(state.stats.morale + 10, 0, 100), charisma: clamp(state.stats.charisma + 4, 0, 100) },
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    },
+  };
+}
+
+export function evaluateLifeRibbons(
+  state: CharacterState,
+  catalog: GameCatalog
+): { unlockedRibbonIds: string[]; newlyUnlocked: Array<{ id: string; name: string; description: string }> } {
+  const existing = new Set(state.unlockedRibbonIds ?? []);
+  const ribbons = catalog.life.ribbons ?? [];
+  const tier = getCharacterCareerTier(state, catalog);
+  const childrenCount = state.relationships.filter((r) => isChildRelationship(r)).length;
+  const totalHoldings = (state.ownedAssetIds?.length ?? 0) + (state.ownedEndgameProjectIds?.length ?? 0);
+  const marketCount = Object.values(state.portfolio ?? {}).filter((h) => h.shares > 0).length;
+
+  const checks: Record<string, boolean> = {
+    rib_tycoon: state.peakCredits >= 250000,
+    rib_mogul: totalHoldings >= 5,
+    rib_grand_master: state.forceSensitive && state.forceLevel >= 80 && state.forceAlignment >= 50,
+    rib_dark_lord: state.forceSensitive && state.forceLevel >= 80 && state.forceAlignment <= -50,
+    rib_kingpin: (state.crimeNotoriety ?? 0) >= 80 || state.criminalRecord >= 8,
+    rib_prison_legend: state.prison !== null || (state.crimeNotoriety ?? 0) >= 35,
+    rib_war_hero: state.stats.combat >= 90 && tier >= 4,
+    rib_supreme_politician: state.stats.charisma >= 90 && tier >= 4,
+    rib_scholar: (state.completedEducationIds?.length ?? 0) >= 2 || state.stats.intellect >= 95,
+    rib_centenarian: state.age >= 100,
+    rib_dynasty: childrenCount >= 3 || (state.generation ?? 1) >= 2,
+    rib_fleet_admiral: (state.ownedStarshipIds?.length ?? 0) >= 4,
+    rib_pet_whisperer: (state.ownedPets?.length ?? 0) >= 3,
+    rib_philanthropist: Boolean(state.memoirsPublished) || (state.ownedEndgameProjectIds ?? []).includes('end_bacta_conglomerate'),
+    rib_endgame_builder: (state.ownedEndgameProjectIds?.length ?? 0) >= 2,
+    rib_force_ascendant: (state.learnedForcePowerIds?.length ?? 0) >= 6,
+    rib_retired_legend: Boolean(state.retirement),
+    rib_market_shark: marketCount >= 3,
+    rib_milestone_hunter: (state.unlockedMilestoneIds?.length ?? 0) >= 2,
+    rib_survivor: (state.triggeredTransitions?.length ?? 0) >= 1,
+  };
+
+  const newlyUnlocked: Array<{ id: string; name: string; description: string }> = [];
+  for (const r of ribbons) {
+    if (!existing.has(r.id) && checks[r.id]) {
+      existing.add(r.id);
+      newlyUnlocked.push({ id: r.id, name: r.name, description: r.description });
+    }
+  }
+  return { unlockedRibbonIds: Array.from(existing), newlyUnlocked };
+}
+
+export function getLegacyScore(state: CharacterState, catalog: GameCatalog): number {
+  let score = 0;
+  score += Math.floor(state.peakCredits / 2500);
+  score += (state.unlockedRibbonIds?.length ?? 0) * 120;
+  score += (state.unlockedMilestoneIds?.length ?? 0) * 150;
+  score += (state.completedEducationIds?.length ?? 0) * 80;
+  score += (state.ownedStarshipIds?.length ?? 0) * 60;
+  score += (state.ownedAssetIds?.length ?? 0) * 40;
+  score += (state.generation ?? 1) * 100;
+  for (const pid of state.ownedEndgameProjectIds ?? []) {
+    const p = (catalog.life.endgameProjects ?? []).find((x) => x.id === pid);
+    if (p) score += p.legacyPoints;
+  }
+  return score;
+}

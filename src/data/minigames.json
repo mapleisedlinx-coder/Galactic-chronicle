@@ -7,10 +7,15 @@
       "minAge": 16,
       "cost": 150,
       "requiresForceSensitive": false,
-      "description": "Play three rounds of Corellian Spike against a cantina dealer—get your hand total closest to zero without busting!",
-      "rewardCredits": 520,
-      "rewardStats": { "charisma": 5, "morale": 8 },
-      "failStats": { "morale": -3 }
+      "description": "Play three rounds of Corellian Spike on a glowing holo-table—get closest to zero without busting!",
+      "rewardCredits": 560,
+      "rewardStats": {
+        "charisma": 5,
+        "morale": 8
+      },
+      "failStats": {
+        "morale": -3
+      }
     },
     {
       "id": "fun_swoop_run",
@@ -19,10 +24,17 @@
       "minAge": 8,
       "cost": 0,
       "requiresForceSensitive": false,
-      "description": "Weave a stripped-down swoop bike through 5 canyon hazard gates using quick left/center/right lane taps.",
-      "rewardCredits": 240,
-      "rewardStats": { "combat": 5, "morale": 9, "health": 2 },
-      "failStats": { "health": -5, "morale": -2 }
+      "description": "Pilot a stripped-down swoop through an animated 3-lane asteroid & canyon hazard trench.",
+      "rewardCredits": 280,
+      "rewardStats": {
+        "combat": 5,
+        "morale": 9,
+        "health": 2
+      },
+      "failStats": {
+        "health": -5,
+        "morale": -2
+      }
     },
     {
       "id": "fun_dejarik",
@@ -31,10 +43,16 @@
       "minAge": 6,
       "cost": 0,
       "requiresForceSensitive": false,
-      "description": "Outsmart a holographic board opponent across 3 tactical counter-moves (Savrip, Strider, Molator).",
-      "rewardCredits": 160,
-      "rewardStats": { "intellect": 6, "morale": 7 },
-      "failStats": { "intellect": 2, "morale": -2 }
+      "description": "Outsmart a holographic Dejarik board opponent across 3 animated tactical counter-moves.",
+      "rewardCredits": 200,
+      "rewardStats": {
+        "intellect": 6,
+        "morale": 7
+      },
+      "failStats": {
+        "intellect": 2,
+        "morale": -2
+      }
     },
     {
       "id": "fun_kyber_focus",
@@ -43,10 +61,126 @@
       "minAge": 5,
       "cost": 0,
       "requiresForceSensitive": true,
-      "description": "Harmonize three oscillating kyber resonance dials into the tranquil Force zone to deepen your attunement.",
+      "description": "Harmonize three oscillating kyber resonance rings inside an animated Force core.",
       "rewardCredits": 0,
-      "rewardStats": { "forceLevel": 9, "forceAlignment": 6, "morale": 8 },
-      "failStats": { "forceLevel": 2, "morale": -2 }
+      "rewardStats": {
+        "forceLevel": 9,
+        "forceAlignment": 6,
+        "morale": 8
+      },
+      "failStats": {
+        "forceLevel": 2,
+        "morale": -2
+      }
+    },
+    {
+      "id": "fun_podrace_circuit",
+      "type": "podrace_boost",
+      "name": "Boonta Eve Podrace Circuit",
+      "minAge": 10,
+      "cost": 200,
+      "requiresForceSensitive": false,
+      "description": "Blast twin turbines through Beggar's Canyon, manage engine heat, and hit speed boost gates!",
+      "rewardCredits": 880,
+      "rewardStats": {
+        "combat": 6,
+        "morale": 10
+      },
+      "failStats": {
+        "health": -6,
+        "morale": -3
+      }
+    },
+    {
+      "id": "fun_quickdraw_duel",
+      "type": "cantina_pazaak",
+      "name": "Outer Rim Quickdraw Standoff",
+      "minAge": 14,
+      "cost": 100,
+      "requiresForceSensitive": false,
+      "description": "Hold your nerve in a tense cantina blaster standoff and fire the instant the signal flashes!",
+      "rewardCredits": 480,
+      "rewardStats": {
+        "combat": 7,
+        "charisma": 4,
+        "morale": 6
+      },
+      "failStats": {
+        "health": -4,
+        "morale": -3
+      }
+    },
+    {
+      "id": "fun_holo_vault",
+      "type": "holo_decrypt",
+      "name": "Aurebesh Cipher Lock Challenge",
+      "minAge": 10,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Rotate concentric holocron rings into golden alignment to crack an ancient puzzle vault.",
+      "rewardCredits": 350,
+      "rewardStats": {
+        "intellect": 8,
+        "morale": 6
+      },
+      "failStats": {
+        "intellect": 2,
+        "morale": -1
+      }
+    },
+    {
+      "id": "fun_cargo_tetris",
+      "type": "cargo_smuggle",
+      "name": "Starport Freighter Loadmaster",
+      "minAge": 12,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Pack glowing freight crates efficiently into a YT-series cargo bay before launch clearance.",
+      "rewardCredits": 420,
+      "rewardStats": {
+        "intellect": 6,
+        "morale": 5
+      },
+      "failStats": {
+        "morale": -2
+      }
+    },
+    {
+      "id": "fun_force_levitate",
+      "type": "force_telekinesis",
+      "name": "Dagobah Telekinesis Balance",
+      "minAge": 6,
+      "cost": 0,
+      "requiresForceSensitive": true,
+      "description": "Keep a levitating kyber monolith suspended inside the luminous Force focus ring.",
+      "rewardCredits": 0,
+      "rewardStats": {
+        "forceLevel": 10,
+        "morale": 8,
+        "health": 3
+      },
+      "failStats": {
+        "forceLevel": 3,
+        "morale": -1
+      }
+    },
+    {
+      "id": "fun_medbay_sim",
+      "type": "bacta_surgery",
+      "name": "2-1B Holo-Vitals Rescue Sim",
+      "minAge": 12,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Stabilize pulsing trauma nodes on a live holographic ECG vitals monitor.",
+      "rewardCredits": 340,
+      "rewardStats": {
+        "intellect": 7,
+        "health": 4,
+        "morale": 5
+      },
+      "failStats": {
+        "morale": -2
+      }
     }
   ],
   "jobArchetypes": {
@@ -55,8 +189,15 @@
         "suffix": "duel",
         "type": "lightsaber_duel",
         "titleTemplate": "{title} — Lightsaber Form Sparring",
-        "subtitle": "Read your opponent's stance telegraph and counter with Soresu, Makashi, or Djem So.",
+        "subtitle": "Read your opponent's blade stance and counter with Soresu, Makashi, or Djem So.",
         "primaryStat": "combat"
+      },
+      {
+        "suffix": "telekinesis",
+        "type": "force_telekinesis",
+        "titleTemplate": "{title} — Telekinetic Focus Trial",
+        "subtitle": "Hold a levitating kyber relic centered inside the shifting Force aura ring.",
+        "primaryStat": "forceLevel"
       },
       {
         "suffix": "attune",
@@ -64,6 +205,13 @@
         "titleTemplate": "{title} — Kyber & Force Attunement",
         "subtitle": "Align three oscillating Force frequencies to unlock deeper clarity and standing.",
         "primaryStat": "forceLevel"
+      },
+      {
+        "suffix": "holocron",
+        "type": "holo_decrypt",
+        "titleTemplate": "{title} — Holocron Gatekeeper Unlock",
+        "subtitle": "Rotate concentric crystalline rings to unlock sealed Force temple lore.",
+        "primaryStat": "intellect"
       },
       {
         "suffix": "council",
@@ -78,14 +226,21 @@
         "suffix": "target",
         "type": "starfighter_lock",
         "titleTemplate": "{title} — Tactical Targeting Lock",
-        "subtitle": "Track and lock onto hostile contacts across your HUD scanner before the timer drains.",
+        "subtitle": "Track and lock onto hostile contacts across your animated HUD scanner.",
         "primaryStat": "combat"
       },
       {
         "suffix": "clash",
         "type": "lightsaber_duel",
         "titleTemplate": "{title} — Close-Quarters Combat Drill",
-        "subtitle": "Counter incoming blaster rushes, flanking feints, and heavy armor charges in 3 rounds.",
+        "subtitle": "Counter incoming blaster rushes, flanking feints, and heavy armor charges.",
+        "primaryStat": "combat"
+      },
+      {
+        "suffix": "quickdraw",
+        "type": "cantina_pazaak",
+        "titleTemplate": "{title} — Live-Fire Reflex Standoff",
+        "subtitle": "Hold discipline until the hostile muzzle flash, then fire in milliseconds.",
         "primaryStat": "combat"
       },
       {
@@ -94,6 +249,13 @@
         "titleTemplate": "{title} — Tactical Comms & Security Breach",
         "subtitle": "Decode a four-node encrypted command relay to secure operational superiority.",
         "primaryStat": "intellect"
+      },
+      {
+        "suffix": "triage",
+        "type": "bacta_surgery",
+        "titleTemplate": "{title} — Battlefield Med-Evac Triage",
+        "subtitle": "Stabilize squad vitals under fire on a holographic battlefield ECG monitor.",
+        "primaryStat": "intellect"
       }
     ],
     "pilot_navy": [
@@ -101,21 +263,35 @@
         "suffix": "dogfight",
         "type": "starfighter_lock",
         "titleTemplate": "{title} — Starfighter Intercept Lock",
-        "subtitle": "Acquire targeting locks on incoming enemy fighters during an orbital skirmish.",
+        "subtitle": "Acquire targeting locks on weaving enemy fighters in your cockpit HUD.",
         "primaryStat": "combat"
       },
       {
         "suffix": "evasion",
         "type": "smuggler_run",
         "titleTemplate": "{title} — Asteroid & Blockade Maneuver",
-        "subtitle": "Steer through 5 lanes of flak bursts and debris without scorching your hull.",
+        "subtitle": "Steer through an animated starfield trench of flak bursts and asteroids.",
+        "primaryStat": "combat"
+      },
+      {
+        "suffix": "canyon_boost",
+        "type": "podrace_boost",
+        "titleTemplate": "{title} — Sub-Light Trench Run",
+        "subtitle": "Push engines to redline through a canyon run without overheating your turbines.",
         "primaryStat": "combat"
       },
       {
         "suffix": "reactor",
         "type": "hyperdrive_calib",
         "titleTemplate": "{title} — Deflector & Hyperdrive Trim",
-        "subtitle": "Balance shield harmonics and ion-drive output under combat load.",
+        "subtitle": "Balance shield harmonics and ion-drive output under heavy combat load.",
+        "primaryStat": "intellect"
+      },
+      {
+        "suffix": "bay_load",
+        "type": "cargo_smuggle",
+        "titleTemplate": "{title} — Hangar Ordnance Loading",
+        "subtitle": "Stow proton torpedoes and fuel cells into the launch bay grid before scramble.",
         "primaryStat": "intellect"
       }
     ],
@@ -124,7 +300,7 @@
         "suffix": "debate",
         "type": "diplomacy_senate",
         "titleTemplate": "{title} — High-Stakes Council Briefing",
-        "subtitle": "Outmaneuver rival delegates and spies across 3 high-stakes negotiation exchanges.",
+        "subtitle": "Outmaneuver rival delegates and spies across 3 negotiation exchanges.",
         "primaryStat": "charisma"
       },
       {
@@ -135,11 +311,25 @@
         "primaryStat": "intellect"
       },
       {
+        "suffix": "vault_ring",
+        "type": "holo_decrypt",
+        "titleTemplate": "{title} — Classified Dossier Unlock",
+        "subtitle": "Align rotating Aurebesh encryption dials to extract sensitive sector intel.",
+        "primaryStat": "intellect"
+      },
+      {
         "suffix": "sabacc_gala",
         "type": "sabacc",
         "titleTemplate": "{title} — Backroom Informant Sabacc",
-        "subtitle": "Read tells at a private high-society table to extract intelligence and side credits.",
+        "subtitle": "Read tells at a private high-society table to extract intelligence and credits.",
         "primaryStat": "charisma"
+      },
+      {
+        "suffix": "ambush_draw",
+        "type": "cantina_pazaak",
+        "titleTemplate": "{title} — Covert Safehouse Extraction",
+        "subtitle": "Out-draw a rival operative in a silent corridor standoff.",
+        "primaryStat": "combat"
       }
     ],
     "underworld_bounty": [
@@ -147,14 +337,28 @@
         "suffix": "blockade",
         "type": "smuggler_run",
         "titleTemplate": "{title} — Patrol Evasion Run",
-        "subtitle": "Slip cargo or track a target across 5 sensor-swept lanes without tripping an alarm.",
+        "subtitle": "Slip illicit cargo across animated sensor-swept lanes without tripping an alarm.",
         "primaryStat": "combat"
       },
       {
         "suffix": "lock",
         "type": "starfighter_lock",
         "titleTemplate": "{title} — Bounty Tracking Fob Takedown",
-        "subtitle": "Lock your scope onto fleeing targets in a fast-paced alley pursuit.",
+        "subtitle": "Lock your scope onto fleeing targets in a fast-paced orbital pursuit.",
+        "primaryStat": "combat"
+      },
+      {
+        "suffix": "stash",
+        "type": "cargo_smuggle",
+        "titleTemplate": "{title} — Smuggler's Hold Contraband Pack",
+        "subtitle": "Fit spice canisters and blasters inside hidden hull compartments before inspection.",
+        "primaryStat": "intellect"
+      },
+      {
+        "suffix": "standoff",
+        "type": "cantina_pazaak",
+        "titleTemplate": "{title} — Cantina Bounty Quickdraw",
+        "subtitle": "Beat a notorious syndicate gunman to the draw under neon cantina lights.",
         "primaryStat": "combat"
       },
       {
@@ -181,11 +385,99 @@
         "primaryStat": "intellect"
       },
       {
+        "suffix": "cargo",
+        "type": "cargo_smuggle",
+        "titleTemplate": "{title} — Starport Cargo Manifest Tetris",
+        "subtitle": "Optimize freight container placement inside a departing bulk cruiser.",
+        "primaryStat": "intellect"
+      },
+      {
+        "suffix": "cipher_diag",
+        "type": "holo_decrypt",
+        "titleTemplate": "{title} — Servo Core Alignment",
+        "subtitle": "Rotate concentric fusion-coupling rings into exact magnetic sync.",
+        "primaryStat": "intellect"
+      },
+      {
         "suffix": "trade",
         "type": "diplomacy_senate",
         "titleTemplate": "{title} — Guild Contract Negotiation",
         "subtitle": "Haggle tariffs, spare-parts margins, and freighter charters across 3 rounds.",
         "primaryStat": "charisma"
+      }
+    ],
+    "medical_science": [
+      {
+        "suffix": "surgery",
+        "type": "bacta_surgery",
+        "titleTemplate": "{title} — Emergency Bacta & Cyber Surgery",
+        "subtitle": "Stabilize critical holographic vitals nodes on a live ECG trauma readout.",
+        "primaryStat": "intellect"
+      },
+      {
+        "suffix": "synth",
+        "type": "hyperdrive_calib",
+        "titleTemplate": "{title} — Bacta Compound Synthesis",
+        "subtitle": "Balance volatile bio-stabilizer frequencies to brew pure medical-grade bacta.",
+        "primaryStat": "intellect"
+      },
+      {
+        "suffix": "genome",
+        "type": "holo_decrypt",
+        "titleTemplate": "{title} — Xeno-Genome Sequencing",
+        "subtitle": "Align rotating genetic helix rings to cure a frontier sector plague.",
+        "primaryStat": "intellect"
+      },
+      {
+        "suffix": "lab_net",
+        "type": "slicer_override",
+        "titleTemplate": "{title} — Med-Droid Neural Calibration",
+        "subtitle": "Reprogram a glitching 2-1B surgical matrix before rounds begin.",
+        "primaryStat": "intellect"
+      },
+      {
+        "suffix": "grant",
+        "type": "diplomacy_senate",
+        "titleTemplate": "{title} — Research Grant & Ethics Review",
+        "subtitle": "Convince the Galactic Medical Board to fund your breakthrough clinic.",
+        "primaryStat": "charisma"
+      }
+    ],
+    "artisan_merchant": [
+      {
+        "suffix": "freight_pack",
+        "type": "cargo_smuggle",
+        "titleTemplate": "{title} — Trade Convoy Cargo Packing",
+        "subtitle": "Maximize profit margins by packing high-value crates into your hold.",
+        "primaryStat": "intellect"
+      },
+      {
+        "suffix": "auction",
+        "type": "diplomacy_senate",
+        "titleTemplate": "{title} — High-Society Trade Auction",
+        "subtitle": "Outbid rival guilds and secure exclusive Corellian trade rights.",
+        "primaryStat": "charisma"
+      },
+      {
+        "suffix": "sabacc_deal",
+        "type": "sabacc",
+        "titleTemplate": "{title} — Merchant Guild Sabacc Wager",
+        "subtitle": "Win shipping concessions at the spaceport traders' lounge.",
+        "primaryStat": "charisma"
+      },
+      {
+        "suffix": "vault_audit",
+        "type": "holo_decrypt",
+        "titleTemplate": "{title} — Ledger & Vault Cipher Audit",
+        "subtitle": "Unlock encrypted trade manifests and spot forged guild invoices.",
+        "primaryStat": "intellect"
+      },
+      {
+        "suffix": "pod_sponsor",
+        "type": "podrace_boost",
+        "titleTemplate": "{title} — Sponsored Swoop Exhibition Run",
+        "subtitle": "Pilot your guild's custom speeder to win lucrative advertising contracts.",
+        "primaryStat": "combat"
       }
     ]
   }

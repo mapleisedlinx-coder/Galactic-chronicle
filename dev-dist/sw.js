@@ -67,8 +67,11 @@ if (!self.define) {
     });
   };
 }
-define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
+define(['./workbox-bcb628bb'], (function (workbox) { 'use strict';
 
+  workbox.setCacheNameDetails({
+    prefix: "galactic-chronicle-v2-expanded"
+  });
   self.skipWaiting();
   workbox.clientsClaim();
   /**
@@ -81,7 +84,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": "3ca0b8505b4bec776b69afdba2768812"
   }, {
     "url": "index.html",
-    "revision": "0.9eo0fbauv4"
+    "revision": "0.qme01e1m3g8"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html"), {

@@ -208,7 +208,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 Chart a Life Across a Divided Galaxy
               </h1>
               <p className="max-w-lg text-sm sm:text-base leading-relaxed text-[#B2C0D0]">
-                Choose your era, rise through faction ranks, navigate Force alignments, defect when loyalties fracture, and live year by year through galactic history.
+                Expanded Edition v2.0 — Choose your era, earn academy degrees, trade on the Galactic Exchange, adopt pets, play 13 graphic minigames, pull 18 underworld heists, and build an endgame dynasty.
               </p>
             </div>
 
@@ -550,7 +550,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-[#7B8BA0]">
           <span>Auto-saved locally on your device · Works offline</span>
           <span className="font-mono-tabular">
-            {catalog.eras.length} Eras · {catalog.factions.length} Factions · {TOTAL_PLAYABLE_JOBS} Careers ({ERA_JOB_COUNTS[selectedEra.id] ?? 0} in Era) · {TOTAL_PLAYABLE_EVENTS} Events ({ERA_EVENT_COUNTS[selectedEra.id] ?? 0} in Era) · 6 Era Crises
+            Expanded Edition v2.0 · {catalog.eras.length} Eras · {TOTAL_PLAYABLE_JOBS} Careers · {TOTAL_PLAYABLE_EVENTS} Events · 13 Graphic Minigames · {catalog.crimes.length} Crimes · {catalog.life.assets.length} Shop Assets · {(catalog.life.endgameProjects ?? []).length} Endgame Projects · {(catalog.life.ribbons ?? []).length} Ribbons
           </span>
         </div>
       </main>

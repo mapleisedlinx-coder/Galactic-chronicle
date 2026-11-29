@@ -9,6 +9,7 @@ import {
   formatStatCheckLabel,
   getFactionById,
   getForceAlignmentLabel,
+  getLegacyScore,
   getPlayableChildren,
 } from '../engine/engine';
 import { PWAInstallButton } from './PWAInstall';
@@ -205,6 +206,8 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   const children = getPlayableChildren(state);
   const inheritance = calculateChildInheritance(state, true);
   const generation = state.generation ?? 1;
+  const legacyScore = getLegacyScore(state, catalog);
+  const ribbonsEarned = (state.unlockedRibbonIds ?? []).length;
 
   return (
     <div
@@ -265,6 +268,12 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           <div>
             Family &amp; Companions Remembered:{' '}
             <span className="text-[#E6EDF5] font-medium">{state.relationships.length}</span>
+          </div>
+          <div>
+            Galactic Legacy Score:{' '}
+            <span className="font-mono-tabular text-[#E0A43E] font-semibold">
+              {legacyScore.toLocaleString()} pts · {ribbonsEarned}/{(catalog.life.ribbons ?? []).length} Ribbons
+            </span>
           </div>
         </div>
 

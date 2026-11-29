@@ -402,5 +402,157 @@
       "medical_bay"
     ],
     "description": "Glacial subterranean stronghold deep inside the uncharted Unknown Regions—bastion of Chiss Ascendancy tactics and secret navies."
+  },
+  {
+    "id": "kamino",
+    "name": "Kamino",
+    "region": "Wild Space",
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "old_republic": "galactic_republic",
+      "mandalorian_wars": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "first_order",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 1800,
+    "crime_rate": 24,
+    "force_nexus": false,
+    "available_services": [
+      "medical_bay",
+      "shipyard"
+    ],
+    "description": "Storm-lashed ocean world of sterile white stilt-cities, home to the galaxy's finest cloning and biotech labs."
+  },
+  {
+    "id": "mustafar",
+    "name": "Mustafar",
+    "region": "Outer Rim",
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "old_republic": "galactic_republic",
+      "mandalorian_wars": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "clone_wars": "cis_separatists",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "first_order",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 1300,
+    "crime_rate": 64,
+    "force_nexus": true,
+    "available_services": [
+      "black_market",
+      "shipyard"
+    ],
+    "description": "Volcanic lava world steeped in Dark Side resonance, dotted with obsidian castles and ore-collection towers."
+  },
+  {
+    "id": "dathomir",
+    "name": "Dathomir",
+    "region": "Outer Rim",
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "old_republic": "galactic_republic",
+      "mandalorian_wars": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "clone_wars": "independent_civilian",
+      "reign_of_empire": "independent_civilian",
+      "age_of_rebellion": "independent_civilian",
+      "new_republic": "independent_civilian",
+      "rise_of_first_order": "first_order",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 900,
+    "crime_rate": 72,
+    "force_nexus": true,
+    "available_services": [
+      "black_market",
+      "jedi_temple"
+    ],
+    "description": "Blood-red mist-shrouded world of Nightsister magick, Zabrak warriors, and untamed rancors."
+  },
+  {
+    "id": "canto_bight",
+    "name": "Cantonica (Canto Bight)",
+    "region": "Outer Rim",
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "old_republic": "galactic_republic",
+      "mandalorian_wars": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "independent_civilian",
+      "rise_of_first_order": "independent_civilian",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 3200,
+    "crime_rate": 62,
+    "force_nexus": false,
+    "available_services": [
+      "cantina",
+      "black_market",
+      "senate_hall",
+      "medical_bay"
+    ],
+    "description": "Glittering desert-sea resort city where arms dealers and billionaires wager fortunes at the tables."
+  },
+  {
+    "id": "dagobah",
+    "name": "Dagobah",
+    "region": "Outer Rim",
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "old_republic": "galactic_republic",
+      "mandalorian_wars": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "clone_wars": "independent_civilian",
+      "reign_of_empire": "independent_civilian",
+      "age_of_rebellion": "independent_civilian",
+      "new_republic": "independent_civilian",
+      "rise_of_first_order": "first_order",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 400,
+    "crime_rate": 10,
+    "force_nexus": true,
+    "available_services": [
+      "jedi_temple"
+    ],
+    "description": "Uncharted swamp planet teeming with Living Force energy and whispering dark caves."
+  },
+  {
+    "id": "exegol",
+    "name": "Exegol",
+    "region": "Unknown Regions",
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "old_republic": "galactic_republic",
+      "mandalorian_wars": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "first_order",
+      "new_jedi_order": "independent_civilian"
+    },
+    "cost_of_living": 1400,
+    "crime_rate": 85,
+    "force_nexus": true,
+    "available_services": [
+      "shipyard",
+      "jedi_temple",
+      "black_market"
+    ],
+    "description": "Lightning-wracked hidden citadel world deep inside the Unknown Regions, reachable only by elite hyperdrives."
   }
 ]

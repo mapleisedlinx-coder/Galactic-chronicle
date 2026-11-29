@@ -28,7 +28,9 @@ import {
   buyMarketAsset,
   donateGalacticCharity,
   enrollEducation,
+  evaluateLifeRibbons,
   fundEndgameProject,
+  getCharacterCareerTier,
   getCrimeRankLabel,
   getEducationSalaryMultiplier,
   getLegacyScore,
@@ -81,8 +83,13 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
   const crimeRank = getCrimeRankLabel(notoriety);
   const eduMult = getEducationSalaryMultiplier(state, catalog);
 
+  const playerTier = getCharacterCareerTier(state, catalog);
+
   const runAction = (res: { state: CharacterState; success: boolean; message: string }, winTone: 'tap' | 'promote' = 'tap') => {
-    onCommit(res.state, res.message, res.success ? winTone : 'alert');
+    const synced = res.success
+      ? { ...res.state, unlockedRibbonIds: evaluateLifeRibbons(res.state, catalog).unlockedRibbonIds }
+      : res.state;
+    onCommit(synced, res.message, res.success ? winTone : 'alert');
   };
 
   const tabs: Array<{ id: ExpansionTab; label: string; icon: React.ReactNode }> = [
@@ -606,7 +613,17 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 {(catalog.life.endgameProjects ?? []).map((proj) => {
                   const owned = (state.ownedEndgameProjectIds ?? []).includes(proj.id);
-                  const disabled = owned || state.credits < proj.cost || Boolean(state.prison) || !state.alive;
+                  const tierLocked = playerTier < proj.minRankTier;
+                  const forceLocked = Boolean(proj.requiresForceSensitive && !state.forceSensitive);
+                  const creditsLocked = state.credits < proj.cost;
+                  const disabled = owned || tierLocked || forceLocked || creditsLocked || Boolean(state.prison) || !state.alive;
+                  const lockLabel = owned
+                    ? 'Constructed'
+                    : forceLocked
+                      ? 'Requires Force Sensitivity'
+                      : tierLocked
+                        ? `Requires Tier ${proj.minRankTier}+ (Current: ${playerTier})`
+                        : `Fund Project (${proj.cost.toLocaleString()} cr)`;
                   return (
                     <div key={proj.id} className="rounded-xl border border-[#2C3A4F] bg-[#0D131B] p-3.5 flex flex-col justify-between gap-2.5">
                       <div>
@@ -629,11 +646,11 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                           owned
                             ? 'bg-[#122B22] text-[#4EBA87] border border-[#275442]'
                             : disabled
-                              ? 'bg-[#151D27] text-[#5B6B7F]'
+                              ? 'bg-[#151D27] text-[#5B6B7F] cursor-not-allowed'
                               : 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
                         }`}
                       >
-                        {owned ? 'Constructed' : `Fund Project (${proj.cost.toLocaleString()} cr)`}
+                        {lockLabel}
                       </button>
                     </div>
                   );

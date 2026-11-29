@@ -1597,5 +1597,273 @@
         "extra_reputation": {}
       }
     ]
+  },
+  {
+    "id": "ms_underworld_syndicate_crown",
+    "path": "civilian",
+    "title": "Underworld Syndicate Boss Coronation",
+    "min_rank_tier": 4,
+    "trigger_job_ids": [],
+    "eras": [
+      "dawn_of_jedi",
+      "old_republic",
+      "mandalorian_wars",
+      "high_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order"
+    ],
+    "required_faction_ids": [
+      "hutt_cartel",
+      "crimson_dawn",
+      "pyke_syndicate",
+      "bounty_hunters_guild"
+    ],
+    "event_headline": "The Shadow Council Names You Syndicate Lord",
+    "narrative": "Across darkened cantinas from Nar Shaddaa to Kessel, rival fixers bend the knee and deliver your engraved Aurodium Signet Ring along with a cut of regional smuggling tolls.",
+    "reward": {
+      "reward_type": "estate_charter",
+      "item_id": "syndicate_signet_charter",
+      "item_name": "Shadow Syndicate Signet & Spice-Lane Cut",
+      "item_description": "Grants automatic underworld tribute across Outer Rim trade routes.",
+      "grant_starship_id": null,
+      "credits_bonus": 22000,
+      "annual_stipend": 7500,
+      "stat_bonuses": {
+        "charisma": 8,
+        "combat": 6,
+        "morale": 10
+      },
+      "reputation_bonuses": {
+        "hutt_cartel": 15,
+        "crimson_dawn": 15
+      },
+      "passive_bonus": {
+        "type": "diplomacy_check",
+        "value": 10,
+        "summary": "+10 Charisma on underworld checks; +7,500 cr/yr tribute"
+      }
+    },
+    "choices": [
+      {
+        "id": "syn_rule_fear",
+        "label": "Rule with Iron Discipline",
+        "outcome_text": "Your enforcers lock down every docking bay in the sector.",
+        "extra_credits": 5000,
+        "extra_stats": {
+          "combat": 5
+        },
+        "extra_reputation": {}
+      },
+      {
+        "id": "syn_rule_gold",
+        "label": "Share Profits with Loyal Captains",
+        "outcome_text": "Loyalty surges across your smuggling fleet.",
+        "extra_credits": 0,
+        "extra_stats": {
+          "charisma": 6,
+          "morale": 6
+        },
+        "extra_reputation": {}
+      }
+    ]
+  },
+  {
+    "id": "ms_force_custom_holocron",
+    "path": "force",
+    "title": "Forging Your Personal Holocron",
+    "min_rank_tier": 3,
+    "trigger_job_ids": [],
+    "eras": [
+      "dawn_of_jedi",
+      "old_republic",
+      "mandalorian_wars",
+      "high_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order"
+    ],
+    "required_faction_ids": null,
+    "event_headline": "A New Holocron Awakens in Your Image",
+    "narrative": "After years of mastery, you align a matrix of pure kyber filaments and imprint your living wisdom into an eternal holocron gatekeeper.",
+    "reward": {
+      "reward_type": "relic",
+      "item_id": "relic_personal_holocron",
+      "item_name": "Personal Kyber Holocron Matrix",
+      "item_description": "Resonates with your Force signature, amplifying meditation and legacy.",
+      "grant_starship_id": null,
+      "credits_bonus": 8000,
+      "annual_stipend": 2800,
+      "stat_bonuses": {
+        "forceLevel": 10,
+        "intellect": 8,
+        "morale": 10
+      },
+      "reputation_bonuses": {},
+      "passive_bonus": {
+        "type": "all_checks",
+        "value": 8,
+        "summary": "+8 to all checks; +2,800 cr/yr archive grant"
+      }
+    },
+    "choices": [
+      {
+        "id": "holo_open",
+        "label": "Open the Archive to All Seekers",
+        "outcome_text": "Scholars across the galaxy praise your generosity.",
+        "extra_credits": 0,
+        "extra_stats": {
+          "charisma": 5,
+          "forceAlignment": 10
+        },
+        "extra_reputation": {}
+      },
+      {
+        "id": "holo_seal",
+        "label": "Seal It for Your Bloodline Alone",
+        "outcome_text": "Only the worthy—and your heirs—will ever unlock its secrets.",
+        "extra_credits": 2500,
+        "extra_stats": {
+          "forceLevel": 6
+        },
+        "extra_reputation": {}
+      }
+    ]
+  },
+  {
+    "id": "ms_pol_galactic_accord",
+    "path": "political",
+    "title": "Architect of the Sector Trade Accord",
+    "min_rank_tier": 3,
+    "trigger_job_ids": [],
+    "eras": [
+      "dawn_of_jedi",
+      "old_republic",
+      "mandalorian_wars",
+      "high_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order"
+    ],
+    "required_faction_ids": null,
+    "event_headline": "Historic Multi-Sector Treaty Signed in Your Name",
+    "narrative": "Following months of marathon Senate sessions, forty planetary delegations ratify your landmark trade and security charter, cementing your name in galactic civics.",
+    "reward": {
+      "reward_type": "estate_charter",
+      "item_id": "charter_sector_accord",
+      "item_name": "Diplomatic Immunity Medallion & Honorarium",
+      "item_description": "Grants Core Worlds diplomatic privilege and lifelong advisory stipends.",
+      "grant_starship_id": null,
+      "credits_bonus": 18000,
+      "annual_stipend": 5400,
+      "stat_bonuses": {
+        "charisma": 10,
+        "intellect": 6,
+        "morale": 10
+      },
+      "reputation_bonuses": {},
+      "passive_bonus": {
+        "type": "diplomacy_check",
+        "value": 12,
+        "summary": "+12 Diplomacy checks; +5,400 cr/yr stipend"
+      }
+    },
+    "choices": [
+      {
+        "id": "acc_public",
+        "label": "Dedicate the Treaty to Frontier Worlds",
+        "outcome_text": "Outer Rim worlds hail you as a rare champion in the Core.",
+        "extra_credits": 0,
+        "extra_stats": {
+          "morale": 8,
+          "charisma": 4
+        },
+        "extra_reputation": {}
+      },
+      {
+        "id": "acc_guild",
+        "label": "Secure Consulting Seat on Trade Guilds",
+        "outcome_text": "Corporate boards shower your foundation with retainers.",
+        "extra_credits": 10000,
+        "extra_stats": {
+          "intellect": 4
+        },
+        "extra_reputation": {}
+      }
+    ]
+  },
+  {
+    "id": "ms_mil_medal_valor",
+    "path": "military",
+    "title": "Medal of Galactic Valor",
+    "min_rank_tier": 4,
+    "trigger_job_ids": [],
+    "eras": [
+      "dawn_of_jedi",
+      "old_republic",
+      "mandalorian_wars",
+      "high_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order"
+    ],
+    "required_faction_ids": null,
+    "event_headline": "Decorated for Bravery Under Orbital Fire",
+    "narrative": "After holding a shattered perimeter long enough for civilian transports to jump to hyperspace, High Command pins the Star of Valor to your dress uniform.",
+    "reward": {
+      "reward_type": "unique_gear",
+      "item_id": "gear_star_of_valor",
+      "item_name": "Aurodium Star of Valor & Custom Sidearm",
+      "item_description": "Commands instant respect from troopers and officers alike.",
+      "grant_starship_id": null,
+      "credits_bonus": 11000,
+      "annual_stipend": 3000,
+      "stat_bonuses": {
+        "combat": 8,
+        "charisma": 7,
+        "morale": 12
+      },
+      "reputation_bonuses": {},
+      "passive_bonus": {
+        "type": "combat_survival",
+        "value": 10,
+        "summary": "+10% combat survival; +3,000 cr/yr valor pension"
+      }
+    },
+    "choices": [
+      {
+        "id": "val_squad",
+        "label": "Honor Your Fallen Squadmates",
+        "outcome_text": "Your humility earns fierce devotion across the corps.",
+        "extra_credits": 0,
+        "extra_stats": {
+          "charisma": 6,
+          "morale": 8
+        },
+        "extra_reputation": {}
+      },
+      {
+        "id": "val_comm",
+        "label": "Request Frontier Command Upgrade",
+        "outcome_text": "Quartermasters issue top-grade tactical kit.",
+        "extra_credits": 4000,
+        "extra_stats": {
+          "combat": 5
+        },
+        "extra_reputation": {}
+      }
+    ]
   }
 ]
