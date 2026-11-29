@@ -4,12 +4,14 @@ import lifeJson from '../data/life.json';
 import crimesJson from '../data/crimes.json';
 import minigamesJson from '../data/minigames.json';
 import schemasJson from '../data/schemas.json';
+import loreJson from '../data/lore.json';
 import type {
   CrimeSidegig,
   EraData,
   FactionData,
   GameCatalog,
   LifeData,
+  LoreEntry,
   MinigameCatalogData,
   PrisonFacility,
 } from './types';
@@ -70,6 +72,7 @@ export const BASE_CATALOG: GameCatalog = {
   prisonsByEra: crimesJson.prisonsByEra as Record<string, PrisonFacility>,
   minigames: minigamesJson as MinigameCatalogData,
   life: lifeJson as LifeData,
+  lore: loreJson as LoreEntry[],
 };
 
 export const GAME_CATALOG: GameCatalog = BASE_CATALOG;

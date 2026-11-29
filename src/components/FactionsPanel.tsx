@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { BookOpen, ChevronDown, ChevronUp, Compass, History, Shield } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import {
   canDefectToFaction,
@@ -6,8 +7,11 @@ import {
   getActiveFactionsForEra,
   getEraById,
   getFactionById,
+  getLoreForEra,
+  getLoreForFaction,
   getReputationStanding,
 } from '../engine/engine';
+import { CollapsibleSection } from './CollapsibleSection';
 import { EraBackdropImage } from './DatapadEmblem';
 
 interface FactionsPanelProps {
@@ -25,55 +29,108 @@ const FORCE_POLICY_LABEL: Record<string, string> = {
 };
 
 export const FactionsPanel: React.FC<FactionsPanelProps> = ({ state, catalog, onDefect }) => {
+  const [openEraOverview, setOpenEraOverview] = useState(true);
+  const [openFactions, setOpenFactions] = useState(true);
+  const [openTimeline, setOpenTimeline] = useState(true);
+  const [expandedFactionLore, setExpandedFactionLore] = useState<Record<string, boolean>>({});
+
   const era = getEraById(catalog, state.eraId);
   const activeFactions = getActiveFactionsForEra(catalog, state.eraId);
   const currentFaction = activeFactions.find((f) => f.id === state.factionId);
+  const eraLore = era ? getLoreForEra(era.id, catalog) : [];
+
+  const allExpanded = openEraOverview && openFactions && openTimeline;
+  const setAll = (next: boolean) => {
+    setOpenEraOverview(next);
+    setOpenFactions(next);
+    setOpenTimeline(next);
+  };
 
   return (
-    <div className="space-y-6">
-      {/* Current Era Overview Banner */}
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <span className="font-mono-tabular text-xs text-[#94A3B8]">
+          {activeFactions.length} Active Factions · Allegiance: {currentFaction?.shortName ?? state.factionId}
+        </span>
+        <button
+          type="button"
+          onClick={() => setAll(!allExpanded)}
+          className="min-h-[36px] rounded-lg border border-[#253142] bg-[#111720] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white whitespace-nowrap"
+        >
+          {allExpanded ? 'Collapse All' : 'Expand All Categories'}
+        </button>
+      </div>
+
+      {/* 1. Current Era Overview & Lore Briefing */}
       {era && (
-        <section className="rounded-2xl border border-[#253142] bg-[#111720] overflow-hidden">
-          <div className="relative h-36 sm:h-44 w-full">
-            <EraBackdropImage
-              src={era.bannerImage}
-              alt={era.name}
-              title={era.name}
-              className="h-full w-full"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#111720] via-[#111720]/70 to-[#111720]/10" />
-            <div className="absolute bottom-3 left-4 right-4 sm:left-5 sm:right-5">
-              <div className="font-mono-tabular text-xs font-medium text-[#E0A43E]">
-                {formatGalacticYear(state.currentYear)} · {formatGalacticYear(era.startYear)} – {formatGalacticYear(era.endYear)} · {era.currencyName}
+        <CollapsibleSection
+          testId="factions-era-overview"
+          title={era.name}
+          subtitle={`${formatGalacticYear(era.startYear)} – ${formatGalacticYear(era.endYear)} · ${era.currencyName}`}
+          meta={formatGalacticYear(state.currentYear)}
+          icon={<Compass className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
+          open={openEraOverview}
+          onToggle={() => setOpenEraOverview((v) => !v)}
+        >
+          <div>
+            <div className="relative h-36 sm:h-44 w-full">
+              <EraBackdropImage
+                src={era.bannerImage}
+                alt={era.name}
+                title={era.name}
+                className="h-full w-full"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#111720] via-[#111720]/70 to-[#111720]/10" />
+              <div className="absolute bottom-3 left-4 right-4 sm:left-5 sm:right-5">
+                <div className="font-mono-tabular text-xs font-medium text-[#E0A43E]">
+                  {formatGalacticYear(state.currentYear)} · {formatGalacticYear(era.startYear)} – {formatGalacticYear(era.endYear)} · {era.currencyName}
+                </div>
+                <div className="font-display text-2xl font-bold tracking-wide text-white">
+                  {era.name}
+                </div>
               </div>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-white">
-                {era.name}
-              </h2>
+            </div>
+            <div className="p-4 sm:p-5 space-y-3">
+              <p className="text-sm text-[#B2C0D0] leading-relaxed">{era.summary}</p>
+              {eraLore[0] && (
+                <div className="rounded-xl border border-[#1E2937] bg-[#0D131B] p-3.5 space-y-1.5">
+                  <div className="text-xs font-semibold text-[#4EA8DE] inline-flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    {eraLore[0].title}
+                  </div>
+                  <p className="text-xs text-[#A5B4C6] leading-relaxed">{eraLore[0].body}</p>
+                </div>
+              )}
+              {currentFaction && (
+                <p className="text-xs text-[#94A3B8] border-t border-[#1E2937] pt-3">
+                  Current Allegiance Protocol ({currentFaction.shortName}): {currentFaction.defectionRules.loreNote}
+                </p>
+              )}
             </div>
           </div>
-          <div className="p-4 sm:p-5 space-y-3">
-            <p className="text-sm text-[#B2C0D0] leading-relaxed">{era.summary}</p>
-            {currentFaction && (
-              <p className="text-xs text-[#94A3B8] border-t border-[#1E2937] pt-3">
-                Current Allegiance Protocol ({currentFaction.shortName}): {currentFaction.defectionRules.loreNote}
-              </p>
-            )}
-          </div>
-        </section>
+        </CollapsibleSection>
       )}
 
-      {/* Active Factions Standing & Defection */}
-      <section className="space-y-3">
-        <h3 className="font-display text-xl font-bold tracking-wide text-white">
-          Active Galactic Factions
-        </h3>
-        <div className="divide-y divide-[#1E2937] rounded-2xl border border-[#253142] bg-[#111720] overflow-hidden">
+      {/* 2. Active Factions Standing, Lore & Defection */}
+      <CollapsibleSection
+        testId="factions-list-section"
+        title="Active Galactic Factions"
+        subtitle="Inspect faction doctrines, rank ladders, standing meters, or defect to rival banners"
+        meta={`${activeFactions.length} Powers`}
+        metaAccentClass="text-[#4EA8DE]"
+        icon={<Shield className="w-5 h-5 text-[#4EA8DE]" aria-hidden="true" />}
+        open={openFactions}
+        onToggle={() => setOpenFactions((v) => !v)}
+      >
+        <div className="divide-y divide-[#1E2937]">
           {activeFactions.map((fac) => {
             const rep = state.factionRep[fac.id] ?? 0;
             const standing = getReputationStanding(rep);
             const isAligned = state.factionId === fac.id;
             const defectCheck = canDefectToFaction(state, fac.id, catalog);
             const barPercent = Math.round(((rep + 100) / 200) * 100);
+            const facLore = getLoreForFaction(fac.id, catalog);
+            const loreOpen = Boolean(expandedFactionLore[fac.id]);
 
             return (
               <article key={fac.id} className="p-4 sm:p-5 space-y-3">
@@ -129,6 +186,39 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = ({ state, catalog, on
                   )}
                 </div>
 
+                {/* Expandable Faction Lore & Doctrine */}
+                {facLore.length > 0 && (
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedFactionLore((prev) => ({ ...prev, [fac.id]: !prev[fac.id] }))
+                      }
+                      aria-expanded={loreOpen}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4EA8DE] hover:text-[#7CC4EE]"
+                    >
+                      <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>{loreOpen ? 'Hide Doctrine & Lore' : `Read Doctrine & Lore (${facLore.length})`}</span>
+                      {loreOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                    </button>
+                    {loreOpen && (
+                      <div className="mt-2 space-y-2 rounded-xl border border-[#1E2937] bg-[#0D131B] p-3">
+                        {facLore.map((entry) => (
+                          <div key={entry.id} className="space-y-1 text-xs">
+                            <div className="font-semibold text-white">{entry.title}</div>
+                            <p className="text-[#9FB0C3] leading-relaxed">{entry.body}</p>
+                            {entry.keyFigures.length > 0 && (
+                              <div className="font-mono-tabular text-[11px] text-[#E0A43E]">
+                                Notable Figures: {entry.keyFigures.join(' · ')}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {/* Reputation Meter */}
                 <div className="space-y-1.5">
                   <div className="flex items-baseline justify-between text-xs">
@@ -153,15 +243,20 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = ({ state, catalog, on
             );
           })}
         </div>
-      </section>
+      </CollapsibleSection>
 
-      {/* Galactic Historical Timeline */}
+      {/* 3. Galactic Historical Timeline */}
       {era && (
-        <section className="rounded-2xl border border-[#253142] bg-[#111720] p-4 sm:p-5 space-y-3">
-          <h3 className="font-display text-xl font-bold tracking-wide text-white">
-            Era Historical Timeline
-          </h3>
-          <div className="divide-y divide-[#1E2937]">
+        <CollapsibleSection
+          testId="factions-timeline-section"
+          title="Era Historical Timeline"
+          subtitle="Canonical turning points across your current galactic epoch"
+          meta={`${era.galacticMilestones.filter((m) => state.currentYear >= m.year).length}/${era.galacticMilestones.length} Reached`}
+          icon={<History className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
+          open={openTimeline}
+          onToggle={() => setOpenTimeline((v) => !v)}
+        >
+          <div className="px-4 sm:px-5 divide-y divide-[#1E2937]">
             {era.galacticMilestones.map((ms) => {
               const reached = state.currentYear >= ms.year;
               return (
@@ -189,7 +284,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = ({ state, catalog, on
               );
             })}
           </div>
-        </section>
+        </CollapsibleSection>
       )}
     </div>
   );

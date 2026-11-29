@@ -2,14 +2,17 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
   Award,
+  Briefcase,
   Coins,
   FileText,
   Gamepad2,
   Gavel,
+  History,
   Landmark,
   Megaphone,
   ShieldAlert,
 } from 'lucide-react';
+import { CollapsibleSection } from './CollapsibleSection';
 import type {
   CharacterState,
   GameCatalog,
@@ -74,6 +77,10 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
   );
   const [selectedFaction, setSelectedFaction] = useState<string>('all');
   const [selectedBranch, setSelectedBranch] = useState<string>('all');
+  const [openAssignment, setOpenAssignment] = useState(true);
+  const [openMilestones, setOpenMilestones] = useState(false);
+  const [openRegistry, setOpenRegistry] = useState(true);
+  const [openHistory, setOpenHistory] = useState(false);
 
   useEffect(() => {
     setSelectedFaction('all');
@@ -134,24 +141,53 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
     Boolean(state.pendingTransitionId) ||
     Boolean(state.pendingCareerMilestoneId);
 
+  const allExpanded = openAssignment && openMilestones && openRegistry && (state.careerHistory.length === 0 || openHistory);
+  const setAll = (next: boolean) => {
+    setOpenAssignment(next);
+    setOpenMilestones(next);
+    setOpenRegistry(next);
+    setOpenHistory(next);
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <span className="font-mono-tabular text-xs text-[#E0A43E]">
+          Unlocked Tier: Tier {playerTier} · Apply to Tier {playerTier} or lower
+        </span>
+        <button
+          type="button"
+          onClick={() => setAll(!allExpanded)}
+          className="min-h-[36px] rounded-lg border border-[#253142] bg-[#111720] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white whitespace-nowrap"
+        >
+          {allExpanded ? 'Collapse All' : 'Expand All Categories'}
+        </button>
+      </div>
+
       {/* Active Assignment Panel */}
-      <section className="rounded-2xl border border-[#253142] bg-[#111720] p-4 sm:p-5 space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-display text-2xl font-bold tracking-wide text-white">
-            Current Assignment
-          </h2>
-          {currentJob ? (
-            <span className="font-mono-tabular text-xs text-[#E0A43E]">
-              {currentJob.salary.toLocaleString()} cr / year
-            </span>
-          ) : state.retirement ? (
-            <span className="font-mono-tabular text-xs text-[#4EBA87]">
-              +{state.retirement.annualPension.toLocaleString()} cr / year pension
-            </span>
-          ) : null}
-        </div>
+      <CollapsibleSection
+        testId="career-assignment-section"
+        title="Current Assignment"
+        subtitle={
+          currentJob
+            ? `${currentJob.title} · ${currentJob.rankLabel}`
+            : state.retirement
+              ? `Retired ${state.retirement.formerJobTitle}`
+              : 'Unassigned Citizen'
+        }
+        meta={
+          currentJob
+            ? `${currentJob.salary.toLocaleString()} cr/yr`
+            : state.retirement
+              ? `+${state.retirement.annualPension.toLocaleString()} cr/yr`
+              : undefined
+        }
+        metaAccentClass={state.retirement && !currentJob ? 'text-[#4EBA87]' : 'text-[#E0A43E]'}
+        icon={<Briefcase className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
+        open={openAssignment}
+        onToggle={() => setOpenAssignment((v) => !v)}
+      >
+        <div className="p-4 sm:p-5 space-y-4">
 
         {state.prison ? (
           <div className="rounded-xl border border-[#6E292E] bg-[#211115] p-3.5 text-sm text-[#F4B0B0]">
@@ -511,19 +547,20 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
             )}
           </div>
         )}
-      </section>
+        </div>
+      </CollapsibleSection>
 
       {/* Command Vessels, Unique Gear & High-Tier Career Milestones */}
-      <section className="rounded-2xl border border-[#253142] bg-[#111720] p-4 sm:p-5 space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="font-display text-xl font-bold tracking-wide text-white inline-flex items-start gap-2">
-            <Award className="w-5 h-5 text-[#E0A43E] shrink-0 mt-1" aria-hidden="true" />
-            <span>Command Vessels, Unique Gear &amp; Milestones</span>
-          </h3>
-          <span className="font-mono-tabular text-xs text-[#E0A43E]">
-            {(state.ownedUniqueGear ?? []).length} Unlocked
-          </span>
-        </div>
+      <CollapsibleSection
+        testId="career-milestones-section"
+        title="Command Vessels, Unique Gear & Milestones"
+        subtitle="Senior rank commendations, bespoke gear, capital ships, and faction charters"
+        meta={`${(state.ownedUniqueGear ?? []).length} Unlocked`}
+        icon={<Award className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
+        open={openMilestones}
+        onToggle={() => setOpenMilestones((v) => !v)}
+      >
+        <div className="p-4 sm:p-5 space-y-4">
 
         {(state.ownedUniqueGear ?? []).length > 0 ? (
           <div className="grid grid-cols-1 gap-2.5">
@@ -579,19 +616,21 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
             </div>
           </div>
         )}
-      </section>
+        </div>
+      </CollapsibleSection>
 
       {/* Job Board Filter & Listings */}
-      <section className="space-y-3.5">
+      <CollapsibleSection
+        testId="career-registry-section"
+        title={`Era Career Registry (${eraJobs.length})`}
+        subtitle={`Unlocked Tier: Tier ${playerTier} · Apply to Tier ${playerTier} or lower (higher tiers via promotion)`}
+        meta={`Tier ${playerTier} Max`}
+        icon={<Landmark className="w-5 h-5 text-[#4EA8DE]" aria-hidden="true" />}
+        open={openRegistry}
+        onToggle={() => setOpenRegistry((v) => !v)}
+      >
+        <div className="p-4 sm:p-5 space-y-3.5">
         <div className="flex flex-col gap-2.5">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="font-display text-xl font-bold tracking-wide text-white">
-              Era Career Registry ({eraJobs.length})
-            </h3>
-            <span className="font-mono-tabular text-xs text-[#E0A43E]">
-              Unlocked Tier: Tier {playerTier} · Apply to Tier {playerTier} or lower (higher tiers via promotion)
-            </span>
-          </div>
           <div
             className="flex items-center gap-1 overflow-x-auto max-w-full rounded-lg bg-[#111720] p-1 border border-[#253142]"
             role="tablist"
@@ -662,7 +701,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
           </div>
         </div>
 
-        <div className="divide-y divide-[#1E2937] rounded-2xl border border-[#253142] bg-[#111720] overflow-hidden">
+        <div className="divide-y divide-[#1E2937] rounded-xl border border-[#1E2937] bg-[#0D131B] overflow-hidden">
           {jobsLoading && eraJobs.length === 0 ? (
             <div className="p-6 text-sm text-[#94A3B8]">
               Synchronizing era career registry (<span className="font-mono-tabular">data/jobs_{state.eraId}.json</span>)...
@@ -774,15 +813,21 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
             );
           })}
         </div>
-      </section>
+        </div>
+      </CollapsibleSection>
 
       {/* Career History Record */}
       {state.careerHistory.length > 0 && (
-        <section className="rounded-2xl border border-[#253142] bg-[#111720] p-4 sm:p-5 space-y-3">
-          <h3 className="font-display text-xl font-bold tracking-wide text-white">
-            Service Record
-          </h3>
-          <div className="divide-y divide-[#1E2937]">
+        <CollapsibleSection
+          testId="career-history-section"
+          title="Service Record"
+          subtitle="Completed terms, commissions, and former posts"
+          meta={`${state.careerHistory.length} Roles`}
+          icon={<History className="w-5 h-5 text-[#94A3B8]" aria-hidden="true" />}
+          open={openHistory}
+          onToggle={() => setOpenHistory((v) => !v)}
+        >
+          <div className="px-4 sm:px-5 divide-y divide-[#1E2937]">
             {[...state.careerHistory].reverse().map((item, idx) => {
               const fac = getFactionById(catalog, item.factionId);
               return (
@@ -804,7 +849,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
               );
             })}
           </div>
-        </section>
+        </CollapsibleSection>
       )}
     </div>
   );

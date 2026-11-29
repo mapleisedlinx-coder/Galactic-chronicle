@@ -26,6 +26,8 @@ import type {
   LifeActivity,
   LifeAsset,
   LoadEraDataOptions,
+  LoreCategory,
+  LoreEntry,
   MinigameOutcomePayload,
   PerformActivityResult,
   PlanetData,
@@ -6809,3 +6811,85 @@ export function getLegacyScore(state: CharacterState, catalog: GameCatalog): num
   }
   return score;
 }
+
+export function getAllLoreEntries(catalog: GameCatalog): LoreEntry[] {
+  return catalog.lore ?? [];
+}
+
+export function getLoreForEra(eraId: string, catalog: GameCatalog): LoreEntry[] {
+  return getAllLoreEntries(catalog).filter((entry) => entry.eraIds?.includes(eraId));
+}
+
+export function getLoreForFaction(factionId: string, catalog: GameCatalog): LoreEntry[] {
+  return getAllLoreEntries(catalog).filter((entry) => entry.factionIds?.includes(factionId));
+}
+
+export function getLoreForPlanet(planetId: string, catalog: GameCatalog): LoreEntry[] {
+  return getAllLoreEntries(catalog).filter((entry) => entry.planetIds?.includes(planetId));
+}
+
+export function isLoreRelevantToCharacter(entry: LoreEntry, state: CharacterState): boolean {
+  if (entry.category === 'eras') {
+    return Boolean(entry.eraIds?.includes(state.eraId));
+  }
+  if (entry.eraIds?.includes(state.eraId)) return true;
+  if (entry.factionIds?.includes(state.factionId)) return true;
+  if (entry.planetIds?.includes(state.currentPlanetId)) return true;
+  if (state.forceSensitive && entry.category === 'force_traditions') return true;
+  if ((state.criminalRecord > 0 || (state.crimeNotoriety ?? 0) > 0 || Boolean(state.prison)) && entry.category === 'underworld') {
+    return true;
+  }
+  return false;
+}
+
+export function getRelevantLoreEntries(state: CharacterState, catalog: GameCatalog): LoreEntry[] {
+  const entries = getAllLoreEntries(catalog);
+  const scored = entries
+    .map((entry) => {
+      let score = 0;
+      if (entry.category === 'eras') {
+        if (entry.eraIds?.includes(state.eraId)) score += 6;
+        return { entry, score };
+      }
+      if (entry.eraIds?.includes(state.eraId)) score += 4;
+      if (entry.factionIds?.includes(state.factionId)) score += 3;
+      if (entry.planetIds?.includes(state.currentPlanetId)) score += 3;
+      if (state.forceSensitive && entry.category === 'force_traditions') score += 2;
+      if ((state.criminalRecord > 0 || Boolean(state.prison)) && entry.category === 'underworld') score += 2;
+      return { entry, score };
+    })
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score);
+  return scored.map((item) => item.entry);
+}
+
+export function filterLoreEntries(
+  catalog: GameCatalog,
+  options: {
+    category?: LoreCategory | 'all' | 'relevant';
+    query?: string;
+    state?: CharacterState;
+  }
+): LoreEntry[] {
+  const { category = 'all', query = '', state } = options;
+  let base: LoreEntry[];
+  if (category === 'relevant' && state) {
+    base = getRelevantLoreEntries(state, catalog);
+  } else if (category !== 'all' && category !== 'relevant') {
+    base = getAllLoreEntries(catalog).filter((e) => e.category === category);
+  } else {
+    base = getAllLoreEntries(catalog);
+  }
+
+  const trimmed = query.trim().toLowerCase();
+  if (!trimmed) return base;
+  return base.filter(
+    (entry) =>
+      entry.title.toLowerCase().includes(trimmed) ||
+      entry.subtitle.toLowerCase().includes(trimmed) ||
+      entry.summary.toLowerCase().includes(trimmed) ||
+      entry.body.toLowerCase().includes(trimmed) ||
+      entry.keyFigures.some((fig) => fig.toLowerCase().includes(trimmed))
+  );
+}
+

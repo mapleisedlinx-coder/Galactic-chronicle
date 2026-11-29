@@ -5,7 +5,6 @@ import {
   Briefcase,
   Code2,
   Compass,
-  Crown,
   FastForward,
   Heart,
   Menu,
@@ -34,6 +33,7 @@ import {
   getEventById,
   getFactionById,
   getJobById,
+  getRelevantLoreEntries,
   getTransitionById,
   haveChildWithPartner,
   hydrateCatalogForEra,
@@ -74,7 +74,6 @@ import { ChroniclePanel } from './components/ChroniclePanel';
 import { EraBackdropImage } from './components/DatapadEmblem';
 import { EventModal, GameOverModal, PauseModal } from './components/EventModal';
 import { FactionsPanel } from './components/FactionsPanel';
-import { ExpansionPanels } from './components/ExpansionPanels';
 import { LifePanel } from './components/LifePanel';
 import { type ActiveMinigameConfig, MinigameModal } from './components/MinigameModal';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstall';
@@ -84,7 +83,7 @@ import { TransitionAlertModal } from './components/TransitionAlertModal';
 import { VitalsSidebar } from './components/VitalsSidebar';
 
 type GamePhase = 'title' | 'playing' | 'paused' | 'gameover';
-type ActiveTab = 'chronicle' | 'career' | 'activities' | 'factions' | 'life' | 'empire';
+type ActiveTab = 'chronicle' | 'career' | 'activities' | 'factions' | 'life';
 
 export default function App() {
   const [savedState, setSavedState] = useState<CharacterState | null>(() => loadGameState());
@@ -97,6 +96,7 @@ export default function App() {
   const [activeMinigame, setActiveMinigame] = useState<ActiveMinigameConfig | null>(null);
   const [phase, setPhase] = useState<GamePhase>('title');
   const [activeTab, setActiveTab] = useState<ActiveTab>('chronicle');
+  const [focusCodexSignal, setFocusCodexSignal] = useState(0);
   const [schemaOpen, setSchemaOpen] = useState(false);
   const [muted, setMuted] = useState(() => isSoundMuted());
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -763,6 +763,10 @@ export default function App() {
     () => (state ? getEventById(catalog, state.pendingEventId) : undefined),
     [catalog, state]
   );
+  const topLoreDispatch = useMemo(
+    () => (state ? getRelevantLoreEntries(state, catalog)[0] : undefined),
+    [catalog, state]
+  );
 
   if (phase === 'title' || !state) {
     return (
@@ -881,7 +885,7 @@ export default function App() {
           <div className="lg:col-span-8 xl:col-span-6 space-y-4 min-w-0">
             <nav
               aria-label="Datapad sections"
-              className="hidden lg:grid grid-cols-6 gap-1 rounded-xl border border-[#253142] bg-[#111720] p-1"
+              className="hidden lg:grid grid-cols-5 gap-1 rounded-xl border border-[#253142] bg-[#111720] p-1"
             >
               {[
                 { id: 'chronicle', label: 'Chronicle', icon: BookOpen },
@@ -889,7 +893,6 @@ export default function App() {
                 { id: 'activities', label: 'Activities', icon: Activity },
                 { id: 'factions', label: 'Factions', icon: Compass },
                 { id: 'life', label: 'Life', icon: Heart },
-                { id: 'empire', label: 'Empire', icon: Crown },
               ].map((tab) => {
                 const Icon = tab.icon;
                 const active = activeTab === tab.id;
@@ -943,7 +946,12 @@ export default function App() {
 
             {/* Active Tab Panel */}
             {activeTab === 'chronicle' && (
-              <ChroniclePanel state={state} catalog={catalog} onAgeUp={handleAgeUp} />
+              <ChroniclePanel
+                state={state}
+                catalog={catalog}
+                onAgeUp={handleAgeUp}
+                focusCodexSignal={focusCodexSignal}
+              />
             )}
             {activeTab === 'career' && (
               <CareerPanel
@@ -995,13 +1003,6 @@ export default function App() {
                 onAttemptEscape={handleAttemptEscape}
                 onLaunchEscapeSlice={handleLaunchEscapeSlice}
                 onCommitExpansionState={handleCommitExpansionState}
-              />
-            )}
-            {activeTab === 'empire' && (
-              <ExpansionPanels
-                state={state}
-                catalog={catalog}
-                onCommit={handleCommitExpansionState}
               />
             )}
           </div>
@@ -1104,6 +1105,38 @@ export default function App() {
                 </div>
               </div>
             </section>
+
+            {topLoreDispatch && (
+              <section
+                data-testid="lore-dispatch-card"
+                className="rounded-2xl border border-[#24364B] bg-[#111720] p-4 space-y-2.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono-tabular text-[11px] uppercase tracking-wider text-[#4EA8DE]">
+                    Galactic Lore Dispatch
+                  </span>
+                  <BookOpen className="w-4 h-4 text-[#4EA8DE] shrink-0" aria-hidden="true" />
+                </div>
+                <div className="text-sm font-semibold text-white">{topLoreDispatch.title}</div>
+                <p className="text-xs text-[#9FB0C3] leading-relaxed">
+                  {topLoreDispatch.summary}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playDatapadTone('tap');
+                    setActiveTab('chronicle');
+                    setFocusCodexSignal((n) => n + 1);
+                    window.setTimeout(() => {
+                      document.getElementById('galactic-codex')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 80);
+                  }}
+                  className="min-h-[38px] w-full rounded-lg border border-[#2C3A4F] bg-[#151F2C] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#4EA8DE] hover:text-white transition-colors"
+                >
+                  Open Codex Archive ({catalog.lore?.length ?? 0} Entries)
+                </button>
+              </section>
+            )}
           </aside>
         </div>
       </main>
@@ -1113,7 +1146,7 @@ export default function App() {
         aria-label="Mobile navigation and age up"
         className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 pb-safe border-t border-[#253142] bg-[#0D131B]/95 backdrop-blur-md"
       >
-        <div className="grid h-full grid-cols-7 items-center px-0.5">
+        <div className="grid h-full grid-cols-6 items-center px-1">
           <button
             type="button"
             onClick={() => {
@@ -1203,21 +1236,6 @@ export default function App() {
           >
             <Heart className="w-4 h-4" aria-hidden="true" />
             <span>Life</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              playDatapadTone('tap');
-              setActiveTab('empire');
-            }}
-            aria-current={activeTab === 'empire' ? 'page' : undefined}
-            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
-              activeTab === 'empire' ? 'text-[#E0A43E]' : 'text-[#8FA0B5]'
-            }`}
-          >
-            <Crown className="w-4 h-4" aria-hidden="true" />
-            <span>Empire</span>
           </button>
         </div>
       </nav>

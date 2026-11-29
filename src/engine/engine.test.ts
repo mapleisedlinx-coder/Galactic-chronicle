@@ -109,6 +109,13 @@ import {
   sellAsset,
   sellMarketAsset,
   startPrisonRiot,
+  filterLoreEntries,
+  getAllLoreEntries,
+  getLoreForEra,
+  getLoreForFaction,
+  getLoreForPlanet,
+  getRelevantLoreEntries,
+  isLoreRelevantToCharacter,
 } from './engine';
 
 const fixedRng = (value: number) => () => value;
@@ -2222,3 +2229,59 @@ test('v2.0 Expanded systems: Academies, Pets, Galactic Exchange, Resale, Notorie
   void prisonYardWorkout;
 });
 
+test('Galactic Codex lore covers all 10 eras, core factions/planets, and filters cleanly by character context and search query', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+  const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+
+  const allLore = getAllLoreEntries(cwCatalog);
+  assert.ok(allLore.length >= 35, `Expected at least 35 lore entries, got ${allLore.length}`);
+
+  // Every single one of the 10 eras has dedicated lore entries
+  for (const era of cwCatalog.eras) {
+    const eraLore = getLoreForEra(era.id, cwCatalog);
+    assert.ok(eraLore.length >= 1, `Missing lore entry for era ${era.id}`);
+  }
+
+  // Faction & Planet codex lookups
+  const jediLore = getLoreForFaction('jedi_order', cwCatalog);
+  assert.ok(jediLore.length >= 1, 'Expected Jedi Order lore');
+  const coruscantLore = getLoreForPlanet('coruscant', cwCatalog);
+  assert.ok(coruscantLore.length >= 1, 'Expected Coruscant planetary lore');
+
+  // Character relevance scoring prioritizes matching era/faction/planet + Force & underworld triggers
+  const jedi = createCharacter(
+    cwCatalog,
+    {
+      name: 'Obi-Wan',
+      eraId: 'clone_wars',
+      speciesId: 'human',
+      factionId: 'jedi_order',
+      forceSensitive: true,
+      startingAge: 28,
+    },
+    fixedRng(0.5)
+  );
+  jedi.currentPlanetId = 'coruscant';
+  const relevant = getRelevantLoreEntries(jedi, cwCatalog);
+  assert.ok(relevant.length >= 4);
+  assert.ok(isLoreRelevantToCharacter(relevant[0], jedi));
+  assert.ok(
+    relevant.some((e) => e.category === 'force_traditions'),
+    'Force-sensitive character should receive Force tradition lore'
+  );
+
+  // Category & search query filtering
+  const hyperdriveHits = filterLoreEntries(cwCatalog, {
+    category: 'galactic_society',
+    query: 'hyperdrive',
+    state: jedi,
+  });
+  assert.ok(hyperdriveHits.length >= 1, 'Expected hyperdrive search hit under galactic_society');
+  const excludedHits = filterLoreEntries(cwCatalog, {
+    category: 'underworld',
+    query: 'hyperdrive',
+    state: jedi,
+  });
+  assert.equal(excludedHits.length, 0, 'Category filter must exclude non-matching categories');
+});

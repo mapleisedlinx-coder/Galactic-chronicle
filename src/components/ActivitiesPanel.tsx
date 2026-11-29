@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   Activity,
+  BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -24,8 +25,10 @@ import {
   checkGalacticActivityEligibility,
   formatPlanetServiceLabel,
   getCurrentPlanet,
+  getLoreForPlanet,
   getPlanetsWithService,
 } from '../engine/engine';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface ActivitiesPanelProps {
   state: CharacterState;
@@ -107,6 +110,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = ({
   onPerformGalacticActivity,
   onOpenTravel,
 }) => {
+  const [openOverview, setOpenOverview] = useState(true);
   const [openCategories, setOpenCategories] = useState<Record<ActivityCategory, boolean>>({
     mind_body: true,
     cantina_gambling: true,
@@ -115,6 +119,10 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = ({
   });
 
   const currentPlanet = getCurrentPlanet(state, catalog);
+  const planetLore = useMemo(
+    () => (currentPlanet ? getLoreForPlanet(currentPlanet.id, catalog) : []),
+    [currentPlanet, catalog]
+  );
   const activities = catalog.activities ?? [];
   const heat = Math.max(0, Math.min(100, state.galactic_heat ?? 0));
 
@@ -142,116 +150,143 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = ({
     setOpenCategories((prev) => ({ ...prev, [catId]: !prev[catId] }));
   };
 
+  const allExpanded = openOverview && CATEGORY_ORDER.every((c) => openCategories[c.id]);
+  const setAll = (next: boolean) => {
+    setOpenOverview(next);
+    setOpenCategories({
+      mind_body: next,
+      cantina_gambling: next,
+      underworld_heat: next,
+      social_status: next,
+    });
+  };
+
   return (
-    <div className="space-y-5" data-testid="activities-panel">
-      {/* Header & Planetary Services + Galactic Heat Bar */}
-      <section className="rounded-2xl border border-[#253142] bg-[#111720] p-4 sm:p-5 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-1">
-            <h2 className="font-display text-2xl font-bold tracking-wide text-white inline-flex items-center gap-2">
-              <Activity className="w-5 h-5 text-[#E0A43E] shrink-0" aria-hidden="true" />
-              Galactic Activities
-            </h2>
-            <p className="text-xs text-[#94A3B8] leading-relaxed">
-              Yearly off-duty actions across the sector. Each activity resets on Age Up.
-            </p>
-          </div>
-          <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E] whitespace-nowrap">
-            {completedTotal}/{activities.length} Done This Year
-          </span>
-        </div>
+    <div className="space-y-4" data-testid="activities-panel">
+      {/* Category Expand/Collapse Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <span className="font-mono-tabular text-xs text-[#94A3B8]">
+          {completedTotal}/{activities.length} Done This Year · Heat {heat}%
+        </span>
+        <button
+          type="button"
+          onClick={() => setAll(!allExpanded)}
+          className="min-h-[36px] rounded-lg border border-[#253142] bg-[#111720] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white whitespace-nowrap"
+        >
+          {allExpanded ? 'Collapse All' : 'Expand All Categories'}
+        </button>
+      </div>
 
-        {/* Current Planet & Services Summary */}
-        <div className="rounded-xl border border-[#1E2937] bg-[#0D131B] p-3.5 space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
-              <MapPin className="w-3.5 h-3.5 text-[#4EBA87] shrink-0" aria-hidden="true" />
-              <span>{currentPlanet?.name ?? state.homeworld}</span>
-              {currentPlanet?.region && (
-                <span className="text-[#7B8BA0] font-normal">· {currentPlanet.region}</span>
-              )}
-              {currentPlanet?.force_nexus && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-mono-tabular text-[#93D5FF]">
-                  <Sparkles className="w-3 h-3" aria-hidden="true" />
-                  Force Nexus
-                </span>
-              )}
+      {/* Collapsible Header: Planetary Services, Sector Lore & Galactic Heat */}
+      <CollapsibleSection
+        testId="activities-overview-section"
+        title="Galactic Activities & Sector Status"
+        subtitle={`Stationed on ${currentPlanet?.name ?? state.homeworld} · Yearly actions reset on Age Up`}
+        meta={`${completedTotal}/${activities.length} Done`}
+        icon={<Activity className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
+        open={openOverview}
+        onToggle={() => setOpenOverview((v) => !v)}
+      >
+        <div className="p-4 sm:p-5 space-y-4">
+          {/* Current Planet & Services Summary */}
+          <div className="rounded-xl border border-[#1E2937] bg-[#0D131B] p-3.5 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
+                <MapPin className="w-3.5 h-3.5 text-[#4EBA87] shrink-0" aria-hidden="true" />
+                <span>{currentPlanet?.name ?? state.homeworld}</span>
+                {currentPlanet?.region && (
+                  <span className="text-[#7B8BA0] font-normal">· {currentPlanet.region}</span>
+                )}
+                {currentPlanet?.force_nexus && (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-mono-tabular text-[#93D5FF]">
+                    <Sparkles className="w-3 h-3" aria-hidden="true" />
+                    Force Nexus
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={onOpenTravel}
+                className="inline-flex items-center gap-1.5 min-h-[36px] rounded-lg border border-[#2C3A4F] bg-[#151F2C] px-2.5 text-[11px] font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white whitespace-nowrap"
+              >
+                <Compass className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                Quick Travel
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={onOpenTravel}
-              className="inline-flex items-center gap-1.5 min-h-[34px] rounded-lg border border-[#2C3A4F] bg-[#151F2C] px-2.5 text-[11px] font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white whitespace-nowrap"
-            >
-              <Compass className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
-              Quick Travel
-            </button>
+
+            <div className="text-[11px] leading-relaxed text-[#7B8BA0]">
+              <span>Local Facilities: </span>
+              <span className="font-mono-tabular text-[#B8C7D9]">
+                {(currentPlanet?.available_services ?? [])
+                  .map((svc) => formatPlanetServiceLabel(svc))
+                  .join(' · ') || 'Frontier Outpost'}
+              </span>
+            </div>
+
+            {planetLore[0] && (
+              <div className="border-t border-[#182230] pt-2 text-[11px] text-[#9FB0C3] leading-relaxed flex items-start gap-2">
+                <BookOpen className="w-3.5 h-3.5 text-[#4EA8DE] shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{planetLore[0].summary}</span>
+              </div>
+            )}
           </div>
 
-          <div className="text-[11px] leading-relaxed text-[#7B8BA0]">
-            <span>Local Facilities: </span>
-            <span className="font-mono-tabular text-[#B8C7D9]">
-              {(currentPlanet?.available_services ?? [])
-                .map((svc) => formatPlanetServiceLabel(svc))
-                .join(' · ') || 'Frontier Outpost'}
-            </span>
-          </div>
-        </div>
-
-        {/* Galactic Heat Meter */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-xs">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-[#CBD5E1]">
-              <Flame
-                className={`w-3.5 h-3.5 shrink-0 ${
+          {/* Galactic Heat Meter */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#CBD5E1]">
+                <Flame
+                  className={`w-3.5 h-3.5 shrink-0 ${
+                    heat >= 65
+                      ? 'text-[#F07171]'
+                      : heat >= 30
+                        ? 'text-[#E0A43E]'
+                        : 'text-[#4EBA87]'
+                  }`}
+                  aria-hidden="true"
+                />
+                Galactic Heat
+              </span>
+              <span
+                data-testid="galactic-heat-value"
+                className={`font-mono-tabular font-semibold ${
                   heat >= 65
                     ? 'text-[#F07171]'
                     : heat >= 30
                       ? 'text-[#E0A43E]'
                       : 'text-[#4EBA87]'
                 }`}
-                aria-hidden="true"
+              >
+                {heat}%{' '}
+                {heat >= 70
+                  ? '· Bounty Warrant Risk!'
+                  : heat >= 35
+                    ? '· Patrol Scrutiny'
+                    : '· Low Profile'}
+              </span>
+            </div>
+            <div className="h-2 w-full rounded-full bg-[#18212E] overflow-hidden">
+              <div
+                className={`h-full transition-all duration-300 ${
+                  heat >= 65
+                    ? 'bg-[#D65A5A]'
+                    : heat >= 30
+                      ? 'bg-[#E0A43E]'
+                      : 'bg-[#4EBA87]'
+                }`}
+                style={{ width: `${heat}%` }}
               />
-              Galactic Heat
-            </span>
-            <span
-              data-testid="galactic-heat-value"
-              className={`font-mono-tabular font-semibold ${
-                heat >= 65
-                  ? 'text-[#F07171]'
-                  : heat >= 30
-                    ? 'text-[#E0A43E]'
-                    : 'text-[#4EBA87]'
-              }`}
-            >
-              {heat}%{' '}
-              {heat >= 70
-                ? '· Bounty Warrant Risk!'
-                : heat >= 35
-                  ? '· Patrol Scrutiny'
-                  : '· Low Profile'}
-            </span>
+            </div>
           </div>
-          <div className="h-2 w-full rounded-full bg-[#18212E] overflow-hidden">
-            <div
-              className={`h-full transition-all duration-300 ${
-                heat >= 65
-                  ? 'bg-[#D65A5A]'
-                  : heat >= 30
-                    ? 'bg-[#E0A43E]'
-                    : 'bg-[#4EBA87]'
-              }`}
-              style={{ width: `${heat}%` }}
-            />
-          </div>
-        </div>
 
-        {state.prison && (
-          <div className="rounded-xl border border-[#6E292E] bg-[#211115] p-3 text-xs text-[#F4B0B0]">
-            Incarcerated at <strong>{state.prison.facilityName}</strong>. Sector activities are
-            suspended until your release or escape.
-          </div>
-        )}
-      </section>
+          {state.prison && (
+            <div className="rounded-xl border border-[#6E292E] bg-[#211115] p-3 text-xs text-[#F4B0B0]">
+              Incarcerated at <strong>{state.prison.facilityName}</strong>. Sector activities are
+              suspended until your release or escape.
+            </div>
+          )}
+        </div>
+      </CollapsibleSection>
 
       {/* 4 Categorized Accordions */}
       {activities.length === 0 ? (

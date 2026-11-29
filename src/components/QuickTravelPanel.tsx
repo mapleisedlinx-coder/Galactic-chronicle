@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  BookOpen,
   Compass,
   Home,
   Lock,
@@ -14,6 +15,7 @@ import type {
   QuickTravelReachStatus,
 } from '../engine/types';
 import {
+  getLoreForPlanet,
   getQuickTravelSummary,
   UNKNOWN_REGIONS_MAX_HYPERDRIVE,
 } from '../engine/engine';
@@ -23,6 +25,7 @@ interface QuickTravelPanelProps {
   catalog: GameCatalog;
   onTravelPlanet: (planetId: string) => void;
   onScrollToShipyard?: () => void;
+  embedded?: boolean;
 }
 
 type RegionFilter = 'all' | 'core' | 'mid' | 'outer' | 'unknown';
@@ -190,6 +193,7 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
   catalog,
   onTravelPlanet,
   onScrollToShipyard,
+  embedded = false,
 }) => {
   const summary = useMemo(
     () => getQuickTravelSummary(state, catalog),
@@ -199,6 +203,7 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
   const [regionFilter, setRegionFilter] = useState<RegionFilter>('all');
   const [selectedPlanetId, setSelectedPlanetId] = useState<string | null>(null);
   const [showAllCards, setShowAllCards] = useState(false);
+  const [showPlanetLore, setShowPlanetLore] = useState(false);
 
   const plottedNodes = useMemo(
     () => computeHolomapNodes(summary.entries),
@@ -259,35 +264,46 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
     { id: 'unknown', label: 'Unknown' },
   ];
 
+  const WrapperTag = embedded ? 'div' : 'section';
+  const selectedPlanetLore = activeSelectedEntry
+    ? getLoreForPlanet(activeSelectedEntry.planet.id, catalog)
+    : [];
+
   return (
-    <section
+    <WrapperTag
       data-testid="quick-travel-panel"
-      className="rounded-2xl border border-[#26384E] bg-[#0F1622] overflow-hidden shadow-lg shadow-black/30"
+      className={
+        embedded
+          ? 'bg-[#0F1622] overflow-hidden'
+          : 'rounded-2xl border border-[#26384E] bg-[#0F1622] overflow-hidden shadow-lg shadow-black/30'
+      }
     >
       {/* Top Datapad Header */}
       <div className="px-4 sm:px-5 py-4 border-b border-[#1E2C3E] space-y-3">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <h2 className="font-display text-2xl font-bold tracking-wide text-white inline-flex items-center gap-2">
-              <Compass className="w-5 h-5 text-[#4EA8DE] shrink-0" aria-hidden="true" />
-              Quick-Travel Astrogation
-            </h2>
-            <p className="text-xs text-[#94A3B8] mt-0.5">
-              Tap any charted world on the holomap or list below to jump directly from your home base
-            </p>
-          </div>
-          {summary.homeBasePlanet && (
-            <div
-              data-testid="home-base-pill"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E0A43E]/60 bg-[#231B0E] px-2.5 py-1.5"
-            >
-              <Home className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
-              <span className="font-mono-tabular text-xs font-semibold text-[#F6D07C]">
-                Home Base: {summary.homeBasePlanet.name}
-              </span>
+        {!embedded && (
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="font-display text-2xl font-bold tracking-wide text-white inline-flex items-center gap-2">
+                <Compass className="w-5 h-5 text-[#4EA8DE] shrink-0" aria-hidden="true" />
+                Quick-Travel Astrogation
+              </h2>
+              <p className="text-xs text-[#94A3B8] mt-0.5">
+                Tap any charted world on the holomap or list below to jump directly from your home base
+              </p>
             </div>
-          )}
-        </div>
+            {summary.homeBasePlanet && (
+              <div
+                data-testid="home-base-pill"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E0A43E]/60 bg-[#231B0E] px-2.5 py-1.5"
+              >
+                <Home className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                <span className="font-mono-tabular text-xs font-semibold text-[#F6D07C]">
+                  Home Base: {summary.homeBasePlanet.name}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Visual Summary KPI Strip (Home Base vs. Reachable vs. Fleet Hyperdrive) */}
         <div className="grid grid-cols-3 gap-2">
@@ -743,6 +759,33 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
               .map((s) => s.replace(/_/g, ' '))
               .join(', ')}
           </div>
+          {selectedPlanetLore.length > 0 && (
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => setShowPlanetLore((v) => !v)}
+                aria-expanded={showPlanetLore}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4EA8DE] hover:text-[#7CC4EE]"
+              >
+                <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  {showPlanetLore
+                    ? `Hide ${activeSelectedEntry.planet.name} Lore Dossier`
+                    : `Read ${activeSelectedEntry.planet.name} Planetary Lore (${selectedPlanetLore.length})`}
+                </span>
+              </button>
+              {showPlanetLore && (
+                <div className="mt-2 space-y-2 border-t border-[#1E2C3E] pt-2">
+                  {selectedPlanetLore.map((lore) => (
+                    <div key={lore.id} className="space-y-1 text-xs">
+                      <div className="font-semibold text-[#E6EDF5]">{lore.title}</div>
+                      <p className="text-[#9FB0C3] leading-relaxed">{lore.body}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -867,6 +910,6 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
           </div>
         )}
       </div>
-    </section>
+    </WrapperTag>
   );
 };

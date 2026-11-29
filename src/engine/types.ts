@@ -738,6 +738,28 @@ export interface PerformActivityResult {
   creditsDelta?: number;
 }
 
+export type LoreCategory =
+  | 'eras'
+  | 'factions'
+  | 'worlds'
+  | 'force_traditions'
+  | 'galactic_society'
+  | 'underworld';
+
+export interface LoreEntry {
+  id: string;
+  title: string;
+  category: LoreCategory;
+  subtitle: string;
+  eraIds?: string[];
+  factionIds?: string[];
+  planetIds?: string[];
+  requiresForceSensitive?: boolean;
+  summary: string;
+  body: string;
+  keyFigures: string[];
+}
+
 export interface GameCatalog {
   eras: EraData[];
   factions: FactionData[];
@@ -753,6 +775,7 @@ export interface GameCatalog {
   prisonsByEra: Record<string, PrisonFacility>;
   minigames: MinigameCatalogData;
   life: LifeData;
+  lore?: LoreEntry[];
 }
 
 export interface CharacterStats {
