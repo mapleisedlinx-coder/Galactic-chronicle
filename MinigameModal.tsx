@@ -1117,6 +1117,8 @@ const PodraceBoostGame: React.FC<{ onFinish: (won: boolean, score: number) => vo
 
     let dist = 0;
     let curHeat = 20;
+    let lastProg = 0;
+    let lastHeat = 20;
     let rockLane = Math.floor(Math.random() * 3);
     let rockY = -20;
     let podX = 180;
@@ -1136,8 +1138,10 @@ const PodraceBoostGame: React.FC<{ onFinish: (won: boolean, score: number) => vo
       const spd = boostingRef.current && curHeat < 95 ? 5.2 : 2.7;
       dist += spd * 0.25;
       curHeat = boostingRef.current ? Math.min(100, curHeat + 0.65) : Math.max(10, curHeat - 0.55);
-      setProgress(Math.min(100, Math.round(dist)));
-      setHeat(Math.round(curHeat));
+      const nextProg = Math.min(100, Math.round(dist));
+      const nextHeat = Math.round(curHeat);
+      if (nextProg !== lastProg) { lastProg = nextProg; setProgress(nextProg); }
+      if (nextHeat !== lastHeat) { lastHeat = nextHeat; setHeat(nextHeat); }
 
       if (dist >= 100 && !doneRef.current) {
         doneRef.current = true;
@@ -1548,6 +1552,7 @@ const ForceTelekinesisGame: React.FC<{ onFinish: (won: boolean, score: number) =
     if (!ctx) return;
 
     let focus = 0;
+    let lastFocus = 0;
     let ticks = 0;
     let raf = 0;
     const loop = () => {
@@ -1585,7 +1590,8 @@ const ForceTelekinesisGame: React.FC<{ onFinish: (won: boolean, score: number) =
 
       if (inRing) focus += 0.65;
       else focus = Math.max(0, focus - 0.25);
-      setFocusPct(Math.min(100, Math.round(focus)));
+      const nextFocus = Math.min(100, Math.round(focus));
+      if (nextFocus !== lastFocus) { lastFocus = nextFocus; setFocusPct(nextFocus); }
 
       if (focus >= 100 && !doneRef.current) {
         doneRef.current = true;

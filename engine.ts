@@ -666,7 +666,18 @@ export function findTriggeredCareerMilestone(
   for (const ms of milestones) {
     if (alreadyUnlocked.has(ms.id)) continue;
     if (job.rankTier < ms.min_rank_tier) continue;
-    if (!ms.trigger_job_ids.includes(job.id)) continue;
+    if (ms.trigger_job_ids.length > 0) {
+      if (!ms.trigger_job_ids.includes(job.id)) continue;
+    } else {
+      const arch = getJobArchetype(job);
+      const pathMatch =
+        (ms.path === 'force' && (arch === 'force_order' || state.forceSensitive)) ||
+        (ms.path === 'military' && (arch === 'military_combat' || arch === 'pilot_navy')) ||
+        (ms.path === 'political' && arch === 'politics_intel') ||
+        (ms.path === 'civilian' &&
+          (arch === 'civilian_tech' || arch === 'underworld_bounty' || arch === 'medical_science' || arch === 'artisan_merchant'));
+      if (!pathMatch) continue;
+    }
     if (ms.eras.length > 0 && !ms.eras.includes(state.eraId)) continue;
     if (
       Array.isArray(ms.required_faction_ids) &&
@@ -5941,6 +5952,16 @@ export function continueAsChild(
     careerHistory: [],
     ownedAssetIds,
     ownedStarshipIds: inheritance.starshipIds,
+    completedEducationIds: [],
+    activeEducation: null,
+    ownedPets: [],
+    portfolio: {},
+    marketPrices: { ...(parentState.marketPrices ?? {}) },
+    ownedEndgameProjectIds: isPosthumous ? [...(parentState.ownedEndgameProjectIds ?? [])] : [],
+    unlockedRibbonIds: [],
+    crimeNotoriety: 0,
+    prisonGang: null,
+    memoirsPublished: false,
     unlockedMilestoneIds: [],
     ownedUniqueGear: [],
     relationships: childRelationships,

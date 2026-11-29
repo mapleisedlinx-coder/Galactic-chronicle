@@ -16,7 +16,7 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
           id: './',
-          name: 'Galactic Chronicle — Star Wars Life Simulator',
+          name: 'Galactic Chronicle v2.0 — Expanded Edition',
           short_name: 'SW Life Sim',
           description: 'A mobile-first, data-driven Star Wars life simulator datapad covering the Clone Wars and Galactic Civil War.',
           theme_color: '#0B0F14',
@@ -47,6 +47,10 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          cacheId: 'galactic-chronicle-v2-expanded',
+          cleanupOutdatedCaches: true,
+          skipWaiting: true,
+          clientsClaim: true,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,json,woff,woff2}'],
           runtimeCaching: [
             {

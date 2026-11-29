@@ -139,7 +139,7 @@ test('all 10 per-era job & event files and transitions.json pass full cross-refe
       assert.ok(!globalJobIds.has(job.id), `Duplicate job ID "${job.id}" across era files`);
       globalJobIds.add(job.id);
       const jobMinigames = getMinigamesForJob(job, hydrated);
-      assert.equal(jobMinigames.length, 3, `Job ${job.id} must expose 3 duty minigames`);
+      assert.equal(jobMinigames.length, 5, `Job ${job.id} must expose 5 duty minigames`);
     }
   }
 
@@ -371,7 +371,7 @@ test('fun minigames and job duty minigames award rewards cleanly', async () => {
   pilot = hire.state;
 
   const jobMgs = getMinigamesForJob(cwCatalog.jobs.find((j) => j.id === 'cw_rep_senate_aide')!, cwCatalog);
-  assert.equal(jobMgs.length, 3);
+  assert.equal(jobMgs.length, 5);
 
   const jobMgRes = applyMinigameOutcome(
     pilot,

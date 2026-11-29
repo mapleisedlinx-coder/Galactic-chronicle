@@ -5,6 +5,7 @@ import {
   Briefcase,
   Code2,
   Compass,
+  Crown,
   FastForward,
   Heart,
   Menu,
@@ -73,6 +74,7 @@ import { ChroniclePanel } from './components/ChroniclePanel';
 import { EraBackdropImage } from './components/DatapadEmblem';
 import { EventModal, GameOverModal, PauseModal } from './components/EventModal';
 import { FactionsPanel } from './components/FactionsPanel';
+import { ExpansionPanels } from './components/ExpansionPanels';
 import { LifePanel } from './components/LifePanel';
 import { type ActiveMinigameConfig, MinigameModal } from './components/MinigameModal';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstall';
@@ -82,7 +84,7 @@ import { TransitionAlertModal } from './components/TransitionAlertModal';
 import { VitalsSidebar } from './components/VitalsSidebar';
 
 type GamePhase = 'title' | 'playing' | 'paused' | 'gameover';
-type ActiveTab = 'chronicle' | 'career' | 'activities' | 'factions' | 'life';
+type ActiveTab = 'chronicle' | 'career' | 'activities' | 'factions' | 'life' | 'empire';
 
 export default function App() {
   const [savedState, setSavedState] = useState<CharacterState | null>(() => loadGameState());
@@ -879,7 +881,7 @@ export default function App() {
           <div className="lg:col-span-8 xl:col-span-6 space-y-4 min-w-0">
             <nav
               aria-label="Datapad sections"
-              className="hidden lg:grid grid-cols-5 gap-1 rounded-xl border border-[#253142] bg-[#111720] p-1"
+              className="hidden lg:grid grid-cols-6 gap-1 rounded-xl border border-[#253142] bg-[#111720] p-1"
             >
               {[
                 { id: 'chronicle', label: 'Chronicle', icon: BookOpen },
@@ -887,6 +889,7 @@ export default function App() {
                 { id: 'activities', label: 'Activities', icon: Activity },
                 { id: 'factions', label: 'Factions', icon: Compass },
                 { id: 'life', label: 'Life', icon: Heart },
+                { id: 'empire', label: 'Empire', icon: Crown },
               ].map((tab) => {
                 const Icon = tab.icon;
                 const active = activeTab === tab.id;
@@ -992,6 +995,13 @@ export default function App() {
                 onAttemptEscape={handleAttemptEscape}
                 onLaunchEscapeSlice={handleLaunchEscapeSlice}
                 onCommitExpansionState={handleCommitExpansionState}
+              />
+            )}
+            {activeTab === 'empire' && (
+              <ExpansionPanels
+                state={state}
+                catalog={catalog}
+                onCommit={handleCommitExpansionState}
               />
             )}
           </div>
@@ -1103,7 +1113,7 @@ export default function App() {
         aria-label="Mobile navigation and age up"
         className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 pb-safe border-t border-[#253142] bg-[#0D131B]/95 backdrop-blur-md"
       >
-        <div className="grid h-full grid-cols-6 items-center px-0.5">
+        <div className="grid h-full grid-cols-7 items-center px-0.5">
           <button
             type="button"
             onClick={() => {
@@ -1193,6 +1203,21 @@ export default function App() {
           >
             <Heart className="w-4 h-4" aria-hidden="true" />
             <span>Life</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              playDatapadTone('tap');
+              setActiveTab('empire');
+            }}
+            aria-current={activeTab === 'empire' ? 'page' : undefined}
+            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
+              activeTab === 'empire' ? 'text-[#E0A43E]' : 'text-[#8FA0B5]'
+            }`}
+          >
+            <Crown className="w-4 h-4" aria-hidden="true" />
+            <span>Empire</span>
           </button>
         </div>
       </nav>
