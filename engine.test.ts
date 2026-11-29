@@ -1,0 +1,2069 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { BASE_CATALOG, ERA_JOB_COUNTS, TOTAL_PLAYABLE_JOBS } from './catalog';
+import {
+  generateRandomCharacterSetup,
+  generateRandomCitizenName,
+  type CharacterCreatorSetup,
+} from './characterRandomizer';
+import { deriveCharacterVisual } from './characterVisual';
+import {
+  ADOPTION_COST,
+  adoptFoundling,
+  ageUpYear,
+  applyForJob,
+  applyMinigameOutcome,
+  attemptPrisonEscape,
+  bondWithRelationship,
+  calculateChildInheritance,
+  canDefectToFaction,
+  checkActivityEligibility,
+  checkAssetEligibility,
+  checkEventChoiceAvailable,
+  checkGalacticActivityEligibility,
+  checkJobEligibility,
+  checkPromotionEligibility,
+  checkRetirementEligibility,
+  clampStartYearForEra,
+  clearEraDataCaches,
+  commitCrimeSidegig,
+  continueAsChild,
+  courtCompanion,
+  createCharacter,
+  DEFAULT_DATA_BASE_PATH,
+  defectToFaction,
+  endRetirement,
+  evaluateStatCheck,
+  evaluateTransitionJobEligibility,
+  formatGalacticYear,
+  getActiveFactionsForEra,
+  getActivitiesUrl,
+  getAnnualPensionTotal,
+  getCharacterCareerTier,
+  getAvailableActivitiesForCharacter,
+  getPlayableChildren,
+  haveChildWithPartner,
+  getAvailableStarshipsForEra,
+  getBestHyperdriveShip,
+  getCareerMilestonesUrl,
+  getEraEventsUrl,
+  getEraJobsUrl,
+  getForcePowersUrl,
+  getJobArchetype,
+  getMilestoneAnnualStipendTotal,
+  getMinigamesForJob,
+  getPlanetsUrl,
+  getPoliticalApexJob,
+  getPoliticalMenuSummary,
+  getPromotionOptions,
+  getQuickTravelSummary,
+  getStarshipsUrl,
+  getTransitionById,
+  getTransitionOutcomeForFaction,
+  getTransitionsUrl,
+  getTravelCost,
+  getVisibleActivitiesForCharacter,
+  hydrateCatalogForEra,
+  incarcerateCharacter,
+  isPoliticalJob,
+  isSenatorTierOrHigher,
+  loadActivities,
+  loadJobsForEra,
+  MIN_DEFECTION_AGE,
+  MIN_MARRIAGE_AGE,
+  performActivity,
+  performLifeActivity,
+  performPoliticalAction,
+  promoteCharacter,
+  purchaseAsset,
+  purchaseStarship,
+  resolveCareerMilestone,
+  retireFromCareer,
+  resolveEraTransition,
+  resolveEventChoice,
+  selectWeightedEvent,
+  servePrisonLabor,
+  trainForcePower,
+  travelToPlanet,
+  validateCatalog,
+} from './engine';
+
+const fixedRng = (value: number) => () => value;
+
+function createLocalFileFetcher(recordCalls?: string[]) {
+  return async (url: string): Promise<unknown> => {
+    if (recordCalls) recordCalls.push(url);
+    const rel = url.replace(/^(?:\.\/|\/)+/, '');
+    const fullPath = path.resolve(process.cwd(), 'public', rel);
+    const raw = await fs.readFile(fullPath, 'utf-8');
+    return JSON.parse(raw);
+  };
+}
+
+test('all 10 per-era job & event files and transitions.json pass full cross-reference validation', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+  const globalJobIds = new Set<string>();
+  const jobsByEra = new Map<string, Set<string>>();
+  let totalJobs = 0;
+
+  assert.equal(BASE_CATALOG.eras.length, 10);
+  assert.equal(BASE_CATALOG.factions.length, 15);
+  assert.equal(BASE_CATALOG.jobs.length, 0, 'BASE_CATALOG must not bundle giant jobs.json');
+  assert.equal(BASE_CATALOG.events.length, 0, 'BASE_CATALOG must not bundle giant events.json');
+
+  for (const era of BASE_CATALOG.eras) {
+    const hydrated = await hydrateCatalogForEra(BASE_CATALOG, era.id, { fetcher });
+    const errors = validateCatalog(hydrated);
+    assert.deepEqual(errors, [], `Validation errors in era ${era.id}: ${errors.join('; ')}`);
+
+    assert.equal(hydrated.jobs.length, ERA_JOB_COUNTS[era.id], `Era ${era.id} job count mismatch`);
+    assert.ok(hydrated.events.length >= 6, `Era ${era.id} should have rich era-specific events`);
+    if (era.id === 'clone_wars') {
+      assert.equal(hydrated.events.length, 30, 'Clone Wars must have exactly 30 branching events');
+    }
+
+    totalJobs += hydrated.jobs.length;
+    jobsByEra.set(era.id, new Set(hydrated.jobs.map((j) => j.id)));
+
+    const activeFactions = getActiveFactionsForEra(hydrated, era.id);
+    for (const fac of activeFactions) {
+      const facJobs = hydrated.jobs.filter((j) => j.faction === fac.id);
+      assert.ok(facJobs.length >= 2, `Era ${era.id} faction ${fac.id} must have >= 2 career tiers`);
+    }
+
+    // Verify every single job across all 10 eras gets 3 tailored interactive minigames
+    for (const job of hydrated.jobs) {
+      assert.ok(!globalJobIds.has(job.id), `Duplicate job ID "${job.id}" across era files`);
+      globalJobIds.add(job.id);
+      const jobMinigames = getMinigamesForJob(job, hydrated);
+      assert.equal(jobMinigames.length, 3, `Job ${job.id} must expose 3 duty minigames`);
+    }
+  }
+
+  assert.equal(totalJobs, TOTAL_PLAYABLE_JOBS);
+  assert.equal(totalJobs, 791);
+
+  // Verify transitions.json covers all 6 fixed trigger years and valid target job IDs
+  const cwHydrated = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+  const years = cwHydrated.transitions.map((t) => t.trigger_year).sort((a, b) => a - b);
+  assert.deepEqual(years, [-22, -19, 0, 4, 34, 36]);
+
+  for (const tr of cwHydrated.transitions) {
+    const targetJobs = jobsByEra.get(tr.to_era);
+    assert.ok(targetJobs, `Missing jobs for transition target era ${tr.to_era}`);
+    for (const [facKey, outcome] of Object.entries(tr.faction_outcomes)) {
+      assert.ok(outcome.choices.length >= 2, `Transition ${tr.id}:${facKey} needs >= 2 choices`);
+      for (const ch of outcome.choices) {
+        if (ch.new_job_id !== null) {
+          assert.ok(
+            targetJobs!.has(ch.new_job_id),
+            `Transition ${tr.id} choice ${ch.id} references missing target job ${ch.new_job_id} in ${tr.to_era}`
+          );
+        }
+      }
+    }
+  }
+});
+
+test('hydrateCatalogForEra fetches ONLY the requested era jobs & events plus shared registries and caches reads', async () => {
+  clearEraDataCaches();
+  const calls: string[] = [];
+  const fetcher = createLocalFileFetcher(calls);
+
+  const cw = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+  assert.equal(cw.jobs.length, 117);
+  assert.equal(cw.events.length, 30);
+  assert.equal(cw.transitions.length, 6);
+  assert.equal(cw.planets.length, 15);
+  assert.equal(cw.starships.length, 15);
+  assert.equal(cw.forcePowers.length, 18);
+  assert.equal(cw.careerMilestones.length, 20);
+  assert.equal(cw.activities.length, 15);
+  assert.deepEqual(calls.sort(), [
+    './data/activities.json',
+    './data/career_milestones.json',
+    './data/events_clone_wars.json',
+    './data/force_powers.json',
+    './data/jobs_clone_wars.json',
+    './data/planets.json',
+    './data/starships.json',
+    './data/transitions.json',
+  ]);
+
+  // Cached hit makes 0 additional fetches
+  await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+  assert.equal(calls.length, 8);
+
+  // Switching to Reign of the Empire fetches ONLY empire jobs & empire events (shared registries stay cached)
+  const emp = await hydrateCatalogForEra(BASE_CATALOG, 'reign_of_empire', { fetcher });
+  assert.equal(emp.jobs.length, 110);
+  assert.equal(calls.length, 10);
+  assert.ok(calls.includes('./data/jobs_reign_of_empire.json'));
+  assert.ok(calls.includes('./data/events_reign_of_empire.json'));
+
+  // Direct loadJobsForEra cache hit
+  const rebJobs = await loadJobsForEra('age_of_rebellion', { fetcher });
+  assert.equal(rebJobs.length, 116);
+});
+
+test('Step 4C Age-Up Order of Operations: transitions.json fires FIRST, pauses turn, and shifts eras cleanly', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+  let catalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+
+  let jedi = createCharacter(
+    catalog,
+    {
+      name: 'Kaelen Vey',
+      eraId: 'clone_wars',
+      speciesId: 'human',
+      factionId: 'jedi_order',
+      forceSensitive: true,
+      startingAge: 16,
+    },
+    fixedRng(0.5)
+  );
+  // 22 BBY -> 21 BBY -> 20 BBY -> 19 BBY (Order 66!)
+  jedi = ageUpYear(jedi, catalog, fixedRng(0.95));
+  jedi = ageUpYear(jedi, catalog, fixedRng(0.95));
+  jedi = ageUpYear(jedi, catalog, fixedRng(0.95));
+
+  assert.equal(jedi.currentYear, -19);
+  assert.equal(jedi.pendingTransitionId, 'trans_19_bby_order_66');
+  assert.equal(jedi.pendingEventId, null, 'Random event must NOT fire on a transition turn');
+
+  // Verify Order 66 offers Jedi-specific Inquisitor surrender choice
+  const order66 = getTransitionById(catalog, jedi.pendingTransitionId)!;
+  const jediOutcome = getTransitionOutcomeForFaction(order66, 'jedi_order');
+  assert.equal(jediOutcome.choices.length, 3);
+
+  // Hydrate target era (Reign of Empire) and resolve Order 66 -> Surrender to Inquisitorius
+  catalog = await hydrateCatalogForEra(BASE_CATALOG, order66.to_era, { fetcher });
+  const initialAlign = jedi.forceAlignment;
+  const resolved = resolveEraTransition(jedi, 'o66_jedi_inquisitor', catalog, fixedRng(0.95));
+  assert.equal(resolved.success, true);
+  assert.equal(resolved.state.eraId, 'reign_of_empire');
+  assert.equal(resolved.state.factionId, 'galactic_empire');
+  assert.equal(resolved.state.currentJobId, 'imp_inquisitor_acolyte');
+  assert.ok(resolved.state.forceAlignment < initialAlign, 'Surrendering to Vader must shift alignment Dark');
+  assert.equal(resolved.state.pendingTransitionId, null);
+
+  // Continue aging to 0 BBY (Yavin), 4 ABY (Endor), and 34 ABY (Hosnian)
+  let state = resolved.state;
+  while (state.currentYear < 0) {
+    state = ageUpYear(state, catalog, fixedRng(0.95));
+  }
+  assert.equal(state.pendingTransitionId, 'trans_0_bby_yavin');
+  catalog = await hydrateCatalogForEra(BASE_CATALOG, 'age_of_rebellion', { fetcher });
+  state = resolveEraTransition(state, 'yav_imp_defect', catalog, fixedRng(0.95)).state;
+  assert.equal(state.eraId, 'age_of_rebellion');
+  assert.equal(state.factionId, 'rebel_alliance');
+
+  while (state.currentYear < 4) {
+    state = ageUpYear(state, catalog, fixedRng(0.95));
+  }
+  assert.equal(state.pendingTransitionId, 'trans_4_aby_endor');
+  catalog = await hydrateCatalogForEra(BASE_CATALOG, 'new_republic', { fetcher });
+  state = resolveEraTransition(state, 'end_reb_nr', catalog, fixedRng(0.95)).state;
+  assert.equal(state.eraId, 'new_republic');
+  assert.equal(state.factionId, 'new_republic');
+
+  // Keep health topped up across 30 years so character reaches 34 ABY Hosnian Cataclysm
+  while (state.currentYear < 34) {
+    state.stats.health = 90;
+    state = ageUpYear(state, catalog, fixedRng(0.95));
+  }
+  assert.equal(state.pendingTransitionId, 'trans_34_aby_hosnian');
+});
+
+test('Step 4B branching event stat_check resolves success vs fail outcomes, death_chance, and jail_years', async () => {
+  const fetcher = createLocalFileFetcher();
+  const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+
+  const fighter = createCharacter(
+    cwCatalog,
+    { name: 'Ordo', eraId: 'clone_wars', factionId: 'independent_civilian', startingAge: 20 },
+    fixedRng(0.5)
+  );
+  fighter.pendingEventId = 'cw_ev_01_cantina_brawl';
+  fighter.stats.combat = 65; // Passes Combat 42+ check
+
+  const passRes = resolveEventChoice(fighter, 'brawl_fight', cwCatalog, fixedRng(0.95));
+  assert.equal(passRes.success, true);
+  assert.equal(passRes.checkPassed, true);
+  assert.equal(passRes.state.credits, fighter.credits + 450);
+  assert.equal(passRes.state.prison, null);
+
+  // Now fail the same check -> triggers 1-year arrest in Republic Judiciary Central Detention Center!
+  const weakling = { ...fighter, stats: { ...fighter.stats, combat: 15 }, pendingEventId: 'cw_ev_01_cantina_brawl' };
+  const failRes = resolveEventChoice(weakling, 'brawl_fight', cwCatalog, fixedRng(0.95));
+  assert.equal(failRes.success, true);
+  assert.equal(failRes.checkPassed, false);
+  assert.ok(failRes.state.prison !== null);
+  assert.equal(failRes.state.prison?.facilityName, 'Republic Judiciary Central Detention Center');
+});
+
+test('crime sidegigs, era-accurate incarceration (Narkina 5), prison labor, and jailbreak escape work cleanly', async () => {
+  const fetcher = createLocalFileFetcher();
+  const empCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'reign_of_empire', { fetcher });
+
+  let rogue = createCharacter(
+    empCatalog,
+    { name: 'Cassian', eraId: 'reign_of_empire', factionId: 'independent_civilian', startingAge: 22 },
+    fixedRng(0.5)
+  );
+  rogue.stats.intellect = 70;
+  rogue.credits = 2000;
+
+  // Successful crime sidegig pays credits and increments criminal record
+  const winCrime = commitCrimeSidegig(rogue, 'crime_droid_fencing', empCatalog, 20, fixedRng(0.1));
+  assert.equal(winCrime.success, true);
+  assert.ok(winCrime.state.credits > rogue.credits);
+  assert.equal(winCrime.state.criminalRecord, 1);
+
+  // Incarceration in Reign of the Empire puts character in Narkina 5 Imperial Factory Prison
+  let prisoner = incarcerateCharacter(winCrime.state, 3, 'Unlicensed Kessel Spice Run', empCatalog);
+  assert.equal(prisoner.prison?.facilityName, 'Narkina 5 Imperial Factory Prison');
+  assert.equal(prisoner.prison?.yearsRemaining, 3);
+
+  // Working prison shift trims 1 year
+  const laborRes = servePrisonLabor(prisoner, empCatalog);
+  assert.equal(laborRes.success, true);
+  assert.equal(laborRes.state.prison?.yearsRemaining, 2);
+
+  // Winning Slicer escape minigame breaks out of Narkina 5 cleanly
+  const escapeRes = applyMinigameOutcome(
+    laborRes.state,
+    { mode: 'escape', id: 'escape_slice', title: 'Breakout', won: true, score: 95 },
+    empCatalog,
+    fixedRng(0.2)
+  );
+  assert.equal(escapeRes.success, true);
+  assert.equal(escapeRes.state.prison, null);
+
+  // Failed riot escape with lethal RNG causes premature death
+  const inmate2 = incarcerateCharacter(rogue, 2, 'Coaxium Heist', empCatalog);
+  const fatalRiot = attemptPrisonEscape(inmate2, 'riot', empCatalog, false, fixedRng(0.99));
+  assert.equal(fatalRiot.success, false);
+  // With rng 0.99 riot misses escape (> chance) and misses fatal (0.99 > 0.22), extending sentence +1 yr
+  assert.equal(fatalRiot.state.prison?.yearsRemaining, 3);
+});
+
+test('fun minigames and job duty minigames award rewards cleanly', async () => {
+  const fetcher = createLocalFileFetcher();
+  const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+
+  let pilot = createCharacter(
+    cwCatalog,
+    { name: 'Vex', eraId: 'clone_wars', factionId: 'galactic_republic', startingAge: 18 },
+    fixedRng(0.5)
+  );
+  pilot.stats.combat = 60;
+  pilot.stats.intellect = 60;
+  pilot.stats.charisma = 60;
+  pilot.factionRep.galactic_republic = 40;
+
+  const hire = applyForJob(pilot, 'cw_rep_senate_aide', cwCatalog);
+  assert.equal(hire.success, true);
+  pilot = hire.state;
+
+  const jobMgs = getMinigamesForJob(cwCatalog.jobs.find((j) => j.id === 'cw_rep_senate_aide')!, cwCatalog);
+  assert.equal(jobMgs.length, 3);
+
+  const jobMgRes = applyMinigameOutcome(
+    pilot,
+    { mode: 'job', id: jobMgs[0].id, title: jobMgs[0].title, won: true, score: 90 },
+    cwCatalog
+  );
+  assert.equal(jobMgRes.success, true);
+  assert.ok(jobMgRes.state.credits > pilot.credits);
+  assert.equal(jobMgRes.state.actionsRemaining, 2);
+
+  const funMgRes = applyMinigameOutcome(
+    jobMgRes.state,
+    { mode: 'fun', id: 'fun_dejarik', title: 'Dejarik Holo-Chess Match', won: true, score: 99 },
+    cwCatalog
+  );
+  assert.equal(funMgRes.success, true);
+  assert.equal(funMgRes.state.credits, jobMgRes.state.credits + 160);
+});
+
+test('premature death can trigger during hazardous wartime age-up when fatal RNG hits', async () => {
+  const fetcher = createLocalFileFetcher();
+  const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+
+  const citizen = createCharacter(
+    cwCatalog,
+    { name: 'Daro', eraId: 'clone_wars', factionId: 'independent_civilian', startingAge: 10 },
+    fixedRng(0.5)
+  );
+  citizen.stats.health = 20; // Critical health elevates premature death risk
+  const fatalYear = ageUpYear(citizen, cwCatalog, fixedRng(0.001));
+  assert.equal(fatalYear.alive, false);
+  assert.ok(fatalYear.causeOfDeath && fatalYear.causeOfDeath.length > 10);
+});
+
+test('strict age barriers, promotion ladder, species gating, and formatGalacticYear remain intact', async () => {
+  assert.equal(formatGalacticYear(-3681), '3681 BBY');
+  assert.equal(formatGalacticYear(0), '0 BBY');
+  assert.equal(formatGalacticYear(34), '34 ABY');
+
+  const fetcher = createLocalFileFetcher();
+  const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+  const infant = createCharacter(
+    cwCatalog,
+    { name: 'Jaro', eraId: 'clone_wars', speciesId: 'togruta', factionId: 'galactic_republic', startingAge: 0 },
+    fixedRng(0.5)
+  );
+  infant.credits = 50000;
+
+  assert.ok(getAvailableActivitiesForCharacter(infant, cwCatalog).some((a) => a.id === 'child_play_homestead'));
+  assert.ok(getVisibleActivitiesForCharacter(infant, cwCatalog).some((a) => a.id === 'cantina_social'));
+  assert.equal(
+    checkActivityEligibility(infant, cwCatalog.life.activities.find((a) => a.id === 'cantina_social')!).eligible,
+    false
+  );
+  assert.equal(
+    checkAssetEligibility(infant, cwCatalog.life.assets.find((a) => a.id === 'yt_light_freighter')!).eligible,
+    false
+  );
+  assert.equal(canDefectToFaction(infant, 'independent_civilian', cwCatalog).eligible, false);
+  assert.equal(performLifeActivity(infant, 'cantina_social', cwCatalog, fixedRng(0.5)).success, false);
+  assert.equal(purchaseAsset(infant, 'yt_light_freighter', cwCatalog).success, false);
+
+  // Species check on Clone Trooper
+  const cloneJob = cwCatalog.jobs.find((j) => j.id === 'cw_rep_clone_trooper')!;
+  assert.equal(checkJobEligibility(infant, cloneJob, cwCatalog).eligible, false);
+
+  // Marriage at 18+, promotion & defection
+  const rebCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'age_of_rebellion', { fetcher });
+  let officer = createCharacter(
+    rebCatalog,
+    { name: 'Renn', eraId: 'age_of_rebellion', factionId: 'rebel_alliance', startingAge: MIN_MARRIAGE_AGE },
+    fixedRng(0.5)
+  );
+  officer.stats.charisma = 55;
+  officer.stats.intellect = 55;
+  officer.stats.combat = 55;
+  officer.factionRep.rebel_alliance = 40;
+  officer.relationships.push({ id: 'p1', name: 'Maren', role: 'Partner', species: 'Human', affinity: 90 });
+  assert.equal(bondWithRelationship(officer, 'p1').state.relationships[0].married, true);
+
+  officer = applyForJob(officer, 'gcw_reb_cell_courier', rebCatalog).state;
+  officer = ageUpYear(officer, rebCatalog, fixedRng(0.95));
+  officer = ageUpYear(officer, rebCatalog, fixedRng(0.95));
+  assert.equal(checkPromotionEligibility(officer, rebCatalog).eligible, true);
+  officer = promoteCharacter(officer, rebCatalog).state;
+  assert.equal(officer.currentJobId, 'gcw_reb_xwing_pilot');
+  assert.ok(MIN_DEFECTION_AGE === 14);
+  const def = defectToFaction(officer, 'mandalorians', rebCatalog, fixedRng(0.95));
+  assert.equal(def.success, true);
+  assert.equal(def.state.factionId, 'mandalorians');
+});
+
+test('full canonical Star Wars military rank ladders: 14-tier Imperial Army & Navy + 12-tier GAR Clone Army', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+  const empCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'reign_of_empire', { fetcher });
+
+  // 1) Imperial Army 14-tier canonical progression + Spec-Ops branch
+  let trooper = createCharacter(
+    empCatalog,
+    {
+      name: 'TK-421',
+      eraId: 'reign_of_empire',
+      speciesId: 'human',
+      factionId: 'galactic_empire',
+      startingAge: 36,
+    },
+    fixedRng(0.5)
+  );
+  trooper.age = 38;
+  trooper.stats.combat = 90;
+  trooper.stats.intellect = 90;
+  trooper.stats.charisma = 90;
+  trooper.factionRep.galactic_empire = 95;
+
+  const trooperHire = applyForJob(trooper, 'imp_stormtrooper', empCatalog);
+  assert.equal(trooperHire.success, true, trooperHire.message);
+  trooper = trooperHire.state;
+  trooper.yearsInCurrentJob = 1;
+
+  // Verify Spec-Ops branching right from Private -> Corporal OR Death Trooper
+  const branches = getPromotionOptions(trooper, empCatalog);
+  assert.equal(branches.length, 2, 'Stormtrooper Private must offer Corporal OR Death Trooper branch');
+  assert.deepEqual(
+    branches.map((b) => b.targetJob.id).sort(),
+    ['imp_death_trooper_specops', 'imp_stormtrooper_cpl']
+  );
+
+  // Branch B works: Death Trooper (Spec-Ops)
+  const asSpecOps = promoteCharacter(trooper, empCatalog, 'imp_death_trooper_specops');
+  assert.equal(asSpecOps.success, true);
+  assert.equal(asSpecOps.state.currentJobId, 'imp_death_trooper_specops');
+
+  // Branch A: Climb all 14 canonical Imperial Army ranks from Private to Grand General
+  const imperialArmyLadder = [
+    'imp_stormtrooper_cpl',
+    'imp_stormtrooper_sgt',
+    'imp_army_sgt_major',
+    'imp_army_2nd_lt',
+    'imp_army_1st_lt',
+    'imp_army_captain',
+    'imp_army_major',
+    'imp_army_lt_col',
+    'imp_army_colonel',
+    'imp_army_brigadier',
+    'imp_army_major_general',
+    'imp_army_general',
+    'imp_grand_general',
+  ];
+  let armyChar = trooper;
+  for (const nextId of imperialArmyLadder) {
+    armyChar.yearsInCurrentJob = 3;
+    const res = promoteCharacter(armyChar, empCatalog, nextId);
+    assert.equal(res.success, true, `Failed promoting to ${nextId}: ${res.message}`);
+    assert.equal(res.state.currentJobId, nextId);
+    armyChar = res.state;
+  }
+  assert.equal(empCatalog.jobs.find((j) => j.id === armyChar.currentJobId)?.rankTier, 14);
+
+  // 2) Imperial Navy 14-tier canonical progression from Naval Cadet -> Grand Admiral
+  let naval = createCharacter(
+    empCatalog,
+    {
+      name: 'Eli Vanto',
+      eraId: 'reign_of_empire',
+      speciesId: 'human',
+      factionId: 'galactic_empire',
+      startingAge: 36,
+    },
+    fixedRng(0.5)
+  );
+  naval.age = 38;
+  naval.stats.intellect = 92;
+  naval.stats.charisma = 90;
+  naval.stats.combat = 80;
+  naval.factionRep.galactic_empire = 95;
+
+  naval = applyForJob(naval, 'imp_navy_cadet', empCatalog).state;
+  const imperialNavyLadder = [
+    'imp_navy_midshipman',
+    'imp_navy_ensign',
+    'imp_navy_sub_lt',
+    'imp_navy_lieutenant',
+    'imp_navy_lt_cmdr',
+    'imp_navy_commander',
+    'imp_star_destroyer_cpt',
+    'imp_navy_commodore',
+    'imp_navy_rear_admiral',
+    'imp_navy_vice_admiral',
+    'imp_navy_admiral',
+    'imp_navy_fleet_admiral',
+    'imp_fleet_admiral',
+  ];
+  for (const nextId of imperialNavyLadder) {
+    naval.yearsInCurrentJob = 3;
+    const res = promoteCharacter(naval, empCatalog, nextId);
+    assert.equal(res.success, true, `Failed naval promotion to ${nextId}: ${res.message}`);
+    assert.equal(res.state.currentJobId, nextId);
+    naval = res.state;
+  }
+  assert.equal(empCatalog.jobs.find((j) => j.id === naval.currentJobId)?.rankTier, 14);
+
+  // 3) Clone Wars GAR 12-tier Clone Army chain: Private -> Marshal Commander
+  const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+  let clone = createCharacter(
+    cwCatalog,
+    {
+      name: 'CC-2224 Cody',
+      eraId: 'clone_wars',
+      speciesId: 'human',
+      factionId: 'galactic_republic',
+      startingAge: 12,
+    },
+    fixedRng(0.5)
+  );
+  clone.stats.combat = 90;
+  clone.stats.intellect = 88;
+  clone.stats.charisma = 85;
+  clone.factionRep.galactic_republic = 95;
+  clone = applyForJob(clone, 'cw_rep_clone_trooper', cwCatalog).state;
+
+  const garLadder = [
+    'cw_rep_clone_corporal',
+    'cw_rep_clone_sergeant',
+    'cw_rep_clone_sgt_major',
+    'cw_rep_clone_2nd_lt',
+    'cw_rep_clone_lt',
+    'cw_rep_clone_captain',
+    'cw_rep_clone_major',
+    'cw_rep_clone_bn_cmdr',
+    'cw_rep_clone_reg_cmdr',
+    'cw_rep_clone_sr_cmdr',
+    'cw_rep_clone_commander',
+  ];
+  for (const nextId of garLadder) {
+    clone.yearsInCurrentJob = 3;
+    const res = promoteCharacter(clone, cwCatalog, nextId);
+    assert.equal(res.success, true, `Failed GAR promotion to ${nextId}: ${res.message}`);
+    assert.equal(res.state.currentJobId, nextId);
+    clone = res.state;
+  }
+  assert.equal(cwCatalog.jobs.find((j) => j.id === clone.currentJobId)?.rankTier, 12);
+});
+
+test('Expansion Part A: planets travel, starship hangar & hyperdrive discount, and Force powers passive bonuses work end-to-end', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+  const gcwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'age_of_rebellion', { fetcher });
+
+  assert.equal(gcwCatalog.planets.length, 15);
+  assert.equal(gcwCatalog.starships.length, 15);
+  assert.equal(gcwCatalog.forcePowers.length, 18);
+  assert.equal(gcwCatalog.forcePowers.filter((p) => p.alignment === 'light').length, 6);
+  assert.equal(gcwCatalog.forcePowers.filter((p) => p.alignment === 'dark').length, 6);
+  assert.equal(gcwCatalog.forcePowers.filter((p) => p.alignment === 'neutral').length, 6);
+
+  let hero = createCharacter(
+    gcwCatalog,
+    {
+      name: 'Corran',
+      eraId: 'age_of_rebellion',
+      factionId: 'rebel_alliance',
+      forceSensitive: true,
+      startingAge: 20,
+    },
+    fixedRng(0.5)
+  );
+  hero.credits = 60000;
+  hero.forceLevel = 45;
+  hero.stats.charisma = 40;
+  hero.currentPlanetId = 'tatooine';
+
+  // Commercial passage without hyperdrive costs 650 cr
+  assert.equal(getTravelCost(hero, 'coruscant', gcwCatalog), 650);
+  const travelRes = travelToPlanet(hero, 'coruscant', gcwCatalog);
+  assert.equal(travelRes.success, true);
+  assert.equal(travelRes.state.currentPlanetId, 'coruscant');
+  hero = travelRes.state;
+
+  // Era starships enforce faction restriction (Rebel cannot buy TIE Interceptor, CAN buy T-65B X-Wing)
+  const eraShips = getAvailableStarshipsForEra(gcwCatalog, 'age_of_rebellion');
+  assert.ok(eraShips.some((s) => s.id === 'ship_t65b_xwing'));
+  const tieFail = purchaseStarship(hero, 'ship_tie_interceptor', gcwCatalog);
+  assert.equal(tieFail.success, false);
+  const xwingBuy = purchaseStarship(hero, 'ship_t65b_xwing', gcwCatalog);
+  assert.equal(xwingBuy.success, true);
+  hero = xwingBuy.state;
+
+  // Owning a hyperdrive starship cuts travel fare from 650 cr down to 150 cr
+  assert.equal(getTravelCost(hero, 'naboo', gcwCatalog), 150);
+
+  // Train Jedi Mind Trick (+8 Charisma passive check bonus, +6 Light shift)
+  const beforeAlign = hero.forceAlignment;
+  const trainRes = trainForcePower(hero, 'fp_mind_trick', gcwCatalog, fixedRng(0.95));
+  assert.equal(trainRes.success, true);
+  hero = trainRes.state;
+  assert.ok(hero.learnedForcePowerIds.includes('fp_mind_trick'));
+  assert.ok(hero.forceAlignment > beforeAlign);
+
+  // Verify passive Force power bonus lifts a Charisma 45+ check from failing (40) to passing (48)!
+  const checkWithoutCatalog = evaluateStatCheck(hero, { stat: 'charisma', threshold: 45 });
+  assert.equal(checkWithoutCatalog.passed, false);
+  const checkWithPowers = evaluateStatCheck(hero, { stat: 'charisma', threshold: 45 }, gcwCatalog);
+  assert.equal(checkWithPowers.passed, true);
+  assert.equal(checkWithPowers.bonus, 8);
+});
+
+test('career_milestones.json validates all trigger job IDs across all 7 eras and unlocks command ships, unique gear, and passive bonuses across all 4 paths', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+
+  // Gather every real job ID across all 7 eras to guarantee zero broken trigger_job_ids
+  const allJobIds = new Set<string>();
+  for (const era of BASE_CATALOG.eras) {
+    const jobs = await loadJobsForEra(era.id, { fetcher });
+    for (const j of jobs) allJobIds.add(j.id);
+  }
+
+  const empCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'reign_of_empire', { fetcher });
+  assert.equal(empCatalog.careerMilestones.length, 20);
+  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'military').length, 5);
+  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'civilian').length, 5);
+  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'political').length, 5);
+  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'force').length, 5);
+
+  for (const ms of empCatalog.careerMilestones) {
+    for (const jid of ms.trigger_job_ids) {
+      assert.ok(
+        allJobIds.has(jid),
+        `Career milestone "${ms.id}" references nonexistent job ID "${jid}"`
+      );
+    }
+  }
+
+  // 1) Military Path: Promote Imperial Commander -> Star Destroyer Captain triggers flagship milestone
+  let admiral = createCharacter(
+    empCatalog,
+    {
+      name: 'Mitthrawnuruodo',
+      eraId: 'reign_of_empire',
+      speciesId: 'human',
+      factionId: 'galactic_empire',
+      startingAge: 26,
+    },
+    fixedRng(0.5)
+  );
+  admiral.stats.intellect = 82;
+  admiral.stats.charisma = 75;
+  admiral.stats.combat = 40;
+  admiral.factionRep.galactic_empire = 85;
+  admiral.highestRankTier = 7;
+  admiral = applyForJob(admiral, 'imp_navy_commander', empCatalog).state;
+  admiral.yearsInCurrentJob = 2;
+
+  const promo = promoteCharacter(admiral, empCatalog, 'imp_star_destroyer_cpt');
+  assert.equal(promo.success, true);
+  assert.equal(promo.state.pendingCareerMilestoneId, 'ms_mil_imperial_star_destroyer');
+
+  // Resolve ceremony -> unlocks personal Star Destroyer flagship + 14,000 cr + 4,200 cr/yr stipend + +10 combat check passive
+  const creditsBefore = promo.state.credits;
+  const claimed = resolveCareerMilestone(promo.state, 'isd_accept_full_honors', empCatalog);
+  assert.equal(claimed.success, true);
+  assert.equal(claimed.state.pendingCareerMilestoneId, null);
+  assert.ok(claimed.state.unlockedMilestoneIds.includes('ms_mil_imperial_star_destroyer'));
+  assert.equal(claimed.state.ownedUniqueGear.length, 1);
+  assert.equal(claimed.state.credits, creditsBefore + 14000);
+  assert.equal(getMilestoneAnnualStipendTotal(claimed.state), 4200);
+
+  // Passive bonus (+10 Combat) applies to evaluateStatCheck
+  const combatCheck = evaluateStatCheck(claimed.state, { stat: 'combat', threshold: 50 }, empCatalog);
+  assert.equal(combatCheck.bonus, 10);
+  assert.equal(combatCheck.passed, true);
+
+  // 2) Political Path: Clone Wars Senator triggers Diplomatic Yacht milestone & auto-grants Nubian Royal Yacht
+  const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+  let senator = createCharacter(
+    cwCatalog,
+    {
+      name: 'Bail Organa',
+      eraId: 'clone_wars',
+      speciesId: 'human',
+      factionId: 'galactic_republic',
+      startingAge: 28,
+    },
+    fixedRng(0.5)
+  );
+  senator.stats.charisma = 85;
+  senator.stats.intellect = 80;
+  senator.factionRep.galactic_republic = 85;
+  senator.highestRankTier = 3;
+  const senHire = applyForJob(senator, 'cw_rep_galactic_senator', cwCatalog);
+  assert.equal(senHire.success, true, senHire.message);
+  assert.equal(senHire.state.pendingCareerMilestoneId, 'ms_pol_galactic_senate_yacht');
+  const senClaim = resolveCareerMilestone(senHire.state, 'pol_senate_coalition', cwCatalog);
+  assert.equal(senClaim.success, true);
+  assert.ok(senClaim.state.ownedStarshipIds.includes('ship_naboo_jtype_yacht'));
+
+  // 3) Civilian Path: Master Bounty Guild Contractor unlocks Firespray-31 automatically
+  let hunter = createCharacter(
+    cwCatalog,
+    {
+      name: 'Embo',
+      eraId: 'clone_wars',
+      factionId: 'bounty_hunters_guild',
+      startingAge: 25,
+    },
+    fixedRng(0.5)
+  );
+  hunter.stats.combat = 85;
+  hunter.stats.intellect = 65;
+  hunter.stats.charisma = 55;
+  hunter.factionRep.bounty_hunters_guild = 85;
+  hunter.highestRankTier = 3;
+  const bhHire = applyForJob(hunter, 'cw_bhg_master_contractor', cwCatalog);
+  assert.equal(bhHire.success, true, bhHire.message);
+  assert.equal(bhHire.state.pendingCareerMilestoneId, 'ms_civ_bounty_guild_legend');
+  const bhClaim = resolveCareerMilestone(bhHire.state, 'bhg_carbonite_bay', cwCatalog);
+  assert.ok(bhClaim.state.ownedStarshipIds.includes('ship_firespray_31'));
+
+  // 4) Force Path: Old Republic Sith Lord unlocks Fury-Class Sith Interceptor + Sith Holocron
+  const orCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'old_republic', { fetcher });
+  let darth = createCharacter(
+    orCatalog,
+    {
+      name: 'Darth Nox',
+      eraId: 'old_republic',
+      factionId: 'sith_empire',
+      forceSensitive: true,
+      startingAge: 26,
+    },
+    fixedRng(0.5)
+  );
+  darth.forceLevel = 90;
+  darth.forceAlignment = -80;
+  darth.stats.combat = 85;
+  darth.stats.intellect = 85;
+  darth.stats.charisma = 75;
+  darth.factionRep.sith_empire = 90;
+  darth.highestRankTier = 3;
+  const sithHire = applyForJob(darth, 'or_sith_lord', orCatalog);
+  assert.equal(sithHire.success, true, sithHire.message);
+  assert.equal(sithHire.state.pendingCareerMilestoneId, 'ms_force_sith_dark_council_citadel');
+  const sithClaim = resolveCareerMilestone(sithHire.state, 'sith_embrace_wrath', orCatalog);
+  assert.ok(sithClaim.state.ownedStarshipIds.includes('ship_fury_sith_interceptor'));
+});
+
+test('Quick-Travel Astrogation summary accurately distinguishes Home Base, commercial reachability, hyperdrive ships, and Unknown Regions locks', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+  const gcwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'age_of_rebellion', { fetcher });
+
+  let pilot = createCharacter(
+    gcwCatalog,
+    {
+      name: 'Wedge',
+      eraId: 'age_of_rebellion',
+      factionId: 'independent_civilian',
+      startingAge: 22,
+    },
+    fixedRng(0.5)
+  );
+  pilot.currentPlanetId = 'corellia';
+  pilot.credits = 2000;
+
+  // 1) No starships: Corellia is Home Base, 13 known-galaxy planets are commercial (650 cr), Csilla (Unknown Regions) is locked_ship
+  const noShipSummary = getQuickTravelSummary(pilot, gcwCatalog);
+  assert.equal(noShipSummary.homeBasePlanet?.id, 'corellia');
+  assert.equal(noShipSummary.hasHyperdrive, false);
+  assert.equal(noShipSummary.canReachUnknownRegions, false);
+  assert.equal(noShipSummary.commercialCount, 13);
+  assert.equal(noShipSummary.shipDirectCount, 0);
+  assert.equal(noShipSummary.lockedCount, 1);
+  assert.equal(noShipSummary.entries.find((e) => e.planet.id === 'corellia')?.status, 'home_base');
+  assert.equal(noShipSummary.entries.find((e) => e.planet.id === 'coruscant')?.status, 'commercial');
+  assert.equal(noShipSummary.entries.find((e) => e.planet.id === 'csilla')?.status, 'locked_ship');
+  assert.equal(travelToPlanet(pilot, 'csilla', gcwCatalog).success, false);
+
+  // 2) Sublight repulsorcraft only (X-34 Landspeeder): still no hyperdrive, commercial fares & Csilla locked
+  pilot.ownedStarshipIds = ['ship_x34_landspeeder'];
+  assert.equal(getBestHyperdriveShip(pilot, gcwCatalog), null);
+  const sublightSummary = getQuickTravelSummary(pilot, gcwCatalog);
+  assert.equal(sublightSummary.hasHyperdrive, false);
+  assert.equal(sublightSummary.lockedCount, 1);
+  assert.equal(sublightSummary.entries.find((e) => e.planet.id === 'naboo')?.fare, 650);
+
+  // 3) Class 3.0 Hyperdrive (Z-95 Headhunter): unlocks 150 cr personal jumps across Core/Rim, but Csilla stays ship-locked (> Class 1.8)
+  pilot.ownedStarshipIds = ['ship_x34_landspeeder', 'ship_z95_headhunter'];
+  const slowShipSummary = getQuickTravelSummary(pilot, gcwCatalog);
+  assert.equal(slowShipSummary.bestHyperdriveShip?.id, 'ship_z95_headhunter');
+  assert.equal(slowShipSummary.hasHyperdrive, true);
+  assert.equal(slowShipSummary.canReachUnknownRegions, false);
+  assert.equal(slowShipSummary.shipDirectCount, 13);
+  assert.equal(slowShipSummary.lockedCount, 1);
+  assert.equal(slowShipSummary.entries.find((e) => e.planet.id === 'naboo')?.status, 'ship_direct');
+  assert.equal(slowShipSummary.entries.find((e) => e.planet.id === 'naboo')?.fare, 150);
+  assert.equal(slowShipSummary.entries.find((e) => e.planet.id === 'csilla')?.status, 'locked_ship');
+  assert.equal(travelToPlanet(pilot, 'csilla', gcwCatalog).success, false);
+
+  // 4) Class 0.5 Hyperdrive (YT-1300): bestHyperdriveShip upgrades to YT-1300, ALL 14 non-home worlds including Csilla become ship_direct @ 150 cr
+  pilot.ownedStarshipIds = ['ship_z95_headhunter', 'ship_yt1300_freighter'];
+  const fastShipSummary = getQuickTravelSummary(pilot, gcwCatalog);
+  assert.equal(fastShipSummary.bestHyperdriveShip?.id, 'ship_yt1300_freighter');
+  assert.equal(fastShipSummary.canReachUnknownRegions, true);
+  assert.equal(fastShipSummary.shipDirectCount, 14);
+  assert.equal(fastShipSummary.lockedCount, 0);
+  assert.equal(fastShipSummary.entries.find((e) => e.planet.id === 'csilla')?.status, 'ship_direct');
+  assert.equal(fastShipSummary.entries.find((e) => e.planet.id === 'csilla')?.fare, 150);
+
+  // Jumping to Csilla now succeeds and updates Home Base to Csilla
+  const jumpRes = travelToPlanet(pilot, 'csilla', gcwCatalog);
+  assert.equal(jumpRes.success, true);
+  assert.equal(jumpRes.state.currentPlanetId, 'csilla');
+  assert.equal(jumpRes.state.credits, 1850);
+  const afterJumpSummary = getQuickTravelSummary(jumpRes.state, gcwCatalog);
+  assert.equal(afterJumpSummary.homeBasePlanet?.id, 'csilla');
+});
+
+test('Expanded Independent careers and full-stack Political ladders work end-to-end across all 7 eras', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+
+  // 1) Verify the 7 core expanded eras have >= 32 independent_civilian jobs and >= 18 political/gov jobs,
+  //    and the 3 new eras each have dedicated independent & political/diplomatic ladders
+  const newCuratedEras = new Set(['dawn_of_jedi', 'mandalorian_wars', 'new_jedi_order']);
+  for (const era of BASE_CATALOG.eras) {
+    const hydrated = await hydrateCatalogForEra(BASE_CATALOG, era.id, { fetcher });
+    const indJobs = hydrated.jobs.filter((j) => j.faction === 'independent_civilian');
+    const polJobs = hydrated.jobs.filter((j) => getJobArchetype(j) === 'politics_intel');
+    const minInd = newCuratedEras.has(era.id) ? 3 : 32;
+    const minPol = newCuratedEras.has(era.id) ? 1 : 18;
+    assert.ok(
+      indJobs.length >= minInd,
+      `Era ${era.id} should have >= ${minInd} independent_civilian jobs, got ${indJobs.length}`
+    );
+    assert.ok(
+      polJobs.length >= minPol,
+      `Era ${era.id} should have >= ${minPol} politics_intel jobs, got ${polJobs.length}`
+    );
+  }
+
+  // 2) Full 10-tier Clone Wars Republic Senate & Supreme Chancellery climb
+  const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+  let polChar = createCharacter(
+    cwCatalog,
+    { name: 'Padme', eraId: 'clone_wars', factionId: 'galactic_republic', startingAge: 42 },
+    fixedRng(0.5)
+  );
+  polChar.age = 42;
+  polChar.stats.intellect = 95;
+  polChar.stats.charisma = 95;
+  polChar.factionRep.galactic_republic = 98;
+
+  const cwHire = applyForJob(polChar, 'cw_rep_senate_page', cwCatalog);
+  assert.equal(cwHire.success, true, cwHire.message);
+  polChar = cwHire.state;
+
+  const cwSenateLadder = [
+    'cw_rep_senate_aide',
+    'cw_rep_junior_representative',
+    'cw_rep_galactic_senator',
+    'cw_rep_war_committee_chair',
+    'cw_rep_sector_governor',
+    'cw_rep_minister_state',
+    'cw_rep_loyalist_leader',
+    'cw_rep_vice_chair',
+    'cw_rep_chancellor_chief_of_staff',
+    'cw_rep_supreme_chancellor',
+  ];
+  for (const nextId of cwSenateLadder) {
+    const jobObj = cwCatalog.jobs.find((j) => j.id === nextId)!;
+    assert.equal(getJobArchetype(jobObj), 'politics_intel', `Expected ${nextId} to classify as politics_intel`);
+    polChar.yearsInCurrentJob = 3;
+    polChar.pendingCareerMilestoneId = null;
+    const res = promoteCharacter(polChar, cwCatalog, nextId);
+    assert.equal(res.success, true, `Failed promoting to ${nextId}: ${res.message}`);
+    assert.equal(res.state.currentJobId, nextId);
+    polChar = res.state;
+  }
+  assert.equal(cwCatalog.jobs.find((j) => j.id === polChar.currentJobId)?.rankTier, 10);
+
+  // 3) Full 10-tier Reign of the Empire Imperial Political Stack (Bureaucracy -> Grand Vizier)
+  const empCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'reign_of_empire', { fetcher });
+  let impPol = createCharacter(
+    empCatalog,
+    { name: 'Mas Amedda', eraId: 'reign_of_empire', factionId: 'galactic_empire', startingAge: 44 },
+    fixedRng(0.5)
+  );
+  impPol.age = 44;
+  impPol.stats.intellect = 95;
+  impPol.stats.charisma = 95;
+  impPol.factionRep.galactic_empire = 98;
+  impPol = applyForJob(impPol, 're_imp_pol_clerk', empCatalog).state;
+
+  const impPolLadder = [
+    're_imp_pol_senate_aide',
+    're_imp_pol_compnor_liaison',
+    're_imp_pol_imperial_senator',
+    're_imp_pol_subsector_prefect',
+    're_imp_pol_minister_commerce',
+    're_imp_pol_regional_moff',
+    're_imp_pol_grand_moff',
+    're_imp_pol_ruling_councilor',
+    're_imp_pol_grand_vizier',
+  ];
+  for (const nextId of impPolLadder) {
+    impPol.yearsInCurrentJob = 3;
+    impPol.pendingCareerMilestoneId = null;
+    const res = promoteCharacter(impPol, empCatalog, nextId);
+    assert.equal(res.success, true, `Failed Imperial political promotion to ${nextId}: ${res.message}`);
+    impPol = res.state;
+  }
+  assert.equal(impPol.currentJobId, 're_imp_pol_grand_vizier');
+
+  // 4) Independent Civilian Engineering track (Moisture Farmer -> Sovereign Starship Design Magnate) + Milestone trigger
+  const gcwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'age_of_rebellion', { fetcher });
+  let spacer = createCharacter(
+    gcwCatalog,
+    { name: 'Lando', eraId: 'age_of_rebellion', factionId: 'independent_civilian', startingAge: 36 },
+    fixedRng(0.5)
+  );
+  spacer.age = 36;
+  spacer.stats.intellect = 90;
+  spacer.stats.charisma = 90;
+  spacer.factionRep.independent_civilian = 88;
+  spacer = applyForJob(spacer, 'gcw_ind_moisture_farmer', gcwCatalog).state;
+
+  const indEngLadder = [
+    'gcw_ind_droid_repair_tech',
+    'gcw_ind_droid_architect',
+    'gcw_ind_drydock_chief',
+    'gcw_ind_shipyard_director',
+    'gcw_ind_shipyard_magnate',
+  ];
+  for (const nextId of indEngLadder) {
+    spacer.yearsInCurrentJob = 3;
+    spacer.pendingCareerMilestoneId = null;
+    const res = promoteCharacter(spacer, gcwCatalog, nextId);
+    assert.equal(res.success, true, `Failed Independent promotion to ${nextId}: ${res.message}`);
+    spacer = res.state;
+  }
+  assert.equal(spacer.currentJobId, 'gcw_ind_shipyard_magnate');
+  assert.equal(spacer.pendingCareerMilestoneId, 'ms_civ_corellian_trade_baron');
+
+  // 5) Independent Local Politics track (District Civic Clerk -> High Chair of Sovereign Neutral Coalition)
+  let mayor = createCharacter(
+    gcwCatalog,
+    { name: 'Satine', eraId: 'age_of_rebellion', factionId: 'independent_civilian', startingAge: 38 },
+    fixedRng(0.5)
+  );
+  mayor.age = 38;
+  mayor.stats.intellect = 92;
+  mayor.stats.charisma = 92;
+  mayor.factionRep.independent_civilian = 90;
+  mayor = applyForJob(mayor, 'gcw_ind_pol_civic_clerk', gcwCatalog).state;
+
+  const indPolLadder = [
+    'gcw_ind_pol_municipal_councilor',
+    'gcw_ind_pol_planetary_mayor',
+    'gcw_ind_pol_prime_minister',
+    'gcw_ind_pol_summit_envoy',
+    'gcw_ind_pol_coalition_chair',
+  ];
+  for (const nextId of indPolLadder) {
+    mayor.yearsInCurrentJob = 3;
+    mayor.pendingCareerMilestoneId = null;
+    const res = promoteCharacter(mayor, gcwCatalog, nextId);
+    assert.equal(res.success, true, `Failed Independent Politics promotion to ${nextId}: ${res.message}`);
+    mayor = res.state;
+  }
+  assert.equal(mayor.currentJobId, 'gcw_ind_pol_coalition_chair');
+  assert.equal(mayor.pendingCareerMilestoneId, 'ms_pol_planetary_magistrate_seal');
+});
+
+test('Politics action menu: Campaign/Lobby, Corporate Bribes, Draft Legislation, Corruption Scandals, and Senator+ Vote of No Confidence', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+  const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+
+  // 1) Non-political jobs do NOT unlock the Politics menu
+  const cloneJob = cwCatalog.jobs.find((j) => j.id === 'cw_rep_clone_trooper');
+  const droidJob = cwCatalog.jobs.find((j) => j.id === 'cw_ind_droid_repair_tech');
+  const aideJob = cwCatalog.jobs.find((j) => j.id === 'cw_rep_senate_aide');
+  const senatorJob = cwCatalog.jobs.find((j) => j.id === 'cw_rep_galactic_senator');
+  const chancellorJob = cwCatalog.jobs.find((j) => j.id === 'cw_rep_supreme_chancellor');
+
+  assert.equal(isPoliticalJob(cloneJob), false);
+  assert.equal(isPoliticalJob(droidJob), false);
+  assert.equal(isPoliticalJob(aideJob), true);
+  assert.equal(isPoliticalJob(senatorJob), true);
+  assert.equal(isPoliticalJob(chancellorJob), true);
+
+  assert.equal(getPoliticalApexJob(aideJob, cwCatalog)?.id, 'cw_rep_supreme_chancellor');
+  assert.equal(isSenatorTierOrHigher(aideJob, cwCatalog), false);
+  assert.equal(isSenatorTierOrHigher(senatorJob, cwCatalog), true);
+  assert.equal(isSenatorTierOrHigher(chancellorJob, cwCatalog), false); // already at apex
+
+  // 2) Junior political role (Senate Aide): Campaign/Lobby, Bribe, Draft Legislation work; Vote of No Confidence is locked
+  let politician = createCharacter(
+    cwCatalog,
+    { name: 'Mon Mothma', eraId: 'clone_wars', factionId: 'galactic_republic', startingAge: 24 },
+    fixedRng(0.5)
+  );
+  politician.age = 24;
+  politician.credits = 6000;
+  politician.stats.intellect = 75;
+  politician.stats.charisma = 70;
+  politician.factionRep.galactic_republic = 35;
+  politician = applyForJob(politician, 'cw_rep_senate_aide', cwCatalog).state;
+
+  const aideMenu = getPoliticalMenuSummary(politician, cwCatalog);
+  assert.equal(aideMenu.isPoliticalRole, true);
+  assert.equal(aideMenu.canCallVoteOfNoConfidence, false);
+  assert.equal(aideMenu.apexJob?.id, 'cw_rep_supreme_chancellor');
+
+  // Blocked Vote of No Confidence at Tier 1/2
+  const blockedVote = performPoliticalAction(politician, 'vote_no_confidence', cwCatalog, fixedRng(0.01));
+  assert.equal(blockedVote.outcome, 'blocked');
+  assert.equal(blockedVote.success, false);
+
+  // Campaign / Lobby: spends credits, raises Rep + Promotion Leverage (+15%), boosts charisma
+  const repBefore = politician.factionRep.galactic_republic;
+  const creditsBefore = politician.credits;
+  const camp1 = performPoliticalAction(politician, 'campaign_lobby', cwCatalog, fixedRng(0.5));
+  assert.equal(camp1.success, true);
+  assert.equal(camp1.state.credits, creditsBefore - aideMenu.campaignCost);
+  assert.ok(camp1.state.factionRep.galactic_republic > repBefore);
+  assert.equal(camp1.state.politicalPromotionBoost, 15);
+  assert.equal(camp1.state.actionsRemaining, 2);
+
+  // Verify Promotion Leverage actually reduces tenure requirement on promotion checks
+  let boostedPol = { ...camp1.state, politicalPromotionBoost: 40, yearsInCurrentJob: 0 };
+  const promoCheckWithBoost = checkPromotionEligibility(boostedPol, cwCatalog);
+  assert.equal(promoCheckWithBoost.eligible, true, promoCheckWithBoost.reasons.join(', '));
+
+  // Draft Legislation: Intellect check passes (75 >= threshold) -> major rep gain & lowers corruption
+  const legPass = performPoliticalAction(
+    { ...camp1.state, politicalCorruption: 10 },
+    'draft_legislation',
+    cwCatalog,
+    fixedRng(0.5)
+  );
+  assert.equal(legPass.outcome, 'success');
+  assert.ok(legPass.state.factionRep.galactic_republic >= camp1.state.factionRep.galactic_republic + 14);
+  assert.equal(legPass.state.politicalCorruption, 6);
+
+  // Draft Legislation: Intellect check fails when Intellect is low
+  const legFail = performPoliticalAction(
+    { ...camp1.state, stats: { ...camp1.state.stats, intellect: 25 } },
+    'draft_legislation',
+    cwCatalog,
+    fixedRng(0.5)
+  );
+  assert.equal(legFail.outcome, 'fail');
+  assert.equal(
+    legFail.state.factionRep.galactic_republic,
+    camp1.state.factionRep.galactic_republic - 5
+  );
+
+  // Accept Corporate Bribe: big credit payout + corruption/scandal risk rise
+  const bribe1 = performPoliticalAction(camp1.state, 'accept_bribe', cwCatalog, fixedRng(0.5));
+  assert.equal(bribe1.success, true);
+  assert.equal(bribe1.state.credits, camp1.state.credits + aideMenu.bribePayout);
+  assert.ok(bribe1.state.politicalCorruption >= 22);
+
+  // High corruption triggers Ethics Indictment & Prison during ageUpYear when scandal roll hits
+  const corruptPol = {
+    ...bribe1.state,
+    politicalCorruption: 80,
+    currentYear: -21, // non-transition year
+    pendingEventId: null,
+    pendingTransitionId: null,
+    pendingCareerMilestoneId: null,
+  };
+  const audited = ageUpYear(corruptPol, cwCatalog, fixedRng(0.05));
+  assert.ok(audited.prison !== null, 'High corruption scandal should indict and incarcerate politician');
+  assert.equal(audited.currentJobId, null, 'Indicted politician should be expelled from office');
+
+  // 3) Galactic Senator tier: unlocks high-risk Call Vote of No Confidence -> early promotion to Supreme Chancellor
+  let senator = createCharacter(
+    cwCatalog,
+    { name: 'Palpatine', eraId: 'clone_wars', factionId: 'galactic_republic', startingAge: 38 },
+    fixedRng(0.5)
+  );
+  senator.age = 38;
+  senator.stats.charisma = 85;
+  senator.stats.intellect = 85;
+  senator.factionRep.galactic_republic = 80;
+  senator.highestRankTier = 3;
+  senator = applyForJob(senator, 'cw_rep_galactic_senator', cwCatalog).state;
+  senator.pendingCareerMilestoneId = null; // clear Senator yacht milestone so actions are unblocked
+  senator.politicalPromotionBoost = 30;
+
+  const senMenu = getPoliticalMenuSummary(senator, cwCatalog);
+  assert.equal(senMenu.canCallVoteOfNoConfidence, true);
+  assert.equal(senMenu.apexJob?.id, 'cw_rep_supreme_chancellor');
+  assert.ok(senMenu.voteSuccessChance >= 8 && senMenu.voteSuccessChance <= 78);
+
+  // Winning Vote of No Confidence jumps directly from Tier 6 Senator -> Tier 10 Supreme Chancellor!
+  const voncWin = performPoliticalAction(senator, 'vote_no_confidence', cwCatalog, fixedRng(0.01));
+  assert.equal(voncWin.outcome, 'success');
+  assert.equal(voncWin.state.currentJobId, 'cw_rep_supreme_chancellor');
+  assert.equal(voncWin.state.politicalPromotionBoost, 0);
+  // Once at Supreme Chancellor, Vote of No Confidence is marked as already holding Supreme Office
+  const apexMenu = getPoliticalMenuSummary(voncWin.state, cwCatalog);
+  assert.equal(apexMenu.isAtApex, true);
+  assert.equal(apexMenu.canCallVoteOfNoConfidence, false);
+
+  // Losing Vote of No Confidence causes severe rep loss & expulsion when failure roll hits
+  let callSeq = 0;
+  const failAndExpelRng = () => {
+    callSeq += 1;
+    // 1st roll: vote_no_confidence roll (0.99 -> fails), 2nd roll: expulsion roll (0.10 -> expelled)
+    return callSeq === 1 ? 0.99 : 0.1;
+  };
+  const voncFail = performPoliticalAction(senator, 'vote_no_confidence', cwCatalog, failAndExpelRng);
+  assert.equal(voncFail.outcome, 'fail');
+  assert.equal(voncFail.state.currentJobId, null, 'Expelled Senator should lose seat');
+  assert.equal(
+    voncFail.state.factionRep.galactic_republic,
+    senator.factionRep.galactic_republic - 24
+  );
+  assert.equal(voncFail.state.politicalPromotionBoost, 0);
+});
+
+test('Activities Expansion: 15 activities across 4 categories, planet service locks, yearly caps, gambling, heat/rivalry clearing, and ageUp reset', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+  const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+
+  // 1) Verify all 15 activities load cleanly across all 4 required categories
+  const directActivities = await loadActivities({ fetcher });
+  assert.equal(directActivities.length, 15);
+  assert.equal(cwCatalog.activities.length, 15);
+  assert.equal(cwCatalog.activities.filter((a) => a.category === 'mind_body').length, 4);
+  assert.equal(cwCatalog.activities.filter((a) => a.category === 'cantina_gambling').length, 4);
+  assert.equal(cwCatalog.activities.filter((a) => a.category === 'underworld_heat').length, 4);
+  assert.equal(cwCatalog.activities.filter((a) => a.category === 'social_status').length, 3);
+  assert.deepEqual(validateCatalog(cwCatalog), []);
+
+  let citizen = createCharacter(
+    cwCatalog,
+    {
+      name: 'Bram Solis',
+      eraId: 'clone_wars',
+      factionId: 'galactic_republic',
+      forceSensitive: true,
+      startingAge: 22,
+    },
+    fixedRng(0.5)
+  );
+  citizen.credits = 15000;
+  citizen.stats.health = 62;
+  citizen.stats.intellect = 65;
+  citizen.stats.charisma = 60;
+  citizen.stats.combat = 50;
+  citizen.stats.morale = 60;
+  citizen.forceLevel = 35;
+  citizen.galactic_heat = 65;
+  citizen.factionRep.hutt_cartel = -25; // minor rivalry
+  citizen.factionRep.cis_separatists = -70; // major blood feud (should NOT be cleared)
+
+  // 2) Planet service gating: Naboo has medical_bay & senate_hall, NOT black_market or cantina
+  citizen.currentPlanetId = 'naboo';
+  const cyberOnNaboo = checkGalacticActivityEligibility(
+    citizen,
+    cwCatalog.activities.find((a) => a.id === 'act_install_cybernetics')!,
+    cwCatalog
+  );
+  assert.equal(cyberOnNaboo.eligible, false);
+  assert.equal(cyberOnNaboo.missingService, 'black_market');
+
+  const sabaccOnNaboo = performActivity(citizen, 'act_sabacc_pazaak', cwCatalog, fixedRng(0.2));
+  assert.equal(sabaccOnNaboo.outcome, 'blocked');
+  assert.equal(sabaccOnNaboo.success, false);
+
+  // Move to Coruscant (has medical_bay, cantina, senate_hall, black_market)
+  citizen.currentPlanetId = 'coruscant';
+
+  // 3) Mind & Body: HoloNet Study boosts Intellect (+7) and locks at max_per_year = 1
+  const study1 = performActivity(citizen, 'act_holonet_study', cwCatalog, fixedRng(0.5));
+  assert.equal(study1.success, true);
+  assert.equal(study1.outcome, 'success');
+  assert.equal(study1.state.stats.intellect, citizen.stats.intellect + 7);
+  assert.equal(study1.state.activities_this_year.act_holonet_study, 1);
+
+  const study2SameYear = performActivity(study1.state, 'act_holonet_study', cwCatalog, fixedRng(0.5));
+  assert.equal(study2SameYear.outcome, 'blocked');
+  assert.equal(study2SameYear.success, false);
+
+  // Meditation on Coruscant (a Force Nexus!) boosts Force stat (+7 base +3 nexus = +10) & morale
+  const medRes = performActivity(study1.state, 'act_force_meditation', cwCatalog, fixedRng(0.5));
+  assert.equal(medRes.success, true);
+  assert.equal(medRes.state.forceLevel, study1.state.forceLevel + 10);
+  assert.ok(medRes.state.stats.morale > study1.state.stats.morale);
+
+  // 4) Cantina & Gambling: Sabacc win payout vs risk/brawl
+  const sabaccWin = performActivity(medRes.state, 'act_sabacc_pazaak', cwCatalog, fixedRng(0.05));
+  assert.equal(sabaccWin.outcome, 'win');
+  assert.equal(sabaccWin.success, true);
+  assert.ok(sabaccWin.state.credits > medRes.state.credits, 'Winning Sabacc should increase net credits');
+  assert.equal(sabaccWin.state.activities_this_year.act_sabacc_pazaak, 1);
+
+  // Sabacc loss + cantina brawl risk trigger (roll 1 = 0.01 triggers risk check, roll 2 = 0.99 loses table -> brawl)
+  let sabaccStep = 0;
+  const brawlRng = () => {
+    sabaccStep += 1;
+    return sabaccStep === 1 ? 0.01 : 0.99;
+  };
+  const sabaccBrawl = performActivity(sabaccWin.state, 'act_sabacc_pazaak', cwCatalog, brawlRng);
+  assert.equal(sabaccBrawl.outcome, 'risk');
+  assert.ok(sabaccBrawl.state.stats.health < sabaccWin.state.stats.health, 'Cantina brawl should injure health');
+  assert.equal(sabaccBrawl.state.activities_this_year.act_sabacc_pazaak, 2);
+
+  // 3rd Sabacc in same year is blocked (max_per_year = 2)
+  const sabaccCap = performActivity(sabaccBrawl.state, 'act_sabacc_pazaak', cwCatalog, fixedRng(0.1));
+  assert.equal(sabaccCap.outcome, 'blocked');
+
+  // 5) Underworld & Heat: Scrub Transponder drops galactic_heat
+  const scrubRes = performActivity(sabaccBrawl.state, 'act_scrub_transponder', cwCatalog, fixedRng(0.95));
+  assert.equal(scrubRes.success, true);
+  assert.equal(scrubRes.state.galactic_heat, Math.max(0, sabaccBrawl.state.galactic_heat - 28));
+
+  // Install Cybernetics on Coruscant (black_market): permanent +10 combat / +6 intellect on clean install
+  const cyberRes = performActivity(scrubRes.state, 'act_install_cybernetics', cwCatalog, fixedRng(0.95));
+  assert.equal(cyberRes.success, true);
+  assert.equal(cyberRes.state.stats.combat, scrubRes.state.stats.combat + 10);
+  assert.equal(cyberRes.state.stats.intellect, scrubRes.state.stats.intellect + 6);
+
+  // Forge Identity Papers: clears minor rivalry (hutt_cartel -25 -> 0), drops heat, leaves major feud (-70) intact
+  const forgeClean = performActivity(
+    { ...cyberRes.state, galactic_heat: 50 },
+    'act_forge_identity',
+    cwCatalog,
+    fixedRng(0.95)
+  );
+  assert.equal(forgeClean.success, true);
+  assert.equal(forgeClean.state.galactic_heat, 5);
+  assert.equal(forgeClean.state.factionRep.hutt_cartel, 0, 'Minor rivalry (-25) should be cleared to 0');
+  assert.equal(forgeClean.state.factionRep.cis_separatists, -70, 'Major hostility (-70) should not be auto-cleared');
+
+  // Forge Identity Papers sting risk: arrests player into era detention center!
+  const forgeSting = performActivity(
+    { ...cyberRes.state, galactic_heat: 50 },
+    'act_forge_identity',
+    cwCatalog,
+    fixedRng(0.01)
+  );
+  assert.equal(forgeSting.outcome, 'risk');
+  assert.ok(forgeSting.state.prison !== null, 'Identity forgery sting should incarcerate character');
+
+  // 6) Social & Status: Volunteer for Refugee Aid boosts Light Side alignment & current faction rep
+  const aidRes = performActivity(forgeClean.state, 'act_refugee_aid', cwCatalog, fixedRng(0.5));
+  assert.equal(aidRes.success, true);
+  assert.equal(aidRes.state.forceAlignment, forgeClean.state.forceAlignment + 12);
+  assert.ok(aidRes.state.factionRep.galactic_republic > forgeClean.state.factionRep.galactic_republic);
+
+  // 7) ageUpYear() resets activities_this_year to {} so completed activities unlock again next year
+  const nextYearState = ageUpYear(
+    {
+      ...aidRes.state,
+      currentYear: -21, // non-transition year
+      pendingEventId: null,
+      pendingTransitionId: null,
+      pendingCareerMilestoneId: null,
+    },
+    cwCatalog,
+    fixedRng(0.95)
+  );
+  assert.deepEqual(nextYearState.activities_this_year, {});
+  const studyNextYear = performActivity(nextYearState, 'act_holonet_study', cwCatalog, fixedRng(0.5));
+  assert.equal(studyNextYear.success, true, 'HoloNet Study must unlock again after ageUpYear()');
+  assert.equal(studyNextYear.state.activities_this_year.act_holonet_study, 1);
+});
+
+test('Android WebView / APK export audit: relative ./ paths across engine fetch URLs, era banners, and index.html viewport', async () => {
+  assert.equal(DEFAULT_DATA_BASE_PATH, './data');
+
+  const urls = [
+    getEraJobsUrl('clone_wars'),
+    getEraEventsUrl('clone_wars'),
+    getTransitionsUrl(),
+    getPlanetsUrl(),
+    getStarshipsUrl(),
+    getForcePowersUrl(),
+    getCareerMilestonesUrl(),
+    getActivitiesUrl(),
+  ];
+  for (const url of urls) {
+    assert.ok(url.startsWith('./data/'), `Expected relative ./data/ URL, got "${url}"`);
+    assert.ok(!url.startsWith('/'), `Root-relative URL "${url}" breaks offline Android WebView`);
+  }
+
+  for (const era of BASE_CATALOG.eras) {
+    assert.ok(
+      era.bannerImage.startsWith('./src/assets/images/'),
+      `Era ${era.id} bannerImage must be relative (./...), got "${era.bannerImage}"`
+    );
+  }
+
+  const indexHtml = await fs.readFile(path.resolve(process.cwd(), 'index.html'), 'utf-8');
+  assert.match(indexHtml, /viewport-fit=cover/);
+  assert.match(indexHtml, /maximum-scale=1\.0/);
+  assert.match(indexHtml, /user-scalable=no/);
+  assert.equal(/(?:href|src)="\/[^/]/.test(indexHtml), false, 'index.html must not contain root-relative href="/..." or src="/..." paths');
+});
+
+test('Character Creator randomizer produces lore-valid era, species, active faction, name, and Force mode', () => {
+  let seed = 0.13;
+  const steppingRng = () => {
+    seed = (seed + 0.27) % 1;
+    return seed;
+  };
+
+  let prev: CharacterCreatorSetup = {
+    eraId: BASE_CATALOG.eras[0].id,
+    startingYear: BASE_CATALOG.eras[0].startYear,
+    name: 'Kaelen Vey',
+    speciesId: BASE_CATALOG.eras[0].speciesPool[0].id,
+    factionId: BASE_CATALOG.eras[0].defaultFactionId,
+    forceMode: 'random',
+  };
+
+  const seenEras = new Set<string>();
+  const seenForceModes = new Set<string>();
+
+  for (let i = 0; i < 12; i++) {
+    const next = generateRandomCharacterSetup(BASE_CATALOG, prev, steppingRng);
+    const era = BASE_CATALOG.eras.find((e) => e.id === next.eraId);
+    assert.ok(era, `Expected valid era id, got "${next.eraId}"`);
+    assert.notEqual(next.eraId, prev.eraId, 'Randomizer should switch to a different era when multiple eras exist');
+    assert.notEqual(next.name, prev.name, 'Randomizer should generate a fresh name');
+    assert.ok(next.name.includes(' '), 'Generated name should contain first and last name');
+    assert.ok(
+      era.speciesPool.some((s) => s.id === next.speciesId),
+      `Species "${next.speciesId}" must belong to era "${era.id}"`
+    );
+    const activeFactions = getActiveFactionsForEra(BASE_CATALOG, era.id);
+    assert.ok(
+      activeFactions.some((f) => f.id === next.factionId),
+      `Faction "${next.factionId}" must be active in era "${era.id}"`
+    );
+    assert.ok(['random', 'yes', 'no'].includes(next.forceMode));
+
+    seenEras.add(next.eraId);
+    seenForceModes.add(next.forceMode);
+    prev = next;
+  }
+
+  assert.ok(seenEras.size >= 3, 'Repeated randomizer rolls should span multiple eras');
+  assert.ok(seenForceModes.size >= 2, 'Repeated randomizer rolls should vary Force sensitivity mode');
+
+  const freshName = generateRandomCitizenName('Kaelen Vey', () => 0.42);
+  assert.notEqual(freshName, 'Kaelen Vey');
+});
+
+test('Play as Your Child dynasty mechanic: courtship, birth, foundling adoption, annual child aging, posthumous inheritance & live torch pass', async () => {
+  clearEraDataCaches();
+  const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', {
+    fetcher: createLocalFileFetcher(),
+  });
+
+  // Start adult character with a companion and credits + a starship
+  let parent = createCharacter(
+    cwCatalog,
+    {
+      name: 'Kaelen Vey',
+      eraId: 'clone_wars',
+      speciesId: 'human',
+      factionId: 'galactic_republic',
+      forceSensitive: true,
+      startingAge: 26,
+    },
+    fixedRng(0.4)
+  );
+  parent = {
+    ...parent,
+    credits: 30000,
+    peakCredits: 30000,
+    ownedStarshipIds: ['yt_1300_freighter'],
+    ownedAssetIds: ['spaceport_bunk', 'lower_level_apt'],
+    relationships: [
+      {
+        id: 'rel_sera',
+        name: 'Sera Nall',
+        role: 'Clinic Medic',
+        species: 'Mirialan',
+        affinity: 72,
+      },
+    ],
+  };
+
+  // 1) Court organic companion -> Partner
+  const courtRes = courtCompanion(parent, 'rel_sera');
+  assert.equal(courtRes.success, true);
+  assert.equal(courtRes.state.relationships[0].role, 'Partner');
+
+  // 2) Have biological child with Partner -> newborn age 0 sharing dynasty surname "Vey"
+  const birthRes = haveChildWithPartner(courtRes.state, 'rel_sera', cwCatalog, 'Jaina', fixedRng(0.2));
+  assert.equal(birthRes.success, true);
+  assert.ok(birthRes.child);
+  assert.equal(birthRes.child.name, 'Jaina Vey');
+  assert.equal(birthRes.child.age, 0);
+  assert.equal(birthRes.child.isChild, true);
+  assert.equal(birthRes.child.forceSensitive, true, 'With rng 0.2 and Force-sensitive parent, child should be Force-sensitive');
+
+  // 3) Adopt a foundling -> deducts ADOPTION_COST and adds second playable child
+  const adoptRes = adoptFoundling(birthRes.state, cwCatalog, 'Orin', fixedRng(0.5));
+  assert.equal(adoptRes.success, true);
+  assert.ok(adoptRes.child);
+  assert.equal(adoptRes.child.name, 'Orin Vey');
+  assert.equal(adoptRes.child.role, 'Adopted Child');
+  assert.equal(adoptRes.state.credits, birthRes.state.credits - ADOPTION_COST);
+  assert.equal(getPlayableChildren(adoptRes.state).length, 2);
+
+  // 4) Age up 1 year -> both children age by +1 automatically
+  const agedParent = ageUpYear(
+    {
+      ...adoptRes.state,
+      currentYear: -21, // non-transition year
+    },
+    cwCatalog,
+    fixedRng(0.95)
+  );
+  const childrenAfterAge = getPlayableChildren(agedParent);
+  const jainaAfterAge = childrenAfterAge.find((c) => c.name === 'Jaina Vey');
+  const orinAfterAge = childrenAfterAge.find((c) => c.name === 'Orin Vey');
+  assert.ok(jainaAfterAge && orinAfterAge);
+  assert.equal(jainaAfterAge.age, 1, 'Newborn child must age from 0 to 1 after ageUpYear()');
+  assert.equal(orinAfterAge.age, (adoptRes.child.age ?? 0) + 1, 'Adopted child must age by +1 after ageUpYear()');
+
+  // 5) Posthumous continuation (parent dies): estate splits equally across 2 children, starship & assets transfer, sibling linked
+  const deceasedParent = {
+    ...agedParent,
+    alive: false,
+    credits: 20000,
+    causeOfDeath: 'Fell defending the Outer Rim',
+  };
+  const preview = calculateChildInheritance(deceasedParent, true);
+  assert.equal(preview.creditsShare, 10000);
+  assert.deepEqual(preview.starshipIds, ['yt_1300_freighter']);
+
+  const heirRes = continueAsChild(deceasedParent, jainaAfterAge.id, cwCatalog, fixedRng(0.4));
+  assert.equal(heirRes.success, true);
+  assert.equal(heirRes.state.alive, true);
+  assert.equal(heirRes.state.name, 'Jaina Vey');
+  assert.equal(heirRes.state.age, 1);
+  assert.equal(heirRes.state.eraId, deceasedParent.eraId);
+  assert.equal(heirRes.state.currentYear, deceasedParent.currentYear);
+  assert.equal(heirRes.state.generation, 2);
+  assert.equal(heirRes.state.dynastyName, 'Vey');
+  assert.equal(heirRes.state.credits, 10000);
+  assert.deepEqual(heirRes.state.ownedStarshipIds, ['yt_1300_freighter']);
+  assert.ok(heirRes.state.ownedAssetIds.includes('lower_level_apt'));
+  assert.equal(heirRes.state.parentSummary?.name, 'Kaelen Vey');
+  assert.ok(
+    heirRes.state.relationships.some((r) => r.role === 'Sibling' && r.name === 'Orin Vey'),
+    'Other child should become a Sibling on the heir'
+  );
+  assert.ok(
+    heirRes.state.relationships.some((r) => r.role === 'Parent' && r.name === 'Sera Nall'),
+    'Surviving co-parent should appear as a Parent on the heir'
+  );
+
+  // 6) Passing the torch while alive: former character becomes a living Parent, 50% family endowment split
+  const liveSwitch = continueAsChild(
+    { ...agedParent, alive: true, credits: 20000 },
+    orinAfterAge.id,
+    cwCatalog,
+    fixedRng(0.4)
+  );
+  assert.equal(liveSwitch.success, true);
+  assert.equal(liveSwitch.state.name, 'Orin Vey');
+  assert.equal(liveSwitch.state.generation, 2);
+  assert.equal(liveSwitch.state.credits, 5000, '50% of 20,000 split across 2 children = 5,000 cr endowment');
+  assert.equal(liveSwitch.state.ownedStarshipIds.length, 0, 'Live switch leaves parent starships with living parent');
+  assert.ok(
+    liveSwitch.state.relationships.some((r) => r.role === 'Parent' && r.name === 'Kaelen Vey'),
+    'Living parent must appear in child relationships when passing the torch while alive'
+  );
+});
+
+test('Special events & Galactic Era Transitions: children cannot start age-inappropriate jobs, adult prison sentences, or adult romance roles', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+  const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+  const empireCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'reign_of_empire', { fetcher });
+  const rebellionCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'age_of_rebellion', { fetcher });
+
+  // 1) Age-3 Republic child hits Order 66 (19 BBY) and picks o66_rep_empire (imp_stormtrooper, minAge 16)
+  let repToddler = createCharacter(
+    cwCatalog,
+    {
+      name: 'Milo Wren',
+      eraId: 'clone_wars',
+      speciesId: 'human',
+      factionId: 'galactic_republic',
+      startingAge: 0,
+    },
+    fixedRng(0.5)
+  );
+  // Advance 3 years from 22 BBY -> 19 BBY (Age 3)
+  repToddler = ageUpYear(repToddler, cwCatalog, fixedRng(0.95));
+  repToddler = ageUpYear(repToddler, cwCatalog, fixedRng(0.95));
+  repToddler = ageUpYear(repToddler, cwCatalog, fixedRng(0.95));
+  assert.equal(repToddler.age, 3);
+  assert.equal(repToddler.currentYear, -19);
+  assert.equal(repToddler.pendingTransitionId, 'trans_19_bby_order_66');
+
+  const toddlerJobCheck = evaluateTransitionJobEligibility(
+    repToddler,
+    'imp_stormtrooper',
+    cwCatalog,
+    empireCatalog.jobs
+  );
+  assert.equal(toddlerJobCheck.eligible, false);
+  assert.equal(toddlerJobCheck.minAge, 16);
+  assert.match(toddlerJobCheck.reason ?? '', /Requires Age 16\+/);
+
+  const toddlerTrans = resolveEraTransition(
+    repToddler,
+    'o66_rep_empire',
+    empireCatalog,
+    fixedRng(0.95)
+  );
+  assert.equal(toddlerTrans.success, true);
+  assert.equal(toddlerTrans.state.eraId, 'reign_of_empire');
+  assert.equal(toddlerTrans.state.factionId, 'galactic_empire');
+  assert.equal(toddlerTrans.state.currentJobId, null, 'Age 3 child must NOT be assigned imp_stormtrooper');
+  assert.equal(toddlerTrans.state.careerHistory.length, 0, 'Age 3 child must NOT gain an adult careerHistory entry');
+  assert.match(toddlerTrans.message, /too young to begin/i);
+
+  // 2) Age-3 Force-sensitive Jedi youngling hits Order 66 and picks o66_jedi_inquisitor (minAge 16)
+  const jediYoungling = {
+    ...repToddler,
+    factionId: 'jedi_order',
+    forceSensitive: true,
+    forceLevel: 25,
+  };
+  const younglingTrans = resolveEraTransition(
+    jediYoungling,
+    'o66_jedi_inquisitor',
+    empireCatalog,
+    fixedRng(0.95)
+  );
+  assert.equal(younglingTrans.success, true);
+  assert.equal(younglingTrans.state.currentJobId, null, 'Age 3 Jedi youngling must NOT become an Inquisitor Acolyte');
+  assert.equal(younglingTrans.state.careerHistory.length, 0);
+
+  // 3) Age-10 Imperial child hits Battle of Yavin (0 BBY) and picks yav_imp_loyal (gcw_imp_tie_interceptor_pilot, minAge 18)
+  const imperialChild = {
+    ...createCharacter(
+      empireCatalog,
+      { name: 'Renn Tarkin', eraId: 'reign_of_empire', speciesId: 'human', factionId: 'galactic_empire', startingAge: 10 },
+      fixedRng(0.5)
+    ),
+    age: 10,
+    currentYear: 0,
+    pendingTransitionId: 'trans_0_bby_yavin',
+  };
+  const yavinChildTrans = resolveEraTransition(
+    imperialChild,
+    'yav_imp_loyal',
+    rebellionCatalog,
+    fixedRng(0.95)
+  );
+  assert.equal(yavinChildTrans.success, true);
+  assert.equal(yavinChildTrans.state.eraId, 'age_of_rebellion');
+  assert.equal(yavinChildTrans.state.currentJobId, null, 'Age 10 child must NOT become a TIE Interceptor Pilot');
+  assert.equal(yavinChildTrans.state.careerHistory.length, 0);
+
+  // 4) Human Adult (Age 19) hitting Order 66 DOES get assigned imp_stormtrooper normally
+  const repAdult = {
+    ...repToddler,
+    age: 19,
+  };
+  const adultTrans = resolveEraTransition(
+    repAdult,
+    'o66_rep_empire',
+    empireCatalog,
+    fixedRng(0.95)
+  );
+  assert.equal(adultTrans.success, true);
+  assert.equal(adultTrans.state.currentJobId, 'imp_stormtrooper');
+  assert.equal(adultTrans.state.careerHistory.length, 1);
+
+  // 4b) Non-human adult hitting Order 66 cannot be assigned human-only imp_stormtrooper
+  const nonHumanCheck = evaluateTransitionJobEligibility(
+    { ...repAdult, speciesId: 'twilek' },
+    'imp_stormtrooper',
+    empireCatalog
+  );
+  assert.equal(nonHumanCheck.eligible, false);
+  assert.match(nonHumanCheck.reason ?? '', /Restricted to Human species/i);
+
+  // 5) Non-Force-sensitive adult hitting Battle of Geonosis cannot be assigned cw_jedi_padawan
+  const nonForceCheck = evaluateTransitionJobEligibility(
+    { ...repAdult, forceSensitive: false },
+    'cw_jedi_padawan',
+    cwCatalog,
+    cwCatalog.jobs
+  );
+  assert.equal(nonForceCheck.eligible, false);
+  assert.match(nonForceCheck.reason ?? '', /Force Sensitivity/i);
+
+  // 6) Special Event choice minAge gate: 13-year-old at cw_ev_04_republic_checkpoint cannot flash forged diplomatic codes (minAge 16)
+  const checkpointEvent = cwCatalog.events.find((e) => e.id === 'cw_ev_04_republic_checkpoint');
+  assert.ok(checkpointEvent, 'Expected cw_ev_04_republic_checkpoint in Clone Wars events');
+  const bluffChoice = checkpointEvent.choices.find((c) => c.id === 'chk_bluff')!;
+  const teenChar = {
+    ...createCharacter(
+      cwCatalog,
+      { name: 'Zara Vos', eraId: 'clone_wars', factionId: 'independent_civilian', startingAge: 13 },
+      fixedRng(0.5)
+    ),
+    age: 13,
+    pendingEventId: checkpointEvent.id,
+  };
+  const bluffCheck = checkEventChoiceAvailable(teenChar, bluffChoice);
+  assert.equal(bluffCheck.eligible, false);
+  assert.match(bluffCheck.reasons.join(' '), /Requires Age 16\+/);
+
+  const blockedChoiceRes = resolveEventChoice(teenChar, 'chk_bluff', cwCatalog, fixedRng(0.5));
+  assert.equal(blockedChoiceRes.success, false, 'Engine must refuse resolving age-locked choice for minor');
+
+  // 7) Minor hitting a branching event with jail_years gets a youth curfew warning, never adult prison
+  const minorJailCatalog = {
+    ...cwCatalog,
+    events: [
+      {
+        id: 'test_minor_jail_event',
+        title: 'Test Patrol Encounter',
+        category: 'galactic' as const,
+        min_age: 10,
+        weight: 10,
+        prompt: 'Patrol sweeps the square.',
+        choices: [
+          {
+            id: 'test_bolt',
+            label: 'Sprint away',
+            stat_check: { stat: 'combat' as const, threshold: 99 },
+            success_outcome: {
+              text: 'Escaped.',
+              stat_changes: {},
+              credits_delta: 0,
+              reputation_delta: {},
+              death_chance: 0,
+            },
+            fail_outcome: {
+              text: 'Caught by patrol.',
+              stat_changes: { morale: -4 },
+              credits_delta: 0,
+              reputation_delta: {},
+              death_chance: 0,
+              jail_years: 2,
+            },
+          },
+        ],
+      },
+    ],
+  };
+  const minorJailRes = resolveEventChoice(
+    { ...teenChar, age: 12, pendingEventId: 'test_minor_jail_event' },
+    'test_bolt',
+    minorJailCatalog,
+    fixedRng(0.95)
+  );
+  assert.equal(minorJailRes.success, true);
+  assert.equal(minorJailRes.state.prison, null, 'Minor must NOT be incarcerated in adult prison');
+  assert.equal(minorJailRes.state.chronicle[0]?.title, 'Sector Youth Curfew Warning');
+
+  // 8) Minor cannot be assigned an adult romantic Partner in legacy event effects
+  const minorRomanceCatalog = {
+    ...cwCatalog,
+    events: [
+      {
+        id: 'test_minor_romance',
+        title: 'Test Promenade',
+        category: 'personal' as const,
+        minAge: 10,
+        weight: 10,
+        prompt: 'Promenade encounter.',
+        choices: [
+          {
+            id: 'rom_choice',
+            label: 'Begin romance',
+            outcomeText: 'Met someone.',
+            effects: {
+              addRelationship: {
+                name: 'Lyra Vane',
+                role: 'Partner',
+                species: 'Human',
+                affinity: 70,
+              },
+            },
+          },
+        ],
+      },
+    ],
+  };
+  const romChoiceCheck = checkEventChoiceAvailable(
+    { ...teenChar, age: 14 },
+    minorRomanceCatalog.events[0].choices[0]
+  );
+  assert.equal(romChoiceCheck.eligible, false, 'Minor under 18 must be blocked from adult Partner choice');
+
+  // 9) selectWeightedEvent never selects adult career or underworld events for unemployed minors
+  const childForEvents = {
+    ...teenChar,
+    age: 14,
+    currentJobId: null,
+    pendingEventId: null,
+  };
+  const filteredPoolCatalog = {
+    ...cwCatalog,
+    events: [
+      {
+        id: 'adult_career_leak',
+        title: 'Unemployed Career Leak',
+        category: 'career' as const,
+        min_age: 10,
+        weight: 100,
+        prompt: 'Adult job crisis.',
+        choices: [
+          { id: 'c1', label: 'Handle it', outcomeText: 'Done', effects: {} },
+        ],
+      },
+      {
+        id: 'adult_underworld_leak',
+        title: 'Cartel Hit Contract',
+        category: 'underworld' as const,
+        min_age: 10,
+        weight: 100,
+        prompt: 'Underworld job.',
+        choices: [
+          { id: 'c1', label: 'Handle it', outcomeText: 'Done', effects: {} },
+        ],
+      },
+    ],
+  };
+  const pickedForMinor = selectWeightedEvent(childForEvents, filteredPoolCatalog, fixedRng(0.5));
+  assert.equal(pickedForMinor, null, 'Unemployed minor must not roll adult career or underworld events');
+});
+
+test('custom startingYear, 3 new eras, Exegol transition, randomizer year, and character visual derivation work end-to-end', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+
+  // 1) clampStartYearForEra clamps safely within era bounds
+  const cwEra = BASE_CATALOG.eras.find((e) => e.id === 'clone_wars')!;
+  assert.equal(clampStartYearForEra(cwEra, undefined), -22);
+  assert.equal(clampStartYearForEra(cwEra, -99), -22);
+  assert.equal(clampStartYearForEra(cwEra, 10), -19);
+  assert.equal(clampStartYearForEra(cwEra, -21), -21);
+
+  // 2) Creating a character in Clone Wars at 21 BBY sets currentYear = -21, marks -22 milestone as passed,
+  //    and still triggers Order 66 at -19 after 2 years
+  const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+  let cwChar = createCharacter(
+    cwCatalog,
+    {
+      name: 'Varek Dorn',
+      eraId: 'clone_wars',
+      startingYear: -21,
+      speciesId: 'human',
+      factionId: 'galactic_republic',
+      forceSensitive: false,
+      startingAge: 20,
+    },
+    fixedRng(0.6)
+  );
+  assert.equal(cwChar.currentYear, -21);
+  assert.ok(cwChar.triggeredMilestones.includes('clone_wars:-22'));
+  assert.ok(cwChar.triggeredTransitions.includes('trans_22_bby_geonosis'));
+  assert.ok(!cwChar.triggeredTransitions.includes('trans_19_bby_order_66'));
+
+  cwChar = ageUpYear(cwChar, cwCatalog, fixedRng(0.95)); // -20 BBY
+  cwChar = { ...cwChar, pendingEventId: null };
+  cwChar = ageUpYear(cwChar, cwCatalog, fixedRng(0.95)); // -19 BBY -> Order 66 triggers!
+  assert.equal(cwChar.currentYear, -19);
+  assert.equal(cwChar.pendingTransitionId, 'trans_19_bby_order_66');
+
+  // 3) All 3 new eras hydrate cleanly and support character creation + aging
+  for (const newEraId of ['dawn_of_jedi', 'mandalorian_wars', 'new_jedi_order']) {
+    const eraCatalog = await hydrateCatalogForEra(BASE_CATALOG, newEraId, { fetcher });
+    const eraDef = eraCatalog.eras.find((e) => e.id === newEraId)!;
+    const midYear = Math.round((eraDef.startYear + eraDef.endYear) / 2);
+    const char = createCharacter(
+      eraCatalog,
+      {
+        name: 'Talia Sol',
+        eraId: newEraId,
+        startingYear: midYear,
+        factionId: eraDef.defaultFactionId,
+        forceSensitive: true,
+        startingAge: 18,
+      },
+      fixedRng(0.7)
+    );
+    assert.equal(char.eraId, newEraId);
+    assert.equal(char.currentYear, midYear);
+    const aged = ageUpYear(char, eraCatalog, fixedRng(0.95));
+    assert.equal(aged.currentYear, midYear + 1);
+  }
+
+  // 4) Rise of First Order transitions into New Jedi Order at 36 ABY (Battle of Exegol)
+  const foCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'rise_of_first_order', { fetcher });
+  let foChar = createCharacter(
+    foCatalog,
+    {
+      name: 'Nadia Kryze',
+      eraId: 'rise_of_first_order',
+      startingYear: 35,
+      factionId: 'resistance',
+      forceSensitive: false,
+      startingAge: 22,
+    },
+    fixedRng(0.8)
+  );
+  assert.equal(foChar.currentYear, 35);
+  foChar = ageUpYear(foChar, foCatalog, fixedRng(0.95));
+  assert.equal(foChar.currentYear, 36);
+  assert.equal(foChar.pendingTransitionId, 'trans_36_aby_exegol');
+
+  // 5) Character randomizer produces a startingYear inside the chosen era's bounds
+  const setup = generateRandomCharacterSetup(BASE_CATALOG, { eraId: 'clone_wars' }, fixedRng(0.42));
+  const chosenEra = BASE_CATALOG.eras.find((e) => e.id === setup.eraId)!;
+  assert.ok(
+    setup.startingYear >= Math.min(chosenEra.startYear, chosenEra.endYear) &&
+      setup.startingYear <= Math.max(chosenEra.startYear, chosenEra.endYear),
+    `Random startingYear ${setup.startingYear} must fall inside ${chosenEra.id} bounds`
+  );
+
+  // 6) deriveCharacterVisual produces deterministic, species- and attire-specific profiles
+  const twilekJediA = deriveCharacterVisual({
+    name: 'Aayla Secura',
+    speciesId: 'twilek',
+    factionId: 'jedi_order',
+    age: 26,
+    forceSensitive: true,
+    forceAlignment: 60,
+  });
+  const twilekJediB = deriveCharacterVisual({
+    name: 'Aayla Secura',
+    speciesId: 'twilek',
+    factionId: 'jedi_order',
+    age: 26,
+    forceSensitive: true,
+    forceAlignment: 60,
+  });
+  assert.deepEqual(twilekJediA, twilekJediB, 'Portrait visual derivation must be deterministic');
+  assert.equal(twilekJediA.headFeature, 'twilek_lekku');
+  assert.equal(twilekJediA.attireStyle, 'jedi_robe');
+  assert.equal(twilekJediA.forceAuraColor, '#4EA8DE');
+
+  const adultMando = deriveCharacterVisual({
+    name: 'Din Ordo',
+    speciesId: 'human',
+    factionId: 'mandalorians',
+    age: 28,
+  });
+  assert.equal(adultMando.attireStyle, 'mandalorian_armor');
+  assert.equal(adultMando.wearsMandoHelmet, true);
+
+  const previewMando = deriveCharacterVisual({
+    name: 'Din Ordo',
+    speciesId: 'chiss',
+    factionId: 'mandalorians',
+    age: 28,
+    showFaceInPreview: true,
+  });
+  assert.equal(previewMando.headFeature, 'chiss_hair');
+  assert.equal(previewMando.wearsMandoHelmet, false, 'Creator preview must keep species face visible');
+});
+
+
+test('Job applications are restricted to current tier or lower; higher tiers require promotion', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+  const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+
+  let char = createCharacter(
+    cwCatalog,
+    {
+      name: 'Kaelen Voss',
+      eraId: 'clone_wars',
+      speciesId: 'human',
+      factionId: 'galactic_republic',
+      startingAge: 24,
+    },
+    fixedRng(0.5)
+  );
+  char.stats.intellect = 90;
+  char.stats.combat = 90;
+  char.stats.charisma = 90;
+  char.factionRep.galactic_republic = 90;
+
+  assert.equal(getCharacterCareerTier(char, cwCatalog), 1);
+
+  // Cannot apply directly to a Tier 3 role while at Tier 1
+  const blockedHigher = applyForJob(char, 'cw_rep_galactic_senator', cwCatalog);
+  assert.equal(blockedHigher.success, false);
+  assert.match(blockedHigher.message, /promotion/i);
+
+  // Can apply to a Tier 1 role
+  const tier1Hire = applyForJob(char, 'cw_rep_senate_page', cwCatalog);
+  assert.equal(tier1Hire.success, true, tier1Hire.message);
+  char = tier1Hire.state;
+  assert.equal(getCharacterCareerTier(char, cwCatalog), 1);
+
+  // Promote from Tier 1 -> Tier 2
+  char.yearsInCurrentJob = 4;
+  const promoRes = promoteCharacter(char, cwCatalog);
+  assert.equal(promoRes.success, true, promoRes.message);
+  char = promoRes.state;
+  assert.ok(getCharacterCareerTier(char, cwCatalog) >= 2);
+
+  // Now eligible to apply laterally to another Tier 2 or Tier 1 job, but still blocked from Tier 3+
+  const tier3Job = cwCatalog.jobs.find(
+    (j) => j.era.includes('clone_wars') && j.faction === 'galactic_republic' && j.rankTier === 3
+  );
+  if (tier3Job && getCharacterCareerTier(char, cwCatalog) < 3) {
+    const stillBlocked = checkJobEligibility(char, tier3Job, cwCatalog);
+    assert.equal(stillBlocked.eligible, false);
+    assert.ok(stillBlocked.reasons.some((r) => /promotion/i.test(r)));
+  }
+
+  const tier1Lateral = applyForJob(char, 'cw_rep_senate_aide', cwCatalog);
+  assert.equal(tier1Lateral.success, true, tier1Lateral.message);
+});
+
+test('Retirement requires age 60+ or 25+ years service, pays annual pension, and ends cleanly on return to duty', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+  const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+
+  let vet = createCharacter(
+    cwCatalog,
+    {
+      name: 'Orson Vance',
+      eraId: 'clone_wars',
+      speciesId: 'human',
+      factionId: 'galactic_republic',
+      startingAge: 25,
+    },
+    fixedRng(0.5)
+  );
+  vet.stats.intellect = 80;
+  vet.stats.charisma = 80;
+  vet.factionRep.galactic_republic = 60;
+  vet = applyForJob(vet, 'cw_rep_senate_aide', cwCatalog).state;
+
+  // Too young & too few years served
+  const earlyCheck = checkRetirementEligibility(vet, cwCatalog);
+  assert.equal(earlyCheck.eligible, false);
+
+  // Still ineligible at Age 55 with 10 years served
+  vet.age = 55;
+  vet.yearsInCurrentJob = 10;
+  vet.careerHistory[vet.careerHistory.length - 1].yearsServed = 10;
+  assert.equal(checkRetirementEligibility(vet, cwCatalog).eligible, false);
+
+  // Eligible with 25+ years served even under Age 60
+  vet.careerHistory[vet.careerHistory.length - 1].yearsServed = 25;
+  assert.equal(checkRetirementEligibility(vet, cwCatalog).eligible, true);
+
+  // Eligible at Age 60+
+  vet.age = 60;
+  vet.yearsInCurrentJob = 10;
+  vet.careerHistory[vet.careerHistory.length - 1].yearsServed = 10;
+  const readyCheck = checkRetirementEligibility(vet, cwCatalog);
+  assert.equal(readyCheck.eligible, true, readyCheck.reasons.join(', '));
+  assert.ok(readyCheck.estimatedAnnualPension > 0);
+
+  const creditsBefore = vet.credits;
+  const retired = retireFromCareer(vet, cwCatalog);
+  assert.equal(retired.success, true, retired.message);
+  assert.equal(retired.state.currentJobId, null);
+  assert.ok(retired.state.retirement !== null);
+  assert.equal(getAnnualPensionTotal(retired.state), retired.annualPension);
+  assert.equal(retired.state.credits, creditsBefore + retired.retirementBonus);
+
+  // Annual pension is paid during ageUpYear
+  const preAgeCredits = retired.state.credits;
+  const aged = ageUpYear(
+    { ...retired.state, currentYear: -21, pendingEventId: null, pendingTransitionId: null, pendingCareerMilestoneId: null },
+    cwCatalog,
+    fixedRng(0.99)
+  );
+  assert.ok(aged.credits > preAgeCredits - 2000, 'Pension should offset living costs and contribute income');
+
+  // Returning to active duty clears retirement & stops pension
+  const unretired = endRetirement(aged);
+  assert.equal(unretired.retirement, null);
+  assert.equal(getAnnualPensionTotal(unretired), 0);
+});

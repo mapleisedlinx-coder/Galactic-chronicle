@@ -1,0 +1,513 @@
+[
+  {
+    "id": "mw_ev_01_revan_rally",
+    "title": "Revan's Call to the Outer Rim",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 18,
+    "prompt": "A masked Jedi Knight named Revan broadcasts an impassioned plea across the HoloNet, urging citizens and Jedi alike to stop Mandalorian atrocities on Cathar.",
+    "choices": [
+      {
+        "id": "mw_rev_answer",
+        "label": "Volunteer Supplies & Support the Counter-Offensive",
+        "risk_hint": "Charisma 42+ check · Republic & Crusader honor",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "Your rally inspires a full relief squadron bound for the Outer Rim front!",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 12
+          },
+          "credits_delta": 950,
+          "reputation_delta": {
+            "galactic_republic": 18,
+            "jedi_order": 12,
+            "mandalorians": -16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Bureaucratic red tape stalls your convoy, though locals praise your courage.",
+          "stat_changes": {
+            "morale": 3
+          },
+          "credits_delta": -200,
+          "reputation_delta": {
+            "galactic_republic": 6
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "mw_rev_mando",
+        "label": "Honor the Neo-Crusader Challenge on the Front",
+        "risk_hint": "Combat 48+ check · Mandalorian respect",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Mandalorian scouts salute your fierce warrior spirit and share salvaged armor plating.",
+          "stat_changes": {
+            "combat": 7,
+            "morale": 8
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "mandalorians": 22,
+            "galactic_republic": -18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A skirmish leaves you battered in the rubble.",
+          "stat_changes": {
+            "health": -20,
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "mandalorians": 4
+          },
+          "death_chance": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "mw_ev_02_basilisk_drop",
+    "title": "Basilisk War Droid Orbital Drop",
+    "category": "galactic",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Fiery trails streak down from orbit as screaming Mandalorian Basilisk war droids descend onto the spaceport perimeter!",
+    "choices": [
+      {
+        "id": "mw_bas_defend",
+        "label": "Man an Anti-Air Turret to Shield Evacuees",
+        "requirements": {
+          "minAge": 16
+        },
+        "risk_hint": "Combat 50+ check · High courage & risk",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "Your flak barrage forces two war droids to veer away while three refugee transports lift off!",
+          "stat_changes": {
+            "combat": 8,
+            "morale": 14
+          },
+          "credits_delta": 1300,
+          "reputation_delta": {
+            "galactic_republic": 20,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Concussive blast waves hurl you from the turret seat.",
+          "stat_changes": {
+            "health": -26,
+            "morale": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": 8
+          },
+          "death_chance": 12
+        }
+      },
+      {
+        "id": "mw_bas_shelter",
+        "label": "Lead Civilians Into the Sub-Level Tunnels",
+        "risk_hint": "Safe protective response",
+        "success_outcome": {
+          "text": "You usher dozens of frightened residents into fortified blast shelters until Republic fighters arrive.",
+          "stat_changes": {
+            "charisma": 4,
+            "morale": 8
+          },
+          "credits_delta": 200,
+          "reputation_delta": {
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You wait safely below ground until the raid passes.",
+          "stat_changes": {
+            "morale": -2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "mw_ev_03_cathar_vision",
+    "title": "Echoes of Cathar in the Force",
+    "category": "force",
+    "min_age": 10,
+    "force_sensitive_only": true,
+    "weight": 16,
+    "prompt": "A chilling tremor ripples across the galaxy—thousands of voices crying out in the Force from the burning plains of Cathar.",
+    "choices": [
+      {
+        "id": "mw_cat_light",
+        "label": "Anchor Yourself in Compassion & Healing",
+        "risk_hint": "Intellect 34+ check · Light Side clarity",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 34
+        },
+        "success_outcome": {
+          "text": "Tears fall, yet serene resolve steadies your spirit against hatred.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 8,
+            "forceLevel": 6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 14
+          },
+          "force_alignment_delta": 12,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Grief weighs heavily on your meditations for weeks.",
+          "stat_changes": {
+            "morale": -6,
+            "forceLevel": 2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "mw_cat_wrath",
+        "label": "Swear Vengeance & Embrace Battle Fury",
+        "risk_hint": "Dark Side power surge",
+        "success_outcome": {
+          "text": "Righteous fury ignites raw power in your limbs, pulling you closer to the Dark Side.",
+          "stat_changes": {
+            "combat": 7,
+            "forceLevel": 7,
+            "morale": -4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": -8
+          },
+          "force_alignment_delta": -16,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Anger clouds your instincts.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "force_alignment_delta": -10,
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "mw_ev_04_taris_youth_swoop",
+    "title": "Taris Lower-City Youth Swoop Build",
+    "category": "personal",
+    "min_age": 6,
+    "max_age": 15,
+    "force_sensitive_only": false,
+    "weight": 18,
+    "prompt": "Neighborhood kids piece together a salvaged swoop thruster behind the Taris cantina alley before the local civic exhibition.",
+    "choices": [
+      {
+        "id": "mw_y_tune",
+        "label": "Calibrate the Repulsor Stabilizers",
+        "risk_hint": "Intellect 18+ check · Engineering flair",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 18
+        },
+        "success_outcome": {
+          "text": "Your sleek tuning glides smoothly down the plaza, winning a 200-credit youth tech prize!",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 10
+          },
+          "credits_delta": 200,
+          "reputation_delta": {
+            "independent_civilian": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The stabilizer sputters harmlessly, teaching you valuable workshop lessons.",
+          "stat_changes": {
+            "intellect": 3,
+            "morale": 2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "mw_y_cheer",
+        "label": "Help Coordinate the Pit Crew",
+        "risk_hint": "Charisma 18+ check · Teamwork boost",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 18
+        },
+        "success_outcome": {
+          "text": "Your rallying spirit makes your crew the crowd favorite!",
+          "stat_changes": {
+            "charisma": 5,
+            "morale": 9
+          },
+          "credits_delta": 120,
+          "reputation_delta": {
+            "independent_civilian": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A fun afternoon with friends despite a slow finish.",
+          "stat_changes": {
+            "charisma": 2,
+            "morale": 4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "mw_ev_05_kolto_convoy",
+    "title": "Blockaded Kolto Convoy on Manaan",
+    "category": "personal",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "With wartime casualties surging, a Selkath trade master offers urgent charter fees to escort a kolto barge past Mandalorian privateers.",
+    "choices": [
+      {
+        "id": "mw_kol_escort",
+        "label": "Chart a Stealth Corridor Through the Nebulae",
+        "risk_hint": "Intellect 46+ check · High civic reward",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Every canister reaches the Republic field hospital intact, earning a generous fee!",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 10
+          },
+          "credits_delta": 1550,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "independent_civilian": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Privateers force you to jettison part of the cargo to escape.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": -450,
+          "reputation_delta": {},
+          "death_chance": 3
+        }
+      },
+      {
+        "id": "mw_kol_divert",
+        "label": "Auction Surplus Crates to the Hutt Exchange",
+        "risk_hint": "Charisma 44+ check · Big underworld payout",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Nar Shaddaa brokers pay triple wartime rates in untraceable dataries!",
+          "stat_changes": {
+            "charisma": 5,
+            "morale": 4
+          },
+          "credits_delta": 2100,
+          "reputation_delta": {
+            "hutt_cartel": 18,
+            "galactic_republic": -14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Republic customs flags the manifest and fines you heavily.",
+          "stat_changes": {
+            "morale": -8
+          },
+          "credits_delta": -700,
+          "reputation_delta": {
+            "galactic_republic": -15
+          },
+          "jail_years": 2,
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "mw_ev_06_malachor_omen",
+    "title": "Whispers of Malachor V",
+    "category": "galactic",
+    "min_age": 15,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Rumors spread through spaceport cantinas that Republic engineers are assembling a terrifying Mass Shadow superweapon in the Malachor system.",
+    "choices": [
+      {
+        "id": "mw_mal_warn",
+        "label": "Speak Out for Wartime Restraint",
+        "risk_hint": "Charisma 44+ check · Moral courage",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Moderates across the Core rally behind your plea for humane warfare.",
+          "stat_changes": {
+            "charisma": 5,
+            "morale": 9
+          },
+          "credits_delta": 400,
+          "reputation_delta": {
+            "jedi_order": 12,
+            "independent_civilian": 12
+          },
+          "force_alignment_delta": 8,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "War hawks dismiss your caution as naivete.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "mw_mal_silent",
+        "label": "Keep Your Head Down & Stockpile Supplies",
+        "risk_hint": "Safe pragmatic choice",
+        "success_outcome": {
+          "text": "Quietly preparing shields your household from wartime shortages.",
+          "stat_changes": {
+            "intellect": 3,
+            "morale": 3
+          },
+          "credits_delta": 350,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You stay out of dangerous military secrets.",
+          "stat_changes": {
+            "morale": 2
+          },
+          "credits_delta": 150,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "mw_ev_07_czerka_contract",
+    "title": "Czerka Corporation Wartime Tender",
+    "category": "faction",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "Czerka executives arrive at the starport looking for reliable contractors to oversee droid logistics for the border worlds.",
+    "choices": [
+      {
+        "id": "mw_cz_sign",
+        "label": "Audit & Streamline Their Supply Ledger",
+        "risk_hint": "Intellect 46+ check · High corporate bonus",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Your efficiency overhaul cuts losses in half and earns a hefty executive bonus!",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 7
+          },
+          "credits_delta": 1600,
+          "reputation_delta": {
+            "independent_civilian": 12,
+            "galactic_republic": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Glitchy droids jam the bay, costing you your consulting bonus.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": -200,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "mw_cz_decline",
+        "label": "Decline Czerka's Dubious Terms",
+        "risk_hint": "Safe independence",
+        "success_outcome": {
+          "text": "Local artisans applaud your refusal to enable corporate monopolies.",
+          "stat_changes": {
+            "charisma": 3,
+            "morale": 5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "independent_civilian": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You walk away cleanly.",
+          "stat_changes": {
+            "morale": 2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  }
+]

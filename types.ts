@@ -1,0 +1,810 @@
+export type StatKey = 'health' | 'intellect' | 'combat' | 'charisma';
+
+export interface StatModifiers {
+  health?: number;
+  morale?: number;
+  intellect?: number;
+  combat?: number;
+  charisma?: number;
+  forceLevel?: number;
+  forceAlignment?: number;
+}
+
+export interface SpeciesDefinition {
+  id: string;
+  name: string;
+  lifespanMin: number;
+  lifespanMax: number;
+  forceAffinityBonus: number;
+  statModifiers: StatModifiers;
+  homeworlds: string[];
+}
+
+export interface GalacticMilestone {
+  year: number;
+  title: string;
+  description: string;
+  moraleDelta?: number;
+  factionRepShift?: Record<string, number>;
+}
+
+export interface EraData {
+  id: string;
+  name: string;
+  shortName: string;
+  startYear: number;
+  endYear: number;
+  nextEraId: string | null;
+  currencyName: string;
+  bannerImage: string;
+  summary: string;
+  defaultFactionId: string;
+  activeFactions: string[];
+  factionTransitions?: Record<string, string>;
+  costOfLivingBase: number;
+  speciesPool: SpeciesDefinition[];
+  galacticMilestones: GalacticMilestone[];
+}
+
+export type FactionAlignment = 'light' | 'dark' | 'order' | 'rebellion' | 'neutral' | 'underworld';
+export type ForcePolicy = 'encouraged' | 'restricted' | 'hunted' | 'neutral' | 'dark_preferred';
+
+export interface DefectionRules {
+  minRepRequired: number;
+  repPenaltyToOld: number;
+  desertionRisk: number;
+  loreNote: string;
+}
+
+export interface FactionData {
+  id: string;
+  name: string;
+  shortName: string;
+  eras: string[];
+  alignment: FactionAlignment;
+  rivals: string[];
+  can_defect_to: string[];
+  rank_ladder: string[];
+  accentColor: string;
+  description: string;
+  headquarters: string;
+  forcePolicy: ForcePolicy;
+  startingRep: number;
+  alliedFactions: string[];
+  defectionRules: DefectionRules;
+}
+
+export type ForceAlignmentTag = 'light' | 'neutral' | 'dark';
+export type RiskTier = 'low' | 'moderate' | 'high' | 'extreme';
+
+export interface JobRequirements {
+  minAge: number;
+  min_age?: number;
+  species?: string[] | null;
+  minFactionRep?: number;
+  reputation?: number;
+  education?: string;
+  force_sensitivity?: boolean;
+  minStats: StatModifiers;
+  force: {
+    requiredSensitive: boolean;
+    minForceLevel?: number;
+    allowedAlignment?: ForceAlignmentTag[];
+  };
+}
+
+export interface PromotionPath {
+  nextJobId: string | null;
+  branchJobIds?: string[];
+  yearsRequired: number;
+  minFactionRep?: number;
+  minForceLevel?: number;
+  minPerformanceStats?: Partial<Record<'intellect' | 'combat' | 'charisma', number>>;
+}
+
+export interface JobRiskLevel {
+  level: RiskTier;
+  annualInjuryChance: number;
+  annualFatalityChance: number;
+  notes: string;
+}
+
+export interface JobAnnualGrowth {
+  intellect?: number;
+  combat?: number;
+  charisma?: number;
+  forceLevel?: number;
+  factionRep?: number;
+}
+
+export interface JobData {
+  id: string;
+  title: string;
+  era: string[];
+  faction: string;
+  rankTier: number;
+  rankLabel: string;
+  salary: number;
+  risk_level?: number;
+  promotion_path?: string | null;
+  promotion_paths?: string[];
+  requirements: JobRequirements;
+  promotionPath: PromotionPath;
+  riskLevel: JobRiskLevel;
+  annualStatGrowth: JobAnnualGrowth;
+  description: string;
+}
+
+export interface PromotionBranchOption {
+  targetJob: JobData;
+  eligible: boolean;
+  reasons: string[];
+}
+
+export interface PlanetData {
+  id: string;
+  name: string;
+  region: string;
+  controlling_faction_by_era: Record<string, string>;
+  cost_of_living: number;
+  crime_rate: number;
+  force_nexus: boolean;
+  available_services: string[];
+  description: string;
+}
+
+export interface StarshipData {
+  id: string;
+  name: string;
+  class: string;
+  eras: string[];
+  price: number;
+  annual_upkeep: number;
+  hyperdrive_rating: number | null;
+  cargo_capacity: number;
+  combat_rating: number;
+  faction_restriction: string | null;
+  description: string;
+}
+
+export type QuickTravelReachStatus =
+  | 'home_base'
+  | 'ship_direct'
+  | 'commercial'
+  | 'insufficient_credits'
+  | 'locked_ship';
+
+export interface QuickTravelPlanetEntry {
+  planet: PlanetData;
+  status: QuickTravelReachStatus;
+  isHomeBase: boolean;
+  reachableByFleet: boolean;
+  canJumpNow: boolean;
+  fare: number;
+  controllerId: string;
+  controllerName: string;
+  travelModeLabel: string;
+  lockReason: string | null;
+}
+
+export interface QuickTravelSummary {
+  homeBasePlanet: PlanetData | null;
+  ownedStarships: StarshipData[];
+  bestHyperdriveShip: StarshipData | null;
+  hasHyperdrive: boolean;
+  canReachUnknownRegions: boolean;
+  reachableCount: number;
+  shipDirectCount: number;
+  commercialCount: number;
+  lockedCount: number;
+  entries: QuickTravelPlanetEntry[];
+}
+
+export type ForcePassiveBonusType =
+  | 'combat_check'
+  | 'combat_survival'
+  | 'all_checks'
+  | 'intellect_check'
+  | 'evasion'
+  | 'diplomacy_check'
+  | 'morale_regen'
+  | 'health_regen';
+
+export interface ForcePowerPassiveBonus {
+  type: ForcePassiveBonusType;
+  value: number;
+  summary: string;
+}
+
+export interface ForcePowerData {
+  id: string;
+  name: string;
+  alignment: ForceAlignmentTag;
+  tier: 1 | 2 | 3;
+  min_force_stat: number;
+  alignment_shift: number;
+  training_risk: number;
+  passive_bonus: ForcePowerPassiveBonus;
+  description: string;
+}
+
+export type CareerMilestonePath = 'military' | 'civilian' | 'political' | 'force';
+export type CareerMilestoneRewardType = 'command_ship' | 'unique_gear' | 'estate_charter' | 'relic';
+
+export interface CareerMilestoneReward {
+  reward_type: CareerMilestoneRewardType;
+  item_id: string;
+  item_name: string;
+  item_description: string;
+  grant_starship_id: string | null;
+  credits_bonus: number;
+  annual_stipend: number;
+  stat_bonuses: StatModifiers;
+  reputation_bonuses: Record<string, number>;
+  passive_bonus: ForcePowerPassiveBonus;
+}
+
+export interface CareerMilestoneChoice {
+  id: string;
+  label: string;
+  outcome_text: string;
+  extra_credits: number;
+  extra_stats: StatModifiers;
+  extra_reputation: Record<string, number>;
+}
+
+export interface CareerMilestoneData {
+  id: string;
+  path: CareerMilestonePath;
+  title: string;
+  min_rank_tier: number;
+  trigger_job_ids: string[];
+  eras: string[];
+  required_faction_ids: string[] | null;
+  event_headline: string;
+  narrative: string;
+  reward: CareerMilestoneReward;
+  choices: CareerMilestoneChoice[];
+}
+
+export interface UnlockedMilestoneItem {
+  milestoneId: string;
+  path: CareerMilestonePath;
+  rewardType: CareerMilestoneRewardType;
+  itemId: string;
+  itemName: string;
+  itemDescription: string;
+  annualStipend: number;
+  passiveBonus: ForcePowerPassiveBonus;
+  unlockedYear: number;
+  unlockedJobTitle: string;
+}
+
+export type EventCategory = 'galactic' | 'career' | 'force' | 'personal' | 'underworld' | 'faction';
+
+export interface RelationshipRecord {
+  id: string;
+  name: string;
+  role: string;
+  species: string;
+  affinity: number;
+  married?: boolean;
+  isChild?: boolean;
+  age?: number;
+  birthYear?: number;
+  speciesId?: string;
+  forceSensitive?: boolean;
+}
+
+export interface ParentLegacySummary {
+  name: string;
+  eraId: string;
+  diedYear: number | null;
+  highestTitle: string;
+  inheritedCredits: number;
+  inheritedStarshipsCount: number;
+}
+
+export interface ChildInheritancePreview {
+  creditsShare: number;
+  starshipIds: string[];
+  assetIds: string[];
+  isPosthumous: boolean;
+  childrenCount: number;
+}
+
+export interface ContinueAsChildResult {
+  state: CharacterState;
+  success: boolean;
+  message: string;
+  inheritedCredits: number;
+}
+
+export interface StatCheck {
+  stat: 'intelligence' | 'intellect' | 'combat' | 'charisma' | 'health' | 'forceLevel';
+  threshold: number;
+}
+
+export interface BranchingEventOutcome {
+  text: string;
+  stat_changes: StatModifiers;
+  credits_delta: number;
+  reputation_delta: Record<string, number>;
+  death_chance: number;
+  force_alignment_delta?: number;
+  grant_faction?: string;
+  fire_from_job?: boolean;
+  jail_years?: number;
+}
+
+export interface EventEffects {
+  health?: number;
+  morale?: number;
+  intellect?: number;
+  combat?: number;
+  charisma?: number;
+  credits?: number;
+  forceLevel?: number;
+  forceAlignment?: number;
+  factionRep?: Record<string, number>;
+  defectToFaction?: string;
+  loseJob?: boolean;
+  fatalChance?: number;
+  addRelationship?: {
+    name: string;
+    role: string;
+    species: string;
+    affinity: number;
+  };
+}
+
+export interface EventChoice {
+  id: string;
+  label: string;
+  risk_hint?: string;
+  riskHint?: string;
+  stat_check?: StatCheck;
+  success_outcome?: BranchingEventOutcome;
+  fail_outcome?: BranchingEventOutcome;
+  requirements?: {
+    minAge?: number;
+    minCredits?: number;
+    requiresForceSensitive?: boolean;
+    minStats?: Partial<Record<'intellect' | 'combat' | 'charisma', number>>;
+  };
+  outcomeText?: string;
+  effects?: EventEffects;
+}
+
+export interface EventData {
+  id: string;
+  title: string;
+  category: EventCategory;
+  required_factions?: string[];
+  required_jobs?: string[];
+  min_age?: number;
+  max_age?: number;
+  force_sensitive_only?: boolean;
+  eras?: string[];
+  factions?: string[];
+  jobIds?: string[];
+  minAge?: number;
+  maxAge?: number;
+  requiresForceSensitive?: boolean;
+  weight: number;
+  unique?: boolean;
+  prompt: string;
+  choices: EventChoice[];
+}
+
+export interface TransitionChoice {
+  id: string;
+  label: string;
+  new_faction_id: string;
+  new_job_id: string | null;
+  stat_changes: StatModifiers;
+  reputation_changes: Record<string, number>;
+  force_alignment_delta?: number;
+  death_chance: number;
+  outcome_text: string;
+}
+
+export interface TransitionJobEligibility {
+  eligible: boolean;
+  job: JobData | null;
+  minAge: number;
+  reason: string | null;
+}
+
+export interface TransitionFactionOutcome {
+  briefing: string;
+  choices: TransitionChoice[];
+}
+
+export interface EraTransition {
+  id: string;
+  trigger_year: number;
+  title: string;
+  from_era: string;
+  to_era: string;
+  global_announcement: string;
+  faction_outcomes: Record<string, TransitionFactionOutcome> & {
+    default: TransitionFactionOutcome;
+  };
+}
+
+export type MinigameType =
+  | 'sabacc'
+  | 'smuggler_run'
+  | 'diplomacy_senate'
+  | 'lightsaber_duel'
+  | 'starfighter_lock'
+  | 'slicer_override'
+  | 'hyperdrive_calib';
+
+export interface FunMinigameDef {
+  id: string;
+  type: MinigameType;
+  name: string;
+  minAge: number;
+  cost: number;
+  requiresForceSensitive: boolean;
+  description: string;
+  rewardCredits: number;
+  rewardStats: StatModifiers;
+  failStats: StatModifiers;
+}
+
+export interface JobMinigameTemplate {
+  suffix: string;
+  type: MinigameType;
+  titleTemplate: string;
+  subtitle: string;
+  primaryStat: 'combat' | 'intellect' | 'charisma' | 'forceLevel';
+}
+
+export interface JobMinigameDef {
+  id: string;
+  jobId: string;
+  type: MinigameType;
+  title: string;
+  subtitle: string;
+  primaryStat: 'combat' | 'intellect' | 'charisma' | 'forceLevel';
+  bonusCredits: number;
+}
+
+export interface MinigameCatalogData {
+  funMinigames: FunMinigameDef[];
+  jobArchetypes: Record<string, JobMinigameTemplate[]>;
+}
+
+export interface CrimeSidegig {
+  id: string;
+  name: string;
+  minAge: number;
+  stat: 'combat' | 'intellect' | 'charisma';
+  threshold: number;
+  payoutMin: number;
+  payoutMax: number;
+  arrestChanceOnFail: number;
+  sentenceYears: number;
+  deathChanceOnFail: number;
+  minigameType: MinigameType;
+  description: string;
+}
+
+export interface PrisonFacility {
+  facilityName: string;
+  rulingFactionId: string;
+  securityLevel: number;
+  flavorText: string;
+}
+
+export interface PrisonState {
+  facilityName: string;
+  rulingFactionId: string;
+  yearsRemaining: number;
+  totalSentence: number;
+  securityLevel: number;
+  crimeReason: string;
+  escapeAttempts: number;
+}
+
+export interface LifeActivity {
+  id: string;
+  name: string;
+  category: 'growth' | 'social' | 'wellness' | 'income' | 'force';
+  minAge?: number;
+  maxAge?: number;
+  cost: number;
+  requiresForceSensitive: boolean;
+  description: string;
+  effects: {
+    health?: number;
+    morale?: number;
+    intellect?: number;
+    combat?: number;
+    charisma?: number;
+    credits?: number;
+    forceLevel?: number;
+    forceAlignment?: number;
+  };
+  canMeetCompanion?: boolean;
+  logText: string;
+}
+
+export interface LifeAsset {
+  id: string;
+  name: string;
+  type: 'housing' | 'vehicle' | 'starship';
+  minAge?: number;
+  price: number;
+  annualUpkeep: number;
+  annualMoraleBonus: number;
+  annualIncomeBonus?: number;
+  description: string;
+}
+
+export interface LoadEraDataOptions {
+  basePath?: string;
+  fetcher?: (url: string) => Promise<unknown>;
+  forceReload?: boolean;
+}
+
+export type LoadEraJobsOptions = LoadEraDataOptions;
+
+export interface CompanionTemplate {
+  name: string;
+  role: string;
+  species: string;
+}
+
+export interface LifeData {
+  activities: LifeActivity[];
+  assets: LifeAsset[];
+  companionPool: CompanionTemplate[];
+}
+
+export type ActivityCategory =
+  | 'mind_body'
+  | 'cantina_gambling'
+  | 'underworld_heat'
+  | 'social_status';
+
+export interface ActivityStatEffects {
+  health?: number;
+  morale?: number;
+  intellect?: number;
+  combat?: number;
+  charisma?: number;
+  forceLevel?: number;
+  forceAlignment?: number;
+  faction_rep?: number;
+  galactic_heat?: number;
+  clear_minor_rivalries?: number;
+}
+
+export interface ActivityGamblingConfig {
+  type: 'sabacc' | 'podrace' | 'dejarik' | 'fence';
+  min_payout: number;
+  max_payout: number;
+  stat: 'intellect' | 'charisma' | 'combat';
+}
+
+export interface ActivityData {
+  id: string;
+  name: string;
+  category: ActivityCategory;
+  cost: number;
+  required_service: string | null;
+  max_per_year: number;
+  min_age?: number;
+  stat_effects: ActivityStatEffects;
+  risk_chance: number;
+  gambling?: ActivityGamblingConfig;
+  description: string;
+}
+
+export interface ActivityEligibilityResult extends EligibilityResult {
+  completedThisYear: boolean;
+  usedThisYear: number;
+  maxPerYear: number;
+  serviceAvailable: boolean;
+  missingService: string | null;
+  currentPlanetName: string;
+  ageLocked: boolean;
+  insufficientCredits: boolean;
+}
+
+export interface PerformActivityResult {
+  state: CharacterState;
+  success: boolean;
+  outcome: 'success' | 'win' | 'loss' | 'risk' | 'blocked';
+  message: string;
+  creditsDelta?: number;
+}
+
+export interface GameCatalog {
+  eras: EraData[];
+  factions: FactionData[];
+  jobs: JobData[];
+  events: EventData[];
+  transitions: EraTransition[];
+  planets: PlanetData[];
+  starships: StarshipData[];
+  forcePowers: ForcePowerData[];
+  careerMilestones: CareerMilestoneData[];
+  activities: ActivityData[];
+  crimes: CrimeSidegig[];
+  prisonsByEra: Record<string, PrisonFacility>;
+  minigames: MinigameCatalogData;
+  life: LifeData;
+}
+
+export interface CharacterStats {
+  health: number;
+  morale: number;
+  intellect: number;
+  combat: number;
+  charisma: number;
+}
+
+export interface CareerHistoryEntry {
+  jobId: string;
+  title: string;
+  factionId: string;
+  rankTier: number;
+  startYear: number;
+  endYear: number | null;
+  yearsServed: number;
+}
+
+export interface RetirementState {
+  retiredYear: number;
+  retiredAge: number;
+  formerJobTitle: string;
+  formerFactionId: string;
+  formerRankTier: number;
+  totalYearsServed: number;
+  annualPension: number;
+}
+
+export interface RetirementEligibilityResult extends EligibilityResult {
+  totalYearsServed: number;
+  estimatedAnnualPension: number;
+  estimatedBonus: number;
+  formerJobTitle: string | null;
+}
+
+export interface RetireActionResult {
+  state: CharacterState;
+  success: boolean;
+  message: string;
+  annualPension: number;
+  retirementBonus: number;
+}
+
+export interface ChronicleEntry {
+  id: string;
+  year: number;
+  age: number;
+  type: 'milestone' | 'career' | 'event' | 'life' | 'faction' | 'warning' | 'death';
+  title: string;
+  body: string;
+}
+
+export type PoliticalActionId =
+  | 'campaign_lobby'
+  | 'accept_bribe'
+  | 'draft_legislation'
+  | 'vote_no_confidence';
+
+export interface PoliticalMenuSummary {
+  isPoliticalRole: boolean;
+  currentJob: JobData | null;
+  apexJob: JobData | null;
+  isAtApex: boolean;
+  canCallVoteOfNoConfidence: boolean;
+  voteUnlockReason: string | null;
+  campaignCost: number;
+  bribePayout: number;
+  legislationThreshold: number;
+  voteSuccessChance: number;
+  corruptionRisk: number;
+  promotionBoost: number;
+}
+
+export interface PoliticalActionResult {
+  state: CharacterState;
+  success: boolean;
+  outcome: 'success' | 'fail' | 'blocked';
+  message: string;
+}
+
+export interface CharacterState {
+  version: number;
+  id: string;
+  name: string;
+  speciesId: string;
+  speciesName: string;
+  homeworld: string;
+  currentPlanetId: string;
+  eraId: string;
+  currentYear: number;
+  age: number;
+  lifespanMin: number;
+  lifespanMax: number;
+  alive: boolean;
+  causeOfDeath: string | null;
+  factionId: string;
+  factionRep: Record<string, number>;
+  stats: CharacterStats;
+  credits: number;
+  peakCredits: number;
+  forceSensitive: boolean;
+  forceLevel: number;
+  /** -100 (Dark) to +100 (Light) */
+  forceAlignment: number;
+  learnedForcePowerIds: string[];
+  currentJobId: string | null;
+  yearsInCurrentJob: number;
+  /** Highest career rank tier unlocked via promotion (starts at 1; applications are capped at this tier) */
+  highestRankTier?: number;
+  /** Active retirement record & annual pension when the character has retired */
+  retirement?: RetirementState | null;
+  careerHistory: CareerHistoryEntry[];
+  ownedAssetIds: string[];
+  ownedStarshipIds: string[];
+  unlockedMilestoneIds: string[];
+  ownedUniqueGear: UnlockedMilestoneItem[];
+  relationships: RelationshipRecord[];
+  actionsRemaining: number;
+  maxActionsPerYear: number;
+  triggeredUniqueEvents: string[];
+  triggeredMilestones: string[];
+  triggeredTransitions: string[];
+  pendingTransitionId: string | null;
+  pendingCareerMilestoneId: string | null;
+  pendingEventId: string | null;
+  prison: PrisonState | null;
+  criminalRecord: number;
+  /** 0-100: Scandal & ethics exposure risk accumulated from bribes and schemes */
+  politicalCorruption: number;
+  /** 0-60: Political leverage & promotion odds boost earned via campaigning/lobbying */
+  politicalPromotionBoost: number;
+  /** 0-100: Galactic bounty & authority heat accumulated from underworld/illegal actions */
+  galactic_heat: number;
+  /** Tracks how many times each data/activities.json activity was completed this year; resets on ageUp */
+  activities_this_year: Record<string, number>;
+  /** Dynasty generation counter (1 for founders, 2 for child, etc.) */
+  generation?: number;
+  /** Family surname carried across generations */
+  dynastyName?: string;
+  /** Legacy record of the parent if continuing as a child */
+  parentSummary?: ParentLegacySummary | null;
+  chronicle: ChronicleEntry[];
+}
+
+export interface CreateCharacterOptions {
+  name: string;
+  eraId: string;
+  speciesId?: string;
+  homeworld?: string;
+  factionId?: string;
+  forceSensitive?: boolean;
+  startingAge?: number;
+  startingYear?: number;
+}
+
+export interface EligibilityResult {
+  eligible: boolean;
+  reasons: string[];
+}
+
+export interface MinigameOutcomePayload {
+  mode: 'fun' | 'job' | 'crime' | 'escape';
+  id: string;
+  title: string;
+  won: boolean;
+  score: number;
+}

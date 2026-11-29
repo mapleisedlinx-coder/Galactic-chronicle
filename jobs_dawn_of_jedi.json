@@ -1,0 +1,1131 @@
+[
+  {
+    "id": "doj_jedaii_journeyer",
+    "title": "Je'daii Journeyer",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Tython Pilgrim",
+    "salary": 1400,
+    "risk_level": 25,
+    "promotion_path": "doj_jedaii_ranger",
+    "promotion_paths": [
+      "doj_jedaii_ranger"
+    ],
+    "requirements": {
+      "minAge": 12,
+      "min_age": 12,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 20
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 12
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_jedaii_ranger",
+      "yearsRequired": 2,
+      "minFactionRep": 18,
+      "minForceLevel": 30,
+      "minPerformanceStats": {
+        "combat": 36,
+        "intellect": 32
+      },
+      "branchJobIds": [
+        "doj_jedaii_ranger"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 4,
+      "combat": 3,
+      "forceLevel": 6,
+      "factionRep": 6
+    },
+    "description": "Travel between Tython's Nine Great Temples mastering Force balance between Ashla and Bogan."
+  },
+  {
+    "id": "doj_jedaii_ranger",
+    "title": "Je'daii Ranger",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Tython System Warden",
+    "salary": 3400,
+    "risk_level": 44,
+    "promotion_path": "doj_jedaii_temple_master",
+    "promotion_paths": [
+      "doj_jedaii_temple_master"
+    ],
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "species": null,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 36,
+        "intellect": 32
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 30
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_jedaii_temple_master",
+      "yearsRequired": 2,
+      "minFactionRep": 42,
+      "minForceLevel": 55,
+      "minPerformanceStats": {
+        "intellect": 56,
+        "combat": 52
+      },
+      "branchJobIds": [
+        "doj_jedaii_temple_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.02,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "forceLevel": 6,
+      "factionRep": 8
+    },
+    "description": "Patrol the Tython system wielding forged Forcesabers and ancient star-fighters against Force Hounds."
+  },
+  {
+    "id": "doj_jedaii_temple_master",
+    "title": "Great Temple Master",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Keeper of Balance",
+    "salary": 6800,
+    "risk_level": 25,
+    "promotion_path": "doj_jedaii_tho_yor_sage",
+    "promotion_paths": [
+      "doj_jedaii_tho_yor_sage"
+    ],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 56,
+        "combat": 52
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 55
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_jedaii_tho_yor_sage",
+      "yearsRequired": 2,
+      "minFactionRep": 68,
+      "minForceLevel": 78,
+      "minPerformanceStats": {
+        "intellect": 72,
+        "charisma": 65,
+        "combat": 62
+      },
+      "branchJobIds": [
+        "doj_jedaii_tho_yor_sage"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 4,
+      "forceLevel": 7,
+      "factionRep": 10
+    },
+    "description": "Preside over Padawan trials at Kaleth or Anil Kesh, guiding the galaxy's first Force scholars."
+  },
+  {
+    "id": "doj_jedaii_tho_yor_sage",
+    "title": "High Sage of the Tho Yor",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · First Council",
+    "salary": 11500,
+    "risk_level": 25,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "species": null,
+      "minFactionRep": 68,
+      "reputation": 68,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 65,
+        "combat": 62
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 78
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "forceLevel": 6,
+      "factionRep": 10
+    },
+    "description": "Lead the ancient Je'daii Council atop the levitating Tho Yor monoliths during the birth of the Jedi Order."
+  },
+  {
+    "id": "doj_rep_hyperspace_scout",
+    "title": "Core Hyperspace Trailblazer",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Deep Core Survey",
+    "salary": 2600,
+    "risk_level": 40,
+    "promotion_path": "doj_rep_unification_envoy",
+    "promotion_paths": [
+      "doj_rep_unification_envoy"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 25
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_rep_unification_envoy",
+      "yearsRequired": 2,
+      "minFactionRep": 20,
+      "minPerformanceStats": {
+        "charisma": 42,
+        "intellect": 40
+      },
+      "branchJobIds": [
+        "doj_rep_unification_envoy"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.1,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "combat": 2,
+      "factionRep": 6
+    },
+    "description": "Chart perilous early hyperspace beacons linking Coruscant, Corellia, and Alderaan."
+  },
+  {
+    "id": "doj_rep_unification_envoy",
+    "title": "Unification Pact Envoy",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Core Diplomat",
+    "salary": 5200,
+    "risk_level": 25,
+    "promotion_path": "doj_rep_founding_senator",
+    "promotion_paths": [
+      "doj_rep_founding_senator"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 20,
+      "reputation": 20,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 42,
+        "intellect": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_rep_founding_senator",
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "charisma": 62,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "doj_rep_founding_senator"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 4,
+      "factionRep": 8
+    },
+    "description": "Negotiate the Galactic Constitution treaties binding Core worlds into the newborn Republic."
+  },
+  {
+    "id": "doj_rep_founding_senator",
+    "title": "Founding Republic Senator",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 3,
+    "rankLabel": "Tier III · First Senate",
+    "salary": 9600,
+    "risk_level": 25,
+    "promotion_path": "doj_rep_first_chancellor",
+    "promotion_paths": [
+      "doj_rep_first_chancellor"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 62,
+        "intellect": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_rep_first_chancellor",
+      "yearsRequired": 2,
+      "minFactionRep": 75,
+      "minPerformanceStats": {
+        "charisma": 78,
+        "intellect": 74
+      },
+      "branchJobIds": [
+        "doj_rep_first_chancellor"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 10
+    },
+    "description": "Represent your homeworld inside the nascent Coruscant Senate, shaping laws for millennia to come."
+  },
+  {
+    "id": "doj_rep_first_chancellor",
+    "title": "First Supreme Chancellor",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Head of State",
+    "salary": 16000,
+    "risk_level": 25,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 75,
+      "reputation": 75,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 78,
+        "intellect": 74
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 10
+    },
+    "description": "Guide the newly unified Galactic Republic through its earliest diplomatic and military crises."
+  },
+  {
+    "id": "doj_mando_taung_initiate",
+    "title": "Taung Spear-Initiate",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Clan Hunter",
+    "salary": 2400,
+    "risk_level": 48,
+    "promotion_path": "doj_mando_mythosaur_raider",
+    "promotion_paths": [
+      "doj_mando_mythosaur_raider"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 28
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_mando_mythosaur_raider",
+      "yearsRequired": 2,
+      "minFactionRep": 25,
+      "minPerformanceStats": {
+        "combat": 50,
+        "health": 45
+      },
+      "branchJobIds": [
+        "doj_mando_mythosaur_raider"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.022,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "factionRep": 6
+    },
+    "description": "Hunt megafauna and defend nomadic Taung warbands across the outer rim frontier."
+  },
+  {
+    "id": "doj_mando_mythosaur_raider",
+    "title": "Mythosaur Vanguard Raider",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Iron Warband",
+    "salary": 5400,
+    "risk_level": 62,
+    "promotion_path": "doj_mando_ancient_mandalor",
+    "promotion_paths": [
+      "doj_mando_ancient_mandalor"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 25,
+      "reputation": 25,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 50,
+        "health": 45
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_mando_ancient_mandalor",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "combat": 74,
+        "charisma": 58
+      },
+      "branchJobIds": [
+        "doj_mando_ancient_mandalor"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.035,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "charisma": 3,
+      "factionRep": 8
+    },
+    "description": "Lead shock assaults in early forged iron-beskar plates against rival frontier warlords."
+  },
+  {
+    "id": "doj_mando_ancient_mandalor",
+    "title": "First Mand'alor Warlord",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Sovereign of Clans",
+    "salary": 11200,
+    "risk_level": 68,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 74,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.18,
+      "annualFatalityChance": 0.04,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Unite the ancient warrior clans under a single war-mask and forge the creed of Mandalore."
+  },
+  {
+    "id": "doj_hutt_varl_runner",
+    "title": "Varl Spice-Barge Runner",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Hutt Pioneer",
+    "salary": 2700,
+    "risk_level": 25,
+    "promotion_path": "doj_hutt_kajidic_factor",
+    "promotion_paths": [
+      "doj_hutt_kajidic_factor"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_hutt_kajidic_factor",
+      "yearsRequired": 2,
+      "minFactionRep": 28,
+      "minPerformanceStats": {
+        "charisma": 48,
+        "intellect": 42
+      },
+      "branchJobIds": [
+        "doj_hutt_kajidic_factor"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 3,
+      "factionRep": 6
+    },
+    "description": "Haul early contraband and Rakatan salvage across the expanding Hutt trade dominion."
+  },
+  {
+    "id": "doj_hutt_kajidic_factor",
+    "title": "Kajidic Trade Factor",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Nal Hutta Broker",
+    "salary": 6400,
+    "risk_level": 25,
+    "promotion_path": "doj_hutt_hutt_overlord",
+    "promotion_paths": [
+      "doj_hutt_hutt_overlord"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 28,
+      "reputation": 28,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 48,
+        "intellect": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_hutt_hutt_overlord",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "charisma": 68,
+        "intellect": 60
+      },
+      "branchJobIds": [
+        "doj_hutt_hutt_overlord"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 4,
+      "factionRep": 8
+    },
+    "description": "Control tribute barges and lucrative hyperlane tolls for an ascendant Hutt Kajidic."
+  },
+  {
+    "id": "doj_hutt_hutt_overlord",
+    "title": "Grand Cartel Patron",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Shadow Magnate",
+    "salary": 13200,
+    "risk_level": 25,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 68,
+        "intellect": 60
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 9
+    },
+    "description": "Direct entire fleets of tribute haulers from Nal Hutta's gilded palace spires."
+  },
+  {
+    "id": "doj_bhg_relic_tracker",
+    "title": "Rakatan Relic Tracker",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Rim Hunter",
+    "salary": 2900,
+    "risk_level": 50,
+    "promotion_path": "doj_bhg_frontier_warden",
+    "promotion_paths": [
+      "doj_bhg_frontier_warden"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 30,
+        "intellect": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_bhg_frontier_warden",
+      "yearsRequired": 2,
+      "minFactionRep": 30,
+      "minPerformanceStats": {
+        "combat": 54,
+        "intellect": 40
+      },
+      "branchJobIds": [
+        "doj_bhg_frontier_warden"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.13,
+      "annualFatalityChance": 0.025,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 6
+    },
+    "description": "Track escaped raiders and recover ancient hyperdrive relics across uncharted Deep Core moons."
+  },
+  {
+    "id": "doj_bhg_frontier_warden",
+    "title": "Guild Bounty Captain",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Licensed Tracker",
+    "salary": 6600,
+    "risk_level": 60,
+    "promotion_path": "doj_bhg_guild_founder",
+    "promotion_paths": [
+      "doj_bhg_guild_founder"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 30,
+      "reputation": 30,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 54,
+        "intellect": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_bhg_guild_founder",
+      "yearsRequired": 2,
+      "minFactionRep": 62,
+      "minPerformanceStats": {
+        "combat": 72,
+        "charisma": 56
+      },
+      "branchJobIds": [
+        "doj_bhg_guild_founder"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.15,
+      "annualFatalityChance": 0.032,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 3,
+      "factionRep": 8
+    },
+    "description": "Execute high-bounty warrants across lawless colony worlds before formal sector navies exist."
+  },
+  {
+    "id": "doj_bhg_guild_founder",
+    "title": "Master Frontier Arbiter",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Guild Elder",
+    "salary": 12400,
+    "risk_level": 25,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 62,
+      "reputation": 62,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 72,
+        "charisma": 56
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "charisma": 5,
+      "factionRep": 9
+    },
+    "description": "Set bounty charters and arbitrate blood-debts for mercenary houses across the galaxy."
+  },
+  {
+    "id": "doj_civ_sleeper_colonist",
+    "title": "Sleeper-Ship Colonist",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Pioneer Settler",
+    "salary": 1900,
+    "risk_level": 25,
+    "promotion_path": "doj_civ_hyperdrive_smith",
+    "promotion_paths": [
+      "doj_civ_hyperdrive_smith"
+    ],
+    "requirements": {
+      "minAge": 15,
+      "min_age": 15,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_civ_hyperdrive_smith",
+      "yearsRequired": 2,
+      "minFactionRep": 18,
+      "minPerformanceStats": {
+        "intellect": 44
+      },
+      "branchJobIds": [
+        "doj_civ_hyperdrive_smith"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "factionRep": 5
+    },
+    "description": "Build early frontier settlements and maintain sublight supply farms on newly settled worlds."
+  },
+  {
+    "id": "doj_civ_hyperdrive_smith",
+    "title": "Proto-Hyperdrive Engineer",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Corellian Wright",
+    "salary": 4800,
+    "risk_level": 25,
+    "promotion_path": "doj_civ_astrogation_scholar",
+    "promotion_paths": [
+      "doj_civ_astrogation_scholar"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "species": null,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_civ_astrogation_scholar",
+      "yearsRequired": 2,
+      "minFactionRep": 42,
+      "minPerformanceStats": {
+        "intellect": 66,
+        "charisma": 48
+      },
+      "branchJobIds": [
+        "doj_civ_astrogation_scholar"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "factionRep": 7
+    },
+    "description": "Reverse-engineer ancient Rakatan jump drives into safe commercial hyperdrives for civilian vessels."
+  },
+  {
+    "id": "doj_civ_astrogation_scholar",
+    "title": "Master Astrogation Cartographer",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Guild Archivist",
+    "salary": 9400,
+    "risk_level": 25,
+    "promotion_path": "doj_civ_free_magistrate",
+    "promotion_paths": [
+      "doj_civ_free_magistrate"
+    ],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 66,
+        "charisma": 48
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_civ_free_magistrate",
+      "yearsRequired": 2,
+      "minFactionRep": 68,
+      "minPerformanceStats": {
+        "intellect": 72,
+        "charisma": 70
+      },
+      "branchJobIds": [
+        "doj_civ_free_magistrate"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 4,
+      "factionRep": 8
+    },
+    "description": "Publish the definitive star-charts of the Perlemian and Corellian Trade Spines."
+  },
+  {
+    "id": "doj_civ_free_magistrate",
+    "title": "Sovereign Colony Magistrate",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Planetary Leader",
+    "salary": 14200,
+    "risk_level": 25,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "species": null,
+      "minFactionRep": 68,
+      "reputation": 68,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 9
+    },
+    "description": "Govern a thriving independent starport crossroads respected by both Jedi and Core worlds."
+  }
+]

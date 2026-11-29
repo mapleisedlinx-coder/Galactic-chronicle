@@ -1,0 +1,261 @@
+[
+  {
+    "id": "act_medbay_bacta",
+    "name": "Med-Bay / Bacta Tank",
+    "category": "mind_body",
+    "cost": 900,
+    "required_service": "medical_bay",
+    "max_per_year": 1,
+    "min_age": 6,
+    "stat_effects": {
+      "health": 30,
+      "morale": 6
+    },
+    "risk_chance": 4,
+    "description": "Undergo a full-immersion bacta suspension cycle under 2-1B surgical droid supervision to rapidly restore physical health."
+  },
+  {
+    "id": "act_holonet_study",
+    "name": "HoloNet Archives Study",
+    "category": "mind_body",
+    "cost": 250,
+    "required_service": null,
+    "max_per_year": 1,
+    "min_age": 8,
+    "stat_effects": {
+      "intellect": 7,
+      "morale": 2
+    },
+    "risk_chance": 5,
+    "description": "Dive into encrypted academic datastreams, astrogation charts, and galactic history archives to sharpen your Intellect."
+  },
+  {
+    "id": "act_blaster_combat_sim",
+    "name": "Blaster & Combat Sim",
+    "category": "mind_body",
+    "cost": 450,
+    "required_service": null,
+    "max_per_year": 1,
+    "min_age": 12,
+    "stat_effects": {
+      "combat": 8,
+      "health": 2,
+      "morale": 3
+    },
+    "risk_chance": 18,
+    "description": "Run live-fire stun drills and close-quarters sparring in a tactical holo-simulator. Carries a minor risk of training injuries."
+  },
+  {
+    "id": "act_force_meditation",
+    "name": "Meditation",
+    "category": "mind_body",
+    "cost": 0,
+    "required_service": null,
+    "max_per_year": 1,
+    "min_age": 6,
+    "stat_effects": {
+      "morale": 14,
+      "health": 3,
+      "forceLevel": 7,
+      "forceAlignment": 3
+    },
+    "risk_chance": 0,
+    "description": "Center your mind away from galactic noise to relieve stress and restore Morale. Force-sensitives deepen their Force attunement."
+  },
+  {
+    "id": "act_sabacc_pazaak",
+    "name": "Play Sabacc / Pazaak",
+    "category": "cantina_gambling",
+    "cost": 600,
+    "required_service": "cantina",
+    "max_per_year": 2,
+    "min_age": 16,
+    "stat_effects": {
+      "morale": 6,
+      "intellect": 2
+    },
+    "risk_chance": 26,
+    "gambling": {
+      "type": "sabacc",
+      "min_payout": 1100,
+      "max_payout": 2400,
+      "stat": "intellect"
+    },
+    "description": "Buy into a high-stakes Sabacc or Pazaak table. Uses an Intellect & luck check for big payouts, with a risk of sparking a cantina brawl."
+  },
+  {
+    "id": "act_podrace_swoop_bet",
+    "name": "Bet on Podraces / Swoop Races",
+    "category": "cantina_gambling",
+    "cost": 1000,
+    "required_service": "cantina",
+    "max_per_year": 2,
+    "min_age": 16,
+    "stat_effects": {
+      "morale": 8
+    },
+    "risk_chance": 32,
+    "gambling": {
+      "type": "podrace",
+      "min_payout": 2400,
+      "max_payout": 5500,
+      "stat": "charisma"
+    },
+    "description": "Place credits with Rim-circuit holo-bookies on Boonta Eve podraces and Corellian swoop finals. Massive payout potential, steep loss & shakedown risk."
+  },
+  {
+    "id": "act_hit_cantina",
+    "name": "Hit the Cantina",
+    "category": "cantina_gambling",
+    "cost": 200,
+    "required_service": "cantina",
+    "max_per_year": 2,
+    "min_age": 16,
+    "stat_effects": {
+      "morale": 12,
+      "charisma": 4,
+      "faction_rep": 4
+    },
+    "risk_chance": 15,
+    "description": "Share Corellian ale with spacers, scouts, and off-duty officers. Boosts Morale and Charisma with a chance to pick up lucrative faction rumors."
+  },
+  {
+    "id": "act_dejarik_hologame",
+    "name": "Dejarik Holo-Table Match",
+    "category": "cantina_gambling",
+    "cost": 350,
+    "required_service": "cantina",
+    "max_per_year": 1,
+    "min_age": 12,
+    "stat_effects": {
+      "intellect": 4,
+      "morale": 7,
+      "charisma": 2
+    },
+    "risk_chance": 12,
+    "gambling": {
+      "type": "dejarik",
+      "min_payout": 750,
+      "max_payout": 1500,
+      "stat": "intellect"
+    },
+    "description": "Enter a local holochess bracket at the cantina lounge. Rewards sharp Intellect with modest winnings—just watch out for sore-loser Wookiees."
+  },
+  {
+    "id": "act_scrub_transponder",
+    "name": "Scrub Ship Transponder / Lay Low",
+    "category": "underworld_heat",
+    "cost": 1200,
+    "required_service": null,
+    "max_per_year": 1,
+    "min_age": 16,
+    "stat_effects": {
+      "galactic_heat": -28,
+      "morale": 2
+    },
+    "risk_chance": 10,
+    "description": "Hire back-alley dockyard slicers to rewrite your vessel transponder and vanish off sector patrol registries, sharply reducing Galactic Heat."
+  },
+  {
+    "id": "act_install_cybernetics",
+    "name": "Install Cybernetics",
+    "category": "underworld_heat",
+    "cost": 4500,
+    "required_service": "black_market",
+    "max_per_year": 1,
+    "min_age": 18,
+    "stat_effects": {
+      "combat": 10,
+      "intellect": 6,
+      "health": -4
+    },
+    "risk_chance": 22,
+    "description": "Visit an underground mod parlor for military-grade ocular targeting and neural processors. Permanent stat boost with a surgical complication risk."
+  },
+  {
+    "id": "act_forge_identity",
+    "name": "Forge Identity Papers",
+    "category": "underworld_heat",
+    "cost": 2200,
+    "required_service": "black_market",
+    "max_per_year": 1,
+    "min_age": 16,
+    "stat_effects": {
+      "galactic_heat": -45,
+      "clear_minor_rivalries": 1
+    },
+    "risk_chance": 28,
+    "description": "Commission biometric chain-code forgeries to wipe Galactic Heat and smooth over minor faction rivalries. Carries a serious sting & arrest risk."
+  },
+  {
+    "id": "act_fence_contraband",
+    "name": "Fence Salvaged Contraband",
+    "category": "underworld_heat",
+    "cost": 300,
+    "required_service": "black_market",
+    "max_per_year": 1,
+    "min_age": 16,
+    "stat_effects": {
+      "charisma": 3,
+      "galactic_heat": 16
+    },
+    "risk_chance": 30,
+    "gambling": {
+      "type": "fence",
+      "min_payout": 1600,
+      "max_payout": 3200,
+      "stat": "charisma"
+    },
+    "description": "Flip unmarked military salvage and rare coaxium canisters through shadow brokers for fast credits. Raises Galactic Heat and risks a customs raid."
+  },
+  {
+    "id": "act_coruscant_opera",
+    "name": "Attend Coruscant Opera / Gala",
+    "category": "social_status",
+    "cost": 2800,
+    "required_service": "senate_hall",
+    "max_per_year": 1,
+    "min_age": 16,
+    "stat_effects": {
+      "charisma": 8,
+      "morale": 10,
+      "faction_rep": 14
+    },
+    "risk_chance": 8,
+    "description": "Mingle with senators, admirals, and Core World patrons inside a grand diplomatic opera box. Major boost to Charisma and Faction Reputation."
+  },
+  {
+    "id": "act_refugee_aid",
+    "name": "Volunteer for Refugee Aid",
+    "category": "social_status",
+    "cost": 0,
+    "required_service": null,
+    "max_per_year": 1,
+    "min_age": 10,
+    "stat_effects": {
+      "forceAlignment": 12,
+      "faction_rep": 10,
+      "morale": 8,
+      "charisma": 3,
+      "galactic_heat": -6
+    },
+    "risk_chance": 8,
+    "description": "Deliver rations and medical supplies to displaced Rim families. Strengthens Light Side alignment, Reputation, and goodwill across the sector."
+  },
+  {
+    "id": "act_faction_war_effort",
+    "name": "Donate to Faction War Effort",
+    "category": "social_status",
+    "cost": 2000,
+    "required_service": null,
+    "max_per_year": 1,
+    "min_age": 16,
+    "stat_effects": {
+      "faction_rep": 18,
+      "morale": 5,
+      "galactic_heat": -10
+    },
+    "risk_chance": 0,
+    "description": "Sponsor starfighter munitions, medical frigates, or sector relief funds for your active faction, earning major standing and lowering authority heat."
+  }
+]

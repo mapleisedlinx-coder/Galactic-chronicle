@@ -1,0 +1,192 @@
+{
+  "funMinigames": [
+    {
+      "id": "fun_sabacc",
+      "type": "sabacc",
+      "name": "Corellian Spike Sabacc",
+      "minAge": 16,
+      "cost": 150,
+      "requiresForceSensitive": false,
+      "description": "Play three rounds of Corellian Spike against a cantina dealer—get your hand total closest to zero without busting!",
+      "rewardCredits": 520,
+      "rewardStats": { "charisma": 5, "morale": 8 },
+      "failStats": { "morale": -3 }
+    },
+    {
+      "id": "fun_swoop_run",
+      "type": "smuggler_run",
+      "name": "Canyon Swoop Reflex Run",
+      "minAge": 8,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Weave a stripped-down swoop bike through 5 canyon hazard gates using quick left/center/right lane taps.",
+      "rewardCredits": 240,
+      "rewardStats": { "combat": 5, "morale": 9, "health": 2 },
+      "failStats": { "health": -5, "morale": -2 }
+    },
+    {
+      "id": "fun_dejarik",
+      "type": "diplomacy_senate",
+      "name": "Dejarik Holo-Chess Match",
+      "minAge": 6,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Outsmart a holographic board opponent across 3 tactical counter-moves (Savrip, Strider, Molator).",
+      "rewardCredits": 160,
+      "rewardStats": { "intellect": 6, "morale": 7 },
+      "failStats": { "intellect": 2, "morale": -2 }
+    },
+    {
+      "id": "fun_kyber_focus",
+      "type": "hyperdrive_calib",
+      "name": "Holocron Frequency Attunement",
+      "minAge": 5,
+      "cost": 0,
+      "requiresForceSensitive": true,
+      "description": "Harmonize three oscillating kyber resonance dials into the tranquil Force zone to deepen your attunement.",
+      "rewardCredits": 0,
+      "rewardStats": { "forceLevel": 9, "forceAlignment": 6, "morale": 8 },
+      "failStats": { "forceLevel": 2, "morale": -2 }
+    }
+  ],
+  "jobArchetypes": {
+    "force_order": [
+      {
+        "suffix": "duel",
+        "type": "lightsaber_duel",
+        "titleTemplate": "{title} — Lightsaber Form Sparring",
+        "subtitle": "Read your opponent's stance telegraph and counter with Soresu, Makashi, or Djem So.",
+        "primaryStat": "combat"
+      },
+      {
+        "suffix": "attune",
+        "type": "hyperdrive_calib",
+        "titleTemplate": "{title} — Kyber & Force Attunement",
+        "subtitle": "Align three oscillating Force frequencies to unlock deeper clarity and standing.",
+        "primaryStat": "forceLevel"
+      },
+      {
+        "suffix": "council",
+        "type": "diplomacy_senate",
+        "titleTemplate": "{title} — Diplomatic Crisis Mediation",
+        "subtitle": "Resolve a tense three-stage galactic dispute using wisdom, empathy, or commanding presence.",
+        "primaryStat": "charisma"
+      }
+    ],
+    "military_combat": [
+      {
+        "suffix": "target",
+        "type": "starfighter_lock",
+        "titleTemplate": "{title} — Tactical Targeting Lock",
+        "subtitle": "Track and lock onto hostile contacts across your HUD scanner before the timer drains.",
+        "primaryStat": "combat"
+      },
+      {
+        "suffix": "clash",
+        "type": "lightsaber_duel",
+        "titleTemplate": "{title} — Close-Quarters Combat Drill",
+        "subtitle": "Counter incoming blaster rushes, flanking feints, and heavy armor charges in 3 rounds.",
+        "primaryStat": "combat"
+      },
+      {
+        "suffix": "breach",
+        "type": "slicer_override",
+        "titleTemplate": "{title} — Tactical Comms & Security Breach",
+        "subtitle": "Decode a four-node encrypted command relay to secure operational superiority.",
+        "primaryStat": "intellect"
+      }
+    ],
+    "pilot_navy": [
+      {
+        "suffix": "dogfight",
+        "type": "starfighter_lock",
+        "titleTemplate": "{title} — Starfighter Intercept Lock",
+        "subtitle": "Acquire targeting locks on incoming enemy fighters during an orbital skirmish.",
+        "primaryStat": "combat"
+      },
+      {
+        "suffix": "evasion",
+        "type": "smuggler_run",
+        "titleTemplate": "{title} — Asteroid & Blockade Maneuver",
+        "subtitle": "Steer through 5 lanes of flak bursts and debris without scorching your hull.",
+        "primaryStat": "combat"
+      },
+      {
+        "suffix": "reactor",
+        "type": "hyperdrive_calib",
+        "titleTemplate": "{title} — Deflector & Hyperdrive Trim",
+        "subtitle": "Balance shield harmonics and ion-drive output under combat load.",
+        "primaryStat": "intellect"
+      }
+    ],
+    "politics_intel": [
+      {
+        "suffix": "debate",
+        "type": "diplomacy_senate",
+        "titleTemplate": "{title} — High-Stakes Council Briefing",
+        "subtitle": "Outmaneuver rival delegates and spies across 3 high-stakes negotiation exchanges.",
+        "primaryStat": "charisma"
+      },
+      {
+        "suffix": "cipher",
+        "type": "slicer_override",
+        "titleTemplate": "{title} — Encrypted HoloNet Decryption",
+        "subtitle": "Crack a classified multi-node intelligence sequence before counter-trace completes.",
+        "primaryStat": "intellect"
+      },
+      {
+        "suffix": "sabacc_gala",
+        "type": "sabacc",
+        "titleTemplate": "{title} — Backroom Informant Sabacc",
+        "subtitle": "Read tells at a private high-society table to extract intelligence and side credits.",
+        "primaryStat": "charisma"
+      }
+    ],
+    "underworld_bounty": [
+      {
+        "suffix": "blockade",
+        "type": "smuggler_run",
+        "titleTemplate": "{title} — Patrol Evasion Run",
+        "subtitle": "Slip cargo or track a target across 5 sensor-swept lanes without tripping an alarm.",
+        "primaryStat": "combat"
+      },
+      {
+        "suffix": "lock",
+        "type": "starfighter_lock",
+        "titleTemplate": "{title} — Bounty Tracking Fob Takedown",
+        "subtitle": "Lock your scope onto fleeing targets in a fast-paced alley pursuit.",
+        "primaryStat": "combat"
+      },
+      {
+        "suffix": "syndicate_sabacc",
+        "type": "sabacc",
+        "titleTemplate": "{title} — Syndicate High-Roller Deal",
+        "subtitle": "Outplay a cartel lieutenant at Corellian Spike Sabacc for a lucrative cut.",
+        "primaryStat": "charisma"
+      }
+    ],
+    "civilian_tech": [
+      {
+        "suffix": "calib",
+        "type": "hyperdrive_calib",
+        "titleTemplate": "{title} — Hyperdrive & Reactor Calibration",
+        "subtitle": "Tune three unstable power couplings into the safe tolerance band for overtime pay.",
+        "primaryStat": "intellect"
+      },
+      {
+        "suffix": "slice",
+        "type": "slicer_override",
+        "titleTemplate": "{title} — Droid & Diagnostic Sequence",
+        "subtitle": "Re-sequence corrupted navicomputer diagnostic nodes under a tight dock deadline.",
+        "primaryStat": "intellect"
+      },
+      {
+        "suffix": "trade",
+        "type": "diplomacy_senate",
+        "titleTemplate": "{title} — Guild Contract Negotiation",
+        "subtitle": "Haggle tariffs, spare-parts margins, and freighter charters across 3 rounds.",
+        "primaryStat": "charisma"
+      }
+    ]
+  }
+}
