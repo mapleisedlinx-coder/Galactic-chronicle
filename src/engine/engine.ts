@@ -62,6 +62,60 @@ import type {
   TurnAdvisorHint,
   UnlockedMilestoneItem,
 } from './types';
+import {
+  classifyCareerAuthorityTrack,
+  createInitialGalacticTimelineState,
+  ensureGalacticTimelineState,
+  executeGalacticDirective,
+  findEventInStateOrCatalog,
+  findJobInStateOrCatalog,
+  generateHighTierGovernanceEvents,
+  generateProceduralAlternateEra,
+  getEffectiveEraData,
+  getEffectivePlanetController,
+  getGalacticDirectivesForCharacter,
+  getHighTierTransitionChoices,
+  getJobTrackInfo,
+  getRegisteredProceduralEvent,
+  getRegisteredProceduralJob,
+  getRegisteredProceduralJobsForEra,
+  getTierAuthorityProfile,
+  getTierImpactPercentage,
+  registerProceduralJobsAndEvents,
+  registerProceduralStateContent,
+  stepProceduralGalacticYear,
+} from './proceduralLoreEngine';
+
+export {
+  classifyCareerAuthorityTrack,
+  createInitialGalacticTimelineState,
+  ensureGalacticTimelineState,
+  executeGalacticDirective,
+  findEventInStateOrCatalog,
+  findJobInStateOrCatalog,
+  generateHighTierGovernanceEvents,
+  generateProceduralAlternateEra,
+  getEffectiveEraData,
+  getEffectivePlanetController,
+  getGalacticDirectivesForCharacter,
+  getHighTierTransitionChoices,
+  getJobTrackInfo,
+  getTierAuthorityProfile,
+  getTierImpactPercentage,
+  registerProceduralJobsAndEvents,
+  registerProceduralStateContent,
+  stepProceduralGalacticYear,
+};
+
+export function getEffectivePlanets(
+  state: CharacterState,
+  catalog: GameCatalog
+): Array<PlanetData & { controlling_faction: string }> {
+  return (catalog.planets ?? []).map((planet) => ({
+    ...planet,
+    controlling_faction: getEffectivePlanetController(state, planet.id, catalog),
+  }));
+}
 
 export const SAVE_STORAGE_KEY = 'galactic_chronicle_save_v2';
 export const SAVE_SCHEMA_VERSION = 3;
@@ -518,12 +572,12 @@ export function getFactionById(catalog: GameCatalog, factionId: string): Faction
 
 export function getJobById(catalog: GameCatalog, jobId: string | null): JobData | undefined {
   if (!jobId) return undefined;
-  return catalog.jobs.find((j) => j.id === jobId);
+  return catalog.jobs.find((j) => j.id === jobId) ?? getRegisteredProceduralJob(jobId);
 }
 
 export function getEventById(catalog: GameCatalog, eventId: string | null): EventData | undefined {
   if (!eventId) return undefined;
-  return catalog.events.find((e) => e.id === eventId);
+  return catalog.events.find((e) => e.id === eventId) ?? getRegisteredProceduralEvent(eventId);
 }
 
 export function getTransitionById(
@@ -541,6 +595,20 @@ export function getTransitionOutcomeForFaction(
   return transition.faction_outcomes[factionId] ?? transition.faction_outcomes.default;
 }
 
+export function getTransitionOutcomeForCharacter(
+  transition: EraTransition,
+  state: CharacterState,
+  catalog: GameCatalog
+): TransitionFactionOutcome {
+  const base = getTransitionOutcomeForFaction(transition, state.factionId);
+  const highTierChoices = getHighTierTransitionChoices(transition, state, catalog);
+  if (highTierChoices.length === 0) return base;
+  return {
+    briefing: base.briefing,
+    choices: [...highTierChoices, ...base.choices],
+  };
+}
+
 export function getActiveFactionsForEra(catalog: GameCatalog, eraId: string): FactionData[] {
   const era = getEraById(catalog, eraId);
   if (!era) return [];
@@ -550,11 +618,22 @@ export function getActiveFactionsForEra(catalog: GameCatalog, eraId: string): Fa
 }
 
 export function getJobsForEra(catalog: GameCatalog, eraId: string, factionId?: string): JobData[] {
-  return catalog.jobs.filter((job) => {
+  const base = catalog.jobs.filter((job) => {
     const eraMatch = job.era.includes(eraId);
     const factionMatch = factionId ? job.faction === factionId : true;
     return eraMatch && factionMatch;
   });
+  const proc = getRegisteredProceduralJobsForEra(eraId, factionId);
+  if (proc.length === 0) return base;
+  const seen = new Set(base.map((j) => j.id));
+  const merged = [...base];
+  for (const pj of proc) {
+    if (!seen.has(pj.id)) {
+      seen.add(pj.id);
+      merged.push(pj);
+    }
+  }
+  return merged;
 }
 
 function getCharacterStatValue(state: CharacterState, stat: StatCheck['stat']): number {
@@ -1445,6 +1524,7 @@ export function createCharacter(
     generation: 1,
     dynastyName: extractDynastySurname(charName),
     parentSummary: null,
+    galacticState: createInitialGalacticTimelineState(era.id, catalog),
     chronicle: initialChronicle,
   };
 }
@@ -3648,7 +3728,7 @@ export function getQuickTravelSummary(
 
   const entries: QuickTravelPlanetEntry[] = (catalog.planets ?? []).map((planet) => {
     const isHomeBase = homeBasePlanet?.id === planet.id;
-    const controllerId = planet.controlling_faction_by_era[state.eraId] ?? 'independent_civilian';
+    const controllerId = getEffectivePlanetController(state, planet.id, catalog);
     const controllerName = getFactionById(catalog, controllerId)?.shortName ?? controllerId;
     const isUnknownRegion = planet.region.toLowerCase().includes('unknown');
     const fare = isHomeBase ? 0 : hasHyperdrive ? 150 : 650;
@@ -3773,7 +3853,7 @@ export function travelToPlanet(
     return { state, success: false, message: `Need ${cost.toLocaleString()} credits for hyperspace passage.` };
   }
 
-  const controllerId = planet.controlling_faction_by_era[state.eraId];
+  const controllerId = getEffectivePlanetController(state, planet.id, catalog);
   const controller = getFactionById(catalog, controllerId);
   const transitMode = bestShip
     ? `aboard your ${bestShip.name} (Class ${bestShip.hyperdrive_rating})`
@@ -3952,8 +4032,12 @@ export function selectWeightedEvent(
   catalog: GameCatalog,
   rng: RngFn = Math.random
 ): EventData | null {
+  registerProceduralStateContent(state);
   const isMinor = state.age < ADULT_AGE;
-  const eligible = catalog.events.filter((ev) => {
+  const altEvents = state.galacticState?.activeAlternateEra?.proceduralEvents ?? [];
+  const highTierEvents = generateHighTierGovernanceEvents(state, catalog);
+  const combinedPool = [...altEvents, ...highTierEvents, ...catalog.events];
+  const eligible = combinedPool.filter((ev) => {
     if (ev.unique && state.triggeredUniqueEvents.includes(ev.id)) return false;
     const minAge = ev.min_age ?? ev.minAge ?? 0;
     const maxAge = ev.max_age ?? ev.maxAge ?? 200;
@@ -4127,16 +4211,22 @@ export function ageUpYear(
     }
   }
 
-  // STEP 2 (PRIORITY): Check data/transitions.json FIRST
-  const matchedTransition = catalog.transitions.find(
-    (tr) =>
-      tr.trigger_year === nextYear &&
-      !state.triggeredTransitions.includes(tr.id) &&
-      (tr.from_era === state.eraId || tr.to_era !== state.eraId)
-  );
+  registerProceduralStateContent(state);
+  era = getEffectiveEraData(state, catalog) ?? getEraById(catalog, state.eraId) ?? catalog.eras[0];
+  const isDivergentTimeline = state.galacticState?.timelineMode === 'divergent';
 
-  // Fallback cross-era check ONLY when no explicit transition JSON matched
-  if (!matchedTransition && nextYear > era.endYear && era.nextEraId) {
+  // STEP 2 (PRIORITY): Check data/transitions.json FIRST (suspended once player has forged an alternate divergent timeline)
+  const matchedTransition = isDivergentTimeline
+    ? undefined
+    : catalog.transitions.find(
+        (tr) =>
+          tr.trigger_year === nextYear &&
+          !state.triggeredTransitions.includes(tr.id) &&
+          (tr.from_era === state.eraId || tr.to_era !== state.eraId)
+      );
+
+  // Fallback cross-era check ONLY when no explicit transition JSON matched and timeline is canonical
+  if (!matchedTransition && !isDivergentTimeline && nextYear > era.endYear && era.nextEraId) {
     const nextEra = getEraById(catalog, era.nextEraId);
     if (nextEra && nextYear >= nextEra.startYear) {
       const transitionMap = era.factionTransitions ?? {};
@@ -4308,8 +4398,14 @@ export function ageUpYear(
       nextActiveEducation = { ...nextActiveEducation, yearsRemaining: remaining };
     }
   }
+  const procStep = stepProceduralGalacticYear(state, catalog, nextYear, nextAge, rng);
+  for (const disp of procStep.dispatchEntries) {
+    chronicle.unshift(disp);
+  }
   const pensionEarned = nextPrison ? 0 : getAnnualPensionTotal(state);
-  const milestoneStipend = nextPrison ? 0 : getMilestoneAnnualStipendTotal(state);
+  const milestoneStipend =
+    (nextPrison ? 0 : getMilestoneAnnualStipendTotal(state)) +
+    (nextPrison ? 0 : procStep.decreeStipendTotal);
   const planetLivingCost = currentPlanet ? currentPlanet.cost_of_living : era.costOfLivingBase;
   const baseLivingCost = isNowAdult && !nextPrison ? planetLivingCost : 0;
   const totalExpenses = baseLivingCost + (nextPrison ? 0 : assetUpkeep);
@@ -4603,6 +4699,7 @@ export function ageUpYear(
     marketPrices: nextMarketPrices,
     activeEducation: nextActiveEducation,
     completedEducationIds: nextCompletedEducationIds,
+    galacticState: procStep.galacticState,
     chronicle: chronicle.slice(0, 120),
   };
 
@@ -4732,7 +4829,7 @@ export function resolveEraTransition(
     };
   }
 
-  const factionOutcome = getTransitionOutcomeForFaction(transition, state.factionId);
+  const factionOutcome = getTransitionOutcomeForCharacter(transition, state, catalog);
   const choice = factionOutcome.choices.find((c) => c.id === choiceId);
   if (!choice) {
     return {
@@ -4755,6 +4852,113 @@ export function resolveEraTransition(
   const factionRep = { ...state.factionRep };
   for (const [fid, delta] of Object.entries(choice.reputation_changes ?? {})) {
     factionRep[fid] = clamp((factionRep[fid] ?? 0) + delta, -100, 100);
+  }
+
+  // Handle High-Tier Sovereign Timeline Divergence Choice inside Era Transition
+  if (choice.isTimelineDivergence) {
+    const altEra = generateProceduralAlternateEra(
+      state,
+      catalog,
+      choice.divergenceScenarioId,
+      rng
+    );
+    const gState = ensureGalacticTimelineState(state, catalog);
+    const nextOverrides = { ...gState.planetControlOverrides };
+    const nextPower = { ...gState.factionPowerBalance };
+    nextPower[state.factionId] = clamp((nextPower[state.factionId] ?? 55) + 22, 10, 100);
+
+    for (const p of catalog.planets.slice(0, 3)) {
+      nextOverrides[p.id] = state.factionId;
+    }
+
+    const sovereignJob = altEra.proceduralJobs[0];
+    const nextJobId = sovereignJob ? sovereignJob.id : state.currentJobId;
+    let careerHistory = [...state.careerHistory];
+    if (sovereignJob && nextJobId !== state.currentJobId) {
+      careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
+      careerHistory.push({
+        jobId: sovereignJob.id,
+        title: sovereignJob.title,
+        factionId: state.factionId,
+        rankTier: 10,
+        startYear: state.currentYear,
+        endYear: null,
+        yearsServed: 0,
+      });
+    }
+
+    const newLore: LoreEntry = {
+      id: `lore_trans_${altEra.id}`,
+      title: `${altEra.name} — Defying ${transition.title}`,
+      category: 'eras',
+      subtitle: altEra.loreTradition,
+      eraIds: [state.eraId],
+      factionIds: [state.factionId],
+      summary: choice.outcome_text,
+      body: `${choice.outcome_text} ${altEra.summary}`,
+      keyFigures: [state.name],
+    };
+
+    const triggeredTransitions = Array.from(
+      new Set([...state.triggeredTransitions, transition.id])
+    );
+
+    const entry: ChronicleEntry = {
+      id: makeLogId('trans_div', state.currentYear, state.age, state.chronicle.length + 1),
+      year: state.currentYear,
+      age: state.age,
+      type: 'milestone',
+      title: `TIMELINE DIVERGENCE: ${altEra.name}`,
+      body: `${choice.outcome_text} ${altEra.summary}`,
+    };
+
+    const divergedState: CharacterState = {
+      ...state,
+      factionId: choice.new_faction_id,
+      factionRep,
+      currentJobId: nextJobId,
+      highestRankTier: 10,
+      yearsInCurrentJob: 0,
+      careerHistory,
+      stats: updatedVitals.stats,
+      forceLevel: updatedVitals.forceLevel,
+      forceAlignment: updatedVitals.forceAlignment,
+      triggeredTransitions,
+      pendingTransitionId: null,
+      galacticState: {
+        timelineMode: 'divergent',
+        divergenceCount: gState.divergenceCount + 1,
+        galacticStability: clamp(gState.galacticStability + 15, 0, 100),
+        activeAlternateEra: altEra,
+        planetControlOverrides: nextOverrides,
+        factionPowerBalance: nextPower,
+        activeGalacticDecrees: [
+          {
+            id: `dec_trans_${state.currentYear}`,
+            title: `Sovereign Charter of ${altEra.name}`,
+            loreReference: altEra.loreTradition,
+            enactedYear: state.currentYear,
+            enactedByTitle: sovereignJob?.title ?? 'Supreme Sovereign',
+            factionId: state.factionId,
+            rankTier: 10,
+            impactPct: 100,
+            summary: choice.outcome_text,
+            annualCreditModifier: 5000,
+            statBonus: { charisma: 5, intellect: 5, combat: 4, morale: 12 },
+          },
+          ...gState.activeGalacticDecrees,
+        ].slice(0, 12),
+        proceduralLoreLog: [newLore, ...gState.proceduralLoreLog].slice(0, 20),
+      },
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    };
+
+    return {
+      success: true,
+      message: `${choice.outcome_text} Welcome to ${altEra.name}!`,
+      nextEraId: state.eraId,
+      state: divergedState,
+    };
   }
 
   let careerHistory = closeCurrentCareerEntry(state.careerHistory, state.currentYear);
@@ -5123,7 +5327,7 @@ export function loadGameState(): CharacterState | null {
     if (parsed.version !== SAVE_SCHEMA_VERSION && parsed.version !== 2) {
       return null;
     }
-    return {
+    const restored: CharacterState = {
       ...(parsed as CharacterState),
       version: SAVE_SCHEMA_VERSION,
       currentPlanetId: parsed.currentPlanetId ?? 'coruscant',
@@ -5168,7 +5372,10 @@ export function loadGameState(): CharacterState | null {
       ),
       retirement: parsed.retirement ?? null,
       minigameStats: parsed.minigameStats ?? emptyMinigameStats(),
+      galacticState: parsed.galacticState,
     };
+    registerProceduralStateContent(restored);
+    return restored;
   } catch {
     return null;
   }
@@ -7024,6 +7231,7 @@ export function isLoreRelevantToCharacter(entry: LoreEntry, state: CharacterStat
 }
 
 export function getRelevantLoreEntries(state: CharacterState, catalog: GameCatalog): LoreEntry[] {
+  const procLore = state.galacticState?.proceduralLoreLog ?? [];
   const entries = getAllLoreEntries(catalog);
   const scored = entries
     .map((entry) => {
@@ -7041,7 +7249,7 @@ export function getRelevantLoreEntries(state: CharacterState, catalog: GameCatal
     })
     .filter((item) => item.score > 0)
     .sort((a, b) => b.score - a.score);
-  return scored.map((item) => item.entry);
+  return [...procLore, ...scored.map((item) => item.entry)];
 }
 
 export function filterLoreEntries(
@@ -7053,13 +7261,14 @@ export function filterLoreEntries(
   }
 ): LoreEntry[] {
   const { category = 'all', query = '', state } = options;
+  const procLore = state?.galacticState?.proceduralLoreLog ?? [];
   let base: LoreEntry[];
   if (category === 'relevant' && state) {
     base = getRelevantLoreEntries(state, catalog);
   } else if (category !== 'all' && category !== 'relevant') {
-    base = getAllLoreEntries(catalog).filter((e) => e.category === category);
+    base = [...procLore, ...getAllLoreEntries(catalog)].filter((e) => e.category === category);
   } else {
-    base = getAllLoreEntries(catalog);
+    base = [...procLore, ...getAllLoreEntries(catalog)];
   }
 
   const trimmed = query.trim().toLowerCase();
@@ -7088,7 +7297,13 @@ export function getAnnualEconomyBreakdown(
 
   const salary = activeJob ? Math.round(activeJob.salary * eduMultiplier) : 0;
   const pension = state.prison ? 0 : getAnnualPensionTotal(state);
-  const milestoneStipend = state.prison ? 0 : getMilestoneAnnualStipendTotal(state);
+  const decreeStipends = state.prison
+    ? 0
+    : (state.galacticState?.activeGalacticDecrees ?? []).reduce(
+        (sum, d) => sum + (d.annualCreditModifier ?? 0),
+        0
+      );
+  const milestoneStipend = state.prison ? 0 : getMilestoneAnnualStipendTotal(state) + decreeStipends;
 
   let assetUpkeep = 0;
   let assetIncome = 0;

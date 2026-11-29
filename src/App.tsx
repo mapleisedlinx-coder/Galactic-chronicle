@@ -27,8 +27,10 @@ import {
   createCharacter,
   defectToFaction,
   endRetirement,
+  executeGalacticDirective,
   formatGalacticYear,
   getCareerMilestoneById,
+  getEffectiveEraData,
   getEraById,
   getEventById,
   getFactionById,
@@ -69,6 +71,7 @@ import type {
   CreateCharacterOptions,
   CrimeSidegig,
   FunMinigameDef,
+  GalacticDirectiveId,
   GameCatalog,
   JobData,
   JobMinigameDef,
@@ -226,25 +229,79 @@ export default function App() {
     if (params.get('autostart') === '1' && phase === 'title') {
       const requestedAge = params.get('age') ? Number(params.get('age')) : undefined;
       const requestedFaction = params.get('faction') || undefined;
+      const requestedJob = params.get('job') || undefined;
+      const requestedCredits = params.get('credits') ? Number(params.get('credits')) : undefined;
+      const requestedYear = params.get('year') ? Number(params.get('year')) : undefined;
+      const requestedTab = params.get('tab') as ActiveTab | null;
       const existing = loadGameState();
-      if (existing && existing.alive && !requestedAge && !requestedFaction) {
+      if (
+        existing &&
+        existing.alive &&
+        !requestedAge &&
+        !requestedFaction &&
+        !requestedJob &&
+        !requestedYear
+      ) {
         void ensureEraDataLoaded(existing.eraId).then(() => {
           setState(existing);
+          if (requestedTab) setActiveTab(requestedTab);
           setPhase('playing');
         });
       } else {
         const eraId = params.get('era') || 'clone_wars';
         void ensureEraDataLoaded(eraId).then((hydrated) => {
-          const fresh = createCharacter(hydrated, {
+          let fresh = createCharacter(hydrated, {
             name: 'Kaelen Vey',
             eraId,
             factionId: requestedFaction,
             startingAge: requestedAge,
             forceSensitive: true,
           });
+          if (requestedJob) {
+            const jobDef = getJobById(hydrated, requestedJob);
+            if (jobDef) {
+              fresh = {
+                ...fresh,
+                currentJobId: jobDef.id,
+                factionId: jobDef.faction,
+                yearsInCurrentJob: 5,
+                highestRankTier: Math.max(fresh.highestRankTier ?? 1, jobDef.rankTier),
+                credits: requestedCredits ?? Math.max(fresh.credits, 150000),
+                stats: {
+                  health: 95,
+                  morale: 95,
+                  intellect: 92,
+                  combat: 92,
+                  charisma: 94,
+                },
+                forceLevel: 90,
+                factionRep: {
+                  ...fresh.factionRep,
+                  [jobDef.faction]: 90,
+                },
+                careerHistory: [
+                  {
+                    jobId: jobDef.id,
+                    title: jobDef.title,
+                    factionId: jobDef.faction,
+                    rankTier: jobDef.rankTier,
+                    startYear: fresh.currentYear,
+                    endYear: null,
+                    yearsServed: 5,
+                  },
+                ],
+              };
+            }
+          } else if (typeof requestedCredits === 'number') {
+            fresh = { ...fresh, credits: requestedCredits };
+          }
+          if (typeof requestedYear === 'number') {
+            fresh = { ...fresh, currentYear: requestedYear };
+          }
           saveGameState(fresh);
           setSavedState(fresh);
           setState(fresh);
+          if (requestedTab) setActiveTab(requestedTab);
           setPhase('playing');
         });
       }
@@ -534,6 +591,30 @@ export default function App() {
           : res.outcome === 'success'
             ? 'promote'
             : 'alert'
+      );
+      commitState(res.state);
+      showFeedback(res.message);
+    },
+    [state, catalog, commitState, showFeedback]
+  );
+
+  const handleExecuteDirective = useCallback(
+    (directiveId: GalacticDirectiveId) => {
+      if (!state) return;
+      const res = executeGalacticDirective(state, directiveId, catalog);
+      if (res.outcome === 'blocked') {
+        playDatapadTone('alert');
+        showFeedback(res.message);
+        return;
+      }
+      playDatapadTone(
+        directiveId === 'diverge_timeline'
+          ? 'hyperspace'
+          : res.outcome === 'success'
+            ? directiveId === 'supreme_decree' || directiveId === 'theater_offensive'
+              ? 'victory'
+              : 'promote'
+            : 'hazard'
       );
       commitState(res.state);
       showFeedback(res.message);
@@ -854,7 +935,7 @@ export default function App() {
   }, []);
 
   const currentEra = useMemo(
-    () => (state ? getEraById(catalog, state.eraId) : undefined),
+    () => (state ? getEffectiveEraData(state, catalog) : undefined),
     [catalog, state]
   );
   const currentFaction = useMemo(
@@ -1078,6 +1159,7 @@ export default function App() {
                 onEndRetirement={handleEndRetirement}
                 onLaunchJobMinigame={handleLaunchJobMinigame}
                 onPoliticalAction={handlePoliticalAction}
+                onExecuteDirective={handleExecuteDirective}
               />
             )}
             {activeTab === 'activities' && (

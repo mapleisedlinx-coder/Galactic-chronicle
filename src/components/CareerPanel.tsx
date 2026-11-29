@@ -4,17 +4,24 @@ import {
   Award,
   Briefcase,
   Coins,
+  Crown,
   FileText,
   Gamepad2,
   Gavel,
+  GitBranch,
+  Globe2,
   History,
   Landmark,
+  Lock,
   Megaphone,
   ShieldAlert,
+  Sparkles,
+  Swords,
 } from 'lucide-react';
 import { CollapsibleSection } from './CollapsibleSection';
 import type {
   CharacterState,
+  GalacticDirectiveId,
   GameCatalog,
   JobMinigameDef,
   PoliticalActionId,
@@ -26,16 +33,20 @@ import {
   checkJobEligibility,
   checkPromotionEligibility,
   checkRetirementEligibility,
+  ensureGalacticTimelineState,
   evaluateStatCheck,
   formatGalacticYear,
   getActiveFactionsForEra,
   getCharacterCareerTier,
+  getEffectiveEraData,
   getFactionById,
+  getGalacticDirectivesForCharacter,
   getJobArchetype,
   getJobById,
   getJobsForEra,
   getMinigamesForJob,
   getPoliticalMenuSummary,
+  getTierAuthorityProfile,
   getUpcomingCareerMilestonesForEra,
 } from '../engine/engine';
 
@@ -50,6 +61,7 @@ interface CareerPanelProps {
   onEndRetirement: () => void;
   onLaunchJobMinigame: (mg: JobMinigameDef) => void;
   onPoliticalAction: (actionId: PoliticalActionId) => void;
+  onExecuteDirective: (directiveId: GalacticDirectiveId) => void;
 }
 
 const RISK_LABEL: Record<string, { text: string; colorClass: string }> = {
@@ -57,6 +69,14 @@ const RISK_LABEL: Record<string, { text: string; colorClass: string }> = {
   moderate: { text: 'Moderate Risk', colorClass: 'text-[#E0A43E]' },
   high: { text: 'High Risk', colorClass: 'text-[#E07A3E]' },
   extreme: { text: 'Extreme Risk', colorClass: 'text-[#D65A5A]' },
+};
+
+const TRACK_BADGE_LABEL: Record<string, string> = {
+  political: 'Political & Chancellery Command',
+  military: 'Grand Military & Fleet Command',
+  force: 'Force Order Council & Conclave',
+  underworld: 'Underworld Syndicate Sovereignty',
+  corporate_science: 'Techno-Corporate & Guild Directorate',
 };
 
 export const CareerPanel: React.FC<CareerPanelProps> = ({
@@ -70,6 +90,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
   onEndRetirement,
   onLaunchJobMinigame,
   onPoliticalAction,
+  onExecuteDirective,
 }) => {
   const activeFactions = useMemo(
     () => getActiveFactionsForEra(catalog, state.eraId),
@@ -81,6 +102,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
   const [openMilestones, setOpenMilestones] = useState(false);
   const [openRegistry, setOpenRegistry] = useState(true);
   const [openHistory, setOpenHistory] = useState(false);
+  const [showLockedDirectives, setShowLockedDirectives] = useState(true);
 
   useEffect(() => {
     setSelectedFaction('all');
@@ -92,6 +114,22 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
   const promoCheck = checkPromotionEligibility(state, catalog);
   const playerTier = getCharacterCareerTier(state, catalog);
   const retirementCheck = checkRetirementEligibility(state, catalog);
+  const tierAuthority = useMemo(
+    () => getTierAuthorityProfile(state, catalog),
+    [state, catalog]
+  );
+  const galacticDirectives = useMemo(
+    () => getGalacticDirectivesForCharacter(state, catalog),
+    [state, catalog]
+  );
+  const galacticState = useMemo(
+    () => ensureGalacticTimelineState(state, catalog),
+    [state, catalog]
+  );
+  const effectiveEra = useMemo(
+    () => getEffectiveEraData(state, catalog),
+    [state, catalog]
+  );
   const politicalSummary = useMemo(
     () => getPoliticalMenuSummary(state, catalog),
     [state, catalog]
@@ -149,11 +187,16 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
     setOpenHistory(next);
   };
 
+  const unlockedDirectivesCount = galacticDirectives.filter((d) => d.unlocked).length;
+  const visibleDirectives = showLockedDirectives
+    ? galacticDirectives
+    : galacticDirectives.filter((d) => d.unlocked);
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         <span className="font-mono-tabular text-xs text-[#E0A43E]">
-          Unlocked Tier: Tier {playerTier} · Apply to Tier {playerTier} or lower
+          Unlocked Tier: Tier {playerTier} · Galactic Impact: {tierAuthority.impactPct}% ({tierAuthority.scopeLabel})
         </span>
         <button
           type="button"
@@ -170,7 +213,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
         title="Current Assignment"
         subtitle={
           currentJob
-            ? `${currentJob.title} · ${currentJob.rankLabel}`
+            ? `${currentJob.title} · ${currentJob.rankLabel} (${tierAuthority.impactPct}% Galactic Impact)`
             : state.retirement
               ? `Retired ${state.retirement.formerJobTitle}`
               : 'Unassigned Citizen'
@@ -197,7 +240,22 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
         ) : currentJob ? (
           <div className="space-y-4">
             <div className="space-y-1">
-              <div className="text-lg font-semibold text-[#F8FAFC]">{currentJob.title}</div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-lg font-semibold text-[#F8FAFC]">{currentJob.title}</div>
+                <span
+                  data-testid="career-tier-impact-badge"
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono-tabular text-xs font-semibold ${
+                    tierAuthority.impactPct >= 80
+                      ? 'border-[#38BDF8]/70 bg-[#0F2437] text-[#7DD3FC]'
+                      : tierAuthority.impactPct >= 45
+                        ? 'border-[#E0A43E]/70 bg-[#221A10] text-[#F4D18C]'
+                        : 'border-[#2C3A4F] bg-[#131C28] text-[#94A3B8]'
+                  }`}
+                >
+                  <Crown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  Tier {tierAuthority.rankTier} · {tierAuthority.impactPct}% Galactic Impact
+                </span>
+              </div>
               <div className="font-mono-tabular text-xs text-[#94A3B8]">
                 {currentFaction?.name ?? currentJob.faction} · {currentJob.rankLabel} ·{' '}
                 {state.yearsInCurrentJob} yr{state.yearsInCurrentJob === 1 ? '' : 's'} served ·{' '}
@@ -208,6 +266,209 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
               <p className="text-sm text-[#B2C0D0] leading-relaxed pt-1">
                 {currentJob.description}
               </p>
+            </div>
+
+            {/* Galactic Authority & Procedural Sovereignty Console (Scales across Tiers 1 -> 10) */}
+            <div
+              data-testid="galactic-authority-console"
+              className="border-t border-[#1E2937] pt-3.5 space-y-3"
+            >
+              <div className="rounded-xl border border-[#243449] bg-[#0D141F] p-3.5 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#38BDF8]">
+                    <Globe2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    Galactic Impact &amp; Procedural Authority ({TRACK_BADGE_LABEL[tierAuthority.trackCategory] ?? tierAuthority.trackTitle})
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 font-mono-tabular text-[11px]">
+                    <span className="text-[#E0A43E]">
+                      {currentFaction?.shortName ?? state.factionId} Hegemony:{' '}
+                      <strong>{galacticState.factionPowerBalance[state.factionId] ?? 50}%</strong>
+                    </span>
+                    <span className="text-[#475569]">·</span>
+                    <span
+                      data-testid="timeline-mode-indicator"
+                      className={
+                        galacticState.timelineMode === 'divergent'
+                          ? 'text-[#38BDF8] font-bold'
+                          : 'text-[#94A3B8]'
+                      }
+                    >
+                      {galacticState.timelineMode === 'divergent'
+                        ? `DIVERGENT TIMELINE (${effectiveEra?.name ?? state.eraId})`
+                        : 'Canonical Era Trajectory'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Non-linear Tier Impact Progress Bar */}
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-[#E2E8F0]">
+                      Scope: <span className="text-[#F4D18C]">{tierAuthority.scopeLabel}</span>
+                    </span>
+                    <span className="font-mono-tabular text-[11px] text-[#7DD3FC]">
+                      {unlockedDirectivesCount}/{galacticDirectives.length} Command Directives Unlocked
+                    </span>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-[#182230] overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[#475569] via-[#E0A43E] to-[#38BDF8] transition-all duration-300"
+                      style={{ width: `${Math.max(5, tierAuthority.impactPct)}%` }}
+                    />
+                  </div>
+                  <p className="text-xs text-[#9FB0C3] leading-relaxed">
+                    {tierAuthority.tierDescription}
+                  </p>
+                </div>
+
+                {/* Active Divergent Timeline Banner inside Console */}
+                {galacticState.activeAlternateEra && (
+                  <div
+                    data-testid="career-alternate-era-banner"
+                    className="rounded-lg border border-[#38BDF8]/50 bg-[#0F2234] px-3 py-2.5 space-y-1"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-bold uppercase tracking-wider text-[#38BDF8]">
+                        <GitBranch className="w-3.5 h-3.5 shrink-0" />
+                        Active Alternate Era: {galacticState.activeAlternateEra.name}
+                      </span>
+                      <span className="font-mono-tabular text-[11px] text-[#F4D18C]">
+                        Divergence ×{galacticState.divergenceCount}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#BAE6FD] leading-snug">
+                      {galacticState.activeAlternateEra.loreTradition} — Predetermined era transitions are suspended; procedural Canon/Legends crisis vectors and decrees now govern the galaxy.
+                    </p>
+                  </div>
+                )}
+
+                {/* Enacted Galactic Decrees Summary */}
+                {galacticState.activeGalacticDecrees.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                    <span className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#94A3B8]">
+                      Enacted Decrees ({galacticState.activeGalacticDecrees.length}):
+                    </span>
+                    {galacticState.activeGalacticDecrees.slice(0, 4).map((dec) => (
+                      <span
+                        key={dec.id}
+                        className="inline-flex items-center gap-1 rounded-md border border-[#E0A43E]/40 bg-[#1B1710] px-2 py-0.5 font-mono-tabular text-[10px] text-[#F4D18C]"
+                      >
+                        {dec.title} (+{dec.annualCreditModifier.toLocaleString()} cr/yr)
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Directive Header + Filter */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#E0A43E]">
+                  <Swords className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  Tier-Scaled Command &amp; Sovereignty Directives
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowLockedDirectives((v) => !v)}
+                  className="font-mono-tabular text-[11px] text-[#94A3B8] hover:text-white underline"
+                >
+                  {showLockedDirectives
+                    ? `Hide Higher-Tier Locked Directives`
+                    : `Show All ${galacticDirectives.length} Tier Directives`}
+                </button>
+              </div>
+
+              {/* Directives Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {visibleDirectives.map((dir) => {
+                  const isDiverge = dir.id === 'diverge_timeline';
+                  const isApexDirective = dir.minTier >= 7;
+                  const canAfford = state.credits >= dir.costCredits;
+                  const btnDisabled = dutyDisabled || !dir.unlocked || !canAfford;
+
+                  return (
+                    <button
+                      key={dir.id}
+                      type="button"
+                      disabled={btnDisabled}
+                      onClick={() => onExecuteDirective(dir.id)}
+                      data-testid={`directive-btn-${dir.id}`}
+                      className={`min-h-[86px] rounded-xl p-3 text-left transition-colors flex flex-col justify-between gap-1.5 ${
+                        isDiverge ? 'sm:col-span-2' : ''
+                      } ${
+                        !dir.unlocked
+                          ? 'border border-[#1E2937] bg-[#0C1118] opacity-65 cursor-not-allowed'
+                          : isDiverge
+                            ? 'border-2 border-[#38BDF8]/80 bg-gradient-to-r from-[#0F2336] via-[#152234] to-[#231B12] hover:border-[#F8D07A] disabled:opacity-45 disabled:cursor-not-allowed'
+                            : isApexDirective
+                              ? 'border border-[#E0A43E]/65 bg-[#1B1711] hover:border-[#E0A43E] hover:bg-[#241E14] disabled:opacity-45 disabled:cursor-not-allowed'
+                              : 'border border-[#2C3A4F] bg-[#151F2C] hover:border-[#4EA8DE] hover:bg-[#1B2838] disabled:opacity-45 disabled:cursor-not-allowed'
+                      }`}
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-white">
+                            {!dir.unlocked ? (
+                              <Lock className="w-3.5 h-3.5 text-[#64748B] shrink-0" aria-hidden="true" />
+                            ) : isDiverge ? (
+                              <GitBranch className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" aria-hidden="true" />
+                            ) : isApexDirective ? (
+                              <Crown className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                            ) : (
+                              <Sparkles className="w-3.5 h-3.5 text-[#4EA8DE] shrink-0" aria-hidden="true" />
+                            )}
+                            {dir.title}
+                          </span>
+                          <span
+                            className={`font-mono-tabular text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded ${
+                              !dir.unlocked
+                                ? 'bg-[#17202C] text-[#64748B]'
+                                : isDiverge
+                                  ? 'bg-[#0C2D48] text-[#7DD3FC]'
+                                  : isApexDirective
+                                    ? 'bg-[#2C2110] text-[#F4D18C]'
+                                    : 'bg-[#1A2736] text-[#93C5FD]'
+                            }`}
+                          >
+                            {dir.unlocked ? `${dir.successChance}% Odds` : `Tier ${dir.minTier}+ Locked`}
+                          </span>
+                        </div>
+
+                        <div className="font-mono-tabular text-[10px] text-[#7DD3FC]">
+                          <span className="text-[#E0A43E]">{dir.impactScaleLabel}</span>
+                          {dir.targetPlanetName ? ` · Target: ${dir.targetPlanetName}` : ''}
+                        </div>
+
+                        <p className="text-[11px] text-[#B2C0D0] leading-snug">
+                          {dir.subtitle}
+                        </p>
+                      </div>
+
+                      <div className="pt-1 border-t border-[#1E2937]/80 flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[10px]">
+                        <span className="text-[#94A3B8] truncate max-w-full">
+                          Lore: {dir.loreReference}
+                        </span>
+                        {dir.unlocked ? (
+                          <span className="shrink-0">
+                            {dir.costCredits > 0 ? (
+                              <span className={canAfford ? 'text-[#E0A43E]' : 'text-[#F07171]'}>
+                                Cost {dir.costCredits.toLocaleString()} cr
+                              </span>
+                            ) : (
+                              <span className="text-[#4EBA87]">No Cost</span>
+                            )}
+                            {' · '}
+                            <span className="text-[#4EBA87]">
+                              +{dir.rewardCredits.toLocaleString()} cr / +{dir.factionPowerShift}% Hegemony
+                            </span>
+                          </span>
+                        ) : (
+                          <span className="text-[#D68989] shrink-0">{dir.lockReason}</span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Politics Action Menu — shown whenever the player holds a political job */}

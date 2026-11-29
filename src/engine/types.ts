@@ -407,6 +407,9 @@ export interface TransitionChoice {
   force_alignment_delta?: number;
   death_chance: number;
   outcome_text: string;
+  isTimelineDivergence?: boolean;
+  minRankTier?: number;
+  divergenceScenarioId?: string;
 }
 
 export interface TransitionJobEligibility {
@@ -984,7 +987,110 @@ export interface CharacterState {
   originId?: CharacterOriginId;
   originName?: string;
   minigameStats?: MinigameStatsRecord;
+  /** Tier-scaled galactic authority & procedural Canon/Legends alternate timeline state */
+  galacticState?: GalacticTimelineState;
   chronicle: ChronicleEntry[];
+}
+
+export type GalacticDirectiveId =
+  | 'field_operation'
+  | 'planetary_charter'
+  | 'sector_mobilization'
+  | 'annex_planet'
+  | 'supreme_decree'
+  | 'theater_offensive'
+  | 'purge_high_command'
+  | 'diverge_timeline';
+
+export type CareerAuthorityTrack =
+  | 'political'
+  | 'military'
+  | 'force'
+  | 'underworld'
+  | 'corporate_science';
+
+export interface TierAuthorityProfile {
+  rankTier: number;
+  maxTrackTier: number;
+  isTrackApex: boolean;
+  effectiveAuthorityTier: number;
+  impactPct: number;
+  scopeLabel: string;
+  tierDescription: string;
+  trackCategory: CareerAuthorityTrack;
+  trackTitle: string;
+}
+
+export interface GalacticDirectiveOption {
+  id: GalacticDirectiveId;
+  title: string;
+  subtitle: string;
+  loreReference: string;
+  minTier: number;
+  unlocked: boolean;
+  lockReason: string | null;
+  costCredits: number;
+  rewardCredits: number;
+  impactScaleLabel: string;
+  factionPowerShift: number;
+  successChance: number;
+  primaryStat: 'intellect' | 'combat' | 'charisma' | 'forceLevel';
+  targetPlanetId?: string | null;
+  targetPlanetName?: string | null;
+  isTimelineDivergence?: boolean;
+}
+
+export interface GalacticDecreeRecord {
+  id: string;
+  title: string;
+  loreReference: string;
+  enactedYear: number;
+  enactedByTitle: string;
+  factionId: string;
+  rankTier: number;
+  impactPct: number;
+  summary: string;
+  annualCreditModifier: number;
+  statBonus: StatModifiers;
+}
+
+export interface AlternateEraState {
+  id: string;
+  baseEraId: string;
+  name: string;
+  shortName: string;
+  divergedYear: number;
+  founderName: string;
+  founderTitle: string;
+  rulingFactionId: string;
+  summary: string;
+  loreTradition: string;
+  crisisVector: string;
+  salaryMultiplier: number;
+  livingCostModifier: number;
+  wartimeIntensity: 'peacetime_golden_age' | 'cold_war_standoff' | 'total_galactic_war';
+  proceduralJobs: JobData[];
+  proceduralEvents: EventData[];
+  proceduralMilestones: GalacticMilestone[];
+}
+
+export interface GalacticTimelineState {
+  timelineMode: 'canonical' | 'divergent';
+  divergenceCount: number;
+  galacticStability: number;
+  activeAlternateEra: AlternateEraState | null;
+  planetControlOverrides: Record<string, string>;
+  factionPowerBalance: Record<string, number>;
+  activeGalacticDecrees: GalacticDecreeRecord[];
+  proceduralLoreLog: LoreEntry[];
+}
+
+export interface GalacticDirectiveResult {
+  state: CharacterState;
+  success: boolean;
+  outcome: 'success' | 'fail' | 'blocked';
+  message: string;
+  divergedTimeline?: boolean;
 }
 
 export interface CreateCharacterOptions {
@@ -1011,3 +1117,4 @@ export interface MinigameOutcomePayload {
   won: boolean;
   score: number;
 }
+
