@@ -440,7 +440,13 @@ export type MinigameType =
   | 'lightsaber_duel'
   | 'starfighter_lock'
   | 'slicer_override'
-  | 'hyperdrive_calib';
+  | 'hyperdrive_calib'
+  | 'podrace_boost'
+  | 'bacta_surgery'
+  | 'cargo_smuggle'
+  | 'holo_decrypt'
+  | 'force_telekinesis'
+  | 'cantina_pazaak';
 
 export interface FunMinigameDef {
   id: string;
@@ -478,9 +484,13 @@ export interface MinigameCatalogData {
   jobArchetypes: Record<string, JobMinigameTemplate[]>;
 }
 
+export type CrimeTier = 'petty' | 'mid' | 'major' | 'legendary';
+
 export interface CrimeSidegig {
   id: string;
   name: string;
+  tier?: CrimeTier;
+  notorietyGain?: number;
   minAge: number;
   stat: 'combat' | 'intellect' | 'charisma';
   threshold: number;
@@ -533,17 +543,116 @@ export interface LifeActivity {
   logText: string;
 }
 
+export type LifeAssetType =
+  | 'housing'
+  | 'vehicle'
+  | 'starship'
+  | 'droid'
+  | 'cybernetic'
+  | 'collectible';
+
 export interface LifeAsset {
   id: string;
   name: string;
-  type: 'housing' | 'vehicle' | 'starship';
+  type: LifeAssetType;
   minAge?: number;
   price: number;
   annualUpkeep: number;
   annualMoraleBonus: number;
   annualIncomeBonus?: number;
+  statBonus?: StatModifiers;
   description: string;
 }
+
+export interface PetTemplate {
+  id: string;
+  name: string;
+  species: string;
+  price: number;
+  annualUpkeep: number;
+  moraleBonus: number;
+  combatBonus: number;
+  lifespan: number;
+  description: string;
+}
+
+export interface OwnedPetRecord {
+  id: string;
+  templateId: string;
+  name: string;
+  species: string;
+  age: number;
+  maxLifespan: number;
+  happiness: number;
+  health: number;
+  annualUpkeep: number;
+  moraleBonus: number;
+  combatBonus: number;
+}
+
+export interface EducationProgram {
+  id: string;
+  name: string;
+  minAge: number;
+  years: number;
+  cost: number;
+  salaryBonusPct: number;
+  requiresForceSensitive?: boolean;
+  statBonus: StatModifiers;
+  description: string;
+}
+
+export interface ActiveEducationState {
+  programId: string;
+  programName: string;
+  yearsRemaining: number;
+  totalYears: number;
+}
+
+export interface GalacticMarketSecurity {
+  id: string;
+  ticker: string;
+  name: string;
+  sector: string;
+  basePrice: number;
+  volatility: number;
+  dividendYield: number;
+  description: string;
+}
+
+export interface PortfolioHolding {
+  shares: number;
+  avgCost: number;
+}
+
+export interface EndgameProject {
+  id: string;
+  name: string;
+  category: string;
+  cost: number;
+  minRankTier: number;
+  requiresForceSensitive?: boolean;
+  annualIncome: number;
+  legacyPoints: number;
+  statBonus: StatModifiers;
+  description: string;
+}
+
+export interface LifeRibbonDef {
+  id: string;
+  name: string;
+  icon: string;
+  description: string;
+}
+
+export type RelationshipInteractionType =
+  | 'gift'
+  | 'compliment'
+  | 'deep_talk'
+  | 'argue'
+  | 'ask_loan'
+  | 'breakup'
+  | 'mentor_child';
 
 export interface LoadEraDataOptions {
   basePath?: string;
@@ -563,6 +672,11 @@ export interface LifeData {
   activities: LifeActivity[];
   assets: LifeAsset[];
   companionPool: CompanionTemplate[];
+  pets?: PetTemplate[];
+  educationPrograms?: EducationProgram[];
+  galacticMarket?: GalacticMarketSecurity[];
+  endgameProjects?: EndgameProject[];
+  ribbons?: LifeRibbonDef[];
 }
 
 export type ActivityCategory =
@@ -782,6 +896,17 @@ export interface CharacterState {
   dynastyName?: string;
   /** Legacy record of the parent if continuing as a child */
   parentSummary?: ParentLegacySummary | null;
+  /** BitLife & Endgame Expansion Fields */
+  completedEducationIds?: string[];
+  activeEducation?: ActiveEducationState | null;
+  ownedPets?: OwnedPetRecord[];
+  portfolio?: Record<string, PortfolioHolding>;
+  marketPrices?: Record<string, number>;
+  ownedEndgameProjectIds?: string[];
+  unlockedRibbonIds?: string[];
+  crimeNotoriety?: number;
+  prisonGang?: string | null;
+  memoirsPublished?: boolean;
   chronicle: ChronicleEntry[];
 }
 

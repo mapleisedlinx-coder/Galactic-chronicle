@@ -28,6 +28,7 @@ import {
   MIN_PARENT_AGE,
 } from '../engine/engine';
 import { QuickTravelPanel } from './QuickTravelPanel';
+import { ExpansionPanels, type ExpansionCommitFn } from './ExpansionPanels';
 
 interface LifePanelProps {
   state: CharacterState;
@@ -48,6 +49,7 @@ interface LifePanelProps {
   onServePrisonLabor: () => void;
   onAttemptEscape: (method: 'bribe' | 'riot') => void;
   onLaunchEscapeSlice: () => void;
+  onCommitExpansionState?: ExpansionCommitFn;
 }
 
 export const LifePanel: React.FC<LifePanelProps> = ({
@@ -69,7 +71,10 @@ export const LifePanel: React.FC<LifePanelProps> = ({
   onServePrisonLabor,
   onAttemptEscape,
   onLaunchEscapeSlice,
+  onCommitExpansionState,
 }) => {
+  const [crimeTierFilter, setCrimeTierFilter] = useState<'all' | 'petty' | 'mid' | 'major' | 'legendary'>('all');
+  const [shopCatFilter, setShopCatFilter] = useState<'all' | 'housing' | 'vehicle' | 'starship' | 'droid' | 'cybernetic' | 'collectible'>('all');
   const [forceFilter, setForceFilter] = useState<'all' | ForceAlignmentTag>('all');
   const [confirmSwitchChildId, setConfirmSwitchChildId] = useState<string | null>(null);
 
@@ -203,6 +208,14 @@ export const LifePanel: React.FC<LifePanelProps> = ({
         onScrollToShipyard={eraStarships.length > 0 ? handleScrollToShipyard : undefined}
       />
 
+      {onCommitExpansionState && (
+        <ExpansionPanels
+          state={state}
+          catalog={catalog}
+          onCommit={onCommitExpansionState}
+        />
+      )}
+
       {/* Interactive Holo-Minigames (For Fun & Bonus Credits) */}
       <section className="rounded-2xl border border-[#253142] bg-[#111720] overflow-hidden">
         <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 sm:px-5 py-4 border-b border-[#1E2937]">
@@ -291,7 +304,25 @@ export const LifePanel: React.FC<LifePanelProps> = ({
         </div>
 
         <div className="divide-y divide-[#241A1D]">
-          {catalog.crimes.map((crime) => {
+          <div className="flex flex-wrap gap-1.5 pb-1">
+            {(['all', 'petty', 'mid', 'major', 'legendary'] as const).map((tier) => (
+              <button
+                key={tier}
+                type="button"
+                onClick={() => setCrimeTierFilter(tier)}
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-mono-tabular uppercase ${
+                  crimeTierFilter === tier
+                    ? 'bg-[#E0A43E] text-[#0B0F14] font-bold'
+                    : 'bg-[#0D131B] border border-[#3B262B] text-[#D68989]'
+                }`}
+              >
+                {tier}
+              </button>
+            ))}
+          </div>
+          {catalog.crimes
+            .filter((crime) => crimeTierFilter === 'all' || (crime.tier ?? 'mid') === crimeTierFilter)
+            .map((crime) => {
             const check = checkCrimeEligibility(state, crime);
             const ageLocked = state.age < crime.minAge;
             return (
@@ -805,7 +836,25 @@ export const LifePanel: React.FC<LifePanelProps> = ({
         </div>
 
         <div className="divide-y divide-[#1E2937]">
-          {catalog.life.assets.map((asset) => {
+          <div className="col-span-full flex flex-wrap gap-1.5 pb-1">
+            {(['all', 'housing', 'vehicle', 'starship', 'droid', 'cybernetic', 'collectible'] as const).map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setShopCatFilter(cat)}
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-mono-tabular uppercase ${
+                  shopCatFilter === cat
+                    ? 'bg-[#E0A43E] text-[#0B0F14] font-bold'
+                    : 'bg-[#0D131B] border border-[#253142] text-[#94A3B8]'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+          {catalog.life.assets
+            .filter((asset) => shopCatFilter === 'all' || asset.type === shopCatFilter)
+            .map((asset) => {
             const owned = state.ownedAssetIds.includes(asset.id);
             const check = checkAssetEligibility(state, asset);
             const minAge = asset.minAge ?? 0;

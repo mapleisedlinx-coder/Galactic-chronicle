@@ -412,6 +412,15 @@ export default function App() {
     showFeedback(res.message);
   }, [state, catalog, commitState, showFeedback]);
 
+  const handleCommitExpansionState = useCallback(
+    (next: CharacterState, message: string, tone: 'tap' | 'promote' | 'alert' = 'tap') => {
+      playDatapadTone(tone);
+      commitState(next);
+      showFeedback(message);
+    },
+    [commitState, showFeedback]
+  );
+
   const handleEndRetirement = useCallback(() => {
     if (!state) return;
     playDatapadTone('tap');
@@ -982,6 +991,7 @@ export default function App() {
                 onServePrisonLabor={handleServePrisonLabor}
                 onAttemptEscape={handleAttemptEscape}
                 onLaunchEscapeSlice={handleLaunchEscapeSlice}
+                onCommitExpansionState={handleCommitExpansionState}
               />
             )}
           </div>

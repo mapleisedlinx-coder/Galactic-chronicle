@@ -268,5 +268,95 @@
       "summary": "+14 to all event stat checks; apocalyptic Dark Side power"
     },
     "description": "Tear open a swirling vortex of hyperspace energy capable of shattering squadrons and fortresses alike."
+  },
+  {
+    "id": "fp_force_heal",
+    "name": "Force Healing",
+    "alignment": "light",
+    "tier": 2,
+    "min_force_stat": 42,
+    "alignment_shift": 10,
+    "training_risk": 6,
+    "passive_bonus": {
+      "type": "health_regen",
+      "value": 6,
+      "summary": "+6 Health recovery each year"
+    },
+    "description": "Channel the Living Force to knit torn tissue, purge toxins, and restore vitality."
+  },
+  {
+    "id": "fp_force_drain",
+    "name": "Force Drain",
+    "alignment": "dark",
+    "tier": 2,
+    "min_force_stat": 52,
+    "alignment_shift": -14,
+    "training_risk": 16,
+    "passive_bonus": {
+      "type": "health_regen",
+      "value": 7,
+      "summary": "+7 Health siphoned annually; combat edge"
+    },
+    "description": "Siphon vital Force energy from adversaries to fuel your own longevity."
+  },
+  {
+    "id": "fp_force_storm",
+    "name": "Hyperspace Force Storm",
+    "alignment": "dark",
+    "tier": 3,
+    "min_force_stat": 85,
+    "alignment_shift": -22,
+    "training_risk": 24,
+    "passive_bonus": {
+      "type": "combat_check",
+      "value": 18,
+      "summary": "+18 Combat on apocalyptic fleet & duel checks"
+    },
+    "description": "Tear open a crackling vortex of pure Dark Side fury capable of swallowing starships."
+  },
+  {
+    "id": "fp_sith_fear",
+    "name": "Force Horror & Dominion",
+    "alignment": "dark",
+    "tier": 2,
+    "min_force_stat": 44,
+    "alignment_shift": -10,
+    "training_risk": 10,
+    "passive_bonus": {
+      "type": "diplomacy_check",
+      "value": 10,
+      "summary": "+10 Charisma/Intimidation on negotiations"
+    },
+    "description": "Project overwhelming dread into rivals' minds to compel instant obedience."
+  },
+  {
+    "id": "fp_force_projection",
+    "name": "Cross-Galaxy Force Projection",
+    "alignment": "light",
+    "tier": 3,
+    "min_force_stat": 88,
+    "alignment_shift": 14,
+    "training_risk": 22,
+    "passive_bonus": {
+      "type": "evasion",
+      "value": 18,
+      "summary": "+18 Evasion & legendary diplomatic presence"
+    },
+    "description": "Manifest a lifelike astral projection across light-years to turn the tide of battle."
+  },
+  {
+    "id": "fp_fold_space",
+    "name": "Aing-Tii Fold Space",
+    "alignment": "neutral",
+    "tier": 3,
+    "min_force_stat": 80,
+    "alignment_shift": 0,
+    "training_risk": 18,
+    "passive_bonus": {
+      "type": "all_checks",
+      "value": 9,
+      "summary": "+9 to all checks via instant spatial mastery"
+    },
+    "description": "Teleport objects—or yourself—across impossible distances by folding the Force."
   }
 ]

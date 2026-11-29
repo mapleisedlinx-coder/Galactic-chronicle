@@ -270,5 +270,231 @@
     "combat_rating": 85,
     "faction_restriction": "galactic_republic",
     "description": "Commissioned for Jedi envoys and Republic commanders—featuring meditation chambers, holocomm suites, and twin turbolasers."
+  },
+  {
+    "id": "ship_razor_gunship",
+    "name": "ST-70 Assault Gunship",
+    "class": "Patrol Gunship",
+    "eras": [
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order"
+    ],
+    "price": 58000,
+    "annual_upkeep": 2800,
+    "hyperdrive_rating": 1.6,
+    "cargo_capacity": 45,
+    "combat_rating": 72,
+    "faction_restriction": null,
+    "description": "Pre-Imperial military gunship beloved by Mandalorian bounty hunters—complete with carbon-freezing bay."
+  },
+  {
+    "id": "ship_vcx100_ghost",
+    "name": "VCX-100 Light Freighter",
+    "class": "Modified Freighter",
+    "eras": [
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order"
+    ],
+    "price": 74000,
+    "annual_upkeep": 3400,
+    "hyperdrive_rating": 1.4,
+    "cargo_capacity": 85,
+    "combat_rating": 76,
+    "faction_restriction": null,
+    "description": "Heavily armed Corellian freighter with dorsal turret, phantom shuttle dock, and sensor-baffling hull."
+  },
+  {
+    "id": "ship_naboo_royal_yacht",
+    "name": "J-Type 327 Nubian Royal Starship",
+    "class": "Diplomatic Yacht",
+    "eras": [
+      "high_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "new_republic"
+    ],
+    "price": 125000,
+    "annual_upkeep": 4800,
+    "hyperdrive_rating": 1.2,
+    "cargo_capacity": 20,
+    "combat_rating": 42,
+    "faction_restriction": null,
+    "description": "Mirror-polished chromium diplomatic cruiser boasting whisper-quiet hyperdrive and royal staterooms."
+  },
+  {
+    "id": "ship_mandalore_gauntlet",
+    "name": "Kom'rk-Class Gauntlet Fighter",
+    "class": "Assault Transport",
+    "eras": [
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order"
+    ],
+    "price": 86000,
+    "annual_upkeep": 3900,
+    "hyperdrive_rating": 1.3,
+    "cargo_capacity": 35,
+    "combat_rating": 84,
+    "faction_restriction": null,
+    "description": "Swivel-winged Mandalorian troop transport and heavy dogfighter with twin forward laser cannons."
+  },
+  {
+    "id": "ship_ebon_hawk_dynamic",
+    "name": "Dynamic-Class Smuggler Freighter",
+    "class": "Light Freighter",
+    "eras": [
+      "dawn_of_jedi",
+      "old_republic",
+      "mandalorian_wars"
+    ],
+    "price": 48000,
+    "annual_upkeep": 2200,
+    "hyperdrive_rating": 1.3,
+    "cargo_capacity": 60,
+    "combat_rating": 68,
+    "faction_restriction": null,
+    "description": "Fastest blockade-runner of the Old Republic, legendary for slipping past Sith orbital fleets."
+  },
+  {
+    "id": "ship_hammerhead_corvette",
+    "name": "Sphyrna Hammerhead Corvette",
+    "class": "Corvette",
+    "eras": [
+      "old_republic",
+      "mandalorian_wars",
+      "high_republic",
+      "clone_wars",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "price": 165000,
+    "annual_upkeep": 7500,
+    "hyperdrive_rating": 1.5,
+    "cargo_capacity": 140,
+    "combat_rating": 88,
+    "faction_restriction": null,
+    "description": "Reinforced prow warship engineered for escort duty, planetary relief, and ramming capital hulls."
+  },
+  {
+    "id": "ship_u_wing",
+    "name": "UT-60D U-Wing Gunship",
+    "class": "Troop Transport",
+    "eras": [
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "price": 64000,
+    "annual_upkeep": 2900,
+    "hyperdrive_rating": 1.5,
+    "cargo_capacity": 50,
+    "combat_rating": 74,
+    "faction_restriction": null,
+    "description": "Swing-wing Rebel extraction transport combining starfighter speed with armored troop deployment."
+  },
+  {
+    "id": "ship_tie_defender",
+    "name": "TIE/D Defender Elite",
+    "class": "Superiority Fighter",
+    "eras": [
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "price": 118000,
+    "annual_upkeep": 4600,
+    "hyperdrive_rating": 1.1,
+    "cargo_capacity": 2,
+    "combat_rating": 95,
+    "faction_restriction": "galactic_empire",
+    "description": "Tri-wing Imperial apex interceptor equipped with heavy deflector shields, hyperdrive, and ion cannons."
+  },
+  {
+    "id": "ship_silencer",
+    "name": "TIE/vn Silencer Interceptor",
+    "class": "Elite Interceptor",
+    "eras": [
+      "rise_of_first_order",
+      "new_jedi_order"
+    ],
+    "price": 135000,
+    "annual_upkeep": 5200,
+    "hyperdrive_rating": 1.0,
+    "cargo_capacity": 2,
+    "combat_rating": 96,
+    "faction_restriction": "first_order",
+    "description": "Stealth-coated dagger interceptor built for Force-sensitive aces hunting resistance squadrons."
+  },
+  {
+    "id": "ship_venator_cruiser",
+    "name": "Venator-Class Command Cruiser",
+    "class": "Capital Ship",
+    "eras": [
+      "clone_wars",
+      "reign_of_empire"
+    ],
+    "price": 420000,
+    "annual_upkeep": 18000,
+    "hyperdrive_rating": 1.0,
+    "cargo_capacity": 600,
+    "combat_rating": 98,
+    "faction_restriction": null,
+    "description": "Twin-bridge Republic fleet carrier capable of launching entire starfighter wings across the galaxy."
+  },
+  {
+    "id": "ship_mc80_liberty",
+    "name": "MC80 Mon Calamari Star Cruiser",
+    "class": "Capital Ship",
+    "eras": [
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order"
+    ],
+    "price": 460000,
+    "annual_upkeep": 19500,
+    "hyperdrive_rating": 1.0,
+    "cargo_capacity": 550,
+    "combat_rating": 98,
+    "faction_restriction": null,
+    "description": "Organic-hulled luxury liner refitted with redundant shield projectors and heavy turbolasers."
+  },
+  {
+    "id": "ship_sith_fury",
+    "name": "Fury-Class Imperial Interceptor",
+    "class": "Corvette",
+    "eras": [
+      "old_republic",
+      "mandalorian_wars"
+    ],
+    "price": 98000,
+    "annual_upkeep": 4200,
+    "hyperdrive_rating": 1.2,
+    "cargo_capacity": 40,
+    "combat_rating": 88,
+    "faction_restriction": null,
+    "description": "Angular Sith Empire personal warship blending agile dogfighting with a private meditation deck."
+  },
+  {
+    "id": "ship_stealthx",
+    "name": "StealthX Shadow Starfighter",
+    "class": "Stealth Fighter",
+    "eras": [
+      "new_jedi_order"
+    ],
+    "price": 148000,
+    "annual_upkeep": 5400,
+    "hyperdrive_rating": 0.9,
+    "cargo_capacity": 4,
+    "combat_rating": 97,
+    "faction_restriction": null,
+    "description": "Matte-black sensor-absorbing Jedi starfighter engineered for deep-space Unknown Regions strikes."
   }
 ]
