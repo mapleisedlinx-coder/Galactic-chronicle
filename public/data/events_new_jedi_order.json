@@ -1,0 +1,531 @@
+[
+  {
+    "id": "njo_ev_01_exegol_salvage",
+    "title": "Sith Eternal Wreckage Drift",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Free Worlds scouts locate a drifting Xyston-class wreck near the Unknown Regions edge—rich in hyperdrive alloys, yet haunted by malfunctioning defense turrets.",
+    "choices": [
+      {
+        "id": "njo_ex_salvage",
+        "label": "Disable the Turret Grid & Recover the Nav-Core",
+        "risk_hint": "Intellect 48+ check · Huge salvage score",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "You silence the automated guns and pull an intact Unknown Regions star-map worth a fortune!",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 11
+          },
+          "credits_delta": 1950,
+          "reputation_delta": {
+            "new_republic": 14,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A stray point-defense bolt clips your hull, forcing an emergency retreat.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -7
+          },
+          "credits_delta": -550,
+          "reputation_delta": {},
+          "death_chance": 7
+        }
+      },
+      {
+        "id": "njo_ex_report",
+        "label": "Transmit Coordinates to the Free Worlds Fleet",
+        "risk_hint": "Safe civic commendation",
+        "success_outcome": {
+          "text": "New Republic demolition crews safely neutralize the wreck and wire you a finder's fee.",
+          "stat_changes": {
+            "morale": 7
+          },
+          "credits_delta": 700,
+          "reputation_delta": {
+            "new_republic": 16,
+            "resistance": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The fleet logs your report with gratitude.",
+          "stat_changes": {
+            "morale": 4
+          },
+          "credits_delta": 400,
+          "reputation_delta": {
+            "new_republic": 8
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "njo_ev_02_sacred_texts",
+    "title": "Study of the Sacred Jedi Texts",
+    "category": "force",
+    "min_age": 10,
+    "force_sensitive_only": true,
+    "weight": 18,
+    "prompt": "A visiting Jedi scholar shares holographic transcriptions of the ancient Ahch-To manuscripts, inviting Force-sensitives to meditate on the Living Force.",
+    "choices": [
+      {
+        "id": "njo_txt_study",
+        "label": "Immerse Yourself in the Ancient Rammahgon",
+        "risk_hint": "Intellect 32+ check · Major Force growth",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 32
+        },
+        "success_outcome": {
+          "text": "Timeless Force insights unlock effortlessly, deepening both your serenity and attunement.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 11,
+            "forceLevel": 8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 18
+          },
+          "force_alignment_delta": 12,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The archaic script proves cryptic, though quiet meditation restores your spirit.",
+          "stat_changes": {
+            "intellect": 2,
+            "morale": 5,
+            "forceLevel": 3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 6
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "njo_txt_spar",
+        "label": "Practice Adaptive Lightsaber Forms on the Terrace",
+        "risk_hint": "Combat 34+ check · Martial harmony",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 34
+        },
+        "success_outcome": {
+          "text": "Your fluid bladework impresses the Sanctum instructors!",
+          "stat_changes": {
+            "combat": 6,
+            "forceLevel": 6,
+            "morale": 9
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 14
+          },
+          "force_alignment_delta": 6,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A training remote singes your sleeve, sharpening your reflexes.",
+          "stat_changes": {
+            "combat": 3,
+            "health": -4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 4
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "njo_ev_03_remnant_pirates",
+    "title": "First Order Holdout Raider",
+    "category": "galactic",
+    "min_age": 15,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "A rogue Resurgent frigate manned by die-hard First Order stragglers demands tribute from your spaceport's orbital ring!",
+    "choices": [
+      {
+        "id": "njo_pir_rally",
+        "label": "Broadcast the Citizens' Fleet Call-Sign",
+        "risk_hint": "Charisma 44+ check · Unite local pilots",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Dozens of freighters and T-85 X-wings swarm into orbit, sending the raider fleeing into hyperspace!",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 14
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {
+            "resistance": 18,
+            "new_republic": 16,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Reinforcements arrive late after the raider loots an outer depot.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": -350,
+          "reputation_delta": {
+            "resistance": 4
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "njo_pir_fight",
+        "label": "Scramble a Defense Interceptor Against Their Corvettes",
+        "requirements": {
+          "minAge": 16
+        },
+        "risk_hint": "Combat 50+ check · Ace pilot glory",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "You disable their shield generator in a dazzling trench run, winning a Sector Star of Valor!",
+          "stat_changes": {
+            "combat": 8,
+            "morale": 14
+          },
+          "credits_delta": 1500,
+          "reputation_delta": {
+            "resistance": 22,
+            "new_republic": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Heavy laser flak forces you to eject in an escape pod.",
+          "stat_changes": {
+            "health": -22,
+            "morale": -8
+          },
+          "credits_delta": -400,
+          "reputation_delta": {
+            "resistance": 6
+          },
+          "death_chance": 9
+        }
+      }
+    ]
+  },
+  {
+    "id": "njo_ev_04_youth_droid_league",
+    "title": "Free Worlds Youth Astromech League",
+    "category": "personal",
+    "min_age": 6,
+    "max_age": 15,
+    "force_sensitive_only": false,
+    "weight": 18,
+    "prompt": "Schools across the sector gather in the sunlit starport plaza for an annual astromech navigation challenge celebrating post-war peace.",
+    "choices": [
+      {
+        "id": "njo_y_code",
+        "label": "Program an Autonomous Obstacle Path",
+        "risk_hint": "Intellect 18+ check · First-place scholarship",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 18
+        },
+        "success_outcome": {
+          "text": "Your cheerful BB-unit zips through every gate without a scratch, winning a 240-credit youth grant!",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 11
+          },
+          "credits_delta": 240,
+          "reputation_delta": {
+            "new_republic": 10,
+            "independent_civilian": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Your droid spins happily into a foam barrier—earning laughs and a participation badge.",
+          "stat_changes": {
+            "intellect": 3,
+            "morale": 5
+          },
+          "credits_delta": 40,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "njo_y_present",
+        "label": "Present Your Team's Design to the Judges",
+        "risk_hint": "Charisma 18+ check · Leadership spark",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 18
+        },
+        "success_outcome": {
+          "text": "The Free Worlds judges praise your clarity and poise!",
+          "stat_changes": {
+            "charisma": 5,
+            "morale": 10
+          },
+          "credits_delta": 180,
+          "reputation_delta": {
+            "new_republic": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You feel a bit nervous on stage, yet leave more confident than before.",
+          "stat_changes": {
+            "charisma": 3,
+            "morale": 4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "njo_ev_05_hosnian_memorial",
+    "title": "Hosnian Memorial Reconstruction Summit",
+    "category": "faction",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "World leaders convene to allocate hyperlane rebuilding funds and safeguard democratic charter worlds from future superweapons.",
+    "choices": [
+      {
+        "id": "njo_sum_lead",
+        "label": "Champion Outer Rim Infrastructure Grants",
+        "risk_hint": "Charisma 46+ check · Galactic acclaim",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Your impassioned vision secures funding for fifty frontier starports!",
+          "stat_changes": {
+            "charisma": 6,
+            "intellect": 4,
+            "morale": 12
+          },
+          "credits_delta": 1150,
+          "reputation_delta": {
+            "new_republic": 20,
+            "independent_civilian": 16,
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Core lobbyists trim your proposal, though frontier worlds remember your advocacy.",
+          "stat_changes": {
+            "morale": 2
+          },
+          "credits_delta": 200,
+          "reputation_delta": {
+            "independent_civilian": 8
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "njo_sum_trade",
+        "label": "Negotiate Private Shipping Charters",
+        "risk_hint": "Safe commercial gain",
+        "success_outcome": {
+          "text": "Rebuilding requires haulers, and your new contracts pay handsomely.",
+          "stat_changes": {
+            "intellect": 3,
+            "morale": 6
+          },
+          "credits_delta": 1300,
+          "reputation_delta": {
+            "independent_civilian": 10,
+            "hutt_cartel": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Steady trade earnings.",
+          "stat_changes": {
+            "morale": 3
+          },
+          "credits_delta": 600,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "njo_ev_06_mandalore_forge",
+    "title": "Festival of the Reborn Forge",
+    "category": "personal",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "Mandalorian armorsmiths open an intercultural trade expo showcasing peaceful beskar metallurgy and orbital defense craft.",
+    "choices": [
+      {
+        "id": "njo_mf_spar",
+        "label": "Enter the Honor Sparring Ring",
+        "risk_hint": "Combat 42+ check · Clan respect",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "Your disciplined footwork earns a rare Mandalorian salute and tournament purse!",
+          "stat_changes": {
+            "combat": 6,
+            "morale": 10
+          },
+          "credits_delta": 950,
+          "reputation_delta": {
+            "mandalorians": 20
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A seasoned clan warrior bests you cleanly and buys you a post-match spotchka.",
+          "stat_changes": {
+            "combat": 3,
+            "health": -6,
+            "morale": 4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "mandalorians": 8
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "njo_mf_trade",
+        "label": "Study Beskar Alloy Diagnostics",
+        "risk_hint": "Intellect 38+ check · Engineering boost",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 38
+        },
+        "success_outcome": {
+          "text": "Master smiths share cutting-edge shielding formulas that elevate your technical craft.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 8
+          },
+          "credits_delta": 600,
+          "reputation_delta": {
+            "mandalorians": 12,
+            "independent_civilian": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Fascinating demonstrations even if the trade secrets stay guarded.",
+          "stat_changes": {
+            "intellect": 2,
+            "morale": 4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "njo_ev_07_unknown_regions_chart",
+    "title": "Unknown Regions Pathfinder Expedition",
+    "category": "personal",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "With First Order blockades gone, Chiss and Free Worlds explorers invite skilled citizens to map safe hyperspace lanes into the Unknown Regions.",
+    "choices": [
+      {
+        "id": "njo_ur_nav",
+        "label": "Serve as Lead Astrogator",
+        "risk_hint": "Intellect 48+ check · Historic discovery",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "You chart three pristine habitable systems, winning galactic fame and a fat survey grant!",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 12
+          },
+          "credits_delta": 1850,
+          "reputation_delta": {
+            "new_republic": 14,
+            "jedi_order": 10,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Solar flares fry your sensor dish, forcing an early return to charted space.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": -400,
+          "reputation_delta": {},
+          "death_chance": 2
+        }
+      },
+      {
+        "id": "njo_ur_fund",
+        "label": "Sponsor a Probe Droid Instead",
+        "risk_hint": "Low-risk steady return",
+        "success_outcome": {
+          "text": "Telemetry sales from your probe droid return a tidy dividend.",
+          "stat_changes": {
+            "intellect": 2,
+            "morale": 5
+          },
+          "credits_delta": 650,
+          "reputation_delta": {
+            "independent_civilian": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The probe returns modest telemetry.",
+          "stat_changes": {
+            "morale": 2
+          },
+          "credits_delta": 250,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  }
+]

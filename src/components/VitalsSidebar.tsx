@@ -12,6 +12,7 @@ import {
   getMilestoneAnnualStipendTotal,
   getStarshipById,
 } from '../engine/engine';
+import { CharacterAvatar } from './CharacterAvatar';
 
 interface VitalsSidebarProps {
   state: CharacterState;
@@ -87,32 +88,49 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = ({
       className="rounded-2xl border border-[#253142] bg-[#111720] p-4 sm:p-5 space-y-4"
     >
       {/* Identity Block */}
-      <div className="space-y-1 border-b border-[#1E2937] pb-3.5">
-        <div className="flex items-baseline justify-between gap-2">
-          <h2 className="font-display text-2xl font-bold tracking-wide text-white truncate">
-            {state.name}
-          </h2>
-          <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E] whitespace-nowrap shrink-0">
-            {(state.generation ?? 1) > 1 ? `Gen ${state.generation} · ` : ''}Age {state.age}
-          </span>
-        </div>
-        <p className="text-xs text-[#94A3B8]">
-          {state.speciesName} · {currentPlanet?.name ?? state.homeworld} · {faction?.shortName ?? state.factionId}
-        </p>
-        {state.parentSummary && (
-          <p className="text-[11px] text-[#7B8BA0] truncate">
-            Heir of {state.parentSummary.name}
+      <div className="flex items-start gap-3 border-b border-[#1E2937] pb-3.5">
+        <CharacterAvatar
+          name={state.name}
+          speciesId={state.speciesId}
+          factionId={state.factionId}
+          age={state.age}
+          forceSensitive={state.forceSensitive}
+          forceAlignment={state.forceAlignment}
+          currentJobId={state.currentJobId}
+          jobTitle={job?.title}
+          alive={state.alive}
+          incarcerated={Boolean(state.prison)}
+          size="md"
+          className="mt-0.5 sm:w-12 sm:h-12"
+          dataTestId="vitals-character-avatar"
+        />
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="font-display text-xl font-bold tracking-wide text-white leading-tight break-words">
+              {state.name}
+            </h2>
+            <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E] whitespace-nowrap shrink-0">
+              {(state.generation ?? 1) > 1 ? `Gen ${state.generation} · ` : ''}Age {state.age}
+            </span>
+          </div>
+          <p className="text-xs leading-snug text-[#94A3B8]">
+            {state.speciesName} · {currentPlanet?.name ?? state.homeworld} · {faction?.shortName ?? state.factionId}
           </p>
-        )}
-        <p className="text-xs text-[#CBD5E1] pt-0.5">
-          {state.prison
-            ? `Incarcerated — ${state.prison.facilityName} (${state.prison.yearsRemaining} yr left)`
-            : job
-              ? `${job.title} (${job.rankLabel})`
-              : state.age < ADULT_AGE
-                ? 'Youth Dependent'
-                : 'Unassigned Citizen'}
-        </p>
+          {state.parentSummary && (
+            <p className="text-[11px] text-[#7B8BA0] truncate">
+              Heir of {state.parentSummary.name}
+            </p>
+          )}
+          <p className="text-xs text-[#CBD5E1] pt-0.5 leading-snug">
+            {state.prison
+              ? `Incarcerated — ${state.prison.facilityName} (${state.prison.yearsRemaining} yr left)`
+              : job
+                ? `${job.title} (${job.rankLabel})`
+                : state.age < ADULT_AGE
+                  ? 'Youth Dependent'
+                  : 'Unassigned Citizen'}
+          </p>
+        </div>
       </div>
 
       {/* Economy Summary */}

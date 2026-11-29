@@ -764,6 +764,7 @@ export interface CreateCharacterOptions {
   factionId?: string;
   forceSensitive?: boolean;
   startingAge?: number;
+  startingYear?: number;
 }
 
 export interface EligibilityResult {

@@ -31,6 +31,7 @@ import {
   getEraById,
   getEventById,
   getFactionById,
+  getJobById,
   getTransitionById,
   haveChildWithPartner,
   hydrateCatalogForEra,
@@ -65,8 +66,9 @@ import type {
 import { ActivitiesPanel } from './components/ActivitiesPanel';
 import { CareerMilestoneModal } from './components/CareerMilestoneModal';
 import { CareerPanel } from './components/CareerPanel';
+import { CharacterAvatar } from './components/CharacterAvatar';
 import { ChroniclePanel } from './components/ChroniclePanel';
-import { DatapadEmblem, EraBackdropImage } from './components/DatapadEmblem';
+import { EraBackdropImage } from './components/DatapadEmblem';
 import { EventModal, GameOverModal, PauseModal } from './components/EventModal';
 import { FactionsPanel } from './components/FactionsPanel';
 import { LifePanel } from './components/LifePanel';
@@ -750,6 +752,8 @@ export default function App() {
     );
   }
 
+  const currentJob = getJobById(catalog, state.currentJobId);
+
   const nextMilestone = currentEra?.galacticMilestones.find((m) => m.year > state.currentYear);
   const turnBlocked = Boolean(
     state.pendingEventId || state.pendingTransitionId || state.pendingCareerMilestoneId
@@ -757,11 +761,24 @@ export default function App() {
 
   return (
     <div className="min-h-[100dvh] w-full bg-[#0B0F14] text-[#E6EDF5] overflow-x-clip flex flex-col">
-      {/* Compact Sticky Top Datapad Bar */}
-      <header className="sticky top-0 z-30 h-12 lg:h-14 border-b border-[#1E2937] bg-[#0D131B]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-full w-full max-w-7xl items-center justify-between gap-3 px-3.5 sm:px-6">
+      {/* Compact Sticky Top Datapad Bar (Android status-banner & cutout safe) */}
+      <header className="sticky top-0 z-30 android-top-bar border-b border-[#1E2937] bg-[#0D131B]/95 backdrop-blur-md">
+        <div className="mx-auto flex h-12 lg:h-14 w-full max-w-7xl items-center justify-between gap-2.5 sm:gap-3 px-3 sm:px-6">
           <div className="flex items-center gap-2.5 min-w-0">
-            <DatapadEmblem className="w-7 h-7 shrink-0" />
+            <CharacterAvatar
+              name={state.name}
+              speciesId={state.speciesId}
+              factionId={state.factionId}
+              age={state.age}
+              forceSensitive={state.forceSensitive}
+              forceAlignment={state.forceAlignment}
+              currentJobId={state.currentJobId}
+              jobTitle={currentJob?.title}
+              alive={state.alive}
+              incarcerated={Boolean(state.prison)}
+              size="sm"
+              dataTestId="header-character-avatar"
+            />
             <div className="min-w-0 flex items-baseline gap-2">
               <span className="font-display text-lg font-bold tracking-wider text-white truncate">
                 {state.name}

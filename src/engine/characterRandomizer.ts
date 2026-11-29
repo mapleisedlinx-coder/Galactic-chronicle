@@ -5,6 +5,7 @@ export type ForceSensitivityMode = 'random' | 'yes' | 'no';
 
 export interface CharacterCreatorSetup {
   eraId: string;
+  startingYear: number;
   name: string;
   speciesId: string;
   factionId: string;
@@ -49,7 +50,7 @@ export function generateRandomCitizenName(
 
 /**
  * Generates a lore-consistent random character setup for the Character Creator,
- * ensuring the chosen species and starting allegiance belong to the chosen era.
+ * ensuring the chosen species, starting year, and starting allegiance belong to the chosen era.
  */
 export function generateRandomCharacterSetup(
   catalog: GameCatalog,
@@ -63,6 +64,11 @@ export function generateRandomCharacterSetup(
       : eras;
   const chosenEra = eraPool[pickIndex(eraPool.length, rng)] ?? eras[0];
 
+  const minYear = Math.min(chosenEra.startYear, chosenEra.endYear);
+  const maxYear = Math.max(chosenEra.startYear, chosenEra.endYear);
+  const span = Math.max(1, maxYear - minYear + 1);
+  const chosenYear = minYear + pickIndex(span, rng);
+
   const activeFactions = getActiveFactionsForEra(catalog, chosenEra.id);
   const chosenSpecies =
     chosenEra.speciesPool[pickIndex(chosenEra.speciesPool.length, rng)]?.id ?? 'human';
@@ -73,6 +79,7 @@ export function generateRandomCharacterSetup(
 
   return {
     eraId: chosenEra.id,
+    startingYear: chosenYear,
     name: chosenName,
     speciesId: chosenSpecies,
     factionId: chosenFaction,

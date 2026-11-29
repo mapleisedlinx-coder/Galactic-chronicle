@@ -10,7 +10,10 @@
       "reign_of_empire": "galactic_empire",
       "age_of_rebellion": "galactic_empire",
       "new_republic": "new_republic",
-      "rise_of_first_order": "new_republic"
+      "rise_of_first_order": "new_republic",
+      "dawn_of_jedi": "galactic_republic",
+      "mandalorian_wars": "galactic_republic",
+      "new_jedi_order": "new_republic"
     },
     "cost_of_living": 2200,
     "crime_rate": 58,
@@ -36,7 +39,10 @@
       "reign_of_empire": "hutt_cartel",
       "age_of_rebellion": "hutt_cartel",
       "new_republic": "hutt_cartel",
-      "rise_of_first_order": "independent_civilian"
+      "rise_of_first_order": "independent_civilian",
+      "dawn_of_jedi": "hutt_cartel",
+      "mandalorian_wars": "hutt_cartel",
+      "new_jedi_order": "hutt_cartel"
     },
     "cost_of_living": 750,
     "crime_rate": 84,
@@ -60,7 +66,10 @@
       "reign_of_empire": "galactic_empire",
       "age_of_rebellion": "galactic_empire",
       "new_republic": "new_republic",
-      "rise_of_first_order": "resistance"
+      "rise_of_first_order": "resistance",
+      "dawn_of_jedi": "galactic_republic",
+      "mandalorian_wars": "galactic_republic",
+      "new_jedi_order": "new_republic"
     },
     "cost_of_living": 1600,
     "crime_rate": 18,
@@ -84,7 +93,10 @@
       "reign_of_empire": "hutt_cartel",
       "age_of_rebellion": "hutt_cartel",
       "new_republic": "hutt_cartel",
-      "rise_of_first_order": "hutt_cartel"
+      "rise_of_first_order": "hutt_cartel",
+      "dawn_of_jedi": "hutt_cartel",
+      "mandalorian_wars": "hutt_cartel",
+      "new_jedi_order": "hutt_cartel"
     },
     "cost_of_living": 1150,
     "crime_rate": 96,
@@ -108,7 +120,10 @@
       "reign_of_empire": "galactic_empire",
       "age_of_rebellion": "galactic_empire",
       "new_republic": "mandalorians",
-      "rise_of_first_order": "mandalorians"
+      "rise_of_first_order": "mandalorians",
+      "dawn_of_jedi": "mandalorians",
+      "mandalorian_wars": "mandalorians",
+      "new_jedi_order": "mandalorians"
     },
     "cost_of_living": 1350,
     "crime_rate": 46,
@@ -132,7 +147,10 @@
       "reign_of_empire": "galactic_empire",
       "age_of_rebellion": "galactic_empire",
       "new_republic": "independent_civilian",
-      "rise_of_first_order": "first_order"
+      "rise_of_first_order": "first_order",
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "new_jedi_order": "independent_civilian"
     },
     "cost_of_living": 850,
     "crime_rate": 74,
@@ -155,7 +173,10 @@
       "reign_of_empire": "galactic_empire",
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
-      "rise_of_first_order": "resistance"
+      "rise_of_first_order": "resistance",
+      "dawn_of_jedi": "galactic_republic",
+      "mandalorian_wars": "galactic_republic",
+      "new_jedi_order": "new_republic"
     },
     "cost_of_living": 950,
     "crime_rate": 38,
@@ -179,7 +200,10 @@
       "reign_of_empire": "galactic_empire",
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
-      "rise_of_first_order": "resistance"
+      "rise_of_first_order": "resistance",
+      "dawn_of_jedi": "galactic_republic",
+      "mandalorian_wars": "mandalorians",
+      "new_jedi_order": "new_republic"
     },
     "cost_of_living": 1250,
     "crime_rate": 42,
@@ -203,7 +227,10 @@
       "reign_of_empire": "galactic_empire",
       "age_of_rebellion": "galactic_empire",
       "new_republic": "new_republic",
-      "rise_of_first_order": "first_order"
+      "rise_of_first_order": "first_order",
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "new_jedi_order": "new_republic"
     },
     "cost_of_living": 1400,
     "crime_rate": 34,
@@ -227,7 +254,10 @@
       "reign_of_empire": "rebel_alliance",
       "age_of_rebellion": "independent_civilian",
       "new_republic": "new_republic",
-      "rise_of_first_order": "resistance"
+      "rise_of_first_order": "resistance",
+      "dawn_of_jedi": "jedi_order",
+      "mandalorian_wars": "jedi_order",
+      "new_jedi_order": "new_republic"
     },
     "cost_of_living": 880,
     "crime_rate": 20,
@@ -250,7 +280,10 @@
       "reign_of_empire": "galactic_empire",
       "age_of_rebellion": "galactic_empire",
       "new_republic": "new_republic",
-      "rise_of_first_order": "first_order"
+      "rise_of_first_order": "first_order",
+      "dawn_of_jedi": "galactic_republic",
+      "mandalorian_wars": "galactic_republic",
+      "new_jedi_order": "new_republic"
     },
     "cost_of_living": 1750,
     "crime_rate": 64,
@@ -274,7 +307,10 @@
       "reign_of_empire": "independent_civilian",
       "age_of_rebellion": "galactic_empire",
       "new_republic": "new_republic",
-      "rise_of_first_order": "independent_civilian"
+      "rise_of_first_order": "independent_civilian",
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "new_jedi_order": "new_republic"
     },
     "cost_of_living": 1550,
     "crime_rate": 40,
@@ -298,7 +334,10 @@
       "reign_of_empire": "galactic_empire",
       "age_of_rebellion": "galactic_empire",
       "new_republic": "new_republic",
-      "rise_of_first_order": "resistance"
+      "rise_of_first_order": "resistance",
+      "dawn_of_jedi": "galactic_republic",
+      "mandalorian_wars": "galactic_republic",
+      "new_jedi_order": "new_republic"
     },
     "cost_of_living": 1000,
     "crime_rate": 29,
@@ -321,7 +360,10 @@
       "reign_of_empire": "galactic_empire",
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
-      "rise_of_first_order": "resistance"
+      "rise_of_first_order": "resistance",
+      "dawn_of_jedi": "galactic_republic",
+      "mandalorian_wars": "galactic_republic",
+      "new_jedi_order": "new_republic"
     },
     "cost_of_living": 1450,
     "crime_rate": 22,
@@ -345,7 +387,10 @@
       "reign_of_empire": "galactic_empire",
       "age_of_rebellion": "galactic_empire",
       "new_republic": "first_order",
-      "rise_of_first_order": "first_order"
+      "rise_of_first_order": "first_order",
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "new_jedi_order": "independent_civilian"
     },
     "cost_of_living": 1500,
     "crime_rate": 16,

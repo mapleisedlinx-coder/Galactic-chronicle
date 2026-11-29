@@ -161,6 +161,57 @@ nav button[aria-current='page'] svg {
   padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
 }
 
+.pt-safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.android-top-bar {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pt-safe-page {
+  padding-top: max(1.25rem, calc(env(safe-area-inset-top, 0px) + 0.75rem));
+}
+
+.datapad-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+
+.datapad-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: #1E2937;
+}
+
+.datapad-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #E0A43E;
+  border: 2px solid #0B0F14;
+  margin-top: -7px;
+  cursor: pointer;
+}
+
+.datapad-range::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: #1E2937;
+}
+
+.datapad-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #E0A43E;
+  border: 2px solid #0B0F14;
+  cursor: pointer;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -8,7 +8,8 @@
       "reign_of_empire",
       "age_of_rebellion",
       "new_republic",
-      "rise_of_first_order"
+      "rise_of_first_order",
+      "new_jedi_order"
     ],
     "price": 1800,
     "annual_upkeep": 140,
@@ -26,7 +27,8 @@
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
-      "new_republic"
+      "new_republic",
+      "new_jedi_order"
     ],
     "price": 3200,
     "annual_upkeep": 220,
@@ -48,7 +50,7 @@
     ],
     "price": 14500,
     "annual_upkeep": 900,
-    "hyperdrive_rating": 3.0,
+    "hyperdrive_rating": 3,
     "cargo_capacity": 2,
     "combat_rating": 56,
     "faction_restriction": null,
@@ -64,7 +66,7 @@
     ],
     "price": 24000,
     "annual_upkeep": 1200,
-    "hyperdrive_rating": 1.0,
+    "hyperdrive_rating": 1,
     "cargo_capacity": 1,
     "combat_rating": 74,
     "faction_restriction": "jedi_order",
@@ -94,7 +96,8 @@
       "reign_of_empire",
       "age_of_rebellion",
       "new_republic",
-      "rise_of_first_order"
+      "rise_of_first_order",
+      "new_jedi_order"
     ],
     "price": 22000,
     "annual_upkeep": 1400,
@@ -112,11 +115,12 @@
       "reign_of_empire",
       "age_of_rebellion",
       "new_republic",
-      "rise_of_first_order"
+      "rise_of_first_order",
+      "new_jedi_order"
     ],
     "price": 34000,
     "annual_upkeep": 2100,
-    "hyperdrive_rating": 1.0,
+    "hyperdrive_rating": 1,
     "cargo_capacity": 160,
     "combat_rating": 68,
     "faction_restriction": null,
@@ -131,11 +135,12 @@
       "reign_of_empire",
       "age_of_rebellion",
       "new_republic",
-      "rise_of_first_order"
+      "rise_of_first_order",
+      "new_jedi_order"
     ],
     "price": 38000,
     "annual_upkeep": 2200,
-    "hyperdrive_rating": 1.0,
+    "hyperdrive_rating": 1,
     "cargo_capacity": 40,
     "combat_rating": 84,
     "faction_restriction": "bounty_hunters_guild",
@@ -148,11 +153,12 @@
     "eras": [
       "reign_of_empire",
       "age_of_rebellion",
-      "new_republic"
+      "new_republic",
+      "new_jedi_order"
     ],
     "price": 29500,
     "annual_upkeep": 1650,
-    "hyperdrive_rating": 1.0,
+    "hyperdrive_rating": 1,
     "cargo_capacity": 4,
     "combat_rating": 86,
     "faction_restriction": "rebel_alliance",
@@ -164,11 +170,12 @@
     "class": "Starfighter",
     "eras": [
       "new_republic",
-      "rise_of_first_order"
+      "rise_of_first_order",
+      "new_jedi_order"
     ],
     "price": 36000,
     "annual_upkeep": 1950,
-    "hyperdrive_rating": 1.0,
+    "hyperdrive_rating": 1,
     "cargo_capacity": 5,
     "combat_rating": 90,
     "faction_restriction": "resistance",
@@ -199,7 +206,8 @@
       "reign_of_empire",
       "age_of_rebellion",
       "new_republic",
-      "rise_of_first_order"
+      "rise_of_first_order",
+      "new_jedi_order"
     ],
     "price": 42000,
     "annual_upkeep": 2400,
@@ -218,7 +226,8 @@
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
-      "new_republic"
+      "new_republic",
+      "new_jedi_order"
     ],
     "price": 54000,
     "annual_upkeep": 3100,
@@ -233,11 +242,12 @@
     "name": "Imperial Fury-Class Sith Interceptor",
     "class": "Corvette",
     "eras": [
+      "mandalorian_wars",
       "old_republic"
     ],
     "price": 46000,
     "annual_upkeep": 2600,
-    "hyperdrive_rating": 1.0,
+    "hyperdrive_rating": 1,
     "cargo_capacity": 65,
     "combat_rating": 92,
     "faction_restriction": "sith_empire",
@@ -248,6 +258,8 @@
     "name": "Rendili Defender-Class Light Corvette",
     "class": "Corvette",
     "eras": [
+      "dawn_of_jedi",
+      "mandalorian_wars",
       "old_republic",
       "high_republic"
     ],

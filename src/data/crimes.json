@@ -113,6 +113,24 @@
       "rulingFactionId": "first_order",
       "securityLevel": 90,
       "flavorText": "Windowless durasteel interrogation cells aboard a Resurgent-class Star Destroyer with zero tolerance for dissent."
+    },
+    "dawn_of_jedi": {
+      "facilityName": "Bogan Moon Exile Citadel",
+      "rulingFactionId": "jedi_order",
+      "securityLevel": 72,
+      "flavorText": "A stark basalt fortress on Tython's dark moon where lawbreakers and unbalanced Force-users serve periods of austere reflection."
+    },
+    "mandalorian_wars": {
+      "facilityName": "Taris Orbital Military Stockade",
+      "rulingFactionId": "galactic_republic",
+      "securityLevel": 78,
+      "flavorText": "Heavily guarded wartime holding cells overlooking the besieged ecumenopolis of Taris."
+    },
+    "new_jedi_order": {
+      "facilityName": "Free Worlds Rehabilitation Orbital",
+      "rulingFactionId": "new_republic",
+      "securityLevel": 70,
+      "flavorText": "A modern Free Worlds detention ring overseeing starship-salvage restitution for post-war offenders."
     }
   }
 }

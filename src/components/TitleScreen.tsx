@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Code2, Dice5, RotateCcw, Shuffle } from 'lucide-react';
+import { ArrowRight, Code2, Dice5, Minus, Plus, RotateCcw, Shuffle } from 'lucide-react';
 import type { CharacterState, CreateCharacterOptions, GameCatalog } from '../engine/types';
 import {
   ERA_EVENT_COUNTS,
@@ -7,13 +7,18 @@ import {
   TOTAL_PLAYABLE_EVENTS,
   TOTAL_PLAYABLE_JOBS,
 } from '../engine/catalog';
-import { formatGalacticYear, getActiveFactionsForEra } from '../engine/engine';
+import {
+  clampStartYearForEra,
+  formatGalacticYear,
+  getActiveFactionsForEra,
+} from '../engine/engine';
 import {
   generateRandomCharacterSetup,
   generateRandomCitizenName,
   type ForceSensitivityMode,
 } from '../engine/characterRandomizer';
 import { playDatapadTone } from '../engine/sound';
+import { CharacterAvatar } from './CharacterAvatar';
 import { DatapadEmblem, EraBackdropImage } from './DatapadEmblem';
 import { PWAInstallButton } from './PWAInstall';
 
@@ -35,6 +40,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onOpenSchemas,
 }) => {
   const [selectedEraId, setSelectedEraId] = useState<string>(catalog.eras[0]?.id ?? 'clone_wars');
+  const [startingYear, setStartingYear] = useState<number>(catalog.eras[0]?.startYear ?? -22);
   const [name, setName] = useState<string>('Kaelen Vey');
   const [speciesId, setSpeciesId] = useState<string>(catalog.eras[0]?.speciesPool[0]?.id ?? 'human');
   const [factionId, setFactionId] = useState<string>(catalog.eras[0]?.defaultFactionId ?? 'galactic_republic');
@@ -51,6 +57,29 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     [catalog, selectedEra.id]
   );
 
+  const minEraYear = Math.min(selectedEra.startYear, selectedEra.endYear);
+  const maxEraYear = Math.max(selectedEra.startYear, selectedEra.endYear);
+  const clampedStartYear = clampStartYearForEra(selectedEra, startingYear);
+  const hasYearRange = maxEraYear > minEraYear;
+
+  const yearMilestoneShortcuts = useMemo(() => {
+    const seen = new Set<number>();
+    const items: Array<{ year: number; title: string }> = [];
+    for (const ms of selectedEra.galacticMilestones) {
+      if (ms.year >= minEraYear && ms.year <= maxEraYear && !seen.has(ms.year)) {
+        seen.add(ms.year);
+        items.push({ year: ms.year, title: ms.title });
+      }
+      if (items.length >= 3) break;
+    }
+    return items;
+  }, [selectedEra.galacticMilestones, minEraYear, maxEraYear]);
+
+  const activeMilestoneAtYear = useMemo(
+    () => selectedEra.galacticMilestones.find((ms) => ms.year === clampedStartYear) ?? null,
+    [selectedEra.galacticMilestones, clampedStartYear]
+  );
+
   useEffect(() => {
     if (!selectedEra.speciesPool.some((s) => s.id === speciesId)) {
       setSpeciesId(selectedEra.speciesPool[0]?.id ?? 'human');
@@ -59,6 +88,19 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       setFactionId(selectedEra.defaultFactionId);
     }
   }, [selectedEra, activeFactions, speciesId, factionId]);
+
+  const handleSelectEra = (eraId: string) => {
+    const nextEra = catalog.eras.find((e) => e.id === eraId);
+    setSelectedEraId(eraId);
+    if (nextEra) {
+      setStartingYear(nextEra.startYear);
+    }
+  };
+
+  const handleStepYear = (delta: number) => {
+    playDatapadTone('tap');
+    setStartingYear(clampStartYearForEra(selectedEra, clampedStartYear + delta));
+  };
 
   const handleRandomizeName = () => {
     playDatapadTone('tap');
@@ -69,12 +111,14 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     playDatapadTone('tap');
     const next = generateRandomCharacterSetup(catalog, {
       eraId: selectedEraId,
+      startingYear: clampedStartYear,
       name,
       speciesId,
       factionId,
       forceMode,
     });
     setSelectedEraId(next.eraId);
+    setStartingYear(next.startingYear);
     setName(next.name);
     setSpeciesId(next.speciesId);
     setFactionId(next.factionId);
@@ -86,6 +130,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     onStartNew({
       name: name.trim() || 'Kaelen Vey',
       eraId: selectedEra.id,
+      startingYear: clampedStartYear,
       speciesId,
       factionId,
       forceSensitive: forceMode === 'random' ? undefined : forceMode === 'yes',
@@ -125,8 +170,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F14] via-transparent to-[#0B0F14]/70" />
       </div>
 
-      {/* Main Content Layout */}
-      <main className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-6xl flex-col justify-between px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+      {/* Main Content Layout (Android status-banner safe top padding) */}
+      <main className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-6xl flex-col justify-between px-4 pb-6 pt-safe-page sm:px-6 lg:px-10 lg:py-10">
         {/* Top Utility Row */}
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
@@ -226,7 +271,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 </div>
               </div>
 
-              {/* Compact 7-Era Selection Buttons */}
+              {/* Compact Multi-Era Selection Buttons */}
               <div
                 className="grid grid-cols-2 sm:grid-cols-3 gap-2"
                 role="radiogroup"
@@ -240,7 +285,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                       type="button"
                       role="radio"
                       aria-checked={selected}
-                      onClick={() => setSelectedEraId(era.id)}
+                      onClick={() => handleSelectEra(era.id)}
                       className={`min-h-[46px] text-left rounded-lg border px-2.5 py-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] ${
                         selected
                           ? 'border-[#E0A43E] bg-[#192433] text-white'
@@ -269,13 +314,37 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             onSubmit={handleSubmit}
             className="lg:col-span-6 rounded-2xl border border-[#253142] bg-[#111720]/95 p-5 sm:p-6 space-y-5 shadow-2xl"
           >
-            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#1E2937] pb-3">
-              <h2 className="font-display text-2xl font-bold tracking-wide text-white">
-                New Citizen Dossier
-              </h2>
-              <span className="font-mono-tabular text-xs text-[#94A3B8] whitespace-nowrap">
-                Born Age 0 · {formatGalacticYear(selectedEra.startYear)}
-              </span>
+            <div className="flex items-center justify-between gap-3 border-b border-[#1E2937] pb-3.5">
+              <div className="flex items-center gap-3 min-w-0">
+                <CharacterAvatar
+                  name={name || 'Kaelen Vey'}
+                  speciesId={speciesId}
+                  factionId={factionId}
+                  age={20}
+                  forceSensitive={forceMode === 'yes'}
+                  forceAlignment={
+                    factionId === 'sith_empire' || factionId === 'first_order'
+                      ? -40
+                      : factionId === 'jedi_order' || factionId === 'rebel_alliance' || factionId === 'resistance'
+                        ? 40
+                        : 0
+                  }
+                  showFaceInPreview
+                  size="md"
+                  dataTestId="creator-character-avatar"
+                />
+                <div className="min-w-0">
+                  <h2 className="font-display text-2xl font-bold tracking-wide text-white leading-tight truncate">
+                    New Citizen Dossier
+                  </h2>
+                  <span
+                    data-testid="creator-birth-summary"
+                    className="font-mono-tabular text-xs text-[#94A3B8] whitespace-nowrap"
+                  >
+                    Born Age 0 · {formatGalacticYear(clampedStartYear)}
+                  </span>
+                </div>
+              </div>
             </div>
 
             {/* Name */}
@@ -344,6 +413,88 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               </div>
             </div>
 
+            {/* Starting Year Selector */}
+            <div className="space-y-2 rounded-xl border border-[#253142] bg-[#0B0F14]/90 p-3.5">
+              <div className="flex items-baseline justify-between gap-2">
+                <label htmlFor="citizen-start-year" className="text-xs font-medium text-[#CBD5E1]">
+                  Starting Year
+                </label>
+                <span
+                  data-testid="start-year-display"
+                  className="font-mono-tabular text-xs font-semibold text-[#E0A43E] whitespace-nowrap"
+                >
+                  {formatGalacticYear(clampedStartYear)}
+                </span>
+              </div>
+
+              {hasYearRange && (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleStepYear(-1)}
+                    disabled={clampedStartYear <= minEraYear}
+                    aria-label="Earlier start year"
+                    className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-[#283548] bg-[#161F2B] text-[#CBD5E1] hover:border-[#E0A43E] hover:text-[#E0A43E] disabled:opacity-40 shrink-0"
+                  >
+                    <Minus className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <input
+                    id="citizen-start-year"
+                    type="range"
+                    min={minEraYear}
+                    max={maxEraYear}
+                    step={1}
+                    value={clampedStartYear}
+                    onChange={(e) => setStartingYear(Number(e.target.value))}
+                    aria-label="Starting year"
+                    className="datapad-range w-full h-6"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleStepYear(1)}
+                    disabled={clampedStartYear >= maxEraYear}
+                    aria-label="Later start year"
+                    className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-[#283548] bg-[#161F2B] text-[#CBD5E1] hover:border-[#E0A43E] hover:text-[#E0A43E] disabled:opacity-40 shrink-0"
+                  >
+                    <Plus className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#7B8BA0]">
+                <span>{formatGalacticYear(minEraYear)}</span>
+                <span className="truncate px-2 text-center text-[#94A3B8]">
+                  {activeMilestoneAtYear ? activeMilestoneAtYear.title : selectedEra.shortName}
+                </span>
+                <span>{formatGalacticYear(maxEraYear)}</span>
+              </div>
+
+              {yearMilestoneShortcuts.length > 1 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  {yearMilestoneShortcuts.map((ms) => {
+                    const isActive = clampedStartYear === ms.year;
+                    return (
+                      <button
+                        key={ms.year}
+                        type="button"
+                        onClick={() => {
+                          playDatapadTone('tap');
+                          setStartingYear(ms.year);
+                        }}
+                        className={`min-h-[32px] rounded-md border px-2 text-[11px] font-mono-tabular transition-colors ${
+                          isActive
+                            ? 'border-[#E0A43E] bg-[#192433] text-[#E0A43E]'
+                            : 'border-[#253142] bg-[#111720] text-[#94A3B8] hover:border-[#3A4D66] hover:text-white'
+                        }`}
+                      >
+                        {formatGalacticYear(ms.year)}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
             {/* Force Sensitivity Selector */}
             <div className="space-y-1.5">
               <span className="block text-xs font-medium text-[#CBD5E1]">Force Sensitivity</span>
@@ -399,7 +550,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-[#7B8BA0]">
           <span>Auto-saved locally on your device · Works offline</span>
           <span className="font-mono-tabular">
-            {catalog.eras.length} Eras · {catalog.factions.length} Factions · {TOTAL_PLAYABLE_JOBS} Careers ({ERA_JOB_COUNTS[selectedEra.id] ?? 0} in Era) · {TOTAL_PLAYABLE_EVENTS} Events ({ERA_EVENT_COUNTS[selectedEra.id] ?? 0} in Era) · 5 Era Crises
+            {catalog.eras.length} Eras · {catalog.factions.length} Factions · {TOTAL_PLAYABLE_JOBS} Careers ({ERA_JOB_COUNTS[selectedEra.id] ?? 0} in Era) · {TOTAL_PLAYABLE_EVENTS} Events ({ERA_EVENT_COUNTS[selectedEra.id] ?? 0} in Era) · 6 Era Crises
           </span>
         </div>
       </main>

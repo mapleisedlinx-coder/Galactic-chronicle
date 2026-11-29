@@ -1,5 +1,311 @@
 [
   {
+    "id": "dawn_of_jedi",
+    "name": "Dawn of the Jedi",
+    "shortName": "Dawn of Jedi",
+    "startYear": -25000,
+    "endYear": -24900,
+    "nextEraId": null,
+    "currencyName": "Corellian Gold",
+    "bannerImage": "./src/assets/images/era_dawn_jedi_1795973912753.jpg",
+    "summary": "Twenty-five millennia before Yavin, ancient Je'daii pilgrims study the twin moons of Tython while Corellian trailblazers reverse-engineer Rakatan hyperdrives to found the First Galactic Republic.",
+    "defaultFactionId": "jedi_order",
+    "activeFactions": [
+      "jedi_order",
+      "galactic_republic",
+      "mandalorians",
+      "hutt_cartel",
+      "bounty_hunters_guild",
+      "independent_civilian"
+    ],
+    "factionTransitions": {},
+    "costOfLivingBase": 950,
+    "speciesPool": [
+      {
+        "id": "human",
+        "name": "Human",
+        "lifespanMin": 72,
+        "lifespanMax": 92,
+        "forceAffinityBonus": 0.16,
+        "statModifiers": {
+          "charisma": 4,
+          "intellect": 3
+        },
+        "homeworlds": [
+          "Tython",
+          "Coruscant",
+          "Corellia",
+          "Alderaan"
+        ]
+      },
+      {
+        "id": "twilek",
+        "name": "Twi'lek",
+        "lifespanMin": 70,
+        "lifespanMax": 88,
+        "forceAffinityBonus": 0.16,
+        "statModifiers": {
+          "charisma": 7,
+          "intellect": 2
+        },
+        "homeworlds": [
+          "Ryloth",
+          "Tython",
+          "Kaleth"
+        ]
+      },
+      {
+        "id": "sith_pureblood",
+        "name": "Sith Pureblood",
+        "lifespanMin": 76,
+        "lifespanMax": 96,
+        "forceAffinityBonus": 0.3,
+        "statModifiers": {
+          "combat": 6,
+          "charisma": -2
+        },
+        "homeworlds": [
+          "Korriban",
+          "Tython",
+          "Ziost"
+        ]
+      },
+      {
+        "id": "zabrak",
+        "name": "Zabrak",
+        "lifespanMin": 74,
+        "lifespanMax": 90,
+        "forceAffinityBonus": 0.18,
+        "statModifiers": {
+          "combat": 8,
+          "health": 4,
+          "charisma": -2
+        },
+        "homeworlds": [
+          "Iridonia",
+          "Tython",
+          "Corellia"
+        ]
+      },
+      {
+        "id": "miraluka",
+        "name": "Miraluka",
+        "lifespanMin": 74,
+        "lifespanMax": 92,
+        "forceAffinityBonus": 0.36,
+        "statModifiers": {
+          "intellect": 6,
+          "combat": 2
+        },
+        "homeworlds": [
+          "Alpheridies",
+          "Tython"
+        ]
+      },
+      {
+        "id": "kel_dor",
+        "name": "Kel Dor",
+        "lifespanMin": 74,
+        "lifespanMax": 92,
+        "forceAffinityBonus": 0.24,
+        "statModifiers": {
+          "intellect": 6,
+          "charisma": 2
+        },
+        "homeworlds": [
+          "Dorin",
+          "Tython",
+          "Coruscant"
+        ]
+      }
+    ],
+    "galacticMilestones": [
+      {
+        "year": -25000,
+        "title": "Founding of the Galactic Republic & Unification Wars",
+        "description": "Core worlds ratify the Galactic Constitution as pioneers unlock stable hyperspace lanes across the Deep Core.",
+        "moraleDelta": 5,
+        "factionRepShift": {
+          "galactic_republic": 8,
+          "jedi_order": 6
+        }
+      },
+      {
+        "year": -24980,
+        "title": "The Force Wars on Tython",
+        "description": "Philosophical rifts between Ashla light-bearers and Bogan dark-seekers erupt across Tython's Great Temples, birthing the formal Jedi Order.",
+        "moraleDelta": -8,
+        "factionRepShift": {
+          "jedi_order": 8
+        }
+      },
+      {
+        "year": -24940,
+        "title": "Perlemian Trade Route Charted",
+        "description": "Daring astrogators link Coruscant to Ossus, opening an age of galactic commerce and Jedi diplomacy.",
+        "moraleDelta": 6,
+        "factionRepShift": {
+          "independent_civilian": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "mandalorian_wars",
+    "name": "The Mandalorian Wars",
+    "shortName": "Mando Wars",
+    "startYear": -3976,
+    "endYear": -3960,
+    "nextEraId": null,
+    "currencyName": "Republic Dataries",
+    "bannerImage": "./src/assets/images/era_mandalorian_wars_1795973913514.jpg",
+    "summary": "Mandalore the Ultimate launches a ruthless Neo-Crusader blitz across the Outer Rim. As Republic fleets reel and the Jedi Council urges caution, Revan and Malak rally Jedi Crusaders to fight back.",
+    "defaultFactionId": "galactic_republic",
+    "activeFactions": [
+      "galactic_republic",
+      "jedi_order",
+      "mandalorians",
+      "hutt_cartel",
+      "bounty_hunters_guild",
+      "independent_civilian"
+    ],
+    "factionTransitions": {},
+    "costOfLivingBase": 1120,
+    "speciesPool": [
+      {
+        "id": "human",
+        "name": "Human",
+        "lifespanMin": 72,
+        "lifespanMax": 92,
+        "forceAffinityBonus": 0.14,
+        "statModifiers": {
+          "charisma": 4,
+          "intellect": 2
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Taris",
+          "Dantooine",
+          "Corellia",
+          "Onderon"
+        ]
+      },
+      {
+        "id": "zabrak",
+        "name": "Zabrak",
+        "lifespanMin": 74,
+        "lifespanMax": 90,
+        "forceAffinityBonus": 0.18,
+        "statModifiers": {
+          "combat": 8,
+          "health": 4,
+          "charisma": -2
+        },
+        "homeworlds": [
+          "Iridonia",
+          "Dxun",
+          "Taris"
+        ]
+      },
+      {
+        "id": "twilek",
+        "name": "Twi'lek",
+        "lifespanMin": 70,
+        "lifespanMax": 88,
+        "forceAffinityBonus": 0.14,
+        "statModifiers": {
+          "charisma": 7,
+          "intellect": 2
+        },
+        "homeworlds": [
+          "Ryloth",
+          "Taris",
+          "Nar Shaddaa"
+        ]
+      },
+      {
+        "id": "mirialan",
+        "name": "Mirialan",
+        "lifespanMin": 76,
+        "lifespanMax": 94,
+        "forceAffinityBonus": 0.22,
+        "statModifiers": {
+          "intellect": 6,
+          "combat": 3
+        },
+        "homeworlds": [
+          "Mirial",
+          "Dantooine",
+          "Coruscant"
+        ]
+      },
+      {
+        "id": "miraluka",
+        "name": "Miraluka",
+        "lifespanMin": 74,
+        "lifespanMax": 92,
+        "forceAffinityBonus": 0.34,
+        "statModifiers": {
+          "intellect": 6,
+          "combat": 2
+        },
+        "homeworlds": [
+          "Alpheridies",
+          "Dantooine"
+        ]
+      },
+      {
+        "id": "rodian",
+        "name": "Rodian",
+        "lifespanMin": 65,
+        "lifespanMax": 82,
+        "forceAffinityBonus": 0.08,
+        "statModifiers": {
+          "combat": 6,
+          "intellect": 2,
+          "charisma": -2
+        },
+        "homeworlds": [
+          "Rodia",
+          "Nar Shaddaa",
+          "Taris"
+        ]
+      }
+    ],
+    "galacticMilestones": [
+      {
+        "year": -3976,
+        "title": "Mandalorian Neo-Crusader Invasion",
+        "description": "Mandalore the Ultimate's armadas smash through Outer Rim border worlds in a lightning campaign.",
+        "moraleDelta": -6,
+        "factionRepShift": {
+          "mandalorians": 8,
+          "galactic_republic": -5
+        }
+      },
+      {
+        "year": -3964,
+        "title": "Siege of Taris & Jedi Revanchist Schism",
+        "description": "Shocked by the devastation of Cathar and Taris, Revan dons a fallen Mandalorian mask and leads defiant Jedi Knights to war.",
+        "moraleDelta": -4,
+        "factionRepShift": {
+          "jedi_order": 6,
+          "galactic_republic": 8
+        }
+      },
+      {
+        "year": -3960,
+        "title": "Cataclysm at Malachor V",
+        "description": "The Mass Shadow Generator shatters both Mandalorian and Republic armadas over Malachor V, ending the war at a terrible spiritual cost.",
+        "moraleDelta": -10,
+        "factionRepShift": {
+          "mandalorians": -18,
+          "galactic_republic": 10
+        }
+      }
+    ]
+  },
+  {
     "id": "old_republic",
     "name": "The Old Republic",
     "shortName": "Old Republic",
@@ -28,8 +334,17 @@
         "lifespanMin": 72,
         "lifespanMax": 92,
         "forceAffinityBonus": 0.14,
-        "statModifiers": { "charisma": 4, "intellect": 2 },
-        "homeworlds": ["Coruscant", "Corellia", "Dromund Kaas", "Alderaan", "Tython"]
+        "statModifiers": {
+          "charisma": 4,
+          "intellect": 2
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Corellia",
+          "Dromund Kaas",
+          "Alderaan",
+          "Tython"
+        ]
       },
       {
         "id": "sith_pureblood",
@@ -37,8 +352,15 @@
         "lifespanMin": 76,
         "lifespanMax": 96,
         "forceAffinityBonus": 0.32,
-        "statModifiers": { "combat": 6, "charisma": -2 },
-        "homeworlds": ["Korriban", "Dromund Kaas", "Ziost"]
+        "statModifiers": {
+          "combat": 6,
+          "charisma": -2
+        },
+        "homeworlds": [
+          "Korriban",
+          "Dromund Kaas",
+          "Ziost"
+        ]
       },
       {
         "id": "chiss",
@@ -46,8 +368,16 @@
         "lifespanMin": 76,
         "lifespanMax": 94,
         "forceAffinityBonus": 0.08,
-        "statModifiers": { "intellect": 8, "combat": 4, "charisma": -3 },
-        "homeworlds": ["Csilla", "Dromund Kaas", "Nar Shaddaa"]
+        "statModifiers": {
+          "intellect": 8,
+          "combat": 4,
+          "charisma": -3
+        },
+        "homeworlds": [
+          "Csilla",
+          "Dromund Kaas",
+          "Nar Shaddaa"
+        ]
       },
       {
         "id": "twilek",
@@ -55,8 +385,15 @@
         "lifespanMin": 70,
         "lifespanMax": 88,
         "forceAffinityBonus": 0.14,
-        "statModifiers": { "charisma": 7, "intellect": 2 },
-        "homeworlds": ["Ryloth", "Tython", "Nar Shaddaa"]
+        "statModifiers": {
+          "charisma": 7,
+          "intellect": 2
+        },
+        "homeworlds": [
+          "Ryloth",
+          "Tython",
+          "Nar Shaddaa"
+        ]
       },
       {
         "id": "zabrak",
@@ -64,8 +401,16 @@
         "lifespanMin": 74,
         "lifespanMax": 90,
         "forceAffinityBonus": 0.18,
-        "statModifiers": { "combat": 8, "health": 4, "charisma": -2 },
-        "homeworlds": ["Iridonia", "Dathomir", "Coruscant"]
+        "statModifiers": {
+          "combat": 8,
+          "health": 4,
+          "charisma": -2
+        },
+        "homeworlds": [
+          "Iridonia",
+          "Dathomir",
+          "Coruscant"
+        ]
       },
       {
         "id": "miraluka",
@@ -73,8 +418,15 @@
         "lifespanMin": 74,
         "lifespanMax": 92,
         "forceAffinityBonus": 0.35,
-        "statModifiers": { "intellect": 6, "combat": 2 },
-        "homeworlds": ["Alpheridies", "Tython", "Coruscant"]
+        "statModifiers": {
+          "intellect": 6,
+          "combat": 2
+        },
+        "homeworlds": [
+          "Alpheridies",
+          "Tython",
+          "Coruscant"
+        ]
       }
     ],
     "galacticMilestones": [
@@ -83,21 +435,29 @@
         "title": "Return of the Sith Empire",
         "description": "An immense Sith armada strikes Korriban and the Tingel Arm without warning, igniting the Great Galactic War.",
         "moraleDelta": -5,
-        "factionRepShift": { "sith_empire": 6 }
+        "factionRepShift": {
+          "sith_empire": 6
+        }
       },
       {
         "year": -3661,
         "title": "Mandalorian Blockade of the Hydian Way",
         "description": "Allied with Sith intelligence, Mandalorian neo-crusaders choke Republic supply lanes until smugglers break the line.",
         "moraleDelta": -4,
-        "factionRepShift": { "mandalorians": 8, "galactic_republic": -5 }
+        "factionRepShift": {
+          "mandalorians": 8,
+          "galactic_republic": -5
+        }
       },
       {
         "year": -3653,
         "title": "Sack of Coruscant & Treaty of Coruscant",
         "description": "Sith raiders burn the Jedi Temple during peace talks on Alderaan, forcing a bitter armistice that partitions the galaxy.",
         "moraleDelta": -10,
-        "factionRepShift": { "jedi_order": -10, "sith_empire": 10 }
+        "factionRepShift": {
+          "jedi_order": -10,
+          "sith_empire": 10
+        }
       },
       {
         "year": -3642,
@@ -136,8 +496,17 @@
         "lifespanMin": 74,
         "lifespanMax": 94,
         "forceAffinityBonus": 0.14,
-        "statModifiers": { "charisma": 4, "intellect": 3 },
-        "homeworlds": ["Coruscant", "Corellia", "Naboo", "Hetzel", "Valo"]
+        "statModifiers": {
+          "charisma": 4,
+          "intellect": 3
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Corellia",
+          "Naboo",
+          "Hetzel",
+          "Valo"
+        ]
       },
       {
         "id": "mirialan",
@@ -145,8 +514,15 @@
         "lifespanMin": 78,
         "lifespanMax": 96,
         "forceAffinityBonus": 0.24,
-        "statModifiers": { "intellect": 6, "combat": 3 },
-        "homeworlds": ["Mirial", "Coruscant", "Starlight Sector"]
+        "statModifiers": {
+          "intellect": 6,
+          "combat": 3
+        },
+        "homeworlds": [
+          "Mirial",
+          "Coruscant",
+          "Starlight Sector"
+        ]
       },
       {
         "id": "wookiee",
@@ -154,8 +530,16 @@
         "lifespanMin": 90,
         "lifespanMax": 120,
         "forceAffinityBonus": 0.12,
-        "statModifiers": { "combat": 9, "health": 8, "charisma": -3 },
-        "homeworlds": ["Kashyyyk", "Batuu", "Coruscant"]
+        "statModifiers": {
+          "combat": 9,
+          "health": 8,
+          "charisma": -3
+        },
+        "homeworlds": [
+          "Kashyyyk",
+          "Batuu",
+          "Coruscant"
+        ]
       },
       {
         "id": "twilek",
@@ -163,8 +547,15 @@
         "lifespanMin": 72,
         "lifespanMax": 90,
         "forceAffinityBonus": 0.15,
-        "statModifiers": { "charisma": 7, "intellect": 2 },
-        "homeworlds": ["Ryloth", "Valo", "Coruscant"]
+        "statModifiers": {
+          "charisma": 7,
+          "intellect": 2
+        },
+        "homeworlds": [
+          "Ryloth",
+          "Valo",
+          "Coruscant"
+        ]
       },
       {
         "id": "togruta",
@@ -172,8 +563,15 @@
         "lifespanMin": 76,
         "lifespanMax": 94,
         "forceAffinityBonus": 0.22,
-        "statModifiers": { "combat": 5, "charisma": 3 },
-        "homeworlds": ["Shili", "Coruscant", "Eiram"]
+        "statModifiers": {
+          "combat": 5,
+          "charisma": 3
+        },
+        "homeworlds": [
+          "Shili",
+          "Coruscant",
+          "Eiram"
+        ]
       }
     ],
     "galacticMilestones": [
@@ -182,7 +580,10 @@
         "title": "The Great Hyperspace Disaster & Starlight Beacon",
         "description": "Hyperdrive debris rains across the Hetzal system just as Chancellor Lina Soh dedicates Starlight Beacon to unite the frontier.",
         "moraleDelta": -4,
-        "factionRepShift": { "jedi_order": 6, "galactic_republic": 5 }
+        "factionRepShift": {
+          "jedi_order": 6,
+          "galactic_republic": 5
+        }
       },
       {
         "year": -231,
@@ -195,7 +596,10 @@
         "title": "Fall of Starlight Beacon",
         "description": "Sabotage brings Starlight Beacon crashing into the oceans of Eiram as the Nihil erect the Stormwall Occlusion Zone.",
         "moraleDelta": -10,
-        "factionRepShift": { "galactic_republic": -8, "hutt_cartel": 8 }
+        "factionRepShift": {
+          "galactic_republic": -8,
+          "hutt_cartel": 8
+        }
       },
       {
         "year": -132,
@@ -240,8 +644,17 @@
         "lifespanMin": 72,
         "lifespanMax": 92,
         "forceAffinityBonus": 0.14,
-        "statModifiers": { "charisma": 4, "intellect": 2 },
-        "homeworlds": ["Coruscant", "Corellia", "Naboo", "Alderaan", "Kuat"]
+        "statModifiers": {
+          "charisma": 4,
+          "intellect": 2
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Corellia",
+          "Naboo",
+          "Alderaan",
+          "Kuat"
+        ]
       },
       {
         "id": "twilek",
@@ -249,8 +662,15 @@
         "lifespanMin": 70,
         "lifespanMax": 88,
         "forceAffinityBonus": 0.15,
-        "statModifiers": { "charisma": 8, "combat": -2 },
-        "homeworlds": ["Ryloth", "Nar Shaddaa", "Coruscant"]
+        "statModifiers": {
+          "charisma": 8,
+          "combat": -2
+        },
+        "homeworlds": [
+          "Ryloth",
+          "Nar Shaddaa",
+          "Coruscant"
+        ]
       },
       {
         "id": "togruta",
@@ -258,8 +678,15 @@
         "lifespanMin": 75,
         "lifespanMax": 94,
         "forceAffinityBonus": 0.24,
-        "statModifiers": { "combat": 5, "charisma": 3 },
-        "homeworlds": ["Shili", "Coruscant", "Kiros"]
+        "statModifiers": {
+          "combat": 5,
+          "charisma": 3
+        },
+        "homeworlds": [
+          "Shili",
+          "Coruscant",
+          "Kiros"
+        ]
       },
       {
         "id": "zabrak",
@@ -267,8 +694,16 @@
         "lifespanMin": 74,
         "lifespanMax": 90,
         "forceAffinityBonus": 0.18,
-        "statModifiers": { "combat": 8, "health": 5, "charisma": -3 },
-        "homeworlds": ["Iridonia", "Dathomir", "Corellia"]
+        "statModifiers": {
+          "combat": 8,
+          "health": 5,
+          "charisma": -3
+        },
+        "homeworlds": [
+          "Iridonia",
+          "Dathomir",
+          "Corellia"
+        ]
       },
       {
         "id": "mirialan",
@@ -276,8 +711,15 @@
         "lifespanMin": 76,
         "lifespanMax": 95,
         "forceAffinityBonus": 0.22,
-        "statModifiers": { "intellect": 6, "combat": 3 },
-        "homeworlds": ["Mirial", "Coruscant", "Lothal"]
+        "statModifiers": {
+          "intellect": 6,
+          "combat": 3
+        },
+        "homeworlds": [
+          "Mirial",
+          "Coruscant",
+          "Lothal"
+        ]
       },
       {
         "id": "rodian",
@@ -285,8 +727,16 @@
         "lifespanMin": 65,
         "lifespanMax": 82,
         "forceAffinityBonus": 0.08,
-        "statModifiers": { "combat": 6, "intellect": 2, "charisma": -2 },
-        "homeworlds": ["Rodia", "Tatooine", "Nar Shaddaa"]
+        "statModifiers": {
+          "combat": 6,
+          "intellect": 2,
+          "charisma": -2
+        },
+        "homeworlds": [
+          "Rodia",
+          "Tatooine",
+          "Nar Shaddaa"
+        ]
       }
     ],
     "galacticMilestones": [
@@ -306,14 +756,20 @@
         "year": -20,
         "title": "Shadow Collective & Siege of Mandalore Prelude",
         "description": "Crimson Dawn, Pyke smugglers, and rogue Mandalorian factions carve up Outer Rim trade routes.",
-        "factionRepShift": { "crimson_dawn": 5, "pyke_syndicate": 5 }
+        "factionRepShift": {
+          "crimson_dawn": 5,
+          "pyke_syndicate": 5
+        }
       },
       {
         "year": -19,
         "title": "Order 66 & Declaration of a New Order",
         "description": "Clone legions turn on their Jedi Generals overnight. Supreme Chancellor Palpatine dissolves the Republic into the Galactic Empire, shattering the Jedi Order and shutting down the Separatist droid army.",
         "moraleDelta": -10,
-        "factionRepShift": { "jedi_order": -40, "galactic_empire": 10 }
+        "factionRepShift": {
+          "jedi_order": -40,
+          "galactic_empire": 10
+        }
       }
     ]
   },
@@ -347,8 +803,17 @@
         "lifespanMin": 72,
         "lifespanMax": 92,
         "forceAffinityBonus": 0.1,
-        "statModifiers": { "charisma": 4, "intellect": 3 },
-        "homeworlds": ["Coruscant", "Corellia", "Lothal", "Ferrix", "Tatooine"]
+        "statModifiers": {
+          "charisma": 4,
+          "intellect": 3
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Corellia",
+          "Lothal",
+          "Ferrix",
+          "Tatooine"
+        ]
       },
       {
         "id": "twilek",
@@ -356,8 +821,15 @@
         "lifespanMin": 70,
         "lifespanMax": 88,
         "forceAffinityBonus": 0.12,
-        "statModifiers": { "charisma": 7, "intellect": 2 },
-        "homeworlds": ["Ryloth", "Lothal", "Nar Shaddaa"]
+        "statModifiers": {
+          "charisma": 7,
+          "intellect": 2
+        },
+        "homeworlds": [
+          "Ryloth",
+          "Lothal",
+          "Nar Shaddaa"
+        ]
       },
       {
         "id": "lasat",
@@ -365,8 +837,16 @@
         "lifespanMin": 74,
         "lifespanMax": 90,
         "forceAffinityBonus": 0.1,
-        "statModifiers": { "combat": 8, "health": 6, "charisma": -2 },
-        "homeworlds": ["Lasan", "Lothal", "Outer Rim"]
+        "statModifiers": {
+          "combat": 8,
+          "health": 6,
+          "charisma": -2
+        },
+        "homeworlds": [
+          "Lasan",
+          "Lothal",
+          "Outer Rim"
+        ]
       },
       {
         "id": "chiss",
@@ -374,8 +854,16 @@
         "lifespanMin": 76,
         "lifespanMax": 94,
         "forceAffinityBonus": 0.08,
-        "statModifiers": { "intellect": 9, "combat": 4, "charisma": -4 },
-        "homeworlds": ["Csilla", "Imperial Center", "Lothal"]
+        "statModifiers": {
+          "intellect": 9,
+          "combat": 4,
+          "charisma": -4
+        },
+        "homeworlds": [
+          "Csilla",
+          "Imperial Center",
+          "Lothal"
+        ]
       },
       {
         "id": "rodian",
@@ -383,8 +871,15 @@
         "lifespanMin": 65,
         "lifespanMax": 82,
         "forceAffinityBonus": 0.06,
-        "statModifiers": { "combat": 7, "charisma": -2 },
-        "homeworlds": ["Rodia", "Nar Shaddaa", "Tatooine"]
+        "statModifiers": {
+          "combat": 7,
+          "charisma": -2
+        },
+        "homeworlds": [
+          "Rodia",
+          "Nar Shaddaa",
+          "Tatooine"
+        ]
       }
     ],
     "galacticMilestones": [
@@ -393,34 +888,47 @@
         "title": "Imperial Chain Code Mandate",
         "description": "The Empire replaces Republic credits and forces planetary citizens to register biometric chain codes at spaceports.",
         "moraleDelta": -4,
-        "factionRepShift": { "galactic_empire": 5 }
+        "factionRepShift": {
+          "galactic_empire": 5
+        }
       },
       {
         "year": -10,
         "title": "Crimson Dawn Syndicate Ascension",
         "description": "Underworld syndicates divide the coaxium and spice corridors of the Outer Rim under uneasy Imperial bribes.",
-        "factionRepShift": { "crimson_dawn": 8, "pyke_syndicate": 6 }
+        "factionRepShift": {
+          "crimson_dawn": 8,
+          "pyke_syndicate": 6
+        }
       },
       {
         "year": -5,
         "title": "Aldhani Heist & PORD Crackdown",
         "description": "An audacious raid on an Imperial sector payroll vault sparks harsh security decrees and quiet insurgent cells across the Rim.",
         "moraleDelta": -3,
-        "factionRepShift": { "rebel_alliance": 8 }
+        "factionRepShift": {
+          "rebel_alliance": 8
+        }
       },
       {
         "year": -2,
         "title": "Declaration of the Rebel Alliance",
         "description": "Senator Mon Mothma escapes Coruscant after the Ghorman Massacre and unites disparate cells over Dantooine.",
         "moraleDelta": 4,
-        "factionRepShift": { "rebel_alliance": 10, "galactic_empire": -6 }
+        "factionRepShift": {
+          "rebel_alliance": 10,
+          "galactic_empire": -6
+        }
       },
       {
         "year": 0,
         "title": "Destruction of Alderaan & Battle of Yavin",
         "description": "The Empire annihilates Alderaan with the Death Star before Rebel starfighters destroy the battle station over Yavin IV, igniting full-scale Galactic Civil War.",
         "moraleDelta": 3,
-        "factionRepShift": { "rebel_alliance": 12, "galactic_empire": -8 }
+        "factionRepShift": {
+          "rebel_alliance": 12,
+          "galactic_empire": -8
+        }
       }
     ]
   },
@@ -458,8 +966,17 @@
         "lifespanMin": 72,
         "lifespanMax": 92,
         "forceAffinityBonus": 0.1,
-        "statModifiers": { "charisma": 4, "intellect": 3 },
-        "homeworlds": ["Coruscant", "Corellia", "Tatooine", "Lothal", "Chandrila"]
+        "statModifiers": {
+          "charisma": 4,
+          "intellect": 3
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Corellia",
+          "Tatooine",
+          "Lothal",
+          "Chandrila"
+        ]
       },
       {
         "id": "mon_calamari",
@@ -467,8 +984,15 @@
         "lifespanMin": 78,
         "lifespanMax": 96,
         "forceAffinityBonus": 0.1,
-        "statModifiers": { "intellect": 8, "charisma": 3 },
-        "homeworlds": ["Mon Cala", "Dac", "Chandrila"]
+        "statModifiers": {
+          "intellect": 8,
+          "charisma": 3
+        },
+        "homeworlds": [
+          "Mon Cala",
+          "Dac",
+          "Chandrila"
+        ]
       },
       {
         "id": "bothan",
@@ -476,8 +1000,16 @@
         "lifespanMin": 68,
         "lifespanMax": 85,
         "forceAffinityBonus": 0.08,
-        "statModifiers": { "intellect": 6, "charisma": 6, "combat": -3 },
-        "homeworlds": ["Bothawui", "Kothlis", "Coruscant"]
+        "statModifiers": {
+          "intellect": 6,
+          "charisma": 6,
+          "combat": -3
+        },
+        "homeworlds": [
+          "Bothawui",
+          "Kothlis",
+          "Coruscant"
+        ]
       },
       {
         "id": "twilek",
@@ -485,8 +1017,15 @@
         "lifespanMin": 70,
         "lifespanMax": 88,
         "forceAffinityBonus": 0.12,
-        "statModifiers": { "charisma": 7, "intellect": 2 },
-        "homeworlds": ["Ryloth", "Tatooine", "Lothal"]
+        "statModifiers": {
+          "charisma": 7,
+          "intellect": 2
+        },
+        "homeworlds": [
+          "Ryloth",
+          "Tatooine",
+          "Lothal"
+        ]
       },
       {
         "id": "rodian",
@@ -494,8 +1033,15 @@
         "lifespanMin": 65,
         "lifespanMax": 82,
         "forceAffinityBonus": 0.06,
-        "statModifiers": { "combat": 7, "charisma": -2 },
-        "homeworlds": ["Rodia", "Nar Shaddaa", "Tatooine"]
+        "statModifiers": {
+          "combat": 7,
+          "charisma": -2
+        },
+        "homeworlds": [
+          "Rodia",
+          "Nar Shaddaa",
+          "Tatooine"
+        ]
       }
     ],
     "galacticMilestones": [
@@ -504,7 +1050,9 @@
         "title": "Battle of Yavin",
         "description": "Rebel starfighters shatter the Death Star above Yavin IV. Across the galaxy, citizens whisper that the Empire can bleed.",
         "moraleDelta": 4,
-        "factionRepShift": { "rebel_alliance": 6 }
+        "factionRepShift": {
+          "rebel_alliance": 6
+        }
       },
       {
         "year": 3,
@@ -517,7 +1065,10 @@
         "title": "Battle of Endor & Fall of the Emperor",
         "description": "The second Death Star explodes over the forest moon of Endor and Emperor Palpatine falls. Imperial governors fracture into rival remnants as the Alliance prepares to found the New Republic.",
         "moraleDelta": 10,
-        "factionRepShift": { "rebel_alliance": 15, "galactic_empire": -18 }
+        "factionRepShift": {
+          "rebel_alliance": 15,
+          "galactic_empire": -18
+        }
       }
     ]
   },
@@ -555,8 +1106,17 @@
         "lifespanMin": 74,
         "lifespanMax": 94,
         "forceAffinityBonus": 0.12,
-        "statModifiers": { "charisma": 4, "intellect": 3 },
-        "homeworlds": ["Chandrila", "Hosnian Prime", "Corellia", "Nevarro", "Naboo"]
+        "statModifiers": {
+          "charisma": 4,
+          "intellect": 3
+        },
+        "homeworlds": [
+          "Chandrila",
+          "Hosnian Prime",
+          "Corellia",
+          "Nevarro",
+          "Naboo"
+        ]
       },
       {
         "id": "mon_calamari",
@@ -564,8 +1124,15 @@
         "lifespanMin": 78,
         "lifespanMax": 96,
         "forceAffinityBonus": 0.1,
-        "statModifiers": { "intellect": 8, "charisma": 3 },
-        "homeworlds": ["Mon Cala", "Chandrila", "Hosnian Prime"]
+        "statModifiers": {
+          "intellect": 8,
+          "charisma": 3
+        },
+        "homeworlds": [
+          "Mon Cala",
+          "Chandrila",
+          "Hosnian Prime"
+        ]
       },
       {
         "id": "twilek",
@@ -573,8 +1140,15 @@
         "lifespanMin": 70,
         "lifespanMax": 88,
         "forceAffinityBonus": 0.14,
-        "statModifiers": { "charisma": 7, "intellect": 2 },
-        "homeworlds": ["Ryloth", "Nevarro", "Tatooine"]
+        "statModifiers": {
+          "charisma": 7,
+          "intellect": 2
+        },
+        "homeworlds": [
+          "Ryloth",
+          "Nevarro",
+          "Tatooine"
+        ]
       },
       {
         "id": "zabrak",
@@ -582,8 +1156,16 @@
         "lifespanMin": 74,
         "lifespanMax": 90,
         "forceAffinityBonus": 0.16,
-        "statModifiers": { "combat": 8, "health": 4, "charisma": -2 },
-        "homeworlds": ["Iridonia", "Nevarro", "Corellia"]
+        "statModifiers": {
+          "combat": 8,
+          "health": 4,
+          "charisma": -2
+        },
+        "homeworlds": [
+          "Iridonia",
+          "Nevarro",
+          "Corellia"
+        ]
       },
       {
         "id": "mirialan",
@@ -591,8 +1173,15 @@
         "lifespanMin": 76,
         "lifespanMax": 95,
         "forceAffinityBonus": 0.2,
-        "statModifiers": { "intellect": 6, "combat": 3 },
-        "homeworlds": ["Mirial", "Chandrila", "Hosnian Prime"]
+        "statModifiers": {
+          "intellect": 6,
+          "combat": 3
+        },
+        "homeworlds": [
+          "Mirial",
+          "Chandrila",
+          "Hosnian Prime"
+        ]
       }
     ],
     "galacticMilestones": [
@@ -601,27 +1190,37 @@
         "title": "Battle of Jakku & Galactic Concordance",
         "description": "The final Imperial remnant fleet shatters over Jakku. Chandrila welcomes a restored Galactic Senate and sweeping disarmament.",
         "moraleDelta": 8,
-        "factionRepShift": { "new_republic": 10 }
+        "factionRepShift": {
+          "new_republic": 10
+        }
       },
       {
         "year": 9,
         "title": "Outer Rim Guild Reckoning & Mandalore Revival",
         "description": "Bounty Hunters' Guild charters clash with Imperial holdouts across Nevarro while scattered Mandalorian covens whisper of retaking Mandalore.",
-        "factionRepShift": { "mandalorians": 8, "bounty_hunters_guild": 5 }
+        "factionRepShift": {
+          "mandalorians": 8,
+          "bounty_hunters_guild": 5
+        }
       },
       {
         "year": 21,
         "title": "Centrist-Populist Senate Deadlock",
         "description": "Political polarization paralyzes the New Republic Senate even as intelligence scouts report mysterious shipyards beyond the Western Reaches.",
         "moraleDelta": -4,
-        "factionRepShift": { "first_order": 6 }
+        "factionRepShift": {
+          "first_order": 6
+        }
       },
       {
         "year": 28,
         "title": "Fall of the New Jedi Temple & Cold War Dawn",
         "description": "Tragedy strikes Luke Skywalker's academy and Senator Leia Organa forms the private Resistance as the First Order emerges openly from the Unknown Regions.",
         "moraleDelta": -8,
-        "factionRepShift": { "jedi_order": -20, "first_order": 10 }
+        "factionRepShift": {
+          "jedi_order": -20,
+          "first_order": 10
+        }
       }
     ]
   },
@@ -630,8 +1229,8 @@
     "name": "Rise of the First Order",
     "shortName": "First Order",
     "startYear": 34,
-    "endYear": 35,
-    "nextEraId": null,
+    "endYear": 36,
+    "nextEraId": "new_jedi_order",
     "currencyName": "Galactic Credits",
     "bannerImage": "./src/assets/images/era_first_order_1795899569779.jpg",
     "summary": "Starkiller Base obliterates the New Republic capital in a single blinding flash. Across a terrified galaxy, the First Order enforces total war against General Leia Organa's outnumbered Resistance.",
@@ -645,7 +1244,10 @@
       "bounty_hunters_guild",
       "independent_civilian"
     ],
-    "factionTransitions": {},
+    "factionTransitions": {
+      "first_order": "independent_civilian",
+      "resistance": "new_republic"
+    },
     "costOfLivingBase": 1500,
     "speciesPool": [
       {
@@ -654,8 +1256,17 @@
         "lifespanMin": 72,
         "lifespanMax": 92,
         "forceAffinityBonus": 0.14,
-        "statModifiers": { "charisma": 4, "intellect": 3 },
-        "homeworlds": ["Jakku", "Corellia", "Canto Bight", "Takodana", "D'Qar"]
+        "statModifiers": {
+          "charisma": 4,
+          "intellect": 3
+        },
+        "homeworlds": [
+          "Jakku",
+          "Corellia",
+          "Canto Bight",
+          "Takodana",
+          "D'Qar"
+        ]
       },
       {
         "id": "mon_calamari",
@@ -663,8 +1274,15 @@
         "lifespanMin": 78,
         "lifespanMax": 96,
         "forceAffinityBonus": 0.1,
-        "statModifiers": { "intellect": 8, "charisma": 3 },
-        "homeworlds": ["Mon Cala", "D'Qar", "Ajan Kloss"]
+        "statModifiers": {
+          "intellect": 8,
+          "charisma": 3
+        },
+        "homeworlds": [
+          "Mon Cala",
+          "D'Qar",
+          "Ajan Kloss"
+        ]
       },
       {
         "id": "mirialan",
@@ -672,8 +1290,15 @@
         "lifespanMin": 76,
         "lifespanMax": 95,
         "forceAffinityBonus": 0.2,
-        "statModifiers": { "intellect": 6, "combat": 3 },
-        "homeworlds": ["Mirial", "Takodana", "Canto Bight"]
+        "statModifiers": {
+          "intellect": 6,
+          "combat": 3
+        },
+        "homeworlds": [
+          "Mirial",
+          "Takodana",
+          "Canto Bight"
+        ]
       },
       {
         "id": "twilek",
@@ -681,8 +1306,15 @@
         "lifespanMin": 70,
         "lifespanMax": 88,
         "forceAffinityBonus": 0.14,
-        "statModifiers": { "charisma": 7, "intellect": 2 },
-        "homeworlds": ["Ryloth", "Canto Bight", "Kijimi"]
+        "statModifiers": {
+          "charisma": 7,
+          "intellect": 2
+        },
+        "homeworlds": [
+          "Ryloth",
+          "Canto Bight",
+          "Kijimi"
+        ]
       },
       {
         "id": "rodian",
@@ -690,8 +1322,16 @@
         "lifespanMin": 65,
         "lifespanMax": 82,
         "forceAffinityBonus": 0.08,
-        "statModifiers": { "combat": 6, "intellect": 2, "charisma": -2 },
-        "homeworlds": ["Rodia", "Takodana", "Kijimi"]
+        "statModifiers": {
+          "combat": 6,
+          "intellect": 2,
+          "charisma": -2
+        },
+        "homeworlds": [
+          "Rodia",
+          "Takodana",
+          "Kijimi"
+        ]
       }
     ],
     "galacticMilestones": [
@@ -700,14 +1340,175 @@
         "title": "Hosnian Cataclysm — Starkiller Base Fires",
         "description": "Phantom energy beams cross hyperspace and incinerate the Hosnian System, decapitating the New Republic Senate and Defense Fleet in minutes.",
         "moraleDelta": -12,
-        "factionRepShift": { "new_republic": -25, "first_order": 10, "resistance": 10 }
+        "factionRepShift": {
+          "new_republic": -25,
+          "first_order": 10,
+          "resistance": 10
+        }
       },
       {
         "year": 35,
         "title": "Battle of Exegol & Citizens' Fleet",
         "description": "Thousands of civilian freighters, Resistance squadrons, and free-world cruisers answer the call over Exegol, breaking the Final Order and toppling First Order rule across the galaxy.",
         "moraleDelta": 14,
-        "factionRepShift": { "resistance": 18, "first_order": -30 }
+        "factionRepShift": {
+          "resistance": 18,
+          "first_order": -30
+        }
+      }
+    ]
+  },
+  {
+    "id": "new_jedi_order",
+    "name": "The New Jedi Order",
+    "shortName": "New Jedi Order",
+    "startYear": 36,
+    "endYear": 60,
+    "nextEraId": null,
+    "currencyName": "Free Worlds Credits",
+    "bannerImage": "./src/assets/images/era_new_jedi_order_1795973913975.jpg",
+    "summary": "After the Citizens' Fleet shatters the Final Order over Exegol, a free galaxy rebuilds. A renewed Jedi Order rises from ancient texts while Free Worlds Rangers, restored Mandalore, and frontier guilds chart the Unknown Regions.",
+    "defaultFactionId": "jedi_order",
+    "activeFactions": [
+      "jedi_order",
+      "new_republic",
+      "resistance",
+      "mandalorians",
+      "hutt_cartel",
+      "bounty_hunters_guild",
+      "independent_civilian"
+    ],
+    "factionTransitions": {},
+    "costOfLivingBase": 1280,
+    "speciesPool": [
+      {
+        "id": "human",
+        "name": "Human",
+        "lifespanMin": 74,
+        "lifespanMax": 94,
+        "forceAffinityBonus": 0.16,
+        "statModifiers": {
+          "charisma": 4,
+          "intellect": 3
+        },
+        "homeworlds": [
+          "Chandrila",
+          "Corellia",
+          "Naboo",
+          "Takodana",
+          "Jakku"
+        ]
+      },
+      {
+        "id": "twilek",
+        "name": "Twi'lek",
+        "lifespanMin": 72,
+        "lifespanMax": 90,
+        "forceAffinityBonus": 0.16,
+        "statModifiers": {
+          "charisma": 7,
+          "intellect": 2
+        },
+        "homeworlds": [
+          "Ryloth",
+          "Canto Bight",
+          "Chandrila"
+        ]
+      },
+      {
+        "id": "mon_calamari",
+        "name": "Mon Calamari",
+        "lifespanMin": 78,
+        "lifespanMax": 96,
+        "forceAffinityBonus": 0.12,
+        "statModifiers": {
+          "intellect": 8,
+          "charisma": 3
+        },
+        "homeworlds": [
+          "Mon Cala",
+          "Chandrila",
+          "Corellia"
+        ]
+      },
+      {
+        "id": "mirialan",
+        "name": "Mirialan",
+        "lifespanMin": 76,
+        "lifespanMax": 95,
+        "forceAffinityBonus": 0.24,
+        "statModifiers": {
+          "intellect": 6,
+          "combat": 3
+        },
+        "homeworlds": [
+          "Mirial",
+          "Naboo",
+          "Takodana"
+        ]
+      },
+      {
+        "id": "togruta",
+        "name": "Togruta",
+        "lifespanMin": 76,
+        "lifespanMax": 94,
+        "forceAffinityBonus": 0.24,
+        "statModifiers": {
+          "combat": 5,
+          "charisma": 3
+        },
+        "homeworlds": [
+          "Shili",
+          "Chandrila",
+          "Naboo"
+        ]
+      },
+      {
+        "id": "nautolan",
+        "name": "Nautolan",
+        "lifespanMin": 72,
+        "lifespanMax": 90,
+        "forceAffinityBonus": 0.18,
+        "statModifiers": {
+          "combat": 5,
+          "health": 5
+        },
+        "homeworlds": [
+          "Glee Anselm",
+          "Mon Cala",
+          "Corellia"
+        ]
+      }
+    ],
+    "galacticMilestones": [
+      {
+        "year": 36,
+        "title": "Charter of the Free Worlds & Reborn Jedi Sanctum",
+        "description": "In the luminous aftermath of Exegol, free systems ratify a decentralized alliance while a new Jedi academy opens its doors.",
+        "moraleDelta": 10,
+        "factionRepShift": {
+          "jedi_order": 12,
+          "new_republic": 10
+        }
+      },
+      {
+        "year": 42,
+        "title": "Opening of the Unknown Regions Trade Corridor",
+        "description": "Chiss navigators and Free Worlds scouts establish peaceful hyperlanes beyond the Western Reaches.",
+        "moraleDelta": 6,
+        "factionRepShift": {
+          "independent_civilian": 10
+        }
+      },
+      {
+        "year": 50,
+        "title": "First New Jedi Conclave",
+        "description": "Fifty years after Yavin, knights and scholars from across the Rim gather to celebrate a generation of peace.",
+        "moraleDelta": 8,
+        "factionRepShift": {
+          "jedi_order": 12,
+          "new_republic": 8
+        }
       }
     ]
   }

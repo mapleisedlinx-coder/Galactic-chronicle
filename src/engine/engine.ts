@@ -457,6 +457,15 @@ export function formatGalacticYear(year: number): string {
   return `${year} ABY`;
 }
 
+export function clampStartYearForEra(era: EraData, requestedYear?: number): number {
+  const minYear = Math.min(era.startYear, era.endYear);
+  const maxYear = Math.max(era.startYear, era.endYear);
+  if (typeof requestedYear !== 'number' || !Number.isFinite(requestedYear)) {
+    return era.startYear;
+  }
+  return clamp(Math.round(requestedYear), minYear, maxYear);
+}
+
 export function getForceAlignmentTag(alignment: number): ForceAlignmentTag {
   if (alignment >= 20) return 'light';
   if (alignment <= -20) return 'dark';
@@ -1145,21 +1154,22 @@ export function createCharacter(
   const startCredits = isChild ? 0 : 1600 + Math.floor(rng() * 800);
   const starterAsset = catalog.life.assets.find((a) => a.price === 0);
   const charName = options.name.trim() || 'Kaelen Vey';
+  const startYear = clampStartYearForEra(era, options.startingYear);
 
   const initialChronicle: ChronicleEntry[] = [
     {
-      id: makeLogId('birth', era.startYear, startingAge, 1),
-      year: era.startYear,
+      id: makeLogId('birth', startYear, startingAge, 1),
+      year: startYear,
       age: startingAge,
       type: 'milestone',
       title: isChild ? `Born on ${homeworld}` : `Chronicle Opened — ${era.name}`,
       body: isChild
-        ? `${charName}, a newborn ${species.name}, enters the galaxy on ${homeworld} during ${era.name} under the banner of ${startingFaction.name}.${
+        ? `${charName}, a newborn ${species.name}, enters the galaxy on ${homeworld} during ${era.name} (${formatGalacticYear(startYear)}) under the banner of ${startingFaction.name}.${
             forceSensitive
               ? ' Even in infancy, a quiet resonance in the Force lingers around your crib.'
               : ''
           }`
-        : `${charName}, a ${species.name} from ${homeworld}, steps into galactic history aligned with ${startingFaction.name}.${
+        : `${charName}, a ${species.name} from ${homeworld}, steps into galactic history in ${formatGalacticYear(startYear)} aligned with ${startingFaction.name}.${
             forceSensitive
               ? ' An unmistakable resonance in the Force hums quietly beneath your instincts.'
               : ''
@@ -1169,11 +1179,13 @@ export function createCharacter(
 
   const triggeredMilestones: string[] = [];
   for (const ms of era.galacticMilestones) {
-    if (ms.year === era.startYear) {
+    if (ms.year < startYear) {
+      triggeredMilestones.push(`${era.id}:${ms.year}`);
+    } else if (ms.year === startYear) {
       triggeredMilestones.push(`${era.id}:${ms.year}`);
       initialChronicle.unshift({
-        id: makeLogId('ms', era.startYear, startingAge, 2),
-        year: era.startYear,
+        id: makeLogId('ms', startYear, startingAge, 2),
+        year: startYear,
         age: startingAge,
         type: 'milestone',
         title: ms.title,
@@ -1184,7 +1196,7 @@ export function createCharacter(
 
   // Mark transitions that already happened on or before the starting year as already passed
   const triggeredTransitions = catalog.transitions
-    .filter((t) => t.trigger_year <= era.startYear)
+    .filter((t) => t.trigger_year <= startYear)
     .map((t) => t.id);
 
   const initialAlignment =
@@ -1208,7 +1220,7 @@ export function createCharacter(
     homeworld,
     currentPlanetId,
     eraId: era.id,
-    currentYear: era.startYear,
+    currentYear: startYear,
     age: startingAge,
     lifespanMin: species.lifespanMin,
     lifespanMax: species.lifespanMax,
@@ -1651,6 +1663,8 @@ const NON_POLITICAL_FACTIONS = new Set([
 ]);
 
 const CORPORATE_BRIBE_PATRONS_BY_ERA: Record<string, string[]> = {
+  dawn_of_jedi: ['Deep Core Hyperspace Guild', 'Tythonian Forge Charter', 'Core Founders Syndicate'],
+  mandalorian_wars: ['Czerka Arms Division', 'Tarisian Merchant Cartel', 'Rendili StarDrive Consortium'],
   old_republic: ['Czerka Corporation', 'Exchange Core Lobby', 'Kuat Foundry Consortium'],
   high_republic: ['San Tekka Prospecting Guild', 'Byne Guild Freight Cartel', 'Core Worlds Banking Trust'],
   clone_wars: ['Trade Federation Directorate', 'InterGalactic Banking Clan', 'Techno Union Lobby'],
@@ -1658,6 +1672,7 @@ const CORPORATE_BRIBE_PATRONS_BY_ERA: Record<string, string[]> = {
   age_of_rebellion: ['Kuat Drive Yards', 'Corporate Sector Authority', 'BlasTech Industries'],
   new_republic: ['Corellian Engineering Lobby', 'SoroSuub Conglomerate', 'Canto Bight Arms Brokers'],
   rise_of_first_order: ['Canto Bight Munitions Syndicate', 'Sienar-Jaemus Fleet Systems', 'Sonn-Blas Corporation'],
+  new_jedi_order: ['Core Reconstruction Trust', 'Free Systems Trade League', 'Mon Cala Shipyards Guild'],
 };
 
 const AUTHORITARIAN_FACTIONS = new Set(['galactic_empire', 'sith_empire', 'first_order']);
@@ -3899,7 +3914,7 @@ export function ageUpYear(
 
   // Lore-accurate premature death & natural aging checks (skipped during fixed era crisis pause)
   if (alive && !matchedTransition) {
-    const wartimeEras = ['clone_wars', 'age_of_rebellion', 'rise_of_first_order'];
+    const wartimeEras = ['mandalorian_wars', 'clone_wars', 'age_of_rebellion', 'rise_of_first_order'];
     const isWartime = wartimeEras.includes(nextEraId);
     const prematureRisk =
       health < 30

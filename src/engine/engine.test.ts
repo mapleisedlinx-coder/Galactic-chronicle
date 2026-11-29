@@ -8,6 +8,7 @@ import {
   generateRandomCitizenName,
   type CharacterCreatorSetup,
 } from './characterRandomizer';
+import { deriveCharacterVisual } from './characterVisual';
 import {
   ADOPTION_COST,
   adoptFoundling,
@@ -24,6 +25,7 @@ import {
   checkGalacticActivityEligibility,
   checkJobEligibility,
   checkPromotionEligibility,
+  clampStartYearForEra,
   clearEraDataCaches,
   commitCrimeSidegig,
   continueAsChild,
@@ -95,14 +97,14 @@ function createLocalFileFetcher(recordCalls?: string[]) {
   };
 }
 
-test('all 7 per-era job & event files and transitions.json pass full cross-reference validation', async () => {
+test('all 10 per-era job & event files and transitions.json pass full cross-reference validation', async () => {
   clearEraDataCaches();
   const fetcher = createLocalFileFetcher();
   const globalJobIds = new Set<string>();
   const jobsByEra = new Map<string, Set<string>>();
   let totalJobs = 0;
 
-  assert.equal(BASE_CATALOG.eras.length, 7);
+  assert.equal(BASE_CATALOG.eras.length, 10);
   assert.equal(BASE_CATALOG.factions.length, 15);
   assert.equal(BASE_CATALOG.jobs.length, 0, 'BASE_CATALOG must not bundle giant jobs.json');
   assert.equal(BASE_CATALOG.events.length, 0, 'BASE_CATALOG must not bundle giant events.json');
@@ -127,7 +129,7 @@ test('all 7 per-era job & event files and transitions.json pass full cross-refer
       assert.ok(facJobs.length >= 2, `Era ${era.id} faction ${fac.id} must have >= 2 career tiers`);
     }
 
-    // Verify every single job across all 7 eras gets 3 tailored interactive minigames
+    // Verify every single job across all 10 eras gets 3 tailored interactive minigames
     for (const job of hydrated.jobs) {
       assert.ok(!globalJobIds.has(job.id), `Duplicate job ID "${job.id}" across era files`);
       globalJobIds.add(job.id);
@@ -137,12 +139,12 @@ test('all 7 per-era job & event files and transitions.json pass full cross-refer
   }
 
   assert.equal(totalJobs, TOTAL_PLAYABLE_JOBS);
-  assert.equal(totalJobs, 725);
+  assert.equal(totalJobs, 791);
 
-  // Verify transitions.json covers all 5 fixed trigger years and valid target job IDs
+  // Verify transitions.json covers all 6 fixed trigger years and valid target job IDs
   const cwHydrated = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
   const years = cwHydrated.transitions.map((t) => t.trigger_year).sort((a, b) => a - b);
-  assert.deepEqual(years, [-22, -19, 0, 4, 34]);
+  assert.deepEqual(years, [-22, -19, 0, 4, 34, 36]);
 
   for (const tr of cwHydrated.transitions) {
     const targetJobs = jobsByEra.get(tr.to_era);
@@ -169,7 +171,7 @@ test('hydrateCatalogForEra fetches ONLY the requested era jobs & events plus sha
   const cw = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
   assert.equal(cw.jobs.length, 117);
   assert.equal(cw.events.length, 30);
-  assert.equal(cw.transitions.length, 5);
+  assert.equal(cw.transitions.length, 6);
   assert.equal(cw.planets.length, 15);
   assert.equal(cw.starships.length, 15);
   assert.equal(cw.forcePowers.length, 18);
@@ -882,18 +884,22 @@ test('Expanded Independent careers and full-stack Political ladders work end-to-
   clearEraDataCaches();
   const fetcher = createLocalFileFetcher();
 
-  // 1) Verify every single era has >= 32 independent_civilian jobs and >= 18 political/gov jobs
+  // 1) Verify the 7 core expanded eras have >= 32 independent_civilian jobs and >= 18 political/gov jobs,
+  //    and the 3 new eras each have dedicated independent & political/diplomatic ladders
+  const newCuratedEras = new Set(['dawn_of_jedi', 'mandalorian_wars', 'new_jedi_order']);
   for (const era of BASE_CATALOG.eras) {
     const hydrated = await hydrateCatalogForEra(BASE_CATALOG, era.id, { fetcher });
     const indJobs = hydrated.jobs.filter((j) => j.faction === 'independent_civilian');
     const polJobs = hydrated.jobs.filter((j) => getJobArchetype(j) === 'politics_intel');
+    const minInd = newCuratedEras.has(era.id) ? 3 : 32;
+    const minPol = newCuratedEras.has(era.id) ? 1 : 18;
     assert.ok(
-      indJobs.length >= 32,
-      `Era ${era.id} should have >= 32 independent_civilian jobs, got ${indJobs.length}`
+      indJobs.length >= minInd,
+      `Era ${era.id} should have >= ${minInd} independent_civilian jobs, got ${indJobs.length}`
     );
     assert.ok(
-      polJobs.length >= 18,
-      `Era ${era.id} should have >= 18 politics_intel jobs, got ${polJobs.length}`
+      polJobs.length >= minPol,
+      `Era ${era.id} should have >= ${minPol} politics_intel jobs, got ${polJobs.length}`
     );
   }
 
@@ -1371,6 +1377,7 @@ test('Character Creator randomizer produces lore-valid era, species, active fact
 
   let prev: CharacterCreatorSetup = {
     eraId: BASE_CATALOG.eras[0].id,
+    startingYear: BASE_CATALOG.eras[0].startYear,
     name: 'Kaelen Vey',
     speciesId: BASE_CATALOG.eras[0].speciesPool[0].id,
     factionId: BASE_CATALOG.eras[0].defaultFactionId,
@@ -1798,12 +1805,133 @@ test('Special events & Galactic Era Transitions: children cannot start age-inapp
   assert.equal(pickedForMinor, null, 'Unemployed minor must not roll adult career or underworld events');
 });
 
+test('custom startingYear, 3 new eras, Exegol transition, randomizer year, and character visual derivation work end-to-end', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
 
+  // 1) clampStartYearForEra clamps safely within era bounds
+  const cwEra = BASE_CATALOG.eras.find((e) => e.id === 'clone_wars')!;
+  assert.equal(clampStartYearForEra(cwEra, undefined), -22);
+  assert.equal(clampStartYearForEra(cwEra, -99), -22);
+  assert.equal(clampStartYearForEra(cwEra, 10), -19);
+  assert.equal(clampStartYearForEra(cwEra, -21), -21);
 
+  // 2) Creating a character in Clone Wars at 21 BBY sets currentYear = -21, marks -22 milestone as passed,
+  //    and still triggers Order 66 at -19 after 2 years
+  const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+  let cwChar = createCharacter(
+    cwCatalog,
+    {
+      name: 'Varek Dorn',
+      eraId: 'clone_wars',
+      startingYear: -21,
+      speciesId: 'human',
+      factionId: 'galactic_republic',
+      forceSensitive: false,
+      startingAge: 20,
+    },
+    fixedRng(0.6)
+  );
+  assert.equal(cwChar.currentYear, -21);
+  assert.ok(cwChar.triggeredMilestones.includes('clone_wars:-22'));
+  assert.ok(cwChar.triggeredTransitions.includes('trans_22_bby_geonosis'));
+  assert.ok(!cwChar.triggeredTransitions.includes('trans_19_bby_order_66'));
 
+  cwChar = ageUpYear(cwChar, cwCatalog, fixedRng(0.95)); // -20 BBY
+  cwChar = { ...cwChar, pendingEventId: null };
+  cwChar = ageUpYear(cwChar, cwCatalog, fixedRng(0.95)); // -19 BBY -> Order 66 triggers!
+  assert.equal(cwChar.currentYear, -19);
+  assert.equal(cwChar.pendingTransitionId, 'trans_19_bby_order_66');
 
+  // 3) All 3 new eras hydrate cleanly and support character creation + aging
+  for (const newEraId of ['dawn_of_jedi', 'mandalorian_wars', 'new_jedi_order']) {
+    const eraCatalog = await hydrateCatalogForEra(BASE_CATALOG, newEraId, { fetcher });
+    const eraDef = eraCatalog.eras.find((e) => e.id === newEraId)!;
+    const midYear = Math.round((eraDef.startYear + eraDef.endYear) / 2);
+    const char = createCharacter(
+      eraCatalog,
+      {
+        name: 'Talia Sol',
+        eraId: newEraId,
+        startingYear: midYear,
+        factionId: eraDef.defaultFactionId,
+        forceSensitive: true,
+        startingAge: 18,
+      },
+      fixedRng(0.7)
+    );
+    assert.equal(char.eraId, newEraId);
+    assert.equal(char.currentYear, midYear);
+    const aged = ageUpYear(char, eraCatalog, fixedRng(0.95));
+    assert.equal(aged.currentYear, midYear + 1);
+  }
 
+  // 4) Rise of First Order transitions into New Jedi Order at 36 ABY (Battle of Exegol)
+  const foCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'rise_of_first_order', { fetcher });
+  let foChar = createCharacter(
+    foCatalog,
+    {
+      name: 'Nadia Kryze',
+      eraId: 'rise_of_first_order',
+      startingYear: 35,
+      factionId: 'resistance',
+      forceSensitive: false,
+      startingAge: 22,
+    },
+    fixedRng(0.8)
+  );
+  assert.equal(foChar.currentYear, 35);
+  foChar = ageUpYear(foChar, foCatalog, fixedRng(0.95));
+  assert.equal(foChar.currentYear, 36);
+  assert.equal(foChar.pendingTransitionId, 'trans_36_aby_exegol');
 
+  // 5) Character randomizer produces a startingYear inside the chosen era's bounds
+  const setup = generateRandomCharacterSetup(BASE_CATALOG, { eraId: 'clone_wars' }, fixedRng(0.42));
+  const chosenEra = BASE_CATALOG.eras.find((e) => e.id === setup.eraId)!;
+  assert.ok(
+    setup.startingYear >= Math.min(chosenEra.startYear, chosenEra.endYear) &&
+      setup.startingYear <= Math.max(chosenEra.startYear, chosenEra.endYear),
+    `Random startingYear ${setup.startingYear} must fall inside ${chosenEra.id} bounds`
+  );
 
+  // 6) deriveCharacterVisual produces deterministic, species- and attire-specific profiles
+  const twilekJediA = deriveCharacterVisual({
+    name: 'Aayla Secura',
+    speciesId: 'twilek',
+    factionId: 'jedi_order',
+    age: 26,
+    forceSensitive: true,
+    forceAlignment: 60,
+  });
+  const twilekJediB = deriveCharacterVisual({
+    name: 'Aayla Secura',
+    speciesId: 'twilek',
+    factionId: 'jedi_order',
+    age: 26,
+    forceSensitive: true,
+    forceAlignment: 60,
+  });
+  assert.deepEqual(twilekJediA, twilekJediB, 'Portrait visual derivation must be deterministic');
+  assert.equal(twilekJediA.headFeature, 'twilek_lekku');
+  assert.equal(twilekJediA.attireStyle, 'jedi_robe');
+  assert.equal(twilekJediA.forceAuraColor, '#4EA8DE');
 
+  const adultMando = deriveCharacterVisual({
+    name: 'Din Ordo',
+    speciesId: 'human',
+    factionId: 'mandalorians',
+    age: 28,
+  });
+  assert.equal(adultMando.attireStyle, 'mandalorian_armor');
+  assert.equal(adultMando.wearsMandoHelmet, true);
 
+  const previewMando = deriveCharacterVisual({
+    name: 'Din Ordo',
+    speciesId: 'chiss',
+    factionId: 'mandalorians',
+    age: 28,
+    showFaceInPreview: true,
+  });
+  assert.equal(previewMando.headFeature, 'chiss_hair');
+  assert.equal(previewMando.wearsMandoHelmet, false, 'Creator preview must keep species face visible');
+});
