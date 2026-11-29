@@ -446,7 +446,54 @@ export type MinigameType =
   | 'cargo_smuggle'
   | 'holo_decrypt'
   | 'force_telekinesis'
-  | 'cantina_pazaak';
+  | 'cantina_pazaak'
+  | 'quickdraw_duel'
+  | 'turret_defense'
+  | 'beskar_forging';
+
+export type CharacterOriginId =
+  | 'core_aristocrat'
+  | 'outer_rim_scrapper'
+  | 'academy_prodigy'
+  | 'syndicate_urchin'
+  | 'mandalorian_foundling'
+  | 'temple_pilgrim';
+
+export interface OriginTraitDef {
+  id: CharacterOriginId;
+  name: string;
+  tagline: string;
+  startingCreditsBonus: number;
+  forceAffinityBonus: number;
+  statBonuses: StatModifiers;
+  summary: string;
+}
+
+export interface MinigameStatsRecord {
+  played: number;
+  won: number;
+  masteries: number;
+  bestScoreByType: Partial<Record<MinigameType, number>>;
+}
+
+export interface AnnualEconomyBreakdown {
+  salary: number;
+  pension: number;
+  milestoneStipend: number;
+  assetIncome: number;
+  starshipIncome: number;
+  endgameIncome: number;
+  livingCost: number;
+  assetUpkeep: number;
+  net: number;
+}
+
+export interface TurnAdvisorHint {
+  tone: 'amber' | 'blue' | 'green' | 'red';
+  title: string;
+  detail: string;
+  targetTab?: 'chronicle' | 'career' | 'activities' | 'factions' | 'life';
+}
 
 export interface FunMinigameDef {
   id: string;
@@ -930,6 +977,9 @@ export interface CharacterState {
   crimeNotoriety?: number;
   prisonGang?: string | null;
   memoirsPublished?: boolean;
+  originId?: CharacterOriginId;
+  originName?: string;
+  minigameStats?: MinigameStatsRecord;
   chronicle: ChronicleEntry[];
 }
 
@@ -942,6 +992,7 @@ export interface CreateCharacterOptions {
   forceSensitive?: boolean;
   startingAge?: number;
   startingYear?: number;
+  originId?: CharacterOriginId;
 }
 
 export interface EligibilityResult {

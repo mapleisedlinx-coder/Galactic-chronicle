@@ -1,9 +1,11 @@
 import type {
   ActivityData,
   ActivityEligibilityResult,
+  AnnualEconomyBreakdown,
   BranchingEventOutcome,
   CareerHistoryEntry,
   CareerMilestoneData,
+  CharacterOriginId,
   CharacterState,
   ChildInheritancePreview,
   ChronicleEntry,
@@ -29,6 +31,9 @@ import type {
   LoreCategory,
   LoreEntry,
   MinigameOutcomePayload,
+  MinigameStatsRecord,
+  MinigameType,
+  OriginTraitDef,
   PerformActivityResult,
   PlanetData,
   PoliticalActionId,
@@ -54,6 +59,7 @@ import type {
   StatModifiers,
   TransitionFactionOutcome,
   TransitionJobEligibility,
+  TurnAdvisorHint,
   UnlockedMilestoneItem,
 } from './types';
 
@@ -1145,6 +1151,75 @@ function applyStatModifiers(
   };
 }
 
+export const ORIGIN_TRAITS: readonly OriginTraitDef[] = [
+  {
+    id: 'core_aristocrat',
+    name: 'Core World Aristocrat',
+    tagline: 'Senate Quarter pedigree & trust endowment',
+    startingCreditsBonus: 950,
+    forceAffinityBonus: 0,
+    statBonuses: { charisma: 8, intellect: 4 },
+    summary: '+8 Charisma, +4 Intellect, +950 cr trust',
+  },
+  {
+    id: 'outer_rim_scrapper',
+    name: 'Outer Rim Scrapper',
+    tagline: 'Born among starship graveyards & sandstorms',
+    startingCreditsBonus: 250,
+    forceAffinityBonus: 0,
+    statBonuses: { health: 6, combat: 5, intellect: 5 },
+    summary: '+6 Health, +5 Combat, +5 Intellect',
+  },
+  {
+    id: 'academy_prodigy',
+    name: 'Sector Academy Prodigy',
+    tagline: 'Accelerated astrogation & fleet honors',
+    startingCreditsBonus: 400,
+    forceAffinityBonus: 0.04,
+    statBonuses: { intellect: 9, morale: 4 },
+    summary: '+9 Intellect, +4 Morale, +400 cr',
+  },
+  {
+    id: 'syndicate_urchin',
+    name: 'Lower-Level Urchin',
+    tagline: 'Survived Level 1313 deals & street runs',
+    startingCreditsBonus: 350,
+    forceAffinityBonus: 0,
+    statBonuses: { charisma: 6, combat: 6 },
+    summary: '+6 Charisma, +6 Combat, +350 cr',
+  },
+  {
+    id: 'mandalorian_foundling',
+    name: 'Clan Foundling',
+    tagline: 'Raised on discipline, beskar & the Way',
+    startingCreditsBonus: 300,
+    forceAffinityBonus: 0,
+    statBonuses: { combat: 9, health: 4 },
+    summary: '+9 Combat, +4 Health, +300 cr',
+  },
+  {
+    id: 'temple_pilgrim',
+    name: 'Kyber Temple Pilgrim',
+    tagline: 'Raised near ancient Jedi/Dai Bendu shrines',
+    startingCreditsBonus: 150,
+    forceAffinityBonus: 0.22,
+    statBonuses: { morale: 8, intellect: 4, charisma: 3 },
+    summary: '+22% Force Odds, +8 Morale, +4 Int',
+  },
+] as const;
+
+export function getOriginTraits(): OriginTraitDef[] {
+  return [...ORIGIN_TRAITS];
+}
+
+export function getOriginTraitById(originId?: CharacterOriginId | string | null): OriginTraitDef {
+  return ORIGIN_TRAITS.find((o) => o.id === originId) ?? ORIGIN_TRAITS[0];
+}
+
+function emptyMinigameStats(): MinigameStatsRecord {
+  return { played: 0, won: 0, masteries: 0, bestScoreByType: {} };
+}
+
 export function createCharacter(
   catalog: GameCatalog,
   options: CreateCharacterOptions,
@@ -1154,6 +1229,8 @@ export function createCharacter(
   if (!era) {
     throw new Error('Catalog must define at least one era.');
   }
+
+  const origin = options.originId ? getOriginTraitById(options.originId) : null;
 
   const species =
     era.speciesPool.find((s) => s.id === options.speciesId) ??
@@ -1174,7 +1251,7 @@ export function createCharacter(
   const forceSensitive =
     typeof options.forceSensitive === 'boolean'
       ? options.forceSensitive
-      : rng() < 0.22 + species.forceAffinityBonus;
+      : rng() < 0.22 + species.forceAffinityBonus + (origin?.forceAffinityBonus ?? 0);
 
   const startingAge = clamp(options.startingAge ?? 0, 0, 30);
   const isChild = startingAge < ADULT_AGE;
@@ -1183,11 +1260,24 @@ export function createCharacter(
     clamp(base + Math.floor(rng() * 14) - 4 + mod, 6, 95);
 
   const stats = {
-    health: clamp(86 + Math.floor(rng() * 12) + (species.statModifiers.health ?? 0), 60, 100),
-    morale: clamp(76 + Math.floor(rng() * 16), 50, 100),
-    intellect: rollStat(isChild ? 14 : 34, species.statModifiers.intellect),
-    combat: rollStat(isChild ? 10 : 32, species.statModifiers.combat),
-    charisma: rollStat(isChild ? 16 : 34, species.statModifiers.charisma),
+    health: clamp(
+      86 + Math.floor(rng() * 12) + (species.statModifiers.health ?? 0) + (origin?.statBonuses.health ?? 0),
+      60,
+      100
+    ),
+    morale: clamp(76 + Math.floor(rng() * 16) + (origin?.statBonuses.morale ?? 0), 50, 100),
+    intellect: rollStat(
+      isChild ? 14 : 34,
+      (species.statModifiers.intellect ?? 0) + (origin?.statBonuses.intellect ?? 0)
+    ),
+    combat: rollStat(
+      isChild ? 10 : 32,
+      (species.statModifiers.combat ?? 0) + (origin?.statBonuses.combat ?? 0)
+    ),
+    charisma: rollStat(
+      isChild ? 16 : 34,
+      (species.statModifiers.charisma ?? 0) + (origin?.statBonuses.charisma ?? 0)
+    ),
   };
 
   const factionRep: Record<string, number> = {};
@@ -1201,10 +1291,12 @@ export function createCharacter(
     factionRep[fac.id] = clamp(baseRep, -100, 100);
   }
 
-  const startCredits = isChild ? 0 : 1600 + Math.floor(rng() * 800);
+  const startCredits = (isChild ? 0 : 1600 + Math.floor(rng() * 800)) + (origin?.startingCreditsBonus ?? 0);
   const starterAsset = catalog.life.assets.find((a) => a.price === 0);
   const charName = options.name.trim() || 'Kaelen Vey';
   const startYear = clampStartYearForEra(era, options.startingYear);
+
+  const originClause = origin ? ` Background: ${origin.name} (${origin.summary}).` : '';
 
   const initialChronicle: ChronicleEntry[] = [
     {
@@ -1214,12 +1306,12 @@ export function createCharacter(
       type: 'milestone',
       title: isChild ? `Born on ${homeworld}` : `Chronicle Opened — ${era.name}`,
       body: isChild
-        ? `${charName}, a newborn ${species.name}, enters the galaxy on ${homeworld} during ${era.name} (${formatGalacticYear(startYear)}) under the banner of ${startingFaction.name}.${
+        ? `${charName}, a newborn ${species.name}, enters the galaxy on ${homeworld} during ${era.name} (${formatGalacticYear(startYear)}) under the banner of ${startingFaction.name}.${originClause}${
             forceSensitive
               ? ' Even in infancy, a quiet resonance in the Force lingers around your crib.'
               : ''
           }`
-        : `${charName}, a ${species.name} from ${homeworld}, steps into galactic history in ${formatGalacticYear(startYear)} aligned with ${startingFaction.name}.${
+        : `${charName}, a ${species.name} from ${homeworld}, steps into galactic history in ${formatGalacticYear(startYear)} aligned with ${startingFaction.name}.${originClause}${
             forceSensitive
               ? ' An unmistakable resonance in the Force hums quietly beneath your instincts.'
               : ''
@@ -1306,6 +1398,9 @@ export function createCharacter(
     crimeNotoriety: 0,
     prisonGang: null,
     memoirsPublished: false,
+    originId: origin?.id,
+    originName: origin?.name,
+    minigameStats: emptyMinigameStats(),
     unlockedMilestoneIds: [],
     ownedUniqueGear: [],
     relationships: [],
@@ -3103,6 +3198,25 @@ export function attemptPrisonEscape(
   };
 }
 
+function recordMinigameStats(
+  prev: MinigameStatsRecord | undefined,
+  mgType: MinigameType | undefined,
+  won: boolean,
+  score: number
+): MinigameStatsRecord {
+  const base: MinigameStatsRecord = {
+    played: (prev?.played ?? 0) + 1,
+    won: (prev?.won ?? 0) + (won ? 1 : 0),
+    masteries: (prev?.masteries ?? 0) + (won && score >= 90 ? 1 : 0),
+    bestScoreByType: { ...(prev?.bestScoreByType ?? {}) },
+  };
+  if (mgType) {
+    const prevBest = base.bestScoreByType[mgType] ?? 0;
+    base.bestScoreByType[mgType] = Math.max(prevBest, Math.round(score));
+  }
+  return base;
+}
+
 /**
  * Resolves rewards or penalties after completing any interactive fun, job, crime, or escape minigame.
  */
@@ -3114,13 +3228,40 @@ export function applyMinigameOutcome(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
 
+  const isMastery = payload.won && payload.score >= 90;
+
   if (payload.mode === 'crime') {
-    const bonus = payload.won ? 24 : -10;
-    return commitCrimeSidegig(state, payload.id, catalog, bonus, rng);
+    const crime = catalog.crimes.find((c) => c.id === payload.id);
+    const bonus = payload.won ? (isMastery ? 30 : 24) : -10;
+    const crimeRes = commitCrimeSidegig(state, payload.id, catalog, bonus, rng);
+    return {
+      ...crimeRes,
+      state: {
+        ...crimeRes.state,
+        minigameStats: recordMinigameStats(
+          crimeRes.state.minigameStats,
+          crime?.minigameType,
+          payload.won,
+          payload.score
+        ),
+      },
+    };
   }
 
   if (payload.mode === 'escape') {
-    return attemptPrisonEscape(state, 'slice', catalog, payload.won, rng);
+    const escRes = attemptPrisonEscape(state, 'slice', catalog, payload.won, rng);
+    return {
+      ...escRes,
+      state: {
+        ...escRes.state,
+        minigameStats: recordMinigameStats(
+          escRes.state.minigameStats,
+          'slicer_override',
+          payload.won,
+          payload.score
+        ),
+      },
+    };
   }
 
   if (state.actionsRemaining <= 0) {
@@ -3137,7 +3278,17 @@ export function applyMinigameOutcome(
 
     const creditDelta = payload.won ? mg.rewardCredits - mg.cost : -mg.cost;
     const nextCredits = state.credits + creditDelta;
-    const mods = payload.won ? mg.rewardStats : mg.failStats;
+    const baseMods = payload.won ? mg.rewardStats : mg.failStats;
+    const mods: StatModifiers = isMastery
+      ? {
+          ...baseMods,
+          morale: (baseMods.morale ?? 0) + 2,
+          intellect: baseMods.intellect ? baseMods.intellect + 2 : baseMods.intellect,
+          combat: baseMods.combat ? baseMods.combat + 2 : baseMods.combat,
+          charisma: baseMods.charisma ? baseMods.charisma + 2 : baseMods.charisma,
+          forceLevel: baseMods.forceLevel ? baseMods.forceLevel + 2 : baseMods.forceLevel,
+        }
+      : baseMods;
     const updated = applyStatModifiers(
       state.stats,
       state.forceSensitive,
@@ -3146,14 +3297,15 @@ export function applyMinigameOutcome(
       mods
     );
 
+    const masteryTag = isMastery ? ' [MASTERY]' : '';
     const entry: ChronicleEntry = {
       id: makeLogId('mg_fun', state.currentYear, state.age, state.chronicle.length + 1),
       year: state.currentYear,
       age: state.age,
       type: 'life',
-      title: payload.won ? `Won ${mg.name}` : `Played ${mg.name}`,
+      title: payload.won ? `Won ${mg.name}${masteryTag}` : `Played ${mg.name}`,
       body: payload.won
-        ? `Triumphed in ${mg.name} (Score ${payload.score})!${
+        ? `Triumphed in ${mg.name} (Score ${payload.score}${isMastery ? ' · Mastery Bonus +2 stats' : ''})!${
             mg.rewardCredits > 0 ? ` Collected ${mg.rewardCredits.toLocaleString()} credits.` : ''
           }`
         : `Fell short in ${mg.name} (Score ${payload.score}), walking away with lessons learned.`,
@@ -3162,8 +3314,10 @@ export function applyMinigameOutcome(
     return {
       success: true,
       message: payload.won
-        ? `Victory in ${mg.name}!${mg.rewardCredits > 0 ? ` +${mg.rewardCredits} cr` : ''}`
-        : `Completed ${mg.name}. Better luck next round.`,
+        ? `${isMastery ? 'Mastery in' : 'Victory in'} ${mg.name} (${payload.score} pts)!${
+            mg.rewardCredits > 0 ? ` +${mg.rewardCredits} cr` : ''
+          }${isMastery ? ' · +2 Mastery Stats' : ''}`
+        : `Completed ${mg.name} (${payload.score} pts). Better luck next round.`,
       state: {
         ...state,
         credits: nextCredits,
@@ -3171,6 +3325,7 @@ export function applyMinigameOutcome(
         stats: updated.stats,
         forceLevel: updated.forceLevel,
         forceAlignment: updated.forceAlignment,
+        minigameStats: recordMinigameStats(state.minigameStats, mg.type, payload.won, payload.score),
         actionsRemaining: state.actionsRemaining - 1,
         chronicle: [entry, ...state.chronicle].slice(0, 120),
       },
@@ -3186,15 +3341,12 @@ export function applyMinigameOutcome(
 
   const bonusCredits = payload.won ? mg.bonusCredits : Math.round(mg.bonusCredits * 0.2);
   const nextCredits = state.credits + bonusCredits;
+  const repGain = payload.won ? (isMastery ? 10 : 7) : -2;
   const nextRep = { ...state.factionRep };
-  nextRep[job.faction] = clamp(
-    (nextRep[job.faction] ?? 0) + (payload.won ? 7 : -2),
-    -100,
-    100
-  );
+  nextRep[job.faction] = clamp((nextRep[job.faction] ?? 0) + repGain, -100, 100);
 
   const statBoost: StatModifiers = payload.won
-    ? { [mg.primaryStat]: 5, morale: 5 }
+    ? { [mg.primaryStat]: isMastery ? 7 : 5, morale: isMastery ? 7 : 5 }
     : { [mg.primaryStat]: 1, morale: -2 };
   const updated = applyStatModifiers(
     state.stats,
@@ -3209,16 +3361,18 @@ export function applyMinigameOutcome(
     year: state.currentYear,
     age: state.age,
     type: 'career',
-    title: payload.won ? `Duty Mastery: ${mg.title}` : `Duty Shift: ${mg.title}`,
+    title: payload.won
+      ? `${isMastery ? 'Exemplary Duty Mastery' : 'Duty Mastery'}: ${mg.title}`
+      : `Duty Shift: ${mg.title}`,
     body: payload.won
-      ? `Excelled on assignment (Score ${payload.score}), earning a ${bonusCredits.toLocaleString()}-credit commendation bonus and +7 faction standing.`
+      ? `Excelled on assignment (Score ${payload.score}), earning a ${bonusCredits.toLocaleString()}-credit commendation bonus and +${repGain} faction standing.`
       : `Completed the shift with minor snags (Score ${payload.score}), earning ${bonusCredits.toLocaleString()} credits in overtime.`,
   };
 
   return {
     success: true,
     message: payload.won
-      ? `Duty excelled! +${bonusCredits.toLocaleString()} cr & +7 standing.`
+      ? `${isMastery ? 'Duty Mastery!' : 'Duty excelled!'} +${bonusCredits.toLocaleString()} cr & +${repGain} standing.`
       : `Duty logged (+${bonusCredits.toLocaleString()} cr).`,
     state: {
       ...state,
@@ -3228,6 +3382,7 @@ export function applyMinigameOutcome(
       stats: updated.stats,
       forceLevel: updated.forceLevel,
       forceAlignment: updated.forceAlignment,
+      minigameStats: recordMinigameStats(state.minigameStats, mg.type, payload.won, payload.score),
       actionsRemaining: state.actionsRemaining - 1,
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
@@ -4988,6 +5143,7 @@ export function loadGameState(): CharacterState | null {
           : [])
       ),
       retirement: parsed.retirement ?? null,
+      minigameStats: parsed.minigameStats ?? emptyMinigameStats(),
     };
   } catch {
     return null;
@@ -5981,6 +6137,7 @@ export function continueAsChild(
     crimeNotoriety: 0,
     prisonGang: null,
     memoirsPublished: false,
+    minigameStats: emptyMinigameStats(),
     unlockedMilestoneIds: [],
     ownedUniqueGear: [],
     relationships: childRelationships,
@@ -6892,4 +7049,184 @@ export function filterLoreEntries(
       entry.keyFigures.some((fig) => fig.toLowerCase().includes(trimmed))
   );
 }
+
+/**
+ * Computes a complete itemized breakdown of annual credits income & upkeep matching ageUpYear().
+ */
+export function getAnnualEconomyBreakdown(
+  state: CharacterState,
+  catalog: GameCatalog
+): AnnualEconomyBreakdown {
+  const era = getEraById(catalog, state.eraId) ?? catalog.eras[0];
+  const activeJob = state.prison ? undefined : getJobById(catalog, state.currentJobId);
+  const currentPlanet = getCurrentPlanet(state, catalog);
+  const eduMultiplier = getEducationSalaryMultiplier(state, catalog);
+
+  const salary = activeJob ? Math.round(activeJob.salary * eduMultiplier) : 0;
+  const pension = state.prison ? 0 : getAnnualPensionTotal(state);
+  const milestoneStipend = state.prison ? 0 : getMilestoneAnnualStipendTotal(state);
+
+  let assetUpkeep = 0;
+  let assetIncome = 0;
+  for (const aid of state.ownedAssetIds) {
+    const asset = catalog.life.assets.find((a) => a.id === aid);
+    if (asset) {
+      assetUpkeep += asset.annualUpkeep;
+      assetIncome += asset.annualIncomeBonus ?? 0;
+    }
+  }
+
+  let starshipIncome = 0;
+  for (const sid of state.ownedStarshipIds ?? []) {
+    const ship = getStarshipById(catalog, sid);
+    if (ship) {
+      assetUpkeep += ship.annual_upkeep;
+      if (ship.cargo_capacity >= 5) {
+        starshipIncome += ship.cargo_capacity * 32;
+      }
+    }
+  }
+
+  for (const pet of state.ownedPets ?? []) {
+    assetUpkeep += pet.annualUpkeep;
+  }
+
+  let endgameIncome = 0;
+  for (const pid of state.ownedEndgameProjectIds ?? []) {
+    const proj = (catalog.life.endgameProjects ?? []).find((p) => p.id === pid);
+    if (proj) {
+      endgameIncome += proj.annualIncome;
+    }
+  }
+
+  const livingCost =
+    state.age >= ADULT_AGE && !state.prison
+      ? (currentPlanet?.cost_of_living ?? era?.costOfLivingBase ?? 1200)
+      : 0;
+  const effectiveUpkeep = state.prison ? 0 : assetUpkeep;
+  const net =
+    salary +
+    pension +
+    milestoneStipend +
+    (state.prison ? 0 : assetIncome + starshipIncome + endgameIncome) -
+    livingCost -
+    effectiveUpkeep;
+
+  return {
+    salary,
+    pension,
+    milestoneStipend,
+    assetIncome,
+    starshipIncome,
+    endgameIncome,
+    livingCost,
+    assetUpkeep: effectiveUpkeep,
+    net,
+  };
+}
+
+/**
+ * Returns a single concise tactical next-move hint for the Chronicle workspace.
+ */
+export function getTurnAdvisorHint(
+  state: CharacterState,
+  catalog: GameCatalog
+): TurnAdvisorHint | null {
+  if (!state.alive) return null;
+  if (state.prison) {
+    return {
+      tone: 'red',
+      title: `Detained at ${state.prison.facilityName}`,
+      detail: `${state.prison.yearsRemaining} yr left on sentence. Visit the Life tab to work shifts, hire counsel, or slice the security grid.`,
+      targetTab: 'life',
+    };
+  }
+  if (state.stats.health <= 40) {
+    return {
+      tone: 'red',
+      title: 'Critical Trauma Warning',
+      detail: `Health is down to ${state.stats.health}/100. Use Bacta Recovery in the Vitals sidebar or Life tab before aging up.`,
+      targetTab: 'life',
+    };
+  }
+  if (state.currentJobId && checkPromotionEligibility(state, catalog).eligible) {
+    return {
+      tone: 'green',
+      title: 'Promotion Ready!',
+      detail: 'You meet the tenure, reputation, and stat requirements to advance to the next rank tier.',
+      targetTab: 'career',
+    };
+  }
+  if (state.age >= ADULT_AGE && !state.currentJobId && !state.retirement) {
+    return {
+      tone: 'amber',
+      title: 'Unassigned Adult Citizen',
+      detail: 'Apply for an entry career in Careers or enroll in a Galactic Academy in Life to grow your income.',
+      targetTab: 'career',
+    };
+  }
+  if (state.actionsRemaining > 0 && (state.minigameStats?.played ?? 0) === 0 && state.age >= 10) {
+    return {
+      tone: 'blue',
+      title: 'Holo-Minigames & Training Ready',
+      detail: `You have ${state.actionsRemaining} annual actions left—play Sabacc, Pazaak, or Turret Defense in Life or run a Career Duty shift.`,
+      targetTab: 'life',
+    };
+  }
+  return null;
+}
+
+export const MEDBAY_PATCH_COST = 250;
+
+/**
+ * Quick emergency Med-Bay bacta patch accessible directly when wounded.
+ */
+export function treatWoundsMedbay(
+  state: CharacterState,
+  _catalog: GameCatalog
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
+  if (state.actionsRemaining <= 0) {
+    return { state, success: false, message: 'No annual actions remaining.' };
+  }
+  if (state.credits < MEDBAY_PATCH_COST) {
+    return {
+      state,
+      success: false,
+      message: `Need ${MEDBAY_PATCH_COST} credits for emergency Med-Bay bacta treatment.`,
+    };
+  }
+  if (state.stats.health >= 95) {
+    return { state, success: false, message: 'Vitals are already at peak condition.' };
+  }
+
+  const nextHealth = clamp(state.stats.health + 24, 1, 100);
+  const gained = nextHealth - state.stats.health;
+  const entry: ChronicleEntry = {
+    id: makeLogId('medbay', state.currentYear, state.age, state.chronicle.length + 1),
+    year: state.currentYear,
+    age: state.age,
+    type: 'life',
+    title: 'Emergency Med-Bay Bacta Patch',
+    body: `Checked into an orbital 2-1B surgical clinic for ${MEDBAY_PATCH_COST} credits, restoring +${gained} Health (${nextHealth}/100).`,
+  };
+
+  return {
+    success: true,
+    message: `Bacta treatment complete (+${gained} Health, -${MEDBAY_PATCH_COST} cr).`,
+    state: {
+      ...state,
+      credits: state.credits - MEDBAY_PATCH_COST,
+      stats: {
+        ...state.stats,
+        health: nextHealth,
+        morale: clamp(state.stats.morale + 3, 0, 100),
+      },
+      actionsRemaining: state.actionsRemaining - 1,
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    },
+  };
+}
+
 

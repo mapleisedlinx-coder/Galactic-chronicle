@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Code2, Dice5, Minus, Plus, RotateCcw, Shuffle } from 'lucide-react';
-import type { CharacterState, CreateCharacterOptions, GameCatalog } from '../engine/types';
+import type { CharacterOriginId, CharacterState, CreateCharacterOptions, GameCatalog } from '../engine/types';
 import {
   ERA_EVENT_COUNTS,
   ERA_JOB_COUNTS,
@@ -11,6 +11,7 @@ import {
   clampStartYearForEra,
   formatGalacticYear,
   getActiveFactionsForEra,
+  getOriginTraits,
 } from '../engine/engine';
 import {
   generateRandomCharacterSetup,
@@ -45,7 +46,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const [speciesId, setSpeciesId] = useState<string>(catalog.eras[0]?.speciesPool[0]?.id ?? 'human');
   const [factionId, setFactionId] = useState<string>(catalog.eras[0]?.defaultFactionId ?? 'galactic_republic');
   const [forceMode, setForceMode] = useState<ForceSensitivityMode>('random');
+  const [originId, setOriginId] = useState<CharacterOriginId>('core_aristocrat');
   const [bgFailed, setBgFailed] = useState(false);
+
+  const originTraits = useMemo(() => getOriginTraits(), []);
 
   const selectedEra = useMemo(
     () => catalog.eras.find((e) => e.id === selectedEraId) ?? catalog.eras[0],
@@ -116,6 +120,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       speciesId,
       factionId,
       forceMode,
+      originId,
     });
     setSelectedEraId(next.eraId);
     setStartingYear(next.startingYear);
@@ -123,6 +128,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     setSpeciesId(next.speciesId);
     setFactionId(next.factionId);
     setForceMode(next.forceMode);
+    setOriginId(next.originId);
   };
 
   const handleSubmit = (e?: React.FormEvent) => {
@@ -133,6 +139,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       startingYear: clampedStartYear,
       speciesId,
       factionId,
+      originId,
       forceSensitive: forceMode === 'random' ? undefined : forceMode === 'yes',
     });
   };
@@ -208,7 +215,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 Chart a Life Across a Divided Galaxy
               </h1>
               <p className="max-w-lg text-sm sm:text-base leading-relaxed text-[#B2C0D0]">
-                Expanded Edition v2.0 — Choose your era, earn academy degrees, trade on the Galactic Exchange, adopt pets, play 13 graphic minigames, pull 18 underworld heists, and build an endgame dynasty.
+                Expanded Edition v2.0 — Choose your era and origin, earn academy degrees, trade on the Galactic Exchange, adopt pets, play 16 interactive minigames, pull 18 underworld heists, and build a multi-generation dynasty.
               </p>
             </div>
 
@@ -495,6 +502,50 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               )}
             </div>
 
+            {/* Character Origin Background Selector */}
+            <div className="space-y-1.5">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-xs font-medium text-[#CBD5E1]">Origin Background</span>
+                <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
+                  {originTraits.find((t) => t.id === originId)?.summary}
+                </span>
+              </div>
+              <div
+                className="grid grid-cols-2 sm:grid-cols-3 gap-1.5"
+                role="radiogroup"
+                aria-label="Character origin background"
+              >
+                {originTraits.map((trait) => {
+                  const selected = originId === trait.id;
+                  return (
+                    <button
+                      key={trait.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      data-testid={`origin-opt-${trait.id}`}
+                      onClick={() => {
+                        playDatapadTone('tap');
+                        setOriginId(trait.id);
+                      }}
+                      className={`min-h-[44px] rounded-lg border px-2.5 py-1.5 text-left transition-colors ${
+                        selected
+                          ? 'border-[#E0A43E] bg-[#192433] text-white'
+                          : 'border-[#253142] bg-[#0B0F14] text-[#94A3B8] hover:border-[#3A4D66] hover:text-white'
+                      }`}
+                    >
+                      <div className="text-[11px] font-semibold leading-tight truncate">
+                        {trait.name}
+                      </div>
+                      <div className="font-mono-tabular text-[10px] text-[#7B8BA0] truncate mt-0.5">
+                        +{trait.startingCreditsBonus} cr
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Force Sensitivity Selector */}
             <div className="space-y-1.5">
               <span className="block text-xs font-medium text-[#CBD5E1]">Force Sensitivity</span>
@@ -550,7 +601,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-[#7B8BA0]">
           <span>Auto-saved locally on your device · Works offline</span>
           <span className="font-mono-tabular">
-            Expanded Edition v2.0 · {catalog.eras.length} Eras · {TOTAL_PLAYABLE_JOBS} Careers · {TOTAL_PLAYABLE_EVENTS} Events · 13 Graphic Minigames · {catalog.crimes.length} Crimes · {catalog.life.assets.length} Shop Assets · {(catalog.life.endgameProjects ?? []).length} Endgame Projects · {(catalog.life.ribbons ?? []).length} Ribbons
+            Expanded Edition v2.0 · {catalog.eras.length} Eras · {TOTAL_PLAYABLE_JOBS} Careers · {TOTAL_PLAYABLE_EVENTS} Events · 16 Interactive Minigames · {catalog.crimes.length} Crimes · {catalog.life.assets.length} Shop Assets · {(catalog.life.endgameProjects ?? []).length} Endgame Projects · {(catalog.life.ribbons ?? []).length} Ribbons
           </span>
         </div>
       </main>

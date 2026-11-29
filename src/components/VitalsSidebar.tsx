@@ -1,17 +1,15 @@
-import React from 'react';
-import { ChevronRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { ChevronDown, ChevronRight, HeartPulse } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import {
   ADULT_AGE,
   formatGalacticYear,
-  getAnnualPensionTotal,
+  getAnnualEconomyBreakdown,
   getCurrentPlanet,
-  getEraById,
   getFactionById,
   getForceAlignmentLabel,
   getJobById,
-  getMilestoneAnnualStipendTotal,
-  getStarshipById,
+  MEDBAY_PATCH_COST,
 } from '../engine/engine';
 import { CharacterAvatar } from './CharacterAvatar';
 
@@ -19,6 +17,7 @@ interface VitalsSidebarProps {
   state: CharacterState;
   catalog: GameCatalog;
   onAgeUp: () => void;
+  onMedbayTreat?: () => void;
   showDesktopAgeButton?: boolean;
 }
 
@@ -50,39 +49,30 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = ({
   state,
   catalog,
   onAgeUp,
+  onMedbayTreat,
   showDesktopAgeButton = true,
 }) => {
-  const era = getEraById(catalog, state.eraId);
+  const [budgetOpen, setBudgetOpen] = useState(false);
   const faction = getFactionById(catalog, state.factionId);
   const job = getJobById(catalog, state.currentJobId);
   const currentPlanet = getCurrentPlanet(state, catalog);
-
-  let assetUpkeep = state.ownedAssetIds.reduce((sum, id) => {
-    const found = catalog.life.assets.find((a) => a.id === id);
-    return sum + (found?.annualUpkeep ?? 0);
-  }, 0);
-  let assetIncome = state.ownedAssetIds.reduce((sum, id) => {
-    const found = catalog.life.assets.find((a) => a.id === id);
-    return sum + (found?.annualIncomeBonus ?? 0);
-  }, 0);
-  for (const sid of state.ownedStarshipIds ?? []) {
-    const ship = getStarshipById(catalog, sid);
-    if (ship) {
-      assetUpkeep += ship.annual_upkeep;
-      if (ship.cargo_capacity >= 5) {
-        assetIncome += ship.cargo_capacity * 32;
-      }
-    }
-  }
-  const baseLivingCost =
-    state.age >= ADULT_AGE ? (currentPlanet?.cost_of_living ?? era?.costOfLivingBase ?? 1200) : 0;
-  const pensionIncome = getAnnualPensionTotal(state);
-  const milestoneStipend = state.prison ? 0 : getMilestoneAnnualStipendTotal(state);
-  const annualNet =
-    (job?.salary ?? 0) + pensionIncome + milestoneStipend + assetIncome - baseLivingCost - assetUpkeep;
+  const economy = getAnnualEconomyBreakdown(state, catalog);
+  const annualNet = economy.net;
+  const passiveIncomeTotal =
+    economy.pension +
+    economy.milestoneStipend +
+    economy.assetIncome +
+    economy.starshipIncome +
+    economy.endgameIncome;
 
   const healthStatus =
     state.stats.health <= 25 ? 'Critical' : state.stats.health <= 50 ? 'Wounded' : undefined;
+  const showEmergencyMedbay =
+    Boolean(onMedbayTreat) &&
+    state.alive &&
+    !state.prison &&
+    state.stats.health <= 60 &&
+    state.actionsRemaining > 0;
 
   return (
     <section
@@ -118,6 +108,9 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = ({
           <p className="text-xs leading-snug text-[#94A3B8]">
             {state.speciesName} · {currentPlanet?.name ?? state.homeworld} · {faction?.shortName ?? state.factionId}
           </p>
+          {state.originName && (
+            <p className="text-[11px] text-[#7DD3FC] truncate">{state.originName}</p>
+          )}
           {state.parentSummary && (
             <p className="text-[11px] text-[#7B8BA0] truncate">
               Heir of {state.parentSummary.name}
@@ -137,29 +130,69 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = ({
         </div>
       </div>
 
-      {/* Economy Summary */}
-      <div className="grid grid-cols-2 gap-3 border-b border-[#1E2937] pb-3.5">
-        <div>
-          <div className="text-[11px] text-[#7B8BA0]">Credits</div>
-          <div
-            className={`font-mono-tabular text-lg font-semibold ${
-              state.credits < 0 ? 'text-[#D65A5A]' : 'text-[#F8FAFC]'
-            }`}
-          >
-            {state.credits.toLocaleString()} cr
+      {/* Economy Summary + Collapsible Budget Ledger */}
+      <div className="border-b border-[#1E2937] pb-3.5 space-y-2">
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <div className="text-[11px] text-[#7B8BA0]">Credits</div>
+            <div
+              className={`font-mono-tabular text-lg font-semibold ${
+                state.credits < 0 ? 'text-[#D65A5A]' : 'text-[#F8FAFC]'
+              }`}
+            >
+              {state.credits.toLocaleString()} cr
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="text-[11px] text-[#7B8BA0]">Annual Net</div>
+            <button
+              type="button"
+              onClick={() => setBudgetOpen((v) => !v)}
+              aria-expanded={budgetOpen}
+              data-testid="toggle-budget-ledger"
+              className={`inline-flex items-center justify-end gap-1 font-mono-tabular text-lg font-semibold hover:underline ${
+                annualNet >= 0 ? 'text-[#4EBA87]' : 'text-[#D65A5A]'
+              }`}
+            >
+              <span>
+                {annualNet >= 0 ? '+' : ''}
+                {annualNet.toLocaleString()} cr
+              </span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-[#7B8BA0] transition-transform ${budgetOpen ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
           </div>
         </div>
-        <div>
-          <div className="text-[11px] text-[#7B8BA0]">Annual Net</div>
+
+        {budgetOpen && (
           <div
-            className={`font-mono-tabular text-lg font-semibold ${
-              annualNet >= 0 ? 'text-[#4EBA87]' : 'text-[#D65A5A]'
-            }`}
+            data-testid="annual-budget-ledger"
+            className="rounded-xl border border-[#1E2937] bg-[#0B0F14] p-2.5 text-[11px] font-mono-tabular space-y-1 text-[#9FB0C3]"
           >
-            {annualNet >= 0 ? '+' : ''}
-            {annualNet.toLocaleString()} cr
+            <div className="flex justify-between">
+              <span>Salary (w/ Edu)</span>
+              <span className="text-[#4EBA87]">+{economy.salary.toLocaleString()} cr</span>
+            </div>
+            {passiveIncomeTotal > 0 && (
+              <div className="flex justify-between">
+                <span>Holdings &amp; Stipends</span>
+                <span className="text-[#4EBA87]">+{passiveIncomeTotal.toLocaleString()} cr</span>
+              </div>
+            )}
+            <div className="flex justify-between">
+              <span>Planetary Living Cost</span>
+              <span className="text-[#F07171]">-{economy.livingCost.toLocaleString()} cr</span>
+            </div>
+            {economy.assetUpkeep > 0 && (
+              <div className="flex justify-between">
+                <span>Fleet, Assets &amp; Pets</span>
+                <span className="text-[#F07171]">-{economy.assetUpkeep.toLocaleString()} cr</span>
+              </div>
+            )}
           </div>
-        </div>
+        )}
       </div>
 
       {/* Core Vitals */}
@@ -170,6 +203,18 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = ({
           barColor={state.stats.health <= 30 ? '#D65A5A' : '#4EBA87'}
           statusNote={healthStatus}
         />
+        {showEmergencyMedbay && (
+          <button
+            type="button"
+            disabled={state.credits < MEDBAY_PATCH_COST}
+            onClick={onMedbayTreat}
+            data-testid="emergency-medbay-btn"
+            className="w-full min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#4EBA87]/50 bg-[#10261F] px-3 text-xs font-semibold text-[#7CE0B0] hover:border-[#4EBA87] disabled:opacity-40"
+          >
+            <HeartPulse className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Emergency Med-Bay (+24 HP · {MEDBAY_PATCH_COST} cr)</span>
+          </button>
+        )}
         <StatBarRow label="Morale" value={state.stats.morale} barColor="#E0A43E" />
         <StatBarRow label="Intellect" value={state.stats.intellect} barColor="#4EA8DE" />
         <StatBarRow label="Combat" value={state.stats.combat} barColor="#D97736" />
@@ -211,33 +256,50 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = ({
         </div>
       )}
 
-      {/* Desktop Primary Age-Up CTA */}
-      {showDesktopAgeButton && (() => {
-        const canAgeUp =
-          state.alive &&
-          !state.pendingEventId &&
-          !state.pendingTransitionId &&
-          !state.pendingCareerMilestoneId;
-        return (
-          <div className="hidden lg:block pt-2">
-            <button
-              type="button"
-              disabled={!canAgeUp}
-              onClick={onAgeUp}
-              data-eligible-ageup={canAgeUp ? 'true' : 'false'}
-              className={`w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#E0A43E] px-4 py-3 text-sm font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] ${
-                canAgeUp ? 'btn-age-breathe' : ''
-              }`}
-            >
-              <span className="relative z-10">Age Up (+1 Year)</span>
-              <ChevronRight className="w-4 h-4 relative z-10" aria-hidden="true" />
-            </button>
-            <p className="mt-2 text-center font-mono-tabular text-[11px] text-[#7B8BA0]">
-              {formatGalacticYear(state.currentYear)} · {state.actionsRemaining}/{state.maxActionsPerYear} annual actions left
-            </p>
+      {/* Action Pips & Desktop Primary Age-Up CTA */}
+      <div className="border-t border-[#1E2937] pt-3 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] font-medium text-[#94A3B8]">Annual Actions</span>
+          <div className="flex items-center gap-1.5" aria-label={`${state.actionsRemaining} of ${state.maxActionsPerYear} actions left`}>
+            {Array.from({ length: Math.max(1, state.maxActionsPerYear) }, (_, idx) => (
+              <span
+                key={idx}
+                className={`h-2 w-4 rounded-sm transition-colors ${
+                  idx < state.actionsRemaining ? 'bg-[#E0A43E]' : 'bg-[#1C2634]'
+                }`}
+              />
+            ))}
           </div>
-        );
-      })()}
+        </div>
+
+        {showDesktopAgeButton && (() => {
+          const canAgeUp =
+            state.alive &&
+            !state.pendingEventId &&
+            !state.pendingTransitionId &&
+            !state.pendingCareerMilestoneId;
+          return (
+            <div className="hidden lg:block pt-0.5">
+              <button
+                type="button"
+                disabled={!canAgeUp}
+                onClick={onAgeUp}
+                data-eligible-ageup={canAgeUp ? 'true' : 'false'}
+                className={`w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#E0A43E] px-4 py-3 text-sm font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] ${
+                  canAgeUp ? 'btn-age-breathe' : ''
+                }`}
+              >
+                <span className="relative z-10">Age Up (+1 Year)</span>
+                <ChevronRight className="w-4 h-4 relative z-10" aria-hidden="true" />
+              </button>
+              <p className="mt-1.5 text-center font-mono-tabular text-[11px] text-[#7B8BA0]">
+                {formatGalacticYear(state.currentYear)} · {state.actionsRemaining}/{state.maxActionsPerYear} actions · [Space]
+              </p>
+            </div>
+          );
+        })()}
+      </div>
     </section>
   );
 };
+

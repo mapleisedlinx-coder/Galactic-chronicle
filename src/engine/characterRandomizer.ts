@@ -1,4 +1,4 @@
-import type { GameCatalog } from './types';
+import type { CharacterOriginId, GameCatalog } from './types';
 import { getActiveFactionsForEra } from './engine';
 
 export type ForceSensitivityMode = 'random' | 'yes' | 'no';
@@ -10,6 +10,7 @@ export interface CharacterCreatorSetup {
   speciesId: string;
   factionId: string;
   forceMode: ForceSensitivityMode;
+  originId: CharacterOriginId;
 }
 
 export const RANDOM_FIRST_NAMES = [
@@ -25,6 +26,15 @@ export const RANDOM_LAST_NAMES = [
 ] as const;
 
 const FORCE_MODES: readonly ForceSensitivityMode[] = ['random', 'yes', 'no'];
+
+const ORIGIN_IDS: readonly CharacterOriginId[] = [
+  'core_aristocrat',
+  'outer_rim_scrapper',
+  'academy_prodigy',
+  'syndicate_urchin',
+  'mandalorian_foundling',
+  'temple_pilgrim',
+];
 
 function pickIndex(length: number, rng: () => number): number {
   if (length <= 1) return 0;
@@ -50,7 +60,7 @@ export function generateRandomCitizenName(
 
 /**
  * Generates a lore-consistent random character setup for the Character Creator,
- * ensuring the chosen species, starting year, and starting allegiance belong to the chosen era.
+ * ensuring the chosen species, starting year, origin, and starting allegiance belong to the chosen era.
  */
 export function generateRandomCharacterSetup(
   catalog: GameCatalog,
@@ -75,6 +85,7 @@ export function generateRandomCharacterSetup(
   const chosenFaction =
     activeFactions[pickIndex(activeFactions.length, rng)]?.id ?? chosenEra.defaultFactionId;
   const chosenForceMode = FORCE_MODES[pickIndex(FORCE_MODES.length, rng)];
+  const chosenOrigin = ORIGIN_IDS[pickIndex(ORIGIN_IDS.length, rng)];
   const chosenName = generateRandomCitizenName(current?.name, rng);
 
   return {
@@ -84,5 +95,6 @@ export function generateRandomCharacterSetup(
     speciesId: chosenSpecies,
     factionId: chosenFaction,
     forceMode: chosenForceMode,
+    originId: chosenOrigin,
   };
 }

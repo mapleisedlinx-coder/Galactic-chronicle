@@ -87,6 +87,11 @@ import {
   servePrisonLabor,
   trainForcePower,
   travelToPlanet,
+  treatWoundsMedbay,
+  getAnnualEconomyBreakdown,
+  getOriginTraits,
+  getTurnAdvisorHint,
+  MEDBAY_PATCH_COST,
   validateCatalog,
   adoptPet,
   bribePrisonGuard,
@@ -1420,6 +1425,7 @@ test('Character Creator randomizer produces lore-valid era, species, active fact
     speciesId: BASE_CATALOG.eras[0].speciesPool[0].id,
     factionId: BASE_CATALOG.eras[0].defaultFactionId,
     forceMode: 'random',
+    originId: 'core_aristocrat',
   };
 
   const seenEras = new Set<string>();
@@ -2285,3 +2291,88 @@ test('Galactic Codex lore covers all 10 eras, core factions/planets, and filters
   });
   assert.equal(excludedHits.length, 0, 'Category filter must exclude non-matching categories');
 });
+
+test('Expanded life-sim mechanics: 6 Character Origins, Minigame Mastery stats, Annual Economy Breakdown, Turn Advisor, Med-Bay & 16 minigame types', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+  const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+
+  // 1. Validate 13 fun minigames & 16 distinct minigame types across catalog
+  assert.equal(cwCatalog.minigames.funMinigames.length, 13);
+  const allMinigameTypes = new Set<string>();
+  for (const fg of cwCatalog.minigames.funMinigames) {
+    allMinigameTypes.add(fg.type);
+  }
+  for (const arch of Object.values(cwCatalog.minigames.jobArchetypes)) {
+    assert.equal(arch.length, 5);
+    for (const jmg of arch) {
+      allMinigameTypes.add(jmg.type);
+    }
+  }
+  assert.equal(allMinigameTypes.size, 16, `Expected 16 distinct minigame types, got ${allMinigameTypes.size}`);
+  assert.ok(allMinigameTypes.has('cantina_pazaak'));
+  assert.ok(allMinigameTypes.has('quickdraw_duel'));
+  assert.ok(allMinigameTypes.has('turret_defense'));
+  assert.ok(allMinigameTypes.has('beskar_forging'));
+
+  // 2. Origin traits & character creator setup randomization
+  const origins = getOriginTraits();
+  assert.equal(origins.length, 6);
+  const foundling = createCharacter(
+    cwCatalog,
+    {
+      name: 'Din Grogu',
+      eraId: 'clone_wars',
+      speciesId: 'human',
+      factionId: 'mandalorians',
+      originId: 'mandalorian_foundling',
+      startingAge: 20,
+    },
+    fixedRng(0.5)
+  );
+  assert.equal(foundling.originId, 'mandalorian_foundling');
+  assert.equal(foundling.originName, 'Clan Foundling');
+  assert.ok(foundling.credits > 1000, 'Origin starting credits must be added');
+  assert.equal(foundling.minigameStats?.played, 0);
+
+  const randomSetup = generateRandomCharacterSetup(cwCatalog, { originId: 'core_aristocrat' }, fixedRng(0.5));
+  assert.ok(origins.some((o) => o.id === randomSetup.originId));
+
+  // 3. Minigame Mastery (score >= 90) records masteries & grants +2 bonus stats without mutating base rewardCredits
+  const pazaak = cwCatalog.minigames.funMinigames.find((m) => m.id === 'fun_cantina_pazaak')!;
+  assert.ok(pazaak);
+  const creditsBefore = foundling.credits;
+  const masteryRes = applyMinigameOutcome(
+    foundling,
+    { mode: 'fun', id: pazaak.id, title: pazaak.name, won: true, score: 95 },
+    cwCatalog
+  );
+  assert.equal(masteryRes.success, true);
+  assert.equal(masteryRes.state.credits, creditsBefore + pazaak.rewardCredits - pazaak.cost);
+  assert.equal(masteryRes.state.minigameStats?.played, 1);
+  assert.equal(masteryRes.state.minigameStats?.won, 1);
+  assert.equal(masteryRes.state.minigameStats?.masteries, 1);
+  assert.equal(masteryRes.state.minigameStats?.bestScoreByType?.cantina_pazaak, 95);
+
+  // 4. Annual Economy Breakdown matches ageUpYear math cleanly
+  const breakdown = getAnnualEconomyBreakdown(masteryRes.state, cwCatalog);
+  assert.equal(typeof breakdown.net, 'number');
+  assert.ok(breakdown.livingCost > 0);
+
+  // 5. Turn Advisor prioritizes Critical Trauma over unassigned job
+  const injured = {
+    ...masteryRes.state,
+    stats: { ...masteryRes.state.stats, health: 32 },
+  };
+  const criticalHint = getTurnAdvisorHint(injured, cwCatalog);
+  assert.ok(criticalHint);
+  assert.equal(criticalHint?.tone, 'red');
+
+  // 6. Emergency Med-Bay recovery restores +24 HP for MEDBAY_PATCH_COST
+  const medRes = treatWoundsMedbay(injured, cwCatalog);
+  assert.equal(medRes.success, true);
+  assert.equal(medRes.state.stats.health, 56);
+  assert.equal(medRes.state.credits, injured.credits - MEDBAY_PATCH_COST);
+  assert.equal(medRes.state.actionsRemaining, injured.actionsRemaining - 1);
+});
+

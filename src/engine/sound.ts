@@ -28,7 +28,18 @@ export function setSoundMuted(next: boolean): void {
   muted = next;
 }
 
-export function playDatapadTone(kind: 'tap' | 'age' | 'promote' | 'alert' | 'defect'): void {
+export type DatapadToneKind =
+  | 'tap'
+  | 'age'
+  | 'promote'
+  | 'alert'
+  | 'defect'
+  | 'laser'
+  | 'hit'
+  | 'sabacc'
+  | 'victory';
+
+export function playDatapadTone(kind: DatapadToneKind): void {
   const ctx = getContext();
   if (!ctx) return;
 
@@ -46,6 +57,30 @@ export function playDatapadTone(kind: 'tap' | 'age' | 'promote' | 'alert' | 'def
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
     osc.start(now);
     osc.stop(now + 0.055);
+  } else if (kind === 'laser') {
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(980, now);
+    osc.frequency.exponentialRampToValueAtTime(210, now + 0.09);
+    gain.gain.setValueAtTime(0.035, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+    osc.start(now);
+    osc.stop(now + 0.11);
+  } else if (kind === 'hit') {
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(190, now);
+    osc.frequency.exponentialRampToValueAtTime(75, now + 0.12);
+    gain.gain.setValueAtTime(0.045, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+    osc.start(now);
+    osc.stop(now + 0.14);
+  } else if (kind === 'sabacc') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(640, now);
+    osc.frequency.setValueAtTime(780, now + 0.04);
+    gain.gain.setValueAtTime(0.04, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+    osc.start(now);
+    osc.stop(now + 0.11);
   } else if (kind === 'age') {
     osc.type = 'sine';
     osc.frequency.setValueAtTime(360, now);
@@ -54,15 +89,18 @@ export function playDatapadTone(kind: 'tap' | 'age' | 'promote' | 'alert' | 'def
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
     osc.start(now);
     osc.stop(now + 0.15);
-  } else if (kind === 'promote') {
+  } else if (kind === 'promote' || kind === 'victory') {
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(440, now);
     osc.frequency.setValueAtTime(554, now + 0.07);
     osc.frequency.setValueAtTime(659, now + 0.14);
+    if (kind === 'victory') {
+      osc.frequency.setValueAtTime(880, now + 0.21);
+    }
     gain.gain.setValueAtTime(0.06, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + (kind === 'victory' ? 0.34 : 0.26));
     osc.start(now);
-    osc.stop(now + 0.28);
+    osc.stop(now + (kind === 'victory' ? 0.35 : 0.28));
   } else if (kind === 'alert') {
     osc.type = 'sine';
     osc.frequency.setValueAtTime(620, now);

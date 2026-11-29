@@ -1115,8 +1115,8 @@ export const LifePanel: React.FC<LifePanelProps> = ({
           id="life-minigames"
           testId="life-minigames-section"
           title="Recreation & Holo-Minigames"
-          subtitle="Play interactive cantina games, swoop runs, Dejarik matches, and Force calibration"
-          meta={`${visibleFunMinigames.length} Games · ${state.actionsRemaining} actions`}
+          subtitle="Play Sabacc, Pazaak, Turret Defense, Quickdraw Duels, Beskar Forging & Force trials (+2 Mastery at 90+)"
+          meta={`${visibleFunMinigames.length} Games · ${state.minigameStats?.masteries ?? 0} Mastered · ${state.actionsRemaining} actions`}
           icon={<Gamepad2 className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
           open={isSectionOpen('minigames')}
           onToggle={() => toggleSection('minigames')}
@@ -1125,6 +1125,8 @@ export const LifePanel: React.FC<LifePanelProps> = ({
             {visibleFunMinigames.map((mg) => {
               const check = checkFunMinigameEligibility(state, mg);
               const ageLocked = state.age < mg.minAge;
+              const bestScore = state.minigameStats?.bestScoreByType?.[mg.type];
+              const isMastered = typeof bestScore === 'number' && bestScore >= 90;
               return (
                 <div
                   key={mg.id}
@@ -1139,6 +1141,15 @@ export const LifePanel: React.FC<LifePanelProps> = ({
                       <span className="font-mono-tabular text-[11px] text-[#4EBA87]">
                         {mg.rewardCredits > 0 ? `Win +${mg.rewardCredits} cr` : 'Stat & Force Mastery'}
                       </span>
+                      {typeof bestScore === 'number' && (
+                        <span
+                          className={`font-mono-tabular text-[11px] font-semibold ${
+                            isMastered ? 'text-[#E0A43E]' : 'text-[#7DD3FC]'
+                          }`}
+                        >
+                          {isMastered ? `Mastered ${bestScore}` : `Best ${bestScore}/100`}
+                        </span>
+                      )}
                       <span
                         className={`font-mono-tabular text-[11px] ${
                           ageLocked ? 'text-[#D68989]' : 'text-[#64748B]'
@@ -1154,6 +1165,7 @@ export const LifePanel: React.FC<LifePanelProps> = ({
                     type="button"
                     disabled={!check.eligible}
                     onClick={() => onLaunchFunMinigame(mg)}
+                    data-testid={`launch-minigame-${mg.id}`}
                     className={`min-h-[44px] px-4 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${
                       ageLocked
                         ? 'bg-[#141C26] border border-[#253142] text-[#8FA0B5] cursor-not-allowed'

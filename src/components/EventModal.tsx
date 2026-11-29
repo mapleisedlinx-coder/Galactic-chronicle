@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ArrowRight, Code2, RotateCcw, Users, Volume2, VolumeX, X } from 'lucide-react';
 import type { CharacterState, EventData, GameCatalog } from '../engine/types';
 import {
@@ -20,71 +20,94 @@ interface EventModalProps {
   onChoose: (choiceId: string) => void;
 }
 
-export const EventModal: React.FC<EventModalProps> = ({ event, state, onChoose }) => (
-  <div
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="event-dialog-title"
-    className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 sm:p-6"
-  >
-    <div className="w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-[#2C3A4F] bg-[#111720] p-5 sm:p-6 text-[#E6EDF5] shadow-2xl space-y-5">
-      <div className="space-y-1.5 border-b border-[#1E2937] pb-4">
-        <div className="font-mono-tabular text-xs font-medium text-[#E0A43E]">
-          {formatGalacticYear(state.currentYear)} · Age {state.age} ·{' '}
-          {event.category[0].toUpperCase() + event.category.slice(1)} Event
+export const EventModal: React.FC<EventModalProps> = ({ event, state, onChoose }) => {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const idx = ['1', '2', '3', '4'].indexOf(e.key);
+      if (idx === -1 || idx >= event.choices.length) return;
+      const choice = event.choices[idx];
+      if (!choice) return;
+      const check = checkEventChoiceAvailable(state, choice);
+      if (check.eligible) {
+        e.preventDefault();
+        onChoose(choice.id);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [event, state, onChoose]);
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="event-dialog-title"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 sm:p-6"
+    >
+      <div className="w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-[#2C3A4F] bg-[#111720] p-5 sm:p-6 text-[#E6EDF5] shadow-2xl space-y-5">
+        <div className="space-y-1.5 border-b border-[#1E2937] pb-4">
+          <div className="font-mono-tabular text-xs font-medium text-[#E0A43E]">
+            {formatGalacticYear(state.currentYear)} · Age {state.age} ·{' '}
+            {event.category[0].toUpperCase() + event.category.slice(1)} Event
+          </div>
+          <h2
+            id="event-dialog-title"
+            className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-white"
+          >
+            {event.title}
+          </h2>
         </div>
-        <h2
-          id="event-dialog-title"
-          className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-white"
-        >
-          {event.title}
-        </h2>
-      </div>
 
-      <p className="text-sm sm:text-base leading-relaxed text-[#CBD5E1]">{event.prompt}</p>
+        <p className="text-sm sm:text-base leading-relaxed text-[#CBD5E1]">{event.prompt}</p>
 
-      <div className="space-y-2.5 pt-1">
-        {event.choices.map((choice) => {
-          const check = checkEventChoiceAvailable(state, choice);
-          const statCheckResult = choice.stat_check
-            ? evaluateStatCheck(state, choice.stat_check)
-            : null;
-          const hint = choice.risk_hint ?? choice.riskHint ?? '';
+        <div className="space-y-2.5 pt-1">
+          {event.choices.map((choice, idx) => {
+            const check = checkEventChoiceAvailable(state, choice);
+            const statCheckResult = choice.stat_check
+              ? evaluateStatCheck(state, choice.stat_check)
+              : null;
+            const hint = choice.risk_hint ?? choice.riskHint ?? '';
 
-          return (
-            <button
-              key={choice.id}
-              type="button"
-              disabled={!check.eligible}
-              onClick={() => onChoose(choice.id)}
-              className={`w-full min-h-[54px] text-left rounded-xl border p-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] ${
-                check.eligible
-                  ? 'border-[#2B3A4F] bg-[#16202C] hover:border-[#E0A43E] hover:bg-[#1B2736]'
-                  : 'border-[#1E2733] bg-[#0F151D] opacity-55 cursor-not-allowed'
-              }`}
-            >
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-sm font-semibold text-white">{choice.label}</span>
-                {choice.stat_check && statCheckResult && (
-                  <span
-                    className={`font-mono-tabular text-[11px] font-semibold ${
-                      statCheckResult.passed ? 'text-[#4EBA87]' : 'text-[#F29C9C]'
-                    }`}
-                  >
-                    {formatStatCheckLabel(choice.stat_check)} ({statCheckResult.current})
+            return (
+              <button
+                key={choice.id}
+                type="button"
+                disabled={!check.eligible}
+                onClick={() => onChoose(choice.id)}
+                className={`w-full min-h-[54px] text-left rounded-xl border p-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] ${
+                  check.eligible
+                    ? 'border-[#2B3A4F] bg-[#16202C] hover:border-[#E0A43E] hover:bg-[#1B2736]'
+                    : 'border-[#1E2733] bg-[#0F151D] opacity-55 cursor-not-allowed'
+                }`}
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="text-sm font-semibold text-white">
+                    <span className="hidden sm:inline font-mono-tabular text-[11px] text-[#E0A43E] mr-2">
+                      [{idx + 1}]
+                    </span>
+                    {choice.label}
                   </span>
-                )}
-              </div>
-              <div className="font-mono-tabular text-xs text-[#94A3B8] mt-1">
-                {check.eligible ? hint : `Unavailable: ${check.reasons.join(' · ')}`}
-              </div>
-            </button>
-          );
-        })}
+                  {choice.stat_check && statCheckResult && (
+                    <span
+                      className={`font-mono-tabular text-[11px] font-semibold ${
+                        statCheckResult.passed ? 'text-[#4EBA87]' : 'text-[#F29C9C]'
+                      }`}
+                    >
+                      {formatStatCheckLabel(choice.stat_check)} ({statCheckResult.current})
+                    </span>
+                  )}
+                </div>
+                <div className="font-mono-tabular text-xs text-[#94A3B8] mt-1">
+                  {check.eligible ? hint : `Unavailable: ${check.reasons.join(' · ')}`}
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 interface PauseModalProps {
   open: boolean;

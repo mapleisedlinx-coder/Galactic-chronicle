@@ -54,6 +54,7 @@ import {
   servePrisonLabor,
   trainForcePower,
   travelToPlanet,
+  treatWoundsMedbay,
 } from './engine/engine';
 import { isSoundMuted, playDatapadTone, setSoundMuted } from './engine/sound';
 import type {
@@ -317,6 +318,50 @@ export default function App() {
     );
     commitState(next);
   }, [state, catalog, commitState]);
+
+  const handleMedbayTreat = useCallback(() => {
+    if (!state) return;
+    const res = treatWoundsMedbay(state, catalog);
+    playDatapadTone(res.success ? 'promote' : 'alert');
+    if (res.success) {
+      commitState(res.state);
+    }
+    showFeedback(res.message);
+  }, [state, catalog, commitState, showFeedback]);
+
+  // Idle desktop [Space] shortcut to advance +1 year when focus is neutral and no modals are open
+  useEffect(() => {
+    const onSpaceAgeUp = (e: KeyboardEvent) => {
+      if (e.key !== ' ' || phase !== 'playing' || activeMinigame || schemaOpen || !state?.alive) return;
+      if (state.pendingEventId || state.pendingTransitionId || state.pendingCareerMilestoneId) return;
+      const el = document.activeElement as HTMLElement | null;
+      const tag = el?.tagName;
+      if (
+        tag === 'INPUT' ||
+        tag === 'SELECT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'BUTTON' ||
+        tag === 'A' ||
+        el?.getAttribute('role') === 'button' ||
+        el?.getAttribute('role') === 'tab'
+      ) {
+        return;
+      }
+      e.preventDefault();
+      handleAgeUp();
+    };
+    window.addEventListener('keydown', onSpaceAgeUp);
+    return () => window.removeEventListener('keydown', onSpaceAgeUp);
+  }, [
+    phase,
+    activeMinigame,
+    schemaOpen,
+    state?.alive,
+    state?.pendingEventId,
+    state?.pendingTransitionId,
+    state?.pendingCareerMilestoneId,
+    handleAgeUp,
+  ]);
 
   const handleResolveCareerMilestone = useCallback(
     (choiceId: string) => {
@@ -877,6 +922,7 @@ export default function App() {
               state={state}
               catalog={catalog}
               onAgeUp={handleAgeUp}
+              onMedbayTreat={handleMedbayTreat}
               showDesktopAgeButton
             />
           </aside>
@@ -950,6 +996,8 @@ export default function App() {
                 state={state}
                 catalog={catalog}
                 onAgeUp={handleAgeUp}
+                onMedbayTreat={handleMedbayTreat}
+                onSelectTab={setActiveTab}
                 focusCodexSignal={focusCodexSignal}
               />
             )}
@@ -1087,6 +1135,12 @@ export default function App() {
                   Criminal Record:{' '}
                   <span className="font-mono-tabular text-white font-medium">
                     {state.criminalRecord}
+                  </span>
+                </div>
+                <div>
+                  Minigame Masteries:{' '}
+                  <span className="font-mono-tabular text-[#E0A43E] font-medium">
+                    {state.minigameStats?.masteries ?? 0} ({state.minigameStats?.won ?? 0} wins)
                   </span>
                 </div>
                 <div>
@@ -1271,6 +1325,7 @@ export default function App() {
       {activeMinigame && phase === 'playing' && (
         <MinigameModal
           config={activeMinigame}
+          bestScore={state.minigameStats?.bestScoreByType?.[activeMinigame.type]}
           onComplete={handleCompleteMinigame}
           onCancel={() => setActiveMinigame(null)}
         />
