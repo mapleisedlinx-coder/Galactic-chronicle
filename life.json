@@ -1,0 +1,247 @@
+{
+  "activities": [
+    {
+      "id": "child_play_homestead",
+      "name": "Explore the Homestead & Play",
+      "category": "wellness",
+      "minAge": 0,
+      "maxAge": 6,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Climb moisture skiffs, chase loth-cats, and build early resilience under your family's watchful eye.",
+      "effects": { "health": 4, "morale": 6 },
+      "logText": "Spent a joyful cycle exploring the neighborhood and playing outside."
+    },
+    {
+      "id": "child_holo_stories",
+      "name": "Listen to Galactic Holo-Fables",
+      "category": "growth",
+      "minAge": 0,
+      "maxAge": 11,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Absorb star-charts, alien dialects, and legends of Old Republic navigators.",
+      "effects": { "intellect": 5, "charisma": 3, "morale": 3 },
+      "logText": "Studied children's holo-tales and star-system atlases at home."
+    },
+    {
+      "id": "force_meditation_light",
+      "name": "Meditate on the Living Force",
+      "category": "force",
+      "minAge": 3,
+      "maxAge": 120,
+      "cost": 0,
+      "requiresForceSensitive": true,
+      "description": "Quiet your mind in contemplation to deepen Force attunement and Light Side harmony.",
+      "effects": { "forceLevel": 6, "forceAlignment": 8, "morale": 5 },
+      "logText": "Entered deep meditation, centering your awareness within the calm flow of the Force."
+    },
+    {
+      "id": "youth_sector_school",
+      "name": "Attend Sector Primary Academy",
+      "category": "growth",
+      "minAge": 6,
+      "maxAge": 15,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Study astrogation math, droid mechanics, and galactic civics with local peers.",
+      "effects": { "intellect": 6, "charisma": 3 },
+      "logText": "Excelled in astrogation and droid repair coursework at the sector academy."
+    },
+    {
+      "id": "youth_agility_games",
+      "name": "Youth Swoop & Agility Drills",
+      "category": "growth",
+      "minAge": 6,
+      "maxAge": 15,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Run rooftop relays and practice wooden-staff sparring with neighborhood friends.",
+      "effects": { "combat": 6, "health": 2, "morale": 4 },
+      "logText": "Trained reflexes and stamina with neighborhood friends at the local track."
+    },
+    {
+      "id": "youth_family_errands",
+      "name": "Help at the Family Trade Stall",
+      "category": "income",
+      "minAge": 8,
+      "maxAge": 15,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Sort droid parts and run parcels for a modest youth allowance.",
+      "effects": { "credits": 220, "charisma": 4 },
+      "logText": "Helped run parcels and barter scrap parts for a modest allowance."
+    },
+    {
+      "id": "meet_companion",
+      "name": "Attend Local Market & Promenade",
+      "category": "social",
+      "minAge": 8,
+      "maxAge": 120,
+      "cost": 120,
+      "requiresForceSensitive": false,
+      "description": "Spend a quiet day in town meeting neighbors, artisans, and potential companions.",
+      "effects": { "morale": 5, "charisma": 3 },
+      "canMeetCompanion": true,
+      "logText": "Strolled through the local bazaar and struck up warm conversations with residents."
+    },
+    {
+      "id": "bacta_treatment",
+      "name": "Bacta Med-Bay Session",
+      "category": "wellness",
+      "minAge": 10,
+      "maxAge": 120,
+      "cost": 550,
+      "requiresForceSensitive": false,
+      "description": "Undergo restorative bacta therapy and cybernetic checkups to recover vitality.",
+      "effects": { "health": 18, "morale": 3 },
+      "logText": "Completed a full restorative session at a licensed bacta clinic."
+    },
+    {
+      "id": "youth_swoop_tinkering",
+      "name": "Tinker with Junkyard Swoop Bikes",
+      "category": "growth",
+      "minAge": 12,
+      "maxAge": 17,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Tune repulsor coils, salvage droid motivators, and race local teens along the canyon rim.",
+      "effects": { "intellect": 5, "combat": 3, "credits": 160, "morale": 3 },
+      "logText": "Rebuilt a junkyard repulsor engine and earned pocket credits from local spacers."
+    },
+    {
+      "id": "force_focus_dark",
+      "name": "Channel Passion & Power",
+      "category": "force",
+      "minAge": 12,
+      "maxAge": 120,
+      "cost": 0,
+      "requiresForceSensitive": true,
+      "description": "Draw on raw emotion to rapidly amplify Force strength and combat instinct.",
+      "effects": { "forceLevel": 8, "forceAlignment": -10, "combat": 4, "morale": -2 },
+      "logText": "Pushed beyond restraint, tapping turbulent Dark Side currents for sharp combat clarity."
+    },
+    {
+      "id": "holonet_study",
+      "name": "Study HoloNet Archives",
+      "category": "growth",
+      "minAge": 16,
+      "maxAge": 120,
+      "cost": 200,
+      "requiresForceSensitive": false,
+      "description": "Review astrogation charts, galactic history, and engineering schematics.",
+      "effects": { "intellect": 5, "morale": 2 },
+      "logText": "Spent evenings studying technical records and star charts on the HoloNet."
+    },
+    {
+      "id": "combat_drills",
+      "name": "Blaster & Sparring Drills",
+      "category": "growth",
+      "minAge": 16,
+      "maxAge": 120,
+      "cost": 250,
+      "requiresForceSensitive": false,
+      "description": "Sharpen marksmanship, vibroblade defense, and tactical footwork at a local range.",
+      "effects": { "combat": 6, "health": -3 },
+      "logText": "Completed live-target drills and tactical sparring sessions."
+    },
+    {
+      "id": "odd_salvage_shift",
+      "name": "Dockyard Salvage Shift",
+      "category": "income",
+      "minAge": 16,
+      "maxAge": 120,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Pick up off-the-books hull patching and cargo hauling for immediate credits.",
+      "effects": { "credits": 750, "health": -4, "morale": -2 },
+      "logText": "Worked double shifts hauling scrap and patching hulls at the starport for extra credits."
+    },
+    {
+      "id": "cantina_social",
+      "name": "Cantina Networking",
+      "category": "social",
+      "minAge": 18,
+      "maxAge": 120,
+      "cost": 180,
+      "requiresForceSensitive": false,
+      "description": "Mingle with spacers, brokers, and locals over a glass of Corellian ale.",
+      "effects": { "charisma": 5, "morale": 6 },
+      "canMeetCompanion": true,
+      "logText": "Shared stories at the spaceport cantina, lifting spirits and expanding contacts."
+    },
+    {
+      "id": "high_stakes_sabacc",
+      "name": "High-Stakes Corellian Spike Sabacc",
+      "category": "income",
+      "minAge": 18,
+      "maxAge": 120,
+      "cost": 300,
+      "requiresForceSensitive": false,
+      "description": "Test your nerve at a licensed spaceport sabacc table for sharp social instincts and side winnings.",
+      "effects": { "credits": 650, "charisma": 4, "morale": 4 },
+      "logText": "Read the table cleanly and walked away ahead at a backroom Corellian Spike sabacc match."
+    }
+  ],
+  "assets": [
+    {
+      "id": "spaceport_bunk",
+      "name": "Family Homestead / Transit Bunk",
+      "type": "housing",
+      "minAge": 0,
+      "price": 0,
+      "annualUpkeep": 0,
+      "annualMoraleBonus": 0,
+      "description": "Basic family quarters or a modest durasteel sleeper pod near the local port."
+    },
+    {
+      "id": "landspeeder_x34",
+      "name": "Repulsor Landspeeder",
+      "type": "vehicle",
+      "minAge": 14,
+      "price": 4800,
+      "annualUpkeep": 400,
+      "annualMoraleBonus": 4,
+      "description": "A nimble civilian repulsorcraft for reliable transit across planetary settlements."
+    },
+    {
+      "id": "lower_level_apt",
+      "name": "Mid-Level Spire Apartment",
+      "type": "housing",
+      "minAge": 16,
+      "price": 3200,
+      "annualUpkeep": 350,
+      "annualMoraleBonus": 3,
+      "description": "Clean quarters with recycled air scrubbers, a private HoloNet terminal, and skyline views."
+    },
+    {
+      "id": "yt_light_freighter",
+      "name": "Used YT-Series Light Freighter",
+      "type": "starship",
+      "minAge": 18,
+      "price": 24000,
+      "annualUpkeep": 1800,
+      "annualMoraleBonus": 8,
+      "annualIncomeBonus": 2200,
+      "description": "A dependable hyperdrive-capable vessel with hidden cargo holds and space for a small crew."
+    },
+    {
+      "id": "core_lake_estate",
+      "name": "Naboo Lake Country Villa",
+      "type": "housing",
+      "minAge": 21,
+      "price": 68000,
+      "annualUpkeep": 3200,
+      "annualMoraleBonus": 12,
+      "description": "Sunlit stonework overlooking tranquil waters—a peaceful sanctuary far from galactic wars."
+    }
+  ],
+  "companionPool": [
+    { "name": "Kaelen Ordo", "role": "Mechanic Friend", "species": "Human" },
+    { "name": "Sera Nall", "role": "Clinic Medic", "species": "Mirialan" },
+    { "name": "Taro Greed", "role": "Cantina Broker", "species": "Rodian" },
+    { "name": "Vexi Sol", "role": "Nav-Tech", "species": "Togruta" },
+    { "name": "B4-L0", "role": "Protocol Droid", "species": "Droid" },
+    { "name": "Maren Voss", "role": "Freighter Pilot", "species": "Human" }
+  ]
+}

@@ -1,0 +1,274 @@
+[
+  {
+    "id": "ship_x34_landspeeder",
+    "name": "SoroSuub X-34 Landspeeder",
+    "class": "Repulsorcraft",
+    "eras": [
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order"
+    ],
+    "price": 1800,
+    "annual_upkeep": 140,
+    "hyperdrive_rating": null,
+    "cargo_capacity": 1,
+    "combat_rating": 5,
+    "faction_restriction": null,
+    "description": "Sun-bleached civilian repulsor-speeder ideal for desert commutes and planetary errands across the Rim."
+  },
+  {
+    "id": "ship_74z_speeder_bike",
+    "name": "Aratech 74-Z Military Speeder Bike",
+    "class": "Repulsorcraft",
+    "eras": [
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "new_jedi_order"
+    ],
+    "price": 3200,
+    "annual_upkeep": 220,
+    "hyperdrive_rating": null,
+    "cargo_capacity": 1,
+    "combat_rating": 22,
+    "faction_restriction": null,
+    "description": "High-velocity recon bike outfitted with a forward blaster cannon and hair-trigger steering vanes."
+  },
+  {
+    "id": "ship_z95_headhunter",
+    "name": "Incom/Subpro Z-95 Headhunter",
+    "class": "Starfighter",
+    "eras": [
+      "high_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion"
+    ],
+    "price": 14500,
+    "annual_upkeep": 900,
+    "hyperdrive_rating": 3,
+    "cargo_capacity": 2,
+    "combat_rating": 56,
+    "faction_restriction": null,
+    "description": "Rugged predecessor to the X-wing, favored by Clone escorts, sector militias, and independent merc pilots."
+  },
+  {
+    "id": "ship_delta7_aethersprite",
+    "name": "Kuat Delta-7 Aethersprite Jedi Starfighter",
+    "class": "Interceptor",
+    "eras": [
+      "high_republic",
+      "clone_wars"
+    ],
+    "price": 24000,
+    "annual_upkeep": 1200,
+    "hyperdrive_rating": 1,
+    "cargo_capacity": 1,
+    "combat_rating": 74,
+    "faction_restriction": "jedi_order",
+    "description": "Razor-nimble wedge interceptor built for Force-attuned reflexes, paired with a detachable hyperspace ring."
+  },
+  {
+    "id": "ship_jedi_vector",
+    "name": "High Republic Jedi Vector",
+    "class": "Interceptor",
+    "eras": [
+      "high_republic"
+    ],
+    "price": 26500,
+    "annual_upkeep": 1300,
+    "hyperdrive_rating": 1.2,
+    "cargo_capacity": 1,
+    "combat_rating": 76,
+    "faction_restriction": "jedi_order",
+    "description": "Sleek gilded starfighter whose weapon interlocks respond exclusively to a Jedi's lightsaber hilt."
+  },
+  {
+    "id": "ship_yt1300_freighter",
+    "name": "Corellian YT-1300 Light Freighter",
+    "class": "Light Freighter",
+    "eras": [
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order"
+    ],
+    "price": 22000,
+    "annual_upkeep": 1400,
+    "hyperdrive_rating": 0.5,
+    "cargo_capacity": 100,
+    "combat_rating": 54,
+    "faction_restriction": null,
+    "description": "Iconic saucer-hulled workhorse with hidden smuggling compartments and blistering aftermarket Class-0.5 hyperdrive potential."
+  },
+  {
+    "id": "ship_vcx100_freighter",
+    "name": "Corellian VCX-100 Heavy Freighter",
+    "class": "Heavy Freighter",
+    "eras": [
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order"
+    ],
+    "price": 34000,
+    "annual_upkeep": 2100,
+    "hyperdrive_rating": 1,
+    "cargo_capacity": 160,
+    "combat_rating": 68,
+    "faction_restriction": null,
+    "description": "Heavily shielded mobile command freighter with dorsal turrets and an auxiliary shuttle dock."
+  },
+  {
+    "id": "ship_firespray_31",
+    "name": "Kuat Firespray-31 Patrol & Attack Craft",
+    "class": "Patrol Craft",
+    "eras": [
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order"
+    ],
+    "price": 38000,
+    "annual_upkeep": 2200,
+    "hyperdrive_rating": 1,
+    "cargo_capacity": 40,
+    "combat_rating": 84,
+    "faction_restriction": "bounty_hunters_guild",
+    "description": "Feared vertical-profile bounty hunter gunship packed with twin blasters, seismic charges, and carbonite holding cells."
+  },
+  {
+    "id": "ship_t65b_xwing",
+    "name": "Incom T-65B X-Wing Starfighter",
+    "class": "Starfighter",
+    "eras": [
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "new_jedi_order"
+    ],
+    "price": 29500,
+    "annual_upkeep": 1650,
+    "hyperdrive_rating": 1,
+    "cargo_capacity": 4,
+    "combat_rating": 86,
+    "faction_restriction": "rebel_alliance",
+    "description": "S-foil multi-role starfighter armed with quad laser cannons and proton torpedoes—symbol of the Alliance."
+  },
+  {
+    "id": "ship_t70_xwing",
+    "name": "Incom-FreiTek T-70 X-Wing",
+    "class": "Starfighter",
+    "eras": [
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order"
+    ],
+    "price": 36000,
+    "annual_upkeep": 1950,
+    "hyperdrive_rating": 1,
+    "cargo_capacity": 5,
+    "combat_rating": 90,
+    "faction_restriction": "resistance",
+    "description": "Upgraded split-turbine evolution of the T-65 designed to duel First Order TIE/sf interceptors."
+  },
+  {
+    "id": "ship_tie_interceptor",
+    "name": "Sienar TIE/IN Interceptor",
+    "class": "Interceptor",
+    "eras": [
+      "reign_of_empire",
+      "age_of_rebellion"
+    ],
+    "price": 27000,
+    "annual_upkeep": 1500,
+    "hyperdrive_rating": null,
+    "cargo_capacity": 0,
+    "combat_rating": 88,
+    "faction_restriction": "galactic_empire",
+    "description": "Dagger-winged Imperial ace interceptor screaming with twin ion engines and four wingtip laser cannons."
+  },
+  {
+    "id": "ship_komrk_gauntlet",
+    "name": "MandalMotors Kom'rk-Class Gauntlet Fighter",
+    "class": "Assault Transport",
+    "eras": [
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order"
+    ],
+    "price": 42000,
+    "annual_upkeep": 2400,
+    "hyperdrive_rating": 1.5,
+    "cargo_capacity": 55,
+    "combat_rating": 87,
+    "faction_restriction": "mandalorians",
+    "description": "Rotating-wing Mandalorian assault dropship capable of deploying an entire jetpack squad straight into orbital fire."
+  },
+  {
+    "id": "ship_naboo_jtype_yacht",
+    "name": "Theed Palace J-Type 327 Nubian Royal Yacht",
+    "class": "Luxury Yacht",
+    "eras": [
+      "high_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "new_jedi_order"
+    ],
+    "price": 54000,
+    "annual_upkeep": 3100,
+    "hyperdrive_rating": 1.8,
+    "cargo_capacity": 35,
+    "combat_rating": 32,
+    "faction_restriction": null,
+    "description": "Hand-polished chromium diplomatic cruiser boasting unmatched Core prestige and whisper-quiet sublight drives."
+  },
+  {
+    "id": "ship_fury_sith_interceptor",
+    "name": "Imperial Fury-Class Sith Interceptor",
+    "class": "Corvette",
+    "eras": [
+      "mandalorian_wars",
+      "old_republic"
+    ],
+    "price": 46000,
+    "annual_upkeep": 2600,
+    "hyperdrive_rating": 1,
+    "cargo_capacity": 65,
+    "combat_rating": 92,
+    "faction_restriction": "sith_empire",
+    "description": "Angular Old Republic Sith warship fusing destroyer-grade shielding with starfighter agility for Dark Council agents."
+  },
+  {
+    "id": "ship_defender_corvette",
+    "name": "Rendili Defender-Class Light Corvette",
+    "class": "Corvette",
+    "eras": [
+      "dawn_of_jedi",
+      "mandalorian_wars",
+      "old_republic",
+      "high_republic"
+    ],
+    "price": 44000,
+    "annual_upkeep": 2400,
+    "hyperdrive_rating": 1.2,
+    "cargo_capacity": 70,
+    "combat_rating": 85,
+    "faction_restriction": "galactic_republic",
+    "description": "Commissioned for Jedi envoys and Republic commanders—featuring meditation chambers, holocomm suites, and twin turbolasers."
+  }
+]
