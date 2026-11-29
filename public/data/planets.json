@@ -1,0 +1,361 @@
+[
+  {
+    "id": "coruscant",
+    "name": "Coruscant",
+    "region": "Core Worlds",
+    "controlling_faction_by_era": {
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "new_republic"
+    },
+    "cost_of_living": 2200,
+    "crime_rate": 58,
+    "force_nexus": true,
+    "available_services": [
+      "shipyard",
+      "cantina",
+      "jedi_temple",
+      "senate_hall",
+      "medical_bay",
+      "black_market"
+    ],
+    "description": "The gleaming ecumenopolis capital of the galaxy—towering Senate spires above, neon Level 1313 underworld alleys below."
+  },
+  {
+    "id": "tatooine",
+    "name": "Tatooine",
+    "region": "Outer Rim",
+    "controlling_faction_by_era": {
+      "old_republic": "hutt_cartel",
+      "high_republic": "hutt_cartel",
+      "clone_wars": "hutt_cartel",
+      "reign_of_empire": "hutt_cartel",
+      "age_of_rebellion": "hutt_cartel",
+      "new_republic": "hutt_cartel",
+      "rise_of_first_order": "independent_civilian"
+    },
+    "cost_of_living": 750,
+    "crime_rate": 84,
+    "force_nexus": false,
+    "available_services": [
+      "cantina",
+      "black_market",
+      "bounty_board",
+      "scrapyard"
+    ],
+    "description": "Twin-sunned desert world of moisture farms, Tusken canyons, Hutt palaces, and the wretched hive of Mos Eisley."
+  },
+  {
+    "id": "naboo",
+    "name": "Naboo",
+    "region": "Mid Rim",
+    "controlling_faction_by_era": {
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance"
+    },
+    "cost_of_living": 1600,
+    "crime_rate": 18,
+    "force_nexus": false,
+    "available_services": [
+      "shipyard",
+      "medical_bay",
+      "senate_hall",
+      "academy"
+    ],
+    "description": "Pastoral Mid Rim jewel of waterfalls, plasma reserves, Naboo starfighter hangars, and Theed's classical plazas."
+  },
+  {
+    "id": "nar_shaddaa",
+    "name": "Nar Shaddaa",
+    "region": "Outer Rim",
+    "controlling_faction_by_era": {
+      "old_republic": "hutt_cartel",
+      "high_republic": "hutt_cartel",
+      "clone_wars": "hutt_cartel",
+      "reign_of_empire": "hutt_cartel",
+      "age_of_rebellion": "hutt_cartel",
+      "new_republic": "hutt_cartel",
+      "rise_of_first_order": "hutt_cartel"
+    },
+    "cost_of_living": 1150,
+    "crime_rate": 96,
+    "force_nexus": false,
+    "available_services": [
+      "cantina",
+      "black_market",
+      "bounty_board",
+      "shipyard"
+    ],
+    "description": "The Smuggler's Moon orbiting Nal Hutta—an endless vertical neon labyrinth where every syndicate, slicer, and bounty hunter cuts deals."
+  },
+  {
+    "id": "mandalore",
+    "name": "Mandalore",
+    "region": "Outer Rim",
+    "controlling_faction_by_era": {
+      "old_republic": "mandalorians",
+      "high_republic": "mandalorians",
+      "clone_wars": "mandalorians",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "mandalorians",
+      "rise_of_first_order": "mandalorians"
+    },
+    "cost_of_living": 1350,
+    "crime_rate": 46,
+    "force_nexus": false,
+    "available_services": [
+      "armory",
+      "shipyard",
+      "bounty_board",
+      "cantina"
+    ],
+    "description": "White-sand warrior homeworld of Sundari's glass domes, beskar forges, and fiercely proud Mandalorian clans."
+  },
+  {
+    "id": "korriban",
+    "name": "Korriban",
+    "region": "Outer Rim",
+    "controlling_faction_by_era": {
+      "old_republic": "sith_empire",
+      "high_republic": "independent_civilian",
+      "clone_wars": "independent_civilian",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "independent_civilian",
+      "rise_of_first_order": "first_order"
+    },
+    "cost_of_living": 850,
+    "crime_rate": 74,
+    "force_nexus": true,
+    "available_services": [
+      "sith_academy",
+      "black_market",
+      "ancient_tombs"
+    ],
+    "description": "Desolate crimson cradle of the Sith Order, where the Valley of the Dark Lords hums with ancient Dark Side resonance."
+  },
+  {
+    "id": "lothal",
+    "name": "Lothal",
+    "region": "Outer Rim",
+    "controlling_faction_by_era": {
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance"
+    },
+    "cost_of_living": 950,
+    "crime_rate": 38,
+    "force_nexus": true,
+    "available_services": [
+      "cantina",
+      "jedi_temple",
+      "shipyard",
+      "medical_bay"
+    ],
+    "description": "Golden prairie world of ancient Jedi temples, Loth-wolves, Imperial TIE factories, and stubborn frontier rebellion."
+  },
+  {
+    "id": "onderon",
+    "name": "Onderon",
+    "region": "Inner Rim",
+    "controlling_faction_by_era": {
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "clone_wars": "cis_separatists",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance"
+    },
+    "cost_of_living": 1250,
+    "crime_rate": 42,
+    "force_nexus": true,
+    "available_services": [
+      "cantina",
+      "armory",
+      "medical_bay",
+      "black_market"
+    ],
+    "description": "Jungle fortress world centered on walled Iziz, famed for ferocious beast riders and relentless anti-occupation insurgencies."
+  },
+  {
+    "id": "christophsis",
+    "name": "Christophsis",
+    "region": "Outer Rim",
+    "controlling_faction_by_era": {
+      "old_republic": "independent_civilian",
+      "high_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "first_order"
+    },
+    "cost_of_living": 1400,
+    "crime_rate": 34,
+    "force_nexus": false,
+    "available_services": [
+      "shipyard",
+      "medical_bay",
+      "cantina",
+      "trade_exchange"
+    ],
+    "description": "Emerald-green crystalline metropolis along the Corellian Run, contested fiercely for its rare mineral exports."
+  },
+  {
+    "id": "dantooine",
+    "name": "Dantooine",
+    "region": "Outer Rim",
+    "controlling_faction_by_era": {
+      "old_republic": "jedi_order",
+      "high_republic": "jedi_order",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "rebel_alliance",
+      "age_of_rebellion": "independent_civilian",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance"
+    },
+    "cost_of_living": 880,
+    "crime_rate": 20,
+    "force_nexus": true,
+    "available_services": [
+      "jedi_temple",
+      "medical_bay",
+      "academy"
+    ],
+    "description": "Tranquil savanna world home to ancient Jedi Enclave ruins, crystal caves, and early Rebel Alliance hidden bases."
+  },
+  {
+    "id": "corellia",
+    "name": "Corellia",
+    "region": "Core Worlds",
+    "controlling_faction_by_era": {
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "first_order"
+    },
+    "cost_of_living": 1750,
+    "crime_rate": 64,
+    "force_nexus": false,
+    "available_services": [
+      "shipyard",
+      "cantina",
+      "black_market",
+      "trade_exchange"
+    ],
+    "description": "Industrial powerhouse of orbital shipyards that birthed the galaxy's fastest freighters, boldest aces, and slickest smugglers."
+  },
+  {
+    "id": "bespin",
+    "name": "Bespin",
+    "region": "Outer Rim",
+    "controlling_faction_by_era": {
+      "old_republic": "independent_civilian",
+      "high_republic": "independent_civilian",
+      "clone_wars": "independent_civilian",
+      "reign_of_empire": "independent_civilian",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "independent_civilian"
+    },
+    "cost_of_living": 1550,
+    "crime_rate": 40,
+    "force_nexus": false,
+    "available_services": [
+      "cantina",
+      "shipyard",
+      "trade_exchange",
+      "medical_bay"
+    ],
+    "description": "Gas giant famous for floating Cloud City, lucrative tibanna gas refineries, and high-stakes sunset sabacc parlors."
+  },
+  {
+    "id": "kashyyyk",
+    "name": "Kashyyyk",
+    "region": "Mid Rim",
+    "controlling_faction_by_era": {
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance"
+    },
+    "cost_of_living": 1000,
+    "crime_rate": 29,
+    "force_nexus": true,
+    "available_services": [
+      "medical_bay",
+      "armory",
+      "shipyard"
+    ],
+    "description": "Towering wroshyr-forest homeworld of the Wookiees, rich in living-Force canopy ecosystems and strategic hyperlane junctions."
+  },
+  {
+    "id": "mon_cala",
+    "name": "Mon Cala",
+    "region": "Outer Rim",
+    "controlling_faction_by_era": {
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance"
+    },
+    "cost_of_living": 1450,
+    "crime_rate": 22,
+    "force_nexus": false,
+    "available_services": [
+      "shipyard",
+      "medical_bay",
+      "senate_hall",
+      "academy"
+    ],
+    "description": "Ocean world of Mon Calamari and Quarren master shipbuilders who forged the legendary MC80 capital cruisers of the Rebellion."
+  },
+  {
+    "id": "csilla",
+    "name": "Csilla",
+    "region": "Unknown Regions",
+    "controlling_faction_by_era": {
+      "old_republic": "sith_empire",
+      "high_republic": "independent_civilian",
+      "clone_wars": "independent_civilian",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "first_order",
+      "rise_of_first_order": "first_order"
+    },
+    "cost_of_living": 1500,
+    "crime_rate": 16,
+    "force_nexus": false,
+    "available_services": [
+      "shipyard",
+      "academy",
+      "armory",
+      "medical_bay"
+    ],
+    "description": "Glacial subterranean stronghold deep inside the uncharted Unknown Regions—bastion of Chiss Ascendancy tactics and secret navies."
+  }
+]

@@ -1,0 +1,308 @@
+[
+  {
+    "id": "hr_ev_01_nihil_raiders",
+    "title": "Nihil Path-Engine Raid",
+    "category": "galactic",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Nihil stormships drop impossibly out of hyperspace straight into your orbital lane, venting toxic gas clouds and firing boarding harpoons at civilian freighters!",
+    "choices": [
+      {
+        "id": "hr_nihil_defend",
+        "label": "Man a Turret & Repel the Marauders",
+        "risk_hint": "Combat 46+ check · High glory & risk",
+        "stat_check": { "stat": "combat", "threshold": 46 },
+        "success_outcome": {
+          "text": "You punch through a Nihil Cloud's shields, forcing the raiders to break off and earning a Republic Frontier Commendation.",
+          "stat_changes": { "combat": 7, "morale": 10 },
+          "credits_delta": 1250,
+          "reputation_delta": { "galactic_republic": 16, "jedi_order": 10 },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Shrapnel cracks your visor before Republic Longbeams arrive to scatter the raiders.",
+          "stat_changes": { "health": -24, "morale": -8 },
+          "credits_delta": -300,
+          "reputation_delta": { "galactic_republic": 4 },
+          "death_chance": 11
+        }
+      },
+      {
+        "id": "hr_nihil_evade",
+        "label": "Plot an Emergency Micro-Jump Around the Debris",
+        "risk_hint": "Intellect 44+ check · Escape cleanly",
+        "stat_check": { "stat": "intelligence", "threshold": 44 },
+        "success_outcome": {
+          "text": "Your razor-sharp astrogation carries three civilian shuttles safely out of the Nihil kill zone.",
+          "stat_changes": { "intellect": 6, "morale": 8 },
+          "credits_delta": 650,
+          "reputation_delta": { "independent_civilian": 12, "galactic_republic": 8 },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The jump shears your stabilizer fins, costing hefty dockside repairs.",
+          "stat_changes": { "health": -10, "morale": -5 },
+          "credits_delta": -550,
+          "reputation_delta": {},
+          "death_chance": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "hr_ev_02_starlight_fair",
+    "title": "Republic Fair on Valo",
+    "category": "personal",
+    "min_age": 8,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Chancellor Lina Soh's glittering Republic Fair showcases frontier innovations, Jedi exhibitions, and high-profile trade guilds from across the galaxy.",
+    "choices": [
+      {
+        "id": "hr_fair_network",
+        "label": "Pitch a Venture to Core Investors",
+        "risk_hint": "Charisma 42+ check · Credits & prestige",
+        "stat_check": { "stat": "charisma", "threshold": 42 },
+        "success_outcome": {
+          "text": "Byrne-sector financiers love your frontier proposal and wire a 1,100-credit seed grant on the spot.",
+          "stat_changes": { "charisma": 6, "morale": 9 },
+          "credits_delta": 1100,
+          "reputation_delta": { "galactic_republic": 12, "independent_civilian": 10 },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Your presentation fizzles amid louder pavilions, though you still enjoy the festival fireworks.",
+          "stat_changes": { "charisma": 2, "morale": 3 },
+          "credits_delta": -100,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "hr_fair_study",
+        "label": "Tour the Starlight Beacon Engineering Pavilion",
+        "risk_hint": "Safe · Boosts Intellect & Morale",
+        "success_outcome": {
+          "text": "You spend the afternoon examining hyperlane relay arrays and chatting with frontier hyperspace prospectors.",
+          "stat_changes": { "intellect": 6, "morale": 7 },
+          "credits_delta": -60,
+          "reputation_delta": { "galactic_republic": 5 },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "An inspiring afternoon at the Fair.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "hr_ev_03_drengir_blight",
+    "title": "Drengir Spore Outbreak",
+    "category": "force",
+    "min_age": 14,
+    "force_sensitive_only": true,
+    "weight": 13,
+    "prompt": "Carnivorous Drengir vines burst through an agricultural station's hydroponics deck, radiating a ravenous Dark Side hunger that clouds every mind nearby.",
+    "choices": [
+      {
+        "id": "hr_drengir_song",
+        "label": "Anchor Yourself in the Song of the Force",
+        "risk_hint": "Force/Intellect 44+ check · Big Light Side surge",
+        "stat_check": { "stat": "intelligence", "threshold": 44 },
+        "success_outcome": {
+          "text": "You clear the psychic static and guide colonists past the snapping tendrils to the blast doors, winning Jedi praise.",
+          "stat_changes": { "forceLevel": 9, "morale": 10 },
+          "force_alignment_delta": 14,
+          "credits_delta": 600,
+          "reputation_delta": { "jedi_order": 16, "galactic_republic": 10 },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Thorny tendrils slash your arm and whisper nightmares into your mind before flamethrower teams purge the bay.",
+          "stat_changes": { "health": -18, "morale": -10 },
+          "force_alignment_delta": -6,
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 7
+        }
+      },
+      {
+        "id": "hr_drengir_burn",
+        "label": "Seal the Bulkhead & Vent Plasma Fire",
+        "risk_hint": "Combat 42+ check · Decisive containment",
+        "stat_check": { "stat": "combat", "threshold": 42 },
+        "success_outcome": {
+          "text": "You torch the root cluster cleanly, saving the station's grain silos.",
+          "stat_changes": { "combat": 6, "morale": 6 },
+          "credits_delta": 500,
+          "reputation_delta": { "independent_civilian": 10 },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Backdraft smoke sears your lungs as the bulkhead jams halfway shut.",
+          "stat_changes": { "health": -14, "morale": -5 },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "hr_ev_04_hyperlane_chart",
+    "title": "Uncharted Rim Hyperlane Claim",
+    "category": "career",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "A retired hyperspace prospector offers to split the coordinates to a lucrative uncharted shortcut bypassing Hutt toll beacons—if you help finance the survey beacon.",
+    "choices": [
+      {
+        "id": "hr_chart_invest",
+        "label": "Survey the Lane & File the Republic Patent",
+        "risk_hint": "Intellect 48+ check · High credit payoff",
+        "stat_check": { "stat": "intelligence", "threshold": 48 },
+        "success_outcome": {
+          "text": "The lane is crystal-clear! Byrnes Guilds pay you 1,900 credits in transit royalties.",
+          "stat_changes": { "intellect": 6, "morale": 10 },
+          "credits_delta": 1900,
+          "reputation_delta": { "galactic_republic": 12, "independent_civilian": 10 },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A gravity well rips your probe droid apart and eats your entire 650-credit stake.",
+          "stat_changes": { "morale": -7 },
+          "credits_delta": -650,
+          "reputation_delta": {},
+          "death_chance": 3
+        }
+      },
+      {
+        "id": "hr_chart_hutt",
+        "label": "Quietly Auction the Coordinates to the Hutt Cartel",
+        "risk_hint": "Charisma 45+ check · Underworld gold & arrest risk",
+        "stat_check": { "stat": "charisma", "threshold": 45 },
+        "success_outcome": {
+          "text": "A Hutt majordomo pays 2,200 credits in unmarked aurodium bars for exclusive smuggling rights.",
+          "stat_changes": { "charisma": 5, "morale": 5 },
+          "credits_delta": 2200,
+          "reputation_delta": { "hutt_cartel": 18, "galactic_republic": -12 },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Republic frontier marshals intercept the transfer and haul you in for unlawful hyperspace collusion.",
+          "stat_changes": { "morale": -10 },
+          "credits_delta": -500,
+          "reputation_delta": { "galactic_republic": -15 },
+          "death_chance": 0,
+          "jail_years": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "hr_ev_05_young_wayseeker",
+    "title": "Frontier Wayseeker's Lesson",
+    "category": "personal",
+    "min_age": 6,
+    "max_age": 16,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "A wandering Jedi Wayseeker stops at your frontier town to repair her Vector starfighter and invites curious youths to help align the navigation prism.",
+    "choices": [
+      {
+        "id": "hr_way_help",
+        "label": "Assist with the Starfighter Calibration",
+        "risk_hint": "Safe · Boosts Intellect & Morale",
+        "success_outcome": {
+          "text": "She shares tales of Starlight Beacon and gifts you an old astrogation datapad.",
+          "stat_changes": { "intellect": 6, "morale": 9, "forceLevel": 3 },
+          "credits_delta": 100,
+          "reputation_delta": { "jedi_order": 8 },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You learn the basics of frontier astrogation.",
+          "stat_changes": { "intellect": 3 },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "hr_way_spar",
+        "label": "Ask for a Wooden-Staff Reflex Drill",
+        "risk_hint": "Safe · Boosts Combat & Health",
+        "success_outcome": {
+          "text": "An hour of footwork drills leaves you breathless, bruised, and noticeably sharper.",
+          "stat_changes": { "combat": 6, "health": 4, "morale": 8 },
+          "credits_delta": 0,
+          "reputation_delta": { "jedi_order": 6 },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You finish the drill tired but grinning.",
+          "stat_changes": { "combat": 3 },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "hr_ev_06_cantina_sabacc",
+    "title": "Outer Rim Boomtown Sabacc Stake",
+    "category": "underworld",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "A wealthy prospector waves a mining claim deed at a rowdy frontier sabacc table, challenging anyone brave enough to match his 500-credit ante.",
+    "choices": [
+      {
+        "id": "hr_sabacc_play",
+        "label": "Call His Bluff & Play the Final Hand",
+        "risk_hint": "Charisma 46+ check · Big payout or loss",
+        "stat_check": { "stat": "charisma", "threshold": 46 },
+        "success_outcome": {
+          "text": "You drop a Pure Sabacc onto the felt and walk out 1,700 credits richer!",
+          "stat_changes": { "charisma": 5, "morale": 10 },
+          "credits_delta": 1700,
+          "reputation_delta": { "hutt_cartel": 6 },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The shift hits right as you reveal—wiping out your ante and bruising your pride.",
+          "stat_changes": { "morale": -7 },
+          "credits_delta": -500,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "hr_sabacc_pass",
+        "label": "Keep Your Credits & Watch the Tells",
+        "risk_hint": "Safe · Small Intellect gain",
+        "success_outcome": {
+          "text": "You spot the dealer's sleeve skimmer before sitting down, saving yourself a small fortune.",
+          "stat_changes": { "intellect": 4, "morale": 3 },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You keep your credits safe.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  }
+]

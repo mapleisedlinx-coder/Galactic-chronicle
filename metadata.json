@@ -1,0 +1,6 @@
+{
+  "name": "Galactic Chronicle",
+  "description": "A mobile-first, data-driven Star Wars life simulator datapad covering the Clone Wars and Galactic Civil War.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,118 @@
+{
+  "crimes": [
+    {
+      "id": "crime_pickpocket",
+      "name": "Spaceport Credit-Chit Lift",
+      "minAge": 14,
+      "stat": "charisma",
+      "threshold": 34,
+      "payoutMin": 380,
+      "payoutMax": 780,
+      "arrestChanceOnFail": 0.45,
+      "sentenceYears": 1,
+      "deathChanceOnFail": 0.01,
+      "minigameType": "slicer_override",
+      "description": "Lift unsecured credit chits from distracted Core tourists boarding crowded starport shuttles."
+    },
+    {
+      "id": "crime_droid_fencing",
+      "name": "Black-Market Droid Parts Fencing",
+      "minAge": 16,
+      "stat": "intellect",
+      "threshold": 44,
+      "payoutMin": 1100,
+      "payoutMax": 2200,
+      "arrestChanceOnFail": 0.55,
+      "sentenceYears": 2,
+      "deathChanceOnFail": 0.03,
+      "minigameType": "slicer_override",
+      "description": "Scrub serial numbers off stolen astromech motivators and hyperdrive cores for underworld buyers."
+    },
+    {
+      "id": "crime_spice_run",
+      "name": "Unlicensed Kessel Spice Run",
+      "minAge": 16,
+      "stat": "combat",
+      "threshold": 48,
+      "payoutMin": 2400,
+      "payoutMax": 4200,
+      "arrestChanceOnFail": 0.65,
+      "sentenceYears": 3,
+      "deathChanceOnFail": 0.07,
+      "minigameType": "smuggler_run",
+      "description": "Haul illicit glitterstim canisters across orbital patrol grids without paying syndicate or customs tithes."
+    },
+    {
+      "id": "crime_vault_slice",
+      "name": "Sector Payroll Vault Slicing",
+      "minAge": 18,
+      "stat": "intellect",
+      "threshold": 60,
+      "payoutMin": 4800,
+      "payoutMax": 8500,
+      "arrestChanceOnFail": 0.72,
+      "sentenceYears": 4,
+      "deathChanceOnFail": 0.08,
+      "minigameType": "slicer_override",
+      "description": "Crack an encrypted sector payroll mainframe and siphon untraceable credits before security traces your deck."
+    },
+    {
+      "id": "crime_coaxium_heist",
+      "name": "Armored Coaxium Convoy Heist",
+      "minAge": 18,
+      "stat": "combat",
+      "threshold": 66,
+      "payoutMin": 8500,
+      "payoutMax": 15000,
+      "arrestChanceOnFail": 0.78,
+      "sentenceYears": 6,
+      "deathChanceOnFail": 0.16,
+      "minigameType": "starfighter_lock",
+      "description": "Ambush a heavily guarded repulsor-train carrying raw hyperfuel. Fortune awaits—or a body bag or long prison stretch."
+    }
+  ],
+  "prisonsByEra": {
+    "old_republic": {
+      "facilityName": "Belsavis Maximum Security Vault",
+      "rulingFactionId": "galactic_republic",
+      "securityLevel": 82,
+      "flavorText": "Deep beneath Belsavis's glacial rifts, automated Rakata stasis fields and Republic wardens guard the galaxy's most notorious criminals."
+    },
+    "high_republic": {
+      "facilityName": "Republic Sector Correctional Citadel",
+      "rulingFactionId": "galactic_republic",
+      "securityLevel": 70,
+      "flavorText": "A high-orbit detention ring enforcing Republic frontier law across expanding Outer Rim hyperlanes."
+    },
+    "clone_wars": {
+      "facilityName": "Republic Judiciary Central Detention Center",
+      "rulingFactionId": "galactic_republic",
+      "securityLevel": 76,
+      "flavorText": "Clone Shock Troopers patrol ray-shielded cellblocks inside Coruscant's stark wartime penitentiary."
+    },
+    "reign_of_empire": {
+      "facilityName": "Narkina 5 Imperial Factory Prison",
+      "rulingFactionId": "galactic_empire",
+      "securityLevel": 86,
+      "flavorText": "Electrified Tunqstoid floors, endless twelve-hour assembly shifts, and a single chilling rule: One Way Out."
+    },
+    "age_of_rebellion": {
+      "facilityName": "Narkina 5 Imperial Factory Prison",
+      "rulingFactionId": "galactic_empire",
+      "securityLevel": 88,
+      "flavorText": "Under the Public Order Resentencing Directive, sentences stretch indefinitely inside electrified hydro-factory blocks."
+    },
+    "new_republic": {
+      "facilityName": "Karthon Chop Fields Correctional Facility",
+      "rulingFactionId": "new_republic",
+      "securityLevel": 68,
+      "flavorText": "New Republic security droids oversee inmates dismantling decommissioned Imperial starship hulks under a scorching sun."
+    },
+    "rise_of_first_order": {
+      "facilityName": "First Order Detention Block AA-23",
+      "rulingFactionId": "first_order",
+      "securityLevel": 90,
+      "flavorText": "Windowless durasteel interrogation cells aboard a Resurgent-class Star Destroyer with zero tolerance for dissent."
+    }
+  }
+}
