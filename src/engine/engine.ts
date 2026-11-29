@@ -826,62 +826,66 @@ export function checkAssetEligibility(
 }
 
 /**
- * Classifies any data-driven job into one of 6 minigame archetypes so EVERY
- * playable job across all 7 eras automatically gets 3 tailored interactive minigames.
+ * Classifies any data-driven job into one of 8 canonical career archetypes so EVERY
+ * playable job across all 10 eras gets role-appropriate duty minigames and milestones.
  */
 export function getJobArchetype(job: JobData): string {
   const titleLower = job.title.toLowerCase();
   const labelLower = job.rankLabel.toLowerCase();
+  const combined = `${titleLower} ${labelLower}`;
+
+  if (
+    job.faction === 'hutt_cartel' ||
+    job.faction === 'crimson_dawn' ||
+    job.faction === 'pyke_syndicate' ||
+    job.faction === 'bounty_hunters_guild' ||
+    /\b(smuggler|bounty|syndicate|cartel|fixer|spice|pirate|enforcer|crime lord|crime sovereign|daimyo|capo)\b/.test(
+      titleLower
+    )
+  ) {
+    return 'underworld_bounty';
+  }
   if (
     job.requirements.force.requiredSensitive ||
     job.faction === 'jedi_order' ||
-    /inquisitor|jedi|sith lord|sith apprentice|sith acolyte|sith marauder|sith sorcerer|padawan|force|kyber/.test(
+    /\b(inquisitor|jedi|sith lord|sith apprentice|sith acolyte|sith marauder|sith sorcerer|sith inquisitor|darth|padawan|kyber|je'daii|force adept|force mystic)\b/.test(
       titleLower
     )
   ) {
     return 'force_order';
   }
   if (
-    /navy|naval|fleet|starfighter|pilot|wing commander|flight captain|tie |x-wing|admiral|commodore|ensign|midshipman|sub-lieutenant|lieutenant junior|star destroyer|cruiser|dreadnought|venator|helmsman|navigator|bomber|vector/.test(
-      `${titleLower} ${labelLower}`
+    /\b(navy|naval|fleet|starfighter|pilot|wing commander|flight captain|tie|x-wing|admiral|commodore|ensign|midshipman|sub-lieutenant|lieutenant junior|star destroyer|cruiser|dreadnought|venator|helmsman|navigator|bomber|vector|swoop|podracer|racing|freighter captain|freight captain)\b/.test(
+      combined
     )
   ) {
     return 'pilot_navy';
   }
   if (
-    job.faction === 'hutt_cartel' ||
-    job.faction === 'crimson_dawn' ||
-    job.faction === 'pyke_syndicate' ||
-    job.faction === 'bounty_hunters_guild' ||
-    /smuggler|bounty|syndicate|cartel|fixer|spice|pirate|enforcer|crime/.test(titleLower)
-  ) {
-    return 'underworld_bounty';
-  }
-  if (
-    /senat|aide|diplomat|chancellor|moff|intel|isb|spy|agent|courier|attache|governor|minister|ambassador|archivist|watcher|keeper|fulcrum|representative|magistrate|justice|mayor|vizier|prefect|commissar|councilor|chief of state|head of state|chair|delegate|lobbyist|policy|parliament|propagand|legislat|envoy|dignitary|civic|compnor|pacification|administrator|political|judiciary|bureau/.test(
-      `${titleLower} ${labelLower}`
+    /senat|aide|diplomat|chancellor|moff|intel|isb|spy|agent|courier|attach[eé]|governor|minister|ministry|ambassador|archivist|watcher|keeper|fulcrum|representative|magistrate|justice|mayor|vizier|prefect|commissar|councilor|council advisor|chief of state|head of state|speaker|chair|delegate|lobbyist|policy|parliament|propagand|legislat|envoy|dignitary|civic|compnor|pacification|administrator|administration clerk|political|judiciary|bureau|loyalty officer|broadcast director|superweapon project director|war-crimes/.test(
+      combined
     )
   ) {
     return 'politics_intel';
   }
   if (
-    /medic|doctor|surgeon|healer|biolog|scient|research|bacta|xenobiol|chemist|genetic|cloner|cyberneticist|physician/.test(
-      `${titleLower} ${labelLower}`
+    /medic|doctor|surgeon|healer|biolog|scient|research|bacta|kolto|xenobiol|chemist|genetic|cloner|cyberneticist|physician|med-bay|orderly/.test(
+      combined
     )
   ) {
     return 'medical_science';
   }
   if (
-    /merchant|trader|broker|guild|banker|magnate|baron|artisan|smith|armorer|cantina|chef|auction|mogul|executive|ceo|director|financier|entrepreneur/.test(
-      `${titleLower} ${labelLower}`
+    /merchant|trader|broker|guild|banker|magnate|baron|artisan|smith|forgemaster|armorer|cantina|chef|auction|mogul|executive|ceo|director|financier|entrepreneur|shipyard|drydock|shipbreaking|scrapper/.test(
+      combined
     )
   ) {
     return 'artisan_merchant';
   }
   if (
     job.faction === 'mandalorians' ||
-    /army|trooper|corporal|sergeant|lieutenant|captain|major|colonel|brigadier|general|commander|marshal|commando|soldier|ranger|guard|warrior|sniper|scout|specforce|spec-ops|militia|saboteur|executioner/.test(
-      `${titleLower} ${labelLower}`
+    /\b(army|trooper|corporal|sergeant|lieutenant|captain|major|colonel|brigadier|general|commander|marshal|commando|soldier|ranger|guard|warrior|sniper|scout|specforce|spec-ops|special forces|militia|saboteur|executioner|vanguard|shock trooper|spear-initiate)\b/.test(
+      combined
     )
   ) {
     return 'military_combat';
@@ -890,11 +894,31 @@ export function getJobArchetype(job: JobData): string {
 }
 
 /**
- * Returns 3 tailored interactive duty minigames for any job in the catalog.
+ * Returns 5 tailored interactive duty minigames for any job in the catalog.
  */
 export function getMinigamesForJob(job: JobData, catalog: GameCatalog): JobMinigameDef[] {
   const archetype = getJobArchetype(job);
+  const combined = `${job.title} ${job.rankLabel}`.toLowerCase();
+
+  let templateKey = archetype;
+  if (
+    archetype === 'artisan_merchant' &&
+    /beskar|forgemaster|armorer|smith|shipyard|drydock|shipbreaking|scrapper|design magnate/.test(combined)
+  ) {
+    templateKey = 'artisan_forge';
+  } else if (archetype === 'pilot_navy' && /swoop|podracer|racing/.test(combined)) {
+    templateKey = 'racer_pilot';
+  } else if (archetype === 'civilian_tech' && /holonet|correspondent|anchor|producer/.test(combined)) {
+    templateKey = 'politics_intel';
+  } else if (
+    archetype === 'civilian_tech' &&
+    /salvager|scavenger|scrapper|foundry|engineer|mechanic|wright/.test(combined)
+  ) {
+    templateKey = 'artisan_forge';
+  }
+
   const templates =
+    catalog.minigames.jobArchetypes[templateKey] ??
     catalog.minigames.jobArchetypes[archetype] ??
     catalog.minigames.jobArchetypes.civilian_tech ??
     [];

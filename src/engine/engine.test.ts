@@ -2292,13 +2292,13 @@ test('Galactic Codex lore covers all 10 eras, core factions/planets, and filters
   assert.equal(excludedHits.length, 0, 'Category filter must exclude non-matching categories');
 });
 
-test('Expanded life-sim mechanics: 6 Character Origins, Minigame Mastery stats, Annual Economy Breakdown, Turn Advisor, Med-Bay & 16 minigame types', async () => {
+test('Expanded life-sim mechanics: 6 Character Origins, Minigame Mastery stats, Annual Economy Breakdown, Turn Advisor, Med-Bay & 20 minigame types', async () => {
   clearEraDataCaches();
   const fetcher = createLocalFileFetcher();
   const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
 
-  // 1. Validate 13 fun minigames & 16 distinct minigame types across catalog
-  assert.equal(cwCatalog.minigames.funMinigames.length, 13);
+  // 1. Validate 16 fun minigames & 20 distinct minigame types across catalog
+  assert.equal(cwCatalog.minigames.funMinigames.length, 16);
   const allMinigameTypes = new Set<string>();
   for (const fg of cwCatalog.minigames.funMinigames) {
     allMinigameTypes.add(fg.type);
@@ -2309,11 +2309,15 @@ test('Expanded life-sim mechanics: 6 Character Origins, Minigame Mastery stats, 
       allMinigameTypes.add(jmg.type);
     }
   }
-  assert.equal(allMinigameTypes.size, 16, `Expected 16 distinct minigame types, got ${allMinigameTypes.size}`);
+  assert.equal(allMinigameTypes.size, 20, `Expected 20 distinct minigame types, got ${allMinigameTypes.size}`);
   assert.ok(allMinigameTypes.has('cantina_pazaak'));
   assert.ok(allMinigameTypes.has('quickdraw_duel'));
   assert.ok(allMinigameTypes.has('turret_defense'));
   assert.ok(allMinigameTypes.has('beskar_forging'));
+  assert.ok(allMinigameTypes.has('tactical_skirmish'));
+  assert.ok(allMinigameTypes.has('laser_vault_heist'));
+  assert.ok(allMinigameTypes.has('trade_arbitrage'));
+  assert.ok(allMinigameTypes.has('kyber_resonance'));
 
   // 2. Origin traits & character creator setup randomization
   const origins = getOriginTraits();
@@ -2375,4 +2379,66 @@ test('Expanded life-sim mechanics: 6 Character Origins, Minigame Mastery stats, 
   assert.equal(medRes.state.credits, injured.credits - MEDBAY_PATCH_COST);
   assert.equal(medRes.state.actionsRemaining, injured.actionsRemaining - 1);
 });
+
+test('All 791 jobs across 10 eras and all 18 crimes receive role-appropriate minigames with zero Jedi/Force games on crime or non-Force military roles', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+  const FORCE_GAMES = new Set(['lightsaber_duel', 'force_telekinesis', 'kyber_resonance']);
+  const CRIME_FACTIONS = new Set([
+    'hutt_cartel',
+    'bounty_hunters_guild',
+    'crimson_dawn',
+    'pyke_syndicate',
+    'black_sun',
+    'zann_consortium',
+    'exchange',
+  ]);
+
+  let totalJobsAudited = 0;
+  for (const era of BASE_CATALOG.eras) {
+    const hydrated = await hydrateCatalogForEra(BASE_CATALOG, era.id, { fetcher });
+    for (const job of hydrated.jobs) {
+      totalJobsAudited += 1;
+      const arch = getJobArchetype(job);
+      const games = getMinigamesForJob(job, hydrated);
+      assert.equal(games.length, 5, `Job ${job.id} (${job.title}) should have 5 duty minigames`);
+
+      if (CRIME_FACTIONS.has(job.faction) || arch === 'underworld_bounty') {
+        assert.notEqual(
+          arch,
+          'force_order',
+          `Crime job ${job.id} (${job.title}) must not map to force_order`
+        );
+        for (const g of games) {
+          assert.equal(
+            FORCE_GAMES.has(g.type),
+            false,
+            `Crime job ${job.id} (${job.title}) must not include Jedi/Force minigame ${g.type}`
+          );
+        }
+      }
+
+      if (arch === 'military_combat') {
+        for (const g of games) {
+          assert.equal(
+            FORCE_GAMES.has(g.type),
+            false,
+            `Military job ${job.id} (${job.title}) must use blaster/tactical minigames, not ${g.type}`
+          );
+        }
+      }
+    }
+  }
+  assert.equal(totalJobsAudited, TOTAL_PLAYABLE_JOBS);
+
+  for (const crime of BASE_CATALOG.crimes) {
+    assert.equal(
+      FORCE_GAMES.has(crime.minigameType),
+      false,
+      `Crime sidegig ${crime.id} (${crime.name}) must not assign Force minigame ${crime.minigameType}`
+    );
+  }
+});
+
+
 

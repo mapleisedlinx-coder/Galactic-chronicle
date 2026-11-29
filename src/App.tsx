@@ -56,7 +56,14 @@ import {
   travelToPlanet,
   treatWoundsMedbay,
 } from './engine/engine';
-import { isSoundMuted, playDatapadTone, setSoundMuted } from './engine/sound';
+import {
+  type DatapadToneKind,
+  installGlobalActionSounds,
+  isSoundMuted,
+  playDatapadTone,
+  setSoundMuted,
+  subscribeSoundMute,
+} from './engine/sound';
 import type {
   CharacterState,
   CreateCharacterOptions,
@@ -203,12 +210,24 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [activeTab, phase]);
 
+  // Ensure every interactive button, toggle, filter, select, and slider produces audio
+  useEffect(() => {
+    const cleanupSounds = installGlobalActionSounds();
+    const unsubscribeMute = subscribeSoundMute(setMuted);
+    return () => {
+      cleanupSounds();
+      unsubscribeMute();
+    };
+  }, []);
+
   // Support ?autostart=1 query param for instant launch & automated verification
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('autostart') === '1' && phase === 'title') {
+      const requestedAge = params.get('age') ? Number(params.get('age')) : undefined;
+      const requestedFaction = params.get('faction') || undefined;
       const existing = loadGameState();
-      if (existing && existing.alive) {
+      if (existing && existing.alive && !requestedAge && !requestedFaction) {
         void ensureEraDataLoaded(existing.eraId).then(() => {
           setState(existing);
           setPhase('playing');
@@ -219,6 +238,8 @@ export default function App() {
           const fresh = createCharacter(hydrated, {
             name: 'Kaelen Vey',
             eraId,
+            factionId: requestedFaction,
+            startingAge: requestedAge,
             forceSensitive: true,
           });
           saveGameState(fresh);
@@ -243,10 +264,12 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       if (activeMinigame) {
+        playDatapadTone('nav');
         setActiveMinigame(null);
         return;
       }
       if (schemaOpen) {
+        playDatapadTone('nav');
         setSchemaOpen(false);
         return;
       }
@@ -258,8 +281,10 @@ export default function App() {
         return;
       }
       if (phase === 'playing') {
+        playDatapadTone('nav');
         setPhase('paused');
       } else if (phase === 'paused') {
+        playDatapadTone('nav');
         setPhase('playing');
       }
     };
@@ -276,7 +301,7 @@ export default function App() {
 
   const handleStartNew = useCallback(
     async (options: CreateCharacterOptions) => {
-      playDatapadTone('promote');
+      playDatapadTone('hyperspace');
       const hydrated = await ensureEraDataLoaded(options.eraId);
       const fresh = createCharacter(hydrated, options);
       saveGameState(fresh);
@@ -294,7 +319,7 @@ export default function App() {
 
   const handleContinue = useCallback(async () => {
     if (!savedState) return;
-    playDatapadTone('tap');
+    playDatapadTone('confirm');
     await ensureEraDataLoaded(savedState.eraId);
     setState(savedState);
     setActiveTab('chronicle');
@@ -314,7 +339,15 @@ export default function App() {
     }
     const next = ageUpYear(state, catalog);
     playDatapadTone(
-      next.pendingTransitionId || next.pendingEventId ? 'alert' : 'age'
+      !next.alive
+        ? 'hazard'
+        : next.pendingTransitionId
+          ? 'hyperspace'
+          : next.pendingCareerMilestoneId
+            ? 'promote'
+            : next.pendingEventId
+              ? 'alert'
+              : 'age'
     );
     commitState(next);
   }, [state, catalog, commitState]);
@@ -322,7 +355,7 @@ export default function App() {
   const handleMedbayTreat = useCallback(() => {
     if (!state) return;
     const res = treatWoundsMedbay(state, catalog);
-    playDatapadTone(res.success ? 'promote' : 'alert');
+    playDatapadTone(res.success ? 'heal' : 'alert');
     if (res.success) {
       commitState(res.state);
     }
@@ -368,9 +401,11 @@ export default function App() {
       if (!state) return;
       const res = resolveCareerMilestone(state, choiceId, catalog);
       if (res.success) {
-        playDatapadTone('promote');
+        playDatapadTone('victory');
         commitState(res.state);
         showFeedback(res.message);
+      } else {
+        playDatapadTone('alert');
       }
     },
     [state, catalog, commitState, showFeedback]
@@ -389,7 +424,7 @@ export default function App() {
         const nextEraCatalog = await ensureEraDataLoaded(transition.to_era);
         const result = resolveEraTransition(state, choiceId, nextEraCatalog);
         if (result.success) {
-          playDatapadTone(result.state.alive ? 'promote' : 'alert');
+          playDatapadTone(result.state.alive ? 'hyperspace' : 'hazard');
           commitState(result.state);
           showFeedback(result.message);
         }
@@ -405,7 +440,13 @@ export default function App() {
       if (!state) return;
       const result = resolveEventChoice(state, choiceId, catalog);
       if (result.success) {
-        playDatapadTone(result.state.alive ? 'tap' : 'alert');
+        playDatapadTone(
+          !result.state.alive
+            ? 'hazard'
+            : result.state.prison && !state.prison
+              ? 'crime'
+              : 'confirm'
+        );
         commitState(result.state);
         showFeedback(result.message);
       }
@@ -417,8 +458,8 @@ export default function App() {
     (jobId: string) => {
       if (!state) return;
       const res = applyForJob(state, jobId, catalog);
+      playDatapadTone(res.success ? 'confirm' : 'alert');
       if (res.success) {
-        playDatapadTone('promote');
         commitState(res.state);
       }
       showFeedback(res.message);
@@ -430,8 +471,8 @@ export default function App() {
     (targetJobId?: string) => {
       if (!state) return;
       const res = promoteCharacter(state, catalog, targetJobId);
+      playDatapadTone(res.success ? 'promote' : 'alert');
       if (res.success) {
-        playDatapadTone('promote');
         commitState(res.state);
       }
       showFeedback(res.message);
@@ -441,7 +482,7 @@ export default function App() {
 
   const handleResign = useCallback(() => {
     if (!state) return;
-    playDatapadTone('tap');
+    playDatapadTone('nav');
     const next = resignFromJob(state, catalog);
     commitState(next);
     showFeedback('Resigned from your current assignment.');
@@ -451,7 +492,7 @@ export default function App() {
     if (!state) return;
     const res = retireFromCareer(state, catalog);
     if (res.success) {
-      playDatapadTone('promote');
+      playDatapadTone('credits');
       commitState(res.state);
     } else {
       playDatapadTone('alert');
@@ -460,7 +501,7 @@ export default function App() {
   }, [state, catalog, commitState, showFeedback]);
 
   const handleCommitExpansionState = useCallback(
-    (next: CharacterState, message: string, tone: 'tap' | 'promote' | 'alert' = 'tap') => {
+    (next: CharacterState, message: string, tone: DatapadToneKind = 'tap') => {
       playDatapadTone(tone);
       commitState(next);
       showFeedback(message);
@@ -470,7 +511,7 @@ export default function App() {
 
   const handleEndRetirement = useCallback(() => {
     if (!state) return;
-    playDatapadTone('tap');
+    playDatapadTone('confirm');
     const next = endRetirement(state);
     commitState(next);
     showFeedback('Returned to active duty — retirement pension suspended.');
@@ -488,10 +529,10 @@ export default function App() {
       playDatapadTone(
         actionId === 'vote_no_confidence'
           ? res.outcome === 'success'
-            ? 'promote'
-            : 'alert'
+            ? 'victory'
+            : 'hazard'
           : res.outcome === 'success'
-            ? 'tap'
+            ? 'promote'
             : 'alert'
       );
       commitState(res.state);
@@ -504,8 +545,8 @@ export default function App() {
     (targetFactionId: string) => {
       if (!state) return;
       const res = defectToFaction(state, targetFactionId, catalog);
+      playDatapadTone(res.success ? 'defect' : 'alert');
       if (res.success) {
-        playDatapadTone('defect');
         commitState(res.state);
       }
       showFeedback(res.message);
@@ -518,8 +559,19 @@ export default function App() {
       if (!state) return;
       const res = performLifeActivity(state, activityId, catalog);
       if (res.success) {
-        playDatapadTone('tap');
+        const key = activityId.toLowerCase();
+        const tone: DatapadToneKind =
+          key.includes('force') || key.includes('medit') || key.includes('temple') || key.includes('kyber')
+            ? 'force'
+            : key.includes('bacta') || key.includes('med') || key.includes('heal') || key.includes('rest')
+              ? 'heal'
+              : key.includes('work') || key.includes('shift') || key.includes('trade') || key.includes('salvage')
+                ? 'credits'
+                : 'train';
+        playDatapadTone(tone);
         commitState(res.state);
+      } else {
+        playDatapadTone('alert');
       }
       showFeedback(res.message);
     },
@@ -535,12 +587,15 @@ export default function App() {
         showFeedback(res.message);
         return;
       }
+      const key = activityId.toLowerCase();
       playDatapadTone(
         res.outcome === 'win'
-          ? 'promote'
+          ? key.includes('force') || key.includes('sith') || key.includes('jedi')
+            ? 'force'
+            : 'credits'
           : res.outcome === 'risk'
-            ? 'alert'
-            : 'tap'
+            ? 'hazard'
+            : 'train'
       );
       commitState(res.state);
       showFeedback(res.message);
@@ -552,8 +607,8 @@ export default function App() {
     (relationshipId: string) => {
       if (!state) return;
       const res = bondWithRelationship(state, relationshipId);
+      playDatapadTone(res.success ? 'heal' : 'alert');
       if (res.success) {
-        playDatapadTone('tap');
         commitState(res.state);
       }
       showFeedback(res.message);
@@ -565,8 +620,8 @@ export default function App() {
     (relationshipId: string) => {
       if (!state) return;
       const res = courtCompanion(state, relationshipId);
+      playDatapadTone(res.success ? 'promote' : 'alert');
       if (res.success) {
-        playDatapadTone('promote');
         commitState(res.state);
       }
       showFeedback(res.message);
@@ -579,7 +634,7 @@ export default function App() {
       if (!state) return;
       const res = haveChildWithPartner(state, partnerId, catalog);
       if (res.success) {
-        playDatapadTone('promote');
+        playDatapadTone('victory');
         commitState(res.state);
       } else {
         playDatapadTone('alert');
@@ -611,7 +666,7 @@ export default function App() {
         showFeedback(res.message);
         return;
       }
-      playDatapadTone('promote');
+      playDatapadTone('victory');
       commitState(res.state);
       setActiveTab('chronicle');
       setPhase('playing');
@@ -624,8 +679,8 @@ export default function App() {
     (assetId: string) => {
       if (!state) return;
       const res = purchaseAsset(state, assetId, catalog);
+      playDatapadTone(res.success ? 'credits' : 'alert');
       if (res.success) {
-        playDatapadTone('promote');
         commitState(res.state);
       }
       showFeedback(res.message);
@@ -637,8 +692,8 @@ export default function App() {
     (planetId: string) => {
       if (!state) return;
       const res = travelToPlanet(state, planetId, catalog);
+      playDatapadTone(res.success ? 'hyperspace' : 'alert');
       if (res.success) {
-        playDatapadTone('tap');
         commitState(res.state);
       }
       showFeedback(res.message);
@@ -650,8 +705,8 @@ export default function App() {
     (shipId: string) => {
       if (!state) return;
       const res = purchaseStarship(state, shipId, catalog);
+      playDatapadTone(res.success ? 'credits' : 'alert');
       if (res.success) {
-        playDatapadTone('promote');
         commitState(res.state);
       }
       showFeedback(res.message);
@@ -663,7 +718,7 @@ export default function App() {
     (powerId: string) => {
       if (!state) return;
       const res = trainForcePower(state, powerId, catalog);
-      playDatapadTone(res.success ? 'promote' : 'alert');
+      playDatapadTone(res.success ? 'force' : 'hazard');
       commitState(res.state);
       showFeedback(res.message);
     },
@@ -672,7 +727,13 @@ export default function App() {
 
   // Minigame Launchers (Fun, Job Duty, Crime Heist, Prison Slice Escape)
   const handleLaunchFunMinigame = useCallback((mg: FunMinigameDef) => {
-    playDatapadTone('tap');
+    playDatapadTone(
+      mg.type === 'force_telekinesis'
+        ? 'force'
+        : mg.type === 'sabacc' || mg.type === 'cantina_pazaak'
+          ? 'sabacc'
+          : 'confirm'
+    );
     setActiveMinigame({
       mode: 'fun',
       id: mg.id,
@@ -683,7 +744,7 @@ export default function App() {
   }, []);
 
   const handleLaunchJobMinigame = useCallback((mg: JobMinigameDef) => {
-    playDatapadTone('tap');
+    playDatapadTone('confirm');
     setActiveMinigame({
       mode: 'job',
       id: mg.id,
@@ -694,7 +755,7 @@ export default function App() {
   }, []);
 
   const handleLaunchCrimeMinigame = useCallback((crime: CrimeSidegig) => {
-    playDatapadTone('alert');
+    playDatapadTone('crime');
     setActiveMinigame({
       mode: 'crime',
       id: crime.id,
@@ -706,7 +767,7 @@ export default function App() {
 
   const handleLaunchEscapeSlice = useCallback(() => {
     if (!state?.prison) return;
-    playDatapadTone('alert');
+    playDatapadTone('crime');
     setActiveMinigame({
       mode: 'escape',
       id: 'escape_slice',
@@ -733,6 +794,7 @@ export default function App() {
         },
         catalog
       );
+      playDatapadTone(result.won ? 'victory' : !res.state.alive ? 'hazard' : 'alert');
       setActiveMinigame(null);
       commitState(res.state);
       showFeedback(res.message);
@@ -745,7 +807,7 @@ export default function App() {
     (crimeId: string) => {
       if (!state) return;
       const res = commitCrimeSidegig(state, crimeId, catalog, 0);
-      playDatapadTone(res.success ? 'promote' : 'alert');
+      playDatapadTone(res.success ? 'credits' : res.state.alive ? 'crime' : 'hazard');
       commitState(res.state);
       showFeedback(res.message);
     },
@@ -755,8 +817,8 @@ export default function App() {
   const handleServePrisonLabor = useCallback(() => {
     if (!state) return;
     const res = servePrisonLabor(state, catalog);
+    playDatapadTone(res.success ? 'train' : 'alert');
     if (res.success) {
-      playDatapadTone('tap');
       commitState(res.state);
     }
     showFeedback(res.message);
@@ -766,7 +828,7 @@ export default function App() {
     (method: 'bribe' | 'riot') => {
       if (!state) return;
       const res = attemptPrisonEscape(state, method, catalog);
-      playDatapadTone(res.success ? 'promote' : 'alert');
+      playDatapadTone(res.success ? 'hyperspace' : res.state.alive ? 'hazard' : 'alert');
       commitState(res.state);
       showFeedback(res.message);
     },
@@ -774,12 +836,15 @@ export default function App() {
   );
 
   const handleToggleMute = useCallback(() => {
-    const next = !muted;
+    const next = !isSoundMuted();
     setSoundMuted(next);
-    setMuted(next);
-  }, [muted]);
+    if (!next) {
+      playDatapadTone('nav');
+    }
+  }, []);
 
   const handleResetSave = useCallback(() => {
+    playDatapadTone('nav');
     clearGameState();
     setSavedState(null);
     setState(null);
@@ -947,7 +1012,7 @@ export default function App() {
                     key={tab.id}
                     type="button"
                     onClick={() => {
-                      playDatapadTone('tap');
+                      playDatapadTone('nav');
                       setActiveTab(tab.id as ActiveTab);
                     }}
                     aria-current={active ? 'page' : undefined}
@@ -1204,7 +1269,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => {
-              playDatapadTone('tap');
+              playDatapadTone('nav');
               setActiveTab('chronicle');
             }}
             aria-current={activeTab === 'chronicle' ? 'page' : undefined}
@@ -1219,7 +1284,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => {
-              playDatapadTone('tap');
+              playDatapadTone('nav');
               setActiveTab('career');
             }}
             aria-current={activeTab === 'career' ? 'page' : undefined}
@@ -1250,7 +1315,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => {
-              playDatapadTone('tap');
+              playDatapadTone('nav');
               setActiveTab('activities');
             }}
             aria-current={activeTab === 'activities' ? 'page' : undefined}
@@ -1265,7 +1330,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => {
-              playDatapadTone('tap');
+              playDatapadTone('nav');
               setActiveTab('factions');
             }}
             aria-current={activeTab === 'factions' ? 'page' : undefined}
@@ -1280,7 +1345,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => {
-              playDatapadTone('tap');
+              playDatapadTone('nav');
               setActiveTab('life');
             }}
             aria-current={activeTab === 'life' ? 'page' : undefined}

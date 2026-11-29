@@ -449,7 +449,11 @@ export type MinigameType =
   | 'cantina_pazaak'
   | 'quickdraw_duel'
   | 'turret_defense'
-  | 'beskar_forging';
+  | 'beskar_forging'
+  | 'tactical_skirmish'
+  | 'laser_vault_heist'
+  | 'trade_arbitrage'
+  | 'kyber_resonance';
 
 export type CharacterOriginId =
   | 'core_aristocrat'

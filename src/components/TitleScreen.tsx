@@ -94,6 +94,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   }, [selectedEra, activeFactions, speciesId, factionId]);
 
   const handleSelectEra = (eraId: string) => {
+    playDatapadTone('hyperspace');
     const nextEra = catalog.eras.find((e) => e.id === eraId);
     setSelectedEraId(eraId);
     if (nextEra) {
@@ -102,17 +103,17 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   };
 
   const handleStepYear = (delta: number) => {
-    playDatapadTone('tap');
+    playDatapadTone('nav');
     setStartingYear(clampStartYearForEra(selectedEra, clampedStartYear + delta));
   };
 
   const handleRandomizeName = () => {
-    playDatapadTone('tap');
+    playDatapadTone('sabacc');
     setName(generateRandomCitizenName(name));
   };
 
   const handleRandomizeCharacter = () => {
-    playDatapadTone('tap');
+    playDatapadTone('sabacc');
     const next = generateRandomCharacterSetup(catalog, {
       eraId: selectedEraId,
       startingYear: clampedStartYear,
@@ -191,7 +192,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <PWAInstallButton compact />
             <button
               type="button"
-              onClick={onOpenSchemas}
+              onClick={() => {
+                playDatapadTone('nav');
+                onOpenSchemas();
+              }}
               className="inline-flex items-center gap-2 min-h-[44px] rounded-lg border border-[#253142] bg-[#131A23]/90 px-3.5 text-xs font-medium text-[#CBD5E1] hover:border-[#3A4C66] hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               <Code2 className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
@@ -215,7 +219,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 Chart a Life Across a Divided Galaxy
               </h1>
               <p className="max-w-lg text-sm sm:text-base leading-relaxed text-[#B2C0D0]">
-                Expanded Edition v2.0 — Choose your era and origin, earn academy degrees, trade on the Galactic Exchange, adopt pets, play 16 interactive minigames, pull 18 underworld heists, and build a multi-generation dynasty.
+                Expanded Edition v2.0 — Choose your era and origin, earn academy degrees, trade on the Galactic Exchange, adopt pets, play 20 interactive minigames, pull 18 underworld heists, and build a multi-generation dynasty.
               </p>
             </div>
 
@@ -232,7 +236,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 </div>
                 <button
                   type="button"
-                  onClick={onContinue}
+                  onClick={() => {
+                    playDatapadTone('confirm');
+                    onContinue();
+                  }}
                   className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-lg bg-[#E0A43E] px-4 text-sm font-semibold text-[#0B0F14] hover:bg-[#EBBA61] transition-colors whitespace-nowrap shrink-0"
                 >
                   <RotateCcw className="w-4 h-4" aria-hidden="true" />
@@ -485,7 +492,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                         key={ms.year}
                         type="button"
                         onClick={() => {
-                          playDatapadTone('tap');
+                          playDatapadTone('nav');
                           setStartingYear(ms.year);
                         }}
                         className={`min-h-[32px] rounded-md border px-2 text-[11px] font-mono-tabular transition-colors ${
@@ -525,7 +532,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                       aria-checked={selected}
                       data-testid={`origin-opt-${trait.id}`}
                       onClick={() => {
-                        playDatapadTone('tap');
+                        playDatapadTone('nav');
                         setOriginId(trait.id);
                       }}
                       className={`min-h-[44px] rounded-lg border px-2.5 py-1.5 text-left transition-colors ${
@@ -558,7 +565,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   <button
                     key={opt.id}
                     type="button"
-                    onClick={() => setForceMode(opt.id as 'random' | 'yes' | 'no')}
+                    onClick={() => {
+                      playDatapadTone(opt.id === 'yes' ? 'force' : 'nav');
+                      setForceMode(opt.id as 'random' | 'yes' | 'no');
+                    }}
                     aria-pressed={forceMode === opt.id}
                     className={`min-h-[40px] rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                       forceMode === opt.id
@@ -588,6 +598,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               <button
                 type="submit"
                 data-start="true"
+                data-no-global-sound="true"
                 className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#E0A43E] px-5 py-3 text-sm font-bold text-[#0B0F14] hover:bg-[#EBBA61] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] whitespace-nowrap"
               >
                 <span>Start Life</span>
@@ -601,7 +612,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-[#7B8BA0]">
           <span>Auto-saved locally on your device · Works offline</span>
           <span className="font-mono-tabular">
-            Expanded Edition v2.0 · {catalog.eras.length} Eras · {TOTAL_PLAYABLE_JOBS} Careers · {TOTAL_PLAYABLE_EVENTS} Events · 16 Interactive Minigames · {catalog.crimes.length} Crimes · {catalog.life.assets.length} Shop Assets · {(catalog.life.endgameProjects ?? []).length} Endgame Projects · {(catalog.life.ribbons ?? []).length} Ribbons
+            Expanded Edition v2.0 · {catalog.eras.length} Eras · {TOTAL_PLAYABLE_JOBS} Careers · {TOTAL_PLAYABLE_EVENTS} Events · 20 Interactive Minigames · {catalog.crimes.length} Crimes · {catalog.life.assets.length} Shop Assets · {(catalog.life.endgameProjects ?? []).length} Endgame Projects · {(catalog.life.ribbons ?? []).length} Ribbons
           </span>
         </div>
       </main>

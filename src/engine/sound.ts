@@ -1,11 +1,46 @@
 let audioCtx: AudioContext | null = null;
-let muted = false;
+const MUTE_STORAGE_KEY = 'galactic_chronicle_muted';
+
+function readInitialMute(): boolean {
+  try {
+    if (typeof window !== 'undefined' && typeof window.localStorage !== 'undefined') {
+      return window.localStorage.getItem(MUTE_STORAGE_KEY) === '1';
+    }
+  } catch {
+    // Ignore storage access errors in restricted frames/tests
+  }
+  return false;
+}
+
+let muted = readInitialMute();
+let lastSoundAtMs = 0;
+type MuteListener = (muted: boolean) => void;
+const muteListeners = new Set<MuteListener>();
+
+function nowTimestamp(): number {
+  if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
+    return performance.now();
+  }
+  return Date.now();
+}
+
+function getAudioContextCtor(): typeof AudioContext | undefined {
+  if (typeof window !== 'undefined') {
+    return (
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    );
+  }
+  const g = globalThis as unknown as {
+    AudioContext?: typeof AudioContext;
+    webkitAudioContext?: typeof AudioContext;
+  };
+  return g.AudioContext || g.webkitAudioContext;
+}
 
 function getContext(): AudioContext | null {
-  if (muted || typeof window === 'undefined') return null;
-  const Ctor =
-    window.AudioContext ||
-    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (muted) return null;
+  const Ctor = getAudioContextCtor();
   if (!Ctor) return null;
   if (!audioCtx) {
     try {
@@ -14,10 +49,19 @@ function getContext(): AudioContext | null {
       return null;
     }
   }
-  if (audioCtx.state === 'suspended') {
+  if (audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') {
     audioCtx.resume().catch(() => {});
   }
   return audioCtx;
+}
+
+export function resetAudioContextForTests(): void {
+  audioCtx = null;
+  lastSoundAtMs = 0;
+}
+
+export function getLastSoundTimestamp(): number {
+  return lastSoundAtMs;
 }
 
 export function isSoundMuted(): boolean {
@@ -26,10 +70,42 @@ export function isSoundMuted(): boolean {
 
 export function setSoundMuted(next: boolean): void {
   muted = next;
+  try {
+    if (typeof window !== 'undefined' && typeof window.localStorage !== 'undefined') {
+      window.localStorage.setItem(MUTE_STORAGE_KEY, next ? '1' : '0');
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  for (const listener of muteListeners) {
+    try {
+      listener(next);
+    } catch {
+      // Ignore subscriber callback errors
+    }
+  }
+}
+
+export function subscribeSoundMute(listener: MuteListener): () => void {
+  muteListeners.add(listener);
+  return () => {
+    muteListeners.delete(listener);
+  };
 }
 
 export type DatapadToneKind =
   | 'tap'
+  | 'nav'
+  | 'confirm'
+  | 'credits'
+  | 'hyperspace'
+  | 'force'
+  | 'train'
+  | 'crime'
+  | 'forge'
+  | 'duel'
+  | 'heal'
+  | 'hazard'
   | 'age'
   | 'promote'
   | 'alert'
@@ -39,83 +115,454 @@ export type DatapadToneKind =
   | 'sabacc'
   | 'victory';
 
+interface ToneLayer {
+  type: OscillatorType;
+  startFreq: number;
+  endFreq?: number;
+  steps?: Array<{ freq: number; at: number }>;
+  delay?: number;
+  duration: number;
+  gainPeak: number;
+}
+
+function scheduleTone(ctx: AudioContext, baseTime: number, layer: ToneLayer): void {
+  const startTime = baseTime + (layer.delay ?? 0);
+  const stopTime = startTime + layer.duration;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = layer.type;
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.frequency.setValueAtTime(Math.max(20, layer.startFreq), startTime);
+  if (layer.steps) {
+    for (const s of layer.steps) {
+      osc.frequency.setValueAtTime(Math.max(20, s.freq), startTime + s.at);
+    }
+  } else if (typeof layer.endFreq === 'number') {
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, layer.endFreq), stopTime - 0.005);
+  }
+
+  gain.gain.setValueAtTime(0.0008, startTime);
+  gain.gain.exponentialRampToValueAtTime(layer.gainPeak, startTime + Math.min(0.014, layer.duration * 0.25));
+  gain.gain.exponentialRampToValueAtTime(0.0008, stopTime);
+
+  osc.start(startTime);
+  osc.stop(stopTime + 0.008);
+}
+
 export function playDatapadTone(kind: DatapadToneKind): void {
+  if (muted) return;
+  lastSoundAtMs = nowTimestamp();
+
   const ctx = getContext();
   if (!ctx) return;
 
   const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.connect(gain);
-  gain.connect(ctx.destination);
 
-  if (kind === 'tap') {
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(520, now);
-    osc.frequency.exponentialRampToValueAtTime(340, now + 0.045);
-    gain.gain.setValueAtTime(0.04, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-    osc.start(now);
-    osc.stop(now + 0.055);
-  } else if (kind === 'laser') {
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(980, now);
-    osc.frequency.exponentialRampToValueAtTime(210, now + 0.09);
-    gain.gain.setValueAtTime(0.035, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-    osc.start(now);
-    osc.stop(now + 0.11);
-  } else if (kind === 'hit') {
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(190, now);
-    osc.frequency.exponentialRampToValueAtTime(75, now + 0.12);
-    gain.gain.setValueAtTime(0.045, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-    osc.start(now);
-    osc.stop(now + 0.14);
-  } else if (kind === 'sabacc') {
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(640, now);
-    osc.frequency.setValueAtTime(780, now + 0.04);
-    gain.gain.setValueAtTime(0.04, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-    osc.start(now);
-    osc.stop(now + 0.11);
-  } else if (kind === 'age') {
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(360, now);
-    osc.frequency.exponentialRampToValueAtTime(540, now + 0.11);
-    gain.gain.setValueAtTime(0.055, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-    osc.start(now);
-    osc.stop(now + 0.15);
-  } else if (kind === 'promote' || kind === 'victory') {
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(440, now);
-    osc.frequency.setValueAtTime(554, now + 0.07);
-    osc.frequency.setValueAtTime(659, now + 0.14);
-    if (kind === 'victory') {
-      osc.frequency.setValueAtTime(880, now + 0.21);
-    }
-    gain.gain.setValueAtTime(0.06, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + (kind === 'victory' ? 0.34 : 0.26));
-    osc.start(now);
-    osc.stop(now + (kind === 'victory' ? 0.35 : 0.28));
-  } else if (kind === 'alert') {
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(620, now);
-    osc.frequency.setValueAtTime(460, now + 0.08);
-    gain.gain.setValueAtTime(0.05, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-    osc.start(now);
-    osc.stop(now + 0.19);
-  } else if (kind === 'defect') {
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(240, now);
-    osc.frequency.exponentialRampToValueAtTime(160, now + 0.2);
-    gain.gain.setValueAtTime(0.04, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-    osc.start(now);
-    osc.stop(now + 0.23);
+  switch (kind) {
+    case 'tap':
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: 540,
+        endFreq: 350,
+        duration: 0.05,
+        gainPeak: 0.036,
+      });
+      break;
+
+    case 'nav':
+      scheduleTone(ctx, now, {
+        type: 'sine',
+        startFreq: 680,
+        endFreq: 860,
+        duration: 0.055,
+        gainPeak: 0.032,
+      });
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: 1020,
+        endFreq: 1180,
+        delay: 0.015,
+        duration: 0.04,
+        gainPeak: 0.016,
+      });
+      break;
+
+    case 'confirm':
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: 480,
+        steps: [{ freq: 720, at: 0.045 }],
+        duration: 0.11,
+        gainPeak: 0.042,
+      });
+      break;
+
+    case 'credits':
+      scheduleTone(ctx, now, {
+        type: 'sine',
+        startFreq: 988,
+        steps: [
+          { freq: 1318, at: 0.045 },
+          { freq: 1568, at: 0.09 },
+        ],
+        duration: 0.17,
+        gainPeak: 0.045,
+      });
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: 1976,
+        endFreq: 2349,
+        delay: 0.045,
+        duration: 0.12,
+        gainPeak: 0.018,
+      });
+      break;
+
+    case 'hyperspace':
+      scheduleTone(ctx, now, {
+        type: 'sawtooth',
+        startFreq: 110,
+        endFreq: 620,
+        duration: 0.28,
+        gainPeak: 0.034,
+      });
+      scheduleTone(ctx, now, {
+        type: 'sine',
+        startFreq: 220,
+        endFreq: 990,
+        delay: 0.03,
+        duration: 0.27,
+        gainPeak: 0.04,
+      });
+      break;
+
+    case 'force':
+      scheduleTone(ctx, now, {
+        type: 'sine',
+        startFreq: 392,
+        endFreq: 587,
+        duration: 0.28,
+        gainPeak: 0.04,
+      });
+      scheduleTone(ctx, now, {
+        type: 'sine',
+        startFreq: 587,
+        endFreq: 880,
+        delay: 0.04,
+        duration: 0.28,
+        gainPeak: 0.028,
+      });
+      break;
+
+    case 'train':
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: 420,
+        steps: [{ freq: 560, at: 0.055 }],
+        duration: 0.13,
+        gainPeak: 0.042,
+      });
+      break;
+
+    case 'crime':
+      scheduleTone(ctx, now, {
+        type: 'sawtooth',
+        startFreq: 185,
+        endFreq: 115,
+        duration: 0.16,
+        gainPeak: 0.032,
+      });
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: 277,
+        endFreq: 196,
+        delay: 0.03,
+        duration: 0.13,
+        gainPeak: 0.024,
+      });
+      break;
+
+    case 'forge':
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: 1046,
+        endFreq: 784,
+        duration: 0.22,
+        gainPeak: 0.05,
+      });
+      scheduleTone(ctx, now, {
+        type: 'sine',
+        startFreq: 1568,
+        endFreq: 1320,
+        duration: 0.24,
+        gainPeak: 0.03,
+      });
+      scheduleTone(ctx, now, {
+        type: 'square',
+        startFreq: 210,
+        endFreq: 95,
+        duration: 0.07,
+        gainPeak: 0.03,
+      });
+      break;
+
+    case 'duel':
+      scheduleTone(ctx, now, {
+        type: 'sawtooth',
+        startFreq: 310,
+        endFreq: 145,
+        duration: 0.15,
+        gainPeak: 0.04,
+      });
+      scheduleTone(ctx, now, {
+        type: 'square',
+        startFreq: 880,
+        endFreq: 260,
+        duration: 0.09,
+        gainPeak: 0.026,
+      });
+      break;
+
+    case 'heal':
+      scheduleTone(ctx, now, {
+        type: 'sine',
+        startFreq: 440,
+        steps: [
+          { freq: 554, at: 0.06 },
+          { freq: 659, at: 0.12 },
+        ],
+        duration: 0.22,
+        gainPeak: 0.042,
+      });
+      break;
+
+    case 'hazard':
+      scheduleTone(ctx, now, {
+        type: 'square',
+        startFreq: 340,
+        steps: [
+          { freq: 240, at: 0.06 },
+          { freq: 340, at: 0.12 },
+          { freq: 210, at: 0.18 },
+        ],
+        duration: 0.25,
+        gainPeak: 0.038,
+      });
+      break;
+
+    case 'laser':
+      scheduleTone(ctx, now, {
+        type: 'sawtooth',
+        startFreq: 1040,
+        endFreq: 195,
+        duration: 0.1,
+        gainPeak: 0.036,
+      });
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: 720,
+        endFreq: 140,
+        duration: 0.09,
+        gainPeak: 0.022,
+      });
+      break;
+
+    case 'hit':
+      scheduleTone(ctx, now, {
+        type: 'square',
+        startFreq: 205,
+        endFreq: 68,
+        duration: 0.13,
+        gainPeak: 0.046,
+      });
+      scheduleTone(ctx, now, {
+        type: 'sawtooth',
+        startFreq: 130,
+        endFreq: 52,
+        duration: 0.14,
+        gainPeak: 0.03,
+      });
+      break;
+
+    case 'sabacc':
+      scheduleTone(ctx, now, {
+        type: 'sine',
+        startFreq: 640,
+        steps: [{ freq: 820, at: 0.042 }],
+        duration: 0.11,
+        gainPeak: 0.04,
+      });
+      break;
+
+    case 'age':
+      scheduleTone(ctx, now, {
+        type: 'sine',
+        startFreq: 360,
+        endFreq: 540,
+        duration: 0.15,
+        gainPeak: 0.05,
+      });
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: 540,
+        endFreq: 720,
+        delay: 0.05,
+        duration: 0.11,
+        gainPeak: 0.022,
+      });
+      break;
+
+    case 'promote':
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: 440,
+        steps: [
+          { freq: 554, at: 0.065 },
+          { freq: 659, at: 0.13 },
+        ],
+        duration: 0.25,
+        gainPeak: 0.056,
+      });
+      scheduleTone(ctx, now, {
+        type: 'sine',
+        startFreq: 880,
+        endFreq: 1108,
+        delay: 0.13,
+        duration: 0.14,
+        gainPeak: 0.026,
+      });
+      break;
+
+    case 'victory':
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: 440,
+        steps: [
+          { freq: 554, at: 0.065 },
+          { freq: 659, at: 0.13 },
+          { freq: 880, at: 0.2 },
+        ],
+        duration: 0.34,
+        gainPeak: 0.06,
+      });
+      scheduleTone(ctx, now, {
+        type: 'sine',
+        startFreq: 880,
+        steps: [{ freq: 1318, at: 0.19 }],
+        delay: 0.065,
+        duration: 0.28,
+        gainPeak: 0.028,
+      });
+      break;
+
+    case 'alert':
+      scheduleTone(ctx, now, {
+        type: 'sine',
+        startFreq: 640,
+        steps: [{ freq: 450, at: 0.075 }],
+        duration: 0.18,
+        gainPeak: 0.048,
+      });
+      break;
+
+    case 'defect':
+      scheduleTone(ctx, now, {
+        type: 'sawtooth',
+        startFreq: 260,
+        endFreq: 150,
+        duration: 0.22,
+        gainPeak: 0.038,
+      });
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: 390,
+        endFreq: 230,
+        delay: 0.04,
+        duration: 0.19,
+        gainPeak: 0.024,
+      });
+      break;
   }
+}
+
+/**
+ * Installs a document-level fallback listener so every interactive control
+ * (buttons, tabs, radios, checkboxes, selects, sliders, collapsible summaries)
+ * makes an appropriate datapad sound if its specific React handler did not
+ * already emit a tailored tone within the last ~45ms.
+ */
+export function installGlobalActionSounds(): () => void {
+  if (typeof document === 'undefined') {
+    return () => {};
+  }
+
+  let lastRangeSoundAt = 0;
+
+  const onClick = (event: MouseEvent) => {
+    if (muted) return;
+    const rawTarget = event.target;
+    if (!(rawTarget instanceof Element)) return;
+
+    const control = rawTarget.closest(
+      'button, [role="button"], [role="tab"], [role="radio"], a[href], summary, input[type="button"], input[type="submit"], input[type="checkbox"], input[type="radio"]'
+    );
+    if (!control) return;
+    if (
+      control.hasAttribute('data-no-global-sound') ||
+      rawTarget.closest('[data-no-global-sound="true"]')
+    ) {
+      return;
+    }
+
+    const isDisabled =
+      control.hasAttribute('disabled') ||
+      control.getAttribute('aria-disabled') === 'true';
+    if (isDisabled) return;
+
+    const now = nowTimestamp();
+    if (now - lastSoundAtMs <= 45) return;
+
+    const role = control.getAttribute('role');
+    const tag = control.tagName;
+    const isNavControl =
+      role === 'tab' ||
+      role === 'radio' ||
+      tag === 'SUMMARY' ||
+      control.hasAttribute('aria-expanded') ||
+      (tag === 'INPUT' &&
+        ((control as HTMLInputElement).type === 'checkbox' ||
+          (control as HTMLInputElement).type === 'radio'));
+
+    playDatapadTone(isNavControl ? 'nav' : 'tap');
+  };
+
+  const onChange = (event: Event) => {
+    if (muted) return;
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    const now = nowTimestamp();
+    if (now - lastSoundAtMs <= 45) return;
+
+    if (target instanceof HTMLSelectElement) {
+      playDatapadTone('nav');
+    } else if (target instanceof HTMLInputElement) {
+      if (target.type === 'range') {
+        if (now - lastRangeSoundAt < 75) return;
+        lastRangeSoundAt = now;
+        playDatapadTone('nav');
+      } else if (target.type === 'checkbox' || target.type === 'radio') {
+        playDatapadTone('nav');
+      }
+    }
+  };
+
+  document.addEventListener('click', onClick, false);
+  document.addEventListener('change', onChange, false);
+
+  return () => {
+    document.removeEventListener('click', onClick, false);
+    document.removeEventListener('change', onChange, false);
+  };
 }

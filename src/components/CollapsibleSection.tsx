@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
+import { playDatapadTone } from '../engine/sound';
 
 export interface CollapsibleSectionProps {
   id?: string;
@@ -40,7 +41,10 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
     >
       <button
         type="button"
-        onClick={onToggle}
+        onClick={() => {
+          playDatapadTone('nav');
+          onToggle();
+        }}
         aria-expanded={open}
         className={`w-full min-h-[52px] flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 text-left transition-colors hover:bg-[#161F2C]/80 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#E0A43E] ${headerBgClass}`}
       >

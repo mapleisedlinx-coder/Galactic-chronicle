@@ -47,10 +47,12 @@ import {
   startPrisonRiot,
 } from '../engine/engine';
 
+import { type DatapadToneKind } from '../engine/sound';
+
 export type ExpansionCommitFn = (
   next: CharacterState,
   message: string,
-  tone?: 'tap' | 'promote' | 'alert'
+  tone?: DatapadToneKind
 ) => void;
 
 interface ExpansionPanelsProps {
@@ -85,11 +87,15 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
 
   const playerTier = getCharacterCareerTier(state, catalog);
 
-  const runAction = (res: { state: CharacterState; success: boolean; message: string }, winTone: 'tap' | 'promote' = 'tap') => {
+  const runAction = (
+    res: { state: CharacterState; success: boolean; message: string },
+    winTone: DatapadToneKind = 'confirm',
+    failTone: DatapadToneKind = 'alert'
+  ) => {
     const synced = res.success
       ? { ...res.state, unlockedRibbonIds: evaluateLifeRibbons(res.state, catalog).unlockedRibbonIds }
       : res.state;
-    onCommit(synced, res.message, res.success ? winTone : 'alert');
+    onCommit(synced, res.message, res.success ? winTone : failTone);
   };
 
   const tabs: Array<{ id: ExpansionTab; label: string; icon: React.ReactNode }> = [
@@ -255,7 +261,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                         <button
                           type="button"
                           disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
-                          onClick={() => runAction(interactWithPet(state, pet.id, 'play'))}
+                          onClick={() => runAction(interactWithPet(state, pet.id, 'play'), 'heal')}
                           className="min-h-[34px] rounded-lg border border-[#2C3A4F] bg-[#16202C] text-[11px] font-semibold text-white hover:border-[#4EBA87] disabled:opacity-40"
                         >
                           Play
@@ -263,7 +269,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                         <button
                           type="button"
                           disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
-                          onClick={() => runAction(interactWithPet(state, pet.id, 'train'))}
+                          onClick={() => runAction(interactWithPet(state, pet.id, 'train'), 'train')}
                           className="min-h-[34px] rounded-lg border border-[#2C3A4F] bg-[#16202C] text-[11px] font-semibold text-white hover:border-[#E0A43E] disabled:opacity-40"
                         >
                           Train
@@ -271,7 +277,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                         <button
                           type="button"
                           disabled={state.actionsRemaining <= 0 || state.credits < 180 || Boolean(state.prison)}
-                          onClick={() => runAction(interactWithPet(state, pet.id, 'treat'))}
+                          onClick={() => runAction(interactWithPet(state, pet.id, 'treat'), 'heal')}
                           className="min-h-[34px] rounded-lg border border-[#2C3A4F] bg-[#16202C] text-[11px] font-semibold text-white hover:border-[#4EA8DE] disabled:opacity-40"
                         >
                           Vet (180)
@@ -356,7 +362,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                       <button
                         type="button"
                         disabled={state.credits < price || Boolean(state.prison)}
-                        onClick={() => runAction(buyMarketAsset(state, sec.id, 1, catalog))}
+                        onClick={() => runAction(buyMarketAsset(state, sec.id, 1, catalog), 'credits')}
                         className="min-h-[34px] rounded-lg bg-[#163129] border border-[#2B5D4A] text-[11px] font-bold text-[#7BE3B5] disabled:opacity-35"
                       >
                         Buy 1
@@ -364,7 +370,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                       <button
                         type="button"
                         disabled={state.credits < price * 5 || Boolean(state.prison)}
-                        onClick={() => runAction(buyMarketAsset(state, sec.id, 5, catalog))}
+                        onClick={() => runAction(buyMarketAsset(state, sec.id, 5, catalog), 'credits')}
                         className="min-h-[34px] rounded-lg bg-[#163129] border border-[#2B5D4A] text-[11px] font-bold text-[#7BE3B5] disabled:opacity-35"
                       >
                         Buy 5
@@ -372,7 +378,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                       <button
                         type="button"
                         disabled={shares < 1 || Boolean(state.prison)}
-                        onClick={() => runAction(sellMarketAsset(state, sec.id, 1, catalog))}
+                        onClick={() => runAction(sellMarketAsset(state, sec.id, 1, catalog), 'credits')}
                         className="min-h-[34px] rounded-lg bg-[#2D1A1E] border border-[#5A2D35] text-[11px] font-bold text-[#F4A6A6] disabled:opacity-35"
                       >
                         Sell 1
@@ -380,7 +386,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                       <button
                         type="button"
                         disabled={shares < 1 || Boolean(state.prison)}
-                        onClick={() => runAction(sellMarketAsset(state, sec.id, shares, catalog))}
+                        onClick={() => runAction(sellMarketAsset(state, sec.id, shares, catalog), 'credits')}
                         className="min-h-[34px] rounded-lg bg-[#2D1A1E] border border-[#5A2D35] text-[11px] font-bold text-[#F4A6A6] disabled:opacity-35"
                       >
                         Sell All
@@ -428,7 +434,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                         <button
                           type="button"
                           disabled={Boolean(state.prison) || !state.alive}
-                          onClick={() => runAction(sellAsset(state, asset.id, catalog))}
+                          onClick={() => runAction(sellAsset(state, asset.id, catalog), 'credits')}
                           className="min-h-[34px] rounded-lg border border-[#5A2D35] bg-[#261619] px-3 text-xs font-bold text-[#F4A6A6] hover:bg-[#3A1E24] disabled:opacity-40"
                         >
                           Sell (+{resale.toLocaleString()} cr)
@@ -473,7 +479,16 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                             key={act.id}
                             type="button"
                             disabled={state.actionsRemaining <= 0 || !state.alive}
-                            onClick={() => runAction(interactWithRelationship(state, rel.id, act.id))}
+                            onClick={() =>
+                              runAction(
+                                interactWithRelationship(state, rel.id, act.id),
+                                act.id === 'argue' || act.id === 'breakup'
+                                  ? 'defect'
+                                  : act.id === 'ask_loan' || act.id === 'gift'
+                                    ? 'credits'
+                                    : 'heal'
+                              )
+                            }
                             className={`min-h-[32px] rounded-lg px-2.5 text-[11px] font-semibold border disabled:opacity-40 ${
                               act.id === 'argue' || act.id === 'breakup'
                                 ? 'border-[#5A2D35] bg-[#221316] text-[#F4A6A6]'
@@ -512,7 +527,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                 <button
                   type="button"
                   disabled={state.credits < 2500 || Boolean(state.prison) || !state.alive}
-                  onClick={() => runAction(launderCredits(state), 'promote')}
+                  onClick={() => runAction(launderCredits(state), 'crime')}
                   className="min-h-[38px] rounded-lg border border-[#3C3222] bg-[#241D12] px-3 text-xs font-bold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-40"
                 >
                   Launder Credits &amp; Scrub Heat (-35 Heat · 2,500 cr)
@@ -535,7 +550,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                   <button
                     type="button"
                     disabled={state.actionsRemaining <= 0}
-                    onClick={() => runAction(prisonYardWorkout(state))}
+                    onClick={() => runAction(prisonYardWorkout(state), 'train')}
                     className="min-h-[42px] rounded-lg border border-[#2C3A4F] bg-[#15202D] text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 disabled:opacity-40"
                   >
                     <Dumbbell className="w-3.5 h-3.5 text-[#4EBA87]" /> Yard Workout
@@ -543,7 +558,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                   <button
                     type="button"
                     disabled={state.actionsRemaining <= 0 || state.credits < 3500}
-                    onClick={() => runAction(bribePrisonGuard(state), 'promote')}
+                    onClick={() => runAction(bribePrisonGuard(state), 'credits')}
                     className="min-h-[42px] rounded-lg border border-[#3C3222] bg-[#241C11] text-xs font-semibold text-[#F4D18C] inline-flex items-center justify-center gap-1.5 disabled:opacity-40"
                   >
                     <Coins className="w-3.5 h-3.5" /> Bribe Guard (3.5k)
@@ -551,7 +566,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                   <button
                     type="button"
                     disabled={state.actionsRemaining <= 0 || state.credits < 6000}
-                    onClick={() => runAction(hirePrisonLawyer(state), 'promote')}
+                    onClick={() => runAction(hirePrisonLawyer(state), 'confirm')}
                     className="min-h-[42px] rounded-lg border border-[#233447] bg-[#102030] text-xs font-semibold text-[#7DD3FC] inline-flex items-center justify-center gap-1.5 disabled:opacity-40"
                   >
                     <Scale className="w-3.5 h-3.5" /> Holo-Lawyer (6k)
@@ -559,7 +574,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                   <button
                     type="button"
                     disabled={state.actionsRemaining <= 0 || Boolean(state.prisonGang)}
-                    onClick={() => runAction(joinPrisonGang(state, 'Black Sun Cellblock'), 'promote')}
+                    onClick={() => runAction(joinPrisonGang(state, 'Black Sun Cellblock'), 'crime')}
                     className="min-h-[42px] rounded-lg border border-[#4A2535] bg-[#24121B] text-xs font-semibold text-[#F4A6A6] inline-flex items-center justify-center gap-1.5 disabled:opacity-40"
                   >
                     <Users className="w-3.5 h-3.5" /> Join Prison Gang
@@ -567,7 +582,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                   <button
                     type="button"
                     disabled={state.actionsRemaining <= 0}
-                    onClick={() => runAction(startPrisonRiot(state), 'promote')}
+                    onClick={() => runAction(startPrisonRiot(state), 'victory', 'hazard')}
                     className="min-h-[42px] rounded-lg bg-[#991B1B] text-xs font-bold text-white hover:bg-[#B91C1C] col-span-2 sm:col-span-2 disabled:opacity-40"
                   >
                     Start Cellblock Riot (ONE WAY OUT!)

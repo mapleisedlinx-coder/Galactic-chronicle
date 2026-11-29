@@ -19,6 +19,7 @@ import {
   getQuickTravelSummary,
   UNKNOWN_REGIONS_MAX_HYPERDRIVE,
 } from '../engine/engine';
+import { playDatapadTone } from '../engine/sound';
 
 interface QuickTravelPanelProps {
   state: CharacterState;
@@ -567,10 +568,14 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
                   role="button"
                   tabIndex={0}
                   aria-label={`${entry.planet.name} (${entry.planet.region}) - ${colors.statusText}`}
-                  onClick={() => setSelectedPlanetId(entry.planet.id)}
+                  onClick={() => {
+                    playDatapadTone('nav');
+                    setSelectedPlanetId(entry.planet.id);
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
+                      playDatapadTone('nav');
                       setSelectedPlanetId(entry.planet.id);
                     }
                   }}

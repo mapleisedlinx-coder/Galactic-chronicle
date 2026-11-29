@@ -75,7 +75,7 @@
       "arrestChanceOnFail": 0.78,
       "sentenceYears": 6,
       "deathChanceOnFail": 0.16,
-      "minigameType": "starfighter_lock",
+      "minigameType": "tactical_skirmish",
       "description": "Ambush a heavily guarded repulsor-train carrying raw hyperfuel. Fortune awaits—or a body bag or long prison stretch.",
       "tier": "major",
       "notorietyGain": 14
@@ -205,7 +205,7 @@
       "arrestChanceOnFail": 0.74,
       "sentenceYears": 5,
       "deathChanceOnFail": 0.14,
-      "minigameType": "smuggler_run",
+      "minigameType": "tactical_skirmish",
       "description": "Board an armored shuttle carrying pure Mandalorian iron before escort fighters scramble."
     },
     {
@@ -237,7 +237,7 @@
       "arrestChanceOnFail": 0.7,
       "sentenceYears": 6,
       "deathChanceOnFail": 0.18,
-      "minigameType": "holo_decrypt",
+      "minigameType": "laser_vault_heist",
       "description": "Infiltrate a Nar Shaddaa palace gala and empty a rival crime lord's aurodium reserve."
     },
     {
@@ -253,7 +253,7 @@
       "arrestChanceOnFail": 0.82,
       "sentenceYears": 9,
       "deathChanceOnFail": 0.22,
-      "minigameType": "cargo_smuggle",
+      "minigameType": "laser_vault_heist",
       "description": "Execute a precision garrison vault raid during a planetary meteor shower and haul out quarterly payroll."
     },
     {
@@ -285,8 +285,8 @@
       "arrestChanceOnFail": 0.8,
       "sentenceYears": 8,
       "deathChanceOnFail": 0.24,
-      "minigameType": "lightsaber_duel",
-      "description": "Breach an elite relic vault guarded by temple sentinels and make off with raw kyber crystals."
+      "minigameType": "laser_vault_heist",
+      "description": "Breach an elite relic vault guarded by automated sentinels and make off with raw kyber crystals."
     }
   ],
   "prisonsByEra": {

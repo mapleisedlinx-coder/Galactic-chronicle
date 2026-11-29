@@ -74,6 +74,7 @@ import {
   sellMarketAsset,
   startPrisonRiot,
 } from '../engine/engine';
+import { type DatapadToneKind } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
 import { type ExpansionCommitFn } from './ExpansionPanels';
 import { QuickTravelPanel } from './QuickTravelPanel';
@@ -253,13 +254,14 @@ export const LifePanel: React.FC<LifePanelProps> = ({
 
   const runExpansion = (
     res: { state: CharacterState; success: boolean; message: string },
-    winTone: 'tap' | 'promote' = 'tap'
+    winTone: DatapadToneKind = 'confirm',
+    failTone: DatapadToneKind = 'alert'
   ) => {
     if (!onCommitExpansionState) return;
     const synced = res.success
       ? { ...res.state, unlockedRibbonIds: evaluateLifeRibbons(res.state, catalog).unlockedRibbonIds }
       : res.state;
-    onCommitExpansionState(synced, res.message, res.success ? winTone : 'alert');
+    onCommitExpansionState(synced, res.message, res.success ? winTone : failTone);
   };
 
   const visibleActivities = getVisibleActivitiesForCharacter(state, catalog);
@@ -454,7 +456,7 @@ export const LifePanel: React.FC<LifePanelProps> = ({
                 <button
                   type="button"
                   disabled={state.actionsRemaining <= 0}
-                  onClick={() => runExpansion(prisonYardWorkout(state))}
+                  onClick={() => runExpansion(prisonYardWorkout(state), 'train')}
                   className="min-h-[42px] rounded-lg border border-[#2C3A4F] bg-[#15202D] px-2 text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 disabled:opacity-40"
                 >
                   <Dumbbell className="w-3.5 h-3.5 text-[#4EBA87]" aria-hidden="true" />
@@ -463,7 +465,7 @@ export const LifePanel: React.FC<LifePanelProps> = ({
                 <button
                   type="button"
                   disabled={state.actionsRemaining <= 0 || state.credits < 3500}
-                  onClick={() => runExpansion(bribePrisonGuard(state), 'promote')}
+                  onClick={() => runExpansion(bribePrisonGuard(state), 'credits')}
                   className="min-h-[42px] rounded-lg border border-[#3C3222] bg-[#241C11] px-2 text-xs font-semibold text-[#F4D18C] inline-flex items-center justify-center gap-1.5 disabled:opacity-40"
                 >
                   <Coins className="w-3.5 h-3.5" aria-hidden="true" />
@@ -472,7 +474,7 @@ export const LifePanel: React.FC<LifePanelProps> = ({
                 <button
                   type="button"
                   disabled={state.actionsRemaining <= 0 || state.credits < 6000}
-                  onClick={() => runExpansion(hirePrisonLawyer(state), 'promote')}
+                  onClick={() => runExpansion(hirePrisonLawyer(state), 'confirm')}
                   className="min-h-[42px] rounded-lg border border-[#233447] bg-[#102030] px-2 text-xs font-semibold text-[#7DD3FC] inline-flex items-center justify-center gap-1.5 disabled:opacity-40"
                 >
                   <Scale className="w-3.5 h-3.5" aria-hidden="true" />
@@ -481,7 +483,7 @@ export const LifePanel: React.FC<LifePanelProps> = ({
                 <button
                   type="button"
                   disabled={state.actionsRemaining <= 0 || Boolean(state.prisonGang)}
-                  onClick={() => runExpansion(joinPrisonGang(state, 'Black Sun Cellblock'), 'promote')}
+                  onClick={() => runExpansion(joinPrisonGang(state, 'Black Sun Cellblock'), 'crime')}
                   className="min-h-[42px] rounded-lg border border-[#4A2535] bg-[#24121B] px-2 text-xs font-semibold text-[#F4A6A6] inline-flex items-center justify-center gap-1.5 disabled:opacity-40"
                 >
                   <Users className="w-3.5 h-3.5" aria-hidden="true" />
@@ -490,7 +492,7 @@ export const LifePanel: React.FC<LifePanelProps> = ({
                 <button
                   type="button"
                   disabled={state.actionsRemaining <= 0}
-                  onClick={() => runExpansion(startPrisonRiot(state), 'promote')}
+                  onClick={() => runExpansion(startPrisonRiot(state), 'victory', 'hazard')}
                   className="col-span-2 sm:col-span-4 min-h-[42px] rounded-lg bg-[#991B1B] text-xs font-bold text-white hover:bg-[#B91C1C] disabled:opacity-40"
                 >
                   Lead Coordinated Cellblock Uprising
@@ -666,7 +668,7 @@ export const LifePanel: React.FC<LifePanelProps> = ({
                     <button
                       type="button"
                       disabled={state.credits < price || Boolean(state.prison)}
-                      onClick={() => runExpansion(buyMarketAsset(state, sec.id, 1, catalog))}
+                      onClick={() => runExpansion(buyMarketAsset(state, sec.id, 1, catalog), 'credits')}
                       className="min-h-[36px] rounded-lg bg-[#163129] border border-[#2B5D4A] text-[11px] font-bold text-[#7BE3B5] disabled:opacity-35"
                     >
                       Buy 1
@@ -674,7 +676,7 @@ export const LifePanel: React.FC<LifePanelProps> = ({
                     <button
                       type="button"
                       disabled={state.credits < price * 5 || Boolean(state.prison)}
-                      onClick={() => runExpansion(buyMarketAsset(state, sec.id, 5, catalog))}
+                      onClick={() => runExpansion(buyMarketAsset(state, sec.id, 5, catalog), 'credits')}
                       className="min-h-[36px] rounded-lg bg-[#163129] border border-[#2B5D4A] text-[11px] font-bold text-[#7BE3B5] disabled:opacity-35"
                     >
                       Buy 5
@@ -682,7 +684,7 @@ export const LifePanel: React.FC<LifePanelProps> = ({
                     <button
                       type="button"
                       disabled={shares < 1 || Boolean(state.prison)}
-                      onClick={() => runExpansion(sellMarketAsset(state, sec.id, 1, catalog))}
+                      onClick={() => runExpansion(sellMarketAsset(state, sec.id, 1, catalog), 'credits')}
                       className="min-h-[36px] rounded-lg bg-[#2D1A1E] border border-[#5A2D35] text-[11px] font-bold text-[#F4A6A6] disabled:opacity-35"
                     >
                       Sell 1
@@ -690,7 +692,7 @@ export const LifePanel: React.FC<LifePanelProps> = ({
                     <button
                       type="button"
                       disabled={shares < 1 || Boolean(state.prison)}
-                      onClick={() => runExpansion(sellMarketAsset(state, sec.id, shares, catalog))}
+                      onClick={() => runExpansion(sellMarketAsset(state, sec.id, shares, catalog), 'credits')}
                       className="min-h-[36px] rounded-lg bg-[#2D1A1E] border border-[#5A2D35] text-[11px] font-bold text-[#F4A6A6] disabled:opacity-35"
                     >
                       Sell All
@@ -740,7 +742,7 @@ export const LifePanel: React.FC<LifePanelProps> = ({
                         <button
                           type="button"
                           disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
-                          onClick={() => runExpansion(interactWithPet(state, pet.id, 'play'))}
+                          onClick={() => runExpansion(interactWithPet(state, pet.id, 'play'), 'heal')}
                           className="min-h-[36px] rounded-lg border border-[#2C3A4F] bg-[#16202C] text-[11px] font-semibold text-white hover:border-[#4EBA87] disabled:opacity-40"
                         >
                           Play
@@ -748,7 +750,7 @@ export const LifePanel: React.FC<LifePanelProps> = ({
                         <button
                           type="button"
                           disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
-                          onClick={() => runExpansion(interactWithPet(state, pet.id, 'train'))}
+                          onClick={() => runExpansion(interactWithPet(state, pet.id, 'train'), 'train')}
                           className="min-h-[36px] rounded-lg border border-[#2C3A4F] bg-[#16202C] text-[11px] font-semibold text-white hover:border-[#E0A43E] disabled:opacity-40"
                         >
                           Train
@@ -756,7 +758,7 @@ export const LifePanel: React.FC<LifePanelProps> = ({
                         <button
                           type="button"
                           disabled={state.actionsRemaining <= 0 || state.credits < 180 || Boolean(state.prison)}
-                          onClick={() => runExpansion(interactWithPet(state, pet.id, 'treat'))}
+                          onClick={() => runExpansion(interactWithPet(state, pet.id, 'treat'), 'heal')}
                           className="min-h-[36px] rounded-lg border border-[#2C3A4F] bg-[#16202C] text-[11px] font-semibold text-white hover:border-[#4EA8DE] disabled:opacity-40"
                         >
                           Vet (180)
@@ -950,7 +952,16 @@ export const LifePanel: React.FC<LifePanelProps> = ({
                               key={act.id}
                               type="button"
                               disabled={state.actionsRemaining <= 0 || !state.alive}
-                              onClick={() => runExpansion(interactWithRelationship(state, rel.id, act.id))}
+                              onClick={() =>
+                              runExpansion(
+                                interactWithRelationship(state, rel.id, act.id),
+                                act.id === 'argue' || act.id === 'breakup'
+                                  ? 'defect'
+                                  : act.id === 'ask_loan' || act.id === 'gift'
+                                    ? 'credits'
+                                    : 'heal'
+                              )
+                            }
                               className={`min-h-[34px] rounded-lg px-2.5 text-[11px] font-semibold border disabled:opacity-40 ${
                                 act.id === 'argue' || act.id === 'breakup'
                                   ? 'border-[#5A2D35] bg-[#221316] text-[#F4A6A6]'
@@ -1431,7 +1442,7 @@ export const LifePanel: React.FC<LifePanelProps> = ({
                     <button
                       type="button"
                       disabled={Boolean(state.prison) || !state.alive}
-                      onClick={() => runExpansion(sellAsset(state, asset.id, catalog))}
+                      onClick={() => runExpansion(sellAsset(state, asset.id, catalog), 'credits')}
                       className="min-h-[44px] rounded-lg border border-[#5A2D35] bg-[#261619] px-4 text-xs font-bold text-[#F4A6A6] hover:bg-[#3A1E24] disabled:opacity-40 whitespace-nowrap shrink-0"
                     >
                       Sell (+{resale.toLocaleString()} cr)
@@ -1505,7 +1516,7 @@ export const LifePanel: React.FC<LifePanelProps> = ({
                   <button
                     type="button"
                     disabled={state.credits < 2500 || Boolean(state.prison) || !state.alive}
-                    onClick={() => runExpansion(launderCredits(state), 'promote')}
+                    onClick={() => runExpansion(launderCredits(state), 'crime')}
                     className="min-h-[38px] rounded-lg border border-[#3C3222] bg-[#241D12] px-3 text-xs font-bold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-40"
                   >
                     Launder Credits &amp; Scrub Heat (-35 Heat · 2,500 cr)
@@ -1625,7 +1636,7 @@ export const LifePanel: React.FC<LifePanelProps> = ({
               <button
                 type="button"
                 disabled={state.credits < 10000 || Boolean(state.prison) || !state.alive}
-                onClick={() => runExpansion(donateGalacticCharity(state, 10000), 'promote')}
+                onClick={() => runExpansion(donateGalacticCharity(state, 10000), 'heal')}
                 className="min-h-[40px] rounded-xl border border-[#243B35] bg-[#10241E] px-3.5 text-xs font-bold text-[#7BE3B5] hover:border-[#4EBA87] disabled:opacity-40"
               >
                 Donate 10,000 cr to Galactic Relief
@@ -1668,7 +1679,7 @@ export const LifePanel: React.FC<LifePanelProps> = ({
                       <button
                         type="button"
                         disabled={disabled}
-                        onClick={() => runExpansion(fundEndgameProject(state, proj.id, catalog), 'promote')}
+                        onClick={() => runExpansion(fundEndgameProject(state, proj.id, catalog), 'victory')}
                         className={`min-h-[38px] rounded-lg text-xs font-bold ${
                           owned
                             ? 'bg-[#122B22] text-[#4EBA87] border border-[#275442]'
