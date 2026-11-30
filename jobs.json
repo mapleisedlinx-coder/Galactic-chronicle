@@ -1,0 +1,1023 @@
+[
+  {
+    "id": "rep_naval_ensign",
+    "title": "Republic Naval Ensign",
+    "era": ["old_republic", "high_republic", "clone_wars"],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Junior Officer",
+    "salary": 3200,
+    "requirements": {
+      "minAge": 18,
+      "minFactionRep": 0,
+      "minStats": { "intellect": 28, "combat": 22 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": {
+      "nextJobId": "rep_sector_lt",
+      "yearsRequired": 2,
+      "minFactionRep": 30,
+      "minPerformanceStats": { "intellect": 46, "combat": 38 }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.1,
+      "annualFatalityChance": 0.02,
+      "notes": "Border patrols and cruiser engagements carry steady combat risk."
+    },
+    "annualStatGrowth": { "intellect": 4, "combat": 3, "factionRep": 6 },
+    "description": "Coordinate sensor sweeps, starfighter traffic, and bridge telemetry aboard a Republic Defense Coalition warship."
+  },
+  {
+    "id": "rep_sector_lt",
+    "title": "Republic Tactical Lieutenant",
+    "era": ["old_republic", "high_republic", "clone_wars"],
+    "faction": "galactic_republic",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Bridge Officer",
+    "salary": 6400,
+    "requirements": {
+      "minAge": 20,
+      "minFactionRep": 30,
+      "minStats": { "intellect": 46, "combat": 38 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": {
+      "nextJobId": "rep_fleet_captain",
+      "yearsRequired": 3,
+      "minFactionRep": 60,
+      "minPerformanceStats": { "intellect": 66, "charisma": 54 }
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.04,
+      "notes": "Directing capital ship formations in contested Rim sectors exposes the bridge."
+    },
+    "annualStatGrowth": { "intellect": 5, "combat": 4, "charisma": 3, "factionRep": 8 },
+    "description": "Lead turbolaser divisions and orbital task wings across Republic frontier campaigns."
+  },
+  {
+    "id": "rep_fleet_captain",
+    "title": "Republic Fleet Captain",
+    "era": ["old_republic", "high_republic", "clone_wars"],
+    "faction": "galactic_republic",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Senior Command",
+    "salary": 11800,
+    "requirements": {
+      "minAge": 24,
+      "minFactionRep": 60,
+      "minStats": { "intellect": 66, "charisma": 54, "combat": 48 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": { "nextJobId": null, "yearsRequired": 0 },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.05,
+      "notes": "Flagships draw concentrated fire during galactic blockades."
+    },
+    "annualStatGrowth": { "intellect": 4, "charisma": 6, "factionRep": 10 },
+    "description": "Command a Republic capital cruiser task force coordinating with Senate defense marshals and Jedi peacekeepers."
+  },
+  {
+    "id": "jedi_youngling",
+    "title": "Jedi Temple Youngling",
+    "era": ["old_republic", "high_republic", "clone_wars", "new_republic"],
+    "faction": "jedi_order",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Temple Initiate",
+    "salary": 400,
+    "requirements": {
+      "minAge": 6,
+      "minFactionRep": 0,
+      "minStats": {},
+      "force": { "requiredSensitive": true, "minForceLevel": 10, "allowedAlignment": ["light", "neutral"] }
+    },
+    "promotionPath": {
+      "nextJobId": "jedi_padawan",
+      "yearsRequired": 4,
+      "minFactionRep": 20,
+      "minForceLevel": 30,
+      "minPerformanceStats": { "intellect": 30, "combat": 28 }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.03,
+      "annualFatalityChance": 0.002,
+      "notes": "Protected Temple instruction in meditation, history, and training-saber fundamentals."
+    },
+    "annualStatGrowth": { "intellect": 4, "combat": 4, "forceLevel": 7, "factionRep": 5 },
+    "description": "Study Force harmony, galactic ethics, and Shii-Cho training drills inside the Jedi Temple halls."
+  },
+  {
+    "id": "jedi_padawan",
+    "title": "Jedi Padawan",
+    "era": ["old_republic", "high_republic", "clone_wars", "new_republic"],
+    "faction": "jedi_order",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Apprentice",
+    "salary": 1800,
+    "requirements": {
+      "minAge": 14,
+      "minFactionRep": 15,
+      "minStats": { "combat": 30, "intellect": 30 },
+      "force": { "requiredSensitive": true, "minForceLevel": 25, "allowedAlignment": ["light", "neutral"] }
+    },
+    "promotionPath": {
+      "nextJobId": "jedi_knight",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minForceLevel": 52,
+      "minPerformanceStats": { "combat": 54, "intellect": 50 }
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.04,
+      "notes": "Field missions alongside a Jedi Master across volatile star systems."
+    },
+    "annualStatGrowth": { "combat": 6, "intellect": 5, "forceLevel": 9, "factionRep": 8 },
+    "description": "Accompany a Jedi Master on diplomatic and peacekeeping assignments while forging your own kyber lightsaber."
+  },
+  {
+    "id": "jedi_knight",
+    "title": "Jedi Knight",
+    "era": ["old_republic", "high_republic", "clone_wars", "new_republic"],
+    "faction": "jedi_order",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Guardian",
+    "salary": 4200,
+    "requirements": {
+      "minAge": 19,
+      "minFactionRep": 45,
+      "minStats": { "combat": 54, "intellect": 50 },
+      "force": { "requiredSensitive": true, "minForceLevel": 52, "allowedAlignment": ["light", "neutral"] }
+    },
+    "promotionPath": { "nextJobId": null, "yearsRequired": 0 },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.2,
+      "annualFatalityChance": 0.07,
+      "notes": "Front-line duels against dark-side threats and crisis interventions."
+    },
+    "annualStatGrowth": { "combat": 6, "charisma": 5, "forceLevel": 10, "factionRep": 10 },
+    "description": "Serve the galaxy independently as a fully knighted keeper of peace, answering directly to the Jedi High Council."
+  },
+  {
+    "id": "sith_acolyte",
+    "title": "Korriban Sith Acolyte",
+    "era": ["old_republic"],
+    "faction": "sith_empire",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Academy Trial",
+    "salary": 2400,
+    "requirements": {
+      "minAge": 14,
+      "minFactionRep": -5,
+      "minStats": { "combat": 32 },
+      "force": { "requiredSensitive": true, "minForceLevel": 20, "allowedAlignment": ["dark", "neutral"] }
+    },
+    "promotionPath": {
+      "nextJobId": "sith_apprentice",
+      "yearsRequired": 2,
+      "minFactionRep": 30,
+      "minForceLevel": 45,
+      "minPerformanceStats": { "combat": 52 }
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.2,
+      "annualFatalityChance": 0.06,
+      "notes": "Tomb trials on Korriban and ruthless competition among rival acolytes."
+    },
+    "annualStatGrowth": { "combat": 7, "forceLevel": 9, "factionRep": 7 },
+    "description": "Endure the brutal Sith Academy trials in the Valley of the Dark Lords to claim an overseer's patronage."
+  },
+  {
+    "id": "sith_apprentice",
+    "title": "Sith Apprentice",
+    "era": ["old_republic"],
+    "faction": "sith_empire",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Dark Enforcer",
+    "salary": 7400,
+    "requirements": {
+      "minAge": 18,
+      "minFactionRep": 30,
+      "minStats": { "combat": 52 },
+      "force": { "requiredSensitive": true, "minForceLevel": 45, "allowedAlignment": ["dark"] }
+    },
+    "promotionPath": {
+      "nextJobId": "sith_lord",
+      "yearsRequired": 3,
+      "minFactionRep": 60,
+      "minForceLevel": 70,
+      "minPerformanceStats": { "combat": 68, "intellect": 55 }
+    },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.22,
+      "annualFatalityChance": 0.08,
+      "notes": "Imperial power plays and lightsaber skirmishes against Jedi Strike Teams."
+    },
+    "annualStatGrowth": { "combat": 7, "intellect": 4, "forceLevel": 10, "factionRep": 9 },
+    "description": "Execute covert strikes across Republic borders and master Sith alchemy under a Lord of Dromund Kaas."
+  },
+  {
+    "id": "sith_lord",
+    "title": "Lord of the Sith",
+    "era": ["old_republic"],
+    "faction": "sith_empire",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Imperial Power",
+    "salary": 15000,
+    "requirements": {
+      "minAge": 23,
+      "minFactionRep": 60,
+      "minStats": { "combat": 68, "intellect": 55 },
+      "force": { "requiredSensitive": true, "minForceLevel": 70, "allowedAlignment": ["dark"] }
+    },
+    "promotionPath": { "nextJobId": null, "yearsRequired": 0 },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.2,
+      "annualFatalityChance": 0.08,
+      "notes": "Ambitious apprentices and Dark Council rivalries never sleep."
+    },
+    "annualStatGrowth": { "combat": 6, "charisma": 6, "forceLevel": 10, "factionRep": 10 },
+    "description": "Command your own Harrower-class dreadnought and shape Sith Imperial strategy across the Outer Rim."
+  },
+  {
+    "id": "sith_imp_officer",
+    "title": "Sith Imperial Intelligence Operative",
+    "era": ["old_republic"],
+    "faction": "sith_empire",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Intelligence",
+    "salary": 4200,
+    "requirements": {
+      "minAge": 18,
+      "minFactionRep": 0,
+      "minStats": { "intellect": 35, "charisma": 30 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": { "nextJobId": null, "yearsRequired": 0 },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.04,
+      "notes": "Undercover espionage inside Republic worlds under strict Imperial scrutiny."
+    },
+    "annualStatGrowth": { "intellect": 6, "charisma": 5, "factionRep": 8 },
+    "description": "Infiltrate Republic starports, run sleeper agents, and protect Sith Empire assets without relying on the Force."
+  },
+  {
+    "id": "cis_droid_tech",
+    "title": "Droid Foundry Technician",
+    "era": ["clone_wars"],
+    "faction": "cis_separatists",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Technical Corps",
+    "salary": 3400,
+    "requirements": {
+      "minAge": 18,
+      "minFactionRep": -10,
+      "minStats": { "intellect": 32 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": {
+      "nextJobId": "cis_tactical_analyst",
+      "yearsRequired": 2,
+      "minFactionRep": 25,
+      "minPerformanceStats": { "intellect": 52, "charisma": 35 }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.07,
+      "annualFatalityChance": 0.01,
+      "notes": "Foundry mishaps and occasional Republic commando sabotage raids."
+    },
+    "annualStatGrowth": { "intellect": 6, "factionRep": 6 },
+    "description": "Calibrate B1 and B2 battle droid neural matrices inside automated Techno Union assembly lines."
+  },
+  {
+    "id": "cis_tactical_analyst",
+    "title": "Separatist Tactical Analyst",
+    "era": ["clone_wars"],
+    "faction": "cis_separatists",
+    "rankTier": 2,
+    "rankLabel": "Tier II · War Room",
+    "salary": 6800,
+    "requirements": {
+      "minAge": 20,
+      "minFactionRep": 25,
+      "minStats": { "intellect": 52, "charisma": 35 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": {
+      "nextJobId": "cis_fleet_commander",
+      "yearsRequired": 3,
+      "minFactionRep": 55,
+      "minPerformanceStats": { "intellect": 68, "combat": 45 }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.03,
+      "notes": "Serving aboard Munificent-class frigates carries orbital bombardment risks."
+    },
+    "annualStatGrowth": { "intellect": 6, "combat": 3, "charisma": 3, "factionRep": 8 },
+    "description": "Program hyperspace ambush vectors and coordinate droid swarm logistics for the Separatist Parliament."
+  },
+  {
+    "id": "cis_fleet_commander",
+    "title": "CIS Dreadnought Commander",
+    "era": ["clone_wars"],
+    "faction": "cis_separatists",
+    "rankTier": 3,
+    "rankLabel": "Tier III · High Command",
+    "salary": 12400,
+    "requirements": {
+      "minAge": 24,
+      "minFactionRep": 55,
+      "minStats": { "intellect": 68, "combat": 45 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": { "nextJobId": null, "yearsRequired": 0 },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.06,
+      "notes": "High-value target for Jedi strike teams and unforgiving superiors."
+    },
+    "annualStatGrowth": { "intellect": 5, "combat": 4, "charisma": 5, "factionRep": 10 },
+    "description": "Direct Providence-class carriers and vulture droid wings to sever Republic Core supply routes."
+  },
+  {
+    "id": "imp_academy_cadet",
+    "title": "Imperial Academy Cadet",
+    "era": ["reign_of_empire", "age_of_rebellion"],
+    "faction": "galactic_empire",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Academy",
+    "salary": 3100,
+    "requirements": {
+      "minAge": 18,
+      "minFactionRep": -5,
+      "minStats": { "combat": 28, "intellect": 28 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": {
+      "nextJobId": "imp_navy_lieutenant",
+      "yearsRequired": 2,
+      "minFactionRep": 30,
+      "minPerformanceStats": { "intellect": 46, "combat": 44 }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.09,
+      "annualFatalityChance": 0.02,
+      "notes": "Live-fire drills on Carida and anti-insurgent garrison patrols."
+    },
+    "annualStatGrowth": { "combat": 5, "intellect": 4, "factionRep": 7 },
+    "description": "Train in Imperial fleet doctrine, garrison discipline, and TIE flight simulations for commission into the Navy."
+  },
+  {
+    "id": "imp_navy_lieutenant",
+    "title": "Imperial Navy Lieutenant",
+    "era": ["reign_of_empire", "age_of_rebellion"],
+    "faction": "galactic_empire",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Star Destroyer Crew",
+    "salary": 6900,
+    "requirements": {
+      "minAge": 20,
+      "minFactionRep": 30,
+      "minStats": { "intellect": 46, "combat": 44 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": {
+      "nextJobId": "imp_isb_agent",
+      "yearsRequired": 3,
+      "minFactionRep": 60,
+      "minPerformanceStats": { "intellect": 66, "charisma": 54 }
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.04,
+      "notes": "Rebel hit-and-run ambushes and unforgiving senior Imperial officers."
+    },
+    "annualStatGrowth": { "intellect": 5, "combat": 4, "charisma": 4, "factionRep": 9 },
+    "description": "Enforce Imperial shipping blockades and pursue insurgent cells from the bridge of an Imperial-class Star Destroyer."
+  },
+  {
+    "id": "imp_isb_agent",
+    "title": "ISB Intelligence Supervisor",
+    "era": ["reign_of_empire", "age_of_rebellion"],
+    "faction": "galactic_empire",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Security Bureau",
+    "salary": 13500,
+    "requirements": {
+      "minAge": 24,
+      "minFactionRep": 60,
+      "minStats": { "intellect": 66, "charisma": 54 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": { "nextJobId": null, "yearsRequired": 0 },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.13,
+      "annualFatalityChance": 0.05,
+      "notes": "Covert counter-insurgency and cutthroat Imperial bureau politics."
+    },
+    "annualStatGrowth": { "intellect": 6, "charisma": 6, "factionRep": 10 },
+    "description": "Oversee sector surveillance networks, unmask Rebel informants, and wield sweeping Imperial Security Bureau authority."
+  },
+  {
+    "id": "imp_inquisitor_acolyte",
+    "title": "Inquisitorius Acolyte",
+    "era": ["reign_of_empire", "age_of_rebellion"],
+    "faction": "galactic_empire",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Dark Side Hunter",
+    "salary": 9200,
+    "requirements": {
+      "minAge": 18,
+      "minFactionRep": 20,
+      "minStats": { "combat": 50 },
+      "force": { "requiredSensitive": true, "minForceLevel": 35, "allowedAlignment": ["dark"] }
+    },
+    "promotionPath": { "nextJobId": null, "yearsRequired": 0 },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.24,
+      "annualFatalityChance": 0.1,
+      "notes": "Hunting surviving Jedi and enduring brutal Fortress Inquisitorius trials."
+    },
+    "annualStatGrowth": { "combat": 8, "forceLevel": 10, "factionRep": 8 },
+    "description": "Track fugitive Force-sensitives across the Outer Rim under the feared banner of the Imperial Inquisitorius."
+  },
+  {
+    "id": "reb_cell_courier",
+    "title": "Rebel Cell Courier",
+    "era": ["reign_of_empire", "age_of_rebellion"],
+    "faction": "rebel_alliance",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Underground",
+    "salary": 2400,
+    "requirements": {
+      "minAge": 16,
+      "minFactionRep": 0,
+      "minStats": { "charisma": 24, "intellect": 24 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": {
+      "nextJobId": "reb_starfighter_pilot",
+      "yearsRequired": 2,
+      "minFactionRep": 30,
+      "minPerformanceStats": { "combat": 44, "intellect": 40 }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.03,
+      "notes": "Slipping encrypted datachips past Imperial customs patrols."
+    },
+    "annualStatGrowth": { "charisma": 5, "intellect": 4, "combat": 2, "factionRep": 7 },
+    "description": "Smuggle encrypted dispatches, medical supplies, and defectors between hidden Rebel safehouses."
+  },
+  {
+    "id": "reb_starfighter_pilot",
+    "title": "Alliance Starfighter Pilot",
+    "era": ["reign_of_empire", "age_of_rebellion"],
+    "faction": "rebel_alliance",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Starfighter Corps",
+    "salary": 5200,
+    "requirements": {
+      "minAge": 19,
+      "minFactionRep": 30,
+      "minStats": { "combat": 44, "intellect": 40 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": {
+      "nextJobId": "reb_specforce_cmdr",
+      "yearsRequired": 3,
+      "minFactionRep": 60,
+      "minPerformanceStats": { "combat": 66, "charisma": 48 }
+    },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.2,
+      "annualFatalityChance": 0.07,
+      "notes": "Dogfighting TIE Interceptors and executing raids on Imperial dreadnoughts."
+    },
+    "annualStatGrowth": { "combat": 7, "intellect": 4, "factionRep": 10 },
+    "description": "Fly X-Wing and A-Wing strike missions against Imperial supply convoys and orbital shipyards."
+  },
+  {
+    "id": "reb_specforce_cmdr",
+    "title": "Alliance SpecForce Commander",
+    "era": ["age_of_rebellion"],
+    "faction": "rebel_alliance",
+    "rankTier": 3,
+    "rankLabel": "Tier III · High Command",
+    "salary": 8800,
+    "requirements": {
+      "minAge": 23,
+      "minFactionRep": 60,
+      "minStats": { "combat": 66, "charisma": 48 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": { "nextJobId": null, "yearsRequired": 0 },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.22,
+      "annualFatalityChance": 0.08,
+      "notes": "Leading covert planetary strikes deep inside Imperial-held space."
+    },
+    "annualStatGrowth": { "combat": 6, "charisma": 6, "intellect": 4, "factionRep": 12 },
+    "description": "Plan and execute infiltration strikes to liberate occupied worlds and cripple Imperial war production."
+  },
+  {
+    "id": "nr_sector_ranger",
+    "title": "New Republic Frontier Ranger",
+    "era": ["new_republic", "rise_of_first_order"],
+    "faction": "new_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Outer Rim Patrol",
+    "salary": 4200,
+    "requirements": {
+      "minAge": 18,
+      "minFactionRep": 0,
+      "minStats": { "combat": 28, "intellect": 28 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_defense_lt",
+      "yearsRequired": 2,
+      "minFactionRep": 30,
+      "minPerformanceStats": { "intellect": 48, "charisma": 42 }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.1,
+      "annualFatalityChance": 0.02,
+      "notes": "Policing Imperial remnant warlords and Outer Rim pirate enclaves."
+    },
+    "annualStatGrowth": { "combat": 4, "intellect": 4, "charisma": 3, "factionRep": 7 },
+    "description": "Patrol Mid and Outer Rim hyperlanes in a T-65 X-Wing, keeping peace and tracking remnant smugglers."
+  },
+  {
+    "id": "nr_defense_lt",
+    "title": "New Republic Defense Lieutenant",
+    "era": ["new_republic", "rise_of_first_order"],
+    "faction": "new_republic",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Starhawk Fleet",
+    "salary": 7800,
+    "requirements": {
+      "minAge": 21,
+      "minFactionRep": 30,
+      "minStats": { "intellect": 48, "charisma": 42 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_senate_envoy",
+      "yearsRequired": 3,
+      "minFactionRep": 60,
+      "minPerformanceStats": { "charisma": 65, "intellect": 62 }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.09,
+      "annualFatalityChance": 0.02,
+      "notes": "Diplomatic escorts and border skirmishes along the Unknown Regions."
+    },
+    "annualStatGrowth": { "intellect": 5, "charisma": 5, "factionRep": 8 },
+    "description": "Coordinate sector defense wings and escort Chandrilan envoys between Core and frontier worlds."
+  },
+  {
+    "id": "nr_senate_envoy",
+    "title": "New Republic Senate Envoy",
+    "era": ["new_republic", "rise_of_first_order"],
+    "faction": "new_republic",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Diplomatic Corps",
+    "salary": 13400,
+    "requirements": {
+      "minAge": 25,
+      "minFactionRep": 60,
+      "minStats": { "charisma": 65, "intellect": 62 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": { "nextJobId": null, "yearsRequired": 0 },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.015,
+      "notes": "High-stakes Senate intrigue and covert First Order assassination plots."
+    },
+    "annualStatGrowth": { "charisma": 7, "intellect": 5, "factionRep": 10 },
+    "description": "Negotiate trade accords and planetary defense charters inside the rotating New Republic capital."
+  },
+  {
+    "id": "fo_cadet",
+    "title": "First Order Resurgent Officer Cadet",
+    "era": ["new_republic", "rise_of_first_order"],
+    "faction": "first_order",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Unknown Regions",
+    "salary": 3800,
+    "requirements": {
+      "minAge": 18,
+      "minFactionRep": -5,
+      "minStats": { "combat": 32, "intellect": 30 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": {
+      "nextJobId": "fo_security_captain",
+      "yearsRequired": 2,
+      "minFactionRep": 30,
+      "minPerformanceStats": { "combat": 52, "intellect": 48 }
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.04,
+      "notes": "Brutal conditioning exercises and covert border raids."
+    },
+    "annualStatGrowth": { "combat": 6, "intellect": 4, "factionRep": 8 },
+    "description": "Serve aboard hidden Resurgent-class Star Destroyers preparing to reclaim the galaxy by force."
+  },
+  {
+    "id": "fo_security_captain",
+    "title": "First Order Security Bureau Captain",
+    "era": ["new_republic", "rise_of_first_order"],
+    "faction": "first_order",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Occupation Command",
+    "salary": 9400,
+    "requirements": {
+      "minAge": 21,
+      "minFactionRep": 30,
+      "minStats": { "combat": 52, "intellect": 48 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": { "nextJobId": null, "yearsRequired": 0 },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.18,
+      "annualFatalityChance": 0.06,
+      "notes": "Resistance sabotage cells and merciless Supreme Leader purges."
+    },
+    "annualStatGrowth": { "combat": 6, "intellect": 5, "charisma": 4, "factionRep": 10 },
+    "description": "Enforce martial occupation on annexed worlds and hunt Resistance intelligence networks."
+  },
+  {
+    "id": "res_recon_runner",
+    "title": "Resistance Recon Runner",
+    "era": ["rise_of_first_order"],
+    "faction": "resistance",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Field Scout",
+    "salary": 2600,
+    "requirements": {
+      "minAge": 16,
+      "minFactionRep": 0,
+      "minStats": { "charisma": 24, "intellect": 24 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": {
+      "nextJobId": "res_t70_pilot",
+      "yearsRequired": 2,
+      "minFactionRep": 30,
+      "minPerformanceStats": { "combat": 46, "intellect": 42 }
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.04,
+      "notes": "Evading First Order TIE patrols along the Outer Rim."
+    },
+    "annualStatGrowth": { "intellect": 5, "charisma": 4, "combat": 3, "factionRep": 8 },
+    "description": "Rally allied systems, deliver encrypted beacons, and scout First Order fleet deployments for D'Qar."
+  },
+  {
+    "id": "res_t70_pilot",
+    "title": "Resistance T-70 Starfighter Pilot",
+    "era": ["rise_of_first_order"],
+    "faction": "resistance",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Black Squadron",
+    "salary": 5800,
+    "requirements": {
+      "minAge": 19,
+      "minFactionRep": 30,
+      "minStats": { "combat": 46, "intellect": 42 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": { "nextJobId": null, "yearsRequired": 0 },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.22,
+      "annualFatalityChance": 0.08,
+      "notes": "Outnumbered dogfights against First Order dreadnoughts and TIE/sf wings."
+    },
+    "annualStatGrowth": { "combat": 8, "charisma": 4, "factionRep": 10 },
+    "description": "Fly daring strike runs against First Order superweapons and escort refugee transports to safety."
+  },
+  {
+    "id": "mando_foundling",
+    "title": "Mandalorian Clan Foundling",
+    "era": ["old_republic", "high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order"],
+    "faction": "mandalorians",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Creed Initiate",
+    "salary": 1800,
+    "requirements": {
+      "minAge": 12,
+      "minFactionRep": -5,
+      "minStats": { "combat": 24 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": {
+      "nextJobId": "mando_warrior",
+      "yearsRequired": 2,
+      "minFactionRep": 25,
+      "minPerformanceStats": { "combat": 48 }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.02,
+      "notes": "Live-blade sparring and survival trials in clan covert strongholds."
+    },
+    "annualStatGrowth": { "combat": 7, "health": 2, "factionRep": 6 },
+    "description": "Train in jetpack flight, beskar maintenance, and tactical marksmanship to earn your clan signet."
+  },
+  {
+    "id": "mando_warrior",
+    "title": "Mandalorian Beskar Commando",
+    "era": ["old_republic", "high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order"],
+    "faction": "mandalorians",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Armored Warrior",
+    "salary": 9800,
+    "requirements": {
+      "minAge": 18,
+      "minFactionRep": 25,
+      "minStats": { "combat": 48 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": { "nextJobId": null, "yearsRequired": 0 },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.2,
+      "annualFatalityChance": 0.06,
+      "notes": "Mercenary contracts, clan raids, and heavily armed targets."
+    },
+    "annualStatGrowth": { "combat": 8, "charisma": 4, "factionRep": 9 },
+    "description": "Take elite protection and liberation contracts clad in beskar armor while upholding the Mandalorian Creed."
+  },
+  {
+    "id": "hutt_runner",
+    "title": "Hutt Spaceport Smuggler",
+    "era": ["old_republic", "high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order"],
+    "faction": "hutt_cartel",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Rim Runner",
+    "salary": 4400,
+    "requirements": {
+      "minAge": 16,
+      "minFactionRep": -15,
+      "minStats": { "charisma": 22 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": {
+      "nextJobId": "hutt_majordomo",
+      "yearsRequired": 3,
+      "minFactionRep": 35,
+      "minPerformanceStats": { "charisma": 50, "combat": 38 }
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.035,
+      "notes": "Customs ambushes and unforgiving Kajidic debt collectors."
+    },
+    "annualStatGrowth": { "charisma": 5, "combat": 3, "factionRep": 7 },
+    "description": "Haul off-manifest cargo between Nar Shaddaa, Tatooine, and Outer Rim shadowports for Hutt syndicates."
+  },
+  {
+    "id": "hutt_majordomo",
+    "title": "Kajidic Majordomo",
+    "era": ["old_republic", "high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order"],
+    "faction": "hutt_cartel",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Palace Broker",
+    "salary": 12200,
+    "requirements": {
+      "minAge": 21,
+      "minFactionRep": 35,
+      "minStats": { "charisma": 50, "combat": 38 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": { "nextJobId": null, "yearsRequired": 0 },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.04,
+      "notes": "Rival syndicate hits and lethal Hutt palace politics."
+    },
+    "annualStatGrowth": { "charisma": 7, "intellect": 4, "factionRep": 9 },
+    "description": "Manage tribute ledgers, cantina rackets, and bounty contracts from the throne room of a Hutt Lord."
+  },
+  {
+    "id": "cd_enforcer",
+    "title": "Crimson Dawn Syndicate Broker",
+    "era": ["clone_wars", "reign_of_empire", "age_of_rebellion"],
+    "faction": "crimson_dawn",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Shadow Network",
+    "salary": 6200,
+    "requirements": {
+      "minAge": 18,
+      "minFactionRep": -10,
+      "minStats": { "charisma": 34, "combat": 28 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": { "nextJobId": null, "yearsRequired": 0 },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.05,
+      "notes": "High-society heists and lethal betrayals inside Crimson Dawn."
+    },
+    "annualStatGrowth": { "charisma": 6, "combat": 5, "intellect": 3, "factionRep": 8 },
+    "description": "Acquire rare antiquities, blackmail planetary governors, and broker coaxium deals aboard luxury star yachts."
+  },
+  {
+    "id": "pyke_spice_runner",
+    "title": "Pyke Kessel Spice Runner",
+    "era": ["high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic"],
+    "faction": "pyke_syndicate",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Maelstrom Route",
+    "salary": 5900,
+    "requirements": {
+      "minAge": 18,
+      "minFactionRep": -10,
+      "minStats": { "intellect": 30, "combat": 26 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": { "nextJobId": null, "yearsRequired": 0 },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.045,
+      "notes": "Navigating the Akkadese Maelstrom and turf wars with rival cartels."
+    },
+    "annualStatGrowth": { "intellect": 5, "combat": 4, "factionRep": 8 },
+    "description": "Pilot spice and unrefined coaxium transports out of Kessel and Oba Diah past Core World patrol nets."
+  },
+  {
+    "id": "bhg_hunter",
+    "title": "Licensed Bounty Hunter",
+    "era": ["old_republic", "high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order"],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Guild Tracker",
+    "salary": 7200,
+    "requirements": {
+      "minAge": 18,
+      "minFactionRep": -10,
+      "minStats": { "combat": 40 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": {
+      "nextJobId": "bhg_master",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": { "combat": 64, "intellect": 45 }
+    },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.2,
+      "annualFatalityChance": 0.06,
+      "notes": "Armed fugitives, rival hunters, and dangerous Outer Rim cantinas."
+    },
+    "annualStatGrowth": { "combat": 7, "intellect": 3, "factionRep": 8 },
+    "description": "Accept chain-coded fobs from sector guildhouses and track fugitives across every corner of known space."
+  },
+  {
+    "id": "bhg_master",
+    "title": "Guild Master Contractor",
+    "era": ["old_republic", "high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order"],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Elite Hunter",
+    "salary": 15600,
+    "requirements": {
+      "minAge": 22,
+      "minFactionRep": 45,
+      "minStats": { "combat": 64, "intellect": 45 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": { "nextJobId": null, "yearsRequired": 0 },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.22,
+      "annualFatalityChance": 0.08,
+      "notes": "High-profile political targets, syndicate bosses, and Force-using quarry."
+    },
+    "annualStatGrowth": { "combat": 8, "charisma": 4, "factionRep": 10 },
+    "description": "Command top-tier Guild contracts with bespoke ship upgrades, beskar-piercing gear, and legendary notoriety."
+  },
+  {
+    "id": "civ_moisture_farmer",
+    "title": "Moisture & Hydroponics Farmer",
+    "era": ["old_republic", "high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order"],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Frontier Labor",
+    "salary": 2600,
+    "requirements": {
+      "minAge": 16,
+      "minFactionRep": -20,
+      "minStats": {},
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": {
+      "nextJobId": "civ_med_droid_tech",
+      "yearsRequired": 2,
+      "minFactionRep": 20,
+      "minPerformanceStats": { "intellect": 38 }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.005,
+      "notes": "Sandstorms, vaporator malfunctions, and rare frontier raiders."
+    },
+    "annualStatGrowth": { "intellect": 3, "combat": 2, "factionRep": 5 },
+    "description": "Maintain atmospheric moisture vaporators, repair binary loadlifters, and sell clean water to local homesteads."
+  },
+  {
+    "id": "civ_med_droid_tech",
+    "title": "Med-Droid & Cybernetics Tech",
+    "era": ["old_republic", "high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order"],
+    "faction": "independent_civilian",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Specialist",
+    "salary": 6200,
+    "requirements": {
+      "minAge": 19,
+      "minFactionRep": 20,
+      "minStats": { "intellect": 38 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": {
+      "nextJobId": "civ_holo_merchant",
+      "yearsRequired": 3,
+      "minFactionRep": 50,
+      "minPerformanceStats": { "intellect": 58, "charisma": 54 }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.03,
+      "annualFatalityChance": 0.004,
+      "notes": "Safe clinical workspace with steady demand in every star system."
+    },
+    "annualStatGrowth": { "intellect": 6, "charisma": 3, "factionRep": 7 },
+    "description": "Service 2-1B surgical droids, calibrate prosthetic limbs, and keep civilian clinics running through wartime shortages."
+  },
+  {
+    "id": "civ_holo_merchant",
+    "title": "Core Worlds Trade Factor",
+    "era": ["old_republic", "high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order"],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Merchant Guild",
+    "salary": 13200,
+    "requirements": {
+      "minAge": 23,
+      "minFactionRep": 50,
+      "minStats": { "intellect": 58, "charisma": 54 },
+      "force": { "requiredSensitive": false }
+    },
+    "promotionPath": { "nextJobId": null, "yearsRequired": 0 },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.04,
+      "annualFatalityChance": 0.01,
+      "notes": "Trade tariffs, rival brokers, and occasional pirate seizures."
+    },
+    "annualStatGrowth": { "charisma": 6, "intellect": 5, "factionRep": 8 },
+    "description": "Broker hyperlane freight contracts between Core megacities and Mid Rim worlds, turning galactic upheaval into profit."
+  }
+]

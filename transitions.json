@@ -1,0 +1,1005 @@
+[
+  {
+    "id": "trans_22_bby_geonosis",
+    "trigger_year": -22,
+    "title": "Battle of Geonosis — Dawn of the Clone Wars",
+    "from_era": "high_republic",
+    "to_era": "clone_wars",
+    "global_announcement": "War has shattered a millennium of peace! Jedi strike teams descend on the Petranaki Arena on Geonosis as the Grand Army of the Republic deploys alongside clone legions against Count Dooku's Separatist Droid Army. Every star system must now choose a side—or profit in the crossfire.",
+    "faction_outcomes": {
+      "galactic_republic": {
+        "briefing": "Supreme Chancellor Palpatine invokes Emergency Powers and mobilizes the Republic Navy and Grand Army.",
+        "choices": [
+          {
+            "id": "geo_rep_enlist",
+            "label": "Accept Wartime Commission in the Republic Military",
+            "new_faction_id": "galactic_republic",
+            "new_job_id": "cw_rep_senate_aide",
+            "stat_changes": {
+              "combat": 6,
+              "intellect": 4,
+              "morale": 4
+            },
+            "reputation_changes": {
+              "galactic_republic": 18,
+              "cis_separatists": -20
+            },
+            "death_chance": 6,
+            "outcome_text": "You swear the wartime oath on Coruscant as Venator cruisers lift off toward Geonosis, stepping directly into the Republic's war effort."
+          },
+          {
+            "id": "geo_rep_secede",
+            "label": "Defect to the Confederacy of Independent Systems",
+            "new_faction_id": "cis_separatists",
+            "new_job_id": "cw_cis_foundry_tech",
+            "stat_changes": {
+              "intellect": 6,
+              "charisma": 4,
+              "morale": -4
+            },
+            "reputation_changes": {
+              "cis_separatists": 25,
+              "galactic_republic": -45
+            },
+            "death_chance": 12,
+            "outcome_text": "Disillusioned by Core Senate corruption, you slip through a Mid Rim blockade and offer your files to the Separatist Parliament on Raxus."
+          },
+          {
+            "id": "geo_rep_neutral",
+            "label": "Resign Commission & Seek Neutrality",
+            "new_faction_id": "independent_civilian",
+            "new_job_id": null,
+            "stat_changes": {
+              "morale": 5,
+              "charisma": 3
+            },
+            "reputation_changes": {
+              "galactic_republic": -12,
+              "independent_civilian": 15
+            },
+            "death_chance": 2,
+            "outcome_text": "Refusing to fight in an endless galactic war, you turn in your credentials and book passage to the Neutral Systems."
+          }
+        ]
+      },
+      "jedi_order": {
+        "briefing": "Master Mace Windu leads two hundred Jedi to Geonosis. The Council calls every able Knight and Padawan to serve as Republic Generals.",
+        "choices": [
+          {
+            "id": "geo_jedi_general",
+            "label": "Answer the Call as a Republic Jedi Commander",
+            "new_faction_id": "jedi_order",
+            "new_job_id": "cw_jedi_padawan",
+            "stat_changes": {
+              "combat": 10,
+              "morale": -3
+            },
+            "reputation_changes": {
+              "jedi_order": 16,
+              "galactic_republic": 14,
+              "cis_separatists": -20
+            },
+            "force_alignment_delta": 5,
+            "death_chance": 18,
+            "outcome_text": "You ignite your lightsaber amid the dust of Geonosis, surviving the arena encirclement and stepping onto the front lines of the Clone Wars."
+          },
+          {
+            "id": "geo_jedi_barash",
+            "label": "Refuse Military Command & Walk Away from the Order",
+            "new_faction_id": "independent_civilian",
+            "new_job_id": null,
+            "stat_changes": {
+              "intellect": 6,
+              "morale": 6
+            },
+            "reputation_changes": {
+              "jedi_order": -18,
+              "independent_civilian": 16
+            },
+            "force_alignment_delta": 10,
+            "death_chance": 2,
+            "outcome_text": "Convinced Jedi are peacekeepers rather than soldiers, you leave your braid at the Temple steps and walk into the galaxy as an independent exile."
+          }
+        ]
+      },
+      "default": {
+        "briefing": "Hyperspace trade lanes tighten overnight as Republic gunships and Separatist battleships lock horns across the Rim.",
+        "choices": [
+          {
+            "id": "geo_def_republic",
+            "label": "Support the Galactic Republic War Effort",
+            "new_faction_id": "galactic_republic",
+            "new_job_id": "cw_rep_senate_aide",
+            "stat_changes": {
+              "charisma": 4,
+              "intellect": 4
+            },
+            "reputation_changes": {
+              "galactic_republic": 15,
+              "cis_separatists": -12
+            },
+            "death_chance": 3,
+            "outcome_text": "You pledge your skills to Republic war logistics as recruiting banners rise across every spaceport."
+          },
+          {
+            "id": "geo_def_cis",
+            "label": "Sign a Lucrative Contract with the Separatists",
+            "new_faction_id": "cis_separatists",
+            "new_job_id": "cw_cis_foundry_tech",
+            "stat_changes": {
+              "intellect": 5,
+              "combat": 3
+            },
+            "reputation_changes": {
+              "cis_separatists": 18,
+              "galactic_republic": -18
+            },
+            "death_chance": 5,
+            "outcome_text": "Trade Federation and Techno Union recruiters welcome your expertise with generous wartime stipends."
+          },
+          {
+            "id": "geo_def_stay",
+            "label": "Stay Independent & Profit from Neutral Trade",
+            "new_faction_id": "independent_civilian",
+            "new_job_id": null,
+            "stat_changes": {
+              "charisma": 4,
+              "morale": 3
+            },
+            "reputation_changes": {
+              "independent_civilian": 12,
+              "hutt_cartel": 8
+            },
+            "death_chance": 2,
+            "outcome_text": "You keep your head down and your transponder neutral while both armies pay premiums for unaligned cargo haulers."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "trans_19_bby_order_66",
+    "trigger_year": -19,
+    "title": "Order 66 & Declaration of the Galactic Empire",
+    "from_era": "clone_wars",
+    "to_era": "reign_of_empire",
+    "global_announcement": "Execute Order 66! Across a thousand worlds, clone troopers turn their blasters on their Jedi Generals in synchronized betrayal. On Coruscant, Darth Vader marches on the Jedi Temple while Supreme Chancellor Palpatine reorganizes the Republic into the First Galactic Empire. The Separatist Droid Army shuts down overnight.",
+    "faction_outcomes": {
+      "jedi_order": {
+        "briefing": "Blaster fire erupts in the Temple corridors and across every Republic star cruiser. Your own clone escort raises their DC-15 rifles toward you.",
+        "choices": [
+          {
+            "id": "o66_jedi_hide",
+            "label": "Sever the Beacon & Go into Exile",
+            "new_faction_id": "independent_civilian",
+            "new_job_id": "re_civ_scrapper",
+            "stat_changes": {
+              "intellect": 6,
+              "morale": -16,
+              "health": -8
+            },
+            "reputation_changes": {
+              "independent_civilian": 15,
+              "galactic_empire": -55
+            },
+            "force_alignment_delta": 8,
+            "death_chance": 14,
+            "outcome_text": "You bury your lightsaber, discard your robes, and slip onto an Outer Rim salvage freighter. You survive the Purge—hunted and alone in the shadows of a new Empire."
+          },
+          {
+            "id": "o66_jedi_fight",
+            "label": "Stand & Fight the Clone Legion to Cover Younglings",
+            "new_faction_id": "rebel_alliance",
+            "new_job_id": "re_reb_saboteur",
+            "stat_changes": {
+              "combat": 14,
+              "health": -24,
+              "morale": 10
+            },
+            "reputation_changes": {
+              "rebel_alliance": 35,
+              "galactic_empire": -85
+            },
+            "force_alignment_delta": 25,
+            "death_chance": 42,
+            "outcome_text": "Through sheer mastery of the Force, you deflect a wall of blue plasma fire long enough for a shuttle of younglings to escape—barely dragging yourself aboard as the Temple burns."
+          },
+          {
+            "id": "o66_jedi_inquisitor",
+            "label": "Surrender to Darth Vader & Join the Inquisitorius",
+            "new_faction_id": "galactic_empire",
+            "new_job_id": "imp_inquisitor_acolyte",
+            "stat_changes": {
+              "combat": 10,
+              "morale": -18,
+              "charisma": -6
+            },
+            "reputation_changes": {
+              "galactic_empire": 30,
+              "rebel_alliance": -60
+            },
+            "force_alignment_delta": -55,
+            "death_chance": 12,
+            "outcome_text": "Broken by terror and survival instinct, you kneel before the Sith Lord. Stripped of your name on Nur, you bleed your kyber crystal crimson and take up the spinning blade of an Inquisitor."
+          }
+        ]
+      },
+      "galactic_republic": {
+        "briefing": "Thunderous applause fills the Senate Rotunda as Palpatine proclaims the Galactic Empire. Every Republic officer receives immediate Imperial re-commissioning orders.",
+        "choices": [
+          {
+            "id": "o66_rep_empire",
+            "label": "Swear Loyalty to the New Galactic Empire",
+            "new_faction_id": "galactic_empire",
+            "new_job_id": "imp_stormtrooper",
+            "stat_changes": {
+              "combat": 5,
+              "intellect": 4,
+              "morale": -4
+            },
+            "reputation_changes": {
+              "galactic_empire": 25,
+              "rebel_alliance": -25
+            },
+            "death_chance": 3,
+            "outcome_text": "Your Republic uniform is traded for crisp Imperial gray. Order, surveillance, and obedience now define every sector under your command."
+          },
+          {
+            "id": "o66_rep_rebel",
+            "label": "Defect & Join an Underground Rebel Cell",
+            "new_faction_id": "rebel_alliance",
+            "new_job_id": "re_reb_courier",
+            "stat_changes": {
+              "charisma": 6,
+              "intellect": 6,
+              "morale": 6
+            },
+            "reputation_changes": {
+              "rebel_alliance": 30,
+              "galactic_empire": -55
+            },
+            "death_chance": 15,
+            "outcome_text": "Appalled by the slaughter of the Jedi and the death of democracy, you steal encrypted Senate star-charts and vanish into Bail Organa's secret insurgent network."
+          },
+          {
+            "id": "o66_rep_civilian",
+            "label": "Retire Quietly to Civilian Life",
+            "new_faction_id": "independent_civilian",
+            "new_job_id": null,
+            "stat_changes": {
+              "morale": -2,
+              "health": 4
+            },
+            "reputation_changes": {
+              "independent_civilian": 15,
+              "galactic_empire": -10
+            },
+            "death_chance": 2,
+            "outcome_text": "You file your discharge papers before Imperial chain codes lock the Core, stepping away from military politics altogether."
+          }
+        ]
+      },
+      "cis_separatists": {
+        "briefing": "Every battle droid across the Confederacy freezes mid-stride as a universal shutdown command broadcasts from Mustafar. Imperial Star Destroyers drop out of hyperspace to annex Separatist worlds.",
+        "choices": [
+          {
+            "id": "o66_cis_insurgent",
+            "label": "Turn Separatist Caches into an Anti-Imperial Cell",
+            "new_faction_id": "rebel_alliance",
+            "new_job_id": "re_reb_saboteur",
+            "stat_changes": {
+              "combat": 8,
+              "intellect": 5,
+              "morale": 4
+            },
+            "reputation_changes": {
+              "rebel_alliance": 25,
+              "galactic_empire": -50
+            },
+            "death_chance": 16,
+            "outcome_text": "Rather than kneel to Palpatine's Empire, you smuggle reprogrammed tactical gear into the Outer Rim and keep fighting."
+          },
+          {
+            "id": "o66_cis_underworld",
+            "label": "Sell Leftover Droid Tech to Crimson Dawn",
+            "new_faction_id": "crimson_dawn",
+            "new_job_id": "re_cd_yacht_broker",
+            "stat_changes": {
+              "charisma": 7,
+              "intellect": 4
+            },
+            "reputation_changes": {
+              "crimson_dawn": 24,
+              "galactic_empire": -20
+            },
+            "death_chance": 8,
+            "outcome_text": "Syndicate brokers pay handsomely for decommissioned Separatist hyperdrives and shield cores, welcoming you aboard their luxury networks."
+          },
+          {
+            "id": "o66_cis_amnesty",
+            "label": "Accept Imperial Amnesty & Vanish into Bracca Yards",
+            "new_faction_id": "independent_civilian",
+            "new_job_id": "re_civ_scrapper",
+            "stat_changes": {
+              "morale": -8,
+              "intellect": 3
+            },
+            "reputation_changes": {
+              "independent_civilian": 12,
+              "galactic_empire": -5
+            },
+            "death_chance": 5,
+            "outcome_text": "You scrub your Separatist ID, obtain a forged chain code, and blend into the industrial labor crews dismantling war wrecks."
+          }
+        ]
+      },
+      "default": {
+        "briefing": "Imperial Star Destroyers darken the skies above every major spaceport as Republic credits are recalled and mandatory biometric chain codes take effect.",
+        "choices": [
+          {
+            "id": "o66_def_comply",
+            "label": "Register Your Chain Code & Keep Your Head Down",
+            "new_faction_id": "independent_civilian",
+            "new_job_id": null,
+            "stat_changes": {
+              "morale": -6,
+              "intellect": 3
+            },
+            "reputation_changes": {
+              "galactic_empire": 8,
+              "independent_civilian": 10
+            },
+            "death_chance": 1,
+            "outcome_text": "You wait in line at the Imperial garrison, exchange your Republic dataries, and adapt to life beneath the watchful eyes of Stormtroopers."
+          },
+          {
+            "id": "o66_def_empire",
+            "label": "Enlist in the Expanding Imperial Military",
+            "new_faction_id": "galactic_empire",
+            "new_job_id": "imp_stormtrooper",
+            "stat_changes": {
+              "combat": 6,
+              "morale": -2
+            },
+            "reputation_changes": {
+              "galactic_empire": 22,
+              "rebel_alliance": -20
+            },
+            "death_chance": 5,
+            "outcome_text": "Promised steady pay and Core citizenship, you sign up at a gleaming Imperial recruitment booth."
+          },
+          {
+            "id": "o66_def_rebel",
+            "label": "Whisper to Local Dissidents & Aid Early Rebels",
+            "new_faction_id": "rebel_alliance",
+            "new_job_id": "re_reb_courier",
+            "stat_changes": {
+              "charisma": 5,
+              "morale": 6
+            },
+            "reputation_changes": {
+              "rebel_alliance": 22,
+              "galactic_empire": -35
+            },
+            "death_chance": 8,
+            "outcome_text": "When stormtroopers drag a neighbor away for speaking against the Emperor, you join the clandestine network vowing to restore freedom."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "trans_0_bby_yavin",
+    "trigger_year": 0,
+    "title": "Destruction of Alderaan & Battle of Yavin",
+    "from_era": "reign_of_empire",
+    "to_era": "age_of_rebellion",
+    "global_announcement": "The Imperial Senate is dissolved! Grand Moff Tarkin obliterates peaceful Alderaan with the Death Star's superlaser—only for a handful of Rebel X-wing and Y-wing fighters to destroy the battle station over Yavin IV hours later. Open Galactic Civil War erupts across every sector!",
+    "faction_outcomes": {
+      "galactic_empire": {
+        "briefing": "Shockwaves rip through Imperial High Command after the Death Star's catastrophic destruction. Darth Vader demands relentless retaliation across the Outer Rim.",
+        "choices": [
+          {
+            "id": "yav_imp_loyal",
+            "label": "Double Down & Hunt the Fleeing Rebel Fleet",
+            "new_faction_id": "galactic_empire",
+            "new_job_id": "gcw_imp_tie_interceptor_pilot",
+            "stat_changes": {
+              "combat": 8,
+              "morale": -4
+            },
+            "reputation_changes": {
+              "galactic_empire": 22,
+              "rebel_alliance": -35
+            },
+            "death_chance": 10,
+            "outcome_text": "You pledge ruthless loyalty to Imperial reprisal fleets, reassigned to frontline hunter-killer squadrons sweeping the Outer Rim."
+          },
+          {
+            "id": "yav_imp_defect",
+            "label": "Horrified by Alderaan — Defect to the Rebel Alliance",
+            "new_faction_id": "rebel_alliance",
+            "new_job_id": "gcw_reb_xwing_pilot",
+            "stat_changes": {
+              "morale": 12,
+              "charisma": 6,
+              "combat": 4
+            },
+            "reputation_changes": {
+              "rebel_alliance": 35,
+              "galactic_empire": -70
+            },
+            "death_chance": 18,
+            "outcome_text": "Alderaan was a crime too monstrous to excuse. You steal an Imperial shuttle with sector transponder codes and fly straight to Alliance rendezvous coordinates."
+          },
+          {
+            "id": "yav_imp_bounty",
+            "label": "Resign & Take Freelance Imperial Bounty Warrants",
+            "new_faction_id": "bounty_hunters_guild",
+            "new_job_id": "gcw_bhg_imperial_contractor",
+            "stat_changes": {
+              "combat": 6,
+              "charisma": 3
+            },
+            "reputation_changes": {
+              "bounty_hunters_guild": 20,
+              "galactic_empire": -10
+            },
+            "death_chance": 6,
+            "outcome_text": "With Darth Vader hiring outside hunters to track Alliance leaders, you trade your Imperial commission for a Guild tracking fob."
+          }
+        ]
+      },
+      "rebel_alliance": {
+        "briefing": "The Impossible Victory at Yavin sends a spark of hope across a thousand oppressed worlds—even as Star Destroyers close in on Yavin IV.",
+        "choices": [
+          {
+            "id": "yav_reb_vanguard",
+            "label": "Join the Starfighter & Fleet Offensive",
+            "new_faction_id": "rebel_alliance",
+            "new_job_id": "gcw_reb_xwing_pilot",
+            "stat_changes": {
+              "combat": 8,
+              "morale": 14
+            },
+            "reputation_changes": {
+              "rebel_alliance": 24,
+              "galactic_empire": -30
+            },
+            "death_chance": 12,
+            "outcome_text": "Cheering beneath Yavin's temple rafters, you volunteer for frontline Alliance flight wings as the mobile fleet evacuates into deep space."
+          },
+          {
+            "id": "yav_reb_specforce",
+            "label": "Lead Covert Pathfinder Recruitment Cells",
+            "new_faction_id": "rebel_alliance",
+            "new_job_id": "gcw_reb_cell_courier",
+            "stat_changes": {
+              "charisma": 8,
+              "intellect": 6,
+              "morale": 10
+            },
+            "reputation_changes": {
+              "rebel_alliance": 20,
+              "independent_civilian": 14
+            },
+            "death_chance": 6,
+            "outcome_text": "You smuggle holo-recordings of the Death Star's destruction across occupied Core worlds, inspiring thousands of new recruits."
+          }
+        ]
+      },
+      "default": {
+        "briefing": "With Alderaan turned to an asteroid belt and the Death Star vaporized, Imperial martial law clamps down on every spaceport while Rebel recruiters work the shadows.",
+        "choices": [
+          {
+            "id": "yav_def_rebel",
+            "label": "Enlist with the Rising Rebel Alliance",
+            "new_faction_id": "rebel_alliance",
+            "new_job_id": "gcw_reb_cell_courier",
+            "stat_changes": {
+              "morale": 10,
+              "combat": 5
+            },
+            "reputation_changes": {
+              "rebel_alliance": 25,
+              "galactic_empire": -30
+            },
+            "death_chance": 6,
+            "outcome_text": "The slaughter of Alderaan leaves no room for neutrality. You sign on with an Alliance cell preparing for total war."
+          },
+          {
+            "id": "yav_def_smuggle",
+            "label": "Run Wartime Blockades for the Hutt Cartel",
+            "new_faction_id": "hutt_cartel",
+            "new_job_id": "gcw_hutt_kessel_smuggler",
+            "stat_changes": {
+              "charisma": 6,
+              "intellect": 4
+            },
+            "reputation_changes": {
+              "hutt_cartel": 20,
+              "galactic_empire": -10
+            },
+            "death_chance": 5,
+            "outcome_text": "Blockades mean triple margins for bold captains. You strike a lucrative haulage deal out of Nar Shaddaa."
+          },
+          {
+            "id": "yav_def_neutral",
+            "label": "Keep Working on Independent Rim Worlds",
+            "new_faction_id": "independent_civilian",
+            "new_job_id": "gcw_civ_cloud_city_tech",
+            "stat_changes": {
+              "intellect": 4,
+              "morale": -2
+            },
+            "reputation_changes": {
+              "independent_civilian": 14
+            },
+            "death_chance": 2,
+            "outcome_text": "You relocate to a quiet mining colony like Bespin, praying the Civil War passes your world by."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "trans_4_aby_endor",
+    "trigger_year": 4,
+    "title": "Battle of Endor & Fall of the Emperor",
+    "from_era": "age_of_rebellion",
+    "to_era": "new_republic",
+    "global_announcement": "The second Death Star erupts in blinding fire above the Forest Moon of Endor! Emperor Palpatine and Darth Vader are dead. Fireworks light the skies of Coruscant, Naboo, and Bespin as Mon Mothma proclaims the birth of the New Republic—while surviving Imperial warlords retreat toward Jakku and the Unknown Regions.",
+    "faction_outcomes": {
+      "rebel_alliance": {
+        "briefing": "Victory at Endor transforms your scrappy insurgency into the founding government of the New Republic.",
+        "choices": [
+          {
+            "id": "end_reb_nr",
+            "label": "Commission into the New Republic Rangers & Defense Fleet",
+            "new_faction_id": "new_republic",
+            "new_job_id": "nr_outer_rim_ranger",
+            "stat_changes": {
+              "morale": 16,
+              "charisma": 6,
+              "combat": 4
+            },
+            "reputation_changes": {
+              "new_republic": 35,
+              "first_order": -30
+            },
+            "death_chance": 4,
+            "outcome_text": "You trade your worn Alliance flight patch for a New Republic Ranger badge, tasked with bringing peace to the Outer Rim."
+          },
+          {
+            "id": "end_reb_jedi",
+            "label": "Seek Out Luke Skywalker's New Jedi Academy",
+            "new_faction_id": "jedi_order",
+            "new_job_id": null,
+            "stat_changes": {
+              "intellect": 8,
+              "morale": 14
+            },
+            "reputation_changes": {
+              "jedi_order": 30,
+              "new_republic": 15
+            },
+            "force_alignment_delta": 15,
+            "death_chance": 1,
+            "outcome_text": "Hearing rumors of a Jedi Knight rebuilding the Order on Ossus, you journey into the frontier to study the ways of the Force."
+          },
+          {
+            "id": "end_reb_retire",
+            "label": "Hang Up Your Blaster & Rebuild Civilian Trade",
+            "new_faction_id": "independent_civilian",
+            "new_job_id": "nr_civ_salvage_breaker",
+            "stat_changes": {
+              "health": 8,
+              "morale": 12
+            },
+            "reputation_changes": {
+              "independent_civilian": 25,
+              "new_republic": 15
+            },
+            "death_chance": 1,
+            "outcome_text": "With the war won, you embrace peacetime and help dismantle Imperial Star Destroyers into civilian transports."
+          }
+        ]
+      },
+      "galactic_empire": {
+        "briefing": "Operation Cinder scorches loyalist worlds as the Imperial Navy fractures. Fleet Admiral Sloane broadcasts secret rally coordinates beyond the galactic edge.",
+        "choices": [
+          {
+            "id": "end_imp_first_order",
+            "label": "Flee into the Unknown Regions to Forge the First Order",
+            "new_faction_id": "first_order",
+            "new_job_id": "nr_fo_remnant_trooper",
+            "stat_changes": {
+              "combat": 8,
+              "morale": -6
+            },
+            "reputation_changes": {
+              "first_order": 30,
+              "new_republic": -50
+            },
+            "death_chance": 12,
+            "outcome_text": "Following secret Imperial astrogation charts past the Maw, you disappear into uncharted space to build a new dreadnought armada in silence."
+          },
+          {
+            "id": "end_imp_amnesty",
+            "label": "Surrender & Enter the New Republic Amnesty Program",
+            "new_faction_id": "independent_civilian",
+            "new_job_id": "nr_civ_salvage_breaker",
+            "stat_changes": {
+              "intellect": 5,
+              "morale": -4
+            },
+            "reputation_changes": {
+              "new_republic": 12,
+              "independent_civilian": 15,
+              "first_order": -45
+            },
+            "death_chance": 3,
+            "outcome_text": "You turn in your Imperial code cylinder on Coruscant and accept a peacetime engineering posting decommissioning old warships."
+          },
+          {
+            "id": "end_imp_bounty",
+            "label": "Take Your Armor & Join the Nevarro Bounty Guild",
+            "new_faction_id": "bounty_hunters_guild",
+            "new_job_id": "nr_bhg_nevarro_hunter",
+            "stat_changes": {
+              "combat": 6,
+              "charisma": 4
+            },
+            "reputation_changes": {
+              "bounty_hunters_guild": 22,
+              "new_republic": -15
+            },
+            "death_chance": 6,
+            "outcome_text": "With Imperial payrolls frozen, you keep your blaster rifle and sign onto Greef Karga's tracking-fob roster."
+          }
+        ]
+      },
+      "default": {
+        "briefing": "Imperial statues topple across the Core while Outer Rim warlords and cartels scramble to claim the power vacuum left by Palpatine and Jabba the Hutt.",
+        "choices": [
+          {
+            "id": "end_def_nr",
+            "label": "Pledge Allegiance to the New Republic",
+            "new_faction_id": "new_republic",
+            "new_job_id": "nr_marshal_aide",
+            "stat_changes": {
+              "morale": 12,
+              "charisma": 5
+            },
+            "reputation_changes": {
+              "new_republic": 22
+            },
+            "death_chance": 2,
+            "outcome_text": "Optimism sweeps your sector as you join the fledgling New Republic's frontier marshal service."
+          },
+          {
+            "id": "end_def_guild",
+            "label": "Profit from the Post-War Chaos in the Bounty Guild",
+            "new_faction_id": "bounty_hunters_guild",
+            "new_job_id": "nr_bhg_nevarro_hunter",
+            "stat_changes": {
+              "combat": 6,
+              "intellect": 4
+            },
+            "reputation_changes": {
+              "bounty_hunters_guild": 20,
+              "hutt_cartel": 10
+            },
+            "death_chance": 5,
+            "outcome_text": "Imperial fugitives and bail-jumpers flood the Rim, turning tracking fobs into pure gold."
+          },
+          {
+            "id": "end_def_civ",
+            "label": "Build an Independent Peacetime Life",
+            "new_faction_id": "independent_civilian",
+            "new_job_id": null,
+            "stat_changes": {
+              "morale": 10,
+              "health": 5
+            },
+            "reputation_changes": {
+              "independent_civilian": 18
+            },
+            "death_chance": 1,
+            "outcome_text": "You toast the end of Imperial curfews and chart an independent future in the restored Republic."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "trans_34_aby_hosnian",
+    "trigger_year": 34,
+    "title": "Hosnian Cataclysm — Starkiller Base Fires",
+    "from_era": "new_republic",
+    "to_era": "rise_of_first_order",
+    "global_announcement": "A blood-red beam tears across the daylight sky of a thousand worlds! Starkiller Base has obliterated the entire Hosnian System—vaporizing the New Republic Senate and its core Defense Fleet in minutes. Resurgent Star Destroyers surge from the Unknown Regions while General Leia Organa's Resistance rallies the galaxy's last stand!",
+    "faction_outcomes": {
+      "new_republic": {
+        "briefing": "Communication with Hosnian Prime goes dead forever. Surviving sector fleets are scattered and leaderless as First Order dreadnoughts broadcast surrender demands.",
+        "choices": [
+          {
+            "id": "hos_nr_resistance",
+            "label": "Answer General Organa's Call & Join the Resistance",
+            "new_faction_id": "resistance",
+            "new_job_id": "res_recon_runner",
+            "stat_changes": {
+              "combat": 7,
+              "morale": 6
+            },
+            "reputation_changes": {
+              "resistance": 32,
+              "first_order": -55
+            },
+            "death_chance": 10,
+            "outcome_text": "Refusing to bow to terror, you rally surviving pilots and jump straight to the Resistance base on D'Qar."
+          },
+          {
+            "id": "hos_nr_defense",
+            "label": "Hold Your Home Sector as a Free Worlds Attaché",
+            "new_faction_id": "new_republic",
+            "new_job_id": "fo_nr_hosnian_attache",
+            "stat_changes": {
+              "charisma": 6,
+              "intellect": 6,
+              "morale": -8
+            },
+            "reputation_changes": {
+              "new_republic": 22,
+              "resistance": 12
+            },
+            "death_chance": 8,
+            "outcome_text": "You stay behind to organize planetary shields and refugee convoys for worlds suddenly cut off from the Core."
+          },
+          {
+            "id": "hos_nr_surrender",
+            "label": "Capitulate to the First Order to Spare Your City",
+            "new_faction_id": "first_order",
+            "new_job_id": "fo_fn_stormtrooper",
+            "stat_changes": {
+              "morale": -14,
+              "combat": 4
+            },
+            "reputation_changes": {
+              "first_order": 20,
+              "resistance": -45,
+              "new_republic": -40
+            },
+            "death_chance": 4,
+            "outcome_text": "Convinced no fleet can stop a planet-killer, you surrender your sector garrison to advancing Resurgent Star Destroyers."
+          }
+        ]
+      },
+      "first_order": {
+        "briefing": "General Hux's speech echoes across every fleet deck as Starkiller Base reduces the Republic to ash. The blitzkrieg across the galaxy begins now.",
+        "choices": [
+          {
+            "id": "hos_fo_blitz",
+            "label": "Spearhead the Galactic Conquest Campaign",
+            "new_faction_id": "first_order",
+            "new_job_id": "fo_fn_stormtrooper",
+            "stat_changes": {
+              "combat": 8,
+              "morale": 6
+            },
+            "reputation_changes": {
+              "first_order": 28,
+              "resistance": -50
+            },
+            "death_chance": 10,
+            "outcome_text": "You deploy aboard Resurgent assault landers seizing Core hyperspace junctions in a lightning First Order offensive."
+          },
+          {
+            "id": "hos_fo_defect",
+            "label": "Revolted by Billions Dead — Defect to the Resistance",
+            "new_faction_id": "resistance",
+            "new_job_id": "res_recon_runner",
+            "stat_changes": {
+              "morale": 10,
+              "combat": 6,
+              "charisma": 4
+            },
+            "reputation_changes": {
+              "resistance": 36,
+              "first_order": -75
+            },
+            "death_chance": 24,
+            "outcome_text": "Like FN-2187, you refuse to serve a regime that incinerates whole star systems. You hijack a TIE fighter under heavy turret fire and defect to the Resistance."
+          }
+        ]
+      },
+      "default": {
+        "briefing": "Panic sweeps spaceports from Canto Bight to Jakku as the Hosnian Cataclysm leaves every world exposed to First Order occupation.",
+        "choices": [
+          {
+            "id": "hos_def_res",
+            "label": "Volunteer for the Resistance",
+            "new_faction_id": "resistance",
+            "new_job_id": "res_recon_runner",
+            "stat_changes": {
+              "combat": 5,
+              "morale": 8
+            },
+            "reputation_changes": {
+              "resistance": 26,
+              "first_order": -35
+            },
+            "death_chance": 8,
+            "outcome_text": "You answer the encrypted distress call sweeping the Rim and throw your lot in with the spark of the Resistance."
+          },
+          {
+            "id": "hos_def_hutt",
+            "label": "Smuggle Arms & Refugees Through Canto Bight",
+            "new_faction_id": "hutt_cartel",
+            "new_job_id": "fo_hutt_canto_bight_fixer",
+            "stat_changes": {
+              "charisma": 6,
+              "intellect": 5
+            },
+            "reputation_changes": {
+              "hutt_cartel": 20,
+              "first_order": -10
+            },
+            "death_chance": 5,
+            "outcome_text": "Wars always enrich bold fixers. You slip into Cantonica's casinos brokering high-stakes munitions and false IDs."
+          },
+          {
+            "id": "hos_def_scav",
+            "label": "Lay Low on Frontier Worlds Like Jakku",
+            "new_faction_id": "independent_civilian",
+            "new_job_id": "fo_civ_jakku_scavenger",
+            "stat_changes": {
+              "intellect": 4,
+              "morale": -5
+            },
+            "reputation_changes": {
+              "independent_civilian": 15
+            },
+            "death_chance": 2,
+            "outcome_text": "Far from Core battle lines, you keep your head down scavenging starship hulls and watching the horizon."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "trans_36_aby_exegol",
+    "trigger_year": 36,
+    "title": "Aftermath of Exegol — Dawn of the New Jedi Order",
+    "from_era": "rise_of_first_order",
+    "to_era": "new_jedi_order",
+    "global_announcement": "The Final Order is shattered over Exegol! Across a thousand worlds, citizens topple First Order garrisons as the victorious Citizens' Fleet ushers in a free galactic alliance and the rebirth of the Jedi Order.",
+    "faction_outcomes": {
+      "resistance": {
+        "briefing": "Your outnumbered volunteer force helped spark the greatest civilian uprising in galactic history. Now the work of rebuilding begins.",
+        "choices": [
+          {
+            "id": "exg_res_nr",
+            "label": "Help Found the Free Worlds Defense Rangers",
+            "new_faction_id": "new_republic",
+            "new_job_id": "njo_nr_coalition_ranger",
+            "stat_changes": {
+              "morale": 14,
+              "charisma": 6,
+              "combat": 4
+            },
+            "reputation_changes": {
+              "new_republic": 30,
+              "resistance": 20
+            },
+            "death_chance": 2,
+            "outcome_text": "You transition from Resistance freedom fighter into a sworn ranger safeguarding the newborn Free Worlds."
+          },
+          {
+            "id": "exg_res_jedi",
+            "label": "Journey to the Reborn Jedi Sanctum",
+            "new_faction_id": "jedi_order",
+            "new_job_id": "njo_jedi_padawan",
+            "stat_changes": {
+              "intellect": 8,
+              "morale": 14
+            },
+            "reputation_changes": {
+              "jedi_order": 28,
+              "new_republic": 14
+            },
+            "force_alignment_delta": 16,
+            "death_chance": 1,
+            "outcome_text": "Drawn by a bright awakening in the Force, you travel to the coastal cliffs where the New Jedi Order takes root."
+          },
+          {
+            "id": "exg_res_civ",
+            "label": "Return Home & Rebuild Civilian Starports",
+            "new_faction_id": "independent_civilian",
+            "new_job_id": "njo_civ_starport_tech",
+            "stat_changes": {
+              "health": 8,
+              "morale": 12
+            },
+            "reputation_changes": {
+              "independent_civilian": 24
+            },
+            "death_chance": 0,
+            "outcome_text": "With the war finally won, you trade blasters for hydrospanners and help bring peacetime commerce back to life."
+          }
+        ]
+      },
+      "first_order": {
+        "briefing": "With Starkiller Base, the Supremacy, and Exegol all destroyed, First Order fleets fracture overnight as planetary uprisings sweep every sector.",
+        "choices": [
+          {
+            "id": "exg_fo_amnesty",
+            "label": "Lay Down Arms & Enter Free Worlds Amnesty",
+            "new_faction_id": "independent_civilian",
+            "new_job_id": "njo_civ_starport_tech",
+            "stat_changes": {
+              "morale": 4,
+              "intellect": 4
+            },
+            "reputation_changes": {
+              "new_republic": 14,
+              "independent_civilian": 16
+            },
+            "death_chance": 3,
+            "outcome_text": "Refusing to fight a lost tyranny, you surrender your armor and accept peacetime reconstruction work."
+          },
+          {
+            "id": "exg_fo_bounty",
+            "label": "Keep Your Weapons & Join the Bounty Guild",
+            "new_faction_id": "bounty_hunters_guild",
+            "new_job_id": "njo_bhg_remnant_tracker",
+            "stat_changes": {
+              "combat": 6,
+              "charisma": 3
+            },
+            "reputation_changes": {
+              "bounty_hunters_guild": 22
+            },
+            "death_chance": 5,
+            "outcome_text": "With Imperial and First Order stipends gone forever, you trade your legion stripes for a Guild tracking fob."
+          }
+        ]
+      },
+      "default": {
+        "briefing": "Fireworks illuminate skies from Bespin to Naboo as the Citizens' Fleet returns victorious and a new galactic chapter opens.",
+        "choices": [
+          {
+            "id": "exg_def_nr",
+            "label": "Join the Free Worlds Coalition",
+            "new_faction_id": "new_republic",
+            "new_job_id": "njo_nr_coalition_ranger",
+            "stat_changes": {
+              "morale": 12,
+              "charisma": 5
+            },
+            "reputation_changes": {
+              "new_republic": 24
+            },
+            "death_chance": 1,
+            "outcome_text": "Inspired by the unity at Exegol, you pledge your service to keeping the reborn galaxy free."
+          },
+          {
+            "id": "exg_def_civ",
+            "label": "Chart an Independent Peacetime Future",
+            "new_faction_id": "independent_civilian",
+            "new_job_id": null,
+            "stat_changes": {
+              "morale": 10,
+              "health": 4
+            },
+            "reputation_changes": {
+              "independent_civilian": 20
+            },
+            "death_chance": 0,
+            "outcome_text": "You celebrate the end of galactic fear and begin an independent life in a hopeful era."
+          }
+        ]
+      }
+    }
+  }
+]
