@@ -1,5 +1,16 @@
-import React, { useEffect } from 'react';
-import { ArrowRight, RotateCcw, Trophy, Users, Volume2, VolumeX, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowRight,
+  BookOpen,
+  ChevronDown,
+  ChevronUp,
+  RotateCcw,
+  Trophy,
+  Users,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
 import type { CharacterState, EventData, GameCatalog } from '../engine/types';
 import {
   calculateChildInheritance,
@@ -10,6 +21,7 @@ import {
   getFactionById,
   getForceAlignmentLabel,
   getLegacyScore,
+  getLoreForEvent,
   getPlayableChildren,
 } from '../engine/engine';
 import { PWAInstallButton } from './PWAInstall';
@@ -17,10 +29,22 @@ import { PWAInstallButton } from './PWAInstall';
 interface EventModalProps {
   event: EventData;
   state: CharacterState;
+  catalog?: GameCatalog;
   onChoose: (choiceId: string) => void;
 }
 
-export const EventModal: React.FC<EventModalProps> = ({ event, state, onChoose }) => {
+export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, onChoose }) => {
+  const [loreExpanded, setLoreExpanded] = useState(false);
+
+  const matchedLore = useMemo(
+    () => (catalog ? getLoreForEvent(event, state, catalog) : null),
+    [catalog, event, state]
+  );
+
+  useEffect(() => {
+    setLoreExpanded(false);
+  }, [event.id]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const idx = ['1', '2', '3', '4'].indexOf(e.key);
@@ -59,6 +83,46 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, onChoose }
         </div>
 
         <p className="text-sm sm:text-base leading-relaxed text-[#CBD5E1]">{event.prompt}</p>
+
+        {matchedLore && (
+          <div className="rounded-xl border border-[#223347] bg-[#0C121B]">
+            <button
+              type="button"
+              data-testid="event-lore-toggle"
+              aria-expanded={loreExpanded}
+              onClick={() => setLoreExpanded((v) => !v)}
+              className="w-full min-h-[40px] px-3.5 py-2 text-left flex items-center justify-between gap-2 text-xs font-medium text-[#8EC5E8] hover:text-white transition-colors"
+            >
+              <span className="inline-flex items-center gap-2 min-w-0">
+                <BookOpen className="w-3.5 h-3.5 text-[#4EA8DE] shrink-0" aria-hidden="true" />
+                <span className="truncate">
+                  Archive Context: <span className="text-[#E6EDF5] font-semibold">{matchedLore.title}</span>
+                </span>
+              </span>
+              {loreExpanded ? (
+                <ChevronUp className="w-4 h-4 text-[#7B8BA0] shrink-0" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-[#7B8BA0] shrink-0" aria-hidden="true" />
+              )}
+            </button>
+            {loreExpanded && (
+              <div
+                data-testid="event-lore-body"
+                className="px-3.5 pb-3.5 pt-2 border-t border-[#1A2636] space-y-2 text-xs"
+              >
+                <div className="font-mono-tabular text-[11px] text-[#4EA8DE]">
+                  {matchedLore.subtitle}
+                </div>
+                <p className="text-[#CBD5E1] leading-relaxed">{matchedLore.body}</p>
+                {matchedLore.keyFigures.length > 0 && (
+                  <div className="font-mono-tabular text-[11px] text-[#8FA0B5]">
+                    Key Figures: <span className="text-[#E0A43E]">{matchedLore.keyFigures.join(' · ')}</span>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="space-y-2.5 pt-1">
           {event.choices.map((choice, idx) => {

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { BookOpen, Globe2, Home, Lock, Navigation, Sparkles } from 'lucide-react';
-import type { CharacterState, GameCatalog, QuickTravelPlanetEntry } from '../engine/types';
+import type { CharacterState, GameCatalog, LoreCategory, QuickTravelPlanetEntry } from '../engine/types';
 import {
   ensureGalacticTimelineState,
   formatPlanetServiceLabel,
@@ -16,6 +16,17 @@ interface GalaxyMapPanelProps {
   catalog: GameCatalog;
   onTravelPlanet?: (planetId: string) => void;
 }
+
+const LORE_CATEGORY_LABELS: Record<LoreCategory, string> = {
+  eras: 'Era History',
+  battles_legends: 'Battles & Legends',
+  factions: 'Faction Doctrine',
+  worlds: 'Planetary Atlas',
+  force_traditions: 'Force Lore',
+  species_tech: 'Species & Tech',
+  galactic_society: 'Galactic Society',
+  underworld: 'Underworld',
+};
 
 type GalaxyMapFilter =
   | 'all'
@@ -563,6 +574,18 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
             {activeEntry.planet.description}
           </p>
 
+          {selectedLore[0] && (
+            <p
+              data-testid="galaxy-map-lore-teaser"
+              className="text-xs text-[#94A3B8] leading-relaxed"
+            >
+              <span className="font-mono-tabular text-[11px] font-semibold text-[#4EA8DE] mr-1.5">
+                Archive:
+              </span>
+              {selectedLore[0].summary}
+            </p>
+          )}
+
           {selectedSiege && (
             <div className="rounded-lg border border-[#5A2930] bg-[#1F1216] px-3 py-2 font-mono-tabular text-xs text-[#FCA5A5]">
               Orbital Siege Active:{' '}
@@ -584,6 +607,7 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
             <div className="pt-1">
               <button
                 type="button"
+                data-testid="galaxy-map-lore-toggle"
                 onClick={() => setShowLore((v) => !v)}
                 aria-expanded={showLore}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4EA8DE] hover:text-[#7CC4EE]"
@@ -591,16 +615,33 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
                 <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>
                   {showLore
-                    ? `Hide ${activeEntry.planet.name} Lore`
-                    : `Read ${activeEntry.planet.name} Lore (${selectedLore.length})`}
+                    ? `Hide ${activeEntry.planet.name} Archive`
+                    : `Read ${activeEntry.planet.name} Archive (${selectedLore.length})`}
                 </span>
               </button>
               {showLore && (
-                <div className="mt-2 space-y-2 border-t border-[#1A2534] pt-2">
+                <div
+                  data-testid="galaxy-map-lore-entries"
+                  className="mt-2.5 space-y-3 border-t border-[#1A2534] pt-2.5"
+                >
                   {selectedLore.map((lore) => (
                     <div key={lore.id} className="space-y-1 text-xs">
-                      <div className="font-semibold text-white">{lore.title}</div>
-                      <p className="text-[#9FB0C3] leading-relaxed">{lore.body}</p>
+                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <span className="font-semibold text-white">{lore.title}</span>
+                        <span className="font-mono-tabular text-[11px] text-[#7B8BA0]">
+                          {LORE_CATEGORY_LABELS[lore.category]}
+                        </span>
+                      </div>
+                      <div className="font-mono-tabular text-[11px] text-[#4EA8DE]">
+                        {lore.subtitle}
+                      </div>
+                      <p className="text-[#CBD5E1] leading-relaxed">{lore.body}</p>
+                      {lore.keyFigures.length > 0 && (
+                        <div className="font-mono-tabular text-[11px] text-[#8FA0B5]">
+                          Key Figures:{' '}
+                          <span className="text-[#E0A43E]">{lore.keyFigures.join(' · ')}</span>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>

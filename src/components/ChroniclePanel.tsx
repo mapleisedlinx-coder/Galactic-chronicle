@@ -1,12 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowUpRight, Compass, ScrollText, Sparkles } from 'lucide-react';
+import { ArrowUpRight, BookOpen, ChevronDown, ChevronUp, Compass, ScrollText, Sparkles } from 'lucide-react';
 import type { CharacterState, ChronicleEntry, GameCatalog } from '../engine/types';
 import {
   formatGalacticYear,
   getCurrentPlanet,
   getEraById,
+  getLoreForChronicleEntry,
   getLoreForEra,
   getLoreForPlanet,
+  getLoreForSpecies,
   getTurnAdvisorHint,
 } from '../engine/engine';
 import { CollapsibleSection } from './CollapsibleSection';
@@ -21,6 +23,8 @@ interface ChroniclePanelProps {
   onMedbayTreat?: () => void;
   onSelectTab?: (tab: 'chronicle' | 'career' | 'activities' | 'factions' | 'life') => void;
   focusCodexSignal?: number;
+  focusedLoreId?: string | null;
+  onOpenLoreInCodex?: (loreId: string) => void;
 }
 
 type ChronicleFilter = 'all' | 'events' | 'career' | 'faction' | 'life' | 'warning';
@@ -68,11 +72,16 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
   onMedbayTreat,
   onSelectTab,
   focusCodexSignal = 0,
+  focusedLoreId = null,
+  onOpenLoreInCodex,
 }) => {
   const [openLog, setOpenLog] = useState(true);
   const [openEraBriefing, setOpenEraBriefing] = useState(false);
   const [openCodex, setOpenCodex] = useState(false);
   const [logFilter, setLogFilter] = useState<ChronicleFilter>('all');
+  const [expandedArchiveNotes, setExpandedArchiveNotes] = useState<Record<string, boolean>>({});
+  const [localFocusedLoreId, setLocalFocusedLoreId] = useState<string | null>(null);
+  const [localFocusSignal, setLocalFocusSignal] = useState(0);
 
   React.useEffect(() => {
     if (focusCodexSignal > 0) {
@@ -80,12 +89,37 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
     }
   }, [focusCodexSignal]);
 
+  const handleJumpToCodex = (loreId: string) => {
+    setOpenCodex(true);
+    if (onOpenLoreInCodex) {
+      onOpenLoreInCodex(loreId);
+    } else {
+      setLocalFocusedLoreId(loreId);
+      setLocalFocusSignal((n) => n + 1);
+    }
+  };
+
+  const activeFocusedLoreId = onOpenLoreInCodex ? focusedLoreId : localFocusedLoreId;
+  const activeFocusSignal = onOpenLoreInCodex ? focusCodexSignal : localFocusSignal;
+
   const era = getEraById(catalog, state.eraId);
   const planet = getCurrentPlanet(state, catalog);
   const eraLore = useMemo(() => getLoreForEra(state.eraId, catalog), [state.eraId, catalog]);
+  const eraMainLore = useMemo(
+    () => eraLore.find((entry) => entry.category === 'eras') ?? eraLore[0],
+    [eraLore]
+  );
+  const eraBattleLore = useMemo(
+    () => eraLore.filter((entry) => entry.category === 'battles_legends').slice(0, 2),
+    [eraLore]
+  );
   const planetLore = useMemo(
     () => (planet ? getLoreForPlanet(planet.id, catalog) : []),
     [planet, catalog]
+  );
+  const speciesLore = useMemo(
+    () => getLoreForSpecies(state.speciesId, catalog),
+    [state.speciesId, catalog]
   );
   const advisor = useMemo(() => getTurnAdvisorHint(state, catalog), [state, catalog]);
 
@@ -97,6 +131,21 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
       return entry.type === logFilter;
     });
   }, [state.chronicle, logFilter]);
+
+  const entryLoreMatches = useMemo(() => {
+    const map = new Map<string, ReturnType<typeof getLoreForChronicleEntry>>();
+    let prevLoreId: string | null = null;
+    for (const entry of filteredEntries) {
+      const matched = getLoreForChronicleEntry(entry, state, catalog);
+      if (matched && matched.id !== prevLoreId) {
+        map.set(entry.id, matched);
+        prevLoreId = matched.id;
+      } else {
+        map.set(entry.id, null);
+      }
+    }
+    return map;
+  }, [filteredEntries, state, catalog]);
 
   const allExpanded = openLog && openEraBriefing && openCodex;
   const setAll = (next: boolean) => {
@@ -198,23 +247,78 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
               No entries recorded under this filter yet.
             </p>
           ) : (
-            filteredEntries.map((entry) => (
-              <article key={entry.id} className="px-4 sm:px-5 py-3.5 space-y-1">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h4 className="text-sm font-semibold text-[#F1F5F9]">{entry.title}</h4>
-                  <span className="font-mono-tabular text-[11px] text-[#7B8BA0] whitespace-nowrap">
-                    {formatGalacticYear(entry.year)} · Age {entry.age} ·{' '}
-                    <span className={ENTRY_ACCENT[entry.type]}>{ENTRY_KIND_LABEL[entry.type]}</span>
-                  </span>
-                </div>
-                <p className="text-sm text-[#B2C0D0] leading-relaxed">{entry.body}</p>
-              </article>
-            ))
+            filteredEntries.map((entry) => {
+              const archiveMatch = entryLoreMatches.get(entry.id) ?? null;
+              const noteExpanded = Boolean(expandedArchiveNotes[entry.id]);
+              return (
+                <article key={entry.id} className="px-4 sm:px-5 py-3.5 space-y-1.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h4 className="text-sm font-semibold text-[#F1F5F9]">{entry.title}</h4>
+                    <span className="font-mono-tabular text-[11px] text-[#7B8BA0] whitespace-nowrap">
+                      {formatGalacticYear(entry.year)} · Age {entry.age} ·{' '}
+                      <span className={ENTRY_ACCENT[entry.type]}>{ENTRY_KIND_LABEL[entry.type]}</span>
+                    </span>
+                  </div>
+                  <p className="text-sm text-[#B2C0D0] leading-relaxed">{entry.body}</p>
+                  {archiveMatch && (
+                    <div className="pt-0.5">
+                      <button
+                        type="button"
+                        data-testid={`chronicle-archive-note-${entry.id}`}
+                        aria-expanded={noteExpanded}
+                        onClick={() =>
+                          setExpandedArchiveNotes((prev) => ({
+                            ...prev,
+                            [entry.id]: !prev[entry.id],
+                          }))
+                        }
+                        className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#4EA8DE] hover:text-[#7CC4EE] transition-colors"
+                      >
+                        <BookOpen className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        <span>Archive Note: {archiveMatch.title}</span>
+                        {noteExpanded ? (
+                          <ChevronUp className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <ChevronDown className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        )}
+                      </button>
+                      {noteExpanded && (
+                        <div className="mt-2 rounded-lg border border-[#1E2C3E] bg-[#0B1119] p-3 space-y-1.5 text-xs">
+                          <div className="font-mono-tabular text-[11px] text-[#4EA8DE]">
+                            {archiveMatch.subtitle}
+                          </div>
+                          <p className="text-[#CBD5E1] leading-relaxed">{archiveMatch.body}</p>
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            {archiveMatch.keyFigures.length > 0 ? (
+                              <span className="font-mono-tabular text-[11px] text-[#8FA0B5]">
+                                Key Figures:{' '}
+                                <span className="text-[#E0A43E]">
+                                  {archiveMatch.keyFigures.join(' · ')}
+                                </span>
+                              </span>
+                            ) : (
+                              <span />
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => handleJumpToCodex(archiveMatch.id)}
+                              className="font-mono-tabular text-[11px] font-semibold text-[#4EA8DE] hover:text-white underline underline-offset-2 whitespace-nowrap"
+                            >
+                              View in Codex
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </article>
+              );
+            })
           )}
         </div>
       </CollapsibleSection>
 
-      {/* 2. Era & Planetary Context Briefing */}
+      {/* 2. Era, Sector & Species Heritage Lore Briefing */}
       <CollapsibleSection
         id="era-world-briefing"
         testId="era-briefing-section"
@@ -233,9 +337,37 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
                 {era.name} ({formatGalacticYear(era.startYear)} – {formatGalacticYear(era.endYear)})
               </div>
               <p className="text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">{era.summary}</p>
-              {eraLore[0] && (
-                <p className="text-xs text-[#9FB0C3] leading-relaxed pt-1">{eraLore[0].body}</p>
+              {eraMainLore && (
+                <p className="text-xs text-[#9FB0C3] leading-relaxed pt-1">{eraMainLore.body}</p>
               )}
+            </div>
+          )}
+
+          {eraBattleLore.length > 0 && (
+            <div className="border-t border-[#1E2937] pt-3.5 space-y-2.5">
+              <div className="text-xs font-semibold text-[#F4D18C]">
+                Defining Battles &amp; Crises of the Era
+              </div>
+              <div className="space-y-2.5">
+                {eraBattleLore.map((battle) => (
+                  <div key={battle.id} className="space-y-1">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="text-xs font-semibold text-white">{battle.title}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleJumpToCodex(battle.id)}
+                        className="font-mono-tabular text-[11px] text-[#4EA8DE] hover:text-white underline underline-offset-2 whitespace-nowrap"
+                      >
+                        Full Dossier
+                      </button>
+                    </div>
+                    <div className="font-mono-tabular text-[11px] text-[#7B8BA0]">
+                      {battle.subtitle}
+                    </div>
+                    <p className="text-xs text-[#A5B4C6] leading-relaxed">{battle.summary}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
@@ -251,8 +383,40 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
               </div>
               <p className="text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">{planet.description}</p>
               {planetLore[0] && (
-                <p className="text-xs text-[#9FB0C3] leading-relaxed pt-1">{planetLore[0].body}</p>
+                <>
+                  <p className="text-xs text-[#9FB0C3] leading-relaxed pt-1">{planetLore[0].body}</p>
+                  {planetLore[0].keyFigures.length > 0 && (
+                    <div className="font-mono-tabular text-[11px] text-[#7B8BA0]">
+                      Notable Figures &amp; Landmarks:{' '}
+                      <span className="text-[#E0A43E]">{planetLore[0].keyFigures.join(' · ')}</span>
+                    </div>
+                  )}
+                </>
               )}
+            </div>
+          )}
+
+          {speciesLore[0] && (
+            <div
+              data-testid="era-briefing-species-lore"
+              className="border-t border-[#1E2937] pt-3.5 space-y-1.5"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <span className="text-xs font-semibold text-[#4EBA87]">
+                  Species Heritage: {speciesLore[0].title}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleJumpToCodex(speciesLore[0].id)}
+                  className="font-mono-tabular text-[11px] text-[#4EA8DE] hover:text-white underline underline-offset-2 whitespace-nowrap"
+                >
+                  Open in Codex
+                </button>
+              </div>
+              <div className="font-mono-tabular text-[11px] text-[#7B8BA0]">
+                {speciesLore[0].subtitle}
+              </div>
+              <p className="text-xs text-[#CBD5E1] leading-relaxed">{speciesLore[0].body}</p>
             </div>
           )}
         </div>
@@ -264,6 +428,8 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
         catalog={catalog}
         open={openCodex}
         onToggle={() => setOpenCodex((v) => !v)}
+        focusedLoreId={activeFocusedLoreId}
+        focusSignal={activeFocusSignal}
       />
     </div>
   );

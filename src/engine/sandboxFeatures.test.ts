@@ -4,6 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { BASE_CATALOG } from './catalog';
 import {
+  ADULT_AGE,
   buildHallOfFameEntry,
   buyLoadoutItem,
   buyTradeCargo,
@@ -29,6 +30,7 @@ import {
   trainWithMaster,
   upgradeStrongholdWing,
 } from './engine';
+import { MIN_SIEGE_INTERVENTION_AGE } from './sandboxFeatures';
 
 function createLocalFileFetcher() {
   return async (url: string): Promise<unknown> => {
@@ -182,3 +184,72 @@ test('Sandbox systems: Master/Apprentice cap breakthrough, Cybernetic Loadout tr
   assert.equal(hofChild.parentEntryId, hero.id);
   assert.equal(hofChild.parentName, hero.name);
 });
+
+test('Children under Age 16 cannot intervene in sector sieges (defense, assault, or blockade run), while Age 16+ characters can', async () => {
+  clearEraDataCaches();
+  const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', {
+    fetcher: createLocalFileFetcher(),
+  });
+
+  assert.equal(MIN_SIEGE_INTERVENTION_AGE, ADULT_AGE);
+  assert.equal(MIN_SIEGE_INTERVENTION_AGE, 16);
+
+  const newborn = createCharacter(
+    catalog,
+    {
+      name: 'Youngling Tano',
+      eraId: 'clone_wars',
+      factionId: 'galactic_republic',
+      startingAge: 0,
+    },
+    () => 0.4
+  );
+
+  const siege = newborn.activeSieges?.[0];
+  assert.ok(siege, 'Expected an active sector siege to be observable by young characters');
+
+  const actions: Array<'rally_defense' | 'spearhead_assault' | 'run_blockade'> = [
+    'rally_defense',
+    'spearhead_assault',
+    'run_blockade',
+  ];
+
+  for (const childAge of [0, 10, 15]) {
+    const childState = {
+      ...newborn,
+      age: childAge,
+      actionsRemaining: 3,
+    };
+
+    for (const action of actions) {
+      const res = participateInSectorSiege(childState, siege.id, action, catalog, () => 0.1);
+      assert.equal(res.success, false, `Age ${childAge} should be blocked from ${action}`);
+      assert.match(res.message, /Age 16/);
+      assert.equal(res.state.actionsRemaining, 3);
+      assert.equal(res.state.credits, childState.credits);
+      assert.equal(res.state.chronicle.length, childState.chronicle.length);
+      assert.equal(res.state.activeSieges?.[0]?.warfrontProgress, siege.warfrontProgress);
+    }
+  }
+
+  // At Age 16 (ADULT_AGE), all three actions are permitted
+  const teenAdult = {
+    ...newborn,
+    age: ADULT_AGE,
+    actionsRemaining: 3,
+  };
+  const defendRes = participateInSectorSiege(teenAdult, siege.id, 'rally_defense', catalog, () => 0.1);
+  assert.equal(defendRes.success, true);
+  assert.equal(defendRes.state.actionsRemaining, 2);
+
+  const blockadeRes = participateInSectorSiege(
+    { ...teenAdult, actionsRemaining: 3 },
+    siege.id,
+    'run_blockade',
+    catalog,
+    () => 0.1
+  );
+  assert.equal(blockadeRes.success, true);
+  assert.equal(blockadeRes.state.actionsRemaining, 2);
+});
+

@@ -132,6 +132,8 @@ export default function App() {
   const [phase, setPhase] = useState<GamePhase>('title');
   const [activeTab, setActiveTab] = useState<ActiveTab>('chronicle');
   const [focusCodexSignal, setFocusCodexSignal] = useState(0);
+  const [focusedLoreId, setFocusedLoreId] = useState<string | null>(null);
+  const [dispatchIndex, setDispatchIndex] = useState(0);
   const [muted, setMuted] = useState(() => isSoundMuted());
   const [feedback, setFeedback] = useState<string | null>(null);
   const [hallOfFameOpen, setHallOfFameOpen] = useState(false);
@@ -1047,10 +1049,20 @@ export default function App() {
     () => (state ? getEventById(catalog, state.pendingEventId) : undefined),
     [catalog, state]
   );
-  const topLoreDispatch = useMemo(
-    () => (state ? getRelevantLoreEntries(state, catalog)[0] : undefined),
+  const relevantLoreDispatches = useMemo(
+    () => (state ? getRelevantLoreEntries(state, catalog) : []),
     [catalog, state]
   );
+  const activeDispatchIndex =
+    relevantLoreDispatches.length > 0 ? dispatchIndex % relevantLoreDispatches.length : 0;
+  const topLoreDispatch = relevantLoreDispatches[activeDispatchIndex];
+
+  const handleOpenLoreInCodex = useCallback((loreId: string) => {
+    playDatapadTone('tap');
+    setFocusedLoreId(loreId);
+    setActiveTab('chronicle');
+    setFocusCodexSignal((n) => n + 1);
+  }, []);
 
   if (phase === 'title' || !state) {
     return (
@@ -1222,6 +1234,8 @@ export default function App() {
                 onMedbayTreat={handleMedbayTreat}
                 onSelectTab={setActiveTab}
                 focusCodexSignal={focusCodexSignal}
+                focusedLoreId={focusedLoreId}
+                onOpenLoreInCodex={handleOpenLoreInCodex}
               />
             )}
             <Suspense
@@ -1404,27 +1418,46 @@ export default function App() {
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono-tabular text-[11px] uppercase tracking-wider text-[#4EA8DE]">
                     Galactic Lore Dispatch
+                    {relevantLoreDispatches.length > 1
+                      ? ` · ${activeDispatchIndex + 1}/${relevantLoreDispatches.length}`
+                      : ''}
                   </span>
                   <BookOpen className="w-4 h-4 text-[#4EA8DE] shrink-0" aria-hidden="true" />
                 </div>
-                <div className="text-sm font-semibold text-white">{topLoreDispatch.title}</div>
+                <div className="space-y-0.5">
+                  <div className="text-sm font-semibold text-white" data-testid="lore-dispatch-title">
+                    {topLoreDispatch.title}
+                  </div>
+                  <div className="font-mono-tabular text-[11px] text-[#7B8BA0]">
+                    {topLoreDispatch.subtitle}
+                  </div>
+                </div>
                 <p className="text-xs text-[#9FB0C3] leading-relaxed">
                   {topLoreDispatch.summary}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    playDatapadTone('tap');
-                    setActiveTab('chronicle');
-                    setFocusCodexSignal((n) => n + 1);
-                    window.setTimeout(() => {
-                      document.getElementById('galactic-codex')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }, 80);
-                  }}
-                  className="min-h-[38px] w-full rounded-lg border border-[#2C3A4F] bg-[#151F2C] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#4EA8DE] hover:text-white transition-colors"
-                >
-                  Open Codex Archive ({catalog.lore?.length ?? 0} Entries)
-                </button>
+                <div className="flex items-center gap-2 pt-0.5">
+                  <button
+                    type="button"
+                    data-testid="lore-dispatch-open"
+                    onClick={() => handleOpenLoreInCodex(topLoreDispatch.id)}
+                    className="min-h-[38px] flex-1 rounded-lg border border-[#2C3A4F] bg-[#151F2C] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#4EA8DE] hover:text-white transition-colors whitespace-nowrap"
+                  >
+                    Read in Codex ({catalog.lore?.length ?? 0})
+                  </button>
+                  {relevantLoreDispatches.length > 1 && (
+                    <button
+                      type="button"
+                      data-testid="lore-dispatch-next"
+                      onClick={() => {
+                        playDatapadTone('nav');
+                        setDispatchIndex((n) => (n + 1) % relevantLoreDispatches.length);
+                      }}
+                      className="min-h-[38px] rounded-lg border border-[#253142] bg-[#0D131B] px-3 text-xs font-semibold text-[#94A3B8] hover:border-[#E0A43E] hover:text-white transition-colors whitespace-nowrap shrink-0"
+                    >
+                      Next
+                    </button>
+                  )}
+                </div>
               </section>
             )}
           </aside>
@@ -1555,7 +1588,12 @@ export default function App() {
 
         {/* Priority 3: Active Random Event Choice Modal */}
         {!pendingTransition && !pendingCareerMilestone && pendingEvent && phase === 'playing' && (
-          <EventModal event={pendingEvent} state={state} onChoose={handleResolveEvent} />
+          <EventModal
+            event={pendingEvent}
+            state={state}
+            catalog={catalog}
+            onChoose={handleResolveEvent}
+          />
         )}
 
         {/* Interactive Minigame Modal */}

@@ -835,9 +835,11 @@ export interface PerformActivityResult {
 
 export type LoreCategory =
   | 'eras'
+  | 'battles_legends'
   | 'factions'
   | 'worlds'
   | 'force_traditions'
+  | 'species_tech'
   | 'galactic_society'
   | 'underworld';
 
@@ -849,6 +851,8 @@ export interface LoreEntry {
   eraIds?: string[];
   factionIds?: string[];
   planetIds?: string[];
+  speciesIds?: string[];
+  tags?: string[];
   requiresForceSensitive?: boolean;
   summary: string;
   body: string;

@@ -117,9 +117,12 @@ import {
   startPrisonRiot,
   filterLoreEntries,
   getAllLoreEntries,
+  getLoreForChronicleEntry,
   getLoreForEra,
+  getLoreForEvent,
   getLoreForFaction,
   getLoreForPlanet,
+  getLoreForSpecies,
   getRelevantLoreEntries,
   isLoreRelevantToCharacter,
 } from './engine';
@@ -2260,21 +2263,72 @@ test('Galactic Codex lore covers all 10 eras, core factions/planets, and filters
   const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
 
   const allLore = getAllLoreEntries(cwCatalog);
-  assert.ok(allLore.length >= 35, `Expected at least 35 lore entries, got ${allLore.length}`);
+  assert.ok(allLore.length >= 100, `Expected at least 100 lore entries, got ${allLore.length}`);
 
-  // Every single one of the 10 eras has dedicated lore entries
-  for (const era of cwCatalog.eras) {
-    const eraLore = getLoreForEra(era.id, cwCatalog);
-    assert.ok(eraLore.length >= 1, `Missing lore entry for era ${era.id}`);
+  // Unique IDs and all 8 lore categories populated
+  const loreIds = new Set(allLore.map((entry) => entry.id));
+  assert.equal(loreIds.size, allLore.length, 'All lore entry IDs must be unique');
+  const expectedCategories = [
+    'eras',
+    'battles_legends',
+    'factions',
+    'worlds',
+    'force_traditions',
+    'species_tech',
+    'galactic_society',
+    'underworld',
+  ] as const;
+  for (const cat of expectedCategories) {
+    const count = allLore.filter((entry) => entry.category === cat).length;
+    assert.ok(count >= 4, `Expected at least 4 entries in category ${cat}, got ${count}`);
   }
 
-  // Faction & Planet codex lookups
-  const jediLore = getLoreForFaction('jedi_order', cwCatalog);
-  assert.ok(jediLore.length >= 1, 'Expected Jedi Order lore');
-  const coruscantLore = getLoreForPlanet('coruscant', cwCatalog);
-  assert.ok(coruscantLore.length >= 1, 'Expected Coruscant planetary lore');
+  // Every single one of the 10 eras has an era overview + at least 1 battles_legends entry
+  for (const era of cwCatalog.eras) {
+    const eraLore = getLoreForEra(era.id, cwCatalog);
+    assert.ok(eraLore.length >= 2, `Expected >= 2 lore entries for era ${era.id}, got ${eraLore.length}`);
+    assert.ok(
+      eraLore.some((e) => e.category === 'eras'),
+      `Missing eras overview entry for ${era.id}`
+    );
+    assert.ok(
+      eraLore.some((e) => e.category === 'battles_legends'),
+      `Missing battles_legends entry for ${era.id}`
+    );
+  }
 
-  // Character relevance scoring prioritizes matching era/faction/planet + Force & underworld triggers
+  // 100% planetary coverage: all 36 charted worlds have a dedicated 'worlds' dossier sorted first
+  assert.equal(cwCatalog.planets.length, 36, 'Expected 36 charted worlds');
+  for (const planet of cwCatalog.planets) {
+    const pLore = getLoreForPlanet(planet.id, cwCatalog);
+    assert.ok(pLore.length >= 1, `Missing planetary lore for ${planet.id}`);
+    assert.equal(
+      pLore[0].category,
+      'worlds',
+      `Expected dedicated worlds dossier first for ${planet.id}, got ${pLore[0].category} (${pLore[0].id})`
+    );
+  }
+
+  // All factions have lore coverage
+  for (const faction of cwCatalog.factions) {
+    const fLore = getLoreForFaction(faction.id, cwCatalog);
+    assert.ok(fLore.length >= 1, `Missing lore entry for faction ${faction.id}`);
+  }
+
+  // All 15 playable species across eras have dedicated species lore
+  const playableSpecies = new Set<string>();
+  for (const era of cwCatalog.eras) {
+    for (const sp of era.speciesPool) {
+      playableSpecies.add(sp.id);
+    }
+  }
+  assert.ok(playableSpecies.size >= 15, `Expected at least 15 playable species, got ${playableSpecies.size}`);
+  for (const sp of playableSpecies) {
+    const spLore = getLoreForSpecies(sp, cwCatalog);
+    assert.ok(spLore.length >= 1, `Missing species lore for ${sp}`);
+  }
+
+  // Character relevance scoring prioritizes matching era/faction/planet/species + Force & underworld triggers
   const jedi = createCharacter(
     cwCatalog,
     {
@@ -2289,20 +2343,100 @@ test('Galactic Codex lore covers all 10 eras, core factions/planets, and filters
   );
   jedi.currentPlanetId = 'coruscant';
   const relevant = getRelevantLoreEntries(jedi, cwCatalog);
-  assert.ok(relevant.length >= 4);
+  assert.ok(relevant.length >= 6);
   assert.ok(isLoreRelevantToCharacter(relevant[0], jedi));
   assert.ok(
     relevant.some((e) => e.category === 'force_traditions'),
     'Force-sensitive character should receive Force tradition lore'
   );
+  assert.ok(
+    relevant.some((e) => e.category === 'battles_legends'),
+    'Character should receive era-relevant battles & legends lore'
+  );
 
-  // Category & search query filtering
+  // Contextual Event lore resolver matches Force and Underworld events accurately
+  const forceEventLore = getLoreForEvent(
+    {
+      id: 'test_force_event',
+      title: 'Sith Holocron Whispers on Korriban',
+      category: 'force',
+      weight: 10,
+      prompt: 'An ancient Sith holocron pulses beneath the Valley of the Dark Lords.',
+      choices: [],
+    },
+    jedi,
+    cwCatalog
+  );
+  assert.ok(forceEventLore, 'Expected contextual lore for Force event');
+  assert.ok(
+    forceEventLore.category === 'force_traditions' || (forceEventLore.planetIds ?? []).includes('korriban'),
+    `Unexpected Force event lore match: ${forceEventLore.id}`
+  );
+
+  const underworldEventLore = getLoreForEvent(
+    {
+      id: 'test_underworld_event',
+      title: 'Pyke Spice Shipment Through Kessel',
+      category: 'underworld',
+      weight: 10,
+      prompt: 'A Pyke Syndicate courier offers double pay to run coaxium and spice past patrols.',
+      choices: [],
+    },
+    jedi,
+    cwCatalog
+  );
+  assert.ok(underworldEventLore, 'Expected contextual lore for Pyke/Kessel event');
+  assert.ok(
+    underworldEventLore.category === 'underworld' || (underworldEventLore.planetIds ?? []).includes('kessel'),
+    `Unexpected underworld event lore match: ${underworldEventLore.id}`
+  );
+
+  // Contextual Chronicle lore resolver matches specific archive topics and ignores generic filler
+  const chronicleHit = getLoreForChronicleEntry(
+    {
+      id: 'chron_mustafar',
+      year: -19,
+      age: 29,
+      title: 'Duel on Mustafar',
+      body: 'Ash storms engulfed the lava refineries of Mustafar as a Sith Lord ignited a crimson blade.',
+      type: 'milestone',
+    },
+    jedi,
+    cwCatalog
+  );
+  assert.ok(chronicleHit, 'Expected contextual lore match for Mustafar chronicle entry');
+  assert.ok(
+    (chronicleHit.planetIds ?? []).includes('mustafar') || chronicleHit.id.includes('mustafar'),
+    `Expected Mustafar lore match, got ${chronicleHit.id}`
+  );
+
+  const genericMiss = getLoreForChronicleEntry(
+    {
+      id: 'chron_generic',
+      year: -20,
+      age: 28,
+      title: 'Quiet Afternoon',
+      body: 'You rested indoors and organized personal notes.',
+      type: 'life',
+    },
+    jedi,
+    cwCatalog
+  );
+  assert.equal(genericMiss, null, 'Mundane generic chronicle entry should not force an irrelevant archive match');
+
+  // Category & search query filtering across new and existing categories
   const hyperdriveHits = filterLoreEntries(cwCatalog, {
     category: 'galactic_society',
     query: 'hyperdrive',
     state: jedi,
   });
   assert.ok(hyperdriveHits.length >= 1, 'Expected hyperdrive search hit under galactic_society');
+  const beskarHits = filterLoreEntries(cwCatalog, {
+    category: 'species_tech',
+    query: 'beskar',
+    state: jedi,
+  });
+  assert.ok(beskarHits.length >= 1, 'Expected beskar search hit under species_tech');
   const excludedHits = filterLoreEntries(cwCatalog, {
     category: 'underworld',
     query: 'hyperdrive',

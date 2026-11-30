@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { BookOpen, ChevronDown, ChevronUp, Search, Sparkles } from 'lucide-react';
 import type { CharacterState, GameCatalog, LoreCategory, LoreEntry } from '../engine/types';
 import { filterLoreEntries, isLoreRelevantToCharacter } from '../engine/engine';
@@ -10,24 +10,30 @@ interface LoreCodexSectionProps {
   defaultOpen?: boolean;
   open?: boolean;
   onToggle?: () => void;
+  focusedLoreId?: string | null;
+  focusSignal?: number;
 }
 
 const CATEGORY_LABELS: Array<{ id: 'relevant' | 'all' | LoreCategory; label: string }> = [
   { id: 'relevant', label: 'Your Story' },
   { id: 'all', label: 'All Archives' },
   { id: 'eras', label: 'Eras' },
+  { id: 'battles_legends', label: 'Battles & Legends' },
   { id: 'factions', label: 'Factions' },
   { id: 'worlds', label: 'Worlds' },
   { id: 'force_traditions', label: 'The Force' },
-  { id: 'galactic_society', label: 'Society & Tech' },
+  { id: 'species_tech', label: 'Species & Tech' },
+  { id: 'galactic_society', label: 'Society' },
   { id: 'underworld', label: 'Underworld' },
 ];
 
 const CATEGORY_SHORT_NAME: Record<LoreCategory, string> = {
   eras: 'Era History',
+  battles_legends: 'Battles & Legends',
   factions: 'Faction Doctrine',
   worlds: 'Planetary Atlas',
   force_traditions: 'Force Lore',
+  species_tech: 'Species & Tech',
   galactic_society: 'Galactic Society',
   underworld: 'Underworld',
 };
@@ -38,6 +44,8 @@ export const LoreCodexSection: React.FC<LoreCodexSectionProps> = ({
   defaultOpen = false,
   open: controlledOpen,
   onToggle: controlledToggle,
+  focusedLoreId = null,
+  focusSignal = 0,
 }) => {
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const [category, setCategory] = useState<'relevant' | 'all' | LoreCategory>('relevant');
@@ -48,6 +56,28 @@ export const LoreCodexSection: React.FC<LoreCodexSectionProps> = ({
   const handleToggle = controlledToggle ?? (() => setInternalOpen((v) => !v));
 
   const totalEntries = catalog.lore?.length ?? 0;
+
+  useEffect(() => {
+    if (!focusedLoreId || focusSignal <= 0) return;
+    setQuery('');
+    const relevantMatches = filterLoreEntries(catalog, {
+      category: 'relevant',
+      state,
+    });
+    const inRelevant = relevantMatches.some((entry) => entry.id === focusedLoreId);
+    setCategory(inRelevant ? 'relevant' : 'all');
+    setExpandedEntryIds((prev) => ({ ...prev, [focusedLoreId]: true }));
+
+    const timer = window.setTimeout(() => {
+      const target = document.querySelector(`[data-testid="lore-entry-${focusedLoreId}"]`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        document.getElementById('galactic-codex')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 90);
+    return () => window.clearTimeout(timer);
+  }, [focusedLoreId, focusSignal, catalog, state]);
 
   const entries = useMemo<LoreEntry[]>(() => {
     const filtered = filterLoreEntries(catalog, { category, query, state });

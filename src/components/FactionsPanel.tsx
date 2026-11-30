@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { BookOpen, ChevronDown, ChevronUp, Compass, Crosshair, GitBranch, History, Shield } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronUp, Compass, Crosshair, GitBranch, History, Lock, Shield } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import {
+  ADULT_AGE,
   canDefectToFaction,
   ensureGalacticTimelineState,
   evaluateLifeRibbons,
@@ -48,13 +49,19 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
   const currentFaction = activeFactions.find((f) => f.id === state.factionId);
   const eraLore = era ? getLoreForEra(state.eraId, catalog) : [];
   const activeSieges = state.activeSieges ?? [];
+  const isChild = state.age < ADULT_AGE;
+  const yearsUntilConflictAge = Math.max(0, ADULT_AGE - state.age);
   const siegeActionsLocked =
+    isChild ||
     !state.alive ||
     Boolean(state.prison) ||
     state.actionsRemaining <= 0 ||
     Boolean(state.pendingEventId) ||
     Boolean(state.pendingTransitionId) ||
     Boolean(state.pendingCareerMilestoneId);
+  const siegeLockTitle = isChild
+    ? `Requires Age ${ADULT_AGE}+ to participate in sector conflicts (Current Age: ${state.age})`
+    : undefined;
 
   const handleSiegeAction = (
     siegeId: string,
@@ -184,8 +191,10 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
         subtitle="Intervene in active orbital sieges to flip planetary ownership on the Galaxy Map or run trade blockades"
         meta={
           activeSieges.length > 0
-            ? `${activeSieges.length} Active Flashpoint${activeSieges.length === 1 ? '' : 's'}`
-            : 'Sectors Quiet'
+            ? `${activeSieges.length} Active Flashpoint${activeSieges.length === 1 ? '' : 's'}${isChild ? ` · Age ${ADULT_AGE}+` : ''}`
+            : isChild
+              ? `Read-Only · Age ${ADULT_AGE}+`
+              : 'Sectors Quiet'
         }
         metaAccentClass={activeSieges.length > 0 ? 'text-[#F87171]' : 'text-[#94A3B8]'}
         icon={<Crosshair className="w-5 h-5 text-[#F87171]" aria-hidden="true" />}
@@ -193,6 +202,26 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
         onToggle={() => setOpenSieges((v) => !v)}
       >
         <div className="p-4 sm:p-5 space-y-3">
+          {isChild && (
+            <div
+              data-testid="siege-child-restriction-notice"
+              role="note"
+              className="flex items-start gap-2.5 rounded-xl border border-[#E0A43E]/40 bg-[#1B160D] px-3.5 py-2.5 text-xs text-[#F4D18C]"
+            >
+              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#E0A43E]" aria-hidden="true" />
+              <div className="leading-relaxed">
+                <span className="font-semibold text-[#E0A43E]">
+                  Youth Conflict Restriction (Age {ADULT_AGE}+ Required):
+                </span>{' '}
+                Children cannot intervene in orbital sieges, planetary assaults, or blockade runs. You can follow active conflicts read-only now and participate once you reach Age {ADULT_AGE}{' '}
+                <span className="font-mono-tabular text-[#CBD5E1]">
+                  (Current Age: {state.age} · {yearsUntilConflictAge} yr{yearsUntilConflictAge === 1 ? '' : 's'} remaining)
+                </span>
+                .
+              </div>
+            </div>
+          )}
+
           {activeSieges.length === 0 ? (
             <div className="rounded-xl border border-[#1E2937] bg-[#0D131B] p-3.5 text-xs text-[#94A3B8] leading-relaxed">
               No active orbital sieges this year. As galactic years advance, rival powers launch dynamic sector sieges that surge local trade commodity prices and shift territory control across the 36-world map.
@@ -248,6 +277,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
                       type="button"
                       data-testid={`siege-defend-${siege.planetId}`}
                       disabled={siegeActionsLocked || !onCommitState}
+                      title={siegeLockTitle}
                       onClick={() => handleSiegeAction(siege.id, 'rally_defense')}
                       className="min-h-[40px] px-3.5 rounded-lg border border-[#38BDF8]/50 bg-[#122233] text-xs font-semibold text-[#BAE6FD] hover:bg-[#193047] disabled:opacity-45 disabled:cursor-not-allowed"
                     >
@@ -257,6 +287,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
                       type="button"
                       data-testid={`siege-attack-${siege.planetId}`}
                       disabled={siegeActionsLocked || !onCommitState}
+                      title={siegeLockTitle}
                       onClick={() => handleSiegeAction(siege.id, 'spearhead_assault')}
                       className="min-h-[40px] px-3.5 rounded-lg border border-[#F87171]/55 bg-[#2A1419] text-xs font-semibold text-[#FCA5A5] hover:bg-[#3A1B22] disabled:opacity-45 disabled:cursor-not-allowed"
                     >
@@ -266,6 +297,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
                       type="button"
                       data-testid={`siege-blockade-${siege.planetId}`}
                       disabled={siegeActionsLocked || !onCommitState}
+                      title={siegeLockTitle}
                       onClick={() => handleSiegeAction(siege.id, 'run_blockade')}
                       className="min-h-[40px] px-3.5 rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:bg-[#192330] disabled:text-[#5B6B7F] disabled:cursor-not-allowed"
                     >

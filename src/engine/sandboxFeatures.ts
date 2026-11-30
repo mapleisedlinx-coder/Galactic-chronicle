@@ -1515,6 +1515,8 @@ export function stepAnnualSectorSieges(
   return { activeSieges: nextSieges, planetControlOverrides: overrides, logEntries };
 }
 
+export const MIN_SIEGE_INTERVENTION_AGE = 16;
+
 export function participateInSectorSiege(
   state: CharacterState,
   siegeId: string,
@@ -1524,6 +1526,13 @@ export function participateInSectorSiege(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
+  if (state.age < MIN_SIEGE_INTERVENTION_AGE) {
+    return {
+      state,
+      success: false,
+      message: `Characters must be at least Age ${MIN_SIEGE_INTERVENTION_AGE} to intervene in sector conflicts.`,
+    };
+  }
   if (state.actionsRemaining <= 0) {
     return { state, success: false, message: 'No annual actions remaining.' };
   }
