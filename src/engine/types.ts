@@ -1126,6 +1126,59 @@ export interface TierAuthorityProfile {
   trackTitle: string;
 }
 
+export interface SovereigntyEchelonNode {
+  echelon: 1 | 2 | 3 | 4 | 5;
+  roman: 'I' | 'II' | 'III' | 'IV' | 'V';
+  title: string;
+  tierRangeLabel: string;
+  impactRangeLabel: string;
+  minTier: number;
+  maxTier: number;
+  status: 'locked' | 'unlocked' | 'active';
+  unlockedActions: string[];
+}
+
+export interface SovereigntyTierActionItem {
+  id: GalacticDirectiveId;
+  title: string;
+  subtitle: string;
+  minTier: number;
+  tierRoman: string;
+  categoryLabel: string;
+  impactScaleLabel: string;
+  factionPowerShift: number;
+  costCredits: number;
+  rewardCredits: number;
+  successChance: number;
+  unlocked: boolean;
+  unlockedBySupremeOverride: boolean;
+  lockReason: string | null;
+}
+
+export interface SovereigntyVisualSummary {
+  sovereigntyLevel: 0 | 1 | 2 | 3 | 4 | 5;
+  sovereigntyRoman: '0' | 'I' | 'II' | 'III' | 'IV' | 'V';
+  sovereigntyTitle: string;
+  sovereigntySubtitle: string;
+  rankTier: number;
+  rankTierRoman: string;
+  effectiveAuthorityTier: number;
+  maxTrackTier: number;
+  isSupreme: boolean;
+  impactPct: number;
+  factionHegemonyPct: number;
+  trackCategory: CareerAuthorityTrack;
+  trackTitle: string;
+  jobTitle: string;
+  unlockedCount: number;
+  totalDirectives: number;
+  nextUnlockTier: number | null;
+  nextUnlockTierRoman: string | null;
+  nextUnlockActions: string[];
+  echelons: SovereigntyEchelonNode[];
+  tierActions: SovereigntyTierActionItem[];
+}
+
 export interface GalacticDirectiveOption {
   id: GalacticDirectiveId;
   title: string;

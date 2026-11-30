@@ -52,6 +52,7 @@ import {
   getJobsForEra,
   getMinigamesForJob,
   getPoliticalMenuSummary,
+  getSovereigntySummaryForCharacter,
   getTierAuthorityProfile,
   getUpcomingCareerMilestonesForEra,
 } from '../engine/engine';
@@ -112,6 +113,8 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   const [jobSearch, setJobSearch] = useState<string>('');
   const [eligibleJobsOnly, setEligibleJobsOnly] = useState<boolean>(false);
   const [visibleJobsCount, setVisibleJobsCount] = useState<number>(24);
+  const [openSovereignty, setOpenSovereignty] = useState(true);
+  const [sovereigntyFilter, setSovereigntyFilter] = useState<'all' | 'unlocked' | 'locked'>('all');
   const [openAssignment, setOpenAssignment] = useState(true);
   const [openMilestones, setOpenMilestones] = useState(false);
   const [openRegistry, setOpenRegistry] = useState(true);
@@ -140,6 +143,10 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   const retirementCheck = checkRetirementEligibility(state, catalog);
   const tierAuthority = useMemo(
     () => getTierAuthorityProfile(state, catalog),
+    [state, catalog]
+  );
+  const sovereigntySummary = useMemo(
+    () => getSovereigntySummaryForCharacter(state, catalog),
     [state, catalog]
   );
   const galacticDirectives = useMemo(
@@ -254,8 +261,14 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
     Boolean(state.pendingTransitionId) ||
     Boolean(state.pendingCareerMilestoneId);
 
-  const allExpanded = openAssignment && openMilestones && openRegistry && (state.careerHistory.length === 0 || openHistory);
+  const allExpanded =
+    openSovereignty &&
+    openAssignment &&
+    openMilestones &&
+    openRegistry &&
+    (state.careerHistory.length === 0 || openHistory);
   const setAll = (next: boolean) => {
+    setOpenSovereignty(next);
     setOpenAssignment(next);
     setOpenMilestones(next);
     setOpenRegistry(next);
@@ -266,13 +279,22 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   const visibleDirectives = showLockedDirectives
     ? galacticDirectives
     : galacticDirectives.filter((d) => d.unlocked);
+  const filteredSovereigntyActions = useMemo(() => {
+    if (sovereigntyFilter === 'unlocked') {
+      return sovereigntySummary.tierActions.filter((a) => a.unlocked);
+    }
+    if (sovereigntyFilter === 'locked') {
+      return sovereigntySummary.tierActions.filter((a) => !a.unlocked);
+    }
+    return sovereigntySummary.tierActions;
+  }, [sovereigntySummary.tierActions, sovereigntyFilter]);
   const currentMerit = state.promotionMerit ?? 0;
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         <span className="font-mono-tabular text-xs text-[#E0A43E]">
-          Unlocked Tier: Tier {playerTier} · Galactic Impact: {tierAuthority.impactPct}% ({tierAuthority.scopeLabel}) · Promotion Merit: {currentMerit}/100
+          Sovereignty: Echelon {sovereigntySummary.sovereigntyRoman} ({sovereigntySummary.sovereigntyTitle}) · Tier {sovereigntySummary.rankTierRoman} · {sovereigntySummary.unlockedCount}/{sovereigntySummary.totalDirectives} Command Actions · Impact: {sovereigntySummary.impactPct}% · Merit: {currentMerit}/100
         </span>
         <button
           type="button"
@@ -282,6 +304,390 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
           {allExpanded ? 'Collapse All' : 'Expand All Categories'}
         </button>
       </div>
+
+      {/* Visual Sovereignty Level & Tier-Scaled Command Matrix Summary */}
+      <CollapsibleSection
+        testId="sovereignty-summary-section"
+        title="Sovereignty Level & Tier-Scaled Command Matrix"
+        subtitle={`Echelon ${sovereigntySummary.sovereigntyRoman}: ${sovereigntySummary.sovereigntyTitle} · ${sovereigntySummary.jobTitle} (Tier ${sovereigntySummary.rankTierRoman})`}
+        meta={`${sovereigntySummary.unlockedCount}/${sovereigntySummary.totalDirectives} Actions Unlocked`}
+        icon={<Crown className="h-4 w-4" />}
+        open={openSovereignty}
+        onToggle={() => setOpenSovereignty((v) => !v)}
+      >
+        <div className="space-y-4" data-testid="sovereignty-visual-summary">
+          {/* Top Sovereignty Level Banner & 4 Telemetry Cards */}
+          <div className="rounded-xl border border-[#2C3A4E] bg-gradient-to-br from-[#141D29] via-[#111722] to-[#0D121A] p-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-[#E0A43E]/50 bg-[#E0A43E]/15 px-2.5 py-0.5 font-mono-tabular text-xs font-bold uppercase tracking-wider text-[#E0A43E]">
+                    <Crown className="h-3.5 w-3.5" />
+                    Sovereignty Level {sovereigntySummary.sovereigntyLevel}/5 · Echelon {sovereigntySummary.sovereigntyRoman}
+                  </span>
+                  {sovereigntySummary.isSupreme && (
+                    <span
+                      data-testid="sovereignty-supreme-badge"
+                      className="inline-flex items-center gap-1 rounded-md border border-[#38BDF8]/50 bg-[#38BDF8]/15 px-2.5 py-0.5 font-mono-tabular text-[11px] font-bold uppercase tracking-wider text-[#38BDF8]"
+                    >
+                      <Sparkles className="h-3 w-3" />
+                      Supreme Office · Whole 12/12 Command Access
+                    </span>
+                  )}
+                  <span className="rounded-md border border-[#253142] bg-[#0F141C] px-2 py-0.5 font-mono-tabular text-[11px] text-[#94A3B8]">
+                    {sovereigntySummary.trackTitle}
+                  </span>
+                </div>
+                <h4
+                  data-testid="sovereignty-level-title"
+                  className="mt-2 font-display text-lg font-bold tracking-wide text-white"
+                >
+                  {sovereigntySummary.sovereigntyTitle}
+                </h4>
+                <p className="mt-0.5 text-xs text-[#94A3B8]">
+                  {sovereigntySummary.sovereigntySubtitle}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <div className="rounded-lg border border-[#E0A43E]/40 bg-[#0D1219] px-3 py-2 text-right">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-[#8C9BAE]">
+                    Active Rank Tier
+                  </div>
+                  <div
+                    data-testid="sovereignty-active-tier"
+                    className="font-mono-tabular text-base font-bold text-[#E0A43E]"
+                  >
+                    Tier {sovereigntySummary.rankTierRoman} ({sovereigntySummary.rankTier}/{sovereigntySummary.maxTrackTier})
+                  </div>
+                </div>
+                <div className="rounded-lg border border-[#38BDF8]/40 bg-[#0D1219] px-3 py-2 text-right">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-[#8C9BAE]">
+                    Command Authority
+                  </div>
+                  <div
+                    data-testid="sovereignty-unlocked-ratio"
+                    className="font-mono-tabular text-base font-bold text-[#38BDF8]"
+                  >
+                    {sovereigntySummary.unlockedCount}/{sovereigntySummary.totalDirectives} Actions
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 4 Telemetry Metrics */}
+            <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-lg border border-[#222D3D] bg-[#0D1219]/90 p-2.5">
+                <div className="flex items-center justify-between text-[11px] text-[#8C9BAE]">
+                  <span>Galactic Impact Rating</span>
+                  <span className="font-mono-tabular font-bold text-[#E0A43E]">
+                    {sovereigntySummary.impactPct}%
+                  </span>
+                </div>
+                <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#1A222E]">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#E0A43E] to-[#38BDF8] transition-all duration-300"
+                    style={{ width: `${Math.max(4, sovereigntySummary.impactPct)}%` }}
+                  />
+                </div>
+                <div className="mt-1 text-[10px] text-[#64748B]">
+                  {tierAuthority.scopeLabel}
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-[#222D3D] bg-[#0D1219]/90 p-2.5">
+                <div className="flex items-center justify-between text-[11px] text-[#8C9BAE]">
+                  <span>Faction Hegemony</span>
+                  <span className="font-mono-tabular font-bold text-[#4EBA87]">
+                    {sovereigntySummary.factionHegemonyPct}%
+                  </span>
+                </div>
+                <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#1A222E]">
+                  <div
+                    className="h-full rounded-full bg-[#4EBA87] transition-all duration-300"
+                    style={{ width: `${Math.max(4, sovereigntySummary.factionHegemonyPct)}%` }}
+                  />
+                </div>
+                <div className="mt-1 text-[10px] text-[#64748B]">
+                  {currentFaction?.name ?? 'Current Faction'} Sector Control
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-[#222D3D] bg-[#0D1219]/90 p-2.5">
+                <div className="flex items-center justify-between text-[11px] text-[#8C9BAE]">
+                  <span>Directives Unlocked</span>
+                  <span className="font-mono-tabular font-bold text-[#38BDF8]">
+                    {Math.round((sovereigntySummary.unlockedCount / sovereigntySummary.totalDirectives) * 100)}%
+                  </span>
+                </div>
+                <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#1A222E]">
+                  <div
+                    className="h-full rounded-full bg-[#38BDF8] transition-all duration-300"
+                    style={{
+                      width: `${Math.max(
+                        4,
+                        Math.round(
+                          (sovereigntySummary.unlockedCount / sovereigntySummary.totalDirectives) * 100
+                        )
+                      )}%`,
+                    }}
+                  />
+                </div>
+                <div className="mt-1 text-[10px] text-[#64748B]">
+                  Effective Authority Tier {sovereigntySummary.effectiveAuthorityTier}
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-[#222D3D] bg-[#0D1219]/90 p-2.5">
+                <div className="text-[11px] text-[#8C9BAE]">Next Rank Tier Unlock</div>
+                {sovereigntySummary.nextUnlockTier ? (
+                  <>
+                    <div className="mt-0.5 font-mono-tabular text-xs font-bold text-[#E0A43E]">
+                      Tier {sovereigntySummary.nextUnlockTierRoman} (+{sovereigntySummary.nextUnlockActions.length} Action{sovereigntySummary.nextUnlockActions.length === 1 ? '' : 's'})
+                    </div>
+                    <div className="mt-0.5 truncate text-[10px] text-[#CBD5E1]">
+                      {sovereigntySummary.nextUnlockActions.join(' · ')}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="mt-0.5 font-mono-tabular text-xs font-bold text-[#4EBA87]">
+                      Maximum Sovereignty Reached
+                    </div>
+                    <div className="mt-0.5 text-[10px] text-[#CBD5E1]">
+                      All 12 Command & Sovereignty Actions Unlocked
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* 5-Stage Sovereignty Echelon Progression Ladder */}
+          <div>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                5-Stage Sovereignty Echelon Ladder (Tiers I–XV)
+              </span>
+              <span className="font-mono-tabular text-[11px] text-[#64748B]">
+                Supreme Offices (Tier X–XV) unlock Echelon V & all 12 command actions
+              </span>
+            </div>
+            <div
+              data-testid="sovereignty-echelon-ladder"
+              className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5"
+            >
+              {sovereigntySummary.echelons.map((echelon) => {
+                const isActive = echelon.status === 'active';
+                const isUnlocked = echelon.status === 'unlocked' || isActive;
+                return (
+                  <div
+                    key={echelon.echelon}
+                    data-testid={`sovereignty-echelon-${echelon.echelon}`}
+                    className={`rounded-lg border p-2.5 transition ${
+                      isActive
+                        ? 'border-[#E0A43E] bg-[#E0A43E]/12 shadow-[0_0_16px_rgba(224,164,62,0.12)]'
+                        : isUnlocked
+                          ? 'border-[#4EBA87]/45 bg-[#101923]'
+                          : 'border-[#1E2734] bg-[#0B0F15] opacity-70'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <span
+                        className={`font-mono-tabular text-[11px] font-bold uppercase ${
+                          isActive
+                            ? 'text-[#E0A43E]'
+                            : isUnlocked
+                              ? 'text-[#4EBA87]'
+                              : 'text-[#64748B]'
+                        }`}
+                      >
+                        Echelon {echelon.roman}
+                      </span>
+                      <span
+                        className={`rounded px-1.5 py-0.5 font-mono-tabular text-[9px] font-bold uppercase ${
+                          isActive
+                            ? 'bg-[#E0A43E]/20 text-[#E0A43E]'
+                            : isUnlocked
+                              ? 'bg-[#4EBA87]/15 text-[#4EBA87]'
+                              : 'bg-[#1A222E] text-[#64748B]'
+                        }`}
+                      >
+                        {isActive ? 'Current' : isUnlocked ? 'Unlocked' : 'Locked'}
+                      </span>
+                    </div>
+                    <div className="mt-1 text-xs font-bold text-white">{echelon.title}</div>
+                    <div className="mt-0.5 font-mono-tabular text-[10px] text-[#8C9BAE]">
+                      {echelon.tierRangeLabel} · {echelon.impactRangeLabel}
+                    </div>
+                    <div className="mt-2 space-y-1 border-t border-[#1F2937] pt-1.5">
+                      {echelon.unlockedActions.map((actName, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-center gap-1 text-[10px] text-[#CBD5E1]"
+                        >
+                          <span
+                            className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                              isActive
+                                ? 'bg-[#E0A43E]'
+                                : isUnlocked
+                                  ? 'bg-[#4EBA87]'
+                                  : 'bg-[#475569]'
+                            }`}
+                          />
+                          <span className="truncate">{actName}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Specific Command Actions Unlocked by Job Rank Tier */}
+          <div className="rounded-xl border border-[#222D3D] bg-[#0D1219] p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#1E2734]">
+              <div>
+                <h5 className="text-xs font-bold uppercase tracking-wider text-white">
+                  Command Actions Unlocked by Job Rank Tier ({sovereigntySummary.unlockedCount}/{sovereigntySummary.totalDirectives})
+                </h5>
+                <p className="text-[11px] text-[#8C9BAE]">
+                  Specific {sovereigntySummary.trackTitle.toLowerCase()} directives unlocked at each rank threshold from Tier I to Tier X–XV Supreme.
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setSovereigntyFilter('all')}
+                  className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                    sovereigntyFilter === 'all'
+                      ? 'bg-[#E0A43E] text-[#090D12]'
+                      : 'border border-[#253142] bg-[#131A24] text-[#94A3B8] hover:text-white'
+                  }`}
+                >
+                  All ({sovereigntySummary.totalDirectives})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSovereigntyFilter('unlocked')}
+                  className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                    sovereigntyFilter === 'unlocked'
+                      ? 'bg-[#4EBA87] text-[#090D12]'
+                      : 'border border-[#253142] bg-[#131A24] text-[#94A3B8] hover:text-white'
+                  }`}
+                >
+                  Unlocked ({sovereigntySummary.unlockedCount})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSovereigntyFilter('locked')}
+                  className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                    sovereigntyFilter === 'locked'
+                      ? 'bg-[#38BDF8] text-[#090D12]'
+                      : 'border border-[#253142] bg-[#131A24] text-[#94A3B8] hover:text-white'
+                  }`}
+                >
+                  Locked ({sovereigntySummary.totalDirectives - sovereigntySummary.unlockedCount})
+                </button>
+              </div>
+            </div>
+
+            <div
+              data-testid="sovereignty-tier-actions-grid"
+              className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"
+            >
+              {filteredSovereigntyActions.map((item) => {
+                const canAfford = state.credits >= item.costCredits;
+                const canExecuteNow = Boolean(currentJob) && item.unlocked && !dutyDisabled && canAfford;
+                return (
+                  <div
+                    key={item.id}
+                    data-testid={`sovereignty-action-card-${item.id}`}
+                    className={`flex flex-col justify-between rounded-lg border p-2.5 transition ${
+                      item.unlocked
+                        ? 'border-[#2B3B4E] bg-[#131B26]'
+                        : 'border-[#1B2330] bg-[#0B0F16] opacity-65'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`rounded px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold uppercase ${
+                              item.unlocked
+                                ? 'border border-[#E0A43E]/40 bg-[#E0A43E]/15 text-[#E0A43E]'
+                                : 'border border-[#253142] bg-[#151C26] text-[#64748B]'
+                            }`}
+                          >
+                            Tier {item.tierRoman}+
+                          </span>
+                          <span className="rounded bg-[#1A2330] px-1.5 py-0.5 font-mono-tabular text-[10px] text-[#94A3B8]">
+                            {item.categoryLabel}
+                          </span>
+                        </div>
+
+                        {item.unlocked ? (
+                          <span className="rounded bg-[#4EBA87]/15 px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold uppercase text-[#4EBA87]">
+                            {item.unlockedBySupremeOverride ? 'Supreme Access' : 'Unlocked'}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 rounded bg-[#D65A5A]/15 px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold text-[#D65A5A]">
+                            <Lock className="h-2.5 w-2.5" />
+                            Tier {item.tierRoman} Req
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="mt-1.5 text-xs font-bold text-white">{item.title}</div>
+                      <div className="mt-0.5 line-clamp-2 text-[11px] text-[#8C9BAE]">
+                        {item.subtitle}
+                      </div>
+                    </div>
+
+                    <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#1D2634] pt-2">
+                      <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
+                        <span className="text-[#38BDF8]">+{item.factionPowerShift}% Hegemony</span>
+                        {' · '}
+                        <span>
+                          {item.costCredits > 0
+                            ? `${item.costCredits.toLocaleString()} cr`
+                            : `+${item.rewardCredits.toLocaleString()} cr`}
+                        </span>
+                      </div>
+
+                      {item.unlocked && currentJob ? (
+                        <button
+                          type="button"
+                          data-testid={`sovereignty-quick-exec-${item.id}`}
+                          disabled={!canExecuteNow}
+                          onClick={() =>
+                            onExecuteDirective(item.id, {
+                              targetPlanetId:
+                                item.id === 'annex_planet' ? activeAnnexPlanetId : undefined,
+                              doctrineId:
+                                item.id === 'supreme_decree' ? activeDoctrineId : undefined,
+                              scenarioId:
+                                item.id === 'diverge_timeline' ? activeScenarioId : undefined,
+                            })
+                          }
+                          className="rounded border border-[#E0A43E]/50 bg-[#E0A43E]/15 px-2 py-0.5 font-mono-tabular text-[10px] font-bold text-[#E0A43E] hover:bg-[#E0A43E] hover:text-[#090D12] disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          Authorize ({item.successChance}%)
+                        </button>
+                      ) : (
+                        <span className="font-mono-tabular text-[10px] text-[#64748B]">
+                          {item.impactScaleLabel}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </CollapsibleSection>
 
       {/* Active Assignment Panel */}
       <CollapsibleSection

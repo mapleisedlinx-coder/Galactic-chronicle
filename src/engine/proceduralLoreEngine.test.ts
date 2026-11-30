@@ -20,6 +20,7 @@ import {
   getJobsForEra,
   getPromotionOptions,
   getRelevantLoreEntries,
+  getSovereigntySummaryForCharacter,
   getTierAuthorityProfile,
   getTransitionById,
   getTransitionOutcomeForCharacter,
@@ -284,12 +285,16 @@ test('Divergent timeline suspends predetermined Order 66 era transition at 19 BB
 
 test('Promotions require longer tier-scaled tenure and faction standing, can be fast-tracked with Duty Merit, and grant impactful Promotion Investiture rewards', async () => {
   const catalog = await loadFullEraCatalog('clone_wars');
-  const baseOfficer = createCharacter(catalog, {
-    name: 'Captain Aris Thorne',
-    eraId: 'clone_wars',
-    factionId: 'galactic_republic',
-    startingAge: 26,
-  });
+  const baseOfficer = createCharacter(
+    catalog,
+    {
+      name: 'Captain Aris Thorne',
+      eraId: 'clone_wars',
+      factionId: 'galactic_republic',
+      startingAge: 26,
+    },
+    () => 0.85
+  );
 
   // Tier 2 -> Tier 3 promotion (from cw_rep_junior_representative) requires 4 base years, 20+ Merit, and 65+ faction standing
   const tier2Rep = {
@@ -620,6 +625,62 @@ test('All Supreme and Track-Apex jobs across all 10 eras are Tier 10-15 and have
 
   assert.ok(totalSupremeTested >= 100, `Tested ${totalSupremeTested} supreme jobs across 10 eras`);
 });
+
+test('getSovereigntySummaryForCharacter computes visual Sovereignty Echelon (0-V) and specific command actions unlocked by rank tier', async () => {
+  const catalog = await loadFullEraCatalog('clone_wars');
+  const baseChar = createCharacter(catalog, {
+    name: 'Kaelen Ordo',
+    eraId: 'clone_wars',
+    factionId: 'galactic_republic',
+    startingAge: 28,
+  });
+
+  // Unassigned -> Sovereignty Level 0, 0/12 actions
+  const lvl0 = getSovereigntySummaryForCharacter(baseChar, catalog);
+  assert.equal(lvl0.sovereigntyLevel, 0);
+  assert.equal(lvl0.sovereigntyRoman, '0');
+  assert.equal(lvl0.unlockedCount, 0);
+  assert.equal(lvl0.totalDirectives, 12);
+  assert.equal(lvl0.nextUnlockTier, 1);
+
+  // Tier 1 Clone Trooper -> Sovereignty Level 1 (Echelon I), 1/12 actions
+  const lvl1 = getSovereigntySummaryForCharacter(
+    { ...baseChar, currentJobId: 'cw_rep_clone_trooper', highestRankTier: 1 },
+    catalog
+  );
+  assert.equal(lvl1.sovereigntyLevel, 1);
+  assert.equal(lvl1.sovereigntyRoman, 'I');
+  assert.equal(lvl1.unlockedCount, 1);
+  assert.equal(lvl1.echelons[0].status, 'active');
+  assert.equal(lvl1.echelons[1].status, 'locked');
+
+  // Tier 5 Sector Governor-General -> Sovereignty Level 3 (Echelon III), 6/12 actions
+  const lvl3 = getSovereigntySummaryForCharacter(
+    { ...baseChar, currentJobId: 'cw_rep_sector_governor', highestRankTier: 5 },
+    catalog
+  );
+  assert.equal(lvl3.sovereigntyLevel, 3);
+  assert.equal(lvl3.sovereigntyRoman, 'III');
+  assert.equal(lvl3.unlockedCount, 6);
+  assert.equal(lvl3.echelons[0].status, 'unlocked');
+  assert.equal(lvl3.echelons[1].status, 'unlocked');
+  assert.equal(lvl3.echelons[2].status, 'active');
+  assert.equal(lvl3.echelons[3].status, 'locked');
+
+  // Supreme Chancellor -> Sovereignty Level 5 (Echelon V), isSupreme: true, 12/12 actions
+  const lvl5 = getSovereigntySummaryForCharacter(
+    { ...baseChar, currentJobId: 'cw_rep_supreme_chancellor', highestRankTier: 10 },
+    catalog
+  );
+  assert.equal(lvl5.sovereigntyLevel, 5);
+  assert.equal(lvl5.sovereigntyRoman, 'V');
+  assert.equal(lvl5.isSupreme, true);
+  assert.equal(lvl5.unlockedCount, 12);
+  assert.equal(lvl5.nextUnlockTier, null);
+  assert.equal(lvl5.echelons[4].status, 'active');
+  assert.equal(lvl5.tierActions.every((a) => a.unlocked), true);
+});
+
 
 
 

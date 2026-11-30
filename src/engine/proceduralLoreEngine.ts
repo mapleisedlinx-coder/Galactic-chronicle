@@ -19,6 +19,9 @@ import type {
   JobData,
   LoreEntry,
   ProceduralDivergenceScenario,
+  SovereigntyEchelonNode,
+  SovereigntyTierActionItem,
+  SovereigntyVisualSummary,
   StatModifiers,
   TierAuthorityProfile,
   TransitionChoice,
@@ -316,6 +319,249 @@ export function getTierAuthorityProfile(
     tierDescription: entry.desc,
     trackCategory,
     trackTitle,
+  };
+}
+
+const TIER_ROMAN_NUMERALS: Record<number, string> = {
+  0: '0',
+  1: 'I',
+  2: 'II',
+  3: 'III',
+  4: 'IV',
+  5: 'V',
+  6: 'VI',
+  7: 'VII',
+  8: 'VIII',
+  9: 'IX',
+  10: 'X',
+  11: 'XI',
+  12: 'XII',
+  13: 'XIII',
+  14: 'XIV',
+  15: 'XV',
+};
+
+const DIRECTIVE_CATEGORY_LABELS: Record<GalacticDirectiveId, string> = {
+  field_operation: 'Local Patrol & Duty',
+  special_assignment: 'District Taskforce',
+  planetary_charter: 'Planetary Governance',
+  establish_academy: 'Planetary Institution',
+  sector_mobilization: 'Sector Fleet & Policy',
+  annex_planet: 'System Annexation',
+  black_ops_sabotage: 'Covert Sector Warfare',
+  supreme_decree: 'Supreme Galactic Law',
+  theater_offensive: 'Multi-System Armada',
+  purge_high_command: 'High Command Purge',
+  commission_superproject: 'Sovereign Mega-Project',
+  diverge_timeline: 'Timeline Divergence',
+};
+
+/**
+ * Builds the comprehensive Sovereignty Level & Tier-Scaled Command Matrix summary
+ * for the Careers tab, showing the character's current Sovereignty Echelon (0-5),
+ * 5-stage visual echelon progression, and the specific 12 command actions unlocked
+ * by their job's rank tier.
+ */
+export function getSovereigntySummaryForCharacter(
+  state: CharacterState,
+  catalog: GameCatalog
+): SovereigntyVisualSummary {
+  const profile = getTierAuthorityProfile(state, catalog);
+  const job = findJobInStateOrCatalog(state, catalog, state.currentJobId);
+  const directives = getGalacticDirectivesForCharacter(state, catalog);
+  const gState = ensureGalacticTimelineState(state, catalog);
+  const factionHegemonyPct = gState.factionPowerBalance[state.factionId] ?? 50;
+
+  const effTier = profile.effectiveAuthorityTier;
+  const rawTier = profile.rankTier;
+  const isSupreme = profile.isTrackApex || rawTier >= 10 || effTier >= 10;
+
+  let sovereigntyLevel: 0 | 1 | 2 | 3 | 4 | 5 = 0;
+  let sovereigntyRoman: '0' | 'I' | 'II' | 'III' | 'IV' | 'V' = '0';
+  let sovereigntyTitle = 'Unassigned Galactic Citizen';
+  let sovereigntySubtitle =
+    'Commission into a career track to unlock Tier I–XV Command & Sovereignty Actions.';
+
+  if (isSupreme) {
+    sovereigntyLevel = 5;
+    sovereigntyRoman = 'V';
+    sovereigntyTitle = 'Supreme Galactic Sovereign';
+    sovereigntySubtitle =
+      'Whole 12/12 Command & Sovereignty Access — Full jurisdiction over Galactic Decrees, System Annexation, Sovereign Mega-Projects, and Timeline Divergence.';
+  } else if (effTier >= 7) {
+    sovereigntyLevel = 4;
+    sovereigntyRoman = 'IV';
+    sovereigntyTitle = 'Oversector & Galactic High Command';
+    sovereigntySubtitle =
+      'High Command clearance unlocking Supreme Galactic Decrees, Multi-System Theater Offensives, High Command Purges, and Timeline Divergence.';
+  } else if (effTier >= 5) {
+    sovereigntyLevel = 3;
+    sovereigntyRoman = 'III';
+    sovereigntyTitle = 'Sector & Star System Command';
+    sovereigntySubtitle =
+      'Regional command jurisdiction unlocking Sector Mobilization, Planetary Annexation / Liberation, and Covert Black-Ops Sabotage (Tier VI).';
+  } else if (effTier >= 3) {
+    sovereigntyLevel = 2;
+    sovereigntyRoman = 'II';
+    sovereigntyTitle = 'Planetary Directorate & Outpost Authority';
+    sovereigntySubtitle =
+      'Planetary commission unlocking Planetary Charters & Garrison Orders (Tier III) and Permanent Planetary Academies & Institutions (Tier IV).';
+  } else if (effTier >= 1) {
+    sovereigntyLevel = 1;
+    sovereigntyRoman = 'I';
+    sovereigntyTitle = 'Tactical & District Operative';
+    sovereigntySubtitle =
+      'Entry and junior operative clearance unlocking Local Field Operations (Tier I) and District Special Taskforce Assignments (Tier II).';
+  }
+
+  const tierActions: SovereigntyTierActionItem[] = directives.map((dir) => ({
+    id: dir.id,
+    title: dir.title,
+    subtitle: dir.subtitle,
+    minTier: dir.minTier,
+    tierRoman: `Tier ${TIER_ROMAN_NUMERALS[dir.minTier] ?? dir.minTier}`,
+    categoryLabel: DIRECTIVE_CATEGORY_LABELS[dir.id] ?? 'Galactic Command',
+    impactScaleLabel: dir.impactScaleLabel,
+    factionPowerShift: dir.factionPowerShift,
+    costCredits: dir.costCredits,
+    rewardCredits: dir.rewardCredits,
+    successChance: dir.successChance,
+    unlocked: dir.unlocked,
+    unlockedBySupremeOverride: Boolean(dir.unlocked && rawTier < dir.minTier && isSupreme),
+    lockReason: dir.lockReason,
+  }));
+
+  const unlockedCount = tierActions.filter((a) => a.unlocked).length;
+  const lockedActions = tierActions.filter((a) => !a.unlocked);
+  const nextUnlockTier =
+    lockedActions.length > 0
+      ? Math.min(...lockedActions.map((a) => a.minTier))
+      : null;
+  const nextUnlockActions =
+    nextUnlockTier !== null
+      ? lockedActions
+          .filter((a) => a.minTier === nextUnlockTier)
+          .map((a) => `${a.categoryLabel} (${a.title.split(':')[0]})`)
+      : [];
+
+  const echelonDefs: Array<{
+    echelon: 1 | 2 | 3 | 4 | 5;
+    roman: 'I' | 'II' | 'III' | 'IV' | 'V';
+    title: string;
+    tierRangeLabel: string;
+    impactRangeLabel: string;
+    minTier: number;
+    maxTier: number;
+    actionIds: GalacticDirectiveId[];
+  }> = [
+    {
+      echelon: 1,
+      roman: 'I',
+      title: 'Local & District',
+      tierRangeLabel: 'Tiers I–II',
+      impactRangeLabel: '5%–12% Impact',
+      minTier: 1,
+      maxTier: 2,
+      actionIds: ['field_operation', 'special_assignment'],
+    },
+    {
+      echelon: 2,
+      roman: 'II',
+      title: 'Planetary Rule',
+      tierRangeLabel: 'Tiers III–IV',
+      impactRangeLabel: '22%–35% Impact',
+      minTier: 3,
+      maxTier: 4,
+      actionIds: ['planetary_charter', 'establish_academy'],
+    },
+    {
+      echelon: 3,
+      roman: 'III',
+      title: 'Sector Command',
+      tierRangeLabel: 'Tiers V–VI',
+      impactRangeLabel: '50%–68% Impact',
+      minTier: 5,
+      maxTier: 6,
+      actionIds: ['sector_mobilization', 'annex_planet', 'black_ops_sabotage'],
+    },
+    {
+      echelon: 4,
+      roman: 'IV',
+      title: 'High Command',
+      tierRangeLabel: 'Tiers VII–IX',
+      impactRangeLabel: '84%–96% Impact',
+      minTier: 7,
+      maxTier: 9,
+      actionIds: [
+        'supreme_decree',
+        'theater_offensive',
+        'purge_high_command',
+        'commission_superproject',
+        'diverge_timeline',
+      ],
+    },
+    {
+      echelon: 5,
+      roman: 'V',
+      title: 'Supreme Sovereign',
+      tierRangeLabel: 'Tiers X–XV',
+      impactRangeLabel: '100% Impact · 12/12',
+      minTier: 10,
+      maxTier: 15,
+      actionIds: [
+        'supreme_decree',
+        'theater_offensive',
+        'commission_superproject',
+        'diverge_timeline',
+      ],
+    },
+  ];
+
+  const echelons: SovereigntyEchelonNode[] = echelonDefs.map((ed) => {
+    let status: 'locked' | 'unlocked' | 'active' = 'locked';
+    if (sovereigntyLevel === ed.echelon) {
+      status = 'active';
+    } else if (sovereigntyLevel > ed.echelon) {
+      status = 'unlocked';
+    }
+    return {
+      echelon: ed.echelon,
+      roman: ed.roman,
+      title: ed.title,
+      tierRangeLabel: ed.tierRangeLabel,
+      impactRangeLabel: ed.impactRangeLabel,
+      minTier: ed.minTier,
+      maxTier: ed.maxTier,
+      status,
+      unlockedActions: ed.actionIds.map((id) => DIRECTIVE_CATEGORY_LABELS[id]),
+    };
+  });
+
+  return {
+    sovereigntyLevel,
+    sovereigntyRoman,
+    sovereigntyTitle,
+    sovereigntySubtitle,
+    rankTier: rawTier,
+    rankTierRoman: TIER_ROMAN_NUMERALS[rawTier] ?? String(rawTier),
+    effectiveAuthorityTier: effTier,
+    maxTrackTier: profile.maxTrackTier,
+    isSupreme,
+    impactPct: profile.impactPct,
+    factionHegemonyPct,
+    trackCategory: profile.trackCategory,
+    trackTitle: profile.trackTitle,
+    jobTitle: job ? job.title : state.retirement ? `Retired ${state.retirement.formerJobTitle}` : 'Unassigned Citizen',
+    unlockedCount,
+    totalDirectives: tierActions.length,
+    nextUnlockTier,
+    nextUnlockTierRoman:
+      nextUnlockTier !== null
+        ? `Tier ${TIER_ROMAN_NUMERALS[nextUnlockTier] ?? nextUnlockTier}`
+        : null,
+    nextUnlockActions,
+    echelons,
+    tierActions,
   };
 }
 
