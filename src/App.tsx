@@ -19,6 +19,7 @@ import {
   applyMinigameOutcome,
   attemptPrisonEscape,
   bondWithRelationship,
+  buildHallOfFameEntry,
   clearGameState,
   commitCrimeSidegig,
   continueAsChild,
@@ -35,11 +36,13 @@ import {
   getEventById,
   getFactionById,
   getJobById,
+  getLegacyScore,
   getRelevantLoreEntries,
   getTransitionById,
   haveChildWithPartner,
   hydrateCatalogForEra,
   loadGameState,
+  loadHallOfFame,
   loadJobsForEra,
   performActivity,
   performLifeActivity,
@@ -53,6 +56,7 @@ import {
   resolveEraTransition,
   resolveEventChoice,
   saveGameState,
+  saveHallOfFameEntry,
   servePrisonLabor,
   trainForcePower,
   travelToPlanet,
@@ -74,6 +78,7 @@ import type {
   GalacticDirectiveExecutionOptions,
   GalacticDirectiveId,
   GameCatalog,
+  HallOfFameEntry,
   JobData,
   JobMinigameDef,
   PoliticalActionId,
@@ -108,6 +113,9 @@ const CareerMilestoneModal = lazy(() =>
 const TransitionAlertModal = lazy(() =>
   import('./components/TransitionAlertModal').then((m) => ({ default: m.TransitionAlertModal }))
 );
+const HallOfFameModal = lazy(() =>
+  import('./components/HallOfFameModal').then((m) => ({ default: m.HallOfFameModal }))
+);
 
 type GamePhase = 'title' | 'playing' | 'paused' | 'gameover';
 type ActiveTab = 'chronicle' | 'career' | 'activities' | 'factions' | 'life';
@@ -126,6 +134,10 @@ export default function App() {
   const [focusCodexSignal, setFocusCodexSignal] = useState(0);
   const [muted, setMuted] = useState(() => isSoundMuted());
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [hallOfFameOpen, setHallOfFameOpen] = useState(false);
+  const [hallOfFameEntries, setHallOfFameEntries] = useState<HallOfFameEntry[]>(() =>
+    loadHallOfFame()
+  );
   const loadRequestRef = useRef(0);
   const saveTimerRef = useRef<number | null>(null);
   const pendingSaveStateRef = useRef<CharacterState | null>(null);
@@ -346,30 +358,37 @@ export default function App() {
     };
   }, [flushPendingSave]);
 
-  const commitState = useCallback((next: CharacterState) => {
-    setState(next);
-    setSavedState(next);
-    if (!next.alive) {
+  const commitState = useCallback(
+    (next: CharacterState) => {
+      setState(next);
+      setSavedState(next);
+      if (!next.alive) {
+        if (saveTimerRef.current !== null) {
+          window.clearTimeout(saveTimerRef.current);
+          saveTimerRef.current = null;
+        }
+        pendingSaveStateRef.current = null;
+        saveGameState(next);
+        const hof = saveHallOfFameEntry(
+          buildHallOfFameEntry(next, catalog, getLegacyScore(next, catalog), 'fallen')
+        );
+        setHallOfFameEntries(hof);
+        setPhase('gameover');
+        return;
+      }
+      pendingSaveStateRef.current = next;
       if (saveTimerRef.current !== null) {
         window.clearTimeout(saveTimerRef.current);
-        saveTimerRef.current = null;
       }
-      pendingSaveStateRef.current = null;
-      saveGameState(next);
-      setPhase('gameover');
-      return;
-    }
-    pendingSaveStateRef.current = next;
-    if (saveTimerRef.current !== null) {
-      window.clearTimeout(saveTimerRef.current);
-    }
-    saveTimerRef.current = window.setTimeout(() => {
-      saveTimerRef.current = null;
-      const toSave = pendingSaveStateRef.current;
-      pendingSaveStateRef.current = null;
-      if (toSave) saveGameState(toSave);
-    }, 140);
-  }, []);
+      saveTimerRef.current = window.setTimeout(() => {
+        saveTimerRef.current = null;
+        const toSave = pendingSaveStateRef.current;
+        pendingSaveStateRef.current = null;
+        if (toSave) saveGameState(toSave);
+      }, 140);
+    },
+    [catalog]
+  );
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -597,6 +616,10 @@ export default function App() {
     const res = retireFromCareer(state, catalog);
     if (res.success) {
       playDatapadTone('credits');
+      const hof = saveHallOfFameEntry(
+        buildHallOfFameEntry(res.state, catalog, getLegacyScore(res.state, catalog), 'retired')
+      );
+      setHallOfFameEntries(hof);
       commitState(res.state);
     } else {
       playDatapadTone('alert');
@@ -1230,6 +1253,7 @@ export default function App() {
                   catalog={catalog}
                   onPerformGalacticActivity={handlePerformGalacticActivity}
                   onOpenTravel={() => setActiveTab('life')}
+                  onCommitState={handleCommitExpansionState}
                 />
               )}
               {activeTab === 'factions' && (
@@ -1237,6 +1261,7 @@ export default function App() {
                   state={state}
                   catalog={catalog}
                   onDefect={handleDefect}
+                  onTravelPlanet={handleTravelPlanet}
                 />
               )}
               {activeTab === 'life' && (
@@ -1541,6 +1566,16 @@ export default function App() {
             onCancel={() => setActiveMinigame(null)}
           />
         )}
+
+        {/* Dynasty Hall of Fame Modal */}
+        {hallOfFameOpen && (
+          <HallOfFameModal
+            open={hallOfFameOpen}
+            entries={hallOfFameEntries}
+            onEntriesChange={setHallOfFameEntries}
+            onClose={() => setHallOfFameOpen(false)}
+          />
+        )}
       </Suspense>
 
       {/* Pause / Menu Modal */}
@@ -1548,6 +1583,10 @@ export default function App() {
         open={phase === 'paused'}
         muted={muted}
         onToggleMute={handleToggleMute}
+        onOpenHallOfFame={() => {
+          setHallOfFameEntries(loadHallOfFame());
+          setHallOfFameOpen(true);
+        }}
         onResume={() => setPhase('playing')}
         onReturnTitle={() => setPhase('title')}
         onResetSave={handleResetSave}
@@ -1560,6 +1599,10 @@ export default function App() {
           catalog={catalog}
           onStartFresh={handleResetSave}
           onContinueAsChild={handleContinueAsChild}
+          onOpenHallOfFame={() => {
+            setHallOfFameEntries(loadHallOfFame());
+            setHallOfFameOpen(true);
+          }}
         />
       )}
 

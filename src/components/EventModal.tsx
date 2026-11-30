@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { ArrowRight, RotateCcw, Users, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowRight, RotateCcw, Trophy, Users, Volume2, VolumeX, X } from 'lucide-react';
 import type { CharacterState, EventData, GameCatalog } from '../engine/types';
 import {
   calculateChildInheritance,
@@ -113,6 +113,7 @@ interface PauseModalProps {
   open: boolean;
   muted: boolean;
   onToggleMute: () => void;
+  onOpenHallOfFame?: () => void;
   onResume: () => void;
   onReturnTitle: () => void;
   onResetSave: () => void;
@@ -122,6 +123,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   open,
   muted,
   onToggleMute,
+  onOpenHallOfFame,
   onResume,
   onReturnTitle,
   onResetSave,
@@ -168,6 +170,17 @@ export const PauseModal: React.FC<PauseModalProps> = ({
             {muted ? 'Unmute Datapad Audio' : 'Mute Datapad Audio'}
           </button>
 
+          {onOpenHallOfFame && (
+            <button
+              type="button"
+              onClick={onOpenHallOfFame}
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg border border-[#253142] bg-[#161F2B] text-sm font-medium text-[#F4D18C] hover:border-[#E0A43E]"
+            >
+              <Trophy className="w-4 h-4 text-[#E0A43E]" aria-hidden="true" />
+              Dynasty Hall of Fame
+            </button>
+          )}
+
           <div className="flex justify-center">
             <PWAInstallButton />
           </div>
@@ -199,6 +212,7 @@ interface GameOverModalProps {
   catalog: GameCatalog;
   onStartFresh: () => void;
   onContinueAsChild: (childId: string) => void;
+  onOpenHallOfFame?: () => void;
 }
 
 export const GameOverModal: React.FC<GameOverModalProps> = ({
@@ -206,6 +220,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   catalog,
   onStartFresh,
   onContinueAsChild,
+  onOpenHallOfFame,
 }) => {
   const faction = getFactionById(catalog, state.factionId);
   const highestRank = state.careerHistory.reduce(
@@ -341,6 +356,20 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
             <p className="text-xs text-[#7B8BA0]">
               No living children to inherit this chronicle. Raise or adopt a child in the Life tab to build a multi-generation dynasty.
             </p>
+          )}
+          <div className="font-mono-tabular text-[11px] text-[#4EBA87]">
+            Recorded automatically in your Dynasty Hall of Fame archive.
+          </div>
+          {onOpenHallOfFame && (
+            <button
+              type="button"
+              data-testid="gameover-hall-of-fame-btn"
+              onClick={onOpenHallOfFame}
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-[#2C3A4F] bg-[#161F2B] text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E]"
+            >
+              <Trophy className="w-4 h-4 text-[#E0A43E]" aria-hidden="true" />
+              <span>View Dynasty Hall of Fame</span>
+            </button>
           )}
           <button
             type="button"

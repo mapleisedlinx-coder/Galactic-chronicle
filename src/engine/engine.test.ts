@@ -210,7 +210,7 @@ test('hydrateCatalogForEra fetches ONLY the requested era jobs & events plus sha
   assert.equal(cw.jobs.length, 162);
   assert.equal(cw.events.length, 43);
   assert.equal(cw.transitions.length, 6);
-  assert.equal(cw.planets.length, 21);
+  assert.equal(cw.planets.length, 36);
   assert.equal(cw.starships.length, 28);
   assert.equal(cw.forcePowers.length, 24);
   assert.equal(cw.careerMilestones.length, 24);
@@ -660,7 +660,7 @@ test('Expansion Part A: planets travel, starship hangar & hyperdrive discount, a
   const fetcher = createLocalFileFetcher();
   const gcwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'age_of_rebellion', { fetcher });
 
-  assert.equal(gcwCatalog.planets.length, 21);
+  assert.equal(gcwCatalog.planets.length, 36);
   assert.equal(gcwCatalog.starships.length, 28);
   assert.equal(gcwCatalog.forcePowers.length, 24);
   assert.equal(gcwCatalog.forcePowers.filter((p) => p.alignment === 'light').length, 8);
@@ -876,14 +876,14 @@ test('Quick-Travel Astrogation summary accurately distinguishes Home Base, comme
   pilot.currentPlanetId = 'corellia';
   pilot.credits = 2000;
 
-  // 1) No starships: Corellia is Home Base, 18 known-galaxy planets are commercial (650 cr), Csilla & Exegol (Unknown Regions) are locked_ship
+  // 1) No starships: Corellia is Home Base, 32 known-galaxy planets are commercial (650 cr), Csilla, Exegol & Ilum (Unknown Regions) are locked_ship
   const noShipSummary = getQuickTravelSummary(pilot, gcwCatalog);
   assert.equal(noShipSummary.homeBasePlanet?.id, 'corellia');
   assert.equal(noShipSummary.hasHyperdrive, false);
   assert.equal(noShipSummary.canReachUnknownRegions, false);
-  assert.equal(noShipSummary.commercialCount, 18);
+  assert.equal(noShipSummary.commercialCount, 32);
   assert.equal(noShipSummary.shipDirectCount, 0);
-  assert.equal(noShipSummary.lockedCount, 2);
+  assert.equal(noShipSummary.lockedCount, 3);
   assert.equal(noShipSummary.entries.find((e) => e.planet.id === 'corellia')?.status, 'home_base');
   assert.equal(noShipSummary.entries.find((e) => e.planet.id === 'coruscant')?.status, 'commercial');
   assert.equal(noShipSummary.entries.find((e) => e.planet.id === 'csilla')?.status, 'locked_ship');
@@ -894,7 +894,7 @@ test('Quick-Travel Astrogation summary accurately distinguishes Home Base, comme
   assert.equal(getBestHyperdriveShip(pilot, gcwCatalog), null);
   const sublightSummary = getQuickTravelSummary(pilot, gcwCatalog);
   assert.equal(sublightSummary.hasHyperdrive, false);
-  assert.equal(sublightSummary.lockedCount, 2);
+  assert.equal(sublightSummary.lockedCount, 3);
   assert.equal(sublightSummary.entries.find((e) => e.planet.id === 'naboo')?.fare, 650);
 
   // 3) Class 3.0 Hyperdrive (Z-95 Headhunter): unlocks 150 cr personal jumps across Core/Rim, but Unknown Regions stay ship-locked (> Class 1.8)
@@ -903,19 +903,19 @@ test('Quick-Travel Astrogation summary accurately distinguishes Home Base, comme
   assert.equal(slowShipSummary.bestHyperdriveShip?.id, 'ship_z95_headhunter');
   assert.equal(slowShipSummary.hasHyperdrive, true);
   assert.equal(slowShipSummary.canReachUnknownRegions, false);
-  assert.equal(slowShipSummary.shipDirectCount, 18);
-  assert.equal(slowShipSummary.lockedCount, 2);
+  assert.equal(slowShipSummary.shipDirectCount, 32);
+  assert.equal(slowShipSummary.lockedCount, 3);
   assert.equal(slowShipSummary.entries.find((e) => e.planet.id === 'naboo')?.status, 'ship_direct');
   assert.equal(slowShipSummary.entries.find((e) => e.planet.id === 'naboo')?.fare, 150);
   assert.equal(slowShipSummary.entries.find((e) => e.planet.id === 'csilla')?.status, 'locked_ship');
   assert.equal(travelToPlanet(pilot, 'csilla', gcwCatalog).success, false);
 
-  // 4) Class 0.5 Hyperdrive (YT-1300): bestHyperdriveShip upgrades to YT-1300, ALL 20 non-home worlds including Csilla & Exegol become ship_direct @ 150 cr
+  // 4) Class 0.5 Hyperdrive (YT-1300): bestHyperdriveShip upgrades to YT-1300, ALL 35 non-home worlds including Unknown Regions become ship_direct @ 150 cr
   pilot.ownedStarshipIds = ['ship_z95_headhunter', 'ship_yt1300_freighter'];
   const fastShipSummary = getQuickTravelSummary(pilot, gcwCatalog);
   assert.equal(fastShipSummary.bestHyperdriveShip?.id, 'ship_yt1300_freighter');
   assert.equal(fastShipSummary.canReachUnknownRegions, true);
-  assert.equal(fastShipSummary.shipDirectCount, 20);
+  assert.equal(fastShipSummary.shipDirectCount, 35);
   assert.equal(fastShipSummary.lockedCount, 0);
   assert.equal(fastShipSummary.entries.find((e) => e.planet.id === 'csilla')?.status, 'ship_direct');
   assert.equal(fastShipSummary.entries.find((e) => e.planet.id === 'csilla')?.fare, 150);
@@ -2451,7 +2451,7 @@ test('All 1,152 jobs across 10 eras and all 18 crimes receive role-appropriate m
   }
 });
 
-test('Active Career Operations, harder Duty Merit/Tenure gates, expanded Life catalog (60 assets, 18 pets, 16 stocks, 20 endgame, 28 ribbons), and O(1) WeakMap lookups', async () => {
+test('Active Career Operations, harder Duty Merit/Tenure gates, expanded Life catalog (60 assets, 18 pets, 16 stocks, 20 endgame, 31 ribbons), and O(1) WeakMap lookups', async () => {
   clearEraDataCaches();
   const fetcher = createLocalFileFetcher();
   const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
@@ -2469,7 +2469,7 @@ test('Active Career Operations, harder Duty Merit/Tenure gates, expanded Life ca
   assert.equal(cwCatalog.life.pets?.length, 18);
   assert.equal(cwCatalog.life.galacticMarket?.length, 16);
   assert.equal(cwCatalog.life.endgameProjects?.length, 20);
-  assert.equal(cwCatalog.life.ribbons?.length, 28);
+  assert.equal(cwCatalog.life.ribbons?.length, 31);
 
   // 2. Promotion blocks when Duty Merit or Tenure is insufficient for Tier 3
   let officer = createCharacter(

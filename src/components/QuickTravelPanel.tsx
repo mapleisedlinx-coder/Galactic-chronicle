@@ -43,14 +43,14 @@ interface PlottedPlanetNode {
 
 const SVG_WIDTH = 360;
 const SVG_HEIGHT = 236;
-const CENTER_X = 180;
-const CENTER_Y = 118;
+const CENTER_X = 186;
+const CENTER_Y = 112;
 
 const RING_CONFIGS = [
-  { key: 'core', label: 'CORE', rx: 36, ry: 23, startDeg: -22 },
-  { key: 'mid', label: 'INNER / MID RIM', rx: 74, ry: 47, startDeg: -45 },
-  { key: 'outer', label: 'OUTER RIM', rx: 124, ry: 78, startDeg: -84 },
-  { key: 'unknown', label: 'UNKNOWN', rx: 150, ry: 94, startDeg: -146 },
+  { key: 'core', label: 'CORE', rx: 38, ry: 26, startDeg: -22 },
+  { key: 'mid', label: 'INNER / MID RIM', rx: 78, ry: 52, startDeg: -45 },
+  { key: 'outer', label: 'OUTER RIM', rx: 128, ry: 84, startDeg: -84 },
+  { key: 'unknown', label: 'UNKNOWN', rx: 152, ry: 96, startDeg: -146 },
 ] as const;
 
 function getRegionBucket(region: string): Exclude<RegionFilter, 'all'> {
@@ -61,7 +61,115 @@ function getRegionBucket(region: string): Exclude<RegionFilter, 'all'> {
   return 'outer';
 }
 
+function getRingIndex(bucket: Exclude<RegionFilter, 'all'>): number {
+  if (bucket === 'core') return 0;
+  if (bucket === 'mid') return 1;
+  if (bucket === 'unknown') return 3;
+  return 2;
+}
+
 function computeHolomapNodes(entries: QuickTravelPlanetEntry[]): PlottedPlanetNode[] {
+  const withCoords = entries.filter(
+    (e) => typeof e.planet.mapX === 'number' && typeof e.planet.mapY === 'number'
+  );
+
+  // If catalog planets carry explicit 1000x560 galactic coordinates, scale cleanly onto the compact holomap
+  if (withCoords.length === entries.length && entries.length > 0) {
+    return entries.map((entry) => {
+      const mx = entry.planet.mapX ?? 500;
+      const my = entry.planet.mapY ?? 280;
+      const x = Number((18 + (mx / 1000) * (SVG_WIDTH - 36)).toFixed(1));
+      const y = Number((18 + (my / 560) * (SVG_HEIGHT - 36)).toFixed(1));
+      const dx = x - CENTER_X;
+      const dy = y - CENTER_Y;
+
+      let textAnchor: 'start' | 'middle' | 'end' = 'middle';
+      if (dx > 18) textAnchor = 'start';
+      else if (dx < -18) textAnchor = 'end';
+
+      let rawLabelX =
+        textAnchor === 'start' ? x + 6.5 : textAnchor === 'end' ? x - 6.5 : x;
+      let rawLabelY = dy >= 0 ? y + 10.5 : y - 6.5;
+
+      // Explicit clearances for dense Core & Inner/Mid neighbor clusters
+      switch (entry.planet.id) {
+        case 'coruscant':
+          textAnchor = 'end';
+          rawLabelX = x - 6;
+          rawLabelY = y - 6.5;
+          break;
+        case 'alderaan':
+          textAnchor = 'start';
+          rawLabelX = x + 6;
+          rawLabelY = y - 5.5;
+          break;
+        case 'kuat':
+          textAnchor = 'start';
+          rawLabelX = x + 6;
+          rawLabelY = y + 8.5;
+          break;
+        case 'tython':
+          textAnchor = 'end';
+          rawLabelX = x - 6;
+          rawLabelY = y + 9;
+          break;
+        case 'corellia':
+          textAnchor = 'middle';
+          rawLabelX = x;
+          rawLabelY = y + 11;
+          break;
+        case 'onderon':
+          textAnchor = 'start';
+          rawLabelX = x + 6;
+          rawLabelY = y - 3;
+          break;
+        case 'dathomir':
+          textAnchor = 'middle';
+          rawLabelX = x;
+          rawLabelY = y - 6.5;
+          break;
+        case 'kashyyyk':
+          textAnchor = 'start';
+          rawLabelX = x + 6.5;
+          rawLabelY = y + 2;
+          break;
+        case 'christophsis':
+          textAnchor = 'end';
+          rawLabelX = x - 6.5;
+          rawLabelY = y + 2;
+          break;
+        case 'naboo':
+          textAnchor = 'end';
+          rawLabelX = x - 6.5;
+          rawLabelY = y - 3;
+          break;
+        case 'cantonica':
+        case 'canto_bight':
+          textAnchor = 'start';
+          rawLabelX = x + 6;
+          rawLabelY = y - 4;
+          break;
+        default:
+          break;
+      }
+
+      const labelX = Math.max(24, Math.min(SVG_WIDTH - 24, Number(rawLabelX.toFixed(1))));
+      const labelY = Math.max(12, Math.min(SVG_HEIGHT - 7, Number(rawLabelY.toFixed(1))));
+      if (labelX > SVG_WIDTH - 54 && textAnchor === 'start') textAnchor = 'end';
+      if (labelX < 54 && textAnchor === 'end') textAnchor = 'start';
+
+      return {
+        entry,
+        x,
+        y,
+        labelX,
+        labelY,
+        textAnchor,
+        ringIndex: getRingIndex(getRegionBucket(entry.planet.region)),
+      };
+    });
+  }
+
   const grouped: Record<Exclude<RegionFilter, 'all'>, QuickTravelPlanetEntry[]> = {
     core: [],
     mid: [],
@@ -308,11 +416,11 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
 
         {/* Visual Summary KPI Strip (Home Base vs. Reachable vs. Fleet Hyperdrive) */}
         <div className="grid grid-cols-3 gap-2">
-          <div className="rounded-xl border border-[#E0A43E]/40 bg-[#1B160D] px-2.5 py-2 min-w-0">
+          <div className="rounded-xl border border-[#E0A43E]/40 bg-[#1B160D] px-2 sm:px-2.5 py-2 min-w-0">
             <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#D4A654]">
               Home Base
             </div>
-            <div className="text-xs sm:text-sm font-bold text-white truncate mt-0.5">
+            <div className="text-[11px] sm:text-sm font-bold text-white truncate mt-0.5">
               {summary.homeBasePlanet?.name ?? 'Unknown'}
             </div>
             <div className="font-mono-tabular text-[10px] text-[#C5A467] truncate">
@@ -320,13 +428,13 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#284863] bg-[#0E1B28] px-2.5 py-2 min-w-0">
+          <div className="rounded-xl border border-[#284863] bg-[#0E1B28] px-2 sm:px-2.5 py-2 min-w-0">
             <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#7DC3EE]">
               Reachable
             </div>
             <div
               data-testid="quick-travel-reachable-count"
-              className="font-mono-tabular text-xs sm:text-sm font-bold text-white whitespace-nowrap mt-0.5"
+              className="font-mono-tabular text-[11px] sm:text-sm font-bold text-white truncate mt-0.5"
             >
               {summary.reachableCount}/{summary.entries.length - 1} Worlds
             </div>
@@ -335,13 +443,13 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#253447] bg-[#111924] px-2.5 py-2 min-w-0">
+          <div className="rounded-xl border border-[#253447] bg-[#111924] px-2 sm:px-2.5 py-2 min-w-0">
             <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#94A3B8]">
               Fleet Drive
             </div>
             <div
               data-testid="quick-travel-fleet-status"
-              className="text-xs sm:text-sm font-bold text-white truncate mt-0.5"
+              className="text-[11px] sm:text-sm font-bold text-white truncate mt-0.5"
             >
               {summary.bestHyperdriveShip
                 ? `Class ${summary.bestHyperdriveShip.hyperdrive_rating}`
@@ -629,10 +737,10 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
                   <circle
                     cx={x}
                     cy={y}
-                    r={entry.isHomeBase ? 5.6 : isSelected ? 5 : 4}
+                    r={entry.isHomeBase ? 5.2 : isSelected ? 4.8 : 3.4}
                     fill={colors.dotFill}
                     stroke={colors.dotStroke}
-                    strokeWidth={entry.isHomeBase || isSelected ? '1.4' : '0.9'}
+                    strokeWidth={entry.isHomeBase || isSelected ? '1.4' : '0.85'}
                   />
 
                   {/* Planet Label */}
@@ -649,7 +757,7 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
                             ? '#D98E99'
                             : '#B8C7D9'
                     }
-                    fontSize={entry.isHomeBase || isSelected ? '8.5' : '7.4'}
+                    fontSize={entry.isHomeBase || isSelected ? '8.2' : '6.1'}
                     fontWeight={entry.isHomeBase || isSelected ? '700' : '500'}
                     fontFamily="ui-sans-serif, system-ui, sans-serif"
                   >

@@ -29,12 +29,14 @@ import {
   getPlanetsWithService,
 } from '../engine/engine';
 import { CollapsibleSection } from './CollapsibleSection';
+import { RivalsAndStoriesSection, type RivalsStoriesCommitFn } from './RivalsAndStoriesSection';
 
 interface ActivitiesPanelProps {
   state: CharacterState;
   catalog: GameCatalog;
   onPerformGalacticActivity: (activityId: string) => void;
   onOpenTravel: () => void;
+  onCommitState?: RivalsStoriesCommitFn;
 }
 
 interface CategoryMeta {
@@ -109,6 +111,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
   catalog,
   onPerformGalacticActivity,
   onOpenTravel,
+  onCommitState,
 }) => {
   const [openOverview, setOpenOverview] = useState(true);
   const [openCategories, setOpenCategories] = useState<Record<ActivityCategory, boolean>>({
@@ -287,6 +290,13 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
           )}
         </div>
       </CollapsibleSection>
+
+      {/* Rivals, Bounties & Multi-Year Story Arcs */}
+      <RivalsAndStoriesSection
+        state={state}
+        catalog={catalog}
+        onCommitState={onCommitState}
+      />
 
       {/* 4 Categorized Accordions */}
       {activities.length === 0 ? (

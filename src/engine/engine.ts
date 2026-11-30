@@ -89,10 +89,50 @@ import {
   registerProceduralStateContent,
   stepProceduralGalacticYear,
 } from './proceduralLoreEngine';
+import {
+  HALL_OF_FAME_STORAGE_KEY,
+  LEGACY_HEIRLOOMS,
+  MAX_ACTIVE_RIVALS,
+  MAX_ACTIVE_STORY_ARCS,
+  MAX_TOTAL_CREW,
+  STARSHIP_CREW_CATALOG,
+  STORY_ARCS_CATALOG,
+  advanceStoryArcStage,
+  buildHallOfFameEntry,
+  checkCrewRecruitEligibility,
+  checkStoryArcStartEligibility,
+  clearHallOfFame,
+  dismissShipCrew,
+  getCrewPassiveBonuses,
+  getHeirloomById,
+  getMaxCrewCapacity,
+  getUnlockedHeirlooms,
+  loadHallOfFame,
+  maybeSpawnAnnualRival,
+  recruitShipCrew,
+  resolveAnnualRivalPressure,
+  resolveRivalEncounter,
+  saveHallOfFameEntry,
+  scanForRivalLead,
+  startStoryArc,
+} from './expandedSystems';
 
 export {
+  HALL_OF_FAME_STORAGE_KEY,
+  LEGACY_HEIRLOOMS,
+  MAX_ACTIVE_RIVALS,
+  MAX_ACTIVE_STORY_ARCS,
+  MAX_TOTAL_CREW,
+  STARSHIP_CREW_CATALOG,
+  STORY_ARCS_CATALOG,
+  advanceStoryArcStage,
+  buildHallOfFameEntry,
+  checkCrewRecruitEligibility,
+  checkStoryArcStartEligibility,
   classifyCareerAuthorityTrack,
+  clearHallOfFame,
   createInitialGalacticTimelineState,
+  dismissShipCrew,
   ensureGalacticTimelineState,
   executeGalacticDirective,
   findEventInStateOrCatalog,
@@ -101,16 +141,28 @@ export {
   generateProceduralAlternateEra,
   getAvailableDecreeDoctrines,
   getAvailableDivergenceScenarios,
+  getCrewPassiveBonuses,
   evaluateDivergenceEngine,
   getEffectiveEraData,
   getEffectivePlanetController,
   getGalacticDirectivesForCharacter,
+  getHeirloomById,
   getHighTierTransitionChoices,
   getJobTrackInfo,
+  getMaxCrewCapacity,
   getTierAuthorityProfile,
   getTierImpactPercentage,
+  getUnlockedHeirlooms,
+  loadHallOfFame,
+  maybeSpawnAnnualRival,
+  recruitShipCrew,
   registerProceduralJobsAndEvents,
   registerProceduralStateContent,
+  resolveAnnualRivalPressure,
+  resolveRivalEncounter,
+  saveHallOfFameEntry,
+  scanForRivalLead,
+  startStoryArc,
   stepProceduralGalacticYear,
 };
 
@@ -996,6 +1048,13 @@ export function evaluateStatCheck(
       bonus += getForcePowerPassiveBonusTotal(state, catalog, 'intellect_check');
     }
   }
+  const crewBonus = getCrewPassiveBonuses(state);
+  bonus += crewBonus.allChecks;
+  if (check.stat === 'combat') bonus += crewBonus.combatChecks;
+  else if (check.stat === 'charisma') bonus += crewBonus.charismaChecks;
+  else if (check.stat === 'intellect' || check.stat === 'intelligence') {
+    bonus += crewBonus.intellectChecks;
+  }
   const current = base + bonus;
   return {
     passed: current >= check.threshold,
@@ -1506,6 +1565,7 @@ export function createCharacter(
   }
 
   const origin = options.originId ? getOriginTraitById(options.originId) : null;
+  const heirloom = options.heirloomId ? getHeirloomById(options.heirloomId) : null;
 
   const species =
     era.speciesPool.find((s) => s.id === options.speciesId) ??
@@ -1536,22 +1596,32 @@ export function createCharacter(
 
   const stats = {
     health: clamp(
-      86 + Math.floor(rng() * 12) + (species.statModifiers.health ?? 0) + (origin?.statBonuses.health ?? 0),
+      86 +
+        Math.floor(rng() * 12) +
+        (species.statModifiers.health ?? 0) +
+        (origin?.statBonuses.health ?? 0) +
+        (heirloom?.statBonuses.health ?? 0),
       60,
       100
     ),
     morale: clamp(76 + Math.floor(rng() * 16) + (origin?.statBonuses.morale ?? 0), 50, 100),
     intellect: rollStat(
       isChild ? 14 : 34,
-      (species.statModifiers.intellect ?? 0) + (origin?.statBonuses.intellect ?? 0)
+      (species.statModifiers.intellect ?? 0) +
+        (origin?.statBonuses.intellect ?? 0) +
+        (heirloom?.statBonuses.intellect ?? 0)
     ),
     combat: rollStat(
       isChild ? 10 : 32,
-      (species.statModifiers.combat ?? 0) + (origin?.statBonuses.combat ?? 0)
+      (species.statModifiers.combat ?? 0) +
+        (origin?.statBonuses.combat ?? 0) +
+        (heirloom?.statBonuses.combat ?? 0)
     ),
     charisma: rollStat(
       isChild ? 16 : 34,
-      (species.statModifiers.charisma ?? 0) + (origin?.statBonuses.charisma ?? 0)
+      (species.statModifiers.charisma ?? 0) +
+        (origin?.statBonuses.charisma ?? 0) +
+        (heirloom?.statBonuses.charisma ?? 0)
     ),
   };
 
@@ -1559,19 +1629,23 @@ export function createCharacter(
   for (const fac of catalog.factions) {
     let baseRep = fac.startingRep;
     if (fac.id === startingFaction.id) {
-      baseRep = Math.max(baseRep, 25);
+      baseRep = Math.max(baseRep, 25) + (heirloom?.startingRepBonus ?? 0);
     } else if (startingFaction.rivals.includes(fac.id)) {
       baseRep = Math.min(baseRep, -25);
     }
     factionRep[fac.id] = clamp(baseRep, -100, 100);
   }
 
-  const startCredits = (isChild ? 0 : 1600 + Math.floor(rng() * 800)) + (origin?.startingCreditsBonus ?? 0);
+  const startCredits =
+    (isChild ? 0 : 1600 + Math.floor(rng() * 800)) +
+    (origin?.startingCreditsBonus ?? 0) +
+    (heirloom?.startingCreditsBonus ?? 0);
   const starterAsset = catalog.life.assets.find((a) => a.price === 0);
   const charName = options.name.trim() || 'Kaelen Vey';
   const startYear = clampStartYearForEra(era, options.startingYear);
 
   const originClause = origin ? ` Background: ${origin.name} (${origin.summary}).` : '';
+  const heirloomClause = heirloom ? ` Dynasty Heirloom: ${heirloom.name} (${heirloom.summary}).` : '';
 
   const initialChronicle: ChronicleEntry[] = [
     {
@@ -1581,12 +1655,12 @@ export function createCharacter(
       type: 'milestone',
       title: isChild ? `Born on ${homeworld}` : `Chronicle Opened — ${era.name}`,
       body: isChild
-        ? `${charName}, a newborn ${species.name}, enters the galaxy on ${homeworld} during ${era.name} (${formatGalacticYear(startYear)}) under the banner of ${startingFaction.name}.${originClause}${
+        ? `${charName}, a newborn ${species.name}, enters the galaxy on ${homeworld} during ${era.name} (${formatGalacticYear(startYear)}) under the banner of ${startingFaction.name}.${originClause}${heirloomClause}${
             forceSensitive
               ? ' Even in infancy, a quiet resonance in the Force lingers around your crib.'
               : ''
           }`
-        : `${charName}, a ${species.name} from ${homeworld}, steps into galactic history in ${formatGalacticYear(startYear)} aligned with ${startingFaction.name}.${originClause}${
+        : `${charName}, a ${species.name} from ${homeworld}, steps into galactic history in ${formatGalacticYear(startYear)} aligned with ${startingFaction.name}.${originClause}${heirloomClause}${
             forceSensitive
               ? ' An unmistakable resonance in the Force hums quietly beneath your instincts.'
               : ''
@@ -1650,9 +1724,12 @@ export function createCharacter(
     peakCredits: startCredits,
     forceSensitive,
     forceLevel: forceSensitive
-      ? isChild
-        ? 12 + Math.floor(rng() * 10)
-        : 24 + Math.floor(rng() * 12)
+      ? clamp(
+          (isChild ? 12 + Math.floor(rng() * 10) : 24 + Math.floor(rng() * 12)) +
+            (heirloom?.statBonuses.forceLevel ?? 0),
+          0,
+          100
+        )
       : 0,
     forceAlignment: forceSensitive ? initialAlignment : 0,
     learnedForcePowerIds: [],
@@ -1676,6 +1753,7 @@ export function createCharacter(
     originId: origin?.id,
     originName: origin?.name,
     minigameStats: emptyMinigameStats(),
+    promotionMerit: heirloom?.startingMeritBonus ?? 0,
     unlockedMilestoneIds: [],
     ownedUniqueGear: [],
     relationships: [],
@@ -1697,6 +1775,11 @@ export function createCharacter(
     dynastyName: extractDynastySurname(charName),
     parentSummary: null,
     galacticState: createInitialGalacticTimelineState(era.id, catalog),
+    rivals: [],
+    shipCrew: [],
+    activeStoryArcs: [],
+    completedStoryArcIds: [],
+    heirloomId: heirloom?.id ?? null,
     chronicle: initialChronicle,
   };
 }
@@ -4818,15 +4901,20 @@ export function ageUpYear(
   for (const disp of procStep.dispatchEntries) {
     chronicle.unshift(disp);
   }
+  const crewBonus = getCrewPassiveBonuses(state);
   const pensionEarned = nextPrison ? 0 : getAnnualPensionTotal(state);
   const milestoneStipend =
     (nextPrison ? 0 : getMilestoneAnnualStipendTotal(state)) +
     (nextPrison ? 0 : procStep.decreeStipendTotal);
   const planetLivingCost = currentPlanet ? currentPlanet.cost_of_living : era.costOfLivingBase;
   const baseLivingCost = isNowAdult && !nextPrison ? planetLivingCost : 0;
-  const totalExpenses = baseLivingCost + (nextPrison ? 0 : assetUpkeep);
+  const totalExpenses = baseLivingCost + (nextPrison ? 0 : assetUpkeep + crewBonus.annualUpkeep);
   const netCredits =
-    salaryEarned + pensionEarned + milestoneStipend + (nextPrison ? 0 : assetIncome) - totalExpenses;
+    salaryEarned +
+    pensionEarned +
+    milestoneStipend +
+    (nextPrison ? 0 : assetIncome + crewBonus.annualCargoIncome) -
+    totalExpenses;
   credits = credits + netCredits;
 
   if (credits < 0) {
@@ -4836,16 +4924,20 @@ export function ageUpYear(
     morale = clamp(morale + Math.min(4, Math.floor(assetMorale / 2)) + retirementMorale, 0, 100);
   }
 
-  // Passive Force power + Career Milestone unique gear annual regeneration
+  // Passive Force power + Career Milestone unique gear + Ship Crew annual regeneration & heat mitigation
   if (!nextPrison) {
     const fpHealthRegen =
       (state.forceSensitive ? getForcePowerPassiveBonusTotal(state, catalog, 'health_regen') : 0) +
-      getMilestonePassiveBonusTotal(state, 'health_regen');
+      getMilestonePassiveBonusTotal(state, 'health_regen') +
+      crewBonus.healthRegen;
     const fpMoraleRegen =
       (state.forceSensitive ? getForcePowerPassiveBonusTotal(state, catalog, 'morale_regen') : 0) +
       getMilestonePassiveBonusTotal(state, 'morale_regen');
     if (fpHealthRegen > 0) health = clamp(health + fpHealthRegen, 1, 100);
     if (fpMoraleRegen > 0) morale = clamp(morale + fpMoraleRegen, 0, 100);
+    if (crewBonus.annualHeatMitigation > 0 && galacticHeat > 0) {
+      galacticHeat = Math.max(0, galacticHeat - crewBonus.annualHeatMitigation);
+    }
     if (state.forceSensitive && (state.learnedForcePowerIds ?? []).includes('fp_battle_meditation')) {
       nextRep[nextFactionId] = clamp((nextRep[nextFactionId] ?? 0) + 5, -100, 100);
     }
@@ -5084,6 +5176,46 @@ export function ageUpYear(
     return rel;
   });
 
+  // Persistent Rivals & Bounty Contracts pressure + spontaneous spawn
+  let nextRivals = [...(state.rivals ?? [])];
+  if (alive && !matchedTransition && !nextPrison && nextAge >= ADULT_AGE) {
+    const pressure = resolveAnnualRivalPressure(
+      nextRivals,
+      { ...state, currentYear: nextYear, age: nextAge, credits, prison: nextPrison },
+      rng
+    );
+    nextRivals = pressure.rivals;
+    if (pressure.healthDelta !== 0) health = clamp(health + pressure.healthDelta, 1, 100);
+    if (pressure.moraleDelta !== 0) morale = clamp(morale + pressure.moraleDelta, 0, 100);
+    if (pressure.creditsDelta !== 0) credits = Math.max(0, credits + pressure.creditsDelta);
+    if (pressure.repDelta !== 0) {
+      nextRep[nextFactionId] = clamp((nextRep[nextFactionId] ?? 0) + pressure.repDelta, -100, 100);
+    }
+    for (const rlog of pressure.logEntries) {
+      chronicle.unshift(rlog);
+    }
+    const spawnRes = maybeSpawnAnnualRival(
+      {
+        ...state,
+        currentYear: nextYear,
+        age: nextAge,
+        alive,
+        prison: nextPrison,
+        galactic_heat: galacticHeat,
+        politicalCorruption,
+        rivals: nextRivals,
+      },
+      catalog,
+      rng
+    );
+    if (spawnRes.newRival) {
+      nextRivals = [spawnRes.newRival, ...nextRivals];
+    }
+    if (spawnRes.logEntry) {
+      chronicle.unshift(spawnRes.logEntry);
+    }
+  }
+
   const nextState: CharacterState = {
     ...state,
     eraId: nextEraId,
@@ -5116,6 +5248,7 @@ export function ageUpYear(
     activeEducation: nextActiveEducation,
     completedEducationIds: nextCompletedEducationIds,
     galacticState: procStep.galacticState,
+    rivals: nextRivals,
     chronicle: chronicle.slice(0, 120),
   };
 
@@ -5789,6 +5922,11 @@ export function loadGameState(): CharacterState | null {
       retirement: parsed.retirement ?? null,
       minigameStats: parsed.minigameStats ?? emptyMinigameStats(),
       galacticState: parsed.galacticState,
+      rivals: Array.isArray(parsed.rivals) ? parsed.rivals : [],
+      shipCrew: Array.isArray(parsed.shipCrew) ? parsed.shipCrew : [],
+      activeStoryArcs: Array.isArray(parsed.activeStoryArcs) ? parsed.activeStoryArcs : [],
+      completedStoryArcIds: Array.isArray(parsed.completedStoryArcIds) ? parsed.completedStoryArcIds : [],
+      heirloomId: parsed.heirloomId ?? null,
     };
     registerProceduralStateContent(restored);
     return restored;
@@ -7612,6 +7750,10 @@ export function evaluateLifeRibbons(
     rib_market_shark: marketCount >= 3,
     rib_milestone_hunter: (state.unlockedMilestoneIds?.length ?? 0) >= 2,
     rib_survivor: (state.triggeredTransitions?.length ?? 0) >= 1,
+    rib_story_weaver: (state.completedStoryArcIds?.length ?? 0) >= 1,
+    rib_crew_captain: (state.shipCrew?.length ?? 0) >= 3,
+    rib_rival_bane:
+      (state.rivals ?? []).filter((r) => r.status === 'defeated' || r.status === 'allied').length >= 2,
   };
 
   const newlyUnlocked: Array<{ id: string; name: string; description: string }> = [];
@@ -7635,6 +7777,9 @@ export function getLegacyScore(state: CharacterState, catalog: GameCatalog): num
   score += (state.ownedAssetIds?.length ?? 0) * 40;
   score += (state.generation ?? 1) * 100;
   score += (state.galacticState?.divergenceCount ?? 0) * 250;
+  score += (state.completedStoryArcIds?.length ?? 0) * 180;
+  score +=
+    (state.rivals ?? []).filter((r) => r.status === 'defeated' || r.status === 'allied').length * 60;
   if (tier >= 11) score += 300;
   for (const pid of state.ownedEndgameProjectIds ?? []) {
     const p = (catalog.life.endgameProjects ?? []).find((x) => x.id === pid);
@@ -7781,6 +7926,10 @@ export function getAnnualEconomyBreakdown(
     }
   }
 
+  const crewBonus = getCrewPassiveBonuses(state);
+  assetUpkeep += crewBonus.annualUpkeep;
+  const crewIncome = crewBonus.annualCargoIncome;
+
   const livingCost =
     state.age >= ADULT_AGE && !state.prison
       ? (currentPlanet?.cost_of_living ?? era?.costOfLivingBase ?? 1200)
@@ -7790,7 +7939,7 @@ export function getAnnualEconomyBreakdown(
     salary +
     pension +
     milestoneStipend +
-    (state.prison ? 0 : assetIncome + starshipIncome + endgameIncome) -
+    (state.prison ? 0 : assetIncome + starshipIncome + endgameIncome + crewIncome) -
     livingCost -
     effectiveUpkeep;
 
@@ -7801,6 +7950,7 @@ export function getAnnualEconomyBreakdown(
     assetIncome,
     starshipIncome,
     endgameIncome,
+    crewIncome: state.prison ? 0 : crewIncome,
     livingCost,
     assetUpkeep: effectiveUpkeep,
     net,

@@ -3,6 +3,8 @@
     "id": "coruscant",
     "name": "Coruscant",
     "region": "Core Worlds",
+    "mapX": 522,
+    "mapY": 255,
     "controlling_faction_by_era": {
       "old_republic": "galactic_republic",
       "high_republic": "galactic_republic",
@@ -32,6 +34,8 @@
     "id": "tatooine",
     "name": "Tatooine",
     "region": "Outer Rim",
+    "mapX": 748,
+    "mapY": 434,
     "controlling_faction_by_era": {
       "old_republic": "hutt_cartel",
       "high_republic": "hutt_cartel",
@@ -59,6 +63,8 @@
     "id": "naboo",
     "name": "Naboo",
     "region": "Mid Rim",
+    "mapX": 555,
+    "mapY": 408,
     "controlling_faction_by_era": {
       "old_republic": "galactic_republic",
       "high_republic": "galactic_republic",
@@ -86,6 +92,8 @@
     "id": "nar_shaddaa",
     "name": "Nar Shaddaa",
     "region": "Outer Rim",
+    "mapX": 780,
+    "mapY": 326,
     "controlling_faction_by_era": {
       "old_republic": "hutt_cartel",
       "high_republic": "hutt_cartel",
@@ -113,6 +121,8 @@
     "id": "mandalore",
     "name": "Mandalore",
     "region": "Outer Rim",
+    "mapX": 660,
+    "mapY": 128,
     "controlling_faction_by_era": {
       "old_republic": "mandalorians",
       "high_republic": "mandalorians",
@@ -140,6 +150,8 @@
     "id": "korriban",
     "name": "Korriban",
     "region": "Outer Rim",
+    "mapX": 778,
+    "mapY": 102,
     "controlling_faction_by_era": {
       "old_republic": "sith_empire",
       "high_republic": "independent_civilian",
@@ -166,6 +178,8 @@
     "id": "lothal",
     "name": "Lothal",
     "region": "Outer Rim",
+    "mapX": 725,
+    "mapY": 285,
     "controlling_faction_by_era": {
       "old_republic": "galactic_republic",
       "high_republic": "galactic_republic",
@@ -193,6 +207,8 @@
     "id": "onderon",
     "name": "Onderon",
     "region": "Inner Rim",
+    "mapX": 628,
+    "mapY": 222,
     "controlling_faction_by_era": {
       "old_republic": "galactic_republic",
       "high_republic": "galactic_republic",
@@ -220,6 +236,8 @@
     "id": "christophsis",
     "name": "Christophsis",
     "region": "Outer Rim",
+    "mapX": 676,
+    "mapY": 376,
     "controlling_faction_by_era": {
       "old_republic": "independent_civilian",
       "high_republic": "galactic_republic",
@@ -247,6 +265,8 @@
     "id": "dantooine",
     "name": "Dantooine",
     "region": "Outer Rim",
+    "mapX": 520,
+    "mapY": 92,
     "controlling_faction_by_era": {
       "old_republic": "jedi_order",
       "high_republic": "jedi_order",
@@ -273,6 +293,8 @@
     "id": "corellia",
     "name": "Corellia",
     "region": "Core Worlds",
+    "mapX": 535,
+    "mapY": 320,
     "controlling_faction_by_era": {
       "old_republic": "galactic_republic",
       "high_republic": "galactic_republic",
@@ -300,6 +322,8 @@
     "id": "bespin",
     "name": "Bespin",
     "region": "Outer Rim",
+    "mapX": 375,
+    "mapY": 430,
     "controlling_faction_by_era": {
       "old_republic": "independent_civilian",
       "high_republic": "independent_civilian",
@@ -327,6 +351,8 @@
     "id": "kashyyyk",
     "name": "Kashyyyk",
     "region": "Mid Rim",
+    "mapX": 672,
+    "mapY": 265,
     "controlling_faction_by_era": {
       "old_republic": "galactic_republic",
       "high_republic": "galactic_republic",
@@ -353,6 +379,8 @@
     "id": "mon_cala",
     "name": "Mon Cala",
     "region": "Outer Rim",
+    "mapX": 875,
+    "mapY": 228,
     "controlling_faction_by_era": {
       "old_republic": "galactic_republic",
       "high_republic": "galactic_republic",
@@ -380,6 +408,8 @@
     "id": "csilla",
     "name": "Csilla",
     "region": "Unknown Regions",
+    "mapX": 165,
+    "mapY": 165,
     "controlling_faction_by_era": {
       "old_republic": "sith_empire",
       "high_republic": "independent_civilian",
@@ -407,6 +437,8 @@
     "id": "kamino",
     "name": "Kamino",
     "region": "Wild Space",
+    "mapX": 912,
+    "mapY": 438,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "old_republic": "galactic_republic",
@@ -432,6 +464,8 @@
     "id": "mustafar",
     "name": "Mustafar",
     "region": "Outer Rim",
+    "mapX": 456,
+    "mapY": 468,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "old_republic": "galactic_republic",
@@ -457,6 +491,8 @@
     "id": "dathomir",
     "name": "Dathomir",
     "region": "Outer Rim",
+    "mapX": 610,
+    "mapY": 194,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "old_republic": "galactic_republic",
@@ -482,6 +518,8 @@
     "id": "canto_bight",
     "name": "Cantonica (Canto Bight)",
     "region": "Outer Rim",
+    "mapX": 745,
+    "mapY": 198,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "old_republic": "galactic_republic",
@@ -509,6 +547,8 @@
     "id": "dagobah",
     "name": "Dagobah",
     "region": "Outer Rim",
+    "mapX": 602,
+    "mapY": 488,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "old_republic": "galactic_republic",
@@ -533,6 +573,8 @@
     "id": "exegol",
     "name": "Exegol",
     "region": "Unknown Regions",
+    "mapX": 128,
+    "mapY": 362,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "old_republic": "galactic_republic",
@@ -554,5 +596,430 @@
       "black_market"
     ],
     "description": "Lightning-wracked hidden citadel world deep inside the Unknown Regions, reachable only by elite hyperdrives."
+  },
+  {
+    "id": "alderaan",
+    "name": "Alderaan",
+    "region": "Core Worlds",
+    "mapX": 568,
+    "mapY": 240,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "galactic_republic",
+      "mandalorian_wars": "galactic_republic",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "rebel_alliance",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 1900,
+    "crime_rate": 12,
+    "force_nexus": false,
+    "available_services": [
+      "senate_hall",
+      "medical_bay",
+      "academy"
+    ],
+    "description": "Snow-peaked Core sanctuary of royal houses, universities, peace-loving diplomats, and early Rebel Alliance patrons."
+  },
+  {
+    "id": "kuat",
+    "name": "Kuat",
+    "region": "Core Worlds",
+    "mapX": 575,
+    "mapY": 290,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "galactic_republic",
+      "mandalorian_wars": "galactic_republic",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "first_order",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 1850,
+    "crime_rate": 32,
+    "force_nexus": false,
+    "available_services": [
+      "shipyard",
+      "armory",
+      "trade_exchange",
+      "senate_hall"
+    ],
+    "description": "Orbital ring-shipyard behemoth of Kuat Drive Yards, constructing Star Destroyers, Venators, and dreadnought hulls for galactic superpowers."
+  },
+  {
+    "id": "tython",
+    "name": "Tython",
+    "region": "Core Worlds",
+    "mapX": 475,
+    "mapY": 275,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "jedi_order",
+      "mandalorian_wars": "jedi_order",
+      "old_republic": "jedi_order",
+      "high_republic": "jedi_order",
+      "clone_wars": "jedi_order",
+      "reign_of_empire": "independent_civilian",
+      "age_of_rebellion": "independent_civilian",
+      "new_republic": "jedi_order",
+      "rise_of_first_order": "jedi_order",
+      "new_jedi_order": "jedi_order"
+    },
+    "cost_of_living": 720,
+    "crime_rate": 14,
+    "force_nexus": true,
+    "available_services": [
+      "jedi_temple",
+      "academy",
+      "ancient_tombs"
+    ],
+    "description": "Deep Core cradle of the ancient Je'daii and Jedi Orders, orbited by the twin moons Ashla and Bogan beneath shimmering Force storms."
+  },
+  {
+    "id": "jakku",
+    "name": "Jakku",
+    "region": "Inner Rim",
+    "mapX": 370,
+    "mapY": 305,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "independent_civilian",
+      "new_jedi_order": "independent_civilian"
+    },
+    "cost_of_living": 580,
+    "crime_rate": 68,
+    "force_nexus": false,
+    "available_services": [
+      "scrapyard",
+      "black_market",
+      "cantina"
+    ],
+    "description": "Sun-bleached Western Reaches desert scarred by the Starship Graveyard, where scavengers strip fallen Star Destroyers for portions."
+  },
+  {
+    "id": "ord_mantell",
+    "name": "Ord Mantell",
+    "region": "Mid Rim",
+    "mapX": 482,
+    "mapY": 165,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "galactic_republic",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "clone_wars": "black_sun",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "black_sun",
+      "new_republic": "bounty_hunters_guild",
+      "rise_of_first_order": "independent_civilian",
+      "new_jedi_order": "independent_civilian"
+    },
+    "cost_of_living": 1050,
+    "crime_rate": 79,
+    "force_nexus": false,
+    "available_services": [
+      "cantina",
+      "bounty_board",
+      "scrapyard",
+      "shipyard",
+      "black_market"
+    ],
+    "description": "Junkyard Mid Rim crossroads bristling with mercenary hangars, Cid's parlor deals, and Black Sun smuggling docks."
+  },
+  {
+    "id": "ryloth",
+    "name": "Ryloth",
+    "region": "Outer Rim",
+    "mapX": 710,
+    "mapY": 492,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 820,
+    "crime_rate": 63,
+    "force_nexus": false,
+    "available_services": [
+      "cantina",
+      "black_market",
+      "medical_bay"
+    ],
+    "description": "Twi'lek mesa homeworld scarred by ryll spice cartels and fiercely defended by Cham Syndulla's freedom fighters."
+  },
+  {
+    "id": "geonosis",
+    "name": "Geonosis",
+    "region": "Outer Rim",
+    "mapX": 828,
+    "mapY": 464,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "independent_civilian",
+      "high_republic": "independent_civilian",
+      "clone_wars": "cis_separatists",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "independent_civilian",
+      "rise_of_first_order": "independent_civilian",
+      "new_jedi_order": "independent_civilian"
+    },
+    "cost_of_living": 920,
+    "crime_rate": 58,
+    "force_nexus": false,
+    "available_services": [
+      "shipyard",
+      "armory",
+      "black_market"
+    ],
+    "description": "Red-rock hive spires and subterranean droid foundries where the Clone Wars erupted and the first Death Star plans were drafted."
+  },
+  {
+    "id": "kessel",
+    "name": "Kessel",
+    "region": "Outer Rim",
+    "mapX": 855,
+    "mapY": 302,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "hutt_cartel",
+      "old_republic": "hutt_cartel",
+      "high_republic": "pyke_syndicate",
+      "clone_wars": "pyke_syndicate",
+      "reign_of_empire": "pyke_syndicate",
+      "age_of_rebellion": "pyke_syndicate",
+      "new_republic": "pyke_syndicate",
+      "rise_of_first_order": "independent_civilian",
+      "new_jedi_order": "independent_civilian"
+    },
+    "cost_of_living": 980,
+    "crime_rate": 94,
+    "force_nexus": false,
+    "available_services": [
+      "black_market",
+      "cantina",
+      "shipyard"
+    ],
+    "description": "Guarded by the swirling Akkadese Maw, Kessel's volatile coaxium veins and Pyke spice shafts make every run a legend."
+  },
+  {
+    "id": "hoth",
+    "name": "Hoth",
+    "region": "Outer Rim",
+    "mapX": 335,
+    "mapY": 486,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "galactic_republic",
+      "high_republic": "independent_civilian",
+      "clone_wars": "independent_civilian",
+      "reign_of_empire": "independent_civilian",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "independent_civilian",
+      "new_jedi_order": "independent_civilian"
+    },
+    "cost_of_living": 640,
+    "crime_rate": 16,
+    "force_nexus": false,
+    "available_services": [
+      "medical_bay",
+      "armory",
+      "scrapyard"
+    ],
+    "description": "Sub-zero ice world of wampa caves and tauntaun plains, famed for Echo Base's desperate stand against AT-AT walkers."
+  },
+  {
+    "id": "endor",
+    "name": "Endor (Forest Moon)",
+    "region": "Outer Rim",
+    "mapX": 295,
+    "mapY": 392,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "independent_civilian",
+      "high_republic": "independent_civilian",
+      "clone_wars": "independent_civilian",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 680,
+    "crime_rate": 14,
+    "force_nexus": true,
+    "available_services": [
+      "medical_bay",
+      "armory",
+      "cantina"
+    ],
+    "description": "Ancient redwood sanctuary moon where Ewok tribes and Rebel strike teams shattered the second Death Star's shield generator."
+  },
+  {
+    "id": "scarif",
+    "name": "Scarif",
+    "region": "Outer Rim",
+    "mapX": 865,
+    "mapY": 392,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "clone_wars": "cis_separatists",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "first_order",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 1420,
+    "crime_rate": 26,
+    "force_nexus": false,
+    "available_services": [
+      "shipyard",
+      "armory",
+      "trade_exchange"
+    ],
+    "description": "Turquoise archipelago protected by a planetary shield gate, housing top-secret Imperial Citadel data vaults and orbital docks."
+  },
+  {
+    "id": "taris",
+    "name": "Taris",
+    "region": "Outer Rim",
+    "mapX": 592,
+    "mapY": 148,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "galactic_republic",
+      "mandalorian_wars": "galactic_republic",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "clone_wars": "cis_separatists",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "first_order",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 1220,
+    "crime_rate": 77,
+    "force_nexus": false,
+    "available_services": [
+      "cantina",
+      "black_market",
+      "bounty_board",
+      "medical_bay"
+    ],
+    "description": "Rebuilt ecumenopolis scarred by ancient orbital bombardment, teeming with swoop-gang tracks, cantinas, and lower-city ruins."
+  },
+  {
+    "id": "malachor",
+    "name": "Malachor",
+    "region": "Outer Rim",
+    "mapX": 848,
+    "mapY": 148,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "mandalorians",
+      "old_republic": "sith_empire",
+      "high_republic": "independent_civilian",
+      "clone_wars": "independent_civilian",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "independent_civilian",
+      "new_republic": "independent_civilian",
+      "rise_of_first_order": "first_order",
+      "new_jedi_order": "independent_civilian"
+    },
+    "cost_of_living": 610,
+    "crime_rate": 66,
+    "force_nexus": true,
+    "available_services": [
+      "sith_academy",
+      "ancient_tombs",
+      "black_market"
+    ],
+    "description": "Petrified ash-world cradling a sunken Sith temple superweapon, haunted by Jedi-Mandalorian echoes and Dark Side holocrons."
+  },
+  {
+    "id": "odessen",
+    "name": "Odessen",
+    "region": "Wild Space",
+    "mapX": 285,
+    "mapY": 178,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "eternal_alliance",
+      "mandalorian_wars": "eternal_alliance",
+      "old_republic": "eternal_alliance",
+      "high_republic": "independent_civilian",
+      "clone_wars": "independent_civilian",
+      "reign_of_empire": "rebel_alliance",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "eternal_alliance"
+    },
+    "cost_of_living": 1120,
+    "crime_rate": 18,
+    "force_nexus": true,
+    "available_services": [
+      "academy",
+      "shipyard",
+      "armory",
+      "medical_bay"
+    ],
+    "description": "Balanced Wild Space nexus fortress where Light and Dark converge and the Eternal Alliance marshaled fleets beyond Core politics."
+  },
+  {
+    "id": "ilum",
+    "name": "Ilum",
+    "region": "Unknown Regions",
+    "mapX": 218,
+    "mapY": 255,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "jedi_order",
+      "mandalorian_wars": "jedi_order",
+      "old_republic": "jedi_order",
+      "high_republic": "jedi_order",
+      "clone_wars": "jedi_order",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "first_order",
+      "rise_of_first_order": "first_order",
+      "new_jedi_order": "chiss_ascendancy"
+    },
+    "cost_of_living": 940,
+    "crime_rate": 15,
+    "force_nexus": true,
+    "available_services": [
+      "jedi_temple",
+      "shipyard",
+      "armory"
+    ],
+    "description": "Sacred Unknown Regions ice world of the Kyber Crystal Caves—later hollowed into Imperial mines and First Order Starkiller Base."
   }
 ]

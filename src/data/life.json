@@ -2319,6 +2319,25 @@
       "name": "Era Survivor",
       "icon": "compass",
       "description": "Survive a major Galactic Era Transition."
+    },
+    {
+      "id": "rib_story_weaver",
+      "name": "Chronicler of Legends",
+      "icon": "star",
+      "description": "Complete at least 1 multi-year Galactic Story Arc."
+    },
+    {
+      "id": "rib_crew_captain",
+      "name": "Captain of Renown",
+      "icon": "rocket",
+      "description": "Assemble a starship crew of 3 or more specialists."
+    },
+    {
+      "id": "rib_rival_bane",
+      "name": "Bounty Breaker",
+      "icon": "shield",
+      "description": "Defeat, outmaneuver, or flip 2 or more named Rivals or Bounty Hunters."
     }
   ]
 }
+

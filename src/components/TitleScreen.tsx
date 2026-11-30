@@ -1,6 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Dice5, Minus, Plus, RotateCcw, Shuffle } from 'lucide-react';
-import type { CharacterOriginId, CharacterState, CreateCharacterOptions, GameCatalog } from '../engine/types';
+import { ArrowRight, Crown, Dice5, Minus, Plus, RotateCcw, Shuffle, Trophy } from 'lucide-react';
+import type {
+  CharacterOriginId,
+  CharacterState,
+  CreateCharacterOptions,
+  GameCatalog,
+  HallOfFameEntry,
+} from '../engine/types';
 import {
   ERA_EVENT_COUNTS,
   ERA_JOB_COUNTS,
@@ -12,6 +18,8 @@ import {
   formatGalacticYear,
   getActiveFactionsForEra,
   getOriginTraits,
+  getUnlockedHeirlooms,
+  loadHallOfFame,
 } from '../engine/engine';
 import {
   generateRandomCharacterSetup,
@@ -21,6 +29,7 @@ import {
 import { playDatapadTone } from '../engine/sound';
 import { CharacterAvatar } from './CharacterAvatar';
 import { DatapadEmblem, EraBackdropImage } from './DatapadEmblem';
+import { HallOfFameModal } from './HallOfFameModal';
 import { PWAInstallButton } from './PWAInstall';
 
 const TITLE_BG_SRC = './src/assets/images/title_bg_1795898379941.jpg';
@@ -45,9 +54,22 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const [factionId, setFactionId] = useState<string>(catalog.eras[0]?.defaultFactionId ?? 'galactic_republic');
   const [forceMode, setForceMode] = useState<ForceSensitivityMode>('random');
   const [originId, setOriginId] = useState<CharacterOriginId>('core_aristocrat');
+  const [selectedHeirloomId, setSelectedHeirloomId] = useState<string>('');
+  const [hallOfFameEntries, setHallOfFameEntries] = useState<HallOfFameEntry[]>(() =>
+    loadHallOfFame()
+  );
+  const [hallOfFameOpen, setHallOfFameOpen] = useState(false);
   const [bgFailed, setBgFailed] = useState(false);
 
   const originTraits = useMemo(() => getOriginTraits(), []);
+  const heirloomStatuses = useMemo(
+    () => getUnlockedHeirlooms(hallOfFameEntries),
+    [hallOfFameEntries]
+  );
+  const unlockedHeirlooms = useMemo(
+    () => heirloomStatuses.filter((h) => h.unlocked),
+    [heirloomStatuses]
+  );
 
   const selectedEra = useMemo(
     () => catalog.eras.find((e) => e.id === selectedEraId) ?? catalog.eras[0],
@@ -139,6 +161,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       speciesId,
       factionId,
       originId,
+      heirloomId: selectedHeirloomId || undefined,
       forceSensitive: forceMode === 'random' ? undefined : forceMode === 'yes',
     });
   };
@@ -191,6 +214,21 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-testid="open-hall-of-fame-btn"
+              onClick={() => {
+                playDatapadTone('nav');
+                setHallOfFameEntries(loadHallOfFame());
+                setHallOfFameOpen(true);
+              }}
+              className="min-h-[38px] inline-flex items-center gap-1.5 rounded-lg border border-[#283548] bg-[#111720]/90 px-3 text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] hover:text-white whitespace-nowrap shrink-0"
+            >
+              <Trophy className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
+              <span>
+                Hall of Fame{hallOfFameEntries.length > 0 ? ` (${hallOfFameEntries.length})` : ''}
+              </span>
+            </button>
             <PWAInstallButton compact />
           </div>
         </div>
@@ -210,7 +248,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 Chart a Life Across a Divided Galaxy
               </h1>
               <p className="max-w-lg text-sm sm:text-base leading-relaxed text-[#B2C0D0]">
-                Expanded Edition v2.0 — Choose your era and origin, earn academy degrees, trade on the Galactic Exchange, adopt pets, play 20 interactive minigames, pull 18 underworld heists, and build a multi-generation dynasty.
+                Choose your era and origin across 36 charted worlds, command flagship crews, pursue multi-year story arcs, confront bounty rivals, and build a multi-generation dynasty.
               </p>
             </div>
 
@@ -573,6 +611,41 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               </div>
             </div>
 
+            {/* Dynasty Heirloom Perk Selector */}
+            <div className="space-y-1.5" data-testid="heirloom-selector-block">
+              <div className="flex items-baseline justify-between gap-2">
+                <label htmlFor="citizen-heirloom" className="text-xs font-medium text-[#CBD5E1] inline-flex items-center gap-1.5">
+                  <Crown className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                  <span>Dynasty Heirloom Perk</span>
+                </label>
+                <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                  {unlockedHeirlooms.length}/{heirloomStatuses.length} Unlocked
+                </span>
+              </div>
+              {unlockedHeirlooms.length > 0 ? (
+                <select
+                  id="citizen-heirloom"
+                  value={selectedHeirloomId}
+                  onChange={(e) => {
+                    playDatapadTone('nav');
+                    setSelectedHeirloomId(e.target.value);
+                  }}
+                  className="w-full min-h-[42px] rounded-lg border border-[#283548] bg-[#0B0F14] pl-3 pr-8 text-xs text-white focus:border-[#E0A43E] focus:outline-none truncate"
+                >
+                  <option value="">None (Standard Start)</option>
+                  {unlockedHeirlooms.map(({ heirloom }) => (
+                    <option key={heirloom.id} value={heirloom.id}>
+                      {heirloom.name} — {heirloom.summary}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <div className="rounded-lg border border-[#1E2937] bg-[#0B0F14]/80 px-3 py-2 text-[11px] text-[#8FA0B5]">
+                  Complete a chronicle to unlock permanent Dynasty Heirloom Perks for future lives.
+                </div>
+              )}
+            </div>
+
             {/* Randomize & Primary Start CTAs */}
             <div className="flex items-stretch gap-2.5">
               <button
@@ -603,10 +676,22 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-[#7B8BA0]">
           <span>Auto-saved locally on your device · Works offline</span>
           <span className="font-mono-tabular">
-            Expanded Edition v2.0 · {catalog.eras.length} Eras · {TOTAL_PLAYABLE_JOBS} Careers · {TOTAL_PLAYABLE_EVENTS} Events · 20 Interactive Minigames · {catalog.crimes.length} Crimes · {catalog.life.assets.length} Shop Assets · {(catalog.life.endgameProjects ?? []).length} Endgame Projects · {(catalog.life.ribbons ?? []).length} Ribbons
+            {catalog.eras.length} Eras · 36 Worlds · {TOTAL_PLAYABLE_JOBS} Careers · {TOTAL_PLAYABLE_EVENTS} Events · 20 Minigames · {catalog.crimes.length} Crimes · {catalog.life.assets.length} Shop Assets · {(catalog.life.ribbons ?? []).length} Ribbons
           </span>
         </div>
       </main>
+
+      <HallOfFameModal
+        open={hallOfFameOpen}
+        entries={hallOfFameEntries}
+        onEntriesChange={(next) => {
+          setHallOfFameEntries(next);
+          if (!next.some((e) => e.legacyScore >= 0) && selectedHeirloomId) {
+            setSelectedHeirloomId('');
+          }
+        }}
+        onClose={() => setHallOfFameOpen(false)}
+      />
     </div>
   );
 };

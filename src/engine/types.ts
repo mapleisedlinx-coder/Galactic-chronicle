@@ -177,6 +177,8 @@ export interface PlanetData {
   id: string;
   name: string;
   region: string;
+  mapX?: number;
+  mapY?: number;
   controlling_faction_by_era: Record<string, string>;
   cost_of_living: number;
   crime_rate: number;
@@ -522,6 +524,7 @@ export interface AnnualEconomyBreakdown {
   assetIncome: number;
   starshipIncome: number;
   endgameIncome: number;
+  crewIncome?: number;
   livingCost: number;
   assetUpkeep: number;
   net: number;
@@ -1023,6 +1026,16 @@ export interface CharacterState {
   promotionMerit?: number;
   /** Tier-scaled galactic authority & procedural Canon/Legends alternate timeline state */
   galacticState?: GalacticTimelineState;
+  /** Persistent Rivals & Bounty Hunters tracking the character */
+  rivals?: RivalRecord[];
+  /** Recruited Starship Crew specialists providing passive ship/stat/heat bonuses */
+  shipCrew?: OwnedCrewRecord[];
+  /** Multi-year branching story arcs currently underway */
+  activeStoryArcs?: ActiveStoryArcState[];
+  /** Completed multi-year story arc IDs */
+  completedStoryArcIds?: string[];
+  /** Active Dynasty Heirloom ID selected at character creation */
+  heirloomId?: string | null;
   chronicle: ChronicleEntry[];
 }
 
@@ -1172,6 +1185,144 @@ export interface GalacticDirectiveResult {
   divergedTimeline?: boolean;
 }
 
+export type RivalKind = 'career_rival' | 'bounty_hunter' | 'syndicate_enforcer';
+export type RivalStatus = 'active' | 'defeated' | 'allied' | 'bought_off';
+export type RivalResolutionMethod = 'confront' | 'outmaneuver' | 'bribe' | 'flip';
+
+export interface RivalRecord {
+  id: string;
+  name: string;
+  title: string;
+  species: string;
+  factionId: string;
+  kind: RivalKind;
+  threatLevel: number;
+  bountyAmount: number;
+  status: RivalStatus;
+  spawnYear: number;
+  lastEncounterYear: number;
+  reason: string;
+}
+
+export type CrewBonusType =
+  | 'all_checks'
+  | 'combat_check'
+  | 'intellect_check'
+  | 'diplomacy_check'
+  | 'health_regen'
+  | 'cargo_income'
+  | 'heat_reduction';
+
+export interface CrewSpecialistDef {
+  id: string;
+  name: string;
+  role: string;
+  species: string;
+  hireCost: number;
+  annualUpkeep: number;
+  bonusType: CrewBonusType;
+  bonusValue: number;
+  secondaryCargoIncome?: number;
+  secondaryHeatReduction?: number;
+  requiresForceSensitive?: boolean;
+  minRankTier?: number;
+  summary: string;
+  description: string;
+}
+
+export interface OwnedCrewRecord {
+  id: string;
+  name: string;
+  role: string;
+  species: string;
+  hiredYear: number;
+  annualUpkeep: number;
+  bonusType: CrewBonusType;
+  bonusValue: number;
+  secondaryCargoIncome?: number;
+  secondaryHeatReduction?: number;
+  summary: string;
+}
+
+export interface CrewPassiveSummary {
+  allChecks: number;
+  combatChecks: number;
+  intellectChecks: number;
+  charismaChecks: number;
+  healthRegen: number;
+  annualCargoIncome: number;
+  annualHeatMitigation: number;
+  annualUpkeep: number;
+}
+
+export interface StoryArcStageDef {
+  stageNumber: number;
+  title: string;
+  prompt: string;
+  statCheck: StatCheck;
+  cautiousCost: number;
+  skillRewardCredits: number;
+  skillOutcomeText: string;
+  cautiousOutcomeText: string;
+}
+
+export interface StoryArcDef {
+  id: string;
+  title: string;
+  subtitle: string;
+  category: 'force' | 'underworld' | 'political' | 'military' | 'exploration';
+  minAge: number;
+  requiresForceSensitive?: boolean;
+  requiresStarship?: boolean;
+  startCost: number;
+  finaleCredits: number;
+  finaleMerit: number;
+  finaleStatBonuses: StatModifiers;
+  finaleSummary: string;
+  stages: StoryArcStageDef[];
+}
+
+export interface ActiveStoryArcState {
+  arcId: string;
+  currentStageIndex: number;
+  startedYear: number;
+  lastProgressedYear: number;
+  progressNote: string;
+}
+
+export interface HallOfFameEntry {
+  id: string;
+  name: string;
+  speciesName: string;
+  eraId: string;
+  eraName: string;
+  dynastyName: string;
+  highestJobTitle: string;
+  highestRankTier: number;
+  factionName: string;
+  ageReached: number;
+  finalYear: number;
+  peakCredits: number;
+  legacyScore: number;
+  ribbonsCount: number;
+  completedArcsCount: number;
+  divergenceCount: number;
+  outcome: 'fallen' | 'retired' | 'ascended';
+  recordedAt: string;
+}
+
+export interface LegacyHeirloomDef {
+  id: string;
+  name: string;
+  tagline: string;
+  summary: string;
+  unlockRequirementLabel: string;
+  startingCreditsBonus: number;
+  startingRepBonus: number;
+  startingMeritBonus: number;
+  statBonuses: StatModifiers;
+}
+
 export interface CreateCharacterOptions {
   name: string;
   eraId: string;
@@ -1182,6 +1333,7 @@ export interface CreateCharacterOptions {
   startingAge?: number;
   startingYear?: number;
   originId?: CharacterOriginId;
+  heirloomId?: string;
 }
 
 export interface EligibilityResult {
@@ -1196,4 +1348,5 @@ export interface MinigameOutcomePayload {
   won: boolean;
   score: number;
 }
+
 

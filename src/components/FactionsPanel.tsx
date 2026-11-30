@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, ChevronDown, ChevronUp, Compass, GitBranch, Globe2, History, Shield } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronUp, Compass, GitBranch, History, Shield } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import {
   canDefectToFaction,
@@ -7,20 +7,20 @@ import {
   formatGalacticYear,
   getActiveFactionsForEra,
   getEffectiveEraData,
-  getEffectivePlanets,
   getFactionById,
   getLoreForEra,
   getLoreForFaction,
   getReputationStanding,
-  getTierAuthorityProfile,
 } from '../engine/engine';
 import { CollapsibleSection } from './CollapsibleSection';
 import { EraBackdropImage } from './DatapadEmblem';
+import { GalaxyMapPanel } from './GalaxyMapPanel';
 
 interface FactionsPanelProps {
   state: CharacterState;
   catalog: GameCatalog;
   onDefect: (targetFactionId: string) => void;
+  onTravelPlanet?: (planetId: string) => void;
 }
 
 const FORCE_POLICY_LABEL: Record<string, string> = {
@@ -31,7 +31,7 @@ const FORCE_POLICY_LABEL: Record<string, string> = {
   dark_preferred: 'Dark Side Advantageous',
 };
 
-export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, catalog, onDefect }) => {
+export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, catalog, onDefect, onTravelPlanet }) => {
   const [openEraOverview, setOpenEraOverview] = useState(true);
   const [openFactions, setOpenFactions] = useState(true);
   const [openTimeline, setOpenTimeline] = useState(true);
@@ -39,11 +39,9 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
 
   const era = getEffectiveEraData(state, catalog);
   const galacticState = ensureGalacticTimelineState(state, catalog);
-  const tierAuthority = getTierAuthorityProfile(state, catalog);
   const activeFactions = getActiveFactionsForEra(catalog, state.eraId);
   const currentFaction = activeFactions.find((f) => f.id === state.factionId);
   const eraLore = era ? getLoreForEra(state.eraId, catalog) : [];
-  const effectivePlanets = getEffectivePlanets(state, catalog);
 
   const allExpanded = openEraOverview && openFactions && openTimeline;
   const setAll = (next: boolean) => {
@@ -127,39 +125,12 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
 
               <p className="text-sm text-[#B2C0D0] leading-relaxed">{era.summary}</p>
 
-              {/* Planetary Sovereignty Matrix */}
-              {effectivePlanets.length > 0 && (
-                <div className="rounded-xl border border-[#1E2937] bg-[#0D131B] p-3.5 space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 font-mono-tabular text-xs font-semibold text-[#E0A43E]">
-                      <Globe2 className="w-3.5 h-3.5 shrink-0" />
-                      Galactic Planetary Control ({Object.keys(galacticState.planetControlOverrides).length} Annexed / Flipped)
-                    </span>
-                    <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                      Your Impact: {tierAuthority.impactPct}% ({tierAuthority.scopeLabel})
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {effectivePlanets.map((pl) => {
-                      const ctrlFac = getFactionById(catalog, pl.controlling_faction);
-                      const isFlipped = Boolean(galacticState.planetControlOverrides[pl.id]);
-                      return (
-                        <span
-                          key={pl.id}
-                          className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 font-mono-tabular text-[11px] ${
-                            isFlipped
-                              ? 'border-[#38BDF8]/60 bg-[#102538] text-[#E0F2FE]'
-                              : 'border-[#1E2937] bg-[#121A24] text-[#9FB0C3]'
-                          }`}
-                        >
-                          <strong className="text-white">{pl.name}:</strong>{' '}
-                          <span>{ctrlFac?.shortName ?? pl.controlling_faction}</span>
-                        </span>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+              {/* Interactive Galactic Territory Map (36 Worlds) */}
+              <GalaxyMapPanel
+                state={state}
+                catalog={catalog}
+                onTravelPlanet={onTravelPlanet}
+              />
 
               {eraLore[0] && (
                 <div className="rounded-xl border border-[#1E2937] bg-[#0D131B] p-3.5 space-y-1.5">

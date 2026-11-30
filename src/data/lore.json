@@ -438,5 +438,74 @@
     "summary": "The gilded Wild Space civilization of Zakuul and the Eternal Alliance of Odessen, commanding balance in the Force and an automated dreadnought armada.",
     "body": "Hidden deep in Wild Space for centuries, Zakuul rejected the rigid duality of Jedi and Sith in favor of the Knights of Zakuul and prophetic Scions. Backed by the automated GEMINI-linked Eternal Fleet and Star Fortresses, the Eternal Throne and later the Eternal Alliance of Odessen reshaped galactic balance across entire epochs.",
     "keyFigures": ["Valkorion", "Senya Tirall", "Arcann", "Lana Beniko", "Theron Shan"]
+  },
+  {
+    "id": "lore_world_alderaan_kuat",
+    "title": "Alderaan & Kuat Drive Yards: Twin Pillars of the Core",
+    "category": "worlds",
+    "subtitle": "Royal Diplomacy & Orbital Dreadnought Slipways",
+    "planetIds": ["alderaan", "kuat"],
+    "factionIds": ["galactic_republic", "rebel_alliance", "galactic_empire", "new_republic"],
+    "summary": "Alderaan championed peaceful Core statesmanship while Kuat's planetary orbital ring forged every superpower's Star Destroyers.",
+    "body": "Two neighbors along the Corellian Run embodied opposite halves of Core power. Alderaan's mountain palaces sheltered artists, medical foundations, and Senator Bail Organa's early Rebel network, while Kuat's vast planetary ring dockyard constructed Venators, Imperial Star Destroyers, and Eclipse-grade dreadnoughts.",
+    "keyFigures": ["Bail Organa", "Leia Organa", "Kuat of Kuat"]
+  },
+  {
+    "id": "lore_world_tython",
+    "title": "Tython: Deep Core Cradle of the Je'daii",
+    "category": "worlds",
+    "subtitle": "Ashla, Bogan & The Force Wars",
+    "planetIds": ["tython"],
+    "factionIds": ["jedi_order"],
+    "requiresForceSensitive": true,
+    "summary": "Millennia before Coruscant's Jedi Temple, nine Tho Yor pyramid ships summoned Force mystics to Tython to master balance.",
+    "body": "Surrounded by treacherous Deep Core hyperlanes, Tython forces every visitor to confront the dual moons of Ashla and Bogan. Ancient Je'daii rangers forged Force-imbued katana beside the Seeing Stone before ideological schisms over the Dark Side gave birth to the Jedi Order.",
+    "keyFigures": ["Rajivari", "Satele Shan", "Ahsoka Tano"]
+  },
+  {
+    "id": "lore_world_kessel_maw",
+    "title": "Kessel, The Akkadese Maw & Coaxium Routes",
+    "category": "worlds",
+    "subtitle": "12 Parsecs Through Gravity Wells & Spice Shafts",
+    "planetIds": ["kessel"],
+    "factionIds": ["pyke_syndicate", "hutt_cartel", "crimson_dawn"],
+    "summary": "Unrefined coaxium hyperfuel and glitterstim spice make Kessel both a syndicate goldmine and a death trap.",
+    "body": "Enveloped by collapsing black-hole singularities known as the Akkadese Maw, Kessel's asteroid mines supply the Pyke Syndicate and Five Syndicates with hyper-volatile coaxium. Only elite astrogation crews dare cut corners inside twelve parsecs.",
+    "keyFigures": ["Han Solo", "Chewbacca", "Quay Tolsite", "Qi'ra"]
+  },
+  {
+    "id": "lore_world_odessen",
+    "title": "Odessen: Wild Space Sanctuary of the Alliance",
+    "category": "worlds",
+    "subtitle": "Where Jedi, Sith, Mandalorians & Republic Veterans United",
+    "planetIds": ["odessen"],
+    "factionIds": ["eternal_alliance", "rebel_alliance", "mandalorians"],
+    "summary": "Hidden in Wild Space, Odessen's balanced Force nexus sustained an unprecedented coalition beyond Republic and Imperial borders.",
+    "body": "Protected by turbulent uncharted nebulae, Odessen served as the secret command base for the Eternal Alliance during the Zakuulan wars and later sheltered frontier resistance movements. Its hills radiate quiet equilibrium between Light and Dark.",
+    "keyFigures": ["Lana Beniko", "Theron Shan", "Satele Shan", "Shae Vizla"]
+  },
+  {
+    "id": "lore_world_ilum_malachor",
+    "title": "Ilum & Malachor: Kyber Caves vs. Petrified Ash",
+    "category": "worlds",
+    "subtitle": "Sacred Lightsaber Pilgrimages & Sunken Sith Weapons",
+    "planetIds": ["ilum", "malachor"],
+    "factionIds": ["jedi_order", "sith_empire", "first_order"],
+    "requiresForceSensitive": true,
+    "summary": "Ilum's frozen caverns awakened Jedi Younglings to their kyber crystals, while Malachor's obsidian spire entombed ancient Sith devastation.",
+    "body": "For twenty thousand years, Jedi Initiates braved Ilum's Gathering ritual aboard the Crucible—until Imperial strip-mining scarred the crust and First Order engineers transformed the planet into Starkiller Base. Across the galaxy on Malachor, petrified warriors still stand guard around a Sith battle station sealed in shadow.",
+    "keyFigures": ["Professor Huyang", "Darth Traya", "Ahsoka Tano", "Darth Maul"]
+  },
+  {
+    "id": "lore_world_frontier_battlegrounds",
+    "title": "Hoth, Endor, Scarif & Jakku: Turning Points of War",
+    "category": "worlds",
+    "subtitle": "From Echo Base Ice Trenches to the Starship Graveyard",
+    "planetIds": ["hoth", "endor", "scarif", "jakku"],
+    "factionIds": ["rebel_alliance", "galactic_empire", "new_republic"],
+    "summary": "Remote Outer Rim and Western Reaches worlds repeatedly decided the fate of galactic superpowers.",
+    "body": "Whether stealing Death Star schematics through Scarif's planetary shield gate, holding Echo Base's ice trenches on Hoth, rallying Ewok gliders above Endor, or breaking the Imperial Starfleet over Jakku's dunes, fringe worlds often carry greater strategic weight than Core capitals.",
+    "keyFigures": ["Jyn Erso", "Cassian Andor", "General Rieekan", "Wicket W. Warrick"]
   }
 ]
+
