@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronRight, HeartPulse } from 'lucide-react';
-import type { CharacterState, GameCatalog } from '../engine/types';
+import type { CharacterState, GameCatalog, TrainableStatKey } from '../engine/types';
 import {
   ADULT_AGE,
   formatGalacticYear,
   getAnnualEconomyBreakdown,
   getCurrentPlanet,
+  getEffectiveStatProfile,
   getFactionById,
   getForceAlignmentLabel,
   getJobById,
+  getStatGrowthEfficiency,
   MEDBAY_PATCH_COST,
 } from '../engine/engine';
 import { CharacterAvatar } from './CharacterAvatar';
@@ -26,24 +28,55 @@ interface StatRowProps {
   value: number;
   barColor: string;
   statusNote?: string;
+  cap?: number;
+  growthRate?: number;
+  dataTestId?: string;
 }
 
-const StatBarRow: React.FC<StatRowProps> = ({ label, value, barColor, statusNote }) => (
-  <div className="space-y-1">
-    <div className="flex items-baseline justify-between gap-2 text-xs">
-      <span className="text-[#9FB0C3] font-medium">{label}</span>
-      <span className="font-mono-tabular text-[#E6EDF5] font-medium">
-        {value}/100{statusNote ? ` · ${statusNote}` : ''}
-      </span>
+const StatBarRow: React.FC<StatRowProps> = ({
+  label,
+  value,
+  barColor,
+  statusNote,
+  cap = 100,
+  growthRate,
+  dataTestId,
+}) => {
+  const atCap = cap < 100 ? value >= cap : value >= 100;
+  const rateText = atCap
+    ? 'Cap'
+    : growthRate !== undefined
+      ? `${growthRate.toFixed(2)}x`
+      : undefined;
+  const trailingNote = statusNote ?? rateText;
+
+  return (
+    <div className="space-y-1" data-testid={dataTestId}>
+      <div className="flex items-baseline justify-between gap-2 text-xs">
+        <span className="text-[#9FB0C3] font-medium">{label}</span>
+        <span className="font-mono-tabular text-[#E6EDF5] font-medium whitespace-nowrap">
+          {value}/{cap}
+          {trailingNote ? (
+            <span className="text-[#8FA0B5] font-normal"> · {trailingNote}</span>
+          ) : null}
+        </span>
+      </div>
+      <div className="relative h-1.5 w-full rounded-full bg-[#1C2634] overflow-hidden">
+        {cap < 100 && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-y-0 right-0 bg-[#0B0F14]/85 border-l border-[#475569]"
+            style={{ left: `${Math.max(0, Math.min(100, cap))}%` }}
+          />
+        )}
+        <div
+          className="relative h-full rounded-full transition-[width] duration-200"
+          style={{ width: `${Math.max(0, Math.min(100, value))}%`, backgroundColor: barColor }}
+        />
+      </div>
     </div>
-    <div className="h-1.5 w-full rounded-full bg-[#1C2634] overflow-hidden">
-      <div
-        className="h-full rounded-full transition-[width] duration-200"
-        style={{ width: `${Math.max(0, Math.min(100, value))}%`, backgroundColor: barColor }}
-      />
-    </div>
-  </div>
-);
+  );
+};
 
 export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
   state,
@@ -53,6 +86,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
   showDesktopAgeButton = true,
 }) => {
   const [budgetOpen, setBudgetOpen] = useState(false);
+  const [aptitudeOpen, setAptitudeOpen] = useState(false);
   const faction = getFactionById(catalog, state.factionId);
   const job = getJobById(catalog, state.currentJobId);
   const currentPlanet = getCurrentPlanet(state, catalog);
@@ -64,6 +98,27 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
     economy.assetIncome +
     economy.starshipIncome +
     economy.endgameIncome;
+
+  const statProfile = getEffectiveStatProfile(state);
+  const intellectEff = getStatGrowthEfficiency(state, 'intellect');
+  const combatEff = getStatGrowthEfficiency(state, 'combat');
+  const charismaEff = getStatGrowthEfficiency(state, 'charisma');
+  const forceEff = getStatGrowthEfficiency(state, 'forceLevel');
+
+  const trainableRows: Array<{
+    key: TrainableStatKey;
+    short: string;
+    label: string;
+    value: number;
+    eff: ReturnType<typeof getStatGrowthEfficiency>;
+  }> = [
+    { key: 'intellect', short: 'INT', label: 'Intellect', value: state.stats.intellect, eff: intellectEff },
+    { key: 'combat', short: 'CMB', label: 'Combat', value: state.stats.combat, eff: combatEff },
+    { key: 'charisma', short: 'CHR', label: 'Charisma', value: state.stats.charisma, eff: charismaEff },
+    ...(state.forceSensitive
+      ? [{ key: 'forceLevel' as const, short: 'FRC', label: 'Force', value: state.forceLevel, eff: forceEff }]
+      : []),
+  ];
 
   const healthStatus =
     state.stats.health <= 25 ? 'Critical' : state.stats.health <= 50 ? 'Wounded' : undefined;
@@ -202,6 +257,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
           value={state.stats.health}
           barColor={state.stats.health <= 30 ? '#D65A5A' : '#4EBA87'}
           statusNote={healthStatus}
+          dataTestId="stat-row-health"
         />
         {showEmergencyMedbay && (
           <button
@@ -215,20 +271,47 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
             <span>Emergency Med-Bay (+24 HP · {MEDBAY_PATCH_COST} cr)</span>
           </button>
         )}
-        <StatBarRow label="Morale" value={state.stats.morale} barColor="#E0A43E" />
-        <StatBarRow label="Intellect" value={state.stats.intellect} barColor="#4EA8DE" />
-        <StatBarRow label="Combat" value={state.stats.combat} barColor="#D97736" />
-        <StatBarRow label="Charisma" value={state.stats.charisma} barColor="#A78BFA" />
+        <StatBarRow label="Morale" value={state.stats.morale} barColor="#E0A43E" dataTestId="stat-row-morale" />
+        <StatBarRow
+          label="Intellect"
+          value={state.stats.intellect}
+          barColor="#4EA8DE"
+          cap={intellectEff.cap}
+          growthRate={intellectEff.multiplier}
+          dataTestId="stat-row-intellect"
+        />
+        <StatBarRow
+          label="Combat"
+          value={state.stats.combat}
+          barColor="#D97736"
+          cap={combatEff.cap}
+          growthRate={combatEff.multiplier}
+          dataTestId="stat-row-combat"
+        />
+        <StatBarRow
+          label="Charisma"
+          value={state.stats.charisma}
+          barColor="#A78BFA"
+          cap={charismaEff.cap}
+          growthRate={charismaEff.multiplier}
+          dataTestId="stat-row-charisma"
+        />
       </div>
 
       {/* Force Attunement Section (if Force Sensitive) */}
       {state.forceSensitive && (
-        <div className="space-y-2.5 border-t border-[#1E2937] pt-3.5">
-          <div className="flex items-baseline justify-between gap-2 text-xs">
-            <span className="font-medium text-[#CBD5E1]">Force Attunement</span>
-            <span className="font-mono-tabular text-[#4EA8DE] font-medium">
-              {state.forceLevel}/100 · {getForceAlignmentLabel(state.forceAlignment)}
-            </span>
+        <div className="space-y-2.5 border-t border-[#1E2937] pt-3.5" data-testid="stat-row-force">
+          <div className="space-y-0.5 text-xs">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-medium text-[#CBD5E1]">Force Attunement</span>
+              <span className="font-mono-tabular text-[#4EA8DE] font-medium whitespace-nowrap">
+                {state.forceLevel}/{forceEff.cap} · {forceEff.atCap ? 'Cap' : `${forceEff.multiplier.toFixed(2)}x`}
+              </span>
+            </div>
+            <div className="flex items-baseline justify-between gap-2 text-[11px] font-mono-tabular text-[#7B8BA0]">
+              <span>Alignment</span>
+              <span className="text-[#7DD3FC]">{getForceAlignmentLabel(state.forceAlignment)}</span>
+            </div>
           </div>
           <div className="relative h-2 w-full rounded-full bg-[#1C2634] overflow-hidden">
             <div
@@ -255,6 +338,69 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
           </div>
         </div>
       )}
+
+      {/* Collapsible Innate Aptitude & Caps Breakdown */}
+      <div className="border-t border-[#1E2937] pt-3 space-y-2">
+        <button
+          type="button"
+          onClick={() => setAptitudeOpen((v) => !v)}
+          aria-expanded={aptitudeOpen}
+          data-testid="toggle-aptitude-profile"
+          className="w-full flex items-center justify-between gap-2 text-left text-xs hover:text-white group"
+        >
+          <span className="font-medium text-[#CBD5E1] group-hover:text-white">
+            Innate Aptitude
+          </span>
+          <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-[#E0A43E] shrink-0">
+            <span>{statProfile.archetypeName}</span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 text-[#7B8BA0] transition-transform ${aptitudeOpen ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            />
+          </span>
+        </button>
+
+        {aptitudeOpen && (
+          <div
+            data-testid="aptitude-profile-panel"
+            className="rounded-xl border border-[#1E2937] bg-[#0B0F14] p-2.5 space-y-2 text-[11px]"
+          >
+            <div className="space-y-0.5">
+              <p className="text-[#CBD5E1] leading-snug">{statProfile.archetypeSummary}</p>
+              <p className="text-[#7DD3FC]">Upbringing: {statProfile.upbringingTrait}</p>
+            </div>
+
+            <div className="border-t border-[#1E2937] pt-2 space-y-1 font-mono-tabular">
+              {trainableRows.map((row) => {
+                const rateChanged = Math.abs(row.eff.multiplier - row.eff.baseMultiplier) >= 0.02;
+                return (
+                  <div key={row.key} className="flex items-center justify-between gap-2 text-[#9FB0C3]">
+                    <span>{row.label}</span>
+                    <span className="text-[#E6EDF5] whitespace-nowrap">
+                      {row.eff.atCap
+                        ? `${row.eff.baseMultiplier.toFixed(2)}x · At Cap`
+                        : rateChanged
+                          ? `${row.eff.baseMultiplier.toFixed(2)}x→${row.eff.multiplier.toFixed(2)}x`
+                          : `${row.eff.baseMultiplier.toFixed(2)}x`}
+                      {' · '}Cap {row.eff.cap}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {statProfile.factors.length > 0 && (
+              <div className="border-t border-[#1E2937] pt-2 space-y-0.5 text-[#8FA0B5]">
+                {statProfile.factors.map((factor, idx) => (
+                  <p key={idx} className="leading-snug">
+                    {factor}
+                  </p>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
       {/* Action Pips & Desktop Primary Age-Up CTA */}
       <div className="border-t border-[#1E2937] pt-3 space-y-2.5">

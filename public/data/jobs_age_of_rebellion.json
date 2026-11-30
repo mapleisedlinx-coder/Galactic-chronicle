@@ -184,8 +184,8 @@
       "age_of_rebellion"
     ],
     "faction": "galactic_empire",
-    "rankTier": 14,
-    "rankLabel": "Tier XIV · Imperial Governance",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Imperial Governance",
     "salary": 62000,
     "risk_level": 54,
     "promotion_path": "gcw_imp_pol_ruling_councilor",
@@ -520,9 +520,9 @@
       "age_of_rebellion"
     ],
     "faction": "mandalorians",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Clan Chieftain",
-    "salary": 17600,
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Clan Chieftain",
+    "salary": 68000,
     "risk_level": 76,
     "promotion_path": null,
     "requirements": {
@@ -624,9 +624,9 @@
       "age_of_rebellion"
     ],
     "faction": "hutt_cartel",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Palace Lord",
-    "salary": 24500,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Palace Lord",
+    "salary": 56000,
     "risk_level": 66,
     "promotion_path": null,
     "requirements": {
@@ -728,9 +728,9 @@
       "age_of_rebellion"
     ],
     "faction": "crimson_dawn",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Vermillion Inner Circle",
-    "salary": 28500,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Vermillion Inner Circle",
+    "salary": 56000,
     "risk_level": 78,
     "promotion_path": null,
     "requirements": {
@@ -831,9 +831,9 @@
       "age_of_rebellion"
     ],
     "faction": "pyke_syndicate",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Syndicate Director",
-    "salary": 22500,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Syndicate Director",
+    "salary": 56000,
     "risk_level": 66,
     "promotion_path": null,
     "requirements": {
@@ -933,9 +933,9 @@
       "age_of_rebellion"
     ],
     "faction": "bounty_hunters_guild",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Infamous Contractor",
-    "salary": 26000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Infamous Contractor",
+    "salary": 56000,
     "risk_level": 90,
     "promotion_path": null,
     "requirements": {
@@ -1035,9 +1035,9 @@
       "age_of_rebellion"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Merchant Spacer",
-    "salary": 12400,
+    "rankTier": 5,
+    "rankLabel": "Tier V · Merchant Spacer",
+    "salary": 14800,
     "risk_level": 34,
     "promotion_path": "gcw_civ_trade_baron",
     "requirements": {
@@ -1670,9 +1670,9 @@
       "age_of_rebellion"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Merchant Magnate",
-    "salary": 14800,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Merchant Magnate",
+    "salary": 56000,
     "risk_level": 30,
     "promotion_path": null,
     "promotion_paths": [],
@@ -3661,7 +3661,7 @@
     "faction": "independent_civilian",
     "rankTier": 1,
     "rankLabel": "Tier I · Frontier Homestead",
-    "salary": 1850,
+    "salary": 2400,
     "risk_level": 14,
     "promotion_path": "gcw_ind_droid_repair_tech",
     "requirements": {
@@ -3767,9 +3767,9 @@
       "age_of_rebellion"
     ],
     "faction": "independent_civilian",
-    "rankTier": 1,
-    "rankLabel": "Tier I · Engineering & Droidcraft",
-    "salary": 2600,
+    "rankTier": 2,
+    "rankLabel": "Tier II · Engineering & Droidcraft",
+    "salary": 4500,
     "risk_level": 10,
     "promotion_path": "gcw_ind_droid_architect",
     "requirements": {
@@ -3817,9 +3817,9 @@
       "age_of_rebellion"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Engineering & Droidcraft",
-    "salary": 6800,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Engineering & Droidcraft",
+    "salary": 10800,
     "risk_level": 12,
     "promotion_path": "gcw_ind_drydock_chief",
     "requirements": {
@@ -3869,9 +3869,9 @@
       "age_of_rebellion"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Engineering & Droidcraft",
-    "salary": 14500,
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Engineering & Droidcraft",
+    "salary": 19800,
     "risk_level": 18,
     "promotion_path": "gcw_ind_shipyard_director",
     "requirements": {
@@ -3922,9 +3922,9 @@
       "age_of_rebellion"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Engineering & Droidcraft",
-    "salary": 28500,
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Engineering & Droidcraft",
+    "salary": 34000,
     "risk_level": 16,
     "promotion_path": "gcw_ind_shipyard_magnate",
     "requirements": {
@@ -3975,9 +3975,9 @@
       "age_of_rebellion"
     ],
     "faction": "independent_civilian",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Industrial Titan",
-    "salary": 52000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Industrial Titan",
+    "salary": 56000,
     "risk_level": 18,
     "promotion_path": null,
     "requirements": {
@@ -4075,9 +4075,9 @@
       "age_of_rebellion"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Galactic Medicine",
-    "salary": 8600,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Galactic Medicine",
+    "salary": 10800,
     "risk_level": 14,
     "promotion_path": "gcw_ind_medical_director",
     "requirements": {
@@ -4133,9 +4133,9 @@
       "age_of_rebellion"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Frontier Science",
-    "salary": 14800,
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Frontier Science",
+    "salary": 26000,
     "risk_level": 28,
     "promotion_path": "gcw_ind_medical_laureate",
     "requirements": {
@@ -4240,9 +4240,9 @@
       "age_of_rebellion"
     ],
     "faction": "independent_civilian",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Scientific Luminary",
-    "salary": 46000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Scientific Luminary",
+    "salary": 56000,
     "risk_level": 8,
     "promotion_path": null,
     "requirements": {
@@ -4507,8 +4507,8 @@
       "age_of_rebellion"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Hospitality & Entertainment",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Hospitality & Entertainment",
     "salary": 17500,
     "risk_level": 24,
     "promotion_path": "gcw_ind_media_mogul",
@@ -4614,9 +4614,9 @@
       "age_of_rebellion"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Cultural Powerbroker",
-    "salary": 42000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Cultural Powerbroker",
+    "salary": 56000,
     "risk_level": 16,
     "promotion_path": null,
     "requirements": {
@@ -4716,9 +4716,9 @@
       "age_of_rebellion"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Galactic Commerce",
-    "salary": 9200,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Galactic Commerce",
+    "salary": 10800,
     "risk_level": 16,
     "promotion_path": "gcw_ind_banking_auditor",
     "requirements": {
@@ -4769,9 +4769,9 @@
       "age_of_rebellion"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Galactic Commerce",
-    "salary": 18500,
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Galactic Commerce",
+    "salary": 19800,
     "risk_level": 16,
     "promotion_path": "gcw_ind_trade_consortium_dir",
     "requirements": {
@@ -4822,8 +4822,8 @@
       "age_of_rebellion"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Galactic Commerce",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Galactic Commerce",
     "salary": 34000,
     "risk_level": 18,
     "promotion_path": "gcw_ind_commerce_tycoon",
@@ -4875,8 +4875,8 @@
       "age_of_rebellion"
     ],
     "faction": "independent_civilian",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Mercantile Sovereign",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Mercantile Sovereign",
     "salary": 58000,
     "risk_level": 20,
     "promotion_path": null,
@@ -5030,8 +5030,8 @@
       "age_of_rebellion"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Independent Politics",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Independent Politics",
     "salary": 14800,
     "risk_level": 16,
     "promotion_path": "gcw_ind_pol_prime_minister",
@@ -5083,8 +5083,8 @@
       "age_of_rebellion"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Independent Politics",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Independent Politics",
     "salary": 27500,
     "risk_level": 22,
     "promotion_path": "gcw_ind_pol_summit_envoy",
@@ -5137,8 +5137,8 @@
       "age_of_rebellion"
     ],
     "faction": "independent_civilian",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Independent Politics",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Independent Politics",
     "salary": 39000,
     "risk_level": 24,
     "promotion_path": "gcw_ind_pol_coalition_chair",
@@ -5190,8 +5190,8 @@
       "age_of_rebellion"
     ],
     "faction": "independent_civilian",
-    "rankTier": 6,
-    "rankLabel": "Tier VI · Galactic Statesperson",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Galactic Statesperson",
     "salary": 56000,
     "risk_level": 26,
     "promotion_path": null,
@@ -5614,8 +5614,8 @@
       "age_of_rebellion"
     ],
     "faction": "galactic_empire",
-    "rankTier": 8,
-    "rankLabel": "Tier VIII · Imperial Ruling Council",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Imperial Ruling Council",
     "salary": 76000,
     "risk_level": 30,
     "promotion_path": "gcw_imp_pol_grand_vizier",
@@ -5667,8 +5667,8 @@
       "age_of_rebellion"
     ],
     "faction": "galactic_empire",
-    "rankTier": 9,
-    "rankLabel": "Tier IX · Imperial High Executive",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Imperial High Executive",
     "salary": 108000,
     "risk_level": 34,
     "promotion_path": null,
@@ -5822,8 +5822,8 @@
       "age_of_rebellion"
     ],
     "faction": "rebel_alliance",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Alliance Diplomacy",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Alliance Diplomacy",
     "salary": 11200,
     "risk_level": 30,
     "promotion_path": "gcw_reb_pol_sector_delegate",
@@ -5875,8 +5875,8 @@
       "age_of_rebellion"
     ],
     "faction": "rebel_alliance",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Alliance Civil Government",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Alliance Civil Government",
     "salary": 18500,
     "risk_level": 28,
     "promotion_path": "gcw_reb_pol_minister_finance",
@@ -5928,8 +5928,8 @@
       "age_of_rebellion"
     ],
     "faction": "rebel_alliance",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Alliance Cabinet",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Alliance Cabinet",
     "salary": 28500,
     "risk_level": 26,
     "promotion_path": "gcw_reb_pol_minister_state",
@@ -5981,8 +5981,8 @@
       "age_of_rebellion"
     ],
     "faction": "rebel_alliance",
-    "rankTier": 6,
-    "rankLabel": "Tier VI · Alliance Cabinet",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Alliance Cabinet",
     "salary": 39500,
     "risk_level": 28,
     "promotion_path": "gcw_reb_pol_council_chair",
@@ -6034,9 +6034,9 @@
       "age_of_rebellion"
     ],
     "faction": "rebel_alliance",
-    "rankTier": 7,
-    "rankLabel": "Tier VII · Alliance High Command",
-    "salary": 52000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Alliance High Command",
+    "salary": 56000,
     "risk_level": 30,
     "promotion_path": "gcw_reb_pol_chief_of_state",
     "requirements": {
@@ -6088,8 +6088,8 @@
       "age_of_rebellion"
     ],
     "faction": "rebel_alliance",
-    "rankTier": 8,
-    "rankLabel": "Tier VIII · Head of the Alliance",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Head of the Alliance",
     "salary": 74000,
     "risk_level": 34,
     "promotion_path": null,

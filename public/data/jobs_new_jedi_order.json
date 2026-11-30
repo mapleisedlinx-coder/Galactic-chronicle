@@ -8,7 +8,7 @@
     "faction": "jedi_order",
     "rankTier": 1,
     "rankLabel": "Tier I · Sanctum Apprentice",
-    "salary": 1800,
+    "salary": 2400,
     "risk_level": 25,
     "promotion_path": "njo_jedi_knight",
     "promotion_paths": [
@@ -64,9 +64,9 @@
       "new_jedi_order"
     ],
     "faction": "jedi_order",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Galactic Peacekeeper",
-    "salary": 4800,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Galactic Peacekeeper",
+    "salary": 10800,
     "risk_level": 44,
     "promotion_path": "njo_jedi_master",
     "promotion_paths": [
@@ -124,9 +124,9 @@
       "new_jedi_order"
     ],
     "faction": "jedi_order",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Sanctum Mentor",
-    "salary": 9200,
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Sanctum Mentor",
+    "salary": 26000,
     "risk_level": 25,
     "promotion_path": "njo_jedi_grand_master",
     "promotion_paths": [
@@ -185,9 +185,9 @@
       "new_jedi_order"
     ],
     "faction": "jedi_order",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Beacon of the Light",
-    "salary": 14600,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Beacon of the Light",
+    "salary": 56000,
     "risk_level": 25,
     "promotion_path": "new_jedi_order_jedi_mythic_grand_battle_master",
     "promotion_paths": [
@@ -297,9 +297,9 @@
       "new_jedi_order"
     ],
     "faction": "new_republic",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Free Worlds Council",
-    "salary": 6800,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Free Worlds Council",
+    "salary": 10800,
     "risk_level": 25,
     "promotion_path": "njo_nr_coalition_senator",
     "promotion_paths": [
@@ -353,9 +353,9 @@
       "new_jedi_order"
     ],
     "faction": "new_republic",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Restored Senate",
-    "salary": 11800,
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Restored Senate",
+    "salary": 34000,
     "risk_level": 25,
     "promotion_path": "njo_nr_coalition_chancellor",
     "promotion_paths": [
@@ -409,9 +409,9 @@
       "new_jedi_order"
     ],
     "faction": "new_republic",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Galactic Head of State",
-    "salary": 17500,
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Galactic Head of State",
+    "salary": 82000,
     "risk_level": 25,
     "promotion_path": null,
     "promotion_paths": [],
@@ -513,9 +513,9 @@
       "new_jedi_order"
     ],
     "faction": "resistance",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Strike Squadron",
-    "salary": 7400,
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Strike Squadron",
+    "salary": 19800,
     "risk_level": 54,
     "promotion_path": "njo_res_marshal_general",
     "promotion_paths": [
@@ -570,9 +570,9 @@
       "new_jedi_order"
     ],
     "faction": "resistance",
-    "rankTier": 3,
-    "rankLabel": "Tier III · High Command",
-    "salary": 13600,
+    "rankTier": 11,
+    "rankLabel": "Tier XI · High Command",
+    "salary": 68000,
     "risk_level": 25,
     "promotion_path": null,
     "promotion_paths": [],
@@ -673,9 +673,9 @@
       "new_jedi_order"
     ],
     "faction": "mandalorians",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Clan Leadership",
-    "salary": 7800,
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Clan Leadership",
+    "salary": 19800,
     "risk_level": 25,
     "promotion_path": "njo_mando_mandalor_sovereign",
     "promotion_paths": [
@@ -729,9 +729,9 @@
       "new_jedi_order"
     ],
     "faction": "mandalorians",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Sovereign",
-    "salary": 14200,
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Sovereign",
+    "salary": 82000,
     "risk_level": 25,
     "promotion_path": null,
     "promotion_paths": [],
@@ -832,9 +832,9 @@
       "new_jedi_order"
     ],
     "faction": "hutt_cartel",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Black-Market Broker",
-    "salary": 7600,
+    "rankTier": 5,
+    "rankLabel": "Tier V · Black-Market Broker",
+    "salary": 14800,
     "risk_level": 25,
     "promotion_path": "njo_hutt_kajidic_magnate",
     "promotion_paths": [
@@ -888,9 +888,9 @@
       "new_jedi_order"
     ],
     "faction": "hutt_cartel",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Cartel Overlord",
-    "salary": 14800,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Cartel Overlord",
+    "salary": 56000,
     "risk_level": 25,
     "promotion_path": null,
     "promotion_paths": [],
@@ -991,9 +991,9 @@
       "new_jedi_order"
     ],
     "faction": "bounty_hunters_guild",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Elite Contractor",
-    "salary": 7900,
+    "rankTier": 5,
+    "rankLabel": "Tier V · Elite Contractor",
+    "salary": 14800,
     "risk_level": 58,
     "promotion_path": "njo_bhg_guild_high_magistrate",
     "promotion_paths": [
@@ -1047,9 +1047,9 @@
       "new_jedi_order"
     ],
     "faction": "bounty_hunters_guild",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Guild Council",
-    "salary": 14000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Guild Council",
+    "salary": 56000,
     "risk_level": 25,
     "promotion_path": null,
     "promotion_paths": [],
@@ -1149,9 +1149,9 @@
       "new_jedi_order"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Cultural Scholar",
-    "salary": 5900,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Cultural Scholar",
+    "salary": 10800,
     "risk_level": 25,
     "promotion_path": "njo_civ_hyperdrive_director",
     "promotion_paths": [
@@ -1205,9 +1205,9 @@
       "new_jedi_order"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Trade Magnate",
-    "salary": 11400,
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Trade Magnate",
+    "salary": 26000,
     "risk_level": 25,
     "promotion_path": "njo_civ_sovereign_mayor",
     "promotion_paths": [
@@ -1261,9 +1261,9 @@
       "new_jedi_order"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Planetary Leader",
-    "salary": 15800,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Planetary Leader",
+    "salary": 56000,
     "risk_level": 25,
     "promotion_path": null,
     "promotion_paths": [],

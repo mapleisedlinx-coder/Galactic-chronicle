@@ -490,7 +490,12 @@ export type MinigameType =
   | 'tactical_skirmish'
   | 'laser_vault_heist'
   | 'trade_arbitrage'
-  | 'kyber_resonance';
+  | 'kyber_resonance'
+  | 'tractor_escape'
+  | 'astromech_circuit'
+  | 'bounty_tracking'
+  | 'shield_frequency_defense'
+  | 'holocron_alchemy';
 
 export type CharacterOriginId =
   | 'core_aristocrat'
@@ -525,6 +530,7 @@ export interface AnnualEconomyBreakdown {
   starshipIncome: number;
   endgameIncome: number;
   crewIncome?: number;
+  strongholdIncome?: number;
   livingCost: number;
   assetUpkeep: number;
   net: number;
@@ -1036,6 +1042,24 @@ export interface CharacterState {
   completedStoryArcIds?: string[];
   /** Active Dynasty Heirloom ID selected at character creation */
   heirloomId?: string | null;
+  /** Individualized stat potential ceilings and growth multipliers rolled at character start */
+  statProfile?: StatGrowthProfile;
+  /** Fractional progress carried over between scaled stat gains */
+  statProgress?: Partial<Record<TrainableStatKey, number>>;
+  /** Master & Apprentice lineage state (cap breakthroughs & Padawan/Apprentice mentoring) */
+  mentorship?: MentorshipState;
+  /** Planetary Trade & Contraband smuggling cargo manifest */
+  tradeManifest?: TradeManifestState;
+  /** Personal Stronghold headquarters & modular wing upgrades */
+  stronghold?: StrongholdState | null;
+  /** Equipped loadout gear, cybernetics (with Force cap tradeoff), and Kyber crystals */
+  loadout?: CharacterLoadoutState;
+  /** Installed per-starship hardware refits */
+  shipUpgradesByShipId?: Record<string, StarshipUpgradeId[]>;
+  /** Dynamic multi-year planetary sieges & shifting map control fronts */
+  activeSieges?: SectorSiegeRecord[];
+  /** Parent Hall of Fame entry ID when continuing as an heir (used to build the Dynasty Family Tree) */
+  parentEntryId?: string | null;
   chronicle: ChronicleEntry[];
 }
 
@@ -1297,6 +1321,11 @@ export interface HallOfFameEntry {
   eraId: string;
   eraName: string;
   dynastyName: string;
+  parentEntryId?: string | null;
+  parentName?: string | null;
+  generation?: number;
+  archetypeName?: string;
+  heirloomUsedId?: string | null;
   highestJobTitle: string;
   highestRankTier: number;
   factionName: string;
@@ -1348,5 +1377,193 @@ export interface MinigameOutcomePayload {
   won: boolean;
   score: number;
 }
+
+export type TrainableStatKey = 'intellect' | 'combat' | 'charisma' | 'forceLevel';
+
+export interface StatGrowthProfile {
+  archetypeId: string;
+  archetypeName: string;
+  archetypeSummary: string;
+  upbringingTrait: string;
+  growthMultipliers: Record<TrainableStatKey, number>;
+  caps: Record<TrainableStatKey, number>;
+  factors: string[];
+}
+
+// ============================================================================
+// SANDBOX EXPANSION SYSTEMS (Mentorship, Planetary Trade, Stronghold,
+// Cybernetic Loadouts, Sector Sieges, Starship Refits)
+// ============================================================================
+
+export interface MasterCandidateDef {
+  id: string;
+  name: string;
+  title: string;
+  species: string;
+  specialty: TrainableStatKey;
+  requiresForceSensitive?: boolean;
+  minAge: number;
+  tuitionCost: number;
+  capBreakthrough: number;
+  loreNote: string;
+}
+
+export interface ActiveMasterRecord {
+  id: string;
+  name: string;
+  title: string;
+  species: string;
+  specialty: TrainableStatKey;
+  bond: number;
+  trainedYears: number;
+  capBonusGranted: number;
+  breakthroughUnlocked: boolean;
+}
+
+export interface ApprenticeRecord {
+  id: string;
+  name: string;
+  species: string;
+  specialty: TrainableStatKey;
+  age: number;
+  skill: number;
+  loyalty: number;
+  alignmentTone: 'light' | 'pragmatic' | 'shadow';
+  status: 'training' | 'graduated_ally' | 'fallen_rival';
+  yearsTrained: number;
+}
+
+export interface MentorshipState {
+  activeMaster: ActiveMasterRecord | null;
+  completedMasterIds: string[];
+  apprentice: ApprenticeRecord | null;
+  capBreakthroughs: Partial<Record<TrainableStatKey, number>>;
+}
+
+export type TradeCommodityId =
+  | 'coaxium'
+  | 'bacta_vials'
+  | 'beskar_ore'
+  | 'tibanna_gas'
+  | 'spice_ryll'
+  | 'kyber_shards';
+
+export interface TradeCommodityDef {
+  id: TradeCommodityId;
+  name: string;
+  basePrice: number;
+  unitMass: number;
+  contraband: boolean;
+  description: string;
+}
+
+export interface PlanetCommodityQuote {
+  commodityId: TradeCommodityId;
+  price: number;
+  trend: 'surplus' | 'steady' | 'shortage' | 'blockade_boom';
+  deltaPct: number;
+}
+
+export interface TradeManifestState {
+  cargo: Partial<Record<TradeCommodityId, number>>;
+  avgCost: Partial<Record<TradeCommodityId, number>>;
+  totalProfitEarned: number;
+  smugglingRunsCompleted: number;
+}
+
+export type StrongholdId =
+  | 'coruscant_spire'
+  | 'mandalorian_enclave'
+  | 'outer_rim_bastion'
+  | 'hidden_temple';
+
+export type StrongholdWingId =
+  | 'bacta_suite'
+  | 'holocron_archive'
+  | 'shadow_relay'
+  | 'orbital_hangar';
+
+export interface StrongholdTemplateDef {
+  id: StrongholdId;
+  name: string;
+  planetId: string;
+  cost: number;
+  annualUpkeep: number;
+  annualIncome: number;
+  tagline: string;
+  description: string;
+}
+
+export interface StrongholdWingDef {
+  id: StrongholdWingId;
+  name: string;
+  maxLevel: number;
+  baseCost: number;
+  annualIncomePerLevel: number;
+  annualUpkeepPerLevel: number;
+  effectSummary: string;
+}
+
+export interface StrongholdState {
+  strongholdId: StrongholdId;
+  name: string;
+  planetId: string;
+  foundedYear: number;
+  wingLevels: Partial<Record<StrongholdWingId, number>>;
+}
+
+export type LoadoutSlotType =
+  | 'weapon_relic'
+  | 'armor_chassis'
+  | 'cyber_implant'
+  | 'kyber_crystal';
+
+export interface LoadoutItemDef {
+  id: string;
+  name: string;
+  slot: LoadoutSlotType;
+  price: number;
+  minAge: number;
+  requiresForceSensitive?: boolean;
+  isCybernetic?: boolean;
+  checkBonuses: Partial<Record<'all' | 'combat' | 'intellect' | 'charisma' | 'forceLevel', number>>;
+  capModifiers: Partial<Record<TrainableStatKey, number>>;
+  summary: string;
+  description: string;
+}
+
+export interface CharacterLoadoutState {
+  ownedItemIds: string[];
+  equippedBySlot: Partial<Record<LoadoutSlotType, string | null>>;
+}
+
+export type StarshipUpgradeId =
+  | 'hyperdrive_coils'
+  | 'deflector_plating'
+  | 'smuggling_baffles'
+  | 'quad_turrets';
+
+export interface StarshipUpgradeDef {
+  id: StarshipUpgradeId;
+  name: string;
+  price: number;
+  summary: string;
+  description: string;
+}
+
+export interface SectorSiegeRecord {
+  id: string;
+  planetId: string;
+  planetName: string;
+  attackerFactionId: string;
+  defenderFactionId: string;
+  /** 0 (defender routs attackers) to 100 (attacker conquers & flips world) */
+  warfrontProgress: number;
+  intensity: number;
+  blockadeActive: boolean;
+  startedYear: number;
+  yearsActive: number;
+}
+
 
 

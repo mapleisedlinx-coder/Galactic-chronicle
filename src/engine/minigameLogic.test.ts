@@ -3,17 +3,25 @@ import test from 'node:test';
 import {
   applyDealerPazaakTurn,
   computeWaveCoherence,
+  createAstromechCircuitPuzzle,
+  createBountyTrackingState,
+  createHolocronAlchemyState,
   createHoloDecryptRings,
   createPazaakMatch,
+  createShieldDefenseState,
   createSkirmishWave,
+  createTractorEscapeState,
   createTradeArbitrageState,
   drawSabaccCard,
   evaluateBeskarStrike,
+  evaluateCircuitPower,
   evaluateSabaccHand,
+  executeBountyCapture,
   executeTradeOrder,
   flipPazaakSideCard,
   getBeskarBandForFold,
   getTradeNetWorth,
+  isAlchemySolved,
   isHoloDecryptSolved,
   isPointInVisionCone,
   isPointNearSegment,
@@ -21,12 +29,22 @@ import {
   playDealerSabaccHand,
   playPazaakSideCard,
   quenchBeskarHeat,
+  resolveShieldWave,
   resolveSkirmishShot,
   resolveThermalDetonator,
   rollSabaccShiftDice,
+  rotateCircuitTile,
   rotateHoloDecryptRing,
+  scanBountySectorCell,
+  scoreAstromechCircuit,
+  scoreBountyTracking,
   scoreHoloDecrypt,
+  scoreHolocronAlchemy,
+  scoreShieldDefense,
+  scoreTractorEscape,
   scoreTradeArbitrage,
+  stepHolocronAlchemy,
+  stepTractorEscapeState,
   stepTradeMarket,
   sumCards,
   swapWorstSabaccCard,
@@ -208,3 +226,125 @@ test('Kyber Harmonic Resonance: wave coherence calculation rewards matched frequ
   assert.ok(computeWaveCoherence(4, 30, 4.5, 32) >= 85);
   assert.ok(computeWaveCoherence(4, 30, 1, 54) < 30);
 });
+
+test('Tractor Beam Escape: boosting separates distance, vents cool heat, and emitter overload lowers pull drag', () => {
+  let st = createTractorEscapeState();
+  assert.equal(st.emittersRemaining, 3);
+  st = stepTractorEscapeState(st, 'boost', () => 0.5);
+  assert.ok(st.distance > 46);
+  assert.ok(st.heat > 18);
+
+  const preOverload = { ...st, overboostCharge: 60 };
+  const afterOverload = stepTractorEscapeState(preOverload, 'overload_emitter', () => 0.5);
+  assert.equal(afterOverload.emittersRemaining, 2);
+
+  const wonState = stepTractorEscapeState(
+    { ...afterOverload, distance: 95, heat: 20, emittersRemaining: 0 },
+    'boost',
+    () => 0.8
+  );
+  assert.equal(wonState.won, true);
+  assert.ok(scoreTractorEscape(wonState) >= 80);
+});
+
+test('Astromech Conduit Circuit: puzzle starts scrambled, rotates tiles, and routes power cleanly when aligned', () => {
+  const scrambled = createAstromechCircuitPuzzle(() => 0.5);
+  assert.equal(evaluateCircuitPower(scrambled).poweredOutput, false);
+
+  const solvedGrid = [
+    [
+      { shape: 'straight' as const, rot: 0 as const },
+      { shape: 'corner' as const, rot: 1 as const },
+      { shape: 'tee' as const, rot: 1 as const },
+      { shape: 'corner' as const, rot: 2 as const },
+    ],
+    [
+      { shape: 'corner' as const, rot: 0 as const },
+      { shape: 'corner' as const, rot: 3 as const },
+      { shape: 'tee' as const, rot: 0 as const, booster: true },
+      { shape: 'straight' as const, rot: 1 as const },
+    ],
+    [
+      { shape: 'straight' as const, rot: 1 as const },
+      { shape: 'corner' as const, rot: 1 as const },
+      { shape: 'corner' as const, rot: 3 as const, booster: true },
+      { shape: 'corner' as const, rot: 1 as const },
+    ],
+    [
+      { shape: 'corner' as const, rot: 3 as const },
+      { shape: 'straight' as const, rot: 0 as const },
+      { shape: 'tee' as const, rot: 0 as const },
+      { shape: 'corner' as const, rot: 3 as const },
+    ],
+  ];
+  const power = evaluateCircuitPower(solvedGrid);
+  assert.equal(power.poweredOutput, true);
+  assert.equal(power.boostersPowered, 2);
+  assert.ok(scoreAstromechCircuit(10, 2, true) >= 94);
+
+  const rotated = rotateCircuitTile(solvedGrid, 0, 0);
+  assert.equal(rotated[0][0].rot, 1);
+  assert.equal(evaluateCircuitPower(rotated).poweredOutput, false);
+});
+
+test('Bounty Tracking: sensor probes return distance & bearing hints, and capture resolves win/miss', () => {
+  const bState = { ...createBountyTrackingState(() => 0.4), targetX: 3, targetY: 2 };
+  const scanned = scanBountySectorCell(bState, 1, 2);
+  assert.equal(scanned.probesRemaining, 4);
+  assert.equal(scanned.scans[0].bearingHint, 'E');
+  assert.equal(scanned.scans[0].signalLabel, 'WARM');
+
+  const missed = executeBountyCapture(scanned, 0, 0);
+  assert.equal(missed.finished, false);
+  assert.equal(missed.attemptsRemaining, 1);
+
+  const captured = executeBountyCapture(missed, 3, 2);
+  assert.equal(captured.finished, true);
+  assert.equal(captured.won, true);
+  assert.ok(scoreBountyTracking(captured.probesRemaining, captured.attemptsRemaining, true) >= 90);
+});
+
+test('Shield Frequency Defense: matched quadrant and harmonic deflects salvos with zero hull trauma', () => {
+  const st = {
+    ...createShieldDefenseState(() => 0.1),
+    incoming: { quadrant: 'PORT' as const, harmonic: 'BETA' as const, damage: 22, ordnanceName: 'Ion Salvo' },
+    activeQuadrant: 'PORT' as const,
+    activeHarmonic: 'BETA' as const,
+  };
+  const next = resolveShieldWave(st, false, () => 0.5);
+  assert.equal(next.hull, 100);
+  assert.equal(next.blockedCount, 1);
+  assert.equal(next.wave, 2);
+
+  const finalWon = resolveShieldWave(
+    { ...next, wave: 7, activeQuadrant: next.incoming.quadrant, activeHarmonic: next.incoming.harmonic },
+    false,
+    () => 0.5
+  );
+  assert.equal(finalWon.finished, true);
+  assert.equal(finalWon.won, true);
+  assert.ok(scoreShieldDefense(finalWon) >= 82);
+});
+
+test('Holocron Kyber Alchemy: cross pulses invert 5 cells and solve scrambled lattice cleanly', () => {
+  const init = createHolocronAlchemyState(() => 0.2);
+  assert.equal(isAlchemySolved(init.grid), false);
+
+  const oneAway = {
+    grid: [
+      [true, false, true],
+      [false, false, false],
+      [true, false, true],
+    ],
+    moves: 2,
+    stability: 90,
+    lastNote: '',
+    finished: false,
+    won: false,
+  };
+  const solved = stepHolocronAlchemy(oneAway, 1, 1, 'cross');
+  assert.equal(solved.won, true);
+  assert.equal(solved.finished, true);
+  assert.ok(scoreHolocronAlchemy(solved) >= 90);
+});
+

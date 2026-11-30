@@ -14,6 +14,7 @@ import type {
   StatCheck,
   StoryArcDef,
 } from './types';
+import { applyScaledStatMods } from './statGrowth';
 
 export type RngFn = () => number;
 
@@ -787,27 +788,25 @@ export function resolveRivalEncounter(
       ? state.relationships
       : [...state.relationships, newCompanion];
 
+    const flipScaled = applyScaledStatMods(state, { charisma: 4, morale: 10 });
     const entry: ChronicleEntry = {
       id: makeEntryId('rival_flip', state.currentYear, state.age, state.chronicle.length + 1),
       year: state.currentYear,
       age: state.age,
       type: 'faction',
       title: `Turned Rival Into Ally: ${target.name}`,
-      body: `Through sharp diplomacy you persuaded ${target.name} to abandon the vendetta and join your inner circle (+4 Charisma, +7 Merit).`,
+      body: `Through sharp diplomacy you persuaded ${target.name} to abandon the vendetta and join your inner circle (+${flipScaled.applied.charisma} Charisma, +7 Merit).`,
     };
     return {
       success: true,
       won: true,
-      message: `Flipped ${target.name} into a loyal ally! (+4 Charisma, +7 Merit)`,
+      message: `Flipped ${target.name} into a loyal ally! (+${flipScaled.applied.charisma} Charisma, +7 Merit)`,
       state: {
         ...state,
         actionsRemaining: Math.max(0, state.actionsRemaining - 1),
         promotionMerit: clamp((state.promotionMerit ?? 0) + 7, 0, 100),
-        stats: {
-          ...state.stats,
-          charisma: clamp(state.stats.charisma + 4, 0, 100),
-          morale: clamp(state.stats.morale + 10, 0, 100),
-        },
+        stats: flipScaled.stats,
+        statProgress: flipScaled.statProgress,
         relationships: nextRels,
         rivals: updated,
         chronicle: [entry, ...state.chronicle].slice(0, 120),
@@ -820,6 +819,11 @@ export function resolveRivalEncounter(
     r.id === rivalId ? { ...r, status: 'defeated' as const, lastEncounterYear: state.currentYear } : r
   );
   const nextCredits = state.credits + reward;
+  const winScaled = applyScaledStatMods(state, {
+    combat: method === 'confront' ? 4 : 0,
+    intellect: method === 'outmaneuver' ? 4 : 0,
+    morale: 8,
+  });
   const entry: ChronicleEntry = {
     id: makeEntryId('rival_win', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
@@ -828,8 +832,8 @@ export function resolveRivalEncounter(
     title: `Neutralized Rival: ${target.name}`,
     body:
       method === 'confront'
-        ? `Defeated ${target.name} in decisive action and claimed ${reward.toLocaleString()} cr in seized bounty gear (+4 Combat, +6 Merit).`
-        : `Outmaneuvered ${target.name}'s network, clearing your trail and seizing ${reward.toLocaleString()} cr (+4 Intellect, -10 Heat, +5 Merit).`,
+        ? `Defeated ${target.name} in decisive action and claimed ${reward.toLocaleString()} cr in seized bounty gear (+${winScaled.applied.combat} Combat, +6 Merit).`
+        : `Outmaneuvered ${target.name}'s network, clearing your trail and seizing ${reward.toLocaleString()} cr (+${winScaled.applied.intellect} Intellect, -10 Heat, +5 Merit).`,
   };
 
   return {
@@ -846,12 +850,8 @@ export function resolveRivalEncounter(
           ? Math.max(0, (state.galactic_heat ?? 0) - 10)
           : state.galactic_heat ?? 0,
       promotionMerit: clamp((state.promotionMerit ?? 0) + (method === 'confront' ? 6 : 5), 0, 100),
-      stats: {
-        ...state.stats,
-        combat: clamp(state.stats.combat + (method === 'confront' ? 4 : 0), 0, 100),
-        intellect: clamp(state.stats.intellect + (method === 'outmaneuver' ? 4 : 0), 0, 100),
-        morale: clamp(state.stats.morale + 8, 0, 100),
-      },
+      stats: winScaled.stats,
+      statProgress: winScaled.statProgress,
       rivals: updated,
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
@@ -1344,6 +1344,14 @@ export function advanceStoryArcStage(
     body: `${mode === 'skill' ? stage.skillOutcomeText : stage.cautiousOutcomeText} Finale rewards: ${arc.finaleSummary}.`,
   };
 
+  const finaleScaled = applyScaledStatMods(state, {
+    intellect: bonus.intellect ?? 0,
+    combat: bonus.combat ?? 0,
+    charisma: bonus.charisma ?? 0,
+    morale: bonus.morale ?? 10,
+    forceLevel: bonus.forceLevel ?? 0,
+  });
+
   return {
     success: true,
     completed: true,
@@ -1357,16 +1365,9 @@ export function advanceStoryArcStage(
       promotionMerit: clamp((state.promotionMerit ?? 0) + arc.finaleMerit, 0, 100),
       activeStoryArcs: remainingActive,
       completedStoryArcIds: completedIds,
-      stats: {
-        ...state.stats,
-        intellect: clamp(state.stats.intellect + (bonus.intellect ?? 0), 0, 100),
-        combat: clamp(state.stats.combat + (bonus.combat ?? 0), 0, 100),
-        charisma: clamp(state.stats.charisma + (bonus.charisma ?? 0), 0, 100),
-        morale: clamp(state.stats.morale + (bonus.morale ?? 10), 0, 100),
-      },
-      forceLevel: state.forceSensitive
-        ? clamp(state.forceLevel + (bonus.forceLevel ?? 0), 0, 100)
-        : state.forceLevel,
+      stats: finaleScaled.stats,
+      forceLevel: finaleScaled.forceLevel,
+      statProgress: finaleScaled.statProgress,
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
   };
@@ -1514,6 +1515,11 @@ export function buildHallOfFameEntry(
     eraId: state.eraId,
     eraName: state.galacticState?.activeAlternateEra?.name ?? era?.name ?? state.eraId,
     dynastyName: state.dynastyName ?? state.name.split(' ').slice(-1)[0] ?? 'Chronicle',
+    parentEntryId: state.parentEntryId ?? null,
+    parentName: state.parentSummary?.name ?? null,
+    generation: state.generation ?? 1,
+    archetypeName: state.statProfile?.archetypeName,
+    heirloomUsedId: state.heirloomId ?? null,
     highestJobTitle: bestCareer.title,
     highestRankTier: Math.max(state.highestRankTier ?? 1, bestCareer.rankTier),
     factionName: faction?.shortName ?? state.factionId,

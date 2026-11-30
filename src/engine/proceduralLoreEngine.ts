@@ -97,17 +97,49 @@ const TIER_IMPACT_TABLE: Record<number, { pct: number; scope: string; desc: stri
   10: {
     pct: 100,
     scope: 'Tier 10 · Apex Galactic Sovereign (100% Galactic Impact)',
-    desc: 'Supreme Chancellor, Supreme Commander, Grand Master, or Dark Sovereign. Every decree echoes across a thousand star systems.',
+    desc: 'Supreme Chancellor, Supreme Commander, Grand Master, Syndicate Overlord, or Sovereign Magnate. Unlocks full access to all 12 Command & Sovereignty Directives.',
+  },
+  11: {
+    pct: 100,
+    scope: 'Tier 11 · High Galactic Sovereign & Armada Command (100% Galactic Impact)',
+    desc: 'Chief of State, High General, Fleet Admiral, or High Protector wielding full galactic command and sovereignty authority.',
+  },
+  12: {
+    pct: 100,
+    scope: 'Tier 12 · Supreme Galactic Head of State & Grand Command (100% Galactic Impact)',
+    desc: 'Supreme Chancellor, Head of State, Grand Vizier, Mand’alor, or Marshal Commander presiding over galactic destiny.',
+  },
+  13: {
+    pct: 100,
+    scope: 'Tier 13 · Mythic Sovereign Conclave & Grand High Command (100% Galactic Impact)',
+    desc: 'High Syndic Prime, Sovereign Keeper of the Living Force, or Darksaber Sovereign commanding galaxy-spanning loyalty.',
+  },
+  14: {
+    pct: 100,
+    scope: 'Tier 14 · Grand Imperial & Ascendancy Armada Sovereign (100% Galactic Impact)',
+    desc: 'Grand Admiral, Grand General, or Supreme Sovereign of the Eternal Alliance directing multi-sector armadas.',
+  },
+  15: {
+    pct: 100,
+    scope: 'Tier 15 · Mythic Transcendent Galactic Apex Sovereign (100% Galactic Impact)',
+    desc: 'Eternal Emperor, Transcendent Grand Master of the Whills, Mand’alor the Eternal, or Chiss Sovereign Architect.',
   },
 };
 
+const SUPREME_JOB_TITLE_PATTERN =
+  /\b(supreme chancellor|first supreme chancellor|chancellor of the|provisional chancellor|arch-chancellor|head of state|chief of state|grand vizier|grand minister|supreme council|supreme commander|supreme admiral|grand admiral|grand general|high general|fleet admiral|marshal commander|grand master|high sage|mand'alor|mandalore —|sovereign overlord|supreme megacorp director|sovereign architect|eternal emperor|immortal dark emperor|sith emperor|high chair of the sovereign|guild high magistrate|high magistrate of the guild|outer rim cartel daimyo|grand cartel patron|sovereign starship design magnate|sovereign galactic commerce tycoon|galactic medical institute laureate|galactic holonet media mogul|free sector governor|sovereign colony magistrate|free system magistrate)\b/i;
+
+export function isSupremeJobTitle(job: JobData | undefined): boolean {
+  if (!job) return false;
+  return job.rankTier >= 10 || SUPREME_JOB_TITLE_PATTERN.test(`${job.title} ${job.rankLabel}`);
+}
+
 export function getTierImpactPercentage(rankTier: number, isTrackApex = false): number {
-  const clamped = clamp(rankTier, 0, 10);
-  const base = TIER_IMPACT_TABLE[clamped]?.pct ?? 0;
-  if (isTrackApex && clamped >= 5 && base < 88) {
-    return 88;
+  const clamped = clamp(rankTier, 0, 15);
+  if (clamped >= 10 || isTrackApex) {
+    return 100;
   }
-  return base;
+  return TIER_IMPACT_TABLE[clamped]?.pct ?? 0;
 }
 
 /**
@@ -133,7 +165,10 @@ export function getJobTrackInfo(
     .filter((j): j is JobData => Boolean(j));
 
   if (validNext.length === 0) {
-    return { isTrackApex: job.rankTier >= 5, maxTrackTier: job.rankTier };
+    return {
+      isTrackApex: job.rankTier >= 5 || isSupremeJobTitle(job),
+      maxTrackTier: job.rankTier,
+    };
   }
 
   let maxTier = job.rankTier;
@@ -158,7 +193,16 @@ export function getJobTrackInfo(
     }
   }
 
-  return { isTrackApex: false, maxTrackTier: maxTier };
+  return {
+    isTrackApex: job.rankTier >= 10 || isSupremeJobTitle(job),
+    maxTrackTier: maxTier,
+  };
+}
+
+export function isSupremeJob(job: JobData | undefined, catalog: GameCatalog): boolean {
+  if (!job) return false;
+  if (job.rankTier >= 10 || isSupremeJobTitle(job)) return true;
+  return getJobTrackInfo(job, catalog).isTrackApex;
 }
 
 export function classifyCareerAuthorityTrack(job: JobData | undefined): {
@@ -250,13 +294,15 @@ export function getTierAuthorityProfile(
     };
   }
 
-  const { isTrackApex, maxTrackTier } = getJobTrackInfo(job, catalog);
+  const rawTrack = getJobTrackInfo(job, catalog);
+  const supreme = isSupremeJob(job, catalog);
+  const isTrackApex = rawTrack.isTrackApex || supreme;
+  const maxTrackTier = Math.max(rawTrack.maxTrackTier, job.rankTier);
   const { trackCategory, trackTitle } = classifyCareerAuthorityTrack(job);
   const rankTier = clamp(job.rankTier, 1, 15);
-  const effectiveAuthorityTier =
-    isTrackApex && rankTier >= 5 ? Math.max(rankTier, 8) : rankTier;
+  const effectiveAuthorityTier = isTrackApex ? Math.max(rankTier, 10) : rankTier;
   const impactPct = getTierImpactPercentage(rankTier, isTrackApex);
-  const entry = TIER_IMPACT_TABLE[Math.min(rankTier, 10)] ?? TIER_IMPACT_TABLE[1];
+  const entry = TIER_IMPACT_TABLE[clamp(rankTier, 1, 15)] ?? TIER_IMPACT_TABLE[10];
 
   return {
     rankTier,
@@ -265,7 +311,7 @@ export function getTierAuthorityProfile(
     effectiveAuthorityTier,
     impactPct,
     scopeLabel: isTrackApex
-      ? `${entry.scope.split('(')[0].trim()} · Track Apex (${impactPct}% Galactic Impact)`
+      ? `${entry.scope.split('(')[0].trim()} · Supreme Authority (${impactPct}% Galactic Impact)`
       : entry.scope,
     tierDescription: entry.desc,
     trackCategory,

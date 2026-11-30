@@ -116,54 +116,140 @@ import {
   scanForRivalLead,
   startStoryArc,
 } from './expandedSystems';
+import {
+  APTITUDE_ARCHETYPES,
+  applyScaledStatMods,
+  formatStatProfileSummary,
+  getDynamicCapAdjustment,
+  getEffectiveStatProfile,
+  getStatGrowthEfficiency,
+  rollStatGrowthProfile,
+} from './statGrowth';
+import {
+  LOADOUT_CATALOG,
+  MASTER_CANDIDATES,
+  STARSHIP_UPGRADES,
+  STRONGHOLD_TEMPLATES,
+  STRONGHOLD_WINGS,
+  TRADE_COMMODITIES,
+  buyLoadoutItem,
+  buyTradeCargo,
+  dismissMaster,
+  ensureLoadoutState,
+  ensureMentorshipState,
+  ensureTradeManifest,
+  equipLoadoutItem,
+  establishStronghold,
+  getEffectiveShipStats,
+  getLoadoutCapModifiers,
+  getLoadoutCheckBonuses,
+  getMasterCapBreakthroughs,
+  getMaxCargoCapacity,
+  getPlanetCommodityQuotes,
+  getStrongholdAnnualEconomy,
+  getStrongholdCapBonuses,
+  getUsedCargoSpace,
+  installStarshipUpgrade,
+  mentorApprentice,
+  participateInSectorSiege,
+  pickSiegeCandidatePlanet,
+  recruitApprentice,
+  seekMaster,
+  sellTradeCargo,
+  stepAnnualMentorship,
+  stepAnnualSectorSieges,
+  trainWithMaster,
+  upgradeStrongholdWing,
+} from './sandboxFeatures';
 
 export {
+  APTITUDE_ARCHETYPES,
   HALL_OF_FAME_STORAGE_KEY,
   LEGACY_HEIRLOOMS,
+  LOADOUT_CATALOG,
+  MASTER_CANDIDATES,
   MAX_ACTIVE_RIVALS,
   MAX_ACTIVE_STORY_ARCS,
   MAX_TOTAL_CREW,
   STARSHIP_CREW_CATALOG,
+  STARSHIP_UPGRADES,
   STORY_ARCS_CATALOG,
+  STRONGHOLD_TEMPLATES,
+  STRONGHOLD_WINGS,
+  TRADE_COMMODITIES,
   advanceStoryArcStage,
+  applyScaledStatMods,
   buildHallOfFameEntry,
+  buyLoadoutItem,
+  buyTradeCargo,
   checkCrewRecruitEligibility,
   checkStoryArcStartEligibility,
   classifyCareerAuthorityTrack,
   clearHallOfFame,
   createInitialGalacticTimelineState,
+  dismissMaster,
   dismissShipCrew,
   ensureGalacticTimelineState,
+  ensureLoadoutState,
+  ensureMentorshipState,
+  ensureTradeManifest,
+  equipLoadoutItem,
+  establishStronghold,
+  evaluateDivergenceEngine,
   executeGalacticDirective,
   findEventInStateOrCatalog,
   findJobInStateOrCatalog,
+  formatStatProfileSummary,
   generateHighTierGovernanceEvents,
   generateProceduralAlternateEra,
   getAvailableDecreeDoctrines,
   getAvailableDivergenceScenarios,
   getCrewPassiveBonuses,
-  evaluateDivergenceEngine,
+  getDynamicCapAdjustment,
   getEffectiveEraData,
   getEffectivePlanetController,
+  getEffectiveShipStats,
+  getEffectiveStatProfile,
   getGalacticDirectivesForCharacter,
   getHeirloomById,
   getHighTierTransitionChoices,
   getJobTrackInfo,
+  getLoadoutCapModifiers,
+  getLoadoutCheckBonuses,
+  getMasterCapBreakthroughs,
+  getMaxCargoCapacity,
   getMaxCrewCapacity,
+  getPlanetCommodityQuotes,
+  getStatGrowthEfficiency,
+  getStrongholdAnnualEconomy,
+  getStrongholdCapBonuses,
   getTierAuthorityProfile,
   getTierImpactPercentage,
   getUnlockedHeirlooms,
+  getUsedCargoSpace,
+  installStarshipUpgrade,
   loadHallOfFame,
   maybeSpawnAnnualRival,
+  mentorApprentice,
+  participateInSectorSiege,
+  pickSiegeCandidatePlanet,
+  recruitApprentice,
   recruitShipCrew,
   registerProceduralJobsAndEvents,
   registerProceduralStateContent,
   resolveAnnualRivalPressure,
   resolveRivalEncounter,
+  rollStatGrowthProfile,
   saveHallOfFameEntry,
   scanForRivalLead,
+  seekMaster,
+  sellTradeCargo,
   startStoryArc,
+  stepAnnualMentorship,
+  stepAnnualSectorSieges,
   stepProceduralGalacticYear,
+  trainWithMaster,
+  upgradeStrongholdWing,
 };
 
 export function getEffectivePlanets(
@@ -1055,6 +1141,25 @@ export function evaluateStatCheck(
   else if (check.stat === 'intellect' || check.stat === 'intelligence') {
     bonus += crewBonus.intellectChecks;
   }
+
+  const loadoutBonus = getLoadoutCheckBonuses(state);
+  bonus += loadoutBonus.all;
+  if (check.stat === 'combat') bonus += loadoutBonus.combat;
+  else if (check.stat === 'charisma') bonus += loadoutBonus.charisma;
+  else if (check.stat === 'intellect' || check.stat === 'intelligence') {
+    bonus += loadoutBonus.intellect;
+  } else if (check.stat === 'forceLevel') {
+    bonus += loadoutBonus.forceLevel;
+  }
+
+  const activeMaster = state.mentorship?.activeMaster;
+  if (activeMaster) {
+    const mappedStat = check.stat === 'intelligence' ? 'intellect' : check.stat;
+    if (activeMaster.specialty === mappedStat) {
+      bonus += Math.floor(activeMaster.bond / 20);
+    }
+  }
+
   const current = base + bonus;
   return {
     passed: current >= check.threshold,
@@ -1455,36 +1560,6 @@ function makeLogId(prefix: string, year: number, age: number, seq: number): stri
   return `${prefix}_${year}_${age}_${seq}`;
 }
 
-function applyStatModifiers(
-  stats: CharacterState['stats'],
-  forceSensitive: boolean,
-  forceLevel: number,
-  forceAlignment: number,
-  mods?: StatModifiers,
-  forceAlignmentDelta?: number
-) {
-  const m = mods ?? {};
-  return {
-    stats: {
-      health: clamp(stats.health + (m.health ?? 0), 0, 100),
-      morale: clamp(stats.morale + (m.morale ?? 0), 0, 100),
-      intellect: clamp(stats.intellect + (m.intellect ?? 0), 0, 100),
-      combat: clamp(stats.combat + (m.combat ?? 0), 0, 100),
-      charisma: clamp(stats.charisma + (m.charisma ?? 0), 0, 100),
-    },
-    forceLevel: forceSensitive
-      ? clamp(forceLevel + (m.forceLevel ?? 0), 0, 100)
-      : 0,
-    forceAlignment: forceSensitive
-      ? clamp(
-          forceAlignment + (m.forceAlignment ?? 0) + (forceAlignmentDelta ?? 0),
-          -100,
-          100
-        )
-      : 0,
-  };
-}
-
 export const ORIGIN_TRAITS: readonly OriginTraitDef[] = [
   {
     id: 'core_aristocrat',
@@ -1701,10 +1776,47 @@ export function createCharacter(
     (p) => p.name.toLowerCase() === homeworld.toLowerCase()
   );
   const currentPlanetId = matchedHomePlanet?.id ?? catalog.planets[0]?.id ?? 'coruscant';
+  const charId = `char_${Date.now()}_${Math.floor(rng() * 10000)}`;
+  const initialForceLevel = forceSensitive
+    ? clamp(
+        (isChild ? 12 + Math.floor(rng() * 10) : 24 + Math.floor(rng() * 12)) +
+          (heirloom?.statBonuses.forceLevel ?? 0),
+        0,
+        100
+      )
+    : 0;
+
+  const statProfile = rollStatGrowthProfile({
+    species,
+    origin,
+    homePlanet: matchedHomePlanet ?? null,
+    heirloom: heirloom ?? null,
+    forceSensitive,
+    rng,
+  });
+
+  const cappedStats = {
+    ...stats,
+    intellect: Math.min(stats.intellect, statProfile.caps.intellect),
+    combat: Math.min(stats.combat, statProfile.caps.combat),
+    charisma: Math.min(stats.charisma, statProfile.caps.charisma),
+  };
+  const cappedForceLevel = forceSensitive
+    ? Math.min(initialForceLevel, statProfile.caps.forceLevel)
+    : 0;
+
+  const birthIndex = initialChronicle.findIndex((entry) => entry.id.startsWith('birth_'));
+  const targetChronicleIdx = birthIndex >= 0 ? birthIndex : initialChronicle.length - 1;
+  if (targetChronicleIdx >= 0) {
+    initialChronicle[targetChronicleIdx] = {
+      ...initialChronicle[targetChronicleIdx],
+      body: `${initialChronicle[targetChronicleIdx].body} Innate Aptitude: ${formatStatProfileSummary(statProfile, forceSensitive)}.`,
+    };
+  }
 
   return {
     version: SAVE_SCHEMA_VERSION,
-    id: `char_${Date.now()}_${Math.floor(rng() * 10000)}`,
+    id: charId,
     name: charName,
     speciesId: species.id,
     speciesName: species.name,
@@ -1719,18 +1831,13 @@ export function createCharacter(
     causeOfDeath: null,
     factionId: startingFaction.id,
     factionRep,
-    stats,
+    stats: cappedStats,
+    statProfile,
+    statProgress: {},
     credits: startCredits,
-    peakCredits: startCredits,
+    peakCredits: Math.max(startCredits, 0),
     forceSensitive,
-    forceLevel: forceSensitive
-      ? clamp(
-          (isChild ? 12 + Math.floor(rng() * 10) : 24 + Math.floor(rng() * 12)) +
-            (heirloom?.statBonuses.forceLevel ?? 0),
-          0,
-          100
-        )
-      : 0,
+    forceLevel: cappedForceLevel,
     forceAlignment: forceSensitive ? initialAlignment : 0,
     learnedForcePowerIds: [],
     currentJobId: null,
@@ -1780,6 +1887,36 @@ export function createCharacter(
     activeStoryArcs: [],
     completedStoryArcIds: [],
     heirloomId: heirloom?.id ?? null,
+    mentorship: {
+      activeMaster: null,
+      completedMasterIds: [],
+      apprentice: null,
+      capBreakthroughs: {},
+    },
+    tradeManifest: {
+      cargo: {},
+      avgCost: {},
+      totalProfitEarned: 0,
+      smugglingRunsCompleted: 0,
+    },
+    stronghold: null,
+    loadout: {
+      ownedItemIds: [],
+      equippedBySlot: {},
+    },
+    shipUpgradesByShipId: {},
+    activeSieges: (() => {
+      const seedState = {
+        eraId: era.id,
+        currentYear: startYear,
+        factionId: startingFaction.id,
+        activeSieges: [],
+        galacticState: { planetControlOverrides: {} },
+      } as unknown as CharacterState;
+      const initialSiege = pickSiegeCandidatePlanet(seedState, catalog, rng);
+      return initialSiege ? [initialSiege] : [];
+    })(),
+    parentEntryId: null,
     chronicle: initialChronicle,
   };
 }
@@ -2186,7 +2323,10 @@ const INVESTITURE_COMMENDATION_NAMES: Record<number, { title: string; stipend: n
   7: { title: 'High Command Oversector Medallion & War-Chest Charter', stipend: 2800, bonus: 7 },
   9: { title: 'Grand Council Sovereign Scepter & Fleet Endowment', stipend: 4500, bonus: 9 },
   10: { title: 'Apex Galactic Sovereign Regalia & Eternal Treasury Seal', stipend: 6500, bonus: 12 },
+  11: { title: 'Supreme High Command Seal & Armada Charter', stipend: 7500, bonus: 13 },
   12: { title: 'Mythic Galactic Sovereign Mantle & Deep-Core Star Charter', stipend: 8500, bonus: 14 },
+  13: { title: 'Sovereign Conclave Holocron & Grand Dynasty Charter', stipend: 9600, bonus: 15 },
+  14: { title: 'Grand Armada Baton & Oversector Regency Mandate', stipend: 10800, bonus: 16 },
   15: { title: 'Eternal Apex Crown & Transcendent Galactic Mandate', stipend: 12000, bonus: 18 },
 };
 
@@ -2320,6 +2460,11 @@ function evaluateSinglePromotionTarget(
     reasons.push(`Requires ${reqRep}+ faction standing (Current: ${effectiveFactionRep})`);
   }
 
+  const crewBonus = getCrewPassiveBonuses(state);
+  const milestoneAllChecks = getMilestonePassiveBonusTotal(state, 'all_checks');
+  const forceAllChecks = catalog ? getForcePowerPassiveBonusTotal(state, catalog, 'all_checks') : 0;
+  const generalPromoCheckBonus = crewBonus.allChecks + milestoneAllChecks + forceAllChecks;
+
   const reqForce = Math.max(
     currentJob.promotionPath.minForceLevel ?? 0,
     targetJob.requirements.force.requiredSensitive
@@ -2328,7 +2473,7 @@ function evaluateSinglePromotionTarget(
   );
   if (targetJob.requirements.force.requiredSensitive && !state.forceSensitive) {
     reasons.push('Requires Force Sensitivity');
-  } else if (reqForce > 0 && state.forceLevel < reqForce) {
+  } else if (reqForce > 0 && state.forceLevel + generalPromoCheckBonus < reqForce) {
     reasons.push(`Requires Force Attunement ${reqForce}+`);
   }
 
@@ -2371,7 +2516,25 @@ function evaluateSinglePromotionTarget(
   for (const [key, reqVal] of Object.entries(perfStats)) {
     if (typeof reqVal === 'number' && reqVal > 0) {
       const baseVal = state.stats[key as keyof typeof state.stats] ?? 0;
-      const val = key === 'charisma' ? baseVal + charismaBoost : baseVal;
+      let bonus = generalPromoCheckBonus;
+      if (key === 'charisma') {
+        bonus +=
+          charismaBoost +
+          crewBonus.charismaChecks +
+          getMilestonePassiveBonusTotal(state, 'diplomacy_check') +
+          (catalog ? getForcePowerPassiveBonusTotal(state, catalog, 'diplomacy_check') : 0);
+      } else if (key === 'combat') {
+        bonus +=
+          crewBonus.combatChecks +
+          getMilestonePassiveBonusTotal(state, 'combat_check') +
+          (catalog ? getForcePowerPassiveBonusTotal(state, catalog, 'combat_check') : 0);
+      } else if (key === 'intellect') {
+        bonus +=
+          crewBonus.intellectChecks +
+          getMilestonePassiveBonusTotal(state, 'intellect_check') +
+          (catalog ? getForcePowerPassiveBonusTotal(state, catalog, 'intellect_check') : 0);
+      }
+      const val = baseVal + bonus;
       if (val < reqVal) {
         reasons.push(`Requires ${key[0].toUpperCase() + key.slice(1)} ${reqVal}+`);
       }
@@ -2390,8 +2553,10 @@ function evaluateSinglePromotionTarget(
   const commendation = INVESTITURE_COMMENDATION_NAMES[targetTier]?.title ?? null;
 
   // Count how many new galactic directives unlock at targetJob's tier
-  const curEffTier = clamp(currentJob.rankTier, 1, 10);
-  const nextEffTier = targetIsApex && targetTier >= 5 ? Math.max(targetTier, 8) : targetTier;
+  const curEffTier = catalog
+    ? getTierAuthorityProfile(state, catalog).effectiveAuthorityTier
+    : clamp(currentJob.rankTier, 1, 15);
+  const nextEffTier = targetIsApex ? Math.max(targetTier, 10) : targetTier;
   const directiveUnlockTiers = [1, 2, 3, 4, 5, 5, 6, 7, 7, 7, 8, 7];
   const newlyUnlockedDirectivesCount = directiveUnlockTiers.filter(
     (t) => t > curEffTier && t <= nextEffTier
@@ -2559,13 +2724,27 @@ export function promoteCharacter(
   const newImpact = preview?.newImpactPct ?? getTierImpactPercentage(nextJob.rankTier);
   const unlockedDirs = preview?.newlyUnlockedDirectivesCount ?? 0;
 
+  const promoVitals = applyScaledStatMods(state, {
+    intellect: statBump,
+    combat: statBump,
+    charisma: statBump,
+    morale: moraleBump,
+    forceLevel: state.forceSensitive ? Math.ceil(statBump * 0.8) : 0,
+  });
+  const promoGainParts: string[] = [];
+  if (promoVitals.applied.intellect > 0) promoGainParts.push(`+${promoVitals.applied.intellect} INT`);
+  if (promoVitals.applied.combat > 0) promoGainParts.push(`+${promoVitals.applied.combat} CBM`);
+  if (promoVitals.applied.charisma > 0) promoGainParts.push(`+${promoVitals.applied.charisma} CHR`);
+  if (promoVitals.applied.forceLevel > 0) promoGainParts.push(`+${promoVitals.applied.forceLevel} FRC`);
+  const promoStatNote = promoGainParts.length > 0 ? promoGainParts.join(', ') : 'Command experience logged';
+
   const entry: ChronicleEntry = {
     id: makeLogId('promo', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
     age: state.age,
     type: targetTier >= 5 ? 'milestone' : 'career',
     title: `Rank Investiture: Promoted to ${nextJob.title} (Tier ${nextJob.rankTier})`,
-    body: `Command recognized your service record with elevation to ${nextJob.rankLabel} (${nextJob.salary.toLocaleString()} cr/yr). Received +${signingBonus.toLocaleString()} cr Signing Bonus, +${statBump} Command Stats, +${repBump} Standing, and +${hegemonyBump}% Faction Hegemony. Galactic Impact rose from ${oldImpact}% → ${newImpact}%${unlockedDirs > 0 ? ` (${unlockedDirs} new Galactic Command Directive${unlockedDirs === 1 ? '' : 's'} unlocked!)` : ''}.${commendationGrantedLabel}`,
+    body: `Command recognized your service record with elevation to ${nextJob.rankLabel} (${nextJob.salary.toLocaleString()} cr/yr). Received +${signingBonus.toLocaleString()} cr Signing Bonus, ${promoStatNote}, +${repBump} Standing, and +${hegemonyBump}% Faction Hegemony. Galactic Impact rose from ${oldImpact}% → ${newImpact}%${unlockedDirs > 0 ? ` (${unlockedDirs} new Galactic Command Directive${unlockedDirs === 1 ? '' : 's'} unlocked!)` : ''}.${commendationGrantedLabel}`,
   };
 
   const nextState: CharacterState = {
@@ -2584,16 +2763,9 @@ export function promoteCharacter(
     peakCredits: Math.max(state.peakCredits, nextCredits),
     factionRep: nextRep,
     ownedUniqueGear: nextOwnedGear,
-    forceLevel: state.forceSensitive
-      ? clamp(state.forceLevel + Math.ceil(statBump * 0.8), 0, 100)
-      : state.forceLevel,
-    stats: {
-      ...state.stats,
-      intellect: clamp(state.stats.intellect + statBump, 0, 100),
-      combat: clamp(state.stats.combat + statBump, 0, 100),
-      charisma: clamp(state.stats.charisma + statBump, 0, 100),
-      morale: clamp(state.stats.morale + moraleBump, 0, 100),
-    },
+    forceLevel: promoVitals.forceLevel,
+    stats: promoVitals.stats,
+    statProgress: promoVitals.statProgress,
     galacticState: {
       ...gState,
       factionPowerBalance: nextPower,
@@ -2611,7 +2783,7 @@ export function promoteCharacter(
     success: true,
     message: triggeredMilestone
       ? `Promoted to ${nextJob.title} (+${signingBonus.toLocaleString()} cr Signing Bonus, Impact ${oldImpact}% → ${newImpact}%) — Career Milestone unlocked: ${triggeredMilestone.title}!`
-      : `Promoted to ${nextJob.title}! +${signingBonus.toLocaleString()} cr Signing Bonus · Galactic Impact ${oldImpact}% → ${newImpact}% · +${statBump} Command Stats.`,
+      : `Promoted to ${nextJob.title}! +${signingBonus.toLocaleString()} cr Signing Bonus · Galactic Impact ${oldImpact}% → ${newImpact}% · ${promoStatNote}.`,
     state: nextState,
   };
 }
@@ -2867,6 +3039,7 @@ export function performPoliticalAction(
     nextRep[job.faction] = clamp((nextRep[job.faction] ?? 0) + repGain, -100, 100);
     const nextCredits = state.credits - summary.campaignCost;
 
+    const scaled = applyScaledStatMods(state, { charisma: 2, morale: 2 });
     const entry: ChronicleEntry = {
       id: makeLogId('pol_camp', state.currentYear, state.age, state.chronicle.length + 1),
       year: state.currentYear,
@@ -2885,11 +3058,8 @@ export function performPoliticalAction(
         credits: nextCredits,
         factionRep: nextRep,
         politicalPromotionBoost: nextBoost,
-        stats: {
-          ...state.stats,
-          charisma: clamp(state.stats.charisma + 2, 0, 100),
-          morale: clamp(state.stats.morale + 2, 0, 100),
-        },
+        stats: scaled.stats,
+        statProgress: scaled.statProgress,
         actionsRemaining: state.actionsRemaining - 1,
         chronicle: [entry, ...state.chronicle].slice(0, 120),
       },
@@ -2981,30 +3151,28 @@ export function performPoliticalAction(
       const nextCorruption = clamp((state.politicalCorruption ?? 0) - 4, 0, 100);
       nextRep[job.faction] = clamp((nextRep[job.faction] ?? 0) + repGain, -100, 100);
 
+      const scaled = applyScaledStatMods(state, { intellect: 3, charisma: 2, morale: 5 });
+      const intNote = scaled.applied.intellect > 0 ? `, Intellect +${scaled.applied.intellect}` : '';
       const entry: ChronicleEntry = {
         id: makeLogId('pol_bill_ok', state.currentYear, state.age, state.chronicle.length + 1),
         year: state.currentYear,
         age: state.age,
         type: 'career',
         title: `Landmark Legislation Enacted`,
-        body: `[Intellect ${summary.legislationThreshold}+ Passed (${check.current})] Your hyperspace trade and defense charter passed the chamber floor by a wide margin. ${facName} Rep +${repGain}, Intellect +3, Promotion Leverage +${nextBoost}%.`,
+        body: `[Intellect ${summary.legislationThreshold}+ Passed (${check.current})] Your hyperspace trade and defense charter passed the chamber floor by a wide margin. ${facName} Rep +${repGain}${intNote}, Promotion Leverage +${nextBoost}%.`,
       };
 
       return {
         success: true,
         outcome: 'success',
-        message: `Legislation passed! (Intellect ${check.current}/${summary.legislationThreshold}) ${facName} Rep +${repGain}, Intellect +3.`,
+        message: `Legislation passed! (Intellect ${check.current}/${summary.legislationThreshold}) ${facName} Rep +${repGain}${intNote}.`,
         state: {
           ...state,
           factionRep: nextRep,
           politicalPromotionBoost: nextBoost,
           politicalCorruption: nextCorruption,
-          stats: {
-            ...state.stats,
-            intellect: clamp(state.stats.intellect + 3, 0, 100),
-            charisma: clamp(state.stats.charisma + 2, 0, 100),
-            morale: clamp(state.stats.morale + 5, 0, 100),
-          },
+          stats: scaled.stats,
+          statProgress: scaled.statProgress,
           actionsRemaining: state.actionsRemaining - 1,
           chronicle: [entry, ...state.chronicle].slice(0, 120),
         },
@@ -3012,13 +3180,14 @@ export function performPoliticalAction(
     }
 
     nextRep[job.faction] = clamp((nextRep[job.faction] ?? 0) - 5, -100, 100);
+    const failScaled = applyScaledStatMods(state, { intellect: 1, morale: -4 });
     const entry: ChronicleEntry = {
       id: makeLogId('pol_bill_fail', state.currentYear, state.age, state.chronicle.length + 1),
       year: state.currentYear,
       age: state.age,
       type: 'career',
       title: `Legislation Stalled in Committee`,
-      body: `[Intellect ${summary.legislationThreshold}+ Failed (${check.current})] Rival delegations dismantled your bill's budget projections on the floor. ${facName} Rep -5, though you sharpened your policy grasp (+1 Intellect).`,
+      body: `[Intellect ${summary.legislationThreshold}+ Failed (${check.current})] Rival delegations dismantled your bill's budget projections on the floor. ${facName} Rep -5${failScaled.applied.intellect > 0 ? `, though you sharpened your policy grasp (+${failScaled.applied.intellect} Intellect)` : ''}.`,
     };
 
     return {
@@ -3028,11 +3197,8 @@ export function performPoliticalAction(
       state: {
         ...state,
         factionRep: nextRep,
-        stats: {
-          ...state.stats,
-          intellect: clamp(state.stats.intellect + 1, 0, 100),
-          morale: clamp(state.stats.morale - 4, 0, 100),
-        },
+        stats: failScaled.stats,
+        statProgress: failScaled.statProgress,
         actionsRemaining: state.actionsRemaining - 1,
         chronicle: [entry, ...state.chronicle].slice(0, 120),
       },
@@ -3075,6 +3241,7 @@ export function performPoliticalAction(
       body: `With thunderous applause across the rotunda, your Vote of No Confidence toppled the incumbent leadership. The chamber elected you immediately as ${apexJob.title} (${apexJob.salary.toLocaleString()} cr/yr)!`,
     };
 
+    const voncScaled = applyScaledStatMods(state, { charisma: 4, morale: 18 });
     const nextState: CharacterState = {
       ...state,
       factionId: apexJob.faction !== 'independent_civilian' ? apexJob.faction : state.factionId,
@@ -3083,11 +3250,8 @@ export function performPoliticalAction(
       yearsInCurrentJob: 0,
       politicalPromotionBoost: 0,
       careerHistory: updatedHistory,
-      stats: {
-        ...state.stats,
-        charisma: clamp(state.stats.charisma + 4, 0, 100),
-        morale: clamp(state.stats.morale + 18, 0, 100),
-      },
+      stats: voncScaled.stats,
+      statProgress: voncScaled.statProgress,
       actionsRemaining: state.actionsRemaining - 1,
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     };
@@ -3207,13 +3371,7 @@ export function resolveCareerMilestone(
       (choice.extra_stats.forceAlignment ?? 0),
   };
 
-  const updatedVitals = applyStatModifiers(
-    state.stats,
-    state.forceSensitive,
-    state.forceLevel,
-    state.forceAlignment,
-    combinedStats
-  );
+  const updatedVitals = applyScaledStatMods(state, combinedStats);
 
   const nextRep = { ...state.factionRep };
   for (const [fid, delta] of Object.entries(milestone.reward.reputation_bonuses ?? {})) {
@@ -3277,6 +3435,7 @@ export function resolveCareerMilestone(
     state: {
       ...state,
       stats: updatedVitals.stats,
+      statProgress: updatedVitals.statProgress,
       forceLevel: updatedVitals.forceLevel,
       forceAlignment: updatedVitals.forceAlignment,
       factionRep: nextRep,
@@ -3621,6 +3780,17 @@ export function servePrisonLabor(
     100
   );
 
+  const laborVitals = applyScaledStatMods(
+    state,
+    { combat: 2, intellect: 2, health: -3, morale: released ? 16 : -2 },
+    0,
+    { minHealth: 1 }
+  );
+  const laborGainParts: string[] = [];
+  if (laborVitals.applied.combat > 0) laborGainParts.push(`+${laborVitals.applied.combat} Combat`);
+  if (laborVitals.applied.intellect > 0) laborGainParts.push(`+${laborVitals.applied.intellect} Intellect`);
+  const laborStatStr = laborGainParts.length > 0 ? ` (${laborGainParts.join(', ')})` : '';
+
   const entry: ChronicleEntry = {
     id: makeLogId('labor', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
@@ -3629,7 +3799,7 @@ export function servePrisonLabor(
     title: released ? `Paroled from ${facilityName}` : `Prison Shift — ${facilityName}`,
     body: released
       ? `Good behavior and heavy assembly shifts earned early parole from ${facilityName}. You step back onto a free starport deck.`
-      : `Endured grueling detention shifts inside ${facilityName}, earning good-behavior credit (-1 year remaining, +2 Combat, +2 Intellect).`,
+      : `Endured grueling detention shifts inside ${facilityName}, earning good-behavior credit (-1 year remaining${laborStatStr}).`,
   };
 
   void catalog;
@@ -3643,13 +3813,8 @@ export function servePrisonLabor(
       prison: released ? null : { ...state.prison, yearsRemaining: remaining },
       factionRep: rulingRep,
       actionsRemaining: state.actionsRemaining - 1,
-      stats: {
-        ...state.stats,
-        combat: clamp(state.stats.combat + 2, 0, 100),
-        intellect: clamp(state.stats.intellect + 2, 0, 100),
-        health: clamp(state.stats.health - 3, 1, 100),
-        morale: clamp(state.stats.morale + (released ? 16 : -2), 0, 100),
-      },
+      stats: laborVitals.stats,
+      statProgress: laborVitals.statProgress,
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
   };
@@ -3722,6 +3887,12 @@ export function attemptPrisonEscape(
       body: label,
     };
 
+    const escVitals = applyScaledStatMods(baseState, {
+      morale: 18,
+      combat: method === 'riot' ? 5 : 1,
+      intellect: method === 'slice' ? 5 : 1,
+    });
+
     void catalog;
     return {
       success: true,
@@ -3730,12 +3901,8 @@ export function attemptPrisonEscape(
         ...baseState,
         prison: null,
         factionRep: nextRep,
-        stats: {
-          ...baseState.stats,
-          morale: clamp(baseState.stats.morale + 18, 0, 100),
-          combat: clamp(baseState.stats.combat + (method === 'riot' ? 5 : 1), 0, 100),
-          intellect: clamp(baseState.stats.intellect + (method === 'slice' ? 5 : 1), 0, 100),
-        },
+        stats: escVitals.stats,
+        statProgress: escVitals.statProgress,
         chronicle: [entry, ...baseState.chronicle].slice(0, 120),
       },
     };
@@ -3888,15 +4055,15 @@ export function applyMinigameOutcome(
           forceLevel: baseMods.forceLevel ? baseMods.forceLevel + 2 : baseMods.forceLevel,
         }
       : baseMods;
-    const updated = applyStatModifiers(
-      state.stats,
-      state.forceSensitive,
-      state.forceLevel,
-      state.forceAlignment,
-      mods
-    );
+    const updated = applyScaledStatMods(state, mods);
 
     const masteryTag = isMastery ? ' [MASTERY]' : '';
+    const mgParts: string[] = [];
+    if (updated.applied.intellect > 0) mgParts.push(`+${updated.applied.intellect} INT`);
+    if (updated.applied.combat > 0) mgParts.push(`+${updated.applied.combat} CBM`);
+    if (updated.applied.charisma > 0) mgParts.push(`+${updated.applied.charisma} CHR`);
+    if (updated.applied.forceLevel > 0) mgParts.push(`+${updated.applied.forceLevel} FRC`);
+    const mgStatNote = mgParts.length > 0 ? ` · ${mgParts.join(', ')}` : '';
     const entry: ChronicleEntry = {
       id: makeLogId('mg_fun', state.currentYear, state.age, state.chronicle.length + 1),
       year: state.currentYear,
@@ -3904,9 +4071,9 @@ export function applyMinigameOutcome(
       type: 'life',
       title: payload.won ? `Won ${mg.name}${masteryTag}` : `Played ${mg.name}`,
       body: payload.won
-        ? `Triumphed in ${mg.name} (Score ${payload.score}${isMastery ? ' · Mastery Bonus +2 stats' : ''})!${
+        ? `Triumphed in ${mg.name} (Score ${payload.score}${isMastery ? ' · Mastery' : ''})!${
             mg.rewardCredits > 0 ? ` Collected ${mg.rewardCredits.toLocaleString()} credits.` : ''
-          }`
+          }${mgStatNote}`
         : `Fell short in ${mg.name} (Score ${payload.score}), walking away with lessons learned.`,
     };
 
@@ -3915,13 +4082,14 @@ export function applyMinigameOutcome(
       message: payload.won
         ? `${isMastery ? 'Mastery in' : 'Victory in'} ${mg.name} (${payload.score} pts)!${
             mg.rewardCredits > 0 ? ` +${mg.rewardCredits} cr` : ''
-          }${isMastery ? ' · +2 Mastery Stats' : ''}`
+          }${mgStatNote}`
         : `Completed ${mg.name} (${payload.score} pts). Better luck next round.`,
       state: {
         ...state,
         credits: nextCredits,
         peakCredits: Math.max(state.peakCredits, nextCredits),
         stats: updated.stats,
+        statProgress: updated.statProgress,
         forceLevel: updated.forceLevel,
         forceAlignment: updated.forceAlignment,
         minigameStats: recordMinigameStats(state.minigameStats, mg.type, payload.won, payload.score),
@@ -3950,13 +4118,17 @@ export function applyMinigameOutcome(
   const statBoost: StatModifiers = payload.won
     ? { [mg.primaryStat]: isMastery ? 7 : 5, morale: isMastery ? 7 : 5 }
     : { [mg.primaryStat]: 1, morale: -2 };
-  const updated = applyStatModifiers(
-    state.stats,
-    state.forceSensitive,
-    state.forceLevel,
-    state.forceAlignment,
-    statBoost
-  );
+  const updated = applyScaledStatMods(state, statBoost);
+  const jobMgStatVal = updated.applied[mg.primaryStat];
+  const jobMgStatLabel =
+    mg.primaryStat === 'forceLevel'
+      ? 'FRC'
+      : mg.primaryStat === 'intellect'
+        ? 'INT'
+        : mg.primaryStat === 'combat'
+          ? 'CBM'
+          : 'CHR';
+  const jobMgStatNote = jobMgStatVal > 0 ? ` · +${jobMgStatVal} ${jobMgStatLabel}` : '';
 
   const entry: ChronicleEntry = {
     id: makeLogId('mg_job', state.currentYear, state.age, state.chronicle.length + 1),
@@ -3967,14 +4139,14 @@ export function applyMinigameOutcome(
       ? `${isMastery ? 'Exemplary Duty Mastery' : 'Duty Mastery'}: ${mg.title}`
       : `Duty Shift: ${mg.title}`,
     body: payload.won
-      ? `Excelled on assignment (Score ${payload.score}), earning a ${bonusCredits.toLocaleString()}-credit commendation bonus, +${repGain} faction standing, and +${meritGain} Promotion Merit (${nextMerit}/100).`
+      ? `Excelled on assignment (Score ${payload.score}), earning a ${bonusCredits.toLocaleString()}-credit commendation bonus, +${repGain} faction standing, and +${meritGain} Promotion Merit (${nextMerit}/100)${jobMgStatNote}.`
       : `Completed the shift with minor snags (Score ${payload.score}), earning ${bonusCredits.toLocaleString()} credits in overtime and +${meritGain} Promotion Merit.`,
   };
 
   return {
     success: true,
     message: payload.won
-      ? `${isMastery ? 'Duty Mastery!' : 'Duty excelled!'} +${bonusCredits.toLocaleString()} cr · +${repGain} standing · +${meritGain} Promotion Merit.`
+      ? `${isMastery ? 'Duty Mastery!' : 'Duty excelled!'} +${bonusCredits.toLocaleString()} cr · +${repGain} standing · +${meritGain} Promotion Merit${jobMgStatNote}.`
       : `Duty logged (+${bonusCredits.toLocaleString()} cr · +${meritGain} Merit).`,
     state: {
       ...state,
@@ -3983,6 +4155,7 @@ export function applyMinigameOutcome(
       factionRep: nextRep,
       promotionMerit: nextMerit,
       stats: updated.stats,
+      statProgress: updated.statProgress,
       forceLevel: updated.forceLevel,
       forceAlignment: updated.forceAlignment,
       minigameStats: recordMinigameStats(state.minigameStats, mg.type, payload.won, payload.score),
@@ -4013,13 +4186,7 @@ export function performLifeActivity(
   }
 
   const nextCredits = state.credits - activity.cost + (activity.effects.credits ?? 0);
-  const nextStats = {
-    health: clamp(state.stats.health + (activity.effects.health ?? 0), 1, 100),
-    morale: clamp(state.stats.morale + (activity.effects.morale ?? 0), 0, 100),
-    intellect: clamp(state.stats.intellect + (activity.effects.intellect ?? 0), 0, 100),
-    combat: clamp(state.stats.combat + (activity.effects.combat ?? 0), 0, 100),
-    charisma: clamp(state.stats.charisma + (activity.effects.charisma ?? 0), 0, 100),
-  };
+  const lifeScaled = applyScaledStatMods(state, activity.effects, 0, { minHealth: 1 });
 
   const relationships = [...state.relationships];
   let companionNote = '';
@@ -4055,13 +4222,10 @@ export function performLifeActivity(
       ...state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
-      stats: nextStats,
-      forceLevel: state.forceSensitive
-        ? clamp(state.forceLevel + (activity.effects.forceLevel ?? 0), 0, 100)
-        : 0,
-      forceAlignment: state.forceSensitive
-        ? clamp(state.forceAlignment + (activity.effects.forceAlignment ?? 0), -100, 100)
-        : 0,
+      stats: lifeScaled.stats,
+      statProgress: lifeScaled.statProgress,
+      forceLevel: lifeScaled.forceLevel,
+      forceAlignment: lifeScaled.forceAlignment,
       relationships,
       actionsRemaining: state.actionsRemaining - 1,
       chronicle: [entry, ...state.chronicle].slice(0, 120),
@@ -4150,6 +4314,7 @@ export function purchaseAsset(
   };
 
   const sb = asset.statBonus ?? {};
+  const assetScaled = applyScaledStatMods(state, { ...sb, morale: 6 + (sb.morale ?? 0) });
   return {
     success: true,
     message: `Acquired ${asset.name}.`,
@@ -4157,16 +4322,9 @@ export function purchaseAsset(
       ...state,
       credits: state.credits - asset.price,
       ownedAssetIds: [...state.ownedAssetIds, asset.id],
-      stats: {
-        health: clamp(state.stats.health + (sb.health ?? 0), 0, 100),
-        morale: clamp(state.stats.morale + 6 + (sb.morale ?? 0), 0, 100),
-        intellect: clamp(state.stats.intellect + (sb.intellect ?? 0), 0, 100),
-        combat: clamp(state.stats.combat + (sb.combat ?? 0), 0, 100),
-        charisma: clamp(state.stats.charisma + (sb.charisma ?? 0), 0, 100),
-      },
-      forceLevel: state.forceSensitive
-        ? clamp(state.forceLevel + (sb.forceLevel ?? 0), 0, 100)
-        : state.forceLevel,
+      stats: assetScaled.stats,
+      statProgress: assetScaled.statProgress,
+      forceLevel: assetScaled.forceLevel,
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
   };
@@ -4182,12 +4340,14 @@ export function getBestHyperdriveShip(
   catalog: GameCatalog
 ): StarshipData | null {
   let best: StarshipData | null = null;
+  let bestRating = Infinity;
   for (const id of state.ownedStarshipIds ?? []) {
     const ship = getStarshipById(catalog, id);
-    if (ship && ship.hyperdrive_rating !== null) {
-      if (!best || ship.hyperdrive_rating < (best.hyperdrive_rating ?? Infinity)) {
-        best = ship;
-      }
+    if (!ship) continue;
+    const effective = getEffectiveShipStats(state, ship);
+    if (effective.hyperdriveRating !== null && effective.hyperdriveRating < bestRating) {
+      bestRating = effective.hyperdriveRating;
+      best = ship;
     }
   }
   return best;
@@ -4207,11 +4367,13 @@ export function getQuickTravelSummary(
     .map((id) => getStarshipById(catalog, id))
     .filter((s): s is StarshipData => Boolean(s));
   const bestHyperdriveShip = getBestHyperdriveShip(state, catalog);
+  const bestEffectiveHyperdrive = bestHyperdriveShip
+    ? getEffectiveShipStats(state, bestHyperdriveShip).hyperdriveRating
+    : null;
   const hasHyperdrive = Boolean(bestHyperdriveShip);
   const canReachUnknownRegions = Boolean(
-    bestHyperdriveShip &&
-      bestHyperdriveShip.hyperdrive_rating !== null &&
-      bestHyperdriveShip.hyperdrive_rating <= UNKNOWN_REGIONS_MAX_HYPERDRIVE
+    bestEffectiveHyperdrive !== null &&
+      bestEffectiveHyperdrive <= UNKNOWN_REGIONS_MAX_HYPERDRIVE
   );
   const travelBlocked =
     !state.alive ||
@@ -4246,7 +4408,7 @@ export function getQuickTravelSummary(
       lockedCount += 1;
       travelModeLabel = `Requires Class ${UNKNOWN_REGIONS_MAX_HYPERDRIVE} Hyperdrive`;
       lockReason = hasHyperdrive
-        ? `${bestHyperdriveShip?.name} (Class ${bestHyperdriveShip?.hyperdrive_rating}) lacks navicomputer range for the Unknown Regions (needs Class ${UNKNOWN_REGIONS_MAX_HYPERDRIVE} or faster).`
+        ? `${bestHyperdriveShip?.name} (Class ${bestEffectiveHyperdrive}) lacks navicomputer range for the Unknown Regions (needs Class ${UNKNOWN_REGIONS_MAX_HYPERDRIVE} or faster, or install Hyperdrive Coils refit).`
         : `Commercial starliners do not chart the Unknown Regions. Commission a Class ${UNKNOWN_REGIONS_MAX_HYPERDRIVE} or faster hyperdrive ship.`;
     } else if (state.credits < fare) {
       status = 'insufficient_credits';
@@ -4475,7 +4637,12 @@ export function trainForcePower(
 
   if (failed) {
     const backlash = 6 + Math.floor(rng() * 10);
-    const nextHealth = clamp(state.stats.health - backlash, 5, 100);
+    const failVitals = applyScaledStatMods(
+      state,
+      { forceLevel: 2, health: -backlash, morale: -4 },
+      power.alignment_shift,
+      { minHealth: 5 }
+    );
     const entry: ChronicleEntry = {
       id: makeLogId('fp_fail', state.currentYear, state.age, state.chronicle.length + 1),
       year: state.currentYear,
@@ -4489,19 +4656,21 @@ export function trainForcePower(
       message: `${power.name} training surged back (-${backlash} Health). Try again next cycle.`,
       state: {
         ...state,
-        forceLevel: clamp(state.forceLevel + 2, 0, 100),
-        forceAlignment: nextAlignment,
-        stats: {
-          ...state.stats,
-          health: nextHealth,
-          morale: clamp(state.stats.morale - 4, 0, 100),
-        },
+        forceLevel: failVitals.forceLevel,
+        forceAlignment: failVitals.forceAlignment,
+        stats: failVitals.stats,
+        statProgress: failVitals.statProgress,
         actionsRemaining: state.actionsRemaining - 1,
         chronicle: [entry, ...state.chronicle].slice(0, 120),
       },
     };
   }
 
+  const okVitals = applyScaledStatMods(
+    state,
+    { forceLevel: 4, morale: 7 },
+    power.alignment_shift
+  );
   const entry: ChronicleEntry = {
     id: makeLogId('fp_ok', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
@@ -4516,10 +4685,11 @@ export function trainForcePower(
     message: `Mastered ${power.name}! (${power.passive_bonus.summary})`,
     state: {
       ...state,
-      forceLevel: clamp(state.forceLevel + 4, 0, 100),
-      forceAlignment: nextAlignment,
+      forceLevel: okVitals.forceLevel,
+      forceAlignment: okVitals.forceAlignment,
       learnedForcePowerIds: [...(state.learnedForcePowerIds ?? []), power.id],
-      stats: { ...state.stats, morale: clamp(state.stats.morale + 7, 0, 100) },
+      stats: okVitals.stats,
+      statProgress: okVitals.statProgress,
       actionsRemaining: state.actionsRemaining - 1,
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
@@ -4667,11 +4837,35 @@ export function ageUpYear(
   let combat = state.stats.combat;
   let charisma = state.stats.charisma;
   let forceLevel = state.forceLevel;
+  let statProgress = { ...(state.statProgress ?? {}) };
   let credits = state.credits;
   let politicalCorruption = clamp(state.politicalCorruption ?? 0, 0, 100);
   let politicalPromotionBoost = clamp(state.politicalPromotionBoost ?? 0, 0, 60);
   let galacticHeat = clamp(state.galactic_heat ?? 0, 0, 100);
   let criminalRecord = state.criminalRecord;
+
+  const applyYearScaled = (mods: StatModifiers, minHealth = 1) => {
+    const res = applyScaledStatMods(
+      {
+        ...state,
+        age: nextAge,
+        stats: { health, morale, intellect, combat, charisma },
+        forceLevel,
+        statProgress,
+      },
+      mods,
+      0,
+      { minHealth }
+    );
+    health = res.stats.health;
+    morale = res.stats.morale;
+    intellect = res.stats.intellect;
+    combat = res.stats.combat;
+    charisma = res.stats.charisma;
+    forceLevel = res.forceLevel;
+    statProgress = res.statProgress;
+    return res.applied;
+  };
 
   const pushLog = (
     type: ChronicleEntry['type'],
@@ -4783,9 +4977,7 @@ export function ageUpYear(
     );
   }
   if (!isNowAdult) {
-    intellect = clamp(intellect + 1, 0, 100);
-    combat = clamp(combat + 1, 0, 100);
-    charisma = clamp(charisma + 1, 0, 100);
+    applyYearScaled({ intellect: 1, combat: 1, charisma: 1 }, 1);
   }
 
   // Salary, planetary living costs, asset & starship upkeep + hauling income (suspended while incarcerated)
@@ -4806,12 +4998,13 @@ export function ageUpYear(
   for (const sid of state.ownedStarshipIds ?? []) {
     const ship = getStarshipById(catalog, sid);
     if (ship) {
+      const effectiveShip = getEffectiveShipStats(state, ship);
       assetUpkeep += ship.annual_upkeep;
-      if (ship.cargo_capacity >= 5) {
-        assetIncome += ship.cargo_capacity * 32;
+      if (effectiveShip.cargoCapacity >= 5) {
+        assetIncome += effectiveShip.cargoCapacity * 32;
       }
-      if (ship.combat_rating > bestShipCombat) {
-        bestShipCombat = ship.combat_rating;
+      if (effectiveShip.combatRating > bestShipCombat) {
+        bestShipCombat = effectiveShip.combatRating;
       }
     }
   }
@@ -4878,14 +5071,13 @@ export function ageUpYear(
       );
       if (prog && !nextCompletedEducationIds.includes(prog.id)) {
         nextCompletedEducationIds.push(prog.id);
-        intellect = clamp(intellect + (prog.statBonus.intellect ?? 0), 0, 100);
-        combat = clamp(combat + (prog.statBonus.combat ?? 0), 0, 100);
-        charisma = clamp(charisma + (prog.statBonus.charisma ?? 0), 0, 100);
-        health = clamp(health + (prog.statBonus.health ?? 0), 1, 100);
-        morale = clamp(morale + (prog.statBonus.morale ?? 8), 0, 100);
-        if (state.forceSensitive && prog.statBonus.forceLevel) {
-          forceLevel = clamp(forceLevel + prog.statBonus.forceLevel, 0, 100);
-        }
+        applyYearScaled(
+          {
+            ...prog.statBonus,
+            morale: prog.statBonus.morale ?? 8,
+          },
+          1
+        );
         pushLog(
           'milestone',
           `Graduated: ${prog.name}`,
@@ -4902,6 +5094,11 @@ export function ageUpYear(
     chronicle.unshift(disp);
   }
   const crewBonus = getCrewPassiveBonuses(state);
+  const strongholdEco = nextPrison
+    ? { income: 0, upkeep: 0, healthRegen: 0, moraleRegen: 0, heatReduction: 0 }
+    : getStrongholdAnnualEconomy(state);
+  assetUpkeep += strongholdEco.upkeep;
+  assetIncome += strongholdEco.income;
   const pensionEarned = nextPrison ? 0 : getAnnualPensionTotal(state);
   const milestoneStipend =
     (nextPrison ? 0 : getMilestoneAnnualStipendTotal(state)) +
@@ -4924,19 +5121,22 @@ export function ageUpYear(
     morale = clamp(morale + Math.min(4, Math.floor(assetMorale / 2)) + retirementMorale, 0, 100);
   }
 
-  // Passive Force power + Career Milestone unique gear + Ship Crew annual regeneration & heat mitigation
+  // Passive Force power + Career Milestone unique gear + Ship Crew + Stronghold annual regeneration & heat mitigation
   if (!nextPrison) {
     const fpHealthRegen =
       (state.forceSensitive ? getForcePowerPassiveBonusTotal(state, catalog, 'health_regen') : 0) +
       getMilestonePassiveBonusTotal(state, 'health_regen') +
-      crewBonus.healthRegen;
+      crewBonus.healthRegen +
+      strongholdEco.healthRegen;
     const fpMoraleRegen =
       (state.forceSensitive ? getForcePowerPassiveBonusTotal(state, catalog, 'morale_regen') : 0) +
-      getMilestonePassiveBonusTotal(state, 'morale_regen');
+      getMilestonePassiveBonusTotal(state, 'morale_regen') +
+      strongholdEco.moraleRegen;
     if (fpHealthRegen > 0) health = clamp(health + fpHealthRegen, 1, 100);
     if (fpMoraleRegen > 0) morale = clamp(morale + fpMoraleRegen, 0, 100);
-    if (crewBonus.annualHeatMitigation > 0 && galacticHeat > 0) {
-      galacticHeat = Math.max(0, galacticHeat - crewBonus.annualHeatMitigation);
+    const totalHeatMitigation = crewBonus.annualHeatMitigation + strongholdEco.heatReduction;
+    if (totalHeatMitigation > 0 && galacticHeat > 0) {
+      galacticHeat = Math.max(0, galacticHeat - totalHeatMitigation);
     }
     if (state.forceSensitive && (state.learnedForcePowerIds ?? []).includes('fp_battle_meditation')) {
       nextRep[nextFactionId] = clamp((nextRep[nextFactionId] ?? 0) + 5, -100, 100);
@@ -4959,16 +5159,18 @@ export function ageUpYear(
       }
     }
 
-    intellect = clamp(intellect + (activeJob.annualStatGrowth.intellect ?? 0), 0, 100);
-    combat = clamp(combat + (activeJob.annualStatGrowth.combat ?? 0), 0, 100);
-    charisma = clamp(charisma + (activeJob.annualStatGrowth.charisma ?? 0), 0, 100);
-    if (state.forceSensitive && activeJob.annualStatGrowth.forceLevel) {
-      forceLevel = clamp(
-        forceLevel + activeJob.annualStatGrowth.forceLevel + (currentPlanet?.force_nexus ? 2 : 0),
-        0,
-        100
-      );
-    }
+    applyYearScaled(
+      {
+        intellect: activeJob.annualStatGrowth.intellect ?? 0,
+        combat: activeJob.annualStatGrowth.combat ?? 0,
+        charisma: activeJob.annualStatGrowth.charisma ?? 0,
+        forceLevel:
+          state.forceSensitive && activeJob.annualStatGrowth.forceLevel
+            ? activeJob.annualStatGrowth.forceLevel + (currentPlanet?.force_nexus ? 2 : 0)
+            : 0,
+      },
+      1
+    );
     if (activeJob.annualStatGrowth.factionRep) {
       nextRep[activeJob.faction] = clamp(
         (nextRep[activeJob.faction] ?? 0) + activeJob.annualStatGrowth.factionRep,
@@ -5216,6 +5418,28 @@ export function ageUpYear(
     }
   }
 
+  const nextMentorship = !nextPrison && alive ? stepAnnualMentorship(state) : ensureMentorshipState(state);
+
+  let nextActiveSieges = state.activeSieges ?? [];
+  let finalGalacticState = procStep.galacticState;
+  if (alive && !matchedTransition && !nextPrison && nextAge >= ADULT_AGE) {
+    const siegeStep = stepAnnualSectorSieges(
+      { ...state, eraId: nextEraId, currentYear: nextYear, galacticState: finalGalacticState },
+      catalog,
+      nextYear,
+      nextAge,
+      rng
+    );
+    nextActiveSieges = siegeStep.activeSieges;
+    finalGalacticState = {
+      ...finalGalacticState,
+      planetControlOverrides: siegeStep.planetControlOverrides,
+    };
+    for (const slog of siegeStep.logEntries) {
+      chronicle.unshift(slog);
+    }
+  }
+
   const nextState: CharacterState = {
     ...state,
     eraId: nextEraId,
@@ -5226,6 +5450,7 @@ export function ageUpYear(
     factionId: nextFactionId,
     factionRep: nextRep,
     stats: { health, morale, intellect, combat, charisma },
+    statProgress,
     credits,
     peakCredits: Math.max(state.peakCredits, credits),
     forceLevel,
@@ -5247,8 +5472,10 @@ export function ageUpYear(
     marketPrices: nextMarketPrices,
     activeEducation: nextActiveEducation,
     completedEducationIds: nextCompletedEducationIds,
-    galacticState: procStep.galacticState,
+    galacticState: finalGalacticState,
     rivals: nextRivals,
+    mentorship: nextMentorship,
+    activeSieges: nextActiveSieges,
     chronicle: chronicle.slice(0, 120),
   };
 
@@ -5389,13 +5616,10 @@ export function resolveEraTransition(
     };
   }
 
-  const updatedVitals = applyStatModifiers(
-    state.stats,
-    state.forceSensitive,
-    state.forceLevel,
-    state.forceAlignment,
+  const updatedVitals = applyScaledStatMods(
+    state,
     choice.stat_changes,
-    choice.force_alignment_delta
+    choice.force_alignment_delta ?? 0
   );
 
   const factionRep = { ...state.factionRep };
@@ -5470,6 +5694,7 @@ export function resolveEraTransition(
       yearsInCurrentJob: 0,
       careerHistory,
       stats: updatedVitals.stats,
+      statProgress: updatedVitals.statProgress,
       forceLevel: updatedVitals.forceLevel,
       forceAlignment: updatedVitals.forceAlignment,
       triggeredTransitions,
@@ -5578,6 +5803,7 @@ export function resolveEraTransition(
     alive,
     causeOfDeath,
     stats: { ...updatedVitals.stats, health },
+    statProgress: updatedVitals.statProgress,
     forceLevel: updatedVitals.forceLevel,
     forceAlignment: updatedVitals.forceAlignment,
     triggeredTransitions,
@@ -5630,13 +5856,10 @@ export function resolveEventChoice(
       ? choice.success_outcome
       : choice.fail_outcome ?? choice.success_outcome;
 
-    const vitals = applyStatModifiers(
-      state.stats,
-      state.forceSensitive,
-      state.forceLevel,
-      state.forceAlignment,
+    const vitals = applyScaledStatMods(
+      state,
       outcome.stat_changes,
-      outcome.force_alignment_delta
+      outcome.force_alignment_delta ?? 0
     );
     let health = vitals.stats.health;
     const credits = state.credits + (outcome.credits_delta ?? 0);
@@ -5705,6 +5928,7 @@ export function resolveEventChoice(
       factionId,
       factionRep,
       stats: { ...vitals.stats, health },
+      statProgress: vitals.statProgress,
       credits,
       peakCredits: Math.max(state.peakCredits, credits),
       forceLevel: vitals.forceLevel,
@@ -5751,19 +5975,9 @@ export function resolveEventChoice(
 
   // Legacy event format fallback
   const eff = choice.effects ?? {};
-  let health = clamp(state.stats.health + (eff.health ?? 0), 0, 100);
-  const morale = clamp(state.stats.morale + (eff.morale ?? 0), 0, 100);
-  const intellect = clamp(state.stats.intellect + (eff.intellect ?? 0), 0, 100);
-  const combat = clamp(state.stats.combat + (eff.combat ?? 0), 0, 100);
-  const charisma = clamp(state.stats.charisma + (eff.charisma ?? 0), 0, 100);
+  const legacyVitals = applyScaledStatMods(state, eff);
+  let health = legacyVitals.stats.health;
   const credits = state.credits + (eff.credits ?? 0);
-
-  const forceLevel = state.forceSensitive
-    ? clamp(state.forceLevel + (eff.forceLevel ?? 0), 0, 100)
-    : 0;
-  const forceAlignment = state.forceSensitive
-    ? clamp(state.forceAlignment + (eff.forceAlignment ?? 0), -100, 100)
-    : 0;
 
   const factionRep = { ...state.factionRep };
   if (eff.factionRep) {
@@ -5840,11 +6054,12 @@ export function resolveEventChoice(
       causeOfDeath,
       factionId,
       factionRep,
-      stats: { health, morale, intellect, combat, charisma },
+      stats: { ...legacyVitals.stats, health },
+      statProgress: legacyVitals.statProgress,
       credits,
       peakCredits: Math.max(state.peakCredits, credits),
-      forceLevel,
-      forceAlignment,
+      forceLevel: legacyVitals.forceLevel,
+      forceAlignment: legacyVitals.forceAlignment,
       currentJobId,
       yearsInCurrentJob,
       careerHistory,
@@ -5927,6 +6142,9 @@ export function loadGameState(): CharacterState | null {
       activeStoryArcs: Array.isArray(parsed.activeStoryArcs) ? parsed.activeStoryArcs : [],
       completedStoryArcIds: Array.isArray(parsed.completedStoryArcIds) ? parsed.completedStoryArcIds : [],
       heirloomId: parsed.heirloomId ?? null,
+      statProfile: parsed.statProfile,
+      statProgress:
+        parsed.statProgress && typeof parsed.statProgress === 'object' ? parsed.statProgress : {},
     };
     registerProceduralStateContent(restored);
     return restored;
@@ -6066,8 +6284,33 @@ export function performActivity(
   let charisma = state.stats.charisma;
   let forceLevel = state.forceLevel;
   let forceAlignment = state.forceAlignment;
+  let statProgress = { ...(state.statProgress ?? {}) };
   let galacticHeat = clamp(state.galactic_heat ?? 0, 0, 100);
   const nextRep = { ...state.factionRep };
+
+  const applyActScaled = (mods: StatModifiers, forceAlignDelta = 0, minHealth = 5) => {
+    const res = applyScaledStatMods(
+      {
+        ...state,
+        stats: { health, morale, intellect, combat, charisma },
+        forceLevel,
+        forceAlignment,
+        statProgress,
+      },
+      mods,
+      forceAlignDelta,
+      { minHealth }
+    );
+    health = res.stats.health;
+    morale = res.stats.morale;
+    intellect = res.stats.intellect;
+    combat = res.stats.combat;
+    charisma = res.stats.charisma;
+    forceLevel = res.forceLevel;
+    forceAlignment = res.forceAlignment;
+    statProgress = res.statProgress;
+    return res.applied;
+  };
 
   const fx = activity.stat_effects ?? {};
   let outcome: PerformActivityResult['outcome'] = 'success';
@@ -6106,9 +6349,11 @@ export function performActivity(
         g.min_payout + Math.floor(rng() * Math.max(1, g.max_payout - g.min_payout + 1));
       credits += payout;
       const netProfit = payout - activity.cost;
-      morale = clamp(morale + (fx.morale ?? 6), 0, 100);
-      intellect = clamp(intellect + (fx.intellect ?? 0), 0, 100);
-      charisma = clamp(charisma + (fx.charisma ?? 0), 0, 100);
+      applyActScaled({
+        morale: fx.morale ?? 6,
+        intellect: fx.intellect ?? 0,
+        charisma: fx.charisma ?? 0,
+      });
       if (fx.galactic_heat) {
         galacticHeat = clamp(galacticHeat + fx.galactic_heat, 0, 100);
       }
@@ -6183,21 +6428,33 @@ export function performActivity(
     if (riskTriggered) {
       outcome = 'risk';
       logType = 'warning';
-      combat = clamp(combat + Math.ceil((fx.combat ?? 10) * 0.5), 0, 100);
-      intellect = clamp(intellect + Math.ceil((fx.intellect ?? 6) * 0.5), 0, 100);
-      health = clamp(health - 14, 5, 100);
-      morale = clamp(morale - 5, 0, 100);
+      const applied = applyActScaled(
+        {
+          combat: Math.ceil((fx.combat ?? 10) * 0.5),
+          intellect: Math.ceil((fx.intellect ?? 6) * 0.5),
+          health: -14,
+          morale: -5,
+        },
+        0,
+        5
+      );
       logTitle = `Cybernetic Augmentation — Neural Rejection`;
-      logBody = `The black-market mod-doc on ${planetName} hit nerve scar tissue during surgery (-14 Health), though the partial implants still boosted Combat +5 and Intellect +3.`;
-      message = `Surgical complication (-14 Health), but partial cybernetics boosted Combat +5 & Intellect +3.`;
+      logBody = `The black-market mod-doc on ${planetName} hit nerve scar tissue during surgery (-14 Health), though partial implants yielded +${applied.combat} Combat and +${applied.intellect} Intellect.`;
+      message = `Surgical complication (-14 Health), partial cybernetics yielded +${applied.combat} Combat & +${applied.intellect} Intellect.`;
     } else {
-      combat = clamp(combat + (fx.combat ?? 10), 0, 100);
-      intellect = clamp(intellect + (fx.intellect ?? 6), 0, 100);
-      health = clamp(health + (fx.health ?? -4), 5, 100);
-      morale = clamp(morale + 5, 0, 100);
+      const applied = applyActScaled(
+        {
+          combat: fx.combat ?? 10,
+          intellect: fx.intellect ?? 6,
+          health: fx.health ?? -4,
+          morale: 5,
+        },
+        0,
+        5
+      );
       logTitle = `Cybernetics Installed on ${planetName}`;
-      logBody = `A master mod-artist integrated military ocular targeting and a neural co-processor (+${fx.combat ?? 10} Combat, +${fx.intellect ?? 6} Intellect, -4 Health recovery strain).`;
-      message = `Cybernetics online! Combat +${fx.combat ?? 10}, Intellect +${fx.intellect ?? 6}.`;
+      logBody = `A master mod-artist integrated military ocular targeting and a neural co-processor (+${applied.combat} Combat, +${applied.intellect} Intellect, -4 Health recovery strain).`;
+      message = `Cybernetics online! Combat +${applied.combat}, Intellect +${applied.intellect}.`;
     }
   } else if (activity.id === 'act_hit_cantina') {
     if (riskTriggered) {
@@ -6210,16 +6467,18 @@ export function performActivity(
       logBody = `A spilled Corellian whiskey escalated into a chair-throwing scuffle (-8 Health, +6 Heat), though you still blew off steam.`;
       message = `Cantina night turned into a scuffle (-8 Health, +6 Heat).`;
     } else {
-      morale = clamp(morale + (fx.morale ?? 12), 0, 100);
-      charisma = clamp(charisma + (fx.charisma ?? 4), 0, 100);
+      const applied = applyActScaled({
+        morale: fx.morale ?? 12,
+        charisma: fx.charisma ?? 4,
+      });
       const gotTip = rng() < 0.48;
       if (gotTip) {
         const repBonus = (fx.faction_rep ?? 4) + 5;
         nextRep[state.factionId] = clamp((nextRep[state.factionId] ?? 0) + repBonus, -100, 100);
         credits += 450;
         logTitle = `Cantina Rumor & Faction Tip — ${planetName}`;
-        logBody = `While sharing drinks at a bustling ${planetName} cantina, an off-duty scout passed you a hot sector tip! +${repBonus} ${facName} Rep, +450 cr finder's fee, +12 Morale, +4 Charisma.`;
-        message = `Great night at the cantina! Overheard a faction tip (+${repBonus} ${facName} Rep, +450 cr, +12 Morale).`;
+        logBody = `While sharing drinks at a bustling ${planetName} cantina, an off-duty scout passed you a hot sector tip! +${repBonus} ${facName} Rep, +450 cr finder's fee, +${applied.morale} Morale, +${applied.charisma} Charisma.`;
+        message = `Great night at the cantina! Overheard a faction tip (+${repBonus} ${facName} Rep, +450 cr, +${applied.morale} Morale).`;
       } else {
         nextRep[state.factionId] = clamp(
           (nextRep[state.factionId] ?? 0) + (fx.faction_rep ?? 4),
@@ -6227,18 +6486,17 @@ export function performActivity(
           100
         );
         logTitle = `Social Night at the ${planetName} Cantina`;
-        logBody = `Unwound to live jizz music and spacer banter on ${planetName}. Morale +${fx.morale ?? 12}, Charisma +${fx.charisma ?? 4}, ${facName} Rep +${fx.faction_rep ?? 4}.`;
-        message = `Hit the cantina on ${planetName}: Morale +${fx.morale ?? 12}, Charisma +${fx.charisma ?? 4}.`;
+        logBody = `Unwound to live jizz music and spacer banter on ${planetName}. Morale +${applied.morale}, Charisma +${applied.charisma}, ${facName} Rep +${fx.faction_rep ?? 4}.`;
+        message = `Hit the cantina on ${planetName}: Morale +${applied.morale}, Charisma +${applied.charisma}.`;
       }
     }
   } else if (activity.id === 'act_blaster_combat_sim' && riskTriggered) {
     outcome = 'risk';
     logType = 'warning';
-    combat = clamp(combat + 3, 0, 100);
-    health = clamp(health - 8, 5, 100);
+    const applied = applyActScaled({ combat: 3, health: -8 }, 0, 5);
     logTitle = `Combat Sim Training Bruise`;
-    logBody = `Took an overpowered stun bolt to the ribs during live-fire drills (-8 Health), but still sharpened your reflexes (+3 Combat).`;
-    message = `Minor training injury in the combat sim (-8 Health, +3 Combat).`;
+    logBody = `Took an overpowered stun bolt to the ribs during live-fire drills (-8 Health), sharpening your reflexes (+${applied.combat} Combat).`;
+    message = `Minor training injury in the combat sim (-8 Health, +${applied.combat} Combat).`;
   } else if (activity.id === 'act_medbay_bacta' && riskTriggered) {
     outcome = 'risk';
     logType = 'warning';
@@ -6257,28 +6515,34 @@ export function performActivity(
   } else if (activity.id === 'act_coruscant_opera' && riskTriggered) {
     outcome = 'risk';
     logType = 'warning';
-    charisma = clamp(charisma + 2, 0, 100);
-    morale = clamp(morale - 4, 0, 100);
+    const applied = applyActScaled({ charisma: 2, morale: -4 });
     nextRep[state.factionId] = clamp((nextRep[state.factionId] ?? 0) + 4, -100, 100);
     logTitle = `Diplomatic Faux Pas at the Gala`;
-    logBody = `You misaddressed a Core World dignitary during intermission (-4 Morale), though networking still netted +2 Charisma and +4 ${facName} Rep.`;
-    message = `Awkward moment at the Opera Gala (+2 Charisma, +4 ${facName} Rep, -4 Morale).`;
+    logBody = `You misaddressed a Core World dignitary during intermission (-4 Morale), though networking still netted +${applied.charisma} Charisma and +4 ${facName} Rep.`;
+    message = `Awkward moment at the Opera Gala (+${applied.charisma} Charisma, +4 ${facName} Rep, -4 Morale).`;
   } else {
     // Clean standard resolution for Mind & Body, Underworld & Heat, and Social & Status activities
-    health = clamp(health + (fx.health ?? 0), 1, 100);
-    morale = clamp(morale + (fx.morale ?? 0), 0, 100);
-    intellect = clamp(intellect + (fx.intellect ?? 0), 0, 100);
-    combat = clamp(combat + (fx.combat ?? 0), 0, 100);
-    charisma = clamp(charisma + (fx.charisma ?? 0), 0, 100);
+    const nexusBonus = state.forceSensitive && fx.forceLevel && currentPlanet?.force_nexus ? 3 : 0;
+    const rawForce = state.forceSensitive && fx.forceLevel ? fx.forceLevel + nexusBonus : 0;
+    const applied = applyActScaled(
+      {
+        health: (fx.health ?? 0) + (riskTriggered && activity.id === 'act_refugee_aid' ? -5 : 0),
+        morale: fx.morale ?? 0,
+        intellect: fx.intellect ?? 0,
+        combat: fx.combat ?? 0,
+        charisma: fx.charisma ?? 0,
+        forceLevel: rawForce,
+        forceAlignment: state.forceSensitive ? (fx.forceAlignment ?? 0) : 0,
+      },
+      0,
+      1
+    );
 
     if (fx.galactic_heat) {
       galacticHeat = clamp(galacticHeat + fx.galactic_heat, 0, 100);
     }
     if (riskTriggered && activity.id === 'act_holonet_study') {
       galacticHeat = clamp(galacticHeat + 4, 0, 100);
-    }
-    if (riskTriggered && activity.id === 'act_refugee_aid') {
-      health = clamp(health - 5, 5, 100);
     }
     if (fx.faction_rep) {
       nextRep[state.factionId] = clamp(
@@ -6291,23 +6555,25 @@ export function performActivity(
     let forceNote = '';
     if (state.forceSensitive) {
       if (fx.forceLevel) {
-        const nexusBonus = currentPlanet?.force_nexus ? 3 : 0;
-        const gained = fx.forceLevel + nexusBonus;
-        forceLevel = clamp(forceLevel + gained, 0, 100);
-        forceNote += ` Force +${gained}${nexusBonus > 0 ? ` (${planetName} Nexus)` : ''}.`;
+        forceNote += ` Force +${applied.forceLevel}${nexusBonus > 0 ? ` (${planetName} Nexus)` : ''}.`;
       }
       if (fx.forceAlignment) {
-        forceAlignment = clamp(forceAlignment + fx.forceAlignment, -100, 100);
         forceNote += ` Light Side +${fx.forceAlignment}.`;
       }
     }
 
     const parts: string[] = [];
-    if (fx.health) parts.push(`${fx.health > 0 ? '+' : ''}${fx.health} Health`);
-    if (fx.morale) parts.push(`+${fx.morale} Morale`);
-    if (fx.intellect) parts.push(`+${fx.intellect} Intellect`);
-    if (fx.combat) parts.push(`+${fx.combat} Combat`);
-    if (fx.charisma) parts.push(`+${fx.charisma} Charisma`);
+    if (applied.health) parts.push(`${applied.health > 0 ? '+' : ''}${applied.health} Health`);
+    if (applied.morale) parts.push(`+${applied.morale} Morale`);
+    if (fx.intellect) {
+      parts.push(applied.intellect > 0 ? `+${applied.intellect} Intellect` : '+0 Intellect (Cap)');
+    }
+    if (fx.combat) {
+      parts.push(applied.combat > 0 ? `+${applied.combat} Combat` : '+0 Combat (Cap)');
+    }
+    if (fx.charisma) {
+      parts.push(applied.charisma > 0 ? `+${applied.charisma} Charisma` : '+0 Charisma (Cap)');
+    }
     if (fx.faction_rep) parts.push(`+${fx.faction_rep} ${facName} Rep`);
     if (fx.galactic_heat) {
       parts.push(`${fx.galactic_heat > 0 ? '+' : ''}${fx.galactic_heat} Heat`);
@@ -6333,6 +6599,7 @@ export function performActivity(
     peakCredits: Math.max(state.peakCredits, credits),
     factionRep: nextRep,
     stats: { health, morale, intellect, combat, charisma },
+    statProgress,
     forceLevel,
     forceAlignment,
     galactic_heat: galacticHeat,
@@ -6866,19 +7133,42 @@ export function continueAsChild(
       ? ` You inherited ${inheritanceNotes.join(' and ')} from the ${dynastyName} estate.`
       : '';
 
+  const homePlanetObj =
+    catalog.planets.find((p) => p.name.toLowerCase() === parentState.homeworld.toLowerCase()) ??
+    null;
+  const heirloom = parentState.heirloomId ? getHeirloomById(parentState.heirloomId) ?? null : null;
+  const childStatProfile = rollStatGrowthProfile({
+    species,
+    origin: null,
+    homePlanet: homePlanetObj,
+    heirloom,
+    forceSensitive: childForceSensitive,
+    parentProfile: parentState.statProfile ?? null,
+    rng,
+  });
+  const cappedChildStats = {
+    ...stats,
+    intellect: Math.min(stats.intellect, childStatProfile.caps.intellect),
+    combat: Math.min(stats.combat, childStatProfile.caps.combat),
+    charisma: Math.min(stats.charisma, childStatProfile.caps.charisma),
+  };
+  const cappedChildForceLevel = childForceSensitive
+    ? Math.min(childForceLevel, childStatProfile.caps.forceLevel)
+    : 0;
+
   const openingEntry: ChronicleEntry = {
     id: makeLogId('heir', parentState.currentYear, childAge, 1),
     year: parentState.currentYear,
     age: childAge,
     type: 'milestone',
     title: `Generation ${nextGeneration} — ${child.name} Takes Up the Chronicle`,
-    body: isPosthumous
+    body: (isPosthumous
       ? `Following the passing of ${parentState.name} (${highestRank.title}) in ${formatGalacticYear(parentState.currentYear)}, ${child.name} (Age ${childAge}, ${species.name}) steps forward to carry the ${dynastyName} legacy across ${era.name}.${inheritanceClause}${
           childForceSensitive ? ' The Force resonates clearly within your bloodline.' : ''
         }`
       : `${parentState.name} passed the family datapad to ${child.name} (Age ${childAge}, ${species.name}) in ${formatGalacticYear(parentState.currentYear)} during ${era.name}.${inheritanceClause}${
           childForceSensitive ? ' A quiet resonance in the Force guides your path ahead.' : ''
-        }`,
+        }`) + ` Innate Aptitude: ${formatStatProfileSummary(childStatProfile, childForceSensitive)}.`,
   };
 
   const childState: CharacterState = {
@@ -6898,11 +7188,13 @@ export function continueAsChild(
     causeOfDeath: null,
     factionId: inheritedFaction.id,
     factionRep,
-    stats,
+    stats: cappedChildStats,
+    statProfile: childStatProfile,
+    statProgress: {},
     credits: inheritance.creditsShare,
     peakCredits: inheritance.creditsShare,
     forceSensitive: childForceSensitive,
-    forceLevel: childForceLevel,
+    forceLevel: cappedChildForceLevel,
     forceAlignment: 0,
     learnedForcePowerIds: [],
     currentJobId: null,
@@ -6942,6 +7234,27 @@ export function continueAsChild(
     activities_this_year: {},
     generation: nextGeneration,
     dynastyName,
+    heirloomId: parentState.heirloomId ?? null,
+    parentEntryId: parentState.id,
+    mentorship: {
+      activeMaster: null,
+      completedMasterIds: [],
+      apprentice: null,
+      capBreakthroughs: {},
+    },
+    tradeManifest: {
+      cargo: {},
+      avgCost: {},
+      totalProfitEarned: 0,
+      smugglingRunsCompleted: 0,
+    },
+    stronghold: isPosthumous ? parentState.stronghold ?? null : null,
+    loadout: {
+      ownedItemIds: [],
+      equippedBySlot: {},
+    },
+    shipUpgradesByShipId: { ...(parentState.shipUpgradesByShipId ?? {}) },
+    activeSieges: [...(parentState.activeSieges ?? [])],
     parentSummary: {
       name: parentState.name,
       eraId: parentState.eraId,
@@ -7053,15 +7366,16 @@ export function adoptPet(
     title: `Adopted ${petName}`,
     body: `Welcomed a ${tpl.name} (${tpl.species}) into your crew for ${tpl.price.toLocaleString()} credits.`,
   };
+  const petAdoptVitals = applyScaledStatMods(state, {
+    morale: tpl.moraleBonus,
+    combat: Math.min(4, tpl.combatBonus),
+  });
   const adoptedState: CharacterState = {
     ...state,
     credits: state.credits - tpl.price,
     ownedPets: [...currentPets, record],
-    stats: {
-      ...state.stats,
-      morale: clamp(state.stats.morale + tpl.moraleBonus, 0, 100),
-      combat: clamp(state.stats.combat + Math.min(4, tpl.combatBonus), 0, 100),
-    },
+    stats: petAdoptVitals.stats,
+    statProgress: petAdoptVitals.statProgress,
     chronicle: [entry, ...state.chronicle].slice(0, 120),
   };
   adoptedState.unlockedRibbonIds = evaluateLifeRibbons(adoptedState, catalog).unlockedRibbonIds;
@@ -7100,24 +7414,22 @@ export function interactWithPet(
   });
   const moraleGain = action === 'play' ? 6 : action === 'treat' ? 4 : 3;
   const combatGain = action === 'train' ? 3 : 0;
+  const petTrainVitals = applyScaledStatMods(state, { morale: moraleGain, combat: combatGain });
   return {
     success: true,
     message:
       action === 'play'
         ? `Played with ${target.name}! (+${moraleGain} Morale)`
         : action === 'train'
-          ? `Trained ${target.name}! (+${combatGain} Combat, +${moraleGain} Morale)`
+          ? `Trained ${target.name}! (${petTrainVitals.applied.combat > 0 ? `+${petTrainVitals.applied.combat} Combat, ` : ''}+${moraleGain} Morale)`
           : `${target.name} received a full med-bay checkup!`,
     state: {
       ...state,
       credits: state.credits - cost,
       actionsRemaining: state.actionsRemaining - 1,
       ownedPets: updated,
-      stats: {
-        ...state.stats,
-        morale: clamp(state.stats.morale + moraleGain, 0, 100),
-        combat: clamp(state.stats.combat + combatGain, 0, 100),
-      },
+      stats: petTrainVitals.stats,
+      statProgress: petTrainVitals.statProgress,
     },
   };
 }
@@ -7277,6 +7589,11 @@ export function interactWithRelationship(
   }
 
   const nextCredits = state.credits - cost + creditsGain;
+  const relVitals = applyScaledStatMods(state, {
+    morale: moraleDelta,
+    charisma: charismaDelta,
+    intellect: intellectDelta,
+  });
   return {
     success: true,
     message: msg,
@@ -7288,12 +7605,8 @@ export function interactWithRelationship(
       relationships: state.relationships.map((r) =>
         r.id === relId ? { ...r, affinity: clamp(r.affinity + affinityDelta, 0, 100) } : r
       ),
-      stats: {
-        ...state.stats,
-        morale: clamp(state.stats.morale + moraleDelta, 0, 100),
-        charisma: clamp(state.stats.charisma + charismaDelta, 0, 100),
-        intellect: clamp(state.stats.intellect + intellectDelta, 0, 100),
-      },
+      stats: relVitals.stats,
+      statProgress: relVitals.statProgress,
     },
   };
 }
@@ -7495,18 +7808,15 @@ export function hirePrisonLawyer(
 export function prisonYardWorkout(state: CharacterState): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive || !state.prison) return { state, success: false, message: 'Not incarcerated.' };
   if (state.actionsRemaining <= 0) return { state, success: false, message: 'No actions remaining.' };
+  const v = applyScaledStatMods(state, { combat: 5, health: 4, morale: 3 });
   return {
     success: true,
-    message: 'Trained hard in the detention yard (+5 Combat, +4 Health, +3 Morale).',
+    message: `Trained hard in the detention yard (+${v.applied.combat} Combat, +${v.applied.health} Health, +${v.applied.morale} Morale).`,
     state: {
       ...state,
       actionsRemaining: state.actionsRemaining - 1,
-      stats: {
-        ...state.stats,
-        combat: clamp(state.stats.combat + 5, 0, 100),
-        health: clamp(state.stats.health + 4, 0, 100),
-        morale: clamp(state.stats.morale + 3, 0, 100),
-      },
+      stats: v.stats,
+      statProgress: v.statProgress,
     },
   };
 }
@@ -7517,19 +7827,17 @@ export function joinPrisonGang(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive || !state.prison) return { state, success: false, message: 'Not incarcerated.' };
   if (state.actionsRemaining <= 0) return { state, success: false, message: 'No actions remaining.' };
+  const v = applyScaledStatMods(state, { combat: 6, morale: 5 });
   return {
     success: true,
-    message: `Joined ${gangName}! (+6 Combat, +8 Crime Notoriety, +5 Morale).`,
+    message: `Joined ${gangName}! (+${v.applied.combat} Combat, +8 Crime Notoriety, +5 Morale).`,
     state: {
       ...state,
       actionsRemaining: state.actionsRemaining - 1,
       prisonGang: gangName,
       crimeNotoriety: clamp((state.crimeNotoriety ?? 0) + 8, 0, 100),
-      stats: {
-        ...state.stats,
-        combat: clamp(state.stats.combat + 6, 0, 100),
-        morale: clamp(state.stats.morale + 5, 0, 100),
-      },
+      stats: v.stats,
+      statProgress: v.statProgress,
     },
   };
 }
@@ -7602,6 +7910,7 @@ export function fundEndgameProject(
     return { state, success: false, message: `Requires ${proj.cost.toLocaleString()} credits.` };
   }
   const sb = proj.statBonus ?? {};
+  const endVitals = applyScaledStatMods(state, { ...sb, morale: sb.morale ?? 10 });
   const entry: ChronicleEntry = {
     id: makeLogId('endgame', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
@@ -7614,16 +7923,9 @@ export function fundEndgameProject(
     ...state,
     credits: state.credits - proj.cost,
     ownedEndgameProjectIds: [...owned, proj.id],
-    stats: {
-      health: clamp(state.stats.health + (sb.health ?? 0), 0, 100),
-      morale: clamp(state.stats.morale + (sb.morale ?? 10), 0, 100),
-      intellect: clamp(state.stats.intellect + (sb.intellect ?? 0), 0, 100),
-      combat: clamp(state.stats.combat + (sb.combat ?? 0), 0, 100),
-      charisma: clamp(state.stats.charisma + (sb.charisma ?? 0), 0, 100),
-    },
-    forceLevel: state.forceSensitive
-      ? clamp(state.forceLevel + (sb.forceLevel ?? 0), 0, 100)
-      : state.forceLevel,
+    stats: endVitals.stats,
+    statProgress: endVitals.statProgress,
+    forceLevel: endVitals.forceLevel,
     chronicle: [entry, ...state.chronicle].slice(0, 120),
   };
   const rib = evaluateLifeRibbons(nextState, catalog);
@@ -7641,6 +7943,7 @@ export function publishHoloMemoirs(state: CharacterState): { state: CharacterSta
   if (state.age < 35) return { state, success: false, message: 'Requires age 35+ to publish memoirs.' };
   const royalties = 8000 + state.stats.charisma * 180 + state.stats.intellect * 120 + (state.unlockedMilestoneIds.length * 4500);
   const nextCredits = state.credits + royalties;
+  const memVitals = applyScaledStatMods(state, { charisma: 6, morale: 10 });
   const entry: ChronicleEntry = {
     id: makeLogId('memoirs', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
@@ -7657,7 +7960,8 @@ export function publishHoloMemoirs(state: CharacterState): { state: CharacterSta
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
       memoirsPublished: true,
-      stats: { ...state.stats, charisma: clamp(state.stats.charisma + 6, 0, 100), morale: clamp(state.stats.morale + 10, 0, 100) },
+      stats: memVitals.stats,
+      statProgress: memVitals.statProgress,
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
   };
@@ -7672,6 +7976,7 @@ export function donateGalacticCharity(
   const repBoost = Math.min(25, Math.max(4, Math.floor(amount / 2500)));
   const nextRep = { ...state.factionRep };
   nextRep[state.factionId] = clamp((nextRep[state.factionId] ?? 0) + repBoost, -100, 100);
+  const charVitals = applyScaledStatMods(state, { morale: 10, charisma: 4 }, 8);
   const entry: ChronicleEntry = {
     id: makeLogId('charity', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
@@ -7687,8 +7992,9 @@ export function donateGalacticCharity(
       ...state,
       credits: state.credits - amount,
       factionRep: nextRep,
-      forceAlignment: state.forceSensitive ? clamp(state.forceAlignment + 8, -100, 100) : state.forceAlignment,
-      stats: { ...state.stats, morale: clamp(state.stats.morale + 10, 0, 100), charisma: clamp(state.stats.charisma + 4, 0, 100) },
+      forceAlignment: charVitals.forceAlignment,
+      stats: charVitals.stats,
+      statProgress: charVitals.statProgress,
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
   };
@@ -7780,6 +8086,12 @@ export function getLegacyScore(state: CharacterState, catalog: GameCatalog): num
   score += (state.completedStoryArcIds?.length ?? 0) * 180;
   score +=
     (state.rivals ?? []).filter((r) => r.status === 'defeated' || r.status === 'allied').length * 60;
+  score += (state.mentorship?.completedMasterIds?.length ?? 0) * 120;
+  if (state.stronghold) {
+    const wingsTotal = Object.values(state.stronghold.wingLevels ?? {}).reduce((s, v) => s + v, 0);
+    score += 180 + wingsTotal * 70;
+  }
+  score += Math.floor((state.tradeManifest?.totalProfitEarned ?? 0) / 1000) * 15;
   if (tier >= 11) score += 300;
   for (const pid of state.ownedEndgameProjectIds ?? []) {
     const p = (catalog.life.endgameProjects ?? []).find((x) => x.id === pid);
@@ -7907,12 +8219,16 @@ export function getAnnualEconomyBreakdown(
   for (const sid of state.ownedStarshipIds ?? []) {
     const ship = getStarshipById(catalog, sid);
     if (ship) {
+      const effectiveShip = getEffectiveShipStats(state, ship);
       assetUpkeep += ship.annual_upkeep;
-      if (ship.cargo_capacity >= 5) {
-        starshipIncome += ship.cargo_capacity * 32;
+      if (effectiveShip.cargoCapacity >= 5) {
+        starshipIncome += effectiveShip.cargoCapacity * 32;
       }
     }
   }
+
+  const strongholdEco = getStrongholdAnnualEconomy(state);
+  assetUpkeep += strongholdEco.upkeep;
 
   for (const pet of state.ownedPets ?? []) {
     assetUpkeep += pet.annualUpkeep;
@@ -7935,11 +8251,12 @@ export function getAnnualEconomyBreakdown(
       ? (currentPlanet?.cost_of_living ?? era?.costOfLivingBase ?? 1200)
       : 0;
   const effectiveUpkeep = state.prison ? 0 : assetUpkeep;
+  const strongholdIncome = state.prison ? 0 : strongholdEco.income;
   const net =
     salary +
     pension +
     milestoneStipend +
-    (state.prison ? 0 : assetIncome + starshipIncome + endgameIncome + crewIncome) -
+    (state.prison ? 0 : assetIncome + starshipIncome + endgameIncome + crewIncome + strongholdIncome) -
     livingCost -
     effectiveUpkeep;
 
@@ -7951,6 +8268,7 @@ export function getAnnualEconomyBreakdown(
     starshipIncome,
     endgameIncome,
     crewIncome: state.prison ? 0 : crewIncome,
+    strongholdIncome,
     livingCost,
     assetUpkeep: effectiveUpkeep,
     net,
@@ -8361,13 +8679,19 @@ export function executeJobOperation(
     else if (targetStatKey === 'forceLevel' && state.forceSensitive) mods.forceLevel = statGain;
     else mods.intellect = statGain;
 
-    const updatedStats = applyStatModifiers(
-      state.stats,
-      state.forceSensitive,
-      state.forceLevel,
-      state.forceAlignment,
-      mods
-    );
+    const updatedStats = applyScaledStatMods(state, mods);
+    const opStatKey: 'intellect' | 'combat' | 'charisma' | 'forceLevel' =
+      targetStatKey === 'combat'
+        ? 'combat'
+        : targetStatKey === 'charisma'
+          ? 'charisma'
+          : targetStatKey === 'forceLevel' && state.forceSensitive
+            ? 'forceLevel'
+            : 'intellect';
+    const actualStatGain = updatedStats.applied[opStatKey];
+    const opStatLabel =
+      opStatKey === 'forceLevel' ? 'FRC' : opStatKey === 'combat' ? 'CBM' : opStatKey === 'charisma' ? 'CHR' : 'INT';
+    const opStatNote = actualStatGain > 0 ? ` · +${actualStatGain} ${opStatLabel}` : '';
 
     const entry: ChronicleEntry = {
       id: makeLogId('job_op', state.currentYear, state.age, state.chronicle.length + 1),
@@ -8375,7 +8699,7 @@ export function executeJobOperation(
       age: state.age,
       type: 'career',
       title: `Operation Complete: ${op.title}`,
-      body: `Executed ${op.title} as ${job.title} — earned +${op.creditReward.toLocaleString()} cr hazard payout, +${op.repReward} Standing, and +${op.meritReward} Duty Merit (${nextMerit}/100).`,
+      body: `Executed ${op.title} as ${job.title} — earned +${op.creditReward.toLocaleString()} cr hazard payout, +${op.repReward} Standing, and +${op.meritReward} Duty Merit (${nextMerit}/100)${opStatNote}.`,
     };
 
     const nextState: CharacterState = {
@@ -8385,6 +8709,7 @@ export function executeJobOperation(
       promotionMerit: nextMerit,
       factionRep: nextRep,
       stats: updatedStats.stats,
+      statProgress: updatedStats.statProgress,
       forceLevel: updatedStats.forceLevel,
       forceAlignment: updatedStats.forceAlignment,
       actionsRemaining: state.actionsRemaining - 1,
@@ -8394,7 +8719,7 @@ export function executeJobOperation(
     return {
       success: true,
       passed: true,
-      message: `${op.title} succeeded! +${op.creditReward.toLocaleString()} cr · +${op.meritReward} Merit (${nextMerit}/100) · +${op.repReward} Rep.`,
+      message: `${op.title} succeeded! +${op.creditReward.toLocaleString()} cr · +${op.meritReward} Merit (${nextMerit}/100) · +${op.repReward} Rep${opStatNote}.`,
       state: nextState,
     };
   }

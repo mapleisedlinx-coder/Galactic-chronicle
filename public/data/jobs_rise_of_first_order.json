@@ -345,9 +345,9 @@
       "rise_of_first_order"
     ],
     "faction": "resistance",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Operations Officer",
-    "salary": 11600,
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Operations Officer",
+    "salary": 19800,
     "risk_level": 72,
     "promotion_path": "res_resistance_general",
     "requirements": {
@@ -402,9 +402,9 @@
       "rise_of_first_order"
     ],
     "faction": "resistance",
-    "rankTier": 8,
-    "rankLabel": "Tier VIII · Resistance High Command",
-    "salary": 24000,
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Resistance High Command",
+    "salary": 68000,
     "risk_level": 70,
     "promotion_path": null,
     "requirements": {
@@ -503,9 +503,9 @@
       "rise_of_first_order"
     ],
     "faction": "new_republic",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Allied Fleet Leader",
-    "salary": 18400,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Allied Fleet Leader",
+    "salary": 56000,
     "risk_level": 62,
     "promotion_path": null,
     "requirements": {
@@ -605,9 +605,9 @@
       "rise_of_first_order"
     ],
     "faction": "mandalorians",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Sovereign Defender",
-    "salary": 19500,
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Sovereign Defender",
+    "salary": 68000,
     "risk_level": 78,
     "promotion_path": null,
     "requirements": {
@@ -708,9 +708,9 @@
       "rise_of_first_order"
     ],
     "faction": "hutt_cartel",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Black-Market Baron",
-    "salary": 26500,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Black-Market Baron",
+    "salary": 56000,
     "risk_level": 68,
     "promotion_path": null,
     "requirements": {
@@ -810,9 +810,9 @@
       "rise_of_first_order"
     ],
     "faction": "bounty_hunters_guild",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Master Contractor",
-    "salary": 23000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Master Contractor",
+    "salary": 56000,
     "risk_level": 76,
     "promotion_path": null,
     "requirements": {
@@ -910,9 +910,9 @@
       "rise_of_first_order"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Star-Station Master",
-    "salary": 11800,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Star-Station Master",
+    "salary": 56000,
     "risk_level": 28,
     "promotion_path": null,
     "requirements": {
@@ -1213,9 +1213,9 @@
       "rise_of_first_order"
     ],
     "faction": "first_order",
-    "rankTier": 9,
-    "rankLabel": "Tier IX · First Order High Command",
-    "salary": 54000,
+    "rankTier": 12,
+    "rankLabel": "Tier XII · First Order High Command",
+    "salary": 82000,
     "risk_level": 46,
     "promotion_path": null,
     "requirements": {
@@ -1525,9 +1525,9 @@
       "rise_of_first_order"
     ],
     "faction": "resistance",
-    "rankTier": 8,
-    "rankLabel": "Tier VIII · Resistance High Command",
-    "salary": 34000,
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Resistance High Command",
+    "salary": 68000,
     "risk_level": 54,
     "promotion_path": null,
     "requirements": {
@@ -1986,8 +1986,8 @@
       "rise_of_first_order"
     ],
     "faction": "first_order",
-    "rankTier": 6,
-    "rankLabel": "Tier VI · First Order Navy",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · First Order Navy",
     "salary": 27500,
     "risk_level": 36,
     "promotion_path": "fo_navy_vice_admiral",
@@ -2036,8 +2036,8 @@
       "rise_of_first_order"
     ],
     "faction": "first_order",
-    "rankTier": 7,
-    "rankLabel": "Tier VII · First Order Navy",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · First Order Navy",
     "salary": 34000,
     "risk_level": 34,
     "promotion_path": "fo_navy_admiral",
@@ -2086,9 +2086,9 @@
       "rise_of_first_order"
     ],
     "faction": "first_order",
-    "rankTier": 8,
-    "rankLabel": "Tier VIII · First Order Navy",
-    "salary": 42000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · First Order Navy",
+    "salary": 56000,
     "risk_level": 32,
     "promotion_path": "fo_fleet_admiral",
     "promotion_paths": [
@@ -2553,9 +2553,9 @@
       "rise_of_first_order"
     ],
     "faction": "resistance",
-    "rankTier": 6,
-    "rankLabel": "Tier VI · Resistance Fleet",
-    "salary": 20200,
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Resistance Fleet",
+    "salary": 26000,
     "risk_level": 44,
     "promotion_path": "res_vice_admiral",
     "requirements": {
@@ -2603,9 +2603,9 @@
       "rise_of_first_order"
     ],
     "faction": "resistance",
-    "rankTier": 7,
-    "rankLabel": "Tier VII · Resistance Fleet",
-    "salary": 26500,
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Resistance Fleet",
+    "salary": 44000,
     "risk_level": 42,
     "promotion_path": "res_fleet_admiral",
     "requirements": {
@@ -2655,7 +2655,7 @@
     "faction": "independent_civilian",
     "rankTier": 1,
     "rankLabel": "Tier I · Frontier Homestead",
-    "salary": 1850,
+    "salary": 2400,
     "risk_level": 14,
     "promotion_path": "fo_ind_droid_repair_tech",
     "requirements": {
@@ -2761,9 +2761,9 @@
       "rise_of_first_order"
     ],
     "faction": "independent_civilian",
-    "rankTier": 1,
-    "rankLabel": "Tier I · Engineering & Droidcraft",
-    "salary": 2600,
+    "rankTier": 2,
+    "rankLabel": "Tier II · Engineering & Droidcraft",
+    "salary": 4500,
     "risk_level": 10,
     "promotion_path": "fo_ind_droid_architect",
     "requirements": {
@@ -2811,9 +2811,9 @@
       "rise_of_first_order"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Engineering & Droidcraft",
-    "salary": 6800,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Engineering & Droidcraft",
+    "salary": 10800,
     "risk_level": 12,
     "promotion_path": "fo_ind_drydock_chief",
     "requirements": {
@@ -2863,9 +2863,9 @@
       "rise_of_first_order"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Engineering & Droidcraft",
-    "salary": 14500,
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Engineering & Droidcraft",
+    "salary": 19800,
     "risk_level": 18,
     "promotion_path": "fo_ind_shipyard_director",
     "requirements": {
@@ -2916,9 +2916,9 @@
       "rise_of_first_order"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Engineering & Droidcraft",
-    "salary": 28500,
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Engineering & Droidcraft",
+    "salary": 34000,
     "risk_level": 16,
     "promotion_path": "fo_ind_shipyard_magnate",
     "requirements": {
@@ -2969,9 +2969,9 @@
       "rise_of_first_order"
     ],
     "faction": "independent_civilian",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Industrial Titan",
-    "salary": 52000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Industrial Titan",
+    "salary": 56000,
     "risk_level": 18,
     "promotion_path": null,
     "requirements": {
@@ -3069,9 +3069,9 @@
       "rise_of_first_order"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Galactic Medicine",
-    "salary": 8600,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Galactic Medicine",
+    "salary": 10800,
     "risk_level": 14,
     "promotion_path": "fo_ind_medical_director",
     "requirements": {
@@ -3127,9 +3127,9 @@
       "rise_of_first_order"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Frontier Science",
-    "salary": 14800,
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Frontier Science",
+    "salary": 26000,
     "risk_level": 28,
     "promotion_path": "fo_ind_medical_laureate",
     "requirements": {
@@ -3234,9 +3234,9 @@
       "rise_of_first_order"
     ],
     "faction": "independent_civilian",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Scientific Luminary",
-    "salary": 46000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Scientific Luminary",
+    "salary": 56000,
     "risk_level": 8,
     "promotion_path": null,
     "requirements": {
@@ -3501,8 +3501,8 @@
       "rise_of_first_order"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Hospitality & Entertainment",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Hospitality & Entertainment",
     "salary": 17500,
     "risk_level": 24,
     "promotion_path": "fo_ind_media_mogul",
@@ -3608,9 +3608,9 @@
       "rise_of_first_order"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Cultural Powerbroker",
-    "salary": 42000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Cultural Powerbroker",
+    "salary": 56000,
     "risk_level": 16,
     "promotion_path": null,
     "requirements": {
@@ -3710,9 +3710,9 @@
       "rise_of_first_order"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Galactic Commerce",
-    "salary": 9200,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Galactic Commerce",
+    "salary": 10800,
     "risk_level": 16,
     "promotion_path": "fo_ind_banking_auditor",
     "requirements": {
@@ -3763,9 +3763,9 @@
       "rise_of_first_order"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Galactic Commerce",
-    "salary": 18500,
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Galactic Commerce",
+    "salary": 19800,
     "risk_level": 16,
     "promotion_path": "fo_ind_trade_consortium_dir",
     "requirements": {
@@ -3816,8 +3816,8 @@
       "rise_of_first_order"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Galactic Commerce",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Galactic Commerce",
     "salary": 34000,
     "risk_level": 18,
     "promotion_path": "fo_ind_commerce_tycoon",
@@ -3869,8 +3869,8 @@
       "rise_of_first_order"
     ],
     "faction": "independent_civilian",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Mercantile Sovereign",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Mercantile Sovereign",
     "salary": 58000,
     "risk_level": 20,
     "promotion_path": null,
@@ -4024,8 +4024,8 @@
       "rise_of_first_order"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Independent Politics",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Independent Politics",
     "salary": 14800,
     "risk_level": 16,
     "promotion_path": "fo_ind_pol_prime_minister",
@@ -4077,8 +4077,8 @@
       "rise_of_first_order"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Independent Politics",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Independent Politics",
     "salary": 27500,
     "risk_level": 22,
     "promotion_path": "fo_ind_pol_summit_envoy",
@@ -4131,8 +4131,8 @@
       "rise_of_first_order"
     ],
     "faction": "independent_civilian",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Independent Politics",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Independent Politics",
     "salary": 39000,
     "risk_level": 24,
     "promotion_path": "fo_ind_pol_coalition_chair",
@@ -4184,8 +4184,8 @@
       "rise_of_first_order"
     ],
     "faction": "independent_civilian",
-    "rankTier": 6,
-    "rankLabel": "Tier VI · Galactic Statesperson",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Galactic Statesperson",
     "salary": 56000,
     "risk_level": 26,
     "promotion_path": null,
@@ -4339,8 +4339,8 @@
       "rise_of_first_order"
     ],
     "faction": "new_republic",
-    "rankTier": 3,
-    "rankLabel": "Tier III · New Republic Diplomacy",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · New Republic Diplomacy",
     "salary": 12500,
     "risk_level": 24,
     "promotion_path": "fo_nr_pol_senator",
@@ -4392,8 +4392,8 @@
       "rise_of_first_order"
     ],
     "faction": "new_republic",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · New Republic Senate",
+    "rankTier": 5,
+    "rankLabel": "Tier V · New Republic Senate",
     "salary": 22500,
     "risk_level": 26,
     "promotion_path": "fo_nr_pol_defense_chair",
@@ -4445,8 +4445,8 @@
       "rise_of_first_order"
     ],
     "faction": "new_republic",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Provisional Government",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Provisional Government",
     "salary": 33500,
     "risk_level": 28,
     "promotion_path": "fo_nr_pol_provisional_minister",
@@ -4498,8 +4498,8 @@
       "rise_of_first_order"
     ],
     "faction": "new_republic",
-    "rankTier": 6,
-    "rankLabel": "Tier VI · Provisional Cabinet",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Provisional Cabinet",
     "salary": 45000,
     "risk_level": 28,
     "promotion_path": "fo_nr_pol_coalition_speaker",
@@ -4551,8 +4551,8 @@
       "rise_of_first_order"
     ],
     "faction": "new_republic",
-    "rankTier": 7,
-    "rankLabel": "Tier VII · Assembly Presidency",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Assembly Presidency",
     "salary": 58000,
     "risk_level": 30,
     "promotion_path": "fo_nr_pol_chancellor",
@@ -4605,8 +4605,8 @@
       "rise_of_first_order"
     ],
     "faction": "new_republic",
-    "rankTier": 8,
-    "rankLabel": "Tier VIII · Head of Free Worlds",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Head of Free Worlds",
     "salary": 79000,
     "risk_level": 34,
     "promotion_path": null,
@@ -4760,8 +4760,8 @@
       "rise_of_first_order"
     ],
     "faction": "resistance",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Resistance Diplomacy",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Resistance Diplomacy",
     "salary": 12800,
     "risk_level": 32,
     "promotion_path": "fo_res_pol_logistics_minister",
@@ -4813,8 +4813,8 @@
       "rise_of_first_order"
     ],
     "faction": "resistance",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Resistance Cabinet",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Resistance Cabinet",
     "salary": 21000,
     "risk_level": 28,
     "promotion_path": "fo_res_pol_allied_delegate",
@@ -4866,9 +4866,9 @@
       "rise_of_first_order"
     ],
     "faction": "resistance",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Resistance High Council",
-    "salary": 32000,
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Resistance High Council",
+    "salary": 34000,
     "risk_level": 30,
     "promotion_path": "fo_res_pol_supreme_delegate",
     "requirements": {
@@ -4919,9 +4919,9 @@
       "rise_of_first_order"
     ],
     "faction": "resistance",
-    "rankTier": 6,
-    "rankLabel": "Tier VI · Resistance Executive",
-    "salary": 48000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Resistance Executive",
+    "salary": 56000,
     "risk_level": 32,
     "promotion_path": null,
     "requirements": {
@@ -5020,8 +5020,8 @@
       "rise_of_first_order"
     ],
     "faction": "first_order",
-    "rankTier": 2,
-    "rankLabel": "Tier II · First Order Ideology",
+    "rankTier": 3,
+    "rankLabel": "Tier III · First Order Ideology",
     "salary": 7800,
     "risk_level": 20,
     "promotion_path": "fo_pol_occupational_gov",
@@ -5073,8 +5073,8 @@
       "rise_of_first_order"
     ],
     "faction": "first_order",
-    "rankTier": 3,
-    "rankLabel": "Tier III · First Order Governance",
+    "rankTier": 5,
+    "rankLabel": "Tier V · First Order Governance",
     "salary": 17500,
     "risk_level": 26,
     "promotion_path": "fo_pol_sector_administrator",
@@ -5126,8 +5126,8 @@
       "rise_of_first_order"
     ],
     "faction": "first_order",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · First Order Governance",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · First Order Governance",
     "salary": 31000,
     "risk_level": 26,
     "promotion_path": "fo_pol_high_minister",
@@ -5179,8 +5179,8 @@
       "rise_of_first_order"
     ],
     "faction": "first_order",
-    "rankTier": 5,
-    "rankLabel": "Tier V · First Order Ministry",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · First Order Ministry",
     "salary": 48000,
     "risk_level": 28,
     "promotion_path": "fo_pol_supreme_councilor",
@@ -5232,9 +5232,9 @@
       "rise_of_first_order"
     ],
     "faction": "first_order",
-    "rankTier": 6,
-    "rankLabel": "Tier VI · Supreme Council",
-    "salary": 76000,
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Supreme Council",
+    "salary": 82000,
     "risk_level": 34,
     "promotion_path": null,
     "requirements": {

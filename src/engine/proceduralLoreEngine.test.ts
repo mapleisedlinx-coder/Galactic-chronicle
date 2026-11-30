@@ -538,4 +538,88 @@ test('DivergenceEngine function checks high-tier stat thresholds and allows forc
   assert.ok(chancellorEval.divergenceChoices[0].isTimelineDivergence);
 });
 
+test('All Supreme and Track-Apex jobs across all 10 eras are Tier 10-15 and have whole (12/12) access to Tier-Scaled Command & Sovereignty Directives', async () => {
+  const allEras = BASE_CATALOG.eras.map((e) => e.id);
+  let totalSupremeTested = 0;
+
+  for (const eraId of allEras) {
+    const catalog = await loadFullEraCatalog(eraId);
+    const byId = new Map(catalog.jobs.map((j) => [j.id, j]));
+
+    // Every terminal / track-apex job in this era must be Tier 10 to Tier 15
+    const terminalJobs = catalog.jobs.filter((j) => {
+      const nextIds = [
+        ...(j.promotionPath.branchJobIds ?? []),
+        ...(j.promotion_paths ?? []),
+        ...(j.promotionPath.nextJobId ? [j.promotionPath.nextJobId] : []),
+      ].filter((id) => byId.has(id));
+      return nextIds.length === 0;
+    });
+
+    assert.ok(terminalJobs.length > 0, `Expected terminal supreme jobs in era ${eraId}`);
+
+    for (const supJob of terminalJobs) {
+      assert.ok(
+        supJob.rankTier >= 10 && supJob.rankTier <= 15,
+        `Supreme job ${supJob.id} (${supJob.title}) in ${eraId} should be Tier 10-15, got Tier ${supJob.rankTier}`
+      );
+
+      const charState = {
+        ...createCharacter(catalog, {
+          name: 'Sovereign Leader',
+          eraId,
+          factionId: supJob.faction,
+          startingAge: 38,
+          forceSensitive: Boolean(supJob.requirements.force.requiredSensitive),
+        }),
+        currentJobId: supJob.id,
+        highestRankTier: supJob.rankTier,
+        credits: 250000,
+      };
+
+      const profile = getTierAuthorityProfile(charState, catalog);
+      assert.equal(
+        profile.isTrackApex,
+        true,
+        `Expected ${supJob.id} to be recognized as Track Apex / Supreme`
+      );
+      assert.ok(
+        profile.effectiveAuthorityTier >= 10,
+        `Expected ${supJob.id} effectiveAuthorityTier >= 10, got ${profile.effectiveAuthorityTier}`
+      );
+      assert.equal(
+        profile.impactPct,
+        100,
+        `Expected ${supJob.id} to have 100% Galactic Impact, got ${profile.impactPct}%`
+      );
+
+      const directives = getGalacticDirectivesForCharacter(charState, catalog);
+      assert.equal(directives.length, 12);
+      const unlockedCount = directives.filter((d) => d.unlocked).length;
+      assert.equal(
+        unlockedCount,
+        12,
+        `Expected Supreme job ${supJob.id} (${supJob.title}) to unlock all 12/12 directives, got ${unlockedCount}/12`
+      );
+      totalSupremeTested += 1;
+    }
+  }
+
+  // Spot-check specific Chancellors & Governors mentioned by user
+  const njoCatalog = await loadFullEraCatalog('new_jedi_order');
+  const freeWorldsChancellor = njoCatalog.jobs.find((j) => j.id === 'njo_nr_coalition_chancellor');
+  assert.equal(freeWorldsChancellor?.rankTier, 12);
+
+  const mwCatalog = await loadFullEraCatalog('mandalorian_wars');
+  const freeSectorGovernor = mwCatalog.jobs.find((j) => j.id === 'mw_civ_neutral_governor');
+  assert.equal(freeSectorGovernor?.rankTier, 10);
+
+  const dojCatalog = await loadFullEraCatalog('dawn_of_jedi');
+  const firstChancellor = dojCatalog.jobs.find((j) => j.id === 'doj_rep_first_chancellor');
+  assert.equal(firstChancellor?.rankTier, 12);
+
+  assert.ok(totalSupremeTested >= 100, `Tested ${totalSupremeTested} supreme jobs across 10 eras`);
+});
+
+
 

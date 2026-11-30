@@ -15,6 +15,7 @@ import {
   ageUpYear,
   applyForJob,
   applyMinigameOutcome,
+  applyScaledStatMods,
   attemptPrisonEscape,
   bondWithRelationship,
   calculateChildInheritance,
@@ -167,12 +168,12 @@ test('all 10 per-era job & event files and transitions.json pass full cross-refe
       assert.ok(facJobs.length >= 2, `Era ${era.id} faction ${fac.id} must have >= 2 career tiers`);
     }
 
-    // Verify every single job across all 10 eras gets 5 tailored interactive minigames
+    // Verify every single job across all 10 eras gets 7 tailored interactive minigames
     for (const job of hydrated.jobs) {
       assert.ok(!globalJobIds.has(job.id), `Duplicate job ID "${job.id}" across era files`);
       globalJobIds.add(job.id);
       const jobMinigames = getMinigamesForJob(job, hydrated);
-      assert.equal(jobMinigames.length, 5, `Job ${job.id} must expose 5 duty minigames`);
+      assert.equal(jobMinigames.length, 7, `Job ${job.id} must expose 7 duty minigames`);
     }
   }
 
@@ -404,7 +405,7 @@ test('fun minigames and job duty minigames award rewards cleanly', async () => {
   pilot = hire.state;
 
   const jobMgs = getMinigamesForJob(cwCatalog.jobs.find((j) => j.id === 'cw_rep_senate_aide')!, cwCatalog);
-  assert.equal(jobMgs.length, 5);
+  assert.equal(jobMgs.length, 7);
 
   const jobMgRes = applyMinigameOutcome(
     pilot,
@@ -1294,21 +1295,25 @@ test('Activities Expansion: 15 activities across 4 categories, planet service lo
   // Move to Coruscant (has medical_bay, cantina, senate_hall, black_market)
   citizen.currentPlanetId = 'coruscant';
 
-  // 3) Mind & Body: HoloNet Study boosts Intellect (+7) and locks at max_per_year = 1
+  // 3) Mind & Body: HoloNet Study boosts Intellect (scaled by aptitude & diminishing returns) and locks at max_per_year = 1
   const study1 = performActivity(citizen, 'act_holonet_study', cwCatalog, fixedRng(0.5));
   assert.equal(study1.success, true);
   assert.equal(study1.outcome, 'success');
-  assert.equal(study1.state.stats.intellect, citizen.stats.intellect + 7);
+  const expectedStudy = applyScaledStatMods(citizen, { intellect: 7 });
+  assert.equal(study1.state.stats.intellect, expectedStudy.stats.intellect);
+  assert.ok(study1.state.stats.intellect > citizen.stats.intellect);
   assert.equal(study1.state.activities_this_year.act_holonet_study, 1);
 
   const study2SameYear = performActivity(study1.state, 'act_holonet_study', cwCatalog, fixedRng(0.5));
   assert.equal(study2SameYear.outcome, 'blocked');
   assert.equal(study2SameYear.success, false);
 
-  // Meditation on Coruscant (a Force Nexus!) boosts Force stat (+7 base +3 nexus = +10) & morale
+  // Meditation on Coruscant (a Force Nexus!) boosts Force stat (+7 base +3 nexus = +10 scaled) & morale
   const medRes = performActivity(study1.state, 'act_force_meditation', cwCatalog, fixedRng(0.5));
   assert.equal(medRes.success, true);
-  assert.equal(medRes.state.forceLevel, study1.state.forceLevel + 10);
+  const expectedMed = applyScaledStatMods(study1.state, { forceLevel: 10, morale: 4 });
+  assert.equal(medRes.state.forceLevel, expectedMed.forceLevel);
+  assert.ok(medRes.state.forceLevel > study1.state.forceLevel);
   assert.ok(medRes.state.stats.morale > study1.state.stats.morale);
 
   // 4) Cantina & Gambling: Sabacc win payout vs risk/brawl
@@ -1338,11 +1343,14 @@ test('Activities Expansion: 15 activities across 4 categories, planet service lo
   assert.equal(scrubRes.success, true);
   assert.equal(scrubRes.state.galactic_heat, Math.max(0, sabaccBrawl.state.galactic_heat - 28));
 
-  // Install Cybernetics on Coruscant (black_market): permanent +10 combat / +6 intellect on clean install
+  // Install Cybernetics on Coruscant (black_market): permanent +10 combat / +6 intellect (scaled by aptitude) on clean install
   const cyberRes = performActivity(scrubRes.state, 'act_install_cybernetics', cwCatalog, fixedRng(0.95));
   assert.equal(cyberRes.success, true);
-  assert.equal(cyberRes.state.stats.combat, scrubRes.state.stats.combat + 10);
-  assert.equal(cyberRes.state.stats.intellect, scrubRes.state.stats.intellect + 6);
+  const expectedCyber = applyScaledStatMods(scrubRes.state, { combat: 10, intellect: 6 });
+  assert.equal(cyberRes.state.stats.combat, expectedCyber.stats.combat);
+  assert.equal(cyberRes.state.stats.intellect, expectedCyber.stats.intellect);
+  assert.ok(cyberRes.state.stats.combat > scrubRes.state.stats.combat);
+  assert.ok(cyberRes.state.stats.intellect > scrubRes.state.stats.intellect);
 
   // Forge Identity Papers: clears minor rivalry (hutt_cartel -25 -> 0), drops heat, leaves major feud (-70) intact
   const forgeClean = performActivity(
@@ -2303,24 +2311,24 @@ test('Galactic Codex lore covers all 10 eras, core factions/planets, and filters
   assert.equal(excludedHits.length, 0, 'Category filter must exclude non-matching categories');
 });
 
-test('Expanded life-sim mechanics: 6 Character Origins, Minigame Mastery stats, Annual Economy Breakdown, Turn Advisor, Med-Bay & 20 minigame types', async () => {
+test('Expanded life-sim mechanics: 6 Character Origins, Minigame Mastery stats, Annual Economy Breakdown, Turn Advisor, Med-Bay & 25 minigame types', async () => {
   clearEraDataCaches();
   const fetcher = createLocalFileFetcher();
   const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
 
-  // 1. Validate 16 fun minigames & 20 distinct minigame types across catalog
-  assert.equal(cwCatalog.minigames.funMinigames.length, 16);
+  // 1. Validate 21 fun minigames & 25 distinct minigame types across catalog
+  assert.equal(cwCatalog.minigames.funMinigames.length, 21);
   const allMinigameTypes = new Set<string>();
   for (const fg of cwCatalog.minigames.funMinigames) {
     allMinigameTypes.add(fg.type);
   }
   for (const arch of Object.values(cwCatalog.minigames.jobArchetypes)) {
-    assert.equal(arch.length, 5);
+    assert.equal(arch.length, 7);
     for (const jmg of arch) {
       allMinigameTypes.add(jmg.type);
     }
   }
-  assert.equal(allMinigameTypes.size, 20, `Expected 20 distinct minigame types, got ${allMinigameTypes.size}`);
+  assert.equal(allMinigameTypes.size, 25, `Expected 25 distinct minigame types, got ${allMinigameTypes.size}`);
   assert.ok(allMinigameTypes.has('cantina_pazaak'));
   assert.ok(allMinigameTypes.has('quickdraw_duel'));
   assert.ok(allMinigameTypes.has('turret_defense'));
@@ -2329,6 +2337,11 @@ test('Expanded life-sim mechanics: 6 Character Origins, Minigame Mastery stats, 
   assert.ok(allMinigameTypes.has('laser_vault_heist'));
   assert.ok(allMinigameTypes.has('trade_arbitrage'));
   assert.ok(allMinigameTypes.has('kyber_resonance'));
+  assert.ok(allMinigameTypes.has('tractor_escape'));
+  assert.ok(allMinigameTypes.has('astromech_circuit'));
+  assert.ok(allMinigameTypes.has('bounty_tracking'));
+  assert.ok(allMinigameTypes.has('shield_frequency_defense'));
+  assert.ok(allMinigameTypes.has('holocron_alchemy'));
 
   // 2. Origin traits & character creator setup randomization
   const origins = getOriginTraits();
@@ -2394,7 +2407,7 @@ test('Expanded life-sim mechanics: 6 Character Origins, Minigame Mastery stats, 
 test('All 1,152 jobs across 10 eras and all 18 crimes receive role-appropriate minigames with zero Jedi/Force games on crime or non-Force military roles', async () => {
   clearEraDataCaches();
   const fetcher = createLocalFileFetcher();
-  const FORCE_GAMES = new Set(['lightsaber_duel', 'force_telekinesis', 'kyber_resonance']);
+  const FORCE_GAMES = new Set(['lightsaber_duel', 'force_telekinesis', 'kyber_resonance', 'holocron_alchemy']);
   const CRIME_FACTIONS = new Set([
     'hutt_cartel',
     'bounty_hunters_guild',
@@ -2412,7 +2425,7 @@ test('All 1,152 jobs across 10 eras and all 18 crimes receive role-appropriate m
       totalJobsAudited += 1;
       const arch = getJobArchetype(job);
       const games = getMinigamesForJob(job, hydrated);
-      assert.equal(games.length, 5, `Job ${job.id} (${job.title}) should have 5 duty minigames`);
+      assert.equal(games.length, 7, `Job ${job.id} (${job.title}) should have 7 duty minigames`);
 
       if (CRIME_FACTIONS.has(job.faction) || arch === 'underworld_bounty') {
         assert.notEqual(

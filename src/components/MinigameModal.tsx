@@ -56,6 +56,13 @@ import {
   ForceTelekinesisGame,
   KyberResonanceGame,
 } from './minigames/ForceAndCraftGames';
+import {
+  AstromechCircuitGame,
+  BountyTrackingGame,
+  HolocronAlchemyGame,
+  ShieldFrequencyDefenseGame,
+  TractorEscapeGame,
+} from './minigames/ExpandedGames';
 
 export interface ActiveMinigameConfig {
   mode: 'fun' | 'job' | 'crime' | 'escape';
@@ -93,6 +100,11 @@ const CONTROL_HINTS: Record<MinigameType, string> = {
   laser_vault_heist: 'Move [WASD/Arrows] or tap floor · [Space] EMP Cloak · Grab 3 Cores & Exit',
   trade_arbitrage: 'Keys [Q/W] Buy/Sell Coaxium · [A/S] Buy/Sell Bacta · [Space] Next Tick',
   kyber_resonance: 'Tune Frequency [A/D] & Amplitude [W/S] · [Space] Harmonic Focus Pulse',
+  tractor_escape: 'Press [Space] Burn Thrusters · [V] Vent Coolant · [E] Ion Overload Emitter',
+  astromech_circuit: 'Tap any conduit tile to rotate 90° and link Intake to Hyperdrive Relay',
+  bounty_tracking: 'Tap sectors to Probe · Press [M] to toggle Capture Mode and intercept',
+  shield_frequency_defense: 'Keys [WASD] Quadrant · [1–3] Harmonic · [Space] Deflect · [Q] Surge',
+  holocron_alchemy: 'Tap or press [1–9] to pulse lattice nodes · [Space] Cross / Single Focus',
 };
 
 export const MinigameModal: React.FC<MinigameModalProps> = ({
@@ -129,6 +141,11 @@ export const MinigameModal: React.FC<MinigameModalProps> = ({
     laser_vault_heist: <Lock className="w-5 h-5 text-[#38BDF8]" />,
     trade_arbitrage: <TrendingUp className="w-5 h-5 text-[#4EBA87]" />,
     kyber_resonance: <Radio className="w-5 h-5 text-[#38BDF8]" />,
+    tractor_escape: <Zap className="w-5 h-5 text-[#C084FC]" />,
+    astromech_circuit: <Cpu className="w-5 h-5 text-[#38BDF8]" />,
+    bounty_tracking: <Crosshair className="w-5 h-5 text-[#E0A43E]" />,
+    shield_frequency_defense: <Shield className="w-5 h-5 text-[#38BDF8]" />,
+    holocron_alchemy: <Sparkles className="w-5 h-5 text-[#38BDF8]" />,
   };
 
   const toggleMute = () => {
@@ -256,6 +273,21 @@ export const MinigameModal: React.FC<MinigameModalProps> = ({
         )}
         {config.type === 'kyber_resonance' && (
           <KyberResonanceGame onFinish={(won, score) => onComplete({ won, score })} />
+        )}
+        {config.type === 'tractor_escape' && (
+          <TractorEscapeGame onFinish={(won, score) => onComplete({ won, score })} />
+        )}
+        {config.type === 'astromech_circuit' && (
+          <AstromechCircuitGame onFinish={(won, score) => onComplete({ won, score })} />
+        )}
+        {config.type === 'bounty_tracking' && (
+          <BountyTrackingGame onFinish={(won, score) => onComplete({ won, score })} />
+        )}
+        {config.type === 'shield_frequency_defense' && (
+          <ShieldFrequencyDefenseGame onFinish={(won, score) => onComplete({ won, score })} />
+        )}
+        {config.type === 'holocron_alchemy' && (
+          <HolocronAlchemyGame onFinish={(won, score) => onComplete({ won, score })} />
         )}
 
         <div className="border-t border-[#1E2937] pt-2.5 text-[11px] font-mono-tabular text-[#7B8BA0] text-center">

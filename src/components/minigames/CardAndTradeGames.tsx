@@ -17,6 +17,7 @@ import {
   swapWorstSabaccCard,
 } from '../../engine/minigameLogic';
 import { playDatapadTone } from '../../engine/sound';
+import { drawHoloScanlinesAndBrackets } from './shared';
 
 // ============================================================================
 // 1. CORELLIAN SPIKE SABACC (Interference Field Card Lock + Chance Cubes + Raise Stakes)
@@ -226,7 +227,7 @@ export const SabaccGame: React.FC<{ onFinish: (won: boolean, score: number) => v
         <span>TARGET: 0 (PURE SABACC) · LOCKED: {lockedIdx !== null ? `CARD #${lockedIdx + 1}` : 'NONE'}</span>
       </div>
 
-      <div className="relative rounded-2xl border border-[#2C3A4F] bg-[#0B231B] p-4 space-y-3 overflow-hidden">
+      <div className="relative rounded-2xl border border-[#2C4A3E] bg-[radial-gradient(ellipse_at_center,_#12382A_0%,_#081B14_70%,_#05110C_100%)] p-4 space-y-3 overflow-hidden shadow-[inset_0_0_32px_rgba(78,186,135,0.12)]">
         <div className="pointer-events-none absolute inset-0 opacity-30">
           <svg viewBox="0 0 420 200" className="w-full h-full">
             <ellipse
@@ -881,7 +882,10 @@ export const TradeArbitrageGame: React.FC<{ onFinish: (won: boolean, score: numb
 
     const W = canvas.width;
     const H = canvas.height;
-    ctx.fillStyle = '#070D15';
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#07111D');
+    bg.addColorStop(1, '#040910');
+    ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
     // Subtle exchange grid lines
@@ -894,34 +898,59 @@ export const TradeArbitrageGame: React.FC<{ onFinish: (won: boolean, score: numb
       ctx.stroke();
     }
 
-    const drawSeries = (history: number[], color: string, label: string) => {
+    const drawSeries = (history: number[], color: string, rgb: string, label: string) => {
       if (history.length < 2) return;
       const minP = 70;
       const maxP = 470;
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2.4;
+      const pts = history.map((p, idx) => ({
+        x: 18 + (idx / Math.max(1, history.length - 1)) * (W - 76),
+        y: H - 18 - ((p - minP) / (maxP - minP)) * (H - 36),
+      }));
+
+      // Translucent gradient area fill beneath curve
+      const areaGrad = ctx.createLinearGradient(0, 12, 0, H - 12);
+      areaGrad.addColorStop(0, `rgba(${rgb}, 0.28)`);
+      areaGrad.addColorStop(1, `rgba(${rgb}, 0.01)`);
+      ctx.fillStyle = areaGrad;
       ctx.beginPath();
-      history.forEach((p, idx) => {
-        const x = 18 + (idx / Math.max(1, history.length - 1)) * (W - 72);
-        const y = H - 18 - ((p - minP) / (maxP - minP)) * (H - 36);
-        if (idx === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+      ctx.moveTo(pts[0].x, H - 12);
+      pts.forEach((pt) => ctx.lineTo(pt.x, pt.y));
+      ctx.lineTo(pts[pts.length - 1].x, H - 12);
+      ctx.closePath();
+      ctx.fill();
+
+      // Glowing curve line
+      ctx.save();
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 8;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      pts.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
       });
       ctx.stroke();
+      ctx.restore();
 
       const lastP = history[history.length - 1];
-      const lastX = 18 + (W - 72);
-      const lastY = H - 18 - ((lastP - minP) / (maxP - minP)) * (H - 36);
+      const lastPt = pts[pts.length - 1];
       ctx.fillStyle = color;
       ctx.beginPath();
-      ctx.arc(lastX, lastY, 4, 0, Math.PI * 2);
+      ctx.arc(lastPt.x, lastPt.y, 4.5, 0, Math.PI * 2);
       ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(lastPt.x, lastPt.y, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = color;
       ctx.font = 'bold 10px monospace';
-      ctx.fillText(`${label} ${lastP}`, lastX + 7, Math.max(12, Math.min(H - 8, lastY + 3)));
+      ctx.fillText(`${label} ${lastP}`, lastPt.x + 8, Math.max(12, Math.min(H - 8, lastPt.y + 3)));
     };
 
-    drawSeries(trade.coaxiumHistory, '#E0A43E', 'CX');
-    drawSeries(trade.bactaHistory, '#38BDF8', 'BC');
+    drawSeries(trade.coaxiumHistory, '#E0A43E', '224, 164, 62', 'CX');
+    drawSeries(trade.bactaHistory, '#38BDF8', '56, 189, 248', 'BC');
+    drawHoloScanlinesAndBrackets(ctx, W, H, 'rgba(78, 186, 135, 0.35)');
   }, [trade.coaxiumHistory, trade.bactaHistory]);
 
   return (

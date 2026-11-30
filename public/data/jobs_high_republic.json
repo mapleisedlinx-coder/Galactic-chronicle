@@ -122,9 +122,9 @@
       "high_republic"
     ],
     "faction": "galactic_republic",
-    "rankTier": 3,
-    "rankLabel": "Tier III · High Diplomacy",
-    "salary": 19200,
+    "rankTier": 10,
+    "rankLabel": "Tier X · High Diplomacy",
+    "salary": 56000,
     "risk_level": 22,
     "promotion_path": null,
     "requirements": {
@@ -171,7 +171,7 @@
     "faction": "jedi_order",
     "rankTier": 1,
     "rankLabel": "Tier I · Temple Initiate",
-    "salary": 500,
+    "salary": 2400,
     "risk_level": 10,
     "promotion_path": "hr_jedi_padawan",
     "requirements": {
@@ -229,9 +229,9 @@
       "high_republic"
     ],
     "faction": "jedi_order",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Wayseeker Knight",
-    "salary": 4200,
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Wayseeker Knight",
+    "salary": 26000,
     "risk_level": 64,
     "promotion_path": "hr_starlight_marshal",
     "requirements": {
@@ -293,9 +293,9 @@
       "high_republic"
     ],
     "faction": "jedi_order",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Order Master",
-    "salary": 8400,
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Order Master",
+    "salary": 82000,
     "risk_level": 70,
     "promotion_path": null,
     "requirements": {
@@ -348,7 +348,7 @@
     "faction": "mandalorians",
     "rankTier": 1,
     "rankLabel": "Tier I · Clan Initiate",
-    "salary": 1800,
+    "salary": 2400,
     "risk_level": 40,
     "promotion_path": "hr_mando_warrior",
     "requirements": {
@@ -399,9 +399,9 @@
       "high_republic"
     ],
     "faction": "mandalorians",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Armored Veteran",
-    "salary": 10400,
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Armored Veteran",
+    "salary": 68000,
     "risk_level": 74,
     "promotion_path": null,
     "requirements": {
@@ -500,9 +500,9 @@
       "high_republic"
     ],
     "faction": "hutt_cartel",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Cartel Magnate",
-    "salary": 17500,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Cartel Magnate",
+    "salary": 56000,
     "risk_level": 64,
     "promotion_path": null,
     "requirements": {
@@ -602,9 +602,9 @@
       "high_republic"
     ],
     "faction": "pyke_syndicate",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Syndicate Boss",
-    "salary": 18400,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Syndicate Boss",
+    "salary": 56000,
     "risk_level": 66,
     "promotion_path": null,
     "requirements": {
@@ -704,9 +704,9 @@
       "high_republic"
     ],
     "faction": "bounty_hunters_guild",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Senior Contractor",
-    "salary": 16400,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Senior Contractor",
+    "salary": 56000,
     "risk_level": 82,
     "promotion_path": null,
     "requirements": {
@@ -808,9 +808,9 @@
       "high_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Master Navigator",
-    "salary": 14800,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Master Navigator",
+    "salary": 56000,
     "risk_level": 34,
     "promotion_path": null,
     "requirements": {
@@ -1114,9 +1114,9 @@
       "high_republic"
     ],
     "faction": "galactic_republic",
-    "rankTier": 7,
-    "rankLabel": "Tier VII · RDC High Command",
-    "salary": 36000,
+    "rankTier": 11,
+    "rankLabel": "Tier XI · RDC High Command",
+    "salary": 68000,
     "risk_level": 38,
     "promotion_path": null,
     "requirements": {
@@ -1159,9 +1159,9 @@
       "high_republic"
     ],
     "faction": "jedi_order",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Apprentice",
-    "salary": 1200,
+    "rankTier": 3,
+    "rankLabel": "Tier III · Apprentice",
+    "salary": 7200,
     "risk_level": 42,
     "promotion_path": "hr_jedi_wayseeker",
     "promotion_paths": [
@@ -1220,9 +1220,9 @@
       "high_republic"
     ],
     "faction": "jedi_order",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Frontier Knight",
-    "salary": 3600,
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Frontier Knight",
+    "salary": 26000,
     "risk_level": 62,
     "promotion_path": "hr_starlight_marshal",
     "promotion_paths": [
@@ -1278,9 +1278,9 @@
       "high_republic"
     ],
     "faction": "mandalorians",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Clan Warrior",
-    "salary": 5200,
+    "rankTier": 5,
+    "rankLabel": "Tier V · Clan Warrior",
+    "salary": 14800,
     "risk_level": 68,
     "promotion_path": "hr_mando_beskar_protector",
     "promotion_paths": [
@@ -1332,9 +1332,9 @@
       "high_republic"
     ],
     "faction": "hutt_cartel",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Cartel Captain",
-    "salary": 6400,
+    "rankTier": 5,
+    "rankLabel": "Tier V · Cartel Captain",
+    "salary": 14800,
     "risk_level": 58,
     "promotion_path": "hr_hutt_kajidic_overseer",
     "promotion_paths": [
@@ -1388,9 +1388,9 @@
       "high_republic"
     ],
     "faction": "pyke_syndicate",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Syndicate Enforcer",
-    "salary": 6100,
+    "rankTier": 5,
+    "rankLabel": "Tier V · Syndicate Enforcer",
+    "salary": 14800,
     "risk_level": 64,
     "promotion_path": "hr_pyke_spice_baron",
     "promotion_paths": [
@@ -1443,9 +1443,9 @@
       "high_republic"
     ],
     "faction": "bounty_hunters_guild",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Guild Hunter",
-    "salary": 6800,
+    "rankTier": 5,
+    "rankLabel": "Tier V · Guild Hunter",
+    "salary": 14800,
     "risk_level": 70,
     "promotion_path": "hr_bhg_guild_marshal",
     "promotion_paths": [
@@ -1499,9 +1499,9 @@
       "high_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Lead Engineer",
-    "salary": 6200,
+    "rankTier": 5,
+    "rankLabel": "Tier V · Lead Engineer",
+    "salary": 14800,
     "risk_level": 32,
     "promotion_path": "hr_civ_pathfinder_captain",
     "promotion_paths": [
@@ -1763,9 +1763,9 @@
       "high_republic"
     ],
     "faction": "galactic_republic",
-    "rankTier": 7,
-    "rankLabel": "Tier VII · RDC Army",
-    "salary": 19000,
+    "rankTier": 9,
+    "rankLabel": "Tier IX · RDC Army",
+    "salary": 44000,
     "risk_level": 34,
     "promotion_path": "hr_rdc_general",
     "requirements": {
@@ -1814,9 +1814,9 @@
       "high_republic"
     ],
     "faction": "galactic_republic",
-    "rankTier": 8,
-    "rankLabel": "Tier VIII · RDC High Command",
-    "salary": 28000,
+    "rankTier": 11,
+    "rankLabel": "Tier XI · RDC High Command",
+    "salary": 68000,
     "risk_level": 30,
     "promotion_path": null,
     "requirements": {
@@ -2059,7 +2059,7 @@
     "faction": "independent_civilian",
     "rankTier": 1,
     "rankLabel": "Tier I · Frontier Homestead",
-    "salary": 1850,
+    "salary": 2400,
     "risk_level": 14,
     "promotion_path": "hr_ind_droid_repair_tech",
     "requirements": {
@@ -2165,9 +2165,9 @@
       "high_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 1,
-    "rankLabel": "Tier I · Engineering & Droidcraft",
-    "salary": 2600,
+    "rankTier": 2,
+    "rankLabel": "Tier II · Engineering & Droidcraft",
+    "salary": 4500,
     "risk_level": 10,
     "promotion_path": "hr_ind_droid_architect",
     "requirements": {
@@ -2215,9 +2215,9 @@
       "high_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Engineering & Droidcraft",
-    "salary": 6800,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Engineering & Droidcraft",
+    "salary": 10800,
     "risk_level": 12,
     "promotion_path": "hr_ind_drydock_chief",
     "requirements": {
@@ -2267,9 +2267,9 @@
       "high_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Engineering & Droidcraft",
-    "salary": 14500,
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Engineering & Droidcraft",
+    "salary": 19800,
     "risk_level": 18,
     "promotion_path": "hr_ind_shipyard_director",
     "requirements": {
@@ -2320,9 +2320,9 @@
       "high_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Engineering & Droidcraft",
-    "salary": 28500,
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Engineering & Droidcraft",
+    "salary": 34000,
     "risk_level": 16,
     "promotion_path": "hr_ind_shipyard_magnate",
     "requirements": {
@@ -2373,9 +2373,9 @@
       "high_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Industrial Titan",
-    "salary": 52000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Industrial Titan",
+    "salary": 56000,
     "risk_level": 18,
     "promotion_path": null,
     "requirements": {
@@ -2473,9 +2473,9 @@
       "high_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Galactic Medicine",
-    "salary": 8600,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Galactic Medicine",
+    "salary": 10800,
     "risk_level": 14,
     "promotion_path": "hr_ind_medical_director",
     "requirements": {
@@ -2531,9 +2531,9 @@
       "high_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Frontier Science",
-    "salary": 14800,
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Frontier Science",
+    "salary": 26000,
     "risk_level": 28,
     "promotion_path": "hr_ind_medical_laureate",
     "requirements": {
@@ -2638,9 +2638,9 @@
       "high_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Scientific Luminary",
-    "salary": 46000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Scientific Luminary",
+    "salary": 56000,
     "risk_level": 8,
     "promotion_path": null,
     "requirements": {
@@ -2905,8 +2905,8 @@
       "high_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Hospitality & Entertainment",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Hospitality & Entertainment",
     "salary": 17500,
     "risk_level": 24,
     "promotion_path": "hr_ind_media_mogul",
@@ -3012,9 +3012,9 @@
       "high_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Cultural Powerbroker",
-    "salary": 42000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Cultural Powerbroker",
+    "salary": 56000,
     "risk_level": 16,
     "promotion_path": null,
     "requirements": {
@@ -3114,9 +3114,9 @@
       "high_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Galactic Commerce",
-    "salary": 9200,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Galactic Commerce",
+    "salary": 10800,
     "risk_level": 16,
     "promotion_path": "hr_ind_banking_auditor",
     "requirements": {
@@ -3167,9 +3167,9 @@
       "high_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Galactic Commerce",
-    "salary": 18500,
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Galactic Commerce",
+    "salary": 19800,
     "risk_level": 16,
     "promotion_path": "hr_ind_trade_consortium_dir",
     "requirements": {
@@ -3220,8 +3220,8 @@
       "high_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Galactic Commerce",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Galactic Commerce",
     "salary": 34000,
     "risk_level": 18,
     "promotion_path": "hr_ind_commerce_tycoon",
@@ -3273,8 +3273,8 @@
       "high_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Mercantile Sovereign",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Mercantile Sovereign",
     "salary": 58000,
     "risk_level": 20,
     "promotion_path": null,
@@ -3428,8 +3428,8 @@
       "high_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Independent Politics",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Independent Politics",
     "salary": 14800,
     "risk_level": 16,
     "promotion_path": "hr_ind_pol_prime_minister",
@@ -3481,8 +3481,8 @@
       "high_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Independent Politics",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Independent Politics",
     "salary": 27500,
     "risk_level": 22,
     "promotion_path": "hr_ind_pol_summit_envoy",
@@ -3535,8 +3535,8 @@
       "high_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Independent Politics",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Independent Politics",
     "salary": 39000,
     "risk_level": 24,
     "promotion_path": "hr_ind_pol_coalition_chair",
@@ -3588,8 +3588,8 @@
       "high_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 6,
-    "rankLabel": "Tier VI · Galactic Statesperson",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Galactic Statesperson",
     "salary": 56000,
     "risk_level": 26,
     "promotion_path": null,
@@ -4243,8 +4243,8 @@
       "high_republic"
     ],
     "faction": "galactic_republic",
-    "rankTier": 10,
-    "rankLabel": "Tier X · Head of Galactic Government",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Head of Galactic Government",
     "salary": 85000,
     "risk_level": 30,
     "promotion_path": null,

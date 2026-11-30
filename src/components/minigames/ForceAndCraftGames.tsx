@@ -6,6 +6,12 @@ import {
   quenchBeskarHeat,
 } from '../../engine/minigameLogic';
 import { playDatapadTone } from '../../engine/sound';
+import {
+  createStarfield,
+  drawFacetedMonolith,
+  drawHoloScanlinesAndBrackets,
+  drawSpaceBackdrop,
+} from './shared';
 
 // ============================================================================
 // 17. MANDALORIAN BESKAR FORGE (3 Narrowing Fold Windows + Oil Quench [Q] + Integrity!)
@@ -152,36 +158,41 @@ export const BeskarForgingGame: React.FC<{ onFinish: (won: boolean, score: numbe
       </div>
 
       <div className="rounded-2xl border border-[#3C2C22] bg-[#140E0C] p-4 space-y-3">
-        <svg viewBox="0 0 360 102" className="w-full h-24">
-          {/* Anvil Base */}
+        <svg viewBox="0 0 360 110" className="w-full h-26 rounded-lg">
+          <defs>
+            <radialGradient id="forgeEmber" cx="50%" cy="62%" r="55%">
+              <stop offset="0%" stopColor={heat > activeBand.max ? '#EF4444' : '#F59E0B'} stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#140E0C" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id="ingotMolten" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor={heat > activeBand.max ? '#DC2626' : inZone ? '#D97706' : '#7C2D12'} />
+              <stop offset="50%" stopColor={heat > activeBand.max ? '#FCA5A5' : inZone ? '#FDE047' : '#C2410C'} />
+              <stop offset="100%" stopColor={heat > activeBand.max ? '#DC2626' : inZone ? '#D97706' : '#7C2D12'} />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="360" height="110" fill="url(#forgeEmber)" />
+          {/* Mandalorian Horned Anvil */}
+          <path d="M44 74 L90 70 L270 70 L316 74 L286 90 L74 90 Z" fill="#1E293B" stroke="#64748B" strokeWidth="1.6" />
+          <rect x="112" y="90" width="136" height="12" rx="2" fill="#0F172A" stroke="#475569" strokeWidth="1.2" />
+          {/* Molten Beskar Ingot with Damascus Wave Striations */}
           <rect
-            x="65"
-            y="68"
-            width="230"
-            height="20"
-            rx="4"
-            fill="#272F3B"
-            stroke="#475569"
-            strokeWidth="1.5"
-          />
-          {/* Beskar Damascus Ingot with Fold Striations */}
-          <rect
-            x="115"
+            x="112"
             y="46"
-            width="130"
-            height="22"
-            rx="4"
-            fill={heat > activeBand.max ? '#EF4444' : inZone ? '#F59E0B' : '#9A3412'}
-            stroke="#FDE68A"
-            strokeWidth="1.8"
+            width="136"
+            height="24"
+            rx="5"
+            fill="url(#ingotMolten)"
+            stroke="#FEF08A"
+            strokeWidth="2"
           />
-          <line x1="130" y1="54" x2="230" y2="54" stroke="#FEF08A" strokeOpacity="0.45" strokeWidth="1" />
-          <line x1="135" y1="60" x2="225" y2="60" stroke="#FEF08A" strokeOpacity="0.45" strokeWidth="1" />
+          <path d="M124 54 Q150 50 180 54 T236 54" fill="none" stroke="#FFFBEB" strokeOpacity="0.55" strokeWidth="1.2" />
+          <path d="M128 61 Q155 57 180 61 T232 61" fill="none" stroke="#FFFBEB" strokeOpacity="0.45" strokeWidth="1.2" />
           {sparkPulse && (
-            <g transform="translate(180,42)">
-              <circle r="20" fill="#FDE047" opacity="0.55" />
-              <line x1="-28" y1="-12" x2="28" y2="12" stroke="#FEF08A" strokeWidth="2.5" />
-              <line x1="28" y1="-12" x2="-28" y2="12" stroke="#FB923C" strokeWidth="2.5" />
+            <g transform="translate(180,44)">
+              <circle r="24" fill="#FDE047" opacity="0.52" />
+              <line x1="-34" y1="-18" x2="34" y2="14" stroke="#FEF08A" strokeWidth="2.8" />
+              <line x1="34" y1="-18" x2="-34" y2="14" stroke="#FB923C" strokeWidth="2.8" />
+              <line x1="0" y1="-26" x2="0" y2="20" stroke="#FFFFFF" strokeWidth="2" />
             </g>
           )}
         </svg>
@@ -317,10 +328,28 @@ export const BactaSurgeryGame: React.FC<{ onFinish: (won: boolean, score: number
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       t += dt * 7;
-      ctx.fillStyle = '#071315';
+      ctx.fillStyle = '#061114';
       ctx.fillRect(0, 0, c.width, c.height);
-      ctx.strokeStyle = stabilityRef.current < 35 ? '#F07171' : '#4EBA87';
-      ctx.lineWidth = 2;
+      // Medical holo-monitor grid
+      ctx.strokeStyle = 'rgba(78, 186, 135, 0.14)';
+      ctx.lineWidth = 1;
+      for (let gx = 20; gx < c.width; gx += 24) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, c.height);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(0, c.height / 2);
+      ctx.lineTo(c.width, c.height / 2);
+      ctx.stroke();
+
+      const col = stabilityRef.current < 35 ? '#F07171' : '#4EBA87';
+      ctx.save();
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 9;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
       for (let x = 0; x < c.width; x += 3) {
         const phase = (x * 0.06 + t) % (Math.PI * 2);
@@ -331,6 +360,7 @@ export const BactaSurgeryGame: React.FC<{ onFinish: (won: boolean, score: number
         else ctx.lineTo(x, y);
       }
       ctx.stroke();
+      ctx.restore();
       raf = window.requestAnimationFrame(draw);
     };
     raf = window.requestAnimationFrame(draw);
@@ -557,6 +587,7 @@ export const ForceTelekinesisGame: React.FC<{ onFinish: (won: boolean, score: nu
     const ctx = c.getContext('2d');
     if (!ctx) return;
 
+    const stars = createStarfield(c.width, c.height, 44);
     let focus = 0;
     let lastFocus = 0;
     let elapsed = 0;
@@ -572,18 +603,31 @@ export const ForceTelekinesisGame: React.FC<{ onFinish: (won: boolean, score: nu
       const cx = W / 2;
       const cy = H / 2;
 
-      ctx.fillStyle = '#070E16';
-      ctx.fillRect(0, 0, W, H);
+      drawSpaceBackdrop(ctx, W, H, stars, elapsed, [56, 189, 248], [78, 186, 135]);
 
       const dist = Math.hypot(orbRef.current.x - cx, orbRef.current.y - cy);
       const inRing = dist <= 54;
 
-      // Concentric Force Rings
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
-      ctx.lineWidth = 1;
+      // Concentric Rotating Force Vortex Rings
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(elapsed * 0.55);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([12, 8]);
       ctx.beginPath();
-      ctx.arc(cx, cy, 82, 0, Math.PI * 2);
+      ctx.arc(0, 0, 80, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      const ringGlow = ctx.createRadialGradient(cx, cy, 10, cx, cy, 56);
+      ringGlow.addColorStop(0, inRing ? 'rgba(78, 186, 135, 0.2)' : 'rgba(56, 189, 248, 0.1)');
+      ringGlow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = ringGlow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 56, 0, Math.PI * 2);
+      ctx.fill();
 
       ctx.strokeStyle = inRing ? '#4EBA87' : '#E0A43E';
       ctx.lineWidth = 3;
@@ -603,17 +647,8 @@ export const ForceTelekinesisGame: React.FC<{ onFinish: (won: boolean, score: nu
       orbRef.current.x = Math.max(24, Math.min(W - 24, orbRef.current.x + orbRef.current.vx * dt));
       orbRef.current.y = Math.max(24, Math.min(H - 24, orbRef.current.y + orbRef.current.vy * dt));
 
-      ctx.fillStyle = '#38BDF8';
-      ctx.shadowColor = '#38BDF8';
-      ctx.shadowBlur = 14;
-      ctx.beginPath();
-      ctx.moveTo(orbRef.current.x, orbRef.current.y - 20);
-      ctx.lineTo(orbRef.current.x + 15, orbRef.current.y);
-      ctx.lineTo(orbRef.current.x, orbRef.current.y + 20);
-      ctx.lineTo(orbRef.current.x - 15, orbRef.current.y);
-      ctx.closePath();
-      ctx.fill();
-      ctx.shadowBlur = 0;
+      drawFacetedMonolith(ctx, orbRef.current.x, orbRef.current.y, inRing, elapsed);
+      drawHoloScanlinesAndBrackets(ctx, W, H, inRing ? 'rgba(78, 186, 135, 0.45)' : 'rgba(56, 189, 248, 0.35)');
 
       if (inRing) focus += 28 * dt;
       else focus = Math.max(0, focus - 11 * dt);
@@ -818,22 +853,29 @@ export const KyberResonanceGame: React.FC<{ onFinish: (won: boolean, score: numb
         }
       }
 
-      ctx.fillStyle = '#070D16';
+      const bgGrad = ctx.createRadialGradient(W / 2, H / 2, 12, W / 2, H / 2, W * 0.6);
+      bgGrad.addColorStop(0, coh >= 78 ? '#0B2420' : '#0A192B');
+      bgGrad.addColorStop(1, '#04080F');
+      ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
-      // Crystal Mandala Centerpiece
+      // Rotating Crystal Mandala Centerpiece
       ctx.save();
       ctx.translate(W / 2, H / 2);
-      ctx.strokeStyle = coh >= 78 ? 'rgba(78, 186, 135, 0.35)' : 'rgba(56, 189, 248, 0.2)';
-      ctx.lineWidth = 1.5;
+      ctx.rotate(phase * 0.14);
+      ctx.strokeStyle = coh >= 78 ? 'rgba(78, 186, 135, 0.35)' : 'rgba(56, 189, 248, 0.22)';
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.arc(0, 0, 56, 0, Math.PI * 2);
+      ctx.arc(0, 0, 58, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.strokeRect(-38, -38, 76, 76);
+      ctx.rotate(Math.PI / 4);
+      ctx.strokeRect(-38, -38, 76, 76);
       ctx.restore();
 
       // Target Living Force Wave (Gold Dashed)
       ctx.strokeStyle = '#E0A43E';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.2;
       ctx.setLineDash([6, 4]);
       ctx.beginPath();
       for (let x = 0; x <= W; x += 4) {
@@ -845,9 +887,13 @@ export const KyberResonanceGame: React.FC<{ onFinish: (won: boolean, score: numb
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Player Kyber Wave (Cyan or Emerald when aligned)
-      ctx.strokeStyle = coh >= 78 ? '#4EBA87' : '#38BDF8';
-      ctx.lineWidth = 2.8;
+      // Player Kyber Wave (Luminous bloom + white core)
+      const waveCol = coh >= 78 ? '#4EBA87' : '#38BDF8';
+      ctx.save();
+      ctx.shadowColor = waveCol;
+      ctx.shadowBlur = 12;
+      ctx.strokeStyle = waveCol;
+      ctx.lineWidth = 3.6;
       ctx.beginPath();
       for (let x = 0; x <= W; x += 4) {
         const y =
@@ -856,7 +902,13 @@ export const KyberResonanceGame: React.FC<{ onFinish: (won: boolean, score: numb
         else ctx.lineTo(x, y);
       }
       ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
 
+      drawHoloScanlinesAndBrackets(ctx, W, H, coh >= 78 ? 'rgba(78, 186, 135, 0.45)' : 'rgba(56, 189, 248, 0.35)');
       rafId = window.requestAnimationFrame(loop);
     };
 

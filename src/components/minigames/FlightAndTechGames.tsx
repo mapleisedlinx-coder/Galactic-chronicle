@@ -7,6 +7,13 @@ import {
   scoreHoloDecrypt,
 } from '../../engine/minigameLogic';
 import { playDatapadTone } from '../../engine/sound';
+import {
+  createStarfield,
+  drawHoloScanlinesAndBrackets,
+  drawPlayerStarfighterSprite,
+  drawPodracerSprite,
+  drawSpaceBackdrop,
+} from './shared';
 
 // ============================================================================
 // 11. SMUGGLER 4-LANE BLOCKADE RUN (4 Lanes + Tractor Sweeps + Shield & Coaxium Cells!)
@@ -51,13 +58,7 @@ export const SmugglerRunGame: React.FC<{ onFinish: (won: boolean, score: number)
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const stars = Array.from({ length: 46 }, () => ({
-      x: Math.random() * 420,
-      y: Math.random() * 220,
-      spd: 95 + Math.random() * 175,
-      sz: 1 + Math.random() * 1.5,
-    }));
-
+    const stars = createStarfield(420, 220, 62);
     let safeLaneA = Math.floor(Math.random() * 4);
     let safeLaneB = (safeLaneA + 2) % 4;
     let bonusLane = safeLaneA;
@@ -66,6 +67,7 @@ export const SmugglerRunGame: React.FC<{ onFinish: (won: boolean, score: number)
     let shipX = 160;
     let flashRed = 0;
     let flashGreen = 0;
+    let time = 0;
     let rafId = 0;
     let lastTime = performance.now();
 
@@ -79,33 +81,33 @@ export const SmugglerRunGame: React.FC<{ onFinish: (won: boolean, score: number)
     const loop = (now: number) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
+      time += dt;
 
       const W = canvas.width;
       const H = canvas.height;
-      ctx.fillStyle = '#070B12';
-      ctx.fillRect(0, 0, W, H);
+      for (const s of stars) {
+        s.y += (s.speed * 3.1) * dt;
+        if (s.y > H) {
+          s.y = -4;
+          s.x = Math.random() * W;
+        }
+      }
+      drawSpaceBackdrop(ctx, W, H, stars, time, [56, 189, 248], [78, 186, 135]);
 
       // 4-lane dividers + tractor beam column warning
-      ctx.fillStyle = 'rgba(240, 113, 113, 0.08)';
+      const tractorGrad = ctx.createLinearGradient(0, 0, 0, H);
+      tractorGrad.addColorStop(0, 'rgba(192, 132, 252, 0.18)');
+      tractorGrad.addColorStop(1, 'rgba(240, 113, 113, 0.05)');
+      ctx.fillStyle = tractorGrad;
       ctx.fillRect((W / 4) * tractorLane, 0, W / 4, H);
 
-      ctx.strokeStyle = 'rgba(78, 168, 222, 0.16)';
+      ctx.strokeStyle = 'rgba(78, 168, 222, 0.18)';
       ctx.lineWidth = 1;
       for (let i = 1; i <= 3; i++) {
         ctx.beginPath();
         ctx.moveTo((W / 4) * i, 0);
         ctx.lineTo((W / 4) * i, H);
         ctx.stroke();
-      }
-
-      ctx.fillStyle = '#CBD5E1';
-      for (const s of stars) {
-        s.y += s.spd * dt;
-        if (s.y > H) {
-          s.y = 0;
-          s.x = Math.random() * W;
-        }
-        ctx.fillRect(s.x, s.y, s.sz, s.sz * 2.2);
       }
 
       const speed = 152 + gateRef.current * 18;
@@ -116,59 +118,59 @@ export const SmugglerRunGame: React.FC<{ onFinish: (won: boolean, score: number)
         const isSafe = lane === safeLaneA || lane === safeLaneB;
         if (isSafe) {
           const isBonus = lane === bonusLane;
-          ctx.strokeStyle = isBonus ? '#E0A43E' : 'rgba(78, 186, 135, 0.8)';
+          ctx.strokeStyle = isBonus ? '#E0A43E' : '#4EBA87';
           ctx.lineWidth = 2;
-          ctx.strokeRect(cx - 34, obstacleY - 12, 68, 24);
-          ctx.fillStyle = isBonus ? 'rgba(224, 164, 62, 0.18)' : 'rgba(78, 186, 135, 0.14)';
-          ctx.fillRect(cx - 34, obstacleY - 12, 68, 24);
-          ctx.fillStyle = isBonus ? '#F6D48F' : '#7BE3B5';
-          ctx.font = 'bold 9.5px monospace';
-          ctx.textAlign = 'center';
-          ctx.fillText(isBonus ? 'COAXIUM +CR' : 'CLEAR VECTOR', cx, obstacleY + 4);
-        } else {
-          ctx.fillStyle = lane === tractorLane ? '#3D1528' : '#522228';
-          ctx.strokeStyle = lane === tractorLane ? '#C084FC' : '#F07171';
-          ctx.lineWidth = 2;
+          ctx.fillStyle = isBonus ? 'rgba(224, 164, 62, 0.22)' : 'rgba(78, 186, 135, 0.15)';
           ctx.beginPath();
-          ctx.arc(cx, obstacleY, 19, 0, Math.PI * 2);
+          ctx.roundRect(cx - 36, obstacleY - 13, 72, 26, 6);
           ctx.fill();
           ctx.stroke();
+          ctx.fillStyle = isBonus ? '#FDE68A' : '#7BE3B5';
+          ctx.font = 'bold 9.5px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(isBonus ? '◈ COAXIUM' : 'CLEAR VECTOR', cx, obstacleY + 4);
+        } else {
+          const isTractor = lane === tractorLane;
+          const aura = ctx.createRadialGradient(cx, obstacleY, 3, cx, obstacleY, 26);
+          aura.addColorStop(0, isTractor ? 'rgba(192, 132, 252, 0.55)' : 'rgba(240, 113, 113, 0.5)');
+          aura.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(cx, obstacleY, 26, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.save();
+          ctx.translate(cx, obstacleY);
+          ctx.rotate(time * (isTractor ? -2.2 : 1.8));
+          ctx.fillStyle = isTractor ? '#2E1042' : '#45151C';
+          ctx.strokeStyle = isTractor ? '#C084FC' : '#F07171';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let k = 0; k < 8; k++) {
+            const a = (Math.PI * 2 * k) / 8;
+            const rad = k % 2 === 0 ? 19 : 13;
+            if (k === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
           ctx.fillStyle = '#FFFFFF';
           ctx.font = 'bold 8px monospace';
           ctx.textAlign = 'center';
-          ctx.fillText(lane === tractorLane ? 'TRACTOR' : 'MINE', cx, obstacleY + 3);
+          ctx.fillText(isTractor ? 'TRACTOR' : 'MINE', cx, obstacleY + 3);
         }
       }
 
       const targetX = (W / 4) * shipLaneRef.current + W / 8;
-      shipX += (targetX - shipX) * Math.min(1, dt * 15);
+      const dx = targetX - shipX;
+      shipX += dx * Math.min(1, dt * 15);
       const shipY = H - 36;
+      const bankTilt = Math.max(-0.24, Math.min(0.24, dx * 0.0045));
 
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
-      ctx.beginPath();
-      ctx.moveTo(shipX - 7, shipY + 14);
-      ctx.lineTo(shipX + 7, shipY + 14);
-      ctx.lineTo(shipX, shipY + 26 + Math.random() * 8);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = '#CBD5E1';
-      ctx.strokeStyle = '#E0A43E';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(shipX, shipY - 20);
-      ctx.lineTo(shipX + 18, shipY + 12);
-      ctx.lineTo(shipX + 6, shipY + 15);
-      ctx.lineTo(shipX - 6, shipY + 15);
-      ctx.lineTo(shipX - 18, shipY + 12);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = '#38BDF8';
-      ctx.beginPath();
-      ctx.ellipse(shipX, shipY - 2, 4, 7, 0, 0, Math.PI * 2);
-      ctx.fill();
+      drawPlayerStarfighterSprite(ctx, shipX, shipY, 0.96, true, bankTilt);
 
       if (obstacleY >= shipY - 12 && obstacleY <= shipY + 18 && !doneRef.current) {
         const isSafe = shipLaneRef.current === safeLaneA || shipLaneRef.current === safeLaneB;
@@ -218,6 +220,7 @@ export const SmugglerRunGame: React.FC<{ onFinish: (won: boolean, score: number)
         flashGreen = Math.max(0, flashGreen - dt * 1.4);
       }
 
+      drawHoloScanlinesAndBrackets(ctx, W, H, 'rgba(78, 186, 135, 0.35)');
       rafId = window.requestAnimationFrame(loop);
     };
 
@@ -326,23 +329,50 @@ export const PodraceBoostGame: React.FC<{ onFinish: (won: boolean, score: number
     let rockY = -20;
     let podX = 210;
     let flashRed = 0;
+    let scrollOffset = 0;
+    let time = 0;
     let rafId = 0;
     let lastTime = performance.now();
 
     const loop = (now: number) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
+      time += dt;
       const W = canvas.width;
       const H = canvas.height;
 
-      ctx.fillStyle = '#1C130E';
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#3B2217';
-      ctx.fillRect(0, 0, 28, H);
-      ctx.fillRect(W - 28, 0, 28, H);
-
       const stalled = curHeat >= 96;
       const spd = stalled ? 95 : boostingRef.current ? 260 : 155;
+      scrollOffset = (scrollOffset + spd * dt) % 44;
+
+      // Tatooine desert canyon floor gradient
+      const floorGrad = ctx.createLinearGradient(0, 0, 0, H);
+      floorGrad.addColorStop(0, '#1B110D');
+      floorGrad.addColorStop(0.5, '#2A1811');
+      floorGrad.addColorStop(1, '#180E0A');
+      ctx.fillStyle = floorGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Scrolling canyon floor dust & speed striations
+      ctx.strokeStyle = 'rgba(224, 164, 62, 0.14)';
+      ctx.lineWidth = 1;
+      for (let sy = scrollOffset - 44; sy < H; sy += 44) {
+        ctx.beginPath();
+        ctx.moveTo(32, sy);
+        ctx.lineTo(W - 32, sy);
+        ctx.stroke();
+      }
+
+      // Layered canyon cliff walls on left & right
+      ctx.fillStyle = '#422316';
+      ctx.fillRect(0, 0, 32, H);
+      ctx.fillRect(W - 32, 0, 32, H);
+      ctx.fillStyle = '#5C311E';
+      for (let sy = scrollOffset - 44; sy < H; sy += 44) {
+        ctx.fillRect(0, sy, 24, 16);
+        ctx.fillRect(W - 24, sy + 10, 24, 16);
+      }
+
       dist += (stalled ? 6.5 : boostingRef.current ? 20.5 : 12.2) * dt;
       rivalDist += 11.4 * dt;
 
@@ -375,54 +405,52 @@ export const PodraceBoostGame: React.FC<{ onFinish: (won: boolean, score: number
       }
 
       rockY += spd * dt;
-      const laneX = (idx: number) => 70 + idx * ((W - 140) / 2);
+      const laneX = (idx: number) => 84 + idx * ((W - 168) / 2);
       const rockX = laneX(rockLane);
       const gateX = laneX(gateLane);
 
-      // Coolant / speed gate
+      // Glowing Coolant / Boost Energy Gate
+      ctx.save();
+      ctx.shadowColor = '#38BDF8';
+      ctx.shadowBlur = 10;
       ctx.strokeStyle = '#38BDF8';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(gateX - 28, rockY - 10, 56, 20);
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
-      ctx.fillRect(gateX - 28, rockY - 10, 56, 20);
-      ctx.fillStyle = '#7DD3FC';
-      ctx.font = 'bold 9.5px monospace';
+      ctx.lineWidth = 2.2;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.2)';
+      ctx.beginPath();
+      ctx.roundRect(gateX - 32, rockY - 11, 64, 22, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#E0F2FE';
+      ctx.font = 'bold 9px monospace';
       ctx.textAlign = 'center';
       ctx.fillText('COOL+BOOST', gateX, rockY + 3);
 
-      // Canyon boulder / flame vent obstacle
-      ctx.fillStyle = '#6B3D28';
+      // Textured canyon boulder with ridge highlight
+      const rockGrad = ctx.createRadialGradient(rockX - 5, rockY - 5, 2, rockX, rockY, 20);
+      rockGrad.addColorStop(0, '#9A5B39');
+      rockGrad.addColorStop(0.7, '#5B301E');
+      rockGrad.addColorStop(1, '#2D160D');
+      ctx.fillStyle = rockGrad;
       ctx.strokeStyle = '#E0A43E';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(rockX, rockY, 18, 0, Math.PI * 2);
+      ctx.arc(rockX, rockY, 19, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
       // Rival Ghost Marker on right canyon wall
       const rivalY = H - 24 - (Math.min(100, rivalDist) / 100) * (H - 48);
       ctx.fillStyle = '#F07171';
-      ctx.fillRect(W - 22, rivalY - 4, 16, 8);
+      ctx.beginPath();
+      ctx.roundRect(W - 24, rivalY - 5, 18, 10, 3);
+      ctx.fill();
 
       const targetX = laneX(podLaneRef.current);
       podX += (targetX - podX) * Math.min(1, dt * 14);
       const podY = H - 36;
 
-      // Twin Turbine Engines + Energy Binder Beam
-      ctx.fillStyle = '#CBD5E1';
-      ctx.fillRect(podX - 20, podY - 28, 9, 23);
-      ctx.fillRect(podX + 11, podY - 28, 9, 23);
-      ctx.strokeStyle = '#C084FC';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(podX - 11, podY - 16);
-      ctx.lineTo(podX + 11, podY - 16);
-      ctx.stroke();
-      ctx.fillStyle = '#E0A43E';
-      ctx.fillRect(podX - 7, podY + 4, 14, 14);
-      ctx.fillStyle = boostingRef.current ? '#38BDF8' : '#FB923C';
-      ctx.fillRect(podX - 18, podY - 5, 5, boostingRef.current ? 16 : 8);
-      ctx.fillRect(podX + 13, podY - 5, 5, boostingRef.current ? 16 : 8);
+      drawPodracerSprite(ctx, podX, podY, boostingRef.current && !stalled, time);
 
       if (Math.abs(rockY - (podY - 8)) < 18 && !doneRef.current) {
         if (podLaneRef.current === rockLane) {
@@ -457,6 +485,7 @@ export const PodraceBoostGame: React.FC<{ onFinish: (won: boolean, score: number
         flashRed = Math.max(0, flashRed - dt * 1.3);
       }
 
+      drawHoloScanlinesAndBrackets(ctx, W, H, 'rgba(251, 146, 60, 0.38)');
       rafId = window.requestAnimationFrame(loop);
     };
 
@@ -617,38 +646,56 @@ export const HyperdriveCalibGame: React.FC<{ onFinish: (won: boolean, score: num
       </div>
 
       <div className="rounded-xl border border-[#253142] bg-[#080E16] p-3.5 flex flex-col items-center">
-        <svg viewBox="0 0 260 100" className="w-64 h-24">
-          <circle cx="130" cy="50" r="42" fill="none" stroke="#1E2E3E" strokeWidth="4" />
+        <svg viewBox="0 0 260 106" className="w-68 h-26">
+          <defs>
+            <radialGradient id="reactorGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor={inCrit ? '#FDE047' : inSweet ? '#4EBA87' : '#38BDF8'} stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#080E16" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="130" cy="53" r="50" fill="url(#reactorGlow)" />
+          <circle cx="130" cy="53" r="44" fill="none" stroke="#1E2E3E" strokeWidth="5" />
           <circle
             cx="130"
-            cy="50"
-            r="32"
+            cy="53"
+            r="34"
             fill="none"
             stroke={inCrit ? '#E0A43E' : inSweet ? '#4EBA87' : '#38BDF8'}
-            strokeWidth="3"
-            strokeDasharray="14 8"
-            transform={`rotate(${pos * 3.6} 130 50)`}
+            strokeWidth="3.5"
+            strokeDasharray="16 8"
+            transform={`rotate(${pos * 3.6} 130 53)`}
           />
           <circle
             cx="130"
-            cy="50"
+            cy="53"
+            r="24"
+            fill="none"
+            stroke="#38BDF8"
+            strokeOpacity="0.4"
+            strokeWidth="1.8"
+            strokeDasharray="6 6"
+            transform={`rotate(${-pos * 2.4} 130 53)`}
+          />
+          <circle
+            cx="130"
+            cy="53"
             r="17"
             fill={
               inCrit
-                ? 'rgba(224,164,62,0.4)'
+                ? 'rgba(224,164,62,0.45)'
                 : inSweet
-                  ? 'rgba(78,186,135,0.35)'
-                  : 'rgba(56,189,248,0.18)'
+                  ? 'rgba(78,186,135,0.38)'
+                  : 'rgba(56,189,248,0.22)'
             }
             stroke={inCrit ? '#E0A43E' : inSweet ? '#4EBA87' : '#38BDF8'}
-            strokeWidth="2"
+            strokeWidth="2.2"
           />
           <text
             x="130"
-            y="54"
+            y="57"
             textAnchor="middle"
             fill="#FFFFFF"
-            fontSize="11"
+            fontSize="11.5"
             fontFamily="monospace"
             fontWeight="bold"
           >

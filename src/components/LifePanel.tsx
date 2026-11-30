@@ -84,6 +84,7 @@ import { type DatapadToneKind } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
 import { type ExpansionCommitFn } from './ExpansionPanels';
 import { QuickTravelPanel } from './QuickTravelPanel';
+import { SandboxSystemsPanel, type SandboxSectionId } from './SandboxSystemsPanel';
 
 interface LifePanelProps {
   state: CharacterState;
@@ -110,6 +111,10 @@ interface LifePanelProps {
 type LifeSectionId =
   | 'prison'
   | 'travel'
+  | 'lineage'
+  | 'trade'
+  | 'stronghold'
+  | 'loadout'
   | 'education'
   | 'exchange'
   | 'pets'
@@ -124,6 +129,7 @@ type LifeSectionId =
 
 type LifeGroupFilter =
   | 'all'
+  | 'command_sandbox'
   | 'travel_fleet'
   | 'academies_market'
   | 'social_pets'
@@ -132,19 +138,21 @@ type LifeGroupFilter =
   | 'endgame';
 
 const GROUP_SECTIONS: Record<Exclude<LifeGroupFilter, 'all'>, LifeSectionId[]> = {
+  command_sandbox: ['lineage', 'trade', 'stronghold', 'loadout'],
   travel_fleet: ['travel', 'shipyard', 'shop'],
-  academies_market: ['education', 'exchange'],
-  social_pets: ['social', 'pets'],
+  academies_market: ['education', 'exchange', 'trade'],
+  social_pets: ['social', 'pets', 'lineage'],
   daily_fun: ['daily', 'minigames', 'force'],
   underworld: ['prison', 'crime'],
-  endgame: ['endgame'],
+  endgame: ['endgame', 'stronghold'],
 };
 
 const GROUP_TABS: Array<{ id: LifeGroupFilter; label: string }> = [
   { id: 'all', label: 'All Categories' },
+  { id: 'command_sandbox', label: 'Stronghold, Trade & Gear' },
   { id: 'travel_fleet', label: 'Travel & Assets' },
   { id: 'academies_market', label: 'Academies & Market' },
-  { id: 'social_pets', label: 'Family & Pets' },
+  { id: 'social_pets', label: 'Family & Lineage' },
   { id: 'daily_fun', label: 'Daily & Fun' },
   { id: 'underworld', label: 'Underworld' },
   { id: 'endgame', label: 'Endgame & Ribbons' },
@@ -175,6 +183,10 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   const [openMap, setOpenMap] = useState<Record<LifeSectionId, boolean>>({
     prison: true,
     travel: true,
+    lineage: false,
+    trade: true,
+    stronghold: false,
+    loadout: false,
     education: false,
     exchange: false,
     pets: false,
@@ -233,6 +245,10 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
     [
       'prison',
       'travel',
+      'lineage',
+      'trade',
+      'stronghold',
+      'loadout',
       'education',
       'exchange',
       'pets',
@@ -1940,6 +1956,17 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
           </div>
         </CollapsibleSection>
       )}
+
+      {/* Expanded Sandbox Systems: Master/Apprentice Lineage, Planetary Trade, Stronghold & Refits, Cybernetics Loadout */}
+      <SandboxSystemsPanel
+        state={state}
+        catalog={catalog}
+        actionsLocked={actionsLocked}
+        isSectionVisible={(id: SandboxSectionId) => isSectionVisible(id)}
+        isSectionOpen={(id: SandboxSectionId) => isSectionOpen(id)}
+        toggleSection={(id: SandboxSectionId) => toggleSection(id)}
+        runExpansion={runExpansion}
+      />
     </div>
   );
 });

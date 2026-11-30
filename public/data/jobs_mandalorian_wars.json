@@ -62,9 +62,9 @@
       "mandalorian_wars"
     ],
     "faction": "galactic_republic",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Line Commander",
-    "salary": 6400,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Line Commander",
+    "salary": 10800,
     "risk_level": 58,
     "promotion_path": "mw_rep_war_admiral",
     "promotion_paths": [
@@ -120,9 +120,9 @@
       "mandalorian_wars"
     ],
     "faction": "galactic_republic",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Supreme Naval Command",
-    "salary": 12200,
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Supreme Naval Command",
+    "salary": 34000,
     "risk_level": 62,
     "promotion_path": "mw_rep_wartime_senator",
     "promotion_paths": [
@@ -177,9 +177,9 @@
       "mandalorian_wars"
     ],
     "faction": "galactic_republic",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Coruscant Senate",
-    "salary": 16800,
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Coruscant Senate",
+    "salary": 82000,
     "risk_level": 25,
     "promotion_path": null,
     "promotion_paths": [],
@@ -227,7 +227,7 @@
     "faction": "jedi_order",
     "rankTier": 1,
     "rankLabel": "Tier I · Dantooine Enclave",
-    "salary": 1600,
+    "salary": 2400,
     "risk_level": 25,
     "promotion_path": "mw_jedi_revanchist_knight",
     "promotion_paths": [
@@ -283,9 +283,9 @@
       "mandalorian_wars"
     ],
     "faction": "jedi_order",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Revanchist Vanguard",
-    "salary": 4200,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Revanchist Vanguard",
+    "salary": 10800,
     "risk_level": 58,
     "promotion_path": "mw_jedi_battle_master",
     "promotion_paths": [
@@ -342,9 +342,9 @@
       "mandalorian_wars"
     ],
     "faction": "jedi_order",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Frontline Commander",
-    "salary": 8400,
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Frontline Commander",
+    "salary": 34000,
     "risk_level": 64,
     "promotion_path": "mw_jedi_council_master",
     "promotion_paths": [
@@ -403,9 +403,9 @@
       "mandalorian_wars"
     ],
     "faction": "jedi_order",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · High Council",
-    "salary": 13200,
+    "rankTier": 12,
+    "rankLabel": "Tier XII · High Council",
+    "salary": 82000,
     "risk_level": 25,
     "promotion_path": null,
     "promotion_paths": [],
@@ -566,9 +566,9 @@
       "mandalorian_wars"
     ],
     "faction": "mandalorians",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Gold Armor",
-    "salary": 12600,
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Gold Armor",
+    "salary": 34000,
     "risk_level": 72,
     "promotion_path": "mandalorian_wars_mando_mythic_beskar_crusade_marshal",
     "promotion_paths": [
@@ -676,9 +676,9 @@
       "mandalorian_wars"
     ],
     "faction": "hutt_cartel",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Syndicate Broker",
-    "salary": 7200,
+    "rankTier": 5,
+    "rankLabel": "Tier V · Syndicate Broker",
+    "salary": 14800,
     "risk_level": 25,
     "promotion_path": "mw_hutt_cartel_boss",
     "promotion_paths": [
@@ -732,9 +732,9 @@
       "mandalorian_wars"
     ],
     "faction": "hutt_cartel",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Kajidic Enforcer",
-    "salary": 14000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Kajidic Enforcer",
+    "salary": 56000,
     "risk_level": 25,
     "promotion_path": null,
     "promotion_paths": [],
@@ -835,9 +835,9 @@
       "mandalorian_wars"
     ],
     "faction": "bounty_hunters_guild",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Sector Specialist",
-    "salary": 7400,
+    "rankTier": 5,
+    "rankLabel": "Tier V · Sector Specialist",
+    "salary": 14800,
     "risk_level": 62,
     "promotion_path": "mw_bhg_guild_magistrate",
     "promotion_paths": [
@@ -891,9 +891,9 @@
       "mandalorian_wars"
     ],
     "faction": "bounty_hunters_guild",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Guild Command",
-    "salary": 13400,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Guild Command",
+    "salary": 56000,
     "risk_level": 25,
     "promotion_path": null,
     "promotion_paths": [],
@@ -994,9 +994,9 @@
       "mandalorian_wars"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Neutral Merchant",
-    "salary": 5800,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Neutral Merchant",
+    "salary": 10800,
     "risk_level": 25,
     "promotion_path": "mw_civ_shipyard_chief",
     "promotion_paths": [
@@ -1050,9 +1050,9 @@
       "mandalorian_wars"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Industrial Director",
-    "salary": 10800,
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Industrial Director",
+    "salary": 26000,
     "risk_level": 25,
     "promotion_path": "mw_civ_neutral_governor",
     "promotion_paths": [
@@ -1106,9 +1106,9 @@
       "mandalorian_wars"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Planetary Leader",
-    "salary": 15000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Planetary Leader",
+    "salary": 56000,
     "risk_level": 25,
     "promotion_path": null,
     "promotion_paths": [],

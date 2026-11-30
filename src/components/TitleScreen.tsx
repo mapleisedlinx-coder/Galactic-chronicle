@@ -646,6 +646,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               )}
             </div>
 
+            <p data-testid="creator-aptitude-note" className="text-[11px] leading-snug text-[#8FA0B5]">
+              Birth rolls a random Aptitude Archetype, upbringing, and genetic variance combined with Species, Origin, Homeworld, and Heirloom to set unique stat growth rates (0.45x–1.85x) and ceilings (62–100).
+            </p>
+
             {/* Randomize & Primary Start CTAs */}
             <div className="flex items-stretch gap-2.5">
               <button
@@ -676,7 +680,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-[#7B8BA0]">
           <span>Auto-saved locally on your device · Works offline</span>
           <span className="font-mono-tabular">
-            {catalog.eras.length} Eras · 36 Worlds · {TOTAL_PLAYABLE_JOBS} Careers · {TOTAL_PLAYABLE_EVENTS} Events · 20 Minigames · {catalog.crimes.length} Crimes · {catalog.life.assets.length} Shop Assets · {(catalog.life.ribbons ?? []).length} Ribbons
+            {catalog.eras.length} Eras · 36 Worlds · {TOTAL_PLAYABLE_JOBS} Careers · {TOTAL_PLAYABLE_EVENTS} Events · 25 Minigames · {catalog.crimes.length} Crimes · {catalog.life.assets.length} Shop Assets · {(catalog.life.ribbons ?? []).length} Ribbons
           </span>
         </div>
       </main>

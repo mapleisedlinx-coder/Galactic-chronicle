@@ -705,3 +705,643 @@ export function computeWaveCoherence(
   const ampPenalty = ampDiff * 1.45;
   return Math.max(0, Math.min(100, Math.round(100 - freqPenalty - ampPenalty)));
 }
+
+// ============================================================================
+// 1. TRACTOR BEAM ESCAPE (Thrust Physics, Cooling & Emitter Overload)
+// ============================================================================
+export interface TractorEscapeState {
+  distance: number; // 0 = captured, 100 = hyperspace jump clear
+  heat: number; // 0..100 engine thermal load
+  overboostCharge: number; // 0..100 capacitor charge
+  emittersRemaining: number; // 3 -> 0 reduces beam pull
+  pullStrength: number; // base drag per tick
+  ticksElapsed: number;
+  overheated: boolean;
+  lastEventNote: string;
+  finished: boolean;
+  won: boolean;
+}
+
+export function createTractorEscapeState(): TractorEscapeState {
+  return {
+    distance: 46,
+    heat: 18,
+    overboostCharge: 35,
+    emittersRemaining: 3,
+    pullStrength: 3.1,
+    ticksElapsed: 0,
+    overheated: false,
+    lastEventNote: 'Locked in cruiser tractor beam! Pulse thrusters, vent heat, and overload all 3 emitters.',
+    finished: false,
+    won: false,
+  };
+}
+
+export function stepTractorEscapeState(
+  state: TractorEscapeState,
+  action: 'coast' | 'boost' | 'vent' | 'overload_emitter',
+  rng: () => number = Math.random
+): TractorEscapeState {
+  if (state.finished) return state;
+
+  let distance = state.distance;
+  let heat = state.heat;
+  let charge = state.overboostCharge;
+  let emitters = state.emittersRemaining;
+  let overheated = state.overheated;
+  let note = state.lastEventNote;
+
+  const drag = Math.max(1.2, state.pullStrength * (0.45 + emitters * 0.22));
+
+  if (overheated) {
+    heat = Math.max(0, heat - 22);
+    distance = Math.max(0, distance - drag * 1.3);
+    charge = Math.min(100, charge + 10);
+    if (heat <= 35) {
+      overheated = false;
+      note = 'Thruster manifolds cooled—thrusters back online!';
+    } else {
+      note = `Thermal lockout active (${Math.round(heat)}% heat) — tractor dragging hull inward!`;
+    }
+  } else if (action === 'boost') {
+    const push = 9.5 + rng() * 3.5;
+    distance = Math.min(100, distance + push - drag);
+    heat = Math.min(100, heat + 18);
+    charge = Math.min(100, charge + 22);
+    note = `Afterburner pulse (+${push.toFixed(1)}% separation)!`;
+    if (heat >= 96) {
+      overheated = true;
+      note = 'Engine thermal blowout! Cooling vent engaged automatically.';
+    }
+  } else if (action === 'vent') {
+    heat = Math.max(0, heat - 32);
+    distance = Math.max(0, distance - drag * 0.85);
+    charge = Math.min(100, charge + 18);
+    note = 'Vented plasma coolant (-32% heat, +18% Capacitor).';
+  } else if (action === 'overload_emitter') {
+    if (charge >= 50 && emitters > 0) {
+      emitters -= 1;
+      charge = Math.max(0, charge - 50);
+      heat = Math.min(100, heat + 10);
+      distance = Math.min(100, distance + 11 - drag * 0.5);
+      note =
+        emitters === 0
+          ? 'All 3 tractor emitters shattered—punch the hyperdrive!'
+          : `Ion surge overloaded Tractor Emitter (${emitters} left)! Beam weakened.`;
+    } else {
+      distance = Math.max(0, distance - drag);
+      charge = Math.min(100, charge + 12);
+      note = emitters <= 0 ? 'No emitters left—boost clear!' : 'Need 50% Capacitor Charge to overload emitter.';
+    }
+  } else {
+    distance = Math.max(0, distance - drag * 0.72);
+    heat = Math.max(0, heat - 7);
+    charge = Math.min(100, charge + 14);
+  }
+
+  const won = distance >= 100;
+  const lost = distance <= 0 || state.ticksElapsed >= 42;
+  const finished = won || lost;
+
+  return {
+    ...state,
+    distance: Math.round(distance * 10) / 10,
+    heat: Math.round(heat),
+    overboostCharge: Math.round(charge),
+    emittersRemaining: emitters,
+    ticksElapsed: state.ticksElapsed + 1,
+    overheated,
+    lastEventNote: won
+      ? 'Escaped tractor envelope — hyperdrive jump engaged!'
+      : lost
+        ? 'Pulled into dreadnought docking clamps!'
+        : note,
+    finished,
+    won,
+  };
+}
+
+export function scoreTractorEscape(state: TractorEscapeState): number {
+  if (!state.won) {
+    return Math.max(18, Math.round(state.distance * 0.58));
+  }
+  const emitterBonus = (3 - state.emittersRemaining) * 6;
+  const speedBonus = Math.max(0, (32 - state.ticksElapsed) * 0.9);
+  return Math.min(100, Math.round(74 + emitterBonus + speedBonus));
+}
+
+// ============================================================================
+// 2. ASTROMECH CONDUIT CIRCUIT (4x4 Directional Power Routing)
+// ============================================================================
+export type ConduitShape = 'straight' | 'corner' | 'tee';
+
+export interface CircuitTile {
+  shape: ConduitShape;
+  rot: 0 | 1 | 2 | 3; // 90 deg clockwise steps
+  booster?: boolean;
+  locked?: boolean;
+}
+
+const BASE_PORTS: Record<ConduitShape, [boolean, boolean, boolean, boolean]> = {
+  // [N, E, S, W]
+  straight: [false, true, false, true], // E-W at rot=0
+  corner: [false, true, true, false],   // E-S at rot=0
+  tee: [false, true, true, true],       // E-S-W at rot=0
+};
+
+export function getTilePorts(tile: CircuitTile): [boolean, boolean, boolean, boolean] {
+  const base = BASE_PORTS[tile.shape];
+  const r = ((tile.rot % 4) + 4) % 4;
+  return [
+    base[(0 - r + 4) % 4],
+    base[(1 - r + 4) % 4],
+    base[(2 - r + 4) % 4],
+    base[(3 - r + 4) % 4],
+  ];
+}
+
+export function createAstromechCircuitPuzzle(rng: () => number = Math.random): CircuitTile[][] {
+  // Canonical solved layout routing W-in at (0,0) to E-out at (3,3) via both (1,2) & (2,2) boosters
+  const template: Array<Array<{ shape: ConduitShape; rot: 0 | 1 | 2 | 3; booster?: boolean; locked?: boolean }>> = [
+    [
+      { shape: 'corner', rot: 0, locked: false }, // connects E-S (receives West via source adapter or straight -> wait let's put straight/corner!)
+      { shape: 'straight', rot: 0 },
+      { shape: 'corner', rot: 1 }, // S-W
+      { shape: 'corner', rot: 2 },
+    ],
+    [
+      { shape: 'straight', rot: 1 },
+      { shape: 'corner', rot: 3 },
+      { shape: 'tee', rot: 2, booster: true }, // N-S-W
+      { shape: 'corner', rot: 1 },
+    ],
+    [
+      { shape: 'corner', rot: 3 },
+      { shape: 'tee', rot: 0 },
+      { shape: 'corner', rot: 3, booster: true }, // N-E
+      { shape: 'corner', rot: 1 }, // S-W
+    ],
+    [
+      { shape: 'straight', rot: 0 },
+      { shape: 'corner', rot: 0 },
+      { shape: 'corner', rot: 3 },
+      { shape: 'corner', rot: 3 }, // receives N or W -> wait let's verify clean path!
+    ],
+  ];
+
+  // Clean guaranteed connected path:
+  // (0,0) W->E: straight(0) -> (0,1) W->S: corner(1) -> (1,1) N->E: corner(3) -> (1,2) W->S tee(2)-> (2,2) N->E corner(3) -> (2,3) W->S corner(1) -> (3,3) N->E corner(3)
+  template[0][0] = { shape: 'straight', rot: 0 }; // W & E
+  template[0][1] = { shape: 'corner', rot: 1 };   // S & W
+  template[0][2] = { shape: 'tee', rot: 1 };
+  template[0][3] = { shape: 'corner', rot: 2 };
+  template[1][0] = { shape: 'corner', rot: 0 };
+  template[1][1] = { shape: 'corner', rot: 3 };   // N & E
+  template[1][2] = { shape: 'tee', rot: 0, booster: true }; // E & S & W
+  template[1][3] = { shape: 'straight', rot: 1 };
+  template[2][0] = { shape: 'straight', rot: 1 };
+  template[2][1] = { shape: 'corner', rot: 1 };
+  template[2][2] = { shape: 'corner', rot: 3, booster: true }; // N & E
+  template[2][3] = { shape: 'corner', rot: 1 };   // S & W
+  template[3][0] = { shape: 'corner', rot: 3 };
+  template[3][1] = { shape: 'straight', rot: 0 };
+  template[3][2] = { shape: 'tee', rot: 0 };
+  template[3][3] = { shape: 'corner', rot: 3 };   // N & E (wait rot=3 has [N,E] -> base [E,S] rotated 3 clockwise shifts right by 3: index0=base[(0-3+4)%4]=base[1]=E(true), index1=base[(1-3+4)%4]=base[2]=S(true)! So rot=3 is N & E!)
+
+  // Scramble non-trivial rotations deterministically so user actually solves it
+  return template.map((row, r) =>
+    row.map((cell, c) => {
+      const shift = (((r === 0 && c === 0) || (r === 3 && c === 3))
+        ? 1
+        : 1 + (Math.floor(rng() * 3) % 3)) as 0 | 1 | 2 | 3;
+      return {
+        ...cell,
+        rot: (((cell.rot + shift) % 4) as 0 | 1 | 2 | 3),
+      };
+    })
+  );
+}
+
+export function rotateCircuitTile(grid: CircuitTile[][], r: number, c: number): CircuitTile[][] {
+  return grid.map((row, ri) =>
+    row.map((tile, ci) => {
+      if (ri !== r || ci !== c || tile.locked) return tile;
+      return { ...tile, rot: (((tile.rot + 1) % 4) as 0 | 1 | 2 | 3) };
+    })
+  );
+}
+
+export function evaluateCircuitPower(grid: CircuitTile[][]): {
+  connectedKeys: string[];
+  poweredOutput: boolean;
+  boostersPowered: number;
+} {
+  const rows = grid.length;
+  const cols = grid[0]?.length ?? 0;
+  const visited = new Set<string>();
+  const queue: Array<[number, number]> = [];
+
+  // Entry port at (0,0) must expose West (index 3)
+  if (rows > 0 && cols > 0 && getTilePorts(grid[0][0])[3]) {
+    visited.add('0,0');
+    queue.push([0, 0]);
+  }
+
+  const dirs: Array<{ dr: number; dc: number; outIdx: number; inIdx: number }> = [
+    { dr: -1, dc: 0, outIdx: 0, inIdx: 2 },
+    { dr: 0, dc: 1, outIdx: 1, inIdx: 3 },
+    { dr: 1, dc: 0, outIdx: 2, inIdx: 0 },
+    { dr: 0, dc: -1, outIdx: 3, inIdx: 1 },
+  ];
+
+  while (queue.length > 0) {
+    const [r, c] = queue.shift()!;
+    const ports = getTilePorts(grid[r][c]);
+    for (const d of dirs) {
+      if (!ports[d.outIdx]) continue;
+      const nr = r + d.dr;
+      const nc = c + d.dc;
+      if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+      const key = `${nr},${nc}`;
+      if (visited.has(key)) continue;
+      const neighborPorts = getTilePorts(grid[nr][nc]);
+      if (neighborPorts[d.inIdx]) {
+        visited.add(key);
+        queue.push([nr, nc]);
+      }
+    }
+  }
+
+  const outConnected =
+    visited.has(`${rows - 1},${cols - 1}`) && getTilePorts(grid[rows - 1][cols - 1])[1];
+  let boostersPowered = 0;
+  for (const key of visited) {
+    const [rr, cc] = key.split(',').map(Number);
+    if (grid[rr]?.[cc]?.booster) boostersPowered += 1;
+  }
+
+  return {
+    connectedKeys: Array.from(visited),
+    poweredOutput: outConnected,
+    boostersPowered,
+  };
+}
+
+export function scoreAstromechCircuit(moves: number, boostersPowered: number, won: boolean): number {
+  if (!won) return 32;
+  const par = 14;
+  const moveBonus = Math.max(0, (par - moves) * 2);
+  return Math.max(72, Math.min(100, Math.round(78 + boostersPowered * 8 + moveBonus)));
+}
+
+// ============================================================================
+// 3. HOLO-TRACKER BOUNTY TRIANGULATION (5x5 Probe Triangulation + Intercept)
+// ============================================================================
+export interface BountyScanReading {
+  x: number;
+  y: number;
+  distance: number;
+  bearingHint: string;
+  signalLabel: 'LOCKED' | 'HOT' | 'WARM' | 'COLD';
+}
+
+export interface BountyTrackingState {
+  gridWidth: number;
+  gridHeight: number;
+  targetX: number;
+  targetY: number;
+  probesRemaining: number;
+  attemptsRemaining: number;
+  scans: BountyScanReading[];
+  lastNote: string;
+  finished: boolean;
+  won: boolean;
+}
+
+export function createBountyTrackingState(rng: () => number = Math.random): BountyTrackingState {
+  const gridWidth = 5;
+  const gridHeight = 5;
+  return {
+    gridWidth,
+    gridHeight,
+    targetX: Math.floor(rng() * gridWidth) % gridWidth,
+    targetY: Math.floor(rng() * gridHeight) % gridHeight,
+    probesRemaining: 5,
+    attemptsRemaining: 2,
+    scans: [],
+    lastNote: 'Deploy sensor probes to triangulate the fugitive transponder, then switch to Capture Mode!',
+    finished: false,
+    won: false,
+  };
+}
+
+function getBearingLabel(fromX: number, fromY: number, toX: number, toY: number): string {
+  if (fromX === toX && fromY === toY) return 'EXACT ORIGIN';
+  const ns = toY < fromY ? 'N' : toY > fromY ? 'S' : '';
+  const ew = toX < fromX ? 'W' : toX > fromX ? 'E' : '';
+  return `${ns}${ew}`;
+}
+
+export function scanBountySectorCell(
+  state: BountyTrackingState,
+  x: number,
+  y: number
+): BountyTrackingState {
+  if (state.finished || state.probesRemaining <= 0) return state;
+  if (state.scans.some((s) => s.x === x && s.y === y)) return state;
+
+  const dist = Math.round(Math.hypot(state.targetX - x, state.targetY - y) * 10) / 10;
+  const signalLabel: BountyScanReading['signalLabel'] =
+    dist === 0 ? 'LOCKED' : dist <= 1.5 ? 'HOT' : dist <= 2.6 ? 'WARM' : 'COLD';
+  const bearingHint = getBearingLabel(x, y, state.targetX, state.targetY);
+
+  return {
+    ...state,
+    probesRemaining: state.probesRemaining - 1,
+    scans: [...state.scans, { x, y, distance: dist, bearingHint, signalLabel }],
+    lastNote:
+      dist === 0
+        ? `Probe (${x + 1},${y + 1}) struck direct beacon! Switch to Capture Mode and intercept now!`
+        : `Probe (${x + 1},${y + 1}): ${signalLabel} (${dist} pc) · Bearing ${bearingHint}`,
+  };
+}
+
+export function executeBountyCapture(
+  state: BountyTrackingState,
+  x: number,
+  y: number
+): BountyTrackingState {
+  if (state.finished) return state;
+  const hit = x === state.targetX && y === state.targetY;
+  if (hit) {
+    return {
+      ...state,
+      finished: true,
+      won: true,
+      lastNote: `Target apprehended at Sector (${x + 1},${y + 1})!`,
+    };
+  }
+  const nextAttempts = state.attemptsRemaining - 1;
+  if (nextAttempts <= 0) {
+    return {
+      ...state,
+      attemptsRemaining: 0,
+      finished: true,
+      won: false,
+      lastNote: `Target slipped hyperlane cordon! True hideout was (${state.targetX + 1},${state.targetY + 1}).`,
+    };
+  }
+  return {
+    ...state,
+    attemptsRemaining: nextAttempts,
+    lastNote: `Intercept at (${x + 1},${y + 1}) missed — bearing ${getBearingLabel(x, y, state.targetX, state.targetY)}. 1 final breach left!`,
+  };
+}
+
+export function scoreBountyTracking(probesRemaining: number, attemptsRemaining: number, won: boolean): number {
+  if (!won) return 30;
+  return Math.min(100, 72 + probesRemaining * 5 + attemptsRemaining * 5);
+}
+
+// ============================================================================
+// 4. DEFLECTOR SHIELD FREQUENCY DEFENSE (4-Sector Harmonics)
+// ============================================================================
+export type ShieldQuadrant = 'FORE' | 'PORT' | 'STARBOARD' | 'AFT';
+export type ShieldHarmonic = 'ALPHA' | 'BETA' | 'GAMMA';
+
+export interface ShieldWaveAttack {
+  quadrant: ShieldQuadrant;
+  harmonic: ShieldHarmonic;
+  damage: number;
+  ordnanceName: string;
+}
+
+export interface ShieldDefenseState {
+  wave: number;
+  maxWaves: number;
+  hull: number;
+  capacitors: number; // 0..3 surge charges
+  activeQuadrant: ShieldQuadrant;
+  activeHarmonic: ShieldHarmonic;
+  blockedCount: number;
+  incoming: ShieldWaveAttack;
+  lastOutcome: string;
+  finished: boolean;
+  won: boolean;
+}
+
+const QUADRANTS: readonly ShieldQuadrant[] = ['FORE', 'PORT', 'STARBOARD', 'AFT'];
+const HARMONICS: readonly ShieldHarmonic[] = ['ALPHA', 'BETA', 'GAMMA'];
+const ORDNANCE_NAMES = [
+  'Turbolaser Salvo',
+  'Heavy Ion Torpedo',
+  'TIE Bomber Run',
+  'Concussion Barrage',
+] as const;
+
+function rollIncomingWave(wave: number, rng: () => number): ShieldWaveAttack {
+  return {
+    quadrant: QUADRANTS[Math.floor(rng() * QUADRANTS.length) % QUADRANTS.length],
+    harmonic: HARMONICS[Math.floor(rng() * HARMONICS.length) % HARMONICS.length],
+    damage: 18 + Math.min(14, wave * 2),
+    ordnanceName: ORDNANCE_NAMES[Math.floor(rng() * ORDNANCE_NAMES.length) % ORDNANCE_NAMES.length],
+  };
+}
+
+export function createShieldDefenseState(rng: () => number = Math.random): ShieldDefenseState {
+  return {
+    wave: 1,
+    maxWaves: 7,
+    hull: 100,
+    capacitors: 2,
+    activeQuadrant: 'FORE',
+    activeHarmonic: 'ALPHA',
+    blockedCount: 0,
+    incoming: rollIncomingWave(1, rng),
+    lastOutcome: 'Match both Shield Quadrant and Harmonic Frequency before the salvo strikes!',
+    finished: false,
+    won: false,
+  };
+}
+
+export function resolveShieldWave(
+  state: ShieldDefenseState,
+  useSurge: boolean,
+  rng: () => number = Math.random
+): ShieldDefenseState {
+  if (state.finished) return state;
+
+  const surgeActive = useSurge && state.capacitors > 0;
+  const quadMatch = state.activeQuadrant === state.incoming.quadrant;
+  const harmMatch = state.activeHarmonic === state.incoming.harmonic;
+
+  let hullDamage = 0;
+  let blockedDelta = 0;
+  let note = '';
+
+  if (surgeActive) {
+    hullDamage = 0;
+    blockedDelta = 1;
+    note = `Overcharge Surge neutralized ${state.incoming.ordnanceName} across all arcs!`;
+  } else if (quadMatch && harmMatch) {
+    hullDamage = 0;
+    blockedDelta = 1;
+    note = `FULL DEFLECTION (${state.incoming.quadrant} · ${state.incoming.harmonic}) — zero hull trauma!`;
+  } else if (quadMatch || harmMatch) {
+    hullDamage = Math.round(state.incoming.damage * 0.45);
+    note = `Partial screen on ${state.incoming.quadrant} (${state.incoming.harmonic}) — took ${hullDamage} hull damage.`;
+  } else {
+    hullDamage = state.incoming.damage;
+    note = `DIRECT HIT on ${state.incoming.quadrant} (${state.incoming.harmonic}) — -${hullDamage} hull!`;
+  }
+
+  const nextHull = Math.max(0, state.hull - hullDamage);
+  const nextCaps = surgeActive ? state.capacitors - 1 : state.capacitors;
+  const nextBlocked = state.blockedCount + blockedDelta;
+
+  if (nextHull <= 0) {
+    return {
+      ...state,
+      hull: 0,
+      capacitors: nextCaps,
+      blockedCount: nextBlocked,
+      lastOutcome: 'Main deflector array collapsed — hull breach!',
+      finished: true,
+      won: false,
+    };
+  }
+
+  if (state.wave >= state.maxWaves) {
+    return {
+      ...state,
+      hull: nextHull,
+      capacitors: nextCaps,
+      blockedCount: nextBlocked,
+      lastOutcome: `Survived all ${state.maxWaves} enemy barrages with ${nextHull}% hull!`,
+      finished: true,
+      won: true,
+    };
+  }
+
+  const nextWave = state.wave + 1;
+  return {
+    ...state,
+    wave: nextWave,
+    hull: nextHull,
+    capacitors: nextCaps,
+    blockedCount: nextBlocked,
+    incoming: rollIncomingWave(nextWave, rng),
+    lastOutcome: note,
+  };
+}
+
+export function scoreShieldDefense(state: ShieldDefenseState): number {
+  if (!state.won) return Math.max(20, Math.round(state.wave * 7));
+  return Math.min(100, Math.round(64 + state.blockedCount * 4 + state.hull * 0.14));
+}
+
+// ============================================================================
+// 5. HOLOCRON KYBER LATTICE ALCHEMY (3x3 Force Equilibrium Puzzle)
+// ============================================================================
+export interface HolocronAlchemyState {
+  grid: boolean[][]; // true = harmonic cyan, false = shadow dormant
+  moves: number;
+  stability: number;
+  lastNote: string;
+  finished: boolean;
+  won: boolean;
+}
+
+function toggleCell(grid: boolean[][], r: number, c: number) {
+  if (r >= 0 && r < 3 && c >= 0 && c < 3) {
+    grid[r][c] = !grid[r][c];
+  }
+}
+
+export function applyAlchemyGridPulse(
+  grid: boolean[][],
+  r: number,
+  c: number,
+  mode: 'cross' | 'single'
+): boolean[][] {
+  const next = grid.map((row) => [...row]);
+  toggleCell(next, r, c);
+  if (mode === 'cross') {
+    toggleCell(next, r - 1, c);
+    toggleCell(next, r + 1, c);
+    toggleCell(next, r, c - 1);
+    toggleCell(next, r, c + 1);
+  }
+  return next;
+}
+
+export function isAlchemySolved(grid: boolean[][]): boolean {
+  return grid.every((row) => row.every(Boolean));
+}
+
+export function createHolocronAlchemyState(rng: () => number = Math.random): HolocronAlchemyState {
+  // Start from solved lattice and apply 3-4 reverse cross pulses so puzzle is always solvable
+  let grid: boolean[][] = [
+    [true, true, true],
+    [true, true, true],
+    [true, true, true],
+  ];
+  const picks: Array<[number, number]> = [
+    [0, 0],
+    [1, 1],
+    [2, 2],
+    [0, 2],
+    [2, 0],
+    [1, 0],
+  ];
+  const steps = 3 + (Math.floor(rng() * 2) % 2);
+  for (let i = 0; i < steps; i++) {
+    const [pr, pc] = picks[Math.floor(rng() * picks.length) % picks.length];
+    grid = applyAlchemyGridPulse(grid, pr, pc, 'cross');
+  }
+  if (isAlchemySolved(grid)) {
+    grid = applyAlchemyGridPulse(grid, 1, 1, 'cross');
+  }
+  return {
+    grid,
+    moves: 0,
+    stability: 100,
+    lastNote: 'Bring all 9 Kyber Lattice nodes to Luminous Cyan using Cross Pulses or Focus Taps.',
+    finished: false,
+    won: false,
+  };
+}
+
+export function stepHolocronAlchemy(
+  state: HolocronAlchemyState,
+  r: number,
+  c: number,
+  mode: 'cross' | 'single'
+): HolocronAlchemyState {
+  if (state.finished) return state;
+  const nextGrid = applyAlchemyGridPulse(state.grid, r, c, mode);
+  const nextMoves = state.moves + 1;
+  const stabilityCost = mode === 'single' ? 14 : 5;
+  const nextStability = Math.max(0, state.stability - stabilityCost);
+  const solved = isAlchemySolved(nextGrid);
+  const collapsed = !solved && nextStability <= 0;
+
+  return {
+    grid: nextGrid,
+    moves: nextMoves,
+    stability: nextStability,
+    lastNote: solved
+      ? `Lattice unified into Living Kyber Resonance in ${nextMoves} pulses!`
+      : collapsed
+        ? 'Holocron crystal cracked under unstable channeling!'
+        : `${mode === 'single' ? 'Precision Focus' : 'Cross Harmonic'} pulse applied at (${r + 1},${c + 1}).`,
+    finished: solved || collapsed,
+    won: solved,
+  };
+}
+
+export function scoreHolocronAlchemy(state: HolocronAlchemyState): number {
+  if (!state.won) return 28;
+  return Math.max(72, Math.min(100, Math.round(70 + state.stability * 0.28 + Math.max(0, 8 - state.moves) * 2)));
+}
+

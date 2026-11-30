@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { BookOpen, ChevronDown, ChevronUp, Compass, GitBranch, History, Shield } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronUp, Compass, Crosshair, GitBranch, History, Shield } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import {
   canDefectToFaction,
   ensureGalacticTimelineState,
+  evaluateLifeRibbons,
   formatGalacticYear,
   getActiveFactionsForEra,
   getEffectiveEraData,
@@ -12,8 +13,10 @@ import {
   getLoreForFaction,
   getReputationStanding,
 } from '../engine/engine';
+import { participateInSectorSiege } from '../engine/sandboxFeatures';
 import { CollapsibleSection } from './CollapsibleSection';
 import { EraBackdropImage } from './DatapadEmblem';
+import { type ExpansionCommitFn } from './ExpansionPanels';
 import { GalaxyMapPanel } from './GalaxyMapPanel';
 
 interface FactionsPanelProps {
@@ -21,6 +24,7 @@ interface FactionsPanelProps {
   catalog: GameCatalog;
   onDefect: (targetFactionId: string) => void;
   onTravelPlanet?: (planetId: string) => void;
+  onCommitState?: ExpansionCommitFn;
 }
 
 const FORCE_POLICY_LABEL: Record<string, string> = {
@@ -31,8 +35,9 @@ const FORCE_POLICY_LABEL: Record<string, string> = {
   dark_preferred: 'Dark Side Advantageous',
 };
 
-export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, catalog, onDefect, onTravelPlanet }) => {
+export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, catalog, onDefect, onTravelPlanet, onCommitState }) => {
   const [openEraOverview, setOpenEraOverview] = useState(true);
+  const [openSieges, setOpenSieges] = useState(true);
   const [openFactions, setOpenFactions] = useState(true);
   const [openTimeline, setOpenTimeline] = useState(true);
   const [expandedFactionLore, setExpandedFactionLore] = useState<Record<string, boolean>>({});
@@ -42,10 +47,31 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
   const activeFactions = getActiveFactionsForEra(catalog, state.eraId);
   const currentFaction = activeFactions.find((f) => f.id === state.factionId);
   const eraLore = era ? getLoreForEra(state.eraId, catalog) : [];
+  const activeSieges = state.activeSieges ?? [];
+  const siegeActionsLocked =
+    !state.alive ||
+    Boolean(state.prison) ||
+    state.actionsRemaining <= 0 ||
+    Boolean(state.pendingEventId) ||
+    Boolean(state.pendingTransitionId) ||
+    Boolean(state.pendingCareerMilestoneId);
 
-  const allExpanded = openEraOverview && openFactions && openTimeline;
+  const handleSiegeAction = (
+    siegeId: string,
+    action: 'rally_defense' | 'spearhead_assault' | 'run_blockade'
+  ) => {
+    if (!onCommitState) return;
+    const res = participateInSectorSiege(state, siegeId, action, catalog);
+    const synced = res.success
+      ? { ...res.state, unlockedRibbonIds: evaluateLifeRibbons(res.state, catalog).unlockedRibbonIds }
+      : res.state;
+    onCommitState(synced, res.message, res.success ? 'victory' : 'alert');
+  };
+
+  const allExpanded = openEraOverview && openSieges && openFactions && openTimeline;
   const setAll = (next: boolean) => {
     setOpenEraOverview(next);
+    setOpenSieges(next);
     setOpenFactions(next);
     setOpenTimeline(next);
   };
@@ -150,6 +176,108 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
           </div>
         </CollapsibleSection>
       )}
+
+      {/* 1.5 Dynamic Sector Sieges & Shifting Map Control */}
+      <CollapsibleSection
+        testId="factions-sieges-section"
+        title="Dynamic Sector Sieges & Warfronts"
+        subtitle="Intervene in active orbital sieges to flip planetary ownership on the Galaxy Map or run trade blockades"
+        meta={
+          activeSieges.length > 0
+            ? `${activeSieges.length} Active Flashpoint${activeSieges.length === 1 ? '' : 's'}`
+            : 'Sectors Quiet'
+        }
+        metaAccentClass={activeSieges.length > 0 ? 'text-[#F87171]' : 'text-[#94A3B8]'}
+        icon={<Crosshair className="w-5 h-5 text-[#F87171]" aria-hidden="true" />}
+        open={openSieges}
+        onToggle={() => setOpenSieges((v) => !v)}
+      >
+        <div className="p-4 sm:p-5 space-y-3">
+          {activeSieges.length === 0 ? (
+            <div className="rounded-xl border border-[#1E2937] bg-[#0D131B] p-3.5 text-xs text-[#94A3B8] leading-relaxed">
+              No active orbital sieges this year. As galactic years advance, rival powers launch dynamic sector sieges that surge local trade commodity prices and shift territory control across the 36-world map.
+            </div>
+          ) : (
+            activeSieges.map((siege) => {
+              const atk = getFactionById(catalog, siege.attackerFactionId);
+              const def = getFactionById(catalog, siege.defenderFactionId);
+              const atkName = atk?.shortName ?? siege.attackerFactionId;
+              const defName = def?.shortName ?? siege.defenderFactionId;
+              return (
+                <div
+                  key={siege.id}
+                  data-testid={`siege-card-${siege.planetId}`}
+                  className="rounded-xl border border-[#49252D] bg-[#130E12] p-4 space-y-3"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <h4 className="text-sm font-bold text-white">
+                        Siege of {siege.planetName}
+                      </h4>
+                      <div className="font-mono-tabular text-xs text-[#CBD5E1]">
+                        <span style={{ color: atk?.accentColor ?? '#F87171' }}>{atkName}</span> Assault vs{' '}
+                        <span style={{ color: def?.accentColor ?? '#38BDF8' }}>{defName}</span> Garrison · Intensity{' '}
+                        {siege.intensity}/5
+                        {siege.blockadeActive && (
+                          <span className="text-[#F87171] font-semibold"> · Trade Blockade Active</span>
+                        )}
+                      </div>
+                    </div>
+                    <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E]">
+                      Warfront {siege.warfrontProgress}% Attacker Control
+                    </span>
+                  </div>
+
+                  {/* Warfront Progress Bar */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between font-mono-tabular text-[10px] text-[#94A3B8]">
+                      <span>0% {defName} Holds</span>
+                      <span>100% {atkName} Captures World</span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-[#1C2634] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-[#F87171] transition-all duration-300"
+                        style={{ width: `${siege.warfrontProgress}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Campaign Actions */}
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      data-testid={`siege-defend-${siege.planetId}`}
+                      disabled={siegeActionsLocked || !onCommitState}
+                      onClick={() => handleSiegeAction(siege.id, 'rally_defense')}
+                      className="min-h-[40px] px-3.5 rounded-lg border border-[#38BDF8]/50 bg-[#122233] text-xs font-semibold text-[#BAE6FD] hover:bg-[#193047] disabled:opacity-45 disabled:cursor-not-allowed"
+                    >
+                      Rally {defName} Defense (1 Action · -28%)
+                    </button>
+                    <button
+                      type="button"
+                      data-testid={`siege-attack-${siege.planetId}`}
+                      disabled={siegeActionsLocked || !onCommitState}
+                      onClick={() => handleSiegeAction(siege.id, 'spearhead_assault')}
+                      className="min-h-[40px] px-3.5 rounded-lg border border-[#F87171]/55 bg-[#2A1419] text-xs font-semibold text-[#FCA5A5] hover:bg-[#3A1B22] disabled:opacity-45 disabled:cursor-not-allowed"
+                    >
+                      Spearhead {atkName} Assault (1 Action · +28%)
+                    </button>
+                    <button
+                      type="button"
+                      data-testid={`siege-blockade-${siege.planetId}`}
+                      disabled={siegeActionsLocked || !onCommitState}
+                      onClick={() => handleSiegeAction(siege.id, 'run_blockade')}
+                      className="min-h-[40px] px-3.5 rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:bg-[#192330] disabled:text-[#5B6B7F] disabled:cursor-not-allowed"
+                    >
+                      Run Blockade (1 Action · Credits)
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </CollapsibleSection>
 
       {/* 2. Active Factions Standing, Lore & Defection */}
       <CollapsibleSection

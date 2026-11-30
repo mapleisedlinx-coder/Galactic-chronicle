@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Award, CheckCircle2, Crown, Lock, RotateCcw, Trophy, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Award, CheckCircle2, Crown, GitBranch, Lock, RotateCcw, Trophy, X } from 'lucide-react';
 import type { HallOfFameEntry } from '../engine/types';
 import {
   clearHallOfFame,
@@ -27,6 +27,27 @@ export const HallOfFameModal: React.FC<HallOfFameModalProps> = ({
   onClose,
 }) => {
   const [confirmClear, setConfirmClear] = useState(false);
+  const [archiveView, setArchiveView] = useState<'leaderboard' | 'tree'>('leaderboard');
+
+  const dynastyGroups = useMemo(() => {
+    const groups = new Map<string, HallOfFameEntry[]>();
+    for (const entry of entries) {
+      const fallbackSurname = entry.name.trim().split(/\s+/).slice(-1)[0] || entry.name;
+      const key = entry.dynastyName?.trim() || `House ${fallbackSurname}`;
+      const list = groups.get(key) ?? [];
+      list.push(entry);
+      groups.set(key, list);
+    }
+    return Array.from(groups.entries())
+      .map(([dynastyName, members]) => ({
+        dynastyName,
+        members: [...members].sort(
+          (a, b) => (a.generation ?? 1) - (b.generation ?? 1) || a.finalYear - b.finalYear
+        ),
+        totalLegacy: members.reduce((sum, m) => sum + m.legacyScore, 0),
+      }))
+      .sort((a, b) => b.totalLegacy - a.totalLegacy);
+  }, [entries]);
 
   useEffect(() => {
     if (!open) {
@@ -152,26 +173,133 @@ export const HallOfFameModal: React.FC<HallOfFameModalProps> = ({
           <section aria-label="Archived past lives" className="space-y-3 border-t border-[#1E2937] pt-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-display text-lg font-bold tracking-wide text-white inline-flex items-center gap-1.5">
-                <Award className="w-4 h-4 text-[#4EA8DE] shrink-0" aria-hidden="true" />
-                <span>Archived Legends</span>
+                {archiveView === 'tree' ? (
+                  <GitBranch className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                ) : (
+                  <Award className="w-4 h-4 text-[#4EA8DE] shrink-0" aria-hidden="true" />
+                )}
+                <span>{archiveView === 'tree' ? 'Dynasty Family Tree' : 'Archived Legends'}</span>
               </h3>
 
-              {entries.length > 0 && (
-                <button
-                  type="button"
-                  data-testid="reset-hall-of-fame-btn"
-                  onClick={handleClear}
-                  className="min-h-[36px] px-3 rounded-lg border border-[#5A2D35] bg-[#211317] text-xs font-semibold text-[#F4A6A6] hover:bg-[#2F1A20] inline-flex items-center gap-1.5 whitespace-nowrap"
+              <div className="flex flex-wrap items-center gap-2">
+                <div
+                  role="tablist"
+                  aria-label="Hall of Fame view mode"
+                  className="inline-flex rounded-lg border border-[#253142] bg-[#0B1017] p-0.5"
                 >
-                  <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>{confirmClear ? 'Confirm Clear Archive' : 'Clear Archive'}</span>
-                </button>
-              )}
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={archiveView === 'leaderboard'}
+                    data-testid="hof-view-leaderboard"
+                    onClick={() => setArchiveView('leaderboard')}
+                    className={`min-h-[34px] px-2.5 rounded-md text-xs font-semibold transition-colors ${
+                      archiveView === 'leaderboard'
+                        ? 'bg-[#E0A43E] text-[#0B0F14]'
+                        : 'text-[#94A3B8] hover:text-white'
+                    }`}
+                  >
+                    Leaderboard
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={archiveView === 'tree'}
+                    data-testid="hof-view-tree"
+                    onClick={() => setArchiveView('tree')}
+                    className={`min-h-[34px] px-2.5 rounded-md text-xs font-semibold transition-colors ${
+                      archiveView === 'tree'
+                        ? 'bg-[#E0A43E] text-[#0B0F14]'
+                        : 'text-[#94A3B8] hover:text-white'
+                    }`}
+                  >
+                    Family Tree
+                  </button>
+                </div>
+
+                {entries.length > 0 && (
+                  <button
+                    type="button"
+                    data-testid="reset-hall-of-fame-btn"
+                    onClick={handleClear}
+                    className="min-h-[36px] px-3 rounded-lg border border-[#5A2D35] bg-[#211317] text-xs font-semibold text-[#F4A6A6] hover:bg-[#2F1A20] inline-flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{confirmClear ? 'Confirm Clear Archive' : 'Clear Archive'}</span>
+                  </button>
+                )}
+              </div>
             </div>
 
             {entries.length === 0 ? (
               <div className="rounded-xl border border-[#1E2937] bg-[#0D131B] p-4 text-xs text-[#94A3B8] leading-relaxed">
-                No past lives archived yet. Completed chronicles automatically enter your Dynasty Hall of Fame upon passing or voluntary retirement, permanently unlocking Heirloom Perks for future runs.
+                No past lives archived yet. Completed chronicles automatically enter your Dynasty Hall of Fame upon passing or voluntary retirement, building your multi-generation Family Tree and unlocking Heirloom Perks.
+              </div>
+            ) : archiveView === 'tree' ? (
+              <div data-testid="hof-family-tree" className="space-y-4">
+                {dynastyGroups.map((group) => (
+                  <div
+                    key={group.dynastyName}
+                    className="rounded-xl border border-[#253142] bg-[#0D131B] p-4 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#1E2937] pb-2">
+                      <div className="font-display text-base font-bold text-[#E0A43E]">
+                        {group.dynastyName}
+                      </div>
+                      <div className="font-mono-tabular text-xs text-[#94A3B8]">
+                        {group.members.length} Generation{group.members.length === 1 ? '' : 's'} · Combined Legacy{' '}
+                        <strong className="text-white">{group.totalLegacy.toLocaleString()}</strong>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      {group.members.map((member, mIdx) => {
+                        const gen = member.generation ?? mIdx + 1;
+                        return (
+                          <div key={member.id} className="relative pl-6">
+                            {mIdx < group.members.length - 1 && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute left-[9px] top-5 bottom-[-12px] w-px bg-[#2C3E55]"
+                              />
+                            )}
+                            <span
+                              aria-hidden="true"
+                              className="absolute left-1 top-2.5 w-3 h-3 rounded-full border-2 border-[#E0A43E] bg-[#0D131B]"
+                            />
+                            <div className="rounded-lg border border-[#1E2B3D] bg-[#111925] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                              <div className="min-w-0 space-y-0.5">
+                                <div className="flex flex-wrap items-baseline gap-x-2">
+                                  <span className="font-mono-tabular text-[11px] font-bold text-[#38BDF8]">
+                                    Gen {gen}
+                                  </span>
+                                  <span className="text-sm font-bold text-white">{member.name}</span>
+                                  <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                                    {OUTCOME_LABEL[member.outcome]}
+                                  </span>
+                                </div>
+                                <div className="font-mono-tabular text-xs text-[#CBD5E1]">
+                                  {member.highestJobTitle} · {member.factionName} · {member.eraName}
+                                </div>
+                                <div className="font-mono-tabular text-[11px] text-[#7B8BA0]">
+                                  {member.parentName ? `Heir of ${member.parentName} · ` : 'Dynasty Founder · '}
+                                  {member.archetypeName ? `${member.archetypeName} · ` : ''}
+                                  Lived {member.ageReached} yrs ({formatGalacticYear(member.finalYear)})
+                                </div>
+                              </div>
+                              <div className="text-left sm:text-right font-mono-tabular shrink-0">
+                                <div className="text-sm font-bold text-[#E0A43E]">
+                                  {member.legacyScore.toLocaleString()}
+                                </div>
+                                <div className="text-[10px] uppercase text-[#7B8BA0]">Legacy</div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : (
               <div className="divide-y divide-[#1E2937] rounded-xl border border-[#1E2937] bg-[#0D131B]">
@@ -187,6 +315,11 @@ export const HallOfFameModal: React.FC<HallOfFameModalProps> = ({
                           #{index + 1}
                         </span>
                         <span className="text-sm font-bold text-white">{entry.name}</span>
+                        {entry.generation && entry.generation > 1 && (
+                          <span className="font-mono-tabular text-[11px] text-[#38BDF8]">
+                            Gen {entry.generation}
+                          </span>
+                        )}
                         <span className="font-mono-tabular text-xs text-[#7DD3FC]">
                           {OUTCOME_LABEL[entry.outcome]}
                         </span>

@@ -290,6 +290,99 @@
       "failStats": {
         "morale": -2
       }
+    },
+    {
+      "id": "fun_tractor_escape",
+      "type": "tractor_escape",
+      "name": "Star Destroyer Tractor Escape",
+      "minAge": 12,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Manage thruster overboost heat, vent plasma coolant, and overload all 3 cruiser tractor emitters to jump clear!",
+      "rewardCredits": 520,
+      "rewardStats": {
+        "combat": 6,
+        "intellect": 4,
+        "morale": 8
+      },
+      "failStats": {
+        "health": -4,
+        "morale": -2
+      }
+    },
+    {
+      "id": "fun_astromech_circuit",
+      "type": "astromech_circuit",
+      "name": "Astromech Conduit Circuit Bypass",
+      "minAge": 8,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Rotate directional power conduits across a 4x4 starship panel to route current through dual boosters to the hyperdrive relay.",
+      "rewardCredits": 400,
+      "rewardStats": {
+        "intellect": 8,
+        "morale": 6
+      },
+      "failStats": {
+        "intellect": 2,
+        "morale": -1
+      }
+    },
+    {
+      "id": "fun_bounty_tracking",
+      "type": "bounty_tracking",
+      "name": "Holo-Tracker Bounty Triangulation",
+      "minAge": 14,
+      "cost": 100,
+      "requiresForceSensitive": false,
+      "description": "Deploy seismic transponder probes across a 5x5 sector holo-grid to triangulate and capture a fugitive before they jump.",
+      "rewardCredits": 660,
+      "rewardStats": {
+        "intellect": 6,
+        "combat": 5,
+        "morale": 7
+      },
+      "failStats": {
+        "morale": -2
+      }
+    },
+    {
+      "id": "fun_shield_defense",
+      "type": "shield_frequency_defense",
+      "name": "Capital Bridge Deflector Harmonics",
+      "minAge": 12,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Shift Fore/Port/Starboard/Aft shields and match Alpha/Beta/Gamma wave harmonics across 7 incoming dreadnought salvos.",
+      "rewardCredits": 500,
+      "rewardStats": {
+        "intellect": 6,
+        "combat": 5,
+        "morale": 7
+      },
+      "failStats": {
+        "health": -4,
+        "morale": -2
+      }
+    },
+    {
+      "id": "fun_holocron_alchemy",
+      "type": "holocron_alchemy",
+      "name": "Temple Kyber Lattice Alchemy",
+      "minAge": 7,
+      "cost": 0,
+      "requiresForceSensitive": true,
+      "description": "Unify all 9 nodes of a resonant Kyber Lattice using Cross Harmonic Pulses and Precision Focus Taps before stability fractures.",
+      "rewardCredits": 0,
+      "rewardStats": {
+        "forceLevel": 11,
+        "intellect": 4,
+        "morale": 8
+      },
+      "failStats": {
+        "forceLevel": 2,
+        "morale": -1
+      }
     }
   ],
   "jobArchetypes": {
@@ -316,6 +409,13 @@
         "primaryStat": "forceLevel"
       },
       {
+        "suffix": "alchemy",
+        "type": "holocron_alchemy",
+        "titleTemplate": "{title} — Sacred Kyber Lattice Alignment",
+        "subtitle": "Unify all 9 temple lattice crystals into luminous equilibrium using minimal Force instability.",
+        "primaryStat": "forceLevel"
+      },
+      {
         "suffix": "holocron",
         "type": "holo_decrypt",
         "titleTemplate": "{title} — Holocron Gatekeeper Unlock",
@@ -328,6 +428,13 @@
         "titleTemplate": "{title} — High Council Peacekeeping Accord",
         "subtitle": "Calm planetary tensions and mediate rival delegates across 5 rounds of Force-guided diplomacy.",
         "primaryStat": "charisma"
+      },
+      {
+        "suffix": "shield_command",
+        "type": "shield_frequency_defense",
+        "titleTemplate": "{title} — Temple Orbital Aegis Screen",
+        "subtitle": "Anticipate incoming bombardment harmonics across 7 waves using battle-meditation clarity.",
+        "primaryStat": "intellect"
       }
     ],
     "military_combat": [
@@ -351,6 +458,20 @@
         "titleTemplate": "{title} — Perimeter Quad-Laser Defense",
         "subtitle": "Repel waves of hostile interceptors, bombers, and incoming proton torpedoes.",
         "primaryStat": "combat"
+      },
+      {
+        "suffix": "shields",
+        "type": "shield_frequency_defense",
+        "titleTemplate": "{title} — Flagship Deflector Modulation",
+        "subtitle": "Align directional shields and frequency bands to repel 7 escalating artillery barrages.",
+        "primaryStat": "intellect"
+      },
+      {
+        "suffix": "bounty_recon",
+        "type": "bounty_tracking",
+        "titleTemplate": "{title} — Recon & Target Triangulation",
+        "subtitle": "Triangulate enemy command beacons across a 5x5 tactical sector grid with limited probes.",
+        "primaryStat": "intellect"
       },
       {
         "suffix": "quickdraw",
@@ -381,6 +502,20 @@
         "titleTemplate": "{title} — Dorsal Quad-Laser Escort",
         "subtitle": "Intercept flanking enemy squadrons, bombers, and torpedoes in 360-degree gunnery.",
         "primaryStat": "combat"
+      },
+      {
+        "suffix": "tractor",
+        "type": "tractor_escape",
+        "titleTemplate": "{title} — Dreadnought Tractor Breakaway",
+        "subtitle": "Pulse afterburners, vent coolant, and overload 3 hostile tractor emitters before capture.",
+        "primaryStat": "combat"
+      },
+      {
+        "suffix": "shields",
+        "type": "shield_frequency_defense",
+        "titleTemplate": "{title} — Bridge Shield Harmonic Screen",
+        "subtitle": "Shift Fore/Port/Starboard/Aft shields and match frequencies against incoming bomber runs.",
+        "primaryStat": "intellect"
       },
       {
         "suffix": "evasion",
@@ -420,6 +555,20 @@
         "primaryStat": "combat"
       },
       {
+        "suffix": "overboost",
+        "type": "tractor_escape",
+        "titleTemplate": "{title} — Canyon Dragline & Gravity Well Break",
+        "subtitle": "Manage engine heat while boosting out of rival magnet-tethers and gravity wells.",
+        "primaryStat": "combat"
+      },
+      {
+        "suffix": "pit_wiring",
+        "type": "astromech_circuit",
+        "titleTemplate": "{title} — Podracer Energy Binder Patch",
+        "subtitle": "Route thruster power through dual boost capacitors on a 4x4 pit circuit board.",
+        "primaryStat": "intellect"
+      },
+      {
         "suffix": "turbine",
         "type": "hyperdrive_calib",
         "titleTemplate": "{title} — Twin-Turbine Ignition Trim",
@@ -457,6 +606,13 @@
         "primaryStat": "intellect"
       },
       {
+        "suffix": "intel_grid",
+        "type": "bounty_tracking",
+        "titleTemplate": "{title} — Counter-Espionage Spy Triangulation",
+        "subtitle": "Triangulate an illicit Senate listening post across a 5x5 holo-district grid.",
+        "primaryStat": "intellect"
+      },
+      {
         "suffix": "vault_ring",
         "type": "holo_decrypt",
         "titleTemplate": "{title} — Classified Dossier Unlock",
@@ -476,15 +632,36 @@
         "titleTemplate": "{title} — Sector Treasury & Tariff Arbitrage",
         "subtitle": "React to HoloNet geopolitical news wires and steer sector reserves past the fiscal target.",
         "primaryStat": "intellect"
+      },
+      {
+        "suffix": "security_bypass",
+        "type": "astromech_circuit",
+        "titleTemplate": "{title} — Black-Ops Embassy Grid Bypass",
+        "subtitle": "Reroute encrypted holo-conduits cleanly without tripping Senate Guard alarms.",
+        "primaryStat": "intellect"
       }
     ],
     "underworld_bounty": [
+      {
+        "suffix": "bounty_hunt",
+        "type": "bounty_tracking",
+        "titleTemplate": "{title} — Fugitive Signal Triangulation",
+        "subtitle": "Ping seismic sensors across a 5x5 district grid to corner a high-value mark.",
+        "primaryStat": "intellect"
+      },
       {
         "suffix": "vault_heist",
         "type": "laser_vault_heist",
         "titleTemplate": "{title} — Syndicate Laser Vault Heist",
         "subtitle": "Slip past security cones and crimson laser beams using EMP Cloak to crack 3 vault cores.",
         "primaryStat": "intellect"
+      },
+      {
+        "suffix": "tractor_break",
+        "type": "tractor_escape",
+        "titleTemplate": "{title} — Customs Patrol Tractor Breakaway",
+        "subtitle": "Overload patrol cruiser tractor emitters and boost clear before docking clamps lock.",
+        "primaryStat": "combat"
       },
       {
         "suffix": "smuggle_pack",
@@ -517,6 +694,13 @@
     ],
     "civilian_tech": [
       {
+        "suffix": "conduit",
+        "type": "astromech_circuit",
+        "titleTemplate": "{title} — Astromech Power Conduit Routing",
+        "subtitle": "Rotate 4x4 bus conduits to bridge both capacitor boosters before dock inspection.",
+        "primaryStat": "intellect"
+      },
+      {
         "suffix": "calib",
         "type": "hyperdrive_calib",
         "titleTemplate": "{title} — Hyperdrive & Reactor Calibration",
@@ -528,6 +712,13 @@
         "type": "slicer_override",
         "titleTemplate": "{title} — Droid & Diagnostic Sequence",
         "subtitle": "Re-sequence a 3-stage corrupted navicomputer matrix under a tight dock deadline.",
+        "primaryStat": "intellect"
+      },
+      {
+        "suffix": "shields_test",
+        "type": "shield_frequency_defense",
+        "titleTemplate": "{title} — Shipyard Deflector Stress Test",
+        "subtitle": "Rotate quadrant shield bands and match harmonics across 7 live test barrages.",
         "primaryStat": "intellect"
       },
       {
@@ -558,6 +749,20 @@
         "type": "bacta_surgery",
         "titleTemplate": "{title} — Emergency Bacta & Cyber Surgery",
         "subtitle": "Match Bacta Gel, Micro-Suture, and Defib Pulse across 2 waves of live trauma spikes.",
+        "primaryStat": "intellect"
+      },
+      {
+        "suffix": "bio_lattice",
+        "type": "holocron_alchemy",
+        "titleTemplate": "{title} — Cellular Nanomed Lattice Alignment",
+        "subtitle": "Harmonize all 9 bio-lattice nodes cleanly without destabilizing synthetic enzyme bonds.",
+        "primaryStat": "intellect"
+      },
+      {
+        "suffix": "med_circuit",
+        "type": "astromech_circuit",
+        "titleTemplate": "{title} — Bacta Tank Life-Support Bus Patch",
+        "subtitle": "Route backup power through critical stabilization capacitors on the med-bay board.",
         "primaryStat": "intellect"
       },
       {
@@ -605,6 +810,20 @@
         "primaryStat": "intellect"
       },
       {
+        "suffix": "customs_break",
+        "type": "tractor_escape",
+        "titleTemplate": "{title} — Pirate Tractor Beam Breakaway",
+        "subtitle": "Pulse freighter afterburners and overload corsair tractor emitters to save your cargo.",
+        "primaryStat": "combat"
+      },
+      {
+        "suffix": "lead_scout",
+        "type": "bounty_tracking",
+        "titleTemplate": "{title} — Relic & Rare Wreckage Triangulation",
+        "subtitle": "Deploy deep-space probes to pinpoint a drifting merchant hulk before scavengers arrive.",
+        "primaryStat": "intellect"
+      },
+      {
         "suffix": "pazaak_lounge",
         "type": "cantina_pazaak",
         "titleTemplate": "{title} — Merchant Lounge Pazaak",
@@ -633,6 +852,20 @@
         "titleTemplate": "{title} — Masterwork Beskar & Hull Forging",
         "subtitle": "Stoke the crucible, strike 3 narrowing fold windows, and quench in oil to preserve integrity.",
         "primaryStat": "combat"
+      },
+      {
+        "suffix": "foundry_bus",
+        "type": "astromech_circuit",
+        "titleTemplate": "{title} — Plasma Smelter Conduit Grid",
+        "subtitle": "Align foundry power conduits through both capacitor banks for maximum alloy purity.",
+        "primaryStat": "intellect"
+      },
+      {
+        "suffix": "kyber_inlay",
+        "type": "holocron_alchemy",
+        "titleTemplate": "{title} — Crystal & Beskar Lattice Inlay",
+        "subtitle": "Harmonize all 9 artisan lattice facets into pure structural resonance.",
+        "primaryStat": "intellect"
       },
       {
         "suffix": "reactor_trim",

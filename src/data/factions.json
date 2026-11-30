@@ -85,11 +85,21 @@
       "independent_civilian"
     ],
     "rank_ladder": [
-      "Jedi Youngling",
-      "Jedi Padawan",
-      "Jedi Knight",
+      "Jedi Youngling / Je'daii Journeyer",
+      "Junior Padawan Learner",
+      "Senior Padawan Commander",
+      "Jedi Knight / Je'daii Ranger",
+      "Jedi Sentinel & Shadow",
+      "Jedi Consular & Guardian",
       "Jedi Master",
-      "High Council Master"
+      "Great Temple Master / Battle Master",
+      "Jedi High Council Master",
+      "Grand Master of the Order",
+      "Grand Battle Master of the Sanctum",
+      "High Sage of the Tho Yor / Enclave Grand Master",
+      "Sovereign Keeper of the Living Force",
+      "Archon of the Cosmic Force",
+      "Transcendent Grand Master of the Whills"
     ],
     "accentColor": "#60A5FA",
     "description": "Monastic guardians of peace and justice attuned to the Light Side of the Force, serving as diplomats, scholars, and lightsaber defenders.",
@@ -128,15 +138,21 @@
       "independent_civilian"
     ],
     "rank_ladder": [
-      "Imperial Private / Ensign",
+      "Imperial Private / Sith Acolyte",
       "Corporal / Harrower Lt.",
-      "Assault Sergeant / Naval Cmdr.",
+      "Assault Sergeant / Sith Apprentice",
       "Army Lieutenant / Dreadnought Capt.",
-      "Army Captain / Rear Admiral",
-      "Major / Navy Admiral",
-      "Colonel",
-      "Imperial General",
-      "Grand Moff & Fleet Admiral"
+      "Army Captain / Imperial Governor",
+      "Major / Sith Marauder & Sorcerer",
+      "Colonel / Minister of Logistics",
+      "Sector Moff / Navy Admiral",
+      "Darth & Dark Council Lord",
+      "Keeper of Imperial Intelligence / Supreme General",
+      "Voice of the Dark Council",
+      "Grand Moff & Grand Minister of the Citadel",
+      "Sith Sovereign of Korriban",
+      "Hand of the Dark Throne",
+      "Immortal Dark Emperor of the Sith"
     ],
     "accentColor": "#D65A5A",
     "description": "An ancient autocracy forged in the shadows of Korriban and Dromund Kaas, where Dark Side passion, imperial intelligence, and military conquest rule supreme.",
@@ -176,13 +192,17 @@
     ],
     "rank_ladder": [
       "Militia Trooper / Foundry Tech",
-      "Tactical Analyst / BX Officer",
-      "Separatist Line Captain",
-      "Assault Colonel",
+      "Tactical Analyst / Diplomatic Envoy",
+      "BX Commando Officer",
+      "Separatist Line Captain / System Governor",
+      "Corporate Sector Liaison",
+      "Assault Colonel / Separatist Senator",
       "Providence Dreadnought Cmdr.",
+      "Corporate Executive Delegate",
       "Separatist Battle General",
-      "Confederate Armada Admiral",
-      "Separatist Supreme Commander"
+      "Confederate Armada Admiral / Parliament Speaker",
+      "Supreme Martial Strategist",
+      "Separatist Supreme Commander / Head of State"
     ],
     "accentColor": "#C084FC",
     "description": "A secessionist coalition of Outer Rim star systems and commercial guilds fielding vast automated droid legions against Senate overreach.",
@@ -324,14 +344,18 @@
       "independent_civilian"
     ],
     "rank_ladder": [
-      "Defense Private / Ensign",
+      "Defense Private / Senate Page",
       "Corporal / Navy Lieutenant",
-      "Sergeant / Naval Commander",
+      "Sergeant / Outer Rim Ranger",
       "Army Lt. / Defense Fleet Captain",
-      "Army Captain / Commodore",
-      "Major / Rear Admiral",
-      "Colonel / Vice Admiral",
-      "New Republic General / Fleet Admiral"
+      "Army Captain / Fleet Commodore",
+      "Major / Galactic Senator",
+      "Colonel / Rear Admiral",
+      "Sector Governor / Defense Chair",
+      "New Republic General / Vice Admiral",
+      "Senatorial Envoy / Chief of Staff",
+      "New Republic Fleet Admiral / Provisional Chancellor",
+      "Chancellor of the New Republic & Free Worlds"
     ],
     "accentColor": "#38BDF8",
     "description": "The restored democratic government born after Endor and Jakku, balancing fragile Core politics with Outer Rim ranger patrols.",
@@ -374,14 +398,19 @@
     "rank_ladder": [
       "Stormtrooper Private / Sub-Lt.",
       "Corporal / Navy Lieutenant",
-      "Sergeant / Naval Commander",
+      "Sergeant / Propaganda Officer",
       "Army Lt. / Resurgent Captain",
       "Stormtrooper Captain / Commodore",
       "Major / Rear Admiral",
-      "Colonel / Vice Admiral",
-      "Legion Cmdr. / Dreadnought Admiral",
-      "First Order General / Supreme Admiral",
-      "Allegiant General"
+      "Colonel / Sector Administrator",
+      "Legion Cmdr. / Vice Admiral",
+      "First Order General / High Minister",
+      "Allegiant General / Dreadnought Admiral",
+      "Ilum Superweapon Director / Supreme Minister",
+      "First Order Supreme Admiral / Supreme Councilor",
+      "Grand Marshal of the Unknown Regions",
+      "Supreme Regent of the Final Order",
+      "Supreme Commander of the Final Armada"
     ],
     "accentColor": "#E11D48",
     "description": "A fanatical neo-Imperial military junta forged in the Unknown Regions with Resurgent Star Destroyers and planet-killing superweapons.",
@@ -418,12 +447,15 @@
     ],
     "rank_ladder": [
       "Trooper Private / Fleet Ensign",
-      "Corporal / Fleet Lieutenant",
+      "Corporal / T-70 X-Wing Ace",
       "Sergeant / Flight Captain",
-      "Army Lt. / Wing Commander",
+      "Army Lt. / Ambassador to the Rim",
       "Army Captain / MC85 Captain",
-      "Major / Fleet Commodore",
+      "Major / Intelligence Commander",
+      "Fleet Commodore / Logistics Minister",
+      "Allied Free Systems Delegate",
       "Colonel / Vice Admiral",
+      "Resistance Chief Political Envoy",
       "Resistance High General / Fleet Admiral"
     ],
     "accentColor": "#F59E0B",
@@ -472,11 +504,21 @@
       "independent_civilian"
     ],
     "rank_ladder": [
-      "Foundling",
-      "Armored Warrior",
-      "Beskar Commando",
-      "Clan Alor",
-      "Mand'alor Contender"
+      "Foundling / Taung Initiate",
+      "Clan Scout & Apprentice",
+      "House Armored Warrior",
+      "Rally Master / Shock Trooper",
+      "Beskar Supercommando",
+      "Mythosaur Vanguard / House Alor",
+      "Covert Forge Master",
+      "Champion of the Great Hunt / Field Marshal",
+      "Mandalorian Reclamation Warlord",
+      "Clan Chieftain & Regent",
+      "High Protector of the Clans / Grand Crusade Marshal",
+      "Mand'alor — Supreme Ruler of the Clans",
+      "Sovereign Keeper of the Darksaber",
+      "Supreme Warmaster of Mandalore",
+      "Mand'alor the Eternal Conqueror"
     ],
     "accentColor": "#94A3B8",
     "description": "A fiercely independent warrior culture united by creed, beskar craftsmanship, and clan honor across every galactic epoch.",
@@ -526,10 +568,15 @@
     ],
     "rank_ladder": [
       "Spaceport Runner",
+      "Spice Barge Crewman",
       "Outer Rim Smuggler",
-      "Palace Enforcer",
-      "Majordomo",
-      "Cartel Underboss"
+      "Smuggler Captain",
+      "Kajidic Enforcer & Trade Factor",
+      "Nar Shaddaa Shadow Fixer",
+      "Kajidic Palace Enforcer",
+      "Sector Spice Overseer",
+      "Hutt Court Majordomo",
+      "Outer Rim Cartel Daimyo & Grand Overlord"
     ],
     "accentColor": "#D97736",
     "description": "The ancient criminal empire of the Hutt Kajidics controlling gambling moons, spice lanes, and smuggling ports throughout Hutt Space.",
@@ -571,11 +618,16 @@
       "independent_civilian"
     ],
     "rank_ladder": [
-      "Courier",
-      "Syndicate Enforcer",
-      "Shadow Broker",
-      "Vanguard Lieutenant",
-      "Crimson Figurehead"
+      "Shadow Courier",
+      "Dryden Yacht Operative",
+      "Teras Kasi Enforcer",
+      "Syndicate Enforcer Captain",
+      "Shadow Broker & Archivist",
+      "Crimson Fleet Factor",
+      "Crimson Vanguard Lieutenant",
+      "Sector Syndicate Underboss",
+      "High Councilor of First Light",
+      "Crimson Dawn Syndicate Figurehead"
     ],
     "accentColor": "#B91C1C",
     "description": "A ruthless, ultra-polished crime syndicate operating from luxury star yachts and hidden shadow networks across the Core and Outer Rim.",
@@ -617,11 +669,16 @@
       "independent_civilian"
     ],
     "rank_ladder": [
-      "Kessel Loader",
-      "Spice Runner",
-      "Hyperlane Fixer",
+      "Kessel Coaxium Loader",
+      "Dune-Sea Spice Courier",
+      "Kessel Run Spice Pilot",
+      "Hyperlane Toll Enforcer",
+      "Pyke Kessel Security Officer",
+      "Spice Corridor Factor",
       "Oba Diah Capo",
-      "Syndicate Minister"
+      "Outer Rim Syndicate Underboss",
+      "High Directorate Overseer",
+      "Oba Diah Syndicate Minister"
     ],
     "accentColor": "#A855F7",
     "description": "The disciplined spice-mining cartel of Oba Diah controlling Kessel's coaxium and glitterstim exports through bribes and ruthless security.",
@@ -676,11 +733,16 @@
       "independent_civilian"
     ],
     "rank_ladder": [
-      "Unlicensed Tracker",
-      "Guild Hunter",
+      "Unlicensed Rim Tracker",
+      "ProbationaryFob Hunter",
+      "Licensed Guild Hunter",
       "Chain-Code Specialist",
-      "Master Contractor",
-      "Guild Magistrate"
+      "Veteran Guild Contractor",
+      "Sector Warrant Captain",
+      "Elite Guild Acquisition Specialist",
+      "Black List Master Hunter",
+      "Sector Guild Marshal",
+      "Guild High Magistrate"
     ],
     "accentColor": "#CA8A04",
     "description": "The licensed galactic syndicate governing tracking fobs, imperial and republic warrants, and the strict Guild Code.",
@@ -737,11 +799,16 @@
       "eternal_alliance"
     ],
     "rank_ladder": [
-      "Homestead Settler",
-      "Trade Apprentice",
-      "Licensed Specialist",
-      "Guild Factor",
-      "Planetary Magistrate"
+      "Homestead Settler / Civic Clerk",
+      "Municipal Councilor / Droid Tech",
+      "Corellian Freight Captain",
+      "Planetary Mayor / Foundry Architect",
+      "Cantina Proprietor / Kolto Specialist",
+      "Neutral World Prime Minister / Drydock Chief",
+      "Xenobiologist / Shipyard Chief",
+      "Plenipotentiary Envoy / Shipyard Director",
+      "Free-Trade Consortium Executive",
+      "High Chair of the Neutral Coalition / Sovereign Magnate"
     ],
     "accentColor": "#4EBA87",
     "description": "Farmers, med-techs, archivists, freighter captains, and merchants building everyday lives across Core metropolises and Outer Rim worlds.",

@@ -24,6 +24,7 @@ type GalaxyMapFilter =
   | 'outer'
   | 'unknown'
   | 'force_nexus'
+  | 'besieged'
   | 'flipped';
 
 const MAP_WIDTH = 1000;
@@ -74,7 +75,8 @@ const HYPERLANE_LINKS: Array<[string, string]> = [
 function matchesMapFilter(
   entry: QuickTravelPlanetEntry,
   filter: GalaxyMapFilter,
-  flippedIds: Record<string, string>
+  flippedIds: Record<string, string>,
+  besiegedIds: Set<string>
 ): boolean {
   const reg = entry.planet.region.toLowerCase();
   switch (filter) {
@@ -90,6 +92,8 @@ function matchesMapFilter(
       return reg.includes('unknown');
     case 'force_nexus':
       return entry.planet.force_nexus;
+    case 'besieged':
+      return besiegedIds.has(entry.planet.id);
     case 'flipped':
       return Boolean(flippedIds[entry.planet.id]);
   }
@@ -128,6 +132,16 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
     );
   }, [entryById, selectedPlanetId, summary.entries]);
 
+  const activeSieges = state.activeSieges ?? [];
+  const siegeByPlanetId = useMemo(() => {
+    const map = new Map<string, (typeof activeSieges)[number]>();
+    for (const s of activeSieges) {
+      map.set(s.planetId, s);
+    }
+    return map;
+  }, [activeSieges]);
+  const besiegedIdSet = useMemo(() => new Set(activeSieges.map((s) => s.planetId)), [activeSieges]);
+
   const flippedCount = Object.keys(flippedMap).length;
   const nexusCount = summary.entries.filter((e) => e.planet.force_nexus).length;
 
@@ -163,6 +177,7 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
   const isSelectedFlipped = activeEntry
     ? Boolean(flippedMap[activeEntry.planet.id])
     : false;
+  const selectedSiege = activeEntry ? siegeByPlanetId.get(activeEntry.planet.id) : undefined;
 
   const filterButtons: Array<{ id: GalaxyMapFilter; label: string }> = [
     { id: 'all', label: `All (${summary.entries.length})` },
@@ -171,6 +186,9 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
     { id: 'outer', label: 'Outer & Wild' },
     { id: 'unknown', label: 'Unknown Regions' },
     { id: 'force_nexus', label: `Force Nexus (${nexusCount})` },
+    ...(activeSieges.length > 0
+      ? [{ id: 'besieged' as const, label: `Under Siege (${activeSieges.length})` }]
+      : []),
     ...(flippedCount > 0
       ? [{ id: 'flipped' as const, label: `Flipped (${flippedCount})` }]
       : []),
@@ -301,7 +319,8 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
             const color = fac?.accentColor ?? '#94A3B8';
             const isSelected = activeEntry?.planet.id === entry.planet.id;
             const isFlipped = Boolean(flippedMap[entry.planet.id]);
-            const matches = matchesMapFilter(entry, mapFilter, flippedMap);
+            const isBesieged = besiegedIdSet.has(entry.planet.id);
+            const matches = matchesMapFilter(entry, mapFilter, flippedMap, besiegedIdSet);
             const opacity = matches || isSelected || entry.isHomeBase ? 1 : 0.22;
 
             // Nudge label nicely away from crowded core neighbor pairs
@@ -365,6 +384,24 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
                       strokeWidth="1.6"
                       strokeDasharray="3 2.5"
                     />
+                  </>
+                )}
+
+                {isBesieged && (
+                  <>
+                    <circle
+                      cx={px}
+                      cy={py}
+                      r="16.5"
+                      fill="none"
+                      stroke="#F87171"
+                      strokeWidth="1.6"
+                      strokeDasharray="4 3"
+                    />
+                    <line x1={px - 20} y1={py} x2={px - 12} y2={py} stroke="#F87171" strokeWidth="1.4" />
+                    <line x1={px + 12} y1={py} x2={px + 20} y2={py} stroke="#F87171" strokeWidth="1.4" />
+                    <line x1={px} y1={py - 20} x2={px} y2={py - 12} stroke="#F87171" strokeWidth="1.4" />
+                    <line x1={px} y1={py + 12} x2={px} y2={py + 20} stroke="#F87171" strokeWidth="1.4" />
                   </>
                 )}
 
@@ -449,6 +486,12 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
             <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
             Force Nexus
           </span>
+          {activeSieges.length > 0 && (
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#F87171]">
+              <span className="w-2.5 h-2.5 rounded-full border border-dashed border-[#F87171] shrink-0" aria-hidden="true" />
+              Active Siege ({activeSieges.length})
+            </span>
+          )}
         </div>
       </div>
 
@@ -519,6 +562,16 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
           <p className="text-xs text-[#B2C0D0] leading-relaxed">
             {activeEntry.planet.description}
           </p>
+
+          {selectedSiege && (
+            <div className="rounded-lg border border-[#5A2930] bg-[#1F1216] px-3 py-2 font-mono-tabular text-xs text-[#FCA5A5]">
+              Orbital Siege Active:{' '}
+              {getFactionById(catalog, selectedSiege.attackerFactionId)?.shortName ?? selectedSiege.attackerFactionId}{' '}
+              ({selectedSiege.warfrontProgress}%) vs{' '}
+              {getFactionById(catalog, selectedSiege.defenderFactionId)?.shortName ?? selectedSiege.defenderFactionId}
+              {selectedSiege.blockadeActive ? ' · Trade Blockade Surge (+55% war goods)' : ''}
+            </div>
+          )}
 
           <div className="font-mono-tabular text-[11px] text-[#7D91A8]">
             Facilities:{' '}

@@ -1262,6 +1262,7 @@ export default function App() {
                   catalog={catalog}
                   onDefect={handleDefect}
                   onTravelPlanet={handleTravelPlanet}
+                  onCommitState={handleCommitExpansionState}
                 />
               )}
               {activeTab === 'life' && (

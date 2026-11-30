@@ -174,7 +174,7 @@
     "faction": "jedi_order",
     "rankTier": 1,
     "rankLabel": "Tier I · Temple Student",
-    "salary": 500,
+    "salary": 2400,
     "risk_level": 24,
     "promotion_path": "or_jedi_padawan",
     "requirements": {
@@ -232,9 +232,9 @@
       "old_republic"
     ],
     "faction": "jedi_order",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Jedi Sentinel",
-    "salary": 4400,
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Jedi Sentinel",
+    "salary": 19800,
     "risk_level": 78,
     "promotion_path": "or_jedi_battlemaster",
     "requirements": {
@@ -295,9 +295,9 @@
       "old_republic"
     ],
     "faction": "jedi_order",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Grand Master Tier",
-    "salary": 8600,
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Grand Master Tier",
+    "salary": 44000,
     "risk_level": 82,
     "promotion_path": "old_republic_jedi_mythic_grand_battle_master",
     "requirements": {
@@ -412,8 +412,8 @@
       "old_republic"
     ],
     "faction": "sith_empire",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Dark Enforcer",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Dark Enforcer",
     "salary": 7400,
     "risk_level": 84,
     "promotion_path": "or_sith_marauder",
@@ -475,9 +475,9 @@
       "old_republic"
     ],
     "faction": "sith_empire",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Dark Council",
-    "salary": 24000,
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Dark Council",
+    "salary": 44000,
     "risk_level": 82,
     "promotion_path": "old_republic_sith_mythic_dark_council_voice",
     "requirements": {
@@ -532,9 +532,9 @@
       "old_republic"
     ],
     "faction": "sith_empire",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Cipher Operative",
-    "salary": 5200,
+    "rankTier": 3,
+    "rankLabel": "Tier III · Cipher Operative",
+    "salary": 7200,
     "risk_level": 72,
     "promotion_path": "or_sith_watcher",
     "requirements": {
@@ -588,9 +588,9 @@
       "old_republic"
     ],
     "faction": "sith_empire",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Intelligence Director",
-    "salary": 17200,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Intelligence Director",
+    "salary": 56000,
     "risk_level": 60,
     "promotion_path": null,
     "requirements": {
@@ -691,9 +691,9 @@
       "old_republic"
     ],
     "faction": "mandalorians",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Great Hunt Legend",
-    "salary": 16800,
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Great Hunt Legend",
+    "salary": 34000,
     "risk_level": 88,
     "promotion_path": "or_mando_mandalore",
     "requirements": {
@@ -803,9 +803,9 @@
       "old_republic"
     ],
     "faction": "hutt_cartel",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Casino Underboss",
-    "salary": 18200,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Casino Underboss",
+    "salary": 56000,
     "risk_level": 66,
     "promotion_path": null,
     "requirements": {
@@ -904,9 +904,9 @@
       "old_republic"
     ],
     "faction": "bounty_hunters_guild",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Elite Contractor",
-    "salary": 19500,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Elite Contractor",
+    "salary": 56000,
     "risk_level": 86,
     "promotion_path": null,
     "requirements": {
@@ -1005,9 +1005,9 @@
       "old_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Certified Healer",
-    "salary": 6600,
+    "rankTier": 5,
+    "rankLabel": "Tier V · Certified Healer",
+    "salary": 14800,
     "risk_level": 12,
     "promotion_path": "or_civ_core_merchant",
     "requirements": {
@@ -1060,9 +1060,9 @@
       "old_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Noble Broker",
-    "salary": 15400,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Noble Broker",
+    "salary": 56000,
     "risk_level": 20,
     "promotion_path": null,
     "requirements": {
@@ -1216,9 +1216,9 @@
       "old_republic"
     ],
     "faction": "galactic_republic",
-    "rankTier": 9,
-    "rankLabel": "Tier IX · Republic High Command",
-    "salary": 34000,
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Republic High Command",
+    "salary": 82000,
     "risk_level": 35,
     "promotion_path": null,
     "requirements": {
@@ -1535,9 +1535,9 @@
       "old_republic"
     ],
     "faction": "jedi_order",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Apprentice",
-    "salary": 1400,
+    "rankTier": 3,
+    "rankLabel": "Tier III · Apprentice",
+    "salary": 7200,
     "risk_level": 48,
     "promotion_path": "or_jedi_guardian",
     "promotion_paths": [
@@ -1600,9 +1600,9 @@
       "old_republic"
     ],
     "faction": "jedi_order",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Frontline Knight",
-    "salary": 3800,
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Frontline Knight",
+    "salary": 19800,
     "risk_level": 68,
     "promotion_path": "or_jedi_battlemaster",
     "promotion_paths": [
@@ -1662,9 +1662,9 @@
       "old_republic"
     ],
     "faction": "sith_empire",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Warlord Blade",
-    "salary": 8500,
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Warlord Blade",
+    "salary": 19800,
     "risk_level": 78,
     "promotion_path": "or_sith_lord",
     "promotion_paths": [
@@ -1723,9 +1723,9 @@
       "old_republic"
     ],
     "faction": "sith_empire",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Arcane Lord",
-    "salary": 9200,
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Arcane Lord",
+    "salary": 19800,
     "risk_level": 62,
     "promotion_path": "or_sith_lord",
     "promotion_paths": [
@@ -1988,9 +1988,9 @@
       "old_republic"
     ],
     "faction": "sith_empire",
-    "rankTier": 9,
-    "rankLabel": "Tier IX · Imperial High Command",
-    "salary": 46000,
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Imperial High Command",
+    "salary": 82000,
     "risk_level": 42,
     "promotion_path": null,
     "requirements": {
@@ -2033,9 +2033,9 @@
       "old_republic"
     ],
     "faction": "sith_empire",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Intel Handler",
-    "salary": 9400,
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Intel Handler",
+    "salary": 19800,
     "risk_level": 52,
     "promotion_path": "or_sith_keeper",
     "promotion_paths": [
@@ -2089,9 +2089,9 @@
       "old_republic"
     ],
     "faction": "mandalorians",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Warband Officer",
-    "salary": 5200,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Warband Officer",
+    "salary": 10800,
     "risk_level": 74,
     "promotion_path": "or_mando_great_hunt_champ",
     "promotion_paths": [
@@ -2147,9 +2147,9 @@
       "old_republic"
     ],
     "faction": "mandalorians",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Clan Sovereign",
-    "salary": 18500,
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Clan Sovereign",
+    "salary": 82000,
     "risk_level": 68,
     "promotion_path": null,
     "promotion_paths": [],
@@ -2194,9 +2194,9 @@
       "old_republic"
     ],
     "faction": "hutt_cartel",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Syndicate Muscle",
-    "salary": 5400,
+    "rankTier": 5,
+    "rankLabel": "Tier V · Syndicate Muscle",
+    "salary": 14800,
     "risk_level": 68,
     "promotion_path": "or_hutt_cartel_baron",
     "promotion_paths": [
@@ -2249,9 +2249,9 @@
       "old_republic"
     ],
     "faction": "hutt_cartel",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Black-Market Broker",
-    "salary": 6200,
+    "rankTier": 5,
+    "rankLabel": "Tier V · Black-Market Broker",
+    "salary": 14800,
     "risk_level": 52,
     "promotion_path": "or_hutt_cartel_baron",
     "promotion_paths": [
@@ -2305,9 +2305,9 @@
       "old_republic"
     ],
     "faction": "bounty_hunters_guild",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Guild Hunter",
-    "salary": 6400,
+    "rankTier": 5,
+    "rankLabel": "Tier V · Guild Hunter",
+    "salary": 14800,
     "risk_level": 74,
     "promotion_path": "or_bhg_contract_master",
     "promotion_paths": [
@@ -2625,9 +2625,9 @@
       "old_republic"
     ],
     "faction": "galactic_republic",
-    "rankTier": 8,
-    "rankLabel": "Tier VIII · Republic Army",
-    "salary": 24500,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Republic Army",
+    "salary": 56000,
     "risk_level": 36,
     "promotion_path": "or_rep_army_general",
     "requirements": {
@@ -2923,9 +2923,9 @@
       "old_republic"
     ],
     "faction": "galactic_republic",
-    "rankTier": 10,
-    "rankLabel": "Tier X · Republic High Command",
-    "salary": 48000,
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Republic High Command",
+    "salary": 82000,
     "risk_level": 26,
     "promotion_path": null,
     "requirements": {
@@ -3219,9 +3219,9 @@
       "old_republic"
     ],
     "faction": "sith_empire",
-    "rankTier": 8,
-    "rankLabel": "Tier VIII · Imperial Army",
-    "salary": 27500,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Imperial Army",
+    "salary": 56000,
     "risk_level": 38,
     "promotion_path": "or_sith_moff_admiral",
     "requirements": {
@@ -3417,9 +3417,9 @@
       "old_republic"
     ],
     "faction": "sith_empire",
-    "rankTier": 6,
-    "rankLabel": "Tier VI · Imperial Navy",
-    "salary": 31500,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Imperial Navy",
+    "salary": 56000,
     "risk_level": 32,
     "promotion_path": "or_sith_moff_admiral",
     "requirements": {
@@ -3469,7 +3469,7 @@
     "faction": "independent_civilian",
     "rankTier": 1,
     "rankLabel": "Tier I · Frontier Homestead",
-    "salary": 1850,
+    "salary": 2400,
     "risk_level": 14,
     "promotion_path": "or_ind_droid_repair_tech",
     "requirements": {
@@ -3575,9 +3575,9 @@
       "old_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 1,
-    "rankLabel": "Tier I · Engineering & Droidcraft",
-    "salary": 2600,
+    "rankTier": 2,
+    "rankLabel": "Tier II · Engineering & Droidcraft",
+    "salary": 4500,
     "risk_level": 10,
     "promotion_path": "or_ind_droid_architect",
     "requirements": {
@@ -3625,9 +3625,9 @@
       "old_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Engineering & Droidcraft",
-    "salary": 6800,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Engineering & Droidcraft",
+    "salary": 10800,
     "risk_level": 12,
     "promotion_path": "or_ind_drydock_chief",
     "requirements": {
@@ -3677,9 +3677,9 @@
       "old_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Engineering & Droidcraft",
-    "salary": 14500,
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Engineering & Droidcraft",
+    "salary": 19800,
     "risk_level": 18,
     "promotion_path": "or_ind_shipyard_director",
     "requirements": {
@@ -3730,9 +3730,9 @@
       "old_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Engineering & Droidcraft",
-    "salary": 28500,
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Engineering & Droidcraft",
+    "salary": 34000,
     "risk_level": 16,
     "promotion_path": "or_ind_shipyard_magnate",
     "requirements": {
@@ -3783,9 +3783,9 @@
       "old_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Industrial Titan",
-    "salary": 52000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Industrial Titan",
+    "salary": 56000,
     "risk_level": 18,
     "promotion_path": null,
     "requirements": {
@@ -3883,9 +3883,9 @@
       "old_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Galactic Medicine",
-    "salary": 8600,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Galactic Medicine",
+    "salary": 10800,
     "risk_level": 14,
     "promotion_path": "or_ind_medical_director",
     "requirements": {
@@ -3941,9 +3941,9 @@
       "old_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Frontier Science",
-    "salary": 14800,
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Frontier Science",
+    "salary": 26000,
     "risk_level": 28,
     "promotion_path": "or_ind_medical_laureate",
     "requirements": {
@@ -4048,9 +4048,9 @@
       "old_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Scientific Luminary",
-    "salary": 46000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Scientific Luminary",
+    "salary": 56000,
     "risk_level": 8,
     "promotion_path": null,
     "requirements": {
@@ -4315,8 +4315,8 @@
       "old_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Hospitality & Entertainment",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Hospitality & Entertainment",
     "salary": 17500,
     "risk_level": 24,
     "promotion_path": "or_ind_media_mogul",
@@ -4422,9 +4422,9 @@
       "old_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Cultural Powerbroker",
-    "salary": 42000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Cultural Powerbroker",
+    "salary": 56000,
     "risk_level": 16,
     "promotion_path": null,
     "requirements": {
@@ -4524,9 +4524,9 @@
       "old_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Galactic Commerce",
-    "salary": 9200,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Galactic Commerce",
+    "salary": 10800,
     "risk_level": 16,
     "promotion_path": "or_ind_banking_auditor",
     "requirements": {
@@ -4577,9 +4577,9 @@
       "old_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Galactic Commerce",
-    "salary": 18500,
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Galactic Commerce",
+    "salary": 19800,
     "risk_level": 16,
     "promotion_path": "or_ind_trade_consortium_dir",
     "requirements": {
@@ -4630,8 +4630,8 @@
       "old_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Galactic Commerce",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Galactic Commerce",
     "salary": 34000,
     "risk_level": 18,
     "promotion_path": "or_ind_commerce_tycoon",
@@ -4683,8 +4683,8 @@
       "old_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Mercantile Sovereign",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Mercantile Sovereign",
     "salary": 58000,
     "risk_level": 20,
     "promotion_path": null,
@@ -4838,8 +4838,8 @@
       "old_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Independent Politics",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Independent Politics",
     "salary": 14800,
     "risk_level": 16,
     "promotion_path": "or_ind_pol_prime_minister",
@@ -4891,8 +4891,8 @@
       "old_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Independent Politics",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Independent Politics",
     "salary": 27500,
     "risk_level": 22,
     "promotion_path": "or_ind_pol_summit_envoy",
@@ -4945,8 +4945,8 @@
       "old_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Independent Politics",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Independent Politics",
     "salary": 39000,
     "risk_level": 24,
     "promotion_path": "or_ind_pol_coalition_chair",
@@ -4998,8 +4998,8 @@
       "old_republic"
     ],
     "faction": "independent_civilian",
-    "rankTier": 6,
-    "rankLabel": "Tier VI · Galactic Statesperson",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Galactic Statesperson",
     "salary": 56000,
     "risk_level": 26,
     "promotion_path": null,
@@ -5648,8 +5648,8 @@
       "old_republic"
     ],
     "faction": "galactic_republic",
-    "rankTier": 10,
-    "rankLabel": "Tier X · Head of Galactic Government",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Head of Galactic Government",
     "salary": 85000,
     "risk_level": 30,
     "promotion_path": null,
@@ -5749,8 +5749,8 @@
       "old_republic"
     ],
     "faction": "sith_empire",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Imperial Ministry",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Imperial Ministry",
     "salary": 7400,
     "risk_level": 24,
     "promotion_path": "or_sith_pol_governor",
@@ -5802,8 +5802,8 @@
       "old_republic"
     ],
     "faction": "sith_empire",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Imperial Governance",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Imperial Governance",
     "salary": 16500,
     "risk_level": 26,
     "promotion_path": "or_sith_pol_minister_logistics",
@@ -5855,8 +5855,8 @@
       "old_republic"
     ],
     "faction": "sith_empire",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Imperial Ministry",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Imperial Ministry",
     "salary": 28000,
     "risk_level": 28,
     "promotion_path": "or_sith_pol_sector_moff",
@@ -5908,9 +5908,9 @@
       "old_republic"
     ],
     "faction": "sith_empire",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Imperial Moff Council",
-    "salary": 42000,
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Imperial Moff Council",
+    "salary": 44000,
     "risk_level": 30,
     "promotion_path": "or_sith_pol_grand_minister",
     "requirements": {
@@ -5966,9 +5966,9 @@
       "old_republic"
     ],
     "faction": "sith_empire",
-    "rankTier": 6,
-    "rankLabel": "Tier VI · Supreme Imperial Executive",
-    "salary": 68000,
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Supreme Imperial Executive",
+    "salary": 82000,
     "risk_level": 34,
     "promotion_path": null,
     "requirements": {

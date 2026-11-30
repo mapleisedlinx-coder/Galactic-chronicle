@@ -455,7 +455,7 @@
     "faction": "jedi_order",
     "rankTier": 1,
     "rankLabel": "Tier I · Bear Clan Initiate",
-    "salary": 450,
+    "salary": 2400,
     "risk_level": 12,
     "promotion_path": "cw_jedi_padawan",
     "requirements": {
@@ -515,7 +515,7 @@
     "faction": "jedi_order",
     "rankTier": 2,
     "rankLabel": "Tier II · Wartime Apprentice",
-    "salary": 1800,
+    "salary": 4500,
     "risk_level": 76,
     "promotion_path": "cw_jedi_knight",
     "requirements": {
@@ -578,9 +578,9 @@
       "clone_wars"
     ],
     "faction": "jedi_order",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Jedi General",
-    "salary": 4200,
+    "rankTier": 5,
+    "rankLabel": "Tier V · Jedi General",
+    "salary": 14800,
     "risk_level": 86,
     "promotion_path": "cw_jedi_master",
     "requirements": {
@@ -643,9 +643,9 @@
       "clone_wars"
     ],
     "faction": "jedi_order",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Order Master",
-    "salary": 6800,
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Order Master",
+    "salary": 26000,
     "risk_level": 80,
     "promotion_path": "cw_jedi_council_master",
     "requirements": {
@@ -708,9 +708,9 @@
       "clone_wars"
     ],
     "faction": "jedi_order",
-    "rankTier": 5,
-    "rankLabel": "Tier V · High Council",
-    "salary": 9200,
+    "rankTier": 9,
+    "rankLabel": "Tier IX · High Council",
+    "salary": 44000,
     "risk_level": 72,
     "promotion_path": "clone_wars_jedi_mythic_grand_battle_master",
     "requirements": {
@@ -871,9 +871,9 @@
       "clone_wars"
     ],
     "faction": "cis_separatists",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Separatist Navy",
-    "salary": 16500,
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Separatist Navy",
+    "salary": 26000,
     "risk_level": 68,
     "promotion_path": "cw_cis_general",
     "requirements": {
@@ -923,9 +923,9 @@
       "clone_wars"
     ],
     "faction": "cis_separatists",
-    "rankTier": 7,
-    "rankLabel": "Tier VII · Separatist Navy",
-    "salary": 31000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Separatist Navy",
+    "salary": 56000,
     "risk_level": 62,
     "promotion_path": "cw_cis_council_strategist",
     "requirements": {
@@ -974,9 +974,9 @@
       "clone_wars"
     ],
     "faction": "cis_separatists",
-    "rankTier": 8,
-    "rankLabel": "Tier VIII · Separatist High Command",
-    "salary": 44000,
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Separatist High Command",
+    "salary": 82000,
     "risk_level": 48,
     "promotion_path": null,
     "requirements": {
@@ -1188,9 +1188,9 @@
       "clone_wars"
     ],
     "faction": "mandalorians",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Clan Chieftain",
-    "salary": 19000,
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Clan Chieftain",
+    "salary": 34000,
     "risk_level": 74,
     "promotion_path": "clone_wars_mando_mythic_beskar_crusade_marshal",
     "requirements": {
@@ -1357,9 +1357,9 @@
       "clone_wars"
     ],
     "faction": "hutt_cartel",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Cartel Captain",
-    "salary": 13400,
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Cartel Captain",
+    "salary": 26000,
     "risk_level": 78,
     "promotion_path": "cw_hutt_crime_lord",
     "requirements": {
@@ -1415,9 +1415,9 @@
       "clone_wars"
     ],
     "faction": "hutt_cartel",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Syndicate Boss",
-    "salary": 29500,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Syndicate Boss",
+    "salary": 56000,
     "risk_level": 70,
     "promotion_path": null,
     "requirements": {
@@ -1520,9 +1520,9 @@
       "clone_wars"
     ],
     "faction": "crimson_dawn",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Elite Enforcer",
-    "salary": 8200,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Elite Enforcer",
+    "salary": 10800,
     "risk_level": 76,
     "promotion_path": "cw_cd_vanguard_lieutenant",
     "requirements": {
@@ -1578,9 +1578,9 @@
       "clone_wars"
     ],
     "faction": "crimson_dawn",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Shadow Broker",
-    "salary": 16500,
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Shadow Broker",
+    "salary": 26000,
     "risk_level": 74,
     "promotion_path": "cw_cd_crimson_figurehead",
     "requirements": {
@@ -1637,9 +1637,9 @@
       "clone_wars"
     ],
     "faction": "crimson_dawn",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Inner Circle Master",
-    "salary": 32000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Inner Circle Master",
+    "salary": 56000,
     "risk_level": 78,
     "promotion_path": null,
     "requirements": {
@@ -1741,9 +1741,9 @@
       "clone_wars"
     ],
     "faction": "pyke_syndicate",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Hyperlane Runner",
-    "salary": 9400,
+    "rankTier": 5,
+    "rankLabel": "Tier V · Hyperlane Runner",
+    "salary": 14800,
     "risk_level": 78,
     "promotion_path": "cw_pyke_syndicate_minister",
     "requirements": {
@@ -1798,9 +1798,9 @@
       "clone_wars"
     ],
     "faction": "pyke_syndicate",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Oba Diah Council",
-    "salary": 23500,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Oba Diah Council",
+    "salary": 56000,
     "risk_level": 60,
     "promotion_path": null,
     "requirements": {
@@ -1900,9 +1900,9 @@
       "clone_wars"
     ],
     "faction": "bounty_hunters_guild",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Guild Hunter",
-    "salary": 10800,
+    "rankTier": 5,
+    "rankLabel": "Tier V · Guild Hunter",
+    "salary": 14800,
     "risk_level": 80,
     "promotion_path": "cw_bhg_master_contractor",
     "requirements": {
@@ -1956,9 +1956,9 @@
       "clone_wars"
     ],
     "faction": "bounty_hunters_guild",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Legend of the Guild",
-    "salary": 24500,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Legend of the Guild",
+    "salary": 56000,
     "risk_level": 88,
     "promotion_path": null,
     "requirements": {
@@ -2007,7 +2007,7 @@
     "faction": "independent_civilian",
     "rankTier": 1,
     "rankLabel": "Tier I · Salvage Runner",
-    "salary": 2100,
+    "salary": 2400,
     "risk_level": 32,
     "promotion_path": "cw_civ_starport_mechanic",
     "requirements": {
@@ -2171,9 +2171,9 @@
       "clone_wars"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Civic Governor",
-    "salary": 19500,
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Civic Governor",
+    "salary": 19800,
     "risk_level": 24,
     "promotion_path": "cw_ind_pol_summit_envoy",
     "requirements": {
@@ -2503,9 +2503,9 @@
       "clone_wars"
     ],
     "faction": "jedi_order",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Covert Knight",
-    "salary": 4200,
+    "rankTier": 5,
+    "rankLabel": "Tier V · Covert Knight",
+    "salary": 14800,
     "risk_level": 66,
     "promotion_path": "cw_jedi_master",
     "promotion_paths": [
@@ -2562,9 +2562,9 @@
       "clone_wars"
     ],
     "faction": "cis_separatists",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Separatist Spec-Ops",
-    "salary": 6200,
+    "rankTier": 3,
+    "rankLabel": "Tier III · Separatist Spec-Ops",
+    "salary": 7200,
     "risk_level": 68,
     "promotion_path": "cw_cis_captain",
     "requirements": {
@@ -3558,9 +3558,9 @@
       "clone_wars"
     ],
     "faction": "cis_separatists",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Separatist Military",
-    "salary": 8400,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Separatist Military",
+    "salary": 10800,
     "risk_level": 46,
     "promotion_path": "cw_cis_colonel",
     "requirements": {
@@ -3608,9 +3608,9 @@
       "clone_wars"
     ],
     "faction": "cis_separatists",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Separatist Military",
-    "salary": 12000,
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Separatist Military",
+    "salary": 19800,
     "risk_level": 44,
     "promotion_path": "cw_cis_dreadnought_commander",
     "requirements": {
@@ -3659,9 +3659,9 @@
       "clone_wars"
     ],
     "faction": "cis_separatists",
-    "rankTier": 6,
-    "rankLabel": "Tier VI · Separatist High Command",
-    "salary": 23000,
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Separatist High Command",
+    "salary": 44000,
     "risk_level": 42,
     "promotion_path": "cw_cis_sector_admiral",
     "requirements": {
@@ -3713,7 +3713,7 @@
     "faction": "independent_civilian",
     "rankTier": 1,
     "rankLabel": "Tier I · Frontier Homestead",
-    "salary": 1850,
+    "salary": 2400,
     "risk_level": 14,
     "promotion_path": "cw_ind_droid_repair_tech",
     "requirements": {
@@ -3819,9 +3819,9 @@
       "clone_wars"
     ],
     "faction": "independent_civilian",
-    "rankTier": 1,
-    "rankLabel": "Tier I · Engineering & Droidcraft",
-    "salary": 2600,
+    "rankTier": 2,
+    "rankLabel": "Tier II · Engineering & Droidcraft",
+    "salary": 4500,
     "risk_level": 10,
     "promotion_path": "cw_ind_droid_architect",
     "requirements": {
@@ -3869,9 +3869,9 @@
       "clone_wars"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Engineering & Droidcraft",
-    "salary": 6800,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Engineering & Droidcraft",
+    "salary": 10800,
     "risk_level": 12,
     "promotion_path": "cw_ind_drydock_chief",
     "requirements": {
@@ -3921,9 +3921,9 @@
       "clone_wars"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Engineering & Droidcraft",
-    "salary": 14500,
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Engineering & Droidcraft",
+    "salary": 19800,
     "risk_level": 18,
     "promotion_path": "cw_ind_shipyard_director",
     "requirements": {
@@ -3974,9 +3974,9 @@
       "clone_wars"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Engineering & Droidcraft",
-    "salary": 28500,
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Engineering & Droidcraft",
+    "salary": 34000,
     "risk_level": 16,
     "promotion_path": "cw_ind_shipyard_magnate",
     "requirements": {
@@ -4027,9 +4027,9 @@
       "clone_wars"
     ],
     "faction": "independent_civilian",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Industrial Titan",
-    "salary": 52000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Industrial Titan",
+    "salary": 56000,
     "risk_level": 18,
     "promotion_path": null,
     "requirements": {
@@ -4127,9 +4127,9 @@
       "clone_wars"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Galactic Medicine",
-    "salary": 8600,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Galactic Medicine",
+    "salary": 10800,
     "risk_level": 14,
     "promotion_path": "cw_ind_medical_director",
     "requirements": {
@@ -4185,9 +4185,9 @@
       "clone_wars"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Frontier Science",
-    "salary": 14800,
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Frontier Science",
+    "salary": 26000,
     "risk_level": 28,
     "promotion_path": "cw_ind_medical_laureate",
     "requirements": {
@@ -4292,9 +4292,9 @@
       "clone_wars"
     ],
     "faction": "independent_civilian",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Scientific Luminary",
-    "salary": 46000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Scientific Luminary",
+    "salary": 56000,
     "risk_level": 8,
     "promotion_path": null,
     "requirements": {
@@ -4559,8 +4559,8 @@
       "clone_wars"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Hospitality & Entertainment",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Hospitality & Entertainment",
     "salary": 17500,
     "risk_level": 24,
     "promotion_path": "cw_ind_media_mogul",
@@ -4666,9 +4666,9 @@
       "clone_wars"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Cultural Powerbroker",
-    "salary": 42000,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Cultural Powerbroker",
+    "salary": 56000,
     "risk_level": 16,
     "promotion_path": null,
     "requirements": {
@@ -4768,9 +4768,9 @@
       "clone_wars"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Galactic Commerce",
-    "salary": 9200,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Galactic Commerce",
+    "salary": 10800,
     "risk_level": 16,
     "promotion_path": "cw_ind_banking_auditor",
     "requirements": {
@@ -4821,9 +4821,9 @@
       "clone_wars"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Galactic Commerce",
-    "salary": 18500,
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Galactic Commerce",
+    "salary": 19800,
     "risk_level": 16,
     "promotion_path": "cw_ind_trade_consortium_dir",
     "requirements": {
@@ -4874,8 +4874,8 @@
       "clone_wars"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Galactic Commerce",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Galactic Commerce",
     "salary": 34000,
     "risk_level": 18,
     "promotion_path": "cw_ind_commerce_tycoon",
@@ -4927,8 +4927,8 @@
       "clone_wars"
     ],
     "faction": "independent_civilian",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Mercantile Sovereign",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Mercantile Sovereign",
     "salary": 58000,
     "risk_level": 20,
     "promotion_path": null,
@@ -5082,8 +5082,8 @@
       "clone_wars"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Independent Politics",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Independent Politics",
     "salary": 14800,
     "risk_level": 16,
     "promotion_path": "cw_ind_pol_prime_minister",
@@ -5135,8 +5135,8 @@
       "clone_wars"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Independent Politics",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Independent Politics",
     "salary": 27500,
     "risk_level": 22,
     "promotion_path": "cw_ind_pol_summit_envoy",
@@ -5189,8 +5189,8 @@
       "clone_wars"
     ],
     "faction": "independent_civilian",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Independent Politics",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Independent Politics",
     "salary": 39000,
     "risk_level": 24,
     "promotion_path": "cw_ind_pol_coalition_chair",
@@ -5242,8 +5242,8 @@
       "clone_wars"
     ],
     "faction": "independent_civilian",
-    "rankTier": 6,
-    "rankLabel": "Tier VI · Galactic Statesperson",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Galactic Statesperson",
     "salary": 56000,
     "risk_level": 26,
     "promotion_path": null,
@@ -6045,8 +6045,8 @@
       "clone_wars"
     ],
     "faction": "cis_separatists",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Separatist Governance",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Separatist Governance",
     "salary": 15800,
     "risk_level": 24,
     "promotion_path": "cw_cis_pol_senator",
@@ -6098,8 +6098,8 @@
       "clone_wars"
     ],
     "faction": "cis_separatists",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Separatist Parliament",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Separatist Parliament",
     "salary": 26500,
     "risk_level": 22,
     "promotion_path": "cw_cis_pol_council_delegate",
@@ -6151,8 +6151,8 @@
       "clone_wars"
     ],
     "faction": "cis_separatists",
-    "rankTier": 5,
-    "rankLabel": "Tier V · Separatist Council",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Separatist Council",
     "salary": 41000,
     "risk_level": 26,
     "promotion_path": "cw_cis_pol_parliament_speaker",
@@ -6204,8 +6204,8 @@
       "clone_wars"
     ],
     "faction": "cis_separatists",
-    "rankTier": 6,
-    "rankLabel": "Tier VI · Parliamentary Presidency",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Parliamentary Presidency",
     "salary": 56000,
     "risk_level": 26,
     "promotion_path": "cw_cis_pol_head_of_state",
@@ -6258,9 +6258,9 @@
       "clone_wars"
     ],
     "faction": "cis_separatists",
-    "rankTier": 7,
-    "rankLabel": "Tier VII · Sovereign Executive",
-    "salary": 78000,
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Sovereign Executive",
+    "salary": 82000,
     "risk_level": 32,
     "promotion_path": null,
     "requirements": {

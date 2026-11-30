@@ -8,7 +8,7 @@
     "faction": "jedi_order",
     "rankTier": 1,
     "rankLabel": "Tier I · Tython Pilgrim",
-    "salary": 1400,
+    "salary": 2400,
     "risk_level": 25,
     "promotion_path": "doj_jedaii_ranger",
     "promotion_paths": [
@@ -64,9 +64,9 @@
       "dawn_of_jedi"
     ],
     "faction": "jedi_order",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Tython System Warden",
-    "salary": 3400,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Tython System Warden",
+    "salary": 10800,
     "risk_level": 44,
     "promotion_path": "doj_jedaii_temple_master",
     "promotion_paths": [
@@ -122,9 +122,9 @@
       "dawn_of_jedi"
     ],
     "faction": "jedi_order",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Keeper of Balance",
-    "salary": 6800,
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Keeper of Balance",
+    "salary": 34000,
     "risk_level": 25,
     "promotion_path": "doj_jedaii_tho_yor_sage",
     "promotion_paths": [
@@ -182,9 +182,9 @@
       "dawn_of_jedi"
     ],
     "faction": "jedi_order",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · First Council",
-    "salary": 11500,
+    "rankTier": 12,
+    "rankLabel": "Tier XII · First Council",
+    "salary": 82000,
     "risk_level": 25,
     "promotion_path": null,
     "promotion_paths": [],
@@ -288,9 +288,9 @@
       "dawn_of_jedi"
     ],
     "faction": "galactic_republic",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Core Diplomat",
-    "salary": 5200,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Core Diplomat",
+    "salary": 10800,
     "risk_level": 25,
     "promotion_path": "doj_rep_founding_senator",
     "promotion_paths": [
@@ -344,9 +344,9 @@
       "dawn_of_jedi"
     ],
     "faction": "galactic_republic",
-    "rankTier": 3,
-    "rankLabel": "Tier III · First Senate",
-    "salary": 9600,
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · First Senate",
+    "salary": 34000,
     "risk_level": 25,
     "promotion_path": "doj_rep_first_chancellor",
     "promotion_paths": [
@@ -400,9 +400,9 @@
       "dawn_of_jedi"
     ],
     "faction": "galactic_republic",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Head of State",
-    "salary": 16000,
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Head of State",
+    "salary": 82000,
     "risk_level": 25,
     "promotion_path": null,
     "promotion_paths": [],
@@ -502,9 +502,9 @@
       "dawn_of_jedi"
     ],
     "faction": "mandalorians",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Iron Warband",
-    "salary": 5400,
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Iron Warband",
+    "salary": 19800,
     "risk_level": 62,
     "promotion_path": "doj_mando_ancient_mandalor",
     "promotion_paths": [
@@ -558,9 +558,9 @@
       "dawn_of_jedi"
     ],
     "faction": "mandalorians",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Sovereign of Clans",
-    "salary": 11200,
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Sovereign of Clans",
+    "salary": 82000,
     "risk_level": 68,
     "promotion_path": null,
     "promotion_paths": [],
@@ -661,9 +661,9 @@
       "dawn_of_jedi"
     ],
     "faction": "hutt_cartel",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Nal Hutta Broker",
-    "salary": 6400,
+    "rankTier": 5,
+    "rankLabel": "Tier V · Nal Hutta Broker",
+    "salary": 14800,
     "risk_level": 25,
     "promotion_path": "doj_hutt_hutt_overlord",
     "promotion_paths": [
@@ -717,9 +717,9 @@
       "dawn_of_jedi"
     ],
     "faction": "hutt_cartel",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Shadow Magnate",
-    "salary": 13200,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Shadow Magnate",
+    "salary": 56000,
     "risk_level": 25,
     "promotion_path": null,
     "promotion_paths": [],
@@ -821,9 +821,9 @@
       "dawn_of_jedi"
     ],
     "faction": "bounty_hunters_guild",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Licensed Tracker",
-    "salary": 6600,
+    "rankTier": 5,
+    "rankLabel": "Tier V · Licensed Tracker",
+    "salary": 14800,
     "risk_level": 60,
     "promotion_path": "doj_bhg_guild_founder",
     "promotion_paths": [
@@ -877,9 +877,9 @@
       "dawn_of_jedi"
     ],
     "faction": "bounty_hunters_guild",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Guild Elder",
-    "salary": 12400,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Guild Elder",
+    "salary": 56000,
     "risk_level": 25,
     "promotion_path": null,
     "promotion_paths": [],
@@ -927,7 +927,7 @@
     "faction": "independent_civilian",
     "rankTier": 1,
     "rankLabel": "Tier I · Pioneer Settler",
-    "salary": 1900,
+    "salary": 2400,
     "risk_level": 25,
     "promotion_path": "doj_civ_hyperdrive_smith",
     "promotion_paths": [
@@ -977,9 +977,9 @@
       "dawn_of_jedi"
     ],
     "faction": "independent_civilian",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Corellian Wright",
-    "salary": 4800,
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Corellian Wright",
+    "salary": 10800,
     "risk_level": 25,
     "promotion_path": "doj_civ_astrogation_scholar",
     "promotion_paths": [
@@ -1031,9 +1031,9 @@
       "dawn_of_jedi"
     ],
     "faction": "independent_civilian",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Guild Archivist",
-    "salary": 9400,
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Guild Archivist",
+    "salary": 26000,
     "risk_level": 25,
     "promotion_path": "doj_civ_free_magistrate",
     "promotion_paths": [
@@ -1087,9 +1087,9 @@
       "dawn_of_jedi"
     ],
     "faction": "independent_civilian",
-    "rankTier": 4,
-    "rankLabel": "Tier IV · Planetary Leader",
-    "salary": 14200,
+    "rankTier": 10,
+    "rankLabel": "Tier X · Planetary Leader",
+    "salary": 56000,
     "risk_level": 25,
     "promotion_path": null,
     "promotion_paths": [],

@@ -8,7 +8,16 @@ import {
   type SkirmishTarget,
 } from '../../engine/minigameLogic';
 import { playDatapadTone } from '../../engine/sound';
-import { prefersReducedMotion } from './shared';
+import {
+  createStarfield,
+  drawGlowBolt,
+  drawHoloScanlinesAndBrackets,
+  drawQuadTurretSprite,
+  drawSpaceBackdrop,
+  drawTieFighterSprite,
+  drawTrooperSprite,
+  prefersReducedMotion,
+} from './shared';
 
 // ============================================================================
 // 5. QUAD-LASER FREIGHTER GUNNER (3 Waves: Interceptors + 2-HP Bombers + Torpedoes + Heat Vent)
@@ -113,11 +122,9 @@ export const TurretDefenseGame: React.FC<{ onFinish: (won: boolean, score: numbe
     if (!ctx) return;
 
     const reduced = prefersReducedMotion();
-    const stars = Array.from({ length: 48 }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      r: 0.8 + Math.random() * 1.5,
-    }));
+    const stars = createStarfield(canvas.width, canvas.height, 64);
+    let radarAngle = 0;
+    let time = 0;
 
     const spawnEnemy = () => {
       const st = stateRef.current;
@@ -196,19 +203,27 @@ export const TurretDefenseGame: React.FC<{ onFinish: (won: boolean, score: numbe
         spawnTimer = Math.max(0.5, 1.25 - st.kills * 0.05);
       }
 
-      ctx.fillStyle = '#060A11';
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = 'rgba(203, 213, 225, 0.55)';
-      for (const s of stars) ctx.fillRect(s.x, s.y, s.r, s.r);
+      time += dt;
+      radarAngle += dt * 1.35;
+      drawSpaceBackdrop(ctx, W, H, stars, time, [56, 189, 248], [224, 164, 62]);
 
-      // Radar rings + crosshair grid
-      ctx.strokeStyle = 'rgba(78, 168, 222, 0.15)';
+      // Radar rings + rotating sweep wedge
+      ctx.strokeStyle = 'rgba(78, 168, 222, 0.18)';
       ctx.lineWidth = 1;
-      [42, 78, 114].forEach((r) => {
+      [44, 82, 118].forEach((r) => {
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.stroke();
       });
+      const sweepGrad = ctx.createRadialGradient(cx, cy, 8, cx, cy, 120);
+      sweepGrad.addColorStop(0, 'rgba(78, 186, 135, 0.04)');
+      sweepGrad.addColorStop(1, 'rgba(78, 186, 135, 0.14)');
+      ctx.fillStyle = sweepGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, 118, radarAngle - 0.36, radarAngle);
+      ctx.closePath();
+      ctx.fill();
 
       // Move bolts & check collisions
       for (let bi = st.bolts.length - 1; bi >= 0; bi--) {
@@ -220,12 +235,7 @@ export const TurretDefenseGame: React.FC<{ onFinish: (won: boolean, score: numbe
           st.bolts.splice(bi, 1);
           continue;
         }
-        ctx.strokeStyle = '#4EBA87';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(b.x, b.y);
-        ctx.lineTo(b.x - b.vx * 0.032, b.y - b.vy * 0.032);
-        ctx.stroke();
+        drawGlowBolt(ctx, b.x, b.y, b.x - b.vx * 0.036, b.y - b.vy * 0.036, '#4EBA87', 3.8);
 
         let hit = false;
         for (let ei = st.enemies.length - 1; ei >= 0; ei--) {
@@ -317,46 +327,29 @@ export const TurretDefenseGame: React.FC<{ onFinish: (won: boolean, score: numbe
           continue;
         }
 
-        ctx.save();
-        ctx.translate(en.x, en.y);
         if (en.kind === 'torpedo') {
+          ctx.save();
+          ctx.shadowColor = '#38BDF8';
+          ctx.shadowBlur = 12;
           ctx.fillStyle = '#38BDF8';
           ctx.beginPath();
-          ctx.arc(0, 0, 5, 0, Math.PI * 2);
+          ctx.arc(en.x, en.y, 5.5, 0, Math.PI * 2);
           ctx.fill();
-          ctx.strokeStyle = '#E0A43E';
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-        } else if (en.kind === 'bomber') {
-          ctx.strokeStyle = '#FB923C';
-          ctx.fillStyle = '#261710';
-          ctx.lineWidth = 2;
-          ctx.fillRect(-15, -10, 5, 20);
-          ctx.strokeRect(-15, -10, 5, 20);
-          ctx.fillRect(10, -10, 5, 20);
-          ctx.strokeRect(10, -10, 5, 20);
+          ctx.fillStyle = '#FFFFFF';
           ctx.beginPath();
-          ctx.arc(-3.5, 0, 5, 0, Math.PI * 2);
-          ctx.arc(3.5, 0, 5, 0, Math.PI * 2);
+          ctx.arc(en.x, en.y, 2.5, 0, Math.PI * 2);
           ctx.fill();
-          ctx.stroke();
-          // HP pip above bomber
-          ctx.fillStyle = en.hp === 2 ? '#4EBA87' : '#F07171';
-          ctx.fillRect(-8, -15, en.hp * 8, 2.5);
+          ctx.restore();
         } else {
-          ctx.strokeStyle = '#F07171';
-          ctx.fillStyle = '#1E1418';
-          ctx.lineWidth = 1.8;
-          ctx.fillRect(-12, -9, 4, 18);
-          ctx.strokeRect(-12, -9, 4, 18);
-          ctx.fillRect(8, -9, 4, 18);
-          ctx.strokeRect(8, -9, 4, 18);
-          ctx.beginPath();
-          ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
+          drawTieFighterSprite(
+            ctx,
+            en.x,
+            en.y,
+            en.kind === 'bomber' ? 1.0 : 0.85,
+            en.kind === 'bomber' ? 'bomber' : 'interceptor',
+            en.maxHp > 1 ? en.hp / en.maxHp : undefined
+          );
         }
-        ctx.restore();
       }
 
       for (let si = st.sparks.length - 1; si >= 0; si--) {
@@ -368,37 +361,24 @@ export const TurretDefenseGame: React.FC<{ onFinish: (won: boolean, score: numbe
           st.sparks.splice(si, 1);
           continue;
         }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sp.life / 0.35);
         ctx.fillStyle = sp.col;
-        ctx.fillRect(sp.x - 1.5, sp.y - 1.5, 3, 3);
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
 
       // Central Dorsal Quad-Laser Turret
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.fillStyle = '#162130';
-      ctx.strokeStyle = st.overheated ? '#F07171' : '#E0A43E';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.arc(0, 0, 16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.rotate(st.aimAngle);
-      ctx.strokeStyle = st.overheated ? '#F07171' : '#38BDF8';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(6, -6);
-      ctx.lineTo(25, -6);
-      ctx.moveTo(6, 6);
-      ctx.lineTo(25, 6);
-      ctx.stroke();
-      ctx.restore();
+      drawQuadTurretSprite(ctx, cx, cy, st.aimAngle, st.overheated, st.heat / 100);
 
       if (st.flashRed > 0) {
         ctx.fillStyle = `rgba(240, 113, 113, ${st.flashRed})`;
         ctx.fillRect(0, 0, W, H);
         st.flashRed = Math.max(0, st.flashRed - dt);
       }
+      drawHoloScanlinesAndBrackets(ctx, W, H, 'rgba(78, 186, 135, 0.35)');
 
       rafId = window.requestAnimationFrame(loop);
     };
@@ -562,7 +542,9 @@ export const StarfighterLockGame: React.FC<{ onFinish: (won: boolean, score: num
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const stars = createStarfield(canvas.width, canvas.height, 56);
     let angle = 0;
+    let time = 0;
     let lastChargeUi = 0;
     let rafId = 0;
     let lastTime = performance.now();
@@ -570,6 +552,7 @@ export const StarfighterLockGame: React.FC<{ onFinish: (won: boolean, score: num
     const loop = (now: number) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
+      time += dt;
       const W = canvas.width;
       const H = canvas.height;
       angle += 2.4 * dt;
@@ -582,10 +565,9 @@ export const StarfighterLockGame: React.FC<{ onFinish: (won: boolean, score: num
       reticleRef.current.x = Math.max(22, Math.min(W - 22, reticleRef.current.x));
       reticleRef.current.y = Math.max(22, Math.min(H - 22, reticleRef.current.y));
 
-      ctx.fillStyle = '#070C10';
-      ctx.fillRect(0, 0, W, H);
+      drawSpaceBackdrop(ctx, W, H, stars, time, [224, 164, 62], [56, 189, 248]);
 
-      // Trench cockpit perspective vectors
+      // Cockpit HUD perspective range rings + pitch ladder
       ctx.strokeStyle = 'rgba(224, 164, 62, 0.16)';
       ctx.lineWidth = 1;
       for (let r = 34; r < 220; r += 42) {
@@ -625,69 +607,67 @@ export const StarfighterLockGame: React.FC<{ onFinish: (won: boolean, score: num
         setLockCharge(nextChargeUi);
       }
 
+      drawTieFighterSprite(
+        ctx,
+        t.x,
+        t.y,
+        t.gunship ? 1.2 : 1.05,
+        t.gunship ? 'gunship' : 'interceptor',
+        t.maxHp > 1 ? t.hp / t.maxHp : undefined
+      );
+
+      // Rotating targeting lock arc around hostile
       ctx.save();
       ctx.translate(t.x, t.y);
-      ctx.strokeStyle = t.gunship ? '#FB923C' : '#F07171';
-      ctx.fillStyle = '#1E1418';
-      ctx.lineWidth = 2;
-      ctx.fillRect(-20, -14, 5, 28);
-      ctx.strokeRect(-20, -14, 5, 28);
-      ctx.fillRect(15, -14, 5, 28);
-      ctx.strokeRect(15, -14, 5, 28);
-      ctx.beginPath();
-      ctx.moveTo(-15, 0);
-      ctx.lineTo(15, 0);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(0, 0, t.gunship ? 10 : 8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // HP bar on 2-HP Armored Gunship
-      if (t.maxHp > 1) {
-        ctx.fillStyle = t.hp === 2 ? '#4EBA87' : '#F07171';
-        ctx.fillRect(-12, -22, t.hp * 12, 3);
-      }
-
       ctx.rotate(angle);
       ctx.strokeStyle = lockChargeRef.current >= 95 ? '#4EBA87' : '#E0A43E';
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(0, 0, 26, 0, Math.PI * 0.45);
+      ctx.arc(0, 0, 28, 0, Math.PI * 0.45);
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(0, 0, 26, Math.PI, Math.PI * 1.45);
+      ctx.arc(0, 0, 28, Math.PI, Math.PI * 1.45);
       ctx.stroke();
       ctx.restore();
 
+      // Player HUD Reticle
       const r = reticleRef.current;
-      ctx.strokeStyle = lockChargeRef.current >= 95 ? '#4EBA87' : 'rgba(56, 189, 248, 0.85)';
+      ctx.save();
+      ctx.strokeStyle = lockChargeRef.current >= 95 ? '#4EBA87' : 'rgba(56, 189, 248, 0.9)';
       ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(r.x, r.y, 15, 0, Math.PI * 2);
-      ctx.moveTo(r.x - 21, r.y);
-      ctx.lineTo(r.x + 21, r.y);
-      ctx.moveTo(r.x, r.y - 21);
-      ctx.lineTo(r.x, r.y + 21);
+      ctx.arc(r.x, r.y, 16, 0, Math.PI * 2);
+      ctx.moveTo(r.x - 22, r.y);
+      ctx.lineTo(r.x - 10, r.y);
+      ctx.moveTo(r.x + 10, r.y);
+      ctx.lineTo(r.x + 22, r.y);
+      ctx.moveTo(r.x, r.y - 22);
+      ctx.lineTo(r.x, r.y - 10);
+      ctx.moveTo(r.x, r.y + 10);
+      ctx.lineTo(r.x, r.y + 22);
       ctx.stroke();
+      if (lockChargeRef.current > 4) {
+        ctx.strokeStyle = lockChargeRef.current >= 95 ? '#4EBA87' : '#E0A43E';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 20, -Math.PI / 2, -Math.PI / 2 + (lockChargeRef.current / 100) * Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
 
       if (laserRef.current && laserRef.current.ttl > 0) {
         const l = laserRef.current;
-        ctx.strokeStyle = l.torpedo ? '#38BDF8' : l.hit ? '#4EBA87' : '#F07171';
-        ctx.lineWidth = l.torpedo ? 4 : 3;
+        const col = l.torpedo ? '#38BDF8' : l.hit ? '#4EBA87' : '#F07171';
+        drawGlowBolt(ctx, 26, H, l.x, l.y, col, l.torpedo ? 5 : 3.5);
+        drawGlowBolt(ctx, W - 26, H, l.x, l.y, col, l.torpedo ? 5 : 3.5);
+        ctx.fillStyle = l.torpedo ? 'rgba(56,189,248,0.65)' : l.hit ? 'rgba(224, 164, 62, 0.7)' : 'rgba(240,113,113,0.38)';
         ctx.beginPath();
-        ctx.moveTo(24, H);
-        ctx.lineTo(l.x, l.y);
-        ctx.moveTo(W - 24, H);
-        ctx.lineTo(l.x, l.y);
-        ctx.stroke();
-        ctx.fillStyle = l.torpedo ? 'rgba(56,189,248,0.75)' : l.hit ? 'rgba(224, 164, 62, 0.75)' : 'rgba(240,113,113,0.4)';
-        ctx.beginPath();
-        ctx.arc(l.x, l.y, l.torpedo ? 16 : 12, 0, Math.PI * 2);
+        ctx.arc(l.x, l.y, l.torpedo ? 18 : 13, 0, Math.PI * 2);
         ctx.fill();
         l.ttl -= dt;
       }
 
+      drawHoloScanlinesAndBrackets(ctx, W, H, 'rgba(224, 164, 62, 0.4)');
       rafId = window.requestAnimationFrame(loop);
     };
 
@@ -851,21 +831,41 @@ export const QuickdrawDuelGame: React.FC<{ onFinish: (won: boolean, score: numbe
           SCORE: YOU {playerWins} — RIVAL {rivalWins}
         </span>
       </div>
-      <div className="rounded-xl border border-[#3B262B] bg-[#100C14] p-3.5">
-        <svg viewBox="0 0 380 124" className="w-full h-30">
+      <div className="rounded-xl border border-[#4A2E2B] bg-[#100A10] p-3.5 overflow-hidden">
+        <svg viewBox="0 0 380 132" className="w-full h-32 rounded-lg">
+          <defs>
+            <linearGradient id="tatooineSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#1A0F1D" />
+              <stop offset="55%" stopColor="#3B1D24" />
+              <stop offset="100%" stopColor="#5C2D1E" />
+            </linearGradient>
+            <radialGradient id="sunHaloA" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#FDE68A" stopOpacity="0.95" />
+              <stop offset="50%" stopColor="#F59E0B" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="sunHaloB" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#FCA5A5" stopOpacity="0.9" />
+              <stop offset="60%" stopColor="#EF4444" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#EF4444" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <rect x="0" y="0" width="380" height="132" fill="url(#tatooineSky)" />
           {/* Twin Suns Outer Rim Horizon */}
-          <circle cx="155" cy="34" r="14" fill="#F59E0B" opacity="0.25" />
-          <circle cx="225" cy="44" r="9" fill="#EF4444" opacity="0.25" />
-          <line x1="16" y1="104" x2="364" y2="104" stroke="#3B262B" strokeWidth="2" />
+          <circle cx="152" cy="48" r="24" fill="url(#sunHaloA)" />
+          <circle cx="228" cy="58" r="16" fill="url(#sunHaloB)" />
+          {/* Desert Mesa Silhouette */}
+          <path d="M0 108 L42 86 L96 96 L154 88 L224 94 L298 84 L380 102 L380 132 L0 132 Z" fill="#180D14" />
+          <line x1="0" y1="108" x2="380" y2="108" stroke="#78350F" strokeWidth="1.5" strokeOpacity="0.6" />
 
           {/* Signal Banner */}
           <rect
-            x="115"
+            x="105"
             y="8"
-            width="150"
+            width="170"
             height="24"
             rx="5"
-            fill="#1F1224"
+            fill="#140C18"
             stroke={
               phase === 'draw' ? '#4EBA87' : phase === 'twitch' ? '#FB923C' : '#E0A43E'
             }
@@ -890,34 +890,33 @@ export const QuickdrawDuelGame: React.FC<{ onFinish: (won: boolean, score: numbe
           </text>
 
           {/* Left Gunslinger (Player) */}
-          <circle cx="78" cy="58" r="9" fill="#4EA8DE" />
-          <path d="M64 104 L74 68 L86 68 L92 104 Z" fill="#1B354D" stroke="#4EA8DE" strokeWidth="1.2" />
+          <g>
+            <circle cx="78" cy="56" r="8.5" fill="#1E293B" stroke="#38BDF8" strokeWidth="1.5" />
+            <rect x="74" y="54" width="8" height="2.5" fill="#7DD3FC" />
+            <path d="M62 110 L70 67 L88 67 L94 110 Z" fill="#162A3E" stroke="#38BDF8" strokeWidth="1.4" />
+            <path d="M68 68 L54 96 L64 100 Z" fill="#0F1D2C" opacity="0.85" />
+            <line x1="88" y1="78" x2={phase === 'draw' ? '106' : '95'} y2="78" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" />
+          </g>
+
           {/* Right Gunslinger (Rival) */}
-          <circle cx="302" cy="58" r="9" fill="#F07171" />
-          <path
-            d="M288 104 L296 68 L308 68 L316 104 Z"
-            fill="#421C22"
-            stroke="#F07171"
-            strokeWidth="1.2"
-            transform={phase === 'twitch' ? 'translate(-4, -2)' : undefined}
-          />
+          <g transform={phase === 'twitch' ? 'translate(-4, -2)' : undefined}>
+            <circle cx="302" cy="56" r="8.5" fill="#1F1215" stroke="#F07171" strokeWidth="1.5" />
+            <rect x="297" y="54" width="8" height="2.5" fill="#FCA5A5" />
+            <path d="M286 110 L292 67 L310 67 L318 110 Z" fill="#3B151D" stroke="#F07171" strokeWidth="1.4" />
+            <path d="M312 68 L326 96 L316 100 Z" fill="#270D13" opacity="0.85" />
+            <line x1="292" y1="78" x2={phase === 'draw' ? '274' : '285'} y2="78" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" />
+          </g>
 
           {phase === 'draw' && (
             <>
-              <line
-                x1="94"
-                y1="78"
-                x2="286"
-                y2="78"
-                stroke="#4EBA87"
-                strokeWidth="2.5"
-                strokeDasharray="8 4"
-              />
-              <circle cx="286" cy="78" r="7" fill="#FDE047" />
+              <line x1="106" y1="78" x2="274" y2="78" stroke="#4EBA87" strokeWidth="4.5" strokeOpacity="0.45" />
+              <line x1="106" y1="78" x2="274" y2="78" stroke="#FFFFFF" strokeWidth="1.8" strokeDasharray="10 5" />
+              <circle cx="108" cy="78" r="6" fill="#7BE3B5" />
+              <circle cx="274" cy="78" r="8" fill="#FDE047" />
             </>
           )}
         </svg>
-        <p className="text-xs text-center font-semibold text-white pt-1">{msg}</p>
+        <p className="text-xs text-center font-semibold text-white pt-1.5">{msg}</p>
       </div>
       <button
         type="button"
@@ -1082,82 +1081,92 @@ export const LightsaberDuelGame: React.FC<{ onFinish: (won: boolean, score: numb
       </div>
 
       <div className="rounded-xl border border-[#2C3A4F] bg-[#0B111B] p-3 overflow-hidden">
-        <svg viewBox="0 0 360 118" className="w-full h-28">
+        <svg viewBox="0 0 360 124" className="w-full h-30 rounded-lg">
           <defs>
+            <radialGradient id="templeHallBg" cx="50%" cy="45%" r="65%">
+              <stop offset="0%" stopColor="#162336" />
+              <stop offset="100%" stopColor="#070B12" />
+            </radialGradient>
             <filter id="glowBlueBlade" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feGaussianBlur stdDeviation="4" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
                 <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
             <filter id="glowRedBlade" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feGaussianBlur stdDeviation="4" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
                 <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
           </defs>
-          {/* Temple Columns Backdrop */}
-          <rect x="34" y="14" width="12" height="88" fill="#131D2B" />
-          <rect x="174" y="14" width="12" height="88" fill="#131D2B" />
-          <rect x="314" y="14" width="12" height="88" fill="#131D2B" />
-          <line x1="16" y1="102" x2="344" y2="102" stroke="#253142" strokeWidth="2" />
+          <rect x="0" y="0" width="360" height="124" fill="url(#templeHallBg)" />
+          {/* Temple Columns & Light Shafts */}
+          <rect x="30" y="10" width="14" height="96" fill="#111C2B" stroke="#1E2F45" strokeWidth="1" />
+          <rect x="173" y="10" width="14" height="96" fill="#111C2B" stroke="#1E2F45" strokeWidth="1" />
+          <rect x="316" y="10" width="14" height="96" fill="#111C2B" stroke="#1E2F45" strokeWidth="1" />
+          <rect x="0" y="106" width="360" height="18" fill="#0B1320" />
+          <line x1="12" y1="106" x2="348" y2="106" stroke="#38BDF8" strokeOpacity="0.28" strokeWidth="1.5" />
 
-          {/* Player Duelist */}
-          <circle cx="95" cy="46" r="10" fill="#4EA8DE" opacity="0.9" />
-          <path d="M82 102 L95 58 L108 102 Z" fill="#1E3A54" stroke="#4EA8DE" strokeWidth="1.5" />
+          {/* Player Duelist with Robes & Metallic Hilt */}
+          <circle cx="94" cy="48" r="9.5" fill="#1E3A54" stroke="#38BDF8" strokeWidth="1.5" />
+          <path d="M76 106 L90 58 L102 58 L112 106 Z" fill="#142C44" stroke="#38BDF8" strokeWidth="1.5" />
+          <line x1="101" y1="74" x2="110" y2="69" stroke="#CBD5E1" strokeWidth="4" strokeLinecap="round" />
           <line
-            x1="106"
-            y1="70"
-            x2={clash === 'win' || clash === 'force' ? '198' : '166'}
-            y2={clash === 'win' || clash === 'force' ? '44' : '28'}
+            x1="109"
+            y1="69"
+            x2={clash === 'win' || clash === 'force' ? '198' : '168'}
+            y2={clash === 'win' || clash === 'force' ? '44' : '24'}
             stroke="#38BDF8"
-            strokeWidth="5"
+            strokeWidth="6.5"
             strokeLinecap="round"
             filter="url(#glowBlueBlade)"
           />
           <line
-            x1="106"
-            y1="70"
-            x2={clash === 'win' || clash === 'force' ? '198' : '166'}
-            y2={clash === 'win' || clash === 'force' ? '44' : '28'}
+            x1="109"
+            y1="69"
+            x2={clash === 'win' || clash === 'force' ? '198' : '168'}
+            y2={clash === 'win' || clash === 'force' ? '44' : '24'}
             stroke="#FFFFFF"
-            strokeWidth="2"
+            strokeWidth="2.2"
             strokeLinecap="round"
           />
 
-          {/* Rival Duelist */}
-          <circle cx="265" cy="46" r="10" fill="#F07171" opacity="0.9" />
-          <path d="M252 102 L265 58 L278 102 Z" fill="#3B1A20" stroke="#F07171" strokeWidth="1.5" />
+          {/* Rival Duelist with Cloak & Metallic Hilt */}
+          <circle cx="266" cy="48" r="9.5" fill="#3B1A20" stroke="#F07171" strokeWidth="1.5" />
+          <path d="M248 106 L258 58 L270 58 L284 106 Z" fill="#2E1117" stroke="#F07171" strokeWidth="1.5" />
+          <line x1="259" y1="74" x2="250" y2="69" stroke="#CBD5E1" strokeWidth="4" strokeLinecap="round" />
           <line
-            x1="254"
-            y1="70"
-            x2={stance === 'high' ? '208' : stance === 'lunge' ? '168' : '220'}
-            y2={stance === 'high' ? '16' : stance === 'lunge' ? '64' : '36'}
+            x1="251"
+            y1="69"
+            x2={stance === 'high' ? '208' : stance === 'lunge' ? '166' : '220'}
+            y2={stance === 'high' ? '14' : stance === 'lunge' ? '64' : '34'}
             stroke="#EF4444"
-            strokeWidth="5"
+            strokeWidth="6.5"
             strokeLinecap="round"
             filter="url(#glowRedBlade)"
           />
           <line
-            x1="254"
-            y1="70"
-            x2={stance === 'high' ? '208' : stance === 'lunge' ? '168' : '220'}
-            y2={stance === 'high' ? '16' : stance === 'lunge' ? '64' : '36'}
+            x1="251"
+            y1="69"
+            x2={stance === 'high' ? '208' : stance === 'lunge' ? '166' : '220'}
+            y2={stance === 'high' ? '14' : stance === 'lunge' ? '64' : '34'}
             stroke="#FFFFFF"
-            strokeWidth="2"
+            strokeWidth="2.2"
             strokeLinecap="round"
           />
           {clash !== 'none' && (
             <g transform="translate(180, 50)">
               <circle
-                r={clash === 'force' ? 24 : 15}
+                r={clash === 'force' ? 28 : 18}
                 fill={clash === 'force' ? '#38BDF8' : clash === 'win' ? '#FDE047' : '#F87171'}
-                opacity="0.7"
+                opacity="0.6"
               />
-              <circle r="7" fill="#FFFFFF" />
+              <line x1="-22" y1="-16" x2="22" y2="16" stroke="#FEF08A" strokeWidth="2.2" />
+              <line x1="22" y1="-16" x2="-22" y2="16" stroke="#FFFFFF" strokeWidth="2.2" />
+              <circle r="7.5" fill="#FFFFFF" />
             </g>
           )}
         </svg>
@@ -1392,74 +1401,75 @@ export const TacticalSkirmishGame: React.FC<{ onFinish: (won: boolean, score: nu
         }
       }
 
-      // Draw corridor arena
-      ctx.fillStyle = '#080D14';
+      // Draw Star Destroyer deck corridor arena
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, '#070C14');
+      bgGrad.addColorStop(0.55, '#0C1522');
+      bgGrad.addColorStop(1, '#070B12');
+      ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
-      // Perspective corridor floor lines
+      // Overhead imperial corridor strip lights
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.08)';
+      [70, 210, 350].forEach((lx) => {
+        ctx.fillRect(lx - 42, 6, 84, 5);
+      });
+
+      // Perspective corridor floor lanes
       ctx.strokeStyle = 'rgba(78, 168, 222, 0.16)';
       ctx.lineWidth = 1;
       [0, 1, 2].forEach((lane) => {
         const lx = 70 + lane * 140;
-        ctx.strokeRect(lx - 52, 18, 104, 192);
+        ctx.fillStyle = st.playerLane === lane ? 'rgba(56, 189, 248, 0.05)' : 'rgba(15, 23, 42, 0.25)';
+        ctx.fillRect(lx - 54, 16, 108, 194);
+        ctx.strokeRect(lx - 54, 16, 108, 194);
       });
 
-      // Draw enemy barricades & targets
+      // Draw enemy barricades & articulated troopers
       for (const t of st.targets) {
         const cx = 70 + t.lane * 140;
-        const cy = 58;
+        const cy = 62;
 
         // Sniper telegraph laser line when charge > 0.65
         if (t.charge >= 0.65) {
-          ctx.strokeStyle = `rgba(240, 113, 113, ${0.4 + (t.charge - 0.65) * 1.5})`;
+          ctx.strokeStyle = `rgba(240, 113, 113, ${0.42 + (t.charge - 0.65) * 1.4})`;
           ctx.lineWidth = 2;
           ctx.setLineDash([6, 4]);
           ctx.beginPath();
-          ctx.moveTo(cx, cy + 10);
+          ctx.moveTo(cx + 12, cy + 16);
           ctx.lineTo(70 + st.playerLane * 140, 182);
           ctx.stroke();
           ctx.setLineDash([]);
         }
 
-        // Enemy figure
-        ctx.fillStyle =
-          t.kind === 'captain' ? '#7F1D1D' : t.kind === 'heavy' ? '#78350F' : '#1E293B';
-        ctx.strokeStyle =
-          t.kind === 'captain' ? '#F07171' : t.kind === 'heavy' ? '#FB923C' : '#94A3B8';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(cx, cy - 12, 9, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillRect(cx - 14, cy - 2, 28, 24);
-        ctx.strokeRect(cx - 14, cy - 2, 28, 24);
-
-        // HP bar + charge bar
-        ctx.fillStyle = '#1E293B';
-        ctx.fillRect(cx - 24, cy - 30, 48, 5);
-        ctx.fillStyle = '#4EBA87';
-        ctx.fillRect(cx - 24, cy - 30, (t.hp / t.maxHp) * 48, 5);
-
-        ctx.fillStyle = '#F07171';
-        ctx.fillRect(cx - 24, cy - 24, t.charge * 48, 2.5);
+        drawTrooperSprite(ctx, cx, cy, t.kind, t.hp / t.maxHp, t.charge);
       }
 
-      // Draw player cover barricades across 3 lanes
+      // Draw player cover barricades with energy shield strips across 3 lanes
       [0, 1, 2].forEach((lane) => {
         const cx = 70 + lane * 140;
         const active = st.playerLane === lane;
         ctx.fillStyle = active ? '#132A3E' : '#111923';
         ctx.strokeStyle = active ? '#38BDF8' : '#2C3A4F';
         ctx.lineWidth = active ? 2.2 : 1.4;
-        ctx.fillRect(cx - 38, 152, 76, 16);
-        ctx.strokeRect(cx - 38, 152, 76, 16);
+        ctx.beginPath();
+        ctx.roundRect(cx - 40, 150, 80, 16, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Top energy shield strip
+        ctx.fillStyle = active ? 'rgba(56, 189, 248, 0.65)' : 'rgba(71, 85, 105, 0.35)';
+        ctx.fillRect(cx - 34, 147, 68, 3);
 
         if (active) {
           const py = st.ducking ? 186 : 175;
           ctx.fillStyle = st.ducking ? '#4EBA87' : '#E0A43E';
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 1.6;
           ctx.beginPath();
           ctx.arc(cx, py, 10, 0, Math.PI * 2);
           ctx.fill();
+          ctx.stroke();
           ctx.font = 'bold 9px monospace';
           ctx.textAlign = 'center';
           ctx.fillStyle = '#FFFFFF';
@@ -1467,7 +1477,7 @@ export const TacticalSkirmishGame: React.FC<{ onFinish: (won: boolean, score: nu
         }
       });
 
-      // Bolts
+      // Glowing plasma bolts
       for (let bi = st.bolts.length - 1; bi >= 0; bi--) {
         const b = st.bolts[bi];
         b.ttl -= dt;
@@ -1475,12 +1485,7 @@ export const TacticalSkirmishGame: React.FC<{ onFinish: (won: boolean, score: nu
           st.bolts.splice(bi, 1);
           continue;
         }
-        ctx.strokeStyle = b.friendly ? '#4EBA87' : '#F07171';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(b.x, b.y);
-        ctx.lineTo(b.tx, b.ty);
-        ctx.stroke();
+        drawGlowBolt(ctx, b.x, b.y, b.tx, b.ty, b.friendly ? '#4EBA87' : '#F07171', 4);
       }
 
       if (st.flashRed > 0) {
@@ -1489,6 +1494,7 @@ export const TacticalSkirmishGame: React.FC<{ onFinish: (won: boolean, score: nu
         st.flashRed = Math.max(0, st.flashRed - dt);
       }
 
+      drawHoloScanlinesAndBrackets(ctx, W, H, 'rgba(56, 189, 248, 0.35)');
       rafId = window.requestAnimationFrame(loop);
     };
 
@@ -1676,10 +1682,13 @@ export const LaserVaultHeistGame: React.FC<{ onFinish: (won: boolean, score: num
         }
       }
 
-      // Vault Blueprint Floor
-      ctx.fillStyle = '#070E17';
+      // Vault Blueprint Floor with radial schematic lighting
+      const vaultBg = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, W * 0.7);
+      vaultBg.addColorStop(0, '#0C1A2B');
+      vaultBg.addColorStop(1, '#050A12');
+      ctx.fillStyle = vaultBg;
       ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.1)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.11)';
       ctx.lineWidth = 1;
       for (let gx = 30; gx < W; gx += 30) {
         ctx.beginPath();
@@ -1694,7 +1703,7 @@ export const LaserVaultHeistGame: React.FC<{ onFinish: (won: boolean, score: num
         ctx.stroke();
       }
 
-      // 2 Rotating Security Holo-Cameras
+      // 2 Rotating Security Holo-Cameras with volumetric cones
       const cams = [
         { x: 145, y: 112, angle: elapsed * 1.15, range: 86, fov: 0.48 },
         { x: 285, y: 112, angle: -elapsed * 1.25 + Math.PI, range: 86, fov: 0.48 },
@@ -1707,34 +1716,43 @@ export const LaserVaultHeistGame: React.FC<{ onFinish: (won: boolean, score: num
           isPointInVisionCone(st.px, st.py, cam.x, cam.y, cam.angle, cam.fov, cam.range);
         if (inCone) detected = true;
 
-        ctx.fillStyle = inCone ? 'rgba(240, 113, 113, 0.32)' : 'rgba(224, 164, 62, 0.16)';
+        const coneGrad = ctx.createRadialGradient(cam.x, cam.y, 4, cam.x, cam.y, cam.range);
+        coneGrad.addColorStop(0, inCone ? 'rgba(240, 113, 113, 0.55)' : 'rgba(224, 164, 62, 0.34)');
+        coneGrad.addColorStop(1, inCone ? 'rgba(240, 113, 113, 0.05)' : 'rgba(224, 164, 62, 0.02)');
+        ctx.fillStyle = coneGrad;
         ctx.beginPath();
         ctx.moveTo(cam.x, cam.y);
         ctx.arc(cam.x, cam.y, cam.range, cam.angle - cam.fov, cam.angle + cam.fov);
         ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = '#1E293B';
+        ctx.strokeStyle = inCone ? 'rgba(240, 113, 113, 0.7)' : 'rgba(224, 164, 62, 0.35)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#0F172A';
         ctx.strokeStyle = '#E0A43E';
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(cam.x, cam.y, 7, 0, Math.PI * 2);
+        ctx.arc(cam.x, cam.y, 7.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
+        ctx.fillStyle = inCone ? '#F07171' : '#38BDF8';
+        ctx.beginPath();
+        ctx.arc(cam.x + Math.cos(cam.angle) * 3, cam.y + Math.sin(cam.angle) * 3, 2.4, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      // Sweeping Crimson Laser Tripwire
+      // Sweeping Crimson Plasma Laser Tripwire
       const laserX = 215 + Math.sin(elapsed * 1.7) * 85;
       const hitLaser =
         st.cloakTimer <= 0 && isPointNearSegment(st.px, st.py, laserX, 16, laserX, H - 16, 10);
       if (hitLaser) detected = true;
 
-      ctx.strokeStyle = hitLaser ? '#FFFFFF' : '#F07171';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(laserX, 14);
-      ctx.lineTo(laserX, H - 14);
-      ctx.stroke();
+      drawGlowBolt(ctx, laserX, 14, laserX, H - 14, hitLaser ? '#FFFFFF' : '#F07171', 3.6);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(laserX - 5, 8, 10, 6);
+      ctx.fillRect(laserX - 5, H - 14, 10, 6);
 
       if (detected && !st.done) {
         st.alarm = Math.min(100, st.alarm + 58 * dt);
@@ -1757,7 +1775,7 @@ export const LaserVaultHeistGame: React.FC<{ onFinish: (won: boolean, score: num
         return;
       }
 
-      // Draw & collect 3 Vault Data Cores
+      // Draw & collect 3 Glowing Vault Data Cores
       let grabbedCount = 0;
       for (const c of st.cores) {
         if (!c.taken && Math.hypot(st.px - c.x, st.py - c.y) <= 18) {
@@ -1768,29 +1786,43 @@ export const LaserVaultHeistGame: React.FC<{ onFinish: (won: boolean, score: num
           grabbedCount += 1;
           continue;
         }
+        const aura = ctx.createRadialGradient(c.x, c.y, 2, c.x, c.y, 18);
+        aura.addColorStop(0, 'rgba(224, 164, 62, 0.48)');
+        aura.addColorStop(1, 'rgba(224, 164, 62, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 18, 0, Math.PI * 2);
+        ctx.fill();
+
         ctx.fillStyle = '#E0A43E';
         ctx.strokeStyle = '#FEF08A';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.arc(c.x, c.y, 9, 0, Math.PI * 2);
+        ctx.moveTo(c.x, c.y - 10);
+        ctx.lineTo(c.x + 10, c.y);
+        ctx.lineTo(c.x, c.y + 10);
+        ctx.lineTo(c.x - 10, c.y);
+        ctx.closePath();
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = '#0B0F14';
-        ctx.font = 'bold 9px monospace';
+        ctx.font = 'bold 8px monospace';
         ctx.textAlign = 'center';
         ctx.fillText('CR', c.x, c.y + 3);
       }
       setCoresGrabbed(grabbedCount);
 
-      // Extraction Airlock (Top-Right green beacon once all 3 cores grabbed)
+      // Extraction Airlock
       const exX = 384;
       const exY = 186;
       const exitOpen = grabbedCount >= 3;
       ctx.strokeStyle = exitOpen ? '#4EBA87' : '#475569';
-      ctx.fillStyle = exitOpen ? 'rgba(78, 186, 135, 0.24)' : 'rgba(30, 41, 59, 0.4)';
+      ctx.fillStyle = exitOpen ? 'rgba(78, 186, 135, 0.28)' : 'rgba(30, 41, 59, 0.4)';
       ctx.lineWidth = 2;
-      ctx.fillRect(exX - 20, exY - 18, 40, 36);
-      ctx.strokeRect(exX - 20, exY - 18, 40, 36);
+      ctx.beginPath();
+      ctx.roundRect(exX - 21, exY - 18, 42, 36, 5);
+      ctx.fill();
+      ctx.stroke();
       ctx.fillStyle = exitOpen ? '#7BE3B5' : '#94A3B8';
       ctx.font = 'bold 9px monospace';
       ctx.textAlign = 'center';
@@ -1804,10 +1836,19 @@ export const LaserVaultHeistGame: React.FC<{ onFinish: (won: boolean, score: num
         return;
       }
 
-      // Draw Player Operative
+      // Draw Player Operative with EMP Cloak Shimmer Halo
       ctx.save();
       ctx.translate(st.px, st.py);
-      ctx.fillStyle = st.cloakTimer > 0 ? 'rgba(56, 189, 248, 0.38)' : '#38BDF8';
+      if (st.cloakTimer > 0) {
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, elapsed * 3, elapsed * 3 + Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.fillStyle = st.cloakTimer > 0 ? 'rgba(56, 189, 248, 0.35)' : '#38BDF8';
       ctx.strokeStyle = '#FFFFFF';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1816,6 +1857,7 @@ export const LaserVaultHeistGame: React.FC<{ onFinish: (won: boolean, score: num
       ctx.stroke();
       ctx.restore();
 
+      drawHoloScanlinesAndBrackets(ctx, W, H, detected ? 'rgba(240, 113, 113, 0.5)' : 'rgba(56, 189, 248, 0.35)');
       rafId = window.requestAnimationFrame(loop);
     };
 
