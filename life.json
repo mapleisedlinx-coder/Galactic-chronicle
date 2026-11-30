@@ -1,0 +1,1665 @@
+{
+  "activities": [
+    {
+      "id": "child_play_homestead",
+      "name": "Explore the Homestead & Play",
+      "category": "wellness",
+      "minAge": 0,
+      "maxAge": 6,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Climb moisture skiffs, chase loth-cats, and build early resilience under your family's watchful eye.",
+      "effects": {
+        "health": 4,
+        "morale": 6
+      },
+      "logText": "Spent a joyful cycle exploring the neighborhood and playing outside."
+    },
+    {
+      "id": "child_holo_stories",
+      "name": "Listen to Galactic Holo-Fables",
+      "category": "growth",
+      "minAge": 0,
+      "maxAge": 11,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Absorb star-charts, alien dialects, and legends of Old Republic navigators.",
+      "effects": {
+        "intellect": 5,
+        "charisma": 3,
+        "morale": 3
+      },
+      "logText": "Studied children's holo-tales and star-system atlases at home."
+    },
+    {
+      "id": "force_meditation_light",
+      "name": "Meditate on the Living Force",
+      "category": "force",
+      "minAge": 3,
+      "maxAge": 120,
+      "cost": 0,
+      "requiresForceSensitive": true,
+      "description": "Quiet your mind in contemplation to deepen Force attunement and Light Side harmony.",
+      "effects": {
+        "forceLevel": 6,
+        "forceAlignment": 8,
+        "morale": 5
+      },
+      "logText": "Entered deep meditation, centering your awareness within the calm flow of the Force."
+    },
+    {
+      "id": "youth_sector_school",
+      "name": "Attend Sector Primary Academy",
+      "category": "growth",
+      "minAge": 6,
+      "maxAge": 15,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Study astrogation math, droid mechanics, and galactic civics with local peers.",
+      "effects": {
+        "intellect": 6,
+        "charisma": 3
+      },
+      "logText": "Excelled in astrogation and droid repair coursework at the sector academy."
+    },
+    {
+      "id": "youth_agility_games",
+      "name": "Youth Swoop & Agility Drills",
+      "category": "growth",
+      "minAge": 6,
+      "maxAge": 15,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Run rooftop relays and practice wooden-staff sparring with neighborhood friends.",
+      "effects": {
+        "combat": 6,
+        "health": 2,
+        "morale": 4
+      },
+      "logText": "Trained reflexes and stamina with neighborhood friends at the local track."
+    },
+    {
+      "id": "youth_family_errands",
+      "name": "Help at the Family Trade Stall",
+      "category": "income",
+      "minAge": 8,
+      "maxAge": 15,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Sort droid parts and run parcels for a modest youth allowance.",
+      "effects": {
+        "credits": 220,
+        "charisma": 4
+      },
+      "logText": "Helped run parcels and barter scrap parts for a modest allowance."
+    },
+    {
+      "id": "meet_companion",
+      "name": "Attend Local Market & Promenade",
+      "category": "social",
+      "minAge": 8,
+      "maxAge": 120,
+      "cost": 120,
+      "requiresForceSensitive": false,
+      "description": "Spend a quiet day in town meeting neighbors, artisans, and potential companions.",
+      "effects": {
+        "morale": 5,
+        "charisma": 3
+      },
+      "canMeetCompanion": true,
+      "logText": "Strolled through the local bazaar and struck up warm conversations with residents."
+    },
+    {
+      "id": "bacta_treatment",
+      "name": "Bacta Med-Bay Session",
+      "category": "wellness",
+      "minAge": 10,
+      "maxAge": 120,
+      "cost": 550,
+      "requiresForceSensitive": false,
+      "description": "Undergo restorative bacta therapy and cybernetic checkups to recover vitality.",
+      "effects": {
+        "health": 18,
+        "morale": 3
+      },
+      "logText": "Completed a full restorative session at a licensed bacta clinic."
+    },
+    {
+      "id": "youth_swoop_tinkering",
+      "name": "Tinker with Junkyard Swoop Bikes",
+      "category": "growth",
+      "minAge": 12,
+      "maxAge": 17,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Tune repulsor coils, salvage droid motivators, and race local teens along the canyon rim.",
+      "effects": {
+        "intellect": 5,
+        "combat": 3,
+        "credits": 160,
+        "morale": 3
+      },
+      "logText": "Rebuilt a junkyard repulsor engine and earned pocket credits from local spacers."
+    },
+    {
+      "id": "force_focus_dark",
+      "name": "Channel Passion & Power",
+      "category": "force",
+      "minAge": 12,
+      "maxAge": 120,
+      "cost": 0,
+      "requiresForceSensitive": true,
+      "description": "Draw on raw emotion to rapidly amplify Force strength and combat instinct.",
+      "effects": {
+        "forceLevel": 8,
+        "forceAlignment": -10,
+        "combat": 4,
+        "morale": -2
+      },
+      "logText": "Pushed beyond restraint, tapping turbulent Dark Side currents for sharp combat clarity."
+    },
+    {
+      "id": "holonet_study",
+      "name": "Study HoloNet Archives",
+      "category": "growth",
+      "minAge": 16,
+      "maxAge": 120,
+      "cost": 200,
+      "requiresForceSensitive": false,
+      "description": "Review astrogation charts, galactic history, and engineering schematics.",
+      "effects": {
+        "intellect": 5,
+        "morale": 2
+      },
+      "logText": "Spent evenings studying technical records and star charts on the HoloNet."
+    },
+    {
+      "id": "combat_drills",
+      "name": "Blaster & Sparring Drills",
+      "category": "growth",
+      "minAge": 16,
+      "maxAge": 120,
+      "cost": 250,
+      "requiresForceSensitive": false,
+      "description": "Sharpen marksmanship, vibroblade defense, and tactical footwork at a local range.",
+      "effects": {
+        "combat": 6,
+        "health": -3
+      },
+      "logText": "Completed live-target drills and tactical sparring sessions."
+    },
+    {
+      "id": "odd_salvage_shift",
+      "name": "Dockyard Salvage Shift",
+      "category": "income",
+      "minAge": 16,
+      "maxAge": 120,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Pick up off-the-books hull patching and cargo hauling for immediate credits.",
+      "effects": {
+        "credits": 750,
+        "health": -4,
+        "morale": -2
+      },
+      "logText": "Worked double shifts hauling scrap and patching hulls at the starport for extra credits."
+    },
+    {
+      "id": "cantina_social",
+      "name": "Cantina Networking",
+      "category": "social",
+      "minAge": 18,
+      "maxAge": 120,
+      "cost": 180,
+      "requiresForceSensitive": false,
+      "description": "Mingle with spacers, brokers, and locals over a glass of Corellian ale.",
+      "effects": {
+        "charisma": 5,
+        "morale": 6
+      },
+      "canMeetCompanion": true,
+      "logText": "Shared stories at the spaceport cantina, lifting spirits and expanding contacts."
+    },
+    {
+      "id": "high_stakes_sabacc",
+      "name": "High-Stakes Corellian Spike Sabacc",
+      "category": "income",
+      "minAge": 18,
+      "maxAge": 120,
+      "cost": 300,
+      "requiresForceSensitive": false,
+      "description": "Test your nerve at a licensed spaceport sabacc table for sharp social instincts and side winnings.",
+      "effects": {
+        "credits": 650,
+        "charisma": 4,
+        "morale": 4
+      },
+      "logText": "Read the table cleanly and walked away ahead at a backroom Corellian Spike sabacc match."
+    },
+    {
+      "id": "child_droid_builder",
+      "name": "Build a Scrap-Droid Companion",
+      "category": "growth",
+      "minAge": 4,
+      "maxAge": 13,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Wire salvaged servos and an old vocabulator into a wobbling backyard droid.",
+      "effects": {
+        "intellect": 6,
+        "morale": 5
+      },
+      "logText": "Assembled a chirpy scrap-droid from spare moisture-vaporator relays."
+    },
+    {
+      "id": "teen_podrace_spectate",
+      "name": "Sneak Into the Boonta Podrace Pits",
+      "category": "social",
+      "minAge": 11,
+      "maxAge": 17,
+      "cost": 60,
+      "requiresForceSensitive": false,
+      "description": "Rub shoulders with pit mechanics and cheering fans along the canyon starting grid.",
+      "effects": {
+        "charisma": 5,
+        "morale": 8,
+        "intellect": 2
+      },
+      "canMeetCompanion": true,
+      "logText": "Watched screaming turbine podracers launch off the grid and traded banter with pit crews."
+    },
+    {
+      "id": "teen_holo_tutoring",
+      "name": "Tutor Younger Cadets on the HoloNet",
+      "category": "income",
+      "minAge": 13,
+      "maxAge": 19,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Teach basic astrogation, Aurebesh literacy, and droid diagnostics for pocket credits.",
+      "effects": {
+        "credits": 420,
+        "intellect": 4,
+        "charisma": 3
+      },
+      "logText": "Tutored local cadets in astrogation math and earned a tidy stack of credit chits."
+    },
+    {
+      "id": "adult_martial_teras_kasi",
+      "name": "Train in Teras Kasi Martial Arts",
+      "category": "growth",
+      "minAge": 15,
+      "maxAge": 95,
+      "cost": 480,
+      "requiresForceSensitive": false,
+      "description": "Master Bunduki unarmed combat techniques designed to counter even Force-wielding duelists.",
+      "effects": {
+        "combat": 8,
+        "health": 4,
+        "morale": 3
+      },
+      "logText": "Drilled Teras Kasi forms until your strikes flowed with lethal precision."
+    },
+    {
+      "id": "adult_spa_naboo_springs",
+      "name": "Mineral Springs & Spa Retreat",
+      "category": "wellness",
+      "minAge": 16,
+      "maxAge": 140,
+      "cost": 950,
+      "requiresForceSensitive": false,
+      "description": "Unwind in geothermal thermal baths with aromatic Naboo lotus oils and neural massage.",
+      "effects": {
+        "health": 14,
+        "morale": 16
+      },
+      "logText": "Recharged completely at a serene geothermal spa, shaking off cycles of stress."
+    },
+    {
+      "id": "adult_cybernetic_tuneup",
+      "name": "Bio-Med Longevity Infusion",
+      "category": "wellness",
+      "minAge": 25,
+      "maxAge": 150,
+      "cost": 2600,
+      "requiresForceSensitive": false,
+      "description": "Receive cutting-edge cellular rejuvenation and cardio-synaptic optimization.",
+      "effects": {
+        "health": 24,
+        "morale": 6
+      },
+      "logText": "Underwent an advanced cellular longevity infusion at a Core Worlds med-center."
+    },
+    {
+      "id": "adult_holodrama_gala",
+      "name": "Attend Coruscant Opera & Gala",
+      "category": "social",
+      "minAge": 18,
+      "maxAge": 140,
+      "cost": 1200,
+      "requiresForceSensitive": false,
+      "description": "Network with senators, corporate magnates, and artists at the Galaxies Opera House.",
+      "effects": {
+        "charisma": 8,
+        "morale": 9
+      },
+      "canMeetCompanion": true,
+      "logText": "Mingle-networked in the upper box seats of the Galaxies Opera House."
+    },
+    {
+      "id": "adult_freelance_bounty_escort",
+      "name": "Freelance Convoy Security Escort",
+      "category": "income",
+      "minAge": 18,
+      "maxAge": 85,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Ride shotgun on a rimward merchant freighter through pirate-infested hyperlanes.",
+      "effects": {
+        "credits": 1850,
+        "combat": 4,
+        "health": -5
+      },
+      "logText": "Escorted a spice-lane freighter safely past raiders and collected hazard pay."
+    },
+    {
+      "id": "adult_holonet_streaming",
+      "name": "Broadcast Galactic Holo-Vlogs",
+      "category": "income",
+      "minAge": 16,
+      "maxAge": 120,
+      "cost": 150,
+      "requiresForceSensitive": false,
+      "description": "Share starship reviews, cantina food tours, and rimward travel logs on the HoloNet.",
+      "effects": {
+        "credits": 950,
+        "charisma": 6,
+        "morale": 5
+      },
+      "logText": "Your latest HoloNet travel reel trended across three Mid Rim sectors."
+    },
+    {
+      "id": "adult_charity_refugee",
+      "name": "Volunteer at Refugee Relief Dock",
+      "category": "social",
+      "minAge": 14,
+      "maxAge": 140,
+      "cost": 350,
+      "requiresForceSensitive": false,
+      "description": "Distribute ration packs, medical kits, and warm cloaks to displaced war refugees.",
+      "effects": {
+        "morale": 12,
+        "charisma": 5,
+        "forceAlignment": 6
+      },
+      "logText": "Spent a humbling cycle delivering supplies to displaced families at the starport."
+    },
+    {
+      "id": "force_holocron_study",
+      "name": "Commune with an Ancient Holocron",
+      "category": "force",
+      "minAge": 14,
+      "maxAge": 150,
+      "cost": 600,
+      "requiresForceSensitive": true,
+      "description": "Unlock crystalline teachings of long-dead Masters to sharpen both intellect and Force power.",
+      "effects": {
+        "forceLevel": 9,
+        "intellect": 6,
+        "morale": 4
+      },
+      "logText": "Absorbed centuries of encrypted Force philosophy from a glowing holocron gatekeeper."
+    },
+    {
+      "id": "force_sith_alchemy",
+      "name": "Forbidden Alchemy & Sith Ritual",
+      "category": "force",
+      "minAge": 18,
+      "maxAge": 150,
+      "cost": 900,
+      "requiresForceSensitive": true,
+      "description": "Channel raw Dark Side currents to surge in combat prowess and unnatural power at a bodily toll.",
+      "effects": {
+        "forceLevel": 12,
+        "combat": 7,
+        "forceAlignment": -16,
+        "health": -6
+      },
+      "logText": "Immersed yourself in forbidden Sith rites, feeling dark energy surge through your veins."
+    },
+    {
+      "id": "elder_mentor_youth",
+      "name": "Mentor Rising Sector Youth",
+      "category": "social",
+      "minAge": 45,
+      "maxAge": 150,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Pass down decades of hard-won wisdom to promising apprentices and young spacers.",
+      "effects": {
+        "morale": 11,
+        "charisma": 6,
+        "intellect": 3
+      },
+      "logText": "Shared stories and practical lessons with a rapt circle of young apprentices."
+    }
+  ],
+  "assets": [
+    {
+      "id": "spaceport_bunk",
+      "name": "Family Homestead / Transit Bunk",
+      "type": "housing",
+      "minAge": 0,
+      "price": 0,
+      "annualUpkeep": 0,
+      "annualMoraleBonus": 0,
+      "description": "Basic family quarters or a modest durasteel sleeper pod near the local port."
+    },
+    {
+      "id": "landspeeder_x34",
+      "name": "Repulsor Landspeeder",
+      "type": "vehicle",
+      "minAge": 14,
+      "price": 4800,
+      "annualUpkeep": 400,
+      "annualMoraleBonus": 4,
+      "description": "A nimble civilian repulsorcraft for reliable transit across planetary settlements."
+    },
+    {
+      "id": "lower_level_apt",
+      "name": "Mid-Level Spire Apartment",
+      "type": "housing",
+      "minAge": 16,
+      "price": 3200,
+      "annualUpkeep": 350,
+      "annualMoraleBonus": 3,
+      "description": "Clean quarters with recycled air scrubbers, a private HoloNet terminal, and skyline views."
+    },
+    {
+      "id": "yt_light_freighter",
+      "name": "Used YT-Series Light Freighter",
+      "type": "starship",
+      "minAge": 18,
+      "price": 24000,
+      "annualUpkeep": 1800,
+      "annualMoraleBonus": 8,
+      "annualIncomeBonus": 2200,
+      "description": "A dependable hyperdrive-capable vessel with hidden cargo holds and space for a small crew."
+    },
+    {
+      "id": "core_lake_estate",
+      "name": "Naboo Lake Country Villa",
+      "type": "housing",
+      "minAge": 21,
+      "price": 68000,
+      "annualUpkeep": 3200,
+      "annualMoraleBonus": 12,
+      "description": "Sunlit stonework overlooking tranquil waters—a peaceful sanctuary far from galactic wars."
+    },
+    {
+      "id": "tatooine_moisture_farm",
+      "name": "Outer Rim Moisture Farmstead",
+      "type": "housing",
+      "minAge": 16,
+      "price": 6500,
+      "annualUpkeep": 450,
+      "annualMoraleBonus": 4,
+      "annualIncomeBonus": 1100,
+      "description": "A subterranean desert homestead with six GX-8 vaporators generating steady water-harvest income."
+    },
+    {
+      "id": "corellian_harbor_loft",
+      "name": "Coronet City Harbor Loft",
+      "type": "housing",
+      "minAge": 18,
+      "price": 18500,
+      "annualUpkeep": 1100,
+      "annualMoraleBonus": 7,
+      "annualIncomeBonus": 900,
+      "description": "A sunlit Corellian waterfront loft overlooking bustling orbital shipyard elevators."
+    },
+    {
+      "id": "coruscant_senate_penthouse",
+      "name": "Coruscant Senate District Penthouse",
+      "type": "housing",
+      "minAge": 21,
+      "price": 145000,
+      "annualUpkeep": 5400,
+      "annualMoraleBonus": 15,
+      "annualIncomeBonus": 6500,
+      "statBonus": {
+        "charisma": 6
+      },
+      "description": "Floor-to-ceiling transparisteel views of the Senate Rotunda with private speeder landing pad."
+    },
+    {
+      "id": "bespin_cloud_suite",
+      "name": "Cloud City Tibanna Sky-Suite",
+      "type": "housing",
+      "minAge": 21,
+      "price": 195000,
+      "annualUpkeep": 6800,
+      "annualMoraleBonus": 18,
+      "annualIncomeBonus": 9200,
+      "statBonus": {
+        "charisma": 8
+      },
+      "description": "Suspended in Bespin's golden stratosphere with VIP tibanna-gas revenue shares."
+    },
+    {
+      "id": "alderaan_mountain_chateau",
+      "name": "Core Worlds Alpine Chateau",
+      "type": "housing",
+      "minAge": 25,
+      "price": 320000,
+      "annualUpkeep": 9500,
+      "annualMoraleBonus": 22,
+      "annualIncomeBonus": 12000,
+      "statBonus": {
+        "charisma": 10,
+        "morale": 8
+      },
+      "description": "An iconic white-stone palace nestled beside snow-capped peaks and glacial waterfalls."
+    },
+    {
+      "id": "cantina_franchise",
+      "name": "Spaceport Cantina & Holo-Lounge",
+      "type": "housing",
+      "minAge": 20,
+      "price": 42000,
+      "annualUpkeep": 2400,
+      "annualMoraleBonus": 6,
+      "annualIncomeBonus": 7800,
+      "description": "A bustling licensed cantina with live Bith jazz, sabacc tables, and steady nightly profits."
+    },
+    {
+      "id": "outer_rim_mining_claim",
+      "name": "Coaxium & Tibanna Mining Outpost",
+      "type": "housing",
+      "minAge": 22,
+      "price": 260000,
+      "annualUpkeep": 12000,
+      "annualMoraleBonus": 5,
+      "annualIncomeBonus": 34000,
+      "description": "An automated asteroid refinery generating massive annual dividends from hyperfuel ore."
+    },
+    {
+      "id": "barc_speeder_bike",
+      "name": "74-Z Military Speeder Bike",
+      "type": "vehicle",
+      "minAge": 15,
+      "price": 9200,
+      "annualUpkeep": 600,
+      "annualMoraleBonus": 6,
+      "statBonus": {
+        "combat": 3
+      },
+      "description": "Razor-fast forest and canyon interceptor bike capable of 500 km/h bursts."
+    },
+    {
+      "id": "custom_podracer",
+      "name": "Twin-Turbine Custom Podracer",
+      "type": "vehicle",
+      "minAge": 16,
+      "price": 28000,
+      "annualUpkeep": 1900,
+      "annualMoraleBonus": 11,
+      "annualIncomeBonus": 2800,
+      "statBonus": {
+        "combat": 4
+      },
+      "description": "Screaming Radon-Ulzer turbines linked by energy binders—wins exhibition purses on the Rim."
+    },
+    {
+      "id": "coruscant_air_limo",
+      "name": "Luxury Corellian Air-Limousine",
+      "type": "vehicle",
+      "minAge": 18,
+      "price": 36000,
+      "annualUpkeep": 2100,
+      "annualMoraleBonus": 9,
+      "statBonus": {
+        "charisma": 5
+      },
+      "description": "Armored diplomatic airspeeder with droid chauffeur and holo-conference cabin."
+    },
+    {
+      "id": "at_rt_walker_surplus",
+      "name": "Decommissioned Recon Walker",
+      "type": "vehicle",
+      "minAge": 18,
+      "price": 54000,
+      "annualUpkeep": 2800,
+      "annualMoraleBonus": 8,
+      "statBonus": {
+        "combat": 7
+      },
+      "description": "Bipedal terrain walker refitted for private security and rugged frontier expeditions."
+    },
+    {
+      "id": "droid_astromech_r2",
+      "name": "R-Series Astromech Droid",
+      "type": "droid",
+      "minAge": 12,
+      "price": 5500,
+      "annualUpkeep": 250,
+      "annualMoraleBonus": 5,
+      "statBonus": {
+        "intellect": 5
+      },
+      "description": "Loyal dome-headed astromech loaded with star-charts, scomp-links, and hyperdrive repair tools."
+    },
+    {
+      "id": "droid_protocol_3po",
+      "name": "3PO-Series Protocol Droid",
+      "type": "droid",
+      "minAge": 14,
+      "price": 6800,
+      "annualUpkeep": 300,
+      "annualMoraleBonus": 4,
+      "statBonus": {
+        "charisma": 6
+      },
+      "description": "Fluent in over six million forms of communication—invaluable for diplomacy and trade."
+    },
+    {
+      "id": "droid_med_21b",
+      "name": "2-1B Personal Surgical Droid",
+      "type": "droid",
+      "minAge": 18,
+      "price": 19000,
+      "annualUpkeep": 800,
+      "annualMoraleBonus": 5,
+      "statBonus": {
+        "health": 10
+      },
+      "description": "Private medical specialist providing daily biometric scans and emergency bacta triage."
+    },
+    {
+      "id": "droid_assassin_ig",
+      "name": "IG-Series Bodyguard Droid",
+      "type": "droid",
+      "minAge": 18,
+      "price": 46000,
+      "annualUpkeep": 1800,
+      "annualMoraleBonus": 6,
+      "statBonus": {
+        "combat": 10
+      },
+      "description": "Reprogrammed chrome combat chassis with 360-degree threat tracking and unwavering loyalty."
+    },
+    {
+      "id": "droid_gonk_power",
+      "name": "GNK-Series Walking Power Droid",
+      "type": "droid",
+      "minAge": 10,
+      "price": 2200,
+      "annualUpkeep": 80,
+      "annualMoraleBonus": 4,
+      "annualIncomeBonus": 400,
+      "description": "A charmingly boxy fusion-generator droid that powers your gear and says 'Gonk'."
+    },
+    {
+      "id": "gear_beskar_cuirass",
+      "name": "Forged Beskar Armor Plate",
+      "type": "cybernetic",
+      "minAge": 16,
+      "price": 38000,
+      "annualUpkeep": 400,
+      "annualMoraleBonus": 7,
+      "statBonus": {
+        "combat": 9,
+        "health": 8
+      },
+      "description": "Pure Mandalorian iron alloy capable of deflecting blaster bolts and even glancing lightsaber strikes."
+    },
+    {
+      "id": "cyber_ocular_implant",
+      "name": "Tactical Ocular HUD Implant",
+      "type": "cybernetic",
+      "minAge": 16,
+      "price": 14500,
+      "annualUpkeep": 350,
+      "annualMoraleBonus": 3,
+      "statBonus": {
+        "combat": 6,
+        "intellect": 5
+      },
+      "description": "Sub-dermal optical rangefinder with thermal vision, micro-expression reader, and live targeting."
+    },
+    {
+      "id": "cyber_neural_deck",
+      "name": "Borg Construct AJ^6 Neural Interface",
+      "type": "cybernetic",
+      "minAge": 18,
+      "price": 24000,
+      "annualUpkeep": 600,
+      "annualMoraleBonus": 3,
+      "statBonus": {
+        "intellect": 11
+      },
+      "description": "Direct cranial HoloNet uplink enabling lightning-fast slicing, astrogation, and market analytics."
+    },
+    {
+      "id": "gear_mandalorian_jetpack",
+      "name": "Z-6 Repulsor Jetpack",
+      "type": "cybernetic",
+      "minAge": 16,
+      "price": 16500,
+      "annualUpkeep": 500,
+      "annualMoraleBonus": 7,
+      "statBonus": {
+        "combat": 7
+      },
+      "description": "High-thrust personal flight pack complete with wrist-linked directional thrusters."
+    },
+    {
+      "id": "gear_stealth_field_belt",
+      "name": "Stygium Personal Cloaking Belt",
+      "type": "cybernetic",
+      "minAge": 18,
+      "price": 52000,
+      "annualUpkeep": 1200,
+      "annualMoraleBonus": 6,
+      "statBonus": {
+        "combat": 6,
+        "intellect": 6
+      },
+      "description": "Bends visible light and sensor sweeps around the wearer—a smuggler and spy's dream."
+    },
+    {
+      "id": "cyber_cardio_regulator",
+      "name": "Synthetic Cardio-Lung Regulator",
+      "type": "cybernetic",
+      "minAge": 20,
+      "price": 29000,
+      "annualUpkeep": 700,
+      "annualMoraleBonus": 4,
+      "statBonus": {
+        "health": 14
+      },
+      "description": "Military-grade internal bio-enhancer filtering toxins and boosting stamina across harsh worlds."
+    },
+    {
+      "id": "collect_ancient_holocron",
+      "name": "Antique Jedi/Sith Holocron Relic",
+      "type": "collectible",
+      "minAge": 16,
+      "price": 62000,
+      "annualUpkeep": 300,
+      "annualMoraleBonus": 10,
+      "statBonus": {
+        "forceLevel": 10,
+        "intellect": 6
+      },
+      "description": "A priceless crystalline data-vault humming with ancient galactic lore."
+    },
+    {
+      "id": "collect_corellian_cellar",
+      "name": "Rare Corellian Reserve Wine Cellar",
+      "type": "collectible",
+      "minAge": 21,
+      "price": 22000,
+      "annualUpkeep": 500,
+      "annualMoraleBonus": 8,
+      "statBonus": {
+        "charisma": 6
+      },
+      "description": "Centuries-old Alderaanian and Corellian vintages that impress diplomats and syndicate bosses alike."
+    },
+    {
+      "id": "collect_gold_sabacc_deck",
+      "name": "Aurodium-Inlaid Sabacc & Dejarik Set",
+      "type": "collectible",
+      "minAge": 16,
+      "price": 8500,
+      "annualUpkeep": 100,
+      "annualMoraleBonus": 6,
+      "statBonus": {
+        "charisma": 4
+      },
+      "description": "Collector-grade holographic dejarik table paired with solid aurodium Corellian Spike staves."
+    },
+    {
+      "id": "collect_kyber_sculpture",
+      "name": "Ilum Raw Kyber Crystal Display",
+      "type": "collectible",
+      "minAge": 14,
+      "price": 34000,
+      "annualUpkeep": 200,
+      "annualMoraleBonus": 9,
+      "statBonus": {
+        "forceLevel": 7
+      },
+      "description": "A singing shard of pure harmonic kyber mounted in a stasis pedestal."
+    },
+    {
+      "id": "collect_krayt_pearl",
+      "name": "Greater Krayt Dragon Pearl",
+      "type": "collectible",
+      "minAge": 18,
+      "price": 88000,
+      "annualUpkeep": 250,
+      "annualMoraleBonus": 12,
+      "statBonus": {
+        "combat": 6,
+        "charisma": 7,
+        "forceLevel": 6
+      },
+      "description": "An iridescent, fist-sized pearl prized by lightsaber smiths and Outer Rim warlords."
+    },
+    {
+      "id": "collect_star_yacht_berth",
+      "name": "Canto Bight Private Casino Yacht",
+      "type": "starship",
+      "minAge": 21,
+      "price": 175000,
+      "annualUpkeep": 6200,
+      "annualMoraleBonus": 16,
+      "annualIncomeBonus": 11500,
+      "statBonus": {
+        "charisma": 9
+      },
+      "description": "A gleaming chrome pleasure cruiser hosting high-stakes private galas in orbit."
+    },
+    {
+      "id": "asset_freight_convoy",
+      "name": "Autonomous Bulk-Freighter Fleet",
+      "type": "starship",
+      "minAge": 24,
+      "price": 240000,
+      "annualUpkeep": 9000,
+      "annualMoraleBonus": 8,
+      "annualIncomeBonus": 32000,
+      "description": "Three droid-crewed Action VI bulk transports hauling profitable Corellian trade cargo."
+    },
+    {
+      "id": "asset_private_cantina_band",
+      "name": "Modal-Style Resident Holo-Orchestra",
+      "type": "collectible",
+      "minAge": 21,
+      "price": 45000,
+      "annualUpkeep": 2200,
+      "annualMoraleBonus": 14,
+      "statBonus": {
+        "charisma": 6
+      },
+      "description": "Renowned Bith and Twi'lek musicians on retainer for your private banquets."
+    },
+    {
+      "id": "asset_holo_art_gallery",
+      "name": "Twi'lek & Chiss Fine Art Collection",
+      "type": "collectible",
+      "minAge": 21,
+      "price": 115000,
+      "annualUpkeep": 1500,
+      "annualMoraleBonus": 12,
+      "annualIncomeBonus": 4500,
+      "statBonus": {
+        "intellect": 5,
+        "charisma": 6
+      },
+      "description": "Museum-grade sculptures and kinetic holo-tapestries that appreciate every cycle."
+    }
+  ],
+  "companionPool": [
+    {
+      "name": "Kaelen Ordo",
+      "role": "Mechanic Friend",
+      "species": "Human"
+    },
+    {
+      "name": "Sera Nall",
+      "role": "Clinic Medic",
+      "species": "Mirialan"
+    },
+    {
+      "name": "Taro Greed",
+      "role": "Cantina Broker",
+      "species": "Rodian"
+    },
+    {
+      "name": "Vexi Sol",
+      "role": "Nav-Tech",
+      "species": "Togruta"
+    },
+    {
+      "name": "B4-L0",
+      "role": "Protocol Droid",
+      "species": "Droid"
+    },
+    {
+      "name": "Maren Voss",
+      "role": "Freighter Pilot",
+      "species": "Human"
+    },
+    {
+      "name": "Lira Syndulla",
+      "role": "Starfighter Ace",
+      "species": "Twi'lek"
+    },
+    {
+      "name": "Thran'voro'nuruodo",
+      "role": "Tactical Analyst",
+      "species": "Chiss"
+    },
+    {
+      "name": "Dax Korr",
+      "role": "Bounty Tracker",
+      "species": "Zabrak"
+    },
+    {
+      "name": "Grakktar",
+      "role": "Chief Engineer",
+      "species": "Wookiee"
+    },
+    {
+      "name": "Elara Visas",
+      "role": "Force Archivist",
+      "species": "Miraluka"
+    },
+    {
+      "name": "Kiton Fisto",
+      "role": "Aquatic Scout",
+      "species": "Nautolan"
+    },
+    {
+      "name": "Riyo Chuchi-Vane",
+      "role": "Senate Aide",
+      "species": "Pantoran"
+    },
+    {
+      "name": "Acker Ackbar",
+      "role": "Fleet Navigator",
+      "species": "Mon Calamari"
+    },
+    {
+      "name": "Cad Bano",
+      "role": "Outer Rim Gunslinger",
+      "species": "Duros"
+    },
+    {
+      "name": "Plo Vek",
+      "role": "Meditation Sage",
+      "species": "Kel Dor"
+    },
+    {
+      "name": "Zara Deliah",
+      "role": "Holo-Performer",
+      "species": "Zeltron"
+    },
+    {
+      "name": "R5-K9",
+      "role": "Slicer Astromech",
+      "species": "Droid"
+    },
+    {
+      "name": "Orson Kryze",
+      "role": "Mandalorian Armorer",
+      "species": "Human"
+    },
+    {
+      "name": "Nomi Sunrider-Vex",
+      "role": "Holocron Scholar",
+      "species": "Human"
+    },
+    {
+      "name": "Sana Starros-Kai",
+      "role": "Smuggler Captain",
+      "species": "Human"
+    },
+    {
+      "name": "Yaddle-Kin",
+      "role": "Botanical Mystic",
+      "species": "Lannik"
+    },
+    {
+      "name": "Hondo Vane",
+      "role": "Pirate Quartermaster",
+      "species": "Weequay"
+    },
+    {
+      "name": "Tala Durith",
+      "role": "Imperial Defector",
+      "species": "Human"
+    }
+  ],
+  "pets": [
+    {
+      "id": "pet_loth_cat",
+      "name": "Loth-Cat",
+      "species": "Feline",
+      "price": 650,
+      "annualUpkeep": 120,
+      "moraleBonus": 6,
+      "combatBonus": 1,
+      "lifespan": 16,
+      "description": "A sharp-toothed, purring plains hunter from Lothal that loves naps on warm hyperdrive vents."
+    },
+    {
+      "id": "pet_porg",
+      "name": "Ahch-To Porg",
+      "species": "Avian",
+      "price": 450,
+      "annualUpkeep": 80,
+      "moraleBonus": 7,
+      "combatBonus": 0,
+      "lifespan": 14,
+      "description": "Wide-eyed coastal sea-bird that nests inside cockpit wiring and cheers up any crew."
+    },
+    {
+      "id": "pet_tooka",
+      "name": "Tooka Doll-Cat",
+      "species": "Feline",
+      "price": 800,
+      "annualUpkeep": 140,
+      "moraleBonus": 7,
+      "combatBonus": 1,
+      "lifespan": 18,
+      "description": "Affectionate, long-eared companion prized across Coruscant apartments."
+    },
+    {
+      "id": "pet_voorpak",
+      "name": "Naboo Voorpak",
+      "species": "Mammal",
+      "price": 1200,
+      "annualUpkeep": 180,
+      "moraleBonus": 8,
+      "combatBonus": 0,
+      "lifespan": 15,
+      "description": "Fluffy eight-legged palace pet favored by Naboo nobility."
+    },
+    {
+      "id": "pet_bogling",
+      "name": "Bogano Bogling",
+      "species": "Burrower",
+      "price": 950,
+      "annualUpkeep": 130,
+      "moraleBonus": 7,
+      "combatBonus": 1,
+      "lifespan": 15,
+      "description": "Curious hopper that sniffs out hidden kyber shards and lost credit chits."
+    },
+    {
+      "id": "pet_massiff",
+      "name": "Massiff Guard Hound",
+      "species": "Reptilian",
+      "price": 2400,
+      "annualUpkeep": 320,
+      "moraleBonus": 6,
+      "combatBonus": 5,
+      "lifespan": 20,
+      "description": "Armored, spiky-ridged tracking hound trained by Tusken and Republic patrols."
+    },
+    {
+      "id": "pet_kowakian",
+      "name": "Kowakian Monkey-Lizard",
+      "species": "Reptavian",
+      "price": 1900,
+      "annualUpkeep": 220,
+      "moraleBonus": 8,
+      "combatBonus": 2,
+      "lifespan": 22,
+      "description": "Cackling, mischievous shoulder-perched jester beloved by Hutt palace courts."
+    },
+    {
+      "id": "pet_bd_droid",
+      "name": "BD-Series Explorer Droid",
+      "species": "Droid",
+      "price": 4500,
+      "annualUpkeep": 250,
+      "moraleBonus": 9,
+      "combatBonus": 3,
+      "lifespan": 60,
+      "description": "Perches on your shoulder, projects holo-maps, slices locks, and dispenses emergency stims."
+    },
+    {
+      "id": "pet_probe_droid",
+      "name": "ID10 Seeker Probe Droid",
+      "species": "Droid",
+      "price": 5800,
+      "annualUpkeep": 340,
+      "moraleBonus": 6,
+      "combatBonus": 6,
+      "lifespan": 60,
+      "description": "Compact repulsor recon droid with electro-shock stunner and encrypted scanner."
+    },
+    {
+      "id": "pet_blurrg",
+      "name": "Ryloth Blurrg Mount",
+      "species": "Reptilian",
+      "price": 6200,
+      "annualUpkeep": 480,
+      "moraleBonus": 8,
+      "combatBonus": 6,
+      "lifespan": 28,
+      "description": "Sturdy bipedal pack-beast capable of crossing rugged canyons with ease."
+    },
+    {
+      "id": "pet_nexu_cub",
+      "name": "Cholganna Nexu Cub",
+      "species": "Feline Predator",
+      "price": 12500,
+      "annualUpkeep": 950,
+      "moraleBonus": 9,
+      "combatBonus": 10,
+      "lifespan": 24,
+      "description": "Four-eyed, quill-backed apex predator raised from a cub to guard your estate."
+    },
+    {
+      "id": "pet_rancor_calf",
+      "name": "Dathomir Rancor Calf",
+      "species": "Apex Beast",
+      "price": 38000,
+      "annualUpkeep": 2800,
+      "moraleBonus": 12,
+      "combatBonus": 16,
+      "lifespan": 45,
+      "description": "Surprisingly gentle toward its bonded keeper—and utterly terrifying to everyone else."
+    }
+  ],
+  "educationPrograms": [
+    {
+      "id": "edu_sector_diploma",
+      "name": "Sector Secondary Academy Diploma",
+      "minAge": 14,
+      "years": 2,
+      "cost": 400,
+      "salaryBonusPct": 8,
+      "statBonus": {
+        "intellect": 8,
+        "charisma": 4
+      },
+      "description": "Core galactic literacy, astrogation math, and civic fundamentals."
+    },
+    {
+      "id": "edu_flight_academy",
+      "name": "Galactic Starfighter & Flight Academy",
+      "minAge": 16,
+      "years": 3,
+      "cost": 3200,
+      "salaryBonusPct": 16,
+      "statBonus": {
+        "combat": 12,
+        "intellect": 8
+      },
+      "description": "Elite orbital combat, hyperdrive nav-plotting, and fleet formation tactics."
+    },
+    {
+      "id": "edu_coruscant_uni",
+      "name": "Coruscant University of Sciences",
+      "minAge": 17,
+      "years": 4,
+      "cost": 6500,
+      "salaryBonusPct": 22,
+      "statBonus": {
+        "intellect": 18,
+        "charisma": 6
+      },
+      "description": "Prestigious Core Worlds degree in xenobiology, astrophysics, and droid AI."
+    },
+    {
+      "id": "edu_medical_institute",
+      "name": "Rhinnal & Bacta Medical Doctorate",
+      "minAge": 18,
+      "years": 4,
+      "cost": 9800,
+      "salaryBonusPct": 26,
+      "statBonus": {
+        "intellect": 16,
+        "health": 10,
+        "charisma": 6
+      },
+      "description": "Master cybernetic surgery, bacta pharmacology, and trauma triage."
+    },
+    {
+      "id": "edu_senate_law",
+      "name": "Galactic Senate Law & Diplomacy Degree",
+      "minAge": 18,
+      "years": 4,
+      "cost": 8400,
+      "salaryBonusPct": 24,
+      "statBonus": {
+        "charisma": 18,
+        "intellect": 12
+      },
+      "description": "Constitutional treaties, rhetoric, coalition building, and sector governance."
+    },
+    {
+      "id": "edu_corellian_eng",
+      "name": "Corellian Starship Engineering Guild",
+      "minAge": 16,
+      "years": 3,
+      "cost": 4600,
+      "salaryBonusPct": 18,
+      "statBonus": {
+        "intellect": 15,
+        "combat": 4
+      },
+      "description": "Hands-on propulsion, deflector shields, and custom hyperdrive architecture."
+    },
+    {
+      "id": "edu_bounty_tactics",
+      "name": "Guild Tracking & Close-Combat Certification",
+      "minAge": 16,
+      "years": 2,
+      "cost": 2900,
+      "salaryBonusPct": 14,
+      "statBonus": {
+        "combat": 15,
+        "health": 5
+      },
+      "description": "Fob calibration, capture protocols, and urban breaching tactics."
+    },
+    {
+      "id": "edu_slicer_collective",
+      "name": "ShadowNet Cryptography & Slicing Fellowship",
+      "minAge": 16,
+      "years": 2,
+      "cost": 3600,
+      "salaryBonusPct": 16,
+      "statBonus": {
+        "intellect": 16
+      },
+      "description": "Master military encryption breaking, transponder spoofing, and cyber-defense."
+    },
+    {
+      "id": "edu_force_enclave",
+      "name": "Ancient Force Philosophy & Lore Archive",
+      "minAge": 15,
+      "years": 3,
+      "cost": 2200,
+      "salaryBonusPct": 12,
+      "requiresForceSensitive": true,
+      "statBonus": {
+        "forceLevel": 16,
+        "intellect": 10,
+        "morale": 8
+      },
+      "description": "Deep archival study of Force traditions across Tython, Ossus, and Korriban."
+    },
+    {
+      "id": "edu_war_college",
+      "name": "Anaxes Grand Strategy War College",
+      "minAge": 22,
+      "years": 3,
+      "cost": 14000,
+      "salaryBonusPct": 30,
+      "statBonus": {
+        "combat": 14,
+        "intellect": 14,
+        "charisma": 10
+      },
+      "description": "Apex command training for fleet admirals, generals, and planetary governors."
+    }
+  ],
+  "galacticMarket": [
+    {
+      "id": "mkt_kdy",
+      "ticker": "KDY",
+      "name": "Kuat Drive Yards",
+      "sector": "Shipyards",
+      "basePrice": 420,
+      "volatility": 0.16,
+      "dividendYield": 0.04,
+      "description": "Prime capital-ship manufacturer supplying Republic, Imperial, and Core fleets."
+    },
+    {
+      "id": "mkt_cec",
+      "ticker": "CEC",
+      "name": "Corellian Engineering Corp",
+      "sector": "Freighters",
+      "basePrice": 280,
+      "volatility": 0.14,
+      "dividendYield": 0.045,
+      "description": "Makers of the legendary YT-series freighters and CR90 corvettes."
+    },
+    {
+      "id": "mkt_czerka",
+      "ticker": "CZK",
+      "name": "Czerka Arms & Biotech",
+      "sector": "Defense",
+      "basePrice": 195,
+      "volatility": 0.22,
+      "dividendYield": 0.03,
+      "description": "Controversial weapons, droid, and frontier-exploitation megacorporation."
+    },
+    {
+      "id": "mkt_sorosuub",
+      "ticker": "SSB",
+      "name": "SoroSuub Conglomerate",
+      "sector": "Consumer",
+      "basePrice": 160,
+      "volatility": 0.11,
+      "dividendYield": 0.05,
+      "description": "Sullustan industrial giant producing speeders, med-tech, and minerals."
+    },
+    {
+      "id": "mkt_incom",
+      "ticker": "INC",
+      "name": "Incom-FreiTek Starfighters",
+      "sector": "Aerospace",
+      "basePrice": 310,
+      "volatility": 0.19,
+      "dividendYield": 0.035,
+      "description": "Precision starfighter design bureau behind iconic snubfighters."
+    },
+    {
+      "id": "mkt_beskar",
+      "ticker": "BSK",
+      "name": "Beskar Bullion Trust",
+      "sector": "Precious Metal",
+      "basePrice": 850,
+      "volatility": 0.12,
+      "dividendYield": 0.015,
+      "description": "Physical Mandalorian iron reserves—a classic safe-haven store of value."
+    },
+    {
+      "id": "mkt_coaxium",
+      "ticker": "CXM",
+      "name": "Refined Coaxium Futures",
+      "sector": "Hyperfuel",
+      "basePrice": 540,
+      "volatility": 0.3,
+      "dividendYield": 0.02,
+      "description": "Volatile hypermatter fuel contracts—massive upside, explosive swings."
+    },
+    {
+      "id": "mkt_bacta",
+      "ticker": "BCT",
+      "name": "Thyferra Bacta Consortium",
+      "sector": "Healthcare",
+      "basePrice": 370,
+      "volatility": 0.1,
+      "dividendYield": 0.055,
+      "description": "Steady medical monopoly supplying every med-bay in the galaxy."
+    },
+    {
+      "id": "mkt_spice",
+      "ticker": "KSL",
+      "name": "Outer Rim Spice Cartel Bonds",
+      "sector": "Underworld",
+      "basePrice": 230,
+      "volatility": 0.38,
+      "dividendYield": 0.08,
+      "description": "High-yield, high-risk black-market syndicate notes backed by Kessel mines."
+    },
+    {
+      "id": "mkt_kyber",
+      "ticker": "KYB",
+      "name": "Deep Core Kyber Index",
+      "sector": "Relics",
+      "basePrice": 1200,
+      "volatility": 0.26,
+      "dividendYield": 0.025,
+      "description": "Rare harmonic crystal index tracking galactic energy and relic demand."
+    }
+  ],
+  "endgameProjects": [
+    {
+      "id": "end_star_destroyer",
+      "name": "Commission Private Command Flagship",
+      "category": "Military",
+      "cost": 250000,
+      "minRankTier": 3,
+      "annualIncome": 28000,
+      "legacyPoints": 350,
+      "statBonus": {
+        "combat": 12,
+        "charisma": 10
+      },
+      "description": "Build a custom 1,600-meter capital flagship crewed by loyal veterans."
+    },
+    {
+      "id": "end_outer_rim_colony",
+      "name": "Charter an Outer Rim Colony World",
+      "category": "Empire",
+      "cost": 350000,
+      "minRankTier": 1,
+      "annualIncome": 48000,
+      "legacyPoints": 450,
+      "statBonus": {
+        "charisma": 14,
+        "morale": 15
+      },
+      "description": "Terraform and govern a self-sustaining frontier world bearing your dynasty's name."
+    },
+    {
+      "id": "end_senate_spire",
+      "name": "Construct a Coruscant Dynasty Spire",
+      "category": "Political",
+      "cost": 420000,
+      "minRankTier": 2,
+      "annualIncome": 55000,
+      "legacyPoints": 500,
+      "statBonus": {
+        "charisma": 18,
+        "intellect": 10
+      },
+      "description": "A mile-high gilded skyscraper anchoring your family's political and financial influence."
+    },
+    {
+      "id": "end_holocron_archive",
+      "name": "Establish Great Force Holocron Archive",
+      "category": "Force",
+      "cost": 180000,
+      "minRankTier": 1,
+      "requiresForceSensitive": true,
+      "annualIncome": 16000,
+      "legacyPoints": 420,
+      "statBonus": {
+        "forceLevel": 18,
+        "intellect": 14
+      },
+      "description": "A hidden sanctuary preserving centuries of Light and Dark holocrons for future generations."
+    },
+    {
+      "id": "end_beskar_foundry",
+      "name": "Open a Grand Beskar Clan Foundry",
+      "category": "Industry",
+      "cost": 220000,
+      "minRankTier": 1,
+      "annualIncome": 32000,
+      "legacyPoints": 320,
+      "statBonus": {
+        "combat": 14,
+        "health": 10
+      },
+      "description": "Forge legendary Mandalorian armor and weaponry for elite warriors across the Rim."
+    },
+    {
+      "id": "end_syndicate_hq",
+      "name": "Found a Galactic Underworld Syndicate",
+      "category": "Underworld",
+      "cost": 280000,
+      "minRankTier": 1,
+      "annualIncome": 62000,
+      "legacyPoints": 400,
+      "statBonus": {
+        "combat": 10,
+        "charisma": 12
+      },
+      "description": "Command a sprawling shadow network of smugglers, slicers, and cantina fixers."
+    },
+    {
+      "id": "end_hyperspace_network",
+      "name": "Deploy Private Hyperspace Beacon Grid",
+      "category": "Trade",
+      "cost": 500000,
+      "minRankTier": 1,
+      "annualIncome": 75000,
+      "legacyPoints": 600,
+      "statBonus": {
+        "intellect": 16,
+        "charisma": 12
+      },
+      "description": "Chart and toll a brand-new hyperlane linking the Core to the Unknown Regions."
+    },
+    {
+      "id": "end_bacta_conglomerate",
+      "name": "Launch Galactic Bacta Relief Foundation",
+      "category": "Humanitarian",
+      "cost": 300000,
+      "minRankTier": 1,
+      "annualIncome": 24000,
+      "legacyPoints": 520,
+      "statBonus": {
+        "health": 16,
+        "morale": 18,
+        "charisma": 14
+      },
+      "description": "Fund free med-bays on 50 war-torn worlds, immortalizing your name as a savior."
+    },
+    {
+      "id": "end_force_citadel",
+      "name": "Raise a Secret Nexus Citadel",
+      "category": "Force",
+      "cost": 480000,
+      "minRankTier": 2,
+      "requiresForceSensitive": true,
+      "annualIncome": 22000,
+      "legacyPoints": 650,
+      "statBonus": {
+        "forceLevel": 22,
+        "combat": 12
+      },
+      "description": "A basalt fortress built atop a planetary Force vergence, echoing through eternity."
+    },
+    {
+      "id": "end_chronicle_museum",
+      "name": "Endow the Galactic Chronicle Museum",
+      "category": "Legacy",
+      "cost": 150000,
+      "minRankTier": 1,
+      "annualIncome": 14000,
+      "legacyPoints": 380,
+      "statBonus": {
+        "intellect": 12,
+        "morale": 14
+      },
+      "description": "Preserve your starships, relics, and holo-memoirs for a thousand generations."
+    }
+  ],
+  "ribbons": [
+    {
+      "id": "rib_tycoon",
+      "name": "Galactic Tycoon",
+      "icon": "coins",
+      "description": "Accumulate 250,000+ peak credits."
+    },
+    {
+      "id": "rib_mogul",
+      "name": "Core Worlds Mogul",
+      "icon": "building",
+      "description": "Own 5 or more assets or endgame holdings."
+    },
+    {
+      "id": "rib_grand_master",
+      "name": "Paragon of the Light",
+      "icon": "sparkles",
+      "description": "Reach Force Level 80+ with Light alignment (+50 or higher)."
+    },
+    {
+      "id": "rib_dark_lord",
+      "name": "Dark Lord of the Sith",
+      "icon": "flame",
+      "description": "Reach Force Level 80+ with Dark alignment (-50 or lower)."
+    },
+    {
+      "id": "rib_kingpin",
+      "name": "Galactic Kingpin",
+      "icon": "skull",
+      "description": "Reach 80+ Crime Notoriety or commit 8+ crimes."
+    },
+    {
+      "id": "rib_prison_legend",
+      "name": "One Way Out",
+      "icon": "lock",
+      "description": "Survive incarceration or break out of a galactic prison."
+    },
+    {
+      "id": "rib_war_hero",
+      "name": "Galactic War Hero",
+      "icon": "shield",
+      "description": "Reach Combat 90+ and Career Rank Tier 4+."
+    },
+    {
+      "id": "rib_supreme_politician",
+      "name": "Voice of the Senate",
+      "icon": "landmark",
+      "description": "Reach Charisma 90+ and Career Rank Tier 4+."
+    },
+    {
+      "id": "rib_scholar",
+      "name": "Grand Archivist",
+      "icon": "book",
+      "description": "Complete 2+ Academy Degrees or reach Intellect 95+."
+    },
+    {
+      "id": "rib_centenarian",
+      "name": "Centenarian",
+      "icon": "clock",
+      "description": "Live to age 100 or beyond."
+    },
+    {
+      "id": "rib_dynasty",
+      "name": "Dynasty Patriarch / Matriarch",
+      "icon": "users",
+      "description": "Have 3+ children or reach Generation 2+."
+    },
+    {
+      "id": "rib_fleet_admiral",
+      "name": "Fleet Collector",
+      "icon": "rocket",
+      "description": "Own 4 or more starships."
+    },
+    {
+      "id": "rib_pet_whisperer",
+      "name": "Beast & Droid Tamer",
+      "icon": "heart",
+      "description": "Adopt 3 or more galactic pets or companion droids."
+    },
+    {
+      "id": "rib_philanthropist",
+      "name": "Galactic Benefactor",
+      "icon": "award",
+      "description": "Fund a humanitarian endgame project or publish memoirs."
+    },
+    {
+      "id": "rib_endgame_builder",
+      "name": "Architect of Eras",
+      "icon": "crown",
+      "description": "Construct 2 or more Endgame Megastructure Projects."
+    },
+    {
+      "id": "rib_force_ascendant",
+      "name": "Force Ascendant",
+      "icon": "zap",
+      "description": "Master 6 or more Force Powers."
+    },
+    {
+      "id": "rib_retired_legend",
+      "name": "Honored Veteran",
+      "icon": "medal",
+      "description": "Retire with an active galactic pension."
+    },
+    {
+      "id": "rib_market_shark",
+      "name": "Exchange Shark",
+      "icon": "trending",
+      "description": "Hold shares across 3+ Galactic Exchange securities."
+    },
+    {
+      "id": "rib_milestone_hunter",
+      "name": "Living Legend",
+      "icon": "star",
+      "description": "Unlock 2 or more Career Milestones."
+    },
+    {
+      "id": "rib_survivor",
+      "name": "Era Survivor",
+      "icon": "compass",
+      "description": "Survive a major Galactic Era Transition."
+    }
+  ]
+}

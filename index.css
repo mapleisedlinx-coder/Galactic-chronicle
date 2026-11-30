@@ -1,0 +1,339 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Rajdhani", "Orbitron", system-ui, sans-serif;
+  --font-holo: "Orbitron", "Rajdhani", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #060A12;
+    color: #E6EDF5;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: #060A12;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 15% -10%, rgba(56, 189, 248, 0.10), transparent 60%),
+      radial-gradient(ellipse 70% 45% at 88% 8%, rgba(224, 164, 62, 0.09), transparent 55%),
+      radial-gradient(circle at 50% 100%, rgba(30, 58, 138, 0.08), transparent 60%);
+    background-attachment: fixed;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
+  button,
+  a,
+  select,
+  input {
+    touch-action: manipulation;
+  }
+}
+
+/* Subtle diegetic HoloNet tactical grid background */
+.holo-grid-bg {
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.028) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Signature Glassmorphic HoloNet Datapad Cards */
+.holo-card {
+  background: linear-gradient(165deg, rgba(16, 24, 38, 0.90) 0%, rgba(10, 16, 26, 0.94) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(56, 189, 248, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 12px 32px -12px rgba(0, 0, 0, 0.65);
+}
+
+.holo-card-amber {
+  background: linear-gradient(165deg, rgba(28, 23, 15, 0.92) 0%, rgba(14, 16, 24, 0.95) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(224, 164, 62, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(244, 209, 140, 0.10),
+    0 12px 32px -12px rgba(224, 164, 62, 0.16);
+}
+
+.holo-card-cyan {
+  background: linear-gradient(165deg, rgba(12, 28, 44, 0.92) 0%, rgba(8, 16, 28, 0.96) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(125, 211, 252, 0.12),
+    0 12px 32px -12px rgba(56, 189, 248, 0.18);
+}
+
+.holo-header {
+  background: linear-gradient(180deg, rgba(8, 13, 22, 0.94) 0%, rgba(8, 13, 22, 0.86) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.75);
+}
+
+.holo-pill {
+  background: rgba(15, 24, 38, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.holo-modal-enter {
+  animation: holo-modal-in 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes holo-modal-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.holo-toast-enter {
+  animation: holo-toast-in 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes holo-toast-in {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Universal tactile animations for every interactive button across the app */
+button:not(:disabled) {
+  cursor: pointer;
+  transition:
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 160ms ease;
+}
+
+@media (hover: hover) {
+  button:not(:disabled):hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+  }
+}
+
+button:not(:disabled):active {
+  transform: scale(0.965) translateY(0);
+  filter: brightness(0.96);
+  transition-duration: 90ms;
+}
+
+button:disabled {
+  transition: opacity 160ms ease;
+}
+
+/* Crisp icon pop when switching active datapad navigation tabs */
+nav button[aria-current='page'] svg {
+  animation: datapad-tab-pop 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes datapad-tab-pop {
+  0% {
+    transform: scale(0.84);
+  }
+  65% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes age-up-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 0 0 rgba(224, 164, 62, 0.28),
+      0 4px 16px rgba(224, 164, 62, 0.22);
+  }
+  50% {
+    transform: scale(1.025);
+    box-shadow:
+      0 0 0 3px rgba(224, 164, 62, 0.18),
+      0 0 24px 3px rgba(224, 164, 62, 0.45);
+  }
+}
+
+@keyframes age-up-sheen {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.48;
+  }
+  45%,
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+.btn-age-breathe {
+  position: relative;
+  overflow: hidden;
+  animation: age-up-breathe 2.6s ease-in-out infinite;
+}
+
+.btn-age-breathe::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 250, 235, 0.48),
+    transparent
+  );
+  pointer-events: none;
+  animation: age-up-sheen 3.8s ease-in-out infinite;
+}
+
+@media (hover: hover) {
+  .btn-age-breathe:not(:disabled):hover {
+    animation-play-state: paused;
+    transform: translateY(-1px) scale(1.02);
+    box-shadow:
+      0 0 0 2px rgba(224, 164, 62, 0.30),
+      0 6px 22px rgba(224, 164, 62, 0.44);
+  }
+}
+
+.btn-age-breathe:not(:disabled):active {
+  animation: none;
+  transform: scale(0.96);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-holo {
+  font-family: var(--font-holo);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.android-top-bar {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pt-safe-page {
+  padding-top: max(1.25rem, calc(env(safe-area-inset-top, 0px) + 0.75rem));
+}
+
+.datapad-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+
+.datapad-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: #1B283A;
+}
+
+.datapad-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #E0A43E;
+  border: 2px solid #060A12;
+  box-shadow: 0 0 10px rgba(224, 164, 62, 0.5);
+  margin-top: -7px;
+  cursor: pointer;
+}
+
+.datapad-range::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: #1B283A;
+}
+
+.datapad-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #E0A43E;
+  border: 2px solid #060A12;
+  box-shadow: 0 0 10px rgba(224, 164, 62, 0.5);
+  cursor: pointer;
+}
+
+/* Custom sleek dark scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(8, 13, 22, 0.6);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(224, 164, 62, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .btn-age-breathe,
+  .btn-age-breathe::after {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,1895 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  createSkirmishWave,
+  isPointInVisionCone,
+  isPointNearSegment,
+  resolveSkirmishShot,
+  resolveThermalDetonator,
+  type SkirmishTarget,
+} from '../../engine/minigameLogic';
+import { playDatapadTone } from '../../engine/sound';
+import { prefersReducedMotion } from './shared';
+
+// ============================================================================
+// 5. QUAD-LASER FREIGHTER GUNNER (3 Waves: Interceptors + 2-HP Bombers + Torpedoes + Heat Vent)
+// ============================================================================
+export const TurretDefenseGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
+  onFinish,
+}) => {
+  const GOAL_KILLS = 12;
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [kills, setKills] = useState(0);
+  const [shields, setShields] = useState(3);
+  const [combo, setCombo] = useState(0);
+  const [heat, setHeat] = useState(0);
+  const [wave, setWave] = useState(1);
+
+  const stateRef = useRef({
+    aimAngle: -Math.PI / 2,
+    kills: 0,
+    shields: 3,
+    combo: 0,
+    heat: 0,
+    overheated: false,
+    wave: 1,
+    flashRed: 0,
+    cooldown: 0,
+    done: false,
+    enemies: [] as Array<{
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      hp: number;
+      maxHp: number;
+      kind: 'interceptor' | 'bomber' | 'torpedo';
+      torpTimer: number;
+    }>,
+    bolts: [] as Array<{ x: number; y: number; vx: number; vy: number; life: number }>,
+    sparks: [] as Array<{ x: number; y: number; vx: number; vy: number; life: number; col: string }>,
+    keys: new Set<string>(),
+  });
+
+  const ventHeat = () => {
+    const st = stateRef.current;
+    if (st.done) return;
+    st.heat = Math.max(0, st.heat - 45);
+    st.overheated = false;
+    setHeat(Math.round(st.heat));
+    playDatapadTone('train');
+  };
+
+  const fireToward = (angle: number) => {
+    const st = stateRef.current;
+    if (st.done || st.cooldown > 0 || st.overheated) return;
+    st.aimAngle = angle;
+    st.cooldown = 0.13;
+    st.heat = Math.min(100, st.heat + 11);
+    if (st.heat >= 100) {
+      st.overheated = true;
+      playDatapadTone('hazard');
+    } else {
+      playDatapadTone('laser');
+    }
+    setHeat(Math.round(st.heat));
+
+    const speed = 460;
+    const perpX = -Math.sin(angle) * 7;
+    const perpY = Math.cos(angle) * 7;
+    const cx = 210;
+    const cy = 118;
+    st.bolts.push(
+      { x: cx + perpX, y: cy + perpY, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1.0 },
+      { x: cx - perpX, y: cy - perpY, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1.0 }
+    );
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase();
+      stateRef.current.keys.add(k);
+      if (e.key === ' ') {
+        e.preventDefault();
+        fireToward(stateRef.current.aimAngle);
+      } else if (k === 'r') {
+        ventHeat();
+      }
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      stateRef.current.keys.delete(e.key.toLowerCase());
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+    };
+  }, []);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reduced = prefersReducedMotion();
+    const stars = Array.from({ length: 48 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: 0.8 + Math.random() * 1.5,
+    }));
+
+    const spawnEnemy = () => {
+      const st = stateRef.current;
+      const edge = Math.floor(Math.random() * 4);
+      const W = canvas.width;
+      const H = canvas.height;
+      let x = W / 2;
+      let y = 0;
+      if (edge === 0) {
+        x = Math.random() * W;
+        y = -16;
+      } else if (edge === 1) {
+        x = W + 16;
+        y = Math.random() * H;
+      } else if (edge === 2) {
+        x = Math.random() * W;
+        y = H + 16;
+      } else {
+        x = -16;
+        y = Math.random() * H;
+      }
+      const dx = W / 2 - x;
+      const dy = H / 2 - y;
+      const len = Math.max(1, Math.hypot(dx, dy));
+      const isBomber = st.kills >= 3 && Math.random() < 0.35;
+      const spd = (isBomber ? 38 : 62) + st.kills * 2.8;
+      st.enemies.push({
+        x,
+        y,
+        vx: (dx / len) * spd,
+        vy: (dy / len) * spd,
+        hp: isBomber ? 2 : 1,
+        maxHp: isBomber ? 2 : 1,
+        kind: isBomber ? 'bomber' : 'interceptor',
+        torpTimer: isBomber ? 2.4 : 99,
+      });
+    };
+
+    spawnEnemy();
+    let spawnTimer = 0.75;
+    let lastTime = performance.now();
+    let lastHeatUi = 0;
+    let rafId = 0;
+
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+      const st = stateRef.current;
+      const W = canvas.width;
+      const H = canvas.height;
+      const cx = W / 2;
+      const cy = H / 2;
+
+      if (st.cooldown > 0) st.cooldown = Math.max(0, st.cooldown - dt);
+      if (st.heat > 0) {
+        st.heat = Math.max(0, st.heat - (st.overheated ? 26 : 18) * dt);
+        if (st.overheated && st.heat <= 35) st.overheated = false;
+        const hRound = Math.round(st.heat);
+        if (hRound !== lastHeatUi) {
+          lastHeatUi = hRound;
+          setHeat(hRound);
+        }
+      }
+
+      let kx = 0;
+      let ky = 0;
+      if (st.keys.has('arrowleft') || st.keys.has('a')) kx -= 1;
+      if (st.keys.has('arrowright') || st.keys.has('d')) kx += 1;
+      if (st.keys.has('arrowup') || st.keys.has('w')) ky -= 1;
+      if (st.keys.has('arrowdown') || st.keys.has('s')) ky += 1;
+      if (kx !== 0 || ky !== 0) st.aimAngle = Math.atan2(ky, kx);
+
+      spawnTimer -= dt;
+      if (spawnTimer <= 0 && st.enemies.length < 6) {
+        spawnEnemy();
+        spawnTimer = Math.max(0.5, 1.25 - st.kills * 0.05);
+      }
+
+      ctx.fillStyle = '#060A11';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(203, 213, 225, 0.55)';
+      for (const s of stars) ctx.fillRect(s.x, s.y, s.r, s.r);
+
+      // Radar rings + crosshair grid
+      ctx.strokeStyle = 'rgba(78, 168, 222, 0.15)';
+      ctx.lineWidth = 1;
+      [42, 78, 114].forEach((r) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      // Move bolts & check collisions
+      for (let bi = st.bolts.length - 1; bi >= 0; bi--) {
+        const b = st.bolts[bi];
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.life -= dt;
+        if (b.life <= 0 || b.x < -20 || b.x > W + 20 || b.y < -20 || b.y > H + 20) {
+          st.bolts.splice(bi, 1);
+          continue;
+        }
+        ctx.strokeStyle = '#4EBA87';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(b.x, b.y);
+        ctx.lineTo(b.x - b.vx * 0.032, b.y - b.vy * 0.032);
+        ctx.stroke();
+
+        let hit = false;
+        for (let ei = st.enemies.length - 1; ei >= 0; ei--) {
+          const en = st.enemies[ei];
+          const hitRadius = en.kind === 'bomber' ? 20 : en.kind === 'torpedo' ? 13 : 16;
+          if (Math.hypot(b.x - en.x, b.y - en.y) <= hitRadius) {
+            hit = true;
+            en.hp -= 1;
+            playDatapadTone('hit');
+            if (en.hp <= 0) {
+              st.enemies.splice(ei, 1);
+              if (en.kind !== 'torpedo') {
+                st.kills += 1;
+                const nextWave = st.kills >= 8 ? 3 : st.kills >= 4 ? 2 : 1;
+                if (nextWave !== st.wave) {
+                  st.wave = nextWave;
+                  setWave(nextWave);
+                }
+                setKills(st.kills);
+              }
+              st.combo += 1;
+              setCombo(st.combo);
+              if (!reduced) {
+                for (let k = 0; k < 10; k++) {
+                  const a = (Math.PI * 2 * k) / 10;
+                  st.sparks.push({
+                    x: en.x,
+                    y: en.y,
+                    vx: Math.cos(a) * 95,
+                    vy: Math.sin(a) * 95,
+                    life: 0.35,
+                    col: en.kind === 'bomber' ? '#FB923C' : en.kind === 'torpedo' ? '#38BDF8' : '#FDE047',
+                  });
+                }
+              }
+              if (st.kills >= GOAL_KILLS && !st.done) {
+                st.done = true;
+                const finalScore = Math.min(100, 68 + st.shields * 9 + Math.min(9, st.combo));
+                playDatapadTone('victory');
+                onFinish(true, finalScore);
+                return;
+              }
+            }
+            break;
+          }
+        }
+        if (hit) st.bolts.splice(bi, 1);
+      }
+
+      // Move enemies & launch bomber torpedoes
+      for (let ei = st.enemies.length - 1; ei >= 0; ei--) {
+        const en = st.enemies[ei];
+        en.x += en.vx * dt;
+        en.y += en.vy * dt;
+
+        if (en.kind === 'bomber') {
+          en.torpTimer -= dt;
+          if (en.torpTimer <= 0 && Math.hypot(en.x - cx, en.y - cy) > 65) {
+            en.torpTimer = 3.2;
+            const dx = cx - en.x;
+            const dy = cy - en.y;
+            const len = Math.max(1, Math.hypot(dx, dy));
+            st.enemies.push({
+              x: en.x,
+              y: en.y,
+              vx: (dx / len) * 95,
+              vy: (dy / len) * 95,
+              hp: 1,
+              maxHp: 1,
+              kind: 'torpedo',
+              torpTimer: 99,
+            });
+          }
+        }
+
+        if (Math.hypot(en.x - cx, en.y - cy) <= 22 && !st.done) {
+          st.enemies.splice(ei, 1);
+          st.shields -= 1;
+          st.combo = 0;
+          st.flashRed = 0.28;
+          setShields(st.shields);
+          setCombo(0);
+          playDatapadTone('alert');
+          if (st.shields <= 0) {
+            st.done = true;
+            onFinish(false, Math.max(15, st.kills * 6));
+            return;
+          }
+          continue;
+        }
+
+        ctx.save();
+        ctx.translate(en.x, en.y);
+        if (en.kind === 'torpedo') {
+          ctx.fillStyle = '#38BDF8';
+          ctx.beginPath();
+          ctx.arc(0, 0, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#E0A43E';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        } else if (en.kind === 'bomber') {
+          ctx.strokeStyle = '#FB923C';
+          ctx.fillStyle = '#261710';
+          ctx.lineWidth = 2;
+          ctx.fillRect(-15, -10, 5, 20);
+          ctx.strokeRect(-15, -10, 5, 20);
+          ctx.fillRect(10, -10, 5, 20);
+          ctx.strokeRect(10, -10, 5, 20);
+          ctx.beginPath();
+          ctx.arc(-3.5, 0, 5, 0, Math.PI * 2);
+          ctx.arc(3.5, 0, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // HP pip above bomber
+          ctx.fillStyle = en.hp === 2 ? '#4EBA87' : '#F07171';
+          ctx.fillRect(-8, -15, en.hp * 8, 2.5);
+        } else {
+          ctx.strokeStyle = '#F07171';
+          ctx.fillStyle = '#1E1418';
+          ctx.lineWidth = 1.8;
+          ctx.fillRect(-12, -9, 4, 18);
+          ctx.strokeRect(-12, -9, 4, 18);
+          ctx.fillRect(8, -9, 4, 18);
+          ctx.strokeRect(8, -9, 4, 18);
+          ctx.beginPath();
+          ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      for (let si = st.sparks.length - 1; si >= 0; si--) {
+        const sp = st.sparks[si];
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.life -= dt;
+        if (sp.life <= 0) {
+          st.sparks.splice(si, 1);
+          continue;
+        }
+        ctx.fillStyle = sp.col;
+        ctx.fillRect(sp.x - 1.5, sp.y - 1.5, 3, 3);
+      }
+
+      // Central Dorsal Quad-Laser Turret
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.fillStyle = '#162130';
+      ctx.strokeStyle = st.overheated ? '#F07171' : '#E0A43E';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.rotate(st.aimAngle);
+      ctx.strokeStyle = st.overheated ? '#F07171' : '#38BDF8';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(6, -6);
+      ctx.lineTo(25, -6);
+      ctx.moveTo(6, 6);
+      ctx.lineTo(25, 6);
+      ctx.stroke();
+      ctx.restore();
+
+      if (st.flashRed > 0) {
+        ctx.fillStyle = `rgba(240, 113, 113, ${st.flashRed})`;
+        ctx.fillRect(0, 0, W, H);
+        st.flashRed = Math.max(0, st.flashRed - dt);
+      }
+
+      rafId = window.requestAnimationFrame(loop);
+    };
+
+    rafId = window.requestAnimationFrame(loop);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [onFinish]);
+
+  const handlePointerFire = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) * e.currentTarget.width) / rect.width;
+    const y = ((e.clientY - rect.top) * e.currentTarget.height) / rect.height;
+    const angle = Math.atan2(y - e.currentTarget.height / 2, x - e.currentTarget.width / 2);
+    fireToward(angle);
+  };
+
+  return (
+    <div className="space-y-3" data-testid="turret-defense-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
+        <span className="text-[#4EBA87]">
+          WAVE {wave}/3 · KILLS: {kills}/{GOAL_KILLS}
+        </span>
+        <span className={heat >= 80 ? 'text-[#F07171] font-bold' : 'text-[#7DD3FC]'}>
+          CANNON HEAT: {heat}% · COMBO x{Math.max(1, combo)}
+        </span>
+        <span className="text-[#E0A43E]">
+          HULL: {shields}/3 ({'●'.repeat(Math.max(0, shields))}{'○'.repeat(Math.max(0, 3 - shields))})
+        </span>
+      </div>
+      <canvas
+        ref={canvasRef}
+        width={420}
+        height={236}
+        onPointerDown={handlePointerFire}
+        className="w-full rounded-xl border border-[#2C3A4F] bg-[#060A11] cursor-crosshair block touch-none"
+      />
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={ventHeat}
+          className="min-h-[42px] px-3.5 rounded-xl border border-[#38BDF8]/60 bg-[#0F2233] text-xs font-bold text-[#7DD3FC] hover:border-[#38BDF8]"
+        >
+          Vent Coolant [R]
+        </button>
+        <span className="text-[11px] text-[#94A3B8] text-center hidden sm:inline">
+          Tap fighters, 2-HP bombers &amp; blue torpedoes!
+        </span>
+        <button
+          type="button"
+          onClick={() => fireToward(stateRef.current.aimAngle)}
+          className="min-h-[42px] px-4 rounded-xl bg-[#4EBA87] text-xs font-bold text-[#07140E] shrink-0"
+        >
+          FIRE QUAD-LASER [Space]
+        </button>
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// 6. STARFIGHTER TARGETING COMPUTER (Reticle Lock Charge 0-100% + Proton Torpedo + Flak!)
+// ============================================================================
+export const StarfighterLockGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
+  onFinish,
+}) => {
+  const TARGET_GOAL = 7;
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [locked, setLocked] = useState(0);
+  const [lockCharge, setLockCharge] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(18);
+  const lockedRef = useRef(0);
+  const timeRef = useRef(18);
+  const lockChargeRef = useRef(0);
+  const doneRef = useRef(false);
+  const targetRef = useRef({ x: 210, y: 110, vx: 110, vy: 82, hp: 2, maxHp: 2, gunship: false });
+  const reticleRef = useRef({ x: 210, y: 110 });
+  const keysRef = useRef(new Set<string>());
+  const laserRef = useRef<{ x: number; y: number; ttl: number; hit: boolean; torpedo: boolean } | null>(
+    null
+  );
+
+  const spawnNextTarget = () => {
+    const t = targetRef.current;
+    t.x = 55 + Math.random() * 310;
+    t.y = 45 + Math.random() * 135;
+    t.gunship = lockedRef.current >= 2 && lockedRef.current % 2 === 1;
+    t.maxHp = t.gunship ? 2 : 1;
+    t.hp = t.maxHp;
+    const spd = (t.gunship ? 95 : 128) + lockedRef.current * 16;
+    t.vx = (Math.random() > 0.5 ? 1 : -1) * spd;
+    t.vy = (Math.random() > 0.5 ? 1 : -1) * (spd * 0.78);
+    lockChargeRef.current = 0;
+    setLockCharge(0);
+  };
+
+  const fireAt = (x: number, y: number, forceTorpedo = false) => {
+    if (doneRef.current) return;
+    const t = targetRef.current;
+    const dist = Math.hypot(x - t.x, y - t.y);
+    const isTorpedo = forceTorpedo || lockChargeRef.current >= 95;
+    const hit = dist <= (isTorpedo ? 52 : 40);
+    laserRef.current = { x, y, ttl: 0.22, hit, torpedo: isTorpedo };
+    playDatapadTone(isTorpedo ? 'hyperspace' : 'laser');
+
+    if (hit) {
+      playDatapadTone('hit');
+      t.hp -= isTorpedo ? 2 : 1;
+      if (t.hp <= 0) {
+        lockedRef.current += 1;
+        setLocked(lockedRef.current);
+        if (lockedRef.current >= TARGET_GOAL) {
+          doneRef.current = true;
+          playDatapadTone('victory');
+          onFinish(true, Math.min(100, 72 + timeRef.current * 2));
+          return;
+        }
+        spawnNextTarget();
+      }
+    }
+  };
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      timeRef.current -= 1;
+      setTimeLeft(timeRef.current);
+      if (timeRef.current <= 0) {
+        window.clearInterval(id);
+        if (!doneRef.current) {
+          doneRef.current = true;
+          onFinish(false, lockedRef.current * 13);
+        }
+      }
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [onFinish]);
+
+  useEffect(() => {
+    const onDown = (e: KeyboardEvent) => {
+      keysRef.current.add(e.key.toLowerCase());
+      if (e.key === ' ') {
+        e.preventDefault();
+        fireAt(reticleRef.current.x, reticleRef.current.y);
+      } else if (e.key.toLowerCase() === 't') {
+        fireAt(targetRef.current.x, targetRef.current.y, true);
+      }
+    };
+    const onUp = (e: KeyboardEvent) => {
+      keysRef.current.delete(e.key.toLowerCase());
+    };
+    window.addEventListener('keydown', onDown);
+    window.addEventListener('keyup', onUp);
+    return () => {
+      window.removeEventListener('keydown', onDown);
+      window.removeEventListener('keyup', onUp);
+    };
+  }, []);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let angle = 0;
+    let lastChargeUi = 0;
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+      const W = canvas.width;
+      const H = canvas.height;
+      angle += 2.4 * dt;
+
+      const rSpd = 230 * dt;
+      if (keysRef.current.has('arrowleft') || keysRef.current.has('a')) reticleRef.current.x -= rSpd;
+      if (keysRef.current.has('arrowright') || keysRef.current.has('d')) reticleRef.current.x += rSpd;
+      if (keysRef.current.has('arrowup') || keysRef.current.has('w')) reticleRef.current.y -= rSpd;
+      if (keysRef.current.has('arrowdown') || keysRef.current.has('s')) reticleRef.current.y += rSpd;
+      reticleRef.current.x = Math.max(22, Math.min(W - 22, reticleRef.current.x));
+      reticleRef.current.y = Math.max(22, Math.min(H - 22, reticleRef.current.y));
+
+      ctx.fillStyle = '#070C10';
+      ctx.fillRect(0, 0, W, H);
+
+      // Trench cockpit perspective vectors
+      ctx.strokeStyle = 'rgba(224, 164, 62, 0.16)';
+      ctx.lineWidth = 1;
+      for (let r = 34; r < 220; r += 42) {
+        ctx.beginPath();
+        ctx.arc(W / 2, H / 2, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(0, H / 2);
+      ctx.lineTo(W, H / 2);
+      ctx.moveTo(W / 2, 0);
+      ctx.lineTo(W / 2, H);
+      ctx.stroke();
+
+      const t = targetRef.current;
+      t.x += t.vx * dt;
+      t.y += t.vy * dt;
+      if (t.x < 36 || t.x > W - 36) {
+        t.vx *= -1;
+        t.x = Math.max(36, Math.min(W - 36, t.x));
+      }
+      if (t.y < 36 || t.y > H - 36) {
+        t.vy *= -1;
+        t.y = Math.max(36, Math.min(H - 36, t.y));
+      }
+
+      // Update lock-on charge if reticle is close to hostile
+      const distToReticle = Math.hypot(reticleRef.current.x - t.x, reticleRef.current.y - t.y);
+      if (distToReticle <= 48) {
+        lockChargeRef.current = Math.min(100, lockChargeRef.current + 68 * dt);
+      } else {
+        lockChargeRef.current = Math.max(0, lockChargeRef.current - 22 * dt);
+      }
+      const nextChargeUi = Math.round(lockChargeRef.current);
+      if (nextChargeUi !== lastChargeUi) {
+        lastChargeUi = nextChargeUi;
+        setLockCharge(nextChargeUi);
+      }
+
+      ctx.save();
+      ctx.translate(t.x, t.y);
+      ctx.strokeStyle = t.gunship ? '#FB923C' : '#F07171';
+      ctx.fillStyle = '#1E1418';
+      ctx.lineWidth = 2;
+      ctx.fillRect(-20, -14, 5, 28);
+      ctx.strokeRect(-20, -14, 5, 28);
+      ctx.fillRect(15, -14, 5, 28);
+      ctx.strokeRect(15, -14, 5, 28);
+      ctx.beginPath();
+      ctx.moveTo(-15, 0);
+      ctx.lineTo(15, 0);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, t.gunship ? 10 : 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // HP bar on 2-HP Armored Gunship
+      if (t.maxHp > 1) {
+        ctx.fillStyle = t.hp === 2 ? '#4EBA87' : '#F07171';
+        ctx.fillRect(-12, -22, t.hp * 12, 3);
+      }
+
+      ctx.rotate(angle);
+      ctx.strokeStyle = lockChargeRef.current >= 95 ? '#4EBA87' : '#E0A43E';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, 26, 0, Math.PI * 0.45);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, 26, Math.PI, Math.PI * 1.45);
+      ctx.stroke();
+      ctx.restore();
+
+      const r = reticleRef.current;
+      ctx.strokeStyle = lockChargeRef.current >= 95 ? '#4EBA87' : 'rgba(56, 189, 248, 0.85)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, 15, 0, Math.PI * 2);
+      ctx.moveTo(r.x - 21, r.y);
+      ctx.lineTo(r.x + 21, r.y);
+      ctx.moveTo(r.x, r.y - 21);
+      ctx.lineTo(r.x, r.y + 21);
+      ctx.stroke();
+
+      if (laserRef.current && laserRef.current.ttl > 0) {
+        const l = laserRef.current;
+        ctx.strokeStyle = l.torpedo ? '#38BDF8' : l.hit ? '#4EBA87' : '#F07171';
+        ctx.lineWidth = l.torpedo ? 4 : 3;
+        ctx.beginPath();
+        ctx.moveTo(24, H);
+        ctx.lineTo(l.x, l.y);
+        ctx.moveTo(W - 24, H);
+        ctx.lineTo(l.x, l.y);
+        ctx.stroke();
+        ctx.fillStyle = l.torpedo ? 'rgba(56,189,248,0.75)' : l.hit ? 'rgba(224, 164, 62, 0.75)' : 'rgba(240,113,113,0.4)';
+        ctx.beginPath();
+        ctx.arc(l.x, l.y, l.torpedo ? 16 : 12, 0, Math.PI * 2);
+        ctx.fill();
+        l.ttl -= dt;
+      }
+
+      rafId = window.requestAnimationFrame(loop);
+    };
+
+    rafId = window.requestAnimationFrame(loop);
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
+  const handleCanvasTap = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) * e.currentTarget.width) / rect.width;
+    const y = ((e.clientY - rect.top) * e.currentTarget.height) / rect.height;
+    reticleRef.current = { x, y };
+    fireAt(x, y);
+  };
+
+  return (
+    <div className="space-y-3" data-testid="starfighter-lock-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
+        <span className="text-[#4EBA87]">
+          HOSTILES SPLASHED: {locked}/{TARGET_GOAL}
+        </span>
+        <span className={lockCharge >= 95 ? 'text-[#4EBA87] font-bold' : 'text-[#38BDF8]'}>
+          TORPEDO LOCK: {lockCharge}% {lockCharge >= 95 ? '· ARMED' : ''}
+        </span>
+        <span className="text-[#E0A43E]">{timeLeft}S REMAINING</span>
+      </div>
+      <canvas
+        ref={canvasRef}
+        width={420}
+        height={224}
+        onPointerDown={handleCanvasTap}
+        className="w-full rounded-xl border border-[#2C3A4F] bg-[#070C10] cursor-crosshair block touch-none"
+      />
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] text-[#94A3B8]">
+          Tap hostile fighter directly OR track with [WASD/Arrows] &amp; fire [Space]!
+        </span>
+        <button
+          type="button"
+          disabled={lockCharge < 95}
+          onClick={() => fireAt(targetRef.current.x, targetRef.current.y, true)}
+          className="min-h-[40px] px-3.5 rounded-xl bg-[#38BDF8] text-xs font-bold text-[#07131D] disabled:opacity-35 shrink-0"
+        >
+          Proton Torpedo [T]
+        </button>
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// 7. OUTER RIM QUICKDRAW STANDOFF (Best-of-3 + Decoy Twitch Fake-Outs + Canvas Arena)
+// ============================================================================
+export const QuickdrawDuelGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
+  onFinish,
+}) => {
+  const [bout, setBout] = useState(1);
+  const [playerWins, setPlayerWins] = useState(0);
+  const [rivalWins, setRivalWins] = useState(0);
+  const [phase, setPhase] = useState<'wait' | 'twitch' | 'draw' | 'between' | 'done'>('wait');
+  const [msg, setMsg] = useState('Bout 1/3: Steady your hand... ignore fake TWITCH decoys!');
+  const drawAtRef = useRef<number>(0);
+  const reactionSumRef = useRef<number>(0);
+  const doneRef = useRef(false);
+
+  useEffect(() => {
+    if (phase !== 'wait') return;
+    const willTwitch = bout >= 2 || Math.random() < 0.65;
+    const twitchDelay = 750 + Math.floor(Math.random() * 650);
+    const drawDelay = (willTwitch ? twitchDelay + 750 : 1000) + Math.floor(Math.random() * 1100);
+    const timers: number[] = [];
+
+    if (willTwitch) {
+      timers.push(
+        window.setTimeout(() => {
+          if (doneRef.current) return;
+          setPhase('twitch');
+          setMsg(`Bout ${bout}/3: RIVAL SHOULDER TWITCH (DECOY — HOLD FIRE!)`);
+          playDatapadTone('tap');
+        }, twitchDelay)
+      );
+    }
+
+    timers.push(
+      window.setTimeout(() => {
+        if (doneRef.current) return;
+        drawAtRef.current = performance.now();
+        setPhase('draw');
+        setMsg(`Bout ${bout}/3: !! DRAW !! FIRE BLASTER NOW!`);
+        playDatapadTone('confirm');
+      }, drawDelay)
+    );
+
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, [phase, bout]);
+
+  const fire = () => {
+    if (doneRef.current || phase === 'between' || phase === 'done') return;
+
+    let roundWon = false;
+    let feedback = '';
+    if (phase === 'wait' || phase === 'twitch') {
+      feedback =
+        phase === 'twitch'
+          ? `Bout ${bout}: Baited by the rival's decoy twitch! Point lost.`
+          : `Bout ${bout}: Jumped the signal before DRAW! Point lost.`;
+      playDatapadTone('hazard');
+    } else {
+      const ms = Math.round(performance.now() - drawAtRef.current);
+      const limitMs = Math.max(460, 720 - (bout - 1) * 65);
+      roundWon = ms <= limitMs;
+      if (roundWon) reactionSumRef.current += ms;
+      feedback = roundWon
+        ? `Bout ${bout}: Deadeye Quickdraw (${ms}ms vs ${limitMs}ms)!`
+        : `Bout ${bout}: ${ms}ms — rival beat your draw (limit ${limitMs}ms).`;
+      playDatapadTone(roundWon ? 'duel' : 'hit');
+    }
+
+    const nextPW = playerWins + (roundWon ? 1 : 0);
+    const nextRW = rivalWins + (roundWon ? 0 : 1);
+    setPlayerWins(nextPW);
+    setRivalWins(nextRW);
+    setMsg(feedback);
+
+    if (nextPW >= 2 || nextRW >= 2) {
+      doneRef.current = true;
+      setPhase('done');
+      const won = nextPW >= 2;
+      const avgMs = Math.round(reactionSumRef.current / Math.max(1, nextPW));
+      const score = won
+        ? Math.min(100, Math.max(76, 106 - Math.floor(avgMs / 16)))
+        : 30 + nextPW * 20;
+      playDatapadTone(won ? 'victory' : 'alert');
+      window.setTimeout(() => onFinish(won, score), 800);
+    } else {
+      setPhase('between');
+      window.setTimeout(() => {
+        setBout((b) => b + 1);
+        setPhase('wait');
+        setMsg(`Bout ${bout + 1}/3: Watch the holster — wait for !! DRAW !!`);
+      }, 850);
+    }
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        fire();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  return (
+    <div className="space-y-3.5" data-testid="quickdraw-duel-game">
+      <div className="flex items-center justify-between font-mono-tabular text-xs text-[#94A3B8]">
+        <span>BOUT {bout}/3 · FIRST TO 2</span>
+        <span className="text-[#E0A43E]">
+          SCORE: YOU {playerWins} — RIVAL {rivalWins}
+        </span>
+      </div>
+      <div className="rounded-xl border border-[#3B262B] bg-[#100C14] p-3.5">
+        <svg viewBox="0 0 380 124" className="w-full h-30">
+          {/* Twin Suns Outer Rim Horizon */}
+          <circle cx="155" cy="34" r="14" fill="#F59E0B" opacity="0.25" />
+          <circle cx="225" cy="44" r="9" fill="#EF4444" opacity="0.25" />
+          <line x1="16" y1="104" x2="364" y2="104" stroke="#3B262B" strokeWidth="2" />
+
+          {/* Signal Banner */}
+          <rect
+            x="115"
+            y="8"
+            width="150"
+            height="24"
+            rx="5"
+            fill="#1F1224"
+            stroke={
+              phase === 'draw' ? '#4EBA87' : phase === 'twitch' ? '#FB923C' : '#E0A43E'
+            }
+            strokeWidth="1.8"
+          />
+          <text
+            x="190"
+            y="24"
+            textAnchor="middle"
+            fill={
+              phase === 'draw' ? '#7BE3B5' : phase === 'twitch' ? '#FDBA74' : '#F4D18C'
+            }
+            fontSize="11"
+            fontFamily="monospace"
+            fontWeight="bold"
+          >
+            {phase === 'draw'
+              ? '!! DRAW !!'
+              : phase === 'twitch'
+                ? '?? DECOY TWITCH ??'
+                : `STANDOFF BOUT ${bout}`}
+          </text>
+
+          {/* Left Gunslinger (Player) */}
+          <circle cx="78" cy="58" r="9" fill="#4EA8DE" />
+          <path d="M64 104 L74 68 L86 68 L92 104 Z" fill="#1B354D" stroke="#4EA8DE" strokeWidth="1.2" />
+          {/* Right Gunslinger (Rival) */}
+          <circle cx="302" cy="58" r="9" fill="#F07171" />
+          <path
+            d="M288 104 L296 68 L308 68 L316 104 Z"
+            fill="#421C22"
+            stroke="#F07171"
+            strokeWidth="1.2"
+            transform={phase === 'twitch' ? 'translate(-4, -2)' : undefined}
+          />
+
+          {phase === 'draw' && (
+            <>
+              <line
+                x1="94"
+                y1="78"
+                x2="286"
+                y2="78"
+                stroke="#4EBA87"
+                strokeWidth="2.5"
+                strokeDasharray="8 4"
+              />
+              <circle cx="286" cy="78" r="7" fill="#FDE047" />
+            </>
+          )}
+        </svg>
+        <p className="text-xs text-center font-semibold text-white pt-1">{msg}</p>
+      </div>
+      <button
+        type="button"
+        onClick={fire}
+        className={`w-full min-h-[52px] rounded-xl text-sm font-bold uppercase tracking-wider transition-all active:scale-95 ${
+          phase === 'draw'
+            ? 'bg-[#4EBA87] text-[#07140E] shadow-[0_0_24px_rgba(78,186,135,0.5)]'
+            : phase === 'twitch'
+              ? 'bg-[#2C1A12] border border-[#FB923C] text-[#FDBA74]'
+              : 'bg-[#261A1E] border border-[#5A2B32] text-[#F4A6A6]'
+        }`}
+      >
+        {phase === 'draw'
+          ? 'FIRE BLASTER NOW! [Space]'
+          : phase === 'twitch'
+            ? 'HOLD FIRE — DECOY TWITCH!'
+            : 'HOLD STEADY... WAIT FOR DRAW'}
+      </button>
+    </div>
+  );
+};
+
+// ============================================================================
+// 8. LIGHTSABER DUEL ARENA (Vitality + Rival Posture + Force Focus + [4] Clash Break!)
+// ============================================================================
+const DUEL_ROUNDS = [
+  {
+    telegraph: 'Rival raises blade for a heavy Overhead Falling Avalanche!',
+    correct: 'soresu',
+    stance: 'high',
+  },
+  {
+    telegraph: 'Rival coils into an impenetrable Center Guard Wall!',
+    correct: 'makashi',
+    stance: 'guard',
+  },
+  {
+    telegraph: 'Rival lunges with an aggressive Ataru Flank Feint!',
+    correct: 'djemso',
+    stance: 'lunge',
+  },
+] as const;
+
+export const LightsaberDuelGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
+  onFinish,
+}) => {
+  const [playerHp, setPlayerHp] = useState(100);
+  const [enemyHp, setEnemyHp] = useState(100);
+  const [forceFocus, setForceFocus] = useState(50);
+  const [roundIdx, setRoundIdx] = useState(0);
+  const [clash, setClash] = useState<'none' | 'win' | 'hit' | 'force'>('none');
+  const [note, setNote] = useState<string>(
+    'Match counter form fast to build Force Focus, or trigger [4] Force Clash Break at 100%!'
+  );
+  const [seq] = useState(() =>
+    Array.from({ length: 5 }, () => DUEL_ROUNDS[Math.floor(Math.random() * DUEL_ROUNDS.length)])
+  );
+  const roundStartRef = useRef(performance.now());
+  const doneRef = useRef(false);
+
+  const resolveBout = (nextEnemy: number, nextPlayer: number) => {
+    if (nextEnemy <= 0 || nextPlayer <= 0 || roundIdx + 1 >= seq.length) {
+      doneRef.current = true;
+      const won = nextEnemy <= 0 || (nextPlayer > 0 && nextEnemy < nextPlayer);
+      const score = won
+        ? Math.min(100, 74 + Math.round(nextPlayer * 0.26))
+        : Math.max(20, 100 - nextEnemy);
+      window.setTimeout(() => {
+        playDatapadTone(won ? 'victory' : 'alert');
+        onFinish(won, score);
+      }, 520);
+    } else {
+      roundStartRef.current = performance.now();
+      setRoundIdx((r) => r + 1);
+    }
+  };
+
+  const pickForm = (form: string) => {
+    if (doneRef.current) return;
+    if (form === 'force_break') {
+      if (forceFocus < 100) return;
+      const nextEnemy = Math.max(0, enemyHp - 52);
+      setEnemyHp(nextEnemy);
+      setForceFocus(0);
+      setClash('force');
+      setNote('FORCE CLASH BREAK! Telekinetic shockwave shatters rival guard (-52 Posture)!');
+      playDatapadTone('force');
+      window.setTimeout(() => setClash('none'), 320);
+      resolveBout(nextEnemy, playerHp);
+      return;
+    }
+
+    const elapsedMs = performance.now() - roundStartRef.current;
+    const fastCounter = elapsedMs <= 2200;
+    const current = seq[roundIdx];
+    const hit = form === current.correct;
+    const dmg = hit ? (fastCounter ? 42 : 34) : 0;
+    const taken = hit ? 0 : 32;
+
+    const nextEnemy = Math.max(0, enemyHp - dmg);
+    const nextPlayer = Math.max(0, playerHp - taken);
+    const nextFocus = Math.min(100, forceFocus + (hit ? (fastCounter ? 50 : 35) : 15));
+    setEnemyHp(nextEnemy);
+    setPlayerHp(nextPlayer);
+    setForceFocus(nextFocus);
+    setClash(hit ? 'win' : 'hit');
+    setNote(
+      hit
+        ? fastCounter
+          ? 'Lightning Form Parry (-42 Rival Posture, +50% Force Focus)!'
+          : 'Clean Form Counter (-34 Rival Posture, +35% Force Focus).'
+        : 'Mismatched stance — rival blade scorches your guard (-32 Vitality)!'
+    );
+    playDatapadTone(hit ? 'duel' : 'hazard');
+    window.setTimeout(() => setClash('none'), 300);
+    resolveBout(nextEnemy, nextPlayer);
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === '1') pickForm('soresu');
+      else if (e.key === '2') pickForm('makashi');
+      else if (e.key === '3') pickForm('djemso');
+      else if (e.key === '4') pickForm('force_break');
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const stance = seq[roundIdx].stance;
+
+  return (
+    <div className="space-y-3" data-testid="lightsaber-duel-game">
+      <div className="grid grid-cols-3 gap-2.5 text-[11px] font-mono-tabular">
+        <div>
+          <div className="flex justify-between text-[#4EA8DE] mb-1">
+            <span>VITALITY</span>
+            <span>{playerHp}%</span>
+          </div>
+          <div className="h-2 rounded-full bg-[#182230] overflow-hidden">
+            <div className="h-full bg-[#4EA8DE] transition-all" style={{ width: `${playerHp}%` }} />
+          </div>
+        </div>
+        <div>
+          <div className="flex justify-between text-[#38BDF8] mb-1">
+            <span>FORCE FOCUS</span>
+            <span>{forceFocus}%</span>
+          </div>
+          <div className="h-2 rounded-full bg-[#122430] overflow-hidden">
+            <div className="h-full bg-[#38BDF8] transition-all" style={{ width: `${forceFocus}%` }} />
+          </div>
+        </div>
+        <div>
+          <div className="flex justify-between text-[#F07171] mb-1">
+            <span>RIVAL POSTURE</span>
+            <span>{enemyHp}%</span>
+          </div>
+          <div className="h-2 rounded-full bg-[#24161A] overflow-hidden">
+            <div className="h-full bg-[#F07171] transition-all" style={{ width: `${enemyHp}%` }} />
+          </div>
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-[#2C3A4F] bg-[#0B111B] p-3 overflow-hidden">
+        <svg viewBox="0 0 360 118" className="w-full h-28">
+          <defs>
+            <filter id="glowBlueBlade" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter id="glowRedBlade" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          {/* Temple Columns Backdrop */}
+          <rect x="34" y="14" width="12" height="88" fill="#131D2B" />
+          <rect x="174" y="14" width="12" height="88" fill="#131D2B" />
+          <rect x="314" y="14" width="12" height="88" fill="#131D2B" />
+          <line x1="16" y1="102" x2="344" y2="102" stroke="#253142" strokeWidth="2" />
+
+          {/* Player Duelist */}
+          <circle cx="95" cy="46" r="10" fill="#4EA8DE" opacity="0.9" />
+          <path d="M82 102 L95 58 L108 102 Z" fill="#1E3A54" stroke="#4EA8DE" strokeWidth="1.5" />
+          <line
+            x1="106"
+            y1="70"
+            x2={clash === 'win' || clash === 'force' ? '198' : '166'}
+            y2={clash === 'win' || clash === 'force' ? '44' : '28'}
+            stroke="#38BDF8"
+            strokeWidth="5"
+            strokeLinecap="round"
+            filter="url(#glowBlueBlade)"
+          />
+          <line
+            x1="106"
+            y1="70"
+            x2={clash === 'win' || clash === 'force' ? '198' : '166'}
+            y2={clash === 'win' || clash === 'force' ? '44' : '28'}
+            stroke="#FFFFFF"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+
+          {/* Rival Duelist */}
+          <circle cx="265" cy="46" r="10" fill="#F07171" opacity="0.9" />
+          <path d="M252 102 L265 58 L278 102 Z" fill="#3B1A20" stroke="#F07171" strokeWidth="1.5" />
+          <line
+            x1="254"
+            y1="70"
+            x2={stance === 'high' ? '208' : stance === 'lunge' ? '168' : '220'}
+            y2={stance === 'high' ? '16' : stance === 'lunge' ? '64' : '36'}
+            stroke="#EF4444"
+            strokeWidth="5"
+            strokeLinecap="round"
+            filter="url(#glowRedBlade)"
+          />
+          <line
+            x1="254"
+            y1="70"
+            x2={stance === 'high' ? '208' : stance === 'lunge' ? '168' : '220'}
+            y2={stance === 'high' ? '16' : stance === 'lunge' ? '64' : '36'}
+            stroke="#FFFFFF"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          {clash !== 'none' && (
+            <g transform="translate(180, 50)">
+              <circle
+                r={clash === 'force' ? 24 : 15}
+                fill={clash === 'force' ? '#38BDF8' : clash === 'win' ? '#FDE047' : '#F87171'}
+                opacity="0.7"
+              />
+              <circle r="7" fill="#FFFFFF" />
+            </g>
+          )}
+        </svg>
+
+        <div className="pt-2 border-t border-[#1E2937]">
+          <div className="text-[10px] font-mono-tabular uppercase text-[#E0A43E]">
+            BOUT {roundIdx + 1}/5 TELEGRAPH
+          </div>
+          <div className="text-sm font-semibold text-white">{seq[roundIdx].telegraph}</div>
+          <div className="text-xs text-[#94A3B8] mt-0.5">{note}</div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={() => pickForm('soresu')}
+          className="min-h-[44px] rounded-xl border border-[#253142] bg-[#16202C] px-3.5 py-2 text-left hover:border-[#4EA8DE]"
+        >
+          <div className="text-xs font-bold text-white">[1] Form III: Soresu High Parry</div>
+          <div className="text-[11px] text-[#94A3B8]">Counters Overhead Falling Avalanche</div>
+        </button>
+        <button
+          type="button"
+          onClick={() => pickForm('makashi')}
+          className="min-h-[44px] rounded-xl border border-[#253142] bg-[#16202C] px-3.5 py-2 text-left hover:border-[#E0A43E]"
+        >
+          <div className="text-xs font-bold text-white">[2] Form II: Makashi Precision Thrust</div>
+          <div className="text-[11px] text-[#94A3B8]">Pierces Center Guard Wall</div>
+        </button>
+        <button
+          type="button"
+          onClick={() => pickForm('djemso')}
+          className="min-h-[44px] rounded-xl border border-[#253142] bg-[#16202C] px-3.5 py-2 text-left hover:border-[#4EBA87]"
+        >
+          <div className="text-xs font-bold text-white">[3] Form V: Djem So Riposte</div>
+          <div className="text-[11px] text-[#94A3B8]">Punishes Ataru Flank Feint</div>
+        </button>
+        <button
+          type="button"
+          disabled={forceFocus < 100}
+          onClick={() => pickForm('force_break')}
+          className="min-h-[44px] rounded-xl border border-[#38BDF8]/60 bg-[#102637] px-3.5 py-2 text-left hover:border-[#38BDF8] disabled:opacity-35"
+        >
+          <div className="text-xs font-bold text-[#7DD3FC]">[4] Force Clash Break (100% Focus)</div>
+          <div className="text-[11px] text-[#94A3B8]">Guaranteed -52 Rival Posture crush</div>
+        </button>
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// 9. NEW: TACTICAL SQUAD BLASTER SKIRMISH (3 Cover Lanes + Duck + Detonator!)
+// ============================================================================
+export const TacticalSkirmishGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
+  onFinish,
+}) => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [wave, setWave] = useState<1 | 2>(1);
+  const [playerLane, setPlayerLane] = useState<0 | 1 | 2>(1);
+  const [ducking, setDucking] = useState(false);
+  const [armor, setArmor] = useState(100);
+  const [heat, setHeat] = useState(0);
+  const [detonators, setDetonators] = useState(1);
+  const [targets, setTargets] = useState<SkirmishTarget[]>(() => createSkirmishWave(1));
+
+  const stateRef = useRef({
+    wave: 1 as 1 | 2,
+    playerLane: 1 as 0 | 1 | 2,
+    ducking: false,
+    duckTimer: 0,
+    armor: 100,
+    heat: 0,
+    detonators: 1,
+    targets: createSkirmishWave(1),
+    bolts: [] as Array<{ x: number; y: number; tx: number; ty: number; ttl: number; friendly: boolean }>,
+    flashRed: 0,
+    done: false,
+  });
+
+  const syncTargets = (nextTargets: SkirmishTarget[]) => {
+    const st = stateRef.current;
+    if (nextTargets.length === 0) {
+      if (st.wave === 1) {
+        st.wave = 2;
+        const w2 = createSkirmishWave(2);
+        st.targets = w2;
+        setWave(2);
+        setTargets(w2);
+        playDatapadTone('promote');
+      } else if (!st.done) {
+        st.done = true;
+        setTargets([]);
+        playDatapadTone('victory');
+        const finalScore = Math.min(100, Math.max(75, Math.round(70 + st.armor * 0.3)));
+        window.setTimeout(() => onFinish(true, finalScore), 380);
+      }
+      return;
+    }
+    st.targets = nextTargets;
+    setTargets([...nextTargets]);
+  };
+
+  const shiftLane = (lane: 0 | 1 | 2) => {
+    const st = stateRef.current;
+    if (st.done) return;
+    st.playerLane = lane;
+    setPlayerLane(lane);
+    playDatapadTone('nav');
+  };
+
+  const triggerDuck = () => {
+    const st = stateRef.current;
+    if (st.done) return;
+    st.ducking = true;
+    st.duckTimer = 0.85;
+    st.heat = Math.max(0, st.heat - 25);
+    setDucking(true);
+    setHeat(Math.round(st.heat));
+    playDatapadTone('tap');
+  };
+
+  const fireLane = (lane: 0 | 1 | 2) => {
+    const st = stateRef.current;
+    if (st.done || st.heat >= 95) {
+      if (st.heat >= 95) playDatapadTone('hazard');
+      return;
+    }
+    st.playerLane = lane;
+    st.ducking = false;
+    setPlayerLane(lane);
+    setDucking(false);
+    st.heat = Math.min(100, st.heat + 18);
+    setHeat(Math.round(st.heat));
+
+    const laneX = 70 + lane * 140;
+    st.bolts.push({ x: laneX, y: 185, tx: laneX, ty: 58, ttl: 0.16, friendly: true });
+    playDatapadTone('laser');
+
+    const res = resolveSkirmishShot(st.targets, lane, 1);
+    if (res.hit) playDatapadTone('hit');
+    syncTargets(res.nextTargets);
+  };
+
+  const throwDetonator = () => {
+    const st = stateRef.current;
+    if (st.done || st.detonators <= 0) return;
+    st.detonators -= 1;
+    setDetonators(st.detonators);
+    playDatapadTone('forge');
+    const res = resolveThermalDetonator(st.targets);
+    syncTargets(res.nextTargets);
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const st = stateRef.current;
+      if (st.done) return;
+      const k = e.key.toLowerCase();
+      if (k === 'a' || e.key === 'ArrowLeft') {
+        shiftLane(Math.max(0, st.playerLane - 1) as 0 | 1 | 2);
+      } else if (k === 'd' || e.key === 'ArrowRight') {
+        shiftLane(Math.min(2, st.playerLane + 1) as 0 | 1 | 2);
+      } else if (k === 's' || e.key === 'ArrowDown') {
+        triggerDuck();
+      } else if (k === 'g') {
+        throwDetonator();
+      } else if (e.key === '1' || e.key === '2' || e.key === '3') {
+        fireLane((Number(e.key) - 1) as 0 | 1 | 2);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        fireLane(st.playerLane);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let lastTime = performance.now();
+    let rafId = 0;
+
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+      const st = stateRef.current;
+      const W = canvas.width;
+      const H = canvas.height;
+
+      if (st.ducking) {
+        st.duckTimer -= dt;
+        if (st.duckTimer <= 0) {
+          st.ducking = false;
+          setDucking(false);
+        }
+      }
+      if (st.heat > 0) {
+        st.heat = Math.max(0, st.heat - 20 * dt);
+        setHeat(Math.round(st.heat));
+      }
+
+      // Advance enemy sniper charge
+      if (!st.done) {
+        for (const t of st.targets) {
+          t.charge += (t.kind === 'captain' ? 0.34 : t.kind === 'heavy' ? 0.28 : 0.24) * dt;
+          if (t.charge >= 1) {
+            t.charge = 0;
+            const enemyX = 70 + t.lane * 140;
+            const playerX = 70 + st.playerLane * 140;
+            st.bolts.push({ x: enemyX, y: 65, tx: playerX, ty: 185, ttl: 0.18, friendly: false });
+            if (t.lane === st.playerLane && !st.ducking) {
+              st.armor = Math.max(0, st.armor - (t.kind === 'captain' ? 24 : 18));
+              st.flashRed = 0.26;
+              setArmor(st.armor);
+              playDatapadTone('hit');
+              if (st.armor <= 0 && !st.done) {
+                st.done = true;
+                playDatapadTone('alert');
+                onFinish(false, st.wave === 2 ? 52 : 28);
+                return;
+              }
+            } else {
+              playDatapadTone('laser');
+            }
+          }
+        }
+      }
+
+      // Draw corridor arena
+      ctx.fillStyle = '#080D14';
+      ctx.fillRect(0, 0, W, H);
+
+      // Perspective corridor floor lines
+      ctx.strokeStyle = 'rgba(78, 168, 222, 0.16)';
+      ctx.lineWidth = 1;
+      [0, 1, 2].forEach((lane) => {
+        const lx = 70 + lane * 140;
+        ctx.strokeRect(lx - 52, 18, 104, 192);
+      });
+
+      // Draw enemy barricades & targets
+      for (const t of st.targets) {
+        const cx = 70 + t.lane * 140;
+        const cy = 58;
+
+        // Sniper telegraph laser line when charge > 0.65
+        if (t.charge >= 0.65) {
+          ctx.strokeStyle = `rgba(240, 113, 113, ${0.4 + (t.charge - 0.65) * 1.5})`;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(cx, cy + 10);
+          ctx.lineTo(70 + st.playerLane * 140, 182);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Enemy figure
+        ctx.fillStyle =
+          t.kind === 'captain' ? '#7F1D1D' : t.kind === 'heavy' ? '#78350F' : '#1E293B';
+        ctx.strokeStyle =
+          t.kind === 'captain' ? '#F07171' : t.kind === 'heavy' ? '#FB923C' : '#94A3B8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy - 12, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillRect(cx - 14, cy - 2, 28, 24);
+        ctx.strokeRect(cx - 14, cy - 2, 28, 24);
+
+        // HP bar + charge bar
+        ctx.fillStyle = '#1E293B';
+        ctx.fillRect(cx - 24, cy - 30, 48, 5);
+        ctx.fillStyle = '#4EBA87';
+        ctx.fillRect(cx - 24, cy - 30, (t.hp / t.maxHp) * 48, 5);
+
+        ctx.fillStyle = '#F07171';
+        ctx.fillRect(cx - 24, cy - 24, t.charge * 48, 2.5);
+      }
+
+      // Draw player cover barricades across 3 lanes
+      [0, 1, 2].forEach((lane) => {
+        const cx = 70 + lane * 140;
+        const active = st.playerLane === lane;
+        ctx.fillStyle = active ? '#132A3E' : '#111923';
+        ctx.strokeStyle = active ? '#38BDF8' : '#2C3A4F';
+        ctx.lineWidth = active ? 2.2 : 1.4;
+        ctx.fillRect(cx - 38, 152, 76, 16);
+        ctx.strokeRect(cx - 38, 152, 76, 16);
+
+        if (active) {
+          const py = st.ducking ? 186 : 175;
+          ctx.fillStyle = st.ducking ? '#4EBA87' : '#E0A43E';
+          ctx.beginPath();
+          ctx.arc(cx, py, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = 'bold 9px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillText(st.ducking ? 'COVER' : 'AIM', cx, py + 22);
+        }
+      });
+
+      // Bolts
+      for (let bi = st.bolts.length - 1; bi >= 0; bi--) {
+        const b = st.bolts[bi];
+        b.ttl -= dt;
+        if (b.ttl <= 0) {
+          st.bolts.splice(bi, 1);
+          continue;
+        }
+        ctx.strokeStyle = b.friendly ? '#4EBA87' : '#F07171';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(b.x, b.y);
+        ctx.lineTo(b.tx, b.ty);
+        ctx.stroke();
+      }
+
+      if (st.flashRed > 0) {
+        ctx.fillStyle = `rgba(240, 113, 113, ${st.flashRed})`;
+        ctx.fillRect(0, 0, W, H);
+        st.flashRed = Math.max(0, st.flashRed - dt);
+      }
+
+      rafId = window.requestAnimationFrame(loop);
+    };
+
+    rafId = window.requestAnimationFrame(loop);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [onFinish]);
+
+  const handleCanvasPointer = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) * e.currentTarget.width) / rect.width;
+    const lane = (x < 140 ? 0 : x < 280 ? 1 : 2) as 0 | 1 | 2;
+    fireLane(lane);
+  };
+
+  return (
+    <div className="space-y-3" data-testid="tactical-skirmish-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
+        <span className="text-[#4EBA87]">
+          WAVE {wave}/2 · HOSTILES: {targets.length}
+        </span>
+        <span className={heat >= 80 ? 'text-[#F07171] font-bold' : 'text-[#38BDF8]'}>
+          BLASTER HEAT: {heat}% · {ducking ? 'IN COVER' : `LANE ${playerLane + 1}`}
+        </span>
+        <span className="text-[#E0A43E]">ARMOR: {armor}%</span>
+      </div>
+
+      <canvas
+        ref={canvasRef}
+        width={420}
+        height={222}
+        onPointerDown={handleCanvasPointer}
+        className="w-full rounded-xl border border-[#2C3A4F] bg-[#080D14] cursor-crosshair block touch-none"
+      />
+
+      <div className="grid grid-cols-3 gap-2">
+        {[0, 1, 2].map((laneIdx) => (
+          <button
+            key={laneIdx}
+            type="button"
+            onClick={() => fireLane(laneIdx as 0 | 1 | 2)}
+            className={`min-h-[42px] rounded-xl border text-xs font-bold transition-all ${
+              playerLane === laneIdx
+                ? 'border-[#E0A43E] bg-[#261D10] text-[#F4D18C]'
+                : 'border-[#253142] bg-[#141D28] text-[#CBD5E1] hover:border-[#38BDF8]'
+            }`}
+          >
+            [{laneIdx + 1}] Fire Lane {laneIdx + 1}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={triggerDuck}
+          className="min-h-[42px] rounded-xl border border-[#38BDF8]/60 bg-[#102334] text-xs font-bold text-[#7DD3FC] hover:border-[#38BDF8]"
+        >
+          [S] Duck Behind Cover &amp; Cool
+        </button>
+        <button
+          type="button"
+          disabled={detonators <= 0}
+          onClick={throwDetonator}
+          className="min-h-[42px] rounded-xl bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:opacity-35"
+        >
+          [G] Thermal Detonator ({detonators})
+        </button>
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// 10. NEW: NAR SHADDAA LASER VAULT HEIST (Stealth Cones + Sweeping Lasers + EMP Cloak!)
+// ============================================================================
+export const LaserVaultHeistGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
+  onFinish,
+}) => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [coresGrabbed, setCoresGrabbed] = useState(0);
+  const [alarmPct, setAlarmPct] = useState(0);
+  const [cloakReady, setCloakReady] = useState(true);
+  const [cloaked, setCloaked] = useState(false);
+
+  const stateRef = useRef({
+    px: 42,
+    py: 190,
+    targetX: 42,
+    targetY: 190,
+    alarm: 0,
+    cloakCharges: 2,
+    cloakTimer: 0,
+    cores: [
+      { id: 0, x: 145, y: 52, taken: false },
+      { id: 1, x: 285, y: 174, taken: false },
+      { id: 2, x: 350, y: 55, taken: false },
+    ],
+    keys: new Set<string>(),
+    done: false,
+  });
+
+  const activateCloak = () => {
+    const st = stateRef.current;
+    if (st.done || st.cloakCharges <= 0 || st.cloakTimer > 0) return;
+    st.cloakCharges -= 1;
+    st.cloakTimer = 2.8;
+    setCloaked(true);
+    setCloakReady(st.cloakCharges > 0);
+    playDatapadTone('hyperspace');
+  };
+
+  const nudgeStep = (dx: number, dy: number) => {
+    const st = stateRef.current;
+    if (st.done) return;
+    st.targetX = Math.max(22, Math.min(398, st.px + dx));
+    st.targetY = Math.max(22, Math.min(202, st.py + dy));
+  };
+
+  useEffect(() => {
+    const onDown = (e: KeyboardEvent) => {
+      stateRef.current.keys.add(e.key.toLowerCase());
+      if (e.key === ' ') {
+        e.preventDefault();
+        activateCloak();
+      }
+    };
+    const onUp = (e: KeyboardEvent) => {
+      stateRef.current.keys.delete(e.key.toLowerCase());
+    };
+    window.addEventListener('keydown', onDown);
+    window.addEventListener('keyup', onUp);
+    return () => {
+      window.removeEventListener('keydown', onDown);
+      window.removeEventListener('keyup', onUp);
+    };
+  }, []);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let elapsed = 0;
+    let lastAlarmUi = 0;
+    let lastTime = performance.now();
+    let rafId = 0;
+
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+      elapsed += dt;
+      const st = stateRef.current;
+      const W = canvas.width;
+      const H = canvas.height;
+
+      if (st.cloakTimer > 0) {
+        st.cloakTimer = Math.max(0, st.cloakTimer - dt);
+        if (st.cloakTimer === 0) setCloaked(false);
+      }
+
+      // Keyboard movement or smooth pointer target seek
+      let kx = 0;
+      let ky = 0;
+      if (st.keys.has('arrowleft') || st.keys.has('a')) kx -= 1;
+      if (st.keys.has('arrowright') || st.keys.has('d')) kx += 1;
+      if (st.keys.has('arrowup') || st.keys.has('w')) ky -= 1;
+      if (st.keys.has('arrowdown') || st.keys.has('s')) ky += 1;
+
+      const moveSpd = 148;
+      if (kx !== 0 || ky !== 0) {
+        const len = Math.hypot(kx, ky);
+        st.px = Math.max(20, Math.min(W - 20, st.px + (kx / len) * moveSpd * dt));
+        st.py = Math.max(20, Math.min(H - 20, st.py + (ky / len) * moveSpd * dt));
+        st.targetX = st.px;
+        st.targetY = st.py;
+      } else {
+        const dx = st.targetX - st.px;
+        const dy = st.targetY - st.py;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 2) {
+          const step = Math.min(dist, moveSpd * dt);
+          st.px += (dx / dist) * step;
+          st.py += (dy / dist) * step;
+        }
+      }
+
+      // Vault Blueprint Floor
+      ctx.fillStyle = '#070E17';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.1)';
+      ctx.lineWidth = 1;
+      for (let gx = 30; gx < W; gx += 30) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, H);
+        ctx.stroke();
+      }
+      for (let gy = 30; gy < H; gy += 30) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(W, gy);
+        ctx.stroke();
+      }
+
+      // 2 Rotating Security Holo-Cameras
+      const cams = [
+        { x: 145, y: 112, angle: elapsed * 1.15, range: 86, fov: 0.48 },
+        { x: 285, y: 112, angle: -elapsed * 1.25 + Math.PI, range: 86, fov: 0.48 },
+      ];
+
+      let detected = false;
+      for (const cam of cams) {
+        const inCone =
+          st.cloakTimer <= 0 &&
+          isPointInVisionCone(st.px, st.py, cam.x, cam.y, cam.angle, cam.fov, cam.range);
+        if (inCone) detected = true;
+
+        ctx.fillStyle = inCone ? 'rgba(240, 113, 113, 0.32)' : 'rgba(224, 164, 62, 0.16)';
+        ctx.beginPath();
+        ctx.moveTo(cam.x, cam.y);
+        ctx.arc(cam.x, cam.y, cam.range, cam.angle - cam.fov, cam.angle + cam.fov);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#1E293B';
+        ctx.strokeStyle = '#E0A43E';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(cam.x, cam.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Sweeping Crimson Laser Tripwire
+      const laserX = 215 + Math.sin(elapsed * 1.7) * 85;
+      const hitLaser =
+        st.cloakTimer <= 0 && isPointNearSegment(st.px, st.py, laserX, 16, laserX, H - 16, 10);
+      if (hitLaser) detected = true;
+
+      ctx.strokeStyle = hitLaser ? '#FFFFFF' : '#F07171';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(laserX, 14);
+      ctx.lineTo(laserX, H - 14);
+      ctx.stroke();
+
+      if (detected && !st.done) {
+        st.alarm = Math.min(100, st.alarm + 58 * dt);
+        if (Math.random() < 0.15) playDatapadTone('hazard');
+      } else {
+        st.alarm = Math.max(0, st.alarm - 12 * dt);
+      }
+
+      const alarmRound = Math.round(st.alarm);
+      if (alarmRound !== lastAlarmUi) {
+        lastAlarmUi = alarmRound;
+        setAlarmPct(alarmRound);
+      }
+
+      if (st.alarm >= 100 && !st.done) {
+        st.done = true;
+        playDatapadTone('alert');
+        const grabbed = st.cores.filter((c) => c.taken).length;
+        onFinish(false, 20 + grabbed * 18);
+        return;
+      }
+
+      // Draw & collect 3 Vault Data Cores
+      let grabbedCount = 0;
+      for (const c of st.cores) {
+        if (!c.taken && Math.hypot(st.px - c.x, st.py - c.y) <= 18) {
+          c.taken = true;
+          playDatapadTone('credits');
+        }
+        if (c.taken) {
+          grabbedCount += 1;
+          continue;
+        }
+        ctx.fillStyle = '#E0A43E';
+        ctx.strokeStyle = '#FEF08A';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#0B0F14';
+        ctx.font = 'bold 9px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('CR', c.x, c.y + 3);
+      }
+      setCoresGrabbed(grabbedCount);
+
+      // Extraction Airlock (Top-Right green beacon once all 3 cores grabbed)
+      const exX = 384;
+      const exY = 186;
+      const exitOpen = grabbedCount >= 3;
+      ctx.strokeStyle = exitOpen ? '#4EBA87' : '#475569';
+      ctx.fillStyle = exitOpen ? 'rgba(78, 186, 135, 0.24)' : 'rgba(30, 41, 59, 0.4)';
+      ctx.lineWidth = 2;
+      ctx.fillRect(exX - 20, exY - 18, 40, 36);
+      ctx.strokeRect(exX - 20, exY - 18, 40, 36);
+      ctx.fillStyle = exitOpen ? '#7BE3B5' : '#94A3B8';
+      ctx.font = 'bold 9px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(exitOpen ? 'EXIT' : 'LOCK', exX, exY + 3);
+
+      if (exitOpen && Math.hypot(st.px - exX, st.py - exY) <= 22 && !st.done) {
+        st.done = true;
+        playDatapadTone('victory');
+        const score = Math.min(100, Math.max(78, Math.round(98 - st.alarm * 0.25)));
+        onFinish(true, score);
+        return;
+      }
+
+      // Draw Player Operative
+      ctx.save();
+      ctx.translate(st.px, st.py);
+      ctx.fillStyle = st.cloakTimer > 0 ? 'rgba(56, 189, 248, 0.38)' : '#38BDF8';
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      rafId = window.requestAnimationFrame(loop);
+    };
+
+    rafId = window.requestAnimationFrame(loop);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [onFinish]);
+
+  const handleCanvasPointer = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    stateRef.current.targetX = ((e.clientX - rect.left) * e.currentTarget.width) / rect.width;
+    stateRef.current.targetY = ((e.clientY - rect.top) * e.currentTarget.height) / rect.height;
+    playDatapadTone('nav');
+  };
+
+  return (
+    <div className="space-y-3" data-testid="laser-vault-heist-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
+        <span className="text-[#4EBA87]">
+          VAULT CORES: {coresGrabbed}/3 {coresGrabbed >= 3 ? '· EXTRACT AT EXIT!' : ''}
+        </span>
+        <span className={cloaked ? 'text-[#38BDF8] font-bold' : 'text-[#94A3B8]'}>
+          EMP CLOAK: {cloaked ? 'ACTIVE' : cloakReady ? 'READY' : 'DEPLETED'}
+        </span>
+        <span className={alarmPct >= 60 ? 'text-[#F07171] font-bold' : 'text-[#E0A43E]'}>
+          ALARM LEVEL: {alarmPct}%
+        </span>
+      </div>
+
+      <canvas
+        ref={canvasRef}
+        width={420}
+        height={224}
+        onPointerDown={handleCanvasPointer}
+        className="w-full rounded-xl border border-[#2C3A4F] bg-[#070E17] cursor-pointer block touch-none"
+      />
+
+      <div className="grid grid-cols-5 gap-1.5">
+        <button
+          type="button"
+          onClick={() => nudgeStep(-42, 0)}
+          className="min-h-[42px] rounded-xl border border-[#253142] bg-[#141D28] text-xs font-bold text-white hover:border-[#38BDF8]"
+        >
+          ← Left
+        </button>
+        <button
+          type="button"
+          onClick={() => nudgeStep(0, -42)}
+          className="min-h-[42px] rounded-xl border border-[#253142] bg-[#141D28] text-xs font-bold text-white hover:border-[#38BDF8]"
+        >
+          ↑ Up
+        </button>
+        <button
+          type="button"
+          onClick={() => nudgeStep(0, 42)}
+          className="min-h-[42px] rounded-xl border border-[#253142] bg-[#141D28] text-xs font-bold text-white hover:border-[#38BDF8]"
+        >
+          ↓ Down
+        </button>
+        <button
+          type="button"
+          onClick={() => nudgeStep(42, 0)}
+          className="min-h-[42px] rounded-xl border border-[#253142] bg-[#141D28] text-xs font-bold text-white hover:border-[#38BDF8]"
+        >
+          Right →
+        </button>
+        <button
+          type="button"
+          disabled={!cloakReady || cloaked}
+          onClick={activateCloak}
+          className="min-h-[42px] rounded-xl bg-[#38BDF8] text-xs font-bold text-[#07121C] disabled:opacity-35"
+        >
+          Cloak [Space]
+        </button>
+      </div>
+    </div>
+  );
+};

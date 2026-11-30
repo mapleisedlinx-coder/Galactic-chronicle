@@ -1,0 +1,977 @@
+[
+  {
+    "id": "doj_ev_01_tho_yor_hum",
+    "title": "Resonance of the Tho Yor Monolith",
+    "category": "force",
+    "min_age": 6,
+    "force_sensitive_only": true,
+    "weight": 18,
+    "prompt": "The ancient pyramidal monolith floating above Tython's valley emits a harmonic pulse that vibrates in your bones, drawing Force-sensitives toward the stone steps.",
+    "choices": [
+      {
+        "id": "doj_ty_meditate",
+        "label": "Meditate Beneath the Monolith",
+        "risk_hint": "Intellect 28+ check · Deep Ashla attunement",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 28
+        },
+        "success_outcome": {
+          "text": "A clear vision of Tython's twin moons aligns your mind, sharpening your Force awareness.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 10,
+            "forceLevel": 7
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 14
+          },
+          "force_alignment_delta": 8,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The harmonic intensity overwhelms your focus, leaving a ringing headache.",
+          "stat_changes": {
+            "health": -5,
+            "morale": -3,
+            "forceLevel": 2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 4
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "doj_ty_channel",
+        "label": "Draw Raw Bogan Power from the Stone",
+        "risk_hint": "Combat 32+ check · Dark surge & risk",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 32
+        },
+        "success_outcome": {
+          "text": "Fierce storm-energy surges through your veins, magnifying your raw telekinetic might.",
+          "stat_changes": {
+            "combat": 6,
+            "forceLevel": 8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": -6
+          },
+          "force_alignment_delta": -14,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A violent Force storm knocks you down the temple steps.",
+          "stat_changes": {
+            "health": -14,
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "doj_ev_02_rakatan_scout",
+    "title": "Rakatan Force Hound Incursion",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "An alien dread-skiff bearing Infinite Empire markings drops through Tython's storm clouds—a Rakatan Force Hound hunting Force-rich worlds!",
+    "choices": [
+      {
+        "id": "doj_rk_ambush",
+        "label": "Rally Local Rangers to Drive Off the Hound",
+        "risk_hint": "Combat 48+ check · Heroic defense",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Your coordinated volley shatters the Force Hound's skiff before it can transmit coordinates back to Lehon!",
+          "stat_changes": {
+            "combat": 7,
+            "morale": 12
+          },
+          "credits_delta": 1400,
+          "reputation_delta": {
+            "jedi_order": 18,
+            "galactic_republic": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Dark-side shockwaves hurl you into the crags before the raiders withdraw.",
+          "stat_changes": {
+            "health": -24,
+            "morale": -8
+          },
+          "credits_delta": -250,
+          "reputation_delta": {
+            "jedi_order": 6
+          },
+          "death_chance": 10
+        }
+      },
+      {
+        "id": "doj_rk_jam",
+        "label": "Overload the Valley Relay to Scramble Their Nav-Beacon",
+        "risk_hint": "Intellect 46+ check · Tactical sabotage",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Blinded by static, the Rakatan scout flees into blind hyperspace!",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 10
+          },
+          "credits_delta": 950,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "independent_civilian": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The relay overloads in sparks, scorching your arms.",
+          "stat_changes": {
+            "health": -12,
+            "morale": -4
+          },
+          "credits_delta": -200,
+          "reputation_delta": {},
+          "death_chance": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "doj_ev_03_deep_core_beacon",
+    "title": "Uncharted Deep Core Hyperlane",
+    "category": "personal",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Corellian navigators offer a hefty stake to anyone brave enough to test-jump a new hyperspace beacon route past shifting gravity wells.",
+    "choices": [
+      {
+        "id": "doj_hy_plot",
+        "label": "Calculate the Jump Vector Manually",
+        "risk_hint": "Intellect 44+ check · Big pioneer payout",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Your nav-vector opens a brand-new trade corridor, earning lifelong royalties!",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 9
+          },
+          "credits_delta": 1650,
+          "reputation_delta": {
+            "galactic_republic": 12,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Gravity shear shreds your sublight coils, stranding you until a tug arrives.",
+          "stat_changes": {
+            "health": -10,
+            "morale": -6
+          },
+          "credits_delta": -600,
+          "reputation_delta": {},
+          "death_chance": 4
+        }
+      },
+      {
+        "id": "doj_hy_pass",
+        "label": "Sell Your Star-Chart Notes Safely Dockside",
+        "risk_hint": "Safe modest income",
+        "success_outcome": {
+          "text": "Guild cartographers happily pay for your preliminary scans.",
+          "stat_changes": {
+            "intellect": 2,
+            "morale": 3
+          },
+          "credits_delta": 420,
+          "reputation_delta": {
+            "independent_civilian": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Modest payment for routine charts.",
+          "stat_changes": {
+            "morale": 2
+          },
+          "credits_delta": 250,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "doj_ev_04_youth_ashla_trail",
+    "title": "Twin Moons Lantern Festival",
+    "category": "personal",
+    "min_age": 5,
+    "max_age": 15,
+    "force_sensitive_only": false,
+    "weight": 18,
+    "prompt": "As the bright moon Ashla and dark moon Bogan align above your settlement, elders host a lantern puzzle and climbing race for young citizens.",
+    "choices": [
+      {
+        "id": "doj_y_puzzle",
+        "label": "Solve the Star-Stone Riddle",
+        "risk_hint": "Intellect 18+ check · Scholarly acclaim",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 18
+        },
+        "success_outcome": {
+          "text": "Your clever answer delights the elders, earning a carved sky-compass and applause!",
+          "stat_changes": {
+            "intellect": 5,
+            "charisma": 3,
+            "morale": 10
+          },
+          "credits_delta": 160,
+          "reputation_delta": {
+            "independent_civilian": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You miss the last constellation clue, but learn ancient star-lore from the elders.",
+          "stat_changes": {
+            "intellect": 3,
+            "morale": 4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "doj_y_climb",
+        "label": "Race Up the Ridge Trail",
+        "risk_hint": "Combat 16+ check · Athletic grit",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 16
+        },
+        "success_outcome": {
+          "text": "You reach the summit torch first under cheering lanterns!",
+          "stat_changes": {
+            "combat": 5,
+            "health": 4,
+            "morale": 10
+          },
+          "credits_delta": 120,
+          "reputation_delta": {
+            "mandalorians": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A scraped knee slows you down, though you finish smiling.",
+          "stat_changes": {
+            "health": -3,
+            "combat": 2,
+            "morale": 2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "doj_ev_05_unification_summit",
+    "title": "Coruscant Unification Convention",
+    "category": "faction",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Delegates from Coruscant, Corellia, and Alderaan clash over trade tariffs while drafting the First Galactic Constitution.",
+    "choices": [
+      {
+        "id": "doj_uni_broker",
+        "label": "Broker a Compromise Charter",
+        "risk_hint": "Charisma 46+ check · Diplomatic prestige",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Your eloquent speech wins standing applause and cements your reputation in Core politics!",
+          "stat_changes": {
+            "charisma": 6,
+            "intellect": 4,
+            "morale": 10
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "galactic_republic": 20,
+            "independent_civilian": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Factional shouting drowns out your proposal, leaving diplomats chilly.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": -5
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "doj_uni_lobby",
+        "label": "Tip Off Outer Rim Merchants to Tariff Gaps",
+        "risk_hint": "Safe profit · Underworld favor",
+        "success_outcome": {
+          "text": "Grateful Hutt and independent factors reward your insider briefing handsomely.",
+          "stat_changes": {
+            "charisma": 3,
+            "morale": 4
+          },
+          "credits_delta": 900,
+          "reputation_delta": {
+            "hutt_cartel": 14,
+            "galactic_republic": -6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Modest syndicate gratitude.",
+          "stat_changes": {
+            "morale": 2
+          },
+          "credits_delta": 400,
+          "reputation_delta": {
+            "hutt_cartel": 6
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "doj_ev_06_forcesaber_forge",
+    "title": "Discovery of an Ancient Kyber Vein",
+    "category": "personal",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "A landslide exposes a luminous cavern humming with uncut kyber shards deep inside the mountain range.",
+    "choices": [
+      {
+        "id": "doj_kyb_jedi",
+        "label": "Deliver the Vein Coordinates to the Temple",
+        "risk_hint": "Honor & Light-side standing",
+        "success_outcome": {
+          "text": "Temple artisans honor your integrity and grant you a sacred meditation stipend.",
+          "stat_changes": {
+            "morale": 9,
+            "intellect": 3
+          },
+          "credits_delta": 500,
+          "reputation_delta": {
+            "jedi_order": 18
+          },
+          "force_alignment_delta": 10,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The Temple thanks you warmly.",
+          "stat_changes": {
+            "morale": 6
+          },
+          "credits_delta": 300,
+          "reputation_delta": {
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "doj_kyb_sell",
+        "label": "Harvest & Auction Shards to Rim Collectors",
+        "requirements": {
+          "minAge": 16
+        },
+        "risk_hint": "Charisma 42+ check · Lucrative gray-market sale",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "Offworld collectors bid furiously for the luminous stones!",
+          "stat_changes": {
+            "charisma": 4,
+            "morale": 6
+          },
+          "credits_delta": 1800,
+          "reputation_delta": {
+            "hutt_cartel": 12,
+            "jedi_order": -12
+          },
+          "force_alignment_delta": -6,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Rival scavengers confiscate half your haul at blasterpoint.",
+          "stat_changes": {
+            "health": -10,
+            "morale": -6
+          },
+          "credits_delta": 200,
+          "reputation_delta": {
+            "hutt_cartel": -4
+          },
+          "death_chance": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "doj_ev_07_tython_force_storm",
+    "title": "Tython Balance Storm",
+    "category": "galactic",
+    "min_age": 8,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Lightning cracks across a bruised violet sky as a planetary Force Storm sweeps down the valley toward shelter domes!",
+    "choices": [
+      {
+        "id": "doj_st_shelter",
+        "label": "Guide Neighbors into Reinforced Stone Vaults",
+        "risk_hint": "Charisma 30+ check · Save lives",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 30
+        },
+        "success_outcome": {
+          "text": "Every family reaches the stone vault safely as the storm howls overhead.",
+          "stat_changes": {
+            "charisma": 4,
+            "morale": 10
+          },
+          "credits_delta": 250,
+          "reputation_delta": {
+            "independent_civilian": 14,
+            "jedi_order": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Everyone survives, though windborne debris bruises your shoulder.",
+          "stat_changes": {
+            "health": -8,
+            "morale": 3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "independent_civilian": 6
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "doj_st_wait",
+        "label": "Seal Your Own Quarters Until Dawn",
+        "risk_hint": "Safe survival",
+        "success_outcome": {
+          "text": "You ride out the thunder unharmed beneath sturdy stone arches.",
+          "stat_changes": {
+            "morale": -2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The storm passes by morning.",
+          "stat_changes": {
+            "morale": -2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "title": "Mysterious Holo-Box at the Flea Bazaar",
+    "category": "personal",
+    "min_age": 12,
+    "force_sensitive_only": false,
+    "weight": 11,
+    "prompt": "A Jawa scavenger offers you a dusty, humming Corellian lockbox for 350 credits, swearing it fell off a royal courier.",
+    "choices": [
+      {
+        "id": "buy_box",
+        "label": "Inspect & Buy the Lockbox (350 cr)",
+        "risk_hint": "Intellect 45+ check · Chance for big windfall",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 45
+        },
+        "success_outcome": {
+          "text": "Inside sits an untouched aurodium chronometer and antique star-charts! A collector pays handsomely.",
+          "stat_changes": {
+            "morale": 10,
+            "intellect": 3
+          },
+          "credits_delta": 3800,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "It's a clever fake stuffed with scrap hydrospanners—at least you learned a lesson.",
+          "stat_changes": {
+            "morale": -5,
+            "intellect": 2
+          },
+          "credits_delta": -350,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "walk_away",
+        "label": "Pass and Keep Your Credits",
+        "risk_hint": "Safe option",
+        "success_outcome": {
+          "text": "You politely decline and enjoy a peaceful afternoon at the promenade.",
+          "stat_changes": {
+            "morale": 2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You walk away safely.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ],
+    "id": "dawn_of_jedi_bl_cantina_heirloom"
+  },
+  {
+    "title": "Spaceport Bully & Stolen Droid",
+    "category": "personal",
+    "min_age": 6,
+    "max_age": 17,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "A gang of older dockyard kids corners a younger neighbor and tries to smash their homemade practice droid.",
+    "choices": [
+      {
+        "id": "stand_up",
+        "label": "Step In & Defend the Kid",
+        "risk_hint": "Combat 35+ check · Courage & Morale",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 35
+        },
+        "success_outcome": {
+          "text": "You stand your ground and send the bullies packing. Word spreads quickly across the block!",
+          "stat_changes": {
+            "combat": 5,
+            "charisma": 5,
+            "morale": 10
+          },
+          "force_alignment_delta": 6,
+          "credits_delta": 150,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You take a bruised rib in the scuffle, but the kid escapes with their droid intact.",
+          "stat_changes": {
+            "health": -8,
+            "combat": 3,
+            "morale": 4
+          },
+          "force_alignment_delta": 5,
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "talk_down",
+        "label": "Defuse with Quick Wit",
+        "risk_hint": "Charisma 38+ check · Peaceful win",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 38
+        },
+        "success_outcome": {
+          "text": "You bluff that sector security is rounding the corner—the bullies scatter instantly.",
+          "stat_changes": {
+            "charisma": 6,
+            "intellect": 3,
+            "morale": 7
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "They laugh off your bluff, though they lose interest and wander away.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ],
+    "id": "dawn_of_jedi_bl_schoolyard_bully"
+  },
+  {
+    "title": "Office Politics & Credit-Stealing Rival",
+    "category": "career",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "A smug colleague tries to take credit for your flawless quarterly report in front of your commanding officer.",
+    "choices": [
+      {
+        "id": "expose_receipts",
+        "label": "Present Encrypted Datapad Logs",
+        "risk_hint": "Intellect 50+ check · Reputation & Bonus",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "Your timestamped logs expose the fraud on the spot. Leadership rewards your diligence with a bonus!",
+          "stat_changes": {
+            "intellect": 4,
+            "charisma": 5,
+            "morale": 9
+          },
+          "credits_delta": 1800,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The supervisor dislikes public drama and tells you both to settle down.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "charm_room",
+        "label": "Outshine Them with Visionary Pitch",
+        "risk_hint": "Charisma 52+ check · High prestige",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "You pivot smoothly into next cycle's strategy, winning the entire room effortlessly.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 8
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Your pitch lands flat, leaving you fuming after the briefing.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ],
+    "id": "dawn_of_jedi_bl_workplace_rival"
+  },
+  {
+    "title": "Wounded Loth-Cat in the Alley",
+    "category": "personal",
+    "min_age": 8,
+    "force_sensitive_only": false,
+    "weight": 11,
+    "prompt": "During a rainstorm outside the spaceport, you spot a shivering, injured Loth-Cat clutching a shiny dropped datachip.",
+    "choices": [
+      {
+        "id": "heal_cat",
+        "label": "Treat Its Paw & Share Rations",
+        "risk_hint": "Kindness · Morale & Light Side",
+        "success_outcome": {
+          "text": "The grateful Loth-Cat purrs loudly and drops an encrypted credit voucher at your boots before bounding off!",
+          "stat_changes": {
+            "morale": 11,
+            "health": 2
+          },
+          "force_alignment_delta": 7,
+          "credits_delta": 650,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You patch up the little creature warmly.",
+          "stat_changes": {
+            "morale": 6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "grab_chip",
+        "label": "Snatch the Datachip & Leave",
+        "risk_hint": "Selfish · Quick credits",
+        "success_outcome": {
+          "text": "The chip holds 900 untraceable credits, though the creature's sad eyes linger in your memory.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "force_alignment_delta": -7,
+          "credits_delta": 900,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "It scratches your hand and bolts into a drainage pipe.",
+          "stat_changes": {
+            "health": -4,
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ],
+    "id": "dawn_of_jedi_bl_stray_creature"
+  },
+  {
+    "title": "Viral HoloNet Cantina Clip",
+    "category": "personal",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 10,
+    "prompt": "Someone recorded you pulling off an outrageous trick shot at a local cantina—the holo-clip just hit 10 million views!",
+    "choices": [
+      {
+        "id": "monetize_fame",
+        "label": "Sign a Corellian Soda Sponsorship",
+        "risk_hint": "Charisma 42+ check · Big credit payday",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "Your witty holo-commercial becomes a sector catchphrase, pouring sponsorship credits into your account!",
+          "stat_changes": {
+            "charisma": 8,
+            "morale": 10
+          },
+          "credits_delta": 4200,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The ad feels stiff, though you still pocket a modest appearance fee.",
+          "stat_changes": {
+            "morale": 2
+          },
+          "credits_delta": 800,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "stay_humble",
+        "label": "Laugh It Off & Keep a Low Profile",
+        "risk_hint": "Safe · Lowers heat",
+        "success_outcome": {
+          "text": "Your cool mystique only makes locals respect you more.",
+          "stat_changes": {
+            "morale": 6,
+            "charisma": 3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The trend fades peacefully.",
+          "stat_changes": {
+            "morale": 2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ],
+    "id": "dawn_of_jedi_bl_holonet_viral"
+  },
+  {
+    "title": "Outer Rim Space-Fever Outbreak",
+    "category": "personal",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 10,
+    "prompt": "A nasty hyperspace flu sweeps through your starport district, leaving you feverish and short of breath.",
+    "choices": [
+      {
+        "id": "pay_bacta",
+        "label": "Check Into a Private Bacta Clinic (-600 cr)",
+        "risk_hint": "Safe full recovery",
+        "success_outcome": {
+          "text": "An overnight bacta mist treatment clears your lungs completely and leaves you feeling stronger than before.",
+          "stat_changes": {
+            "health": 10,
+            "morale": 4
+          },
+          "credits_delta": -600,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You recover cleanly.",
+          "stat_changes": {
+            "health": 5
+          },
+          "credits_delta": -600,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "tough_it_out",
+        "label": "Tough It Out with Herbal Blue-Milk Tea",
+        "risk_hint": "Health 55+ check · Free but risky",
+        "stat_check": {
+          "stat": "health",
+          "threshold": 55
+        },
+        "success_outcome": {
+          "text": "Your iron constitution beats the fever in three days without spending a single credit.",
+          "stat_changes": {
+            "health": 3,
+            "morale": 5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The fever lingers for weeks, draining your stamina.",
+          "stat_changes": {
+            "health": -16,
+            "morale": -7
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 4
+        }
+      }
+    ],
+    "id": "dawn_of_jedi_bl_health_scare"
+  },
+  {
+    "title": "Tip-Off from a Shady Slicer",
+    "category": "underworld",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 10,
+    "prompt": "A hooded slicer slides into your booth offering coordinates to an abandoned freighter drifting near the asteroid belt.",
+    "choices": [
+      {
+        "id": "raid_wreck",
+        "label": "Salvage the Drifting Freighter",
+        "risk_hint": "Combat 52+ check · High reward or ambush",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "You clear out two rusted security droids and haul back crates of pristine coaxium valves!",
+          "stat_changes": {
+            "combat": 5,
+            "morale": 8
+          },
+          "credits_delta": 5600,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "It was a pirate trap! You barely escape in an escape pod with scorched armor.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -8
+          },
+          "credits_delta": -400,
+          "reputation_delta": {},
+          "death_chance": 8
+        }
+      },
+      {
+        "id": "report_tip",
+        "label": "Sell the Coordinates to Sector Patrol",
+        "risk_hint": "Safe · Modest bounty",
+        "success_outcome": {
+          "text": "Patrol officers sweep the pirate ambush and wire you a clean informant reward.",
+          "stat_changes": {
+            "intellect": 3,
+            "morale": 5
+          },
+          "credits_delta": 1400,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Patrol logs your report.",
+          "stat_changes": {},
+          "credits_delta": 500,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ],
+    "id": "dawn_of_jedi_bl_underworld_tip"
+  }
+]

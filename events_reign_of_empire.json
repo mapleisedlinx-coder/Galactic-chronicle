@@ -1,0 +1,1102 @@
+[
+  {
+    "id": "re_ev_01_imperial_checkpoint",
+    "title": "Imperial Chain-Code Checkpoint",
+    "category": "galactic",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Stormtroopers seal the mag-lev concourse and demand biometric chain codes. An Imperial Security Bureau officer eyes your satchel suspiciously.",
+    "choices": [
+      {
+        "id": "re_chk_charm",
+        "label": "Present Credentials with Cool Confidence",
+        "risk_hint": "Charisma 44+ check · Clear inspection cleanly",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Your calm tone satisfies the ISB lieutenant, who waves you straight through the ray-shield gate.",
+          "stat_changes": {
+            "charisma": 5,
+            "morale": 5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_empire": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A minor discrepancy triggers the Public Order Resentencing Directive—stormtroopers haul you to Narkina 5!",
+          "stat_changes": {
+            "morale": -12,
+            "health": -8
+          },
+          "credits_delta": -300,
+          "reputation_delta": {
+            "galactic_empire": -14
+          },
+          "death_chance": 2,
+          "jail_years": 2
+        }
+      },
+      {
+        "id": "re_chk_bribe",
+        "label": "Slip a 400-Credit Bribe to the Sergeant",
+        "risk_hint": "Intellect 38+ check · Discreet exit",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 38
+        },
+        "success_outcome": {
+          "text": "The stormtrooper pockets the credit chit behind his scanner and clears your transit stamp without logging your ID.",
+          "stat_changes": {
+            "intellect": 3,
+            "morale": 2
+          },
+          "credits_delta": -400,
+          "reputation_delta": {
+            "crimson_dawn": 4
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "An ISB probe droid records the bribe—you are stunned and sentenced on the spot!",
+          "stat_changes": {
+            "health": -10,
+            "morale": -10
+          },
+          "credits_delta": -400,
+          "reputation_delta": {
+            "galactic_empire": -18
+          },
+          "death_chance": 2,
+          "jail_years": 3
+        },
+        "requirements": {
+          "minAge": 16
+        }
+      },
+      {
+        "id": "re_chk_bolt",
+        "label": "Vault the Barrier & Sprint into the Underlevels",
+        "risk_hint": "Combat 50+ check · High risk of blaster fire",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "You dive down a garbage chute as red bolts scorch the durasteel above, vanishing cleanly into the alleys.",
+          "stat_changes": {
+            "combat": 6,
+            "morale": 8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "rebel_alliance": 10,
+            "galactic_empire": -16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A stun blast clips your back before you reach the turbo-lift, sending you straight to Imperial detention.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -12
+          },
+          "credits_delta": -250,
+          "reputation_delta": {
+            "galactic_empire": -22
+          },
+          "death_chance": 8,
+          "jail_years": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "re_ev_02_inquisitor_sweep",
+    "title": "Inquisitorius Purge Sweep",
+    "category": "force",
+    "min_age": 12,
+    "force_sensitive_only": true,
+    "weight": 15,
+    "prompt": "A black Imperial shuttle touches down in the plaza and an Inquisitor steps out, crimson hilt gleaming as they scan the crowd for Force echoes.",
+    "choices": [
+      {
+        "id": "re_inq_shield",
+        "label": "Bury Your Presence Deep in the Force",
+        "risk_hint": "Intellect 50+ check · Evade detection",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "You slow your heartbeat and mask your aura behind mundane thoughts. The Inquisitor's gaze sweeps right past you.",
+          "stat_changes": {
+            "forceLevel": 8,
+            "intellect": 5,
+            "morale": 6
+          },
+          "force_alignment_delta": 8,
+          "credits_delta": 0,
+          "reputation_delta": {
+            "rebel_alliance": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A twitch of fear betrays you! You barely escape a spinning crimson blade with a seared shoulder.",
+          "stat_changes": {
+            "health": -28,
+            "morale": -14
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_empire": -35
+          },
+          "death_chance": 22
+        }
+      },
+      {
+        "id": "re_inq_distract",
+        "label": "Trigger a Speeder Pileup to Cover Escapees",
+        "risk_hint": "Combat 48+ check · Heroic Light Side gambit",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "With a subtle Force shove, a cargo skiff overturns between the troopers and a frightened Force-sensitive child, letting you both slip away.",
+          "stat_changes": {
+            "combat": 6,
+            "forceLevel": 6,
+            "morale": 12
+          },
+          "force_alignment_delta": 18,
+          "credits_delta": 0,
+          "reputation_delta": {
+            "rebel_alliance": 18,
+            "galactic_empire": -25
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Purge Troopers open fire with electrostaffs before you vanish down a drainage tunnel.",
+          "stat_changes": {
+            "health": -22,
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_empire": -30
+          },
+          "death_chance": 14
+        }
+      }
+    ]
+  },
+  {
+    "id": "re_ev_03_fulcrum_deaddrop",
+    "title": "Encrypted Fulcrum Transmission",
+    "category": "faction",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "A hooded courier slides a coded holodisc under your booth bearing the stylized 'Fulcrum' emblem—requesting Imperial fuel depot schedules for a covert strike.",
+    "choices": [
+      {
+        "id": "re_ful_assist",
+        "label": "Pass Sector Telemetry to the Rebel Cell",
+        "risk_hint": "Intellect 46+ check · Rebel standing & payout",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Your scrubbed manifest allows Phoenix Squadron to raid an Imperial tanker without a single casualty.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 10
+          },
+          "credits_delta": 950,
+          "reputation_delta": {
+            "rebel_alliance": 22,
+            "galactic_empire": -18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Imperial signals intelligence traces the burst—you burn your safe house and lose your job!",
+          "stat_changes": {
+            "morale": -10
+          },
+          "credits_delta": -500,
+          "reputation_delta": {
+            "galactic_empire": -25
+          },
+          "fire_from_job": true,
+          "death_chance": 4,
+          "jail_years": 2
+        }
+      },
+      {
+        "id": "re_ful_report",
+        "label": "Report the Dead Drop to the ISB",
+        "risk_hint": "Safe Imperial favor · Bonus credits",
+        "success_outcome": {
+          "text": "An ISB supervisor commends your civic vigilance and wires a 1,100-credit informant bounty.",
+          "stat_changes": {
+            "morale": -3,
+            "charisma": 3
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "galactic_empire": 18,
+            "rebel_alliance": -22
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The ISB logs your report.",
+          "stat_changes": {},
+          "credits_delta": 600,
+          "reputation_delta": {
+            "galactic_empire": 10
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "re_ful_burn",
+        "label": "Smash the Disc & Stay Out of Imperial Politics",
+        "risk_hint": "Safe neutral option",
+        "success_outcome": {
+          "text": "You drop the shards into an incinerator chute and keep your conscience—and your neck—quiet.",
+          "stat_changes": {
+            "morale": 1
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "independent_civilian": 4
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You stay uninvolved.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "re_ev_04_crimson_dawn_auction",
+    "title": "Crimson Dawn Yacht Invitation",
+    "category": "underworld",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "A gilded courier delivers a scarlet seal inviting you aboard a Crimson Dawn luxury yacht orbiting Vandor to bid on 'reclaimed' Imperial coaxium.",
+    "choices": [
+      {
+        "id": "re_cd_broker",
+        "label": "Schmooze Syndicate Lieutenants & Broker a Deal",
+        "risk_hint": "Charisma 52+ check · Massive payout",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "Your polished pitch closes a three-way spice and fuel swap, netting you 2,600 credits and syndicate prestige.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 9
+          },
+          "credits_delta": 2600,
+          "reputation_delta": {
+            "crimson_dawn": 20,
+            "hutt_cartel": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You insult a Hylobon enforcer by mistake and get tossed onto a shuttle minus your wallet.",
+          "stat_changes": {
+            "health": -12,
+            "morale": -8
+          },
+          "credits_delta": -700,
+          "reputation_delta": {
+            "crimson_dawn": -14
+          },
+          "death_chance": 5
+        }
+      },
+      {
+        "id": "re_cd_decline",
+        "label": "Decline Politely — Crimson Dawn Never Forgets a Debt",
+        "risk_hint": "Safe exit",
+        "success_outcome": {
+          "text": "You send regrets with a bottle of Corellian brandy and sleep soundly without a syndicate brand.",
+          "stat_changes": {
+            "intellect": 3,
+            "morale": 3
+          },
+          "credits_delta": -80,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You avoid syndicate entanglements.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "re_ev_05_bracca_salvage",
+    "title": "Bracca Venator Hull Collapse",
+    "category": "career",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "While cutting salvage near a rain-slicked Clone Wars Venator wreck, a corroded support strut snaps—trapping a fellow worker beneath a sliding deflector plate!",
+    "choices": [
+      {
+        "id": "re_bracca_rescue",
+        "label": "Rig a Magnetic Crane & Pull Them Free",
+        "risk_hint": "Combat 44+ check · Heroic rescue",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "You brace the winch cable through pouring rain and haul your crewmate clear seconds before the bulkhead drops!",
+          "stat_changes": {
+            "combat": 5,
+            "morale": 12
+          },
+          "credits_delta": 600,
+          "reputation_delta": {
+            "independent_civilian": 15
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A snapping steel cable lashes across your ribs as the deck gives way.",
+          "stat_changes": {
+            "health": -22,
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "independent_civilian": 6
+          },
+          "death_chance": 10
+        }
+      },
+      {
+        "id": "re_bracca_loot",
+        "label": "Grab the Exposed Hyperdrive Core Before It Falls",
+        "risk_hint": "Intellect 46+ check · Cold profit",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "You unbolt a pristine Republic kyber-regulator worth 1,600 credits on the black market before the wreck slides into the gorge.",
+          "stat_changes": {
+            "intellect": 4,
+            "morale": -5
+          },
+          "credits_delta": 1600,
+          "reputation_delta": {
+            "pyke_syndicate": 8,
+            "independent_civilian": -10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You slip on wet oil and drop the core straight into the ravine.",
+          "stat_changes": {
+            "health": -10,
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "re_ev_06_imperial_youth_rally",
+    "title": "Imperial Youth Academy Inspection",
+    "category": "personal",
+    "min_age": 7,
+    "max_age": 16,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Imperial recruiters visit your local district school with a TIE simulator pod, offering top scorers early cadet honors.",
+    "choices": [
+      {
+        "id": "re_youth_sim",
+        "label": "Set a Top Score in the TIE Flight Pod",
+        "risk_hint": "Intellect 24+ check · Flight reflexes & Imperial favor",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 24
+        },
+        "success_outcome": {
+          "text": "You nail every target drone on the holo-screen, earning a 220-credit merit stipend and admiring glances.",
+          "stat_changes": {
+            "intellect": 5,
+            "combat": 4,
+            "morale": 8
+          },
+          "credits_delta": 220,
+          "reputation_delta": {
+            "galactic_empire": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Your virtual TIE clips an asteroid on wave two, earning a stern lecture from the Imperial drill officer.",
+          "stat_changes": {
+            "intellect": 2,
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "re_youth_graffiti",
+        "label": "Slip Out & Paint a Rebel Starbird Behind the Alley",
+        "risk_hint": "Charisma 22+ check · Defiance & Rebel spark",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 22
+        },
+        "success_outcome": {
+          "text": "By dusk, a glowing phoenix emblem shines above the plaza—making neighbors quietly smile beneath Imperial banners.",
+          "stat_changes": {
+            "charisma": 5,
+            "morale": 11
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "rebel_alliance": 12,
+            "galactic_empire": -8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A patrol droid catches you with paint on your gloves and fines your family.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": -100,
+          "reputation_delta": {
+            "galactic_empire": -10
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "re_ev_07_aldhani_payroll_rumor",
+    "title": "Imperial Garrison Payroll Leak",
+    "category": "underworld",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 11,
+    "prompt": "A disgruntled Imperial quartermaster whispers that a remote highland garrison's quarterly payroll vault is lightly guarded during a celestial meteor shower.",
+    "choices": [
+      {
+        "id": "re_aldhani_join",
+        "label": "Join the Audacious Payroll Vault Raid",
+        "risk_hint": "Combat 58+ check · Huge fortune or Narkina 5",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 58
+        },
+        "success_outcome": {
+          "text": "Beneath a blazing meteor sky, your crew lifts 4,200 credits in Imperial payroll crates and slips through the canyon unscathed!",
+          "stat_changes": {
+            "combat": 8,
+            "morale": 14
+          },
+          "credits_delta": 4200,
+          "reputation_delta": {
+            "rebel_alliance": 20,
+            "galactic_empire": -30
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Garrison alarms wail before the cargo sled clears the dam—blasters erupt and surviving raiders are dragged to Narkina 5!",
+          "stat_changes": {
+            "health": -24,
+            "morale": -14
+          },
+          "credits_delta": -400,
+          "reputation_delta": {
+            "galactic_empire": -35
+          },
+          "death_chance": 16,
+          "jail_years": 4
+        }
+      },
+      {
+        "id": "re_aldhani_pass",
+        "label": "Walk Away — Too Much Imperial Heat",
+        "risk_hint": "Safe",
+        "success_outcome": {
+          "text": "You keep your name off the ISB's most-wanted board.",
+          "stat_changes": {
+            "intellect": 3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You steer clear of the raid.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "re_ev_08_lothal_blackout",
+    "title": "Lothal Sector HoloNet Blackout",
+    "category": "personal",
+    "min_age": 12,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "Imperial jammer towers cut civilian HoloNet feeds across your system during a crackdown, sparking rumors and panic in the market square.",
+    "choices": [
+      {
+        "id": "re_lothal_relay",
+        "label": "Build an Improvised Subspace Receiver",
+        "risk_hint": "Intellect 40+ check · Tech mastery",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 40
+        },
+        "success_outcome": {
+          "text": "You pull clear news broadcasts out of static and earn 450 credits sharing verified trade prices with merchants.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 7
+          },
+          "credits_delta": 450,
+          "reputation_delta": {
+            "independent_civilian": 10,
+            "rebel_alliance": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Your antenna shorts out in a crackle of ozone, leaving you with a burnt soldering iron.",
+          "stat_changes": {
+            "intellect": 2,
+            "morale": -3
+          },
+          "credits_delta": -100,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "re_lothal_wait",
+        "label": "Stock Up on Rations & Wait Out the Curfew",
+        "risk_hint": "Safe · Rest & Health",
+        "success_outcome": {
+          "text": "You stay indoors until stormtrooper sweeps conclude, emerging rested and cautious.",
+          "stat_changes": {
+            "health": 4,
+            "morale": 2
+          },
+          "credits_delta": -120,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You wait out the blackout safely.",
+          "stat_changes": {},
+          "credits_delta": -120,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "title": "Mysterious Holo-Box at the Flea Bazaar",
+    "category": "personal",
+    "min_age": 12,
+    "force_sensitive_only": false,
+    "weight": 11,
+    "prompt": "A Jawa scavenger offers you a dusty, humming Corellian lockbox for 350 credits, swearing it fell off a royal courier.",
+    "choices": [
+      {
+        "id": "buy_box",
+        "label": "Inspect & Buy the Lockbox (350 cr)",
+        "risk_hint": "Intellect 45+ check · Chance for big windfall",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 45
+        },
+        "success_outcome": {
+          "text": "Inside sits an untouched aurodium chronometer and antique star-charts! A collector pays handsomely.",
+          "stat_changes": {
+            "morale": 10,
+            "intellect": 3
+          },
+          "credits_delta": 3800,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "It's a clever fake stuffed with scrap hydrospanners—at least you learned a lesson.",
+          "stat_changes": {
+            "morale": -5,
+            "intellect": 2
+          },
+          "credits_delta": -350,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "walk_away",
+        "label": "Pass and Keep Your Credits",
+        "risk_hint": "Safe option",
+        "success_outcome": {
+          "text": "You politely decline and enjoy a peaceful afternoon at the promenade.",
+          "stat_changes": {
+            "morale": 2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You walk away safely.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ],
+    "id": "reign_of_empire_bl_cantina_heirloom"
+  },
+  {
+    "title": "Spaceport Bully & Stolen Droid",
+    "category": "personal",
+    "min_age": 6,
+    "max_age": 17,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "A gang of older dockyard kids corners a younger neighbor and tries to smash their homemade practice droid.",
+    "choices": [
+      {
+        "id": "stand_up",
+        "label": "Step In & Defend the Kid",
+        "risk_hint": "Combat 35+ check · Courage & Morale",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 35
+        },
+        "success_outcome": {
+          "text": "You stand your ground and send the bullies packing. Word spreads quickly across the block!",
+          "stat_changes": {
+            "combat": 5,
+            "charisma": 5,
+            "morale": 10
+          },
+          "force_alignment_delta": 6,
+          "credits_delta": 150,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You take a bruised rib in the scuffle, but the kid escapes with their droid intact.",
+          "stat_changes": {
+            "health": -8,
+            "combat": 3,
+            "morale": 4
+          },
+          "force_alignment_delta": 5,
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "talk_down",
+        "label": "Defuse with Quick Wit",
+        "risk_hint": "Charisma 38+ check · Peaceful win",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 38
+        },
+        "success_outcome": {
+          "text": "You bluff that sector security is rounding the corner—the bullies scatter instantly.",
+          "stat_changes": {
+            "charisma": 6,
+            "intellect": 3,
+            "morale": 7
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "They laugh off your bluff, though they lose interest and wander away.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ],
+    "id": "reign_of_empire_bl_schoolyard_bully"
+  },
+  {
+    "title": "Office Politics & Credit-Stealing Rival",
+    "category": "career",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "A smug colleague tries to take credit for your flawless quarterly report in front of your commanding officer.",
+    "choices": [
+      {
+        "id": "expose_receipts",
+        "label": "Present Encrypted Datapad Logs",
+        "risk_hint": "Intellect 50+ check · Reputation & Bonus",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "Your timestamped logs expose the fraud on the spot. Leadership rewards your diligence with a bonus!",
+          "stat_changes": {
+            "intellect": 4,
+            "charisma": 5,
+            "morale": 9
+          },
+          "credits_delta": 1800,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The supervisor dislikes public drama and tells you both to settle down.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "charm_room",
+        "label": "Outshine Them with Visionary Pitch",
+        "risk_hint": "Charisma 52+ check · High prestige",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "You pivot smoothly into next cycle's strategy, winning the entire room effortlessly.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 8
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Your pitch lands flat, leaving you fuming after the briefing.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ],
+    "id": "reign_of_empire_bl_workplace_rival"
+  },
+  {
+    "title": "Wounded Loth-Cat in the Alley",
+    "category": "personal",
+    "min_age": 8,
+    "force_sensitive_only": false,
+    "weight": 11,
+    "prompt": "During a rainstorm outside the spaceport, you spot a shivering, injured Loth-Cat clutching a shiny dropped datachip.",
+    "choices": [
+      {
+        "id": "heal_cat",
+        "label": "Treat Its Paw & Share Rations",
+        "risk_hint": "Kindness · Morale & Light Side",
+        "success_outcome": {
+          "text": "The grateful Loth-Cat purrs loudly and drops an encrypted credit voucher at your boots before bounding off!",
+          "stat_changes": {
+            "morale": 11,
+            "health": 2
+          },
+          "force_alignment_delta": 7,
+          "credits_delta": 650,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You patch up the little creature warmly.",
+          "stat_changes": {
+            "morale": 6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "grab_chip",
+        "label": "Snatch the Datachip & Leave",
+        "risk_hint": "Selfish · Quick credits",
+        "success_outcome": {
+          "text": "The chip holds 900 untraceable credits, though the creature's sad eyes linger in your memory.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "force_alignment_delta": -7,
+          "credits_delta": 900,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "It scratches your hand and bolts into a drainage pipe.",
+          "stat_changes": {
+            "health": -4,
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ],
+    "id": "reign_of_empire_bl_stray_creature"
+  },
+  {
+    "title": "Viral HoloNet Cantina Clip",
+    "category": "personal",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 10,
+    "prompt": "Someone recorded you pulling off an outrageous trick shot at a local cantina—the holo-clip just hit 10 million views!",
+    "choices": [
+      {
+        "id": "monetize_fame",
+        "label": "Sign a Corellian Soda Sponsorship",
+        "risk_hint": "Charisma 42+ check · Big credit payday",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "Your witty holo-commercial becomes a sector catchphrase, pouring sponsorship credits into your account!",
+          "stat_changes": {
+            "charisma": 8,
+            "morale": 10
+          },
+          "credits_delta": 4200,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The ad feels stiff, though you still pocket a modest appearance fee.",
+          "stat_changes": {
+            "morale": 2
+          },
+          "credits_delta": 800,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "stay_humble",
+        "label": "Laugh It Off & Keep a Low Profile",
+        "risk_hint": "Safe · Lowers heat",
+        "success_outcome": {
+          "text": "Your cool mystique only makes locals respect you more.",
+          "stat_changes": {
+            "morale": 6,
+            "charisma": 3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The trend fades peacefully.",
+          "stat_changes": {
+            "morale": 2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ],
+    "id": "reign_of_empire_bl_holonet_viral"
+  },
+  {
+    "title": "Outer Rim Space-Fever Outbreak",
+    "category": "personal",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 10,
+    "prompt": "A nasty hyperspace flu sweeps through your starport district, leaving you feverish and short of breath.",
+    "choices": [
+      {
+        "id": "pay_bacta",
+        "label": "Check Into a Private Bacta Clinic (-600 cr)",
+        "risk_hint": "Safe full recovery",
+        "success_outcome": {
+          "text": "An overnight bacta mist treatment clears your lungs completely and leaves you feeling stronger than before.",
+          "stat_changes": {
+            "health": 10,
+            "morale": 4
+          },
+          "credits_delta": -600,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You recover cleanly.",
+          "stat_changes": {
+            "health": 5
+          },
+          "credits_delta": -600,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "tough_it_out",
+        "label": "Tough It Out with Herbal Blue-Milk Tea",
+        "risk_hint": "Health 55+ check · Free but risky",
+        "stat_check": {
+          "stat": "health",
+          "threshold": 55
+        },
+        "success_outcome": {
+          "text": "Your iron constitution beats the fever in three days without spending a single credit.",
+          "stat_changes": {
+            "health": 3,
+            "morale": 5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The fever lingers for weeks, draining your stamina.",
+          "stat_changes": {
+            "health": -16,
+            "morale": -7
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 4
+        }
+      }
+    ],
+    "id": "reign_of_empire_bl_health_scare"
+  },
+  {
+    "title": "Tip-Off from a Shady Slicer",
+    "category": "underworld",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 10,
+    "prompt": "A hooded slicer slides into your booth offering coordinates to an abandoned freighter drifting near the asteroid belt.",
+    "choices": [
+      {
+        "id": "raid_wreck",
+        "label": "Salvage the Drifting Freighter",
+        "risk_hint": "Combat 52+ check · High reward or ambush",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "You clear out two rusted security droids and haul back crates of pristine coaxium valves!",
+          "stat_changes": {
+            "combat": 5,
+            "morale": 8
+          },
+          "credits_delta": 5600,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "It was a pirate trap! You barely escape in an escape pod with scorched armor.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -8
+          },
+          "credits_delta": -400,
+          "reputation_delta": {},
+          "death_chance": 8
+        }
+      },
+      {
+        "id": "report_tip",
+        "label": "Sell the Coordinates to Sector Patrol",
+        "risk_hint": "Safe · Modest bounty",
+        "success_outcome": {
+          "text": "Patrol officers sweep the pirate ambush and wire you a clean informant reward.",
+          "stat_changes": {
+            "intellect": 3,
+            "morale": 5
+          },
+          "credits_delta": 1400,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Patrol logs your report.",
+          "stat_changes": {},
+          "credits_delta": 500,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ],
+    "id": "reign_of_empire_bl_underworld_tip"
+  }
+]

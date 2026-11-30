@@ -1,0 +1,4288 @@
+[
+  {
+    "id": "hr_rdc_pilot",
+    "title": "Republic Defense Coalition Pilot",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · RDC Starfighter Corps",
+    "salary": 3600,
+    "risk_level": 48,
+    "promotion_path": "hr_rdc_navy_lt",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "RDC Flight Academy",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 28,
+        "combat": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_rdc_navy_lt",
+      "yearsRequired": 1,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "intellect": 46,
+        "combat": 40
+      },
+      "branchJobIds": [
+        "hr_rdc_navy_lt",
+        "hr_starlight_officer"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.025,
+      "notes": "Hyperspace emergencies and unpredictable Nihil Path-engine ambushes."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 4,
+      "factionRep": 7
+    },
+    "description": "Fly Longbeam rescue cruisers across the Outer Rim responding to Hyperspace Emergences and frontier distress beacons.",
+    "promotion_paths": [
+      "hr_rdc_navy_lt",
+      "hr_starlight_officer"
+    ]
+  },
+  {
+    "id": "hr_starlight_officer",
+    "title": "Starlight Beacon Operations Officer",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Station Commander",
+    "salary": 8200,
+    "risk_level": 42,
+    "promotion_path": "hr_chancellor_envoy",
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 30,
+      "reputation": 30,
+      "education": "Republic Frontier Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 46,
+        "combat": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_chancellor_envoy",
+      "yearsRequired": 2,
+      "minFactionRep": 50,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "charisma": 62
+      },
+      "branchJobIds": [
+        "hr_chancellor_envoy",
+        "hr_rdc_fleet_admiral"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.1,
+      "annualFatalityChance": 0.025,
+      "notes": "Nihil saboteurs and Drengir spores threaten remote frontier stations."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 9
+    },
+    "description": "Coordinate navigational relays, refugee docks, and diplomatic receptions aboard Starlight Beacon.",
+    "promotion_paths": [
+      "hr_chancellor_envoy",
+      "hr_rdc_fleet_admiral"
+    ]
+  },
+  {
+    "id": "hr_chancellor_envoy",
+    "title": "Chancellor's Great Works Envoy",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 3,
+    "rankLabel": "Tier III · High Diplomacy",
+    "salary": 19200,
+    "risk_level": 22,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 27,
+      "min_age": 27,
+      "species": null,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "Coruscant Diplomatic Corps",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 64,
+        "charisma": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.012,
+      "notes": "Mediating Eiram-E'ronoh peace treaties and Republic Fair security."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 6,
+      "factionRep": 12
+    },
+    "description": "Represent the Supreme Chancellor on flagship Great Works initiatives welcoming Outer Rim worlds into the Republic.",
+    "promotion_paths": []
+  },
+  {
+    "id": "hr_jedi_youngling",
+    "title": "High Republic Jedi Youngling",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Temple Initiate",
+    "salary": 500,
+    "risk_level": 10,
+    "promotion_path": "hr_jedi_padawan",
+    "requirements": {
+      "minAge": 6,
+      "min_age": 6,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Coruscant & Elphrona Outpost",
+      "force_sensitivity": true,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 12,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_jedi_padawan",
+      "yearsRequired": 1,
+      "minFactionRep": 12,
+      "minForceLevel": 22,
+      "minPerformanceStats": {
+        "intellect": 32,
+        "combat": 30
+      },
+      "branchJobIds": [
+        "hr_jedi_padawan"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.03,
+      "annualFatalityChance": 0.002,
+      "notes": "Guided Force harmony lessons and peaceful frontier excursions."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "combat": 4,
+      "forceLevel": 8,
+      "factionRep": 6
+    },
+    "description": "Discover how you uniquely perceive the Force as music, tapestry, or starlight in a golden age of Jedi scholarship.",
+    "promotion_paths": [
+      "hr_jedi_padawan"
+    ]
+  },
+  {
+    "id": "hr_jedi_wayseeker",
+    "title": "Jedi Vector Pilot & Wayseeker",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Wayseeker Knight",
+    "salary": 4200,
+    "risk_level": 64,
+    "promotion_path": "hr_starlight_marshal",
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 25,
+      "reputation": 25,
+      "education": "Jedi Trials of Knighthood",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 32,
+        "combat": 30
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 34,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_starlight_marshal",
+      "yearsRequired": 2,
+      "minFactionRep": 58,
+      "minForceLevel": 68,
+      "minPerformanceStats": {
+        "intellect": 60,
+        "combat": 60,
+        "charisma": 54
+      },
+      "branchJobIds": [
+        "hr_starlight_marshal"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.045,
+      "notes": "Intercepting Nihil Stormships and exploring the Occlusion Zone."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "forceLevel": 10,
+      "factionRep": 9
+    },
+    "description": "Fly a sleek Jedi Vector starfighter keyed to your lightsaber, answering distress calls across uncharted sectors.",
+    "promotion_paths": [
+      "hr_starlight_marshal"
+    ]
+  },
+  {
+    "id": "hr_starlight_marshal",
+    "title": "Jedi Marshal of the Frontier",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Order Master",
+    "salary": 8400,
+    "risk_level": 70,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 25,
+      "min_age": 25,
+      "species": null,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "Jedi Master Rank",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 60,
+        "combat": 60,
+        "charisma": 54
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 66,
+        "allowedAlignment": [
+          "light"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.18,
+      "annualFatalityChance": 0.055,
+      "notes": "Confronting Marchion Ro's marauders and mysterious Force-draining Nameless predators."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "forceLevel": 10,
+      "factionRep": 12
+    },
+    "description": "Unite Jedi knights across an entire Outer Rim sector through Song of the Force coordination.",
+    "promotion_paths": []
+  },
+  {
+    "id": "hr_mando_foundling",
+    "title": "Mandalorian Frontier Foundling",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Clan Initiate",
+    "salary": 1800,
+    "risk_level": 40,
+    "promotion_path": "hr_mando_warrior",
+    "requirements": {
+      "minAge": 12,
+      "min_age": 12,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Clan Beskar Forge",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_mando_warrior",
+      "yearsRequired": 1,
+      "minFactionRep": 15,
+      "minPerformanceStats": {
+        "combat": 52
+      },
+      "branchJobIds": [
+        "hr_mando_warrior"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.02,
+      "notes": "Frontier border skirmishes and armored sparring drills."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "factionRep": 6
+    },
+    "description": "Train on Concordia and Mandalore in beskar smithing and escort tactics during the Republic expansion.",
+    "promotion_paths": [
+      "hr_mando_warrior"
+    ]
+  },
+  {
+    "id": "hr_mando_beskar_protector",
+    "title": "Mandalorian Sector Protector",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Armored Veteran",
+    "salary": 10400,
+    "risk_level": 74,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "species": null,
+      "minFactionRep": 30,
+      "reputation": 30,
+      "education": "Mandalorian Protector Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 52
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.2,
+      "annualFatalityChance": 0.055,
+      "notes": "Repelling Nihil raiders and defending independent Outer Rim trade routes."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "charisma": 4,
+      "factionRep": 10
+    },
+    "description": "Defend Mandalorian space and command high-paying frontier escort contracts in full beskar plate.",
+    "promotion_paths": []
+  },
+  {
+    "id": "hr_hutt_rim_broker",
+    "title": "Hutt Frontier Salvage Broker",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Trade Runner",
+    "salary": 4400,
+    "risk_level": 52,
+    "promotion_path": "hr_hutt_captain",
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": -10,
+      "reputation": -10,
+      "education": "Hutt Space Commerce",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 26
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_hutt_captain",
+      "yearsRequired": 1,
+      "minFactionRep": 18,
+      "minPerformanceStats": {
+        "charisma": 54,
+        "intellect": 46
+      },
+      "branchJobIds": [
+        "hr_hutt_captain"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.03,
+      "notes": "Disputes over newly charted hyperspace lanes and Drengir-infested worlds."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 4,
+      "factionRep": 7
+    },
+    "description": "Buy and sell salvaged hyperdrive charts and frontier commodities where Republic law barely reaches.",
+    "promotion_paths": [
+      "hr_hutt_captain"
+    ]
+  },
+  {
+    "id": "hr_hutt_kajidic_overseer",
+    "title": "Kajidic Trade Overseer",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Cartel Magnate",
+    "salary": 17500,
+    "risk_level": 64,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Hutt Council Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 54,
+        "intellect": 46
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.04,
+      "notes": "Balancing uneasy truces with Jedi peacekeepers while outmaneuvering rival Kajidics."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 5,
+      "factionRep": 10
+    },
+    "description": "Administer Hutt fleet convoys, shadowports, and spice auctions bordering the Republic frontier.",
+    "promotion_paths": []
+  },
+  {
+    "id": "hr_pyke_kessel_scout",
+    "title": "Pyke Hyperlane Scout",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "pyke_syndicate",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Route Scout",
+    "salary": 4800,
+    "risk_level": 62,
+    "promotion_path": "hr_pyke_enforcer",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "species": null,
+      "minFactionRep": -10,
+      "reputation": -10,
+      "education": "Oba Diah Astrogation",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 30
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_pyke_enforcer",
+      "yearsRequired": 1,
+      "minFactionRep": 18,
+      "minPerformanceStats": {
+        "intellect": 56,
+        "charisma": 48
+      },
+      "branchJobIds": [
+        "hr_pyke_enforcer"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.04,
+      "notes": "Uncharted hyperspace anomalies and Nihil raiders stalking spice lanes."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "combat": 3,
+      "factionRep": 7
+    },
+    "description": "Map secret hyperspace corridors bypassing Republic customs checkpoints around the Kessel sector.",
+    "promotion_paths": [
+      "hr_pyke_enforcer"
+    ]
+  },
+  {
+    "id": "hr_pyke_spice_baron",
+    "title": "Pyke Frontier Spice Baron",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "pyke_syndicate",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Syndicate Boss",
+    "salary": 18400,
+    "risk_level": 66,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 45,
+      "reputation": 45,
+      "education": "Pyke Directorate Seal",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 56,
+        "charisma": 48
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.15,
+      "annualFatalityChance": 0.045,
+      "notes": "Syndicate rivals and Republic Fair customs crackdowns."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 10
+    },
+    "description": "Oversee glitterstim distribution across newly settled Outer Rim colonies from hidden Oba Diah relays.",
+    "promotion_paths": []
+  },
+  {
+    "id": "hr_bhg_frontier_tracker",
+    "title": "Frontier Guild Bounty Tracker",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Guild Tracker",
+    "salary": 6200,
+    "risk_level": 74,
+    "promotion_path": "hr_bhg_licensed",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "species": null,
+      "minFactionRep": -10,
+      "reputation": -10,
+      "education": "Guild Charter License",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 36
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_bhg_licensed",
+      "yearsRequired": 1,
+      "minFactionRep": 20,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 46
+      },
+      "branchJobIds": [
+        "hr_bhg_licensed"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.2,
+      "annualFatalityChance": 0.055,
+      "notes": "Pursuing Nihil defectors and frontier outlaws across wild star systems."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 4,
+      "factionRep": 8
+    },
+    "description": "Hunt frontier pirates and claim-jumpers along the Outer Rim under official Guild warrants.",
+    "promotion_paths": [
+      "hr_bhg_licensed"
+    ]
+  },
+  {
+    "id": "hr_bhg_guild_marshal",
+    "title": "Outer Rim Guild Marshal",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Senior Contractor",
+    "salary": 16400,
+    "risk_level": 82,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 45,
+      "reputation": 45,
+      "education": "Master Guild Seal",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 62,
+        "intellect": 46
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.22,
+      "annualFatalityChance": 0.07,
+      "notes": "High-value contracts targeting Tempest Runners and ruthless syndicate bosses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "charisma": 5,
+      "factionRep": 10
+    },
+    "description": "Command a sector Guildhouse and personally execute the most dangerous frontier bounties.",
+    "promotion_paths": []
+  },
+  {
+    "id": "hr_civ_hyperspace_prospector",
+    "title": "Hyperspace Prospector",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Rim Explorer",
+    "salary": 3200,
+    "risk_level": 44,
+    "promotion_path": "hr_civ_beacon_engineer",
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": -20,
+      "reputation": -20,
+      "education": "Prospectors' Guild Permit",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 26
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_civ_beacon_engineer",
+      "yearsRequired": 1,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "intellect": 54,
+        "charisma": 44
+      },
+      "branchJobIds": [
+        "hr_civ_beacon_engineer",
+        "hr_civ_pathfinder_captain"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.025,
+      "notes": "Blind hyperjumps into unmapped nebulae and wild frontier worlds."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 3,
+      "factionRep": 6
+    },
+    "description": "Chart fresh hyperspace lanes and mineral moons for the San Tekka and Graf exploration dynasties.",
+    "promotion_paths": [
+      "hr_civ_beacon_engineer",
+      "hr_civ_pathfinder_captain"
+    ]
+  },
+  {
+    "id": "hr_civ_pathfinder_captain",
+    "title": "Frontier Pathfinder Guild Captain",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Master Navigator",
+    "salary": 14800,
+    "risk_level": 34,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "species": null,
+      "minFactionRep": 35,
+      "reputation": 35,
+      "education": "San Tekka Astrogation Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 54,
+        "charisma": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.02,
+      "notes": "Navigating Outer Rim storms and protecting proprietary route beacons."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Lead multi-ship survey expeditions opening thriving trade routes to newly discovered star systems.",
+    "promotion_paths": []
+  },
+  {
+    "id": "hr_rdc_trooper",
+    "title": "RDC Frontier Trooper (Private)",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · RDC Army",
+    "salary": 3200,
+    "risk_level": 42,
+    "promotion_path": "hr_rdc_corporal",
+    "promotion_paths": [
+      "hr_rdc_corporal",
+      "hr_rdc_pathfinder_ops"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "RDC Frontier Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 26
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_rdc_corporal",
+      "branchJobIds": [
+        "hr_rdc_corporal",
+        "hr_rdc_pathfinder_ops"
+      ],
+      "yearsRequired": 1,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "combat": 34
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.189,
+      "annualFatalityChance": 0.05,
+      "notes": "Standard operational hazards for this post."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "factionRep": 5
+    },
+    "description": "Protect Outer Rim frontier settlements from Nihil marauder raids and Drengir incursions."
+  },
+  {
+    "id": "hr_rdc_sergeant",
+    "title": "RDC Squad Sergeant",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 3,
+    "rankLabel": "Tier III · RDC Army",
+    "salary": 5400,
+    "risk_level": 62,
+    "promotion_path": "hr_rdc_army_lt",
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 20,
+      "reputation": 20,
+      "education": "Field Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 44,
+        "charisma": 36
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_rdc_army_lt",
+      "yearsRequired": 1,
+      "minFactionRep": 28,
+      "minPerformanceStats": {
+        "combat": 46
+      }
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.174,
+      "annualFatalityChance": 0.0527,
+      "notes": "Standard operational hazards for this post."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "charisma": 5,
+      "factionRep": 6
+    },
+    "description": "Drill Republic Defense Coalition militia squads and hold emergency evacuation perimeters."
+  },
+  {
+    "id": "hr_rdc_pathfinder_ops",
+    "title": "RDC Special Ops Ranger",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 3,
+    "rankLabel": "Tier III · RDC Spec-Ops",
+    "salary": 6800,
+    "risk_level": 76,
+    "promotion_path": "hr_rdc_army_cpt",
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "Field Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 52,
+        "intellect": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_rdc_army_cpt",
+      "yearsRequired": 2,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "combat": 54
+      }
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.213,
+      "annualFatalityChance": 0.0646,
+      "notes": "Standard operational hazards for this post."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "factionRep": 6
+    },
+    "description": "Infiltrate Nihil Stormwall outposts and rescue kidnapped hyperspace prospectors."
+  },
+  {
+    "id": "hr_rdc_navy_lt",
+    "title": "RDC Naval Lieutenant",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 2,
+    "rankLabel": "Tier II · RDC Navy",
+    "salary": 5800,
+    "risk_level": 46,
+    "promotion_path": "hr_rdc_navy_cmdr",
+    "promotion_paths": [
+      "hr_rdc_navy_cmdr",
+      "hr_starlight_officer"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "education": "Republic Naval Academy",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 36
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_rdc_navy_cmdr",
+      "branchJobIds": [
+        "hr_rdc_navy_cmdr",
+        "hr_starlight_officer"
+      ],
+      "yearsRequired": 1,
+      "minFactionRep": 28,
+      "minPerformanceStats": {
+        "intellect": 46
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.129,
+      "annualFatalityChance": 0.0115,
+      "notes": "Standard operational hazards for this post."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 4,
+      "factionRep": 5
+    },
+    "description": "Navigate Longbeam cruisers through newly charted Outer Rim hyperlanes."
+  },
+  {
+    "id": "hr_rdc_cruiser_cpt",
+    "title": "Longbeam Cruiser Captain",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · RDC Navy",
+    "salary": 15400,
+    "risk_level": 50,
+    "promotion_path": "hr_rdc_commodore",
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Field Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 56,
+        "charisma": 50
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_rdc_commodore",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "intellect": 62,
+        "charisma": 54
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.0125,
+      "notes": "Standard operational hazards for this post."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 7
+    },
+    "description": "Command a Republic Defense Coalition Longbeam cruiser defending hyperspace relays."
+  },
+  {
+    "id": "hr_rdc_fleet_admiral",
+    "title": "RDC High Fleet Admiral",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · RDC High Command",
+    "salary": 36000,
+    "risk_level": 38,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 76,
+      "reputation": 76,
+      "education": "Field Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 68,
+        "charisma": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.106,
+      "annualFatalityChance": 0.0095,
+      "notes": "Standard operational hazards for this post."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 7,
+      "factionRep": 8
+    },
+    "description": "Command the Republic Defense Coalition fleets securing the Galactic Frontier against Nihil storms."
+  },
+  {
+    "id": "hr_jedi_padawan",
+    "title": "High Republic Jedi Padawan",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Apprentice",
+    "salary": 1200,
+    "risk_level": 42,
+    "promotion_path": "hr_jedi_wayseeker",
+    "promotion_paths": [
+      "hr_jedi_wayseeker",
+      "hr_jedi_guardian"
+    ],
+    "requirements": {
+      "minAge": 14,
+      "min_age": 14,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Field Certification",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 28,
+        "combat": 28
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 26,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_jedi_wayseeker",
+      "branchJobIds": [
+        "hr_jedi_wayseeker",
+        "hr_jedi_guardian"
+      ],
+      "yearsRequired": 2,
+      "minFactionRep": 28,
+      "minForceLevel": 45
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.118,
+      "annualFatalityChance": 0.0105,
+      "notes": "Standard operational hazards for this post."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 6,
+      "intellect": 4,
+      "combat": 4,
+      "factionRep": 5
+    },
+    "description": "Travel aboard Starlight Beacon learning the Living Force along the luminous frontier."
+  },
+  {
+    "id": "hr_jedi_guardian",
+    "title": "Jedi Frontier Knight",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Frontier Knight",
+    "salary": 3600,
+    "risk_level": 62,
+    "promotion_path": "hr_starlight_marshal",
+    "promotion_paths": [
+      "hr_starlight_marshal"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Field Certification",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 50,
+        "intellect": 42
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 48,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_starlight_marshal",
+      "branchJobIds": [
+        "hr_starlight_marshal"
+      ],
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minForceLevel": 70
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.174,
+      "annualFatalityChance": 0.0527,
+      "notes": "Standard operational hazards for this post."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 7,
+      "combat": 6,
+      "factionRep": 6
+    },
+    "description": "Wield crossguard and golden-hilted sabers defending frontier outposts from Nihil Path engines."
+  },
+  {
+    "id": "hr_mando_warrior",
+    "title": "Mandalorian Frontier Warrior",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Clan Warrior",
+    "salary": 5200,
+    "risk_level": 68,
+    "promotion_path": "hr_mando_beskar_protector",
+    "promotion_paths": [
+      "hr_mando_beskar_protector"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "education": "Field Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_mando_beskar_protector",
+      "branchJobIds": [
+        "hr_mando_beskar_protector"
+      ],
+      "yearsRequired": 2,
+      "minFactionRep": 45,
+      "minPerformanceStats": {
+        "combat": 58,
+        "charisma": 46
+      }
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.19,
+      "annualFatalityChance": 0.0578,
+      "notes": "Standard operational hazards for this post."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "factionRep": 6
+    },
+    "description": "Escort Outer Rim convoys in painted beskar armor for rich Clan bounties."
+  },
+  {
+    "id": "hr_hutt_captain",
+    "title": "Kajidic Spice Convoy Captain",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Cartel Captain",
+    "salary": 6400,
+    "risk_level": 58,
+    "promotion_path": "hr_hutt_kajidic_overseer",
+    "promotion_paths": [
+      "hr_hutt_kajidic_overseer"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 20,
+      "reputation": 20,
+      "education": "Field Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 40,
+        "combat": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_hutt_kajidic_overseer",
+      "branchJobIds": [
+        "hr_hutt_kajidic_overseer"
+      ],
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "intellect": 54,
+        "charisma": 52
+      }
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.162,
+      "annualFatalityChance": 0.0145,
+      "notes": "Standard operational hazards for this post."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 6
+    },
+    "description": "Command armored Hutt barges negotiating border treaties with Republic frontier stations."
+  },
+  {
+    "id": "hr_pyke_enforcer",
+    "title": "Pyke Frontier Enforcer",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "pyke_syndicate",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Syndicate Enforcer",
+    "salary": 6100,
+    "risk_level": 64,
+    "promotion_path": "hr_pyke_spice_baron",
+    "promotion_paths": [
+      "hr_pyke_spice_baron"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 20,
+      "reputation": 20,
+      "education": "Field Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_pyke_spice_baron",
+      "branchJobIds": [
+        "hr_pyke_spice_baron"
+      ],
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 48
+      }
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.179,
+      "annualFatalityChance": 0.0544,
+      "notes": "Standard operational hazards for this post."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 6
+    },
+    "description": "Secure Kessel hyperlane drop-points from competing Nihil raiders."
+  },
+  {
+    "id": "hr_bhg_licensed",
+    "title": "Frontier Guild Bounty Hunter",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Guild Hunter",
+    "salary": 6800,
+    "risk_level": 70,
+    "promotion_path": "hr_bhg_guild_marshal",
+    "promotion_paths": [
+      "hr_bhg_guild_marshal"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Field Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 48,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_bhg_guild_marshal",
+      "branchJobIds": [
+        "hr_bhg_guild_marshal"
+      ],
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "combat": 64,
+        "intellect": 52
+      }
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.196,
+      "annualFatalityChance": 0.0595,
+      "notes": "Standard operational hazards for this post."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 4,
+      "factionRep": 6
+    },
+    "description": "Hunt Nihil saboteurs and frontier pirates along uncharted Outer Rim hyperspace corridors."
+  },
+  {
+    "id": "hr_civ_beacon_engineer",
+    "title": "Starlight Relay Chief Engineer",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Lead Engineer",
+    "salary": 6200,
+    "risk_level": 32,
+    "promotion_path": "hr_civ_pathfinder_captain",
+    "promotion_paths": [
+      "hr_civ_pathfinder_captain"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 12,
+      "reputation": 12,
+      "education": "Field Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 46
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_civ_pathfinder_captain",
+      "branchJobIds": [
+        "hr_civ_pathfinder_captain"
+      ],
+      "yearsRequired": 2,
+      "minFactionRep": 35,
+      "minPerformanceStats": {
+        "intellect": 60,
+        "charisma": 48
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.09,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard operational hazards for this post."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 3,
+      "factionRep": 5
+    },
+    "description": "Maintain hyperspace communications buoys connecting remote frontier worlds to the Core."
+  },
+  {
+    "id": "hr_rdc_corporal",
+    "title": "RDC Frontier Corporal",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 2,
+    "rankLabel": "Tier II · RDC Army",
+    "salary": 4200,
+    "risk_level": 42,
+    "promotion_path": "hr_rdc_sergeant",
+    "promotion_paths": [
+      "hr_rdc_sergeant",
+      "hr_rdc_pathfinder_ops"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "species": null,
+      "minFactionRep": 14,
+      "reputation": 14,
+      "education": "RDC Frontier Corps",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 34
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_rdc_sergeant",
+      "branchJobIds": [
+        "hr_rdc_sergeant",
+        "hr_rdc_pathfinder_ops"
+      ],
+      "yearsRequired": 1,
+      "minFactionRep": 20,
+      "minPerformanceStats": {
+        "combat": 40
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.189,
+      "annualFatalityChance": 0.05,
+      "notes": "RDC Army active-duty risk profile."
+    },
+    "annualStatGrowth": {
+      "combat": 4,
+      "factionRep": 3
+    },
+    "description": "Defend Outer Rim Great Works outposts from Nihil marauder raids."
+  },
+  {
+    "id": "hr_rdc_army_lt",
+    "title": "RDC Army Lieutenant",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · RDC Army",
+    "salary": 7600,
+    "risk_level": 40,
+    "promotion_path": "hr_rdc_army_cpt",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 28,
+      "reputation": 28,
+      "education": "RDC Officer Academy",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 46,
+        "intellect": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_rdc_army_cpt",
+      "yearsRequired": 1,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "combat": 52,
+        "intellect": 46
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.18,
+      "annualFatalityChance": 0.048,
+      "notes": "RDC Army active-duty risk profile."
+    },
+    "annualStatGrowth": {
+      "combat": 3,
+      "intellect": 3,
+      "factionRep": 4
+    },
+    "description": "Lead Republic Defense Coalition platoons responding to frontier emergencies."
+  },
+  {
+    "id": "hr_rdc_army_cpt",
+    "title": "RDC Army Captain",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 5,
+    "rankLabel": "Tier V · RDC Army",
+    "salary": 10400,
+    "risk_level": 38,
+    "promotion_path": "hr_rdc_army_major",
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "species": null,
+      "minFactionRep": 36,
+      "reputation": 36,
+      "education": "RDC Officer Academy",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 52,
+        "intellect": 46,
+        "charisma": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_rdc_army_major",
+      "yearsRequired": 2,
+      "minFactionRep": 46,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 52
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.171,
+      "annualFatalityChance": 0.046,
+      "notes": "RDC Army active-duty risk profile."
+    },
+    "annualStatGrowth": {
+      "combat": 4,
+      "intellect": 3,
+      "charisma": 3,
+      "factionRep": 4
+    },
+    "description": "Command a frontier garrison company securing Republic hyperspace relays."
+  },
+  {
+    "id": "hr_rdc_army_major",
+    "title": "RDC Army Major",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · RDC Army",
+    "salary": 14000,
+    "risk_level": 36,
+    "promotion_path": "hr_rdc_army_colonel",
+    "requirements": {
+      "minAge": 25,
+      "min_age": 25,
+      "species": null,
+      "minFactionRep": 46,
+      "reputation": 46,
+      "education": "RDC War College",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 56,
+        "intellect": 52,
+        "charisma": 50
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_rdc_army_colonel",
+      "yearsRequired": 2,
+      "minFactionRep": 56,
+      "minPerformanceStats": {
+        "intellect": 60,
+        "charisma": 56
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.162,
+      "annualFatalityChance": 0.043,
+      "notes": "RDC Army active-duty risk profile."
+    },
+    "annualStatGrowth": {
+      "intellect": 4,
+      "charisma": 3,
+      "combat": 3,
+      "factionRep": 4
+    },
+    "description": "Coordinate planetary relief operations and defensive cordons against the Nihil."
+  },
+  {
+    "id": "hr_rdc_army_colonel",
+    "title": "RDC Army Colonel",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · RDC Army",
+    "salary": 19000,
+    "risk_level": 34,
+    "promotion_path": "hr_rdc_general",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 56,
+      "reputation": 56,
+      "education": "RDC High Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 60,
+        "intellect": 60,
+        "charisma": 56
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_rdc_general",
+      "yearsRequired": 2,
+      "minFactionRep": 68,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 64
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.153,
+      "annualFatalityChance": 0.041,
+      "notes": "RDC Army active-duty risk profile."
+    },
+    "annualStatGrowth": {
+      "intellect": 4,
+      "charisma": 4,
+      "factionRep": 5
+    },
+    "description": "Lead multi-world RDC brigades defending frontier sectors alongside Jedi Marshals."
+  },
+  {
+    "id": "hr_rdc_general",
+    "title": "RDC High General",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · RDC High Command",
+    "salary": 28000,
+    "risk_level": 30,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 68,
+      "reputation": 68,
+      "education": "RDC High Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 64,
+        "intellect": 68,
+        "charisma": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.135,
+      "annualFatalityChance": 0.036,
+      "notes": "RDC High Command active-duty risk profile."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 6
+    },
+    "description": "Supreme ground commander of the Republic Defense Coalition during the High Republic era."
+  },
+  {
+    "id": "hr_rdc_navy_ensign",
+    "title": "RDC Naval Ensign",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · RDC Navy",
+    "salary": 3400,
+    "risk_level": 24,
+    "promotion_path": "hr_rdc_navy_lt",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "species": null,
+      "minFactionRep": 10,
+      "reputation": 10,
+      "education": "RDC Naval Cadre",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 32
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_rdc_navy_lt",
+      "yearsRequired": 1,
+      "minFactionRep": 18,
+      "minPerformanceStats": {
+        "intellect": 38
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.108,
+      "annualFatalityChance": 0.029,
+      "notes": "RDC Navy active-duty risk profile."
+    },
+    "annualStatGrowth": {
+      "intellect": 4,
+      "factionRep": 3
+    },
+    "description": "Serve aboard Republic Longbeam cruisers patrolling uncharted Outer Rim hyperlanes."
+  },
+  {
+    "id": "hr_rdc_navy_cmdr",
+    "title": "RDC Naval Commander",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 3,
+    "rankLabel": "Tier III · RDC Navy",
+    "salary": 10200,
+    "risk_level": 30,
+    "promotion_path": "hr_rdc_cruiser_cpt",
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "species": null,
+      "minFactionRep": 28,
+      "reputation": 28,
+      "education": "RDC Fleet College",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 48,
+        "charisma": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_rdc_cruiser_cpt",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 56,
+        "charisma": 48
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.135,
+      "annualFatalityChance": 0.036,
+      "notes": "RDC Navy active-duty risk profile."
+    },
+    "annualStatGrowth": {
+      "intellect": 4,
+      "charisma": 3,
+      "factionRep": 4
+    },
+    "description": "Command a rapid-response escort frigate protecting Starlight Beacon convoys."
+  },
+  {
+    "id": "hr_rdc_commodore",
+    "title": "RDC Fleet Commodore",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 5,
+    "rankLabel": "Tier V · RDC Navy",
+    "salary": 20400,
+    "risk_level": 28,
+    "promotion_path": "hr_rdc_rear_admiral",
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "RDC Admiralty",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 62,
+        "charisma": 54
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_rdc_rear_admiral",
+      "yearsRequired": 2,
+      "minFactionRep": 64,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 62
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.126,
+      "annualFatalityChance": 0.034,
+      "notes": "RDC Navy active-duty risk profile."
+    },
+    "annualStatGrowth": {
+      "intellect": 4,
+      "charisma": 4,
+      "factionRep": 5
+    },
+    "description": "Command a squadron of Longbeam cruisers securing the Occlusion Zone border."
+  },
+  {
+    "id": "hr_rdc_rear_admiral",
+    "title": "RDC Rear Admiral",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · RDC Navy",
+    "salary": 26800,
+    "risk_level": 26,
+    "promotion_path": "hr_rdc_fleet_admiral",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "species": null,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "RDC Admiralty",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 68,
+        "charisma": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_rdc_fleet_admiral",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.117,
+      "annualFatalityChance": 0.031,
+      "notes": "RDC Navy active-duty risk profile."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 4,
+      "factionRep": 5
+    },
+    "description": "Flag officer overseeing Republic fleet task forces across the Outer Rim frontier."
+  },
+  {
+    "id": "hr_ind_moisture_farmer",
+    "title": "Moisture Farm Harvester",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Frontier Homestead",
+    "salary": 1850,
+    "risk_level": 14,
+    "promotion_path": "hr_ind_droid_repair_tech",
+    "requirements": {
+      "minAge": 14,
+      "min_age": 14,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_droid_repair_tech",
+      "yearsRequired": 2,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "intellect": 24
+      },
+      "branchJobIds": [
+        "hr_ind_droid_repair_tech",
+        "hr_ind_agro_rancher"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.059,
+      "annualFatalityChance": 0.004,
+      "notes": "Twin-sun heatstroke, sandstorms, and occasional Tusken or bandit raids."
+    },
+    "annualStatGrowth": {
+      "health": 3,
+      "intellect": 2,
+      "factionRep": 4
+    },
+    "description": "Maintain atmospheric vaporators and desert homestead aquifers across the Outer Rim Frontier, selling clean water to frontier settlements.",
+    "promotion_paths": [
+      "hr_ind_droid_repair_tech",
+      "hr_ind_agro_rancher"
+    ]
+  },
+  {
+    "id": "hr_ind_agro_rancher",
+    "title": "Planetary Hydroponics & Agro-Rancher",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Frontier Homestead",
+    "salary": 4600,
+    "risk_level": 12,
+    "promotion_path": "hr_ind_futures_trader",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Agricultural Guild Cert",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 26,
+        "health": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_futures_trader",
+      "yearsRequired": 2,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "intellect": 40,
+        "charisma": 36
+      },
+      "branchJobIds": [
+        "hr_ind_futures_trader"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Crop blight, cartel water-tax shakedowns, and orbital freight delays."
+    },
+    "annualStatGrowth": {
+      "health": 3,
+      "intellect": 3,
+      "charisma": 2,
+      "factionRep": 5
+    },
+    "description": "Operate dome-shielded hydroponic farms supplying fresh produce and nerf livestock across Eriadu & Starlight Relay."
+  },
+  {
+    "id": "hr_ind_droid_repair_tech",
+    "title": "Astromech & Droid Repair Technician",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Engineering & Droidcraft",
+    "salary": 2600,
+    "risk_level": 10,
+    "promotion_path": "hr_ind_droid_architect",
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Mechanical Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_droid_architect",
+      "yearsRequired": 2,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "intellect": 42
+      },
+      "branchJobIds": [
+        "hr_ind_droid_architect"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.042,
+      "annualFatalityChance": 0.003,
+      "notes": "Arc-welder shocks and malfunctioning restraining bolts."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "factionRep": 4
+    },
+    "description": "Rebuild R-series astromechs, protocol droids, and power-converter couplings inside a busy spaceport workshop."
+  },
+  {
+    "id": "hr_ind_droid_architect",
+    "title": "Cybernetics & Droid Foundry Architect",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Engineering & Droidcraft",
+    "salary": 6800,
+    "risk_level": 12,
+    "promotion_path": "hr_ind_drydock_chief",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Cybernetics Engineering",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_drydock_chief",
+      "yearsRequired": 2,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "intellect": 58,
+        "charisma": 38
+      },
+      "branchJobIds": [
+        "hr_ind_drydock_chief"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Industrial servo accidents and corporate patent espionage."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 2,
+      "factionRep": 5
+    },
+    "description": "Design bespoke heuristic droid matrices, cybernetic prosthetics, and automated refinery assemblies for private clients."
+  },
+  {
+    "id": "hr_ind_drydock_chief",
+    "title": "Orbital Drydock Master Engineer",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Engineering & Droidcraft",
+    "salary": 14500,
+    "risk_level": 18,
+    "promotion_path": "hr_ind_shipyard_director",
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 25,
+      "reputation": 25,
+      "education": "Starship Systems Degree",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 60,
+        "charisma": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_shipyard_director",
+      "yearsRequired": 2,
+      "minFactionRep": 37,
+      "minPerformanceStats": {
+        "intellect": 72,
+        "charisma": 54
+      },
+      "branchJobIds": [
+        "hr_ind_shipyard_director"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.076,
+      "annualFatalityChance": 0.005,
+      "notes": "Zero-G hull-weld depressurization and hyperdrive core surges."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 3,
+      "factionRep": 6
+    },
+    "description": "Direct orbital repair gantries, Class-1 hyperdrive overhauls, and heavy freighter refits around Eriadu & Starlight Relay."
+  },
+  {
+    "id": "hr_ind_shipyard_director",
+    "title": "Independent Shipyard Director",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Engineering & Droidcraft",
+    "salary": 28500,
+    "risk_level": 16,
+    "promotion_path": "hr_ind_shipyard_magnate",
+    "requirements": {
+      "minAge": 27,
+      "min_age": 27,
+      "species": null,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Orbital Industrial Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 74,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_shipyard_magnate",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "intellect": 84,
+        "charisma": 70
+      },
+      "branchJobIds": [
+        "hr_ind_shipyard_magnate"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.067,
+      "annualFatalityChance": 0.005,
+      "notes": "Rival syndicate sabotage and wartime requisition pressures."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 7
+    },
+    "description": "Manage multi-berth commercial starship construction yards producing custom freighters, luxury yachts, and patrol craft."
+  },
+  {
+    "id": "hr_ind_shipyard_magnate",
+    "title": "Sovereign Starship Design Magnate",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Industrial Titan",
+    "salary": 52000,
+    "risk_level": 18,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "species": null,
+      "minFactionRep": 70,
+      "reputation": 70,
+      "education": "Master Naval Architect",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.076,
+      "annualFatalityChance": 0.005,
+      "notes": "Corporate assassination attempts and hostile planetary takeovers."
+    },
+    "annualStatGrowth": {
+      "intellect": 4,
+      "charisma": 6,
+      "morale": 4,
+      "factionRep": 8
+    },
+    "description": "Own a constellation of private hyperdrive foundries whose iconic hull silhouettes define interstellar travel across the galaxy."
+  },
+  {
+    "id": "hr_ind_med_orderly",
+    "title": "Clinic Med-Bay Orderly",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Galactic Medicine",
+    "salary": 2400,
+    "risk_level": 12,
+    "promotion_path": "hr_ind_bacta_surgeon",
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "First-Aid & FX-Series Cert",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 26
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_bacta_surgeon",
+      "yearsRequired": 2,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "intellect": 46
+      },
+      "branchJobIds": [
+        "hr_ind_bacta_surgeon"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Contagious Outer Rim pathogens and frantic spaceport ER trauma."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "health": 2,
+      "factionRep": 4
+    },
+    "description": "Assist 2-1B medical droids calibrating bacta tanks and triaging dockworkers in a bustling planetary clinic."
+  },
+  {
+    "id": "hr_ind_bacta_surgeon",
+    "title": "Planetary Hetzel Prime Bacta Surgeon",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Galactic Medicine",
+    "salary": 8600,
+    "risk_level": 14,
+    "promotion_path": "hr_ind_medical_director",
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 15,
+      "reputation": 15,
+      "education": "Core Worlds Medical Doctorate",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 48,
+        "health": 45
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_medical_director",
+      "yearsRequired": 2,
+      "minFactionRep": 27,
+      "minPerformanceStats": {
+        "intellect": 64
+      },
+      "branchJobIds": [
+        "hr_ind_medical_director",
+        "hr_ind_xenobiologist"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.059,
+      "annualFatalityChance": 0.004,
+      "notes": "Exhausting 30-hour trauma surgeries and exotic multi-species biochemistry."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 2,
+      "health": 2,
+      "factionRep": 5
+    },
+    "description": "Perform intricate multi-species cybernetic grafts and emergency bacta immersion procedures for civilians and spacers.",
+    "promotion_paths": [
+      "hr_ind_medical_director",
+      "hr_ind_xenobiologist"
+    ]
+  },
+  {
+    "id": "hr_ind_xenobiologist",
+    "title": "Xenobiologist & Astro-Cartographer",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Frontier Science",
+    "salary": 14800,
+    "risk_level": 28,
+    "promotion_path": "hr_ind_medical_laureate",
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 30,
+      "reputation": 30,
+      "education": "Galactic Science Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 66,
+        "health": 50
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_medical_laureate",
+      "yearsRequired": 2,
+      "minFactionRep": 42,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 52
+      },
+      "branchJobIds": [
+        "hr_ind_medical_laureate"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.118,
+      "annualFatalityChance": 0.008,
+      "notes": "Apex predators on uncharted worlds and unstable hyperspace anomalies."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "combat": 2,
+      "factionRep": 6
+    },
+    "description": "Lead scientific expeditions cataloging rare alien flora, Force-reactive ecosystems, and deep-space hyperspace lanes."
+  },
+  {
+    "id": "hr_ind_medical_director",
+    "title": "Sector Medical Center Director",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Galactic Medicine",
+    "salary": 26000,
+    "risk_level": 10,
+    "promotion_path": "hr_ind_medical_laureate",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Hospital Administration & MD",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 54
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_medical_laureate",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "intellect": 84,
+        "charisma": 68
+      },
+      "branchJobIds": [
+        "hr_ind_medical_laureate"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.042,
+      "annualFatalityChance": 0.003,
+      "notes": "Quarantine outbreaks and planetary supply-chain blockades."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 5,
+      "morale": 3,
+      "factionRep": 7
+    },
+    "description": "Command a fleet of orbital hospital frigates and planetary bacta clinics serving entire star sectors."
+  },
+  {
+    "id": "hr_ind_medical_laureate",
+    "title": "Galactic Medical Institute Laureate",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Scientific Luminary",
+    "salary": 46000,
+    "risk_level": 8,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 68,
+      "reputation": 68,
+      "education": "Galactic Academy Laureate",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 86,
+        "charisma": 66
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.034,
+      "annualFatalityChance": 0.002,
+      "notes": "Rival pharmaceutical syndicates coveting your breakthroughs."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 4,
+      "health": 4,
+      "morale": 5,
+      "factionRep": 8
+    },
+    "description": "Pioneer galaxy-wide cures for Rim plagues and synthetic bacta breakthroughs, honored across Core and Rim worlds alike."
+  },
+  {
+    "id": "hr_ind_cantina_bartender",
+    "title": "Spaceport Cantina Bartender",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Hospitality & Culture",
+    "salary": 2500,
+    "risk_level": 22,
+    "promotion_path": "hr_ind_holonet_reporter",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_holonet_reporter",
+      "yearsRequired": 2,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "charisma": 42
+      },
+      "branchJobIds": [
+        "hr_ind_holonet_reporter",
+        "hr_ind_cantina_proprietor"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.092,
+      "annualFatalityChance": 0.007,
+      "notes": "Late-night blaster brawls, spice runners, and rowdy spacers."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Pour Corellian ale and spotchka, keep blaster fights off the bar top, and hear every rumor passing through the starport.",
+    "promotion_paths": [
+      "hr_ind_holonet_reporter",
+      "hr_ind_cantina_proprietor"
+    ]
+  },
+  {
+    "id": "hr_ind_swoop_rookie",
+    "title": "Swoop & Podracer Circuit Rookie",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Galactic Motorsports",
+    "salary": 3800,
+    "risk_level": 58,
+    "promotion_path": "hr_ind_swoop_champion",
+    "requirements": {
+      "minAge": 15,
+      "min_age": 15,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 30,
+        "health": 55
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_swoop_champion",
+      "yearsRequired": 2,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "combat": 52,
+        "charisma": 38
+      },
+      "branchJobIds": [
+        "hr_ind_swoop_champion"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.244,
+      "annualFatalityChance": 0.064,
+      "notes": "700 km/h canyon crashes, turbine flameouts, and saboteur rivals."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 3,
+      "morale": 4,
+      "factionRep": 4
+    },
+    "description": "Strap into a stripped-down repulsor racer tearing through desert canyons and neon sky-tracks for screaming Outer Rim crowds."
+  },
+  {
+    "id": "hr_ind_swoop_champion",
+    "title": "Outer Rim Swoop Racing Champion",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Galactic Motorsports",
+    "salary": 13500,
+    "risk_level": 52,
+    "promotion_path": "hr_ind_cantina_proprietor",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Circuit Pro License",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 54,
+        "charisma": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_cantina_proprietor",
+      "yearsRequired": 2,
+      "minFactionRep": 34,
+      "minPerformanceStats": {
+        "charisma": 62,
+        "intellect": 46
+      },
+      "branchJobIds": [
+        "hr_ind_cantina_proprietor"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.218,
+      "annualFatalityChance": 0.057,
+      "notes": "High-stakes cartel race-fixing threats and lethal turbo blowouts."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "charisma": 6,
+      "morale": 5,
+      "factionRep": 6
+    },
+    "description": "Headline premier grand prix circuits from Malastare to Taris, drawing lucrative droid-manufacturer sponsorships and celebrity fame."
+  },
+  {
+    "id": "hr_ind_holonet_reporter",
+    "title": "Starlight Frontier HoloNet Correspondent",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 2,
+    "rankLabel": "Tier II · HoloNet Media",
+    "salary": 6400,
+    "risk_level": 28,
+    "promotion_path": "hr_ind_holonet_anchor",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "species": null,
+      "minFactionRep": 12,
+      "reputation": 12,
+      "education": "HoloNet Journalism",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 42,
+        "intellect": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_holonet_anchor",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "charisma": 60,
+        "intellect": 56
+      },
+      "branchJobIds": [
+        "hr_ind_holonet_anchor"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.118,
+      "annualFatalityChance": 0.008,
+      "notes": "Frontline crossfire, secret police censorship, and syndicate intimidation."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 5,
+      "factionRep": 5
+    },
+    "description": "Embed with cam-droids on contested worlds to break live HoloNet exposes on corruption, wartime atrocities, and corporate scandals."
+  },
+  {
+    "id": "hr_ind_cantina_proprietor",
+    "title": "Starport Cantina & Casino Proprietor",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Hospitality & Entertainment",
+    "salary": 17500,
+    "risk_level": 24,
+    "promotion_path": "hr_ind_media_mogul",
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Hospitality Management",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 58,
+        "intellect": 48
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_media_mogul",
+      "yearsRequired": 2,
+      "minFactionRep": 44,
+      "minPerformanceStats": {
+        "charisma": 74,
+        "intellect": 64
+      },
+      "branchJobIds": [
+        "hr_ind_media_mogul"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.101,
+      "annualFatalityChance": 0.007,
+      "notes": "Protection rackets, high-roller sabacc cheats, and customs raids."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 3,
+      "morale": 4,
+      "factionRep": 6
+    },
+    "description": "Own high-margin cantinas, sabacc lounges, and racing betting parlors across Eriadu & Starlight Relay."
+  },
+  {
+    "id": "hr_ind_holonet_anchor",
+    "title": "Sector HoloNet Anchor & Producer",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · HoloNet Media",
+    "salary": 16200,
+    "risk_level": 18,
+    "promotion_path": "hr_ind_media_mogul",
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 34,
+      "reputation": 34,
+      "education": "Broadcast Communications",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 62,
+        "intellect": 56
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_media_mogul",
+      "yearsRequired": 2,
+      "minFactionRep": 46,
+      "minPerformanceStats": {
+        "charisma": 76,
+        "intellect": 68
+      },
+      "branchJobIds": [
+        "hr_ind_media_mogul"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.076,
+      "annualFatalityChance": 0.005,
+      "notes": "Political smear campaigns and hostile faction broadcast seizures."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 4,
+      "factionRep": 7
+    },
+    "description": "Command prime-time galactic broadcasts watched by billions of citizens, interviewing senators, generals, and industrialists."
+  },
+  {
+    "id": "hr_ind_media_mogul",
+    "title": "Galactic HoloNet Media Mogul",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Cultural Powerbroker",
+    "salary": 42000,
+    "risk_level": 16,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "species": null,
+      "minFactionRep": 62,
+      "reputation": 62,
+      "education": "Media Syndicate Chair",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 78,
+        "intellect": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.067,
+      "annualFatalityChance": 0.005,
+      "notes": "Faction intelligence agencies attempting to hijack your relay satellites."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 4,
+      "morale": 4,
+      "factionRep": 8
+    },
+    "description": "Control a vast network of hyperwave relays, holodrama studios, and entertainment resorts shaping public opinion across the galaxy."
+  },
+  {
+    "id": "hr_ind_cargo_broker",
+    "title": "Starport Cargo Broker & Customs Clerk",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Galactic Commerce",
+    "salary": 2800,
+    "risk_level": 10,
+    "promotion_path": "hr_ind_futures_trader",
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Trade Ledger Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 24,
+        "charisma": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_futures_trader",
+      "yearsRequired": 2,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "intellect": 40,
+        "charisma": 40
+      },
+      "branchJobIds": [
+        "hr_ind_futures_trader"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.042,
+      "annualFatalityChance": 0.003,
+      "notes": "Dockyard disputes and forged manifest audits."
+    },
+    "annualStatGrowth": {
+      "intellect": 4,
+      "charisma": 4,
+      "factionRep": 4
+    },
+    "description": "Match independent freighter captains with bulk ore, spice-free medicine, and hyperdrive parts manifests at orbital customs bays."
+  },
+  {
+    "id": "hr_ind_futures_trader",
+    "title": "Tibanna & Coaxium Futures Trader",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Galactic Commerce",
+    "salary": 9200,
+    "risk_level": 16,
+    "promotion_path": "hr_ind_banking_auditor",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "education": "Galactic Finance Diploma",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 44,
+        "charisma": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_banking_auditor",
+      "yearsRequired": 2,
+      "minFactionRep": 30,
+      "minPerformanceStats": {
+        "intellect": 60,
+        "charisma": 56
+      },
+      "branchJobIds": [
+        "hr_ind_banking_auditor"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.067,
+      "annualFatalityChance": 0.005,
+      "notes": "Volatile wartime hyperfuel crashes and desperate defaulting buyers."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 5
+    },
+    "description": "Speculate on high-margin coaxium hyperfuel, Bespin tibanna gas, and durasteel ore futures across Eriadu & Starlight Relay."
+  },
+  {
+    "id": "hr_ind_banking_auditor",
+    "title": "InterGalactic Banking Guild Auditor",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Galactic Commerce",
+    "salary": 18500,
+    "risk_level": 16,
+    "promotion_path": "hr_ind_trade_consortium_dir",
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 35,
+      "reputation": 35,
+      "education": "Muunilinst Finance Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 62,
+        "charisma": 56
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_trade_consortium_dir",
+      "yearsRequired": 2,
+      "minFactionRep": 47,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 68
+      },
+      "branchJobIds": [
+        "hr_ind_trade_consortium_dir"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.067,
+      "annualFatalityChance": 0.005,
+      "notes": "Corrupt planetary treasurers and syndicate money-launderers."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 4,
+      "factionRep": 6
+    },
+    "description": "Audit sovereign planetary credit reserves, negotiate interstellar loan covenants, and safeguard multi-billion-credit trade vaults."
+  },
+  {
+    "id": "hr_ind_trade_consortium_dir",
+    "title": "Free-Trade Consortium Director",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Galactic Commerce",
+    "salary": 34000,
+    "risk_level": 18,
+    "promotion_path": "hr_ind_commerce_tycoon",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 55,
+      "reputation": 55,
+      "education": "Executive Guild Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 74,
+        "charisma": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_commerce_tycoon",
+      "yearsRequired": 2,
+      "minFactionRep": 67,
+      "minPerformanceStats": {
+        "intellect": 84,
+        "charisma": 80
+      },
+      "branchJobIds": [
+        "hr_ind_commerce_tycoon"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.076,
+      "annualFatalityChance": 0.005,
+      "notes": "Pirate armadas targeting convoy lanes and punitive faction blockades."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 6,
+      "factionRep": 7
+    },
+    "description": "Direct a fleet of automated bulk cruisers and private merchant guilds keeping vital goods moving between Core and Rim."
+  },
+  {
+    "id": "hr_ind_commerce_tycoon",
+    "title": "Sovereign Galactic Commerce Tycoon",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Mercantile Sovereign",
+    "salary": 58000,
+    "risk_level": 20,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 75,
+      "reputation": 75,
+      "education": "Sovereign Guild Chair",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 80
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.084,
+      "annualFatalityChance": 0.006,
+      "notes": "Political nationalization plots and rival trade-baron assassins."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 7,
+      "morale": 5,
+      "factionRep": 8
+    },
+    "description": "Command an independent commercial empire rivaling planetary governments—your credit lines finance shipyards, colonies, and peace treaties."
+  },
+  {
+    "id": "hr_ind_pol_civic_clerk",
+    "title": "District Civic Clerk & Organizer",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Independent Politics",
+    "salary": 2600,
+    "risk_level": 8,
+    "promotion_path": "hr_ind_pol_municipal_councilor",
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Civic Administration",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 24,
+        "charisma": 26
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_pol_municipal_councilor",
+      "yearsRequired": 2,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "intellect": 38,
+        "charisma": 42
+      },
+      "branchJobIds": [
+        "hr_ind_pol_municipal_councilor"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.034,
+      "annualFatalityChance": 0.002,
+      "notes": "Heated district town halls and local guild disputes."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Coordinate citizen petitions, water-rights charters, and municipal assembly ballots for Outer Rim Pathfinder frontier worlds."
+  },
+  {
+    "id": "hr_ind_pol_municipal_councilor",
+    "title": "Municipal Council Representative",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Independent Politics",
+    "salary": 6200,
+    "risk_level": 12,
+    "promotion_path": "hr_ind_pol_planetary_mayor",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "education": "Civic Law & Governance",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 40,
+        "charisma": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_pol_planetary_mayor",
+      "yearsRequired": 2,
+      "minFactionRep": 30,
+      "minPerformanceStats": {
+        "intellect": 54,
+        "charisma": 58
+      },
+      "branchJobIds": [
+        "hr_ind_pol_planetary_mayor"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Lobbyist pressure and angry spaceport labor strikes."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 4,
+      "factionRep": 6
+    },
+    "description": "Debate city budgets, starport docking tariffs, and planetary defense militias as an elected voice of the districts."
+  },
+  {
+    "id": "hr_ind_pol_planetary_mayor",
+    "title": "Planetary Mayor & Baron Administrator",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Independent Politics",
+    "salary": 14800,
+    "risk_level": 16,
+    "promotion_path": "hr_ind_pol_prime_minister",
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 35,
+      "reputation": 35,
+      "education": "Public Executive Leadership",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 56,
+        "charisma": 60
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_pol_prime_minister",
+      "yearsRequired": 2,
+      "minFactionRep": 47,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "hr_ind_pol_prime_minister"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.067,
+      "annualFatalityChance": 0.005,
+      "notes": "Syndicate extortion plots and encroaching galactic superpower fleets."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 7
+    },
+    "description": "Oversee a major free-port city or floating refinery colony, balancing commerce, civic liberty, and defense against outside empires."
+  },
+  {
+    "id": "hr_ind_pol_prime_minister",
+    "title": "Neutral World Prime Minister",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Independent Politics",
+    "salary": 27500,
+    "risk_level": 22,
+    "promotion_path": "hr_ind_pol_summit_envoy",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 55,
+      "reputation": 55,
+      "education": "Sovereign Statecraft",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 68,
+        "charisma": 74
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_pol_summit_envoy",
+      "yearsRequired": 2,
+      "minFactionRep": 67,
+      "minPerformanceStats": {
+        "intellect": 78,
+        "charisma": 82
+      },
+      "branchJobIds": [
+        "hr_ind_pol_summit_envoy"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.092,
+      "annualFatalityChance": 0.007,
+      "notes": "Coup conspiracies, blockade crises, and diplomatic assassination risks."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 5,
+      "morale": 4,
+      "factionRep": 8
+    },
+    "description": "Lead an entire sovereign non-aligned planet as elected Prime Minister, defending neutrality across Outer Rim Pathfinder frontier worlds."
+  },
+  {
+    "id": "hr_ind_pol_summit_envoy",
+    "title": "Neutral Systems Plenipotentiary Envoy",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Independent Politics",
+    "salary": 39000,
+    "risk_level": 24,
+    "promotion_path": "hr_ind_pol_coalition_chair",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "species": null,
+      "minFactionRep": 70,
+      "reputation": 70,
+      "education": "Interstellar Treaty Law",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 82
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_ind_pol_coalition_chair",
+      "yearsRequired": 2,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 88
+      },
+      "branchJobIds": [
+        "hr_ind_pol_coalition_chair"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.101,
+      "annualFatalityChance": 0.007,
+      "notes": "Negotiating ceasefires in active war zones and hostile intelligence tailing."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 9
+    },
+    "description": "Broker hyperspace neutrality pacts, prisoner exchanges, and humanitarian corridors between warring galactic superpowers."
+  },
+  {
+    "id": "hr_ind_pol_coalition_chair",
+    "title": "High Chair of the Sovereign Neutral Coalition",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Galactic Statesperson",
+    "salary": 56000,
+    "risk_level": 26,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 36,
+      "min_age": 36,
+      "species": null,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "High Sovereign Mandate",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 86,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.109,
+      "annualFatalityChance": 0.008,
+      "notes": "High-profile target for extremist factions trying to shatter galactic neutrality."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 6,
+      "morale": 6,
+      "factionRep": 10
+    },
+    "description": "Preside over a historic league of hundreds of independent worlds, wielding decisive diplomatic and economic leverage across Outer Rim Pathfinder frontier worlds."
+  },
+  {
+    "id": "hr_pol_senate_page",
+    "title": "Senate Rotunda Intern & Archival Clerk",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · High Republic Senate",
+    "salary": 2600,
+    "risk_level": 6,
+    "promotion_path": "hr_pol_policy_analyst",
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Legislative Internship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 24,
+        "charisma": 26
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_pol_policy_analyst",
+      "yearsRequired": 2,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "intellect": 36,
+        "charisma": 38
+      },
+      "branchJobIds": [
+        "hr_pol_policy_analyst"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.025,
+      "annualFatalityChance": 0.002,
+      "notes": "Relentless legislative deadlines and cutthroat rotunda rivalries."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 5
+    },
+    "description": "Catalog Great Works engineering proposals and frontier membership petitions in the gleaming golden-age Senate."
+  },
+  {
+    "id": "hr_pol_policy_analyst",
+    "title": "Great Works Civic Planner & Aide",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 2,
+    "rankLabel": "Tier II · High Republic Senate",
+    "salary": 5200,
+    "risk_level": 8,
+    "promotion_path": "hr_pol_diplomatic_attache",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "species": null,
+      "minFactionRep": 12,
+      "reputation": 12,
+      "education": "Galactic Political Science",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 36,
+        "charisma": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_pol_diplomatic_attache",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 48,
+        "charisma": 50
+      },
+      "branchJobIds": [
+        "hr_pol_diplomatic_attache"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.034,
+      "annualFatalityChance": 0.002,
+      "notes": "Corrupt lobbyists and leaked opposition dossiers."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 6
+    },
+    "description": "Draft colonization charters, hyperspace buoy appropriations, and relief budgets for Outer Rim worlds."
+  },
+  {
+    "id": "hr_pol_diplomatic_attache",
+    "title": "Outer Rim Diplomatic Liaison",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 3,
+    "rankLabel": "Tier III · High Republic Senate",
+    "salary": 9400,
+    "risk_level": 16,
+    "promotion_path": "hr_pol_jr_representative",
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "Diplomatic Corps Academy",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 48,
+        "charisma": 50
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_pol_jr_representative",
+      "yearsRequired": 2,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "intellect": 56,
+        "charisma": 58
+      },
+      "branchJobIds": [
+        "hr_pol_jr_representative",
+        "hr_pol_sector_magistrate"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.067,
+      "annualFatalityChance": 0.005,
+      "notes": "Tense treaty missions on volatile Mid and Outer Rim worlds."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 6,
+      "factionRep": 6
+    },
+    "description": "Travel aboard Longbeam diplomatic vessels to welcome independent frontier systems into the Republic fold.",
+    "promotion_paths": [
+      "hr_pol_jr_representative",
+      "hr_pol_sector_magistrate"
+    ]
+  },
+  {
+    "id": "hr_pol_jr_representative",
+    "title": "Sector Junior Representative",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · High Republic Senate",
+    "salary": 14200,
+    "risk_level": 14,
+    "promotion_path": "hr_pol_ambassador",
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 36,
+      "reputation": 36,
+      "education": "Constitutional Law",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 56,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_pol_ambassador",
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "charisma": 66
+      },
+      "branchJobIds": [
+        "hr_pol_ambassador"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.059,
+      "annualFatalityChance": 0.004,
+      "notes": "Public floor debates and smear campaigns from rival sectors."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 7,
+      "factionRep": 7
+    },
+    "description": "Advocate for Rim infrastructure, Starlight Beacon funding, and anti-piracy patrols in the Senate rotunda."
+  },
+  {
+    "id": "hr_pol_sector_magistrate",
+    "title": "Republic Frontier Magistrate",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Galactic Judiciary",
+    "salary": 15000,
+    "risk_level": 18,
+    "promotion_path": "hr_pol_ambassador",
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 36,
+      "reputation": 36,
+      "education": "Galactic Jurisprudence",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 62,
+        "charisma": 52
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_pol_ambassador",
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "intellect": 72,
+        "charisma": 60
+      },
+      "branchJobIds": [
+        "hr_pol_ambassador",
+        "hr_pol_supreme_justice"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.076,
+      "annualFatalityChance": 0.005,
+      "notes": "Reprisals from indicted syndicate bosses and corrupt governors."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Adjudicate hyperspace lane claims, mining charters, and Nihil piracy indictments along the galactic frontier.",
+    "promotion_paths": [
+      "hr_pol_ambassador",
+      "hr_pol_supreme_justice"
+    ]
+  },
+  {
+    "id": "hr_pol_ambassador",
+    "title": "Plenipotentiary Republic Ambassador",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Diplomatic Corps",
+    "salary": 21000,
+    "risk_level": 22,
+    "promotion_path": "hr_pol_galactic_senator",
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Plenipotentiary Commission",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 64,
+        "charisma": 68
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_pol_galactic_senator",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "intellect": 72,
+        "charisma": 76
+      },
+      "branchJobIds": [
+        "hr_pol_galactic_senator",
+        "hr_chancellor_envoy"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.092,
+      "annualFatalityChance": 0.007,
+      "notes": "Hostile border summits and covert foreign intelligence plots."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 7,
+      "factionRep": 8
+    },
+    "description": "Broker landmark peace treaties between rival Rim kingdoms and coordinate joint Jedi-Republic humanitarian missions.",
+    "promotion_paths": [
+      "hr_pol_galactic_senator",
+      "hr_chancellor_envoy"
+    ]
+  },
+  {
+    "id": "hr_pol_galactic_senator",
+    "title": "High Republic Senator",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · High Republic Senate",
+    "salary": 31000,
+    "risk_level": 20,
+    "promotion_path": "hr_pol_committee_chair",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "Senatorial Mandate",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 76
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_pol_committee_chair",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 78,
+        "charisma": 80
+      },
+      "branchJobIds": [
+        "hr_pol_committee_chair",
+        "hr_pol_supreme_justice"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.084,
+      "annualFatalityChance": 0.006,
+      "notes": "Political assassination attempts and high-stakes votes of no confidence."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 8,
+      "morale": 3,
+      "factionRep": 8
+    },
+    "description": "Shape the Republic's golden era of expansion from your Senate pod, balancing Core prosperity with Rim security.",
+    "promotion_paths": [
+      "hr_pol_committee_chair",
+      "hr_pol_supreme_justice"
+    ]
+  },
+  {
+    "id": "hr_pol_committee_chair",
+    "title": "Chair of the Great Works Committee",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Senate Leadership",
+    "salary": 41000,
+    "risk_level": 22,
+    "promotion_path": "hr_pol_cabinet_minister",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 70,
+      "reputation": 70,
+      "education": "Senior Senatorial Tenure",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 80
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_pol_cabinet_minister",
+      "yearsRequired": 2,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 82,
+        "charisma": 84
+      },
+      "branchJobIds": [
+        "hr_pol_cabinet_minister"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.092,
+      "annualFatalityChance": 0.007,
+      "notes": "Military-industrial lobbying intrigue and blackmail dossiers."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 8,
+      "factionRep": 9
+    },
+    "description": "Control the trillions of credits funding Starlight Beacon, hyperspace relays, and galactic fair exhibitions."
+  },
+  {
+    "id": "hr_pol_supreme_justice",
+    "title": "Supreme Republic Justice",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Supreme Judiciary",
+    "salary": 42500,
+    "risk_level": 20,
+    "promotion_path": "hr_pol_cabinet_minister",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "species": null,
+      "minFactionRep": 70,
+      "reputation": 70,
+      "education": "High Court Appointment",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 74
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_pol_cabinet_minister",
+      "yearsRequired": 2,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 80
+      },
+      "branchJobIds": [
+        "hr_pol_cabinet_minister"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.084,
+      "annualFatalityChance": 0.006,
+      "notes": "Extremist plots targeting landmark constitutional rulings."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "charisma": 5,
+      "morale": 4,
+      "factionRep": 9
+    },
+    "description": "Uphold the highest charter of galactic law, arbitrating disputes between planetary monarchies and trade guilds."
+  },
+  {
+    "id": "hr_pol_cabinet_minister",
+    "title": "Minister of Galactic Expansion & Relief",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Executive Cabinet",
+    "salary": 52000,
+    "risk_level": 24,
+    "promotion_path": "hr_pol_vice_chair",
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Executive Cabinet Appointment",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 82,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_pol_vice_chair",
+      "yearsRequired": 2,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 88
+      },
+      "branchJobIds": [
+        "hr_pol_vice_chair"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.101,
+      "annualFatalityChance": 0.007,
+      "notes": "Galactic crisis accountability and intelligence threats."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 8,
+      "factionRep": 9
+    },
+    "description": "Coordinate planetary disaster relief, Republic Defense Coalition funding, and Starlight Sector diplomacy."
+  },
+  {
+    "id": "hr_pol_vice_chair",
+    "title": "Vice Chair of the Galactic Senate",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Executive Presidency",
+    "salary": 64000,
+    "risk_level": 26,
+    "promotion_path": "hr_pol_supreme_chancellor",
+    "requirements": {
+      "minAge": 37,
+      "min_age": 37,
+      "species": null,
+      "minFactionRep": 85,
+      "reputation": 85,
+      "education": "Senate Executive Officer",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 86,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "hr_pol_supreme_chancellor",
+      "yearsRequired": 2,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 90,
+        "charisma": 92
+      },
+      "branchJobIds": [
+        "hr_pol_supreme_chancellor"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.109,
+      "annualFatalityChance": 0.008,
+      "notes": "Constant Senate Guard protection required against extremist plots."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 9,
+      "morale": 5,
+      "factionRep": 10
+    },
+    "description": "Steer legislative consensus across thousands of worlds as the Supreme Chancellor's executive deputy."
+  },
+  {
+    "id": "hr_pol_supreme_chancellor",
+    "title": "Supreme Chancellor of the High Republic",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Head of Galactic Government",
+    "salary": 85000,
+    "risk_level": 30,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 40,
+      "min_age": 40,
+      "species": null,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "Galactic Electoral Mandate",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 92
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.126,
+      "annualFatalityChance": 0.009,
+      "notes": "Assassination conspiracies, galactic war decrees, and historic legacy pressure."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "charisma": 10,
+      "morale": 8,
+      "factionRep": 10
+    },
+    "description": "Stand at the pinnacle of the Republic's Golden Age, uniting Core and Rim with vision, Great Works, and resolute leadership."
+  }
+]

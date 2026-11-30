@@ -1,0 +1,2739 @@
+[
+  {
+    "id": "cw_ev_01_cantina_brawl",
+    "title": "Level 1313 Cantina Brawl",
+    "category": "personal",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "A heated argument over a rigged sabacc hand explodes into flying chairs and drawn vibroblades inside a cramped Coruscant lower-level cantina. A burly Weequay lunges straight toward your booth.",
+    "choices": [
+      {
+        "id": "brawl_fight",
+        "label": "Stand Your Ground & Brawl",
+        "risk_hint": "Combat 42+ check · High risk of injury",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "You sidestep the swing, floor the Weequay with a clean elbow strike, and win free drinks plus a 450-credit side bet from cheering spacers.",
+          "stat_changes": {
+            "combat": 5,
+            "morale": 8
+          },
+          "credits_delta": 450,
+          "reputation_delta": {
+            "hutt_cartel": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A stunned bottle catches your temple before Coruscant Underworld Police storm the room with stun batons.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -8
+          },
+          "credits_delta": -200,
+          "reputation_delta": {
+            "galactic_republic": -6
+          },
+          "death_chance": 6,
+          "jail_years": 1
+        }
+      },
+      {
+        "id": "brawl_talk",
+        "label": "De-escalate & Buy a Round",
+        "risk_hint": "Charisma 40+ check · Low risk",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 40
+        },
+        "success_outcome": {
+          "text": "You crack a dry joke about Senate tariffs and slide a round of Corellian ale across the counter. Both tables laugh and put their blasters away.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 6
+          },
+          "credits_delta": -120,
+          "reputation_delta": {
+            "independent_civilian": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Your peacemaking falls flat and someone shoves you over a table, costing you bruised ribs and your credit chit.",
+          "stat_changes": {
+            "health": -8,
+            "morale": -4
+          },
+          "credits_delta": -180,
+          "reputation_delta": {},
+          "death_chance": 1
+        }
+      },
+      {
+        "id": "brawl_slip",
+        "label": "Slip Out the Back Loading Hatch",
+        "risk_hint": "Safe exit · Minor morale dip",
+        "success_outcome": {
+          "text": "You vanish down the droid service corridor before the first blaster bolt scorches the bar.",
+          "stat_changes": {
+            "intellect": 2,
+            "morale": -2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You escape unscathed into the neon rain.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_02_hyperdrive_flameout",
+    "title": "Hyperspace Motivator Flameout",
+    "category": "personal",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "Mid-jump along the Corellian Run, your passenger shuttle's Class-2 hyperdrive shrieks and yanks the hull into realspace near a drifting minefield.",
+    "choices": [
+      {
+        "id": "hd_bypass",
+        "label": "Bypass the Power Couplings Manually",
+        "risk_hint": "Intellect 48+ check · Earn repair bounty",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "You reroute auxiliary shield conduits through the navicomputer, coaxing the motivator back online. The grateful captain hands you a 900-credit salvage fee.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 7
+          },
+          "credits_delta": 900,
+          "reputation_delta": {
+            "independent_civilian": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A plasma arc blasts backward across your arms as the auxiliary capacitor blows, forcing an agonizing wait for a Republic tow tender.",
+          "stat_changes": {
+            "health": -22,
+            "morale": -6
+          },
+          "credits_delta": -300,
+          "reputation_delta": {},
+          "death_chance": 9
+        }
+      },
+      {
+        "id": "hd_beacon",
+        "label": "Broadcast Republic Rescue Beacon",
+        "risk_hint": "Safe wait · Pay tow tariff",
+        "success_outcome": {
+          "text": "A passing Republic frigate tractors the shuttle safely into dock, charging a steep wartime recovery fee.",
+          "stat_changes": {
+            "morale": -2
+          },
+          "credits_delta": -350,
+          "reputation_delta": {
+            "galactic_republic": 4
+          },
+          "death_chance": 1
+        },
+        "fail_outcome": {
+          "text": "Rescue arrives after a tense twelve hours in low power.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": -350,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_03_spice_offer",
+    "title": "Pyke Syndicate Spice Courier Pitch",
+    "category": "underworld",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 11,
+    "prompt": "A masked Pyke agent corners you near Docking Bay 44, offering 2,400 credits to carry a shielded canister of Kessel glitterstim past Coruscant orbital customs.",
+    "choices": [
+      {
+        "id": "spice_run",
+        "label": "Smuggle the Canister Past Customs",
+        "risk_hint": "Charisma 50+ check · Big payout or prison",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "You charm the tired customs inspector with falsified medical manifests and hand off the spice untouched for a crisp payout.",
+          "stat_changes": {
+            "charisma": 5,
+            "morale": 4
+          },
+          "credits_delta": 2400,
+          "reputation_delta": {
+            "pyke_syndicate": 14,
+            "galactic_republic": -8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A probe droid sniffs the lead lining! Republic Security locks down the docking bay and hauls you away in binder cuffs.",
+          "stat_changes": {
+            "morale": -14,
+            "health": -6
+          },
+          "credits_delta": -600,
+          "reputation_delta": {
+            "galactic_republic": -22,
+            "pyke_syndicate": -10
+          },
+          "death_chance": 2,
+          "fire_from_job": true,
+          "jail_years": 2
+        }
+      },
+      {
+        "id": "spice_report",
+        "label": "Tip Off Republic Security Forces",
+        "risk_hint": "Boost Republic standing · Pyke resentment",
+        "success_outcome": {
+          "text": "Your anonymous comm-tip leads Senate Commandos to seize the entire spice shipment, earning a civic commendation bonus.",
+          "stat_changes": {
+            "morale": 5,
+            "intellect": 3
+          },
+          "credits_delta": 650,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "pyke_syndicate": -20
+          },
+          "death_chance": 3
+        },
+        "fail_outcome": {
+          "text": "Security arrives too late to catch the courier.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": 5
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "spice_walk",
+        "label": "Decline Politely & Walk Away",
+        "risk_hint": "Zero risk · Neutral standing",
+        "success_outcome": {
+          "text": "The Pyke tilts its helmet in cold acknowledgment and disappears into the starport crowd.",
+          "stat_changes": {
+            "morale": 2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You keep clear of syndicate entanglements.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_04_republic_checkpoint",
+    "title": "Republic Wartime Checkpoint Sweep",
+    "category": "faction",
+    "min_age": 12,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "Clone Shock Troopers seal off the transit plaza searching for a Separatist saboteur. A stern sergeant demands your identichip and inspects your pack.",
+    "choices": [
+      {
+        "id": "chk_cooperate",
+        "label": "Present Identichip Calmly",
+        "risk_hint": "Safe for loyalists · Minor delay",
+        "success_outcome": {
+          "text": "The clone scans your chain record, nods briskly, and waves you through the perimeter.",
+          "stat_changes": {
+            "morale": 1
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": 5
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You endure an hour of questioning before release.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "chk_bluff",
+        "label": "Flash Forged Diplomatic Transit Codes",
+        "risk_hint": "Intellect 52+ check · Risk of detention",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "Your sliced clearance code flashes green on the trooper's datapad, letting you bypass the queue with contraband untouched.",
+          "stat_changes": {
+            "intellect": 5,
+            "charisma": 4
+          },
+          "credits_delta": 400,
+          "reputation_delta": {
+            "crimson_dawn": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The datapad chimes crimson! Shock Troopers stun you on the spot and lock you in Republic Judiciary Detention.",
+          "stat_changes": {
+            "health": -10,
+            "morale": -12
+          },
+          "credits_delta": -300,
+          "reputation_delta": {
+            "galactic_republic": -18
+          },
+          "death_chance": 2,
+          "jail_years": 2
+        },
+        "requirements": {
+          "minAge": 16
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_05_clone_ambush",
+    "title": "Umbara Shadow Ambush",
+    "category": "career",
+    "required_factions": [
+      "galactic_republic"
+    ],
+    "required_jobs": [
+      "cw_rep_clone_trooper",
+      "cw_rep_arc_trooper",
+      "cw_rep_clone_commander"
+    ],
+    "min_age": 10,
+    "force_sensitive_only": false,
+    "weight": 18,
+    "prompt": "Bioluminescent fog engulfs your platoon on Umbara as heavy Umbaran hover-tanks open fire from the ridge above. Your squad's comm relay is jammed!",
+    "choices": [
+      {
+        "id": "umb_flank",
+        "label": "Lead a Thermal-Detonator Flank Charge",
+        "risk_hint": "Combat 52+ check · High glory or fatal fire",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "You dart between plasma salvos, plant twin EMP charges under the lead crawler, and break the ambush—earning a commendation across the 501st.",
+          "stat_changes": {
+            "combat": 8,
+            "morale": 10,
+            "health": -6
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "jedi_order": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "An Umbaran plasma mortar detonates meters away, shattering your plastoid chestplate and leaving medics scrambling to save your life.",
+          "stat_changes": {
+            "health": -32,
+            "morale": -10
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": 4
+          },
+          "death_chance": 22
+        }
+      },
+      {
+        "id": "umb_signal",
+        "label": "Triangulate Gunship Air Support Manually",
+        "risk_hint": "Intellect 46+ check · Tactical play",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "You splice a flare frequency through the fog and guide LAAT gunships right onto the hostile ridge.",
+          "stat_changes": {
+            "intellect": 6,
+            "combat": 3,
+            "morale": 6
+          },
+          "credits_delta": 800,
+          "reputation_delta": {
+            "galactic_republic": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Static drowns the channel and your squad suffers heavy casualties holding the ravine until dawn.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -12
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": -4
+          },
+          "death_chance": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_06_jedi_kyber_trial",
+    "title": "Gathering on Frozen Ilum",
+    "category": "force",
+    "required_factions": [
+      "jedi_order"
+    ],
+    "min_age": 7,
+    "force_sensitive_only": true,
+    "weight": 16,
+    "prompt": "Inside Ilum's shimmering crystal caves, the ice entrance begins freezing shut while a distant kyber crystal sings exclusively to your spirit.",
+    "choices": [
+      {
+        "id": "ilum_trust",
+        "label": "Release Fear & Trust the Living Force",
+        "risk_hint": "Intellect 32+ check · Deep Force resonance",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 32
+        },
+        "success_outcome": {
+          "text": "Calm washes over you. The ice illusion dissolves, revealing a radiant kyber crystal resting calmly in your palm.",
+          "stat_changes": {
+            "forceLevel": 12,
+            "forceAlignment": 12,
+            "morale": 10
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Frigid winds sap your strength before Master Yoda's rescue team pulls you back across the ice threshold.",
+          "stat_changes": {
+            "health": -12,
+            "forceLevel": 4,
+            "morale": -4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 2
+          },
+          "death_chance": 3
+        }
+      },
+      {
+        "id": "ilum_force_crack",
+        "label": "Shatter the Ice Wall with Raw Emotion",
+        "risk_hint": "Power gain · Dark Side drift",
+        "success_outcome": {
+          "text": "Your furious telekinetic surge blasts the frost aside and wrenches the crystal free—leaving a cold shiver in your conscience.",
+          "stat_changes": {
+            "forceLevel": 14,
+            "forceAlignment": -14,
+            "combat": 5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": -8
+          },
+          "death_chance": 2
+        },
+        "fail_outcome": {
+          "text": "Falling icicles graze your shoulder as you sprint out.",
+          "stat_changes": {
+            "health": -10,
+            "forceAlignment": -10
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_07_cis_tactical_crisis",
+    "title": "Separatist Dreadnought Supply Crisis",
+    "category": "career",
+    "required_factions": [
+      "cis_separatists"
+    ],
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "A Banking Clan envoy threatens to cut reactor funding for your sector unless you slash droid maintenance budgets or raid a neutral Republic medical convoy.",
+    "choices": [
+      {
+        "id": "cis_optimize",
+        "label": "Audit Foundry Waste & Out-Negotiate the Envoy",
+        "risk_hint": "Intellect 52+ check · Clean CIS promotion boost",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "You expose Muun accounting skims on the spot, securing full fleet funding plus a personal bonus from Count Dooku's office.",
+          "stat_changes": {
+            "intellect": 7,
+            "charisma": 5
+          },
+          "credits_delta": 1800,
+          "reputation_delta": {
+            "cis_separatists": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The furious Banking Clan director complains to General Grievous, getting you demoted and fined.",
+          "stat_changes": {
+            "morale": -12
+          },
+          "credits_delta": -700,
+          "reputation_delta": {
+            "cis_separatists": -14
+          },
+          "death_chance": 4,
+          "fire_from_job": true
+        }
+      },
+      {
+        "id": "cis_raid",
+        "label": "Intercept the Republic Convoy",
+        "risk_hint": "Combat 48+ check · High risk",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Your vulture droids cripple the escort corvette and seize crates of coaxial fuel for the Confederacy.",
+          "stat_changes": {
+            "combat": 6,
+            "morale": 4
+          },
+          "credits_delta": 1400,
+          "reputation_delta": {
+            "cis_separatists": 14,
+            "galactic_republic": -20
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Republic ARC-170 fighters ambush your task force and blast your bridge shields offline!",
+          "stat_changes": {
+            "health": -24,
+            "morale": -10
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "cis_separatists": -10
+          },
+          "death_chance": 16
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_08_senate_lobbyist",
+    "title": "Coruscant Senate Bribe Scandal",
+    "category": "career",
+    "required_factions": [
+      "galactic_republic"
+    ],
+    "required_jobs": [
+      "cw_rep_senate_aide",
+      "cw_rep_junior_representative",
+      "cw_rep_galactic_senator"
+    ],
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 17,
+    "prompt": "A Trade Federation lobbyist slips an untraceable 5,000-credit Aurodium chit under your datapad before a key Senate vote on Kamino clone funding.",
+    "choices": [
+      {
+        "id": "sen_expose",
+        "label": "Expose the Bribe on the Senate Floor",
+        "risk_hint": "Charisma 55+ check · Huge political prestige",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 55
+        },
+        "success_outcome": {
+          "text": "Your impassioned speech wins roaring applause from reformist senators like Padmé Amidala and Bail Organa.",
+          "stat_changes": {
+            "charisma": 8,
+            "morale": 10
+          },
+          "credits_delta": 500,
+          "reputation_delta": {
+            "galactic_republic": 18,
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Corporate senators bury your evidence in committee and smear your reputation across HoloNet news.",
+          "stat_changes": {
+            "morale": -10,
+            "charisma": -4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": -12
+          },
+          "death_chance": 4
+        }
+      },
+      {
+        "id": "sen_pocket",
+        "label": "Pocket the Aurodium Quietly",
+        "risk_hint": "Instant +5,000 cr · Risk of Senate arrest",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 54
+        },
+        "success_outcome": {
+          "text": "You launder the credits through an Outer Rim shell account and vote quietly with the corporate bloc.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 5000,
+          "reputation_delta": {
+            "hutt_cartel": 8,
+            "galactic_republic": -6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Senate investigators trace the Aurodium serial numbers directly to your suite! You are stripped of office and arrested.",
+          "stat_changes": {
+            "morale": -18
+          },
+          "credits_delta": -1500,
+          "reputation_delta": {
+            "galactic_republic": -35
+          },
+          "death_chance": 0,
+          "fire_from_job": true,
+          "jail_years": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_09_mando_duel",
+    "title": "Concordia Beskar Honor Challenge",
+    "category": "faction",
+    "required_factions": [
+      "mandalorians"
+    ],
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "A rival Death Watch lieutenant challenges your clan's claim to a cache of pure beskar ore in front of the covert forge.",
+    "choices": [
+      {
+        "id": "mando_duel_accept",
+        "label": "Accept Single Combat in the Circle",
+        "risk_hint": "Combat 50+ check · High honor or heavy wounds",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "Sparks fly off vambraces as you disarm your rival cleanly, earning a pure beskar pauldron and roaring clan respect.",
+          "stat_changes": {
+            "combat": 8,
+            "morale": 12
+          },
+          "credits_delta": 1600,
+          "reputation_delta": {
+            "mandalorians": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A brutal jetpack slam cracks your helmet visor and puts you in the clan med-tent for weeks.",
+          "stat_changes": {
+            "health": -24,
+            "morale": -10
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "mandalorians": -10
+          },
+          "death_chance": 14
+        }
+      },
+      {
+        "id": "mando_share",
+        "label": "Propose Splitting the Forge Yield by Creed",
+        "risk_hint": "Charisma 48+ check · Diplomatic clan solution",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "The Armorer nods solemnly at your invocation of ancient clan law, sealing a truce that strengthens both houses.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 6
+          },
+          "credits_delta": 750,
+          "reputation_delta": {
+            "mandalorians": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Your rival spits at your boots and takes the beskar while onlookers question your grit.",
+          "stat_changes": {
+            "morale": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "mandalorians": -12
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_10_bounty_rival",
+    "title": "Stand-Off on Tatooine's Twin Suns",
+    "category": "career",
+    "required_factions": [
+      "bounty_hunters_guild"
+    ],
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 17,
+    "prompt": "Moments after you corner a Separatist slicer in Mos Eisley, a notorious Duros gunslinger steps out of the shadows aiming dual LL-30 blasters at your bounty.",
+    "choices": [
+      {
+        "id": "bh_quickdraw",
+        "label": "Out-Draw the Rival Gunslinger",
+        "risk_hint": "Combat 58+ check · Massive payout or deadly duel",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 58
+        },
+        "success_outcome": {
+          "text": "Your shot wings his blaster hand first! He tips his wide-brimmed hat in grudging respect and vanishes while you claim the full 3,200-credit puck.",
+          "stat_changes": {
+            "combat": 8,
+            "morale": 10
+          },
+          "credits_delta": 3200,
+          "reputation_delta": {
+            "bounty_hunters_guild": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A crimson bolt tears through your shoulder before you clear leather, leaving you bleeding in the sand while he walks off with your mark.",
+          "stat_changes": {
+            "health": -30,
+            "morale": -12
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "bounty_hunters_guild": -10
+          },
+          "death_chance": 18
+        }
+      },
+      {
+        "id": "bh_split",
+        "label": "Offer a 50/50 Guild Split",
+        "risk_hint": "Charisma 44+ check · Keep your hide intact",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Professional recognizes professional. You split the puck cleanly and gain a dangerous ally in the Outer Rim.",
+          "stat_changes": {
+            "charisma": 5,
+            "morale": 5
+          },
+          "credits_delta": 1600,
+          "reputation_delta": {
+            "bounty_hunters_guild": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "He laughs coldly and takes 80 percent of the bounty, leaving you with scraps.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": 400,
+          "reputation_delta": {
+            "bounty_hunters_guild": -4
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_11_force_vision_coruscant",
+    "title": "Shadow Over the Senate Spire",
+    "category": "force",
+    "min_age": 10,
+    "force_sensitive_only": true,
+    "weight": 15,
+    "prompt": "During a quiet evening, a blinding vision strikes your mind: hooded clones marching up burning temple stairs and a cloaked Sith Lord laughing from the Chancellor's podium.",
+    "choices": [
+      {
+        "id": "vis_meditate",
+        "label": "Anchor Yourself in Serenity & Record the Vision",
+        "risk_hint": "Light Side clarity · Force growth",
+        "success_outcome": {
+          "text": "You breathe through the terror and seal the warning in an encrypted holocron, strengthening your connection to the Light.",
+          "stat_changes": {
+            "forceLevel": 9,
+            "forceAlignment": 12,
+            "intellect": 4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The vision fades, leaving quiet resolve.",
+          "stat_changes": {
+            "forceLevel": 5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "vis_embrace",
+        "label": "Reach Deeper into the Dark Resonance",
+        "risk_hint": "High Force surge · Heavy Dark Side shift",
+        "success_outcome": {
+          "text": "Forbidden strength floods your veins as you trace the shadowed nexus pulsing deep beneath Coruscant.",
+          "stat_changes": {
+            "forceLevel": 14,
+            "forceAlignment": -18,
+            "combat": 5,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": -10
+          },
+          "death_chance": 2
+        },
+        "fail_outcome": {
+          "text": "Psychic feedback leaves you gasping on the floor.",
+          "stat_changes": {
+            "health": -12,
+            "forceAlignment": -12
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_12_child_scrap_find",
+    "title": "Abandoned Astromech in the Alley",
+    "category": "personal",
+    "min_age": 5,
+    "max_age": 15,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "While exploring behind the local landing pad, you discover a battered R4 astromech droid chirping weakly with a damaged motivator.",
+    "choices": [
+      {
+        "id": "r4_fix",
+        "label": "Patch Its Circuits with Spare Wire",
+        "risk_hint": "Intellect 20+ check · Youth tech boost",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 20
+        },
+        "success_outcome": {
+          "text": "The droid's dome spins happily! Its grateful freighter owner rewards your clever repair work with 350 credits.",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 8
+          },
+          "credits_delta": 350,
+          "reputation_delta": {
+            "independent_civilian": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A tiny static zap singes your fingers, though you still learn plenty about droid wiring.",
+          "stat_changes": {
+            "intellect": 3,
+            "health": -4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "r4_jawa",
+        "label": "Trade Its Location to Visiting Jawas",
+        "risk_hint": "Quick allowance · Minor reputation dip",
+        "success_outcome": {
+          "text": "Utinni! The Jawas toss you a pouch of 220 credits and haul the protesting droid into their sandcrawler.",
+          "stat_changes": {
+            "charisma": 4,
+            "morale": 2
+          },
+          "credits_delta": 220,
+          "reputation_delta": {
+            "hutt_cartel": 4,
+            "independent_civilian": -4
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The Jawas haggle you down to 100 credits.",
+          "stat_changes": {},
+          "credits_delta": 100,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_13_blue_shadow_scare",
+    "title": "Blue Shadow Quarantine Lockdown",
+    "category": "galactic",
+    "min_age": 4,
+    "force_sensitive_only": false,
+    "weight": 10,
+    "prompt": "Panic sweeps your sector after rumors of a Separatist biological weapon leak! Medical droids seal the residential concourse under amber quarantine lights.",
+    "choices": [
+      {
+        "id": "bs_aid",
+        "label": "Volunteer at the Bacta Triage Station",
+        "risk_hint": "Health 65+ check · Heroic standing or illness",
+        "stat_check": {
+          "stat": "health",
+          "threshold": 65
+        },
+        "success_outcome": {
+          "text": "Working double shifts in a sealed rebreather mask, you help distribute reeksa-root antidote and earn gratitude across the sector.",
+          "stat_changes": {
+            "intellect": 5,
+            "charisma": 6,
+            "morale": 8
+          },
+          "credits_delta": 500,
+          "reputation_delta": {
+            "galactic_republic": 12,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A faulty respirator filter exposes you to harsh respiratory spores, leaving you bedridden for months.",
+          "stat_changes": {
+            "health": -28,
+            "morale": -10
+          },
+          "credits_delta": -250,
+          "reputation_delta": {
+            "independent_civilian": 8
+          },
+          "death_chance": 11
+        }
+      },
+      {
+        "id": "bs_shelter",
+        "label": "Seal Your Quarters & Wait Out the All-Clear",
+        "risk_hint": "Safe quarantine · Minor morale cost",
+        "success_outcome": {
+          "text": "You keep air scrubbers on maximum until Republic med-corps lift the quarantine two weeks later.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": -100,
+          "reputation_delta": {},
+          "death_chance": 1
+        },
+        "fail_outcome": {
+          "text": "Quarantine passes safely.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": -100,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_14_crimson_dawn_offer",
+    "title": "Invitation to Maul's Shadow Collective",
+    "category": "underworld",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 10,
+    "prompt": "A sharp-dressed Crimson Dawn courier slides a black holo-puck across your table: the Shadow Collective is recruiting ambitious operators across the Outer Rim.",
+    "choices": [
+      {
+        "id": "cd_join",
+        "label": "Accept the Brand & Join Crimson Dawn",
+        "risk_hint": "Switch faction to Crimson Dawn · +1,500 cr signing bonus",
+        "success_outcome": {
+          "text": "You step aboard a sleek crimson shuttle, trading ordinary rules for syndicate power and wealth.",
+          "stat_changes": {
+            "charisma": 6,
+            "combat": 4,
+            "morale": 4
+          },
+          "credits_delta": 1500,
+          "reputation_delta": {
+            "crimson_dawn": 24,
+            "galactic_republic": -18
+          },
+          "death_chance": 2,
+          "grant_faction": "crimson_dawn"
+        },
+        "fail_outcome": {
+          "text": "You enter Crimson Dawn's ranks.",
+          "stat_changes": {},
+          "credits_delta": 1000,
+          "reputation_delta": {
+            "crimson_dawn": 18
+          },
+          "death_chance": 0,
+          "grant_faction": "crimson_dawn"
+        }
+      },
+      {
+        "id": "cd_refuse",
+        "label": "Slide the Holo-Puck Back",
+        "risk_hint": "Stay loyal to your current path",
+        "success_outcome": {
+          "text": "The courier smiles faintly—'Our doors never close twice'—and melts into the promenade crowd.",
+          "stat_changes": {
+            "morale": 3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "crimson_dawn": -6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You keep your independence.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_15_hutt_podrace",
+    "title": "Boonta Eve Podracing Syndicate Tip",
+    "category": "personal",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "A Toydarian pit mechanic whispers that a Dug champion's fuel injector has been sabotaged before the final lap. Bookies are still taking 4-to-1 odds on the underdog.",
+    "choices": [
+      {
+        "id": "pod_bet",
+        "label": "Wager 800 Credits on the Underdog",
+        "risk_hint": "Intellect 46+ check · Win 2,800 cr or lose stake",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "The favorite flames out in Beggar's Canyon just as predicted! You cash your betting slip for a dazzling 2,800-credit profit.",
+          "stat_changes": {
+            "morale": 12,
+            "charisma": 3
+          },
+          "credits_delta": 2800,
+          "reputation_delta": {
+            "hutt_cartel": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The tip was a Hutt sucker-trap! The favorite cruises across the finish line while bookies laughingly pocket your credits.",
+          "stat_changes": {
+            "morale": -10
+          },
+          "credits_delta": -800,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "pod_warn",
+        "label": "Warn the Pilot's Pit Crew",
+        "risk_hint": "Safe honor · Modest reward",
+        "success_outcome": {
+          "text": "The crew swaps the cracked fuel line in time and sends you a grateful 500-credit thank-you.",
+          "stat_changes": {
+            "morale": 6,
+            "charisma": 4
+          },
+          "credits_delta": 500,
+          "reputation_delta": {
+            "independent_civilian": 10,
+            "hutt_cartel": -6
+          },
+          "death_chance": 1
+        },
+        "fail_outcome": {
+          "text": "They brush you off, but you sleep with a clear conscience.",
+          "stat_changes": {
+            "morale": 2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_16_orbital_bombardment",
+    "title": "Separatist Frigate Raid Overhead",
+    "category": "galactic",
+    "min_age": 6,
+    "force_sensitive_only": false,
+    "weight": 11,
+    "prompt": "Air-raid klaxons wail across the skyline! Three Munificent-class Separatist frigates drop out of hyperspace and launch vulture droid bombing runs over the spaceport.",
+    "choices": [
+      {
+        "id": "raid_bunker",
+        "label": "Sprint to the Deep Durasteel Shelter",
+        "risk_hint": "High survival · Help neighbors inside",
+        "success_outcome": {
+          "text": "You guide frightened families down into the blast shelter until Republic V-19 Torrents drive the droid bombers back into orbit.",
+          "stat_changes": {
+            "morale": -3,
+            "charisma": 3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "independent_civilian": 8
+          },
+          "death_chance": 2
+        },
+        "fail_outcome": {
+          "text": "Debris grazes your shoulder at the blast door.",
+          "stat_changes": {
+            "health": -12
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 2
+        }
+      },
+      {
+        "id": "raid_turret",
+        "label": "Man an Abandoned Anti-Air Flak Cannon",
+        "risk_hint": "Combat 44+ check · Heroic medal or lethal strafe",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "You splash four swooping vulture droids before they can hit the local med-center, earning a Republic civic valor stipend!",
+          "stat_changes": {
+            "combat": 8,
+            "morale": 12
+          },
+          "credits_delta": 1400,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A droid laser cannon rakes the emplacement, hurling you backward through shattered masonry!",
+          "stat_changes": {
+            "health": -34,
+            "morale": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": 6
+          },
+          "death_chance": 18
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_17_jedi_diplomacy",
+    "title": "Neutral System Water Treaty",
+    "category": "career",
+    "required_factions": [
+      "jedi_order"
+    ],
+    "required_jobs": [
+      "cw_jedi_padawan",
+      "cw_jedi_knight",
+      "cw_jedi_master",
+      "cw_jedi_council_master"
+    ],
+    "min_age": 13,
+    "force_sensitive_only": true,
+    "weight": 16,
+    "prompt": "Two rival clans on a drought-stricken Mid Rim world stand minutes from civil war—while a Separatist tactical droid quietly offers arms to the angrier faction.",
+    "choices": [
+      {
+        "id": "jd_mediate",
+        "label": "Sense Hidden Grievances & Broker Peace",
+        "risk_hint": "Charisma 50+ check · Pure Jedi triumph",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "Using calm empathy, you expose the Separatist manipulator and forge a shared moisture-vaporator treaty.",
+          "stat_changes": {
+            "charisma": 7,
+            "forceLevel": 8,
+            "forceAlignment": 12,
+            "morale": 10
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 16,
+            "galactic_republic": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Talks collapse into an ambush by commando droids, forcing a bloody fighting retreat.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": -6
+          },
+          "death_chance": 8
+        }
+      },
+      {
+        "id": "jd_strike",
+        "label": "Strike Down the Separatist Agitator Immediately",
+        "risk_hint": "Combat 52+ check · Decisive but aggressive",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "Your emerald/blue blade cleaves the tactical droid in half before a single blaster fires, ending the plot instantly.",
+          "stat_changes": {
+            "combat": 6,
+            "forceAlignment": -4,
+            "morale": 4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": 12,
+            "jedi_order": 4
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "BX commando droids leap from the rafters and slash your flank before you cut them down.",
+          "stat_changes": {
+            "health": -24,
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_18_swoop_crash_race",
+    "title": "Nar Shaddaa Midnight Swoop Rally",
+    "category": "personal",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 11,
+    "prompt": "Neon-lit sky-lanes pulse with illegal swoop racers weaving between hovering cargo barges. A cheering crowd dares you to take an open repulsor-bike slot.",
+    "choices": [
+      {
+        "id": "swoop_race",
+        "label": "Pin the Throttle & Race for the Pot",
+        "risk_hint": "Combat 48+ check · Win 1,800 cr or fatal wreck",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "You thread the needle beneath a hovering Hutt barge at 400 kph, crossing the plasma finish line first to thunderous cheers!",
+          "stat_changes": {
+            "combat": 5,
+            "morale": 12,
+            "charisma": 4
+          },
+          "credits_delta": 1800,
+          "reputation_delta": {
+            "hutt_cartel": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Your repulsor stabilizer clips a girder! You tumble onto a trash skiff with broken bones and a wrecked bike.",
+          "stat_changes": {
+            "health": -30,
+            "morale": -10
+          },
+          "credits_delta": -450,
+          "reputation_delta": {},
+          "death_chance": 14
+        }
+      },
+      {
+        "id": "swoop_watch",
+        "label": "Watch from the Cantina Balcony",
+        "risk_hint": "Safe fun · +5 Morale",
+        "success_outcome": {
+          "text": "You enjoy the dizzying light show safely over a spiced blue milk without risking your neck.",
+          "stat_changes": {
+            "morale": 5
+          },
+          "credits_delta": -50,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "An entertaining evening.",
+          "stat_changes": {
+            "morale": 4
+          },
+          "credits_delta": -50,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_19_starport_theft",
+    "title": "Missing Hyperdrive Coils at the Yard",
+    "category": "career",
+    "required_jobs": [
+      "cw_civ_rim_scavenger",
+      "cw_civ_starport_mechanic",
+      "cw_civ_freight_captain"
+    ],
+    "min_age": 15,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "You catch a desperate refugee teenager prying an expensive Corellian hyperdrive motivator out of your client's freighter bay.",
+    "choices": [
+      {
+        "id": "mech_hire",
+        "label": "Offer Them an Honest Apprentice Shift",
+        "risk_hint": "Charisma 38+ check · Build loyal community",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 38
+        },
+        "success_outcome": {
+          "text": "Touched by the second chance, the kid turns out to be a natural wrench-hand and helps you finish three lucrative jobs early.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 10
+          },
+          "credits_delta": 950,
+          "reputation_delta": {
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "They bolt with a hydrospanner before you finish speaking, costing you a mild repair delay.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": -200,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "mech_report",
+        "label": "Call Port Security Immediately",
+        "risk_hint": "Protect inventory · Cold standing",
+        "success_outcome": {
+          "text": "Security recovers the motivator intact and the shipowner tips you 400 credits for vigilance.",
+          "stat_changes": {
+            "morale": -2
+          },
+          "credits_delta": 400,
+          "reputation_delta": {
+            "galactic_republic": 6,
+            "independent_civilian": -4
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Security logs the report.",
+          "stat_changes": {},
+          "credits_delta": 200,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_20_hutt_auction",
+    "title": "Nal Hutta Black-Market Relic Auction",
+    "category": "underworld",
+    "required_factions": [
+      "hutt_cartel",
+      "crimson_dawn",
+      "pyke_syndicate"
+    ],
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Inside a smoke-filled Kajidic ballroom, a stolen Old Republic Jedi Holocron goes up for silent bid—while undercover Republic spies lurk near the exits.",
+    "choices": [
+      {
+        "id": "hutt_flip",
+        "label": "Corner the Bidding & Flip It to a Secret Collector",
+        "risk_hint": "Charisma 54+ check · Massive 3,800 cr profit",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 54
+        },
+        "success_outcome": {
+          "text": "You play two syndicate lieutenants against each other and walk away with a dazzling 3,800-credit broker commission.",
+          "stat_changes": {
+            "charisma": 7,
+            "intellect": 4,
+            "morale": 8
+          },
+          "credits_delta": 3800,
+          "reputation_delta": {
+            "hutt_cartel": 12,
+            "crimson_dawn": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Republic agents crash through the skylight! In the blaster chaos you lose your deposit and face arrest.",
+          "stat_changes": {
+            "health": -16,
+            "morale": -12
+          },
+          "credits_delta": -900,
+          "reputation_delta": {
+            "galactic_republic": -20
+          },
+          "death_chance": 8,
+          "jail_years": 2
+        }
+      },
+      {
+        "id": "hutt_tip",
+        "label": "Spot the Spies & Warn the Hutt Host",
+        "risk_hint": "Intellect 46+ check · Earn syndicate favor",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Gamorrean guards quietly escort the undercover agents out the airlock, and the grateful Hutt Lord rewards you richly.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 5
+          },
+          "credits_delta": 1600,
+          "reputation_delta": {
+            "hutt_cartel": 18,
+            "galactic_republic": -12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You accuse a real crime boss by mistake and barely dodge a vibro-axe on your way out.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -10
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "hutt_cartel": -14
+          },
+          "death_chance": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_21_venator_bridge_fire",
+    "title": "Droid Boarding Party on Venator Deck",
+    "category": "career",
+    "required_jobs": [
+      "cw_rep_naval_captain",
+      "cw_rep_fleet_admiral"
+    ],
+    "min_age": 20,
+    "force_sensitive_only": false,
+    "weight": 17,
+    "prompt": "Separatist boarding pods punch straight into your Venator Star Destroyer's ventral hangar, unleashing B2 Super Battle Droids toward the hyperdrive core!",
+    "choices": [
+      {
+        "id": "ven_vent",
+        "label": "Isolate Bulkheads & Vent Hangar Atmosphere",
+        "risk_hint": "Intellect 60+ check · Crisp naval command",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 60
+        },
+        "success_outcome": {
+          "text": "Timed to the millisecond after clones clear the blast doors, explosive decompression flushes the entire droid platoon into deep space.",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 10
+          },
+          "credits_delta": 1600,
+          "reputation_delta": {
+            "galactic_republic": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A jammed blast door traps a clone squad and allows droids to scorch the main reactor before containment holds.",
+          "stat_changes": {
+            "morale": -14,
+            "health": -10
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": -12
+          },
+          "death_chance": 6
+        }
+      },
+      {
+        "id": "ven_counter",
+        "label": "Lead the Bridge Guard Counterattack",
+        "risk_hint": "Combat 58+ check · High personal risk",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 58
+        },
+        "success_outcome": {
+          "text": "Blaster carbine blazing, you rally naval troopers and hold the reactor corridor until Jedi reinforcements arrive.",
+          "stat_changes": {
+            "combat": 7,
+            "charisma": 6,
+            "morale": 10
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A wrist-rocket shatters the deck plating beside you, sending you straight to the medical frigate.",
+          "stat_changes": {
+            "health": -32,
+            "morale": -10
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": 4
+          },
+          "death_chance": 18
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_22_pirate_hondo",
+    "title": "Weequay Pirates Intercept Your Shuttle",
+    "category": "underworld",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "A saucer-shaped pirate corvette latches onto your transport! A flamboyant Weequay captain hails your cockpit: 'My friends! A small toll—purely for your own safety!'",
+    "choices": [
+      {
+        "id": "hon_charm",
+        "label": "Match His Swagger & Offer a Lucrative Tip",
+        "risk_hint": "Charisma 46+ check · Turn pirates into drinking pals",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "He roars with laughter, declares you his favorite spacer, and shares a bottle of Spotchka plus 600 credits worth of 'misplaced' spice intel.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 10
+          },
+          "credits_delta": 600,
+          "reputation_delta": {
+            "hutt_cartel": 6,
+            "independent_civilian": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "He shrugs—'Such a pity, business is business!'—and empties your ship's safe before detaching.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": -750,
+          "reputation_delta": {},
+          "death_chance": 2
+        }
+      },
+      {
+        "id": "hon_pay",
+        "label": "Pay the 400-Credit Safe-Passage Toll",
+        "risk_hint": "Zero injury · Lose 400 cr",
+        "success_outcome": {
+          "text": "The pirates salute cheerfully and detach their boarding clamps without firing a single shot.",
+          "stat_changes": {
+            "morale": -2
+          },
+          "credits_delta": -400,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You continue safely on your route.",
+          "stat_changes": {},
+          "credits_delta": -400,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "hon_blast",
+        "label": "Overload the Docking Clamps & Break Free",
+        "risk_hint": "Combat 50+ check · Risk hull breach",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "A burst of ion exhaust shears their clamps off and lets you jump cleanly into hyperspace!",
+          "stat_changes": {
+            "combat": 5,
+            "intellect": 4,
+            "morale": 8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "independent_civilian": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Pirate laser cannons cripple your thrusters and stun your crew before looting the hold.",
+          "stat_changes": {
+            "health": -20,
+            "morale": -10
+          },
+          "credits_delta": -900,
+          "reputation_delta": {},
+          "death_chance": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_23_black_market_bacta",
+    "title": "Wartime Bacta Shortage",
+    "category": "personal",
+    "min_age": 12,
+    "force_sensitive_only": false,
+    "weight": 11,
+    "prompt": "Frontline casualties drain Thyferra's bacta reserves, sending local clinic costs skyrocketing while an elderly neighbor falls gravely ill with Corellian fever.",
+    "choices": [
+      {
+        "id": "bac_donate",
+        "label": "Fund Emergency Bacta Vials (-400 cr)",
+        "risk_hint": "Light karma · Community goodwill",
+        "success_outcome": {
+          "text": "Your timely donation saves your neighbor's life. Word of your generosity spreads across the entire district.",
+          "stat_changes": {
+            "morale": 12,
+            "charisma": 5,
+            "forceAlignment": 10
+          },
+          "credits_delta": -400,
+          "reputation_delta": {
+            "independent_civilian": 14,
+            "jedi_order": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Your gift helps ease their recovery.",
+          "stat_changes": {
+            "morale": 8
+          },
+          "credits_delta": -400,
+          "reputation_delta": {
+            "independent_civilian": 10
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "bac_hoard",
+        "label": "Resell Extra Medpacs at Wartime Markup",
+        "risk_hint": "Profit +900 cr · Dark alignment shift",
+        "success_outcome": {
+          "text": "Desperate traders pay top credit for your spare medpacs—though neighbors avert their eyes as you pass.",
+          "stat_changes": {
+            "morale": -5,
+            "forceAlignment": -10
+          },
+          "credits_delta": 900,
+          "reputation_delta": {
+            "hutt_cartel": 6,
+            "independent_civilian": -12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You turn a cold profit.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": 700,
+          "reputation_delta": {
+            "independent_civilian": -10
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_24_force_healer_call",
+    "title": "Wounded Clone Trooper in the Rain",
+    "category": "force",
+    "min_age": 8,
+    "force_sensitive_only": true,
+    "weight": 13,
+    "prompt": "In a bombed-out Outer Rim plaza, a critically wounded clone trooper clutches his chest beside a smoking LAAT wreck. You feel his fading spark inside the Force.",
+    "choices": [
+      {
+        "id": "fh_heal",
+        "label": "Channel the Living Force to Stabilize Him",
+        "risk_hint": "Force Attunement boost · Costs small vitality",
+        "success_outcome": {
+          "text": "Warm golden calm flows through your palms, knitting his breathing steady until Republic medics arrive. 'Thank you, kid,' he whispers.",
+          "stat_changes": {
+            "health": -6,
+            "forceLevel": 10,
+            "forceAlignment": 14,
+            "morale": 12
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "jedi_order": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The effort exhausts you, yet buys him precious minutes.",
+          "stat_changes": {
+            "health": -10,
+            "forceLevel": 6,
+            "forceAlignment": 10
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": 8
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "fh_hide",
+        "label": "Keep Your Gift Concealed & Call a Med-Droid",
+        "risk_hint": "Safe anonymity · Neutral outcome",
+        "success_outcome": {
+          "text": "You flag down a passing Republic medical shuttle without exposing your Force sensitivity to onlookers.",
+          "stat_changes": {
+            "intellect": 2,
+            "morale": 2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": 4
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Medics take over swiftly.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_25_droid_uprising_factory",
+    "title": "Rogue Droid Sabotage on Corellia",
+    "category": "personal",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 11,
+    "prompt": "A Separatist slicer virus hijacks six heavy loader droids inside a busy Corellian docking bay, sending hydraulic claws swinging wildly toward trapped dockworkers!",
+    "choices": [
+      {
+        "id": "dr_slice",
+        "label": "Jack Into the Bay Terminal & Kill the Signal",
+        "risk_hint": "Intellect 46+ check · Heroic save",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Your fingers fly across the diagnostic console, purging the Separatist daemon and dropping all six droids harmlessly to standby.",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 10
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "galactic_republic": 10,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A rogue loader smashes the console inches from your chest, hurling sparks and durasteel shrapnel across the floor.",
+          "stat_changes": {
+            "health": -24,
+            "morale": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 10
+        }
+      },
+      {
+        "id": "dr_smash",
+        "label": "Shoot Out Their Power Cores with a Blaster",
+        "risk_hint": "Combat 46+ check · Action rescue",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Crisp bolts drop the lead droids cleanly, earning cheers and a gratitude purse from the dockmaster.",
+          "stat_changes": {
+            "combat": 6,
+            "morale": 8
+          },
+          "credits_delta": 850,
+          "reputation_delta": {
+            "independent_civilian": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Ricocheting plasma and a sweeping metal arm leave you bruised and battered.",
+          "stat_changes": {
+            "health": -22,
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_26_kessel_mine_collapse",
+    "title": "Kessel Coaxium Tunnel Tremor",
+    "category": "career",
+    "required_factions": [
+      "pyke_syndicate"
+    ],
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Volatile coaxium veins shudder deep inside Shaft 9 on Kessel! Raw fuel canisters begin venting crimson vapor as Pyke overseers scramble for the lift.",
+    "choices": [
+      {
+        "id": "kes_stabilize",
+        "label": "Freeze the Canisters & Pull Out the Crew",
+        "risk_hint": "Intellect 48+ check · High Pyke bonus or lethal blast",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "You trigger the cryo-valves seconds before ignition, saving 40,000 credits of refined coaxium and winning a generous syndicate bonus!",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 8
+          },
+          "credits_delta": 2200,
+          "reputation_delta": {
+            "pyke_syndicate": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A secondary canister blows behind the blast bulkhead, scorching your lungs and collapsing half the shaft!",
+          "stat_changes": {
+            "health": -34,
+            "morale": -12
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "pyke_syndicate": -6
+          },
+          "death_chance": 20
+        }
+      },
+      {
+        "id": "kes_flee",
+        "label": "Sprint Straight for the Emergency Lift",
+        "risk_hint": "Safe escape · Minor syndicate fine",
+        "success_outcome": {
+          "text": "You make it to the surface intact, though the Pyke minister docks your annual bonus for the lost ore.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": -300,
+          "reputation_delta": {
+            "pyke_syndicate": -8
+          },
+          "death_chance": 2
+        },
+        "fail_outcome": {
+          "text": "You escape with minor scrapes.",
+          "stat_changes": {
+            "health": -6
+          },
+          "credits_delta": -300,
+          "reputation_delta": {
+            "pyke_syndicate": -8
+          },
+          "death_chance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_27_child_jedi_scout",
+    "title": "Jedi Seeker Visits Your Homeworld",
+    "category": "force",
+    "min_age": 3,
+    "max_age": 12,
+    "force_sensitive_only": true,
+    "weight": 15,
+    "unique": true,
+    "prompt": "A serene Jedi Knight arrives at your family's doorway after sensing a bright ripple in the Force during your neighborhood games. They offer you a place at the Coruscant Jedi Temple.",
+    "choices": [
+      {
+        "id": "scout_join",
+        "label": "Accept & Join the Jedi Order",
+        "risk_hint": "Switch allegiance to Jedi Order · Force training",
+        "success_outcome": {
+          "text": "With tearful pride, your family waves as the Jedi shuttle lifts toward Coruscant's five gleaming spires.",
+          "stat_changes": {
+            "forceLevel": 10,
+            "forceAlignment": 15,
+            "intellect": 5,
+            "morale": 8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 28,
+            "galactic_republic": 10
+          },
+          "death_chance": 0,
+          "grant_faction": "jedi_order"
+        },
+        "fail_outcome": {
+          "text": "You begin your path at the Temple.",
+          "stat_changes": {
+            "forceLevel": 8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 20
+          },
+          "death_chance": 0,
+          "grant_faction": "jedi_order"
+        }
+      },
+      {
+        "id": "scout_stay",
+        "label": "Stay Home with Your Family",
+        "risk_hint": "Keep independence · Grow quietly",
+        "success_outcome": {
+          "text": "The Jedi bows warmly—'The Force walks with you everywhere'—leaving you a small training datachip before departing.",
+          "stat_changes": {
+            "morale": 10,
+            "forceLevel": 4,
+            "charisma": 4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "independent_civilian": 10,
+            "jedi_order": 5
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You remain safe at home.",
+          "stat_changes": {
+            "morale": 6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_28_war_profiteer_audit",
+    "title": "Republic Wartime Tax Audit",
+    "category": "personal",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 11,
+    "prompt": "With military spending draining the Republic Treasury, a cold-eyed Coruscant Comptroller flags your credit ledger for emergency wartime surtaxes.",
+    "choices": [
+      {
+        "id": "tax_pay",
+        "label": "Pay the 600-Credit War Assessment",
+        "risk_hint": "Clean legal standing · -600 cr",
+        "success_outcome": {
+          "text": "The Comptroller stamps your dossier in gold ink, clearing your transit licenses across all Core worlds.",
+          "stat_changes": {
+            "morale": -2
+          },
+          "credits_delta": -600,
+          "reputation_delta": {
+            "galactic_republic": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Assessment paid.",
+          "stat_changes": {},
+          "credits_delta": -600,
+          "reputation_delta": {
+            "galactic_republic": 5
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "tax_shelter",
+        "label": "Argue Outer Rim Humanitarian Deductions",
+        "risk_hint": "Intellect 54+ check · Avoid tax or face audit jail",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 54
+        },
+        "success_outcome": {
+          "text": "Citing three obscure Senate Trade Clauses, you not only erase the bill—you walk away with a 450-credit tax rebate!",
+          "stat_changes": {
+            "intellect": 6,
+            "charisma": 4,
+            "morale": 8
+          },
+          "credits_delta": 450,
+          "reputation_delta": {
+            "independent_civilian": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The auditor catches a sloppy shell entry and slaps you with a tax-evasion warrant!",
+          "stat_changes": {
+            "morale": -12
+          },
+          "credits_delta": -1000,
+          "reputation_delta": {
+            "galactic_republic": -16
+          },
+          "death_chance": 0,
+          "jail_years": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_29_dathomir_nightsister",
+    "title": "Whisper of a Nightsister Talismonger",
+    "category": "force",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 9,
+    "prompt": "In a shadowed bazaar on Ord Mantell, a pale Dathomirian exile offers a vial of shimmering green ichor that promises heightened vitality—for a steep price.",
+    "choices": [
+      {
+        "id": "ns_drink",
+        "label": "Pay 500 Credits & Drink the Ichor",
+        "risk_hint": "Big Health/Combat surge · Dark Side whisper",
+        "success_outcome": {
+          "text": "Emerald fire courses through your veins, mending old scars and sharpening your reflexes—though eerie whispers linger in your dreams.",
+          "stat_changes": {
+            "health": 18,
+            "combat": 6,
+            "forceLevel": 6,
+            "forceAlignment": -12
+          },
+          "credits_delta": -500,
+          "reputation_delta": {
+            "jedi_order": -6
+          },
+          "death_chance": 4
+        },
+        "fail_outcome": {
+          "text": "The potion burns violently inside your chest.",
+          "stat_changes": {
+            "health": -14,
+            "forceAlignment": -10
+          },
+          "credits_delta": -500,
+          "reputation_delta": {},
+          "death_chance": 6
+        }
+      },
+      {
+        "id": "ns_decline",
+        "label": "Politely Refuse & Move On",
+        "risk_hint": "Zero risk",
+        "success_outcome": {
+          "text": "You leave the strange emerald vial untouched and step back into the sunlit marketplace.",
+          "stat_changes": {
+            "morale": 2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You walk away untouched.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_30_wartime_romance",
+    "title": "Evening Over the Coruscant Skylanes",
+    "category": "personal",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "At an opera house gala overlooking endless golden speeder streams, a charismatic starship cartographer invites you to share a quiet balcony toast away from wartime newsfeeds.",
+    "choices": [
+      {
+        "id": "rom_stay",
+        "label": "Share the Evening & Exchange Comm Codes",
+        "risk_hint": "Charisma 36+ check · High morale & bond",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 36
+        },
+        "success_outcome": {
+          "text": "Hours slip by effortlessly beneath the Coruscant twilight. For one night, the Clone Wars feel a million parsecs away.",
+          "stat_changes": {
+            "morale": 16,
+            "charisma": 6
+          },
+          "credits_delta": -150,
+          "reputation_delta": {
+            "independent_civilian": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "An urgent fleet comm interrupts dinner, though you still enjoy a pleasant evening out.",
+          "stat_changes": {
+            "morale": 6,
+            "charisma": 2
+          },
+          "credits_delta": -150,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "rom_network",
+        "label": "Steer the Talk Toward Trade Route Contracts",
+        "risk_hint": "Intellect 40+ check · Business opportunity",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 40
+        },
+        "success_outcome": {
+          "text": "Impressed by your astrogation insight, they pass you a lucrative freelance charting contract worth 1,100 credits.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 4
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "independent_civilian": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "They chuckle at your relentless work ethic and excuse themselves early.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": -100,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "title": "Mysterious Holo-Box at the Flea Bazaar",
+    "category": "personal",
+    "min_age": 12,
+    "force_sensitive_only": false,
+    "weight": 11,
+    "prompt": "A Jawa scavenger offers you a dusty, humming Corellian lockbox for 350 credits, swearing it fell off a royal courier.",
+    "choices": [
+      {
+        "id": "buy_box",
+        "label": "Inspect & Buy the Lockbox (350 cr)",
+        "risk_hint": "Intellect 45+ check · Chance for big windfall",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 45
+        },
+        "success_outcome": {
+          "text": "Inside sits an untouched aurodium chronometer and antique star-charts! A collector pays handsomely.",
+          "stat_changes": {
+            "morale": 10,
+            "intellect": 3
+          },
+          "credits_delta": 3800,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "It's a clever fake stuffed with scrap hydrospanners—at least you learned a lesson.",
+          "stat_changes": {
+            "morale": -5,
+            "intellect": 2
+          },
+          "credits_delta": -350,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "walk_away",
+        "label": "Pass and Keep Your Credits",
+        "risk_hint": "Safe option",
+        "success_outcome": {
+          "text": "You politely decline and enjoy a peaceful afternoon at the promenade.",
+          "stat_changes": {
+            "morale": 2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You walk away safely.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ],
+    "id": "clone_wars_bl_cantina_heirloom"
+  },
+  {
+    "title": "Spaceport Bully & Stolen Droid",
+    "category": "personal",
+    "min_age": 6,
+    "max_age": 17,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "A gang of older dockyard kids corners a younger neighbor and tries to smash their homemade practice droid.",
+    "choices": [
+      {
+        "id": "stand_up",
+        "label": "Step In & Defend the Kid",
+        "risk_hint": "Combat 35+ check · Courage & Morale",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 35
+        },
+        "success_outcome": {
+          "text": "You stand your ground and send the bullies packing. Word spreads quickly across the block!",
+          "stat_changes": {
+            "combat": 5,
+            "charisma": 5,
+            "morale": 10
+          },
+          "force_alignment_delta": 6,
+          "credits_delta": 150,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You take a bruised rib in the scuffle, but the kid escapes with their droid intact.",
+          "stat_changes": {
+            "health": -8,
+            "combat": 3,
+            "morale": 4
+          },
+          "force_alignment_delta": 5,
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "talk_down",
+        "label": "Defuse with Quick Wit",
+        "risk_hint": "Charisma 38+ check · Peaceful win",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 38
+        },
+        "success_outcome": {
+          "text": "You bluff that sector security is rounding the corner—the bullies scatter instantly.",
+          "stat_changes": {
+            "charisma": 6,
+            "intellect": 3,
+            "morale": 7
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "They laugh off your bluff, though they lose interest and wander away.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ],
+    "id": "clone_wars_bl_schoolyard_bully"
+  },
+  {
+    "title": "Office Politics & Credit-Stealing Rival",
+    "category": "career",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "A smug colleague tries to take credit for your flawless quarterly report in front of your commanding officer.",
+    "choices": [
+      {
+        "id": "expose_receipts",
+        "label": "Present Encrypted Datapad Logs",
+        "risk_hint": "Intellect 50+ check · Reputation & Bonus",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "Your timestamped logs expose the fraud on the spot. Leadership rewards your diligence with a bonus!",
+          "stat_changes": {
+            "intellect": 4,
+            "charisma": 5,
+            "morale": 9
+          },
+          "credits_delta": 1800,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The supervisor dislikes public drama and tells you both to settle down.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "charm_room",
+        "label": "Outshine Them with Visionary Pitch",
+        "risk_hint": "Charisma 52+ check · High prestige",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "You pivot smoothly into next cycle's strategy, winning the entire room effortlessly.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 8
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Your pitch lands flat, leaving you fuming after the briefing.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ],
+    "id": "clone_wars_bl_workplace_rival"
+  },
+  {
+    "title": "Wounded Loth-Cat in the Alley",
+    "category": "personal",
+    "min_age": 8,
+    "force_sensitive_only": false,
+    "weight": 11,
+    "prompt": "During a rainstorm outside the spaceport, you spot a shivering, injured Loth-Cat clutching a shiny dropped datachip.",
+    "choices": [
+      {
+        "id": "heal_cat",
+        "label": "Treat Its Paw & Share Rations",
+        "risk_hint": "Kindness · Morale & Light Side",
+        "success_outcome": {
+          "text": "The grateful Loth-Cat purrs loudly and drops an encrypted credit voucher at your boots before bounding off!",
+          "stat_changes": {
+            "morale": 11,
+            "health": 2
+          },
+          "force_alignment_delta": 7,
+          "credits_delta": 650,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You patch up the little creature warmly.",
+          "stat_changes": {
+            "morale": 6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "grab_chip",
+        "label": "Snatch the Datachip & Leave",
+        "risk_hint": "Selfish · Quick credits",
+        "success_outcome": {
+          "text": "The chip holds 900 untraceable credits, though the creature's sad eyes linger in your memory.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "force_alignment_delta": -7,
+          "credits_delta": 900,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "It scratches your hand and bolts into a drainage pipe.",
+          "stat_changes": {
+            "health": -4,
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ],
+    "id": "clone_wars_bl_stray_creature"
+  },
+  {
+    "title": "Viral HoloNet Cantina Clip",
+    "category": "personal",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 10,
+    "prompt": "Someone recorded you pulling off an outrageous trick shot at a local cantina—the holo-clip just hit 10 million views!",
+    "choices": [
+      {
+        "id": "monetize_fame",
+        "label": "Sign a Corellian Soda Sponsorship",
+        "risk_hint": "Charisma 42+ check · Big credit payday",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "Your witty holo-commercial becomes a sector catchphrase, pouring sponsorship credits into your account!",
+          "stat_changes": {
+            "charisma": 8,
+            "morale": 10
+          },
+          "credits_delta": 4200,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The ad feels stiff, though you still pocket a modest appearance fee.",
+          "stat_changes": {
+            "morale": 2
+          },
+          "credits_delta": 800,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "stay_humble",
+        "label": "Laugh It Off & Keep a Low Profile",
+        "risk_hint": "Safe · Lowers heat",
+        "success_outcome": {
+          "text": "Your cool mystique only makes locals respect you more.",
+          "stat_changes": {
+            "morale": 6,
+            "charisma": 3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The trend fades peacefully.",
+          "stat_changes": {
+            "morale": 2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ],
+    "id": "clone_wars_bl_holonet_viral"
+  },
+  {
+    "title": "Outer Rim Space-Fever Outbreak",
+    "category": "personal",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 10,
+    "prompt": "A nasty hyperspace flu sweeps through your starport district, leaving you feverish and short of breath.",
+    "choices": [
+      {
+        "id": "pay_bacta",
+        "label": "Check Into a Private Bacta Clinic (-600 cr)",
+        "risk_hint": "Safe full recovery",
+        "success_outcome": {
+          "text": "An overnight bacta mist treatment clears your lungs completely and leaves you feeling stronger than before.",
+          "stat_changes": {
+            "health": 10,
+            "morale": 4
+          },
+          "credits_delta": -600,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You recover cleanly.",
+          "stat_changes": {
+            "health": 5
+          },
+          "credits_delta": -600,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "tough_it_out",
+        "label": "Tough It Out with Herbal Blue-Milk Tea",
+        "risk_hint": "Health 55+ check · Free but risky",
+        "stat_check": {
+          "stat": "health",
+          "threshold": 55
+        },
+        "success_outcome": {
+          "text": "Your iron constitution beats the fever in three days without spending a single credit.",
+          "stat_changes": {
+            "health": 3,
+            "morale": 5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The fever lingers for weeks, draining your stamina.",
+          "stat_changes": {
+            "health": -16,
+            "morale": -7
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 4
+        }
+      }
+    ],
+    "id": "clone_wars_bl_health_scare"
+  },
+  {
+    "title": "Tip-Off from a Shady Slicer",
+    "category": "underworld",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 10,
+    "prompt": "A hooded slicer slides into your booth offering coordinates to an abandoned freighter drifting near the asteroid belt.",
+    "choices": [
+      {
+        "id": "raid_wreck",
+        "label": "Salvage the Drifting Freighter",
+        "risk_hint": "Combat 52+ check · High reward or ambush",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "You clear out two rusted security droids and haul back crates of pristine coaxium valves!",
+          "stat_changes": {
+            "combat": 5,
+            "morale": 8
+          },
+          "credits_delta": 5600,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "It was a pirate trap! You barely escape in an escape pod with scorched armor.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -8
+          },
+          "credits_delta": -400,
+          "reputation_delta": {},
+          "death_chance": 8
+        }
+      },
+      {
+        "id": "report_tip",
+        "label": "Sell the Coordinates to Sector Patrol",
+        "risk_hint": "Safe · Modest bounty",
+        "success_outcome": {
+          "text": "Patrol officers sweep the pirate ambush and wire you a clean informant reward.",
+          "stat_changes": {
+            "intellect": 3,
+            "morale": 5
+          },
+          "credits_delta": 1400,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Patrol logs your report.",
+          "stat_changes": {},
+          "credits_delta": 500,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ],
+    "id": "clone_wars_bl_underworld_tip"
+  }
+]

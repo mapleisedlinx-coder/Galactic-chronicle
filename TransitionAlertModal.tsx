@@ -1,0 +1,207 @@
+import React from 'react';
+import { AlertTriangle, Crown, Flame, GitBranch, ShieldCheck, Skull } from 'lucide-react';
+import type { CharacterState, EraTransition, GameCatalog, JobData } from '../engine/types';
+import {
+  ADULT_AGE,
+  evaluateTransitionJobEligibility,
+  formatGalacticYear,
+  getEraById,
+  getFactionById,
+  getTierAuthorityProfile,
+  getTransitionOutcomeForCharacter,
+} from '../engine/engine';
+
+interface TransitionAlertModalProps {
+  transition: EraTransition;
+  state: CharacterState;
+  catalog: GameCatalog;
+  targetEraJobs?: JobData[];
+  loading?: boolean;
+  onChoose: (choiceId: string) => void;
+}
+
+export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
+  transition,
+  state,
+  catalog,
+  targetEraJobs,
+  loading = false,
+  onChoose,
+}) => {
+  const factionOutcome = getTransitionOutcomeForCharacter(transition, state, catalog);
+  const tierAuthority = getTierAuthorityProfile(state, catalog);
+  const currentFaction = getFactionById(catalog, state.factionId);
+  const nextEra = getEraById(catalog, transition.to_era);
+  const isMinor = state.age < ADULT_AGE;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="galactic-alert-title"
+      data-testid="galactic-alert-modal"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#090507]/95 p-3 sm:p-6 overflow-y-auto"
+    >
+      <div className="w-full max-w-2xl max-h-[94dvh] overflow-y-auto rounded-2xl border-2 border-[#D64545] bg-gradient-to-b from-[#230C10] via-[#150D12] to-[#0D1117] text-[#F8FAFC] shadow-[0_0_50px_rgba(214,69,69,0.35)]">
+        {/* Red / Gold Galactic Alert Header */}
+        <div className="border-b border-[#E0A43E]/40 bg-gradient-to-r from-[#451014] via-[#2C1013] to-[#3B240C] px-5 py-4 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-2 font-mono-tabular text-xs font-bold tracking-widest uppercase text-[#F8D07A]">
+              <AlertTriangle className="w-4 h-4 text-[#FF5C5C] animate-pulse shrink-0" />
+              Galactic Priority Alert · {formatGalacticYear(transition.trigger_year)}
+            </div>
+            <span className="font-mono-tabular text-xs text-[#F5B0B0]">
+              Era Shift → {nextEra?.name ?? transition.to_era}
+            </span>
+          </div>
+
+          <h2
+            id="galactic-alert-title"
+            className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-[#FFF4DC]"
+          >
+            {transition.title}
+          </h2>
+        </div>
+
+        <div className="p-5 sm:p-6 space-y-5">
+          {/* Galactic Broadcast */}
+          <p className="text-sm sm:text-base leading-relaxed text-[#F1E6D6]">
+            {transition.global_announcement}
+          </p>
+
+          {/* Faction-Specific Situation Briefing */}
+          <div className="rounded-xl border border-[#E0A43E]/45 bg-[#1B1315] p-4 space-y-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-1.5 font-mono-tabular text-xs font-semibold uppercase tracking-wider text-[#E0A43E]">
+                <Flame className="w-3.5 h-3.5 shrink-0" />
+                {currentFaction?.name ?? state.factionId} Directive
+              </div>
+              <span className="font-mono-tabular text-[11px] text-[#7DD3FC]">
+                Tier {tierAuthority.rankTier} Authority · {tierAuthority.impactPct}% Galactic Impact
+              </span>
+            </div>
+            <p className="text-sm text-[#E2E8F0] leading-relaxed">
+              {factionOutcome.briefing}
+            </p>
+          </div>
+
+          {/* Youth Safeguard Banner for Minors */}
+          {isMinor && (
+            <div
+              data-testid="transition-youth-safeguard"
+              className="rounded-xl border border-[#3B5978] bg-[#101B28] px-4 py-3 flex items-start gap-2.5"
+            >
+              <ShieldCheck className="w-4 h-4 text-[#7DD3FC] shrink-0 mt-0.5" aria-hidden="true" />
+              <p className="text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">
+                <strong className="text-[#BAE6FD]">Youth Dependent (Age {state.age}):</strong> Your
+                choice sets the allegiance you grow up under in the new era. Adult military and
+                career postings stay locked until you reach the required age.
+              </p>
+            </div>
+          )}
+
+          {/* Branching Survival / Allegiance / Timeline Divergence Choices */}
+          <div className="space-y-3">
+            <div className="font-mono-tabular text-xs uppercase tracking-wider text-[#F4B860]">
+              Choose Your Fate in the New Era
+            </div>
+            {factionOutcome.choices.map((choice) => {
+              const targetFaction = getFactionById(catalog, choice.new_faction_id);
+              const highDeath = choice.death_chance >= 20;
+              const isDivergence = Boolean(choice.isTimelineDivergence);
+              const jobCheck = evaluateTransitionJobEligibility(
+                state,
+                choice.new_job_id,
+                catalog,
+                targetEraJobs
+              );
+
+              let roleText = isMinor ? 'Youth Dependent' : 'Unassigned / Exile';
+              let roleTone = 'text-[#E2E8F0]';
+              if (isDivergence) {
+                roleText = 'Sovereign Apex Command (Alternate Timeline)';
+                roleTone = 'text-[#7DD3FC]';
+              } else if (choice.new_job_id) {
+                if (jobCheck.eligible) {
+                  roleText = jobCheck.job?.title ?? 'New Era Assignment';
+                } else if (state.age < jobCheck.minAge) {
+                  roleText = `Youth Dependent (${jobCheck.job?.title ?? 'Posting'} requires Age ${jobCheck.minAge}+)`;
+                  roleTone = 'text-[#93C5FD]';
+                } else {
+                  roleText = `Unassigned (${jobCheck.reason ?? 'Requirements unmet'})`;
+                  roleTone = 'text-[#CBD5E1]';
+                }
+              }
+
+              return (
+                <button
+                  key={choice.id}
+                  type="button"
+                  disabled={loading}
+                  onClick={() => onChoose(choice.id)}
+                  data-testid={isDivergence ? 'transition-divergence-choice' : undefined}
+                  className={`w-full min-h-[56px] text-left rounded-xl p-4 transition-colors active:scale-[0.99] disabled:opacity-50 ${
+                    isDivergence
+                      ? 'border-2 border-[#38BDF8] bg-gradient-to-r from-[#102336] via-[#172338] to-[#241A10] hover:border-[#F8D07A] shadow-[0_0_25px_rgba(56,189,248,0.22)]'
+                      : 'border border-[#5B2A2E] bg-[#1A1115] hover:border-[#E0A43E] hover:bg-[#26181A]'
+                  }`}
+                >
+                  {isDivergence && (
+                    <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-bold uppercase tracking-wider text-[#38BDF8]">
+                        <GitBranch className="w-3.5 h-3.5 shrink-0" />
+                        Procedural Canon / Legends Timeline Divergence · Tier {choice.minRankTier ?? 6}+ Sovereign Authority
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-[#F8D07A]">
+                        <Crown className="w-3.5 h-3.5 shrink-0" />
+                        Rewrites Galactic Era
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <span className="text-sm sm:text-base font-bold text-[#FFF6E5]">
+                      {choice.label}
+                    </span>
+                    {choice.death_chance > 0 && (
+                      <span
+                        className={`inline-flex items-center gap-1 font-mono-tabular text-xs font-semibold shrink-0 ${
+                          highDeath ? 'text-[#FF7878]' : 'text-[#E0A43E]'
+                        }`}
+                      >
+                        <Skull className="w-3.5 h-3.5 shrink-0" />
+                        {choice.death_chance}% Fatality Risk
+                      </span>
+                    )}
+                  </div>
+                  <div className="font-mono-tabular text-xs text-[#C7B8B8] mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
+                    <span>
+                      Allegiance →{' '}
+                      <strong className="text-[#F4D18C]">
+                        {targetFaction?.name ?? choice.new_faction_id}
+                      </strong>
+                    </span>
+                    <span>
+                      Role → <strong className={roleTone}>{roleText}</strong>
+                    </span>
+                    {typeof choice.force_alignment_delta === 'number' &&
+                      choice.force_alignment_delta !== 0 && (
+                        <span
+                          className={
+                            choice.force_alignment_delta > 0
+                              ? 'text-[#7DD3FC]'
+                              : 'text-[#FF8585]'
+                          }
+                        >
+                          Force {choice.force_alignment_delta > 0 ? '+Light' : '+Dark'}
+                        </span>
+                      )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

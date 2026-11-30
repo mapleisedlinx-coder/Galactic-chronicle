@@ -1,0 +1,1300 @@
+[
+  {
+    "id": "njo_jedi_padawan",
+    "title": "New Jedi Order Padawan",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Sanctum Apprentice",
+    "salary": 1800,
+    "risk_level": 25,
+    "promotion_path": "njo_jedi_knight",
+    "promotion_paths": [
+      "njo_jedi_knight"
+    ],
+    "requirements": {
+      "minAge": 12,
+      "min_age": 12,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 22
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 14
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_jedi_knight",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minForceLevel": 36,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 42
+      },
+      "branchJobIds": [
+        "njo_jedi_knight"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 4,
+      "combat": 4,
+      "forceLevel": 7,
+      "factionRep": 6
+    },
+    "description": "Study the ancient sacred Jedi texts retrieved from Ahch-To at the newly founded Jedi Sanctum."
+  },
+  {
+    "id": "njo_jedi_knight",
+    "title": "New Order Jedi Knight",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Galactic Peacekeeper",
+    "salary": 4800,
+    "risk_level": 44,
+    "promotion_path": "njo_jedi_master",
+    "promotion_paths": [
+      "njo_jedi_master"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 44,
+        "intellect": 42
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 36
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_jedi_master",
+      "yearsRequired": 2,
+      "minFactionRep": 50,
+      "minForceLevel": 62,
+      "minPerformanceStats": {
+        "intellect": 62,
+        "combat": 60,
+        "charisma": 54
+      },
+      "branchJobIds": [
+        "njo_jedi_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.1,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 4,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Serve as a wandering mediator and protector defending rebuilding worlds from remnant pirates."
+  },
+  {
+    "id": "njo_jedi_master",
+    "title": "New Order Jedi Master",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Sanctum Mentor",
+    "salary": 9200,
+    "risk_level": 25,
+    "promotion_path": "njo_jedi_grand_master",
+    "promotion_paths": [
+      "njo_jedi_grand_master"
+    ],
+    "requirements": {
+      "minAge": 25,
+      "min_age": 25,
+      "species": null,
+      "minFactionRep": 50,
+      "reputation": 50,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 62,
+        "combat": 60,
+        "charisma": 54
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 62
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_jedi_grand_master",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minForceLevel": 84,
+      "minPerformanceStats": {
+        "intellect": 78,
+        "charisma": 74,
+        "combat": 72
+      },
+      "branchJobIds": [
+        "njo_jedi_grand_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 5,
+      "forceLevel": 7,
+      "factionRep": 9
+    },
+    "description": "Guide a new generation of Force-sensitive students without the dogma that doomed past Orders."
+  },
+  {
+    "id": "njo_jedi_grand_master",
+    "title": "Grand Master of the New Order",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Beacon of the Light",
+    "salary": 14600,
+    "risk_level": 25,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "species": null,
+      "minFactionRep": 76,
+      "reputation": 76,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 74,
+        "combat": 72
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 84
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 6,
+      "forceLevel": 6,
+      "factionRep": 10
+    },
+    "description": "Steward the restored Jedi Order into a new century of galactic harmony."
+  },
+  {
+    "id": "njo_nr_coalition_ranger",
+    "title": "Free Worlds Sector Ranger",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "new_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Frontier Patrol",
+    "salary": 3400,
+    "risk_level": 42,
+    "promotion_path": "njo_nr_reconstruction_envoy",
+    "promotion_paths": [
+      "njo_nr_reconstruction_envoy"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 26,
+        "intellect": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_nr_reconstruction_envoy",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "charisma": 46,
+        "intellect": 44
+      },
+      "branchJobIds": [
+        "njo_nr_reconstruction_envoy"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.1,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 4,
+      "factionRep": 6
+    },
+    "description": "Fly modern T-85 X-wings keeping trade lanes clear of scattered First Order warlords."
+  },
+  {
+    "id": "njo_nr_reconstruction_envoy",
+    "title": "Galactic Reconstruction Envoy",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "new_republic",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Free Worlds Council",
+    "salary": 6800,
+    "risk_level": 25,
+    "promotion_path": "njo_nr_coalition_senator",
+    "promotion_paths": [
+      "njo_nr_coalition_senator"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 46,
+        "intellect": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_nr_coalition_senator",
+      "yearsRequired": 2,
+      "minFactionRep": 50,
+      "minPerformanceStats": {
+        "charisma": 64,
+        "intellect": 62
+      },
+      "branchJobIds": [
+        "njo_nr_coalition_senator"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Coordinate rebuilding aid for worlds devastated during the First Order blitz."
+  },
+  {
+    "id": "njo_nr_coalition_senator",
+    "title": "Free Worlds Senator",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "new_republic",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Restored Senate",
+    "salary": 11800,
+    "risk_level": 25,
+    "promotion_path": "njo_nr_coalition_chancellor",
+    "promotion_paths": [
+      "njo_nr_coalition_chancellor"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 50,
+      "reputation": 50,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 64,
+        "intellect": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_nr_coalition_chancellor",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "charisma": 80,
+        "intellect": 76
+      },
+      "branchJobIds": [
+        "njo_nr_coalition_chancellor"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 9
+    },
+    "description": "Represent your system in the decentralized Free Worlds Assembly."
+  },
+  {
+    "id": "njo_nr_coalition_chancellor",
+    "title": "Chancellor of the Free Worlds",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "new_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Galactic Head of State",
+    "salary": 17500,
+    "risk_level": 25,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 80,
+        "intellect": 76
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Lead the reborn galactic democracy in the wake of the Citizens' Fleet victory at Exegol."
+  },
+  {
+    "id": "njo_res_citizens_pilot",
+    "title": "Citizens' Fleet Vanguard Pilot",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Free Squadron",
+    "salary": 3300,
+    "risk_level": 45,
+    "promotion_path": "njo_res_wing_commander",
+    "promotion_paths": [
+      "njo_res_wing_commander"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 28,
+        "intellect": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_res_wing_commander",
+      "yearsRequired": 2,
+      "minFactionRep": 32,
+      "minPerformanceStats": {
+        "combat": 54,
+        "charisma": 44
+      },
+      "branchJobIds": [
+        "njo_res_wing_commander"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.02,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 4,
+      "factionRep": 7
+    },
+    "description": "Escort relief convoys and dismantle lingering First Order garrisons across the Rim."
+  },
+  {
+    "id": "njo_res_wing_commander",
+    "title": "Vanguard Wing Commander",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Strike Squadron",
+    "salary": 7400,
+    "risk_level": 54,
+    "promotion_path": "njo_res_marshal_general",
+    "promotion_paths": [
+      "njo_res_marshal_general"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "species": null,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 54,
+        "charisma": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_res_marshal_general",
+      "yearsRequired": 2,
+      "minFactionRep": 64,
+      "minPerformanceStats": {
+        "combat": 70,
+        "charisma": 66,
+        "intellect": 60
+      },
+      "branchJobIds": [
+        "njo_res_marshal_general"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.13,
+      "annualFatalityChance": 0.025,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Command elite volunteer starfighter wings safeguarding hyperspace crossroads."
+  },
+  {
+    "id": "njo_res_marshal_general",
+    "title": "Alliance Peacekeeping General",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 3,
+    "rankLabel": "Tier III · High Command",
+    "salary": 13600,
+    "risk_level": 25,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 70,
+        "charisma": 66,
+        "intellect": 60
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Coordinate the permanent Citizens' Defense Reserve born from Exegol's united armada."
+  },
+  {
+    "id": "njo_mando_beskar_guardian",
+    "title": "Mandalore Reclamation Guard",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Rebuilt Clan",
+    "salary": 3400,
+    "risk_level": 46,
+    "promotion_path": "njo_mando_clan_alor",
+    "promotion_paths": [
+      "njo_mando_clan_alor"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 32
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_mando_clan_alor",
+      "yearsRequired": 2,
+      "minFactionRep": 34,
+      "minPerformanceStats": {
+        "combat": 56,
+        "charisma": 46
+      },
+      "branchJobIds": [
+        "njo_mando_clan_alor"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.02,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "factionRep": 7
+    },
+    "description": "Defend the restored Great Forge and Living Waters of Mandalore."
+  },
+  {
+    "id": "njo_mando_clan_alor",
+    "title": "House Alor Commander",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Clan Leadership",
+    "salary": 7800,
+    "risk_level": 25,
+    "promotion_path": "njo_mando_mandalor_sovereign",
+    "promotion_paths": [
+      "njo_mando_mandalor_sovereign"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "species": null,
+      "minFactionRep": 34,
+      "reputation": 34,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 56,
+        "charisma": 46
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_mando_mandalor_sovereign",
+      "yearsRequired": 2,
+      "minFactionRep": 66,
+      "minPerformanceStats": {
+        "combat": 76,
+        "charisma": 66
+      },
+      "branchJobIds": [
+        "njo_mando_mandalor_sovereign"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 9
+    },
+    "description": "Lead your clan's fleet in diplomatic and security partnerships across the Outer Rim."
+  },
+  {
+    "id": "njo_mando_mandalor_sovereign",
+    "title": "Mand'alor of the Reborn World",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Sovereign",
+    "salary": 14200,
+    "risk_level": 25,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "species": null,
+      "minFactionRep": 66,
+      "reputation": 66,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 76,
+        "charisma": 66
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Rule a united, flourishing Mandalore in the post-Exegol galaxy."
+  },
+  {
+    "id": "njo_hutt_canto_courier",
+    "title": "Canto Bight Shadow Courier",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Underworld Runner",
+    "salary": 3200,
+    "risk_level": 25,
+    "promotion_path": "njo_hutt_salvage_syndic",
+    "promotion_paths": [
+      "njo_hutt_salvage_syndic"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 26
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_hutt_salvage_syndic",
+      "yearsRequired": 2,
+      "minFactionRep": 32,
+      "minPerformanceStats": {
+        "charisma": 52,
+        "intellect": 48
+      },
+      "branchJobIds": [
+        "njo_hutt_salvage_syndic"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 3,
+      "factionRep": 6
+    },
+    "description": "Move high-value luxury goods and salvaged Sith artifacts across the Corporate Sector."
+  },
+  {
+    "id": "njo_hutt_salvage_syndic",
+    "title": "Exegol Salvage Syndic",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Black-Market Broker",
+    "salary": 7600,
+    "risk_level": 25,
+    "promotion_path": "njo_hutt_kajidic_magnate",
+    "promotion_paths": [
+      "njo_hutt_kajidic_magnate"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "species": null,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 52,
+        "intellect": 48
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_hutt_kajidic_magnate",
+      "yearsRequired": 2,
+      "minFactionRep": 64,
+      "minPerformanceStats": {
+        "charisma": 72,
+        "intellect": 64
+      },
+      "branchJobIds": [
+        "njo_hutt_kajidic_magnate"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Broker rare starship cores pulled from post-war graveyards across the Unknown Regions."
+  },
+  {
+    "id": "njo_hutt_kajidic_magnate",
+    "title": "Kajidic Rim Magnate",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Cartel Overlord",
+    "salary": 14800,
+    "risk_level": 25,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "species": null,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 72,
+        "intellect": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 9
+    },
+    "description": "Run a sprawling casino and shipping empire from Nar Shaddaa to Cantonica."
+  },
+  {
+    "id": "njo_bhg_remnant_tracker",
+    "title": "Warlord Warrant Tracker",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Guild Hunter",
+    "salary": 3500,
+    "risk_level": 48,
+    "promotion_path": "njo_bhg_master_contractor",
+    "promotion_paths": [
+      "njo_bhg_master_contractor"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 32
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_bhg_master_contractor",
+      "yearsRequired": 2,
+      "minFactionRep": 34,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 44
+      },
+      "branchJobIds": [
+        "njo_bhg_master_contractor"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.022,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 6
+    },
+    "description": "Bring fugitive First Order officers and pirate captains to justice for handsome Guild payouts."
+  },
+  {
+    "id": "njo_bhg_master_contractor",
+    "title": "Unknown Regions Bounty Ace",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Elite Contractor",
+    "salary": 7900,
+    "risk_level": 58,
+    "promotion_path": "njo_bhg_guild_high_magistrate",
+    "promotion_paths": [
+      "njo_bhg_guild_high_magistrate"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "species": null,
+      "minFactionRep": 34,
+      "reputation": 34,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 58,
+        "intellect": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_bhg_guild_high_magistrate",
+      "yearsRequired": 2,
+      "minFactionRep": 65,
+      "minPerformanceStats": {
+        "combat": 72,
+        "charisma": 62
+      },
+      "branchJobIds": [
+        "njo_bhg_guild_high_magistrate"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.03,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 4,
+      "factionRep": 8
+    },
+    "description": "Execute deep-space tracking contracts beyond charted hyperlanes."
+  },
+  {
+    "id": "njo_bhg_guild_high_magistrate",
+    "title": "Guild High Magistrate",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Guild Council",
+    "salary": 14000,
+    "risk_level": 25,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "species": null,
+      "minFactionRep": 65,
+      "reputation": 65,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 72,
+        "charisma": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Oversee bounty charters and frontier law-enforcement partnerships galaxy-wide."
+  },
+  {
+    "id": "njo_civ_starport_tech",
+    "title": "Free Worlds Starport Mechanic",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Civic Technician",
+    "salary": 2500,
+    "risk_level": 25,
+    "promotion_path": "njo_civ_holonet_archivist",
+    "promotion_paths": [
+      "njo_civ_holonet_archivist"
+    ],
+    "requirements": {
+      "minAge": 15,
+      "min_age": 15,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 20
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_civ_holonet_archivist",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "intellect": 46,
+        "charisma": 38
+      },
+      "branchJobIds": [
+        "njo_civ_holonet_archivist"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "factionRep": 6
+    },
+    "description": "Refit retired Resistance fighters and civilian freighters into peacetime transports."
+  },
+  {
+    "id": "njo_civ_holonet_archivist",
+    "title": "Galactic HoloNet Archivist",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Cultural Scholar",
+    "salary": 5900,
+    "risk_level": 25,
+    "promotion_path": "njo_civ_hyperdrive_director",
+    "promotion_paths": [
+      "njo_civ_hyperdrive_director"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 46,
+        "charisma": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_civ_hyperdrive_director",
+      "yearsRequired": 2,
+      "minFactionRep": 50,
+      "minPerformanceStats": {
+        "intellect": 66,
+        "charisma": 54
+      },
+      "branchJobIds": [
+        "njo_civ_hyperdrive_director"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 4,
+      "factionRep": 8
+    },
+    "description": "Restore historical libraries and star-charts lost during the Hosnian Cataclysm."
+  },
+  {
+    "id": "njo_civ_hyperdrive_director",
+    "title": "Corellian Shipyard Director",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Trade Magnate",
+    "salary": 11400,
+    "risk_level": 25,
+    "promotion_path": "njo_civ_sovereign_mayor",
+    "promotion_paths": [
+      "njo_civ_sovereign_mayor"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 50,
+      "reputation": 50,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 66,
+        "charisma": 54
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_civ_sovereign_mayor",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 72,
+        "charisma": 74
+      },
+      "branchJobIds": [
+        "njo_civ_sovereign_mayor"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 9
+    },
+    "description": "Design next-generation exploration starships uniting Core and Unknown Regions trade."
+  },
+  {
+    "id": "njo_civ_sovereign_mayor",
+    "title": "Free System Magistrate",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Planetary Leader",
+    "salary": 15800,
+    "risk_level": 25,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 74
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 9
+    },
+    "description": "Lead a booming independent star-system into a bright post-war era."
+  }
+]

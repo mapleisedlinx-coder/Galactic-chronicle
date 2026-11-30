@@ -1,0 +1,756 @@
+[
+  {
+    "id": "galactic_republic",
+    "name": "Galactic Republic",
+    "shortName": "Republic",
+    "eras": [
+      "old_republic",
+      "high_republic",
+      "clone_wars",
+      "dawn_of_jedi",
+      "mandalorian_wars"
+    ],
+    "alignment": "light",
+    "rivals": [
+      "sith_empire",
+      "cis_separatists",
+      "hutt_cartel",
+      "crimson_dawn",
+      "pyke_syndicate"
+    ],
+    "can_defect_to": [
+      "jedi_order",
+      "cis_separatists",
+      "sith_empire",
+      "mandalorians",
+      "hutt_cartel",
+      "bounty_hunters_guild",
+      "independent_civilian"
+    ],
+    "rank_ladder": [
+      "Private / Naval Cadet",
+      "Corporal / Ensign",
+      "Sergeant / Lt. JG",
+      "Sergeant Major / Navy Lt.",
+      "2nd Lieutenant / Lt. Cmdr.",
+      "Lieutenant / Commander",
+      "Captain / Venator Captain",
+      "Major / Commodore",
+      "Battalion Cmdr. / Rear Admiral",
+      "Regimental Cmdr. / Vice Admiral",
+      "Senior Cmdr. / Fleet Admiral",
+      "Marshal Commander / High Admiral"
+    ],
+    "accentColor": "#4EA8DE",
+    "description": "The millennia-old democratic federation spanning the Core and Mid Rim, defended by the Republic Navy, Senate Guard, and allied worlds.",
+    "headquarters": "Coruscant",
+    "forcePolicy": "encouraged",
+    "startingRep": 20,
+    "alliedFactions": [
+      "jedi_order",
+      "independent_civilian"
+    ],
+    "defectionRules": {
+      "minRepRequired": -15,
+      "repPenaltyToOld": 45,
+      "desertionRisk": 0.14,
+      "loreNote": "Entering civilian life is legal, but defecting to the Sith Empire or Separatist Confederacy triggers an immediate Republic arrest warrant."
+    }
+  },
+  {
+    "id": "jedi_order",
+    "name": "Jedi Order",
+    "shortName": "Jedi Order",
+    "eras": [
+      "old_republic",
+      "high_republic",
+      "clone_wars",
+      "new_republic",
+      "dawn_of_jedi",
+      "mandalorian_wars",
+      "new_jedi_order"
+    ],
+    "alignment": "light",
+    "rivals": [
+      "sith_empire",
+      "cis_separatists",
+      "first_order",
+      "crimson_dawn"
+    ],
+    "can_defect_to": [
+      "galactic_republic",
+      "new_republic",
+      "sith_empire",
+      "mandalorians",
+      "independent_civilian"
+    ],
+    "rank_ladder": [
+      "Jedi Youngling",
+      "Jedi Padawan",
+      "Jedi Knight",
+      "Jedi Master",
+      "High Council Master"
+    ],
+    "accentColor": "#60A5FA",
+    "description": "Monastic guardians of peace and justice attuned to the Light Side of the Force, serving as diplomats, scholars, and lightsaber defenders.",
+    "headquarters": "Coruscant / Tython / Ossus",
+    "forcePolicy": "encouraged",
+    "startingRep": 15,
+    "alliedFactions": [
+      "galactic_republic",
+      "new_republic"
+    ],
+    "defectionRules": {
+      "minRepRequired": -10,
+      "repPenaltyToOld": 35,
+      "desertionRisk": 0.05,
+      "loreNote": "Leaving the Order peacefully as a Lost Member is permitted, though falling to the Dark Side or Sith Empire makes you a grave threat to the Council."
+    }
+  },
+  {
+    "id": "sith_empire",
+    "name": "Sith Empire",
+    "shortName": "Sith Empire",
+    "eras": [
+      "old_republic"
+    ],
+    "alignment": "dark",
+    "rivals": [
+      "galactic_republic",
+      "jedi_order"
+    ],
+    "can_defect_to": [
+      "galactic_republic",
+      "jedi_order",
+      "mandalorians",
+      "hutt_cartel",
+      "bounty_hunters_guild",
+      "independent_civilian"
+    ],
+    "rank_ladder": [
+      "Imperial Private / Ensign",
+      "Corporal / Harrower Lt.",
+      "Assault Sergeant / Naval Cmdr.",
+      "Army Lieutenant / Dreadnought Capt.",
+      "Army Captain / Rear Admiral",
+      "Major / Navy Admiral",
+      "Colonel",
+      "Imperial General",
+      "Grand Moff & Fleet Admiral"
+    ],
+    "accentColor": "#D65A5A",
+    "description": "An ancient autocracy forged in the shadows of Korriban and Dromund Kaas, where Dark Side passion, imperial intelligence, and military conquest rule supreme.",
+    "headquarters": "Dromund Kaas",
+    "forcePolicy": "dark_preferred",
+    "startingRep": 0,
+    "alliedFactions": [
+      "mandalorians"
+    ],
+    "defectionRules": {
+      "minRepRequired": -20,
+      "repPenaltyToOld": 70,
+      "desertionRisk": 0.28,
+      "loreNote": "Betraying the Sith Empire invites Imperial Intelligence assassins and ruthless Sith hunters across every hyperlane."
+    }
+  },
+  {
+    "id": "cis_separatists",
+    "name": "Confederacy of Independent Systems",
+    "shortName": "Separatists",
+    "eras": [
+      "clone_wars"
+    ],
+    "alignment": "order",
+    "rivals": [
+      "galactic_republic",
+      "jedi_order"
+    ],
+    "can_defect_to": [
+      "galactic_republic",
+      "mandalorians",
+      "hutt_cartel",
+      "crimson_dawn",
+      "pyke_syndicate",
+      "bounty_hunters_guild",
+      "independent_civilian"
+    ],
+    "rank_ladder": [
+      "Militia Trooper / Foundry Tech",
+      "Tactical Analyst / BX Officer",
+      "Separatist Line Captain",
+      "Assault Colonel",
+      "Providence Dreadnought Cmdr.",
+      "Separatist Battle General",
+      "Confederate Armada Admiral",
+      "Separatist Supreme Commander"
+    ],
+    "accentColor": "#C084FC",
+    "description": "A secessionist coalition of Outer Rim star systems and commercial guilds fielding vast automated droid legions against Senate overreach.",
+    "headquarters": "Raxus Secundus",
+    "forcePolicy": "dark_preferred",
+    "startingRep": 0,
+    "alliedFactions": [
+      "pyke_syndicate"
+    ],
+    "defectionRules": {
+      "minRepRequired": -15,
+      "repPenaltyToOld": 50,
+      "desertionRisk": 0.18,
+      "loreNote": "Leaving the Confederacy means slipping past tactical droid security and corporate bounty trackers."
+    }
+  },
+  {
+    "id": "galactic_empire",
+    "name": "Galactic Empire",
+    "shortName": "Empire",
+    "eras": [
+      "reign_of_empire",
+      "age_of_rebellion"
+    ],
+    "alignment": "dark",
+    "rivals": [
+      "rebel_alliance",
+      "mandalorians"
+    ],
+    "can_defect_to": [
+      "rebel_alliance",
+      "mandalorians",
+      "hutt_cartel",
+      "crimson_dawn",
+      "bounty_hunters_guild",
+      "independent_civilian"
+    ],
+    "rank_ladder": [
+      "Stormtrooper Private / Naval Cadet",
+      "Corporal / Midshipman",
+      "Sergeant / Ensign",
+      "Sergeant Major / Sub-Lieutenant",
+      "2nd Lieutenant / Navy Lieutenant",
+      "1st Lieutenant / Lt. Commander",
+      "Army Captain / Naval Commander",
+      "Major / Star Destroyer Captain",
+      "Lt. Colonel / Commodore",
+      "Colonel / Rear Admiral",
+      "Brigadier General / Vice Admiral",
+      "Major General / Admiral",
+      "High General / Fleet Admiral",
+      "Grand General / Grand Admiral"
+    ],
+    "accentColor": "#DC5656",
+    "description": "Emperor Palpatine's authoritarian regime enforcing order through Star Destroyers, Stormtrooper garrisons, ISB surveillance, and the Inquisitorius.",
+    "headquarters": "Imperial Center (Coruscant)",
+    "forcePolicy": "hunted",
+    "startingRep": 10,
+    "alliedFactions": [
+      "bounty_hunters_guild"
+    ],
+    "defectionRules": {
+      "minRepRequired": -20,
+      "repPenaltyToOld": 65,
+      "desertionRisk": 0.25,
+      "loreNote": "Deserting Imperial duty is high treason prosecuted relentlessly by the ISB, though Rebel cells prize former Imperial officers."
+    }
+  },
+  {
+    "id": "rebel_alliance",
+    "name": "Alliance to Restore the Republic",
+    "shortName": "Rebel Alliance",
+    "eras": [
+      "reign_of_empire",
+      "age_of_rebellion"
+    ],
+    "alignment": "rebellion",
+    "rivals": [
+      "galactic_empire",
+      "pyke_syndicate"
+    ],
+    "can_defect_to": [
+      "galactic_empire",
+      "mandalorians",
+      "hutt_cartel",
+      "crimson_dawn",
+      "bounty_hunters_guild",
+      "independent_civilian"
+    ],
+    "rank_ladder": [
+      "Rebel Private / Fleet Ensign",
+      "Corporal / Navy Lieutenant",
+      "Sergeant / Flight Captain",
+      "2nd Lieutenant / Wing Commander",
+      "1st Lieutenant / Naval Commander",
+      "Captain / Mon Calamari Capt.",
+      "Major / Fleet Commodore",
+      "Colonel / Rear Admiral",
+      "Brigadier General / Vice Admiral",
+      "Alliance General / Fleet Admiral",
+      "Alliance High General"
+    ],
+    "accentColor": "#E0A43E",
+    "description": "A clandestine coalition of insurgents, starfighter squadrons, and former senators risking everything to topple Imperial tyranny.",
+    "headquarters": "Yavin IV / Mobile Fleet",
+    "forcePolicy": "encouraged",
+    "startingRep": 15,
+    "alliedFactions": [
+      "independent_civilian"
+    ],
+    "defectionRules": {
+      "minRepRequired": -15,
+      "repPenaltyToOld": 55,
+      "desertionRisk": 0.12,
+      "loreNote": "Retiring quietly to civilian life is respected, but defecting to the Empire burns every safehouse network you knew."
+    }
+  },
+  {
+    "id": "new_republic",
+    "name": "The New Republic",
+    "shortName": "New Republic",
+    "eras": [
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order"
+    ],
+    "alignment": "light",
+    "rivals": [
+      "first_order",
+      "pyke_syndicate",
+      "hutt_cartel"
+    ],
+    "can_defect_to": [
+      "jedi_order",
+      "resistance",
+      "first_order",
+      "mandalorians",
+      "bounty_hunters_guild",
+      "independent_civilian"
+    ],
+    "rank_ladder": [
+      "Defense Private / Ensign",
+      "Corporal / Navy Lieutenant",
+      "Sergeant / Naval Commander",
+      "Army Lt. / Defense Fleet Captain",
+      "Army Captain / Commodore",
+      "Major / Rear Admiral",
+      "Colonel / Vice Admiral",
+      "New Republic General / Fleet Admiral"
+    ],
+    "accentColor": "#38BDF8",
+    "description": "The restored democratic government born after Endor and Jakku, balancing fragile Core politics with Outer Rim ranger patrols.",
+    "headquarters": "Chandrila / Hosnian Prime",
+    "forcePolicy": "encouraged",
+    "startingRep": 20,
+    "alliedFactions": [
+      "jedi_order",
+      "resistance",
+      "independent_civilian"
+    ],
+    "defectionRules": {
+      "minRepRequired": -15,
+      "repPenaltyToOld": 35,
+      "desertionRisk": 0.08,
+      "loreNote": "Many New Republic rangers quietly resign to join the Resistance or frontier guilds, though siding with the First Order is treason."
+    }
+  },
+  {
+    "id": "first_order",
+    "name": "The First Order",
+    "shortName": "First Order",
+    "eras": [
+      "new_republic",
+      "rise_of_first_order"
+    ],
+    "alignment": "dark",
+    "rivals": [
+      "new_republic",
+      "resistance",
+      "jedi_order"
+    ],
+    "can_defect_to": [
+      "resistance",
+      "new_republic",
+      "bounty_hunters_guild",
+      "hutt_cartel",
+      "independent_civilian"
+    ],
+    "rank_ladder": [
+      "Stormtrooper Private / Sub-Lt.",
+      "Corporal / Navy Lieutenant",
+      "Sergeant / Naval Commander",
+      "Army Lt. / Resurgent Captain",
+      "Stormtrooper Captain / Commodore",
+      "Major / Rear Admiral",
+      "Colonel / Vice Admiral",
+      "Legion Cmdr. / Dreadnought Admiral",
+      "First Order General / Supreme Admiral",
+      "Allegiant General"
+    ],
+    "accentColor": "#E11D48",
+    "description": "A fanatical neo-Imperial military junta forged in the Unknown Regions with Resurgent Star Destroyers and planet-killing superweapons.",
+    "headquarters": "Starkiller Base / Supremacy",
+    "forcePolicy": "dark_preferred",
+    "startingRep": -5,
+    "alliedFactions": [],
+    "defectionRules": {
+      "minRepRequired": -20,
+      "repPenaltyToOld": 75,
+      "desertionRisk": 0.3,
+      "loreNote": "First Order conditioning punishes desertion with immediate termination squads, making defection to the Resistance perilous."
+    }
+  },
+  {
+    "id": "resistance",
+    "name": "The Resistance",
+    "shortName": "Resistance",
+    "eras": [
+      "rise_of_first_order",
+      "new_jedi_order"
+    ],
+    "alignment": "rebellion",
+    "rivals": [
+      "first_order"
+    ],
+    "can_defect_to": [
+      "new_republic",
+      "first_order",
+      "mandalorians",
+      "hutt_cartel",
+      "bounty_hunters_guild",
+      "independent_civilian"
+    ],
+    "rank_ladder": [
+      "Trooper Private / Fleet Ensign",
+      "Corporal / Fleet Lieutenant",
+      "Sergeant / Flight Captain",
+      "Army Lt. / Wing Commander",
+      "Army Captain / MC85 Captain",
+      "Major / Fleet Commodore",
+      "Colonel / Vice Admiral",
+      "Resistance High General / Fleet Admiral"
+    ],
+    "accentColor": "#F59E0B",
+    "description": "General Leia Organa's private volunteer force standing on the front lines against First Order aggression when the Senate hesitated.",
+    "headquarters": "D'Qar / Ajan Kloss",
+    "forcePolicy": "encouraged",
+    "startingRep": 15,
+    "alliedFactions": [
+      "new_republic",
+      "independent_civilian"
+    ],
+    "defectionRules": {
+      "minRepRequired": -15,
+      "repPenaltyToOld": 50,
+      "desertionRisk": 0.1,
+      "loreNote": "Volunteers are free to return to civilian worlds, but selling Resistance coordinates to the First Order is unforgivable."
+    }
+  },
+  {
+    "id": "mandalorians",
+    "name": "Mandalorian Clans",
+    "shortName": "Mandalorians",
+    "eras": [
+      "old_republic",
+      "high_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "dawn_of_jedi",
+      "mandalorian_wars",
+      "new_jedi_order"
+    ],
+    "alignment": "neutral",
+    "rivals": [
+      "galactic_empire"
+    ],
+    "can_defect_to": [
+      "galactic_republic",
+      "sith_empire",
+      "rebel_alliance",
+      "new_republic",
+      "resistance",
+      "bounty_hunters_guild",
+      "independent_civilian"
+    ],
+    "rank_ladder": [
+      "Foundling",
+      "Armored Warrior",
+      "Beskar Commando",
+      "Clan Alor",
+      "Mand'alor Contender"
+    ],
+    "accentColor": "#94A3B8",
+    "description": "A fiercely independent warrior culture united by creed, beskar craftsmanship, and clan honor across every galactic epoch.",
+    "headquarters": "Mandalore / Concordia",
+    "forcePolicy": "neutral",
+    "startingRep": 10,
+    "alliedFactions": [
+      "bounty_hunters_guild"
+    ],
+    "defectionRules": {
+      "minRepRequired": -20,
+      "repPenaltyToOld": 40,
+      "desertionRisk": 0.15,
+      "loreNote": "Mandalorians often serve alongside outside alliances, but renouncing your clan or creed permanently strips your armor standing."
+    }
+  },
+  {
+    "id": "hutt_cartel",
+    "name": "Hutt Cartel",
+    "shortName": "Hutt Cartel",
+    "eras": [
+      "old_republic",
+      "high_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "dawn_of_jedi",
+      "mandalorian_wars",
+      "new_jedi_order"
+    ],
+    "alignment": "underworld",
+    "rivals": [
+      "galactic_republic",
+      "new_republic",
+      "crimson_dawn",
+      "pyke_syndicate"
+    ],
+    "can_defect_to": [
+      "crimson_dawn",
+      "pyke_syndicate",
+      "bounty_hunters_guild",
+      "cis_separatists",
+      "rebel_alliance",
+      "independent_civilian"
+    ],
+    "rank_ladder": [
+      "Spaceport Runner",
+      "Outer Rim Smuggler",
+      "Palace Enforcer",
+      "Majordomo",
+      "Cartel Underboss"
+    ],
+    "accentColor": "#D97736",
+    "description": "The ancient criminal empire of the Hutt Kajidics controlling gambling moons, spice lanes, and smuggling ports throughout Hutt Space.",
+    "headquarters": "Nal Hutta / Nar Shaddaa",
+    "forcePolicy": "neutral",
+    "startingRep": 10,
+    "alliedFactions": [
+      "bounty_hunters_guild"
+    ],
+    "defectionRules": {
+      "minRepRequired": -25,
+      "repPenaltyToOld": 40,
+      "desertionRisk": 0.22,
+      "loreNote": "The Hutts tolerate freelancers who pay their tithes, but crossing a Kajidic lord puts a steep bounty on your head."
+    }
+  },
+  {
+    "id": "crimson_dawn",
+    "name": "Crimson Dawn",
+    "shortName": "Crimson Dawn",
+    "eras": [
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion"
+    ],
+    "alignment": "underworld",
+    "rivals": [
+      "hutt_cartel",
+      "pyke_syndicate",
+      "galactic_republic",
+      "jedi_order"
+    ],
+    "can_defect_to": [
+      "hutt_cartel",
+      "pyke_syndicate",
+      "bounty_hunters_guild",
+      "rebel_alliance",
+      "galactic_empire",
+      "independent_civilian"
+    ],
+    "rank_ladder": [
+      "Courier",
+      "Syndicate Enforcer",
+      "Shadow Broker",
+      "Vanguard Lieutenant",
+      "Crimson Figurehead"
+    ],
+    "accentColor": "#B91C1C",
+    "description": "A ruthless, ultra-polished crime syndicate operating from luxury star yachts and hidden shadow networks across the Core and Outer Rim.",
+    "headquarters": "First Light / Dathomir Network",
+    "forcePolicy": "dark_preferred",
+    "startingRep": 5,
+    "alliedFactions": [],
+    "defectionRules": {
+      "minRepRequired": -20,
+      "repPenaltyToOld": 60,
+      "desertionRisk": 0.26,
+      "loreNote": "Crimson Dawn brands its inner circle. Leaving without permission guarantees swift retaliation from syndicate assassins."
+    }
+  },
+  {
+    "id": "pyke_syndicate",
+    "name": "Pyke Syndicate",
+    "shortName": "Pyke Syndicate",
+    "eras": [
+      "high_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "alignment": "underworld",
+    "rivals": [
+      "hutt_cartel",
+      "crimson_dawn",
+      "galactic_republic",
+      "rebel_alliance",
+      "new_republic"
+    ],
+    "can_defect_to": [
+      "hutt_cartel",
+      "crimson_dawn",
+      "bounty_hunters_guild",
+      "cis_separatists",
+      "independent_civilian"
+    ],
+    "rank_ladder": [
+      "Kessel Loader",
+      "Spice Runner",
+      "Hyperlane Fixer",
+      "Oba Diah Capo",
+      "Syndicate Minister"
+    ],
+    "accentColor": "#A855F7",
+    "description": "The disciplined spice-mining cartel of Oba Diah controlling Kessel's coaxium and glitterstim exports through bribes and ruthless security.",
+    "headquarters": "Oba Diah",
+    "forcePolicy": "neutral",
+    "startingRep": 5,
+    "alliedFactions": [
+      "cis_separatists"
+    ],
+    "defectionRules": {
+      "minRepRequired": -25,
+      "repPenaltyToOld": 45,
+      "desertionRisk": 0.2,
+      "loreNote": "The Pykes protect their trade routes fiercely; abandoning a spice ledger draws hired mercenaries across the Rim."
+    }
+  },
+  {
+    "id": "bounty_hunters_guild",
+    "name": "Bounty Hunters' Guild",
+    "shortName": "Bounty Guild",
+    "eras": [
+      "old_republic",
+      "high_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "dawn_of_jedi",
+      "mandalorian_wars",
+      "new_jedi_order"
+    ],
+    "alignment": "underworld",
+    "rivals": [],
+    "can_defect_to": [
+      "galactic_republic",
+      "sith_empire",
+      "cis_separatists",
+      "galactic_empire",
+      "rebel_alliance",
+      "new_republic",
+      "first_order",
+      "resistance",
+      "mandalorians",
+      "hutt_cartel",
+      "crimson_dawn",
+      "pyke_syndicate",
+      "independent_civilian"
+    ],
+    "rank_ladder": [
+      "Unlicensed Tracker",
+      "Guild Hunter",
+      "Chain-Code Specialist",
+      "Master Contractor",
+      "Guild Magistrate"
+    ],
+    "accentColor": "#CA8A04",
+    "description": "The licensed galactic syndicate governing tracking fobs, imperial and republic warrants, and the strict Guild Code.",
+    "headquarters": "Nevarro / Sector Guildhouses",
+    "forcePolicy": "neutral",
+    "startingRep": 10,
+    "alliedFactions": [
+      "mandalorians",
+      "hutt_cartel"
+    ],
+    "defectionRules": {
+      "minRepRequired": -30,
+      "repPenaltyToOld": 25,
+      "desertionRisk": 0.12,
+      "loreNote": "Surrendering your Guild license cleanly is routine—so long as you never violate a live puck."
+    }
+  },
+  {
+    "id": "independent_civilian",
+    "name": "Independent Civilian",
+    "shortName": "Independent",
+    "eras": [
+      "old_republic",
+      "high_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "dawn_of_jedi",
+      "mandalorian_wars",
+      "new_jedi_order"
+    ],
+    "alignment": "neutral",
+    "rivals": [],
+    "can_defect_to": [
+      "galactic_republic",
+      "jedi_order",
+      "sith_empire",
+      "cis_separatists",
+      "galactic_empire",
+      "rebel_alliance",
+      "new_republic",
+      "first_order",
+      "resistance",
+      "mandalorians",
+      "hutt_cartel",
+      "crimson_dawn",
+      "pyke_syndicate",
+      "bounty_hunters_guild"
+    ],
+    "rank_ladder": [
+      "Homestead Settler",
+      "Trade Apprentice",
+      "Licensed Specialist",
+      "Guild Factor",
+      "Planetary Magistrate"
+    ],
+    "accentColor": "#4EBA87",
+    "description": "Farmers, med-techs, archivists, freighter captains, and merchants building everyday lives across Core metropolises and Outer Rim worlds.",
+    "headquarters": "Neutral Systems",
+    "forcePolicy": "neutral",
+    "startingRep": 30,
+    "alliedFactions": [
+      "galactic_republic",
+      "rebel_alliance",
+      "new_republic",
+      "resistance"
+    ],
+    "defectionRules": {
+      "minRepRequired": -50,
+      "repPenaltyToOld": 5,
+      "desertionRisk": 0.01,
+      "loreNote": "Independent citizens are free to enlist in any era-active faction that accepts their credentials and Force alignment."
+    }
+  }
+]
