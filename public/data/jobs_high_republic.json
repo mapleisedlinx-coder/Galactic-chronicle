@@ -4284,5 +4284,2138 @@
       "factionRep": 10
     },
     "description": "Stand at the pinnacle of the Republic's Golden Age, uniting Core and Rim with vision, Great Works, and resolute leadership."
+  },
+  {
+    "id": "high_republic_chiss_edf_cadet",
+    "title": "Chiss Defense Cadet",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Expansionary Defense Fleet",
+    "salary": 3200,
+    "risk_level": 26,
+    "promotion_path": "high_republic_chiss_skywalker_aide",
+    "promotion_paths": [
+      "high_republic_chiss_skywalker_aide"
+    ],
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_chiss_skywalker_aide",
+      "yearsRequired": 1,
+      "minFactionRep": 8,
+      "minPerformanceStats": {
+        "intellect": 30
+      },
+      "branchJobIds": [
+        "high_republic_chiss_skywalker_aide"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.104,
+      "annualFatalityChance": 0.023,
+      "notes": "Live-fire drills in the frozen orbital rings of Csilla."
+    },
+    "annualStatGrowth": {
+      "intellect": 4,
+      "combat": 3,
+      "factionRep": 5
+    },
+    "description": "Train at the Csilla Naval Academy in three-dimensional fleet geometry, Chaos astrogation, and Chiss tactical doctrine."
+  },
+  {
+    "id": "high_republic_chiss_skywalker_aide",
+    "title": "Midshipman & Sky-Walker Aide",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Chiss Navigation Corps",
+    "salary": 4600,
+    "risk_level": 30,
+    "promotion_path": "high_republic_chiss_junior_lt",
+    "promotion_paths": [
+      "high_republic_chiss_junior_lt"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 30
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_chiss_junior_lt",
+      "yearsRequired": 1,
+      "minFactionRep": 8,
+      "minPerformanceStats": {
+        "intellect": 36,
+        "combat": 30
+      },
+      "branchJobIds": [
+        "high_republic_chiss_junior_lt"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.027,
+      "notes": "Charting volatile gravitational eddies in the Chaos."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "combat": 3,
+      "factionRep": 5
+    },
+    "description": "Assist ozyly-esehembo Sky-walkers aboard Nightdragon man-of-war frigates threading uncharted Unknown Regions lanes."
+  },
+  {
+    "id": "high_republic_chiss_junior_lt",
+    "title": "EDF Junior Lieutenant",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Chiss Patrol Wing",
+    "salary": 6400,
+    "risk_level": 36,
+    "promotion_path": "high_republic_chiss_senior_lt",
+    "promotion_paths": [
+      "high_republic_chiss_senior_lt"
+    ],
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 7,
+      "reputation": 7,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 36,
+        "combat": 30
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_chiss_senior_lt",
+      "yearsRequired": 1,
+      "minFactionRep": 15,
+      "minPerformanceStats": {
+        "intellect": 42,
+        "combat": 36
+      },
+      "branchJobIds": [
+        "high_republic_chiss_senior_lt"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.144,
+      "annualFatalityChance": 0.032,
+      "notes": "Border skirmishes against Nikardun and Kilji raiders."
+    },
+    "annualStatGrowth": {
+      "intellect": 4,
+      "combat": 4,
+      "factionRep": 6
+    },
+    "description": "Command a clawcraft patrol wing or bridge weapons console protecting Ascendancy trade relays."
+  },
+  {
+    "id": "high_republic_chiss_senior_lt",
+    "title": "EDF Senior Lieutenant",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Chiss Picket Division",
+    "salary": 8600,
+    "risk_level": 38,
+    "promotion_path": "high_republic_chiss_senior_captain",
+    "promotion_paths": [
+      "high_republic_chiss_senior_captain"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 14,
+      "reputation": 14,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 42,
+        "combat": 36
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_chiss_senior_captain",
+      "yearsRequired": 1,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "intellect": 50,
+        "combat": 44
+      },
+      "branchJobIds": [
+        "high_republic_chiss_senior_captain"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.152,
+      "annualFatalityChance": 0.034,
+      "notes": "Counter-ambush sweeps through ion-storm corridors."
+    },
+    "annualStatGrowth": {
+      "intellect": 4,
+      "combat": 4,
+      "charisma": 2,
+      "factionRep": 6
+    },
+    "description": "Lead multi-corvette interdiction groups defending Chiss frontier colonies from Grysk infiltrators."
+  },
+  {
+    "id": "high_republic_chiss_senior_captain",
+    "title": "Senior Captain of the Nightdragon",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Chiss Heavy Cruiser Command",
+    "salary": 12000,
+    "risk_level": 42,
+    "promotion_path": "high_republic_chiss_chaos_commodore",
+    "promotion_paths": [
+      "high_republic_chiss_chaos_commodore"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "minFactionRep": 21,
+      "reputation": 21,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 50,
+        "combat": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_chiss_chaos_commodore",
+      "yearsRequired": 1,
+      "minFactionRep": 29,
+      "minPerformanceStats": {
+        "intellect": 56,
+        "combat": 50,
+        "charisma": 42
+      },
+      "branchJobIds": [
+        "high_republic_chiss_chaos_commodore"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.168,
+      "annualFatalityChance": 0.038,
+      "notes": "Capital ship broadsides along the Redoubt border."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "combat": 4,
+      "charisma": 3,
+      "factionRep": 6
+    },
+    "description": "Assume command of a Chiss heavy cruiser, executing pre-emptive surgical strikes with mathematical precision."
+  },
+  {
+    "id": "high_republic_chiss_chaos_commodore",
+    "title": "Commodore of the Chaos",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Chiss Task Force Command",
+    "salary": 16200,
+    "risk_level": 40,
+    "promotion_path": "high_republic_chiss_patrol_admiral",
+    "promotion_paths": [
+      "high_republic_chiss_patrol_admiral"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 28,
+      "reputation": 28,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 56,
+        "combat": 50,
+        "charisma": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_chiss_patrol_admiral",
+      "yearsRequired": 1,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "intellect": 62,
+        "combat": 56,
+        "charisma": 48
+      },
+      "branchJobIds": [
+        "high_republic_chiss_patrol_admiral"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.036,
+      "notes": "Multi-system task force deployments in hostile space."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "combat": 4,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Direct a full Expansionary Defense task force safeguarding hyperspace corridors between Csilla and Lesser Space."
+  },
+  {
+    "id": "high_republic_chiss_patrol_admiral",
+    "title": "Patrol Admiral of the Ascendancy",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Chiss Sector Fleet",
+    "salary": 21500,
+    "risk_level": 38,
+    "promotion_path": "high_republic_chiss_aristocra_envoy",
+    "promotion_paths": [
+      "high_republic_chiss_aristocra_envoy"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "minFactionRep": 35,
+      "reputation": 35,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 62,
+        "combat": 56,
+        "charisma": 48
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_chiss_aristocra_envoy",
+      "yearsRequired": 2,
+      "minFactionRep": 43,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 60
+      },
+      "branchJobIds": [
+        "high_republic_chiss_aristocra_envoy"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.152,
+      "annualFatalityChance": 0.034,
+      "notes": "Strategic fleet engagements against extragalactic threats."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "combat": 4,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Coordinate entire patrol armadas across the Nine Ruling Families border zones and oversee forward listening posts."
+  },
+  {
+    "id": "high_republic_chiss_aristocra_envoy",
+    "title": "Aristocra Strategic Envoy",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Nine Ruling Families",
+    "salary": 27500,
+    "risk_level": 28,
+    "promotion_path": "high_republic_chiss_syndic_nine",
+    "promotion_paths": [
+      "high_republic_chiss_syndic_nine"
+    ],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 68,
+        "charisma": 60
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_chiss_syndic_nine",
+      "yearsRequired": 2,
+      "minFactionRep": 50,
+      "minPerformanceStats": {
+        "intellect": 72,
+        "charisma": 66
+      },
+      "branchJobIds": [
+        "high_republic_chiss_syndic_nine"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.112,
+      "annualFatalityChance": 0.025,
+      "notes": "High-stakes inter-family political maneuvering on Csilla."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 5,
+      "combat": 3,
+      "factionRep": 7
+    },
+    "description": "Represent a Ruling Family in the Syndicure while negotiating secret intelligence treaties with Lesser Space powers."
+  },
+  {
+    "id": "high_republic_chiss_syndic_nine",
+    "title": "Syndic of the Nine Families",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Chiss Syndicure High Council",
+    "salary": 34500,
+    "risk_level": 26,
+    "promotion_path": "high_republic_chiss_supreme_admiral_edf",
+    "promotion_paths": [
+      "high_republic_chiss_supreme_admiral_edf"
+    ],
+    "requirements": {
+      "minAge": 25,
+      "min_age": 25,
+      "minFactionRep": 49,
+      "reputation": 49,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 66
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_chiss_supreme_admiral_edf",
+      "yearsRequired": 2,
+      "minFactionRep": 57,
+      "minPerformanceStats": {
+        "intellect": 76,
+        "combat": 70,
+        "charisma": 64
+      },
+      "branchJobIds": [
+        "high_republic_chiss_supreme_admiral_edf"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.104,
+      "annualFatalityChance": 0.023,
+      "notes": "Syndicure factional coups and Grysk assassination plots."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 5,
+      "combat": 3,
+      "factionRep": 8
+    },
+    "description": "Hold a seat on the sovereign Syndicure of Csilla, authorizing fleet mobilization and Unknown Regions diplomacy."
+  },
+  {
+    "id": "high_republic_chiss_supreme_admiral_edf",
+    "title": "Supreme Admiral of the EDF",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Chiss Fleet High Command",
+    "salary": 44000,
+    "risk_level": 32,
+    "promotion_path": "high_republic_chiss_grand_marshal_csilla",
+    "promotion_paths": [
+      "high_republic_chiss_grand_marshal_csilla"
+    ],
+    "requirements": {
+      "minAge": 27,
+      "min_age": 27,
+      "minFactionRep": 56,
+      "reputation": 56,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 76,
+        "combat": 70,
+        "charisma": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_chiss_grand_marshal_csilla",
+      "yearsRequired": 2,
+      "minFactionRep": 64,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "combat": 74,
+        "charisma": 68
+      },
+      "branchJobIds": [
+        "high_republic_chiss_grand_marshal_csilla"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.128,
+      "annualFatalityChance": 0.029,
+      "notes": "Directs total fleet defense of the Chiss Ascendancy."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "combat": 5,
+      "charisma": 4,
+      "factionRep": 8
+    },
+    "description": "Command the entire Expansionary Defense Fleet from the flagship bridge, outthinking every admiral in the galaxy."
+  },
+  {
+    "id": "high_republic_chiss_grand_marshal_csilla",
+    "title": "Grand Marshal of Csilla",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Mythic Ascendancy Command",
+    "salary": 54000,
+    "risk_level": 30,
+    "promotion_path": "high_republic_chiss_supreme_general_asc",
+    "promotion_paths": [
+      "high_republic_chiss_supreme_general_asc"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 63,
+      "reputation": 63,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 80,
+        "combat": 74,
+        "charisma": 68
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_chiss_supreme_general_asc",
+      "yearsRequired": 3,
+      "minFactionRep": 71,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "combat": 78,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "high_republic_chiss_supreme_general_asc"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.027,
+      "notes": "Commanding pre-emptive expeditions across Lesser Space."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "combat": 5,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Unite the Defense Hierarchy and Aristocra fleets under a single strategic banner spanning the Chaos and Outer Rim."
+  },
+  {
+    "id": "high_republic_chiss_supreme_general_asc",
+    "title": "Supreme General of the Ascendancy",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Mythic Theater Directorate",
+    "salary": 66000,
+    "risk_level": 28,
+    "promotion_path": "high_republic_chiss_high_syndic_prime",
+    "promotion_paths": [
+      "high_republic_chiss_high_syndic_prime"
+    ],
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 70,
+      "reputation": 70,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 83,
+        "combat": 78,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_chiss_high_syndic_prime",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 78,
+        "combat": 76
+      },
+      "branchJobIds": [
+        "high_republic_chiss_high_syndic_prime"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.112,
+      "annualFatalityChance": 0.025,
+      "notes": "Directing multi-sector dreadnought theaters."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 9
+    },
+    "description": "Architect the Ascendancy’s grand strategic doctrine, deploying Starflash super-arrays and allied task forces."
+  },
+  {
+    "id": "high_republic_chiss_high_syndic_prime",
+    "title": "High Syndic Prime of the Nine",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Mythic Sovereign Council",
+    "salary": 78000,
+    "risk_level": 24,
+    "promotion_path": "high_republic_chiss_grand_admiral_unknown",
+    "promotion_paths": [
+      "high_republic_chiss_grand_admiral_unknown"
+    ],
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 77,
+      "reputation": 77,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 86,
+        "charisma": 78,
+        "combat": 76
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_chiss_grand_admiral_unknown",
+      "yearsRequired": 3,
+      "minFactionRep": 85,
+      "minPerformanceStats": {
+        "intellect": 90,
+        "combat": 84,
+        "charisma": 80
+      },
+      "branchJobIds": [
+        "high_republic_chiss_grand_admiral_unknown"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.096,
+      "annualFatalityChance": 0.022,
+      "notes": "Absolute political & military authority across Csilla."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 6,
+      "combat": 5,
+      "factionRep": 9
+    },
+    "description": "Preside above all Nine Ruling Families, bending the entire Syndicure and Expansionary Fleet to your vision."
+  },
+  {
+    "id": "high_republic_chiss_grand_admiral_unknown",
+    "title": "Grand Admiral of the Unknown Regions",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Mythic Grand Armada",
+    "salary": 92000,
+    "risk_level": 26,
+    "promotion_path": "high_republic_chiss_sovereign_architect",
+    "promotion_paths": [
+      "high_republic_chiss_sovereign_architect"
+    ],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "combat": 84,
+        "charisma": 80
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_chiss_sovereign_architect",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 94,
+        "combat": 88,
+        "charisma": 84
+      },
+      "branchJobIds": [
+        "high_republic_chiss_sovereign_architect"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.104,
+      "annualFatalityChance": 0.023,
+      "notes": "Repelling extragalactic Grysk & Vong vanguards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 9
+    },
+    "description": "Command the combined fleets of the Ascendancy and Empire of the Hand across a thousand uncharted star systems."
+  },
+  {
+    "id": "high_republic_chiss_sovereign_architect",
+    "title": "Sovereign Architect of the Ascendancy",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Apex — Tier XV",
+    "salary": 112000,
+    "risk_level": 20,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 85,
+      "reputation": 85,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 94,
+        "combat": 88,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Unrivaled mastermind shaping galactic history."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "combat": 6,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Stand as the undisputed Mythic Sovereign of the Unknown Regions and Lesser Space—studying every species’ art to conquer every timeline."
+  },
+  {
+    "id": "high_republic_blacksun_street_courier",
+    "title": "Black Sun Street Courier",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "black_sun",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Underworld Syndicate",
+    "salary": 3400,
+    "risk_level": 40,
+    "promotion_path": "high_republic_blacksun_syndicate_footpad",
+    "promotion_paths": [
+      "high_republic_blacksun_syndicate_footpad"
+    ],
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 20
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_blacksun_syndicate_footpad",
+      "yearsRequired": 1,
+      "minFactionRep": 8,
+      "minPerformanceStats": {
+        "combat": 28
+      },
+      "branchJobIds": [
+        "high_republic_blacksun_syndicate_footpad"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.036,
+      "notes": "Sector police sweeps and rival Pyke ambushes."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "combat": 3,
+      "factionRep": 5
+    },
+    "description": "Move encrypted spice ledgers and Falleen blackmail holos through the lower levels of Coruscant and Nar Shaddaa."
+  },
+  {
+    "id": "high_republic_blacksun_syndicate_footpad",
+    "title": "Syndicate Footpad & Bruiser",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "black_sun",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Black Sun Street Crew",
+    "salary": 5200,
+    "risk_level": 48,
+    "promotion_path": "high_republic_blacksun_mustafar_enforcer",
+    "promotion_paths": [
+      "high_republic_blacksun_mustafar_enforcer"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 28
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_blacksun_mustafar_enforcer",
+      "yearsRequired": 1,
+      "minFactionRep": 8,
+      "minPerformanceStats": {
+        "combat": 38,
+        "charisma": 28
+      },
+      "branchJobIds": [
+        "high_republic_blacksun_mustafar_enforcer"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.192,
+      "annualFatalityChance": 0.043,
+      "notes": "Cantina turf wars and smuggling dock shootouts."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "charisma": 3,
+      "factionRep": 5
+    },
+    "description": "Collect protection tithes and guard off-ledger hyperdrive shipments along the Corellian Run."
+  },
+  {
+    "id": "high_republic_blacksun_mustafar_enforcer",
+    "title": "Mustafar Fortress Enforcer",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "black_sun",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Black Sun Guard",
+    "salary": 7600,
+    "risk_level": 52,
+    "promotion_path": "high_republic_blacksun_black_market_broker",
+    "promotion_paths": [
+      "high_republic_blacksun_black_market_broker"
+    ],
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 7,
+      "reputation": 7,
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 38,
+        "charisma": 28
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_blacksun_black_market_broker",
+      "yearsRequired": 1,
+      "minFactionRep": 15,
+      "minPerformanceStats": {
+        "charisma": 44,
+        "intellect": 40
+      },
+      "branchJobIds": [
+        "high_republic_blacksun_black_market_broker"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.208,
+      "annualFatalityChance": 0.047,
+      "notes": "Defending lava-ring strongholds from syndicate rivals."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 6
+    },
+    "description": "Serve in the heavily armed guard legion protecting Black Sun’s volcanic fortress vaults on Mustafar."
+  },
+  {
+    "id": "high_republic_blacksun_black_market_broker",
+    "title": "Black Market Shadow Broker",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "black_sun",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Xizor Transport Front",
+    "salary": 11000,
+    "risk_level": 38,
+    "promotion_path": "high_republic_blacksun_sector_capo",
+    "promotion_paths": [
+      "high_republic_blacksun_sector_capo"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 14,
+      "reputation": 14,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 44,
+        "intellect": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_blacksun_sector_capo",
+      "yearsRequired": 1,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "charisma": 52,
+        "combat": 46,
+        "intellect": 44
+      },
+      "branchJobIds": [
+        "high_republic_blacksun_sector_capo"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.152,
+      "annualFatalityChance": 0.034,
+      "notes": "Audits by Core customs and treacherous syndicate bids."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 4,
+      "factionRep": 6
+    },
+    "description": "Launder contraband weapons and coaxium through respectable corporate shipping fronts across the Core Worlds."
+  },
+  {
+    "id": "high_republic_blacksun_sector_capo",
+    "title": "Black Sun Sector Capo",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "black_sun",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Regional Syndicate Cell",
+    "salary": 15800,
+    "risk_level": 44,
+    "promotion_path": "high_republic_blacksun_falleen_factor",
+    "promotion_paths": [
+      "high_republic_blacksun_falleen_factor"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "minFactionRep": 21,
+      "reputation": 21,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 52,
+        "combat": 46,
+        "intellect": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_blacksun_falleen_factor",
+      "yearsRequired": 1,
+      "minFactionRep": 29,
+      "minPerformanceStats": {
+        "charisma": 60,
+        "intellect": 54
+      },
+      "branchJobIds": [
+        "high_republic_blacksun_falleen_factor"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.176,
+      "annualFatalityChance": 0.04,
+      "notes": "Assassination attempts by ambitious lieutenants."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 7
+    },
+    "description": "Control spice distribution, gambling rings, and bribed port authorities across an entire star sector."
+  },
+  {
+    "id": "high_republic_blacksun_falleen_factor",
+    "title": "Falleen Syndicate Factor",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "black_sun",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Inner Circle Envoy",
+    "salary": 22000,
+    "risk_level": 40,
+    "promotion_path": "high_republic_blacksun_shadow_fleet_cpt",
+    "promotion_paths": [
+      "high_republic_blacksun_shadow_fleet_cpt"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 28,
+      "reputation": 28,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 60,
+        "intellect": 54
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_blacksun_shadow_fleet_cpt",
+      "yearsRequired": 1,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 58,
+        "charisma": 56
+      },
+      "branchJobIds": [
+        "high_republic_blacksun_shadow_fleet_cpt"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.036,
+      "notes": "Lethal court intrigue inside the Skyhook palaces."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 5,
+      "combat": 3,
+      "factionRep": 7
+    },
+    "description": "Negotiate covert tribute treaties with planetary governors, corporate chairmen, and competing crime lords."
+  },
+  {
+    "id": "high_republic_blacksun_shadow_fleet_cpt",
+    "title": "Shadow Fleet Raider Captain",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "black_sun",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Black Sun Corsair Armada",
+    "salary": 29500,
+    "risk_level": 46,
+    "promotion_path": "high_republic_blacksun_junior_vigo",
+    "promotion_paths": [
+      "high_republic_blacksun_junior_vigo"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "minFactionRep": 35,
+      "reputation": 35,
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 62,
+        "intellect": 58,
+        "charisma": 56
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_blacksun_junior_vigo",
+      "yearsRequired": 2,
+      "minFactionRep": 43,
+      "minPerformanceStats": {
+        "charisma": 68,
+        "intellect": 64,
+        "combat": 60
+      },
+      "branchJobIds": [
+        "high_republic_blacksun_junior_vigo"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.184,
+      "annualFatalityChance": 0.041,
+      "notes": "Hijacking capital freighters and naval convoys."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 5,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Command StarViper wings and modified bulk cruisers intercepting high-value Core World bullion convoys."
+  },
+  {
+    "id": "high_republic_blacksun_junior_vigo",
+    "title": "Junior Vigo of the Rim",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "black_sun",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Black Sun Council Nominee",
+    "salary": 38000,
+    "risk_level": 42,
+    "promotion_path": "high_republic_blacksun_high_vigo",
+    "promotion_paths": [
+      "high_republic_blacksun_high_vigo"
+    ],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 68,
+        "intellect": 64,
+        "combat": 60
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_blacksun_high_vigo",
+      "yearsRequired": 2,
+      "minFactionRep": 50,
+      "minPerformanceStats": {
+        "charisma": 74,
+        "intellect": 70,
+        "combat": 64
+      },
+      "branchJobIds": [
+        "high_republic_blacksun_high_vigo"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.168,
+      "annualFatalityChance": 0.038,
+      "notes": "Bloody rivalries among the Nine Vigos."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "combat": 4,
+      "factionRep": 8
+    },
+    "description": "Rule a multi-sector underworld fiefdom with a private fleet, assassin droids, and seat at the Ruling Table."
+  },
+  {
+    "id": "high_republic_blacksun_high_vigo",
+    "title": "High Vigo of the Ruling Council",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "black_sun",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · The Nine Vigos",
+    "salary": 48000,
+    "risk_level": 38,
+    "promotion_path": "high_republic_blacksun_underlord",
+    "promotion_paths": [
+      "high_republic_blacksun_underlord"
+    ],
+    "requirements": {
+      "minAge": 25,
+      "min_age": 25,
+      "minFactionRep": 49,
+      "reputation": 49,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 74,
+        "intellect": 70,
+        "combat": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_blacksun_underlord",
+      "yearsRequired": 2,
+      "minFactionRep": 57,
+      "minPerformanceStats": {
+        "charisma": 80,
+        "intellect": 76,
+        "combat": 70
+      },
+      "branchJobIds": [
+        "high_republic_blacksun_underlord"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.152,
+      "annualFatalityChance": 0.034,
+      "notes": "High-level political blackmail and cartel wars."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "combat": 5,
+      "factionRep": 8
+    },
+    "description": "Sit among the Nine Vigos steering Black Sun’s galaxy-spanning web of extortion, shipyards, and shadow diplomacy."
+  },
+  {
+    "id": "high_republic_blacksun_underlord",
+    "title": "Underlord of Black Sun",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "black_sun",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Apex Syndicate Executive",
+    "salary": 62000,
+    "risk_level": 35,
+    "promotion_path": "high_republic_blacksun_grand_prince",
+    "promotion_paths": [
+      "high_republic_blacksun_grand_prince"
+    ],
+    "requirements": {
+      "minAge": 27,
+      "min_age": 27,
+      "minFactionRep": 56,
+      "reputation": 56,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 80,
+        "intellect": 76,
+        "combat": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_blacksun_grand_prince",
+      "yearsRequired": 2,
+      "minFactionRep": 64,
+      "minPerformanceStats": {
+        "charisma": 85,
+        "intellect": 82,
+        "combat": 74
+      },
+      "branchJobIds": [
+        "high_republic_blacksun_grand_prince"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.032,
+      "notes": "Rival syndicates and imperial intelligence plots."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "combat": 5,
+      "factionRep": 9
+    },
+    "description": "Serve as right hand to the Prince, commanding Black Sun’s entire treasury, spy network, and elite replicant guards."
+  },
+  {
+    "id": "high_republic_blacksun_grand_prince",
+    "title": "Grand Prince of the Shadow Network",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "black_sun",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Mythic Syndicate Throne",
+    "salary": 78000,
+    "risk_level": 30,
+    "promotion_path": "high_republic_blacksun_sovereign_overlord",
+    "promotion_paths": [
+      "high_republic_blacksun_sovereign_overlord"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 63,
+      "reputation": 63,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 85,
+        "intellect": 82,
+        "combat": 74
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_blacksun_sovereign_overlord",
+      "yearsRequired": 3,
+      "minFactionRep": 71,
+      "minPerformanceStats": {
+        "charisma": 90,
+        "intellect": 86,
+        "combat": 80
+      },
+      "branchJobIds": [
+        "high_republic_blacksun_sovereign_overlord"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.027,
+      "notes": "Standing equal to emperors and chancellors."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "combat": 5,
+      "factionRep": 9
+    },
+    "description": "Rule from an orbital Coruscant Skyhook as the charismatic, untouchable sovereign of galactic crime and commerce."
+  },
+  {
+    "id": "high_republic_blacksun_sovereign_overlord",
+    "title": "Sovereign Overlord of Black Sun",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "black_sun",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Mythic Underworld Apex — Tier XII",
+    "salary": 96000,
+    "risk_level": 26,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 70,
+      "reputation": 70,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 90,
+        "intellect": 86,
+        "combat": 80
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.104,
+      "annualFatalityChance": 0.023,
+      "notes": "Commands every shadow market from Kessel to Coruscant."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "combat": 6,
+      "factionRep": 10
+    },
+    "description": "Unite the Five Syndicates beneath Black Sun’s solar emblem, holding the debt of entire galactic empires in your vault."
+  },
+  {
+    "id": "high_republic_csa_espos_trooper",
+    "title": "Espos Patrol Trooper",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 1,
+    "rankLabel": "Tier I · CSA Security Police",
+    "salary": 3300,
+    "risk_level": 38,
+    "promotion_path": "high_republic_csa_audit_clerk",
+    "promotion_paths": [
+      "high_republic_csa_audit_clerk"
+    ],
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_csa_audit_clerk",
+      "yearsRequired": 1,
+      "minFactionRep": 8,
+      "minPerformanceStats": {
+        "intellect": 30,
+        "charisma": 24
+      },
+      "branchJobIds": [
+        "high_republic_csa_audit_clerk"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.152,
+      "annualFatalityChance": 0.034,
+      "notes": "Smuggler raids and labor riots on Etti IV."
+    },
+    "annualStatGrowth": {
+      "combat": 4,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Patrol Corporate Sector Authority spaceports and automated factories in iconic armored Espos security gear."
+  },
+  {
+    "id": "high_republic_csa_audit_clerk",
+    "title": "CSA Sovereign Audit Clerk",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Etti IV Treasury Bureau",
+    "salary": 4900,
+    "risk_level": 18,
+    "promotion_path": "high_republic_csa_precinct_sgt",
+    "promotion_paths": [
+      "high_republic_csa_precinct_sgt"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 30,
+        "charisma": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_csa_precinct_sgt",
+      "yearsRequired": 1,
+      "minFactionRep": 8,
+      "minPerformanceStats": {
+        "combat": 36,
+        "intellect": 34
+      },
+      "branchJobIds": [
+        "high_republic_csa_precinct_sgt"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.072,
+      "annualFatalityChance": 0.016,
+      "notes": "Corporate espionage and whistleblower traps."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 3,
+      "factionRep": 5
+    },
+    "description": "Process star-system leases, freight tariffs, and foreclosure warrants across thirty thousand Corporate Sector worlds."
+  },
+  {
+    "id": "high_republic_csa_precinct_sgt",
+    "title": "Security Precinct Sergeant",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Espos Tactical Division",
+    "salary": 7100,
+    "risk_level": 40,
+    "promotion_path": "high_republic_csa_picket_lt",
+    "promotion_paths": [
+      "high_republic_csa_picket_lt"
+    ],
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 7,
+      "reputation": 7,
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 36,
+        "intellect": 34
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_csa_picket_lt",
+      "yearsRequired": 1,
+      "minFactionRep": 15,
+      "minPerformanceStats": {
+        "intellect": 44,
+        "combat": 40
+      },
+      "branchJobIds": [
+        "high_republic_csa_picket_lt"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.036,
+      "notes": "Boarding renegade freighters in the Tingel Arm."
+    },
+    "annualStatGrowth": {
+      "combat": 4,
+      "intellect": 4,
+      "charisma": 2,
+      "factionRep": 6
+    },
+    "description": "Command rapid-response Espos squads securing orbital refineries and corporate detention complexes."
+  },
+  {
+    "id": "high_republic_csa_picket_lt",
+    "title": "Picket Fleet Lieutenant",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · CSA Picket Armada",
+    "salary": 9800,
+    "risk_level": 36,
+    "promotion_path": "high_republic_csa_corridor_factor",
+    "promotion_paths": [
+      "high_republic_csa_corridor_factor"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 14,
+      "reputation": 14,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 44,
+        "combat": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_csa_corridor_factor",
+      "yearsRequired": 1,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "intellect": 52,
+        "charisma": 48
+      },
+      "branchJobIds": [
+        "high_republic_csa_corridor_factor"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.144,
+      "annualFatalityChance": 0.032,
+      "notes": "Anti-piracy sweeps aboard Victory and Marauder corvettes."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "combat": 4,
+      "factionRep": 6
+    },
+    "description": "Lead corporate picket warships protecting hyperspace ore convoys from Outer Rim raiders."
+  },
+  {
+    "id": "high_republic_csa_corridor_factor",
+    "title": "Trade Corridor Factor",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 5,
+    "rankLabel": "Tier V · CSA Commerce Directorate",
+    "salary": 14200,
+    "risk_level": 24,
+    "promotion_path": "high_republic_csa_viceprex_ops",
+    "promotion_paths": [
+      "high_republic_csa_viceprex_ops"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "minFactionRep": 21,
+      "reputation": 21,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 52,
+        "charisma": 48
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_csa_viceprex_ops",
+      "yearsRequired": 1,
+      "minFactionRep": 29,
+      "minPerformanceStats": {
+        "intellect": 58,
+        "charisma": 54
+      },
+      "branchJobIds": [
+        "high_republic_csa_viceprex_ops"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.096,
+      "annualFatalityChance": 0.022,
+      "notes": "Hostile takeovers and rival guild embargoes."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 6
+    },
+    "description": "Manage tariff monopolies, shipyard contracts, and commodity futures across entire Tingel Arm hyperlanes."
+  },
+  {
+    "id": "high_republic_csa_viceprex_ops",
+    "title": "Viceprex of Operations",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · CSA Executive Management",
+    "salary": 19800,
+    "risk_level": 24,
+    "promotion_path": "high_republic_csa_picket_commodore",
+    "promotion_paths": [
+      "high_republic_csa_picket_commodore"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 28,
+      "reputation": 28,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 58,
+        "charisma": 54
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_csa_picket_commodore",
+      "yearsRequired": 1,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "combat": 60,
+        "charisma": 54
+      },
+      "branchJobIds": [
+        "high_republic_csa_picket_commodore"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.096,
+      "annualFatalityChance": 0.022,
+      "notes": "Boardroom coups and industrial sabotage."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 5,
+      "combat": 3,
+      "factionRep": 7
+    },
+    "description": "Oversee dozens of strip-mined worlds, orbital foundries, and thousands of Espos security divisions."
+  },
+  {
+    "id": "high_republic_csa_picket_commodore",
+    "title": "Picket Fleet Commodore",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · CSA Naval High Command",
+    "salary": 26500,
+    "risk_level": 34,
+    "promotion_path": "high_republic_csa_senior_prex",
+    "promotion_paths": [
+      "high_republic_csa_senior_prex"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "minFactionRep": 35,
+      "reputation": 35,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 64,
+        "combat": 60,
+        "charisma": 54
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_csa_senior_prex",
+      "yearsRequired": 2,
+      "minFactionRep": 43,
+      "minPerformanceStats": {
+        "intellect": 70,
+        "charisma": 66
+      },
+      "branchJobIds": [
+        "high_republic_csa_senior_prex"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.136,
+      "annualFatalityChance": 0.031,
+      "notes": "Fleet actions aboard Invincible-class dreadnoughts."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 5,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Command a corporate battle group enforcing CSA sovereignty against pirates, cartels, and rival empires."
+  },
+  {
+    "id": "high_republic_csa_senior_prex",
+    "title": "Senior Prex of Etti IV",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · CSA High Administration",
+    "salary": 35000,
+    "risk_level": 22,
+    "promotion_path": "high_republic_csa_direx_exec",
+    "promotion_paths": [
+      "high_republic_csa_direx_exec"
+    ],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 70,
+        "charisma": 66
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_csa_direx_exec",
+      "yearsRequired": 2,
+      "minFactionRep": 50,
+      "minPerformanceStats": {
+        "intellect": 76,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "high_republic_csa_direx_exec"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.088,
+      "annualFatalityChance": 0.02,
+      "notes": "High-stakes inter-galactic banking negotiations."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Set planetary governance law, sovereign lending rates, and military procurement across the Corporate Sector."
+  },
+  {
+    "id": "high_republic_csa_direx_exec",
+    "title": "Direx Board Executive",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · The Ruling Direx Board",
+    "salary": 46000,
+    "risk_level": 20,
+    "promotion_path": "high_republic_csa_exo_csa",
+    "promotion_paths": [
+      "high_republic_csa_exo_csa"
+    ],
+    "requirements": {
+      "minAge": 25,
+      "min_age": 25,
+      "minFactionRep": 49,
+      "reputation": 49,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 76,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_csa_exo_csa",
+      "yearsRequired": 2,
+      "minFactionRep": 57,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 78,
+        "combat": 64
+      },
+      "branchJobIds": [
+        "high_republic_csa_exo_csa"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Multi-trillion-credit boardroom power struggles."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 6,
+      "combat": 3,
+      "factionRep": 8
+    },
+    "description": "Vote on the secretive Direx Board of sponsoring megacorporations that owns thirty thousand star systems outright."
+  },
+  {
+    "id": "high_republic_csa_exo_csa",
+    "title": "ExO of the Corporate Sector",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Apex Executive Officer",
+    "salary": 60000,
+    "risk_level": 20,
+    "promotion_path": "high_republic_csa_grand_chairman",
+    "promotion_paths": [
+      "high_republic_csa_grand_chairman"
+    ],
+    "requirements": {
+      "minAge": 27,
+      "min_age": 27,
+      "minFactionRep": 56,
+      "reputation": 56,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 80,
+        "charisma": 78,
+        "combat": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_csa_grand_chairman",
+      "yearsRequired": 2,
+      "minFactionRep": 64,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 82
+      },
+      "branchJobIds": [
+        "high_republic_csa_grand_chairman"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Sovereign head of the entire Authority."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 6,
+      "combat": 4,
+      "factionRep": 9
+    },
+    "description": "Stand as Chief Executive Officer of the CSA, directing private dreadnought armadas and interstellar banking charters."
+  },
+  {
+    "id": "high_republic_csa_grand_chairman",
+    "title": "Grand Sovereign Chairman",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Mythic Technocratic Board",
+    "salary": 76000,
+    "risk_level": 18,
+    "promotion_path": "high_republic_csa_supreme_megacorp_dir",
+    "promotion_paths": [
+      "high_republic_csa_supreme_megacorp_dir"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 63,
+      "reputation": 63,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 86,
+        "charisma": 82
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "high_republic_csa_supreme_megacorp_dir",
+      "yearsRequired": 3,
+      "minFactionRep": 71,
+      "minPerformanceStats": {
+        "intellect": 92,
+        "charisma": 88
+      },
+      "branchJobIds": [
+        "high_republic_csa_supreme_megacorp_dir"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.072,
+      "annualFatalityChance": 0.016,
+      "notes": "Foreclosing on entire galactic sector governments."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 6,
+      "combat": 4,
+      "factionRep": 9
+    },
+    "description": "Merge Kuat, Tagge, and Corporate Sector holdings into a single galactic corporate juggernaut."
+  },
+  {
+    "id": "high_republic_csa_supreme_megacorp_dir",
+    "title": "Supreme Megacorp Director",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Mythic Commerce Apex — Tier XII",
+    "salary": 98000,
+    "risk_level": 16,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 70,
+      "reputation": 70,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 92,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Controls galactic credit issuance and orbital ring-yards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "combat": 5,
+      "factionRep": 10
+    },
+    "description": "Reign as the Mythic Sovereign of Galactic Commerce—where senates and fleets alike must lease their starships from your board."
   }
 ]

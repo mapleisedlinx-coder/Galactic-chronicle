@@ -323,10 +323,10 @@
         "primaryStat": "intellect"
       },
       {
-        "suffix": "council",
+        "suffix": "mediation",
         "type": "diplomacy_senate",
-        "titleTemplate": "{title} — Diplomatic Crisis Mediation",
-        "subtitle": "Resolve a tense five-stage galactic dispute using wisdom, leverage, or commanding presence.",
+        "titleTemplate": "{title} — High Council Peacekeeping Accord",
+        "subtitle": "Calm planetary tensions and mediate rival delegates across 5 rounds of Force-guided diplomacy.",
         "primaryStat": "charisma"
       }
     ],
@@ -390,11 +390,11 @@
         "primaryStat": "combat"
       },
       {
-        "suffix": "canyon_boost",
-        "type": "podrace_boost",
-        "titleTemplate": "{title} — Sub-Light Trench Run",
-        "subtitle": "Outpace rival interceptors through canyon hazards and coolant hoops without redlining turbines.",
-        "primaryStat": "combat"
+        "suffix": "nav_slice",
+        "type": "slicer_override",
+        "titleTemplate": "{title} — Tactical Fleet Sensor Override",
+        "subtitle": "Decode a 3-stage encrypted targeting matrix under combat jamming to synchronize fleet volleys.",
+        "primaryStat": "intellect"
       },
       {
         "suffix": "reactor",
@@ -471,11 +471,11 @@
         "primaryStat": "charisma"
       },
       {
-        "suffix": "ambush_draw",
-        "type": "quickdraw_duel",
-        "titleTemplate": "{title} — Covert Safehouse Extraction",
-        "subtitle": "Read subtle twitch tells and out-draw a rival operative in a silent corridor standoff.",
-        "primaryStat": "combat"
+        "suffix": "treasury",
+        "type": "trade_arbitrage",
+        "titleTemplate": "{title} — Sector Treasury & Tariff Arbitrage",
+        "subtitle": "React to HoloNet geopolitical news wires and steer sector reserves past the fiscal target.",
+        "primaryStat": "intellect"
       }
     ],
     "underworld_bounty": [
@@ -487,11 +487,11 @@
         "primaryStat": "intellect"
       },
       {
-        "suffix": "skirmish",
-        "type": "tactical_skirmish",
-        "titleTemplate": "{title} — Turf Firefight & Bounty Takedown",
-        "subtitle": "Work cover lanes, dodge cartel crossfire, and break rival enforcers with thermal detonators.",
-        "primaryStat": "combat"
+        "suffix": "smuggle_pack",
+        "type": "cargo_smuggle",
+        "titleTemplate": "{title} — Hidden Smuggling Hold Packing",
+        "subtitle": "Rotate and conceal high-value contraband crates inside 2x shielded smuggling deck bays.",
+        "primaryStat": "intellect"
       },
       {
         "suffix": "blockade",

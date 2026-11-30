@@ -5,21 +5,27 @@ import path from 'node:path';
 import { BASE_CATALOG } from './catalog';
 import {
   ageUpYear,
+  applyMinigameOutcome,
   createCharacter,
+  evaluateDivergenceEngine,
   executeGalacticDirective,
   getAnnualEconomyBreakdown,
+  getAvailableDecreeDoctrines,
+  getAvailableDivergenceScenarios,
   getEffectiveEraData,
   getEffectivePlanets,
   getEventById,
   getGalacticDirectivesForCharacter,
   getJobById,
   getJobsForEra,
+  getPromotionOptions,
   getRelevantLoreEntries,
   getTierAuthorityProfile,
   getTransitionById,
   getTransitionOutcomeForCharacter,
   getTransitionOutcomeForFaction,
   hydrateCatalogForEra,
+  promoteCharacter,
   resolveEraTransition,
 } from './engine';
 import type { GameCatalog } from './types';
@@ -37,7 +43,7 @@ async function loadFullEraCatalog(eraId: string): Promise<GameCatalog> {
   return hydrateCatalogForEra(BASE_CATALOG, eraId, { fetcher: createLocalFileFetcher() });
 }
 
-test('Tier Authority Profile scales galactic impact non-linearly from Tier 1 (5%) to Tier 10 (100%)', async () => {
+test('Tier Authority Profile scales galactic impact non-linearly from Tier 1 (5%) to Tier 10 (100%) across 12 directives', async () => {
   const catalog = await loadFullEraCatalog('clone_wars');
 
   // Unassigned citizen -> Tier 0 (0% impact)
@@ -66,7 +72,7 @@ test('Tier Authority Profile scales galactic impact non-linearly from Tier 1 (5%
   assert.equal(unlockedTier1.length, 1);
   assert.equal(unlockedTier1[0].id, 'field_operation');
 
-  // Tier 5 Sector Governor-General -> 50% impact, unlocks planetary charters, sector mobilization & planetary annexation
+  // Tier 5 Sector Governor-General -> 50% impact, unlocks 6 directives through sector mobilization & planetary annexation
   const tier5State = {
     ...unassigned,
     currentJobId: 'cw_rep_sector_governor',
@@ -80,12 +86,14 @@ test('Tier Authority Profile scales galactic impact non-linearly from Tier 1 (5%
   const unlockedTier5Ids = tier5Directives.filter((d) => d.unlocked).map((d) => d.id);
   assert.deepEqual(unlockedTier5Ids, [
     'field_operation',
+    'special_assignment',
     'planetary_charter',
+    'establish_academy',
     'sector_mobilization',
     'annex_planet',
   ]);
 
-  // Tier 10 Supreme Chancellor -> 100% impact, all 8 directives unlocked including Supreme Decrees & Timeline Divergence
+  // Tier 10 Supreme Chancellor -> 100% impact, all 12 directives unlocked including Mega-Projects, Supreme Decrees & Timeline Divergence
   const chancellorState = {
     ...unassigned,
     currentJobId: 'cw_rep_supreme_chancellor',
@@ -97,7 +105,7 @@ test('Tier Authority Profile scales galactic impact non-linearly from Tier 1 (5%
   assert.equal(tier10.trackCategory, 'political');
 
   const tier10Directives = getGalacticDirectivesForCharacter(chancellorState, catalog);
-  assert.equal(tier10Directives.length, 8);
+  assert.equal(tier10Directives.length, 12);
   assert.equal(tier10Directives.every((d) => d.unlocked), true);
 });
 
@@ -273,3 +281,261 @@ test('Divergent timeline suspends predetermined Order 66 era transition at 19 BB
     'Predetermined transitions.json must not fire once timeline has diverged'
   );
 });
+
+test('Promotions require longer tier-scaled tenure and faction standing, can be fast-tracked with Duty Merit, and grant impactful Promotion Investiture rewards', async () => {
+  const catalog = await loadFullEraCatalog('clone_wars');
+  const baseOfficer = createCharacter(catalog, {
+    name: 'Captain Aris Thorne',
+    eraId: 'clone_wars',
+    factionId: 'galactic_republic',
+    startingAge: 26,
+  });
+
+  // Tier 2 -> Tier 3 promotion (from cw_rep_junior_representative) requires 4 base years, 20+ Merit, and 65+ faction standing
+  const tier2Rep = {
+    ...baseOfficer,
+    currentJobId: 'cw_rep_junior_representative',
+    highestRankTier: 2,
+    yearsInCurrentJob: 3,
+    promotionMerit: 0,
+    stats: {
+      health: 75,
+      morale: 75,
+      intellect: 68,
+      combat: 40,
+      charisma: 72,
+    },
+    factionRep: {
+      ...baseOfficer.factionRep,
+      galactic_republic: 65,
+    },
+  };
+
+  const branchesBeforeMerit = getPromotionOptions(tier2Rep, catalog);
+  assert.ok(branchesBeforeMerit.length >= 1);
+  const tier3Branch = branchesBeforeMerit[0];
+  assert.equal(tier3Branch.targetJob.rankTier, 3);
+  assert.equal(tier3Branch.baseYearsRequired, 4);
+  assert.equal(tier3Branch.effectiveYearsRequired, 4);
+  assert.equal(tier3Branch.requiredMerit, 20);
+  assert.equal(tier3Branch.eligible, false, 'Should require 4 years and 20+ Merit without fast-track');
+  assert.ok((tier3Branch.rewardPreview?.signingBonusCredits ?? 0) > 0);
+  assert.ok(tier3Branch.rewardPreview?.investitureCommendationName);
+
+  // Winning two job duty minigames awards 44+ Duty Merit, unlocking Fast-Track Field Commission (-1 yr at 40+ merit)
+  const firstMinigameRes = applyMinigameOutcome(
+    tier2Rep,
+    {
+      mode: 'job',
+      id: 'job_senate_debate',
+      title: 'Senate Committee Debate',
+      score: 85,
+      won: true,
+    },
+    catalog
+  );
+  assert.equal(firstMinigameRes.success, true);
+  const afterMinigameRes = applyMinigameOutcome(
+    firstMinigameRes.state,
+    {
+      mode: 'job',
+      id: 'job_senate_debate',
+      title: 'Senate Committee Debate',
+      score: 85,
+      won: true,
+    },
+    catalog
+  );
+  assert.equal(afterMinigameRes.success, true);
+  const afterMinigame = afterMinigameRes.state;
+  assert.ok((afterMinigame.promotionMerit ?? 0) >= 40);
+
+  const branchesAfterMerit = getPromotionOptions(afterMinigame, catalog);
+  const fastTrackedBranch = branchesAfterMerit[0];
+  assert.ok(fastTrackedBranch);
+  assert.equal(fastTrackedBranch.effectiveYearsRequired, 3);
+  assert.equal(fastTrackedBranch.fastTrackActive, true);
+  assert.equal(fastTrackedBranch.eligible, true);
+
+  // Executing promotion grants Signing Bonus credits, +3..+5 command stats, faction hegemony boost, and Tier 3 Investiture Regalia
+  const creditsBefore = afterMinigame.credits;
+  const charismaBefore = afterMinigame.stats.charisma;
+  const hegemonyBefore =
+    afterMinigame.galacticState?.factionPowerBalance.galactic_republic ?? 50;
+
+  const promoRes = promoteCharacter(
+    afterMinigame,
+    catalog,
+    fastTrackedBranch.targetJob.id
+  );
+  assert.equal(promoRes.success, true);
+  assert.ok(
+    promoRes.state.credits > creditsBefore,
+    'Promotion must award Signing Bonus credits'
+  );
+  assert.ok(
+    promoRes.state.stats.charisma > charismaBefore,
+    'Promotion must permanently increase command stats'
+  );
+  const hegemonyAfter =
+    promoRes.state.galacticState?.factionPowerBalance.galactic_republic ?? 0;
+  assert.ok(hegemonyAfter > hegemonyBefore, 'Promotion must boost faction galactic hegemony');
+  assert.ok(
+    (promoRes.state.ownedUniqueGear ?? []).some((g) =>
+      g.itemId.startsWith('investiture_tier_3_')
+    ),
+    'Tier 3 promotion must confer procedural Rank Investiture Regalia'
+  );
+});
+
+test('Expanded Procedural Lore Engine supports selectable Decree Doctrines, Target Planet Annexation, Superprojects, Sabotage, and Alternate Timeline Blueprints', async () => {
+  const catalog = await loadFullEraCatalog('clone_wars');
+  const chancellor = {
+    ...createCharacter(catalog, {
+      name: 'Chancellor Sera Valorum',
+      eraId: 'clone_wars',
+      factionId: 'galactic_republic',
+      startingAge: 44,
+    }),
+    currentJobId: 'cw_rep_supreme_chancellor',
+    highestRankTier: 10,
+    credits: 450000,
+    actionsRemaining: 3,
+    stats: {
+      health: 95,
+      morale: 95,
+      intellect: 95,
+      combat: 90,
+      charisma: 95,
+    },
+  };
+
+  // 1. Verify selectable Decree Doctrines and Divergence Scenarios
+  const doctrines = getAvailableDecreeDoctrines(chancellor, catalog);
+  assert.equal(doctrines.length, 4);
+  const scenarios = getAvailableDivergenceScenarios(chancellor, catalog);
+  assert.ok(scenarios.length >= 4);
+
+  // 2. Selectable target planet annexation flips the specific chosen planet
+  const effectiveBefore = getEffectivePlanets(chancellor, catalog);
+  const targetPlanet = effectiveBefore.find(
+    (p) => p.controlling_faction !== 'galactic_republic'
+  );
+  assert.ok(targetPlanet);
+  const annexSpecific = executeGalacticDirective(
+    chancellor,
+    'annex_planet',
+    catalog,
+    () => 0.1,
+    { targetPlanetId: targetPlanet.id }
+  );
+  assert.equal(annexSpecific.success, true);
+  assert.equal(
+    annexSpecific.state.galacticState?.planetControlOverrides[targetPlanet.id],
+    'galactic_republic'
+  );
+
+  // 3. Selectable Supreme Decree Doctrine enacts the chosen doctrine
+  const chosenDoctrine = doctrines[1]; // Commerce doctrine
+  const decreeSpecific = executeGalacticDirective(
+    { ...annexSpecific.state, actionsRemaining: 3 },
+    'supreme_decree',
+    catalog,
+    () => 0.1,
+    { doctrineId: chosenDoctrine.id }
+  );
+  assert.equal(decreeSpecific.success, true);
+  const latestDecree = decreeSpecific.state.galacticState?.activeGalacticDecrees[0];
+  assert.ok(latestDecree);
+  assert.ok(latestDecree.title.includes(chosenDoctrine.title));
+
+  // 4. Black-Ops Deep Sabotage slashes rival faction hegemony
+  const rivalId =
+    Object.keys(decreeSpecific.state.galacticState?.factionPowerBalance ?? {}).find(
+      (fid) => fid !== 'galactic_republic'
+    ) ?? 'separatist_alliance';
+  const rivalBefore =
+    decreeSpecific.state.galacticState?.factionPowerBalance[rivalId] ?? 45;
+  const sabotageRes = executeGalacticDirective(
+    { ...decreeSpecific.state, actionsRemaining: 3 },
+    'black_ops_sabotage',
+    catalog,
+    () => 0.1
+  );
+  assert.equal(sabotageRes.success, true);
+  const rivalAfter =
+    sabotageRes.state.galacticState?.factionPowerBalance[rivalId] ?? 45;
+  assert.ok(rivalAfter < rivalBefore, 'Black-ops sabotage must reduce rival faction hegemony');
+
+  // 5. Commission Sovereign Mega-Project unlocks a permanent command asset and decree stipend
+  const megaRes = executeGalacticDirective(
+    { ...sabotageRes.state, actionsRemaining: 3, credits: 500000 },
+    'commission_superproject',
+    catalog,
+    () => 0.1
+  );
+  assert.equal(megaRes.success, true);
+  assert.ok(
+    (megaRes.state.ownedUniqueGear ?? []).some((g) => g.itemId.startsWith('superproject_')),
+    'Superproject directive must confer a permanent sovereign command asset'
+  );
+
+  // 6. Selectable procedural Divergence Scenario launches the chosen custom blueprint
+  const customScenario = scenarios.find((s) => s.id.startsWith('proc_scen_imperium_'));
+  assert.ok(customScenario);
+  const divergeCustom = executeGalacticDirective(
+    { ...megaRes.state, actionsRemaining: 3, credits: 500000 },
+    'diverge_timeline',
+    catalog,
+    () => 0.1,
+    { scenarioId: customScenario.id }
+  );
+  assert.equal(divergeCustom.success, true);
+  assert.equal(
+    divergeCustom.state.galacticState?.activeAlternateEra?.name,
+    customScenario.name
+  );
+});
+
+test('DivergenceEngine function checks high-tier stat thresholds and allows forcing predetermined historical branches', async () => {
+  const catalog = await loadFullEraCatalog('clone_wars');
+  const order66 = getTransitionById(catalog, 'trans_19_bby_order_66');
+  assert.ok(order66);
+
+  // Low-tier character fails DivergenceEngine evaluation
+  const rookie = {
+    ...createCharacter(catalog, {
+      name: 'Rookie Clone',
+      eraId: 'clone_wars',
+      factionId: 'galactic_republic',
+      startingAge: 20,
+    }),
+    currentJobId: 'cw_rep_clone_trooper',
+    highestRankTier: 1,
+  };
+  const rookieEval = evaluateDivergenceEngine(rookie, order66, catalog);
+  assert.equal(rookieEval.isEligibleForDivergence, false);
+  assert.ok(rookieEval.reasons.length > 0);
+
+  // High-tier Supreme Chancellor meeting stats successfully evaluates and permits forcing the divergent branch
+  const chancellor = {
+    ...createCharacter(catalog, {
+      name: 'Supreme Chancellor Valorum',
+      eraId: 'clone_wars',
+      factionId: 'galactic_republic',
+      startingAge: 50,
+    }),
+    currentJobId: 'cw_rep_supreme_chancellor',
+    highestRankTier: 10,
+    stats: { health: 95, morale: 95, intellect: 90, combat: 85, charisma: 95 },
+    factionRep: { galactic_republic: 80 },
+  };
+  const chancellorEval = evaluateDivergenceEngine(chancellor, order66, catalog);
+  assert.equal(chancellorEval.isEligibleForDivergence, true);
+  assert.equal(chancellorEval.effectiveAuthorityTier, 10);
+  assert.equal(chancellorEval.forcedBranchAvailable, true);
+  assert.ok(chancellorEval.divergenceChoices.length > 0);
+  assert.ok(chancellorEval.divergenceChoices[0].isTimelineDivergence);
+});
+
+

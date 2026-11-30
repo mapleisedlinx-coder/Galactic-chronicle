@@ -953,5 +953,452 @@
       }
     ],
     "id": "age_of_rebellion_bl_underworld_tip"
+  },
+  {
+    "id": "ar_ev_15_bespin_tibanna_coup",
+    "title": "Tibanna Summit on Cloud City",
+    "category": "political",
+    "min_age": 20,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Above the amber clouds of Bespin, Baron Administrators negotiate unregistered tibanna shipments as Imperial Star Destroyers loom beyond the gas horizon.",
+    "choices": [
+      {
+        "id": "ar_bes_deal",
+        "label": "Broker Unregistered Tibanna Futures for the Alliance",
+        "risk_hint": "Charisma 58+ check · Rebel honor & profits",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 58
+        },
+        "success_outcome": {
+          "text": "Cloud City's mining guild routes high-grade starfighter fuel straight to Hoth and Sullust!",
+          "stat_changes": {
+            "charisma": 8,
+            "morale": 9
+          },
+          "credits_delta": 9600,
+          "reputation_delta": {
+            "rebel_alliance": 18,
+            "corporate_sector_authority": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Imperial customs inspectors impound the gas barges mid-transfer.",
+          "stat_changes": {
+            "morale": -8
+          },
+          "credits_delta": -2400,
+          "reputation_delta": {
+            "galactic_empire": -10
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ar_bes_sabaac",
+        "label": "Hit the High-Roller Sabacc Parlors Instead",
+        "risk_hint": "Intellect 54+ check · Big gambling windfall",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 54
+        },
+        "success_outcome": {
+          "text": "You read every micro-expression across the floating table and walk away with a Corellian freighter's worth of credits!",
+          "stat_changes": {
+            "intellect": 6,
+            "charisma": 6,
+            "morale": 8
+          },
+          "credits_delta": 11800,
+          "reputation_delta": {
+            "independent_civilian": 10,
+            "black_sun": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "An idiot's array beats your pure sabacc on the final shift!",
+          "stat_changes": {
+            "morale": -9
+          },
+          "credits_delta": -3200,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ar_ev_16_ord_mantell_bounty",
+    "title": "Bounty Hunter Ambush at Ord Mantell",
+    "category": "underworld",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "In the scrap canyons of Ord Mantell, a Mandalorian tracker and an IG-88 assassin unit block your ship ramp over an Imperial dead-or-alive warrant.",
+    "choices": [
+      {
+        "id": "ar_ord_duel",
+        "label": "Overload the Fuel Conduit & Shoot Your Way Clear",
+        "risk_hint": "Combat 62+ check · High risk, legendary survival",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 62
+        },
+        "success_outcome": {
+          "text": "A well-placed thermal shot blasts the IG droid into scrap and forces the tracker to yield their fob!",
+          "stat_changes": {
+            "combat": 10,
+            "morale": 10
+          },
+          "credits_delta": 7400,
+          "reputation_delta": {
+            "rebel_alliance": 12,
+            "bounty_hunters_guild": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Repeating blaster fire tags your shoulder as you crawl aboard your vessel.",
+          "stat_changes": {
+            "health": -26,
+            "morale": -10
+          },
+          "credits_delta": -1500,
+          "reputation_delta": {},
+          "death_chance": 14
+        }
+      },
+      {
+        "id": "ar_ord_bribe",
+        "label": "Double the Guild Bounty with Black Sun Clearinghouse Credit",
+        "risk_hint": "Charisma 55+ check · Outbid the warrant",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 55
+        },
+        "success_outcome": {
+          "text": "Credits talk louder than Imperial decrees—the hunter wipes your puck clean.",
+          "stat_changes": {
+            "charisma": 6
+          },
+          "credits_delta": -2800,
+          "reputation_delta": {
+            "bounty_hunters_guild": 10,
+            "black_sun": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The guild hunter pockets your offer and still forces a costly ransom.",
+          "stat_changes": {
+            "morale": -8
+          },
+          "credits_delta": -4500,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ar_ev_17_sullust_fleet_rally",
+    "title": "Armada Muster Above Sullust",
+    "category": "military",
+    "min_age": 20,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Hundreds of Mon Calamari cruisers, Corellian corvettes, and X-Wing squadrons mass in secret over volcanic Sullust for the decisive strike against Endor.",
+    "choices": [
+      {
+        "id": "ar_sul_drill",
+        "label": "Lead Live-Fire Capital Shield & Fighter Drills",
+        "risk_hint": "Combat 58+ check · Military command mastery",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 58
+        },
+        "success_outcome": {
+          "text": "Admiral Ackbar praises your fleet coordination drills; morale across the strike force surges!",
+          "stat_changes": {
+            "combat": 9,
+            "morale": 12,
+            "charisma": 5
+          },
+          "credits_delta": 6400,
+          "reputation_delta": {
+            "rebel_alliance": 20,
+            "galactic_empire": -14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A deflector feedback overload damages your lead escort during maneuvers.",
+          "stat_changes": {
+            "health": -16,
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 4
+        }
+      },
+      {
+        "id": "ar_sul_counter",
+        "label": "Hunt Bothan-Net Imperial Spy Probes on the Perimeter",
+        "risk_hint": "Intellect 55+ check · Counter-intelligence win",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 55
+        },
+        "success_outcome": {
+          "text": "You sweep three Imperial stealth probes clean off the sensor net and claim a Naval Intelligence bonus.",
+          "stat_changes": {
+            "intellect": 8,
+            "morale": 8
+          },
+          "credits_delta": 5200,
+          "reputation_delta": {
+            "rebel_alliance": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A probe slips a burst transmission before your ion cannons tag it.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ar_ev_18_bothawui_spy_ring",
+    "title": "The Bothan Spynet's Costly Secret",
+    "category": "galactic",
+    "min_age": 22,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "Bothan operatives slip into a Nar Shaddaa safehouse bearing orbital defense codes for the second Death Star—at a steep price in credits and blood.",
+    "choices": [
+      {
+        "id": "ar_bot_rescue",
+        "label": "Escort the Surviving Agents Out of Hutt Space",
+        "risk_hint": "Combat 60+ check · Heroic triumph & high pay",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 60
+        },
+        "success_outcome": {
+          "text": "You blast past Imperial pursuit teams and deliver the priceless tactical data straight to Alliance High Command!",
+          "stat_changes": {
+            "combat": 8,
+            "morale": 11
+          },
+          "force_alignment_delta": 12,
+          "credits_delta": 8800,
+          "reputation_delta": {
+            "rebel_alliance": 24,
+            "galactic_empire": -20
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A sniper ambushes the extraction dock, forcing a desperate retreat.",
+          "stat_changes": {
+            "health": -24,
+            "morale": -10
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 12
+        }
+      },
+      {
+        "id": "ar_bot_empire",
+        "label": "Sell Their Safehouse Vector to Imperial Intelligence",
+        "risk_hint": "Charisma 52+ check · Massive Imperial bounty",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "Moff Jerjerrod wires a fortune in Imperial credits, though Rebel cells swear vengeance.",
+          "stat_changes": {
+            "charisma": 6
+          },
+          "force_alignment_delta": -16,
+          "credits_delta": 13000,
+          "reputation_delta": {
+            "galactic_empire": 22,
+            "rebel_alliance": -24
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The Bothans spot your betrayal and rig the terminal with an ion charge.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "rebel_alliance": -18
+          },
+          "death_chance": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "ar_ev_19_dagobah_cave_vision",
+    "title": "Trial of the Dark Side Cave",
+    "category": "force",
+    "min_age": 18,
+    "force_sensitive_only": true,
+    "weight": 12,
+    "prompt": "Beneath gnarled swamp roots shrouded in heavy Force fog, an ancient dark vergence tests what you truly carry inside.",
+    "choices": [
+      {
+        "id": "ar_dag_unarmed",
+        "label": "Enter Without Weapons & Confront Your Fear",
+        "risk_hint": "Force 54+ check · Pure Light clarity & Force power",
+        "stat_check": {
+          "stat": "forceLevel",
+          "threshold": 54
+        },
+        "success_outcome": {
+          "text": "Your own spectral reflection dissolves into mist—leaving unshakeable serenity and heightened Force mastery.",
+          "stat_changes": {
+            "forceLevel": 13,
+            "morale": 14,
+            "intellect": 6
+          },
+          "force_alignment_delta": 18,
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Phantasms of past failures overwhelm your focus until you stumble out into the rain.",
+          "stat_changes": {
+            "morale": -14,
+            "health": -10
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ar_dag_seize",
+        "label": "Draw Power Directly from the Vergence",
+        "risk_hint": "Combat 56+ check · Dark shift & combat edge",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 56
+        },
+        "success_outcome": {
+          "text": "Fierce dark currents supercharge your reflexes at the cost of restless nightmares.",
+          "stat_changes": {
+            "forceLevel": 11,
+            "combat": 9
+          },
+          "force_alignment_delta": -20,
+          "credits_delta": 0,
+          "reputation_delta": {
+            "sith_empire": 14,
+            "jedi_order": -14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The cavern rejects your pride with a psychic backlash.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -10
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "ar_ev_20_csa_war_profiteering",
+    "title": "Corporate Sector Salvage Auction",
+    "category": "career",
+    "min_age": 24,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "Wreckage from Mid Rim skirmishes floods CSA salvage yards on Bonadan—packed with recoverable hyperdrives, shield arrays, and pristine TIE starfighter hulls.",
+    "choices": [
+      {
+        "id": "ar_bon_fleet",
+        "label": "Buy Salvage Lot & Refit Vessels for Resale",
+        "risk_hint": "Intellect 56+ check · Huge commercial windfall",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 56
+        },
+        "success_outcome": {
+          "text": "Your engineers restore six corvette engines in record time and sell them at triple margin!",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 8
+          },
+          "credits_delta": 14200,
+          "reputation_delta": {
+            "corporate_sector_authority": 20,
+            "independent_civilian": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Hidden Imperial scuttling charges ruin half the salvage cores.",
+          "stat_changes": {
+            "health": -12,
+            "morale": -7
+          },
+          "credits_delta": -2500,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ar_bon_donate",
+        "label": "Ship Spare Med-Frigates Quietly to Relief Convoys",
+        "risk_hint": "Safe · Humanitarian renown",
+        "success_outcome": {
+          "text": "Refugee clinics across the Rim praise your generosity.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 10
+          },
+          "force_alignment_delta": 12,
+          "credits_delta": 2000,
+          "reputation_delta": {
+            "rebel_alliance": 14,
+            "independent_civilian": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Relief shipped.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

@@ -911,5 +911,455 @@
       }
     ],
     "id": "rise_of_first_order_bl_underworld_tip"
+  },
+  {
+    "id": "fo_ev_14_hosnian_warning",
+    "title": "Whispers of the Starkiller Superweapon",
+    "category": "galactic",
+    "min_age": 20,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Ilum's ancient crystal trenches vanish behind a massive planetary hyperspace barrier as Resistance scouts leak horrifying thermal readings of a star-draining weapon.",
+    "choices": [
+      {
+        "id": "fo_sk_evac",
+        "label": "Sound the Alarm & Charter Emergency Hosnian Evacuation Liners",
+        "risk_hint": "Charisma 60+ check · Saves thousands, huge acclaim",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 60
+        },
+        "success_outcome": {
+          "text": "Heeding your urgent warning, dozens of senator-families and archive ships depart Hosnian Prime just ahead of disaster!",
+          "stat_changes": {
+            "charisma": 9,
+            "morale": 12
+          },
+          "force_alignment_delta": 14,
+          "credits_delta": 7800,
+          "reputation_delta": {
+            "resistance": 24,
+            "new_republic": 18,
+            "first_order": -18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Bureaucratic inertia delays departure clearances, leaving you scrambling onto the final shuttle.",
+          "stat_changes": {
+            "morale": -12
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "resistance": 8
+          },
+          "death_chance": 4
+        }
+      },
+      {
+        "id": "fo_sk_fo",
+        "label": "Serve as Logistics Liaison on the Unknown Regions Front",
+        "risk_hint": "Intellect 56+ check · First Order power & pay",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 56
+        },
+        "success_outcome": {
+          "text": "General Hux's command staff rewards your ruthlessly efficient kyber-conduit scheduling.",
+          "stat_changes": {
+            "intellect": 7,
+            "combat": 5
+          },
+          "force_alignment_delta": -16,
+          "credits_delta": 12500,
+          "reputation_delta": {
+            "first_order": 24,
+            "resistance": -22
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A kyber containment surge injures several technicians on your watch.",
+          "stat_changes": {
+            "health": -16,
+            "morale": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "first_order": -8
+          },
+          "death_chance": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "fo_ev_15_canto_bight_arms_ring",
+    "title": "High-Stakes Gala at Canto Bight",
+    "category": "underworld",
+    "min_age": 21,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Inside Canto Bight's glittering casino, arms magnates toast double profits selling starfighters to both the First Order and Resistance syndicates while chained fathiers pace outside.",
+    "choices": [
+      {
+        "id": "fo_cb_insider",
+        "label": "Blackmail the Arms Cartel Over Double-Dealing Ledgers",
+        "risk_hint": "Intellect 58+ check · Huge credit windfall",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 58
+        },
+        "success_outcome": {
+          "text": "Panicked executives wire silent hush-money straight to your off-world vault to keep the files sealed!",
+          "stat_changes": {
+            "intellect": 7,
+            "charisma": 6
+          },
+          "credits_delta": 15800,
+          "reputation_delta": {
+            "black_sun": 14,
+            "corporate_sector_authority": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Canto Bight police sweep the terrace and slap you with a parking-and-trespass forfeiture.",
+          "stat_changes": {
+            "morale": -9
+          },
+          "credits_delta": -2800,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "fo_cb_free",
+        "label": "Unlock the Fathier Pens & Smuggle Resistance Slicers Out",
+        "risk_hint": "Combat 52+ check · Light shift & Resistance favor",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "A glorious stampede tears through the marble promenade as you airlift key codebreakers to D'Qar!",
+          "stat_changes": {
+            "combat": 6,
+            "morale": 12
+          },
+          "force_alignment_delta": 14,
+          "credits_delta": 4400,
+          "reputation_delta": {
+            "resistance": 20,
+            "corporate_sector_authority": -14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Security stun-batons bruise your ribs before your shuttle clears the pier.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "fo_ev_16_exegol_wayfinder_rumor",
+    "title": "Whispers of the Red Nebula & Exegol",
+    "category": "force",
+    "min_age": 22,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "Black-market antiquarians on Kijimi uncover fragments of an ancient Sith Wayfinder chart pulsing toward a shrouded planet hiding a phantom fleet of Xyston star destroyers.",
+    "choices": [
+      {
+        "id": "fo_ex_decode",
+        "label": "Trace the Hyperspace Route & Warn Allied Fleet Commands",
+        "risk_hint": "Intellect 62+ check · Galactic warning & renown",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 62
+        },
+        "success_outcome": {
+          "text": "Your nav-telemetry reveals the secret Exegol corridor, uniting Free Worlds captains ahead of the final stand!",
+          "stat_changes": {
+            "intellect": 10,
+            "forceLevel": 6,
+            "morale": 10
+          },
+          "credits_delta": 8900,
+          "reputation_delta": {
+            "resistance": 22,
+            "jedi_order": 16,
+            "chiss_ascendancy": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Knights of Ren track the relic shop—you barely slip out into Kijimi's snow.",
+          "stat_changes": {
+            "health": -20,
+            "morale": -9
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 10
+        }
+      },
+      {
+        "id": "fo_ex_claim",
+        "label": "Claim the Wayfinder Shard for Private Power",
+        "risk_hint": "Force 50+ check · Dark shift & relic mastery",
+        "stat_check": {
+          "stat": "forceLevel",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "Whispering crimson coordinates flood your mind with forbidden Sith fleet lore.",
+          "stat_changes": {
+            "forceLevel": 12,
+            "combat": 6
+          },
+          "force_alignment_delta": -22,
+          "credits_delta": 6500,
+          "reputation_delta": {
+            "first_order": 16,
+            "sith_empire": 16,
+            "jedi_order": -14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Psychic static inside the crystal burns your mind and fractures the compass.",
+          "stat_changes": {
+            "health": -16,
+            "morale": -10
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "fo_ev_17_crait_salt_stand",
+    "title": "Defense of the Crait Salt Trenches",
+    "category": "military",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Crimson salt sprays upward beneath rusted ski-speeders as First Order AT-M6 walkers march toward the blast doors of the ancient Rebel bunker on Crait.",
+    "choices": [
+      {
+        "id": "fo_cr_skispeeder",
+        "label": "Skim the Salt Flats & Target the Battering Ram Cannon",
+        "risk_hint": "Combat 62+ check · Legendary Resistance heroism",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 62
+        },
+        "success_outcome": {
+          "text": "Your daring low-altitude strafing run cripples two siege walkers and buys crucial minutes for the bunker evacuation!",
+          "stat_changes": {
+            "combat": 10,
+            "morale": 12
+          },
+          "credits_delta": 6200,
+          "reputation_delta": {
+            "resistance": 24,
+            "first_order": -18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "TIE fighters shred your stabilizer foil, tumbling your cockpit across the blinding salt crust.",
+          "stat_changes": {
+            "health": -28,
+            "morale": -9
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 14
+        }
+      },
+      {
+        "id": "fo_cr_beacon",
+        "label": "Clear the Collapsed Crystal Tunnels for Escape",
+        "risk_hint": "Intellect 52+ check · Saves trapped survivors",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "Guided by scurrying vulptex crystal foxes, you lead the entire Resistance garrison safely onto the Millennium Falcon!",
+          "stat_changes": {
+            "intellect": 8,
+            "morale": 11
+          },
+          "credits_delta": 4100,
+          "reputation_delta": {
+            "resistance": 20
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Falling boulders bruise your crew before you find a narrow fissure out.",
+          "stat_changes": {
+            "health": -14,
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "fo_ev_18_colossus_fuel_crisis",
+    "title": "Refueling Run Over the Colossus",
+    "category": "career",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "On the ocean world of Castilon, Ace racers and First Order raiders collide over the towering Colossus refueling platform amid raging sea-storms.",
+    "choices": [
+      {
+        "id": "fo_col_race",
+        "label": "Fly Ace Escort & Repel the Pirate Attack",
+        "risk_hint": "Combat 54+ check · Ace renown & fuel payout",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 54
+        },
+        "success_outcome": {
+          "text": "You barrel-roll through storm-squalls, splash three raiders, and collect a handsome platform defense purse!",
+          "stat_changes": {
+            "combat": 8,
+            "morale": 9
+          },
+          "credits_delta": 7600,
+          "reputation_delta": {
+            "resistance": 14,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Crosswinds slam your wingtip into a buoy before rescue skiffs haul you up.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -7
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 5
+        }
+      },
+      {
+        "id": "fo_col_trade",
+        "label": "Corner Hyperfuel Barrels Ahead of First Order Embargoes",
+        "risk_hint": "Safe · Solid trade profit",
+        "success_outcome": {
+          "text": "Independent freighter captains pay top credit for your storm-delivered fuel.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 5
+          },
+          "credits_delta": 4800,
+          "reputation_delta": {
+            "corporate_sector_authority": 12,
+            "independent_civilian": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Trade logged.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "fo_ev_19_citizens_fleet_call",
+    "title": "Lando's Broadcast to the Free Galaxy",
+    "category": "political",
+    "min_age": 24,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "An urgent hyperwave call crackles across ten thousand systems: 'There are more of us!' Free captains, smugglers, and militias everywhere must decide whether to answer.",
+    "choices": [
+      {
+        "id": "fo_cit_rally",
+        "label": "Rally a Regional Armada to Join the Citizens' Fleet",
+        "risk_hint": "Charisma 60+ check · Historic triumph & prestige",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 60
+        },
+        "success_outcome": {
+          "text": "Fourteen thousand hulls darken the sky together—your name enters galactic legend as a liberator of the Free Galaxy!",
+          "stat_changes": {
+            "charisma": 10,
+            "combat": 6,
+            "morale": 14
+          },
+          "force_alignment_delta": 16,
+          "credits_delta": 11000,
+          "reputation_delta": {
+            "resistance": 26,
+            "new_republic": 20,
+            "first_order": -25
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Jamming beacons scramble part of your sector broadcast, though your own vessel still jumps to aid.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": 2000,
+          "reputation_delta": {
+            "resistance": 12
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "fo_cit_supply",
+        "label": "Underwrite Med-Frigates & Bacta Tenders Behind the Fleet",
+        "risk_hint": "Safe · Compassion & civic respect",
+        "success_outcome": {
+          "text": "Hundreds of wounded pilots survive the battle thanks to your floating med-bays.",
+          "stat_changes": {
+            "morale": 10,
+            "charisma": 6
+          },
+          "force_alignment_delta": 12,
+          "credits_delta": 3400,
+          "reputation_delta": {
+            "resistance": 16,
+            "jedi_order": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Fleet supported.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

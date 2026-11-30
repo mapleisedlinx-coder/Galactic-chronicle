@@ -45,7 +45,7 @@ const StatBarRow: React.FC<StatRowProps> = ({ label, value, barColor, statusNote
   </div>
 );
 
-export const VitalsSidebar: React.FC<VitalsSidebarProps> = ({
+export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
   state,
   catalog,
   onAgeUp,
@@ -301,5 +301,5 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = ({
       </div>
     </section>
   );
-};
+});
 

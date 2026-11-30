@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -144,7 +144,7 @@ const GROUP_TABS: Array<{ id: LifeGroupFilter; label: string }> = [
   { id: 'endgame', label: 'Endgame & Ribbons' },
 ];
 
-export const LifePanel: React.FC<LifePanelProps> = ({
+export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   state,
   catalog,
   onPerformActivity,
@@ -185,8 +185,14 @@ export const LifePanel: React.FC<LifePanelProps> = ({
   const [crimeTierFilter, setCrimeTierFilter] = useState<'all' | 'petty' | 'mid' | 'major' | 'legendary'>('all');
   const [shopCatFilter, setShopCatFilter] = useState<'all' | LifeAssetType>('all');
   const [shopOwnedOnly, setShopOwnedOnly] = useState(false);
+  const [visibleShopCount, setVisibleShopCount] = useState(24);
+  const [endgameCatFilter, setEndgameCatFilter] = useState<string>('all');
   const [forceFilter, setForceFilter] = useState<'all' | ForceAlignmentTag>('all');
   const [confirmSwitchChildId, setConfirmSwitchChildId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setVisibleShopCount(24);
+  }, [shopCatFilter, shopOwnedOnly]);
 
   const toggleSection = (id: LifeSectionId) => {
     setOpenMap((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -264,9 +270,12 @@ export const LifePanel: React.FC<LifePanelProps> = ({
     onCommitExpansionState(synced, res.message, res.success ? winTone : failTone);
   };
 
-  const visibleActivities = getVisibleActivitiesForCharacter(state, catalog);
-  const children = getPlayableChildren(state);
-  const liveInheritance = calculateChildInheritance(state, false);
+  const visibleActivities = useMemo(
+    () => getVisibleActivitiesForCharacter(state, catalog),
+    [state, catalog]
+  );
+  const children = useMemo(() => getPlayableChildren(state), [state]);
+  const liveInheritance = useMemo(() => calculateChildInheritance(state, false), [state]);
   const actionsLocked =
     !state.alive ||
     Boolean(state.prison) ||
@@ -280,35 +289,57 @@ export const LifePanel: React.FC<LifePanelProps> = ({
     state.credits >= ADOPTION_COST &&
     children.length < MAX_CHILDREN;
   const isYouth = state.age < ADULT_AGE;
-  const visibleFunMinigames = catalog.minigames.funMinigames.filter(
-    (m) => !m.requiresForceSensitive || state.forceSensitive
+  const visibleFunMinigames = useMemo(
+    () =>
+      catalog.minigames.funMinigames.filter(
+        (m) => !m.requiresForceSensitive || state.forceSensitive
+      ),
+    [catalog.minigames.funMinigames, state.forceSensitive]
   );
   const prisonActionDisabled =
     !state.alive || state.actionsRemaining <= 0 || Boolean(state.pendingTransitionId);
 
   const currentPlanet = getCurrentPlanet(state, catalog);
-  const eraStarships = getAvailableStarshipsForEra(catalog, state.eraId);
-  const filteredForcePowers = (catalog.forcePowers ?? []).filter((p) =>
-    forceFilter === 'all' ? true : p.alignment === forceFilter
+  const eraStarships = useMemo(
+    () => getAvailableStarshipsForEra(catalog, state.eraId),
+    [catalog, state.eraId]
+  );
+  const filteredForcePowers = useMemo(
+    () =>
+      (catalog.forcePowers ?? []).filter((p) =>
+        forceFilter === 'all' ? true : p.alignment === forceFilter
+      ),
+    [catalog.forcePowers, forceFilter]
   );
 
   // Unified Empire metrics
-  const legacyScore = getLegacyScore(state, catalog);
+  const legacyScore = useMemo(() => getLegacyScore(state, catalog), [state, catalog]);
   const ribbons = catalog.life.ribbons ?? [];
-  const unlockedRibbons = new Set(state.unlockedRibbonIds ?? []);
+  const unlockedRibbons = useMemo(
+    () => new Set(state.unlockedRibbonIds ?? []),
+    [state.unlockedRibbonIds]
+  );
   const notoriety = state.crimeNotoriety ?? 0;
   const crimeRank = getCrimeRankLabel(notoriety);
-  const eduMult = getEducationSalaryMultiplier(state, catalog);
-  const playerTier = getCharacterCareerTier(state, catalog);
+  const eduMult = useMemo(() => getEducationSalaryMultiplier(state, catalog), [state, catalog]);
+  const playerTier = useMemo(() => getCharacterCareerTier(state, catalog), [state, catalog]);
   const totalSharesOwned = useMemo(
     () => Object.values(state.portfolio ?? {}).reduce((sum, h) => sum + (h?.shares ?? 0), 0),
     [state.portfolio]
   );
 
-  const filteredShopAssets = catalog.life.assets.filter((asset) => {
-    if (shopOwnedOnly && !state.ownedAssetIds.includes(asset.id)) return false;
-    return shopCatFilter === 'all' || asset.type === shopCatFilter;
-  });
+  const filteredShopAssets = useMemo(
+    () =>
+      catalog.life.assets.filter((asset) => {
+        if (shopOwnedOnly && !state.ownedAssetIds.includes(asset.id)) return false;
+        return shopCatFilter === 'all' || asset.type === shopCatFilter;
+      }),
+    [catalog.life.assets, shopOwnedOnly, state.ownedAssetIds, shopCatFilter]
+  );
+  const displayedShopAssets = useMemo(
+    () => filteredShopAssets.slice(0, visibleShopCount),
+    [filteredShopAssets, visibleShopCount]
+  );
 
   const handleOpenShipyard = () => {
     setGroupFilter('all');
@@ -1399,7 +1430,7 @@ export const LifePanel: React.FC<LifePanelProps> = ({
               </button>
             </div>
 
-            {filteredShopAssets.map((asset) => {
+            {displayedShopAssets.map((asset) => {
               const owned = state.ownedAssetIds.includes(asset.id);
               const check = checkAssetEligibility(state, asset);
               const minAge = asset.minAge ?? 0;
@@ -1477,6 +1508,20 @@ export const LifePanel: React.FC<LifePanelProps> = ({
                 </div>
               );
             })}
+            {filteredShopAssets.length > displayedShopAssets.length && (
+              <div className="p-4 flex flex-wrap items-center justify-between gap-2 bg-[#0B1018]">
+                <span className="font-mono-tabular text-xs text-[#94A3B8]">
+                  Showing {displayedShopAssets.length} of {filteredShopAssets.length} items
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setVisibleShopCount((c) => c + 24)}
+                  className="min-h-[38px] rounded-lg border border-[#253142] bg-[#141D29] px-4 text-xs font-semibold text-[#E0A43E] hover:border-[#E0A43E]"
+                >
+                  Load {Math.min(24, filteredShopAssets.length - displayedShopAssets.length)} More Items
+                </button>
+              </div>
+            )}
           </div>
         </CollapsibleSection>
       )}
@@ -1615,8 +1660,8 @@ export const LifePanel: React.FC<LifePanelProps> = ({
           id="life-endgame"
           testId="life-endgame-section"
           title="Endgame Holdings, Memoirs & Ribbons"
-          subtitle="Build galactic megastructures, publish memoirs, donate relief, and collect all 20 Life Ribbons"
-          meta={`Legacy ${legacyScore.toLocaleString()} · ${unlockedRibbons.size}/${ribbons.length} Ribbons`}
+          subtitle={`Build galactic megastructures, publish memoirs, donate relief, and collect all ${ribbons.length} Life Ribbons`}
+          meta={`Legacy ${legacyScore.toLocaleString()} · ${(state.ownedEndgameProjectIds ?? []).length}/${(catalog.life.endgameProjects ?? []).length} Built · ${unlockedRibbons.size}/${ribbons.length} Ribbons`}
           icon={<Crown className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
           open={isSectionOpen('endgame')}
           onToggle={() => toggleSection('endgame')}
@@ -1641,15 +1686,43 @@ export const LifePanel: React.FC<LifePanelProps> = ({
               >
                 Donate 10,000 cr to Galactic Relief
               </button>
+              <button
+                type="button"
+                disabled={state.credits < 100000 || Boolean(state.prison) || !state.alive}
+                onClick={() => runExpansion(donateGalacticCharity(state, 100000), 'promote')}
+                className="min-h-[40px] rounded-xl border border-[#243B35] bg-[#10241E] px-3.5 text-xs font-bold text-[#7BE3B5] hover:border-[#4EBA87] disabled:opacity-40"
+              >
+                Endow Sector Relief Fund (100,000 cr)
+              </button>
             </div>
 
             {/* Endgame Megastructure Projects */}
-            <div className="space-y-2">
-              <div className="font-mono-tabular text-xs uppercase text-[#E0A43E]">
-                Endgame Megastructures &amp; Empire Holdings
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-mono-tabular text-xs uppercase text-[#E0A43E]">
+                  Endgame Megastructures &amp; Empire Holdings ({(state.ownedEndgameProjectIds ?? []).length}/{(catalog.life.endgameProjects ?? []).length})
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {['all', 'Military', 'Political', 'Industry', 'Force', 'Underworld', 'Apex'].map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setEndgameCatFilter(cat)}
+                      className={`rounded-lg px-2 py-1 text-[10px] font-mono-tabular uppercase ${
+                        endgameCatFilter === cat
+                          ? 'bg-[#E0A43E] text-[#0B0F14] font-bold'
+                          : 'bg-[#0D131B] border border-[#253142] text-[#94A3B8]'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                {(catalog.life.endgameProjects ?? []).map((proj) => {
+                {(catalog.life.endgameProjects ?? [])
+                  .filter((proj) => endgameCatFilter === 'all' || proj.category === endgameCatFilter)
+                  .map((proj) => {
                   const owned = (state.ownedEndgameProjectIds ?? []).includes(proj.id);
                   const tierLocked = playerTier < proj.minRankTier;
                   const forceLocked = Boolean(proj.requiresForceSensitive && !state.forceSensitive);
@@ -1729,4 +1802,4 @@ export const LifePanel: React.FC<LifePanelProps> = ({
       )}
     </div>
   );
-};
+});

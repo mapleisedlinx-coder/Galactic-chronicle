@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Code2, Dice5, Minus, Plus, RotateCcw, Shuffle } from 'lucide-react';
+import { ArrowRight, Dice5, Minus, Plus, RotateCcw, Shuffle } from 'lucide-react';
 import type { CharacterOriginId, CharacterState, CreateCharacterOptions, GameCatalog } from '../engine/types';
 import {
   ERA_EVENT_COUNTS,
@@ -30,7 +30,6 @@ interface TitleScreenProps {
   savedState: CharacterState | null;
   onStartNew: (options: CreateCharacterOptions) => void;
   onContinue: () => void;
-  onOpenSchemas: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
@@ -38,7 +37,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   savedState,
   onStartNew,
   onContinue,
-  onOpenSchemas,
 }) => {
   const [selectedEraId, setSelectedEraId] = useState<string>(catalog.eras[0]?.id ?? 'clone_wars');
   const [startingYear, setStartingYear] = useState<number>(catalog.eras[0]?.startYear ?? -22);
@@ -160,7 +158,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   });
 
   return (
-    <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#0B0F14] text-[#E6EDF5]">
+    <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#070A0F] text-[#E6EDF5] datapad-shell m-0 sm:m-2 rounded-none sm:rounded-2xl">
+      <div className="datapad-corner-bracket datapad-corner-tl z-20"></div>
+      <div className="datapad-corner-bracket datapad-corner-tr z-20"></div>
+      <div className="datapad-corner-bracket datapad-corner-bl z-20"></div>
+      <div className="datapad-corner-bracket datapad-corner-br z-20"></div>
       {/* Key-Art Backdrop with Measured Negative-Space Scrim */}
       <div className="fixed inset-0 pointer-events-none select-none overflow-hidden">
         {!bgFailed ? (
@@ -190,17 +192,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <PWAInstallButton compact />
-            <button
-              type="button"
-              onClick={() => {
-                playDatapadTone('nav');
-                onOpenSchemas();
-              }}
-              className="inline-flex items-center gap-2 min-h-[44px] rounded-lg border border-[#253142] bg-[#131A23]/90 px-3.5 text-xs font-medium text-[#CBD5E1] hover:border-[#3A4C66] hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              <Code2 className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
-              Inspect Schemas
-            </button>
           </div>
         </div>
 

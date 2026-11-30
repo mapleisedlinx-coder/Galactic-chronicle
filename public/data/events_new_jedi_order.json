@@ -980,5 +980,436 @@
       }
     ],
     "id": "new_jedi_order_bl_underworld_tip"
+  },
+  {
+    "id": "njo_ev_15_ahch_to_library",
+    "title": "Unsealed Texts of Ahch-To & Ossus",
+    "category": "force",
+    "min_age": 18,
+    "force_sensitive_only": true,
+    "weight": 15,
+    "prompt": "In the sunlit libraries of the restored New Jedi Order, ancient Prime Jedi mosaics and recovered Ossus scrolls reveal forgotten harmonic healing and Force projection arts.",
+    "choices": [
+      {
+        "id": "njo_lib_master",
+        "label": "Synthesize the Ancient & Modern Teachings",
+        "risk_hint": "Force 58+ check · Apex Force mastery",
+        "stat_check": {
+          "stat": "forceLevel",
+          "threshold": 58
+        },
+        "success_outcome": {
+          "text": "Luminous Force energy flows cleanly through your meridian—you master healing techniques thought lost for millennia!",
+          "stat_changes": {
+            "forceLevel": 14,
+            "intellect": 8,
+            "health": 8,
+            "morale": 12
+          },
+          "force_alignment_delta": 16,
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 24,
+            "new_republic": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Deep meditation exhausts your stamina before the glyphs yield their full meaning.",
+          "stat_changes": {
+            "health": -10,
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "njo_lib_copy",
+        "label": "Transcribe Public Histories for Outer Rim Schools",
+        "risk_hint": "Safe · Steady wisdom & reputation",
+        "success_outcome": {
+          "text": "New generations across the Rim read the true history of the Force without myth or fear.",
+          "stat_changes": {
+            "intellect": 7,
+            "charisma": 6,
+            "morale": 8
+          },
+          "force_alignment_delta": 10,
+          "credits_delta": 2800,
+          "reputation_delta": {
+            "jedi_order": 14,
+            "independent_civilian": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Archives copied.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "njo_ev_16_chiss_csa_compact",
+    "title": "Unknown Regions Hyperlane Compact",
+    "category": "political",
+    "min_age": 22,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Following the fall of the Final Order, Chiss Aristocra, Corporate Sector financiers, and New Republic diplomats meet at Batuu to open the first charted Unknown Regions trade corridor.",
+    "choices": [
+      {
+        "id": "njo_comp_charter",
+        "label": "Architect the Tri-Sector Hyperlane Charter",
+        "risk_hint": "Charisma 62+ check · Massive prestige & profit",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 62
+        },
+        "success_outcome": {
+          "text": "Your balanced security-and-tariff treaty unlocks pristine frontier markets and wins unanimous applause from Csilla to Coruscant!",
+          "stat_changes": {
+            "charisma": 10,
+            "intellect": 8,
+            "morale": 10
+          },
+          "credits_delta": 16500,
+          "reputation_delta": {
+            "chiss_ascendancy": 22,
+            "corporate_sector_authority": 18,
+            "new_republic": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Disputes over Chiss border patrols delay final signatures.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "njo_comp_scout",
+        "label": "Fund Sky-Walker Astrogation Research Grants (-2,500 cr)",
+        "risk_hint": "Research investment · Intellect & Chiss favor",
+        "success_outcome": {
+          "text": "Chiss navigators share advanced gravitational anomaly charts that enrich your estate's starships.",
+          "stat_changes": {
+            "intellect": 9,
+            "morale": 8
+          },
+          "credits_delta": -2500,
+          "reputation_delta": {
+            "chiss_ascendancy": 20,
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Grant funded.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "njo_ev_17_exegol_remnant_purge",
+    "title": "Sith Eternal Cultist Holdouts",
+    "category": "military",
+    "min_age": 20,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "A hidden fleet of Sith Eternal fanatics resurfaces near the Red Nebula with salvaged kyber-cannon cruisers, demanding tribute from Outer Rim systems.",
+    "choices": [
+      {
+        "id": "njo_pur_strike",
+        "label": "Lead the Joint Jedi-Coalition Strike Wing",
+        "risk_hint": "Combat 64+ check · Legendary military triumph",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 64
+        },
+        "success_outcome": {
+          "text": "You spearhead the assault straight through the nebula storm, shattering the final cult dreadnought and claiming a heroic bounty!",
+          "stat_changes": {
+            "combat": 11,
+            "morale": 12
+          },
+          "force_alignment_delta": 12,
+          "credits_delta": 14000,
+          "reputation_delta": {
+            "new_republic": 22,
+            "jedi_order": 20,
+            "eternal_alliance": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Axial laser fire cripples your escort craft—you eject battered into allied rescue tugs.",
+          "stat_changes": {
+            "health": -28,
+            "morale": -10
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 14
+        }
+      },
+      {
+        "id": "njo_pur_hack",
+        "label": "Slice Their Ancient Fleet Navigation Beacons",
+        "risk_hint": "Intellect 58+ check · Bloodless tactical win",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 58
+        },
+        "success_outcome": {
+          "text": "Spoofed beacon signals scatter the cultists straight into an asteroid belt where rangers round them up!",
+          "stat_changes": {
+            "intellect": 9,
+            "morale": 9
+          },
+          "credits_delta": 9500,
+          "reputation_delta": {
+            "new_republic": 18,
+            "chiss_ascendancy": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Their cipher rotates mid-breach, forcing a kinetic engagement.",
+          "stat_changes": {
+            "health": -14,
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "njo_ev_18_black_sun_syndicate_rebrand",
+    "title": "Post-War Underworld Cartel Consolidation",
+    "category": "underworld",
+    "min_age": 20,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "Black Sun and Pyke survivors attempt to buy legitimate Core shipping conglomerates through shell fronts on Nar Shaddaa and Canto Bight.",
+    "choices": [
+      {
+        "id": "njo_bs_buyin",
+        "label": "Quietly Broker Their Shadow Merger for a Syndicate Cut",
+        "risk_hint": "Charisma 58+ check · Enormous underworld wealth",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 58
+        },
+        "success_outcome": {
+          "text": "Legitimized freight licenses make the cartel richer than ever—and your silent consulting share pays millions-worthy dividends!",
+          "stat_changes": {
+            "charisma": 8
+          },
+          "credits_delta": 18500,
+          "reputation_delta": {
+            "black_sun": 24,
+            "pyke_syndicate": 16,
+            "new_republic": -14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Republic anti-trust auditors freeze the shell escrow before payout.",
+          "stat_changes": {
+            "morale": -9
+          },
+          "credits_delta": -3000,
+          "reputation_delta": {
+            "new_republic": -10
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "njo_bs_bust",
+        "label": "Hand the Shell Ledgers to New Republic Financial Marshals",
+        "risk_hint": "Safe · Integrity & marshal reward",
+        "success_outcome": {
+          "text": "Marshals seize the cartel slush funds and award you a generous whistleblower stipend.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 9
+          },
+          "force_alignment_delta": 10,
+          "credits_delta": 6400,
+          "reputation_delta": {
+            "new_republic": 20,
+            "black_sun": -20
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Ledgers delivered.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "njo_ev_19_eternal_alliance_echo",
+    "title": "Coalition Memorial on Odessen",
+    "category": "life",
+    "min_age": 30,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "Across wild Odessen, descendants of the ancient Eternal Alliance invite soldiers, Force practitioners, and statesmen of all traditions to sign a millennial Charter of Peace.",
+    "choices": [
+      {
+        "id": "njo_od_sign",
+        "label": "Address the Coalition & Pledge Your House to Galactic Peace",
+        "risk_hint": "Safe · Massive morale, charisma & cross-faction rep",
+        "success_outcome": {
+          "text": "Jedi, Mandalorians, and Republic officers raise their cups alike as your speech rings across the holonet.",
+          "stat_changes": {
+            "charisma": 9,
+            "morale": 14,
+            "intellect": 5
+          },
+          "force_alignment_delta": 12,
+          "credits_delta": 4500,
+          "reputation_delta": {
+            "eternal_alliance": 24,
+            "jedi_order": 12,
+            "new_republic": 12,
+            "mandalorians": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Charter signed.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "njo_od_vault",
+        "label": "Explore the Forgotten Odessen Alliance Vaults",
+        "risk_hint": "Intellect 56+ check · Ancient tech windfall",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 56
+        },
+        "success_outcome": {
+          "text": "You unlock an intact Zakuulan alloy cache and sell rare components to Core museums!",
+          "stat_changes": {
+            "intellect": 8,
+            "combat": 5
+          },
+          "credits_delta": 12800,
+          "reputation_delta": {
+            "eternal_alliance": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Ancient Skytrooper turrets graze your armor before you seal the vault door.",
+          "stat_changes": {
+            "health": -16,
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "njo_ev_20_tython_renaissance",
+    "title": "Galactic Renaissance Gala on Coruscant",
+    "category": "life",
+    "min_age": 40,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "Beneath restored Coruscant skylanes bright with lantern drones, galactic leaders toast an era of rebuilding and invite eminent veterans to shape the next century.",
+    "choices": [
+      {
+        "id": "njo_ren_foundation",
+        "label": "Endow a Galaxy-Wide Starship & Academy Scholarship (-6,000 cr)",
+        "risk_hint": "Legacy investment · Monumental prestige & stats",
+        "success_outcome": {
+          "text": "Your foundation lifts a thousand Outer Rim cadets to the stars, etching your name onto Monument Plaza.",
+          "stat_changes": {
+            "charisma": 12,
+            "intellect": 8,
+            "morale": 15
+          },
+          "force_alignment_delta": 14,
+          "credits_delta": -6000,
+          "reputation_delta": {
+            "new_republic": 20,
+            "jedi_order": 16,
+            "independent_civilian": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Foundation established.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "njo_ren_syndicate",
+        "label": "Lead the Coruscant Reconstruction Venture Syndicate",
+        "risk_hint": "Charisma 60+ check · Colossal late-game fortune",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 60
+        },
+        "success_outcome": {
+          "text": "Your infrastructure bonds anchor three rebuilt sectors, returning a massive dividend!",
+          "stat_changes": {
+            "charisma": 8,
+            "intellect": 6,
+            "morale": 9
+          },
+          "credits_delta": 22000,
+          "reputation_delta": {
+            "corporate_sector_authority": 20,
+            "new_republic": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Senate oversight trims your consortium fees, yielding a modest return.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": 3500,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

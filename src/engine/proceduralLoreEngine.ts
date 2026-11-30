@@ -3,11 +3,14 @@ import type {
   CareerAuthorityTrack,
   CharacterState,
   ChronicleEntry,
+  DecreeDoctrineOption,
+  DivergenceEngineEvaluation,
   EraData,
   EraTransition,
   EventData,
   GameCatalog,
   GalacticDecreeRecord,
+  GalacticDirectiveExecutionOptions,
   GalacticDirectiveId,
   GalacticDirectiveOption,
   GalacticDirectiveResult,
@@ -15,9 +18,11 @@ import type {
   GalacticTimelineState,
   JobData,
   LoreEntry,
+  ProceduralDivergenceScenario,
   StatModifiers,
   TierAuthorityProfile,
   TransitionChoice,
+  UnlockedMilestoneItem,
 } from './types';
 
 type RngFn = () => number;
@@ -173,7 +178,8 @@ export function classifyCareerAuthorityTrack(job: JobData | undefined): {
     job.faction === 'crimson_dawn' ||
     job.faction === 'pyke_syndicate' ||
     job.faction === 'bounty_hunters_guild' ||
-    /\b(smuggler|bounty|syndicate|cartel|fixer|spice|pirate|enforcer|crime|kajidic|daimyo|capo)\b/.test(
+    job.faction === 'black_sun' ||
+    /\b(smuggler|bounty|syndicate|cartel|fixer|spice|pirate|enforcer|crime|kajidic|daimyo|capo|vigo|underlord)\b/.test(
       combined
     )
   ) {
@@ -246,11 +252,11 @@ export function getTierAuthorityProfile(
 
   const { isTrackApex, maxTrackTier } = getJobTrackInfo(job, catalog);
   const { trackCategory, trackTitle } = classifyCareerAuthorityTrack(job);
-  const rankTier = clamp(job.rankTier, 1, 10);
+  const rankTier = clamp(job.rankTier, 1, 15);
   const effectiveAuthorityTier =
     isTrackApex && rankTier >= 5 ? Math.max(rankTier, 8) : rankTier;
   const impactPct = getTierImpactPercentage(rankTier, isTrackApex);
-  const entry = TIER_IMPACT_TABLE[rankTier] ?? TIER_IMPACT_TABLE[1];
+  const entry = TIER_IMPACT_TABLE[Math.min(rankTier, 10)] ?? TIER_IMPACT_TABLE[1];
 
   return {
     rankTier,
@@ -451,15 +457,24 @@ interface TrackDirectiveTemplate {
   fieldTitle: string;
   fieldSub: string;
   fieldLore: string;
+  specialTitle: string;
+  specialSub: string;
+  specialLore: string;
   planetTitle: string;
   planetSub: string;
   planetLore: string;
+  academyTitle: string;
+  academySub: string;
+  academyLore: string;
   sectorTitle: string;
   sectorSub: string;
   sectorLore: string;
   annexTitle: string;
   annexSub: string;
   annexLore: string;
+  sabotageTitle: string;
+  sabotageSub: string;
+  sabotageLore: string;
   decreeTitle: string;
   decreeSub: string;
   decreeLore: string;
@@ -469,6 +484,10 @@ interface TrackDirectiveTemplate {
   purgeTitle: string;
   purgeSub: string;
   purgeLore: string;
+  superprojectTitle: string;
+  superprojectSub: string;
+  superprojectLore: string;
+  superprojectItemName: string;
   divergeTitle: string;
   divergeSub: string;
   divergeLore: string;
@@ -480,24 +499,37 @@ const TRACK_DIRECTIVE_TEMPLATES: Record<CareerAuthorityTrack, TrackDirectiveTemp
     fieldTitle: 'Sub-Sector Constituent Dispatch',
     fieldSub: 'Draft routine committee briefs and local precinct petitions (Minimal Galactic Impact).',
     fieldLore: 'Canon/Legends: Coruscant Municipal & Sub-Sector Parliamentary Protocol',
+    specialTitle: 'Dispatch Diplomatic Envoy & Backchannel Caucus',
+    specialSub: 'Broker off-record committee accords to build Promotion Merit and regional goodwill.',
+    specialLore: 'Canon/Legends: Chandrilan & Alderaanian Diplomatic Corps Protocol',
     planetTitle: 'Enact Planetary Trade & Tariff Charter',
     planetSub: 'Levy customs duties and fund orbital starport expansion on your current world.',
     planetLore: 'Canon/Legends: Galactic Senate Commerce & Free Trade Zone Acts',
+    academyTitle: 'Charter Planetary Institute of Statecraft & Law',
+    academySub: 'Endow a sovereign diplomatic academy granting permanent annual stipend & Charisma/Intellect growth.',
+    academyLore: 'Legends: University of Coruscant & Judicial Academy Endowment',
     sectorTitle: 'Issue Sector Defense & Taxation Mandate',
     sectorSub: 'Mobilize sector judiciary task forces and realign regional senate delegations.',
     sectorLore: 'Legends: Sector Governance & Judicial Department Mobilization Edict',
     annexTitle: 'Diplomatic Plebiscite & System Annexation',
     annexSub: 'Flip planetary sovereignty to your faction via emergency senate charter and garrison backing.',
     annexLore: 'Canon/Legends: Ruusan Reformation Sector Realignment Clauses',
+    sabotageTitle: 'Orchestrate Rival Coalition Whistleblower Scandal',
+    sabotageSub: 'Leak classified financial ledgers to cripple rival faction hegemony and seize illicit campaign funds.',
+    sabotageLore: 'Canon/Legends: Senate Bureau of Intelligence & Bothan Spynet Dossier Drop',
     decreeTitle: 'Proclaim Supreme Chancellery Galactic Decree',
     decreeSub: 'Enact galaxy-wide constitutional law reshaping faction hegemony, salaries, and military authority.',
     decreeLore: 'Canon/Legends: Reflex Amendment & Supreme Executive Emergency Powers',
     theaterTitle: 'Grand Coalition Hyperlane Accord',
-    theaterSub: 'Bring up to 2 contested star systems along the Hydian Way & Perlemian Route under your banner.',
+    theaterSub: 'Bring up to 3 contested star systems along the Hydian Way & Perlemian Route under your banner.',
     theaterLore: 'Legends: Corellian Treaty & Perlemian Trade Route Concordat',
     purgeTitle: 'Convene Grand Tribunal & Cabinet Purge',
     purgeSub: 'Expel corrupt oligarchs, erase political scandal risk, and consolidate supreme chamber loyalty.',
     purgeLore: 'Canon/Legends: Senate Bureau of Intelligence Anti-Corruption Purge',
+    superprojectTitle: 'Commission Sovereign Mega-Project: Starlight & Core Citadel',
+    superprojectSub: 'Construct a galaxy-spanning orbital relay and senate bastion yielding massive hegemony and +12,000 cr/yr tribute.',
+    superprojectLore: 'Canon/Legends: Starlight Beacon, 500 Republica & Centerpoint Station Engineering',
+    superprojectItemName: 'Sovereign Charter of the Grand Galactic Relay Citadel',
     divergeTitle: 'Rewrite Galactic Constitution — Forge Alternate Era',
     divergeSub: 'Break from predetermined history and inaugurate a new Canon/Legends galactic order under your rule.',
     divergeLore: 'Canon/Legends Divergence: Ruusan Restoration / Galactic Federation Triumvirate',
@@ -507,24 +539,37 @@ const TRACK_DIRECTIVE_TEMPLATES: Record<CareerAuthorityTrack, TrackDirectiveTemp
     fieldTitle: 'Squad Perimeter Patrol & Recon',
     fieldSub: 'Lead a local garrison patrol sweep; sharpens combat readiness with minimal galactic ripple.',
     fieldLore: 'Canon/Legends: Standard Infantry & Starfighter Flight Manual',
+    specialTitle: 'Lead Joint Taskforce Reconnaissance Strike',
+    specialSub: 'Execute a high-value tactical raid to earn Promotion Merit and field commendations.',
+    specialLore: 'Canon/Legends: Republic Commando & SpecForce Pathfinder Doctrine',
     planetTitle: 'Fortify Planetary Shield & Orbital Garrison',
     planetSub: 'Deploy orbital defense platforms and heavy walker battalions across the current world.',
     planetLore: 'Canon/Legends: Kuat Drive Yards Planetary Defense Grid Doctrine',
+    academyTitle: 'Establish Planetary War College & Fleet Proving Ground',
+    academySub: 'Found an officer academy granting permanent annual war-chest stipend and Combat/Intellect bonuses.',
+    academyLore: 'Canon/Legends: Anaxes War College, Carida & Prefsbelt IV Fleet Academies',
     sectorTitle: 'Mobilize Sector Armada & Hyperlane Blockade',
     sectorSub: 'Lock down regional hyperspace beacons and interdict rival supply convoys.',
     sectorLore: 'Legends: Anaxes War College Sector Battle Group Doctrine',
     annexTitle: 'Spearhead Planetary Invasion & Liberation',
     annexSub: 'Launch a combined-arms orbital drop to seize control of a contested planet for your faction.',
     annexLore: 'Canon/Legends: Outer Rim Sieges & Orbital Drop Shock Doctrine',
+    sabotageTitle: 'Authorize Deep-Core Shipyard Sabotage & SpecOps Raid',
+    sabotageSub: 'Strike rival drydocks and command relays, slashing rival faction power by -15% and seizing war materiel.',
+    sabotageLore: 'Canon/Legends: Operation Strike Fear & Katana Fleet Boarding Actions',
     decreeTitle: 'Enact Supreme High Command War Doctrine',
     decreeSub: 'Implement a galaxy-wide fleet & army reorganization under your supreme generalship.',
     decreeLore: 'Canon/Legends: Grand Admiral Thrawn & Tarkin Strategic Armada Directives',
     theaterTitle: 'Launch Grand Theater Hyperlane Offensive',
-    theaterSub: 'Blitz 2 rival-held star systems in a coordinated dreadnought and ground campaign.',
+    theaterSub: 'Blitz up to 3 rival-held star systems in a coordinated dreadnought and ground campaign.',
     theaterLore: 'Legends: Operation Domino, Ciutric Offensive & Hydian Way Blitz',
     purgeTitle: 'Court-Martial Incompetent Brass & Reorganize Staff',
     purgeSub: 'Replace political appointees with battle-tested veterans, clearing heat and boosting command morale.',
     purgeLore: 'Canon/Legends: Anaxes High Command Staff Overhaul',
+    superprojectTitle: 'Commission Sovereign Super-Dreadnought & Orbital Shipyard',
+    superprojectSub: 'Construct an Executor/Eclipse-class flagship and automated fleet foundry (+22% Hegemony, +14,000 cr/yr).',
+    superprojectLore: 'Canon/Legends: Executor Super Star Destroyer, Viscount Star Defender & Bilbringi Yards',
+    superprojectItemName: 'Supreme Flagship Bridge Key of the Sovereign Dreadnought Armada',
     divergeTitle: 'Seize Galactic Destiny — Forge Alternate Military Era',
     divergeSub: 'Defy predetermined history via supreme military intervention and establish a new galactic regime.',
     divergeLore: 'Canon/Legends Divergence: Thrawn Ascendancy / Neo-Crusader Imperium / Sovereign Vanguard',
@@ -534,24 +579,37 @@ const TRACK_DIRECTIVE_TEMPLATES: Record<CareerAuthorityTrack, TrackDirectiveTemp
     fieldTitle: 'Sanctum Meditation & Local Watch',
     fieldSub: 'Assist local seekers and calm minor disturbances in the Force (Minimal Galactic Impact).',
     fieldLore: 'Canon/Legends: Path of the Initiate & Tythonian Meditation',
+    specialTitle: 'Undertake Vergence Seeker & Holocron Recovery Mission',
+    specialSub: 'Retrieve ancient kyber relics from frontier ruins to earn Council Promotion Merit.',
+    specialLore: 'Canon/Legends: Jedi Seeker & Sith Arcane Inquisitorius Expeditions',
     planetTitle: 'Consecrate Planetary Force Enclave & Praxeum',
     planetSub: 'Establish a training sanctum and kyber resonance ward on the current planet.',
     planetLore: 'Legends: Ossus, Dantooine & Dromund Kaas Enclave Charters',
+    academyTitle: 'Found Great Force Praxeum & Holocron Vault',
+    academySub: 'Build an enduring planetary temple granting permanent annual tribute and Force/Intellect mastery.',
+    academyLore: 'Legends: Luke Skywalker’s Yavin 4 Praxeum, Tython Temple & Korriban Academy',
     sectorTitle: 'Dispatch Sector Watchmen & Holocron Crusade',
     sectorSub: 'Project Force authority across an entire sector to counter rival adepts and corruption.',
     sectorLore: 'Legends: Jedi Watchman System & Sith Sector Overseer Mandate',
     annexTitle: 'Claim Planetary Force Nexus & Flip Allegiance',
     annexSub: 'Channel the planet’s Force vergence to realign its ruling council with your Order.',
     annexLore: 'Canon/Legends: Vergence Consecration of Ilum, Korriban, Tython & Lothal',
+    sabotageTitle: 'Shatter Rival Order Sanctum & Sever Battle Meditation',
+    sabotageSub: 'Project a psychic shockwave into rival strongholds, crippling enemy faction power by -15%.',
+    sabotageLore: 'Legends: Wall of Light & Sith Sorcery Mind-Siege of Ossus/Dromund Kaas',
     decreeTitle: 'Proclaim Grand Conclave Edict of the Force',
     decreeSub: 'Bind the galaxy’s Force traditions under a supreme doctrinal edict from the High Council.',
     decreeLore: 'Canon/Legends: Conclave of Katarr, Ruusan Concordat & Citadel of Dromund Kaas',
     theaterTitle: 'Ignite Great Galactic Crusade / Illumination Wave',
-    theaterSub: 'Sweep 2 contested star systems into your Order’s sphere through battle meditation and fleet coordination.',
+    theaterSub: 'Sweep up to 3 contested star systems into your Order’s sphere through battle meditation.',
     theaterLore: 'Legends: Bastila Shan & Nomi Sunrider Battle Meditation Campaigns',
     purgeTitle: 'Purify the High Council & Expel Heretics',
     purgeSub: 'Root out schismatics and shadow infiltrators, restoring absolute doctrinal unity.',
     purgeLore: 'Canon/Legends: First Schism, Covenant Audit & Dark Council Kaggath',
+    superprojectTitle: 'Awaken Ancient Force Super-Nexus: Star Forge / Kyber Spire',
+    superprojectSub: 'Harness a pre-Republic Rakatan/Celestial vergence engine (+22% Hegemony, +13,500 cr/yr tribute).',
+    superprojectLore: 'Legends/Canon: Rakatan Star Forge of Lehon, Valley of the Jedi & Mortis Monolith',
+    superprojectItemName: 'Celestial Holocron Crown of the Grand Force Vergence',
     divergeTitle: 'Reshape the Living Force — Forge Alternate Era',
     divergeSub: 'Shatter predetermined destiny at the galaxy’s nexus and birth an alternate Force-ruled timeline.',
     divergeLore: 'Canon/Legends Divergence: World Between Worlds / Je’daii Balance / Reborn Sith Imperium',
@@ -561,24 +619,37 @@ const TRACK_DIRECTIVE_TEMPLATES: Record<CareerAuthorityTrack, TrackDirectiveTemp
     fieldTitle: 'Street Corner Shakedown & Courier Drop',
     fieldSub: 'Run local protection rackets and dockside dead-drops (Minimal Galactic Impact).',
     fieldLore: 'Canon/Legends: Nar Shaddaa Promenade Street Code',
+    specialTitle: 'Execute High-Stakes Smuggling Run & Syndicate Fix',
+    specialSub: 'Move contraband past customs blockades to earn Kajidic Promotion Merit and credits.',
+    specialLore: 'Canon/Legends: Kessel Run & Ord Mantell Bounty Contract Protocol',
     planetTitle: 'Establish Planetary Shadowport & Spice Monopoly',
     planetSub: 'Buy off planetary customs officials and corner the local black-market hyperlane.',
     planetLore: 'Legends: Booster Terrik’s Errant Venture & Smugglers’ Alliance',
+    academyTitle: 'Open Orbital Casino-Fortress & Guild Training Ring',
+    academySub: 'Establish a permanent syndicate shadowport generating annual skim tribute and combat/charisma edge.',
+    academyLore: 'Canon/Legends: Canto Bight High-Table, Point Nadir & The Wheel',
     sectorTitle: 'Enforce Sector Syndicate Tariff & Bounty Lockdown',
     sectorSub: 'Levy protection tributes on every merchant convoy transiting the sector.',
     sectorLore: 'Canon/Legends: Hutt Kajidic & Black Sun Vigo Sector Partition',
     annexTitle: 'Hostile Syndicate Takeover of Planetary Government',
     annexSub: 'Install puppet magistrates and cartel enforcers to flip the planet to your syndicate.',
     annexLore: 'Canon/Legends: Shadow Collective Takeover of Mandalore & Tatooine',
+    sabotageTitle: 'Raid Rival Treasury Vaults & Hijack Spice Convoys',
+    sabotageSub: 'Plunder rival faction reserves, slashing enemy hegemony by -15% and seizing massive booty.',
+    sabotageLore: 'Legends: Tyber Zann’s Eclipse Vault Heist & Black Sun Slicing Blitz',
     decreeTitle: 'Convene Grand Kajidic & Crimson Syndicate Pact',
     decreeSub: 'Unite the galaxy’s underworld cartels under your supreme criminal sovereignty.',
     decreeLore: 'Canon/Legends: Treaty of Vontor, Crimson Dawn Auction & Tyber Zann Consortium',
     theaterTitle: 'Kessel-to-Corellia Smuggling Corridor Blitz',
-    theaterSub: 'Seize underworld and political control of 2 lucrative star systems along the Spice Triangle.',
+    theaterSub: 'Seize underworld and political control of up to 3 lucrative star systems along the Spice Triangle.',
     theaterLore: 'Legends: The Triellus Trade Route & Kessel Run Cartel Hegemony',
     purgeTitle: 'Eliminate Rival Vigos & Scrub Galactic Warrants',
     purgeSub: 'Purge turncoats, wipe sector bounty registries, and reset Galactic Heat & Scandal Risk.',
     purgeLore: 'Legends: Prince Xizor & Maul’s Shadow Collective Purge',
+    superprojectTitle: 'Commission Sovereign Shadow-Dreadnought & Nar Shaddaa Citadel',
+    superprojectSub: 'Acquire a capital-grade syndicate flagship and orbital pleasure-station (+22% Hegemony, +15,000 cr/yr).',
+    superprojectLore: 'Legends: Prince Xizor’s Skyhook, Errant Venture & Zann’s Merciless Dreadnought',
+    superprojectItemName: 'Sovereign Kajidic Signet of the Nar Shaddaa Orbital Skyhook',
     divergeTitle: 'Crown the Underworld Corporatocracy — Forge Alternate Era',
     divergeSub: 'Buy out galactic war debts and overthrow Core governments to inaugurate a Syndicate Era.',
     divergeLore: 'Canon/Legends Divergence: Nar Shaddaa Shadow Hegemony / Hutt-Crimson Imperium',
@@ -588,24 +659,37 @@ const TRACK_DIRECTIVE_TEMPLATES: Record<CareerAuthorityTrack, TrackDirectiveTemp
     fieldTitle: 'Local Workshop Calibration & Ledger Audit',
     fieldSub: 'Complete standard technical shifts and local guild contracts (Minimal Galactic Impact).',
     fieldLore: 'Canon/Legends: Corellian Engineering Guild Apprentice Standards',
+    specialTitle: 'Lead Prototype Hyperdrive Trial & Patent Audit',
+    specialSub: 'Deliver breakthrough telemetry for the directorate to earn fast-track Promotion Merit.',
+    specialLore: 'Canon/Legends: San Tekka & Sienar Fleet Systems R&D Division',
     planetTitle: 'Charter Planetary Foundry & Bacta Research Hub',
     planetSub: 'Expand orbital drydocks and kolto/bacta refineries on your current world.',
     planetLore: 'Canon/Legends: Kuat Drive Yards, Czerka Corp & Thyferra Zaltin Cartel',
+    academyTitle: 'Endow Planetary Technocratic Polytechnic & Shipyard Guild',
+    academySub: 'Build an advanced research complex paying permanent annual patent royalties and Intellect growth.',
+    academyLore: 'Legends: Lorrdian Polytechnic, Fondor Guild & Verpine Roche Hive Foundries',
     sectorTitle: 'Automate Sector Hyperlane Logistics & Patents',
     sectorSub: 'Deploy droid foundries and hyperspace relay arrays across the sector.',
     sectorLore: 'Canon/Legends: San Tekka Hyperspace Prospecting & Techno Union Charter',
     annexTitle: 'Corporate Buyout of Planetary Administration',
     annexSub: 'Acquire the planet’s sovereign debt and place its starports under your faction’s charter.',
     annexLore: 'Legends: Corporate Sector Authority (CSA) & InterGalactic Banking Clan Foreclosure',
+    sabotageTitle: 'Execute Hostile Market Cornering & Cyber-Slicing Blackout',
+    sabotageSub: 'Freeze rival faction banking reserves and sabotage supply chains (-15% Rival Hegemony).',
+    sabotageLore: 'Legends: Muunilinst InterGalactic Banking Clan Sovereign Foreclosure',
     decreeTitle: 'Enact Galactic Technocratic & Commerce Concordat',
     decreeSub: 'Standardize hyperdrive beacons, banking reserves, and shipyard quotas across the galaxy.',
     decreeLore: 'Canon/Legends: Amaxine Station Relay Grid & Corellian Engineering Monopoly',
     theaterTitle: 'Acquire Multi-System Shipyard & Mining Belt',
-    theaterSub: 'Bring 2 industrial star systems under your faction’s economic and political banner.',
+    theaterSub: 'Bring up to 3 industrial star systems under your faction’s economic and political banner.',
     theaterLore: 'Legends: Fondor, Kuat & Mon Cala Industrial Triumvirate',
     purgeTitle: 'Restructure Board Directorate & Clear Audits',
     purgeSub: 'Dismiss corrupt auditors, scrub regulatory heat, and surge market dividends.',
     purgeLore: 'Legends: Muunilinst Banking Clan Sovereign Audit',
+    superprojectTitle: 'Commission Automated Star-Foundry & Deep-Core Dyson Array',
+    superprojectSub: 'Construct an orbital ring-shipyard and quantum banking vault (+22% Hegemony, +15,000 cr/yr).',
+    superprojectLore: 'Canon/Legends: Kuat Orbital Ring, Centerpoint Station & Star Forge Automation',
+    superprojectItemName: 'Grand Directorate Master Key of the Orbital Ring Foundry',
     divergeTitle: 'Inaugurate the Technocratic Golden Age — Forge Alternate Era',
     divergeSub: 'Supersede warring empires with a galaxy-spanning Corporate & Scientific Commonwealth.',
     divergeLore: 'Canon/Legends Divergence: StarForge Industrial Renaissance / Corporate Commonwealth',
@@ -615,8 +699,15 @@ const TRACK_DIRECTIVE_TEMPLATES: Record<CareerAuthorityTrack, TrackDirectiveTemp
 
 function selectTargetPlanetForAnnexation(
   state: CharacterState,
-  catalog: GameCatalog
+  catalog: GameCatalog,
+  preferredPlanetId?: string
 ): { planetId: string; planetName: string } {
+  if (preferredPlanetId) {
+    const chosen = catalog.planets.find((p) => p.id === preferredPlanetId);
+    if (chosen) {
+      return { planetId: chosen.id, planetName: chosen.name };
+    }
+  }
   const currentPlanet =
     catalog.planets.find((p) => p.id === state.currentPlanetId) ?? catalog.planets[0];
   if (
@@ -638,9 +729,149 @@ function selectTargetPlanetForAnnexation(
 }
 
 /**
- * Generates the 8 tier-scaled Galactic Command & Sovereignty Directives for the character's
+ * Returns 4 selectable Canon & Legends Supreme Decree Doctrines so players at Tier 7+
+ * can tailor their galactic laws (Martial Armada, Free-Trade Boom, High Council Orthodoxy, or Sovereign Levy).
+ */
+export function getAvailableDecreeDoctrines(
+  state: CharacterState,
+  catalog: GameCatalog
+): DecreeDoctrineOption[] {
+  const job = findJobInStateOrCatalog(state, catalog, state.currentJobId);
+  const baseSal = job?.salary ?? 12000;
+  return [
+    {
+      id: 'doctrine_martial_armada',
+      title: 'Anaxes-Thrawn Total Armada Mobilization',
+      loreReference: 'Canon/Legends: Grand Admiral Thrawn & Anaxes War College Fleet Mandate',
+      summary: 'Prioritizes capital shipyard production, dreadnought task forces, and frontline combat readiness across all sectors.',
+      annualCreditModifier: Math.max(2000, Math.round(baseSal * 0.16)),
+      stabilityShift: 8,
+      hegemonyBoost: 18,
+      statBonus: { combat: 5, intellect: 3, morale: 8 },
+    },
+    {
+      id: 'doctrine_perlemian_commerce',
+      title: 'Perlemian & Hydian Free-Commerce Boom',
+      loreReference: 'Canon/Legends: Galactic Senate Free Trade Zone & Corellian Commerce Charter',
+      summary: 'Slashes hyperlane customs barriers and subsidizes merchant guilds, generating massive annual sovereign treasury dividends.',
+      annualCreditModifier: Math.max(3800, Math.round(baseSal * 0.28)),
+      stabilityShift: 10,
+      hegemonyBoost: 14,
+      statBonus: { charisma: 5, intellect: 4, morale: 10 },
+    },
+    {
+      id: 'doctrine_high_orthodoxy',
+      title: 'Citadel & Sanctum Doctrinal Orthodoxy',
+      loreReference: 'Canon/Legends: Ruusan Reformation, Tython Conclave & Imperial COMPNOR Edict',
+      summary: 'Enforces strict ideological and spiritual alignment across planetary academies, surging faction loyalty and Force/Intellect mastery.',
+      annualCreditModifier: Math.max(2400, Math.round(baseSal * 0.18)),
+      stabilityShift: 12,
+      hegemonyBoost: 16,
+      statBonus: { intellect: 5, charisma: 4, forceLevel: 4, morale: 8 },
+    },
+    {
+      id: 'doctrine_shadow_tribute',
+      title: 'Sovereign Sector Tribute & Prerogative Levy',
+      loreReference: 'Canon/Legends: Kuat-Muunilinst Sovereign Audit & Kajidic Protection Concordat',
+      summary: 'Directs planetary governors and syndicate ports to remit direct emergency revenues to the Supreme Executive Office.',
+      annualCreditModifier: Math.max(4800, Math.round(baseSal * 0.34)),
+      stabilityShift: 5,
+      hegemonyBoost: 15,
+      statBonus: { charisma: 4, combat: 3, morale: 9 },
+    },
+  ];
+}
+
+/**
+ * Returns 4 selectable Canon & Legends Alternate Timeline Divergence Scenarios so players at Tier 7+
+ * can actively choose WHAT kind of alternate galactic history to forge when breaking predetermined eras.
+ */
+export function getAvailableDivergenceScenarios(
+  state: CharacterState,
+  catalog: GameCatalog
+): ProceduralDivergenceScenario[] {
+  const profile = getTierAuthorityProfile(state, catalog);
+  const currentFaction = catalog.factions.find((f) => f.id === state.factionId);
+  const facShort = currentFaction?.shortName ?? state.factionId;
+
+  // Curated matches for this faction/era plus universal Canon/Legends archetypes
+  const matchedCurated = CANON_LEGENDS_DIVERGENCE_MATRICES.filter(
+    (m) => m.factions.includes(state.factionId) || m.eraIds.includes(state.eraId)
+  );
+
+  const scenarios: ProceduralDivergenceScenario[] = [];
+  for (const m of matchedCurated.slice(0, 3)) {
+    scenarios.push({
+      id: m.id,
+      name: m.name,
+      shortName: m.shortName,
+      loreTradition: m.loreTradition,
+      crisisVector: m.crisisVector,
+      summary: m.summaryTemplate
+        .replace('{name}', state.name)
+        .replace('{title}', findJobInStateOrCatalog(state, catalog, state.currentJobId)?.title ?? 'Supreme Leader'),
+      salaryMultiplier: m.salaryMultiplier,
+      livingCostModifier: m.livingCostModifier,
+      wartimeIntensity: m.wartimeIntensity,
+      hegemonyBonus: 26,
+    });
+  }
+
+  // Always offer bespoke procedural archetypes so the player has at least 4 distinct strategic futures
+  const proceduralBlueprints: ProceduralDivergenceScenario[] = [
+    {
+      id: `proc_scen_golden_${state.factionId}`,
+      name: `The Illuminated ${facShort} Golden Concordat`,
+      shortName: `${facShort} Concordat`,
+      loreTradition: `Canon & Legends Synthesis — Ruusan-Bastion Constitutional Golden Age (${profile.trackTitle})`,
+      crisisVector: 'Grysk & Yuuzhan Vong Extragalactic Scout Vanguard',
+      summary: `Under ${state.name}'s supreme charter, ${facShort} unites Core and Rim systems into a prosperous constitutional concordat, lowering living costs while fortifying the outer hyperlanes.`,
+      salaryMultiplier: 1.42,
+      livingCostModifier: 0.88,
+      wartimeIntensity: 'peacetime_golden_age',
+      hegemonyBonus: 25,
+    },
+    {
+      id: `proc_scen_imperium_${state.factionId}`,
+      name: `The Sovereign ${facShort} Strategic Imperium`,
+      shortName: `${facShort} Imperium`,
+      loreTradition: 'Canon & Legends Synthesis — Thrawn-Mandalorian Martial Armada Hegemony',
+      crisisVector: 'Rakatan Star Forge & Deep Core Dreadnought Coalition',
+      summary: `${state.name} reorganizes the galaxy into a fortified martial imperium led by ${facShort} dreadnought battle groups, crushing rival warlords and maximizing command salaries.`,
+      salaryMultiplier: 1.52,
+      livingCostModifier: 0.96,
+      wartimeIntensity: 'total_galactic_war',
+      hegemonyBonus: 30,
+    },
+    {
+      id: `proc_scen_techno_${state.factionId}`,
+      name: `The ${facShort} StarForge & Hyperlane Commonwealth`,
+      shortName: `${facShort} Commonwealth`,
+      loreTradition: 'Canon & Legends Synthesis — Corellian-Kuat-Muunilinst Technocratic Directorate',
+      crisisVector: 'Centerpoint Station Singularity & Droid Gotra Uprising',
+      summary: `${state.name} harnesses ancient hypergates and automated orbital ring-foundries to inaugurate a wealthy technocratic commonwealth across a thousand worlds.`,
+      salaryMultiplier: 1.55,
+      livingCostModifier: 0.92,
+      wartimeIntensity: 'cold_war_standoff',
+      hegemonyBonus: 28,
+    },
+  ];
+
+  for (const pb of proceduralBlueprints) {
+    if (scenarios.length >= 6) break;
+    if (!scenarios.some((s) => s.id === pb.id)) {
+      scenarios.push(pb);
+    }
+  }
+
+  return scenarios;
+}
+
+/**
+ * Generates the 12 tier-scaled Galactic Command & Sovereignty Directives for the character's
  * current role, demonstrating clearly how lower tiers have tiny local impact while higher tiers
- * unlock planetary annexation, supreme decrees, theater offensives, and timeline divergence.
+ * unlock planetary academies, covert sabotage, planetary annexation, supreme decrees,
+ * multi-system theater offensives, sovereign superprojects, and timeline divergence.
  */
 export function getGalacticDirectivesForCharacter(
   state: CharacterState,
@@ -669,12 +900,16 @@ export function getGalacticDirectivesForCharacter(
 
   // Notice how factionPowerShift and rewardCredits scale steeply with rankTier / impactPct
   const fieldShift = rawTier <= 2 ? 1 : 2;
-  const planetShift = clamp(Math.round(3 * (profile.impactPct / 30)), 2, 6);
-  const sectorShift = clamp(Math.round(6 * (profile.impactPct / 55)), 4, 10);
-  const annexShift = clamp(Math.round(8 * (profile.impactPct / 60)), 5, 14);
-  const decreeShift = clamp(Math.round(15 * (profile.impactPct / 88)), 10, 20);
-  const theaterShift = clamp(Math.round(18 * (profile.impactPct / 90)), 12, 24);
-  const divergeShift = clamp(Math.round(25 * (profile.impactPct / 92)), 18, 30);
+  const specialShift = rawTier <= 2 ? 2 : 3;
+  const planetShift = clamp(Math.round(4 * (profile.impactPct / 30)), 3, 7);
+  const academyShift = clamp(Math.round(6 * (profile.impactPct / 40)), 4, 9);
+  const sectorShift = clamp(Math.round(8 * (profile.impactPct / 55)), 5, 12);
+  const annexShift = clamp(Math.round(10 * (profile.impactPct / 60)), 6, 15);
+  const sabotageShift = clamp(Math.round(12 * (profile.impactPct / 68)), 8, 17);
+  const decreeShift = clamp(Math.round(16 * (profile.impactPct / 88)), 11, 22);
+  const theaterShift = clamp(Math.round(20 * (profile.impactPct / 90)), 14, 26);
+  const superShift = clamp(Math.round(22 * (profile.impactPct / 92)), 16, 28);
+  const divergeShift = clamp(Math.round(26 * (profile.impactPct / 92)), 20, 32);
 
   return [
     {
@@ -686,10 +921,28 @@ export function getGalacticDirectivesForCharacter(
       unlocked: rawTier >= 1,
       lockReason: rawTier >= 1 ? null : 'Requires an active career posting (Tier 1+)',
       costCredits: 0,
-      rewardCredits: Math.max(200, Math.round(salaryBase * 0.12)),
-      impactScaleLabel: `Local Scope · +${fieldShift}% Faction Influence`,
+      rewardCredits: Math.max(250, Math.round(salaryBase * 0.14)),
+      impactScaleLabel: `Local Scope · +${fieldShift}% Influence · +15 Merit`,
       factionPowerShift: fieldShift,
-      successChance: computeOdds(1, 30),
+      successChance: computeOdds(1, 28),
+      primaryStat: tpl.primaryStat,
+    },
+    {
+      id: 'special_assignment',
+      title: tpl.specialTitle,
+      subtitle: tpl.specialSub,
+      loreReference: tpl.specialLore,
+      minTier: 2,
+      unlocked: effTier >= 2,
+      lockReason:
+        effTier >= 2
+          ? null
+          : `Unlocks at Rank Tier 2+ (Current: Tier ${rawTier} — Entry recruits cannot lead special taskforces)`,
+      costCredits: Math.max(200, Math.round((salaryBase * 0.08) / 25) * 25),
+      rewardCredits: Math.max(550, Math.round(salaryBase * 0.25)),
+      impactScaleLabel: `District Taskforce · +${specialShift}% Influence · +25 Merit`,
+      factionPowerShift: specialShift,
+      successChance: computeOdds(2, 36),
       primaryStat: tpl.primaryStat,
     },
     {
@@ -704,10 +957,28 @@ export function getGalacticDirectivesForCharacter(
           ? null
           : `Unlocks at Rank Tier 3+ (Current: Tier ${rawTier} — Local roles lack planetary jurisdiction)`,
       costCredits: Math.max(400, Math.round((salaryBase * 0.16) / 50) * 50),
-      rewardCredits: Math.max(900, Math.round(salaryBase * 0.35)),
+      rewardCredits: Math.max(1000, Math.round(salaryBase * 0.38)),
       impactScaleLabel: `Planetary Scope · +${planetShift}% Faction Hegemony`,
       factionPowerShift: planetShift,
       successChance: computeOdds(3, 45),
+      primaryStat: tpl.primaryStat,
+    },
+    {
+      id: 'establish_academy',
+      title: tpl.academyTitle,
+      subtitle: tpl.academySub,
+      loreReference: tpl.academyLore,
+      minTier: 4,
+      unlocked: effTier >= 4,
+      lockReason:
+        effTier >= 4
+          ? null
+          : `Unlocks at Rank Tier 4+ (Current: Tier ${rawTier} — Requires Directorate / Senior Officer Authority)`,
+      costCredits: Math.max(850, Math.round((salaryBase * 0.22) / 50) * 50),
+      rewardCredits: Math.max(1800, Math.round(salaryBase * 0.5)),
+      impactScaleLabel: `Planetary Institution · Permanent Stipend +${academyShift}% Hegemony`,
+      factionPowerShift: academyShift,
+      successChance: computeOdds(4, 50),
       primaryStat: tpl.primaryStat,
     },
     {
@@ -722,7 +993,7 @@ export function getGalacticDirectivesForCharacter(
           ? null
           : `Unlocks at Rank Tier 5+ (Current: Tier ${rawTier} — Requires Senior / Sector Command)`,
       costCredits: Math.max(1200, Math.round((salaryBase * 0.25) / 50) * 50),
-      rewardCredits: Math.max(2400, Math.round(salaryBase * 0.55)),
+      rewardCredits: Math.max(2600, Math.round(salaryBase * 0.6)),
       impactScaleLabel: `Sector Scope · +${sectorShift}% Faction Hegemony`,
       factionPowerShift: sectorShift,
       successChance: computeOdds(5, 56),
@@ -740,13 +1011,31 @@ export function getGalacticDirectivesForCharacter(
           ? null
           : `Unlocks at Rank Tier 5+ (Current: Tier ${rawTier} — Lower tiers cannot flip planetary control)`,
       costCredits: Math.max(2000, Math.round((salaryBase * 0.35) / 100) * 100),
-      rewardCredits: Math.max(4200, Math.round(salaryBase * 0.85)),
-      impactScaleLabel: `System Conquest · Flips ${targetPlanet.planetName} +${annexShift}% Hegemony`,
+      rewardCredits: Math.max(4500, Math.round(salaryBase * 0.9)),
+      impactScaleLabel: `System Conquest · Flips Target Planet +${annexShift}% Hegemony`,
       factionPowerShift: annexShift,
       successChance: computeOdds(5, 62),
       primaryStat: tpl.primaryStat,
       targetPlanetId: targetPlanet.planetId,
       targetPlanetName: targetPlanet.planetName,
+    },
+    {
+      id: 'black_ops_sabotage',
+      title: tpl.sabotageTitle,
+      subtitle: tpl.sabotageSub,
+      loreReference: tpl.sabotageLore,
+      minTier: 6,
+      unlocked: effTier >= 6,
+      lockReason:
+        effTier >= 6
+          ? null
+          : `Unlocks at Rank Tier 6+ (Current: Tier ${rawTier} — Requires Sector Council / Fleet Clearance)`,
+      costCredits: Math.max(2400, Math.round((salaryBase * 0.38) / 100) * 100),
+      rewardCredits: Math.max(6400, Math.round(salaryBase * 1.15)),
+      impactScaleLabel: `Covert Warfare · Rival Hegemony -15% & +${sabotageShift}% Power`,
+      factionPowerShift: sabotageShift,
+      successChance: computeOdds(6, 64),
+      primaryStat: tpl.primaryStat,
     },
     {
       id: 'supreme_decree',
@@ -760,8 +1049,8 @@ export function getGalacticDirectivesForCharacter(
           ? null
           : `Unlocks at Rank Tier 7+ or Track Apex (Chancellor / General / Grand Master / Overlord)`,
       costCredits: Math.max(3500, Math.round((salaryBase * 0.45) / 100) * 100),
-      rewardCredits: Math.max(8500, Math.round(salaryBase * 1.35)),
-      impactScaleLabel: `Galactic Sovereign · Permanent Decree +${decreeShift}% Hegemony`,
+      rewardCredits: Math.max(9000, Math.round(salaryBase * 1.4)),
+      impactScaleLabel: `Galactic Sovereign · Selectable Doctrine +${decreeShift}% Hegemony`,
       factionPowerShift: decreeShift,
       successChance: computeOdds(7, 68),
       primaryStat: tpl.primaryStat,
@@ -778,8 +1067,8 @@ export function getGalacticDirectivesForCharacter(
           ? null
           : `Unlocks at Rank Tier 7+ or Track Apex (Supreme General / Grand Admiral / Chancellor)`,
       costCredits: Math.max(4500, Math.round((salaryBase * 0.55) / 100) * 100),
-      rewardCredits: Math.max(11000, Math.round(salaryBase * 1.6)),
-      impactScaleLabel: `Multi-System Theater · Annexes 2 Worlds +${theaterShift}% Hegemony`,
+      rewardCredits: Math.max(12000, Math.round(salaryBase * 1.7)),
+      impactScaleLabel: `Multi-System Theater · Annexes Up to 3 Worlds +${theaterShift}% Hegemony`,
       factionPowerShift: theaterShift,
       successChance: computeOdds(7, 72),
       primaryStat: tpl.primaryStat,
@@ -796,10 +1085,28 @@ export function getGalacticDirectivesForCharacter(
           ? null
           : `Unlocks at Rank Tier 7+ or Track Apex (High Command / Supreme Executive Authority)`,
       costCredits: Math.max(2500, Math.round((salaryBase * 0.3) / 100) * 100),
-      rewardCredits: Math.max(6000, Math.round(salaryBase * 0.95)),
+      rewardCredits: Math.max(6500, Math.round(salaryBase * 1.0)),
       impactScaleLabel: `Supreme Overhaul · Purges Scandal/Heat & Consolidates Rule`,
-      factionPowerShift: Math.max(8, Math.round(decreeShift * 0.7)),
+      factionPowerShift: Math.max(9, Math.round(decreeShift * 0.75)),
       successChance: computeOdds(7, 64),
+      primaryStat: tpl.primaryStat,
+    },
+    {
+      id: 'commission_superproject',
+      title: tpl.superprojectTitle,
+      subtitle: tpl.superprojectSub,
+      loreReference: tpl.superprojectLore,
+      minTier: 8,
+      unlocked: effTier >= 8,
+      lockReason:
+        effTier >= 8
+          ? null
+          : `Unlocks at Rank Tier 8+ or Track Apex — Only Grand Command can commission Sovereign Superprojects`,
+      costCredits: Math.max(6000, Math.round((salaryBase * 0.65) / 100) * 100),
+      rewardCredits: Math.max(16000, Math.round(salaryBase * 2.1)),
+      impactScaleLabel: `Sovereign Mega-Project · +${superShift}% Hegemony & Permanent Asset`,
+      factionPowerShift: superShift,
+      successChance: computeOdds(8, 70),
       primaryStat: tpl.primaryStat,
     },
     {
@@ -814,8 +1121,8 @@ export function getGalacticDirectivesForCharacter(
           ? null
           : `Unlocks at Rank Tier 7+ or Track Apex — Only galactic leaders can break predetermined eras`,
       costCredits: Math.max(5000, Math.round((salaryBase * 0.6) / 100) * 100),
-      rewardCredits: Math.max(15000, Math.round(salaryBase * 2.0)),
-      impactScaleLabel: `TIMELINE DIVERGENCE · Breaks Predetermined Era (+${divergeShift}% Hegemony)`,
+      rewardCredits: Math.max(16500, Math.round(salaryBase * 2.2)),
+      impactScaleLabel: `TIMELINE DIVERGENCE · Choose Alternate Era (+${divergeShift}% Hegemony)`,
       factionPowerShift: divergeShift,
       successChance: computeOdds(7, 70),
       primaryStat: tpl.primaryStat,
@@ -1088,12 +1395,17 @@ export function generateProceduralAlternateEra(
   const facShort = currentFaction?.shortName ?? state.factionId;
   const nextDivCount = (state.galacticState?.divergenceCount ?? 0) + 1;
 
-  // Match curated Canon/Legends divergence template first, or synthesize procedurally on multi-divergences
+  // Match curated Canon/Legends divergence template first, or custom procedural scenario ID
   let matched = scenarioOverrideId
     ? CANON_LEGENDS_DIVERGENCE_MATRICES.find((m) => m.id === scenarioOverrideId)
     : undefined;
 
-  if (!matched && nextDivCount === 1) {
+  const customScenarios = getAvailableDivergenceScenarios(state, catalog);
+  const customMatched = scenarioOverrideId
+    ? customScenarios.find((s) => s.id === scenarioOverrideId)
+    : undefined;
+
+  if (!matched && !customMatched && nextDivCount === 1) {
     matched =
       CANON_LEGENDS_DIVERGENCE_MATRICES.find(
         (m) =>
@@ -1114,23 +1426,27 @@ export function generateProceduralAlternateEra(
   const forms = PROCEDURAL_POLITICAL_FORMS[profile.trackCategory];
   const form = forms[(state.age + nextDivCount) % forms.length];
   const crisis =
+    customMatched?.crisisVector ??
     matched?.crisisVector ??
     PROCEDURAL_CRISIS_VECTORS[
       (Math.abs(state.currentYear) + nextDivCount * 5) % PROCEDURAL_CRISIS_VECTORS.length
     ];
 
-  const eraName =
-    matched && nextDivCount === 1
+  const eraName = customMatched
+    ? customMatched.name
+    : matched && nextDivCount === 1
       ? matched.name
       : `The ${adj} ${facShort} ${form}`;
-  const shortName =
-    matched && nextDivCount === 1
+  const shortName = customMatched
+    ? customMatched.shortName
+    : matched && nextDivCount === 1
       ? matched.shortName
       : `${facShort} ${form.split(' ')[1] ?? 'Order'}`;
 
   const founderTitle = currentJob?.title ?? 'Supreme Galactic Leader';
-  const summary =
-    matched && nextDivCount === 1
+  const summary = customMatched
+    ? customMatched.summary
+    : matched && nextDivCount === 1
       ? matched.summaryTemplate
           .replace('{name}', state.name)
           .replace('{title}', founderTitle)
@@ -1450,12 +1766,13 @@ export function generateProceduralAlternateEra(
     rulingFactionId: state.factionId,
     summary,
     loreTradition:
+      customMatched?.loreTradition ??
       matched?.loreTradition ??
       `Canon & Legends Procedural Synthesis — ${facShort} Divergence #${nextDivCount}`,
     crisisVector: crisis,
-    salaryMultiplier: matched?.salaryMultiplier ?? 1.35,
-    livingCostModifier: matched?.livingCostModifier ?? 0.94,
-    wartimeIntensity: matched?.wartimeIntensity ?? 'cold_war_standoff',
+    salaryMultiplier: customMatched?.salaryMultiplier ?? matched?.salaryMultiplier ?? 1.35,
+    livingCostModifier: customMatched?.livingCostModifier ?? matched?.livingCostModifier ?? 0.94,
+    wartimeIntensity: customMatched?.wartimeIntensity ?? matched?.wartimeIntensity ?? 'cold_war_standoff',
     proceduralJobs,
     proceduralEvents,
     proceduralMilestones,
@@ -1588,7 +1905,8 @@ export function executeGalacticDirective(
   state: CharacterState,
   directiveId: GalacticDirectiveId,
   catalog: GameCatalog,
-  rng: RngFn = Math.random
+  rng: RngFn = Math.random,
+  options?: GalacticDirectiveExecutionOptions
 ): GalacticDirectiveResult {
   if (!state.alive) {
     return { state, success: false, outcome: 'blocked', message: 'Character is deceased.' };
@@ -1641,6 +1959,7 @@ export function executeGalacticDirective(
   }
 
   const profile = getTierAuthorityProfile(state, catalog);
+  const tpl = TRACK_DIRECTIVE_TEMPLATES[profile.trackCategory];
   const currentJob = findJobInStateOrCatalog(state, catalog, state.currentJobId);
   const currentFaction = catalog.factions.find((f) => f.id === state.factionId);
   const facName = currentFaction?.shortName ?? state.factionId;
@@ -1657,7 +1976,12 @@ export function executeGalacticDirective(
 
   // Special Case: Timeline Divergence at Tier 7+ / Track Apex
   if (directiveId === 'diverge_timeline') {
-    const altEra = generateProceduralAlternateEra(state, catalog, undefined, rng);
+    const altEra = generateProceduralAlternateEra(
+      state,
+      catalog,
+      options?.scenarioId,
+      rng
+    );
     nextPower[state.factionId] = clamp(
       (nextPower[state.factionId] ?? 50) + directive.factionPowerShift,
       10,
@@ -1699,13 +2023,13 @@ export function executeGalacticDirective(
       rankTier: Math.max(profile.rankTier, 10),
       impactPct: 100,
       summary: altEra.summary,
-      annualCreditModifier: 4500,
+      annualCreditModifier: 5500,
       statBonus: { charisma: 4, intellect: 4, combat: 3, morale: 12 },
     };
     nextDecrees.unshift(newDecree);
 
     const netCredits = state.credits - directive.costCredits + directive.rewardCredits;
-    nextRep[state.factionId] = clamp((nextRep[state.factionId] ?? 0) + 22, -100, 100);
+    nextRep[state.factionId] = clamp((nextRep[state.factionId] ?? 0) + 25, -100, 100);
 
     // Promote player to the newly created Tier 10 Sovereign role of their alternate timeline
     const assignSovereignId = sovereignJob ? sovereignJob.id : state.currentJobId;
@@ -1763,6 +2087,7 @@ export function executeGalacticDirective(
         factionRep: nextRep,
         politicalCorruption: 0,
         galactic_heat: 0,
+        promotionMerit: clamp((state.promotionMerit ?? 0) + 35, 0, 100),
         stats: {
           ...state.stats,
           charisma: clamp(state.stats.charisma + 5, 0, 100),
@@ -1777,7 +2102,7 @@ export function executeGalacticDirective(
     };
   }
 
-  // Standard & High-Tier Directives (Field, Planetary, Sector, Annex, Supreme Decree, Theater Offensive, Purge)
+  // Standard & High-Tier Directives
   if (!succeeded) {
     const minorLoss = Math.round(directive.costCredits);
     const nextCredits = state.credits - minorLoss;
@@ -1802,6 +2127,7 @@ export function executeGalacticDirective(
         ...state,
         credits: nextCredits,
         factionRep: nextRep,
+        promotionMerit: clamp((state.promotionMerit ?? 0) + 5, 0, 100),
         stats: {
           ...state.stats,
           morale: clamp(state.stats.morale - 4, 0, 100),
@@ -1821,8 +2147,9 @@ export function executeGalacticDirective(
   }
 
   // Success path: apply tier-scaled galactic impact
+  let effectivePowerShift = directive.factionPowerShift;
   nextPower[state.factionId] = clamp(
-    (nextPower[state.factionId] ?? 45) + directive.factionPowerShift,
+    (nextPower[state.factionId] ?? 45) + effectivePowerShift,
     5,
     100
   );
@@ -1830,11 +2157,11 @@ export function executeGalacticDirective(
   if (profile.effectiveAuthorityTier >= 5 && currentFaction) {
     for (const rivId of currentFaction.rivals) {
       if (typeof nextPower[rivId] === 'number') {
-        nextPower[rivId] = clamp(
-          nextPower[rivId] - Math.max(2, Math.round(directive.factionPowerShift * 0.6)),
-          5,
-          100
-        );
+        const rivPenalty =
+          directiveId === 'black_ops_sabotage'
+            ? 15
+            : Math.max(2, Math.round(effectivePowerShift * 0.65));
+        nextPower[rivId] = clamp(nextPower[rivId] - rivPenalty, 5, 100);
       }
     }
   }
@@ -1843,49 +2170,158 @@ export function executeGalacticDirective(
   let nextCorruption = state.politicalCorruption ?? 0;
   let nextHeat = state.galactic_heat ?? 0;
   let nextStability = gState.galacticStability;
+  let nextOwnedUniqueGear = [...(state.ownedUniqueGear ?? [])];
 
-  if (directiveId === 'annex_planet' && directive.targetPlanetId) {
-    nextOverrides[directive.targetPlanetId] = state.factionId;
-    extraNarrative = ` Planetary sovereignty of ${directive.targetPlanetName} has flipped to ${facName}!`;
+  if (directiveId === 'annex_planet') {
+    const chosenTarget = selectTargetPlanetForAnnexation(
+      state,
+      catalog,
+      options?.targetPlanetId ?? directive.targetPlanetId ?? undefined
+    );
+    nextOverrides[chosenTarget.planetId] = state.factionId;
+    extraNarrative = ` Planetary sovereignty of ${chosenTarget.planetName} has flipped to ${facName}!`;
     nextStability = clamp(nextStability + 4, 0, 100);
+  } else if (directiveId === 'establish_academy') {
+    const currentPlanet =
+      catalog.planets.find((p) => p.id === state.currentPlanetId) ?? catalog.planets[0];
+    const academyDecree: GalacticDecreeRecord = {
+      id: `decree_acad_${state.currentYear}_${nextDecrees.length + 1}`,
+      title: `${tpl.academyTitle} (${currentPlanet?.name ?? 'Capital World'})`,
+      loreReference: directive.loreReference,
+      enactedYear: state.currentYear,
+      enactedByTitle: currentJob?.title ?? 'Director',
+      factionId: state.factionId,
+      rankTier: profile.rankTier,
+      impactPct: profile.impactPct,
+      summary: `Endowed on ${currentPlanet?.name ?? 'your world'} (${directive.loreReference}).`,
+      annualCreditModifier: Math.max(1200, Math.round((currentJob?.salary ?? 8000) * 0.14)),
+      statBonus: { intellect: 3, charisma: 2, morale: 4 },
+    };
+    nextDecrees.unshift(academyDecree);
+    extraNarrative = ` Founded permanent institution on ${currentPlanet?.name ?? 'Capital'} (+${academyDecree.annualCreditModifier.toLocaleString()} cr/yr endowment)!`;
+    nextStability = clamp(nextStability + 5, 0, 100);
+  } else if (directiveId === 'black_ops_sabotage') {
+    // Also reduce any other non-allied faction power in the active balance
+    for (const fid of Object.keys(nextPower)) {
+      if (fid !== state.factionId) {
+        nextPower[fid] = clamp(nextPower[fid] - 10, 5, 100);
+      }
+    }
+    extraNarrative = ` Covert operation crippled rival faction hegemony across the sector (-15% Rival Power)!`;
   } else if (directiveId === 'theater_offensive') {
     const captured: string[] = [];
     for (const p of catalog.planets) {
-      if (captured.length >= 2) break;
+      if (captured.length >= 3) break;
       if (getEffectivePlanetController(state, p.id, catalog) !== state.factionId) {
         nextOverrides[p.id] = state.factionId;
         captured.push(p.name);
       }
     }
     if (captured.length > 0) {
-      extraNarrative = ` Multi-system offensive brought ${captured.join(' & ')} under ${facName} control!`;
+      extraNarrative = ` Multi-system offensive brought ${captured.join(', ')} under ${facName} control!`;
     }
-    nextStability = clamp(nextStability + 6, 0, 100);
+    nextStability = clamp(nextStability + 7, 0, 100);
   } else if (directiveId === 'supreme_decree') {
+    const doctrines = getAvailableDecreeDoctrines(state, catalog);
+    const chosenDoc =
+      (options?.doctrineId
+        ? doctrines.find((d) => d.id === options.doctrineId)
+        : undefined) ?? doctrines[0];
+
+    effectivePowerShift = Math.max(effectivePowerShift, chosenDoc.hegemonyBoost);
+    nextPower[state.factionId] = clamp(
+      (gState.factionPowerBalance[state.factionId] ?? 45) + effectivePowerShift,
+      5,
+      100
+    );
+
     const decreeRecord: GalacticDecreeRecord = {
       id: `decree_${state.currentYear}_${nextDecrees.length + 1}`,
-      title: directive.title,
-      loreReference: directive.loreReference,
+      title: `${directive.title}: ${chosenDoc.title}`,
+      loreReference: chosenDoc.loreReference,
       enactedYear: state.currentYear,
       enactedByTitle: currentJob?.title ?? 'Supreme Commander',
       factionId: state.factionId,
       rankTier: profile.rankTier,
       impactPct: profile.impactPct,
-      summary: `${directive.subtitle} (${directive.loreReference})`,
-      annualCreditModifier: Math.max(1500, Math.round((currentJob?.salary ?? 10000) * 0.15)),
-      statBonus: { charisma: 3, intellect: 3, morale: 6 },
+      summary: `${chosenDoc.summary} (${chosenDoc.loreReference})`,
+      annualCreditModifier: chosenDoc.annualCreditModifier,
+      statBonus: chosenDoc.statBonus,
     };
     nextDecrees.unshift(decreeRecord);
-    extraNarrative = ` Enacted as permanent Galactic Law (+${decreeRecord.annualCreditModifier.toLocaleString()} cr/yr sovereign stipend)!`;
-    nextStability = clamp(nextStability + 8, 0, 100);
+    extraNarrative = ` Enacted "${chosenDoc.title}" as permanent Galactic Law (+${decreeRecord.annualCreditModifier.toLocaleString()} cr/yr sovereign stipend)!`;
+    nextStability = clamp(nextStability + chosenDoc.stabilityShift, 0, 100);
   } else if (directiveId === 'purge_high_command') {
     nextCorruption = 0;
     nextHeat = 0;
     nextStability = clamp(nextStability + 10, 0, 100);
     extraNarrative = ` Purged rival saboteurs, resetting Scandal Risk and Galactic Heat to 0%!`;
+  } else if (directiveId === 'commission_superproject') {
+    const annualTribute = Math.max(12000, Math.round((currentJob?.salary ?? 25000) * 0.45));
+    const superDecree: GalacticDecreeRecord = {
+      id: `decree_super_${state.currentYear}_${nextDecrees.length + 1}`,
+      title: tpl.superprojectTitle,
+      loreReference: tpl.superprojectLore,
+      enactedYear: state.currentYear,
+      enactedByTitle: currentJob?.title ?? 'Supreme Sovereign',
+      factionId: state.factionId,
+      rankTier: profile.rankTier,
+      impactPct: profile.impactPct,
+      summary: `${tpl.superprojectSub} (${tpl.superprojectLore})`,
+      annualCreditModifier: annualTribute,
+      statBonus: { intellect: 5, combat: 5, charisma: 5, morale: 12 },
+    };
+    nextDecrees.unshift(superDecree);
+
+    const superItemId = `superproject_${profile.trackCategory}_${state.eraId}`;
+    if (!nextOwnedUniqueGear.some((g) => g.itemId === superItemId)) {
+      const newGear: UnlockedMilestoneItem = {
+        milestoneId: `ms_${superItemId}`,
+        path:
+          profile.trackCategory === 'political'
+            ? 'political'
+            : profile.trackCategory === 'force'
+              ? 'force'
+              : 'military',
+        rewardType: 'estate_charter',
+        itemId: superItemId,
+        itemName: tpl.superprojectItemName,
+        itemDescription: `${tpl.superprojectSub} (${tpl.superprojectLore})`,
+        annualStipend: 4500,
+        passiveBonus: {
+          type: 'all_checks',
+          value: 10,
+          summary: '+10 to all Galactic Command & Stat Checks from Sovereign Superproject',
+        },
+        unlockedYear: state.currentYear,
+        unlockedJobTitle: currentJob?.title ?? 'Supreme Sovereign',
+      };
+      nextOwnedUniqueGear = [newGear, ...nextOwnedUniqueGear];
+    }
+
+    const superLore: LoreEntry = {
+      id: `lore_super_${state.currentYear}_${nextLoreLog.length + 1}`,
+      title: `${tpl.superprojectTitle} (${formatYear(state.currentYear)})`,
+      category: 'galactic_society',
+      subtitle: `${tpl.superprojectLore} · Commissioned by ${state.name}`,
+      eraIds: [state.eraId],
+      factionIds: [state.factionId],
+      summary: `${state.name} (${currentJob?.title ?? 'Supreme Leader'}) commissioned ${tpl.superprojectItemName}, reshaping galactic power balance (+${effectivePowerShift}% Hegemony).`,
+      body: `Drawing upon the deep treasuries and shipyards of ${facName}, ${state.name} completed ${tpl.superprojectTitle}. The mega-project permanently shifted galactic hegemony and established an annual sovereign tribute of ${annualTribute.toLocaleString()} credits.`,
+      keyFigures: [state.name],
+    };
+    nextLoreLog.unshift(superLore);
+    extraNarrative = ` Commissioned "${tpl.superprojectItemName}" (+${annualTribute.toLocaleString()} cr/yr tribute & +10 All Checks)!`;
+    nextStability = clamp(nextStability + 10, 0, 100);
   }
 
-  const repDelta = clamp(Math.round(3 + directive.factionPowerShift * 0.75), 3, 20);
+  const meritEarned =
+    directiveId === 'special_assignment'
+      ? 25
+      : directive.minTier >= 5
+        ? 25
+        : 18;
+  const repDelta = clamp(Math.round(4 + effectivePowerShift * 0.75), 4, 22);
   nextRep[state.factionId] = clamp((nextRep[state.factionId] ?? 0) + repDelta, -100, 100);
   const netCredits = state.credits - directive.costCredits + directive.rewardCredits;
   const statGain = directive.minTier >= 7 ? 4 : directive.minTier >= 5 ? 3 : 2;
@@ -1896,7 +2332,7 @@ export function executeGalacticDirective(
     age: state.age,
     type: directive.minTier >= 7 ? 'milestone' : 'career',
     title: `${directive.title} (${profile.impactPct}% Galactic Impact)`,
-    body: `[Tier ${profile.rankTier} · ${directive.loreReference}] ${directive.subtitle}${extraNarrative} ${facName} Hegemony +${directive.factionPowerShift}%, Standing +${repDelta}, Net +${(directive.rewardCredits - directive.costCredits).toLocaleString()} cr.`,
+    body: `[Tier ${profile.rankTier} · ${directive.loreReference}] ${directive.subtitle}${extraNarrative} ${facName} Hegemony +${effectivePowerShift}%, Standing +${repDelta}, Promotion Merit +${meritEarned}, Net +${(directive.rewardCredits - directive.costCredits).toLocaleString()} cr.`,
   };
 
   const nextStats = { ...state.stats };
@@ -1914,7 +2350,7 @@ export function executeGalacticDirective(
   return {
     success: true,
     outcome: 'success',
-    message: `${directive.title} succeeded!${extraNarrative} (${facName} Hegemony +${directive.factionPowerShift}%, +${directive.rewardCredits.toLocaleString()} cr)`,
+    message: `${directive.title} succeeded!${extraNarrative} (${facName} Hegemony +${effectivePowerShift}%, +${meritEarned} Merit, +${directive.rewardCredits.toLocaleString()} cr)`,
     state: {
       ...state,
       credits: netCredits,
@@ -1922,6 +2358,8 @@ export function executeGalacticDirective(
       factionRep: nextRep,
       politicalCorruption: nextCorruption,
       galactic_heat: nextHeat,
+      promotionMerit: clamp((state.promotionMerit ?? 0) + meritEarned, 0, 100),
+      ownedUniqueGear: nextOwnedUniqueGear,
       forceLevel:
         directive.primaryStat === 'forceLevel' && state.forceSensitive
           ? clamp(state.forceLevel + statGain, 0, 100)
@@ -2156,5 +2594,71 @@ export function stepProceduralGalacticYear(
     },
     decreeStipendTotal,
     dispatchEntries,
+  };
+}
+
+/**
+ * DivergenceEngine: Checks if high-tier characters (Chancellor, Supreme General, etc.)
+ * meet specific stat thresholds for unconventional choices, allowing them to force historical
+ * timeline branches that would otherwise be predetermined.
+ */
+export function evaluateDivergenceEngine(
+  state: CharacterState,
+  transition: EraTransition,
+  catalog: GameCatalog
+): DivergenceEngineEvaluation {
+  const profile = getTierAuthorityProfile(state, catalog);
+  const currentJob = findJobInStateOrCatalog(state, catalog, state.currentJobId);
+  const rankTitle = currentJob?.title ?? `Tier ${profile.rankTier} Commander`;
+  const reasons: string[] = [];
+
+  if (profile.effectiveAuthorityTier < 6) {
+    reasons.push(
+      `Requires Rank Tier 6+ (Supreme General, Fleet Admiral, Jedi Master, Chancellor, or Sovereign). Current: Tier ${profile.rankTier}`
+    );
+    return {
+      isEligibleForDivergence: false,
+      effectiveAuthorityTier: profile.effectiveAuthorityTier,
+      rankTitle,
+      unconventionalChoicesCount: 0,
+      statRequirementSummary:
+        'Requires Tier 6+ Authority & High Command Stats (Intellect/Combat/Charisma 65+)',
+      forcedBranchAvailable: false,
+      reasons,
+      divergenceChoices: [],
+    };
+  }
+
+  const intellect = state.stats.intellect;
+  const combat = state.stats.combat;
+  const charisma = state.stats.charisma;
+  const forceLevel = state.forceSensitive ? state.forceLevel : 0;
+  const factionRep = state.factionRep[state.factionId] ?? 0;
+
+  const hasStatThreshold =
+    intellect >= 65 || combat >= 65 || charisma >= 65 || forceLevel >= 65;
+  const hasRepThreshold = factionRep >= 35;
+
+  if (!hasStatThreshold) {
+    reasons.push(
+      `Requires at least one primary stat (Intellect, Combat, Charisma, or Force) at 65+. (Current: INT ${intellect}, CBM ${combat}, CHR ${charisma})`
+    );
+  }
+  if (!hasRepThreshold) {
+    reasons.push(`Requires faction standing 35+. (Current: ${factionRep})`);
+  }
+
+  const choices = getHighTierTransitionChoices(transition, state, catalog);
+  const isEligibleForDivergence = reasons.length === 0 && choices.length > 0;
+
+  return {
+    isEligibleForDivergence,
+    effectiveAuthorityTier: profile.effectiveAuthorityTier,
+    rankTitle,
+    unconventionalChoicesCount: choices.length,
+    statRequirementSummary: `Tier ${profile.rankTier} Command Standing (INT ${intellect}/65, CBM ${combat}/65, CHR ${charisma}/65, Rep ${factionRep}/35)`,
+    forcedBranchAvailable: isEligibleForDivergence,
+    reasons,
+    divergenceChoices: isEligibleForDivergence ? choices : [],
   };
 }

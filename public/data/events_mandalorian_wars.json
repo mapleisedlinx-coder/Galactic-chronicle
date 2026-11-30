@@ -962,5 +962,448 @@
       }
     ],
     "id": "mandalorian_wars_bl_underworld_tip"
+  },
+  {
+    "id": "mw_ev_15_onderon_basilisk_drop",
+    "title": "Basilisk Orbital Drop over Onderon",
+    "category": "military",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Mandalorian Neo-Crusaders roar out of Iziz's clouds astride shrieking Basilisk War Droids, strafing Republic supply convoys along the jungle causeway.",
+    "choices": [
+      {
+        "id": "mw_ond_counter",
+        "label": "Coordinate Flak Batteries & Lead the Counter-Charge",
+        "risk_hint": "Combat 58+ check · Heroic prestige & bounty",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 58
+        },
+        "success_outcome": {
+          "text": "You shatter the lead wedge of war droids and salvage an intact beskar-alloy guidance core!",
+          "stat_changes": {
+            "combat": 9,
+            "morale": 9
+          },
+          "credits_delta": 4400,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "mandalorians": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Shockwave cannons tear apart your barricade, sending shrapnel through your armor.",
+          "stat_changes": {
+            "health": -26,
+            "morale": -10
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 14
+        }
+      },
+      {
+        "id": "mw_ond_evac",
+        "label": "Evacuate Beast-Riders & Civilians Through the Canopy",
+        "risk_hint": "Charisma 48+ check · Light shift & gratitude",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Hundreds of Iziz citizens escape unharmed, gifting you heirloom credits and eternal loyalty.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 10
+          },
+          "force_alignment_delta": 10,
+          "credits_delta": 1900,
+          "reputation_delta": {
+            "galactic_republic": 12,
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Panicked crowds scatter in the smoke, though you pull a few families clear.",
+          "stat_changes": {
+            "health": -10,
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "mw_ev_16_revan_crusade_summons",
+    "title": "The Revanchist Vanguard Calls",
+    "category": "force",
+    "min_age": 17,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "A charismatic masked Jedi Knight—known across the Outer Rim as Revan—rallies volunteers to defy the Council's caution and march immediately to defend Cathar and Taris.",
+    "choices": [
+      {
+        "id": "mw_rev_rally",
+        "label": "Join the Revanchist Frontline Offensive",
+        "risk_hint": "Combat 52+ check · Massive military standing",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "Fighting beside Revan's vanguard breaks the siege lines and cements your legend across Republic fleets.",
+          "stat_changes": {
+            "combat": 8,
+            "charisma": 6,
+            "morale": 9
+          },
+          "force_alignment_delta": -6,
+          "credits_delta": 3600,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "jedi_order": -8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Neo-Crusader shock troops pin your platoon under brutal artillery fire.",
+          "stat_changes": {
+            "health": -22,
+            "morale": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 10
+        }
+      },
+      {
+        "id": "mw_rev_council",
+        "label": "Uphold the Jedi Council's Restraint & Humanitarian Aid",
+        "risk_hint": "Safe · Light standing & wisdom",
+        "success_outcome": {
+          "text": "You organize refugee corridors behind the lines, earning deep trust from Masters Vrook and Zhar.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 7
+          },
+          "force_alignment_delta": 14,
+          "credits_delta": 1400,
+          "reputation_delta": {
+            "jedi_order": 16,
+            "galactic_republic": -4
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Aid delivered.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "mw_ev_17_exchange_war_profiteer",
+    "title": "Taris Lower City Arms Syndicate",
+    "category": "underworld",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "With Republic fleets stretched thin, Black Sun and Exchange brokers on Taris offer a staggering margin to run plasma-shield generators past the Outer Rim blockade.",
+    "choices": [
+      {
+        "id": "mw_taris_run",
+        "label": "Run the Blockade for Syndicate Gold",
+        "risk_hint": "Intellect 52+ check · High payout & underworld rep",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "You spoof Republic transponders cleanly and collect a bulging vault of untraceable credits.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 6
+          },
+          "credits_delta": 6800,
+          "reputation_delta": {
+            "black_sun": 14,
+            "hutt_cartel": 10,
+            "galactic_republic": -10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Customs corvettes seize the cargo and slap you with crushing wartime fines.",
+          "stat_changes": {
+            "morale": -10
+          },
+          "credits_delta": -2000,
+          "reputation_delta": {
+            "galactic_republic": -12
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "mw_taris_redirect",
+        "label": "Divert the Shield Generators to Taris Civilians",
+        "risk_hint": "Safe · Heroic reputation",
+        "success_outcome": {
+          "text": "Grateful civic leaders protect the Upper City wards and reward your integrity.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 8
+          },
+          "force_alignment_delta": 10,
+          "credits_delta": 1600,
+          "reputation_delta": {
+            "galactic_republic": 12,
+            "black_sun": -10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Delivery complete.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "mw_ev_18_mandalore_beskar_duel",
+    "title": "Circle of Honor on Dxun",
+    "category": "career",
+    "min_age": 20,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "A seasoned Mandalorian Rally Master challenges you to an unarmed melee bout inside the storm-lashed jungle camp of Dxun—victory promises clan respect and pure beskar ingots.",
+    "choices": [
+      {
+        "id": "mw_dxun_fight",
+        "label": "Step into the Mud Circle & Answer the Challenge",
+        "risk_hint": "Combat 62+ check · Mandalorian respect & beskar",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 62
+        },
+        "success_outcome": {
+          "text": "You flip the Rally Master into the monsoon mud; the entire clan roars in salute and gifts you a beskar bullion chest.",
+          "stat_changes": {
+            "combat": 10,
+            "charisma": 6,
+            "morale": 10
+          },
+          "credits_delta": 5500,
+          "reputation_delta": {
+            "mandalorians": 20
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A brutal crushgaunt uppercut cracks two ribs—though the warriors admire your grit.",
+          "stat_changes": {
+            "health": -22,
+            "combat": 3,
+            "morale": -4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "mandalorians": 6
+          },
+          "death_chance": 6
+        }
+      },
+      {
+        "id": "mw_dxun_feast",
+        "label": "Offer Corellian Spiced Ale & Trade War Stories",
+        "risk_hint": "Charisma 50+ check · Peaceful respect",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "Your bold humor wins over the warriors, turning a duel into a profitable equipment barter.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 6
+          },
+          "credits_delta": 2400,
+          "reputation_delta": {
+            "mandalorians": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The clans scoff at soft Core customs and wave you off.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "mandalorians": -4
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "mw_ev_19_malachor_superweapon_rumor",
+    "title": "Whispers of the Mass Shadow Generator",
+    "category": "political",
+    "min_age": 25,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "Encrypted Zabrak engineering blueprints cross your terminal detailing a terrifying orbital gravity superweapon destined for Malachor V. Releasing or burying it could decide the war.",
+    "choices": [
+      {
+        "id": "mw_mal_fund",
+        "label": "Authorize Full Fleet Allocation for Decisive Victory",
+        "risk_hint": "Intellect 60+ check · Dark shift, massive power",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 60
+        },
+        "success_outcome": {
+          "text": "Republic High Command elevates your security clearance and awards war-contract dividends, though nightmares linger.",
+          "stat_changes": {
+            "intellect": 8,
+            "combat": 6
+          },
+          "force_alignment_delta": -18,
+          "credits_delta": 8500,
+          "reputation_delta": {
+            "galactic_republic": 18,
+            "jedi_order": -14,
+            "mandalorians": -18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A containment misfire during testing exposes your involvement and sparks Senate inquiries.",
+          "stat_changes": {
+            "morale": -12
+          },
+          "credits_delta": -2500,
+          "reputation_delta": {
+            "galactic_republic": -10
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "mw_mal_leak",
+        "label": "Expose the Weapon to Peace Delegates",
+        "risk_hint": "Charisma 58+ check · Light shift & moral standing",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 58
+        },
+        "success_outcome": {
+          "text": "Your courage forces strict oversight committees and wins enduring admiration across the Jedi Order.",
+          "stat_changes": {
+            "charisma": 8,
+            "morale": 10
+          },
+          "force_alignment_delta": 18,
+          "credits_delta": 2500,
+          "reputation_delta": {
+            "jedi_order": 18,
+            "galactic_republic": -6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Military intelligence censors your holo-packet before it reaches the Senate floor.",
+          "stat_changes": {
+            "morale": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": -8
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "mw_ev_20_chiss_unknown_scout",
+    "title": "Blue-Skinned Envoy Beyond the Rim",
+    "category": "galactic",
+    "min_age": 22,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "At an uncharted listening post near the Unknown Regions, a sleek claw-like Chiss Ascendancy courier hails your ship seeking star-charts of the Mandalorian advance.",
+    "choices": [
+      {
+        "id": "mw_chiss_share",
+        "label": "Exchange Tactical Intelligence with the Ascendancy",
+        "risk_hint": "Intellect 55+ check · Chiss standing & rare tech",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 55
+        },
+        "success_outcome": {
+          "text": "Impressed by your strategic rigor, the Chiss captain gifts you an encrypted navigation module and Ascendancy commendation.",
+          "stat_changes": {
+            "intellect": 9,
+            "charisma": 5
+          },
+          "credits_delta": 4800,
+          "reputation_delta": {
+            "chiss_ascendancy": 22
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The Chiss judge your charts imprecise and slip back into hyperspace without payment.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "chiss_ascendancy": -4
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "mw_chiss_report",
+        "label": "Shadow Their Vector & Sell Coordinates to the Republic",
+        "risk_hint": "Safe · Republic payout",
+        "success_outcome": {
+          "text": "Naval Intelligence pays handsomely for the Unknown Regions telemetry.",
+          "stat_changes": {
+            "intellect": 4
+          },
+          "credits_delta": 2600,
+          "reputation_delta": {
+            "galactic_republic": 10,
+            "chiss_ascendancy": -12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Report filed.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

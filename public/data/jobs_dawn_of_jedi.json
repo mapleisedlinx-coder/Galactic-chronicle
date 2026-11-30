@@ -1127,5 +1127,839 @@
       "factionRep": 9
     },
     "description": "Govern a thriving independent starport crossroads respected by both Jedi and Core worlds."
+  },
+  {
+    "id": "dawn_of_jedi_eternal_spire_initiate",
+    "title": "Zakuul Spire Initiate",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Zakuul Civic Academy",
+    "salary": 3400,
+    "risk_level": 24,
+    "promotion_path": "dawn_of_jedi_eternal_skytrooper_tech",
+    "promotion_paths": [
+      "dawn_of_jedi_eternal_skytrooper_tech"
+    ],
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 20
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "dawn_of_jedi_eternal_skytrooper_tech",
+      "yearsRequired": 1,
+      "minFactionRep": 8,
+      "minPerformanceStats": {
+        "intellect": 30
+      },
+      "branchJobIds": [
+        "dawn_of_jedi_eternal_skytrooper_tech"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.096,
+      "annualFatalityChance": 0.022,
+      "notes": "Urban trials beneath the gilded spires of Zakuul."
+    },
+    "annualStatGrowth": {
+      "intellect": 4,
+      "charisma": 3,
+      "factionRep": 5
+    },
+    "description": "Study Zakuulan architecture, droid engineering, and Eternal Throne philosophy high above the endless swamps."
+  },
+  {
+    "id": "dawn_of_jedi_eternal_skytrooper_tech",
+    "title": "Skytrooper Foundry Technician",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Zakuul Automated Corps",
+    "salary": 5000,
+    "risk_level": 28,
+    "promotion_path": "dawn_of_jedi_eternal_knight_zakuul",
+    "promotion_paths": [
+      "dawn_of_jedi_eternal_knight_zakuul"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 30
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "dawn_of_jedi_eternal_knight_zakuul",
+      "yearsRequired": 1,
+      "minFactionRep": 8,
+      "minPerformanceStats": {
+        "combat": 38
+      },
+      "branchJobIds": [
+        "dawn_of_jedi_eternal_knight_zakuul"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.112,
+      "annualFatalityChance": 0.025,
+      "notes": "Calibration surges inside GEMINI droid assembly bays."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "combat": 3,
+      "factionRep": 5
+    },
+    "description": "Maintain legions of automated Skytroopers and Star Fortress shield relays defending the Eternal Empire."
+  },
+  {
+    "id": "dawn_of_jedi_eternal_knight_zakuul",
+    "title": "Knight of Zakuul",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Order of Zakuul Knights",
+    "salary": 7600,
+    "risk_level": 44,
+    "promotion_path": "dawn_of_jedi_eternal_knight_captain",
+    "promotion_paths": [
+      "dawn_of_jedi_eternal_knight_captain"
+    ],
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 7,
+      "reputation": 7,
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 38
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 25
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "dawn_of_jedi_eternal_knight_captain",
+      "yearsRequired": 1,
+      "minFactionRep": 15,
+      "minPerformanceStats": {
+        "combat": 46,
+        "charisma": 36
+      },
+      "branchJobIds": [
+        "dawn_of_jedi_eternal_knight_captain"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.176,
+      "annualFatalityChance": 0.04,
+      "notes": "Pike-and-shield duels against Republic and Sith raiders."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "forceLevel": 5,
+      "factionRep": 6
+    },
+    "description": "Wield a golden lightsaber pike and energy shield as a sworn Force-sensitive guardian of the Eternal Throne."
+  },
+  {
+    "id": "dawn_of_jedi_eternal_knight_captain",
+    "title": "Knight-Captain of the Spire",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Zakuul Vanguard",
+    "salary": 10800,
+    "risk_level": 46,
+    "promotion_path": "dawn_of_jedi_eternal_scion_seer",
+    "promotion_paths": [
+      "dawn_of_jedi_eternal_scion_seer"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 14,
+      "reputation": 14,
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 46,
+        "charisma": 36
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 34
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "dawn_of_jedi_eternal_scion_seer",
+      "yearsRequired": 1,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "intellect": 52,
+        "combat": 48
+      },
+      "branchJobIds": [
+        "dawn_of_jedi_eternal_scion_seer"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.184,
+      "annualFatalityChance": 0.041,
+      "notes": "Leading orbital drop pods onto rebellious worlds."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "forceLevel": 5,
+      "charisma": 3,
+      "factionRep": 6
+    },
+    "description": "Command elite Knight phalanxes enforcing order across Zakuulan tributaries and frontier citadels."
+  },
+  {
+    "id": "dawn_of_jedi_eternal_scion_seer",
+    "title": "Scion Seer of Zakuul",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Order of the Scions",
+    "salary": 14800,
+    "risk_level": 36,
+    "promotion_path": "dawn_of_jedi_eternal_star_fortress_warden",
+    "promotion_paths": [
+      "dawn_of_jedi_eternal_star_fortress_warden"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "minFactionRep": 21,
+      "reputation": 21,
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 52,
+        "combat": 48
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 45
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "dawn_of_jedi_eternal_star_fortress_warden",
+      "yearsRequired": 1,
+      "minFactionRep": 29,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 54
+      },
+      "branchJobIds": [
+        "dawn_of_jedi_eternal_star_fortress_warden"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.144,
+      "annualFatalityChance": 0.032,
+      "notes": "Precognitive visions and shatterpoint trials."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "forceLevel": 6,
+      "charisma": 3,
+      "factionRep": 7
+    },
+    "description": "Peer directly into the shifting timelines of the Force to advise Zakuul’s high commanders on fate and destiny."
+  },
+  {
+    "id": "dawn_of_jedi_eternal_star_fortress_warden",
+    "title": "Star Fortress Warden",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Orbital Citadel Command",
+    "salary": 19800,
+    "risk_level": 40,
+    "promotion_path": "dawn_of_jedi_eternal_high_exarch",
+    "promotion_paths": [
+      "dawn_of_jedi_eternal_high_exarch"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 28,
+      "reputation": 28,
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 56,
+        "intellect": 54
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "dawn_of_jedi_eternal_high_exarch",
+      "yearsRequired": 1,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 58,
+        "charisma": 54
+      },
+      "branchJobIds": [
+        "dawn_of_jedi_eternal_high_exarch"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.036,
+      "notes": "Defending orbital sun-generator battle stations."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 5,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Command a towering orbital Star Fortress projecting planetary shields and Skytrooper garrisons over tributary worlds."
+  },
+  {
+    "id": "dawn_of_jedi_eternal_high_exarch",
+    "title": "High Exarch of the Eternal Citadel",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Exarchate High Command",
+    "salary": 26000,
+    "risk_level": 42,
+    "promotion_path": "dawn_of_jedi_eternal_eternal_fleet_commodore",
+    "promotion_paths": [
+      "dawn_of_jedi_eternal_eternal_fleet_commodore"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "minFactionRep": 35,
+      "reputation": 35,
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 62,
+        "intellect": 58,
+        "charisma": 54
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 56
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "dawn_of_jedi_eternal_eternal_fleet_commodore",
+      "yearsRequired": 2,
+      "minFactionRep": 43,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "combat": 64,
+        "charisma": 58
+      },
+      "branchJobIds": [
+        "dawn_of_jedi_eternal_eternal_fleet_commodore"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.168,
+      "annualFatalityChance": 0.038,
+      "notes": "Leading cybernetically enhanced Force vanguard units."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "forceLevel": 5,
+      "intellect": 5,
+      "factionRep": 7
+    },
+    "description": "Serve as cybernetically augmented champion of the Star Fortress network, projecting unstoppable orbital authority."
+  },
+  {
+    "id": "dawn_of_jedi_eternal_eternal_fleet_commodore",
+    "title": "Eternal Fleet Commodore",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · GEMINI Armada Directorate",
+    "salary": 34000,
+    "risk_level": 36,
+    "promotion_path": "dawn_of_jedi_eternal_horizon_guard_cmdr",
+    "promotion_paths": [
+      "dawn_of_jedi_eternal_horizon_guard_cmdr"
+    ],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 68,
+        "combat": 64,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "dawn_of_jedi_eternal_horizon_guard_cmdr",
+      "yearsRequired": 2,
+      "minFactionRep": 50,
+      "minPerformanceStats": {
+        "combat": 74,
+        "charisma": 68,
+        "intellect": 66
+      },
+      "branchJobIds": [
+        "dawn_of_jedi_eternal_horizon_guard_cmdr"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.144,
+      "annualFatalityChance": 0.032,
+      "notes": "Directing hundreds of automated dreadnoughts."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "combat": 5,
+      "charisma": 4,
+      "factionRep": 8
+    },
+    "description": "Synchronize GEMINI-linked Eternal Fleet battlecruisers into impenetrable interlocking broadside formations."
+  },
+  {
+    "id": "dawn_of_jedi_eternal_horizon_guard_cmdr",
+    "title": "Grand Horizon Guard Commander",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Imperial Spire Praetorians",
+    "salary": 44000,
+    "risk_level": 38,
+    "promotion_path": "dawn_of_jedi_eternal_alliance_commander",
+    "promotion_paths": [
+      "dawn_of_jedi_eternal_alliance_commander"
+    ],
+    "requirements": {
+      "minAge": 25,
+      "min_age": 25,
+      "minFactionRep": 49,
+      "reputation": 49,
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 74,
+        "charisma": 68,
+        "intellect": 66
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 68
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "dawn_of_jedi_eternal_alliance_commander",
+      "yearsRequired": 2,
+      "minFactionRep": 57,
+      "minPerformanceStats": {
+        "combat": 78,
+        "intellect": 76,
+        "charisma": 76
+      },
+      "branchJobIds": [
+        "dawn_of_jedi_eternal_alliance_commander"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.152,
+      "annualFatalityChance": 0.034,
+      "notes": "Personal defense of the Eternal Throne sanctum."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "forceLevel": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Lead the elite gold-armored Horizon Guard protecting the Eternal Spire and enforcing sovereign law."
+  },
+  {
+    "id": "dawn_of_jedi_eternal_alliance_commander",
+    "title": "Alliance Commander of Odessen",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Apex Eternal Alliance",
+    "salary": 56000,
+    "risk_level": 34,
+    "promotion_path": "dawn_of_jedi_eternal_high_regent",
+    "promotion_paths": [
+      "dawn_of_jedi_eternal_high_regent"
+    ],
+    "requirements": {
+      "minAge": 27,
+      "min_age": 27,
+      "minFactionRep": 56,
+      "reputation": 56,
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "intellect": 76,
+        "charisma": 76
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "dawn_of_jedi_eternal_high_regent",
+      "yearsRequired": 2,
+      "minFactionRep": 64,
+      "minPerformanceStats": {
+        "charisma": 82,
+        "intellect": 80,
+        "combat": 78
+      },
+      "branchJobIds": [
+        "dawn_of_jedi_eternal_high_regent"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.136,
+      "annualFatalityChance": 0.031,
+      "notes": "Uniting Jedi, Sith, Mandalorians, and Republic exiles."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Command the legendary Eternal Alliance from the hidden Force-nexus world of Odessen, uniting former enemies into one banner."
+  },
+  {
+    "id": "dawn_of_jedi_eternal_high_regent",
+    "title": "High Regent of Zakuul",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Mythic Spire Regency",
+    "salary": 68000,
+    "risk_level": 30,
+    "promotion_path": "dawn_of_jedi_eternal_lord_admiral_eternal",
+    "promotion_paths": [
+      "dawn_of_jedi_eternal_lord_admiral_eternal"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 63,
+      "reputation": 63,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 82,
+        "intellect": 80,
+        "combat": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "dawn_of_jedi_eternal_lord_admiral_eternal",
+      "yearsRequired": 3,
+      "minFactionRep": 71,
+      "minPerformanceStats": {
+        "intellect": 85,
+        "combat": 84,
+        "charisma": 78
+      },
+      "branchJobIds": [
+        "dawn_of_jedi_eternal_lord_admiral_eternal"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.027,
+      "notes": "Governing Wild Space and Core tribute worlds."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "combat": 5,
+      "factionRep": 9
+    },
+    "description": "Govern the entire Zakuulan sphere and Odessen Coalition, commanding vast planetary tribute and automated fleets."
+  },
+  {
+    "id": "dawn_of_jedi_eternal_lord_admiral_eternal",
+    "title": "Lord Admiral of the Eternal Fleet",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Mythic GEMINI Armada",
+    "salary": 82000,
+    "risk_level": 32,
+    "promotion_path": "dawn_of_jedi_eternal_transcendent_scion",
+    "promotion_paths": [
+      "dawn_of_jedi_eternal_transcendent_scion"
+    ],
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 70,
+      "reputation": 70,
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 85,
+        "combat": 84,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "dawn_of_jedi_eternal_transcendent_scion",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 88,
+        "combat": 86,
+        "charisma": 82
+      },
+      "branchJobIds": [
+        "dawn_of_jedi_eternal_transcendent_scion"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.128,
+      "annualFatalityChance": 0.029,
+      "notes": "Commanding a thousand dreadnoughts simultaneously."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 7,
+      "charisma": 5,
+      "factionRep": 9
+    },
+    "description": "Hold the master GEMINI command spire, capable of blockading every major hyperlane in the galaxy simultaneously."
+  },
+  {
+    "id": "dawn_of_jedi_eternal_transcendent_scion",
+    "title": "Transcendent Force Scion",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Mythic Balance Adept",
+    "salary": 96000,
+    "risk_level": 26,
+    "promotion_path": "dawn_of_jedi_eternal_supreme_sovereign_ea",
+    "promotion_paths": [
+      "dawn_of_jedi_eternal_supreme_sovereign_ea"
+    ],
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 77,
+      "reputation": 77,
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 88,
+        "combat": 86,
+        "charisma": 82
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 82
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "dawn_of_jedi_eternal_supreme_sovereign_ea",
+      "yearsRequired": 3,
+      "minFactionRep": 85,
+      "minPerformanceStats": {
+        "charisma": 90,
+        "intellect": 90,
+        "combat": 88
+      },
+      "branchJobIds": [
+        "dawn_of_jedi_eternal_supreme_sovereign_ea"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.104,
+      "annualFatalityChance": 0.023,
+      "notes": "Channeling both Ashla and Bogan in perfect mastery."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 7,
+      "intellect": 6,
+      "combat": 6,
+      "factionRep": 10
+    },
+    "description": "Transcend Jedi and Sith dogma alike, perceiving galactic shatterpoints centuries in advance."
+  },
+  {
+    "id": "dawn_of_jedi_eternal_supreme_sovereign_ea",
+    "title": "Supreme Sovereign of the Eternal Alliance",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Mythic Galactic Coalition",
+    "salary": 110000,
+    "risk_level": 24,
+    "promotion_path": "dawn_of_jedi_eternal_eternal_emperor",
+    "promotion_paths": [
+      "dawn_of_jedi_eternal_eternal_emperor"
+    ],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 90,
+        "intellect": 90,
+        "combat": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "dawn_of_jedi_eternal_eternal_emperor",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "combat": 92,
+        "intellect": 92,
+        "charisma": 92
+      },
+      "branchJobIds": [
+        "dawn_of_jedi_eternal_eternal_emperor"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.096,
+      "annualFatalityChance": 0.022,
+      "notes": "Directing a pan-galactic alliance across all regions."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 7,
+      "combat": 6,
+      "factionRep": 10
+    },
+    "description": "Rule over a unified galaxy of Free Worlds, Mandalorian clans, and Force orders bound beneath the Eternal Alliance."
+  },
+  {
+    "id": "dawn_of_jedi_eternal_eternal_emperor",
+    "title": "Eternal Emperor of the Galaxy",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Apex — Tier XV",
+    "salary": 135000,
+    "risk_level": 20,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 85,
+      "reputation": 85,
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 92,
+        "intellect": 92,
+        "charisma": 92
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 90
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Sitting upon the Eternal Throne itself."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 8,
+      "combat": 7,
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 10
+    },
+    "description": "Ascend to the Eternal Throne of Zakuul as an immortal Mythic Sovereign—bending fleets, empires, and the Force itself to your decree."
   }
 ]

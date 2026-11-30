@@ -669,6 +669,10 @@
       "hutt_cartel",
       "crimson_dawn",
       "pyke_syndicate",
+      "black_sun",
+      "chiss_ascendancy",
+      "corporate_sector_authority",
+      "eternal_alliance",
       "independent_civilian"
     ],
     "rank_ladder": [
@@ -726,7 +730,11 @@
       "hutt_cartel",
       "crimson_dawn",
       "pyke_syndicate",
-      "bounty_hunters_guild"
+      "bounty_hunters_guild",
+      "chiss_ascendancy",
+      "black_sun",
+      "corporate_sector_authority",
+      "eternal_alliance"
     ],
     "rank_ladder": [
       "Homestead Settler",
@@ -751,6 +759,238 @@
       "repPenaltyToOld": 5,
       "desertionRisk": 0.01,
       "loreNote": "Independent citizens are free to enlist in any era-active faction that accepts their credentials and Force alignment."
+    }
+  },
+  {
+    "id": "chiss_ascendancy",
+    "name": "Chiss Ascendancy",
+    "shortName": "Chiss Ascendancy",
+    "eras": [
+      "old_republic",
+      "high_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order"
+    ],
+    "alignment": "order",
+    "rivals": [
+      "galactic_empire",
+      "first_order",
+      "hutt_cartel",
+      "black_sun"
+    ],
+    "can_defect_to": [
+      "galactic_republic",
+      "galactic_empire",
+      "new_republic",
+      "bounty_hunters_guild",
+      "corporate_sector_authority",
+      "independent_civilian"
+    ],
+    "rank_ladder": [
+      "Defense Cadet",
+      "Midshipman / Sky-Walker Aide",
+      "Junior Lieutenant",
+      "Senior Lieutenant",
+      "Senior Captain",
+      "Commodore of the Chaos",
+      "Patrol Admiral",
+      "Aristocra Envoy",
+      "Syndic of the Nine Families",
+      "Supreme Admiral of the EDF",
+      "Grand Marshal of Csilla",
+      "Supreme General of the Ascendancy",
+      "High Syndic Prime",
+      "Grand Admiral of the Unknown Regions",
+      "Sovereign Architect of the Ascendancy"
+    ],
+    "accentColor": "#0EA5E9",
+    "description": "The disciplined, enigmatic oligarchy of Csilla guarding the Unknown Regions through the Expansionary Defense Fleet, Force-guided Sky-walkers, and the Nine Ruling Families.",
+    "headquarters": "Csilla (The Chaos)",
+    "forcePolicy": "neutral",
+    "startingRep": 5,
+    "alliedFactions": [
+      "corporate_sector_authority"
+    ],
+    "defectionRules": {
+      "minRepRequired": -15,
+      "repPenaltyToOld": 55,
+      "desertionRisk": 0.16,
+      "loreNote": "Revealing Chiss astrogation corridors to Lesser Space is high treason punished by permanent exile from Csilla."
+    }
+  },
+  {
+    "id": "black_sun",
+    "name": "Black Sun Syndicate",
+    "shortName": "Black Sun",
+    "eras": [
+      "old_republic",
+      "high_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "alignment": "underworld",
+    "rivals": [
+      "hutt_cartel",
+      "crimson_dawn",
+      "pyke_syndicate",
+      "galactic_republic",
+      "new_republic"
+    ],
+    "can_defect_to": [
+      "hutt_cartel",
+      "crimson_dawn",
+      "pyke_syndicate",
+      "bounty_hunters_guild",
+      "corporate_sector_authority",
+      "independent_civilian"
+    ],
+    "rank_ladder": [
+      "Street Courier",
+      "Syndicate Footpad",
+      "Mustafar Enforcer",
+      "Black Market Broker",
+      "Sector Capo",
+      "Falleen Factor",
+      "Shadow Fleet Captain",
+      "Junior Vigo",
+      "High Vigo of the Ruling Council",
+      "Underlord of Black Sun",
+      "Grand Prince of the Shadow Network",
+      "Sovereign Overlord of Black Sun"
+    ],
+    "accentColor": "#F97316",
+    "description": "The galaxy's oldest and most sophisticated crime empire, steered from Mustafar and Coruscant by nine ruthless Vigos and a Prince whose tentacles reach every senate and shipyard.",
+    "headquarters": "Mustafar / Coruscant Underworld",
+    "forcePolicy": "neutral",
+    "startingRep": 5,
+    "alliedFactions": [
+      "bounty_hunters_guild"
+    ],
+    "defectionRules": {
+      "minRepRequired": -20,
+      "repPenaltyToOld": 65,
+      "desertionRisk": 0.27,
+      "loreNote": "Nobody resigns cleanly from the Vigo table—Black Sun dispatches Falleen assassins and bounty hunters to every port."
+    }
+  },
+  {
+    "id": "corporate_sector_authority",
+    "name": "Corporate Sector Authority",
+    "shortName": "Corporate Sector",
+    "eras": [
+      "high_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order"
+    ],
+    "alignment": "order",
+    "rivals": [
+      "rebel_alliance",
+      "hutt_cartel",
+      "black_sun"
+    ],
+    "can_defect_to": [
+      "galactic_republic",
+      "galactic_empire",
+      "new_republic",
+      "chiss_ascendancy",
+      "bounty_hunters_guild",
+      "independent_civilian"
+    ],
+    "rank_ladder": [
+      "Espos Patrol Trooper",
+      "Audit Clerk",
+      "Security Precinct Sergeant",
+      "Picket Fleet Lieutenant",
+      "Trade Corridor Factor",
+      "Viceprex of Operations",
+      "Picket Fleet Commodore",
+      "Senior Prex",
+      "Direx Board Executive",
+      "ExO of the Corporate Sector",
+      "Grand Sovereign Chairman",
+      "Supreme Megacorp Director"
+    ],
+    "accentColor": "#10B981",
+    "description": "An autonomous thirty-thousand-star corporate fiefdom in the Tingel Arm ruled by the Direx Board, policed by ruthless Espos security troops and Invincible-class picket fleets.",
+    "headquarters": "Etti IV",
+    "forcePolicy": "neutral",
+    "startingRep": 10,
+    "alliedFactions": [
+      "chiss_ascendancy",
+      "bounty_hunters_guild"
+    ],
+    "defectionRules": {
+      "minRepRequired": -15,
+      "repPenaltyToOld": 40,
+      "desertionRisk": 0.14,
+      "loreNote": "Breaking a CSA executive non-compete triggers immediate asset forfeiture and Espos extradition warrants."
+    }
+  },
+  {
+    "id": "eternal_alliance",
+    "name": "Zakuul & Eternal Throne",
+    "shortName": "Eternal Throne",
+    "eras": [
+      "dawn_of_jedi",
+      "mandalorian_wars",
+      "old_republic",
+      "new_jedi_order"
+    ],
+    "alignment": "neutral",
+    "rivals": [
+      "sith_empire",
+      "galactic_republic",
+      "first_order"
+    ],
+    "can_defect_to": [
+      "galactic_republic",
+      "jedi_order",
+      "sith_empire",
+      "mandalorians",
+      "chiss_ascendancy",
+      "independent_civilian"
+    ],
+    "rank_ladder": [
+      "Zakuul Spire Initiate",
+      "Skytrooper Technician",
+      "Knight of Zakuul",
+      "Knight-Captain of the Spire",
+      "Scion Seer",
+      "Star Fortress Warden",
+      "High Exarch",
+      "Eternal Fleet Commodore",
+      "Grand Horizon Guard Commander",
+      "Alliance Commander of Odessen",
+      "High Regent of Zakuul",
+      "Lord Admiral of the Eternal Fleet",
+      "Transcendent Force Scion",
+      "Supreme Sovereign of the Eternal Alliance",
+      "Eternal Emperor of the Galaxy"
+    ],
+    "accentColor": "#EAB308",
+    "description": "The gilded spire-civilization of Zakuul and the Eternal Alliance of Odessen, wielding balance between Light and Dark alongside the automated dreadnoughts of the Eternal Fleet.",
+    "headquarters": "Zakuul / Odessen",
+    "forcePolicy": "encouraged",
+    "startingRep": 10,
+    "alliedFactions": [
+      "mandalorians",
+      "jedi_order"
+    ],
+    "defectionRules": {
+      "minRepRequired": -15,
+      "repPenaltyToOld": 50,
+      "desertionRisk": 0.18,
+      "loreNote": "Leaving the Eternal Alliance strips your Spire sigil and locks out Eternal Fleet command relays."
     }
   }
 ]

@@ -21,6 +21,7 @@ import {
 import { CollapsibleSection } from './CollapsibleSection';
 import type {
   CharacterState,
+  GalacticDirectiveExecutionOptions,
   GalacticDirectiveId,
   GameCatalog,
   JobMinigameDef,
@@ -37,8 +38,13 @@ import {
   evaluateStatCheck,
   formatGalacticYear,
   getActiveFactionsForEra,
+  getAvailableDecreeDoctrines,
+  getAvailableDivergenceScenarios,
+  getAvailableJobOperations,
+  getCareerStandingLabel,
   getCharacterCareerTier,
   getEffectiveEraData,
+  getEffectivePlanetController,
   getFactionById,
   getGalacticDirectivesForCharacter,
   getJobArchetype,
@@ -60,8 +66,12 @@ interface CareerPanelProps {
   onRetire: () => void;
   onEndRetirement: () => void;
   onLaunchJobMinigame: (mg: JobMinigameDef) => void;
+  onExecuteJobOperation: (operationId: string) => void;
   onPoliticalAction: (actionId: PoliticalActionId) => void;
-  onExecuteDirective: (directiveId: GalacticDirectiveId) => void;
+  onExecuteDirective: (
+    directiveId: GalacticDirectiveId,
+    options?: GalacticDirectiveExecutionOptions
+  ) => void;
 }
 
 const RISK_LABEL: Record<string, { text: string; colorClass: string }> = {
@@ -79,7 +89,7 @@ const TRACK_BADGE_LABEL: Record<string, string> = {
   corporate_science: 'Techno-Corporate & Guild Directorate',
 };
 
-export const CareerPanel: React.FC<CareerPanelProps> = ({
+export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   state,
   catalog,
   jobsLoading = false,
@@ -89,6 +99,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
   onRetire,
   onEndRetirement,
   onLaunchJobMinigame,
+  onExecuteJobOperation,
   onPoliticalAction,
   onExecuteDirective,
 }) => {
@@ -98,16 +109,29 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
   );
   const [selectedFaction, setSelectedFaction] = useState<string>('all');
   const [selectedBranch, setSelectedBranch] = useState<string>('all');
+  const [jobSearch, setJobSearch] = useState<string>('');
+  const [eligibleJobsOnly, setEligibleJobsOnly] = useState<boolean>(false);
+  const [visibleJobsCount, setVisibleJobsCount] = useState<number>(24);
   const [openAssignment, setOpenAssignment] = useState(true);
   const [openMilestones, setOpenMilestones] = useState(false);
   const [openRegistry, setOpenRegistry] = useState(true);
   const [openHistory, setOpenHistory] = useState(false);
   const [showLockedDirectives, setShowLockedDirectives] = useState(true);
+  const [selectedAnnexPlanetId, setSelectedAnnexPlanetId] = useState<string>('');
+  const [selectedDoctrineId, setSelectedDoctrineId] = useState<string>('');
+  const [selectedScenarioId, setSelectedScenarioId] = useState<string>('');
 
   useEffect(() => {
     setSelectedFaction('all');
     setSelectedBranch('all');
+    setJobSearch('');
+    setEligibleJobsOnly(false);
+    setVisibleJobsCount(24);
   }, [state.eraId]);
+
+  useEffect(() => {
+    setVisibleJobsCount(24);
+  }, [selectedFaction, selectedBranch, jobSearch, eligibleJobsOnly]);
 
   const currentJob = getJobById(catalog, state.currentJobId);
   const currentFaction = currentJob ? getFactionById(catalog, currentJob.faction) : undefined;
@@ -122,6 +146,39 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
     () => getGalacticDirectivesForCharacter(state, catalog),
     [state, catalog]
   );
+  const decreeDoctrines = useMemo(
+    () => getAvailableDecreeDoctrines(state, catalog),
+    [state, catalog]
+  );
+  const divergenceScenarios = useMemo(
+    () => getAvailableDivergenceScenarios(state, catalog),
+    [state, catalog]
+  );
+  const annexablePlanets = useMemo(
+    () =>
+      (catalog.planets ?? []).filter(
+        (p) => getEffectivePlanetController(state, p.id, catalog) !== state.factionId
+      ),
+    [catalog.planets, state]
+  );
+
+  const activeAnnexPlanetId =
+    selectedAnnexPlanetId && annexablePlanets.some((p) => p.id === selectedAnnexPlanetId)
+      ? selectedAnnexPlanetId
+      : annexablePlanets[0]?.id ?? catalog.planets[0]?.id ?? 'coruscant';
+  const activeDoctrineId =
+    selectedDoctrineId && decreeDoctrines.some((d) => d.id === selectedDoctrineId)
+      ? selectedDoctrineId
+      : decreeDoctrines[0]?.id ?? '';
+  const activeScenarioId =
+    selectedScenarioId && divergenceScenarios.some((s) => s.id === selectedScenarioId)
+      ? selectedScenarioId
+      : divergenceScenarios[0]?.id ?? '';
+  const activeScenario =
+    divergenceScenarios.find((s) => s.id === activeScenarioId) ?? divergenceScenarios[0];
+  const activeDoctrine =
+    decreeDoctrines.find((d) => d.id === activeDoctrineId) ?? decreeDoctrines[0];
+
   const galacticState = useMemo(
     () => ensureGalacticTimelineState(state, catalog),
     [state, catalog]
@@ -147,16 +204,30 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
     () => (currentJob ? getMinigamesForJob(currentJob, catalog) : []),
     [currentJob, catalog]
   );
+  const jobOperations = useMemo(
+    () => (currentJob ? getAvailableJobOperations(state, catalog) : []),
+    [currentJob, state, catalog]
+  );
+  const standingBadge = useMemo(
+    () => getCareerStandingLabel(state.promotionMerit ?? 0, state.yearsInCurrentJob),
+    [state.promotionMerit, state.yearsInCurrentJob]
+  );
 
   const eraJobs = useMemo(() => {
+    const q = jobSearch.trim().toLowerCase();
     const list = getJobsForEra(
       catalog,
       state.eraId,
       selectedFaction === 'all' ? undefined : selectedFaction
     ).filter((job) => {
-      if (selectedBranch === 'all') return true;
-      const arch = getJobArchetype(job);
-      return arch === selectedBranch;
+      if (selectedBranch !== 'all' && getJobArchetype(job) !== selectedBranch) return false;
+      if (q && !job.title.toLowerCase().includes(q) && !job.rankLabel.toLowerCase().includes(q)) {
+        return false;
+      }
+      if (eligibleJobsOnly && !checkJobEligibility(state, job, catalog).eligible) {
+        return false;
+      }
+      return true;
     });
     return [...list].sort((a, b) => {
       if (a.faction === state.factionId && b.faction !== state.factionId) return -1;
@@ -164,7 +235,11 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
       if (a.rankTier !== b.rankTier) return a.rankTier - b.rankTier;
       return a.title.localeCompare(b.title);
     });
-  }, [catalog, state.eraId, state.factionId, selectedFaction, selectedBranch]);
+  }, [catalog, state, selectedFaction, selectedBranch, jobSearch, eligibleJobsOnly]);
+  const displayedEraJobs = useMemo(
+    () => eraJobs.slice(0, visibleJobsCount),
+    [eraJobs, visibleJobsCount]
+  );
 
   const upcomingMilestones = useMemo(
     () => getUpcomingCareerMilestonesForEra(state, catalog),
@@ -191,12 +266,13 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
   const visibleDirectives = showLockedDirectives
     ? galacticDirectives
     : galacticDirectives.filter((d) => d.unlocked);
+  const currentMerit = state.promotionMerit ?? 0;
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         <span className="font-mono-tabular text-xs text-[#E0A43E]">
-          Unlocked Tier: Tier {playerTier} · Galactic Impact: {tierAuthority.impactPct}% ({tierAuthority.scopeLabel})
+          Unlocked Tier: Tier {playerTier} · Galactic Impact: {tierAuthority.impactPct}% ({tierAuthority.scopeLabel}) · Promotion Merit: {currentMerit}/100
         </span>
         <button
           type="button"
@@ -259,6 +335,11 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
               <div className="font-mono-tabular text-xs text-[#94A3B8]">
                 {currentFaction?.name ?? currentJob.faction} · {currentJob.rankLabel} ·{' '}
                 {state.yearsInCurrentJob} yr{state.yearsInCurrentJob === 1 ? '' : 's'} served ·{' '}
+                <span className="text-[#38BDF8]">Duty Merit {currentMerit}/100</span> ·{' '}
+                <span data-testid="career-standing-badge" className={`font-semibold ${standingBadge.colorClass}`}>
+                  {standingBadge.label}
+                </span>{' '}
+                ·{' '}
                 <span className={RISK_LABEL[currentJob.riskLevel.level]?.colorClass}>
                   {RISK_LABEL[currentJob.riskLevel.level]?.text}
                 </span>
@@ -333,11 +414,11 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
                         Active Alternate Era: {galacticState.activeAlternateEra.name}
                       </span>
                       <span className="font-mono-tabular text-[11px] text-[#F4D18C]">
-                        Divergence ×{galacticState.divergenceCount}
+                        Divergence ×{galacticState.divergenceCount} · Salary ×{galacticState.activeAlternateEra.salaryMultiplier.toFixed(2)}
                       </span>
                     </div>
                     <p className="text-[11px] text-[#BAE6FD] leading-snug">
-                      {galacticState.activeAlternateEra.loreTradition} — Predetermined era transitions are suspended; procedural Canon/Legends crisis vectors and decrees now govern the galaxy.
+                      {galacticState.activeAlternateEra.loreTradition} — Active Crisis Vector: <strong>{galacticState.activeAlternateEra.crisisVector}</strong>.
                     </p>
                   </div>
                 )}
@@ -358,13 +439,107 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
                     ))}
                   </div>
                 )}
+
+                {/* Strategic Procedural Configuration Selectors (Target Planet, Decree Doctrine, Timeline Scenario) */}
+                {tierAuthority.effectiveAuthorityTier >= 5 && (
+                  <div
+                    data-testid="procedural-directive-options-bar"
+                    className="border-t border-[#1E2B3D] pt-2.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5"
+                  >
+                    {/* 1. Target Planet Selector for Annexation (Tier 5+) */}
+                    <div className="rounded-lg border border-[#243449] bg-[#101824] p-2.5 space-y-1">
+                      <label
+                        htmlFor="annex-planet-select"
+                        className="block font-mono-tabular text-[10px] uppercase tracking-wider text-[#E0A43E]"
+                      >
+                        Target World for Annexation
+                      </label>
+                      <select
+                        id="annex-planet-select"
+                        data-testid="annex-planet-select"
+                        value={activeAnnexPlanetId}
+                        onChange={(e) => setSelectedAnnexPlanetId(e.target.value)}
+                        className="w-full rounded-md border border-[#2C3A4F] bg-[#0B1018] px-2 py-1.5 text-xs text-white focus:border-[#E0A43E] focus:outline-none"
+                      >
+                        {(annexablePlanets.length > 0 ? annexablePlanets : catalog.planets).map((p) => {
+                          const ctrl = getEffectivePlanetController(state, p.id, catalog);
+                          const ctrlFac = getFactionById(catalog, ctrl);
+                          return (
+                            <option key={p.id} value={p.id}>
+                              {p.name} ({ctrlFac?.shortName ?? ctrl})
+                            </option>
+                          );
+                        })}
+                      </select>
+                      <p className="text-[10px] text-[#94A3B8] leading-tight">
+                        Used by System Annexation / Liberation directive (Tier 5+).
+                      </p>
+                    </div>
+
+                    {/* 2. Supreme Decree Doctrine Selector (Tier 7+) */}
+                    <div className="rounded-lg border border-[#243449] bg-[#101824] p-2.5 space-y-1">
+                      <label
+                        htmlFor="decree-doctrine-select"
+                        className="block font-mono-tabular text-[10px] uppercase tracking-wider text-[#E0A43E]"
+                      >
+                        Supreme Decree Doctrine (Tier 7+)
+                      </label>
+                      <select
+                        id="decree-doctrine-select"
+                        data-testid="decree-doctrine-select"
+                        value={activeDoctrineId}
+                        onChange={(e) => setSelectedDoctrineId(e.target.value)}
+                        className="w-full rounded-md border border-[#2C3A4F] bg-[#0B1018] px-2 py-1.5 text-xs text-white focus:border-[#E0A43E] focus:outline-none"
+                      >
+                        {decreeDoctrines.map((doc) => (
+                          <option key={doc.id} value={doc.id}>
+                            {doc.title} (+{doc.annualCreditModifier.toLocaleString()} cr/yr)
+                          </option>
+                        ))}
+                      </select>
+                      {activeDoctrine && (
+                        <p className="text-[10px] text-[#9FB0C3] leading-tight">
+                          +{activeDoctrine.hegemonyBoost}% Hegemony · {activeDoctrine.summary}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* 3. Alternate Timeline Divergence Scenario Selector (Tier 7+) */}
+                    <div className="rounded-lg border border-[#243449] bg-[#101824] p-2.5 space-y-1">
+                      <label
+                        htmlFor="divergence-scenario-select"
+                        className="block font-mono-tabular text-[10px] uppercase tracking-wider text-[#38BDF8]"
+                      >
+                        Alternate Timeline Blueprint (Tier 7+)
+                      </label>
+                      <select
+                        id="divergence-scenario-select"
+                        data-testid="divergence-scenario-select"
+                        value={activeScenarioId}
+                        onChange={(e) => setSelectedScenarioId(e.target.value)}
+                        className="w-full rounded-md border border-[#2C3A4F] bg-[#0B1018] px-2 py-1.5 text-xs text-white focus:border-[#38BDF8] focus:outline-none"
+                      >
+                        {divergenceScenarios.map((sc) => (
+                          <option key={sc.id} value={sc.id}>
+                            {sc.name} (Salary ×{sc.salaryMultiplier.toFixed(2)})
+                          </option>
+                        ))}
+                      </select>
+                      {activeScenario && (
+                        <p className="text-[10px] text-[#BAE6FD] leading-tight">
+                          Crisis: {activeScenario.crisisVector}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Directive Header + Filter */}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#E0A43E]">
                   <Swords className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  Tier-Scaled Command &amp; Sovereignty Directives
+                  Tier-Scaled Command &amp; Sovereignty Directives ({galacticDirectives.length} Total)
                 </div>
                 <button
                   type="button"
@@ -385,12 +560,31 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
                   const canAfford = state.credits >= dir.costCredits;
                   const btnDisabled = dutyDisabled || !dir.unlocked || !canAfford;
 
+                  const chosenPlanetObj =
+                    dir.id === 'annex_planet'
+                      ? catalog.planets.find((p) => p.id === activeAnnexPlanetId)
+                      : undefined;
+                  const displayTitle =
+                    dir.id === 'annex_planet' && chosenPlanetObj
+                      ? `${dir.title.split(':')[0]}: ${chosenPlanetObj.name}`
+                      : dir.id === 'supreme_decree' && activeDoctrine
+                        ? `${dir.title} (${activeDoctrine.title.split(' ')[0]})`
+                        : isDiverge && activeScenario
+                          ? `${dir.title} → ${activeScenario.shortName}`
+                          : dir.title;
+
                   return (
                     <button
                       key={dir.id}
                       type="button"
                       disabled={btnDisabled}
-                      onClick={() => onExecuteDirective(dir.id)}
+                      onClick={() =>
+                        onExecuteDirective(dir.id, {
+                          targetPlanetId: activeAnnexPlanetId,
+                          doctrineId: activeDoctrineId,
+                          scenarioId: activeScenarioId,
+                        })
+                      }
                       data-testid={`directive-btn-${dir.id}`}
                       className={`min-h-[86px] rounded-xl p-3 text-left transition-colors flex flex-col justify-between gap-1.5 ${
                         isDiverge ? 'sm:col-span-2' : ''
@@ -416,7 +610,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
                             ) : (
                               <Sparkles className="w-3.5 h-3.5 text-[#4EA8DE] shrink-0" aria-hidden="true" />
                             )}
-                            {dir.title}
+                            {displayTitle}
                           </span>
                           <span
                             className={`font-mono-tabular text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded ${
@@ -435,17 +629,21 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
 
                         <div className="font-mono-tabular text-[10px] text-[#7DD3FC]">
                           <span className="text-[#E0A43E]">{dir.impactScaleLabel}</span>
-                          {dir.targetPlanetName ? ` · Target: ${dir.targetPlanetName}` : ''}
+                          {dir.id === 'annex_planet' && chosenPlanetObj
+                            ? ` · Target: ${chosenPlanetObj.name}`
+                            : dir.targetPlanetName
+                              ? ` · Target: ${dir.targetPlanetName}`
+                              : ''}
                         </div>
 
                         <p className="text-[11px] text-[#B2C0D0] leading-snug">
-                          {dir.subtitle}
+                          {isDiverge && activeScenario ? activeScenario.summary : dir.subtitle}
                         </p>
                       </div>
 
                       <div className="pt-1 border-t border-[#1E2937]/80 flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[10px]">
                         <span className="text-[#94A3B8] truncate max-w-full">
-                          Lore: {dir.loreReference}
+                          Lore: {isDiverge && activeScenario ? activeScenario.loreTradition : dir.loreReference}
                         </span>
                         {dir.unlocked ? (
                           <span className="shrink-0">
@@ -624,13 +822,100 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
               </div>
             )}
 
-            {/* 3 Tailored Interactive Duty Minigames for Every Active Job */}
+            {/* Active Career Operations & Field Missions (Archetype-Specific Interactive Missions) */}
+            {jobOperations.length > 0 && (
+              <div
+                data-testid="career-operations-section"
+                className="border-t border-[#1E2937] pt-3.5 space-y-2.5"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#38BDF8]">
+                    <Swords className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    Active Field Operations ({jobOperations.length} Assignments · 1 Action)
+                  </div>
+                  <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                    Earn Bonus Credits, Standing &amp; Promotion Merit
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {jobOperations.map((op) => {
+                    const checkRes = op.statCheck
+                      ? evaluateStatCheck(state, op.statCheck, catalog)
+                      : null;
+                    const riskColors =
+                      op.riskTier === 'high_stakes'
+                        ? 'border-[#A8383B]/70 bg-[#1B1115] hover:border-[#E07A3E]'
+                        : op.riskTier === 'tactical'
+                          ? 'border-[#E0A43E]/55 bg-[#181712] hover:border-[#E0A43E]'
+                          : 'border-[#2C3A4F] bg-[#131C28] hover:border-[#4EA8DE]';
+                    const badgeStyle =
+                      op.riskTier === 'high_stakes'
+                        ? 'bg-[#2C1418] text-[#F4A6A6]'
+                        : op.riskTier === 'tactical'
+                          ? 'bg-[#2A2010] text-[#F4D18C]'
+                          : 'bg-[#132638] text-[#7DD3FC]';
+                    const riskLabel =
+                      op.riskTier === 'high_stakes'
+                        ? 'High-Stakes'
+                        : op.riskTier === 'tactical'
+                          ? 'Tactical'
+                          : 'Routine';
+
+                    return (
+                      <button
+                        key={op.id}
+                        type="button"
+                        disabled={dutyDisabled}
+                        onClick={() => onExecuteJobOperation(op.id)}
+                        data-testid={`job-op-btn-${op.riskTier}`}
+                        className={`min-h-[96px] rounded-xl border p-3 text-left transition-colors disabled:opacity-45 disabled:cursor-not-allowed flex flex-col justify-between gap-1.5 ${riskColors}`}
+                      >
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className={`font-mono-tabular text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${badgeStyle}`}>
+                              {riskLabel}
+                            </span>
+                            <span className="font-mono-tabular text-[10px] text-[#94A3B8] truncate">
+                              {op.loreTag}
+                            </span>
+                          </div>
+                          <div className="text-xs font-semibold text-white leading-snug">
+                            {op.title}
+                          </div>
+                          <p className="text-[11px] text-[#9FB0C3] leading-snug">
+                            {op.subtitle}
+                          </p>
+                        </div>
+
+                        <div className="pt-1 border-t border-[#1E2937]/80 space-y-0.5 font-mono-tabular text-[10px]">
+                          <div className="text-[#4EBA87]">
+                            +{op.creditReward.toLocaleString()} cr · +{op.meritReward} Merit · +{op.repReward} Rep
+                          </div>
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-[#CBD5E1]">{op.statDeltaSummary}</span>
+                            {checkRes ? (
+                              <span className={checkRes.passed ? 'text-[#4EBA87]' : 'text-[#E0A43E]'}>
+                                {checkRes.current}/{checkRes.threshold}
+                              </span>
+                            ) : (
+                              <span className="text-[#7DD3FC]">Safe</span>
+                            )}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* 5 Tailored Interactive Duty Minigames for Every Active Job */}
             {jobMinigames.length > 0 && (
               <div className="border-t border-[#1E2937] pt-3.5 space-y-2.5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#E0A43E]">
                     <Gamepad2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    Duty Minigames ({jobMinigames.length} Available)
+                    Duty Minigames ({jobMinigames.length} Available · +22 Merit, +34 on Mastery)
                   </div>
                   <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
                     {state.actionsRemaining}/{state.maxActionsPerYear} actions left
@@ -649,7 +934,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
                         {mg.title.split('—')[1]?.trim() ?? mg.title}
                       </div>
                       <div className="font-mono-tabular text-[11px] text-[#4EBA87]">
-                        +{mg.bonusCredits.toLocaleString()} cr · +5 {mg.primaryStat}
+                        +{mg.bonusCredits.toLocaleString()} cr · +5 {mg.primaryStat} · +22/+34 Merit
                       </div>
                     </button>
                   ))}
@@ -657,17 +942,20 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
               </div>
             )}
 
-            {/* Branching Promotion Paths */}
+            {/* Branching Promotion Paths with Rigor Progress & Investiture Impact Preview */}
             {promoCheck.options.length > 0 ? (
-              <div className="border-t border-[#1E2937] pt-3.5 space-y-2.5">
+              <div
+                data-testid="promotion-branches-section"
+                className="border-t border-[#1E2937] pt-3.5 space-y-2.5"
+              >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div className="text-xs font-semibold uppercase tracking-wider text-[#E0A43E]">
                     {promoCheck.options.length > 1
-                      ? `Promotion Branches (${promoCheck.options.length} Career Paths)`
-                      : 'Next Career Rank'}
+                      ? `Promotion Board & Investiture (${promoCheck.options.length} Career Paths)`
+                      : 'Next Career Rank & Investiture Preview'}
                   </div>
                   <div className="font-mono-tabular text-xs text-[#94A3B8]">
-                    Tenure {state.yearsInCurrentJob}/{currentJob.promotionPath.yearsRequired} yrs
+                    Duty Merit: <strong className="text-[#38BDF8]">{currentMerit}/100</strong> (Every 40 Merit cuts 1 yr tenure, max -2 yrs)
                   </div>
                 </div>
                 <div
@@ -675,44 +963,139 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
                     promoCheck.options.length > 1 ? 'sm:grid-cols-2' : ''
                   } gap-2.5`}
                 >
-                  {promoCheck.options.map((opt) => (
-                    <div
-                      key={opt.targetJob.id}
-                      className="rounded-xl border border-[#253142] bg-[#0E141D] p-3 flex flex-col justify-between gap-2.5"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <span className="text-sm font-semibold text-white">
-                            {opt.targetJob.title}
-                          </span>
-                          <span className="font-mono-tabular text-xs text-[#E0A43E] shrink-0">
-                            {opt.targetJob.salary.toLocaleString()} cr/yr
-                          </span>
-                        </div>
-                        <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                          {opt.targetJob.rankLabel}
-                        </div>
-                        {!opt.eligible && opt.reasons.length > 0 && (
-                          <p className="text-[11px] text-[#D68989] leading-snug">
-                            Pending: {opt.reasons.join(' · ')}
-                          </p>
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        disabled={!opt.eligible}
-                        onClick={() => onPromote(opt.targetJob.id)}
-                        className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] w-full rounded-lg px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
-                          opt.eligible
-                            ? 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
-                            : 'border border-[#253142] bg-[#17202C] text-[#64748B] cursor-not-allowed'
-                        }`}
+                  {promoCheck.options.map((opt) => {
+                    const effYrs = opt.effectiveYearsRequired ?? currentJob.promotionPath.yearsRequired;
+                    const baseYrs = opt.baseYearsRequired ?? effYrs;
+                    const yrsServed = opt.yearsServed ?? state.yearsInCurrentJob;
+                    const tenurePct = Math.min(100, Math.round((yrsServed / Math.max(1, effYrs)) * 100));
+                    const reqMerit = opt.requiredMerit ?? 0;
+                    const meritDone = currentMerit >= reqMerit;
+                    const tenureDone = yrsServed >= effYrs;
+                    const repDone = (opt.currentRep ?? 0) >= (opt.reqRep ?? 0);
+                    const preview = opt.rewardPreview;
+
+                    return (
+                      <div
+                        key={opt.targetJob.id}
+                        data-testid={`promotion-card-${opt.targetJob.id}`}
+                        className="rounded-xl border border-[#253142] bg-[#0E141D] p-3.5 flex flex-col justify-between gap-3"
                       >
-                        <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        Promote to {opt.targetJob.title}
-                      </button>
-                    </div>
-                  ))}
+                        <div className="space-y-2">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="text-sm font-bold text-white">
+                              {opt.targetJob.title}
+                            </span>
+                            <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E] shrink-0">
+                              {opt.targetJob.salary.toLocaleString()} cr/yr
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[11px] text-[#94A3B8]">
+                            <span>{opt.targetJob.rankLabel}</span>
+                            <span>
+                              Tenure: <strong className="text-white">{yrsServed}/{effYrs} yrs</strong>
+                              {opt.fastTrackActive && baseYrs > effYrs
+                                ? ` (Fast-Tracked from ${baseYrs} yrs)`
+                                : ''}
+                            </span>
+                          </div>
+
+                          {/* Promotion Gate Checklist */}
+                          <div className="flex flex-wrap gap-1.5 font-mono-tabular text-[10px]">
+                            <span
+                              className={`rounded px-1.5 py-0.5 border ${
+                                tenureDone
+                                  ? 'border-[#275442] bg-[#10241C] text-[#4EBA87]'
+                                  : 'border-[#3B262B] bg-[#1C1216] text-[#F4A6A6]'
+                              }`}
+                            >
+                              {tenureDone ? '✓' : '•'} Tenure {yrsServed}/{effYrs}y
+                            </span>
+                            {reqMerit > 0 && (
+                              <span
+                                className={`rounded px-1.5 py-0.5 border ${
+                                  meritDone
+                                    ? 'border-[#275442] bg-[#10241C] text-[#4EBA87]'
+                                    : 'border-[#3B262B] bg-[#1C1216] text-[#F4A6A6]'
+                                }`}
+                              >
+                                {meritDone ? '✓' : '•'} Merit {currentMerit}/{reqMerit}
+                              </span>
+                            )}
+                            {(opt.reqRep ?? 0) > 0 && (
+                              <span
+                                className={`rounded px-1.5 py-0.5 border ${
+                                  repDone
+                                    ? 'border-[#275442] bg-[#10241C] text-[#4EBA87]'
+                                    : 'border-[#3B262B] bg-[#1C1216] text-[#F4A6A6]'
+                                }`}
+                              >
+                                {repDone ? '✓' : '•'} Rep {opt.currentRep}/{opt.reqRep}
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Tenure Progress Bar */}
+                          <div className="h-1.5 w-full rounded-full bg-[#182230] overflow-hidden">
+                            <div
+                              className={`h-full rounded-full transition-all duration-300 ${
+                                opt.eligible ? 'bg-[#4EBA87]' : 'bg-[#E0A43E]'
+                              }`}
+                              style={{ width: `${Math.max(8, tenurePct)}%` }}
+                            />
+                          </div>
+
+                          {/* Promotion Investiture Impact Preview Box */}
+                          {preview && (
+                            <div className="rounded-lg border border-[#1E2B3D] bg-[#121A26] p-2.5 space-y-1">
+                              <div className="font-mono-tabular text-[10px] font-semibold uppercase tracking-wider text-[#38BDF8]">
+                                Rank Investiture Rewards on Promotion:
+                              </div>
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-tabular text-[11px]">
+                                <span className="text-[#4EBA87]">
+                                  +{preview.signingBonusCredits.toLocaleString()} cr Signing Bonus
+                                </span>
+                                <span className="text-[#F4D18C]">
+                                  Galactic Impact: {preview.currentImpactPct}% → {preview.newImpactPct}%
+                                </span>
+                                <span className="text-[#CBD5E1]">
+                                  {preview.statGainSummary} · +{preview.factionRepGain} Rep
+                                </span>
+                              </div>
+                              {preview.newlyUnlockedDirectivesCount > 0 && (
+                                <div className="font-mono-tabular text-[10px] text-[#7DD3FC]">
+                                  Unlocks +{preview.newlyUnlockedDirectivesCount} New Galactic Command Directive{preview.newlyUnlockedDirectivesCount === 1 ? '' : 's'}
+                                </div>
+                              )}
+                              {preview.investitureCommendationName && (
+                                <div className="font-mono-tabular text-[10px] text-[#E0A43E]">
+                                  Conferred Regalia: {preview.investitureCommendationName}
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          {!opt.eligible && opt.reasons.length > 0 && (
+                            <p className="text-[11px] text-[#D68989] leading-snug">
+                              Requirements Pending: {opt.reasons.join(' · ')}
+                            </p>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          disabled={!opt.eligible}
+                          onClick={() => onPromote(opt.targetJob.id)}
+                          className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] w-full rounded-lg px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
+                            opt.eligible
+                              ? 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
+                              : 'border border-[#253142] bg-[#17202C] text-[#64748B] cursor-not-allowed'
+                          }`}
+                        >
+                          <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                          Promote to {opt.targetJob.title}
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             ) : (
@@ -960,6 +1343,27 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
               </button>
             ))}
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="search"
+              value={jobSearch}
+              onChange={(e) => setJobSearch(e.target.value)}
+              placeholder="Search ranks or job titles..."
+              aria-label="Search career registry"
+              className="flex-1 min-w-[180px] rounded-lg border border-[#253142] bg-[#0D131B] px-3 py-1.5 text-xs text-white placeholder-[#64748B] focus:border-[#E0A43E] focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => setEligibleJobsOnly((v) => !v)}
+              className={`min-h-[34px] rounded-lg px-3 text-xs font-mono-tabular font-semibold transition-colors whitespace-nowrap ${
+                eligibleJobsOnly
+                  ? 'bg-[#4EBA87] text-[#0B0F14]'
+                  : 'border border-[#253142] bg-[#0D131B] text-[#94A3B8] hover:text-white'
+              }`}
+            >
+              {eligibleJobsOnly ? 'Showing Eligible Only' : 'Eligible Only'}
+            </button>
+          </div>
         </div>
 
         <div className="divide-y divide-[#1E2937] rounded-xl border border-[#1E2937] bg-[#0D131B] overflow-hidden">
@@ -968,7 +1372,12 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
               Synchronizing era career registry (<span className="font-mono-tabular">data/jobs_{state.eraId}.json</span>)...
             </div>
           ) : null}
-          {eraJobs.map((job) => {
+          {!jobsLoading && eraJobs.length === 0 ? (
+            <div className="p-6 text-sm text-[#94A3B8]">
+              No roles match your current faction, branch, or eligibility filters.
+            </div>
+          ) : null}
+          {displayedEraJobs.map((job) => {
             const check = checkJobEligibility(state, job, catalog);
             const fac = getFactionById(catalog, job.faction);
             const branchTargets = (
@@ -1073,6 +1482,20 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
               </article>
             );
           })}
+          {eraJobs.length > displayedEraJobs.length && (
+            <div className="p-4 flex flex-wrap items-center justify-between gap-2 bg-[#0B1018]">
+              <span className="font-mono-tabular text-xs text-[#94A3B8]">
+                Showing {displayedEraJobs.length} of {eraJobs.length} roles
+              </span>
+              <button
+                type="button"
+                onClick={() => setVisibleJobsCount((c) => c + 24)}
+                className="min-h-[38px] rounded-lg border border-[#253142] bg-[#141D29] px-4 text-xs font-semibold text-[#E0A43E] hover:border-[#E0A43E]"
+              >
+                Load {Math.min(24, eraJobs.length - displayedEraJobs.length)} More Roles
+              </button>
+            </div>
+          )}
         </div>
         </div>
       </CollapsibleSection>
@@ -1114,4 +1537,4 @@ export const CareerPanel: React.FC<CareerPanelProps> = ({
       )}
     </div>
   );
-};
+});

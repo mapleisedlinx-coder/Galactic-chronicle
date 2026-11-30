@@ -135,10 +135,42 @@ export interface JobData {
   description: string;
 }
 
+export interface PromotionRewardPreview {
+  signingBonusCredits: number;
+  currentImpactPct: number;
+  newImpactPct: number;
+  factionRepGain: number;
+  statGainSummary: string;
+  newlyUnlockedDirectivesCount: number;
+  investitureCommendationName: string | null;
+}
+
 export interface PromotionBranchOption {
   targetJob: JobData;
   eligible: boolean;
   reasons: string[];
+  baseYearsRequired?: number;
+  effectiveYearsRequired?: number;
+  yearsServed?: number;
+  reqRep?: number;
+  currentRep?: number;
+  meritPoints?: number;
+  requiredMerit?: number;
+  fastTrackActive?: boolean;
+  rewardPreview?: PromotionRewardPreview;
+}
+
+export interface JobOperationDef {
+  id: string;
+  title: string;
+  subtitle: string;
+  riskTier: 'routine' | 'tactical' | 'high_stakes';
+  statCheck?: StatCheck;
+  meritReward: number;
+  creditReward: number;
+  repReward: number;
+  statDeltaSummary: string;
+  loreTag: string;
 }
 
 export interface PlanetData {
@@ -987,6 +1019,8 @@ export interface CharacterState {
   originId?: CharacterOriginId;
   originName?: string;
   minigameStats?: MinigameStatsRecord;
+  /** 0-100: Promotion merit points earned from duty minigames, directives, and heroic service (reduces tenure surcharge) */
+  promotionMerit?: number;
   /** Tier-scaled galactic authority & procedural Canon/Legends alternate timeline state */
   galacticState?: GalacticTimelineState;
   chronicle: ChronicleEntry[];
@@ -994,13 +1028,47 @@ export interface CharacterState {
 
 export type GalacticDirectiveId =
   | 'field_operation'
+  | 'special_assignment'
   | 'planetary_charter'
+  | 'establish_academy'
   | 'sector_mobilization'
   | 'annex_planet'
+  | 'black_ops_sabotage'
   | 'supreme_decree'
   | 'theater_offensive'
   | 'purge_high_command'
+  | 'commission_superproject'
   | 'diverge_timeline';
+
+export interface DecreeDoctrineOption {
+  id: string;
+  title: string;
+  loreReference: string;
+  summary: string;
+  annualCreditModifier: number;
+  stabilityShift: number;
+  hegemonyBoost: number;
+  statBonus: StatModifiers;
+}
+
+export interface ProceduralDivergenceScenario {
+  id: string;
+  name: string;
+  shortName: string;
+  loreTradition: string;
+  crisisVector: string;
+  summary: string;
+  salaryMultiplier: number;
+  livingCostModifier: number;
+  wartimeIntensity: 'peacetime_golden_age' | 'cold_war_standoff' | 'total_galactic_war';
+  hegemonyBonus: number;
+}
+
+export interface GalacticDirectiveExecutionOptions {
+  targetPlanetId?: string;
+  doctrineId?: string;
+  scenarioId?: string;
+}
 
 export type CareerAuthorityTrack =
   | 'political'
@@ -1083,6 +1151,17 @@ export interface GalacticTimelineState {
   factionPowerBalance: Record<string, number>;
   activeGalacticDecrees: GalacticDecreeRecord[];
   proceduralLoreLog: LoreEntry[];
+}
+
+export interface DivergenceEngineEvaluation {
+  isEligibleForDivergence: boolean;
+  effectiveAuthorityTier: number;
+  rankTitle: string;
+  unconventionalChoicesCount: number;
+  statRequirementSummary: string;
+  forcedBranchAvailable: boolean;
+  reasons: string[];
+  divergenceChoices: TransitionChoice[];
 }
 
 export interface GalacticDirectiveResult {

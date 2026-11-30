@@ -973,5 +973,431 @@
       }
     ],
     "id": "dawn_of_jedi_bl_underworld_tip"
+  },
+  {
+    "id": "doj_ev_15_tho_yor_pilgrimage",
+    "title": "Resonance of the Ninth Tho Yor",
+    "category": "force",
+    "min_age": 14,
+    "force_sensitive_only": true,
+    "weight": 14,
+    "prompt": "The colossal pyramid ship hovering above Anil Kesh hums with a harmonic frequency that shakes the canyon walls. Je'daii Rangers report the chasm below has opened a forgotten meditation vault.",
+    "choices": [
+      {
+        "id": "doj_tho_meditate",
+        "label": "Descend & Harmonize Ashla and Bogan",
+        "risk_hint": "Force 45+ check · Deep Force attunement",
+        "stat_check": {
+          "stat": "forceLevel",
+          "threshold": 45
+        },
+        "success_outcome": {
+          "text": "Twin currents of Light and Dark surge through your palms in perfect equilibrium, expanding your perception across Tython's twin moons.",
+          "stat_changes": {
+            "forceLevel": 10,
+            "intellect": 5,
+            "morale": 8
+          },
+          "force_alignment_delta": 0,
+          "credits_delta": 1200,
+          "reputation_delta": {
+            "jedi_order": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A Force Storm erupts across the chasm rim, hurling you against basalt cliffs.",
+          "stat_changes": {
+            "health": -20,
+            "morale": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 10
+        }
+      },
+      {
+        "id": "doj_tho_chart",
+        "label": "Record Acoustic Telemetry for the Temple Masters",
+        "risk_hint": "Safe · Steady intellect & standing",
+        "success_outcome": {
+          "text": "Your acoustic logs help the Temple of Science stabilize future pilgrimages across the Rift.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 4
+          },
+          "credits_delta": 650,
+          "reputation_delta": {
+            "jedi_order": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Telemetry archived safely.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "doj_ev_16_rakatan_hound",
+    "title": "Crash of the Rakatan Force Hound",
+    "category": "galactic",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "A jagged bronze-plated scout vessel of the Infinite Empire streaks across Tython's sky and craters near the Silent Desert. A wounded Force Hound emerges clutching a glowing dark-matter blade.",
+    "choices": [
+      {
+        "id": "doj_rakata_engage",
+        "label": "Ambush the Scout & Seize the Star-Map Core",
+        "risk_hint": "Combat 58+ check · Huge credit & combat bounty",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 58
+        },
+        "success_outcome": {
+          "text": "You outmaneuver the Rakatan invader in the dunes and pry free an intact hyperdrive star-map core prized across the Tython system.",
+          "stat_changes": {
+            "combat": 8,
+            "morale": 9
+          },
+          "credits_delta": 3800,
+          "reputation_delta": {
+            "jedi_order": 12,
+            "galactic_republic": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The Forcesaber slices through your guard, leaving you bleeding in the glassed sand.",
+          "stat_changes": {
+            "health": -28,
+            "morale": -10
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 15
+        }
+      },
+      {
+        "id": "doj_rakata_interrogate",
+        "label": "Trap the Ship & Extract Hyperspace Warnings",
+        "risk_hint": "Intellect 52+ check · Strategic intelligence",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "By jamming the vessel's beacon, you capture vital Infinite Empire invasion timetables and warn the Settled Worlds.",
+          "stat_changes": {
+            "intellect": 8,
+            "charisma": 5
+          },
+          "credits_delta": 2200,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The ship's self-destruct wipes its databanks before you can crack the encryption.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "doj_ev_17_shikaakwa_guild_auction",
+    "title": "Shikaakwa Despot Artifact Auction",
+    "category": "underworld",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "Beneath the floating lanterns of Shikaakwa, warlord barons are auctioning salvaged hyperdrive crystals and forged Force-imbued blades to the highest bidder.",
+    "choices": [
+      {
+        "id": "doj_auc_broker",
+        "label": "Broker a Three-Way Syndicate Deal",
+        "risk_hint": "Charisma 50+ check · Major credit windfall",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "You pit two rival despots against each other and walk away with a hefty brokerage commission in raw aurodium.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 6
+          },
+          "credits_delta": 4200,
+          "reputation_delta": {
+            "hutt_cartel": 10,
+            "independent_civilian": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A despot catches your bluff and fines you heavily to leave the palace intact.",
+          "stat_changes": {
+            "morale": -8
+          },
+          "credits_delta": -1200,
+          "reputation_delta": {
+            "hutt_cartel": -8
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "doj_auc_tip",
+        "label": "Alert Tython Wardens to the Contraband",
+        "risk_hint": "Safe · Civic standing",
+        "success_outcome": {
+          "text": "Rangers raid the barge at dawn and reward your vigilance with a modest stipend.",
+          "stat_changes": {
+            "morale": 5
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "jedi_order": 10,
+            "hutt_cartel": -6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Tip logged.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "doj_ev_18_kaleth_forge_trial",
+    "title": "Crucible of the Force-Imbued Blade",
+    "category": "career",
+    "min_age": 20,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "At the ancient foundry of Vur Tepe, a master weaponsmith invites you to temper a carbon-iron blade inside a volcanic vent powered by Tython's magma veins.",
+    "choices": [
+      {
+        "id": "doj_forge_temper",
+        "label": "Endure the Magma Heat & Master the Fold",
+        "risk_hint": "Combat 52+ check · Combat & craftsmanship",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "The shimmering blade rings like crystal upon quenching—your feat spreads across every temple forge.",
+          "stat_changes": {
+            "combat": 8,
+            "health": 4,
+            "morale": 8
+          },
+          "credits_delta": 2600,
+          "reputation_delta": {
+            "jedi_order": 10,
+            "mandalorians": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Superheated slag blisters your forearms before attendants pull you clear.",
+          "stat_changes": {
+            "health": -16,
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 4
+        }
+      },
+      {
+        "id": "doj_forge_sponsor",
+        "label": "Fund the Foundry's Apprentice Wing (-900 cr)",
+        "risk_hint": "Wealth investment · Prestige & charisma",
+        "success_outcome": {
+          "text": "Grateful artisans etch your house crest into the temple archway and present an ornamental hilt.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 7
+          },
+          "credits_delta": -900,
+          "reputation_delta": {
+            "jedi_order": 12,
+            "galactic_republic": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Sponsorship recorded.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "doj_ev_19_core_world_charter",
+    "title": "Coruscant-Corellia Trade Charter Summit",
+    "category": "political",
+    "min_age": 24,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "Early sleeper-ship envoys from Coruscant, Alderaan, and Corellia gather to draft a shared hyperspace navigation treaty. Your voice is requested before the delegates.",
+    "choices": [
+      {
+        "id": "doj_charter_lead",
+        "label": "Draft the Unifying Core Charter",
+        "risk_hint": "Charisma 60+ check · Political renown & wealth",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 60
+        },
+        "success_outcome": {
+          "text": "Your eloquent compromise cements the proto-Republic trade alliance, earning a permanent seat in Core diplomacy.",
+          "stat_changes": {
+            "charisma": 9,
+            "intellect": 6,
+            "morale": 9
+          },
+          "credits_delta": 5000,
+          "reputation_delta": {
+            "galactic_republic": 18,
+            "independent_civilian": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Corellian guild captains walk out during your keynote, stalling negotiations.",
+          "stat_changes": {
+            "morale": -7
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": -6
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "doj_charter_invest",
+        "label": "Quietly Underwrite Early Astrogation Charts",
+        "risk_hint": "Intellect 48+ check · Solid return",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Your calibrated beacon routes cut transit times in half, paying out generous royalties.",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 5
+          },
+          "credits_delta": 3400,
+          "reputation_delta": {
+            "galactic_republic": 8,
+            "independent_civilian": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Unmapped gravity wells force costly reroutes.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": -600,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "doj_ev_20_bogan_moon_exile",
+    "title": "Signals from Bogan's Dark Moon",
+    "category": "force",
+    "min_age": 26,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "Exiled Dark-leaning mystics on Tython's moon Bogan broadcast a forbidden philosophical manifesto challenging the Balance—and offering lost alchemy secrets to allies.",
+    "choices": [
+      {
+        "id": "doj_bogan_parley",
+        "label": "Slip Past Patrols & Study Their Alchemy",
+        "risk_hint": "Intellect 56+ check · Dark shift & huge intellect",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 56
+        },
+        "success_outcome": {
+          "text": "You return with forbidden crystal-synthesis schematics worth a fortune to ambitious researchers.",
+          "stat_changes": {
+            "intellect": 9,
+            "forceLevel": 8
+          },
+          "force_alignment_delta": -16,
+          "credits_delta": 4600,
+          "reputation_delta": {
+            "sith_empire": 14,
+            "jedi_order": -12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Bogan's corrosive fumes and paranoid exiles nearly claim your life.",
+          "stat_changes": {
+            "health": -22,
+            "morale": -9
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": -8
+          },
+          "death_chance": 12
+        }
+      },
+      {
+        "id": "doj_bogan_blockade",
+        "label": "Reinforce the Ashla Orbital Patrol",
+        "risk_hint": "Safe · Light shift & Order honor",
+        "success_outcome": {
+          "text": "You help contain the schism peacefully, earning commendation from the Temple Council.",
+          "stat_changes": {
+            "morale": 7,
+            "combat": 4
+          },
+          "force_alignment_delta": 12,
+          "credits_delta": 1800,
+          "reputation_delta": {
+            "jedi_order": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Patrol concluded.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

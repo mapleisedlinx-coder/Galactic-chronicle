@@ -143,7 +143,7 @@ test('all 10 per-era job & event files and transitions.json pass full cross-refe
   let totalJobs = 0;
 
   assert.equal(BASE_CATALOG.eras.length, 10);
-  assert.equal(BASE_CATALOG.factions.length, 15);
+  assert.equal(BASE_CATALOG.factions.length, 19);
   assert.equal(BASE_CATALOG.jobs.length, 0, 'BASE_CATALOG must not bundle giant jobs.json');
   assert.equal(BASE_CATALOG.events.length, 0, 'BASE_CATALOG must not bundle giant events.json');
 
@@ -155,7 +155,7 @@ test('all 10 per-era job & event files and transitions.json pass full cross-refe
     assert.equal(hydrated.jobs.length, ERA_JOB_COUNTS[era.id], `Era ${era.id} job count mismatch`);
     assert.ok(hydrated.events.length >= 6, `Era ${era.id} should have rich era-specific events`);
     if (era.id === 'clone_wars') {
-      assert.equal(hydrated.events.length, 37, 'Clone Wars must have 37 expanded branching events');
+      assert.equal(hydrated.events.length, 43, 'Clone Wars must have 43 expanded branching events');
     }
 
     totalJobs += hydrated.jobs.length;
@@ -177,7 +177,7 @@ test('all 10 per-era job & event files and transitions.json pass full cross-refe
   }
 
   assert.equal(totalJobs, TOTAL_PLAYABLE_JOBS);
-  assert.equal(totalJobs, 791);
+  assert.equal(totalJobs, 1152);
 
   // Verify transitions.json covers all 6 fixed trigger years and valid target job IDs
   const cwHydrated = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
@@ -207,8 +207,8 @@ test('hydrateCatalogForEra fetches ONLY the requested era jobs & events plus sha
   const fetcher = createLocalFileFetcher(calls);
 
   const cw = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
-  assert.equal(cw.jobs.length, 117);
-  assert.equal(cw.events.length, 37);
+  assert.equal(cw.jobs.length, 162);
+  assert.equal(cw.events.length, 43);
   assert.equal(cw.transitions.length, 6);
   assert.equal(cw.planets.length, 21);
   assert.equal(cw.starships.length, 28);
@@ -232,14 +232,14 @@ test('hydrateCatalogForEra fetches ONLY the requested era jobs & events plus sha
 
   // Switching to Reign of the Empire fetches ONLY empire jobs & empire events (shared registries stay cached)
   const emp = await hydrateCatalogForEra(BASE_CATALOG, 'reign_of_empire', { fetcher });
-  assert.equal(emp.jobs.length, 110);
+  assert.equal(emp.jobs.length, 150);
   assert.equal(calls.length, 10);
   assert.ok(calls.includes('./data/jobs_reign_of_empire.json'));
   assert.ok(calls.includes('./data/events_reign_of_empire.json'));
 
   // Direct loadJobsForEra cache hit
   const rebJobs = await loadJobsForEra('age_of_rebellion', { fetcher });
-  assert.equal(rebJobs.length, 116);
+  assert.equal(rebJobs.length, ERA_JOB_COUNTS.age_of_rebellion);
 });
 
 test('Step 4C Age-Up Order of Operations: transitions.json fires FIRST, pauses turn, and shifts eras cleanly', async () => {
@@ -488,6 +488,8 @@ test('strict age barriers, promotion ladder, species gating, and formatGalacticY
   officer = applyForJob(officer, 'gcw_reb_cell_courier', rebCatalog).state;
   officer = ageUpYear(officer, rebCatalog, fixedRng(0.95));
   officer = ageUpYear(officer, rebCatalog, fixedRng(0.95));
+  assert.equal(checkPromotionEligibility(officer, rebCatalog).eligible, false, '2 years should not suffice for Tier 2 promotion');
+  officer = ageUpYear(officer, rebCatalog, fixedRng(0.95));
   assert.equal(checkPromotionEligibility(officer, rebCatalog).eligible, true);
   officer = promoteCharacter(officer, rebCatalog).state;
   assert.equal(officer.currentJobId, 'gcw_reb_xwing_pilot');
@@ -523,7 +525,8 @@ test('full canonical Star Wars military rank ladders: 14-tier Imperial Army & Na
   const trooperHire = applyForJob(trooper, 'imp_stormtrooper', empCatalog);
   assert.equal(trooperHire.success, true, trooperHire.message);
   trooper = trooperHire.state;
-  trooper.yearsInCurrentJob = 1;
+  trooper.yearsInCurrentJob = 3;
+  trooper.promotionMerit = 95;
 
   // Verify Spec-Ops branching right from Private -> Corporal OR Death Trooper
   const branches = getPromotionOptions(trooper, empCatalog);
@@ -556,7 +559,8 @@ test('full canonical Star Wars military rank ladders: 14-tier Imperial Army & Na
   ];
   let armyChar = trooper;
   for (const nextId of imperialArmyLadder) {
-    armyChar.yearsInCurrentJob = 3;
+    armyChar.yearsInCurrentJob = 12;
+    armyChar.promotionMerit = 95;
     const res = promoteCharacter(armyChar, empCatalog, nextId);
     assert.equal(res.success, true, `Failed promoting to ${nextId}: ${res.message}`);
     assert.equal(res.state.currentJobId, nextId);
@@ -599,7 +603,8 @@ test('full canonical Star Wars military rank ladders: 14-tier Imperial Army & Na
     'imp_fleet_admiral',
   ];
   for (const nextId of imperialNavyLadder) {
-    naval.yearsInCurrentJob = 3;
+    naval.yearsInCurrentJob = 12;
+    naval.promotionMerit = 95;
     const res = promoteCharacter(naval, empCatalog, nextId);
     assert.equal(res.success, true, `Failed naval promotion to ${nextId}: ${res.message}`);
     assert.equal(res.state.currentJobId, nextId);
@@ -640,7 +645,8 @@ test('full canonical Star Wars military rank ladders: 14-tier Imperial Army & Na
     'cw_rep_clone_commander',
   ];
   for (const nextId of garLadder) {
-    clone.yearsInCurrentJob = 3;
+    clone.yearsInCurrentJob = 12;
+    clone.promotionMerit = 95;
     const res = promoteCharacter(clone, cwCatalog, nextId);
     assert.equal(res.success, true, `Failed GAR promotion to ${nextId}: ${res.message}`);
     assert.equal(res.state.currentJobId, nextId);
@@ -753,14 +759,15 @@ test('career_milestones.json validates all trigger job IDs across all 7 eras and
   );
   admiral.stats.intellect = 82;
   admiral.stats.charisma = 75;
-  admiral.stats.combat = 40;
+  admiral.stats.combat = 65;
   admiral.factionRep.galactic_empire = 85;
   admiral.highestRankTier = 7;
   admiral = applyForJob(admiral, 'imp_navy_commander', empCatalog).state;
-  admiral.yearsInCurrentJob = 2;
+  admiral.yearsInCurrentJob = 7;
+  admiral.promotionMerit = 60;
 
   const promo = promoteCharacter(admiral, empCatalog, 'imp_star_destroyer_cpt');
-  assert.equal(promo.success, true);
+  assert.equal(promo.success, true, promo.message);
   assert.equal(promo.state.pendingCareerMilestoneId, 'ms_mil_imperial_star_destroyer');
 
   // Resolve ceremony -> unlocks personal Star Destroyer flagship + 14,000 cr + 4,200 cr/yr stipend + +10 combat check passive
@@ -976,7 +983,8 @@ test('Expanded Independent careers and full-stack Political ladders work end-to-
   for (const nextId of cwSenateLadder) {
     const jobObj = cwCatalog.jobs.find((j) => j.id === nextId)!;
     assert.equal(getJobArchetype(jobObj), 'politics_intel', `Expected ${nextId} to classify as politics_intel`);
-    polChar.yearsInCurrentJob = 3;
+    polChar.yearsInCurrentJob = 12;
+    polChar.promotionMerit = 95;
     polChar.pendingCareerMilestoneId = null;
     const res = promoteCharacter(polChar, cwCatalog, nextId);
     assert.equal(res.success, true, `Failed promoting to ${nextId}: ${res.message}`);
@@ -1010,7 +1018,8 @@ test('Expanded Independent careers and full-stack Political ladders work end-to-
     're_imp_pol_grand_vizier',
   ];
   for (const nextId of impPolLadder) {
-    impPol.yearsInCurrentJob = 3;
+    impPol.yearsInCurrentJob = 12;
+    impPol.promotionMerit = 95;
     impPol.pendingCareerMilestoneId = null;
     const res = promoteCharacter(impPol, empCatalog, nextId);
     assert.equal(res.success, true, `Failed Imperial political promotion to ${nextId}: ${res.message}`);
@@ -1039,7 +1048,8 @@ test('Expanded Independent careers and full-stack Political ladders work end-to-
     'gcw_ind_shipyard_magnate',
   ];
   for (const nextId of indEngLadder) {
-    spacer.yearsInCurrentJob = 3;
+    spacer.yearsInCurrentJob = 12;
+    spacer.promotionMerit = 95;
     spacer.pendingCareerMilestoneId = null;
     const res = promoteCharacter(spacer, gcwCatalog, nextId);
     assert.equal(res.success, true, `Failed Independent promotion to ${nextId}: ${res.message}`);
@@ -1068,7 +1078,8 @@ test('Expanded Independent careers and full-stack Political ladders work end-to-
     'gcw_ind_pol_coalition_chair',
   ];
   for (const nextId of indPolLadder) {
-    mayor.yearsInCurrentJob = 3;
+    mayor.yearsInCurrentJob = 12;
+    mayor.promotionMerit = 95;
     mayor.pendingCareerMilestoneId = null;
     const res = promoteCharacter(mayor, gcwCatalog, nextId);
     assert.equal(res.success, true, `Failed Independent Politics promotion to ${nextId}: ${res.message}`);
@@ -2380,7 +2391,7 @@ test('Expanded life-sim mechanics: 6 Character Origins, Minigame Mastery stats, 
   assert.equal(medRes.state.actionsRemaining, injured.actionsRemaining - 1);
 });
 
-test('All 791 jobs across 10 eras and all 18 crimes receive role-appropriate minigames with zero Jedi/Force games on crime or non-Force military roles', async () => {
+test('All 1,152 jobs across 10 eras and all 18 crimes receive role-appropriate minigames with zero Jedi/Force games on crime or non-Force military roles', async () => {
   clearEraDataCaches();
   const fetcher = createLocalFileFetcher();
   const FORCE_GAMES = new Set(['lightsaber_duel', 'force_telekinesis', 'kyber_resonance']);
@@ -2439,6 +2450,92 @@ test('All 791 jobs across 10 eras and all 18 crimes receive role-appropriate min
     );
   }
 });
+
+test('Active Career Operations, harder Duty Merit/Tenure gates, expanded Life catalog (60 assets, 18 pets, 16 stocks, 20 endgame, 28 ribbons), and O(1) WeakMap lookups', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+  const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+  const {
+    getAvailableJobOperations,
+    executeJobOperation,
+    getCareerStandingLabel,
+    evaluateLifeRibbons,
+    getJobsForEra,
+    getJobById,
+  } = await import('./engine');
+
+  // 1. Expanded Life catalog counts
+  assert.equal(cwCatalog.life.assets.length, 60);
+  assert.equal(cwCatalog.life.pets?.length, 18);
+  assert.equal(cwCatalog.life.galacticMarket?.length, 16);
+  assert.equal(cwCatalog.life.endgameProjects?.length, 20);
+  assert.equal(cwCatalog.life.ribbons?.length, 28);
+
+  // 2. Promotion blocks when Duty Merit or Tenure is insufficient for Tier 3
+  let officer = createCharacter(
+    cwCatalog,
+    { name: 'Tarkin', eraId: 'clone_wars', factionId: 'galactic_republic', startingAge: 32 },
+    fixedRng(0.5)
+  );
+  officer.stats.intellect = 88;
+  officer.stats.charisma = 88;
+  officer.factionRep.galactic_republic = 90;
+  officer.highestRankTier = 2;
+  const applyRes = applyForJob(officer, 'cw_rep_junior_representative', cwCatalog);
+  assert.equal(applyRes.success, true, applyRes.message);
+  officer = applyRes.state;
+  officer.yearsInCurrentJob = 6;
+  officer.promotionMerit = 0;
+
+  const blockedNoMerit = checkPromotionEligibility(officer, cwCatalog);
+  assert.equal(blockedNoMerit.eligible, false, 'Tier 3 must block with 0 Duty Merit');
+  assert.ok(blockedNoMerit.reasons.some((r) => r.includes('Duty Merit')));
+
+  // 3. Active Job Operations grant credits, merit, rep, and stats
+  const ops = getAvailableJobOperations(officer, cwCatalog);
+  assert.equal(ops.length, 3);
+  assert.deepEqual(ops.map((o) => o.riskTier), ['routine', 'tactical', 'high_stakes']);
+  const creditsBefore = officer.credits;
+  const opRes = executeJobOperation(officer, ops[2].id, cwCatalog, fixedRng(0.1));
+  assert.equal(opRes.success, true);
+  assert.equal(opRes.passed, true);
+  assert.ok(opRes.state.credits > creditsBefore);
+  assert.ok((opRes.state.promotionMerit ?? 0) >= 36);
+  assert.equal(opRes.state.actionsRemaining, officer.actionsRemaining - 1);
+
+  const standing = getCareerStandingLabel(opRes.state.promotionMerit ?? 0, opRes.state.yearsInCurrentJob);
+  assert.ok(standing.label.length > 0);
+
+  // Now officer has 36 Merit (>= 20 required) & 6 yrs served -> Tier 3 promotion succeeds
+  const afterOpPromo = checkPromotionEligibility(opRes.state, cwCatalog);
+  assert.equal(afterOpPromo.eligible, true, afterOpPromo.reasons.join(', '));
+
+  // 4. Expanded Ribbons unlock on billionaire wealth, collector count, mythic tier, and mega architect
+  const legendState = {
+    ...opRes.state,
+    peakCredits: 2000000,
+    highestRankTier: 12,
+    ownedAssetIds: cwCatalog.life.assets.slice(0, 12).map((a) => a.id),
+    ownedEndgameProjectIds: cwCatalog.life.endgameProjects!.slice(0, 5).map((p) => p.id),
+  };
+  const ribbonRes = evaluateLifeRibbons(legendState, cwCatalog);
+  assert.ok(ribbonRes.unlockedRibbonIds.includes('rib_galactic_billionaire'));
+  assert.ok(ribbonRes.unlockedRibbonIds.includes('rib_grand_collector'));
+  assert.ok(ribbonRes.unlockedRibbonIds.includes('rib_mythic_ascendant'));
+  assert.ok(ribbonRes.unlockedRibbonIds.includes('rib_mega_architect'));
+
+  // 5. WeakMap catalog index invalidates cleanly if catalog.jobs array changes
+  const testCatalog = { ...cwCatalog, jobs: [...cwCatalog.jobs] };
+  assert.equal(getJobsForEra(testCatalog, 'clone_wars').length, 162);
+  testCatalog.jobs.push({
+    ...cwCatalog.jobs[0],
+    id: 'cw_test_synthetic_job',
+    title: 'Synthetic Validator',
+  });
+  assert.equal(getJobsForEra(testCatalog, 'clone_wars').length, 163);
+  assert.equal(getJobById(testCatalog, 'cw_test_synthetic_job')?.title, 'Synthetic Validator');
+});
+
 
 
 

@@ -1,9 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   BookOpen,
   Briefcase,
-  Code2,
   Compass,
   FastForward,
   Heart,
@@ -28,6 +27,7 @@ import {
   defectToFaction,
   endRetirement,
   executeGalacticDirective,
+  executeJobOperation,
   formatGalacticYear,
   getCareerMilestoneById,
   getEffectiveEraData,
@@ -71,27 +71,43 @@ import type {
   CreateCharacterOptions,
   CrimeSidegig,
   FunMinigameDef,
+  GalacticDirectiveExecutionOptions,
   GalacticDirectiveId,
   GameCatalog,
   JobData,
   JobMinigameDef,
   PoliticalActionId,
 } from './engine/types';
-import { ActivitiesPanel } from './components/ActivitiesPanel';
-import { CareerMilestoneModal } from './components/CareerMilestoneModal';
-import { CareerPanel } from './components/CareerPanel';
 import { CharacterAvatar } from './components/CharacterAvatar';
 import { ChroniclePanel } from './components/ChroniclePanel';
 import { EraBackdropImage } from './components/DatapadEmblem';
 import { EventModal, GameOverModal, PauseModal } from './components/EventModal';
-import { FactionsPanel } from './components/FactionsPanel';
-import { LifePanel } from './components/LifePanel';
-import { type ActiveMinigameConfig, MinigameModal } from './components/MinigameModal';
+import type { ActiveMinigameConfig } from './components/MinigameModal';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstall';
-import { SchemaInspectorModal } from './components/SchemaInspectorModal';
 import { TitleScreen } from './components/TitleScreen';
-import { TransitionAlertModal } from './components/TransitionAlertModal';
 import { VitalsSidebar } from './components/VitalsSidebar';
+
+const CareerPanel = lazy(() =>
+  import('./components/CareerPanel').then((m) => ({ default: m.CareerPanel }))
+);
+const ActivitiesPanel = lazy(() =>
+  import('./components/ActivitiesPanel').then((m) => ({ default: m.ActivitiesPanel }))
+);
+const FactionsPanel = lazy(() =>
+  import('./components/FactionsPanel').then((m) => ({ default: m.FactionsPanel }))
+);
+const LifePanel = lazy(() =>
+  import('./components/LifePanel').then((m) => ({ default: m.LifePanel }))
+);
+const MinigameModal = lazy(() =>
+  import('./components/MinigameModal').then((m) => ({ default: m.MinigameModal }))
+);
+const CareerMilestoneModal = lazy(() =>
+  import('./components/CareerMilestoneModal').then((m) => ({ default: m.CareerMilestoneModal }))
+);
+const TransitionAlertModal = lazy(() =>
+  import('./components/TransitionAlertModal').then((m) => ({ default: m.TransitionAlertModal }))
+);
 
 type GamePhase = 'title' | 'playing' | 'paused' | 'gameover';
 type ActiveTab = 'chronicle' | 'career' | 'activities' | 'factions' | 'life';
@@ -108,10 +124,11 @@ export default function App() {
   const [phase, setPhase] = useState<GamePhase>('title');
   const [activeTab, setActiveTab] = useState<ActiveTab>('chronicle');
   const [focusCodexSignal, setFocusCodexSignal] = useState(0);
-  const [schemaOpen, setSchemaOpen] = useState(false);
   const [muted, setMuted] = useState(() => isSoundMuted());
   const [feedback, setFeedback] = useState<string | null>(null);
   const loadRequestRef = useRef(0);
+  const saveTimerRef = useRef<number | null>(null);
+  const pendingSaveStateRef = useRef<CharacterState | null>(null);
 
   const showFeedback = useCallback((msg: string) => {
     setFeedback(msg);
@@ -308,13 +325,50 @@ export default function App() {
     }
   }, [phase, ensureEraDataLoaded]);
 
+  const flushPendingSave = useCallback(() => {
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    if (pendingSaveStateRef.current) {
+      saveGameState(pendingSaveStateRef.current);
+      pendingSaveStateRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener('pagehide', flushPendingSave);
+    window.addEventListener('beforeunload', flushPendingSave);
+    return () => {
+      window.removeEventListener('pagehide', flushPendingSave);
+      window.removeEventListener('beforeunload', flushPendingSave);
+      flushPendingSave();
+    };
+  }, [flushPendingSave]);
+
   const commitState = useCallback((next: CharacterState) => {
     setState(next);
     setSavedState(next);
-    saveGameState(next);
     if (!next.alive) {
+      if (saveTimerRef.current !== null) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+      pendingSaveStateRef.current = null;
+      saveGameState(next);
       setPhase('gameover');
+      return;
     }
+    pendingSaveStateRef.current = next;
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
+    }
+    saveTimerRef.current = window.setTimeout(() => {
+      saveTimerRef.current = null;
+      const toSave = pendingSaveStateRef.current;
+      pendingSaveStateRef.current = null;
+      if (toSave) saveGameState(toSave);
+    }, 140);
   }, []);
 
   useEffect(() => {
@@ -323,11 +377,6 @@ export default function App() {
       if (activeMinigame) {
         playDatapadTone('nav');
         setActiveMinigame(null);
-        return;
-      }
-      if (schemaOpen) {
-        playDatapadTone('nav');
-        setSchemaOpen(false);
         return;
       }
       if (
@@ -349,7 +398,6 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
     phase,
-    schemaOpen,
     activeMinigame,
     state?.pendingEventId,
     state?.pendingTransitionId,
@@ -422,7 +470,7 @@ export default function App() {
   // Idle desktop [Space] shortcut to advance +1 year when focus is neutral and no modals are open
   useEffect(() => {
     const onSpaceAgeUp = (e: KeyboardEvent) => {
-      if (e.key !== ' ' || phase !== 'playing' || activeMinigame || schemaOpen || !state?.alive) return;
+      if (e.key !== ' ' || phase !== 'playing' || activeMinigame || !state?.alive) return;
       if (state.pendingEventId || state.pendingTransitionId || state.pendingCareerMilestoneId) return;
       const el = document.activeElement as HTMLElement | null;
       const tag = el?.tagName;
@@ -445,7 +493,6 @@ export default function App() {
   }, [
     phase,
     activeMinigame,
-    schemaOpen,
     state?.alive,
     state?.pendingEventId,
     state?.pendingTransitionId,
@@ -599,9 +646,9 @@ export default function App() {
   );
 
   const handleExecuteDirective = useCallback(
-    (directiveId: GalacticDirectiveId) => {
+    (directiveId: GalacticDirectiveId, options?: GalacticDirectiveExecutionOptions) => {
       if (!state) return;
-      const res = executeGalacticDirective(state, directiveId, catalog);
+      const res = executeGalacticDirective(state, directiveId, catalog, Math.random, options);
       if (res.outcome === 'blocked') {
         playDatapadTone('alert');
         showFeedback(res.message);
@@ -611,11 +658,29 @@ export default function App() {
         directiveId === 'diverge_timeline'
           ? 'hyperspace'
           : res.outcome === 'success'
-            ? directiveId === 'supreme_decree' || directiveId === 'theater_offensive'
+            ? directiveId === 'supreme_decree' ||
+              directiveId === 'theater_offensive' ||
+              directiveId === 'commission_superproject'
               ? 'victory'
               : 'promote'
             : 'hazard'
       );
+      commitState(res.state);
+      showFeedback(res.message);
+    },
+    [state, catalog, commitState, showFeedback]
+  );
+
+  const handleExecuteJobOperation = useCallback(
+    (operationId: string) => {
+      if (!state) return;
+      const res = executeJobOperation(state, operationId, catalog);
+      if (!res.success) {
+        playDatapadTone('alert');
+        showFeedback(res.message);
+        return;
+      }
+      playDatapadTone(res.passed ? 'promote' : 'hazard');
       commitState(res.state);
       showFeedback(res.message);
     },
@@ -926,6 +991,11 @@ export default function App() {
 
   const handleResetSave = useCallback(() => {
     playDatapadTone('nav');
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    pendingSaveStateRef.current = null;
     clearGameState();
     setSavedState(null);
     setState(null);
@@ -967,13 +1037,6 @@ export default function App() {
           savedState={savedState}
           onStartNew={handleStartNew}
           onContinue={handleContinue}
-          onOpenSchemas={() => setSchemaOpen(true)}
-        />
-        <SchemaInspectorModal
-          open={schemaOpen}
-          catalog={catalog}
-          activeEraId={loadedEraId ?? savedState?.eraId}
-          onClose={() => setSchemaOpen(false)}
         />
         <OfflineIndicator />
       </>
@@ -988,7 +1051,7 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-[100dvh] w-full bg-[#0B0F14] text-[#E6EDF5] overflow-x-clip flex flex-col">
+    <div className="min-h-[100dvh] w-full bg-[#070A0F] text-[#E6EDF5] overflow-x-clip flex flex-col datapad-shell m-0 sm:m-2 rounded-none sm:rounded-2xl">
       {/* Compact Sticky Top Datapad Bar (Android status-banner & cutout safe) */}
       <header className="sticky top-0 z-30 android-top-bar border-b border-[#1E2937] bg-[#0D131B]/95 backdrop-blur-md">
         <div className="mx-auto flex h-12 lg:h-14 w-full max-w-7xl items-center justify-between gap-2.5 sm:gap-3 px-3 sm:px-6">
@@ -1028,15 +1091,6 @@ export default function App() {
 
             <div className="hidden lg:flex items-center gap-1.5 pl-2">
               <PWAInstallButton compact />
-              <button
-                type="button"
-                onClick={() => setSchemaOpen(true)}
-                aria-label="Inspect JSON schemas"
-                className="inline-flex items-center gap-1.5 min-h-[40px] rounded-lg border border-[#253142] bg-[#131A23] px-3 text-xs font-medium text-[#CBD5E1] hover:border-[#3A4C66] hover:text-white whitespace-nowrap"
-              >
-                <Code2 className="w-3.5 h-3.5 text-[#E0A43E]" aria-hidden="true" />
-                Schemas
-              </button>
               <button
                 type="button"
                 onClick={handleToggleMute}
@@ -1147,59 +1201,68 @@ export default function App() {
                 focusCodexSignal={focusCodexSignal}
               />
             )}
-            {activeTab === 'career' && (
-              <CareerPanel
-                state={state}
-                catalog={catalog}
-                jobsLoading={eraLoading}
-                onApplyJob={handleApplyJob}
-                onPromote={handlePromote}
-                onResign={handleResign}
-                onRetire={handleRetire}
-                onEndRetirement={handleEndRetirement}
-                onLaunchJobMinigame={handleLaunchJobMinigame}
-                onPoliticalAction={handlePoliticalAction}
-                onExecuteDirective={handleExecuteDirective}
-              />
-            )}
-            {activeTab === 'activities' && (
-              <ActivitiesPanel
-                state={state}
-                catalog={catalog}
-                onPerformGalacticActivity={handlePerformGalacticActivity}
-                onOpenTravel={() => setActiveTab('life')}
-              />
-            )}
-            {activeTab === 'factions' && (
-              <FactionsPanel
-                state={state}
-                catalog={catalog}
-                onDefect={handleDefect}
-              />
-            )}
-            {activeTab === 'life' && (
-              <LifePanel
-                state={state}
-                catalog={catalog}
-                onPerformActivity={handlePerformActivity}
-                onBondRelationship={handleBondRelationship}
-                onCourtCompanion={handleCourtCompanion}
-                onHaveChild={handleHaveChild}
-                onAdoptFoundling={handleAdoptFoundling}
-                onContinueAsChild={handleContinueAsChild}
-                onPurchaseAsset={handlePurchaseAsset}
-                onTravelPlanet={handleTravelPlanet}
-                onPurchaseStarship={handlePurchaseStarship}
-                onTrainForcePower={handleTrainForcePower}
-                onLaunchFunMinigame={handleLaunchFunMinigame}
-                onCommitCrimeQuick={handleCommitCrimeQuick}
-                onLaunchCrimeMinigame={handleLaunchCrimeMinigame}
-                onServePrisonLabor={handleServePrisonLabor}
-                onAttemptEscape={handleAttemptEscape}
-                onLaunchEscapeSlice={handleLaunchEscapeSlice}
-                onCommitExpansionState={handleCommitExpansionState}
-              />
-            )}
+            <Suspense
+              fallback={
+                <div className="rounded-2xl border border-[#253142] bg-[#111720] p-6 text-xs font-mono-tabular text-[#94A3B8]">
+                  Synchronizing datapad module...
+                </div>
+              }
+            >
+              {activeTab === 'career' && (
+                <CareerPanel
+                  state={state}
+                  catalog={catalog}
+                  jobsLoading={eraLoading}
+                  onApplyJob={handleApplyJob}
+                  onPromote={handlePromote}
+                  onResign={handleResign}
+                  onRetire={handleRetire}
+                  onEndRetirement={handleEndRetirement}
+                  onLaunchJobMinigame={handleLaunchJobMinigame}
+                  onExecuteJobOperation={handleExecuteJobOperation}
+                  onPoliticalAction={handlePoliticalAction}
+                  onExecuteDirective={handleExecuteDirective}
+                />
+              )}
+              {activeTab === 'activities' && (
+                <ActivitiesPanel
+                  state={state}
+                  catalog={catalog}
+                  onPerformGalacticActivity={handlePerformGalacticActivity}
+                  onOpenTravel={() => setActiveTab('life')}
+                />
+              )}
+              {activeTab === 'factions' && (
+                <FactionsPanel
+                  state={state}
+                  catalog={catalog}
+                  onDefect={handleDefect}
+                />
+              )}
+              {activeTab === 'life' && (
+                <LifePanel
+                  state={state}
+                  catalog={catalog}
+                  onPerformActivity={handlePerformActivity}
+                  onBondRelationship={handleBondRelationship}
+                  onCourtCompanion={handleCourtCompanion}
+                  onHaveChild={handleHaveChild}
+                  onAdoptFoundling={handleAdoptFoundling}
+                  onContinueAsChild={handleContinueAsChild}
+                  onPurchaseAsset={handlePurchaseAsset}
+                  onTravelPlanet={handleTravelPlanet}
+                  onPurchaseStarship={handlePurchaseStarship}
+                  onTrainForcePower={handleTrainForcePower}
+                  onLaunchFunMinigame={handleLaunchFunMinigame}
+                  onCommitCrimeQuick={handleCommitCrimeQuick}
+                  onLaunchCrimeMinigame={handleLaunchCrimeMinigame}
+                  onServePrisonLabor={handleServePrisonLabor}
+                  onAttemptEscape={handleAttemptEscape}
+                  onLaunchEscapeSlice={handleLaunchEscapeSlice}
+                  onCommitExpansionState={handleCommitExpansionState}
+                />
+              )}
+            </Suspense>
           </div>
 
           {/* Wide Desktop Right Context Rail */}
@@ -1441,42 +1504,44 @@ export default function App() {
         </div>
       </nav>
 
-      {/* Priority 1: Full-Screen Red/Gold Galactic Era Transition Alert Modal */}
-      {pendingTransition && phase === 'playing' && (
-        <TransitionAlertModal
-          transition={pendingTransition}
-          state={state}
-          catalog={catalog}
-          targetEraJobs={transitionTargetJobs}
-          loading={transitionResolving}
-          onChoose={handleResolveTransition}
-        />
-      )}
+      <Suspense fallback={null}>
+        {/* Priority 1: Full-Screen Red/Gold Galactic Era Transition Alert Modal */}
+        {pendingTransition && phase === 'playing' && (
+          <TransitionAlertModal
+            transition={pendingTransition}
+            state={state}
+            catalog={catalog}
+            targetEraJobs={transitionTargetJobs}
+            loading={transitionResolving}
+            onChoose={handleResolveTransition}
+          />
+        )}
 
-      {/* Priority 2: High-Tier Career Milestone Reward Ceremony Modal */}
-      {!pendingTransition && pendingCareerMilestone && phase === 'playing' && (
-        <CareerMilestoneModal
-          milestone={pendingCareerMilestone}
-          state={state}
-          catalog={catalog}
-          onChoose={handleResolveCareerMilestone}
-        />
-      )}
+        {/* Priority 2: High-Tier Career Milestone Reward Ceremony Modal */}
+        {!pendingTransition && pendingCareerMilestone && phase === 'playing' && (
+          <CareerMilestoneModal
+            milestone={pendingCareerMilestone}
+            state={state}
+            catalog={catalog}
+            onChoose={handleResolveCareerMilestone}
+          />
+        )}
 
-      {/* Priority 3: Active Random Event Choice Modal */}
-      {!pendingTransition && !pendingCareerMilestone && pendingEvent && phase === 'playing' && (
-        <EventModal event={pendingEvent} state={state} onChoose={handleResolveEvent} />
-      )}
+        {/* Priority 3: Active Random Event Choice Modal */}
+        {!pendingTransition && !pendingCareerMilestone && pendingEvent && phase === 'playing' && (
+          <EventModal event={pendingEvent} state={state} onChoose={handleResolveEvent} />
+        )}
 
-      {/* Interactive Minigame Modal */}
-      {activeMinigame && phase === 'playing' && (
-        <MinigameModal
-          config={activeMinigame}
-          bestScore={state.minigameStats?.bestScoreByType?.[activeMinigame.type]}
-          onComplete={handleCompleteMinigame}
-          onCancel={() => setActiveMinigame(null)}
-        />
-      )}
+        {/* Interactive Minigame Modal */}
+        {activeMinigame && phase === 'playing' && (
+          <MinigameModal
+            config={activeMinigame}
+            bestScore={state.minigameStats?.bestScoreByType?.[activeMinigame.type]}
+            onComplete={handleCompleteMinigame}
+            onCancel={() => setActiveMinigame(null)}
+          />
+        )}
+      </Suspense>
 
       {/* Pause / Menu Modal */}
       <PauseModal
@@ -1484,7 +1549,6 @@ export default function App() {
         muted={muted}
         onToggleMute={handleToggleMute}
         onResume={() => setPhase('playing')}
-        onOpenSchemas={() => setSchemaOpen(true)}
         onReturnTitle={() => setPhase('title')}
         onResetSave={handleResetSave}
       />
@@ -1498,14 +1562,6 @@ export default function App() {
           onContinueAsChild={handleContinueAsChild}
         />
       )}
-
-      {/* Master JSON Schemas Inspector */}
-      <SchemaInspectorModal
-        open={schemaOpen}
-        catalog={catalog}
-        activeEraId={state.eraId}
-        onClose={() => setSchemaOpen(false)}
-      />
 
       {/* Offline Mode Banner */}
       <OfflineIndicator />

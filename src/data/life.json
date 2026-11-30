@@ -900,6 +900,345 @@
         "charisma": 6
       },
       "description": "Museum-grade sculptures and kinetic holo-tapestries that appreciate every cycle."
+    },
+    {
+      "id": "housing_mustafar_bastion",
+      "name": "Mustafar Obsidian Lava Bastion",
+      "type": "housing",
+      "minAge": 24,
+      "price": 460000,
+      "annualUpkeep": 14500,
+      "annualMoraleBonus": 18,
+      "statBonus": {
+        "combat": 8,
+        "forceLevel": 10
+      },
+      "description": "A volcanic obsidian spire forged above a planetary Force locus on Mustafar, complete with thermal shields."
+    },
+    {
+      "id": "housing_csilla_citadel",
+      "name": "Csilla Sub-Glacial Aristocra Citadel",
+      "type": "housing",
+      "minAge": 22,
+      "price": 210000,
+      "annualUpkeep": 6800,
+      "annualMoraleBonus": 15,
+      "statBonus": {
+        "intellect": 9,
+        "charisma": 6
+      },
+      "description": "Carved beneath Csilla's ice plains, housing a private tactical war-room and geothermal conservatory."
+    },
+    {
+      "id": "housing_etti_skyhook",
+      "name": "Etti IV Corporate Executive Skyhook",
+      "type": "housing",
+      "minAge": 24,
+      "price": 340000,
+      "annualUpkeep": 11000,
+      "annualMoraleBonus": 16,
+      "annualIncomeBonus": 24000,
+      "statBonus": {
+        "charisma": 8,
+        "intellect": 6
+      },
+      "description": "A private orbital leisure tower tethered above the Corporate Sector, leased to high-rolling boardroom guests."
+    },
+    {
+      "id": "housing_odessen_sanctuary",
+      "name": "Odessen Wildspace Sanctuary Estate",
+      "type": "housing",
+      "minAge": 20,
+      "price": 145000,
+      "annualUpkeep": 4200,
+      "annualMoraleBonus": 16,
+      "statBonus": {
+        "health": 8,
+        "forceLevel": 6
+      },
+      "description": "A tranquil cliffside homestead overlooking Odessen's balanced wilds, hidden from Core surveillance."
+    },
+    {
+      "id": "housing_kuat_orbital_penthouse",
+      "name": "Kuat Orbital Ring Aristocrat Villa",
+      "type": "housing",
+      "minAge": 22,
+      "price": 295000,
+      "annualUpkeep": 9200,
+      "annualMoraleBonus": 17,
+      "annualIncomeBonus": 16000,
+      "statBonus": {
+        "charisma": 9
+      },
+      "description": "Suspended directly on Kuat's famed shipyard ring with panoramic views of Star Destroyer drydocks."
+    },
+    {
+      "id": "housing_cantonica_palazzo",
+      "name": "Canto Bight Coastal Marble Palazzo",
+      "type": "housing",
+      "minAge": 24,
+      "price": 520000,
+      "annualUpkeep": 16000,
+      "annualMoraleBonus": 20,
+      "annualIncomeBonus": 38000,
+      "statBonus": {
+        "charisma": 11
+      },
+      "description": "Private fathier racetrack pavilion and waterfront casino villa frequented by galactic arms magnates."
+    },
+    {
+      "id": "veh_basilisk_war_droid",
+      "name": "Restored Mandalorian Basilisk War Droid",
+      "type": "vehicle",
+      "minAge": 20,
+      "price": 135000,
+      "annualUpkeep": 4800,
+      "annualMoraleBonus": 14,
+      "statBonus": {
+        "combat": 14
+      },
+      "description": "Semi-sentient armored shock-mount capable of orbital atmospheric drops and heavy laser barrages."
+    },
+    {
+      "id": "veh_barc_speeder_custom",
+      "name": "Modified 74-Z / BARC Recon Speeder",
+      "type": "vehicle",
+      "minAge": 16,
+      "price": 14500,
+      "annualUpkeep": 480,
+      "annualMoraleBonus": 6,
+      "statBonus": {
+        "combat": 5
+      },
+      "description": "Military surplus repulsor-bike stripped for speed through forest moons and canyon trenches."
+    },
+    {
+      "id": "veh_jawa_sandcrawler_mobile",
+      "name": "Refitted Luxury Sandcrawler Mobile Base",
+      "type": "vehicle",
+      "minAge": 18,
+      "price": 68000,
+      "annualUpkeep": 2600,
+      "annualMoraleBonus": 9,
+      "annualIncomeBonus": 7500,
+      "statBonus": {
+        "intellect": 5
+      },
+      "description": "Armored desert fortress outfitted with a full salvage foundry, droid repair bay, and crew quarters."
+    },
+    {
+      "id": "veh_coruscant_senate_limo",
+      "name": "Armored Coruscant Diplomatic Airspeeder",
+      "type": "vehicle",
+      "minAge": 20,
+      "price": 58000,
+      "annualUpkeep": 2100,
+      "annualMoraleBonus": 11,
+      "statBonus": {
+        "charisma": 8,
+        "health": 4
+      },
+      "description": "Ray-shielded, chauffeur-piloted air-limousine granted sky-lane priority across Galactic City."
+    },
+    {
+      "id": "ship_lambda_shuttle",
+      "name": "Lambda-Class T-4a Executive Shuttle",
+      "type": "starship",
+      "minAge": 20,
+      "price": 140000,
+      "annualUpkeep": 4800,
+      "annualMoraleBonus": 12,
+      "annualIncomeBonus": 8500,
+      "statBonus": {
+        "charisma": 7,
+        "combat": 5
+      },
+      "description": "Tri-winged armored diplomatic transport equipped with encrypted HoloNet relay and Class 1 hyperdrive."
+    },
+    {
+      "id": "ship_firespray_patrol",
+      "name": "Kuat Firespray-31 Armored Patrol Craft",
+      "type": "starship",
+      "minAge": 19,
+      "price": 128000,
+      "annualUpkeep": 4500,
+      "annualMoraleBonus": 11,
+      "annualIncomeBonus": 9000,
+      "statBonus": {
+        "combat": 12
+      },
+      "description": "Rotating-cockpit pursuit gunship stocked with seismic charges, stasis cells, and twin blaster cannons."
+    },
+    {
+      "id": "ship_ebon_hawk_replica",
+      "name": "Dynamic-Class Corellian Smuggler Freighter",
+      "type": "starship",
+      "minAge": 18,
+      "price": 112000,
+      "annualUpkeep": 3900,
+      "annualMoraleBonus": 12,
+      "annualIncomeBonus": 13500,
+      "statBonus": {
+        "intellect": 6,
+        "combat": 7
+      },
+      "description": "Custom-baffled fast courier inspired by legendary Old Republic blockade runners."
+    },
+    {
+      "id": "ship_mon_cala_liner",
+      "name": "Mon Calamari Star Cruiser Charter Share",
+      "type": "starship",
+      "minAge": 24,
+      "price": 390000,
+      "annualUpkeep": 12000,
+      "annualMoraleBonus": 16,
+      "annualIncomeBonus": 46000,
+      "statBonus": {
+        "charisma": 8,
+        "intellect": 6
+      },
+      "description": "Controlling stake in a luxury organic-hulled starliner plying the Perlemian Trade Route."
+    },
+    {
+      "id": "droid_hk_assassin",
+      "name": "HK-Series Hunter-Killer Protocol Unit",
+      "type": "droid",
+      "minAge": 20,
+      "price": 78000,
+      "annualUpkeep": 2200,
+      "annualMoraleBonus": 10,
+      "statBonus": {
+        "combat": 13,
+        "intellect": 5
+      },
+      "description": "Sardonic antique assassination droid fluent in 6,000 languages and every form of ballistic neutralization."
+    },
+    {
+      "id": "droid_magnaguard_bodyguard",
+      "name": "IG-100 MagnaGuard Sentinel Unit",
+      "type": "droid",
+      "minAge": 21,
+      "price": 96000,
+      "annualUpkeep": 2900,
+      "annualMoraleBonus": 9,
+      "statBonus": {
+        "combat": 14,
+        "health": 6
+      },
+      "description": "Electrostaff-wielding elite security droid built to survive decapitation and duel Force users."
+    },
+    {
+      "id": "droid_t3_utility_astromech",
+      "name": "T3-Series Slicer & Astrogation Droid",
+      "type": "droid",
+      "minAge": 15,
+      "price": 19500,
+      "annualUpkeep": 480,
+      "annualMoraleBonus": 7,
+      "statBonus": {
+        "intellect": 10
+      },
+      "description": "Compact utility astromech fitted with shock-arm, computer spikes, and custom hyperdrive calibration."
+    },
+    {
+      "id": "droid_medical_21b_suite",
+      "name": "2-1B Private Surgical Med-Droid Suite",
+      "type": "droid",
+      "minAge": 18,
+      "price": 44000,
+      "annualUpkeep": 1300,
+      "annualMoraleBonus": 8,
+      "statBonus": {
+        "health": 15,
+        "intellect": 4
+      },
+      "description": "In-home bacta-immersion pod tended 24/7 by a master heuristic surgical droid."
+    },
+    {
+      "id": "cyber_beskar_vambraces",
+      "name": "Beskar-Weave Mandalorian Vambraces & HUD",
+      "type": "cybernetic",
+      "minAge": 18,
+      "price": 68000,
+      "annualUpkeep": 1400,
+      "annualMoraleBonus": 9,
+      "statBonus": {
+        "combat": 12,
+        "health": 6
+      },
+      "description": "Pure Mandalorian iron wrist-gauntlets integrated with rangefinder targeting, whistling birds, and shield emitter."
+    },
+    {
+      "id": "cyber_cortosis_mesh",
+      "name": "Sub-Dermal Cortosis Impact Mesh",
+      "type": "cybernetic",
+      "minAge": 20,
+      "price": 84000,
+      "annualUpkeep": 1800,
+      "annualMoraleBonus": 6,
+      "statBonus": {
+        "health": 12,
+        "combat": 10
+      },
+      "description": "Rare cortosis-alloy micro-plating engineered to short-circuit energy blades and absorb blaster fire."
+    },
+    {
+      "id": "cyber_chiss_ocular_implant",
+      "name": "Csilla Infrared Tactical Ocular Implant",
+      "type": "cybernetic",
+      "minAge": 18,
+      "price": 46000,
+      "annualUpkeep": 950,
+      "annualMoraleBonus": 5,
+      "statBonus": {
+        "intellect": 10,
+        "combat": 7
+      },
+      "description": "Multi-spectrum retinal augmentation reading micro-expressions, thermal traces, and fleet trajectories."
+    },
+    {
+      "id": "collect_sith_wayfinder",
+      "name": "Ancient Pyramidal Sith Wayfinder",
+      "type": "collectible",
+      "minAge": 20,
+      "price": 145000,
+      "annualUpkeep": 450,
+      "annualMoraleBonus": 12,
+      "statBonus": {
+        "forceLevel": 14,
+        "intellect": 8
+      },
+      "description": "Obsidian navigational compass whispering uncharted hyperspace lanes deep into the Unknown Regions."
+    },
+    {
+      "id": "collect_rakatan_mind_vault",
+      "name": "Rakatan Infinite Empire Star-Map Relic",
+      "type": "collectible",
+      "minAge": 22,
+      "price": 260000,
+      "annualUpkeep": 1200,
+      "annualMoraleBonus": 14,
+      "annualIncomeBonus": 12000,
+      "statBonus": {
+        "intellect": 14,
+        "forceLevel": 10
+      },
+      "description": "Pre-Republic holographic monument resonating with thirty millennia of lost hyperdrive cartography."
+    },
+    {
+      "id": "collect_thyferra_bacta_stake",
+      "name": "Thyferra Bacta Alazhi Plantation Share",
+      "type": "collectible",
+      "minAge": 22,
+      "price": 320000,
+      "annualUpkeep": 8000,
+      "annualMoraleBonus": 12,
+      "annualIncomeBonus": 44000,
+      "statBonus": {
+        "health": 8,
+        "charisma": 7
+      },
+      "description": "Lucrative commercial stake in Thyferra's pristine bacta-harvesting valleys, yielding steady dividends."
     }
   ],
   "companionPool": [
@@ -1156,6 +1495,72 @@
       "combatBonus": 16,
       "lifespan": 45,
       "description": "Surprisingly gentle toward its bonded keeper—and utterly terrifying to everyone else."
+    },
+    {
+      "id": "pet_loth_wolf",
+      "name": "Lothal White Loth-Wolf",
+      "species": "Force-Attuned Canine",
+      "price": 24000,
+      "annualUpkeep": 1100,
+      "moraleBonus": 14,
+      "combatBonus": 11,
+      "lifespan": 38,
+      "description": "Mystical giant wolf bound to the living Force, capable of sensing danger miles away."
+    },
+    {
+      "id": "pet_vulptex_fox",
+      "name": "Crait Vulptex Crystal Fox",
+      "species": "Crystalline Vulpine",
+      "price": 7800,
+      "annualUpkeep": 420,
+      "moraleBonus": 11,
+      "combatBonus": 4,
+      "lifespan": 24,
+      "description": "Shimmering white salt-crystal coat that chimes softly and guides travelers through dark caverns."
+    },
+    {
+      "id": "pet_vornskr",
+      "name": "Myrkr Vornskr Stalker Hound",
+      "species": "Force-Hunting Canine",
+      "price": 19500,
+      "annualUpkeep": 1350,
+      "moraleBonus": 8,
+      "combatBonus": 14,
+      "lifespan": 26,
+      "description": "Whip-tailed apex tracker prized by bounty hunters and Grand Admirals for sniffing out Force users."
+    },
+    {
+      "id": "pet_ysalamiri",
+      "name": "Myrkr Ysalamiri Nutrient Pack",
+      "species": "Tree-Dwelling Reptile",
+      "price": 29000,
+      "annualUpkeep": 1600,
+      "moraleBonus": 7,
+      "combatBonus": 12,
+      "lifespan": 30,
+      "description": "Portable nutrient-frame companion projecting a localized Force-neutralizing bubble around its bearer."
+    },
+    {
+      "id": "pet_pit_droid",
+      "name": "DUM-Series Pit Droid Crew",
+      "species": "Droid",
+      "price": 3400,
+      "annualUpkeep": 190,
+      "moraleBonus": 8,
+      "combatBonus": 2,
+      "lifespan": 55,
+      "description": "Hyperactive collapsible hangar droid that tunes starfighters and folds into a neat cube on nose-tap."
+    },
+    {
+      "id": "pet_mythosaur_hatchling",
+      "name": "Mandalore Mythosaur Hatchling",
+      "species": "Legendary Leviathan",
+      "price": 145000,
+      "annualUpkeep": 6400,
+      "moraleBonus": 18,
+      "combatBonus": 22,
+      "lifespan": 120,
+      "description": "An impossibly rare living legend from the Living Waters of Mandalore—a symbol of supreme dominion."
     }
   ],
   "educationPrograms": [
@@ -1393,6 +1798,66 @@
       "volatility": 0.26,
       "dividendYield": 0.025,
       "description": "Rare harmonic crystal index tracking galactic energy and relic demand."
+    },
+    {
+      "id": "mkt_sfs",
+      "ticker": "SFS",
+      "name": "Sienar Fleet Systems",
+      "sector": "Starfighters",
+      "basePrice": 390,
+      "volatility": 0.17,
+      "dividendYield": 0.042,
+      "description": "Twin-ion engine defense titan dominating mass-produced orbital interceptor contracts."
+    },
+    {
+      "id": "mkt_ibc",
+      "ticker": "IBC",
+      "name": "InterGalactic Banking Clan",
+      "sector": "Finance",
+      "basePrice": 640,
+      "volatility": 0.09,
+      "dividendYield": 0.06,
+      "description": "Muunilinst sovereign vault consortium underwriting sector currencies and war loans."
+    },
+    {
+      "id": "mkt_csa",
+      "ticker": "CSA",
+      "name": "Corporate Sector Authority Holdings",
+      "sector": "Conglomerate",
+      "basePrice": 480,
+      "volatility": 0.15,
+      "dividendYield": 0.052,
+      "description": "Autonomous corporate fiefdom spanning thirty thousand star systems across the Tingel Arm."
+    },
+    {
+      "id": "mkt_tagge",
+      "ticker": "TAG",
+      "name": "TaggeCo Industrial Mining",
+      "sector": "Resources",
+      "basePrice": 265,
+      "volatility": 0.18,
+      "dividendYield": 0.048,
+      "description": "Corellian-backed mining, freight, and heavy metallurgy empire with sprawling Rim refineries."
+    },
+    {
+      "id": "mkt_mon_cala",
+      "ticker": "MCS",
+      "name": "Mon Calamari Orbital Yards",
+      "sector": "Shipyards",
+      "basePrice": 510,
+      "volatility": 0.21,
+      "dividendYield": 0.038,
+      "description": "Master organic-hull cruiser artisans renowned for unmatched redundant deflector shielding."
+    },
+    {
+      "id": "mkt_tibanna",
+      "ticker": "TBN",
+      "name": "Bespin Tibanna Gas Exchange",
+      "sector": "Energy",
+      "basePrice": 330,
+      "volatility": 0.24,
+      "dividendYield": 0.034,
+      "description": "Cloud City atmospheric mining syndicates supplying hyperdrive coolant and blaster plasma."
     }
   ],
   "endgameProjects": [
@@ -1538,6 +2003,152 @@
         "morale": 14
       },
       "description": "Preserve your starships, relics, and holo-memoirs for a thousand generations."
+    },
+    {
+      "id": "end_starlight_beacon",
+      "name": "Launch a Starlight Frontier Beacon",
+      "category": "Exploration",
+      "cost": 650000,
+      "minRankTier": 4,
+      "annualIncome": 88000,
+      "legacyPoints": 780,
+      "statBonus": {
+        "intellect": 16,
+        "charisma": 16,
+        "morale": 16
+      },
+      "description": "An ornate orbital lighthouse illuminating uncharted Outer Rim hyperlanes with aid, comms, and sanctuaries."
+    },
+    {
+      "id": "end_kuat_drydock_ring",
+      "name": "Acquire Private Kuat-Class Orbital Drydock",
+      "category": "Industry",
+      "cost": 820000,
+      "minRankTier": 5,
+      "annualIncome": 125000,
+      "legacyPoints": 920,
+      "statBonus": {
+        "intellect": 18,
+        "combat": 14
+      },
+      "description": "Commission your own dreadnought-scale shipyard slipways building cruisers for allied sector navies."
+    },
+    {
+      "id": "end_csilla_ascendancy_bastion",
+      "name": "Construct Unknown Regions Ascendancy Bastion",
+      "category": "Military",
+      "cost": 740000,
+      "minRankTier": 5,
+      "annualIncome": 94000,
+      "legacyPoints": 860,
+      "statBonus": {
+        "intellect": 18,
+        "combat": 18
+      },
+      "description": "A cloaked Chiss-engineered defense fortress guarding the hyperlanes beyond the Chaos."
+    },
+    {
+      "id": "end_odessen_alliance_sanctum",
+      "name": "Found the Odessen Cross-Faction Sanctum",
+      "category": "Diplomacy",
+      "cost": 580000,
+      "minRankTier": 4,
+      "annualIncome": 72000,
+      "legacyPoints": 760,
+      "statBonus": {
+        "charisma": 18,
+        "morale": 18,
+        "forceLevel": 10
+      },
+      "description": "Unite disaffected Jedi, Sith, soldiers, and smugglers inside a hidden coalition fortress."
+    },
+    {
+      "id": "end_500_republica_skyhook",
+      "name": "Tether a 500 Republica Sovereign Skyhook",
+      "category": "Political",
+      "cost": 980000,
+      "minRankTier": 6,
+      "annualIncome": 148000,
+      "legacyPoints": 1050,
+      "statBonus": {
+        "charisma": 22,
+        "intellect": 14
+      },
+      "description": "An orbital palace anchored directly above Coruscant's Senate District, shaping galactic policy over banquets."
+    },
+    {
+      "id": "end_nar_shaddaa_vault",
+      "name": "Build the Nar Shaddaa Shadow Vault Spire",
+      "category": "Underworld",
+      "cost": 690000,
+      "minRankTier": 3,
+      "annualIncome": 135000,
+      "legacyPoints": 820,
+      "statBonus": {
+        "combat": 14,
+        "charisma": 16
+      },
+      "description": "An impregnable black-market clearinghouse laundering tribute from Hutt Space to the Core."
+    },
+    {
+      "id": "end_holonet_conglomerate",
+      "name": "Control the Galactic HoloNet Relay Conglomerate",
+      "category": "Media",
+      "cost": 1250000,
+      "minRankTier": 7,
+      "annualIncome": 195000,
+      "legacyPoints": 1250,
+      "statBonus": {
+        "charisma": 24,
+        "intellect": 20
+      },
+      "description": "Own the hyperwave transceiver array spanning 100,000 worlds—shaping truth, markets, and history itself."
+    },
+    {
+      "id": "end_eternal_fleet_drydock",
+      "name": "Reactivate Automated Eternal Fleet Foundry",
+      "category": "Military",
+      "cost": 1850000,
+      "minRankTier": 9,
+      "annualIncome": 240000,
+      "legacyPoints": 1650,
+      "statBonus": {
+        "combat": 24,
+        "intellect": 20
+      },
+      "description": "Awaken an ancient Iokath-inspired automated dreadnought shipyard answering solely to your command cipher."
+    },
+    {
+      "id": "end_kyber_observatory",
+      "name": "Raise the Transcendent Kyber Observatory",
+      "category": "Force",
+      "cost": 1400000,
+      "minRankTier": 7,
+      "requiresForceSensitive": true,
+      "annualIncome": 90000,
+      "legacyPoints": 1500,
+      "statBonus": {
+        "forceLevel": 25,
+        "intellect": 20,
+        "morale": 20
+      },
+      "description": "A harmonic temple orbiting a crystal moon, allowing Force masters to commune across eras."
+    },
+    {
+      "id": "end_sovereign_star_forge",
+      "name": "Forge a Sovereign Stellar-Core Megastructure",
+      "category": "Apex",
+      "cost": 3500000,
+      "minRankTier": 11,
+      "annualIncome": 420000,
+      "legacyPoints": 2800,
+      "statBonus": {
+        "combat": 25,
+        "intellect": 25,
+        "charisma": 25,
+        "health": 20
+      },
+      "description": "The ultimate galactic wonder—a star-siphoning orbital engine cementing an eternal multi-era dynasty."
     }
   ],
   "ribbons": [
@@ -1548,10 +2159,22 @@
       "description": "Accumulate 250,000+ peak credits."
     },
     {
+      "id": "rib_galactic_billionaire",
+      "name": "Apex Credit Magnate",
+      "icon": "coins",
+      "description": "Accumulate 1,500,000+ peak credits."
+    },
+    {
       "id": "rib_mogul",
       "name": "Core Worlds Mogul",
       "icon": "building",
       "description": "Own 5 or more assets or endgame holdings."
+    },
+    {
+      "id": "rib_grand_collector",
+      "name": "Grand Estate Collector",
+      "icon": "crown",
+      "description": "Acquire 12 or more Shop Assets across your galactic portfolio."
     },
     {
       "id": "rib_grand_master",
@@ -1564,6 +2187,12 @@
       "name": "Dark Lord of the Sith",
       "icon": "flame",
       "description": "Reach Force Level 80+ with Dark alignment (-50 or lower)."
+    },
+    {
+      "id": "rib_force_balance",
+      "name": "Bendu of the Balance",
+      "icon": "compass",
+      "description": "Reach Force Level 85+ while maintaining Balanced alignment (-20 to +20)."
     },
     {
       "id": "rib_kingpin",
@@ -1588,6 +2217,30 @@
       "name": "Voice of the Senate",
       "icon": "landmark",
       "description": "Reach Charisma 90+ and Career Rank Tier 4+."
+    },
+    {
+      "id": "rib_mythic_ascendant",
+      "name": "Mythic Sovereign",
+      "icon": "crown",
+      "description": "Ascend to Career Rank Tier 11+ in any galactic hierarchy."
+    },
+    {
+      "id": "rib_timeline_architect",
+      "name": "Timeline Architect",
+      "icon": "zap",
+      "description": "Rewrite galactic history by triggering a Timeline Divergence."
+    },
+    {
+      "id": "rib_galactic_statesman",
+      "name": "Galactic Arbiter",
+      "icon": "landmark",
+      "description": "Issue 3 or more High-Tier Galactic Directives or Sector Decrees."
+    },
+    {
+      "id": "rib_veteran_career",
+      "name": "Decorated Career Veteran",
+      "icon": "medal",
+      "description": "Log 25 or more cumulative years of service across careers."
     },
     {
       "id": "rib_scholar",
@@ -1630,6 +2283,12 @@
       "name": "Architect of Eras",
       "icon": "crown",
       "description": "Construct 2 or more Endgame Megastructure Projects."
+    },
+    {
+      "id": "rib_mega_architect",
+      "name": "Wonder-Maker of the Galaxy",
+      "icon": "crown",
+      "description": "Construct 5 or more Endgame Megastructure Projects."
     },
     {
       "id": "rib_force_ascendant",

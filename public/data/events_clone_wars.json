@@ -2735,5 +2735,463 @@
       }
     ],
     "id": "clone_wars_bl_underworld_tip"
+  },
+  {
+    "id": "cw_ev_38_black_sun_shadow_collective",
+    "title": "Shadow Collective Summons on Mustafar",
+    "category": "underworld",
+    "min_age": 20,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Crimson horns gleam in the volcanic mist: Maul's Shadow Collective has united Black Sun, the Pykes, and Death Watch to carve an underworld empire outside Republic and CIS control.",
+    "choices": [
+      {
+        "id": "cw_sc_pledge",
+        "label": "Broker Arms Shipments for the Shadow Collective",
+        "risk_hint": "Charisma 58+ check · Enormous underworld windfall",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 58
+        },
+        "success_outcome": {
+          "text": "Black Sun Vigos and Pyke ministers shower you in unmarked spice-route credits and underworld authority.",
+          "stat_changes": {
+            "charisma": 8,
+            "combat": 5
+          },
+          "force_alignment_delta": -12,
+          "credits_delta": 12500,
+          "reputation_delta": {
+            "black_sun": 22,
+            "pyke_syndicate": 16,
+            "mandalorians": 10,
+            "galactic_republic": -16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A suspicious Vigo accuses you of Republic espionage—you barely escape down the magma chutes.",
+          "stat_changes": {
+            "health": -24,
+            "morale": -10
+          },
+          "credits_delta": -1500,
+          "reputation_delta": {
+            "black_sun": -14
+          },
+          "death_chance": 12
+        }
+      },
+      {
+        "id": "cw_sc_intel",
+        "label": "Smuggle Syndicate Troop Movements to Coruscant",
+        "risk_hint": "Intellect 56+ check · Republic & Jedi acclaim",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 56
+        },
+        "success_outcome": {
+          "text": "Your encrypted burst alerts the Jedi Council to the Mandalore coup plot, earning high commendation.",
+          "stat_changes": {
+            "intellect": 8,
+            "morale": 9
+          },
+          "force_alignment_delta": 10,
+          "credits_delta": 5400,
+          "reputation_delta": {
+            "galactic_republic": 18,
+            "jedi_order": 16,
+            "black_sun": -18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Pyke slicers trace your beacon and force you to abandon your safehouse.",
+          "stat_changes": {
+            "morale": -8
+          },
+          "credits_delta": -1200,
+          "reputation_delta": {
+            "black_sun": -12
+          },
+          "death_chance": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_39_umbara_shadow_campaign",
+    "title": "Darkness Over Umbara",
+    "category": "military",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Bioluminescent fog swallows the battlefield on Umbara as plasma artillery rains from unseen hover-tanks—and contradictory orders from headquarters threaten to send allied battalions into friendly fire.",
+    "choices": [
+      {
+        "id": "cw_umb_verify",
+        "label": "Break Comms Protocol & Verify Troop Transponders",
+        "risk_hint": "Intellect 55+ check · Saves hundreds of lives",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 55
+        },
+        "success_outcome": {
+          "text": "You expose the false intelligence just in time, preventing a tragedy and earning fierce devotion from clone troopers!",
+          "stat_changes": {
+            "intellect": 8,
+            "charisma": 7,
+            "morale": 12
+          },
+          "force_alignment_delta": 12,
+          "credits_delta": 4800,
+          "reputation_delta": {
+            "galactic_republic": 18,
+            "jedi_order": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Static jams the channel—you endure a grueling firefight before the confusion clears.",
+          "stat_changes": {
+            "health": -20,
+            "morale": -10
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 8
+        }
+      },
+      {
+        "id": "cw_umb_airbase",
+        "label": "Lead a Direct Assault on the Umbaran Airbase",
+        "risk_hint": "Combat 64+ check · High risk, legendary valor",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 64
+        },
+        "success_outcome": {
+          "text": "Riding hijacked Umbaran starfighters, you smash the Separatist supply spire and win the Chancellor's Medal of Valor.",
+          "stat_changes": {
+            "combat": 10,
+            "morale": 10
+          },
+          "credits_delta": 7200,
+          "reputation_delta": {
+            "galactic_republic": 20,
+            "cis_separatists": -16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Impeding crawler tanks shatter your flank and leave you critically wounded.",
+          "stat_changes": {
+            "health": -28,
+            "morale": -9
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 14
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_40_scipio_banking_audit",
+    "title": "Crisis in the Scipio Banking Vaults",
+    "category": "political",
+    "min_age": 22,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "The InterGalactic Banking Clan on snowbound Scipio faces insolvency as both Republic and Separatist war loans spiral out of control. Auditors beckon you into the vaulted ledger chamber.",
+    "choices": [
+      {
+        "id": "cw_sci_short",
+        "label": "Leverage Insider Audit Data on the Galactic Exchange",
+        "risk_hint": "Intellect 60+ check · Massive financial windfall",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 60
+        },
+        "success_outcome": {
+          "text": "Before the Senate nationalizes the vaults, your timed trades net a colossal credit fortune!",
+          "stat_changes": {
+            "intellect": 8,
+            "morale": 8
+          },
+          "credits_delta": 16000,
+          "reputation_delta": {
+            "corporate_sector_authority": 16,
+            "cis_separatists": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Muun regulators freeze your escrow account amid wartime emergency decrees.",
+          "stat_changes": {
+            "morale": -9
+          },
+          "credits_delta": -3500,
+          "reputation_delta": {
+            "galactic_republic": -8
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "cw_sci_stabilize",
+        "label": "Broker a Bipartisan Solvency Pact to Keep Relief Flowing",
+        "risk_hint": "Charisma 58+ check · Political stature",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 58
+        },
+        "success_outcome": {
+          "text": "Senators from both sides praise your financial diplomacy, elevating your standing across the Core.",
+          "stat_changes": {
+            "charisma": 9,
+            "intellect": 6,
+            "morale": 8
+          },
+          "credits_delta": 5600,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "cis_separatists": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Hardliners shout down your compromise on the Senate floor.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_41_mortis_monolith_whisper",
+    "title": "Echoes of the Mortis Monolith",
+    "category": "force",
+    "min_age": 20,
+    "force_sensitive_only": true,
+    "weight": 12,
+    "prompt": "An ancient two-thousand-year-old distress code lures your ship toward a shifting crystalline anomaly where time itself fractures into visions of the Father, Daughter, and Son.",
+    "choices": [
+      {
+        "id": "cw_mor_balance",
+        "label": "Walk the Razor Edge Between Light and Dark",
+        "risk_hint": "Force 58+ check · Transcendent Force power",
+        "stat_check": {
+          "stat": "forceLevel",
+          "threshold": 58
+        },
+        "success_outcome": {
+          "text": "You emerge hours later with hair touched by starlight and an extraordinary command of the Cosmic Force.",
+          "stat_changes": {
+            "forceLevel": 14,
+            "intellect": 8,
+            "morale": 12
+          },
+          "force_alignment_delta": 0,
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Visions of a burning galaxy overwhelm your mind, leaving you shaken and drained.",
+          "stat_changes": {
+            "health": -16,
+            "morale": -14
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 6
+        }
+      },
+      {
+        "id": "cw_mor_dark",
+        "label": "Drink from the Well of the Dark Side",
+        "risk_hint": "Combat 55+ check · Huge combat & Dark surge",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 55
+        },
+        "success_outcome": {
+          "text": "Raw crimson fury courses through your veins—every future foe will dread your presence.",
+          "stat_changes": {
+            "forceLevel": 12,
+            "combat": 10
+          },
+          "force_alignment_delta": -25,
+          "credits_delta": 0,
+          "reputation_delta": {
+            "sith_empire": 15,
+            "jedi_order": -15
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The anomaly rejects your ambition and hurls your craft back into realspace.",
+          "stat_changes": {
+            "health": -20,
+            "morale": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_42_chiss_batuu_encounter",
+    "title": "Unknown Regions Rendezvous on Batuu",
+    "category": "galactic",
+    "min_age": 22,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "In the petrified spires of Black Spire Outpost, a sharp-eyed Chiss Commander named Mitth'raw'nuruodo requests your assistance dismantling a Grysk-supplied Separatist cortosis factory.",
+    "choices": [
+      {
+        "id": "cw_bat_strike",
+        "label": "Execute a Precision Joint Raid with the Chiss Commander",
+        "risk_hint": "Intellect 58+ check · Chiss respect & cortosis loot",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 58
+        },
+        "success_outcome": {
+          "text": "Your surgical strike disables the cortosis weave foundry without a single wasted shot; Thrawn salutes your tactical acumen.",
+          "stat_changes": {
+            "intellect": 9,
+            "combat": 7,
+            "morale": 9
+          },
+          "credits_delta": 8800,
+          "reputation_delta": {
+            "chiss_ascendancy": 24,
+            "galactic_republic": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Cortosis-armored battle droids force a bruising withdrawal through the cantina alleys.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "chiss_ascendancy": 4
+          },
+          "death_chance": 6
+        }
+      },
+      {
+        "id": "cw_bat_sell",
+        "label": "Quietly Broker Cortosis Ore on the Rim Black Market",
+        "risk_hint": "Charisma 52+ check · Fast underworld credits",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "You pocket a hefty brokerage fee before either army reaches the mine.",
+          "stat_changes": {
+            "charisma": 6
+          },
+          "credits_delta": 9500,
+          "reputation_delta": {
+            "black_sun": 12,
+            "chiss_ascendancy": -14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Droid patrols confiscate the shipment and leave you empty-handed.",
+          "stat_changes": {
+            "morale": -7
+          },
+          "credits_delta": -1200,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_ev_43_coruscant_senate_gala",
+    "title": "Galaxies Opera House High-Stakes Intrigue",
+    "category": "political",
+    "min_age": 26,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "During a performance of Squid Lake at the Galaxies Opera House, Core industrialists, Senate whips, and Corporate Sector directors vie to recruit you into an elite postwar reconstruction consortium.",
+    "choices": [
+      {
+        "id": "cw_op_consortium",
+        "label": "Join the Core Reconstruction Directorate",
+        "risk_hint": "Charisma 60+ check · Elite wealth & connections",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 60
+        },
+        "success_outcome": {
+          "text": "You secure board dividends across Kuat, Corellia, and Etti IV, cementing generational wealth!",
+          "stat_changes": {
+            "charisma": 9,
+            "intellect": 6,
+            "morale": 9
+          },
+          "credits_delta": 14500,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "corporate_sector_authority": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Rival lobbyists outmaneuver you over Mon Calamari champagne.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "cw_op_expose",
+        "label": "Expose War-Profiteering Kickbacks to Reformist Senators",
+        "risk_hint": "Safe · Light shift & public admiration",
+        "success_outcome": {
+          "text": "Bail Organa and Mon Mothma commend your courage as war-relief funds reach devastated worlds.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 10
+          },
+          "force_alignment_delta": 12,
+          "credits_delta": 3200,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "corporate_sector_authority": -14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Briefing delivered.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

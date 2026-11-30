@@ -876,5 +876,442 @@
       }
     ],
     "id": "high_republic_bl_underworld_tip"
+  },
+  {
+    "id": "hr_ev_14_starlight_gala",
+    "title": "Grand Illumination of Starlight Beacon",
+    "category": "political",
+    "min_age": 20,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Chancellor Lina Soh unveils the gleaming orbital spire of Starlight Beacon on the Outer Rim frontier. Dignitaries, Jedi Wayseekers, and hyperspace prospectors mingle beneath crystal domes.",
+    "choices": [
+      {
+        "id": "hr_star_toast",
+        "label": "Champion Frontier Trade & Joint Jedi-Republic Patrols",
+        "risk_hint": "Charisma 55+ check · Major diplomatic windfall",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 55
+        },
+        "success_outcome": {
+          "text": "We are all the Republic! Your inspiring address wins Chancellor Soh's praise and lucrative frontier grants.",
+          "stat_changes": {
+            "charisma": 9,
+            "morale": 10
+          },
+          "credits_delta": 6500,
+          "reputation_delta": {
+            "galactic_republic": 18,
+            "jedi_order": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Outer Rim delegates bristle at Core centralization, dimming the reception.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": -4
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "hr_star_prospect",
+        "label": "Buy Hyperlane Prospecting Rights from San Tekka Envoys",
+        "risk_hint": "Intellect 52+ check · High-growth profit",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "Your newly charted frontier spur becomes a booming spice-free trade artery overnight!",
+          "stat_changes": {
+            "intellect": 8,
+            "morale": 7
+          },
+          "credits_delta": 9400,
+          "reputation_delta": {
+            "corporate_sector_authority": 12,
+            "galactic_republic": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Solar flares delay survey probes, costing you your filing fee.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": -1500,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "hr_ev_15_nihil_path_engine",
+    "title": "Nihil Path-Drive Ambush in the Occlusion Zone",
+    "category": "military",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Marauder raiders drop out of impossible hyperspace vectors using stolen Path engines, blanketing the convoy lanes in violet Stormwall interference.",
+    "choices": [
+      {
+        "id": "hr_nihil_board",
+        "label": "Counter-Board the Nihil Tempest Raider",
+        "risk_hint": "Combat 60+ check · High risk, huge bounty",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 60
+        },
+        "success_outcome": {
+          "text": "You breach the raider bridge, capture a working Path drive coil, and collect a massive Republic Defense Coalition reward!",
+          "stat_changes": {
+            "combat": 9,
+            "morale": 9
+          },
+          "credits_delta": 8200,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "jedi_order": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Nihil gas canisters flood the docking tube, scorching your lungs before you eject.",
+          "stat_changes": {
+            "health": -25,
+            "morale": -9
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 13
+        }
+      },
+      {
+        "id": "hr_nihil_jam",
+        "label": "Triangulate Their Stormwall Beacon & Guide Ships Clear",
+        "risk_hint": "Intellect 54+ check · Tactical mastery",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 54
+        },
+        "success_outcome": {
+          "text": "Your emergency astrogation broadcast shepherds twelve merchant hulls safely past the Stormwall.",
+          "stat_changes": {
+            "intellect": 8,
+            "morale": 8
+          },
+          "credits_delta": 4200,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "independent_civilian": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Static overwhelms your array, forcing a hard retreat.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "hr_ev_16_drengir_harvest",
+    "title": "Drengir Spore Outbreak on Sedri Minor",
+    "category": "force",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "Carnivorous dark-side Drengir vines erupt from an ancient Amaxine station, entangling agricultural domes while murmuring of an endless galactic harvest.",
+    "choices": [
+      {
+        "id": "hr_dren_burn",
+        "label": "Purge the Root-Mind with Coordinated Flame Squads",
+        "risk_hint": "Combat 56+ check · Heroic defense",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 56
+        },
+        "success_outcome": {
+          "text": "You sever the primary tendril nexus, saving the planet's harvest and earning generous Hutt and Republic gratitude alike!",
+          "stat_changes": {
+            "combat": 8,
+            "health": 4,
+            "morale": 8
+          },
+          "credits_delta": 5200,
+          "reputation_delta": {
+            "jedi_order": 14,
+            "hutt_cartel": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Barbed tendrils lacerate your limbs before thermal charges seal the dome.",
+          "stat_changes": {
+            "health": -22,
+            "morale": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 10
+        }
+      },
+      {
+        "id": "hr_dren_cure",
+        "label": "Synthesize a Botanical Counter-Agent",
+        "risk_hint": "Intellect 54+ check · Scientific acclaim",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 54
+        },
+        "success_outcome": {
+          "text": "Your neural toxin puts the Drengir hive into dormancy without burning the colony.",
+          "stat_changes": {
+            "intellect": 9,
+            "morale": 9
+          },
+          "force_alignment_delta": 10,
+          "credits_delta": 4600,
+          "reputation_delta": {
+            "jedi_order": 16,
+            "galactic_republic": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The vines adapt too quickly, forcing an emergency orbital quarantine.",
+          "stat_changes": {
+            "morale": -7
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "hr_ev_17_csa_tingel_charter",
+    "title": "Corporate Sector Expansion Charter",
+    "category": "career",
+    "min_age": 22,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "Wealthy industrialists petition the Senate to expand free-enterprise charters into the Tingel Arm, promising booming stock dividends in exchange for deregulaton.",
+    "choices": [
+      {
+        "id": "hr_csa_invest",
+        "label": "Buy Founding Syndicate Shares in the Venture",
+        "risk_hint": "Intellect 52+ check · Corporate wealth & CSA standing",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "Your syndicate shares triple within a single cycle as automated ore freighters flood the Core!",
+          "stat_changes": {
+            "intellect": 6,
+            "charisma": 5
+          },
+          "credits_delta": 10800,
+          "reputation_delta": {
+            "corporate_sector_authority": 22,
+            "galactic_republic": -4
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Nihil raids spook frontier insurers and wipe out your option deposit.",
+          "stat_changes": {
+            "morale": -8
+          },
+          "credits_delta": -2400,
+          "reputation_delta": {
+            "corporate_sector_authority": -4
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "hr_csa_audit",
+        "label": "Insist on Republic Labor & Safety Protections",
+        "risk_hint": "Charisma 50+ check · Civic integrity",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "Your amendments protect thousands of frontier miners and earn widespread public acclaim.",
+          "stat_changes": {
+            "charisma": 8,
+            "morale": 9
+          },
+          "force_alignment_delta": 10,
+          "credits_delta": 2800,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "independent_civilian": 12,
+            "corporate_sector_authority": -10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Lobbyists quietly water down your clause in committee.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "hr_ev_18_black_sun_valos_heist",
+    "title": "Black Sun Smugglers at the Republic Fair",
+    "category": "underworld",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "During the dazzling Republic Fair on Valo, Falleen aristocrats tied to Black Sun offer a clandestine contract to lift a priceless Alderaanian star-sapphire from a rival pavilion.",
+    "choices": [
+      {
+        "id": "hr_valo_heist",
+        "label": "Execute the Gala Pavilion Heist",
+        "risk_hint": "Intellect 56+ check · Massive payout & Black Sun rep",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 56
+        },
+        "success_outcome": {
+          "text": "Under cover of sky-fireworks, you swap the gem with a holographic decoy and collect a king's ransom.",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 7
+          },
+          "credits_delta": 9600,
+          "reputation_delta": {
+            "black_sun": 20,
+            "galactic_republic": -12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Jedi marshals spot your jammer and confiscate your gear with a steep restitution fine.",
+          "stat_changes": {
+            "morale": -10
+          },
+          "credits_delta": -2600,
+          "reputation_delta": {
+            "jedi_order": -12,
+            "galactic_republic": -10
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "hr_valo_foil",
+        "label": "Tip Off Fair Security & Catch the Vigo Red-Handed",
+        "risk_hint": "Safe · Republic & Jedi standing",
+        "success_outcome": {
+          "text": "The pavilion stays secure and the Fair Directorate awards you a ceremonial honorarium.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 7
+          },
+          "credits_delta": 2900,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "jedi_order": 10,
+            "black_sun": -16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Security notified.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "hr_ev_19_wayseeker_vision",
+    "title": "Pilgrimage of the Wayseeker",
+    "category": "life",
+    "min_age": 32,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "A wandering Jedi Wayseeker invites you aboard an open-sky vector cruiser to chart uncharted nebulae beyond the Frontier and reflect on your life's true purpose.",
+    "choices": [
+      {
+        "id": "hr_way_voyage",
+        "label": "Embark on the Deep-Frontier Charting Voyage",
+        "risk_hint": "Safe · Deep morale, health & intellect boost",
+        "success_outcome": {
+          "text": "Months beneath untouched star-clusters renew your body and spirit, yielding rare navigational data.",
+          "stat_changes": {
+            "health": 10,
+            "morale": 14,
+            "intellect": 8
+          },
+          "force_alignment_delta": 10,
+          "credits_delta": 3600,
+          "reputation_delta": {
+            "jedi_order": 12,
+            "independent_civilian": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Voyage complete.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "hr_way_sponsor",
+        "label": "Bankroll Frontier Rescue Outposts (-3,500 cr)",
+        "risk_hint": "Philanthropy · High charisma & reputation",
+        "success_outcome": {
+          "text": "Dozens of Outer Rim worlds name medical beacons in your honor.",
+          "stat_changes": {
+            "charisma": 10,
+            "morale": 12
+          },
+          "force_alignment_delta": 14,
+          "credits_delta": -3500,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "jedi_order": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Outposts funded.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

@@ -1098,5 +1098,451 @@
       }
     ],
     "id": "reign_of_empire_bl_underworld_tip"
+  },
+  {
+    "id": "re_ev_16_scarif_data_vault",
+    "title": "Encrypted Leak from the Scarif Vaults",
+    "category": "galactic",
+    "min_age": 20,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "A Rogue courier slips you an encrypted Imperial construction manifest stamped 'Stardust'—revealing massive kyber shipments diverted to an unknown deep-space battle station.",
+    "choices": [
+      {
+        "id": "re_scarif_rebel",
+        "label": "Smuggle the Manifest to Bail Organa's Network",
+        "risk_hint": "Intellect 58+ check · High risk, Rebel heroics",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 58
+        },
+        "success_outcome": {
+          "text": "Your encrypted burst slips past Imperial listening arrays and reaches Yavin IV, earning enduring Rebel gratitude.",
+          "stat_changes": {
+            "intellect": 8,
+            "morale": 10
+          },
+          "force_alignment_delta": 12,
+          "credits_delta": 4600,
+          "reputation_delta": {
+            "rebel_alliance": 22,
+            "galactic_empire": -18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "ISB cipher-hunters trace your signal—you burn your terminal and flee under blaster fire!",
+          "stat_changes": {
+            "health": -20,
+            "morale": -10
+          },
+          "credits_delta": -1200,
+          "reputation_delta": {
+            "galactic_empire": -16
+          },
+          "death_chance": 10,
+          "jail_years": 2
+        }
+      },
+      {
+        "id": "re_scarif_isb",
+        "label": "Turn the Courier In to ISB Security",
+        "risk_hint": "Safe · Imperial commendation & bonus",
+        "success_outcome": {
+          "text": "Imperial officers commend your loyalty and wire a fat security bounty to your account.",
+          "stat_changes": {
+            "charisma": 5,
+            "morale": 4
+          },
+          "force_alignment_delta": -10,
+          "credits_delta": 6200,
+          "reputation_delta": {
+            "galactic_empire": 18,
+            "rebel_alliance": -18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Report filed.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "re_ev_17_kessel_coaxium_run",
+    "title": "Twelve-Parsec Coaxium Run",
+    "category": "underworld",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Unstable raw coaxium canisters sweat frost in your cargo hold while Crimson Dawn enforcers and Imperial TIEs close off the Akkadese Maelstrom!",
+    "choices": [
+      {
+        "id": "re_kessel_maestro",
+        "label": "Thread the Maw Cluster on Redlined Thrusters",
+        "risk_hint": "Combat 58+ check · Huge smuggling windfall",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 58
+        },
+        "success_outcome": {
+          "text": "You skim past a gravitational black hole in under twelve parsecs and deliver every vial intact to Savareen!",
+          "stat_changes": {
+            "combat": 8,
+            "morale": 10
+          },
+          "credits_delta": 11200,
+          "reputation_delta": {
+            "crimson_dawn": 16,
+            "pyke_syndicate": 10,
+            "rebel_alliance": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A thermal shock detonates one canister, scorching your hull and forcing you to jettison half the load.",
+          "stat_changes": {
+            "health": -24,
+            "morale": -10
+          },
+          "credits_delta": -2200,
+          "reputation_delta": {
+            "crimson_dawn": -10
+          },
+          "death_chance": 12
+        }
+      },
+      {
+        "id": "re_kessel_dump",
+        "label": "Divert the Fuel to Rebel Cells at Savareen",
+        "risk_hint": "Charisma 50+ check · Rebel & Crimson Dawn balance",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "Enfys Nest's Cloud-Riders cover your escape and split the rebel war-chest with you.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 9
+          },
+          "force_alignment_delta": 10,
+          "credits_delta": 5400,
+          "reputation_delta": {
+            "rebel_alliance": 18,
+            "crimson_dawn": -8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A fire-fight erupts on the refinery beach before you limp away into orbit.",
+          "stat_changes": {
+            "health": -14,
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "re_ev_18_csa_corporate_monopoly",
+    "title": "Etti IV Corporate Sector Deregulation Bid",
+    "category": "career",
+    "min_age": 22,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "Corporate Sector Authority exarchs auction exclusive freight monopolies across fifty frontier worlds—provided you can out-negotiate Kuat and TaggeCo lobbyists.",
+    "choices": [
+      {
+        "id": "re_csa_bid",
+        "label": "Corner the Frontier Escort Contract",
+        "risk_hint": "Intellect 58+ check · CSA favor & dividends",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 58
+        },
+        "success_outcome": {
+          "text": "Your airtight logistics prospectus sweeps the boardroom vote, showering you in corporate dividends.",
+          "stat_changes": {
+            "intellect": 8,
+            "charisma": 6,
+            "morale": 7
+          },
+          "credits_delta": 12000,
+          "reputation_delta": {
+            "corporate_sector_authority": 22,
+            "galactic_empire": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Espos auditors reject your collateral and forfeit your filing deposit.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": -2000,
+          "reputation_delta": {
+            "corporate_sector_authority": -6
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "re_csa_union",
+        "label": "Tip Off Dockworker Unions to Hidden Layoff Clauses",
+        "risk_hint": "Safe · Light standing & morale",
+        "success_outcome": {
+          "text": "Workers halt the predatory buyout, cheering your name across Etti IV's cargo docks.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 9
+          },
+          "force_alignment_delta": 10,
+          "credits_delta": 1800,
+          "reputation_delta": {
+            "rebel_alliance": 12,
+            "corporate_sector_authority": -14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Memo leaked.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "re_ev_19_black_sun_xizor_banquet",
+    "title": "Prince Xizor's Coruscant Skyhook Gala",
+    "category": "underworld",
+    "min_age": 24,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "Inside an Imperial Palace-adjacent skyhook lush with Falleen orchids, Black Sun overlords propose laundering Imperial construction kickbacks through your accounts.",
+    "choices": [
+      {
+        "id": "re_xizor_deal",
+        "label": "Accept the Vigo Laundering Ledger",
+        "risk_hint": "Charisma 58+ check · Huge Black Sun payout",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 58
+        },
+        "success_outcome": {
+          "text": "You glide effortlessly through Falleen pheromones and emerge as a trusted financier of Black Sun.",
+          "stat_changes": {
+            "charisma": 8,
+            "intellect": 5
+          },
+          "force_alignment_delta": -10,
+          "credits_delta": 13500,
+          "reputation_delta": {
+            "black_sun": 22,
+            "galactic_empire": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Xizor's enforcers suspect an ISB wire and strip your expense accounts before tossing you out.",
+          "stat_changes": {
+            "health": -16,
+            "morale": -10
+          },
+          "credits_delta": -3000,
+          "reputation_delta": {
+            "black_sun": -14
+          },
+          "death_chance": 6
+        }
+      },
+      {
+        "id": "re_xizor_decline",
+        "label": "Politely Toast the Prince & Slip Away Clean",
+        "risk_hint": "Safe · Preserves honor & morale",
+        "success_outcome": {
+          "text": "You admire the skyhook's art gallery, gather subtle gossip, and depart with your integrity intact.",
+          "stat_changes": {
+            "charisma": 5,
+            "morale": 5
+          },
+          "credits_delta": 900,
+          "reputation_delta": {
+            "black_sun": 4
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Departed safely.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "re_ev_20_lothal_jedi_temple",
+    "title": "Secret Door of the Lothal Temple",
+    "category": "force",
+    "min_age": 16,
+    "force_sensitive_only": true,
+    "weight": 13,
+    "prompt": "A subterranean stone dome rises from the grassy plains of Lothal, humming with a quiet invitation before Inquisitor TIEs sweep the horizon.",
+    "choices": [
+      {
+        "id": "re_lot_enter",
+        "label": "Commune Inside the Sanctuary Before Imperial Patrols Arrive",
+        "risk_hint": "Force 50+ check · Major Force mastery",
+        "stat_check": {
+          "stat": "forceLevel",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "Visions of ancient Jedi Masters guide your saber stances and shield your mind from Inquisitor probes.",
+          "stat_changes": {
+            "forceLevel": 12,
+            "morale": 10,
+            "combat": 5
+          },
+          "force_alignment_delta": 16,
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 16,
+            "rebel_alliance": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You clash briefly with a red-bladed Inquisitor scout before disappearing into Loth-wolf burrows.",
+          "stat_changes": {
+            "health": -22,
+            "morale": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_empire": -12
+          },
+          "death_chance": 10
+        }
+      },
+      {
+        "id": "re_lot_seal",
+        "label": "Erase the Entrance Glyphs to Hide It from the Empire",
+        "risk_hint": "Safe · Protects the Force & Light standing",
+        "success_outcome": {
+          "text": "The temple sinks back beneath the prairie grasses, untouched by Imperial excavators.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 7
+          },
+          "force_alignment_delta": 10,
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Temple hidden.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "re_ev_21_chiss_thrawn_academy",
+    "title": "Imperial-Chiss Cultural War-College Seminar",
+    "category": "political",
+    "min_age": 24,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "Grand Admiral Thrawn's aide invites promising strategists to analyze recovered artworks from three rebellious systems to predict their next guerrilla tactic.",
+    "choices": [
+      {
+        "id": "re_thr_deduce",
+        "label": "Decode the Cultural Pattern in the Sculptures",
+        "risk_hint": "Intellect 62+ check · Brilliant reputation & payout",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 62
+        },
+        "success_outcome": {
+          "text": "You pinpoint the enemy's exact flanking vector from a single Naboo fresco—earning awe from both the Empire and the Ascendancy.",
+          "stat_changes": {
+            "intellect": 10,
+            "combat": 5,
+            "morale": 8
+          },
+          "credits_delta": 7500,
+          "reputation_delta": {
+            "chiss_ascendancy": 20,
+            "galactic_empire": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Your thesis misses a key historical nuance; Thrawn gently corrects every flaw in silence.",
+          "stat_changes": {
+            "intellect": 2,
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "chiss_ascendancy": -4
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "re_thr_misdirect",
+        "label": "Subtly Misdirect the Analysis to Shield Rebel Worlds",
+        "risk_hint": "Charisma 55+ check · Covert Rebel support",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 55
+        },
+        "success_outcome": {
+          "text": "Your plausible alternate reading sends patrol cruisers away from civilian refugee convoys.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 8
+          },
+          "force_alignment_delta": 10,
+          "credits_delta": 2800,
+          "reputation_delta": {
+            "rebel_alliance": 16,
+            "galactic_empire": -6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Chiss analysts spot the discrepancy immediately, ending your invitation.",
+          "stat_changes": {
+            "morale": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "chiss_ascendancy": -12,
+            "galactic_empire": -10
+          },
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

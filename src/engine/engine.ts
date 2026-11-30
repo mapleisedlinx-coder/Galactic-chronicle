@@ -25,6 +25,7 @@ import type {
   GameCatalog,
   JobData,
   JobMinigameDef,
+  JobOperationDef,
   LifeActivity,
   LifeAsset,
   LoadEraDataOptions,
@@ -71,6 +72,9 @@ import {
   findJobInStateOrCatalog,
   generateHighTierGovernanceEvents,
   generateProceduralAlternateEra,
+  getAvailableDecreeDoctrines,
+  getAvailableDivergenceScenarios,
+  evaluateDivergenceEngine,
   getEffectiveEraData,
   getEffectivePlanetController,
   getGalacticDirectivesForCharacter,
@@ -95,6 +99,9 @@ export {
   findJobInStateOrCatalog,
   generateHighTierGovernanceEvents,
   generateProceduralAlternateEra,
+  getAvailableDecreeDoctrines,
+  getAvailableDivergenceScenarios,
+  evaluateDivergenceEngine,
   getEffectiveEraData,
   getEffectivePlanetController,
   getGalacticDirectivesForCharacter,
@@ -562,22 +569,186 @@ export function getReputationStanding(rep: number): string {
   return 'Hostile';
 }
 
+interface CatalogIndex {
+  erasRef: EraData[];
+  erasLen: number;
+  erasById: Map<string, EraData>;
+  factionsRef: FactionData[];
+  factionsLen: number;
+  factionsById: Map<string, FactionData>;
+  jobsRef: JobData[];
+  jobsLen: number;
+  jobsById: Map<string, JobData>;
+  jobsByEraId: Map<string, JobData[]>;
+  jobsByEraFaction: Map<string, JobData[]>;
+  eventsRef: EventData[];
+  eventsLen: number;
+  eventsById: Map<string, EventData>;
+  transitionsRef: EraTransition[];
+  transitionsLen: number;
+  transitionsById: Map<string, EraTransition>;
+  planetsRef: PlanetData[];
+  planetsLen: number;
+  planetsById: Map<string, PlanetData>;
+  starshipsRef: StarshipData[];
+  starshipsLen: number;
+  starshipsById: Map<string, StarshipData>;
+  forcePowersRef: ForcePowerData[];
+  forcePowersLen: number;
+  forcePowersById: Map<string, ForcePowerData>;
+  milestonesRef: CareerMilestoneData[] | undefined;
+  milestonesLen: number;
+  milestonesById: Map<string, CareerMilestoneData>;
+}
+
+const catalogIndexCache = new WeakMap<GameCatalog, CatalogIndex>();
+
+function buildIdMap<T extends { id: string }>(items: T[] | undefined): Map<string, T> {
+  const map = new Map<string, T>();
+  if (!items) return map;
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    map.set(item.id, item);
+  }
+  return map;
+}
+
+function buildJobIndices(jobs: JobData[]): {
+  jobsById: Map<string, JobData>;
+  jobsByEraId: Map<string, JobData[]>;
+  jobsByEraFaction: Map<string, JobData[]>;
+} {
+  const jobsById = new Map<string, JobData>();
+  const jobsByEraId = new Map<string, JobData[]>();
+  const jobsByEraFaction = new Map<string, JobData[]>();
+  for (let i = 0; i < jobs.length; i++) {
+    const job = jobs[i];
+    jobsById.set(job.id, job);
+    for (let e = 0; e < job.era.length; e++) {
+      const eraId = job.era[e];
+      let eraList = jobsByEraId.get(eraId);
+      if (!eraList) {
+        eraList = [];
+        jobsByEraId.set(eraId, eraList);
+      }
+      eraList.push(job);
+      const key = `${eraId}\u0000${job.faction}`;
+      let facList = jobsByEraFaction.get(key);
+      if (!facList) {
+        facList = [];
+        jobsByEraFaction.set(key, facList);
+      }
+      facList.push(job);
+    }
+  }
+  return { jobsById, jobsByEraId, jobsByEraFaction };
+}
+
+function getCatalogIndex(catalog: GameCatalog): CatalogIndex {
+  let idx = catalogIndexCache.get(catalog);
+  const milestones = catalog.careerMilestones ?? [];
+  if (!idx) {
+    const jobIdx = buildJobIndices(catalog.jobs);
+    idx = {
+      erasRef: catalog.eras,
+      erasLen: catalog.eras.length,
+      erasById: buildIdMap(catalog.eras),
+      factionsRef: catalog.factions,
+      factionsLen: catalog.factions.length,
+      factionsById: buildIdMap(catalog.factions),
+      jobsRef: catalog.jobs,
+      jobsLen: catalog.jobs.length,
+      ...jobIdx,
+      eventsRef: catalog.events,
+      eventsLen: catalog.events.length,
+      eventsById: buildIdMap(catalog.events),
+      transitionsRef: catalog.transitions,
+      transitionsLen: catalog.transitions.length,
+      transitionsById: buildIdMap(catalog.transitions),
+      planetsRef: catalog.planets,
+      planetsLen: catalog.planets.length,
+      planetsById: buildIdMap(catalog.planets),
+      starshipsRef: catalog.starships,
+      starshipsLen: catalog.starships.length,
+      starshipsById: buildIdMap(catalog.starships),
+      forcePowersRef: catalog.forcePowers,
+      forcePowersLen: catalog.forcePowers.length,
+      forcePowersById: buildIdMap(catalog.forcePowers),
+      milestonesRef: catalog.careerMilestones,
+      milestonesLen: milestones.length,
+      milestonesById: buildIdMap(milestones),
+    };
+    catalogIndexCache.set(catalog, idx);
+    return idx;
+  }
+
+  if (idx.erasRef !== catalog.eras || idx.erasLen !== catalog.eras.length) {
+    idx.erasRef = catalog.eras;
+    idx.erasLen = catalog.eras.length;
+    idx.erasById = buildIdMap(catalog.eras);
+  }
+  if (idx.factionsRef !== catalog.factions || idx.factionsLen !== catalog.factions.length) {
+    idx.factionsRef = catalog.factions;
+    idx.factionsLen = catalog.factions.length;
+    idx.factionsById = buildIdMap(catalog.factions);
+  }
+  if (idx.jobsRef !== catalog.jobs || idx.jobsLen !== catalog.jobs.length) {
+    idx.jobsRef = catalog.jobs;
+    idx.jobsLen = catalog.jobs.length;
+    const jobIdx = buildJobIndices(catalog.jobs);
+    idx.jobsById = jobIdx.jobsById;
+    idx.jobsByEraId = jobIdx.jobsByEraId;
+    idx.jobsByEraFaction = jobIdx.jobsByEraFaction;
+  }
+  if (idx.eventsRef !== catalog.events || idx.eventsLen !== catalog.events.length) {
+    idx.eventsRef = catalog.events;
+    idx.eventsLen = catalog.events.length;
+    idx.eventsById = buildIdMap(catalog.events);
+  }
+  if (idx.transitionsRef !== catalog.transitions || idx.transitionsLen !== catalog.transitions.length) {
+    idx.transitionsRef = catalog.transitions;
+    idx.transitionsLen = catalog.transitions.length;
+    idx.transitionsById = buildIdMap(catalog.transitions);
+  }
+  if (idx.planetsRef !== catalog.planets || idx.planetsLen !== catalog.planets.length) {
+    idx.planetsRef = catalog.planets;
+    idx.planetsLen = catalog.planets.length;
+    idx.planetsById = buildIdMap(catalog.planets);
+  }
+  if (idx.starshipsRef !== catalog.starships || idx.starshipsLen !== catalog.starships.length) {
+    idx.starshipsRef = catalog.starships;
+    idx.starshipsLen = catalog.starships.length;
+    idx.starshipsById = buildIdMap(catalog.starships);
+  }
+  if (idx.forcePowersRef !== catalog.forcePowers || idx.forcePowersLen !== catalog.forcePowers.length) {
+    idx.forcePowersRef = catalog.forcePowers;
+    idx.forcePowersLen = catalog.forcePowers.length;
+    idx.forcePowersById = buildIdMap(catalog.forcePowers);
+  }
+  if (idx.milestonesRef !== catalog.careerMilestones || idx.milestonesLen !== milestones.length) {
+    idx.milestonesRef = catalog.careerMilestones;
+    idx.milestonesLen = milestones.length;
+    idx.milestonesById = buildIdMap(milestones);
+  }
+  return idx;
+}
+
 export function getEraById(catalog: GameCatalog, eraId: string): EraData | undefined {
-  return catalog.eras.find((e) => e.id === eraId);
+  return getCatalogIndex(catalog).erasById.get(eraId);
 }
 
 export function getFactionById(catalog: GameCatalog, factionId: string): FactionData | undefined {
-  return catalog.factions.find((f) => f.id === factionId);
+  return getCatalogIndex(catalog).factionsById.get(factionId);
 }
 
 export function getJobById(catalog: GameCatalog, jobId: string | null): JobData | undefined {
   if (!jobId) return undefined;
-  return catalog.jobs.find((j) => j.id === jobId) ?? getRegisteredProceduralJob(jobId);
+  return getCatalogIndex(catalog).jobsById.get(jobId) ?? getRegisteredProceduralJob(jobId);
 }
 
 export function getEventById(catalog: GameCatalog, eventId: string | null): EventData | undefined {
   if (!eventId) return undefined;
-  return catalog.events.find((e) => e.id === eventId) ?? getRegisteredProceduralEvent(eventId);
+  return getCatalogIndex(catalog).eventsById.get(eventId) ?? getRegisteredProceduralEvent(eventId);
 }
 
 export function getTransitionById(
@@ -585,7 +756,7 @@ export function getTransitionById(
   transitionId: string | null
 ): EraTransition | undefined {
   if (!transitionId) return undefined;
-  return catalog.transitions.find((t) => t.id === transitionId);
+  return getCatalogIndex(catalog).transitionsById.get(transitionId);
 }
 
 export function getTransitionOutcomeForFaction(
@@ -612,17 +783,17 @@ export function getTransitionOutcomeForCharacter(
 export function getActiveFactionsForEra(catalog: GameCatalog, eraId: string): FactionData[] {
   const era = getEraById(catalog, eraId);
   if (!era) return [];
+  const activeSet = new Set(era.activeFactions);
   return catalog.factions.filter(
-    (f) => era.activeFactions.includes(f.id) && f.eras.includes(eraId)
+    (f) => activeSet.has(f.id) && f.eras.includes(eraId)
   );
 }
 
 export function getJobsForEra(catalog: GameCatalog, eraId: string, factionId?: string): JobData[] {
-  const base = catalog.jobs.filter((job) => {
-    const eraMatch = job.era.includes(eraId);
-    const factionMatch = factionId ? job.faction === factionId : true;
-    return eraMatch && factionMatch;
-  });
+  const idx = getCatalogIndex(catalog);
+  const base = factionId
+    ? (idx.jobsByEraFaction.get(`${eraId}\u0000${factionId}`) ?? [])
+    : (idx.jobsByEraId.get(eraId) ?? []);
   const proc = getRegisteredProceduralJobsForEra(eraId, factionId);
   if (proc.length === 0) return base;
   const seen = new Set(base.map((j) => j.id));
@@ -659,7 +830,7 @@ export function getPlanetById(
   planetId: string | null | undefined
 ): PlanetData | undefined {
   if (!planetId) return undefined;
-  return catalog.planets.find((p) => p.id === planetId);
+  return getCatalogIndex(catalog).planetsById.get(planetId);
 }
 
 export function getCurrentPlanet(
@@ -678,7 +849,7 @@ export function getStarshipById(
   shipId: string | null | undefined
 ): StarshipData | undefined {
   if (!shipId) return undefined;
-  return catalog.starships.find((s) => s.id === shipId);
+  return getCatalogIndex(catalog).starshipsById.get(shipId);
 }
 
 export function getAvailableStarshipsForEra(
@@ -693,7 +864,7 @@ export function getForcePowerById(
   powerId: string | null | undefined
 ): ForcePowerData | undefined {
   if (!powerId) return undefined;
-  return catalog.forcePowers.find((p) => p.id === powerId);
+  return getCatalogIndex(catalog).forcePowersById.get(powerId);
 }
 
 export function getForcePowerPassiveBonusTotal(
@@ -717,7 +888,7 @@ export function getCareerMilestoneById(
   milestoneId: string | null | undefined
 ): CareerMilestoneData | undefined {
   if (!milestoneId) return undefined;
-  return (catalog.careerMilestones ?? []).find((m) => m.id === milestoneId);
+  return getCatalogIndex(catalog).milestonesById.get(milestoneId);
 }
 
 export function getMilestonePassiveBonusTotal(
@@ -918,7 +1089,8 @@ export function getJobArchetype(job: JobData): string {
     job.faction === 'crimson_dawn' ||
     job.faction === 'pyke_syndicate' ||
     job.faction === 'bounty_hunters_guild' ||
-    /\b(smuggler|bounty|syndicate|cartel|fixer|spice|pirate|enforcer|crime lord|crime sovereign|daimyo|capo)\b/.test(
+    job.faction === 'black_sun' ||
+    /\b(smuggler|bounty|syndicate|cartel|fixer|spice|pirate|enforcer|crime lord|crime sovereign|daimyo|capo|vigo|underlord)\b/.test(
       titleLower
     )
   ) {
@@ -1925,10 +2097,26 @@ function getBranchTargetIds(job: JobData): string[] {
   return Array.from(new Set(list));
 }
 
+const INVESTITURE_COMMENDATION_NAMES: Record<number, { title: string; stipend: number; bonus: number }> = {
+  3: { title: 'Planetary Officer’s Signet & Garrison Warrant', stipend: 600, bonus: 3 },
+  5: { title: 'Sector Command Baton & Diplomatic Immunity Seal', stipend: 1400, bonus: 5 },
+  7: { title: 'High Command Oversector Medallion & War-Chest Charter', stipend: 2800, bonus: 7 },
+  9: { title: 'Grand Council Sovereign Scepter & Fleet Endowment', stipend: 4500, bonus: 9 },
+  10: { title: 'Apex Galactic Sovereign Regalia & Eternal Treasury Seal', stipend: 6500, bonus: 12 },
+  12: { title: 'Mythic Galactic Sovereign Mantle & Deep-Core Star Charter', stipend: 8500, bonus: 14 },
+  15: { title: 'Eternal Apex Crown & Transcendent Galactic Mandate', stipend: 12000, bonus: 18 },
+};
+
+function computePromotionSigningBonus(nextJob: JobData): number {
+  const tierFactor = 0.35 + clamp(nextJob.rankTier, 1, 15) * 0.08;
+  return Math.max(500, Math.round((nextJob.salary * tierFactor) / 50) * 50);
+}
+
 function evaluateSinglePromotionTarget(
   state: CharacterState,
   currentJob: JobData,
-  targetJob: JobData
+  targetJob: JobData,
+  catalog?: GameCatalog
 ): PromotionBranchOption {
   const reasons: string[] = [];
   if (!state.alive) reasons.push('Character is no longer living');
@@ -1946,27 +2134,107 @@ function evaluateSinglePromotionTarget(
     reasons.push(`Restricted to ${targetJob.requirements.species.join('/')} species`);
   }
 
+  const targetTier = clamp(targetJob.rankTier, 1, 15);
+  // Tier-scaled base tenure: climbing high galactic hierarchies demands years of sustained service
+  const tierTenureFloor =
+    targetTier >= 13
+      ? 12
+      : targetTier >= 11
+        ? 10
+        : targetTier >= 9
+          ? 9
+          : targetTier >= 7
+            ? 7
+            : targetTier >= 5
+              ? 6
+              : targetTier >= 3
+                ? 4
+                : 3;
+  const baseYearsRequired = Math.max(
+    currentJob.promotionPath.yearsRequired,
+    tierTenureFloor
+  );
+
   const promoBoost = isPoliticalJob(currentJob)
     ? clamp(state.politicalPromotionBoost ?? 0, 0, 60)
     : 0;
-  const tenureDiscount = Math.floor(promoBoost / 20);
-  const effectiveYearsRequired = Math.max(
-    promoBoost >= 40 ? 0 : 1,
-    currentJob.promotionPath.yearsRequired - tenureDiscount
+  const meritPoints = clamp(state.promotionMerit ?? 0, 0, 100);
+  const rawRep = state.factionRep[currentJob.faction] ?? 0;
+  const maxPrimaryStat = Math.max(
+    state.stats.intellect,
+    state.stats.combat,
+    state.stats.charisma,
+    state.forceSensitive ? state.forceLevel : 0
   );
+  // Exceptional Mastery (80+ primary stat & 80+ rep) or high Duty Merit (40/80+) trims tenure without trivializing the climb
+  const hasHeroicMastery = maxPrimaryStat >= 80 && rawRep >= 80;
+  const meritDiscount = Math.min(2, Math.floor(meritPoints / 40));
+  const politicalDiscount =
+    promoBoost >= 40 ? baseYearsRequired : Math.min(2, Math.floor(promoBoost / 20));
+  const masteryDiscount = hasHeroicMastery ? 1 : 0;
+
+  const totalDiscount = meritDiscount + politicalDiscount + masteryDiscount;
+  const minFloorYears =
+    promoBoost >= 40
+      ? 0
+      : Math.max(2, currentJob.promotionPath.yearsRequired, Math.ceil(baseYearsRequired * 0.5));
+  const effectiveYearsRequired = Math.max(
+    minFloorYears,
+    baseYearsRequired - totalDiscount
+  );
+  const fastTrackActive = effectiveYearsRequired < baseYearsRequired;
 
   if (state.yearsInCurrentJob < effectiveYearsRequired) {
     const left = effectiveYearsRequired - state.yearsInCurrentJob;
-    reasons.push(`Need ${left} more year${left === 1 ? '' : 's'} in current role`);
+    reasons.push(
+      `Need ${left} more year${left === 1 ? '' : 's'} in current role (${state.yearsInCurrentJob}/${effectiveYearsRequired} yrs — earn Duty Merit to fast-track)`
+    );
   }
 
+  // Proven on-the-job excellence (Duty Merit) required from Tier 3 onward unless bypassed by political coup
+  const requiredMerit =
+    promoBoost >= 40
+      ? 0
+      : targetTier >= 13
+        ? 95
+        : targetTier >= 11
+          ? 85
+          : targetTier >= 9
+            ? 70
+            : targetTier >= 7
+              ? 55
+              : targetTier >= 5
+                ? 40
+                : targetTier >= 3
+                  ? 20
+                  : 0;
+  if (requiredMerit > 0 && meritPoints < requiredMerit) {
+    reasons.push(
+      `Requires ${requiredMerit}+ Duty Merit (${meritPoints}/${requiredMerit} — run Duty Minigames or Active Operations)`
+    );
+  }
+
+  // Tier-scaled faction standing floor so mid/high/mythic ranks require genuine loyalty
+  const tierRepFloor =
+    targetTier >= 11
+      ? 65
+      : targetTier >= 9
+        ? 55
+        : targetTier >= 7
+          ? 42
+          : targetTier >= 5
+            ? 28
+            : targetTier >= 3
+              ? 15
+              : -100;
   const reqRep = Math.max(
     currentJob.promotionPath.minFactionRep ?? -100,
-    targetJob.requirements.minFactionRep ?? targetJob.requirements.reputation ?? -100
+    targetJob.requirements.minFactionRep ?? targetJob.requirements.reputation ?? -100,
+    tierRepFloor
   );
-  const effectiveFactionRep = (state.factionRep[currentJob.faction] ?? 0) + Math.floor(promoBoost / 4);
+  const effectiveFactionRep = rawRep + Math.floor(promoBoost / 4) + Math.floor(meritPoints / 15);
   if (reqRep > -100 && effectiveFactionRep < reqRep) {
-    reasons.push(`Requires ${reqRep}+ faction standing`);
+    reasons.push(`Requires ${reqRep}+ faction standing (Current: ${effectiveFactionRep})`);
   }
 
   const reqForce = Math.max(
@@ -1989,6 +2257,33 @@ function evaluateSinglePromotionTarget(
       perfStats[k] = Math.max(perfStats[k] ?? 0, v);
     }
   }
+  const tierStatFloor =
+    targetTier >= 13
+      ? 86
+      : targetTier >= 11
+        ? 78
+        : targetTier >= 9
+          ? 70
+          : targetTier >= 7
+            ? 58
+            : targetTier >= 5
+              ? 46
+              : targetTier >= 3
+                ? 34
+                : 0;
+  const targetArch = getJobArchetype(targetJob);
+  const primaryArchetypeStat =
+    targetArch === 'politics_intel' || targetArch === 'artisan_merchant'
+      ? 'charisma'
+      : targetArch === 'civilian_tech'
+        ? 'intellect'
+        : 'combat';
+  if (tierStatFloor > 0 && !targetJob.requirements.force.requiredSensitive) {
+    perfStats[primaryArchetypeStat] = Math.max(
+      perfStats[primaryArchetypeStat] ?? 0,
+      tierStatFloor
+    );
+  }
   const charismaBoost = Math.floor(promoBoost / 5);
   for (const [key, reqVal] of Object.entries(perfStats)) {
     if (typeof reqVal === 'number' && reqVal > 0) {
@@ -2000,7 +2295,47 @@ function evaluateSinglePromotionTarget(
     }
   }
 
-  return { targetJob, eligible: reasons.length === 0, reasons };
+  // Compute rich Promotion Reward Preview so every promotion clearly shows its impact
+  const currentImpactPct = catalog
+    ? getTierAuthorityProfile(state, catalog).impactPct
+    : getTierImpactPercentage(currentJob.rankTier);
+  const targetIsApex = catalog ? getJobTrackInfo(targetJob, catalog).isTrackApex : targetTier >= 9;
+  const newImpactPct = getTierImpactPercentage(targetJob.rankTier, targetIsApex);
+  const signingBonusCredits = computePromotionSigningBonus(targetJob);
+  const factionRepGain = clamp(3 + Math.round(targetTier * 1.3), 4, 16);
+  const statBump = targetTier >= 8 ? 5 : targetTier >= 5 ? 4 : 3;
+  const commendation = INVESTITURE_COMMENDATION_NAMES[targetTier]?.title ?? null;
+
+  // Count how many new galactic directives unlock at targetJob's tier
+  const curEffTier = clamp(currentJob.rankTier, 1, 10);
+  const nextEffTier = targetIsApex && targetTier >= 5 ? Math.max(targetTier, 8) : targetTier;
+  const directiveUnlockTiers = [1, 2, 3, 4, 5, 5, 6, 7, 7, 7, 8, 7];
+  const newlyUnlockedDirectivesCount = directiveUnlockTiers.filter(
+    (t) => t > curEffTier && t <= nextEffTier
+  ).length;
+
+  return {
+    targetJob,
+    eligible: reasons.length === 0,
+    reasons,
+    baseYearsRequired,
+    effectiveYearsRequired,
+    yearsServed: state.yearsInCurrentJob,
+    reqRep: reqRep > -100 ? reqRep : 0,
+    currentRep: effectiveFactionRep,
+    meritPoints,
+    requiredMerit,
+    fastTrackActive,
+    rewardPreview: {
+      signingBonusCredits,
+      currentImpactPct,
+      newImpactPct,
+      factionRepGain,
+      statGainSummary: `+${statBump} Command Stats, +${10 + targetTier} Morale`,
+      newlyUnlockedDirectivesCount,
+      investitureCommendationName: commendation,
+    },
+  };
 }
 
 /**
@@ -2018,7 +2353,7 @@ export function getPromotionOptions(
   for (const tid of targetIds) {
     const targetJob = getJobById(catalog, tid);
     if (targetJob) {
-      options.push(evaluateSinglePromotionTarget(state, currentJob, targetJob));
+      options.push(evaluateSinglePromotionTarget(state, currentJob, targetJob, catalog));
     }
   }
   return options;
@@ -2071,6 +2406,61 @@ export function promoteCharacter(
   }
 
   const nextJob = check.nextJob;
+  const chosenOption =
+    check.options.find((o) => o.targetJob.id === nextJob.id) ?? check.options[0];
+  const preview = chosenOption?.rewardPreview;
+
+  const signingBonus = preview?.signingBonusCredits ?? computePromotionSigningBonus(nextJob);
+  const nextCredits = state.credits + signingBonus;
+  const targetTier = clamp(nextJob.rankTier, 1, 15);
+  const statBump = targetTier >= 8 ? 5 : targetTier >= 5 ? 4 : 3;
+  const moraleBump = 10 + targetTier;
+  const repBump = preview?.factionRepGain ?? clamp(3 + Math.round(targetTier * 1.3), 4, 16);
+  const hegemonyBump =
+    targetTier >= 9
+      ? 10
+      : targetTier >= 7
+        ? 7
+        : targetTier >= 5
+          ? 4
+          : targetTier >= 3
+            ? 2
+            : 1;
+
+  const nextRep = { ...state.factionRep };
+  nextRep[nextJob.faction] = clamp((nextRep[nextJob.faction] ?? 0) + repBump, -100, 100);
+
+  const gState = ensureGalacticTimelineState(state, catalog);
+  const nextPower = { ...gState.factionPowerBalance };
+  nextPower[nextJob.faction] = clamp((nextPower[nextJob.faction] ?? 45) + hegemonyBump, 5, 100);
+
+  // Grant a Procedural Investiture Commendation item at major tier thresholds (Tier 3, 5, 7, 9, 10)
+  // if not already owned, so every major milestone rank grants permanent passive power & stipend!
+  let nextOwnedGear = [...(state.ownedUniqueGear ?? [])];
+  const commDef = INVESTITURE_COMMENDATION_NAMES[targetTier];
+  const commItemId = `investiture_tier_${targetTier}_${nextJob.faction}`;
+  let commendationGrantedLabel = '';
+  if (commDef && !nextOwnedGear.some((g) => g.itemId === commItemId)) {
+    const newCommItem: UnlockedMilestoneItem = {
+      milestoneId: `ms_${commItemId}`,
+      path: isPoliticalJob(nextJob) ? 'political' : 'military',
+      rewardType: 'unique_gear',
+      itemId: commItemId,
+      itemName: commDef.title,
+      itemDescription: `Investiture regalia conferred upon elevation to Tier ${targetTier} (${nextJob.title}).`,
+      annualStipend: commDef.stipend,
+      passiveBonus: {
+        type: 'all_checks',
+        value: commDef.bonus,
+        summary: `+${commDef.bonus} to all Stat & Command Checks from Tier ${targetTier} Investiture`,
+      },
+      unlockedYear: state.currentYear,
+      unlockedJobTitle: nextJob.title,
+    };
+    nextOwnedGear = [newCommItem, ...nextOwnedGear];
+    commendationGrantedLabel = ` Conferred "${commDef.title}" (+${commDef.stipend.toLocaleString()} cr/yr stipend, +${commDef.bonus} All Checks).`;
+  }
+
   const updatedHistory = closeCurrentCareerEntry(state.careerHistory, state.currentYear);
   updatedHistory.push({
     jobId: nextJob.id,
@@ -2082,13 +2472,17 @@ export function promoteCharacter(
     yearsServed: 0,
   });
 
+  const oldImpact = preview?.currentImpactPct ?? 5;
+  const newImpact = preview?.newImpactPct ?? getTierImpactPercentage(nextJob.rankTier);
+  const unlockedDirs = preview?.newlyUnlockedDirectivesCount ?? 0;
+
   const entry: ChronicleEntry = {
     id: makeLogId('promo', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
     age: state.age,
-    type: 'career',
-    title: `Promoted to ${nextJob.title}`,
-    body: `Command recognized your service record with advancement to ${nextJob.rankLabel} (${nextJob.salary.toLocaleString()} credits/year).`,
+    type: targetTier >= 5 ? 'milestone' : 'career',
+    title: `Rank Investiture: Promoted to ${nextJob.title} (Tier ${nextJob.rankTier})`,
+    body: `Command recognized your service record with elevation to ${nextJob.rankLabel} (${nextJob.salary.toLocaleString()} cr/yr). Received +${signingBonus.toLocaleString()} cr Signing Bonus, +${statBump} Command Stats, +${repBump} Standing, and +${hegemonyBump}% Faction Hegemony. Galactic Impact rose from ${oldImpact}% → ${newImpact}%${unlockedDirs > 0 ? ` (${unlockedDirs} new Galactic Command Directive${unlockedDirs === 1 ? '' : 's'} unlocked!)` : ''}.${commendationGrantedLabel}`,
   };
 
   const nextState: CharacterState = {
@@ -2102,7 +2496,25 @@ export function promoteCharacter(
     ),
     retirement: null,
     politicalPromotionBoost: 0,
-    stats: { ...state.stats, morale: clamp(state.stats.morale + 10, 0, 100) },
+    promotionMerit: 0,
+    credits: nextCredits,
+    peakCredits: Math.max(state.peakCredits, nextCredits),
+    factionRep: nextRep,
+    ownedUniqueGear: nextOwnedGear,
+    forceLevel: state.forceSensitive
+      ? clamp(state.forceLevel + Math.ceil(statBump * 0.8), 0, 100)
+      : state.forceLevel,
+    stats: {
+      ...state.stats,
+      intellect: clamp(state.stats.intellect + statBump, 0, 100),
+      combat: clamp(state.stats.combat + statBump, 0, 100),
+      charisma: clamp(state.stats.charisma + statBump, 0, 100),
+      morale: clamp(state.stats.morale + moraleBump, 0, 100),
+    },
+    galacticState: {
+      ...gState,
+      factionPowerBalance: nextPower,
+    },
     careerHistory: updatedHistory,
     chronicle: [entry, ...state.chronicle].slice(0, 120),
   };
@@ -2115,8 +2527,8 @@ export function promoteCharacter(
   return {
     success: true,
     message: triggeredMilestone
-      ? `Promoted to ${nextJob.title} — Career Milestone unlocked: ${triggeredMilestone.title}!`
-      : `Promoted to ${nextJob.title}!`,
+      ? `Promoted to ${nextJob.title} (+${signingBonus.toLocaleString()} cr Signing Bonus, Impact ${oldImpact}% → ${newImpact}%) — Career Milestone unlocked: ${triggeredMilestone.title}!`
+      : `Promoted to ${nextJob.title}! +${signingBonus.toLocaleString()} cr Signing Bonus · Galactic Impact ${oldImpact}% → ${newImpact}% · +${statBump} Command Stats.`,
     state: nextState,
   };
 }
@@ -3443,9 +3855,12 @@ export function applyMinigameOutcome(
   const mg = jobMinigames.find((m) => m.id === payload.id) ?? jobMinigames[0];
   if (!mg) return { state, success: false, message: 'Duty minigame not found.' };
 
-  const bonusCredits = payload.won ? mg.bonusCredits : Math.round(mg.bonusCredits * 0.2);
+  const rawBonus = payload.won ? mg.bonusCredits : Math.round(mg.bonusCredits * 0.2);
+  const bonusCredits = payload.won && isMastery ? Math.round(rawBonus * 1.45) : rawBonus;
   const nextCredits = state.credits + bonusCredits;
-  const repGain = payload.won ? (isMastery ? 10 : 7) : -2;
+  const repGain = payload.won ? (isMastery ? 11 : 7) : -2;
+  const meritGain = payload.won ? (isMastery ? 34 : 22) : 6;
+  const nextMerit = clamp((state.promotionMerit ?? 0) + meritGain, 0, 100);
   const nextRep = { ...state.factionRep };
   nextRep[job.faction] = clamp((nextRep[job.faction] ?? 0) + repGain, -100, 100);
 
@@ -3469,20 +3884,21 @@ export function applyMinigameOutcome(
       ? `${isMastery ? 'Exemplary Duty Mastery' : 'Duty Mastery'}: ${mg.title}`
       : `Duty Shift: ${mg.title}`,
     body: payload.won
-      ? `Excelled on assignment (Score ${payload.score}), earning a ${bonusCredits.toLocaleString()}-credit commendation bonus and +${repGain} faction standing.`
-      : `Completed the shift with minor snags (Score ${payload.score}), earning ${bonusCredits.toLocaleString()} credits in overtime.`,
+      ? `Excelled on assignment (Score ${payload.score}), earning a ${bonusCredits.toLocaleString()}-credit commendation bonus, +${repGain} faction standing, and +${meritGain} Promotion Merit (${nextMerit}/100).`
+      : `Completed the shift with minor snags (Score ${payload.score}), earning ${bonusCredits.toLocaleString()} credits in overtime and +${meritGain} Promotion Merit.`,
   };
 
   return {
     success: true,
     message: payload.won
-      ? `${isMastery ? 'Duty Mastery!' : 'Duty excelled!'} +${bonusCredits.toLocaleString()} cr & +${repGain} standing.`
-      : `Duty logged (+${bonusCredits.toLocaleString()} cr).`,
+      ? `${isMastery ? 'Duty Mastery!' : 'Duty excelled!'} +${bonusCredits.toLocaleString()} cr · +${repGain} standing · +${meritGain} Promotion Merit.`
+      : `Duty logged (+${bonusCredits.toLocaleString()} cr · +${meritGain} Merit).`,
     state: {
       ...state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
       factionRep: nextRep,
+      promotionMerit: nextMerit,
       stats: updated.stats,
       forceLevel: updated.forceLevel,
       forceAlignment: updated.forceAlignment,
@@ -7150,23 +7566,47 @@ export function evaluateLifeRibbons(
   const childrenCount = state.relationships.filter((r) => isChildRelationship(r)).length;
   const totalHoldings = (state.ownedAssetIds?.length ?? 0) + (state.ownedEndgameProjectIds?.length ?? 0);
   const marketCount = Object.values(state.portfolio ?? {}).filter((h) => h.shares > 0).length;
+  const cumulativeCareerYears =
+    (state.careerHistory ?? []).reduce(
+      (sum, h) => sum + Math.max(1, (h.endYear ?? state.currentYear) - h.startYear),
+      0
+    ) + (state.currentJobId ? state.yearsInCurrentJob : 0);
+  const endgameCount = state.ownedEndgameProjectIds?.length ?? 0;
+  const divergenceCount = state.galacticState?.divergenceCount ?? 0;
+  const directiveCount = state.galacticState?.activeGalacticDecrees?.length ?? 0;
 
   const checks: Record<string, boolean> = {
     rib_tycoon: state.peakCredits >= 250000,
+    rib_galactic_billionaire: state.peakCredits >= 1500000,
     rib_mogul: totalHoldings >= 5,
+    rib_grand_collector: (state.ownedAssetIds?.length ?? 0) >= 12,
     rib_grand_master: state.forceSensitive && state.forceLevel >= 80 && state.forceAlignment >= 50,
     rib_dark_lord: state.forceSensitive && state.forceLevel >= 80 && state.forceAlignment <= -50,
+    rib_force_balance:
+      state.forceSensitive &&
+      state.forceLevel >= 85 &&
+      state.forceAlignment >= -20 &&
+      state.forceAlignment <= 20,
     rib_kingpin: (state.crimeNotoriety ?? 0) >= 80 || state.criminalRecord >= 8,
     rib_prison_legend: state.prison !== null || (state.crimeNotoriety ?? 0) >= 35,
     rib_war_hero: state.stats.combat >= 90 && tier >= 4,
     rib_supreme_politician: state.stats.charisma >= 90 && tier >= 4,
+    rib_mythic_ascendant: tier >= 11,
+    rib_timeline_architect:
+      divergenceCount >= 1 || state.galacticState?.timelineMode === 'divergent',
+    rib_galactic_statesman: directiveCount >= 3,
+    rib_veteran_career: cumulativeCareerYears >= 25,
     rib_scholar: (state.completedEducationIds?.length ?? 0) >= 2 || state.stats.intellect >= 95,
     rib_centenarian: state.age >= 100,
     rib_dynasty: childrenCount >= 3 || (state.generation ?? 1) >= 2,
     rib_fleet_admiral: (state.ownedStarshipIds?.length ?? 0) >= 4,
     rib_pet_whisperer: (state.ownedPets?.length ?? 0) >= 3,
-    rib_philanthropist: Boolean(state.memoirsPublished) || (state.ownedEndgameProjectIds ?? []).includes('end_bacta_conglomerate'),
-    rib_endgame_builder: (state.ownedEndgameProjectIds?.length ?? 0) >= 2,
+    rib_philanthropist:
+      Boolean(state.memoirsPublished) ||
+      (state.ownedEndgameProjectIds ?? []).includes('end_bacta_conglomerate') ||
+      (state.ownedEndgameProjectIds ?? []).includes('end_starlight_beacon'),
+    rib_endgame_builder: endgameCount >= 2,
+    rib_mega_architect: endgameCount >= 5,
     rib_force_ascendant: (state.learnedForcePowerIds?.length ?? 0) >= 6,
     rib_retired_legend: Boolean(state.retirement),
     rib_market_shark: marketCount >= 3,
@@ -7186,6 +7626,7 @@ export function evaluateLifeRibbons(
 
 export function getLegacyScore(state: CharacterState, catalog: GameCatalog): number {
   let score = 0;
+  const tier = getCharacterCareerTier(state, catalog);
   score += Math.floor(state.peakCredits / 2500);
   score += (state.unlockedRibbonIds?.length ?? 0) * 120;
   score += (state.unlockedMilestoneIds?.length ?? 0) * 150;
@@ -7193,6 +7634,8 @@ export function getLegacyScore(state: CharacterState, catalog: GameCatalog): num
   score += (state.ownedStarshipIds?.length ?? 0) * 60;
   score += (state.ownedAssetIds?.length ?? 0) * 40;
   score += (state.generation ?? 1) * 100;
+  score += (state.galacticState?.divergenceCount ?? 0) * 250;
+  if (tier >= 11) score += 300;
   for (const pid of state.ownedEndgameProjectIds ?? []) {
     const p = (catalog.life.endgameProjects ?? []).find((x) => x.id === pid);
     if (p) score += p.legacyPoints;
@@ -7461,6 +7904,379 @@ export function treatWoundsMedbay(
         ...state.stats,
         health: nextHealth,
         morale: clamp(state.stats.morale + 3, 0, 100),
+      },
+      actionsRemaining: state.actionsRemaining - 1,
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    },
+  };
+}
+
+export function getCareerStandingLabel(merit: number, yearsInJob: number): {
+  label: string;
+  colorClass: string;
+} {
+  const score = merit + yearsInJob * 4;
+  if (score >= 100) return { label: 'Corps Exemplar', colorClass: 'text-[#4EBA87]' };
+  if (score >= 70) return { label: 'Distinguished', colorClass: 'text-[#7DD3FC]' };
+  if (score >= 40) return { label: 'Commended', colorClass: 'text-[#E0A43E]' };
+  if (score >= 15) return { label: 'Reliable', colorClass: 'text-[#CBD5E1]' };
+  return { label: 'Probationary', colorClass: 'text-[#94A3B8]' };
+}
+
+const ARCHETYPE_OPERATIONS: Record<
+  string,
+  Array<{
+    suffix: string;
+    riskTier: 'routine' | 'tactical' | 'high_stakes';
+    stat: 'combat' | 'intellect' | 'charisma' | 'forceLevel';
+    title: string;
+    subtitle: string;
+    loreTag: string;
+  }>
+> = {
+  military_combat: [
+    {
+      suffix: 'patrol',
+      riskTier: 'routine',
+      stat: 'combat',
+      title: 'Sector Perimeter Sweep & Readiness Drill',
+      subtitle: 'Run live drills with your squad to sharpen reflexes and log reliable service.',
+      loreTag: 'Standard Garrison Protocol',
+    },
+    {
+      suffix: 'breach',
+      riskTier: 'tactical',
+      stat: 'combat',
+      title: 'Breach & Clear Hostile Stronghold',
+      subtitle: 'Lead a tactical assault on entrenched enemy forward sensors for hazard pay.',
+      loreTag: 'Assault Detachment Order',
+    },
+    {
+      suffix: 'spearhead',
+      riskTier: 'high_stakes',
+      stat: 'combat',
+      title: 'Spearhead Behind-the-Lines Decapitation Strike',
+      subtitle: 'High-risk deep infiltration to capture enemy command codes and turn a front.',
+      loreTag: 'Special Operations Priority',
+    },
+  ],
+  pilot_navy: [
+    {
+      suffix: 'escort',
+      riskTier: 'routine',
+      stat: 'combat',
+      title: 'Convoy Escort & Sensor Sweep',
+      subtitle: 'Screen merchant lanes and calibrate deflector harmonics across orbital sectors.',
+      loreTag: 'Fleet Patrol Wing',
+    },
+    {
+      suffix: 'gauntlet',
+      riskTier: 'tactical',
+      stat: 'intellect',
+      title: 'Thread Minefield & Ambush Raider Squadron',
+      subtitle: 'Plot razor-tight micro-jumps through asteroid debris to bag enemy interceptors.',
+      loreTag: 'Naval Intercept Doctrine',
+    },
+    {
+      suffix: 'flagship_duel',
+      riskTier: 'high_stakes',
+      stat: 'combat',
+      title: 'Break Enemy Capital Blockade',
+      subtitle: 'Dive through turbolaser flak to cripple an opposing dreadnought bridge.',
+      loreTag: 'Armada Ace Citation',
+    },
+  ],
+  force_order: [
+    {
+      suffix: 'kata',
+      riskTier: 'routine',
+      stat: 'forceLevel',
+      title: 'Temple Sparring & Force Meditation',
+      subtitle: 'Refine lightsaber velocity and center your presence within the Living Force.',
+      loreTag: 'Enclave Discipline',
+    },
+    {
+      suffix: 'vergence',
+      riskTier: 'tactical',
+      stat: 'forceLevel',
+      title: 'Investigate Disturbed Force Vergence',
+      subtitle: 'Travel to a planetary anomaly to calm dark echoes and recover ancient temple lore.',
+      loreTag: 'Wayseeker Investigation',
+    },
+    {
+      suffix: 'duel_nexus',
+      riskTier: 'high_stakes',
+      stat: 'combat',
+      title: 'Confront Rogue Force Adept at Ancient Nexus',
+      subtitle: 'High-stakes duel over a volatile holocron vault—immense mastery on victory.',
+      loreTag: 'Council Trial by Combat',
+    },
+  ],
+  underworld_bounty: [
+    {
+      suffix: 'shake',
+      riskTier: 'routine',
+      stat: 'combat',
+      title: 'Cantina Ledger Shakedown & Street Sweep',
+      subtitle: 'Collect protection tributes and track low-level skips across the spaceport docks.',
+      loreTag: 'Syndicate Street Work',
+    },
+    {
+      suffix: 'bounty_hunt',
+      riskTier: 'tactical',
+      stat: 'combat',
+      title: 'Execute High-Value Guild Fob Extraction',
+      subtitle: 'Track an armed fugitive across orbital cantinas and haul them into carbon-stasis.',
+      loreTag: 'Guild Priority Puck',
+    },
+    {
+      suffix: 'vault_cap',
+      riskTier: 'high_stakes',
+      stat: 'intellect',
+      title: 'Pull Unmarked Consortium Treasury Job',
+      subtitle: 'Bypass armored syndicate vaults for a massive black-market payday and notoriety.',
+      loreTag: 'High-Table Contract',
+    },
+  ],
+  politics_intel: [
+    {
+      suffix: 'committee',
+      riskTier: 'routine',
+      stat: 'charisma',
+      title: 'Sector Committee Briefing & Coalition Whip',
+      subtitle: 'Build floor consensus across undecided delegates and secure committee credits.',
+      loreTag: 'Chamber Protocol',
+    },
+    {
+      suffix: 'sting',
+      riskTier: 'tactical',
+      stat: 'intellect',
+      title: 'Run Counter-Intelligence Dossier Sting',
+      subtitle: 'Expose rival kickbacks or foreign sleeper cells to elevate your faction clearance.',
+      loreTag: 'Directorate Intel',
+    },
+    {
+      suffix: 'treaty_coup',
+      riskTier: 'high_stakes',
+      stat: 'charisma',
+      title: 'Broker Secret Multi-Sector Peace & Trade Accord',
+      subtitle: 'Risk your political capital on a landmark summit that wins massive acclaim.',
+      loreTag: 'Galactic Statecraft',
+    },
+  ],
+  civilian_tech: [
+    {
+      suffix: 'diag',
+      riskTier: 'routine',
+      stat: 'intellect',
+      title: 'Hyperdrive & Droid Core Overhaul',
+      subtitle: 'Tune commercial propulsion rigs and submit clean technical certification logs.',
+      loreTag: 'Engineering Guild Shift',
+    },
+    {
+      suffix: 'salvage',
+      riskTier: 'tactical',
+      stat: 'intellect',
+      title: 'Emergency Orbital Reactor Stabilization',
+      subtitle: 'Enter a failing station core under radiation timers to earn triple hazard fees.',
+      loreTag: 'Critical Field Contract',
+    },
+    {
+      suffix: 'prototype',
+      riskTier: 'high_stakes',
+      stat: 'intellect',
+      title: 'Patent & Pitch Next-Gen Starship Sub-System',
+      subtitle: 'Present a breakthrough blueprint to shipyard barons for a huge licensing windfall.',
+      loreTag: 'Core Worlds Patent Board',
+    },
+  ],
+  artisan_merchant: [
+    {
+      suffix: 'guild_order',
+      riskTier: 'routine',
+      stat: 'charisma',
+      title: 'Fulfill Priority Guild Craft & Freight Order',
+      subtitle: 'Deliver bespoke gear or trade goods to regular Outer Rim clientele.',
+      loreTag: 'Merchant Guild Ledger',
+    },
+    {
+      suffix: 'caravan',
+      riskTier: 'tactical',
+      stat: 'charisma',
+      title: 'Escort & Auction Rare Beskar/Spice Caravan',
+      subtitle: 'Haggle fiercely at a high-stakes Rim bazaar while fending off opportunistic raiders.',
+      loreTag: 'Perlemian Trade Run',
+    },
+    {
+      suffix: 'monopoly',
+      riskTier: 'high_stakes',
+      stat: 'intellect',
+      title: 'Corner Sector Kyber & Alloy Futures',
+      subtitle: 'Time a daring planetary supply buyout for colossal guild dividends and prestige.',
+      loreTag: 'Grand Consortium Coup',
+    },
+  ],
+};
+
+export function getAvailableJobOperations(
+  state: CharacterState,
+  catalog: GameCatalog
+): JobOperationDef[] {
+  const job = getJobById(catalog, state.currentJobId);
+  if (!job) return [];
+  const arch = getJobArchetype(job);
+  const templates = ARCHETYPE_OPERATIONS[arch] ?? ARCHETYPE_OPERATIONS.civilian_tech;
+  const tier = clamp(job.rankTier, 1, 15);
+  const salaryBase = Math.max(320, Math.round(job.salary * 0.12));
+
+  return templates.map((tpl) => {
+    const isRoutine = tpl.riskTier === 'routine';
+    const isHigh = tpl.riskTier === 'high_stakes';
+    const threshold = isRoutine
+      ? undefined
+      : Math.min(88, (isHigh ? 44 : 32) + tier * 3);
+    const creditReward = isRoutine
+      ? salaryBase
+      : isHigh
+        ? Math.round(salaryBase * 2.8)
+        : Math.round(salaryBase * 1.85);
+    const meritReward = isRoutine ? 14 : isHigh ? 36 : 24;
+    const repReward = isRoutine ? 3 : isHigh ? 12 : 7;
+    const statKey =
+      tpl.stat === 'forceLevel' && !state.forceSensitive ? 'intellect' : tpl.stat;
+    const statLabel = statKey === 'forceLevel' ? 'Force' : statKey[0].toUpperCase() + statKey.slice(1);
+    const statDeltaSummary = isRoutine
+      ? `+3 ${statLabel}, +4 Morale`
+      : isHigh
+        ? `+6 ${statLabel}, +9 Morale`
+        : `+4 ${statLabel}, +6 Morale`;
+
+    return {
+      id: `${job.id}__op_${tpl.suffix}`,
+      title: tpl.title,
+      subtitle: tpl.subtitle,
+      riskTier: tpl.riskTier,
+      statCheck: threshold ? { stat: statKey, threshold } : undefined,
+      meritReward,
+      creditReward,
+      repReward,
+      statDeltaSummary,
+      loreTag: tpl.loreTag,
+    };
+  });
+}
+
+export function executeJobOperation(
+  state: CharacterState,
+  operationId: string,
+  catalog: GameCatalog,
+  rng: RngFn = Math.random
+): { state: CharacterState; success: boolean; passed: boolean; message: string } {
+  if (!state.alive) return { state, success: false, passed: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, passed: false, message: 'Unavailable while incarcerated.' };
+  if (state.actionsRemaining <= 0) {
+    return { state, success: false, passed: false, message: 'No annual actions remaining.' };
+  }
+  const job = getJobById(catalog, state.currentJobId);
+  if (!job) return { state, success: false, passed: false, message: 'No active career assignment.' };
+
+  const ops = getAvailableJobOperations(state, catalog);
+  const op = ops.find((o) => o.id === operationId);
+  if (!op) return { state, success: false, passed: false, message: 'Career operation not found.' };
+
+  let passed = true;
+  if (op.statCheck) {
+    const chk = evaluateStatCheck(state, op.statCheck, catalog);
+    if (!chk.passed) {
+      // Allow narrow underdog upset roll when within 10 points of threshold
+      const gap = chk.threshold - chk.current;
+      passed = gap <= 10 ? rng() < Math.max(0.12, 0.45 - gap * 0.03) : false;
+    }
+  }
+
+  const nextRep = { ...state.factionRep };
+  const curMerit = clamp(state.promotionMerit ?? 0, 0, 100);
+  const targetStatKey = op.statCheck?.stat ?? 'morale';
+
+  if (passed) {
+    const nextCredits = state.credits + op.creditReward;
+    const nextMerit = clamp(curMerit + op.meritReward, 0, 100);
+    nextRep[job.faction] = clamp((nextRep[job.faction] ?? 0) + op.repReward, -100, 100);
+
+    const statGain = op.riskTier === 'high_stakes' ? 6 : op.riskTier === 'tactical' ? 4 : 3;
+    const moraleGain = op.riskTier === 'high_stakes' ? 9 : op.riskTier === 'tactical' ? 6 : 4;
+    const mods: StatModifiers = { morale: moraleGain };
+    if (targetStatKey === 'combat') mods.combat = statGain;
+    else if (targetStatKey === 'charisma') mods.charisma = statGain;
+    else if (targetStatKey === 'forceLevel' && state.forceSensitive) mods.forceLevel = statGain;
+    else mods.intellect = statGain;
+
+    const updatedStats = applyStatModifiers(
+      state.stats,
+      state.forceSensitive,
+      state.forceLevel,
+      state.forceAlignment,
+      mods
+    );
+
+    const entry: ChronicleEntry = {
+      id: makeLogId('job_op', state.currentYear, state.age, state.chronicle.length + 1),
+      year: state.currentYear,
+      age: state.age,
+      type: 'career',
+      title: `Operation Complete: ${op.title}`,
+      body: `Executed ${op.title} as ${job.title} — earned +${op.creditReward.toLocaleString()} cr hazard payout, +${op.repReward} Standing, and +${op.meritReward} Duty Merit (${nextMerit}/100).`,
+    };
+
+    const nextState: CharacterState = {
+      ...state,
+      credits: nextCredits,
+      peakCredits: Math.max(state.peakCredits, nextCredits),
+      promotionMerit: nextMerit,
+      factionRep: nextRep,
+      stats: updatedStats.stats,
+      forceLevel: updatedStats.forceLevel,
+      forceAlignment: updatedStats.forceAlignment,
+      actionsRemaining: state.actionsRemaining - 1,
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    };
+
+    return {
+      success: true,
+      passed: true,
+      message: `${op.title} succeeded! +${op.creditReward.toLocaleString()} cr · +${op.meritReward} Merit (${nextMerit}/100) · +${op.repReward} Rep.`,
+      state: nextState,
+    };
+  }
+
+  // Failed high-stakes or tactical operation: modest grit merit, minor injury/morale bruise
+  const meritConsolation = op.riskTier === 'high_stakes' ? 6 : 8;
+  const nextMerit = clamp(curMerit + meritConsolation, 0, 100);
+  const healthLoss = op.riskTier === 'high_stakes' ? -12 : -7;
+  const moraleLoss = op.riskTier === 'high_stakes' ? -8 : -5;
+  nextRep[job.faction] = clamp((nextRep[job.faction] ?? 0) - 3, -100, 100);
+
+  const entry: ChronicleEntry = {
+    id: makeLogId('job_op_fail', state.currentYear, state.age, state.chronicle.length + 1),
+    year: state.currentYear,
+    age: state.age,
+    type: 'career',
+    title: `Operation Setback: ${op.title}`,
+    body: `${op.title} encountered heavy resistance—you extracted safely (+${meritConsolation} Duty Merit for effort, ${healthLoss} Health).`,
+  };
+
+  return {
+    success: true,
+    passed: false,
+    message: `${op.title} hit resistance (${healthLoss} Health, ${moraleLoss} Morale, +${meritConsolation} grit Merit).`,
+    state: {
+      ...state,
+      promotionMerit: nextMerit,
+      factionRep: nextRep,
+      stats: {
+        ...state.stats,
+        health: clamp(state.stats.health + healthLoss, 5, 100),
+        morale: clamp(state.stats.morale + moraleLoss, 0, 100),
       },
       actionsRemaining: state.actionsRemaining - 1,
       chronicle: [entry, ...state.chronicle].slice(0, 120),

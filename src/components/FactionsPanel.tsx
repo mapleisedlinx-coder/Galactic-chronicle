@@ -31,7 +31,7 @@ const FORCE_POLICY_LABEL: Record<string, string> = {
   dark_preferred: 'Dark Side Advantageous',
 };
 
-export const FactionsPanel: React.FC<FactionsPanelProps> = ({ state, catalog, onDefect }) => {
+export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, catalog, onDefect }) => {
   const [openEraOverview, setOpenEraOverview] = useState(true);
   const [openFactions, setOpenFactions] = useState(true);
   const [openTimeline, setOpenTimeline] = useState(true);
@@ -361,4 +361,4 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = ({ state, catalog, on
       )}
     </div>
   );
-};
+});

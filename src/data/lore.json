@@ -405,5 +405,38 @@
     "summary": "Every heist leaves telemetry echoes; unchecked heat invites sector patrols, frozen accounts, and prison transports.",
     "body": "Modern spaceports scan hull transponders, retinal implants, and credit ledgers at every docking bay. Experienced smuggler crews bribe port inspectors, scrub ship transponders on Nar Shaddaa, or launder illicit payouts through shell cantina accounts to keep sector authorities looking elsewhere.",
     "keyFigures": ["Nar Shaddaa Slicers", "Canto Bight Brokers"]
+  },
+  {
+    "id": "lore_fac_black_sun",
+    "title": "Black Sun Syndicate & The Nine Vigos",
+    "category": "factions",
+    "subtitle": "Prince Xizor · Mustafar Fortress & Falleen Shadow Web",
+    "factionIds": ["black_sun"],
+    "planetIds": ["mustafar", "coruscant", "nar_shaddaa"],
+    "summary": "The galaxy's oldest shadow empire, governed by nine ruthless Vigos answering to a Prince whose influence rivals galactic senates.",
+    "body": "Operating across millennia from Coruscant's skyhooks to volcanic fortresses on Mustafar, Black Sun blends corporate fronts like Xizor Transport Systems with ruthless spice, weapons, and assassination monopolies. Each sector is ruled by a Vigo who sits on the Ruling Council—where promotion is won through brilliance, blackmail, or cold-blooded betrayal.",
+    "keyFigures": ["Prince Xizor", "Guri", "Ziton Moj", "Alexi Garyn"]
+  },
+  {
+    "id": "lore_fac_csa",
+    "title": "Corporate Sector Authority (CSA) & The Direx Board",
+    "category": "factions",
+    "subtitle": "Etti IV · Thirty Thousand Autonomous Star Systems",
+    "factionIds": ["corporate_sector_authority"],
+    "planetIds": ["corellia", "cantonica", "coruscant"],
+    "summary": "An autonomous thirty-thousand-star corporate fiefdom in the Tingel Arm policed by Espos troops and Invincible-class picket fleets.",
+    "body": "Chartered by mega-corporations seeking total freedom from Senate labor and tariff oversight, the Corporate Sector Authority governs tens of thousands of industrial worlds from Etti IV. Its Direx Board, Viceprexes, and Espos security corps wield sovereign military power, running automated mining belts, debtor prisons, and Invincible-class dreadnought picket fleets.",
+    "keyFigures": ["ExO of Etti IV", "Direx Board", "Espos Strike Marshals", "Gallandro"]
+  },
+  {
+    "id": "lore_fac_eternal_alliance",
+    "title": "Zakuul, Odessen & The Eternal Throne",
+    "category": "factions",
+    "subtitle": "Spire Knights, Scions & The Automated Eternal Fleet",
+    "factionIds": ["eternal_alliance"],
+    "planetIds": ["coruscant", "korriban", "mandalore"],
+    "summary": "The gilded Wild Space civilization of Zakuul and the Eternal Alliance of Odessen, commanding balance in the Force and an automated dreadnought armada.",
+    "body": "Hidden deep in Wild Space for centuries, Zakuul rejected the rigid duality of Jedi and Sith in favor of the Knights of Zakuul and prophetic Scions. Backed by the automated GEMINI-linked Eternal Fleet and Star Fortresses, the Eternal Throne and later the Eternal Alliance of Odessen reshaped galactic balance across entire epochs.",
+    "keyFigures": ["Valkorion", "Senya Tirall", "Arcann", "Lana Beniko", "Theron Shan"]
   }
 ]

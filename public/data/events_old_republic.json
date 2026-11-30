@@ -925,5 +925,447 @@
       }
     ],
     "id": "old_republic_bl_underworld_tip"
+  },
+  {
+    "id": "or_ev_14_zakuul_eternal_spire",
+    "title": "Emissaries of the Eternal Alliance",
+    "category": "galactic",
+    "min_age": 20,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "From the hidden wilds of Odessen, envoys of the cross-faction Eternal Alliance offer access to Zakuulan spire technology in exchange for breaking a brutal supply blockade.",
+    "choices": [
+      {
+        "id": "or_et_ally",
+        "label": "Forge a Joint Coalition Supply Corridor",
+        "risk_hint": "Charisma 55+ check · Eternal Alliance favor & payout",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 55
+        },
+        "success_outcome": {
+          "text": "Republic veterans and Imperial defectors alike rally to your banner, rewarding you with Zakuulan treasury bullion.",
+          "stat_changes": {
+            "charisma": 8,
+            "intellect": 5,
+            "morale": 9
+          },
+          "credits_delta": 6200,
+          "reputation_delta": {
+            "eternal_alliance": 22,
+            "galactic_republic": 6,
+            "sith_empire": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Factional mistrust derails the summit before ships can launch.",
+          "stat_changes": {
+            "morale": -7
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "eternal_alliance": -6
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "or_et_raid",
+        "label": "Intercept the Zakuulan Courier Yourself",
+        "risk_hint": "Combat 60+ check · High risk, rich tech loot",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 60
+        },
+        "success_outcome": {
+          "text": "You disable the skiff's shields and auction its Skytrooper command processors for a massive windfall.",
+          "stat_changes": {
+            "combat": 8,
+            "morale": 6
+          },
+          "credits_delta": 7500,
+          "reputation_delta": {
+            "eternal_alliance": -16,
+            "black_sun": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Automated Skytrooper escorts riddle your hull with plasma fire.",
+          "stat_changes": {
+            "health": -24,
+            "morale": -9
+          },
+          "credits_delta": -1200,
+          "reputation_delta": {
+            "eternal_alliance": -12
+          },
+          "death_chance": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "or_ev_15_dromund_kaas_conclave",
+    "title": "Dark Council Power Struggle on Dromund Kaas",
+    "category": "political",
+    "min_age": 22,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Lightning cracks over Kaas City as two rival Sith Lords maneuver for an empty seat on the Dark Council. Both secretly solicit your dossier on the other's fleet logistics.",
+    "choices": [
+      {
+        "id": "or_dk_play",
+        "label": "Play Both Lords & Extract Double Patronage",
+        "risk_hint": "Intellect 62+ check · Massive payout & intrigue",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 62
+        },
+        "success_outcome": {
+          "text": "You feed calibrated half-truths to both rivals, walking away wealthy and untouchable as they neutralize each other.",
+          "stat_changes": {
+            "intellect": 9,
+            "charisma": 6
+          },
+          "force_alignment_delta": -10,
+          "credits_delta": 9200,
+          "reputation_delta": {
+            "sith_empire": 16,
+            "black_sun": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Imperial Intelligence uncovers your double-dealing—only a desperate bribe saves your neck!",
+          "stat_changes": {
+            "health": -18,
+            "morale": -12
+          },
+          "credits_delta": -3500,
+          "reputation_delta": {
+            "sith_empire": -16
+          },
+          "death_chance": 12
+        }
+      },
+      {
+        "id": "or_dk_sabotage",
+        "label": "Slip the Fleet Schematics to Republic SIS",
+        "risk_hint": "Intellect 52+ check · Republic heroics",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "The leaked dossiers spare three Republic border worlds from ambush, earning an SIS commendation.",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 8
+          },
+          "force_alignment_delta": 12,
+          "credits_delta": 4200,
+          "reputation_delta": {
+            "galactic_republic": 18,
+            "sith_empire": -18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Cipher probes intercept your dead-drop before it reaches Coruscant.",
+          "stat_changes": {
+            "morale": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "sith_empire": -10
+          },
+          "death_chance": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "or_ev_16_black_sun_coruscant_vault",
+    "title": "Black Sun Raid in the Coruscant Works",
+    "category": "underworld",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "In the smog-choked factories beneath Galactic City, Black Sun Vigo enforcers have cornered an armored Senate treasury convoy carrying reconstruction credits.",
+    "choices": [
+      {
+        "id": "or_bs_join",
+        "label": "Slice the Convoy Locks for Black Sun",
+        "risk_hint": "Intellect 50+ check · Syndicate wealth",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "The blast doors hiss open in seconds; the Vigo splits a gleaming crate of bearer chits with you.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 6
+          },
+          "credits_delta": 6400,
+          "reputation_delta": {
+            "black_sun": 18,
+            "galactic_republic": -14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Coruscant Security Force dropships lock down the sector and fine you brutally.",
+          "stat_changes": {
+            "health": -14,
+            "morale": -10
+          },
+          "credits_delta": -1800,
+          "reputation_delta": {
+            "galactic_republic": -12
+          },
+          "death_chance": 4
+        }
+      },
+      {
+        "id": "or_bs_defend",
+        "label": "Rally Security Troopers & Repel the Syndicate",
+        "risk_hint": "Combat 54+ check · Civic reward",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 54
+        },
+        "success_outcome": {
+          "text": "You pin down the Black Sun heavy repeaters until CSF gunships arrive, winning a generous Senate bounty.",
+          "stat_changes": {
+            "combat": 7,
+            "morale": 9
+          },
+          "credits_delta": 3900,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "black_sun": -14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Syndicate concussion grenades knock you unconscious as they vanish into the lower tubes.",
+          "stat_changes": {
+            "health": -20,
+            "morale": -7
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "or_ev_17_csilla_ice_treaty",
+    "title": "Csilla Border Accord",
+    "category": "galactic",
+    "min_age": 24,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "Chiss Aristocra delegates arrive aboard a gleaming white diplomatic cruiser seeking discreet trade in rare tibanna and medical bacta outside Senate oversight.",
+    "choices": [
+      {
+        "id": "or_cs_broker",
+        "label": "Negotiate a Sovereign Trade Covenant",
+        "risk_hint": "Charisma 58+ check · Chiss alliance & major credits",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 58
+        },
+        "success_outcome": {
+          "text": "The Ruling Families approve your terms without amendment, depositing a lavish retainer into your account.",
+          "stat_changes": {
+            "charisma": 8,
+            "intellect": 6,
+            "morale": 7
+          },
+          "credits_delta": 7800,
+          "reputation_delta": {
+            "chiss_ascendancy": 22
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A protocol misstep cools the negotiations and sends the cruiser home empty-handed.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "chiss_ascendancy": -6
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "or_cs_study",
+        "label": "Request Access to Chiss Tactical Simulations",
+        "risk_hint": "Safe · Intellect & combat study",
+        "success_outcome": {
+          "text": "Observing Chiss fleet wargames sharpens your strategic mind permanently.",
+          "stat_changes": {
+            "intellect": 8,
+            "combat": 5
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {
+            "chiss_ascendancy": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Briefing complete.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "or_ev_18_makeb_isotope_rush",
+    "title": "Isotope-5 Gold Rush on Makeb",
+    "category": "career",
+    "min_age": 22,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "Unstable tremors wrack the mesa world of Makeb as Hutt mining rigs uncover veins of super-dense Isotope-5—capable of powering an entire sector fleet.",
+    "choices": [
+      {
+        "id": "or_iso_extract",
+        "label": "Charter a High-Speed Extraction Rig",
+        "risk_hint": "Intellect 56+ check · Enormous credit haul",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 56
+        },
+        "success_outcome": {
+          "text": "You stabilize the magnetic containment cradles just before the mesa shears, selling pure Isotope-5 to Core shipyards!",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 9
+          },
+          "credits_delta": 11500,
+          "reputation_delta": {
+            "hutt_cartel": 10,
+            "corporate_sector_authority": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A tectonic quake swallows your drill platform—you barely make the last shuttle off-mesa.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -10
+          },
+          "credits_delta": -2500,
+          "reputation_delta": {},
+          "death_chance": 10
+        }
+      },
+      {
+        "id": "or_iso_evac",
+        "label": "Use Your Transport to Evacuate Makeb Settlers",
+        "risk_hint": "Safe · Light shift & renown",
+        "success_outcome": {
+          "text": "Hundreds of displaced families cheer your name at the orbital ark.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 10
+          },
+          "force_alignment_delta": 14,
+          "credits_delta": 2200,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Evacuation complete.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "or_ev_19_tython_elder_summit",
+    "title": "Legacy of the Great Galactic War",
+    "category": "life",
+    "min_age": 38,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "Holonet historians from Ossus and Coruscant invite you to keynote a prestigious galactic retrospective—and endow a permanent scholarship wing in your family's name.",
+    "choices": [
+      {
+        "id": "or_leg_endow",
+        "label": "Deliver a Unifying Address & Endow the Archive (-4,000 cr)",
+        "risk_hint": "Legacy investment · Huge prestige & morale",
+        "success_outcome": {
+          "text": "Standing ovations ripple across Core Worlds feeds as students dedicate a marble plinth to your chronicle.",
+          "stat_changes": {
+            "charisma": 10,
+            "intellect": 6,
+            "morale": 14
+          },
+          "credits_delta": -4000,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "jedi_order": 12,
+            "eternal_alliance": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Endowment recorded.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "or_leg_keynote",
+        "label": "Charge Core Worlds Appearance & Syndication Fees",
+        "risk_hint": "Charisma 55+ check · Lucrative lecture tour",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 55
+        },
+        "success_outcome": {
+          "text": "Your candid war recollections shatter holo-ratings, bringing in a massive syndication payout.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 8
+          },
+          "credits_delta": 8800,
+          "reputation_delta": {
+            "independent_civilian": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Critics pan the broadcast as overly partisan, yielding modest ticket sales.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": 1400,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

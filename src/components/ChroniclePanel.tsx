@@ -10,6 +10,7 @@ import {
   getTurnAdvisorHint,
 } from '../engine/engine';
 import { CollapsibleSection } from './CollapsibleSection';
+import { HoloNetNewsFeed } from './HoloNetNewsFeed';
 import { LoreCodexSection } from './LoreCodexSection';
 import { VitalsSidebar } from './VitalsSidebar';
 
@@ -60,7 +61,7 @@ const ADVISOR_TONE_STYLES = {
   blue: 'border-[#2A4C6E] bg-[#101D2B] text-[#A8D8FF]',
 } as const;
 
-export const ChroniclePanel: React.FC<ChroniclePanelProps> = ({
+export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
   state,
   catalog,
   onAgeUp,
@@ -142,6 +143,9 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = ({
           )}
         </div>
       )}
+
+      {/* Procedural HoloNet News Feed Synthesizing Recent High-Tier Impacts & Milestones */}
+      <HoloNetNewsFeed state={state} catalog={catalog} />
 
       {/* Category Controls Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
@@ -263,5 +267,5 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = ({
       />
     </div>
   );
-};
+});
 

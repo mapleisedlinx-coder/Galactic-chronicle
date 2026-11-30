@@ -3,7 +3,6 @@ import factionsJson from '../data/factions.json';
 import lifeJson from '../data/life.json';
 import crimesJson from '../data/crimes.json';
 import minigamesJson from '../data/minigames.json';
-import schemasJson from '../data/schemas.json';
 import loreJson from '../data/lore.json';
 import type {
   CrimeSidegig,
@@ -17,16 +16,16 @@ import type {
 } from './types';
 
 export const ERA_JOB_COUNTS: Record<string, number> = {
-  dawn_of_jedi: 21,
-  mandalorian_wars: 21,
-  old_republic: 113,
-  high_republic: 81,
-  clone_wars: 117,
-  reign_of_empire: 110,
-  age_of_rebellion: 116,
-  new_republic: 87,
-  rise_of_first_order: 101,
-  new_jedi_order: 24,
+  dawn_of_jedi: 36,
+  mandalorian_wars: 39,
+  old_republic: 161,
+  high_republic: 120,
+  clone_wars: 162,
+  reign_of_empire: 150,
+  age_of_rebellion: 156,
+  new_republic: 131,
+  rise_of_first_order: 129,
+  new_jedi_order: 68,
 };
 
 export const TOTAL_PLAYABLE_JOBS = Object.values(ERA_JOB_COUNTS).reduce(
@@ -35,16 +34,16 @@ export const TOTAL_PLAYABLE_JOBS = Object.values(ERA_JOB_COUNTS).reduce(
 );
 
 export const ERA_EVENT_COUNTS: Record<string, number> = {
-  dawn_of_jedi: 14,
-  old_republic: 13,
-  mandalorian_wars: 14,
-  high_republic: 13,
-  clone_wars: 37,
-  reign_of_empire: 15,
-  age_of_rebellion: 14,
-  new_republic: 13,
-  rise_of_first_order: 13,
-  new_jedi_order: 14,
+  dawn_of_jedi: 20,
+  old_republic: 19,
+  mandalorian_wars: 20,
+  high_republic: 19,
+  clone_wars: 43,
+  reign_of_empire: 21,
+  age_of_rebellion: 20,
+  new_republic: 19,
+  rise_of_first_order: 19,
+  new_jedi_order: 20,
 };
 
 export const TOTAL_PLAYABLE_EVENTS = Object.values(ERA_EVENT_COUNTS).reduce(
@@ -76,5 +75,3 @@ export const BASE_CATALOG: GameCatalog = {
 };
 
 export const GAME_CATALOG: GameCatalog = BASE_CATALOG;
-
-export const MASTER_SCHEMAS = schemasJson;

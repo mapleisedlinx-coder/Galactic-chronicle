@@ -897,5 +897,458 @@
       }
     ],
     "id": "new_republic_bl_underworld_tip"
+  },
+  {
+    "id": "nr_ev_14_katana_fleet_hunt",
+    "title": "Mystery of the Lost Katana Fleet",
+    "category": "galactic",
+    "min_age": 20,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Long-lost coordinates circulate among smugglers and Imperial Remnant warlords pointing toward two hundred intact Dreadnought-class heavy cruisers drifting in dark space!",
+    "choices": [
+      {
+        "id": "nr_kat_nr",
+        "label": "Race Warlord Envoys & Secure the Coordinates for the New Republic",
+        "risk_hint": "Intellect 60+ check · Historic triumph & reward",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 60
+        },
+        "success_outcome": {
+          "text": "You out-slice Grand Admiral Thrawn's reconnaissance team and guide New Republic tug-crews to the legendary ghost fleet!",
+          "stat_changes": {
+            "intellect": 9,
+            "combat": 6,
+            "morale": 12
+          },
+          "credits_delta": 13500,
+          "reputation_delta": {
+            "new_republic": 24,
+            "galactic_empire": -16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Imperial Noghri commandos ambush your relay buoy and force a bruised withdrawal.",
+          "stat_changes": {
+            "health": -22,
+            "morale": -9
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 10
+        }
+      },
+      {
+        "id": "nr_kat_broker",
+        "label": "Auction Partial Nav-Data to Corporate & Chiss Buyers",
+        "risk_hint": "Charisma 58+ check · Enormous fortune",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 58
+        },
+        "success_outcome": {
+          "text": "Bidding wars between Etti IV syndicates and Chiss scouts pour mountains of credits into your vault!",
+          "stat_changes": {
+            "charisma": 8
+          },
+          "credits_delta": 16500,
+          "reputation_delta": {
+            "corporate_sector_authority": 18,
+            "chiss_ascendancy": 14,
+            "new_republic": -12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "New Republic Intelligence freezes the escrow auction before funds clear.",
+          "stat_changes": {
+            "morale": -8
+          },
+          "credits_delta": -2200,
+          "reputation_delta": {
+            "new_republic": -10
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nr_ev_15_mandalore_forge_summit",
+    "title": "Reclamation of the Great Forge on Mandalore",
+    "category": "military",
+    "min_age": 20,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Returning clans gather amid Mandalore's glassed domes to relight the ancient beskar Great Forge—though rival Watch factions threaten bloodshed over leadership.",
+    "choices": [
+      {
+        "id": "nr_man_champion",
+        "label": "Step Forward as Mediator & Duel-Champion",
+        "risk_hint": "Combat 62+ check · Clan unity & pure beskar",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 62
+        },
+        "success_outcome": {
+          "text": "Your disciplined victory in the circle unites three rival houses—the Armorer presents a masterwork beskar ingot!",
+          "stat_changes": {
+            "combat": 10,
+            "charisma": 7,
+            "morale": 10
+          },
+          "credits_delta": 9500,
+          "reputation_delta": {
+            "mandalorians": 24
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A whistling-bird volley knocks you from the ring before elders separate the fighters.",
+          "stat_changes": {
+            "health": -24,
+            "morale": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "mandalorians": -4
+          },
+          "death_chance": 10
+        }
+      },
+      {
+        "id": "nr_man_trade",
+        "label": "Establish New Republic Reconstruction Trade",
+        "risk_hint": "Charisma 54+ check · Peaceful alliance",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 54
+        },
+        "success_outcome": {
+          "text": "Soil-restoration barges from Alderaan's diaspora arrive alongside fair diplomatic charters.",
+          "stat_changes": {
+            "charisma": 8,
+            "morale": 9
+          },
+          "credits_delta": 5400,
+          "reputation_delta": {
+            "mandalorians": 14,
+            "new_republic": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Suspicious warriors reject Core bureaucrats out of hand.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "mandalorians": -6
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nr_ev_16_yavin_praxeum_convocation",
+    "title": "Convocation at the Yavin IV Jedi Praxeum",
+    "category": "force",
+    "min_age": 18,
+    "force_sensitive_only": true,
+    "weight": 14,
+    "prompt": "Atop the overgrown Massassi Great Temple, Master Skywalker gathers Force-sensitive wanderers of diverse traditions to forge a compassionate new Jedi Order.",
+    "choices": [
+      {
+        "id": "nr_yav_study",
+        "label": "Share Ancient Holocron Techniques with the New Initiates",
+        "risk_hint": "Force 52+ check · Light mastery & Order prestige",
+        "stat_check": {
+          "stat": "forceLevel",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "Your insights awaken dormant gifts across the temple courtyard, elevating your rank among the New Jedi.",
+          "stat_changes": {
+            "forceLevel": 12,
+            "charisma": 6,
+            "morale": 12
+          },
+          "force_alignment_delta": 16,
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 22,
+            "new_republic": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Exar Kun's ancient dark echoes briefly disrupt the meditation circle.",
+          "stat_changes": {
+            "health": -14,
+            "morale": -9
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "nr_yav_guard",
+        "label": "Patrol the Jungle Canopy for Imperial Remnant Probes",
+        "risk_hint": "Safe · Combat & Jedi friendship",
+        "success_outcome": {
+          "text": "You dismantle two hidden listening beacons and earn warm thanks from the Praxeum.",
+          "stat_changes": {
+            "combat": 6,
+            "morale": 7
+          },
+          "force_alignment_delta": 8,
+          "credits_delta": 2200,
+          "reputation_delta": {
+            "jedi_order": 12,
+            "new_republic": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Perimeter secure.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nr_ev_17_chandrila_senate_disarmament",
+    "title": "Military Disarmament Act Debate on Chandrila",
+    "category": "political",
+    "min_age": 24,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "Centrists and Populists clash in the Chandrilan Senate over slashing the New Republic Defense Fleet by ninety percent while rumors swirl of unseen threats in the Unknown Regions.",
+    "choices": [
+      {
+        "id": "nr_dis_warn",
+        "label": "Present Intelligence on Remnant & Chiss Border Threats",
+        "risk_hint": "Charisma 60+ check · Shapes galactic defense policy",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 60
+        },
+        "success_outcome": {
+          "text": "Your sobering dossier preserves critical frontier defense squadrons and earns gratitude from Core and Chiss admirals alike!",
+          "stat_changes": {
+            "charisma": 9,
+            "intellect": 6,
+            "morale": 9
+          },
+          "credits_delta": 7200,
+          "reputation_delta": {
+            "new_republic": 16,
+            "chiss_ascendancy": 16,
+            "resistance": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Pacifist whips dismiss your warning as war-mongering.",
+          "stat_changes": {
+            "morale": -7
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "new_republic": -6
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "nr_dis_convert",
+        "label": "Buy Decommissioned Starships for Civilian Trade Fleets",
+        "risk_hint": "Intellect 55+ check · Smart peacetime windfall",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 55
+        },
+        "success_outcome": {
+          "text": "You snap up surplus Nebulon frigates at scrap rates and convert them into luxury liners!",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 7
+          },
+          "credits_delta": 14000,
+          "reputation_delta": {
+            "corporate_sector_authority": 16,
+            "independent_civilian": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Senate scrap rules tie your hulls up in red tape for a year.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": -1800,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nr_ev_18_black_sun_reconstruction",
+    "title": "Syndicate Reconstruction Turf War",
+    "category": "underworld",
+    "min_age": 20,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "With Imperial tariffs gone, Black Sun, the Pykes, and Hutt kajidics wage covert shadow wars over rebuilding Coruscant and Corellian spice-and-freight routes.",
+    "choices": [
+      {
+        "id": "nr_turf_med",
+        "label": "Broker a Tri-Syndicate Corridor Accord",
+        "risk_hint": "Charisma 56+ check · Underworld goldmine",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 56
+        },
+        "success_outcome": {
+          "text": "All three cartels sign your shipping split—and pay you a permanent two-percent tribute!",
+          "stat_changes": {
+            "charisma": 8,
+            "morale": 6
+          },
+          "credits_delta": 13200,
+          "reputation_delta": {
+            "black_sun": 18,
+            "pyke_syndicate": 14,
+            "hutt_cartel": 14,
+            "new_republic": -12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Blasters erupt at the cantina table—you dive through a viewport onto a passing airspeeder.",
+          "stat_changes": {
+            "health": -20,
+            "morale": -9
+          },
+          "credits_delta": -1500,
+          "reputation_delta": {
+            "black_sun": -10
+          },
+          "death_chance": 8
+        }
+      },
+      {
+        "id": "nr_turf_sting",
+        "label": "Coordinate a New Republic Ranger Sting Operation",
+        "risk_hint": "Combat 56+ check · Civic fame & bounty",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 56
+        },
+        "success_outcome": {
+          "text": "Rangers bag three syndicate lieutenants on the spot and award you a juicy seizure bounty!",
+          "stat_changes": {
+            "combat": 7,
+            "morale": 9
+          },
+          "credits_delta": 6800,
+          "reputation_delta": {
+            "new_republic": 20,
+            "black_sun": -18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Syndicate snipers pin your squad down while the bosses escape off-world.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -7
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "nr_ev_19_csilla_grysk_alert",
+    "title": "Grysk Incursion Beyond the Chaos",
+    "category": "galactic",
+    "min_age": 22,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "Urgent Chiss Sky-Walker beacons blink along the edge of Unknown Space: ruthless Grysk raiders have hijacked border freighters and threaten both the Ascendancy and Outer Rim.",
+    "choices": [
+      {
+        "id": "nr_gry_aid",
+        "label": "Lead Relief Ships Into the Chiss Chaos Lanes",
+        "risk_hint": "Intellect 60+ check · Chiss heroics & high tech",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 60
+        },
+        "success_outcome": {
+          "text": "Navigating hyperspace eddies cleanly, you ambush the Grysk flagship and earn highest honors from Csilla's Aristocra!",
+          "stat_changes": {
+            "intellect": 9,
+            "combat": 7,
+            "morale": 10
+          },
+          "credits_delta": 9800,
+          "reputation_delta": {
+            "chiss_ascendancy": 25,
+            "new_republic": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Unmapped gravity shadows shear off your port stabilizer during the jump.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -8
+          },
+          "credits_delta": -1600,
+          "reputation_delta": {
+            "chiss_ascendancy": 4
+          },
+          "death_chance": 7
+        }
+      },
+      {
+        "id": "nr_gry_alert",
+        "label": "Relay Sensor Logs to New Republic Frontier Command",
+        "risk_hint": "Safe · Steady standing & bonus",
+        "success_outcome": {
+          "text": "Frontier patrol wings fortify the border sectors in time.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 5
+          },
+          "credits_delta": 2900,
+          "reputation_delta": {
+            "new_republic": 12,
+            "chiss_ascendancy": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Logs sent.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

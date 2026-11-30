@@ -104,7 +104,7 @@ function summarizeEffects(act: ActivityData, isForceSensitive: boolean): string 
   return parts.join(' · ');
 }
 
-export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = ({
+export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
   state,
   catalog,
   onPerformGalacticActivity,
@@ -460,4 +460,4 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = ({
       )}
     </div>
   );
-};
+});

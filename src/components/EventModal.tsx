@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { ArrowRight, Code2, RotateCcw, Users, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowRight, RotateCcw, Users, Volume2, VolumeX, X } from 'lucide-react';
 import type { CharacterState, EventData, GameCatalog } from '../engine/types';
 import {
   calculateChildInheritance,
@@ -114,7 +114,6 @@ interface PauseModalProps {
   muted: boolean;
   onToggleMute: () => void;
   onResume: () => void;
-  onOpenSchemas: () => void;
   onReturnTitle: () => void;
   onResetSave: () => void;
 }
@@ -124,7 +123,6 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   muted,
   onToggleMute,
   onResume,
-  onOpenSchemas,
   onReturnTitle,
   onResetSave,
 }) => {
@@ -168,18 +166,6 @@ export const PauseModal: React.FC<PauseModalProps> = ({
           >
             {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             {muted ? 'Unmute Datapad Audio' : 'Mute Datapad Audio'}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              onResume();
-              onOpenSchemas();
-            }}
-            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg border border-[#253142] bg-[#161F2B] text-sm font-medium text-[#E6EDF5] hover:border-[#3A4C66]"
-          >
-            <Code2 className="w-4 h-4 text-[#E0A43E]" />
-            Inspect JSON Schemas
           </button>
 
           <div className="flex justify-center">
