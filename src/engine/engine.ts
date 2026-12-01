@@ -2917,6 +2917,7 @@ const CORPORATE_BRIBE_PATRONS_BY_ERA: Record<string, string[]> = {
   mandalorian_wars: ['Czerka Arms Division', 'Tarisian Merchant Cartel', 'Rendili StarDrive Consortium'],
   old_republic: ['Czerka Corporation', 'Exchange Core Lobby', 'Kuat Foundry Consortium'],
   high_republic: ['San Tekka Prospecting Guild', 'Byne Guild Freight Cartel', 'Core Worlds Banking Trust'],
+  late_republic: ['Trade Federation Directorate', 'InterGalactic Banking Clan', 'Commerce Guild Lobby'],
   clone_wars: ['Trade Federation Directorate', 'InterGalactic Banking Clan', 'Techno Union Lobby'],
   reign_of_empire: ['Sienar Fleet Systems', 'Kuat Drive Yards', 'TaggeCo Directorate'],
   age_of_rebellion: ['Kuat Drive Yards', 'Corporate Sector Authority', 'BlasTech Industries'],

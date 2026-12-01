@@ -4,6 +4,7 @@
     "name": "SoroSuub X-34 Landspeeder",
     "class": "Repulsorcraft",
     "eras": [
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -24,6 +25,7 @@
     "name": "Aratech 74-Z Military Speeder Bike",
     "class": "Repulsorcraft",
     "eras": [
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -44,6 +46,7 @@
     "class": "Starfighter",
     "eras": [
       "high_republic",
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion"
@@ -62,6 +65,7 @@
     "class": "Interceptor",
     "eras": [
       "high_republic",
+      "late_republic",
       "clone_wars"
     ],
     "price": 24000,
@@ -92,6 +96,7 @@
     "name": "Corellian YT-1300 Light Freighter",
     "class": "Light Freighter",
     "eras": [
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -131,6 +136,7 @@
     "name": "Kuat Firespray-31 Patrol & Attack Craft",
     "class": "Patrol Craft",
     "eras": [
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -202,6 +208,7 @@
     "name": "MandalMotors Kom'rk-Class Gauntlet Fighter",
     "class": "Assault Transport",
     "eras": [
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -223,6 +230,7 @@
     "class": "Luxury Yacht",
     "eras": [
       "high_republic",
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -261,7 +269,8 @@
       "dawn_of_jedi",
       "mandalorian_wars",
       "old_republic",
-      "high_republic"
+      "high_republic",
+      "late_republic"
     ],
     "price": 44000,
     "annual_upkeep": 2400,
@@ -276,6 +285,7 @@
     "name": "ST-70 Assault Gunship",
     "class": "Patrol Gunship",
     "eras": [
+      "late_republic",
       "reign_of_empire",
       "age_of_rebellion",
       "new_republic",
@@ -314,6 +324,7 @@
     "class": "Diplomatic Yacht",
     "eras": [
       "high_republic",
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "new_republic"
@@ -331,6 +342,7 @@
     "name": "Kom'rk-Class Gauntlet Fighter",
     "class": "Assault Transport",
     "eras": [
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -370,6 +382,7 @@
       "old_republic",
       "mandalorian_wars",
       "high_republic",
+      "late_republic",
       "clone_wars",
       "age_of_rebellion",
       "new_republic"
@@ -426,7 +439,7 @@
     ],
     "price": 135000,
     "annual_upkeep": 5200,
-    "hyperdrive_rating": 1.0,
+    "hyperdrive_rating": 1,
     "cargo_capacity": 2,
     "combat_rating": 96,
     "faction_restriction": "first_order",
@@ -442,7 +455,7 @@
     ],
     "price": 420000,
     "annual_upkeep": 18000,
-    "hyperdrive_rating": 1.0,
+    "hyperdrive_rating": 1,
     "cargo_capacity": 600,
     "combat_rating": 98,
     "faction_restriction": null,
@@ -460,7 +473,7 @@
     ],
     "price": 460000,
     "annual_upkeep": 19500,
-    "hyperdrive_rating": 1.0,
+    "hyperdrive_rating": 1,
     "cargo_capacity": 550,
     "combat_rating": 98,
     "faction_restriction": null,

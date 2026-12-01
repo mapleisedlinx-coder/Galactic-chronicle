@@ -50,7 +50,7 @@ function fixedRng(val: number): () => number {
   return () => val;
 }
 
-test('36 charted worlds have unique galactic coordinates, 10-era controllers, and pass catalog validation', async () => {
+test('36 charted worlds have unique galactic coordinates, 11-era controllers, and pass catalog validation', async () => {
   clearEraDataCaches();
   const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', {
     fetcher: createLocalFileFetcher(),
@@ -61,7 +61,7 @@ test('36 charted worlds have unique galactic coordinates, 10-era controllers, an
   assert.deepEqual(validationErrors, []);
 
   const eraIds = catalog.eras.map((e) => e.id);
-  assert.equal(eraIds.length, 10);
+  assert.equal(eraIds.length, 11);
 
   const coordSet = new Set<string>();
   for (const planet of catalog.planets) {

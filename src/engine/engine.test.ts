@@ -139,14 +139,14 @@ function createLocalFileFetcher(recordCalls?: string[]) {
   };
 }
 
-test('all 10 per-era job & event files and transitions.json pass full cross-reference validation', async () => {
+test('all 11 per-era job & event files and transitions.json pass full cross-reference validation', async () => {
   clearEraDataCaches();
   const fetcher = createLocalFileFetcher();
   const globalJobIds = new Set<string>();
   const jobsByEra = new Map<string, Set<string>>();
   let totalJobs = 0;
 
-  assert.equal(BASE_CATALOG.eras.length, 10);
+  assert.equal(BASE_CATALOG.eras.length, 11);
   assert.equal(BASE_CATALOG.factions.length, 19);
   assert.equal(BASE_CATALOG.jobs.length, 0, 'BASE_CATALOG must not bundle giant jobs.json');
   assert.equal(BASE_CATALOG.events.length, 0, 'BASE_CATALOG must not bundle giant events.json');
@@ -181,7 +181,7 @@ test('all 10 per-era job & event files and transitions.json pass full cross-refe
   }
 
   assert.equal(totalJobs, TOTAL_PLAYABLE_JOBS);
-  assert.equal(totalJobs, 1152);
+  assert.equal(totalJobs, 1208);
 
   // Verify transitions.json covers all 6 fixed trigger years and valid target job IDs
   const cwHydrated = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
@@ -291,6 +291,7 @@ test('Step 4C Age-Up Order of Operations: transitions.json fires FIRST, pauses t
   // Continue aging to 0 BBY (Yavin), 4 ABY (Endor), and 34 ABY (Hosnian)
   let state = resolved.state;
   while (state.currentYear < 0) {
+    if (state.pendingCareerMilestoneId) state = { ...state, pendingCareerMilestoneId: null };
     state = ageUpYear(state, catalog, fixedRng(0.95));
   }
   assert.equal(state.pendingTransitionId, 'trans_0_bby_yavin');
@@ -300,6 +301,7 @@ test('Step 4C Age-Up Order of Operations: transitions.json fires FIRST, pauses t
   assert.equal(state.factionId, 'rebel_alliance');
 
   while (state.currentYear < 4) {
+    if (state.pendingCareerMilestoneId) state = { ...state, pendingCareerMilestoneId: null };
     state = ageUpYear(state, catalog, fixedRng(0.95));
   }
   assert.equal(state.pendingTransitionId, 'trans_4_aby_endor');
@@ -311,6 +313,7 @@ test('Step 4C Age-Up Order of Operations: transitions.json fires FIRST, pauses t
   // Keep health topped up across 30 years so character reaches 34 ABY Hosnian Cataclysm
   while (state.currentYear < 34) {
     state.stats.health = 90;
+    if (state.pendingCareerMilestoneId) state = { ...state, pendingCareerMilestoneId: null };
     state = ageUpYear(state, catalog, fixedRng(0.95));
   }
   assert.equal(state.pendingTransitionId, 'trans_34_aby_hosnian');
@@ -828,7 +831,7 @@ test('career_milestones.json validates all trigger job IDs across all 7 eras and
   hunter.stats.intellect = 65;
   hunter.stats.charisma = 55;
   hunter.factionRep.bounty_hunters_guild = 85;
-  hunter.highestRankTier = 3;
+  hunter.highestRankTier = 10;
   const bhHire = applyForJob(hunter, 'cw_bhg_master_contractor', cwCatalog);
   assert.equal(bhHire.success, true, bhHire.message);
   assert.equal(bhHire.state.pendingCareerMilestoneId, 'ms_civ_bounty_guild_legend');
@@ -854,7 +857,7 @@ test('career_milestones.json validates all trigger job IDs across all 7 eras and
   darth.stats.intellect = 85;
   darth.stats.charisma = 75;
   darth.factionRep.sith_empire = 90;
-  darth.highestRankTier = 3;
+  darth.highestRankTier = 9;
   const sithHire = applyForJob(darth, 'or_sith_lord', orCatalog);
   assert.equal(sithHire.success, true, sithHire.message);
   assert.equal(sithHire.state.pendingCareerMilestoneId, 'ms_force_sith_dark_council_citadel');
@@ -939,7 +942,7 @@ test('Expanded Independent careers and full-stack Political ladders work end-to-
 
   // 1) Verify the 7 core expanded eras have >= 32 independent_civilian jobs and >= 18 political/gov jobs,
   //    and the 3 new eras each have dedicated independent & political/diplomatic ladders
-  const newCuratedEras = new Set(['dawn_of_jedi', 'mandalorian_wars', 'new_jedi_order']);
+  const newCuratedEras = new Set(['dawn_of_jedi', 'mandalorian_wars', 'late_republic', 'new_jedi_order']);
   for (const era of BASE_CATALOG.eras) {
     const hydrated = await hydrateCatalogForEra(BASE_CATALOG, era.id, { fetcher });
     const indJobs = hydrated.jobs.filter((j) => j.faction === 'independent_civilian');
@@ -2683,6 +2686,52 @@ test('Active Career Operations, harder Duty Merit/Tenure gates, expanded Life ca
   assert.equal(getJobById(testCatalog, 'cw_test_synthetic_job')?.title, 'Synthetic Validator');
 });
 
+test('Late Republic era spans 49 BBY to 22 BBY (30-18 years before 19 BBY), hydrates careers & events, and transitions cleanly into Clone Wars', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+  const lrCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'late_republic', { fetcher });
 
+  const lrEra = lrCatalog.eras.find((e) => e.id === 'late_republic');
+  assert.ok(lrEra, 'Expected late_republic era in catalog');
+  assert.equal(lrEra.name, 'The Late Republic');
+  assert.equal(lrEra.startYear, -49, 'Should start 30 years before 19 BBY (49 BBY)');
+  assert.equal(lrEra.endYear, -22, 'Should span through 37 BBY (18 years before 19 BBY) up to 22 BBY');
+  assert.equal(lrEra.nextEraId, 'clone_wars');
+  assert.equal(lrCatalog.jobs.length, 56);
+  assert.equal(lrCatalog.events.length, 20);
 
+  // Starting at default 49 BBY (30 years before 19 BBY)
+  const char49 = createCharacter(lrCatalog, {
+    name: 'Valen Korr',
+    eraId: 'late_republic',
+    factionId: 'galactic_republic',
+    startingAge: 18,
+  });
+  assert.equal(char49.currentYear, -49);
+  assert.equal(char49.eraId, 'late_republic');
 
+  // Starting at 37 BBY (18 years before 19 BBY)
+  const char37 = createCharacter(lrCatalog, {
+    name: 'Sera Vane',
+    eraId: 'late_republic',
+    factionId: 'jedi_order',
+    startingAge: 18,
+    startingYear: -37,
+    forceSensitive: true,
+  });
+  assert.equal(char37.currentYear, -37);
+  assert.equal(char37.eraId, 'late_republic');
+
+  // Aging from 23 BBY (-23) to 22 BBY (-22) triggers Battle of Geonosis transition into Clone Wars
+  const preGeonosis = {
+    ...char49,
+    currentYear: -23,
+    pendingEventId: null,
+    pendingTransitionId: null,
+    pendingCareerMilestoneId: null,
+    triggeredTransitions: [],
+  };
+  const atGeonosis = ageUpYear(preGeonosis, lrCatalog, fixedRng(0.95));
+  assert.equal(atGeonosis.currentYear, -22);
+  assert.equal(atGeonosis.pendingTransitionId, 'trans_22_bby_geonosis');
+});

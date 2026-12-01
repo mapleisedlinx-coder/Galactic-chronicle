@@ -81,6 +81,16 @@ const HOLONET_TEMPLATES: readonly HoloNetHeadlineTemplate[] = [
       'Republic Longbeam cruisers scrambled from the nearest relay outpost after raiders emerged from an uncharted hyperspace vector near {planet}.',
   },
   {
+    id: 'hn_conf_lr_judicial_patrol',
+    category: 'conflict',
+    bureau: 'Republic Judicial Dispatch',
+    eraIds: ['late_republic'],
+    preferredPlanetIds: ['naboo', 'ord_mantell', 'taris', 'corellia'],
+    headline: 'Judicial Consular Cruisers Disperse Rogue Trade Privateers Near {planet}',
+    summary:
+      'Crimson-hulled Republic Judicial forces escorted commercial bacta haulers past unauthorized corporate toll pickets along the approaches to {planet}.',
+  },
+  {
     id: 'hn_conf_cw_orbital_duel',
     category: 'conflict',
     bureau: 'Grand Army Frontline Wire',
@@ -167,6 +177,16 @@ const HOLONET_TEMPLATES: readonly HoloNetHeadlineTemplate[] = [
     headline: 'Mid Rim Delegation Stages Midnight Filibuster Over {planet} Trade Charter',
     summary:
       'Repulsorpods crowded the central floor on {planet} as sector envoys debated emergency customs exemptions for independent Rimward haulers.',
+  },
+  {
+    id: 'hn_pol_lr_trade_federation_vote',
+    category: 'politics',
+    bureau: 'Coruscant Rotunda Wire',
+    eraIds: ['late_republic'],
+    preferredPlanetIds: ['coruscant', 'naboo', 'alderaan', 'kuat'],
+    headline: 'Trade Federation Lobby Clashes With Mid Rim Senators Over {planet} Tariff Bill',
+    summary:
+      'Floor debate grew heated in the Grand Convocation Chamber as Outer Rim delegates accused mega-corporations of weaponizing private droid freighters near {planet}.',
   },
   {
     id: 'hn_pol_alderaan_summit',
@@ -306,6 +326,16 @@ const HOLONET_TEMPLATES: readonly HoloNetHeadlineTemplate[] = [
     headline: 'Automated Smelting Spires on {planet} Double Durasteel Alloy Output',
     summary:
       'Subterranean droid foundries beneath the red mesas of {planet} tapped a new deep-mantle ore vein, flooding regional markets.',
+  },
+  {
+    id: 'hn_eco_lr_boonta_podrace',
+    category: 'culture',
+    bureau: 'Outer Rim Racing Wire',
+    eraIds: ['late_republic'],
+    preferredPlanetIds: ['tatooine', 'nar_shaddaa', 'ord_mantell'],
+    headline: 'Record Purse Announced Ahead of Boonta Eve Podrace Season on {planet}',
+    summary:
+      'Custom twin-turbine racing teams and Hutt bookmakers flooded the cantinas of {planet} as spectators wagered millions on the coming Rim circuit.',
   },
   {
     id: 'hn_eco_mustafar_lava_miners',

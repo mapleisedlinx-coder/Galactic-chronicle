@@ -99,11 +99,15 @@
       "hr_rdc_fleet_admiral",
       "cw_rep_naval_captain",
       "cw_rep_fleet_admiral",
-      "cw_rep_high_admiral"
+      "cw_rep_high_admiral",
+      "lr_rep_judicial_captain",
+      "lr_rep_judicial_commodore",
+      "lr_rep_judicial_admiral"
     ],
     "eras": [
       "old_republic",
       "high_republic",
+      "late_republic",
       "clone_wars"
     ],
     "required_faction_ids": [
@@ -276,10 +280,13 @@
       "gcw_imp_grand_general",
       "fo_legion_commander",
       "fo_general",
-      "fo_allegiant_general"
+      "fo_allegiant_general",
+      "lr_rep_senate_guard",
+      "lr_rep_senate_guard_captain"
     ],
     "eras": [
       "old_republic",
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -346,11 +353,16 @@
       "re_mando_clan_alor",
       "gcw_mando_clan_alor",
       "nr_mando_fleet_commander",
-      "fo_mando_clan_protector"
+      "fo_mando_clan_protector",
+      "lr_mando_supercommando",
+      "lr_mando_sundari_guard",
+      "lr_mando_mandalor",
+      "lr_mando_prime_minister"
     ],
     "eras": [
       "old_republic",
       "high_republic",
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -436,11 +448,14 @@
       "re_ind_commerce_tycoon",
       "gcw_ind_commerce_tycoon",
       "nr_ind_commerce_tycoon",
-      "fo_ind_commerce_tycoon"
+      "fo_ind_commerce_tycoon",
+      "lr_civ_freight_magnate",
+      "lr_civ_sector_governor"
     ],
     "eras": [
       "old_republic",
       "high_republic",
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -523,9 +538,13 @@
       "re_ind_medical_laureate",
       "gcw_ind_medical_laureate",
       "nr_ind_medical_laureate",
-      "fo_ind_medical_laureate"
+      "fo_ind_medical_laureate",
+      "lr_civ_royal_pilot",
+      "lr_civ_boonta_podracer",
+      "lr_civ_freight_magnate"
     ],
     "eras": [
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -596,10 +615,14 @@
       "cw_bhg_master_contractor",
       "gcw_bhg_guild_legend",
       "nr_bhg_guild_magistrate",
-      "fo_bhg_guild_magistrate"
+      "fo_bhg_guild_magistrate",
+      "lr_bhg_guild_hunter",
+      "lr_bhg_warrant_captain",
+      "lr_bhg_high_magistrate"
     ],
     "eras": [
       "old_republic",
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -677,11 +700,16 @@
       "gcw_pyke_spice_minister",
       "nr_hutt_daimyo",
       "nr_pyke_sector_overseer",
-      "fo_hutt_rim_syndicate_lord"
+      "fo_hutt_rim_syndicate_lord",
+      "lr_hutt_kajidic_majordomo",
+      "lr_hutt_cartel_overlord",
+      "lr_pyke_corridor_capo",
+      "lr_pyke_syndicate_minister"
     ],
     "eras": [
       "old_republic",
       "high_republic",
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -758,11 +786,14 @@
     "trigger_job_ids": [
       "cw_civ_freight_captain",
       "re_civ_freight_captain",
-      "or_civ_core_merchant"
+      "or_civ_core_merchant",
+      "lr_civ_royal_pilot",
+      "lr_civ_freight_magnate"
     ],
     "eras": [
       "old_republic",
       "high_republic",
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion"
@@ -843,10 +874,14 @@
       "nr_pol_cabinet_minister",
       "nr_pol_supreme_chancellor",
       "fo_nr_pol_senator",
-      "fo_nr_pol_chancellor"
+      "fo_nr_pol_chancellor",
+      "lr_rep_junior_rep",
+      "lr_rep_galactic_senator",
+      "lr_rep_supreme_chancellor"
     ],
     "eras": [
       "high_republic",
+      "late_republic",
       "clone_wars",
       "new_republic",
       "old_republic",
@@ -1086,9 +1121,12 @@
       "fo_ind_pol_coalition_chair",
       "re_reb_pol_alliance_council",
       "gcw_reb_pol_chief_of_state",
-      "fo_res_pol_supreme_delegate"
+      "fo_res_pol_supreme_delegate",
+      "lr_civ_sector_governor",
+      "lr_civ_neutral_chair"
     ],
     "eras": [
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "old_republic",
@@ -1180,9 +1218,14 @@
       "nr_fo_pol_high_minister",
       "fo_nr_pol_chancellor",
       "fo_res_pol_supreme_delegate",
-      "fo_pol_supreme_councilor"
+      "fo_pol_supreme_councilor",
+      "lr_rep_galactic_senator",
+      "lr_rep_supreme_chancellor",
+      "lr_rep_judicial_admiral",
+      "lr_csa_direx_exo"
     ],
     "eras": [
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -1248,11 +1291,16 @@
       "hr_starlight_marshal",
       "cw_jedi_master",
       "cw_jedi_council_master",
-      "nr_jedi_temple_master"
+      "nr_jedi_temple_master",
+      "lr_jedi_consular_envoy",
+      "lr_jedi_sentinel_shadow",
+      "lr_jedi_council_master",
+      "lr_jedi_battlemaster"
     ],
     "eras": [
       "old_republic",
       "high_republic",
+      "late_republic",
       "clone_wars",
       "new_republic"
     ],
@@ -1329,11 +1377,15 @@
       "hr_jedi_guardian",
       "cw_jedi_knight",
       "cw_jedi_shadow",
-      "nr_jedi_new_knight"
+      "nr_jedi_new_knight",
+      "lr_jedi_knight",
+      "lr_jedi_consular_envoy",
+      "lr_jedi_sentinel_shadow"
     ],
     "eras": [
       "old_republic",
       "high_republic",
+      "late_republic",
       "clone_wars",
       "new_republic"
     ],
@@ -1538,10 +1590,13 @@
       "cw_jedi_council_master",
       "nr_jedi_temple_master",
       "or_jedi_battlemaster",
-      "or_sith_lord"
+      "or_sith_lord",
+      "lr_jedi_council_master",
+      "lr_jedi_battlemaster"
     ],
     "eras": [
       "old_republic",
+      "late_republic",
       "clone_wars",
       "new_republic"
     ],
@@ -1609,6 +1664,7 @@
       "old_republic",
       "mandalorian_wars",
       "high_republic",
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -1682,6 +1738,7 @@
       "old_republic",
       "mandalorian_wars",
       "high_republic",
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -1747,6 +1804,7 @@
       "old_republic",
       "mandalorian_wars",
       "high_republic",
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -1812,6 +1870,7 @@
       "old_republic",
       "mandalorian_wars",
       "high_republic",
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",

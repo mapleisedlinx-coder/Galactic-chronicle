@@ -618,6 +618,188 @@
     ]
   },
   {
+    "id": "late_republic",
+    "name": "The Late Republic",
+    "shortName": "Late Republic",
+    "startYear": -49,
+    "endYear": -22,
+    "nextEraId": "clone_wars",
+    "currencyName": "Republic Credits",
+    "bannerImage": "./src/assets/images/era_late_republic_1796146397498.jpg",
+    "summary": "Thirty years before the Fall of the Republic, gilded Coruscant politics collide with Trade Federation tariffs, Judicial Forces border crises, and hidden Sith plots—from the Stark Hyperspace War to the Blockade of Naboo and the dawn of the Separatist Crisis.",
+    "defaultFactionId": "galactic_republic",
+    "activeFactions": [
+      "galactic_republic",
+      "jedi_order",
+      "mandalorians",
+      "chiss_ascendancy",
+      "corporate_sector_authority",
+      "hutt_cartel",
+      "black_sun",
+      "pyke_syndicate",
+      "bounty_hunters_guild",
+      "independent_civilian"
+    ],
+    "factionTransitions": {},
+    "costOfLivingBase": 1180,
+    "speciesPool": [
+      {
+        "id": "human",
+        "name": "Human",
+        "lifespanMin": 74,
+        "lifespanMax": 94,
+        "forceAffinityBonus": 0.14,
+        "statModifiers": {
+          "charisma": 4,
+          "intellect": 3
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Naboo",
+          "Corellia",
+          "Alderaan",
+          "Eriadu"
+        ]
+      },
+      {
+        "id": "twilek",
+        "name": "Twi'lek",
+        "lifespanMin": 70,
+        "lifespanMax": 88,
+        "forceAffinityBonus": 0.15,
+        "statModifiers": {
+          "charisma": 7,
+          "intellect": 2
+        },
+        "homeworlds": [
+          "Ryloth",
+          "Coruscant",
+          "Nar Shaddaa"
+        ]
+      },
+      {
+        "id": "togruta",
+        "name": "Togruta",
+        "lifespanMin": 75,
+        "lifespanMax": 94,
+        "forceAffinityBonus": 0.24,
+        "statModifiers": {
+          "combat": 5,
+          "charisma": 3
+        },
+        "homeworlds": [
+          "Shili",
+          "Coruscant",
+          "Kiros"
+        ]
+      },
+      {
+        "id": "zabrak",
+        "name": "Zabrak",
+        "lifespanMin": 74,
+        "lifespanMax": 90,
+        "forceAffinityBonus": 0.18,
+        "statModifiers": {
+          "combat": 8,
+          "health": 5,
+          "charisma": -2
+        },
+        "homeworlds": [
+          "Iridonia",
+          "Dathomir",
+          "Corellia"
+        ]
+      },
+      {
+        "id": "mirialan",
+        "name": "Mirialan",
+        "lifespanMin": 76,
+        "lifespanMax": 95,
+        "forceAffinityBonus": 0.22,
+        "statModifiers": {
+          "intellect": 6,
+          "combat": 3
+        },
+        "homeworlds": [
+          "Mirial",
+          "Coruscant",
+          "Naboo"
+        ]
+      },
+      {
+        "id": "kel_dor",
+        "name": "Kel Dor",
+        "lifespanMin": 74,
+        "lifespanMax": 92,
+        "forceAffinityBonus": 0.24,
+        "statModifiers": {
+          "intellect": 6,
+          "charisma": 2
+        },
+        "homeworlds": [
+          "Dorin",
+          "Coruscant",
+          "Naboo"
+        ]
+      }
+    ],
+    "galacticMilestones": [
+      {
+        "year": -49,
+        "title": "Twilight of the Republic & Rim Tariff Disputes",
+        "description": "Thirty years before the Empire's rise, Senate committees deadlock over Free Trade Zone franchises while mega-corporations expand private security fleets across the Mid and Outer Rim.",
+        "moraleDelta": -2,
+        "factionRepShift": {
+          "galactic_republic": 4,
+          "corporate_sector_authority": 6
+        }
+      },
+      {
+        "year": -44,
+        "title": "The Stark Hyperspace War",
+        "description": "Pirate-magnate Iaco Stark ambushes Republic Judicial task forces near Troiken over bacta convoys, forcing Jedi negotiators and Core cruisers into a sharp frontier campaign.",
+        "moraleDelta": -5,
+        "factionRepShift": {
+          "galactic_republic": 6,
+          "jedi_order": 8,
+          "hutt_cartel": 5
+        }
+      },
+      {
+        "year": -37,
+        "title": "Ascendancy of the Trade Directorate & Mandalorian Rift",
+        "description": "Eighteen years before the Clone Wars' end, the Trade Federation expands its Lucrehulk freighter fleets while civil strife on Mandalore splits traditionalist clans from Duchess Satine's New Mandalorians.",
+        "moraleDelta": -3,
+        "factionRepShift": {
+          "mandalorians": 6,
+          "corporate_sector_authority": 8
+        }
+      },
+      {
+        "year": -32,
+        "title": "Blockade of Naboo & Return of the Sith",
+        "description": "Trade Federation battleships encircle peaceful Naboo in protest of Senate trade taxation. Queen Amidala rallies the Gungans to liberate Theed, Chancellor Valorum falls in a Vote of No Confidence, and a crimson-bladed Sith Lord reveals the Sith have returned after a millennium.",
+        "moraleDelta": -6,
+        "factionRepShift": {
+          "galactic_republic": -4,
+          "jedi_order": -4,
+          "independent_civilian": 6
+        }
+      },
+      {
+        "year": -24,
+        "title": "Raxus Address & The Separatist Crisis",
+        "description": "Former Jedi Master Count Dooku denounces Senate corruption from Raxus Secundus, rallying thousands of disaffected systems toward open secession as the Military Creation Act divides Coruscant.",
+        "moraleDelta": -7,
+        "factionRepShift": {
+          "galactic_republic": -8,
+          "corporate_sector_authority": 6,
+          "bounty_hunters_guild": 6
+        }
+      }
+    ]
+  },
+  {
     "id": "clone_wars",
     "name": "Fall of the Jedi / Clone Wars",
     "shortName": "Clone Wars",

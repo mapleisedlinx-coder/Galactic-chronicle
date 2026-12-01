@@ -1,0 +1,1503 @@
+[
+  {
+    "id": "lr_ev_01_stark_hyperspace_ambush",
+    "title": "Stark Combine Bacta Convoy Ambush",
+    "category": "galactic",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Raiders flying Iaco Stark's Commercial Combine pennant scramble navicomputer beacons along the Rimma Trade Route, trapping a Republic bacta convoy outside Troiken!",
+    "choices": [
+      {
+        "id": "lr_stark_escort",
+        "label": "Break the Nav-Virus & Escort the Bacta Freighters",
+        "risk_hint": "Combat 44+ check · Big Republic & Jedi acclaim",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Switching to manual targeting, you blast two raider corvettes off the convoy's flank and shepherd precious bacta tanks safely to Republic Judicial cruisers.",
+          "stat_changes": {
+            "combat": 6,
+            "morale": 9
+          },
+          "credits_delta": 1400,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Crossfire clips your shields before Jedi Master Plo Koon's task force drives the raiders back into hyperspace.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -6
+          },
+          "credits_delta": -320,
+          "reputation_delta": {
+            "galactic_republic": 5
+          },
+          "death_chance": 8
+        }
+      },
+      {
+        "id": "lr_stark_negotiate",
+        "label": "Broker an Emergency Outer Rim Bacta Distribution Deal",
+        "risk_hint": "Charisma 42+ check · Profit & Rim goodwill",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "You persuade Stark's captains to release half the medical cargo to Rim clinics in exchange for safe transit corridors, earning gratitude on both sides.",
+          "stat_changes": {
+            "charisma": 6,
+            "intellect": 4,
+            "morale": 6
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "independent_civilian": 14,
+            "hutt_cartel": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Both Trade Federation auditors and Stark's raiders reject your terms, leaving you footing dock fees.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": -260,
+          "reputation_delta": {},
+          "death_chance": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "lr_ev_02_trade_federation_tariff",
+    "title": "Free Trade Zone Taxation Hearings",
+    "category": "politics",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Senate Proposition 31-814 proposes taxing previously exempt Outer Rim trade routes. Trade Federation lobbyists and Mid Rim delegations alike seek influential voices in the corridors.",
+    "choices": [
+      {
+        "id": "lr_tariff_republic",
+        "label": "Testify in Favor of Republic Tariff Reform",
+        "risk_hint": "Intellect 44+ check · Republic prestige",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Your sharp economic dossier exposes corporate price-gouging on the Rim, winning applause from reformist Senators and Chancellor Valorum's staff.",
+          "stat_changes": {
+            "intellect": 6,
+            "charisma": 5,
+            "morale": 8
+          },
+          "credits_delta": 900,
+          "reputation_delta": {
+            "galactic_republic": 15,
+            "corporate_sector_authority": -8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Corporate procedural objections bury your testimony in a subcommittee review that drags on for months.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": -100,
+          "reputation_delta": {
+            "galactic_republic": 3
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "lr_tariff_corporate",
+        "label": "Accept a Trade Directorate Consulting Retainer",
+        "risk_hint": "Charisma 40+ check · High credits & Corporate rep",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 40
+        },
+        "success_outcome": {
+          "text": "You draft airtight shipping exemptions for the Trade Directorate and Corporate Sector, pocketing a handsome consulting bonus.",
+          "stat_changes": {
+            "charisma": 5,
+            "intellect": 3
+          },
+          "credits_delta": 2200,
+          "reputation_delta": {
+            "corporate_sector_authority": 16,
+            "galactic_republic": -6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Holo-Net reporters leak your corporate dinner receipts, souring both Senate allies and your employers.",
+          "stat_changes": {
+            "charisma": -4,
+            "morale": -4
+          },
+          "credits_delta": -200,
+          "reputation_delta": {
+            "galactic_republic": -6
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "lr_ev_03_boonta_eve_classic",
+    "title": "The Boonta Eve Classic on Tatooine",
+    "category": "personal",
+    "min_age": 12,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Twin suns blaze over Mos Espa's Grand Arena as Jabba the Hutt presides over the galaxy's most dangerous podrace. An underdog mechanic offers you a stake in their custom twin-turbine racer.",
+    "choices": [
+      {
+        "id": "lr_boonta_tune",
+        "label": "Tune the Energy Binders & Back the Underdog",
+        "risk_hint": "Intellect 42+ check · Big credit jackpot",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "Your magnetic coupler recalibration keeps the pod screaming through Beggar's Canyon ahead of Sebulba! The arena erupts and your wager pays out big.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 12
+          },
+          "credits_delta": 2400,
+          "reputation_delta": {
+            "independent_civilian": 10,
+            "hutt_cartel": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A sabotaged fuel intake blows on Lap 2, turning your wager into desert smoke.",
+          "stat_changes": {
+            "morale": -7
+          },
+          "credits_delta": -650,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "lr_boonta_network",
+        "label": "Mingle in the Hutt Viewing Box Instead",
+        "risk_hint": "Safe · Boosts Charisma & Underworld contacts",
+        "success_outcome": {
+          "text": "You share spiced wine with Outer Rim freight brokers and Hutt majordomos while watching pods streak across the dune sea.",
+          "stat_changes": {
+            "charisma": 5,
+            "morale": 6
+          },
+          "credits_delta": -120,
+          "reputation_delta": {
+            "hutt_cartel": 8,
+            "bounty_hunters_guild": 5
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You enjoy the roar of twin turbines from the shaded balcony.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "lr_ev_04_naboo_blockade_runner",
+    "title": "Blockade Ring Over Naboo",
+    "category": "galactic",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Crescent-shaped Trade Federation Lucrehulk battleships tighten a lethal orbital cordon around peaceful Naboo, jamming planetary comms while Vulture droids swarm civilian lanes!",
+    "choices": [
+      {
+        "id": "lr_naboo_run",
+        "label": "Punch Through the Blockade With Relief Supplies",
+        "risk_hint": "Combat 48+ check · Heroic prestige & credits",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Banking hard beside gleaming N-1 starfighters, you weave past quad-laser flak and deliver vital med-packs and holo-evidence straight to Theed and Coruscant!",
+          "stat_changes": {
+            "combat": 7,
+            "morale": 12
+          },
+          "credits_delta": 1800,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "independent_civilian": 14,
+            "jedi_order": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A Lucrehulk turbolaser singes your hyperdrive motivator, forcing an emergency limp to Tatooine for costly repairs.",
+          "stat_changes": {
+            "health": -16,
+            "morale": -8
+          },
+          "credits_delta": -700,
+          "reputation_delta": {
+            "galactic_republic": 6
+          },
+          "death_chance": 9
+        }
+      },
+      {
+        "id": "lr_naboo_smuggle_diplomat",
+        "label": "Spoof Corporate Transponders & Slip Past Silently",
+        "risk_hint": "Intellect 46+ check · Clean infiltration",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Mimicking a Neimoidian cargo manifest, you glide straight past the Droid Control Ship and extract stranded Naboo envoys without firing a shot.",
+          "stat_changes": {
+            "intellect": 7,
+            "charisma": 4,
+            "morale": 9
+          },
+          "credits_delta": 1350,
+          "reputation_delta": {
+            "galactic_republic": 12,
+            "independent_civilian": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Droid scanners flag your forged registry, forcing you to dump cargo pods to escape.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": -450,
+          "reputation_delta": {},
+          "death_chance": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "lr_ev_05_mandalore_civil_rift",
+    "title": "Crossroads of Mandalore",
+    "category": "faction",
+    "min_age": 15,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "Inside the domed avenues of Sundari, reformist New Mandalorians clash with armored clan traditionalists returning from Concordia over the future of beskar heritage.",
+    "choices": [
+      {
+        "id": "lr_mando_reform",
+        "label": "Back Duchess Satine's Peaceful Reconstruction Charter",
+        "risk_hint": "Charisma 44+ check · Republic & Neutral goodwill",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Your impassioned civic speech calms a tense plaza standoff, earning commendations from both Sundari's council and visiting Jedi envoys.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 8
+          },
+          "credits_delta": 950,
+          "reputation_delta": {
+            "mandalorians": 10,
+            "galactic_republic": 10,
+            "jedi_order": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Hecklers drown out your plea and a brief riot leaves you bruised.",
+          "stat_changes": {
+            "health": -10,
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 1
+        }
+      },
+      {
+        "id": "lr_mando_clans",
+        "label": "Honor the Beskar Forge & Train With Clan Veterans",
+        "risk_hint": "Combat 44+ check · Combat & Mandalorian standing",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Holding your own in a sparring circle on Concordia earns fierce respect from armored warriors and a gift of forged beskar-alloy bracers.",
+          "stat_changes": {
+            "combat": 8,
+            "health": 4,
+            "morale": 7
+          },
+          "credits_delta": 650,
+          "reputation_delta": {
+            "mandalorians": 18,
+            "bounty_hunters_guild": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A jetpack sweep puts you flat on the foundry floor with cracked ribs, though the clan respects your grit.",
+          "stat_changes": {
+            "health": -16,
+            "combat": 3
+          },
+          "credits_delta": -180,
+          "reputation_delta": {
+            "mandalorians": 6
+          },
+          "death_chance": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "lr_ev_06_crimson_blade_rumor",
+    "title": "Shadow of the Phantom Menace",
+    "category": "force",
+    "min_age": 14,
+    "force_sensitive_only": true,
+    "weight": 15,
+    "prompt": "A freezing ripple tears through the Living Force. Witnesses whisper of a horned, black-robed assassin wielding a double-bladed crimson lightsaber—impossible, for the Sith have been extinct for a millennium.",
+    "choices": [
+      {
+        "id": "lr_sith_meditate",
+        "label": "Trace the Disturbance & Warn the Jedi High Council",
+        "risk_hint": "Intellect 46+ check · Light Side surge & Jedi rep",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Anchoring your mind in serenity, you pinpoint a dark-side echo radiating from Coruscant's industrial Works and deliver crucial testimony to Master Mace Windu.",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 8
+          },
+          "credits_delta": 500,
+          "reputation_delta": {
+            "jedi_order": 18
+          },
+          "force_alignment_delta": 14,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A shroud of Dark Side deception clouds your vision, leaving you shaken with a splitting migraine.",
+          "stat_changes": {
+            "morale": -8,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 4
+          },
+          "force_alignment_delta": 4,
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "lr_sith_pursue",
+        "label": "Draw Closer to Study the Ancient Sith Resonance",
+        "risk_hint": "Combat 48+ check · Dark Side power & high risk",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "You survive a terrifying brush with dark-side fury in an abandoned docking bay, walking away with sharper reflexes and forbidden insights.",
+          "stat_changes": {
+            "combat": 9,
+            "intellect": 4
+          },
+          "credits_delta": 900,
+          "reputation_delta": {
+            "jedi_order": -10,
+            "black_sun": 8
+          },
+          "force_alignment_delta": -18,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A blinding flash of crimson plasma scars your shoulder before the shadow vanishes into the mist.",
+          "stat_changes": {
+            "health": -24,
+            "morale": -10
+          },
+          "credits_delta": -200,
+          "reputation_delta": {},
+          "force_alignment_delta": -8,
+          "death_chance": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "lr_ev_07_coruscant_opera_gala",
+    "title": "Evening at the Galaxies Opera House",
+    "category": "personal",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Coruscant's glittering elite pack the Galaxies Opera House for Mon Calamari ballet 'Squid Lake'. Senators, banking executives, and artists trade whispered secrets between acts.",
+    "choices": [
+      {
+        "id": "lr_opera_schmooze",
+        "label": "Work the Private Skyboxes & Build Political Capital",
+        "risk_hint": "Charisma 44+ check · Big Charisma & credits",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Your witty commentary wins over Corellian shipwrights and Alderaanian nobles alike, resulting in lucrative introductions.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 8
+          },
+          "credits_delta": 1450,
+          "reputation_delta": {
+            "galactic_republic": 12,
+            "independent_civilian": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You accidentally insult a Naboo cultural attaché, though the champagne softens the embarrassment.",
+          "stat_changes": {
+            "charisma": -2,
+            "morale": 2
+          },
+          "credits_delta": -250,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "lr_opera_relax",
+        "label": "Simply Enjoy the Zero-Gravity Performance",
+        "risk_hint": "Safe · Restores Morale & Health",
+        "success_outcome": {
+          "text": "Watching luminous orbs drift across the darkened theater gives you a rare evening of peace amid Coruscant's relentless pace.",
+          "stat_changes": {
+            "morale": 11,
+            "health": 5
+          },
+          "credits_delta": -180,
+          "reputation_delta": {},
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A wonderful evening at the Opera.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "lr_ev_08_yinchorri_uprising",
+    "title": "The Yinchorri Crisis",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "Cortosis-shielded Yinchorri raiders attack neighboring Republic worlds in the Expansion Region, shrugging off standard Jedi mind tricks and overwhelming local militias!",
+    "choices": [
+      {
+        "id": "lr_yinchorri_fight",
+        "label": "Deploy With the Judicial Relief Column",
+        "risk_hint": "Combat 50+ check · Major combat honors",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "Coordinating heavy repeater fire to crack Yinchorri cortosis shields, you help liberate an entire mining outpost and earn a Senate Medal of Valor.",
+          "stat_changes": {
+            "combat": 8,
+            "morale": 10
+          },
+          "credits_delta": 1650,
+          "reputation_delta": {
+            "galactic_republic": 18,
+            "jedi_order": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A ferocious Yinchorri countercharge shatters your flank before orbital cruisers force their retreat.",
+          "stat_changes": {
+            "health": -22,
+            "morale": -7
+          },
+          "credits_delta": -200,
+          "reputation_delta": {
+            "galactic_republic": 6
+          },
+          "death_chance": 10
+        }
+      },
+      {
+        "id": "lr_yinchorri_intel",
+        "label": "Track Their Mysterious Off-World Weapons Supplier",
+        "risk_hint": "Intellect 48+ check · Uncover shadow conspiracy",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Tracing shell accounts through Muunilinst, you expose illicit arms shipments fueling the uprising and collect a hefty Republic intelligence bounty.",
+          "stat_changes": {
+            "intellect": 8,
+            "morale": 7
+          },
+          "credits_delta": 1900,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Every datatrail ends in wiped banking ledgers, leaving you with more questions than answers.",
+          "stat_changes": {
+            "intellect": 2,
+            "morale": -4
+          },
+          "credits_delta": -150,
+          "reputation_delta": {},
+          "death_chance": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "lr_ev_09_level1313_black_sun",
+    "title": "Level 1313 Black Sun Shakedown",
+    "category": "underworld",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Neon rain slicks Coruscant's lower plazas as armed Falleen enforcers bearing the Black Sun sigil corner a terrified freight captain outside your favorite noodle stall.",
+    "choices": [
+      {
+        "id": "lr_bs_intervene",
+        "label": "Draw Blaster & Drive the Enforcers Back",
+        "risk_hint": "Combat 46+ check · Heroic rep vs. Black Sun anger",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Two stun bolts drop the lead enforcer and scatter his crew. The grateful captain gifts you a crate of Corellian hyperdrive coils.",
+          "stat_changes": {
+            "combat": 6,
+            "morale": 10
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {
+            "independent_civilian": 14,
+            "galactic_republic": 8,
+            "black_sun": -14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You eat a vibro-baton to the ribs before Coruscant Underworld Police sirens scatter the alley.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -6
+          },
+          "credits_delta": -300,
+          "reputation_delta": {
+            "black_sun": -8
+          },
+          "death_chance": 6
+        }
+      },
+      {
+        "id": "lr_bs_broker",
+        "label": "Cut a Commission Deal With the Black Sun Vigo",
+        "risk_hint": "Charisma 42+ check · Credits & Black Sun standing",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "You restructure the captain's debt into a profitable smuggling run, pocketing a smooth finder's fee from Black Sun.",
+          "stat_changes": {
+            "charisma": 6,
+            "intellect": 3
+          },
+          "credits_delta": 1650,
+          "reputation_delta": {
+            "black_sun": 16,
+            "galactic_republic": -6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The enforcers laugh off your mediation and charge you a 'street tax' for interrupting.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": -350,
+          "reputation_delta": {},
+          "death_chance": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "lr_ev_10_jedi_temple_archives",
+    "title": "Anomaly in the Jedi Archives",
+    "category": "personal",
+    "min_age": 12,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "While cross-referencing Outer Rim gravity charts in the grand holo-stacks of Coruscant, you notice an entire star system south of the Rishi Maze has been cleanly deleted from the master databanks!",
+    "choices": [
+      {
+        "id": "lr_arch_investigate",
+        "label": "Reconstruct the Gravity Pull & Trace the Missing World",
+        "risk_hint": "Intellect 50+ check · Big Intellect & discovery",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "Your orbital triangulation reveals an unlisted ocean world beyond the Maze—Kamino! Archival scholars reward your brilliant astrogation breakthrough.",
+          "stat_changes": {
+            "intellect": 9,
+            "morale": 8
+          },
+          "credits_delta": 1150,
+          "reputation_delta": {
+            "jedi_order": 14,
+            "galactic_republic": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Chief Librarian Jocasta Nu sternly informs you that if an item does not appear in the records, it does not exist.",
+          "stat_changes": {
+            "intellect": 3,
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "lr_arch_sell",
+        "label": "Sell the Encrypted Anomaly Coordinates to Rim Brokers",
+        "risk_hint": "Charisma 44+ check · Big underworld payout",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "A shadowy buyer from Serenno transfers 2,400 untraceable credits before erasing every log of your meeting.",
+          "stat_changes": {
+            "charisma": 4,
+            "intellect": 3
+          },
+          "credits_delta": 2400,
+          "reputation_delta": {
+            "bounty_hunters_guild": 10,
+            "jedi_order": -10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Temple security flags your data-card download and revokes your visitor pass.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": -200,
+          "reputation_delta": {
+            "jedi_order": -8
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "lr_ev_11_dooku_raxus_broadcast",
+    "title": "Count Dooku's Raxus Address",
+    "category": "politics",
+    "min_age": 15,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Former Jedi Master Count Dooku hijacks Holo-Net relays from Raxus Secundus, denouncing Coruscant Senate corruption and calling on Outer Rim systems to break away!",
+    "choices": [
+      {
+        "id": "lr_raxus_loyalist",
+        "label": "Rally Local Citizens Behind the Galactic Republic",
+        "risk_hint": "Charisma 44+ check · Republic & Jedi standing",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Your measured defense of constitutional unity calms panicked merchants and earns praise from Loyalists Committee leaders.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 8
+          },
+          "credits_delta": 850,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "jedi_order": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Angry Rim workers jeer your speech over rising Core taxes.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": 4
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "lr_raxus_sympathize",
+        "label": "Open Backchannel Trade With Dissident Rim Worlds",
+        "risk_hint": "Intellect 44+ check · Corporate & Independent profit",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Anticipating secessionist supply shortages, you lock in forward freight contracts with Outer Rim guilds and pocket a windfall.",
+          "stat_changes": {
+            "intellect": 6,
+            "charisma": 4
+          },
+          "credits_delta": 2100,
+          "reputation_delta": {
+            "corporate_sector_authority": 14,
+            "independent_civilian": 10,
+            "galactic_republic": -8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Republic customs freezes your escrow account pending a sedition audit.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": -500,
+          "reputation_delta": {
+            "galactic_republic": -8
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "lr_ev_12_eriadu_trade_summit",
+    "title": "Crisis at the Eriadu Trade Summit",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "During high-level taxation talks on Eriadu, Nebula Front insurgents infiltrate the security perimeter and unleash armed assassin droids toward the Trade Directorate delegation!",
+    "choices": [
+      {
+        "id": "lr_eriadu_shield",
+        "label": "Intercept the Assassin Droids & Protect the Hall",
+        "risk_hint": "Combat 46+ check · Heroic acclaim & payout",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "You blast two rogue security droids off the mezzanine before they reach the podium, saving delegates and earning gratitude across Eriadu.",
+          "stat_changes": {
+            "combat": 7,
+            "morale": 9
+          },
+          "credits_delta": 1700,
+          "reputation_delta": {
+            "galactic_republic": 12,
+            "corporate_sector_authority": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A blaster ricochet grazes your arm in the chaos as security locks down the auditorium.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -6
+          },
+          "credits_delta": -200,
+          "reputation_delta": {},
+          "death_chance": 7
+        }
+      },
+      {
+        "id": "lr_eriadu_evac",
+        "label": "Slice the Blast Doors & Evacuate Civilian Press",
+        "risk_hint": "Intellect 42+ check · Safe heroic save",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "Overriding the jammed blast bulkheads, you guide dozens of journalists and aides to waiting airspeeders without a single casualty.",
+          "stat_changes": {
+            "intellect": 6,
+            "charisma": 5,
+            "morale": 10
+          },
+          "credits_delta": 950,
+          "reputation_delta": {
+            "independent_civilian": 15,
+            "galactic_republic": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The overrides stall for tense minutes before Judicial troops clear the corridor.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "lr_ev_13_pyke_kessel_blockade",
+    "title": "Pyke Syndicate Toll Dispute on the Kessel Run",
+    "category": "underworld",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "Masked Pyke Syndicate patrols halt outbound ships along the Oba Diah hyperlane, demanding triple transit fees after a mysterious rival raids their glitterstim vaults.",
+    "choices": [
+      {
+        "id": "lr_pyke_assist",
+        "label": "Help the Pykes Track the Hijacked Spice Barge",
+        "risk_hint": "Intellect 44+ check · Big credits & Pyke rep",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Pinpointing the hijackers' ion wake near the Maw earns a generous Pyke syndicate bonus and toll-free passage across Oba Diah.",
+          "stat_changes": {
+            "intellect": 5,
+            "combat": 4
+          },
+          "credits_delta": 2150,
+          "reputation_delta": {
+            "pyke_syndicate": 18,
+            "galactic_republic": -6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The trail runs cold in the Akkadese clouds, leaving the Pykes suspicious of your competence.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": -300,
+          "reputation_delta": {
+            "pyke_syndicate": -5
+          },
+          "death_chance": 3
+        }
+      },
+      {
+        "id": "lr_pyke_tip_republic",
+        "label": "Leak the Pyke Convoy Coordinates to Judicial Forces",
+        "risk_hint": "Charisma 42+ check · Republic standing",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "Judicial cruisers seize a mountain of illicit spice and wire you a confidential informant reward.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 8
+          },
+          "credits_delta": 1400,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "pyke_syndicate": -16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A corrupt customs clerk tips off the Pykes, forcing you to bribe your way off-world.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": -550,
+          "reputation_delta": {
+            "pyke_syndicate": -10
+          },
+          "death_chance": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "lr_ev_14_jango_fett_bounty_rival",
+    "title": "Firespray Shadow on a Live Bounty Puck",
+    "category": "underworld",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 13,
+    "prompt": "A five-million-credit warrant on a Bando Gora cult leader draws the galaxy's deadliest bounty hunters to Outland Transit Station—including a cold-eyed Mandalorian in blue-and-silver armor.",
+    "choices": [
+      {
+        "id": "lr_jango_ally",
+        "label": "Split the Intel & Coordinate a Joint Sweep",
+        "risk_hint": "Charisma 46+ check · Guild & Mandalorian acclaim",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Impressed by your professionalism, the veteran hunter cuts you in on a secondary syndicate bounty worth 2,300 credits.",
+          "stat_changes": {
+            "combat": 5,
+            "charisma": 5,
+            "morale": 9
+          },
+          "credits_delta": 2300,
+          "reputation_delta": {
+            "bounty_hunters_guild": 16,
+            "mandalorians": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The hunter works alone—leaving you stunned behind a cargo crate while he claims the full puck.",
+          "stat_changes": {
+            "health": -12,
+            "morale": -6
+          },
+          "credits_delta": -200,
+          "reputation_delta": {},
+          "death_chance": 4
+        }
+      },
+      {
+        "id": "lr_jango_race",
+        "label": "Outrun the Rivals to Claim the Cultist's Vault First",
+        "risk_hint": "Combat 52+ check · Massive payout, high danger",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "You breach the safehouse ahead of the pack, subdue two cult guards, and walk out with a cache of untraceable aurodium bars!",
+          "stat_changes": {
+            "combat": 8,
+            "morale": 11
+          },
+          "credits_delta": 3100,
+          "reputation_delta": {
+            "bounty_hunters_guild": 18,
+            "hutt_cartel": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A wrist-dart clips your shoulder during the firefight, sending you straight to a med-bay.",
+          "stat_changes": {
+            "health": -24,
+            "morale": -8
+          },
+          "credits_delta": -450,
+          "reputation_delta": {},
+          "death_chance": 11
+        }
+      }
+    ]
+  },
+  {
+    "id": "lr_ev_15_naboo_gungan_accord",
+    "title": "Theed & Otoh Gunga Heritage Festival",
+    "category": "personal",
+    "min_age": 8,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Following the historic alliance between Naboo's human cities and the underwater Gungan kingdoms, Theed hosts a radiant Festival of Light celebrating shared plasma technology and peace.",
+    "choices": [
+      {
+        "id": "lr_naboo_trade",
+        "label": "Sponsor a Joint Gungan-Naboo Plasma Venture",
+        "risk_hint": "Intellect 40+ check · Steady return & goodwill",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 40
+        },
+        "success_outcome": {
+          "text": "Hydrostatic shield-bubble tech fused with Theed aesthetics sells out across the Mid Rim, returning a tidy dividend.",
+          "stat_changes": {
+            "intellect": 5,
+            "charisma": 5,
+            "morale": 10
+          },
+          "credits_delta": 1450,
+          "reputation_delta": {
+            "independent_civilian": 14,
+            "galactic_republic": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Shipping delays eat your profits, though the friendship forged in Otoh Gunga endures.",
+          "stat_changes": {
+            "morale": 3
+          },
+          "credits_delta": -200,
+          "reputation_delta": {
+            "independent_civilian": 6
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "lr_naboo_celebrate",
+        "label": "Walk the Lake Country & Attend the Parade",
+        "risk_hint": "Safe · Big Morale & Health boost",
+        "success_outcome": {
+          "text": "Sunlight glinting off Varykino waterfalls and glowing Gungan energy orbs restores your spirit completely.",
+          "stat_changes": {
+            "morale": 12,
+            "health": 7
+          },
+          "credits_delta": -80,
+          "reputation_delta": {
+            "independent_civilian": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A restorative week on Naboo.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "lr_ev_16_military_creation_debate",
+    "title": "March Over the Military Creation Act",
+    "category": "politics",
+    "min_age": 15,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Thousands crowd Coruscant's Senate Plaza as Senators debate creating a standing Grand Army of the Republic. Pacifists warn it will trigger total war; hawks warn the Republic is defenseless.",
+    "choices": [
+      {
+        "id": "lr_mca_peace",
+        "label": "Join Senator Amidala's Coalition Against Militarization",
+        "risk_hint": "Charisma 44+ check · Morale & Independent rep",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Your eloquent Holo-Net interview wins widespread civic admiration and rallies wavering Mid Rim delegates to pursue diplomacy.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 9
+          },
+          "credits_delta": 750,
+          "reputation_delta": {
+            "independent_civilian": 14,
+            "jedi_order": 10,
+            "galactic_republic": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Pro-military commentators brand you naive on evening broadcasts.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "lr_mca_defense",
+        "label": "Advocate for Kuat Naval Rearmament & Judicial Expansion",
+        "risk_hint": "Intellect 44+ check · Republic & Corporate gains",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Kuat Drive Yards and defense hawks praise your strategic readiness brief, bringing consulting offers and officer endorsements.",
+          "stat_changes": {
+            "intellect": 6,
+            "combat": 4
+          },
+          "credits_delta": 1600,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "corporate_sector_authority": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Anti-war protesters picket your briefing hall, forcing a quiet exit.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": -100,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "lr_ev_17_outbound_flight_recruitment",
+    "title": "Echoes of Outbound Flight & Chiss Scouts",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "Near the Unknown Regions frontier, Republic deep-space surveyors preparing the ambitious Outbound Flight colony ship encounter a sleek, unmarked blue-hulled patrol craft manned by crimson-eyed Chiss officers.",
+    "choices": [
+      {
+        "id": "lr_chiss_parley",
+        "label": "Transmit Peaceful Star-Charts & Study Chiss Tactics",
+        "risk_hint": "Intellect 48+ check · Chiss Ascendancy acclaim",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "A brilliant young Chiss Commander named Mitth'raw'nuruodo commends your disciplined astrogation, exchanging rare Unknown Regions telemetry.",
+          "stat_changes": {
+            "intellect": 8,
+            "morale": 8
+          },
+          "credits_delta": 1300,
+          "reputation_delta": {
+            "chiss_ascendancy": 20,
+            "galactic_republic": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Chiss jammers wipe your navicomputer buffer and escort your ship swiftly back to Lesser Space.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": -250,
+          "reputation_delta": {},
+          "death_chance": 1
+        }
+      },
+      {
+        "id": "lr_chiss_warn",
+        "label": "Warn the Colony Ship & Escort Them Clear",
+        "risk_hint": "Combat 44+ check · Republic & Independent rep",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Your crisp sensor sweep spots an ambush vector in time to guide civilian surveyor craft safely back to Republic beacons.",
+          "stat_changes": {
+            "combat": 6,
+            "intellect": 4,
+            "morale": 7
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "galactic_republic": 12,
+            "independent_civilian": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Ion warning shots disable your auxiliary thrusters, costing pricey yard repairs.",
+          "stat_changes": {
+            "health": -10,
+            "morale": -5
+          },
+          "credits_delta": -400,
+          "reputation_delta": {},
+          "death_chance": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "lr_ev_18_ilum_crystal_pilgrimage",
+    "title": "The Gathering in Ilum's Crystal Caves",
+    "category": "force",
+    "min_age": 10,
+    "force_sensitive_only": true,
+    "weight": 14,
+    "prompt": "Sub-zero blizzards howl across Ilum as the ice-door to the sacred Kyber Cavern opens. Deep within the glowing chambers, a crystal sings out—accompanied by a chilling vision of burning Jedi spires.",
+    "choices": [
+      {
+        "id": "lr_ilum_embrace",
+        "label": "Face the Vision Without Fear & Claim Your Kyber",
+        "risk_hint": "Intellect 42+ check · Major Light Side & Force growth",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "Calm in the Living Force, you melt through the ice barrier and recover a singing kyber crystal that resonates with luminous clarity.",
+          "stat_changes": {
+            "intellect": 7,
+            "combat": 5,
+            "morale": 12
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 16
+          },
+          "force_alignment_delta": 18,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Biting frostbite forces you back to the Crucible ship empty-handed, though Master Huyang encourages you to try again.",
+          "stat_changes": {
+            "health": -12,
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 4
+          },
+          "force_alignment_delta": 4,
+          "death_chance": 1
+        }
+      },
+      {
+        "id": "lr_ilum_defiance",
+        "label": "Channel Your Fierce Resolve to Shatter the Vision",
+        "risk_hint": "Combat 44+ check · Combat surge & Dark edge",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "You refuse to bow to prophecy, wrenching a blazing crystal from the rock with raw telekinetic intensity.",
+          "stat_changes": {
+            "combat": 9,
+            "morale": 6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 6
+          },
+          "force_alignment_delta": -10,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Falling icicles batter your shoulders as the cavern door seals behind you.",
+          "stat_changes": {
+            "health": -16,
+            "morale": -7
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "force_alignment_delta": -5,
+          "death_chance": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "lr_ev_19_dexs_diner_tip",
+    "title": "Jawa Juice & Rumors at Dex's Diner",
+    "category": "personal",
+    "min_age": 12,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "In Coruscant's CoCo Town, four-armed Besalisk proprietor Dexter Jettster slides a steaming mug of ardees across the chrome counter and leans in with an intriguing Outer Rim tip.",
+    "choices": [
+      {
+        "id": "lr_dex_follow",
+        "label": "Follow Dex's Lead on Rare Outer Rim Salvage",
+        "risk_hint": "Intellect 38+ check · Solid credit payday",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 38
+        },
+        "success_outcome": {
+          "text": "Dex's old prospecting hunch pays off—you locate a cache of pristine Kaminoan micro-components and sell them to Corellian engineers for a neat profit!",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 8
+          },
+          "credits_delta": 1450,
+          "reputation_delta": {
+            "independent_civilian": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Another scavenger beat you to the wreck, though Dex comps your nerf-steak dinner.",
+          "stat_changes": {
+            "morale": 3
+          },
+          "credits_delta": -100,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "lr_dex_chat",
+        "label": "Swap Stories With Locals & Unwind",
+        "risk_hint": "Safe · Boosts Morale, Health & Charisma",
+        "success_outcome": {
+          "text": "Between Dex's booming laugh and hot sliders, you recharge your spirits and pick up handy gossip from passing freighter pilots.",
+          "stat_changes": {
+            "morale": 10,
+            "health": 5,
+            "charisma": 4
+          },
+          "credits_delta": -45,
+          "reputation_delta": {
+            "independent_civilian": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Best meal in CoCo Town.",
+          "stat_changes": {},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "lr_ev_20_senate_no_confidence",
+    "title": "Vote of No Confidence in the Rotunda",
+    "category": "politics",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Cries of 'Vote now!' shake the Grand Convocation Chamber as Chancellor Valorum's leadership collapses amid Trade Federation deadlock. Every sector delegation scrambles to pick the next Supreme Chancellor.",
+    "choices": [
+      {
+        "id": "lr_noconf_reform",
+        "label": "Back Bail Antilles & Constitutional Reformers",
+        "risk_hint": "Charisma 46+ check · High Integrity & Republic rep",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Even as Senator Palpatine sweeps the sympathy vote, your principled stand earns lasting allies among Alderaan, Chandrila, and the Jedi Council.",
+          "stat_changes": {
+            "charisma": 7,
+            "intellect": 4,
+            "morale": 8
+          },
+          "credits_delta": 850,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The sympathy tide sweeps past your coalition, leaving your faction sidelined in the new administration.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": 3
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "lr_noconf_palpatine",
+        "label": "Align With Senator Palpatine's Rising Coalition",
+        "risk_hint": "Intellect 42+ check · Fast political & credit gain",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "Your timely endorsement of Naboo's Senator secures prized committee contracts and a personal commendation from the new Chancellor's office.",
+          "stat_changes": {
+            "charisma": 5,
+            "intellect": 5
+          },
+          "credits_delta": 1950,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "corporate_sector_authority": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Rival aides elbow you out of the victory reception, though you escape scandal.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": -150,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  }
+]

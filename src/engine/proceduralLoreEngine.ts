@@ -1466,7 +1466,7 @@ const CANON_LEGENDS_DIVERGENCE_MATRICES: DivergenceTemplate[] = [
   },
   {
     id: 'div_cw_jedi_concordat',
-    eraIds: ['clone_wars'],
+    eraIds: ['late_republic', 'clone_wars'],
     factions: ['jedi_order'],
     name: 'The Illuminated Jedi Concordat',
     shortName: 'Jedi Concordat',
@@ -1506,7 +1506,7 @@ const CANON_LEGENDS_DIVERGENCE_MATRICES: DivergenceTemplate[] = [
   },
   {
     id: 'div_mandalorian_imperium',
-    eraIds: ['mandalorian_wars', 'old_republic', 'clone_wars', 'reign_of_empire', 'new_republic'],
+    eraIds: ['mandalorian_wars', 'old_republic', 'late_republic', 'clone_wars', 'reign_of_empire', 'new_republic'],
     factions: ['mandalorians'],
     name: 'The Mandalorian Neo-Crusader Imperium',
     shortName: 'Mandalorian Imperium',
@@ -1591,6 +1591,7 @@ const CANON_LEGENDS_DIVERGENCE_MATRICES: DivergenceTemplate[] = [
     eraIds: [
       'old_republic',
       'high_republic',
+      'late_republic',
       'clone_wars',
       'reign_of_empire',
       'age_of_rebellion',
@@ -1616,7 +1617,7 @@ const CANON_LEGENDS_DIVERGENCE_MATRICES: DivergenceTemplate[] = [
   },
   {
     id: 'div_jedaii_balance_hegemony',
-    eraIds: ['dawn_of_jedi', 'high_republic', 'new_jedi_order'],
+    eraIds: ['dawn_of_jedi', 'high_republic', 'late_republic', 'new_jedi_order'],
     factions: ['jedi_order', 'galactic_republic', 'independent_civilian'],
     name: "The Tythonian Je'daii Balance Hegemony",
     shortName: "Je'daii Hegemony",

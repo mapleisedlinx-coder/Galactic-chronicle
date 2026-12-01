@@ -6,6 +6,7 @@
     "eras": [
       "old_republic",
       "high_republic",
+      "late_republic",
       "clone_wars",
       "dawn_of_jedi",
       "mandalorian_wars"
@@ -64,6 +65,7 @@
     "eras": [
       "old_republic",
       "high_republic",
+      "late_republic",
       "clone_wars",
       "new_republic",
       "dawn_of_jedi",
@@ -481,6 +483,7 @@
     "eras": [
       "old_republic",
       "high_republic",
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -542,6 +545,7 @@
     "eras": [
       "old_republic",
       "high_republic",
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -648,6 +652,7 @@
     "shortName": "Pyke Syndicate",
     "eras": [
       "high_republic",
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -702,6 +707,7 @@
     "eras": [
       "old_republic",
       "high_republic",
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -767,6 +773,7 @@
     "eras": [
       "old_republic",
       "high_republic",
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -835,6 +842,7 @@
     "eras": [
       "old_republic",
       "high_republic",
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -896,6 +904,7 @@
     "eras": [
       "old_republic",
       "high_republic",
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",
@@ -952,6 +961,7 @@
     "shortName": "Corporate Sector",
     "eras": [
       "high_republic",
+      "late_republic",
       "clone_wars",
       "reign_of_empire",
       "age_of_rebellion",

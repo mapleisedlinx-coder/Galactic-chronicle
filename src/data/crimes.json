@@ -302,6 +302,12 @@
       "securityLevel": 70,
       "flavorText": "A high-orbit detention ring enforcing Republic frontier law across expanding Outer Rim hyperlanes."
     },
+    "late_republic": {
+      "facilityName": "Oovo IV Asteroid Detention Facility",
+      "rulingFactionId": "galactic_republic",
+      "securityLevel": 74,
+      "flavorText": "Republic Judicial wardens and automated containment droids guard high-risk smugglers, pirates, and political agitators inside a hollowed-out Outer Rim asteroid."
+    },
     "clone_wars": {
       "facilityName": "Republic Judiciary Central Detention Center",
       "rulingFactionId": "galactic_republic",

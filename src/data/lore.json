@@ -4,300 +4,708 @@
     "title": "The Tho Yor Pilgrimage & The First Republic",
     "category": "eras",
     "subtitle": "25000 BBY – 24900 BBY · Tython & The Corellian Trade Spine",
-    "eraIds": ["dawn_of_jedi"],
-    "factionIds": ["jedi_order", "galactic_republic"],
-    "planetIds": ["coruscant", "corellia"],
+    "eraIds": [
+      "dawn_of_jedi"
+    ],
+    "factionIds": [
+      "jedi_order",
+      "galactic_republic"
+    ],
+    "planetIds": [
+      "coruscant",
+      "corellia"
+    ],
     "summary": "Before lightsabers used kyber cells, Force pilgrims balanced Ashla and Bogan on Tython while Corellian engineers unlocked Rakatan hyperdrives.",
     "body": "After the collapse of the Rakatan Infinite Empire, hyperspace-capable species across the Deep Core and Core Worlds forged the Unification Treaty on Coruscant. On Tython, Force-attuned philosophers gathered beneath the twin moons of Ashla (light) and Bogan (dark), carrying force-imbued blades and forging the earliest traditions of the Je'daii Rangers. Everyday citizens along the fledgling Perlemian and Corellian corridors navigated half-charted beacons where every hyperspace jump was an expedition into the unknown.",
-    "keyFigures": ["Rajivari", "Ters Sendon", "Corellian Founders"]
+    "keyFigures": [
+      "Rajivari",
+      "Ters Sendon",
+      "Corellian Founders"
+    ]
   },
   {
     "id": "lore_era_mandalorian_wars",
     "title": "The Mandalorian Crusades & The Revanchist Schism",
     "category": "eras",
     "subtitle": "3976 BBY – 3956 BBY · Outer Rim Frontlines",
-    "eraIds": ["mandalorian_wars"],
-    "factionIds": ["mandalorians", "galactic_republic", "jedi_order"],
-    "planetIds": ["mandalore", "coruscant", "korriban"],
+    "eraIds": [
+      "mandalorian_wars"
+    ],
+    "factionIds": [
+      "mandalorians",
+      "galactic_republic",
+      "jedi_order"
+    ],
+    "planetIds": [
+      "mandalore",
+      "coruscant",
+      "korriban"
+    ],
     "summary": "Neo-Crusader fleets shatter Outer Rim defenses while Jedi Crusaders defy the High Council to save the Republic.",
     "body": "Rallied behind Mandalore the Ultimate, unified Mandalorian Neo-Crusader armadas descended from the Outer Rim atop Basilisk war droids, burning worlds from Onderon to Serroco. While the Jedi Council urged caution—sensing a hidden Sith shadow behind the invasion—charismatic Jedi Knights led by Revan and Malak defied Coruscant and rode to war. Republic fleet officers, Mandalorians seeking honorable combat, and Outer Rim salvagers all lived under constant mobilization.",
-    "keyFigures": ["Mandalore the Ultimate", "Revan", "Malak", "Meetra Surik"]
+    "keyFigures": [
+      "Mandalore the Ultimate",
+      "Revan",
+      "Malak",
+      "Meetra Surik"
+    ]
   },
   {
     "id": "lore_era_old_republic",
     "title": "The Great Galactic War & Cold War",
     "category": "eras",
     "subtitle": "3681 BBY – 3625 BBY · Coruscant, Dromund Kaas & Hutt Space",
-    "eraIds": ["old_republic"],
-    "factionIds": ["galactic_republic", "sith_empire", "jedi_order", "hutt_cartel", "bounty_hunters_guild"],
-    "planetIds": ["coruscant", "korriban", "tatooine", "naboo"],
+    "eraIds": [
+      "old_republic"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "sith_empire",
+      "jedi_order",
+      "hutt_cartel",
+      "bounty_hunters_guild"
+    ],
+    "planetIds": [
+      "coruscant",
+      "korriban",
+      "tatooine",
+      "naboo"
+    ],
     "summary": "The resurgent Sith Empire breaks centuries of silence, sacking Coruscant and locking the galaxy into proxy wars.",
     "body": "Returning from the Unknown Regions after a millennium in exile, the Sith Empire shattered the Outer Rim and forced the Treaty of Coruscant after the Sacking of the Jedi Temple. In the uneasy Cold War that followed, Republic Special Forces, Imperial Intelligence cells, Mandalorian clans, and opportunistic Hutt cartels waged covert struggles across Balmorra, Corellia, and Tatooine. Both Jedi and Sith academies operated at peak size, fielding thousands of apprentices simultaneously.",
-    "keyFigures": ["Satele Shan", "Darth Malgus", "Jace Malcom", "Shae Vizla"]
+    "keyFigures": [
+      "Satele Shan",
+      "Darth Malgus",
+      "Jace Malcom",
+      "Shae Vizla"
+    ]
   },
   {
     "id": "lore_era_high_republic",
     "title": "The Light of the Jedi & Frontier Expansion",
     "category": "eras",
     "subtitle": "232 BBY – 132 BBY · Starlight Beacon & The Frontier",
-    "eraIds": ["high_republic"],
-    "factionIds": ["galactic_republic", "jedi_order", "hutt_cartel"],
-    "planetIds": ["coruscant", "naboo", "corellia", "jedha"],
+    "eraIds": [
+      "high_republic"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "jedi_order",
+      "hutt_cartel"
+    ],
+    "planetIds": [
+      "coruscant",
+      "naboo",
+      "corellia",
+      "jedha"
+    ],
     "summary": "Golden-robed Jedi Wayseekers and Republic Pathfinders open the Outer Rim—until the Nihil strike from hidden Paths.",
     "body": "Under Chancellor Lina Soh's Great Works, the Republic erected Starlight Beacon to turn dark Outer Rim sectors into thriving trade hubs. Jedi Knights wore ceremonial gold-and-white robes as explorers, marshals, and scholars, viewing the Force as a vast symphonic ocean. Yet the Great Hyperspace Disaster shattered galactic complacency, exposing the chaos-wielding Nihil marauders and mysterious Nameless predators stalking the frontier.",
-    "keyFigures": ["Avar Kriss", "Lina Soh", "Stellan Gios", "Elzar Mann"]
+    "keyFigures": [
+      "Avar Kriss",
+      "Lina Soh",
+      "Stellan Gios",
+      "Elzar Mann"
+    ]
+  },
+  {
+    "id": "lore_era_late_republic",
+    "title": "The Late Republic & Twilight of the Senate",
+    "category": "eras",
+    "subtitle": "49 BBY – 22 BBY · Coruscant, Naboo & The Outer Rim Trade Lanes",
+    "eraIds": [
+      "late_republic"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "jedi_order",
+      "corporate_sector_authority",
+      "mandalorians",
+      "hutt_cartel",
+      "bounty_hunters_guild"
+    ],
+    "planetIds": [
+      "coruscant",
+      "naboo",
+      "tatooine",
+      "mandalore",
+      "corellia"
+    ],
+    "summary": "Gilded Coruscant prosperity masks deepening Senate corruption, corporate trade blockades, and the quiet return of the Sith.",
+    "body": "During the final three decades before the Clone Wars, the Galactic Republic enjoyed a millennium without total war—yet its foundations groaned under Senate gridlock and mega-corporation influence. Without a standing army, Coruscant relied on the slender Judicial Forces and Jedi diplomats like Qui-Gon Jinn, Plo Koon, and Mace Windu to contain brushfire wars from Troiken to Naboo. Meanwhile, in the shadows of the Core and Outer Rim, Darth Sidious manipulated taxation votes, trade blockades, and political resentment toward the crisis that would shatter the Republic forever.",
+    "keyFigures": [
+      "Finis Valorum",
+      "Qui-Gon Jinn",
+      "Padmé Amidala",
+      "Plo Koon",
+      "Count Dooku"
+    ]
+  },
+  {
+    "id": "lore_event_stark_hyperspace_war",
+    "title": "The Stark Hyperspace War",
+    "category": "battles_legends",
+    "subtitle": "44 BBY · Troiken & Outer Rim Bacta Corridors",
+    "eraIds": [
+      "late_republic"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "jedi_order",
+      "hutt_cartel",
+      "bounty_hunters_guild"
+    ],
+    "planetIds": [
+      "coruscant",
+      "nar_shaddaa",
+      "corellia"
+    ],
+    "summary": "Pirate-magnate Iaco Stark hijacks Trade Federation bacta convoys and lures a Republic Judicial fleet into a deadly navicomputer virus trap.",
+    "body": "When Trade Federation hoarding drove Outer Rim bacta prices sky-high, charismatic raider Iaco Stark forged the Stark Commercial Combine to plunder convoys and sell cut-rate medicine across the Rim. After peace talks on Troiken collapsed into ambush, Jedi Masters Plo Koon, Qui-Gon Jinn, and Adi Gallia rallied beleaguered Republic Judicial cruisers—exposing how fragile the demilitarized Republic had become.",
+    "keyFigures": [
+      "Plo Koon",
+      "Qui-Gon Jinn",
+      "Ranulph Tarkin",
+      "Iaco Stark"
+    ]
+  },
+  {
+    "id": "lore_event_naboo_blockade",
+    "title": "The Blockade of Naboo & Return of the Sith",
+    "category": "battles_legends",
+    "subtitle": "32 BBY · Naboo, Tatooine & Coruscant Senate Rotunda",
+    "eraIds": [
+      "late_republic"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "jedi_order",
+      "corporate_sector_authority",
+      "independent_civilian"
+    ],
+    "planetIds": [
+      "naboo",
+      "tatooine",
+      "coruscant"
+    ],
+    "summary": "Trade Federation Lucrehulk battleships ring peaceful Naboo in defiance of Senate trade taxes, culminating in the Battle of Theed and the shocking reappearance of a Sith Lord.",
+    "body": "Protesting Proposition 31-814's taxation of outlying trade routes, Viceroy Nute Gunray encircled Naboo with battle-droid armies. When Senate bureaucracy stalled under Chancellor Valorum, Queen Padmé Amidala returned home, forged a historic alliance with the Gungans, and liberated Theed while Jedi Master Qui-Gon Jinn fell in lightsaber combat against Darth Maul—proving the Sith had survived in secrecy for a thousand years.",
+    "keyFigures": [
+      "Padmé Amidala",
+      "Qui-Gon Jinn",
+      "Obi-Wan Kenobi",
+      "Darth Maul",
+      "Sheev Palpatine"
+    ]
   },
   {
     "id": "lore_era_clone_wars",
     "title": "The Pan-Galactic Clone Wars",
     "category": "eras",
     "subtitle": "22 BBY – 19 BBY · Grand Army vs. Droid Armadas",
-    "eraIds": ["clone_wars"],
-    "factionIds": ["galactic_republic", "cis_separatists", "jedi_order", "mandalorians", "hutt_cartel", "pyke_syndicate"],
-    "planetIds": ["coruscant", "kamino", "christophsis", "mandalore", "naboo"],
+    "eraIds": [
+      "clone_wars"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "cis_separatists",
+      "jedi_order",
+      "mandalorians",
+      "hutt_cartel",
+      "pyke_syndicate"
+    ],
+    "planetIds": [
+      "coruscant",
+      "kamino",
+      "christophsis",
+      "mandalore",
+      "naboo"
+    ],
     "summary": "Millions of clone troopers and billions of battle droids clash across a thousand star systems while Senate freedoms quietly erode.",
     "body": "Ignited on the red sands of Geonosis, the Clone Wars tore apart every sector from the Core to the Outer Rim. Jedi Generals commanded Venator-class battle groups alongside clone commanders forged on Kamino, while Separatist droid foundries turned neutral trade worlds into fortresses. On Coruscant, emergency wartime powers steadily concentrated authority in the Office of the Supreme Chancellor as syndicate bosses profited off spice routes and blockaded supply lanes.",
-    "keyFigures": ["Obi-Wan Kenobi", "Ahsoka Tano", "Captain Rex", "Count Dooku", "Padmé Amidala"]
+    "keyFigures": [
+      "Obi-Wan Kenobi",
+      "Ahsoka Tano",
+      "Captain Rex",
+      "Count Dooku",
+      "Padmé Amidala"
+    ]
   },
   {
     "id": "lore_era_reign_of_empire",
     "title": "The Imperial New Order & The Dark Times",
     "category": "eras",
     "subtitle": "19 BBY – 2 BBY · Sector Moff Rule & Chain Codes",
-    "eraIds": ["reign_of_empire"],
-    "factionIds": ["galactic_empire", "crimson_dawn", "hutt_cartel", "bounty_hunters_guild", "rebel_alliance"],
-    "planetIds": ["coruscant", "lothal", "kessel", "bespin", "corellia"],
+    "eraIds": [
+      "reign_of_empire"
+    ],
+    "factionIds": [
+      "galactic_empire",
+      "crimson_dawn",
+      "hutt_cartel",
+      "bounty_hunters_guild",
+      "rebel_alliance"
+    ],
+    "planetIds": [
+      "coruscant",
+      "lothal",
+      "kessel",
+      "bespin",
+      "corellia"
+    ],
     "summary": "The Republic becomes the Galactic Empire overnight; Jedi survivors vanish into hiding while ISB surveillance tightens every hyperlane.",
     "body": "Following Order 66 and the Declaration of a New Order, Imperial Star Destroyers replaced Republic cruisers above capital worlds. Citizens registered for Imperial chain codes to travel, work, or hold banking accounts, while COMPNOR propaganda praised the peace of Sector Moffs and industrial strip-mining on worlds like Lothal and Ferrix. Behind polite corporate boardrooms, the Five Syndicates—led by Crimson Dawn and the Pykes—carved up the smuggling lanes until disparate rebel cells began unifying.",
-    "keyFigures": ["Grand Moff Tarkin", "Mon Mothma", "Saw Gerrera", "Dryden Vos", "Grand Admiral Thrawn"]
+    "keyFigures": [
+      "Grand Moff Tarkin",
+      "Mon Mothma",
+      "Saw Gerrera",
+      "Dryden Vos",
+      "Grand Admiral Thrawn"
+    ]
   },
   {
     "id": "lore_era_age_of_rebellion",
     "title": "The Galactic Civil War",
     "category": "eras",
     "subtitle": "0 BBY – 4 ABY · Yavin, Hoth & The Battle of Endor",
-    "eraIds": ["age_of_rebellion"],
-    "factionIds": ["rebel_alliance", "galactic_empire", "bounty_hunters_guild", "hutt_cartel"],
-    "planetIds": ["coruscant", "tatooine", "bespin", "lothal", "corellia"],
+    "eraIds": [
+      "age_of_rebellion"
+    ],
+    "factionIds": [
+      "rebel_alliance",
+      "galactic_empire",
+      "bounty_hunters_guild",
+      "hutt_cartel"
+    ],
+    "planetIds": [
+      "coruscant",
+      "tatooine",
+      "bespin",
+      "lothal",
+      "corellia"
+    ],
     "summary": "The destruction of Alderaan and the first Death Star ignite open war between the Rebel Alliance and the Imperial Starfleet.",
     "body": "After stolen Scarif schematics enabled Luke Skywalker's trench run at Yavin 4, the Empire responded with ruthless sector sweeps, Bounty Hunter commissions, and Star Dreadnought patrols. Rebel cells operated from hidden ice bases, Mon Calamari cruisers, and sympathetic Mid Rim worlds, uniting disparate species under the Starbird crest. The war culminated above the forest moon of Endor, shattering the Imperial chain of command and heralding the Empire's fragmentation.",
-    "keyFigures": ["Leia Organa", "Luke Skywalker", "Hera Syndulla", "Admiral Ackbar", "Darth Vader"]
+    "keyFigures": [
+      "Leia Organa",
+      "Luke Skywalker",
+      "Hera Syndulla",
+      "Admiral Ackbar",
+      "Darth Vader"
+    ]
   },
   {
     "id": "lore_era_new_republic",
     "title": "Reconstruction & Imperial Remnant Twilight",
     "category": "eras",
     "subtitle": "5 ABY – 28 ABY · Chandrila, Hosnian Prime & Nevarro",
-    "eraIds": ["new_republic"],
-    "factionIds": ["new_republic", "jedi_order", "imperial_remnant", "mandalorians", "bounty_hunters_guild"],
-    "planetIds": ["coruscant", "naboo", "tatooine", "mandalore", "cantonica"],
+    "eraIds": [
+      "new_republic"
+    ],
+    "factionIds": [
+      "new_republic",
+      "jedi_order",
+      "imperial_remnant",
+      "mandalorians",
+      "bounty_hunters_guild"
+    ],
+    "planetIds": [
+      "coruscant",
+      "naboo",
+      "tatooine",
+      "mandalore",
+      "cantonica"
+    ],
     "summary": "The New Republic demilitarizes to prevent another tyranny while Mandalorian covert tribes and Imperial Warlords contest the Rim.",
     "body": "Following the Imperial surrender at Jakku, Chancellor Mon Mothma passed the Military Disarmament Act, relocating the rotating capital from Coruscant to worlds like Chandrila and Hosnian Prime. While Core worlds boomed in postwar commerce and Luke Skywalker sought lost Jedi texts to train a new generation, the Outer Rim remained a patchwork of Bounty Guild charters, New Republic marshals, wandering Mandalorian foundlings, and secretive Imperial Shadow Council warlords hoarding cloning and hyperdrive tech.",
-    "keyFigures": ["Mon Mothma", "Hera Syndulla", "Din Djarin", "Gideon", "Luke Skywalker"]
+    "keyFigures": [
+      "Mon Mothma",
+      "Hera Syndulla",
+      "Din Djarin",
+      "Gideon",
+      "Luke Skywalker"
+    ]
   },
   {
     "id": "lore_era_rise_first_order",
     "title": "The Cold War of the Resistance & Exegol",
     "category": "eras",
     "subtitle": "34 ABY – 35 ABY · Starkiller Cataclysm & The Final Order",
-    "eraIds": ["rise_of_first_order"],
-    "factionIds": ["first_order", "resistance", "new_republic", "bounty_hunters_guild"],
-    "planetIds": ["cantonica", "exegol", "corellia", "tatooine"],
+    "eraIds": [
+      "rise_of_first_order"
+    ],
+    "factionIds": [
+      "first_order",
+      "resistance",
+      "new_republic",
+      "bounty_hunters_guild"
+    ],
+    "planetIds": [
+      "cantonica",
+      "exegol",
+      "corellia",
+      "tatooine"
+    ],
     "summary": "Forged in the Unknown Regions from fallen Imperial officers, the First Order shatters Hosnian Prime before the galaxy rallies at Exegol.",
     "body": "For decades the New Republic Senate dismissed General Leia Organa's warnings about the military buildup beyond the western reaches. When Starkiller Base obliterated the Hosnian System in a single afternoon, the galaxy plunged into terror as Resurgent-class Star Destroyers seized major trade routes. Only a civilian Armada—thousands of freighters, patrol craft, and veterans from every corner of known space—finally broke the Sith Eternal fleet over Exegol.",
-    "keyFigures": ["Leia Organa", "Poe Dameron", "Rey", "Finn", "Lando Calrissian"]
+    "keyFigures": [
+      "Leia Organa",
+      "Poe Dameron",
+      "Rey",
+      "Finn",
+      "Lando Calrissian"
+    ]
   },
   {
     "id": "lore_era_new_jedi_order",
     "title": "The Post-Exegol Era & New Jedi Foundations",
     "category": "eras",
     "subtitle": "36 ABY – 60 ABY · Independent Star Systems & Reclamation",
-    "eraIds": ["new_jedi_order"],
-    "factionIds": ["jedi_order", "new_republic", "chiss_ascendancy", "mandalorians", "independent_civilian"],
-    "planetIds": ["coruscant", "csilla", "mandalore", "tatooine"],
+    "eraIds": [
+      "new_jedi_order"
+    ],
+    "factionIds": [
+      "jedi_order",
+      "new_republic",
+      "chiss_ascendancy",
+      "mandalorians",
+      "independent_civilian"
+    ],
+    "planetIds": [
+      "coruscant",
+      "csilla",
+      "mandalore",
+      "tatooine"
+    ],
     "summary": "With no singular galactic superpower dictating terms, independent sector coalitions, Chiss navigators, and a new Jedi Order chart an uncertain future.",
     "body": "In the aftermath of Exegol, the galaxy declined to rebuild an overly centralized Senate, favoring autonomous planetary alliances, rebuilt Mandalorian forge-cities, and open hyperlane guilds. Force-sensitive youths trained under more decentralized academies inspired by the sacred texts of Ahch-To, while Chiss Sky-walkers and Outer Rim scouts mapped uncharted corridors toward the Chaos.",
-    "keyFigures": ["Rey Skywalker", "Grogu", "Chiss Navigators", "Sector Marshals"]
+    "keyFigures": [
+      "Rey Skywalker",
+      "Grogu",
+      "Chiss Navigators",
+      "Sector Marshals"
+    ]
   },
   {
     "id": "lore_fac_republic",
     "title": "Charter of the Galactic Republic",
     "category": "factions",
     "subtitle": "25,000 Years of Senate Law & Sector Representation",
-    "factionIds": ["galactic_republic"],
-    "planetIds": ["coruscant", "corellia", "naboo"],
+    "factionIds": [
+      "galactic_republic"
+    ],
+    "planetIds": [
+      "coruscant",
+      "corellia",
+      "naboo"
+    ],
     "summary": "Thousands of member worlds govern through the Grand Convocation Chamber, balancing Core wealth against Rim autonomy.",
     "body": "Founded under the Galactic Constitution, the Republic binds worlds from Corellia to Naboo through shared currency, common hyperlane navigation law, and the Judicial Forces. When diplomacy fails, Senators authorize regional task forces—and during wartime, Supreme Chancellors wield sweeping emergency decrees that test every democratic safeguard.",
-    "keyFigures": ["Bail Organa", "Padmé Amidala", "Finis Valorum"]
+    "keyFigures": [
+      "Bail Organa",
+      "Padmé Amidala",
+      "Finis Valorum"
+    ]
   },
   {
     "id": "lore_fac_jedi",
     "title": "Code & Structure of the Jedi Order",
     "category": "factions",
     "subtitle": "Peacekeepers, Wayseekers & Consular Diplomats",
-    "factionIds": ["jedi_order"],
-    "planetIds": ["coruscant", "jedha", "dantooine", "onderon"],
+    "factionIds": [
+      "jedi_order"
+    ],
+    "planetIds": [
+      "coruscant",
+      "jedha",
+      "dantooine",
+      "onderon"
+    ],
     "requiresForceSensitive": false,
     "summary": "Guardians of peace trained from childhood at Coruscant, Ossus, or frontier temples in diplomacy, lightsaber craft, and selfless service.",
     "body": "From Bear Clan initiates gathering kyber crystals on Ilum to Knights and Masters guiding sectors across the galaxy, the Jedi Order divides its members into Guardians (martial defenders), Consulars (scholars and diplomats), and Sentinels (investigators and shadows). Their greatest strength—harmony with the Living Force—can be tested when war turns peacekeepers into generals.",
-    "keyFigures": ["Master Yoda", "Mace Windu", "Avar Kriss", "Qui-Gon Jinn"]
+    "keyFigures": [
+      "Master Yoda",
+      "Mace Windu",
+      "Avar Kriss",
+      "Qui-Gon Jinn"
+    ]
   },
   {
     "id": "lore_fac_sith",
     "title": "Doctrine of the Sith & Korriban Tombs",
     "category": "factions",
     "subtitle": "Passion, Strength & Imperial Supremacy",
-    "factionIds": ["sith_empire"],
-    "planetIds": ["korriban", "dathomir", "exegol"],
+    "factionIds": [
+      "sith_empire"
+    ],
+    "planetIds": [
+      "korriban",
+      "dathomir",
+      "exegol"
+    ],
     "summary": "From the ancient armies of Dromund Kaas to the secretive Rule of Two, Sith lords harness emotion and ambition to bend the Force.",
     "body": "Unlike the Jedi pursuit of serenity, the Sith Code exalts passion as the crucible of power: 'Peace is a lie; there is only passion.' During the Great Galactic War, the Sith Empire fielded legions of Sith Warriors, Inquisitors, and Imperial Intelligence operatives backed by dreadnought fleets. Even after its empires fell, Darth Bane's Rule of Two preserved Sith alchemy and galactic conspiracy in shadow.",
-    "keyFigures": ["Darth Marr", "Darth Malgus", "Darth Bane", "Darth Sidious"]
+    "keyFigures": [
+      "Darth Marr",
+      "Darth Malgus",
+      "Darth Bane",
+      "Darth Sidious"
+    ]
   },
   {
     "id": "lore_fac_cis",
     "title": "Confederacy of Independent Systems",
     "category": "factions",
     "subtitle": "Corporate Megacorp Guilds & Secessionist Worlds",
-    "factionIds": ["cis_separatists"],
-    "planetIds": ["christophsis", "mustafar", "corellia"],
+    "factionIds": [
+      "cis_separatists"
+    ],
+    "planetIds": [
+      "christophsis",
+      "mustafar",
+      "corellia"
+    ],
     "summary": "Outer Rim worlds disillusioned with Core taxation unite alongside the Trade Federation and Techno Union behind droid armies.",
     "body": "To the Core Worlds, the Separatists were greedy megacorporations; to thousands of Outer Rim parliaments on Raxus and Serenno, the CIS was a sincere rebellion against Coruscant neglect. Beneath Count Dooku's Separatist Parliament, tactical droids coordinated billion-unit B1 and B2 armies while corporate executives laundered war profits through Muunilinst vaults.",
-    "keyFigures": ["Count Dooku", "General Grievous", "Admiral Trench", "Mina Bonteri"]
+    "keyFigures": [
+      "Count Dooku",
+      "General Grievous",
+      "Admiral Trench",
+      "Mina Bonteri"
+    ]
   },
   {
     "id": "lore_fac_empire",
     "title": "The Imperial Military & ISB Apparatus",
     "category": "factions",
     "subtitle": "Tarkin Doctrine · Fear Keeps Local Systems in Line",
-    "factionIds": ["galactic_empire"],
-    "planetIds": ["coruscant", "lothal", "kessel", "mustafar"],
+    "factionIds": [
+      "galactic_empire"
+    ],
+    "planetIds": [
+      "coruscant",
+      "lothal",
+      "kessel",
+      "mustafar"
+    ],
     "summary": "Rule through overwhelming naval projection, rigid academy hierarchies, and pervasive Imperial Security Bureau surveillance.",
     "body": "Built around Kuat Drive Yards Star Destroyers and TIE fighter wings, the Galactic Empire rewarded ruthless competence and merciless loyalty. Cadets climbed from Carida or Lothal academies into Starfleet officer corps, while ambitious analysts joined the Imperial Security Bureau (ISB) to root out sedition before it ignited sector-wide insurrection.",
-    "keyFigures": ["Wilhuff Tarkin", "Orson Krennic", "Wullf Yularen", "Mitth'raw'nuruodo"]
+    "keyFigures": [
+      "Wilhuff Tarkin",
+      "Orson Krennic",
+      "Wullf Yularen",
+      "Mitth'raw'nuruodo"
+    ]
   },
   {
     "id": "lore_fac_rebellion",
     "title": "Alliance to Restore the Republic",
     "category": "factions",
     "subtitle": "Decentralized Cells Forged Under the Starbird",
-    "factionIds": ["rebel_alliance", "resistance"],
-    "planetIds": ["lothal", "mon_cala", "dantooine", "onderon"],
+    "factionIds": [
+      "rebel_alliance",
+      "resistance"
+    ],
+    "planetIds": [
+      "lothal",
+      "mon_cala",
+      "dantooine",
+      "onderon"
+    ],
     "summary": "Small strike teams, Mon Calamari cruisers, and Fulcrum intelligence networks wage asymmetric rebellion against tyranny.",
     "body": "Born when Bail Organa, Mon Mothma, and Luthen Rael wove isolated resistance cells together, the Rebel Alliance relied on hit-and-fade hyperdrive raids, covert intelligence couriers, and salvaged starfighters like the T-65B X-wing. Every mission ran on razor-thin margins—one compromised safehouse could unravel an entire sector cell.",
-    "keyFigures": ["Mon Mothma", "Hera Syndulla", "Cassian Andor", "Gial Ackbar"]
+    "keyFigures": [
+      "Mon Mothma",
+      "Hera Syndulla",
+      "Cassian Andor",
+      "Gial Ackbar"
+    ]
   },
   {
     "id": "lore_fac_mandalorians",
     "title": "The Resol'nare & Mandalorian Clans",
     "category": "factions",
     "subtitle": "Six Actions · Beskar Forges & Clan Honor",
-    "factionIds": ["mandalorians"],
-    "planetIds": ["mandalore", "onderon"],
+    "factionIds": [
+      "mandalorians"
+    ],
+    "planetIds": [
+      "mandalore",
+      "onderon"
+    ],
     "summary": "A creed rather than a species: armor, language, family, clan loyalty, and readiness to answer Mand'alor.",
     "body": "Whether flying Neo-Crusader gauntlets over Dxun, holding Sundari's domed cities, or wandering the Rim as covert armorer tribes, Mandalorians honor beskar steel as sacred heritage. Passed from foundling to warrior, every set of beskar'gam records generations of battles, clan signets, and survival against impossible odds.",
-    "keyFigures": ["Mand'alor the Ultimate", "Bo-Katan Kryze", "Sabine Wren", "The Armorer"]
+    "keyFigures": [
+      "Mand'alor the Ultimate",
+      "Bo-Katan Kryze",
+      "Sabine Wren",
+      "The Armorer"
+    ]
   },
   {
     "id": "lore_fac_chiss",
     "title": "The Chiss Ascendancy & Sky-Walkers",
     "category": "factions",
     "subtitle": "Nine Ruling Families · Unknown Regions Bastion",
-    "factionIds": ["chiss_ascendancy"],
-    "planetIds": ["csilla"],
+    "factionIds": [
+      "chiss_ascendancy"
+    ],
+    "planetIds": [
+      "csilla"
+    ],
     "summary": "Disciplined blue-skinned tacticians guarding the volatile Chaos beyond standard Republic hyperspace charts.",
     "body": "Isolated beyond treacherous gravitational anomalies, the Chiss Ascendancy's Expansionary Defense Fleet rejects wars of conquest, striking pre-emptively only when threats endanger Csilla. Because automated navicomputers fail inside the Chaos, the Chiss rely on young Force-sensitive navigators known as ozyly-esehembo—Sky-walkers—guided by Second Sight.",
-    "keyFigures": ["Grand Admiral Thrawn", "Ar'alani", "Eli Vanto"]
+    "keyFigures": [
+      "Grand Admiral Thrawn",
+      "Ar'alani",
+      "Eli Vanto"
+    ]
   },
   {
     "id": "lore_world_coruscant",
     "title": "Coruscant — Planet-Wide Metropolis",
     "category": "worlds",
     "subtitle": "Core Worlds · Coordinates (0,0,0) Galactic Standard",
-    "planetIds": ["coruscant"],
+    "planetIds": [
+      "coruscant"
+    ],
     "summary": "Five thousand vertical levels stretching from gleaming Senatorial spires down to lawless neon canyons at Level 1313.",
     "body": "Every standard galactic year and coordinate is measured from Coruscant. Above the cloud line, diplomats, Jedi Masters, and Imperial officials walk polished plazas; miles below in the perpetual twilight of the lower levels, slicers, bounty trackers, and black-market cyberneticists conduct business unseen by orbital patrols.",
-    "keyFigures": ["Senate Guard", "Coruscant Underworld Police", "Dexter Jettster"]
+    "keyFigures": [
+      "Senate Guard",
+      "Coruscant Underworld Police",
+      "Dexter Jettster"
+    ]
   },
   {
     "id": "lore_world_tatooine",
     "title": "Tatooine — The Twin-Sunned Crucible",
     "category": "worlds",
     "subtitle": "Outer Rim · Arkanis Sector · Hutt Frontier",
-    "planetIds": ["tatooine"],
+    "planetIds": [
+      "tatooine"
+    ],
     "summary": "Moisture vaporators, Krayt dragon bones, Boonta Eve podraces, and Mos Eisley cantinas far from Core law.",
     "body": "Once rumored to be lush before ancient orbital bombardment turned its seas to silicate glass, Tatooine survives on moisture farming, Tusken barter, and off-world smuggling. The annual Boonta Eve Classic draws reckless pilots and syndicate gamblers from across the Rim, while Jabba's desert palace oversees regional tribute.",
-    "keyFigures": ["Boonta Eve Pilots", "Owen Lars", "Cobb Vanth"]
+    "keyFigures": [
+      "Boonta Eve Pilots",
+      "Owen Lars",
+      "Cobb Vanth"
+    ]
   },
   {
     "id": "lore_world_mandalore",
     "title": "Mandalore & Concordia — Forges of Beskar",
     "category": "worlds",
     "subtitle": "Outer Rim · Mandalore Sector",
-    "planetIds": ["mandalore"],
+    "planetIds": [
+      "mandalore"
+    ],
     "summary": "White-sand wastelands scarred by centuries of war, dotted with gleaming bio-domes and hidden beskar mines.",
     "body": "Mandalore's glassed deserts stand as a monument to ancient cataclysms between Jedi and Mandalorians. Beneath the protective glass domes of Sundari, reformers and traditionalists clashed for the soul of their people, while Concordia's moons sheltered beskar foundries and covert warrior enclaves.",
-    "keyFigures": ["Duchess Satine Kryze", "Pre Vizsla", "Tarre Vizsla"]
+    "keyFigures": [
+      "Duchess Satine Kryze",
+      "Pre Vizsla",
+      "Tarre Vizsla"
+    ]
   },
   {
     "id": "lore_world_corellia",
     "title": "Corellia — Cradle of Freighters & Aces",
     "category": "worlds",
     "subtitle": "Core Worlds · Corellian Run Terminus",
-    "planetIds": ["corellia"],
+    "planetIds": [
+      "corellia"
+    ],
     "summary": "Orbital drydocks forge iconic YT freighters while street urchins and naval cadets dream of outrunning the Kessel Run.",
     "body": "Corellians are famous across every era for irreverence toward authority and unmatched instinct at a starship helm. From the massive Coronet City shipyards—producing everything from YT-1300 light freighters to Imperial Star Destroyers—countless smugglers, engineers, and squadron leaders launch their careers.",
-    "keyFigures": ["Wedge Antilles", "Han Solo", "Qi'ra"]
+    "keyFigures": [
+      "Wedge Antilles",
+      "Han Solo",
+      "Qi'ra"
+    ]
   },
   {
     "id": "lore_world_korriban",
     "title": "Korriban (Moraband) — Valley of the Dark Lords",
     "category": "worlds",
     "subtitle": "Outer Rim · Horuset System · Dark Side Nexus",
-    "planetIds": ["korriban"],
+    "planetIds": [
+      "korriban"
+    ],
     "requiresForceSensitive": false,
     "summary": "Red-stone mausoleums steeped in ancient Sith alchemy, haunted by Force echoes and ruthless academy trials.",
     "body": "Ancestral birthplace of the Sith species and later the crucible of Sith Empire acolytes, Korriban's red canyons guard tombs filled with holocrons, mutated tuk'ata hounds, and whispered illusions. Even in eras when the Sith were thought extinct, Dark Side seekers ventured to its silent necropolis.",
-    "keyFigures": ["Ajunta Pall", "Naga Sadow", "Marka Ragnos"]
+    "keyFigures": [
+      "Ajunta Pall",
+      "Naga Sadow",
+      "Marka Ragnos"
+    ]
   },
   {
     "id": "lore_world_exegol",
     "title": "Exegol — Forbidden Citadel of the Unknown",
     "category": "worlds",
     "subtitle": "Unknown Regions · Red Nebula · Navigable Only via Wayfinder",
-    "planetIds": ["exegol"],
+    "planetIds": [
+      "exegol"
+    ],
     "summary": "Storm-wracked Sith eternal fortress concealed behind impassable hyperspace eddies and blood-red ion clouds.",
     "body": "Accessible only with a rare Class 1.8 or faster hyperdrive and precise astrogation markers, Exegol served for centuries as a hidden laboratory of Sith Eternal cultists, cloning vats, and secret dreadnought slipways. Its perpetual lightning storms hum with concentrated Dark Side resonance.",
-    "keyFigures": ["Sith Eternal", "Ochi of Bestoon"]
+    "keyFigures": [
+      "Sith Eternal",
+      "Ochi of Bestoon"
+    ]
   },
   {
     "id": "lore_world_jedha",
     "title": "Jedha — Pilgrim Moon of the Kyber",
     "category": "worlds",
     "subtitle": "Mid Rim · Terrabe Sector · Holy City of NiJedha",
-    "planetIds": ["jedha"],
+    "planetIds": [
+      "jedha"
+    ],
     "summary": "Freezing desert moon sacred to dozens of Force traditions, Guardians of the Whills, and ancient kyber miners.",
     "body": "Long before the Jedi Temple rose on Coruscant, pilgrims of the Whills, Fallanassi, and Bendu gathered beneath Jedha's towering ruined statues to study the Force. Its deep kyber mines made it both a spiritual Mecca and a prime target for Imperial superweapon Strip-Mining.",
-    "keyFigures": ["Chirrut Îmwe", "Baze Malbus", "Guardians of the Whills"]
+    "keyFigures": [
+      "Chirrut Îmwe",
+      "Baze Malbus",
+      "Guardians of the Whills"
+    ]
   },
   {
     "id": "lore_world_kamino",
     "title": "Kamino — Ocean Spires & Genetic Engineering",
     "category": "worlds",
     "subtitle": "Wild Space · Beyond the Rishi Maze",
-    "planetIds": ["kamino"],
+    "planetIds": [
+      "kamino"
+    ],
     "summary": "Stilted white cities above endless raging seas where master cloners forged the Grand Army of the Republic.",
     "body": "Deleted from Jedi Archives during the twilight of the Republic, Kamino's Tipoca City housed vast genetic repositories and flash-training chambers. After the Clone Wars ended, Imperial bombardments erased Tipoca City to monopolize cloning technology in secret mountain vaults.",
-    "keyFigures": ["Lama Su", "Nala Se", "Omega", "99"]
+    "keyFigures": [
+      "Lama Su",
+      "Nala Se",
+      "Omega",
+      "99"
+    ]
   },
   {
     "id": "lore_world_dathomir",
     "title": "Dathomir — Blood Mist & Nightsister Spirit Ichor",
     "category": "worlds",
     "subtitle": "Outer Rim · Quelli Sector · Force Vergence",
-    "planetIds": ["dathomir"],
+    "planetIds": [
+      "dathomir"
+    ],
     "summary": "Crimson-canopied swamps ruled by Nightsister covens and Zabrak Nightbrother clans in uneasy balance.",
     "body": "On Dathomir, the Force manifests not as serene Jedi balance or cold Sith lightning, but as emerald spirit ichor drawn from subterranean pools. Nightsister clan mothers weave illusions, talismans, and enchanted blades while Nightbrothers prove their strength in stone trials.",
-    "keyFigures": ["Mother Talzin", "Asajj Ventress", "Merrin"]
+    "keyFigures": [
+      "Mother Talzin",
+      "Asajj Ventress",
+      "Merrin"
+    ]
   },
   {
     "id": "lore_force_ashla_bogan",
@@ -307,7 +715,11 @@
     "requiresForceSensitive": false,
     "summary": "The Force binds every living thing—split between the selfless harmony of the Light and the consuming tempest of the Dark.",
     "body": "Force scholars distinguish between the Living Force—flowing from vibrant ecosystems, courage, and present-moment intuition—and the Cosmic Force, which binds fate, prophecy, and echoes across millennia. Jedi seekers learn to calm emotion so the Force speaks through them; Dark Side adepts seize the current by sheer will, paying a steep toll in health, isolation, and inner corruption.",
-    "keyFigures": ["Qui-Gon Jinn", "The Bendu", "Yoda"]
+    "keyFigures": [
+      "Qui-Gon Jinn",
+      "The Bendu",
+      "Yoda"
+    ]
   },
   {
     "id": "lore_force_kyber",
@@ -317,17 +729,30 @@
     "requiresForceSensitive": false,
     "summary": "Living crystalline lattices resonate through the Force, calling to younglings on Ilum or bending crimson under Sith rage.",
     "body": "A kyber crystal is never a mere battery: it amplifies Force resonance along focused plasma arcs. During the Gathering on freezing Ilum, young initiates face fear and patience to find the single crystal attuned to their spirit. In contrast, Dark Side users seize existing crystals and pour malice into their lattice until the stone 'bleeds' crimson.",
-    "keyFigures": ["Huyang", "Ahsoka Tano", "Obi-Wan Kenobi"]
+    "keyFigures": [
+      "Huyang",
+      "Ahsoka Tano",
+      "Obi-Wan Kenobi"
+    ]
   },
   {
     "id": "lore_force_nexuses",
     "title": "Force Vergences & Planetary Nexuses",
     "category": "force_traditions",
     "subtitle": "Coruscant, Korriban, Dagobah, Dathomir & Exegol",
-    "planetIds": ["coruscant", "korriban", "dagobah", "dathomir", "exegol"],
+    "planetIds": [
+      "coruscant",
+      "korriban",
+      "dagobah",
+      "dathomir",
+      "exegol"
+    ],
     "summary": "Ancient temples and untamed swamps concentrate Force energy, halving training risks for adepts who meditate within them.",
     "body": "Across charted space, certain worlds pulse with unusual Force density—whether from millennia of Jedi meditation atop Coruscant's mountain shrine, Dagobah's mist-shrouded Dark Side cave, or Korriban's haunted sands. Force-sensitives studying on a planetary Force Nexus cut training failure risks in half and deepen their mastery far faster.",
-    "keyFigures": ["Ancient Temple Architects", "Yoda"]
+    "keyFigures": [
+      "Ancient Temple Architects",
+      "Yoda"
+    ]
   },
   {
     "id": "lore_soc_hyperspace",
@@ -336,7 +761,11 @@
     "subtitle": "Hydian Way, Perlemian Trade Route & Corellian Run",
     "summary": "Five super-hyperlanes carry trillions of tons of commerce while Class 1.8+ hyperdrives unlock the treacherous Unknown Regions.",
     "body": "Without charted hyperlanes, jumping faster than light risks colliding with gravity wells or black holes. Commercial starliners shuttle citizens along well-beaten Core and Rim lanes for steep fares, whereas owning a personal ship with a military- or smuggler-grade hyperdrive cuts travel costs to fuel refills—and top-tier Class 1.8 drives even brave uncharted Unknown Regions like Csilla and Exegol.",
-    "keyFigures": ["Graf Explorers", "San Tekka Clan", "Corellian Navigators"]
+    "keyFigures": [
+      "Graf Explorers",
+      "San Tekka Clan",
+      "Corellian Navigators"
+    ]
   },
   {
     "id": "lore_soc_economy",
@@ -345,7 +774,11 @@
     "subtitle": "Kuat Drive Yards, SoroSuub, Czerka & Beskar Bullion",
     "summary": "Shipbuilding titans, mining conglomerates, and InterGalactic Banking Clan vaults finance every regime from Republic to Empire.",
     "body": "Wars reshape the galaxy's rulers, yet corporate titans like Kuat Drive Yards, Corellian Engineering, Incom, and Czerka Arms supply fleets to whichever faction controls the contracts. Savvy investors diversify across shipyards, Tibanna gas platforms on Bespin, Kessel Coaxium futures, and raw Beskar bullion to fund entire dynastic estates.",
-    "keyFigures": ["San Hill", "Kuat of Kuat", "Lando Calrissian"]
+    "keyFigures": [
+      "San Hill",
+      "Kuat of Kuat",
+      "Lando Calrissian"
+    ]
   },
   {
     "id": "lore_soc_medicine",
@@ -354,7 +787,11 @@
     "subtitle": "Manaan Kolto & Thyferra Bacta Cartels",
     "summary": "From ancient Manaan kolto vats to modern Thyferra bacta immersion tanks, regenerative fluid keeps soldiers and spacers alive.",
     "body": "In Old Republic centuries, Selkath diplomats guarded Manaan's precious kolto reserves as the galaxy's sole panacea. Later eras saw synthetic alazhi-bacta cultivated on Thyferra revolutionize trauma medicine—turning near-fatal blaster wounds into routine recovery alongside neural-linked cybernetic limbs.",
-    "keyFigures": ["2-1B Medical Droids", "Vratix Cartel", "AZI-3"]
+    "keyFigures": [
+      "2-1B Medical Droids",
+      "Vratix Cartel",
+      "AZI-3"
+    ]
   },
   {
     "id": "lore_soc_prisons",
@@ -363,7 +800,11 @@
     "subtitle": "Narkina 5, Kessel Spice Mines & Republic Sunless Docks",
     "summary": "Automated electrified floors, orbital hard-labor rocks, and zero-gravity detention cells enforce order across every era.",
     "body": "From the ancient Rakatan-built Belsavis vaults of the Old Republic to the electrified production tables of Imperial Narkina 5—where prisoners echo 'One Way Out' in shifts—galactic prisons isolate dissidents and syndicate bosses alike. Breaking free demands sharp slicing, corruptible guards, pricey Core Holo-Attorneys, or risky cellblock uprisings.",
-    "keyFigures": ["Kino Loy", "Cassian Andor", "Kessel Wardens"]
+    "keyFigures": [
+      "Kino Loy",
+      "Cassian Andor",
+      "Kessel Wardens"
+    ]
   },
   {
     "id": "lore_soc_academies",
@@ -372,1117 +813,3199 @@
     "subtitle": "University of Coruscant, Carida, Theed & Corellia Tech",
     "summary": "Higher learning transforms mechanics, clerks, and cadets into senior naval captains, chief surgeons, and grand senators.",
     "body": "Even in wartime, the galaxy runs on specialized credentials. Graduates of the University of Coruscant's Political Wing command Senate committees, Royal Academy of Theed scholars dominate galactic diplomacy, and Corellian Engineering Institute alumni command flagship refits—multiplying annual career earnings for life.",
-    "keyFigures": ["Imperial Academy Commandants", "Coruscant Fellows"]
+    "keyFigures": [
+      "Imperial Academy Commandants",
+      "Coruscant Fellows"
+    ]
   },
   {
     "id": "lore_underworld_syndicates",
     "title": "The Five Syndicates & Hutt Kajidic Law",
     "category": "underworld",
     "subtitle": "Hutt Cartel, Pykes, Crimson Dawn, Black Sun & Crymorah",
-    "factionIds": ["hutt_cartel", "crimson_dawn", "pyke_syndicate"],
-    "planetIds": ["nal_hutta", "nar_shaddaa", "kessel", "tatooine"],
+    "factionIds": [
+      "hutt_cartel",
+      "crimson_dawn",
+      "pyke_syndicate"
+    ],
+    "planetIds": [
+      "nal_hutta",
+      "nar_shaddaa",
+      "kessel",
+      "tatooine"
+    ],
     "summary": "Syndicate turf wars control spice distribution, forged chain codes, and off-ledger shipping across the Outer Rim.",
     "body": "Where Senate treaties stop, Hutt kajidics and Syndicate enforcers collect protection taxes. On Nar Shaddaa's Smuggler's Moon, Black Sun vigos, Pyke spice brokers from Oba Diah, and Crimson Dawn lieutenants divide shadow monopolies—keeping a sharp eye on anyone whose notoriety threatens their cut.",
-    "keyFigures": ["Jabba Desilijic Tiure", "Dryden Vos", "Marg Krim", "Prince Xizor"]
+    "keyFigures": [
+      "Jabba Desilijic Tiure",
+      "Dryden Vos",
+      "Marg Krim",
+      "Prince Xizor"
+    ]
   },
   {
     "id": "lore_underworld_bounty_code",
     "title": "The Bounty Hunters' Guild Creed",
     "category": "underworld",
     "subtitle": "No Puck, No Pay · Guild Pucks & Camtono Contracts",
-    "factionIds": ["bounty_hunters_guild"],
-    "planetIds": ["tatooine", "bespin", "cantonica"],
+    "factionIds": [
+      "bounty_hunters_guild"
+    ],
+    "planetIds": [
+      "tatooine",
+      "bespin",
+      "cantonica"
+    ],
     "summary": "Strict guild charters protect licensed trackers from syndicate retaliation—unless someone breaks the Code.",
     "body": "Licensed members of the Bounty Hunters' Guild operate under five ironclad tenets: never kill another guild hunter, never interfere with an active puck, and always deliver dead or alive according to contract terms. Greef Karga's guildhouses on Outer Rim worlds broker beskar bounties while outlaw hunters risk permanent expulsion and bounty warrants.",
-    "keyFigures": ["Greef Karga", "Boba Fett", "Cad Bane", "Fennec Shand"]
+    "keyFigures": [
+      "Greef Karga",
+      "Boba Fett",
+      "Cad Bane",
+      "Fennec Shand"
+    ]
   },
   {
     "id": "lore_underworld_heat",
     "title": "Galactic Heat, Transponders & Chain Codes",
     "category": "underworld",
     "subtitle": "Scrubbing Registries & Black-Market Laundering",
-    "factionIds": ["crimson_dawn", "hutt_cartel", "bounty_hunters_guild"],
+    "factionIds": [
+      "crimson_dawn",
+      "hutt_cartel",
+      "bounty_hunters_guild"
+    ],
     "summary": "Every heist leaves telemetry echoes; unchecked heat invites sector patrols, frozen accounts, and prison transports.",
     "body": "Modern spaceports scan hull transponders, retinal implants, and credit ledgers at every docking bay. Experienced smuggler crews bribe port inspectors, scrub ship transponders on Nar Shaddaa, or launder illicit payouts through shell cantina accounts to keep sector authorities looking elsewhere.",
-    "keyFigures": ["Nar Shaddaa Slicers", "Canto Bight Brokers"]
+    "keyFigures": [
+      "Nar Shaddaa Slicers",
+      "Canto Bight Brokers"
+    ]
   },
   {
     "id": "lore_fac_black_sun",
     "title": "Black Sun Syndicate & The Nine Vigos",
     "category": "factions",
     "subtitle": "Prince Xizor · Mustafar Fortress & Falleen Shadow Web",
-    "factionIds": ["black_sun"],
-    "planetIds": ["mustafar", "coruscant", "nar_shaddaa"],
+    "factionIds": [
+      "black_sun"
+    ],
+    "planetIds": [
+      "mustafar",
+      "coruscant",
+      "nar_shaddaa"
+    ],
     "summary": "The galaxy's oldest shadow empire, governed by nine ruthless Vigos answering to a Prince whose influence rivals galactic senates.",
     "body": "Operating across millennia from Coruscant's skyhooks to volcanic fortresses on Mustafar, Black Sun blends corporate fronts like Xizor Transport Systems with ruthless spice, weapons, and assassination monopolies. Each sector is ruled by a Vigo who sits on the Ruling Council—where promotion is won through brilliance, blackmail, or cold-blooded betrayal.",
-    "keyFigures": ["Prince Xizor", "Guri", "Ziton Moj", "Alexi Garyn"]
+    "keyFigures": [
+      "Prince Xizor",
+      "Guri",
+      "Ziton Moj",
+      "Alexi Garyn"
+    ]
   },
   {
     "id": "lore_fac_csa",
     "title": "Corporate Sector Authority (CSA) & The Direx Board",
     "category": "factions",
     "subtitle": "Etti IV · Thirty Thousand Autonomous Star Systems",
-    "factionIds": ["corporate_sector_authority"],
-    "planetIds": ["corellia", "cantonica", "coruscant"],
+    "factionIds": [
+      "corporate_sector_authority"
+    ],
+    "planetIds": [
+      "corellia",
+      "cantonica",
+      "coruscant"
+    ],
     "summary": "An autonomous thirty-thousand-star corporate fiefdom in the Tingel Arm policed by Espos troops and Invincible-class picket fleets.",
     "body": "Chartered by mega-corporations seeking total freedom from Senate labor and tariff oversight, the Corporate Sector Authority governs tens of thousands of industrial worlds from Etti IV. Its Direx Board, Viceprexes, and Espos security corps wield sovereign military power, running automated mining belts, debtor prisons, and Invincible-class dreadnought picket fleets.",
-    "keyFigures": ["ExO of Etti IV", "Direx Board", "Espos Strike Marshals", "Gallandro"]
+    "keyFigures": [
+      "ExO of Etti IV",
+      "Direx Board",
+      "Espos Strike Marshals",
+      "Gallandro"
+    ]
   },
   {
     "id": "lore_fac_eternal_alliance",
     "title": "Zakuul, Odessen & The Eternal Throne",
     "category": "factions",
     "subtitle": "Spire Knights, Scions & The Automated Eternal Fleet",
-    "factionIds": ["eternal_alliance"],
-    "planetIds": ["coruscant", "korriban", "mandalore"],
+    "factionIds": [
+      "eternal_alliance"
+    ],
+    "planetIds": [
+      "coruscant",
+      "korriban",
+      "mandalore"
+    ],
     "summary": "The gilded Wild Space civilization of Zakuul and the Eternal Alliance of Odessen, commanding balance in the Force and an automated dreadnought armada.",
     "body": "Hidden deep in Wild Space for centuries, Zakuul rejected the rigid duality of Jedi and Sith in favor of the Knights of Zakuul and prophetic Scions. Backed by the automated GEMINI-linked Eternal Fleet and Star Fortresses, the Eternal Throne and later the Eternal Alliance of Odessen reshaped galactic balance across entire epochs.",
-    "keyFigures": ["Valkorion", "Senya Tirall", "Arcann", "Lana Beniko", "Theron Shan"]
+    "keyFigures": [
+      "Valkorion",
+      "Senya Tirall",
+      "Arcann",
+      "Lana Beniko",
+      "Theron Shan"
+    ]
   },
   {
     "id": "lore_world_alderaan_kuat",
     "title": "Alderaan & Kuat Drive Yards: Twin Pillars of the Core",
     "category": "worlds",
     "subtitle": "Royal Diplomacy & Orbital Dreadnought Slipways",
-    "planetIds": ["alderaan", "kuat"],
-    "factionIds": ["galactic_republic", "rebel_alliance", "galactic_empire", "new_republic"],
+    "planetIds": [
+      "alderaan",
+      "kuat"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "rebel_alliance",
+      "galactic_empire",
+      "new_republic"
+    ],
     "summary": "Alderaan championed peaceful Core statesmanship while Kuat's planetary orbital ring forged every superpower's Star Destroyers.",
     "body": "Two neighbors along the Corellian Run embodied opposite halves of Core power. Alderaan's mountain palaces sheltered artists, medical foundations, and Senator Bail Organa's early Rebel network, while Kuat's vast planetary ring dockyard constructed Venators, Imperial Star Destroyers, and Eclipse-grade dreadnoughts.",
-    "keyFigures": ["Bail Organa", "Leia Organa", "Kuat of Kuat"]
+    "keyFigures": [
+      "Bail Organa",
+      "Leia Organa",
+      "Kuat of Kuat"
+    ]
   },
   {
     "id": "lore_world_tython",
     "title": "Tython: Deep Core Cradle of the Je'daii",
     "category": "worlds",
     "subtitle": "Ashla, Bogan & The Force Wars",
-    "planetIds": ["tython"],
-    "factionIds": ["jedi_order"],
+    "planetIds": [
+      "tython"
+    ],
+    "factionIds": [
+      "jedi_order"
+    ],
     "requiresForceSensitive": true,
     "summary": "Millennia before Coruscant's Jedi Temple, nine Tho Yor pyramid ships summoned Force mystics to Tython to master balance.",
     "body": "Surrounded by treacherous Deep Core hyperlanes, Tython forces every visitor to confront the dual moons of Ashla and Bogan. Ancient Je'daii rangers forged Force-imbued katana beside the Seeing Stone before ideological schisms over the Dark Side gave birth to the Jedi Order.",
-    "keyFigures": ["Rajivari", "Satele Shan", "Ahsoka Tano"]
+    "keyFigures": [
+      "Rajivari",
+      "Satele Shan",
+      "Ahsoka Tano"
+    ]
   },
   {
     "id": "lore_world_kessel_maw",
     "title": "Kessel, The Akkadese Maw & Coaxium Routes",
     "category": "worlds",
     "subtitle": "12 Parsecs Through Gravity Wells & Spice Shafts",
-    "planetIds": ["kessel"],
-    "factionIds": ["pyke_syndicate", "hutt_cartel", "crimson_dawn"],
+    "planetIds": [
+      "kessel"
+    ],
+    "factionIds": [
+      "pyke_syndicate",
+      "hutt_cartel",
+      "crimson_dawn"
+    ],
     "summary": "Unrefined coaxium hyperfuel and glitterstim spice make Kessel both a syndicate goldmine and a death trap.",
     "body": "Enveloped by collapsing black-hole singularities known as the Akkadese Maw, Kessel's asteroid mines supply the Pyke Syndicate and Five Syndicates with hyper-volatile coaxium. Only elite astrogation crews dare cut corners inside twelve parsecs.",
-    "keyFigures": ["Han Solo", "Chewbacca", "Quay Tolsite", "Qi'ra"]
+    "keyFigures": [
+      "Han Solo",
+      "Chewbacca",
+      "Quay Tolsite",
+      "Qi'ra"
+    ]
   },
   {
     "id": "lore_world_odessen",
     "title": "Odessen: Wild Space Sanctuary of the Alliance",
     "category": "worlds",
     "subtitle": "Where Jedi, Sith, Mandalorians & Republic Veterans United",
-    "planetIds": ["odessen"],
-    "factionIds": ["eternal_alliance", "rebel_alliance", "mandalorians"],
+    "planetIds": [
+      "odessen"
+    ],
+    "factionIds": [
+      "eternal_alliance",
+      "rebel_alliance",
+      "mandalorians"
+    ],
     "summary": "Hidden in Wild Space, Odessen's balanced Force nexus sustained an unprecedented coalition beyond Republic and Imperial borders.",
     "body": "Protected by turbulent uncharted nebulae, Odessen served as the secret command base for the Eternal Alliance during the Zakuulan wars and later sheltered frontier resistance movements. Its hills radiate quiet equilibrium between Light and Dark.",
-    "keyFigures": ["Lana Beniko", "Theron Shan", "Satele Shan", "Shae Vizla"]
+    "keyFigures": [
+      "Lana Beniko",
+      "Theron Shan",
+      "Satele Shan",
+      "Shae Vizla"
+    ]
   },
   {
     "id": "lore_world_ilum_malachor",
     "title": "Ilum & Malachor: Kyber Caves vs. Petrified Ash",
     "category": "worlds",
     "subtitle": "Sacred Lightsaber Pilgrimages & Sunken Sith Weapons",
-    "planetIds": ["ilum", "malachor"],
-    "factionIds": ["jedi_order", "sith_empire", "first_order"],
+    "planetIds": [
+      "ilum",
+      "malachor"
+    ],
+    "factionIds": [
+      "jedi_order",
+      "sith_empire",
+      "first_order"
+    ],
     "requiresForceSensitive": true,
     "summary": "Ilum's frozen caverns awakened Jedi Younglings to their kyber crystals, while Malachor's obsidian spire entombed ancient Sith devastation.",
     "body": "For twenty thousand years, Jedi Initiates braved Ilum's Gathering ritual aboard the Crucible—until Imperial strip-mining scarred the crust and First Order engineers transformed the planet into Starkiller Base. Across the galaxy on Malachor, petrified warriors still stand guard around a Sith battle station sealed in shadow.",
-    "keyFigures": ["Professor Huyang", "Darth Traya", "Ahsoka Tano", "Darth Maul"]
+    "keyFigures": [
+      "Professor Huyang",
+      "Darth Traya",
+      "Ahsoka Tano",
+      "Darth Maul"
+    ]
   },
   {
     "id": "lore_world_frontier_battlegrounds",
     "title": "Hoth, Endor, Scarif & Jakku: Turning Points of War",
     "category": "worlds",
     "subtitle": "From Echo Base Ice Trenches to the Starship Graveyard",
-    "planetIds": ["hoth", "endor", "scarif", "jakku"],
-    "factionIds": ["rebel_alliance", "galactic_empire", "new_republic"],
+    "planetIds": [
+      "hoth",
+      "endor",
+      "scarif",
+      "jakku"
+    ],
+    "factionIds": [
+      "rebel_alliance",
+      "galactic_empire",
+      "new_republic"
+    ],
     "summary": "Remote Outer Rim and Western Reaches worlds repeatedly decided the fate of galactic superpowers.",
     "body": "Whether stealing Death Star schematics through Scarif's planetary shield gate, holding Echo Base's ice trenches on Hoth, rallying Ewok gliders above Endor, or breaking the Imperial Starfleet over Jakku's dunes, fringe worlds often carry greater strategic weight than Core capitals.",
-    "keyFigures": ["Jyn Erso", "Cassian Andor", "General Rieekan", "Wicket W. Warrick"]
+    "keyFigures": [
+      "Jyn Erso",
+      "Cassian Andor",
+      "General Rieekan",
+      "Wicket W. Warrick"
+    ]
   },
   {
     "id": "lore_world_naboo",
     "title": "Naboo: Plasma Spires of Theed & Gungan Abyss",
     "category": "worlds",
     "subtitle": "Mid Rim · Chommell Sector · Constitutional Monarchy & Otoh Gunga",
-    "eraIds": ["clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic"],
-    "factionIds": ["galactic_republic", "rebel_alliance", "new_republic", "galactic_empire"],
-    "planetIds": ["naboo"],
-    "tags": ["naboo", "theed", "gungan", "plasma", "palpatine", "amidala"],
+    "eraIds": [
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "rebel_alliance",
+      "new_republic",
+      "galactic_empire"
+    ],
+    "planetIds": [
+      "naboo"
+    ],
+    "tags": [
+      "naboo",
+      "theed",
+      "gungan",
+      "plasma",
+      "palpatine",
+      "amidala"
+    ],
     "summary": "A porous world without a molten core, Naboo pairs Renaissance-like surface palaces in Theed with luminous hydrostatic Gungan cities beneath the Paonga Sea.",
     "body": "Settled by Grizmallt colonists millennia ago, Naboo built its prosperity on clean subterranean plasma refining while maintaining a fragile truce with the amphibious Gungans until the Trade Federation blockade of 32 BBY forged a lasting planetary alliance. Naboo's elected child-monarchs and Royal Handmaidens upheld civic diplomacy across the Senate—yet the same peaceful world also birthed Sheev Palpatine, whose Chancellorship and later Operation: Cinder satellites scarred the very skies of Theed.",
-    "keyFigures": ["Queen Padmé Amidala", "Boss Rugor Nass", "Captain Quarsh Panaka", "Sabé"]
+    "keyFigures": [
+      "Queen Padmé Amidala",
+      "Boss Rugor Nass",
+      "Captain Quarsh Panaka",
+      "Sabé"
+    ]
   },
   {
     "id": "lore_world_nar_shaddaa",
     "title": "Nar Shaddaa: The Vertical Smuggler's Moon",
     "category": "worlds",
     "subtitle": "Hutt Space · Nal Hutta Orbit · Corellian Sector & Refugee Quad",
-    "eraIds": ["old_republic", "high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic"],
-    "factionIds": ["hutt_cartel", "bounty_hunters_guild", "black_sun", "crimson_dawn"],
-    "planetIds": ["nar_shaddaa"],
-    "tags": ["nar shaddaa", "smuggler", "hutt", "refugee", "vertical city", "bounty"],
+    "eraIds": [
+      "old_republic",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "factionIds": [
+      "hutt_cartel",
+      "bounty_hunters_guild",
+      "black_sun",
+      "crimson_dawn"
+    ],
+    "planetIds": [
+      "nar_shaddaa"
+    ],
+    "tags": [
+      "nar shaddaa",
+      "smuggler",
+      "hutt",
+      "refugee",
+      "vertical city",
+      "bounty"
+    ],
     "summary": "Orbiting swampy Nal Hutta, Nar Shaddaa is an unregulated city-moon of neon skyways, black-market chop shops, and syndicate safehouses.",
     "body": "Originally built as a spaceport spillover when Nal Hutta's atmosphere choked with industrial smog, Nar Shaddaa evolved into the shadow twin of Coruscant. In the upper Promenades, Hutt kajidics auction stolen starships and Jedi relics beneath holo-billboards; miles below in the Undercity and Refugee Sector, exiled veterans, spice splicers, and bounty marks vanish behind forged transponder codes. Neither Republic marshals nor Imperial customs dare enforce law beyond the orbital docking rings without paying Hutt tribute.",
-    "keyFigures": ["Grakkus the Hutt", "Vogga the Hutt", "Atton Rand", "Shug Ninx"]
+    "keyFigures": [
+      "Grakkus the Hutt",
+      "Vogga the Hutt",
+      "Atton Rand",
+      "Shug Ninx"
+    ]
   },
   {
     "id": "lore_world_lothal",
     "title": "Lothal: Grasslands, Kyber Temples & Imperial Domes",
     "category": "worlds",
     "subtitle": "Outer Rim · Lothal Sector · Capital City & Sienar Fleet Factory",
-    "eraIds": ["reign_of_empire", "age_of_rebellion", "new_republic"],
-    "factionIds": ["rebel_alliance", "galactic_empire", "jedi_order", "new_republic"],
-    "planetIds": ["lothal"],
-    "tags": ["lothal", "tie defender", "loth-wolf", "temple", "spectres", "thrawn"],
+    "eraIds": [
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "factionIds": [
+      "rebel_alliance",
+      "galactic_empire",
+      "jedi_order",
+      "new_republic"
+    ],
+    "planetIds": [
+      "lothal"
+    ],
+    "tags": [
+      "lothal",
+      "tie defender",
+      "loth-wolf",
+      "temple",
+      "spectres",
+      "thrawn"
+    ],
     "summary": "Once a tranquil farming frontier watched over by mystic loth-wolves, Lothal became an Imperial TIE Defender forge and a cradle of early rebellion.",
     "body": "Beneath Lothal's swaying plains lay a sunken Jedi Temple linked directly to the Force's mystic conduits and guarded by the mythic loth-wolves. During the Reign of the Empire, Governor Arihnda Pryce and Grand Admiral Thrawn stripped Lothal's ore fields to fund the Imperial Complex and the elite TIE/d Defender factory. The liberation of Capital City by the Spectres cell—sealed by Ezra Bridger's sacrifice with the purrgil—proved that even an Outer Rim garrison could expel Imperial rule.",
-    "keyFigures": ["Ezra Bridger", "Kanan Jarrus", "Governor Ryder Azadi", "Grand Admiral Thrawn"]
+    "keyFigures": [
+      "Ezra Bridger",
+      "Kanan Jarrus",
+      "Governor Ryder Azadi",
+      "Grand Admiral Thrawn"
+    ]
   },
   {
     "id": "lore_world_onderon",
     "title": "Onderon: Walled Iziz & The Beast Riders of Dxun",
     "category": "worlds",
     "subtitle": "Inner Rim · Japrael System · Citadel of Iziz & Demon Moon Dxun",
-    "eraIds": ["mandalorian_wars", "old_republic", "clone_wars", "reign_of_empire"],
-    "factionIds": ["galactic_republic", "cis_separatists", "mandalorians", "rebel_alliance"],
-    "planetIds": ["onderon"],
-    "tags": ["onderon", "iziz", "dxun", "beast riders", "saw gerrera", "freedon nadd"],
+    "eraIds": [
+      "mandalorian_wars",
+      "old_republic",
+      "clone_wars",
+      "reign_of_empire"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "cis_separatists",
+      "mandalorians",
+      "rebel_alliance"
+    ],
+    "planetIds": [
+      "onderon"
+    ],
+    "tags": [
+      "onderon",
+      "iziz",
+      "dxun",
+      "beast riders",
+      "saw gerrera",
+      "freedon nadd"
+    ],
     "summary": "Every orbit, Onderon's jungle moon Dxun brushes its upper atmosphere, letting winged drexl beasts cross into the skies above the walled capital of Iziz.",
     "body": "Onderon's history is forged by constant siege: in ancient centuries, Freedon Nadd's Sith sorcery divided the walled city of Iziz from the exiled Beast Riders of the jungles, while Mandalorian Neo-Crusaders later fortified Dxun's canopy during the Mandalorian Wars. During the Clone Wars, Republic advisors trained Steela and Saw Gerrera's insurgent cells to topple Separatist rule—giving birth to guerrilla doctrines that outlived the Republic and shaped the Partisans against the Empire.",
-    "keyFigures": ["Queen Talia", "King Ramsis Dendup", "Saw Gerrera", "Steela Gerrera"]
+    "keyFigures": [
+      "Queen Talia",
+      "King Ramsis Dendup",
+      "Saw Gerrera",
+      "Steela Gerrera"
+    ]
   },
   {
     "id": "lore_world_christophsis",
     "title": "Christophsis: Crystalline Towers of the Outer Rim",
     "category": "worlds",
     "subtitle": "Outer Rim · Savareen Sector · Chaleydonia Spires & Corellian Run Spur",
-    "eraIds": ["clone_wars", "reign_of_empire"],
-    "factionIds": ["galactic_republic", "cis_separatists", "hutt_cartel"],
-    "planetIds": ["christophsis"],
-    "tags": ["christophsis", "crystal", "trench", "ahsoka", "blockade", "stealth ship"],
+    "eraIds": [
+      "clone_wars",
+      "reign_of_empire"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "cis_separatists",
+      "hutt_cartel"
+    ],
+    "planetIds": [
+      "christophsis"
+    ],
+    "tags": [
+      "christophsis",
+      "crystal",
+      "trench",
+      "ahsoka",
+      "blockade",
+      "stealth ship"
+    ],
     "summary": "A gleaming metropolis grown around hexagonal teal crystal towers, Christophsis became an early proving ground for Republic blockade-breakers and urban trench warfare.",
     "body": "Rich in crystalline minerals prized by Core luxury houses and sensor manufacturers, Christophsis prospered along the Corellian Run until Separatist Admiral Trench locked the system behind a thermal-shielded blockade in 22 BBY. The ensuing street-by-street liberation inside Chaleydonia's shattered crystal avenues marked the field debut of Commander Ahsoka Tano and proved the tactical value of Republic stealth corvettes against overwhelming droid armies.",
-    "keyFigures": ["Admiral Trench", "General Whorm Loathsom", "Anakin Skywalker", "Ahsoka Tano"]
+    "keyFigures": [
+      "Admiral Trench",
+      "General Whorm Loathsom",
+      "Anakin Skywalker",
+      "Ahsoka Tano"
+    ]
   },
   {
     "id": "lore_world_dantooine",
     "title": "Dantooine: Enclave Steppes & Forgotten Rebel Base",
     "category": "worlds",
     "subtitle": "Outer Rim · Raioballo Sector · Khoonda Plains & Crystal Caves",
-    "eraIds": ["mandalorian_wars", "old_republic", "clone_wars", "age_of_rebellion"],
-    "factionIds": ["jedi_order", "galactic_republic", "rebel_alliance", "sith_empire"],
-    "planetIds": ["dantooine"],
-    "tags": ["dantooine", "enclave", "khoonda", "revan", "kinrath", "rebel base"],
+    "eraIds": [
+      "mandalorian_wars",
+      "old_republic",
+      "clone_wars",
+      "age_of_rebellion"
+    ],
+    "factionIds": [
+      "jedi_order",
+      "galactic_republic",
+      "rebel_alliance",
+      "sith_empire"
+    ],
+    "planetIds": [
+      "dantooine"
+    ],
+    "tags": [
+      "dantooine",
+      "enclave",
+      "khoonda",
+      "revan",
+      "kinrath",
+      "rebel base"
+    ],
     "summary": "Golden grasslands dotted with ancient Jedi Enclave ruins, kinrath-haunted crystal caves, and remote Rebel listening posts far from Core patrols.",
     "body": "Thousands of years before Yavin, Jedi Masters Vrook Lamar and Dorak trained knights in the open-air courtyards of the Dantooine Enclave until Darth Malak's orbital bombardment reduced its halls to scarred stone. Millennia later, the Alliance to Restore the Republic quietly repurposed those remote plains as an early staging ground before relocating to Yavin 4—leaving Grand Moff Tarkin to find only an abandoned shell when Princess Leia named the world under interrogation.",
-    "keyFigures": ["Master Vrook Lamar", "Administrator Terena Adare", "Mon Mothma", "Juhani"]
+    "keyFigures": [
+      "Master Vrook Lamar",
+      "Administrator Terena Adare",
+      "Mon Mothma",
+      "Juhani"
+    ]
   },
   {
     "id": "lore_world_bespin",
     "title": "Bespin: Cloud City & Tibanna Gas Barons",
     "category": "worlds",
     "subtitle": "Outer Rim · Anoat Sector · Life Zone & Repulsorlift Mining Spires",
-    "eraIds": ["reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order"],
-    "factionIds": ["independent_civilian", "galactic_empire", "rebel_alliance", "new_republic"],
-    "planetIds": ["bespin"],
-    "tags": ["bespin", "cloud city", "tibanna", "lando", "carbon-freezing", "ugnaught"],
+    "eraIds": [
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order"
+    ],
+    "factionIds": [
+      "independent_civilian",
+      "galactic_empire",
+      "rebel_alliance",
+      "new_republic"
+    ],
+    "planetIds": [
+      "bespin"
+    ],
+    "tags": [
+      "bespin",
+      "cloud city",
+      "tibanna",
+      "lando",
+      "carbon-freezing",
+      "ugnaught"
+    ],
     "summary": "Suspended in the breathable Life Zone of a gas giant, Cloud City harvests spin-sealed tibanna gas vital to starfighter blasters and hyperdrive coolants.",
     "body": "Founded by Lord Ecclessis Figg and sustained by generations of Ugnaught industrial clans, Cloud City stayed small enough to evade Imperial Mining Guild nationalization—operating as a glittering sanctuary for sabacc high-rollers, freelance haulers, and quiet exiles. Under Baron Administrator Lando Calrissian, the floating spire briefly fell under Darth Vader's occupation during the ambush of the Millennium Falcon before Cloud City's Wing Guard helped ignite the Anoat Sector uprising after Endor.",
-    "keyFigures": ["Lando Calrissian", "Lobot", "Lord Ecclessis Figg", "Ugnaught Guild Foremen"]
+    "keyFigures": [
+      "Lando Calrissian",
+      "Lobot",
+      "Lord Ecclessis Figg",
+      "Ugnaught Guild Foremen"
+    ]
   },
   {
     "id": "lore_world_kashyyyk",
     "title": "Kashyyyk: Wroshyr Canopies & The Shadowlands",
     "category": "worlds",
     "subtitle": "Mid Rim · Mytaranor Sector · Rwookrrorro & Kachirho Tree-Cities",
-    "eraIds": ["old_republic", "high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic"],
-    "factionIds": ["galactic_republic", "rebel_alliance", "new_republic", "galactic_empire"],
-    "planetIds": ["kashyyyk"],
-    "speciesIds": ["wookiee"],
-    "tags": ["kashyyyk", "wookiee", "wroshyr", "shadowlands", "kachirho", "life day", "tarfful"],
+    "eraIds": [
+      "old_republic",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "rebel_alliance",
+      "new_republic",
+      "galactic_empire"
+    ],
+    "planetIds": [
+      "kashyyyk"
+    ],
+    "speciesIds": [
+      "wookiee"
+    ],
+    "tags": [
+      "kashyyyk",
+      "wookiee",
+      "wroshyr",
+      "shadowlands",
+      "kachirho",
+      "life day",
+      "tarfful"
+    ],
     "summary": "Mile-high wroshyr trees weave interlocking living cities above lightless Shadowlands prowled by katarn predators and guarded by Wookiee honor clans.",
     "body": "Anchored at a vital Mid Rim hyperspace junction, Kashyyyk has resisted Czerka slavers, Trandoshan hunting guilds, Separatist droid landings at Kachirho Beach, and twenty years of brutal Imperial labor occupation. Wookiee navigators know secret star-routes etched into ancestral memory, while their bowcasters and Life Debt oaths command deep respect across every era. Its liberation by Chewbacca, Han Solo, and Wookiee resistance clans became a defining triumph of the fledgling New Republic.",
-    "keyFigures": ["Chieftain Tarfful", "Chewbacca", "Zaalbar", "General Yoda"]
+    "keyFigures": [
+      "Chieftain Tarfful",
+      "Chewbacca",
+      "Zaalbar",
+      "General Yoda"
+    ]
   },
   {
     "id": "lore_world_mon_cala",
     "title": "Mon Cala: Dac Shipyards & The Quarren Schism",
     "category": "worlds",
     "subtitle": "Outer Rim · Calamari Sector · Coral City & Orbital Cruiser Rings",
-    "eraIds": ["clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order"],
-    "factionIds": ["galactic_republic", "rebel_alliance", "new_republic", "resistance", "cis_separatists"],
-    "planetIds": ["mon_cala"],
-    "speciesIds": ["mon_calamari"],
-    "tags": ["mon cala", "dac", "mc80", "ackbar", "quarren", "shipyards", "lee-char"],
+    "eraIds": [
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "rebel_alliance",
+      "new_republic",
+      "resistance",
+      "cis_separatists"
+    ],
+    "planetIds": [
+      "mon_cala"
+    ],
+    "speciesIds": [
+      "mon_calamari"
+    ],
+    "tags": [
+      "mon cala",
+      "dac",
+      "mc80",
+      "ackbar",
+      "quarren",
+      "shipyards",
+      "lee-char"
+    ],
     "summary": "An oceanic jewel whose orbital rings built the sleek luxury starliners later refitted into the Rebel Alliance's flagship Star Cruisers.",
     "body": "Shared between the surface-dwelling Mon Calamari and the abyssal Quarren, Mon Cala (known as Dac in ancient charts) endured a bitter Separatist-backed civil war during the Clone Wars before young Prince Lee-Char united both peoples. When the Galactic Empire later subjugated the world and executed its king, Mon Calamari shipwrights launched entire metropolitan star-cities into orbit—converting them into the MC80 Home One and MC75 Profundity cruisers that shattered the Death Star fleets.",
-    "keyFigures": ["Admiral Gial Ackbar", "King Lee-Char", "Admiral Raddus", "Senator Meena Tills"]
+    "keyFigures": [
+      "Admiral Gial Ackbar",
+      "King Lee-Char",
+      "Admiral Raddus",
+      "Senator Meena Tills"
+    ]
   },
   {
     "id": "lore_world_csilla",
     "title": "Csilla: Glacial Capital of the Chiss Ascendancy",
     "category": "worlds",
     "subtitle": "Unknown Regions · Csilla System · Csaplar & Ruling Family Chambers",
-    "eraIds": ["old_republic", "clone_wars", "reign_of_empire", "new_republic", "new_jedi_order"],
-    "factionIds": ["chiss_ascendancy", "sith_empire", "galactic_empire"],
-    "planetIds": ["csilla"],
-    "speciesIds": ["chiss"],
-    "tags": ["csilla", "chiss", "ascendancy", "thrawn", "sky-walker", "unknown regions", "chaos"],
+    "eraIds": [
+      "old_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "new_republic",
+      "new_jedi_order"
+    ],
+    "factionIds": [
+      "chiss_ascendancy",
+      "sith_empire",
+      "galactic_empire"
+    ],
+    "planetIds": [
+      "csilla"
+    ],
+    "speciesIds": [
+      "chiss"
+    ],
+    "tags": [
+      "csilla",
+      "chiss",
+      "ascendancy",
+      "thrawn",
+      "sky-walker",
+      "unknown regions",
+      "chaos"
+    ],
     "summary": "Locked in an eternal ice age deep inside the hyperspace storms of the Chaos, Csilla houses heated subterranean citadels and the Nine Ruling Families.",
     "body": "Far beyond Republic beacons, Csilla's glaciers shelter vast geothermal domes where the Syndicure and Chiss Expansionary Defense Fleet deliberate in cold strategic silence. Because the Unknown Regions lack stable hyperlanes, the Ascendancy relies on Force-sensitive Chiss youth known as ozyly-esehembo ('sky-walkers') to thread starships past shifting gravity wells. Outsiders who earn safe conduct to Csaplar's libraries discover tactical dossiers on threats the Core Worlds have not even named.",
-    "keyFigures": ["Mitth'raw'nuruodo (Thrawn)", "Admiral Ar'alani", "Aristocra Chaf'orm'bintrano", "Senior Captain Thrass"]
+    "keyFigures": [
+      "Mitth'raw'nuruodo (Thrawn)",
+      "Admiral Ar'alani",
+      "Aristocra Chaf'orm'bintrano",
+      "Senior Captain Thrass"
+    ]
   },
   {
     "id": "lore_world_mustafar",
     "title": "Mustafar: Lava Rivers, Fortress Vader & Bright Star",
     "category": "worlds",
     "subtitle": "Outer Rim · Atravis Sector · Klegger Corp Mining & Corvax Fen",
-    "eraIds": ["clone_wars", "reign_of_empire", "age_of_rebellion", "rise_of_first_order"],
-    "factionIds": ["sith_empire", "galactic_empire", "cis_separatists", "black_sun"],
-    "planetIds": ["mustafar"],
-    "tags": ["mustafar", "vader", "lava", "fortress", "momin", "bright star", "wayfinder"],
+    "eraIds": [
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "rise_of_first_order"
+    ],
+    "factionIds": [
+      "sith_empire",
+      "galactic_empire",
+      "cis_separatists",
+      "black_sun"
+    ],
+    "planetIds": [
+      "mustafar"
+    ],
+    "tags": [
+      "mustafar",
+      "vader",
+      "lava",
+      "fortress",
+      "momin",
+      "bright star",
+      "wayfinder"
+    ],
     "summary": "Caught in a violent gravitational tug between two gas giants, Mustafar was once a lush world scorched into basalt and magma by an ancient Force catastrophe.",
     "body": "Before Lady Corvax's grief shattered the Bright Star relic and ignited its tectonic crust, Mustafar flourished with ironwood forests—traces of which still stubbornly sprout in Corvax Fen. Its superheated minerals drew Techno Union refineries and the fateful duel that forged Darth Vader. Atop a dark side locus overlooking the lava plains, Vader later raised his obsidian tuning-fork citadel using designs haunted by the ancient Sith sculptor Lord Momin.",
-    "keyFigures": ["Darth Vader", "Obi-Wan Kenobi", "Lady Corvax", "Lord Momin"]
+    "keyFigures": [
+      "Darth Vader",
+      "Obi-Wan Kenobi",
+      "Lady Corvax",
+      "Lord Momin"
+    ]
   },
   {
     "id": "lore_world_canto_bight",
     "title": "Cantonica: Canto Bight Casinos & War Profiteers",
     "category": "worlds",
     "subtitle": "Outer Rim · Corporate Sector Fringe · Artificial Sea & Fathier Tracks",
-    "eraIds": ["new_republic", "rise_of_first_order", "new_jedi_order"],
-    "factionIds": ["corporate_sector_authority", "independent_civilian", "first_order", "hutt_cartel"],
-    "planetIds": ["canto_bight"],
-    "tags": ["canto bight", "cantonica", "casino", "arms dealer", "fathier", "slicer", "profiteer"],
+    "eraIds": [
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order"
+    ],
+    "factionIds": [
+      "corporate_sector_authority",
+      "independent_civilian",
+      "first_order",
+      "hutt_cartel"
+    ],
+    "planetIds": [
+      "canto_bight"
+    ],
+    "tags": [
+      "canto bight",
+      "cantonica",
+      "casino",
+      "arms dealer",
+      "fathier",
+      "slicer",
+      "profiteer"
+    ],
     "summary": "An arid desert world crowned by a glittering resort city along a man-made ocean, where galactic arms manufacturers wager fortunes on fathier races.",
     "body": "Built outside direct New Republic tax oversight, Canto Bight attracts the wealthiest weapons contractors, shipping magnates, and corporate financiers in the galaxy—many of whom quietly sell TIE components to the First Order and X-wings to the Resistance from the same VIP terraces. Beneath the champagne fountains and manicured beaches, indentured stablehands and underground codebreakers like DJ see clearly how galactic wars keep Canto Bight's vaults overflowing.",
-    "keyFigures": ["Master Codebreaker", "DJ", "Slowen Lo", "Canto Bight Police Department"]
+    "keyFigures": [
+      "Master Codebreaker",
+      "DJ",
+      "Slowen Lo",
+      "Canto Bight Police Department"
+    ]
   },
   {
     "id": "lore_world_dagobah",
     "title": "Dagobah: The Living Bog & Cave of Evil",
     "category": "worlds",
     "subtitle": "Outer Rim · Sluis Sector · Gnarltree Swamps & Dark Side Vergence",
-    "eraIds": ["reign_of_empire", "age_of_rebellion", "new_republic", "new_jedi_order"],
-    "factionIds": ["jedi_order", "rebel_alliance"],
-    "planetIds": ["dagobah"],
+    "eraIds": [
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "new_jedi_order"
+    ],
+    "factionIds": [
+      "jedi_order",
+      "rebel_alliance"
+    ],
+    "planetIds": [
+      "dagobah"
+    ],
     "requiresForceSensitive": true,
-    "tags": ["dagobah", "yoda", "swamp", "cave", "vergence", "whills", "living force"],
+    "tags": [
+      "dagobah",
+      "yoda",
+      "swamp",
+      "cave",
+      "vergence",
+      "whills",
+      "living force"
+    ],
     "summary": "Deleted from Imperial astrogation charts, Dagobah teems with primordial swamp life and hides one of the purest Force vergences in the galaxy.",
     "body": "Free of cities, starports, or industrial signatures, Dagobah radiates an overwhelming chorus of the Living Force—counterbalanced by a subterranean gnarltree cavern steeped in dark side shadow where an ancient Dark Jedi once fell. Grand Master Yoda chose this mist-shrouded bog for his twenty-two-year exile because the cave's dark echo masked his luminous presence from Emperor Palpatine and Darth Vader, allowing him to pass the Jedi legacy to Luke Skywalker.",
-    "keyFigures": ["Grand Master Yoda", "Luke Skywalker", "Qui-Gon Jinn (Voice)", "Priestesses of the Force"]
+    "keyFigures": [
+      "Grand Master Yoda",
+      "Luke Skywalker",
+      "Qui-Gon Jinn (Voice)",
+      "Priestesses of the Force"
+    ]
   },
   {
     "id": "lore_world_ord_mantell",
     "title": "Ord Mantell: Junkyard Crossroads of the Mid Rim",
     "category": "worlds",
     "subtitle": "Mid Rim · Bright Jewel Sector · Worlport & Scrapper Canyons",
-    "eraIds": ["old_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic"],
-    "factionIds": ["bounty_hunters_guild", "black_sun", "crimson_dawn", "galactic_republic", "independent_civilian"],
-    "planetIds": ["ord_mantell"],
-    "tags": ["ord mantell", "worlport", "junkyard", "cid", "shadow collective", "bounty hunter"],
+    "eraIds": [
+      "old_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "factionIds": [
+      "bounty_hunters_guild",
+      "black_sun",
+      "crimson_dawn",
+      "galactic_republic",
+      "independent_civilian"
+    ],
+    "planetIds": [
+      "ord_mantell"
+    ],
+    "tags": [
+      "ord mantell",
+      "worlport",
+      "junkyard",
+      "cid",
+      "shadow collective",
+      "bounty hunter"
+    ],
     "summary": "Originally founded as an ancient Republic Ordnance/Regional Depot, Ord Mantell decayed into a sprawling salvage yard, gambling den, and mercenary crossroads.",
     "body": "Located along major hyperspace intersections in the Bright Jewel Sector, Ord Mantell serves anyone who needs a starship hull scrubbed, a black-market job brokered, or a bounty contract settled quietly. From Old Republic separatist insurgencies to Maul's Shadow Collective clash with Count Dooku's forces—and later Clone Force 99's missions out of Cid's Parlor—Ord Mantell rewards opportunists who keep one hand on their blaster and one eye on the docking bay.",
-    "keyFigures": ["Cid", "Clone Force 99", "Darth Maul", "Skorr the Bounty Hunter"]
+    "keyFigures": [
+      "Cid",
+      "Clone Force 99",
+      "Darth Maul",
+      "Skorr the Bounty Hunter"
+    ]
   },
   {
     "id": "lore_world_ryloth",
     "title": "Ryloth: Twilight Rim, Ryll Mines & Free Twi'lek Resistance",
     "category": "worlds",
     "subtitle": "Outer Rim · Gaulus Sector · Lessu Capital & Equatorial Canyons",
-    "eraIds": ["old_republic", "high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic"],
-    "factionIds": ["rebel_alliance", "galactic_republic", "new_republic", "hutt_cartel", "galactic_empire"],
-    "planetIds": ["ryloth"],
-    "speciesIds": ["twilek"],
-    "tags": ["ryloth", "twi'lek", "ryll", "cham syndulla", "hera", "lessu", "free ryloth"],
+    "eraIds": [
+      "old_republic",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "factionIds": [
+      "rebel_alliance",
+      "galactic_republic",
+      "new_republic",
+      "hutt_cartel",
+      "galactic_empire"
+    ],
+    "planetIds": [
+      "ryloth"
+    ],
+    "speciesIds": [
+      "twilek"
+    ],
+    "tags": [
+      "ryloth",
+      "twi'lek",
+      "ryll",
+      "cham syndulla",
+      "hera",
+      "lessu",
+      "free ryloth"
+    ],
     "summary": "Scorched by heat storms and scarred by centuries of spice mining and slaver raids, Ryloth forged one of the galaxy's most resilient freedom movements.",
     "body": "Homeworld of the Twi'lek people, Ryloth's mesas and subterranean cities guard vast veins of medical-grade ryll spice coveted by both pharmaceutical guilds and Hutt cartels. When Separatist Emir Wat Tambor pillaged Lessu during the Clone Wars, Cham Syndulla rallied the Free Ryloth Movement—only to turn the same guerrilla networks against the Galactic Empire months later. That generational struggle produced legendary Alliance starfighter commander Hera Syndulla.",
-    "keyFigures": ["Cham Syndulla", "Hera Syndulla", "Senator Orn Free Taa", "Numa"]
+    "keyFigures": [
+      "Cham Syndulla",
+      "Hera Syndulla",
+      "Senator Orn Free Taa",
+      "Numa"
+    ]
   },
   {
     "id": "lore_world_geonosis",
     "title": "Geonosis: Red Spires, Droid Foundries & Project Stardust",
     "category": "worlds",
     "subtitle": "Outer Rim · Arkanis Sector · Stalgasin Hive & Orbital Ring",
-    "eraIds": ["clone_wars", "reign_of_empire", "age_of_rebellion"],
-    "factionIds": ["cis_separatists", "galactic_empire", "galactic_republic"],
-    "planetIds": ["geonosis"],
-    "tags": ["geonosis", "poggle", "droid foundry", "death star", "stardust", "petranaki", "sterilization"],
+    "eraIds": [
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion"
+    ],
+    "factionIds": [
+      "cis_separatists",
+      "galactic_empire",
+      "galactic_republic"
+    ],
+    "planetIds": [
+      "geonosis"
+    ],
+    "tags": [
+      "geonosis",
+      "poggle",
+      "droid foundry",
+      "death star",
+      "stardust",
+      "petranaki",
+      "sterilization"
+    ],
     "summary": "Beneath crimson rock spires and gladiator arenas, insectoid Geonosian hives fabricated the Separatist droid legions and drafted the earliest blueprints of the Death Star.",
     "body": "Led by Archduke Poggle the Lesser, Geonosian hive-engineers built cavernous subterranean foundries capable of turning out millions of B1 and B2 battle droids—making the Petranaki Arena the flashpoint that ignited the Clone Wars in 22 BBY. After the Republic's fall, the Empire enslaved the hives to assemble the Death Star's initial superstructure in Geonosis orbit before brutally sterilizing the planet's surface to bury Project Stardust's secret.",
-    "keyFigures": ["Archduke Poggle the Lesser", "Count Dooku", "Director Orson Krennic", "Klik-Klak"]
+    "keyFigures": [
+      "Archduke Poggle the Lesser",
+      "Count Dooku",
+      "Director Orson Krennic",
+      "Klik-Klak"
+    ]
   },
   {
     "id": "lore_world_taris",
     "title": "Taris: The Shattered Ecumenopolis & Rakghoul Undercity",
     "category": "worlds",
     "subtitle": "Outer Rim · Ojoster Sector · Upper City Spires & Swamp Ruins",
-    "eraIds": ["mandalorian_wars", "old_republic", "high_republic"],
-    "factionIds": ["galactic_republic", "sith_empire", "jedi_order", "independent_civilian"],
-    "planetIds": ["taris"],
-    "tags": ["taris", "malak", "rakghoul", "swoop", "upper city", "undercity", "reconstruction"],
+    "eraIds": [
+      "mandalorian_wars",
+      "old_republic",
+      "high_republic"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "sith_empire",
+      "jedi_order",
+      "independent_civilian"
+    ],
+    "planetIds": [
+      "taris"
+    ],
+    "tags": [
+      "taris",
+      "malak",
+      "rakghoul",
+      "swoop",
+      "upper city",
+      "undercity",
+      "reconstruction"
+    ],
     "summary": "Once hailed as the 'Coruscant of the Outer Rim,' Taris was leveled by Sith orbital bombardment in 3956 BBY and spent centuries clawing back from toxic swamps.",
     "body": "Before the Jedi Civil War, Taris gleamed with aristocratic Upper City spires perched above swoop-gang slums and a quarantined Undercity haunted by the mutagenic Rakghoul plague. When Darth Malak ordered the Leviathan fleet to glass the planet in search of Bastila Shan, the ecumenopolis collapsed into flooded ruins. Three centuries later, Old Republic reconstruction crews still battled mutated beasts and Sith saboteurs to reclaim the world's ancient trade prestige.",
-    "keyFigures": ["Darth Malak", "Bastila Shan", "Mission Vao", "Governor Leontyne Saresh"]
+    "keyFigures": [
+      "Darth Malak",
+      "Bastila Shan",
+      "Mission Vao",
+      "Governor Leontyne Saresh"
+    ]
   },
   {
     "id": "lore_battle_force_wars",
     "title": "The Force Wars of Tython",
     "category": "battles_legends",
     "subtitle": "25,793 BBY · Dawn of the Jedi · Birth of the Jedi Order",
-    "eraIds": ["dawn_of_jedi"],
-    "factionIds": ["jedi_order", "galactic_republic"],
-    "planetIds": ["tython"],
+    "eraIds": [
+      "dawn_of_jedi"
+    ],
+    "factionIds": [
+      "jedi_order",
+      "galactic_republic"
+    ],
+    "planetIds": [
+      "tython"
+    ],
     "requiresForceSensitive": true,
-    "tags": ["force wars", "tython", "ashla", "bogan", "rajivari", "je'daii", "rakata"],
+    "tags": [
+      "force wars",
+      "tython",
+      "ashla",
+      "bogan",
+      "rajivari",
+      "je'daii",
+      "rakata"
+    ],
     "summary": "A decade-long schism on Tython shattered the ancient Je'daii balance between Ashla and Bogan, birthing the light-sworn Jedi Order.",
     "body": "Following the Rakatan Infinite Empire's invasion of the Tython system, Je'daii survivors splintered over whether dark side weapons used to repel the invaders should be mastered or purged. Followers of Bogan clashed with champions of Ashla using early protosabers and Force-imbued blades across Tython's storm-wracked temples. When the ash settled, the victorious Ashla disciples swore exclusive allegiance to the light, left Tython's shattered skies, and founded the Jedi Order on Ossus and Coruscant.",
-    "keyFigures": ["Master Rajivari", "Master Cala Brin", "Master Garon Jard", "Master Ters Sendon"]
+    "keyFigures": [
+      "Master Rajivari",
+      "Master Cala Brin",
+      "Master Garon Jard",
+      "Master Ters Sendon"
+    ]
   },
   {
     "id": "lore_battle_malachor_v",
     "title": "The Battle of Malachor V & The Mass Shadow Generator",
     "category": "battles_legends",
     "subtitle": "3960 BBY · Climax of the Mandalorian Wars",
-    "eraIds": ["mandalorian_wars", "old_republic"],
-    "factionIds": ["galactic_republic", "mandalorians", "jedi_order", "sith_empire"],
-    "planetIds": ["malachor"],
-    "tags": ["malachor", "revan", "mandalore the ultimate", "mass shadow", "exile", "bao-dur"],
+    "eraIds": [
+      "mandalorian_wars",
+      "old_republic"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "mandalorians",
+      "jedi_order",
+      "sith_empire"
+    ],
+    "planetIds": [
+      "malachor"
+    ],
+    "tags": [
+      "malachor",
+      "revan",
+      "mandalore the ultimate",
+      "mass shadow",
+      "exile",
+      "bao-dur"
+    ],
     "summary": "Revan lured Mandalore the Ultimate's armada over forbidden Malachor V, where the Mass Shadow Generator crushed both fleets and left a permanent wound in the Force.",
     "body": "After years of brutal Mandalorian Neo-Crusader advances across the Outer Rim, the rogue Jedi strategist Revan orchestrated a decisive final trap above Malachor V. While Revan slew Mandalore the Ultimate in single combat aboard the Mandalorian flagship, the Jedi Exile ordered Zabrak engineer Bao-Dur to activate the experimental Mass Shadow Generator. Gravity collapsed the planet's crust, dragging Republic cruisers and Basilisk war droids alike into a jagged graveyard that echoed through the Force for centuries.",
-    "keyFigures": ["Revan", "Mandalore the Ultimate", "Meetra Surik (The Exile)", "Bao-Dur"]
+    "keyFigures": [
+      "Revan",
+      "Mandalore the Ultimate",
+      "Meetra Surik (The Exile)",
+      "Bao-Dur"
+    ]
   },
   {
     "id": "lore_battle_sacking_coruscant",
     "title": "The Sacking of Coruscant & The Treaty of Coruscant",
     "category": "battles_legends",
     "subtitle": "3653 BBY · Great Galactic War · Fall of the Jedi Temple",
-    "eraIds": ["old_republic"],
-    "factionIds": ["sith_empire", "galactic_republic", "jedi_order"],
-    "planetIds": ["coruscant", "alderaan", "korriban"],
-    "tags": ["sacking", "coruscant", "malgus", "treaty", "jedi temple", "cold war", "satele"],
+    "eraIds": [
+      "old_republic"
+    ],
+    "factionIds": [
+      "sith_empire",
+      "galactic_republic",
+      "jedi_order"
+    ],
+    "planetIds": [
+      "coruscant",
+      "alderaan",
+      "korriban"
+    ],
+    "tags": [
+      "sacking",
+      "coruscant",
+      "malgus",
+      "treaty",
+      "jedi temple",
+      "cold war",
+      "satele"
+    ],
     "summary": "While Sith envoys stalled peace talks on Alderaan, Darth Malgus crashed a hijacked shuttle into Coruscant's Jedi Temple and forced a humiliating galactic truce.",
     "body": "After nearly three decades of Great Galactic War, the Reconstituted Sith Empire feigned diplomatic exhaustion on Alderaan while Darth Angral's fleet slipped past Core defenses. Leading dozens of Sith warriors into the Great Hall of the Jedi Temple, Darth Malgus struck down Ven Zallow and held Coruscant hostage from orbit. To save its capital, the Republic Senate signed the Treaty of Coruscant—ceding dozens of star systems and igniting the paranoid Cold War era.",
-    "keyFigures": ["Darth Malgus", "Ven Zallow", "Grand Master Satele Shan", "Darth Baras"]
+    "keyFigures": [
+      "Darth Malgus",
+      "Ven Zallow",
+      "Grand Master Satele Shan",
+      "Darth Baras"
+    ]
   },
   {
     "id": "lore_battle_starlight_beacon",
     "title": "The Fall of Starlight Beacon & The Nihil Stormwall",
     "category": "battles_legends",
     "subtitle": "230 BBY · The High Republic · Outer Rim Frontier Crisis",
-    "eraIds": ["high_republic"],
-    "factionIds": ["galactic_republic", "jedi_order", "independent_civilian"],
-    "planetIds": ["coruscant", "corellia"],
-    "tags": ["starlight beacon", "nihil", "marchion ro", "nameless", "stormwall", "avar kriss", "stella"],
+    "eraIds": [
+      "high_republic"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "jedi_order",
+      "independent_civilian"
+    ],
+    "planetIds": [
+      "coruscant",
+      "corellia"
+    ],
+    "tags": [
+      "starlight beacon",
+      "nihil",
+      "marchion ro",
+      "nameless",
+      "stormwall",
+      "avar kriss",
+      "stella"
+    ],
     "summary": "Marchion Ro's Nihil marauders unleashed Force-eating Nameless creatures and sabotaged Starlight Beacon, plunging the Outer Rim behind the impenetrable Stormwall.",
     "body": "Built by Chancellor Lina Soh as a radiant symbol of Republic unity and hyperspace outreach, Starlight Beacon stood as a joint Jedi-Republic space station guiding frontier ships across the Outer Rim. Exploiting stolen Path engines and terrifying Leveler creatures that calcified Jedi into ash, the Nihil tore the station in half and sent its burning hull plunging into Eiram's ocean. In the aftermath, the Nihil sealed ten sectors behind their Stormwall—testing the Republic's golden age to its breaking point.",
-    "keyFigures": ["Chancellor Lina Soh", "Marshal Avar Kriss", "Master Stellan Gios", "Marchion Ro"]
+    "keyFigures": [
+      "Chancellor Lina Soh",
+      "Marshal Avar Kriss",
+      "Master Stellan Gios",
+      "Marchion Ro"
+    ]
   },
   {
     "id": "lore_battle_geonosis_clone_wars",
     "title": "First Battle of Geonosis & The Umbara Campaign",
     "category": "battles_legends",
     "subtitle": "22 BBY – 20 BBY · Ignition of the Clone Wars",
-    "eraIds": ["clone_wars"],
-    "factionIds": ["galactic_republic", "jedi_order", "cis_separatists"],
-    "planetIds": ["geonosis", "kamino", "christophsis"],
-    "tags": ["geonosis", "clone army", "umbara", "droid", "dooku", "windu", "rex"],
+    "eraIds": [
+      "clone_wars"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "jedi_order",
+      "cis_separatists"
+    ],
+    "planetIds": [
+      "geonosis",
+      "kamino",
+      "christophsis"
+    ],
+    "tags": [
+      "geonosis",
+      "clone army",
+      "umbara",
+      "droid",
+      "dooku",
+      "windu",
+      "rex"
+    ],
     "summary": "From the dust storms of Geonosis to the bioluminescent killing fields of Umbara, clone troopers and Jedi Generals paid a staggering price across a thousand worlds.",
     "body": "When Master Mace Windu led a Jedi strike team into Geonosis's Petranaki Arena, only Grand Master Yoda's arrival with the newly deployed Grand Army of the Republic prevented total annihilation—launching a galaxy-spanning war engineered from both sides by Darth Sidious. Campaigns like the shadowed assault on Umbara revealed the brutal toll of the conflict, forging fierce brotherhood among clone divisions while slowly eroding the Jedi Order's role as peacekeepers.",
-    "keyFigures": ["Master Mace Windu", "Captain Rex (CT-7567)", "Count Dooku", "General Obi-Wan Kenobi"]
+    "keyFigures": [
+      "Master Mace Windu",
+      "Captain Rex (CT-7567)",
+      "Count Dooku",
+      "General Obi-Wan Kenobi"
+    ]
   },
   {
     "id": "lore_battle_siege_mandalore",
     "title": "The Siege of Mandalore & Execution of Order 66",
     "category": "battles_legends",
     "subtitle": "19 BBY · Fall of the Republic · Twilight of the Jedi",
-    "eraIds": ["clone_wars", "reign_of_empire"],
-    "factionIds": ["galactic_republic", "mandalorians", "jedi_order", "galactic_empire"],
-    "planetIds": ["mandalore", "coruscant"],
-    "tags": ["siege of mandalore", "order 66", "ahsoka", "maul", "bo-katan", "palpatine", "knightfall"],
+    "eraIds": [
+      "clone_wars",
+      "reign_of_empire"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "mandalorians",
+      "jedi_order",
+      "galactic_empire"
+    ],
+    "planetIds": [
+      "mandalore",
+      "coruscant"
+    ],
+    "tags": [
+      "siege of mandalore",
+      "order 66",
+      "ahsoka",
+      "maul",
+      "bo-katan",
+      "palpatine",
+      "knightfall"
+    ],
     "summary": "Even as Ahsoka Tano and Bo-Katan Kryze captured Maul in Sundari's throne room, Chancellor Palpatine transmitted Clone Protocol 66 across every sector.",
     "body": "The final battle of the Clone Wars unfolded inside Sundari's domed avenues, where the 332nd Clone Company fought alongside Mandalorian loyalists to topple Maul's Shadow Collective. Hours after Maul's capture, inhibitor chips fired inside clone troopers across the galaxy—from Utapau and Kashyyyk to the steps of Coruscant's Jedi Temple during Operation: Knightfall. By sunset, the Republic Senate applauded its own transformation into the First Galactic Empire.",
-    "keyFigures": ["Ahsoka Tano", "Bo-Katan Kryze", "Darth Maul", "Emperor Palpatine"]
+    "keyFigures": [
+      "Ahsoka Tano",
+      "Bo-Katan Kryze",
+      "Darth Maul",
+      "Emperor Palpatine"
+    ]
   },
   {
     "id": "lore_battle_scarif",
     "title": "The Ghorman Reckoning & Battle of Scarif",
     "category": "battles_legends",
     "subtitle": "2 BBY – 0 BBY · Spark of Open Galactic Civil War",
-    "eraIds": ["reign_of_empire", "age_of_rebellion"],
-    "factionIds": ["rebel_alliance", "galactic_empire"],
-    "planetIds": ["scarif", "alderaan", "coruscant"],
-    "tags": ["scarif", "rogue one", "ghorman", "death star", "raddus", "jyn erso", "andor", "stardust"],
+    "eraIds": [
+      "reign_of_empire",
+      "age_of_rebellion"
+    ],
+    "factionIds": [
+      "rebel_alliance",
+      "galactic_empire"
+    ],
+    "planetIds": [
+      "scarif",
+      "alderaan",
+      "coruscant"
+    ],
+    "tags": [
+      "scarif",
+      "rogue one",
+      "ghorman",
+      "death star",
+      "raddus",
+      "jyn erso",
+      "andor",
+      "stardust"
+    ],
     "summary": "Following Imperial atrocities like the Ghorman Massacre, Rogue One's unsanctioned raid on Scarif's Citadel Tower stole the Death Star schematics and united the Rebel Fleet.",
     "body": "For nearly two decades, resistance cells operated in fractured secrecy under spymasters like Luthen Rael and Bail Organa while the Empire tightened its grip through the Tarkin Doctrine. When Jyn Erso and Cassian Andor led Rogue One onto tropical Scarif—and Admiral Raddus committed the Mon Calamari fleet to smash the orbital Shield Gate—their sacrifice beamed the Project Stardust plans to Princess Leia's Tantive IV, giving the Alliance its first true victory.",
-    "keyFigures": ["Jyn Erso", "Cassian Andor", "Senator Mon Mothma", "Director Orson Krennic"]
+    "keyFigures": [
+      "Jyn Erso",
+      "Cassian Andor",
+      "Senator Mon Mothma",
+      "Director Orson Krennic"
+    ]
   },
   {
     "id": "lore_battle_yavin_endor",
     "title": "Battles of Yavin, Hoth & Endor",
     "category": "battles_legends",
     "subtitle": "0 BBY – 4 ABY · The Galactic Civil War Decisive Campaigns",
-    "eraIds": ["age_of_rebellion"],
-    "factionIds": ["rebel_alliance", "galactic_empire", "new_republic"],
-    "planetIds": ["hoth", "endor", "alderaan"],
-    "tags": ["yavin", "hoth", "endor", "death star", "luke skywalker", "wedge", "ackbar", "emperor"],
+    "eraIds": [
+      "age_of_rebellion"
+    ],
+    "factionIds": [
+      "rebel_alliance",
+      "galactic_empire",
+      "new_republic"
+    ],
+    "planetIds": [
+      "hoth",
+      "endor",
+      "alderaan"
+    ],
+    "tags": [
+      "yavin",
+      "hoth",
+      "endor",
+      "death star",
+      "luke skywalker",
+      "wedge",
+      "ackbar",
+      "emperor"
+    ],
     "summary": "From the trench run over Yavin 4 to the AT-AT snow assault on Hoth and the trap above Endor's forest moon, the Rebel Alliance broke the Imperial war machine.",
     "body": "After Alderaan's destruction shocked the Core Worlds, a single proton torpedo fired by Luke Skywalker down the Death Star's thermal exhaust port at Yavin shattered Imperial invincibility. Though Darth Vader's Death Squadron later overran Echo Base on Hoth, the Empire gambled everything on a second Death Star over Endor. Inside the shield bunker, Rebel strike teams allied with indigenous Ewoks while Lando Calrissian and Wedge Antilles flew into the station's core—ending Emperor Palpatine's reign.",
-    "keyFigures": ["Luke Skywalker", "Princess Leia Organa", "Wedge Antilles", "Admiral Gial Ackbar"]
+    "keyFigures": [
+      "Luke Skywalker",
+      "Princess Leia Organa",
+      "Wedge Antilles",
+      "Admiral Gial Ackbar"
+    ]
   },
   {
     "id": "lore_battle_jakku",
     "title": "Operation: Cinder & The Battle of Jakku",
     "category": "battles_legends",
     "subtitle": "4 ABY – 5 ABY · Collapse of the Galactic Empire",
-    "eraIds": ["new_republic"],
-    "factionIds": ["new_republic", "galactic_empire", "first_order"],
-    "planetIds": ["jakku", "naboo", "coruscant"],
-    "tags": ["jakku", "operation cinder", "galactic concordance", "sloane", "raxx", "starhawk", "inflictor"],
+    "eraIds": [
+      "new_republic"
+    ],
+    "factionIds": [
+      "new_republic",
+      "galactic_empire",
+      "first_order"
+    ],
+    "planetIds": [
+      "jakku",
+      "naboo",
+      "coruscant"
+    ],
+    "tags": [
+      "jakku",
+      "operation cinder",
+      "galactic concordance",
+      "sloane",
+      "raxx",
+      "starhawk",
+      "inflictor"
+    ],
     "summary": "One year after Endor, New Republic Starhawks met the last loyalist Imperial armada over Jakku's desert wastes, forcing the Galactic Concordance.",
     "body": "Executing the late Emperor's Contingency, Fleet Admiral Gallius Rax triggered Operation: Cinder weather satellites against loyal worlds before marshaling remaining Star Destroyers over barren Jakku. New Republic Starhawk battleships dragged Super Star Destroyer Ravager into the sands while Captain Ciena Ree scuttled the Inflictor rather than surrender it. Grand Vizier Mas Amedda signed the Galactic Concordance soon after—while Rae Sloane led secret Imperial survivors into the Unknown Regions to forge the First Order.",
-    "keyFigures": ["Grand Admiral Rae Sloane", "Gallius Rax", "Chancellor Mon Mothma", "Commodore Kyrsta Agate"]
+    "keyFigures": [
+      "Grand Admiral Rae Sloane",
+      "Gallius Rax",
+      "Chancellor Mon Mothma",
+      "Commodore Kyrsta Agate"
+    ]
   },
   {
     "id": "lore_battle_thrawn_campaign",
     "title": "The Thrawn Confederation Campaign & Imperial Shadow Council",
     "category": "battles_legends",
     "subtitle": "9 ABY · The New Republic · Return of the Chiss Grand Admiral",
-    "eraIds": ["new_republic"],
-    "factionIds": ["galactic_empire", "new_republic", "chiss_ascendancy", "mandalorians"],
-    "planetIds": ["csilla", "lothal", "coruscant", "mandalore"],
-    "tags": ["thrawn", "pellaeon", "shadow council", "chimaera", "katana fleet", "remnant", "mando"],
+    "eraIds": [
+      "new_republic"
+    ],
+    "factionIds": [
+      "galactic_empire",
+      "new_republic",
+      "chiss_ascendancy",
+      "mandalorians"
+    ],
+    "planetIds": [
+      "csilla",
+      "lothal",
+      "coruscant",
+      "mandalore"
+    ],
+    "tags": [
+      "thrawn",
+      "pellaeon",
+      "shadow council",
+      "chimaera",
+      "katana fleet",
+      "remnant",
+      "mando"
+    ],
     "summary": "Blending tactical brilliance with fractured Imperial Remnant warlords, Grand Admiral Thrawn proved that a single strategic mind could shake the New Republic.",
     "body": "While the New Republic Senate debated rapid demilitarization on Chandrila and Hosnian Prime, surviving Imperial warlords coordinated through the Shadow Council—awaiting the return of Grand Admiral Thrawn aboard his battered Star Destroyer Chimaera. Studying each species' art to predict its battlefield psychology, Thrawn struck supply hubs, cloning vaults, and lost warships with surgical economy, forcing New Republic commanders and Mandalorian allies to confront the lingering shadow of the Empire.",
-    "keyFigures": ["Grand Admiral Thrawn", "Captain Gilad Pellaeon", "General Hera Syndulla", "Din Djarin"]
+    "keyFigures": [
+      "Grand Admiral Thrawn",
+      "Captain Gilad Pellaeon",
+      "General Hera Syndulla",
+      "Din Djarin"
+    ]
   },
   {
     "id": "lore_battle_hosnian_exegol",
     "title": "The Hosnian Cataclysm & The Citizens' Fleet at Exegol",
     "category": "battles_legends",
     "subtitle": "34 ABY – 35 ABY · First Order Blitz & Fall of the Sith Eternal",
-    "eraIds": ["rise_of_first_order"],
-    "factionIds": ["first_order", "resistance", "new_republic", "sith_empire"],
-    "planetIds": ["exegol", "ilum", "jakku", "canto_bight"],
-    "tags": ["hosnian", "starkiller", "exegol", "citizens fleet", "sith eternal", "crait", "rey", "poe"],
+    "eraIds": [
+      "rise_of_first_order"
+    ],
+    "factionIds": [
+      "first_order",
+      "resistance",
+      "new_republic",
+      "sith_empire"
+    ],
+    "planetIds": [
+      "exegol",
+      "ilum",
+      "jakku",
+      "canto_bight"
+    ],
+    "tags": [
+      "hosnian",
+      "starkiller",
+      "exegol",
+      "citizens fleet",
+      "sith eternal",
+      "crait",
+      "rey",
+      "poe"
+    ],
     "summary": "Starkiller Base erased the New Republic Senate in a single afternoon, yet one year later fourteen thousand ordinary starships answered Lando Calrissian's call above Exegol.",
     "body": "Carved from sacred Ilum's icy crust, Starkiller Base fired phantom-energy beams across hyperspace to annihilate the Hosnian system, leaving General Leia Organa's Resistance nearly alone against Supreme Leader Snoke and Kylo Ren. When the Sith Eternal revealed its Xyston-class planet-killer fleet hidden inside Exegol's crimson storm, victory came not from a standing superpower army but from free freighters, sector patrols, and veterans rallying across the galaxy to shatter the Final Order forever.",
-    "keyFigures": ["General Leia Organa", "Rey", "Poe Dameron", "Lando Calrissian"]
+    "keyFigures": [
+      "General Leia Organa",
+      "Rey",
+      "Poe Dameron",
+      "Lando Calrissian"
+    ]
   },
   {
     "id": "lore_battle_vong_crisis",
     "title": "The Outer Rim Incursion & New Jedi Order Coalition",
     "category": "battles_legends",
     "subtitle": "36 ABY+ · The New Jedi Order · Free Worlds Alliance",
-    "eraIds": ["new_jedi_order"],
-    "factionIds": ["jedi_order", "new_republic", "mandalorians", "chiss_ascendancy", "independent_civilian"],
-    "planetIds": ["coruscant", "kashyyyk", "csilla", "mandalore"],
-    "tags": ["new jedi order", "free worlds", "coalition", "incursion", "yuuzhan vong", "reconstruction"],
+    "eraIds": [
+      "new_jedi_order"
+    ],
+    "factionIds": [
+      "jedi_order",
+      "new_republic",
+      "mandalorians",
+      "chiss_ascendancy",
+      "independent_civilian"
+    ],
+    "planetIds": [
+      "coruscant",
+      "kashyyyk",
+      "csilla",
+      "mandalore"
+    ],
+    "tags": [
+      "new jedi order",
+      "free worlds",
+      "coalition",
+      "incursion",
+      "yuuzhan vong",
+      "reconstruction"
+    ],
     "summary": "In the aftermath of Exegol and extragalactic frontier shocks, Free Worlds coalitions, rebuilt Jedi academies, and Unknown Regions scouts forged a decentralized galactic pact.",
     "body": "Having witnessed both the fall of the Old Republic and the sudden collapse of the Hosnian Senate, post-First Order worlds rejected absolute centralized rule in favor of a resilient Free Worlds Coalition. Rebuilt Jedi Praxeums worked alongside Chiss defense fleets, restored Mandalorian clans, and sector navies to hold the Outer Rim against extragalactic biotech raiders and emergent dark side cults—ushering in an unpredictable frontier where any citizen's choices shape the new millennium.",
-    "keyFigures": ["Jedi Master Rey", "Chancellor of the Free Worlds", "Boba Fett", "Jaina Solo (Legends)"]
+    "keyFigures": [
+      "Jedi Master Rey",
+      "Chancellor of the Free Worlds",
+      "Boba Fett",
+      "Jaina Solo (Legends)"
+    ]
   },
   {
     "id": "lore_legend_revan_exile",
     "title": "Legends of Revan, Bastila Shan & The Jedi Exile",
     "category": "battles_legends",
     "subtitle": "3964 BBY – 3951 BBY · Knights of the Old Republic",
-    "eraIds": ["mandalorian_wars", "old_republic"],
-    "factionIds": ["jedi_order", "sith_empire", "galactic_republic", "mandalorians"],
-    "planetIds": ["korriban", "dantooine", "taris", "malachor"],
-    "tags": ["revan", "bastila", "malak", "exile", "kotor", "hk-47", "battle meditation", "star forge"],
+    "eraIds": [
+      "mandalorian_wars",
+      "old_republic"
+    ],
+    "factionIds": [
+      "jedi_order",
+      "sith_empire",
+      "galactic_republic",
+      "mandalorians"
+    ],
+    "planetIds": [
+      "korriban",
+      "dantooine",
+      "taris",
+      "malachor"
+    ],
+    "tags": [
+      "revan",
+      "bastila",
+      "malak",
+      "exile",
+      "kotor",
+      "hk-47",
+      "battle meditation",
+      "star forge"
+    ],
     "summary": "Savior, conqueror, hero, and villain—Revan walked both the Light and the Dark, leaving behind legends that Jedi Councils and Sith Lords alike still debate.",
     "body": "No figure defined the Old Republic era more than Revan. Breaking with Jedi Council caution to defeat the Mandalorians, Revan fell to the dark side in the Unknown Regions and returned as a Sith Lord before Bastila Shan's strike team captured and redeemed him to destroy the Star Forge. Years later, his former general—the Jedi Exile—rebuilt a shattered Jedi Order from the ashes of Darth Nihilus and Darth Traya's Sith Triumvirate, proving that the Force endures even through its deepest wounds.",
-    "keyFigures": ["Revan", "Bastila Shan", "Meetra Surik", "HK-47"]
+    "keyFigures": [
+      "Revan",
+      "Bastila Shan",
+      "Meetra Surik",
+      "HK-47"
+    ]
   },
   {
     "id": "lore_legend_skywalker_kenobi",
     "title": "The Skywalker Lineage, Kenobi & Ahsoka Tano",
     "category": "battles_legends",
     "subtitle": "32 BBY – 35 ABY · Saga of the Chosen One",
-    "eraIds": ["clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order"],
-    "factionIds": ["jedi_order", "rebel_alliance", "galactic_empire", "new_republic", "resistance"],
-    "planetIds": ["tatooine", "coruscant", "naboo", "mustafar"],
-    "tags": ["skywalker", "vader", "kenobi", "ahsoka", "chosen one", "luke", "leia", "prophecy"],
+    "eraIds": [
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order"
+    ],
+    "factionIds": [
+      "jedi_order",
+      "rebel_alliance",
+      "galactic_empire",
+      "new_republic",
+      "resistance"
+    ],
+    "planetIds": [
+      "tatooine",
+      "coruscant",
+      "naboo",
+      "mustafar"
+    ],
+    "tags": [
+      "skywalker",
+      "vader",
+      "kenobi",
+      "ahsoka",
+      "chosen one",
+      "luke",
+      "leia",
+      "prophecy"
+    ],
     "summary": "From Tatooine's slave quarters to Coruscant's High Council and the throne room of the second Death Star, one family's choices pivoted the balance of the Force.",
     "body": "Discovered on Tatooine by Qui-Gon Jinn and trained by Obi-Wan Kenobi, Anakin Skywalker's compassion and fear of loss were manipulated by Darth Sidious into the tragic birth of Darth Vader—nearly extinguishing the Jedi Order. Yet Anakin's former Padawan Ahsoka Tano carried the light as Fulcrum in the shadows, while his twin children Leia Organa and Luke Skywalker united rebellion and redemption, ultimately bringing Anakin back to fulfill the ancient Prophecy of the Chosen One.",
-    "keyFigures": ["Anakin Skywalker", "Obi-Wan Kenobi", "Ahsoka Tano", "Luke & Leia Skywalker"]
+    "keyFigures": [
+      "Anakin Skywalker",
+      "Obi-Wan Kenobi",
+      "Ahsoka Tano",
+      "Luke & Leia Skywalker"
+    ]
   },
   {
     "id": "lore_force_seven_forms",
     "title": "The Seven Forms of Lightsaber Combat",
     "category": "force_traditions",
     "subtitle": "From Shii-Cho Fundamentals to Soresu, Makashi & Vaapad",
-    "eraIds": ["old_republic", "high_republic", "clone_wars", "reign_of_empire", "new_jedi_order"],
-    "factionIds": ["jedi_order", "sith_empire"],
+    "eraIds": [
+      "old_republic",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "new_jedi_order"
+    ],
+    "factionIds": [
+      "jedi_order",
+      "sith_empire"
+    ],
     "requiresForceSensitive": true,
-    "tags": ["lightsaber", "shii-cho", "makashi", "soresu", "ataru", "djem so", "niman", "vaapad", "juyo"],
+    "tags": [
+      "lightsaber",
+      "shii-cho",
+      "makashi",
+      "soresu",
+      "ataru",
+      "djem so",
+      "niman",
+      "vaapad",
+      "juyo"
+    ],
     "summary": "Millennia of dueling codified seven classical lightsaber philosophies, each expressing a Force user's temperament as much as their bladework.",
     "body": "Every initiate begins with Form I (Shii-Cho), adapted from ancient metal-blade drills. Duelists seeking precision master Form II (Makashi), favored by Count Dooku; defensive stalwarts perfect Form III (Soresu), turning Obi-Wan Kenobi into an impenetrable bulwark against blaster fire. Acrobatic Form IV (Ataru) channels Yoda's velocity, while Form V (Shien/Djem So) counters aggression with crushing ripostes. Form VI (Niman) blends diplomacy with telekinesis, and ferocious Form VII (Juyo—and Mace Windu's inner-darkness variant Vaapad) walks the razor edge of passion.",
-    "keyFigures": ["Master Cin Drallig", "Obi-Wan Kenobi", "Count Dooku", "Master Mace Windu"]
+    "keyFigures": [
+      "Master Cin Drallig",
+      "Obi-Wan Kenobi",
+      "Count Dooku",
+      "Master Mace Windu"
+    ]
   },
   {
     "id": "lore_force_rule_of_two",
     "title": "Darth Bane's Rule of Two & The Grand Plan",
     "category": "force_traditions",
     "subtitle": "1000 BBY · Ruusan Reformation · Shadows of the Sith",
-    "eraIds": ["high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion"],
-    "factionIds": ["sith_empire", "galactic_empire"],
-    "planetIds": ["korriban", "coruscant", "exegol"],
+    "eraIds": [
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion"
+    ],
+    "factionIds": [
+      "sith_empire",
+      "galactic_empire"
+    ],
+    "planetIds": [
+      "korriban",
+      "coruscant",
+      "exegol"
+    ],
     "requiresForceSensitive": true,
-    "tags": ["rule of two", "darth bane", "zannah", "plagueis", "sidious", "ruusan", "grand plan"],
+    "tags": [
+      "rule of two",
+      "darth bane",
+      "zannah",
+      "plagueis",
+      "sidious",
+      "ruusan",
+      "grand plan"
+    ],
     "summary": "After centuries of Sith infighting ended in mutual ruin at Ruusan, Darth Bane decreed that only two Sith should exist at once: one to embody power, the other to crave it.",
     "body": "Studying Darth Revan's ancient holocron, Darth Bane concluded that Sith armies inevitably tore themselves apart through petty betrayal, allowing the Jedi to prevail. By manipulating the Brotherhood of Darkness into detonating a Thought Bomb on Ruusan, Bane erased every rival and took Darth Zannah as his sole apprentice. For a thousand unseen years, the Banite line accumulated banking wealth, political blackmail, and dark lore in secret—culminating in Darth Plagueis and Darth Sidious dismantling the Republic from the Chancellor's own desk.",
-    "keyFigures": ["Darth Bane", "Darth Zannah", "Darth Plagueis", "Darth Sidious"]
+    "keyFigures": [
+      "Darth Bane",
+      "Darth Zannah",
+      "Darth Plagueis",
+      "Darth Sidious"
+    ]
   },
   {
     "id": "lore_force_sith_alchemy",
     "title": "Sith Alchemy, Essence Transfer & Thought Bombs",
     "category": "force_traditions",
     "subtitle": "Forbidden Dark Side Sciences of Korriban & Exegol",
-    "eraIds": ["old_republic", "reign_of_empire", "rise_of_first_order"],
-    "factionIds": ["sith_empire"],
-    "planetIds": ["korriban", "exegol", "malachor"],
+    "eraIds": [
+      "old_republic",
+      "reign_of_empire",
+      "rise_of_first_order"
+    ],
+    "factionIds": [
+      "sith_empire"
+    ],
+    "planetIds": [
+      "korriban",
+      "exegol",
+      "malachor"
+    ],
     "requiresForceSensitive": true,
-    "tags": ["sith alchemy", "essence transfer", "thought bomb", "sorcery", "sorzus syn", "naga sadow"],
+    "tags": [
+      "sith alchemy",
+      "essence transfer",
+      "thought bomb",
+      "sorcery",
+      "sorzus syn",
+      "naga sadow"
+    ],
     "summary": "Ancient Sith alchemists twisted metal, flesh, and spirit through dark side sorcery—creating lightsaber-proof warblades, mutated terentateks, and unnatural immortality.",
     "body": "Pioneered by the Exiled Dark Jedi Sorzus Syn and King Adas's heirs on Korriban, Sith alchemy reshapes molecular bonds with dark side focus—forging alchemical swords capable of parrying plasma blades and spawning Force-hunting beasts like the terentatek. Its most perilous branches—Essence Transfer and Mind Twist—allowed emperors like Vitiate and Sidious to project consciousness into cloned vessels across centuries, though each transfer ravaged the host body with dark side corruption.",
-    "keyFigures": ["Sorzus Syn", "Naga Sadow", "Emperor Vitiate", "Darth Andeddu"]
+    "keyFigures": [
+      "Sorzus Syn",
+      "Naga Sadow",
+      "Emperor Vitiate",
+      "Darth Andeddu"
+    ]
   },
   {
     "id": "lore_force_nightsisters",
     "title": "Nightsisters of Dathomir & Spirit Ichor Magick",
     "category": "force_traditions",
     "subtitle": "Winged Goddess, Fanged God & The Green Mist",
-    "eraIds": ["clone_wars", "reign_of_empire", "new_republic"],
-    "factionIds": ["independent_civilian", "sith_empire"],
-    "planetIds": ["dathomir"],
-    "speciesIds": ["zabrak"],
+    "eraIds": [
+      "clone_wars",
+      "reign_of_empire",
+      "new_republic"
+    ],
+    "factionIds": [
+      "independent_civilian",
+      "sith_empire"
+    ],
+    "planetIds": [
+      "dathomir"
+    ],
+    "speciesIds": [
+      "zabrak"
+    ],
     "requiresForceSensitive": true,
-    "tags": ["nightsisters", "dathomir", "ichor", "talzin", "ventress", "merrin", "magick", "peridea"],
+    "tags": [
+      "nightsisters",
+      "dathomir",
+      "ichor",
+      "talzin",
+      "ventress",
+      "merrin",
+      "magick",
+      "peridea"
+    ],
     "summary": "Drawing emerald spirit ichor from Dathomir's caverns, the Nightsister clans wielded Force magick neither Jedi nor Sith fully understood.",
     "body": "Independent of both Jedi serenity and Sith tyranny, Dathomir's matriarchal covens tapped the planet's deep dark side wellsprings to conjure emerald mist weapons, stealth shrouds, resurrection chants, and clairvoyant crystal spheres. Under Mother Talzin, the Nightsisters supplied elite assassins such as Asajj Ventress before General Grievous's droid massacre nearly wiped out the covens. Survivors like Merrin and exiled Great Mothers proved that Dathomiri magick reaches even beyond the known galaxy.",
-    "keyFigures": ["Mother Talzin", "Asajj Ventress", "Merrin", "Morgan Elsbeth"]
+    "keyFigures": [
+      "Mother Talzin",
+      "Asajj Ventress",
+      "Merrin",
+      "Morgan Elsbeth"
+    ]
   },
   {
     "id": "lore_force_holocrons",
     "title": "Jedi & Sith Holocrons: Gatekeepers of Millennia",
     "category": "force_traditions",
     "subtitle": "Crystalline Data Matrices & Interactive Force Echoes",
-    "eraIds": ["dawn_of_jedi", "old_republic", "high_republic", "clone_wars", "reign_of_empire", "new_jedi_order"],
-    "factionIds": ["jedi_order", "sith_empire"],
-    "planetIds": ["coruscant", "korriban", "tython"],
+    "eraIds": [
+      "dawn_of_jedi",
+      "old_republic",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "new_jedi_order"
+    ],
+    "factionIds": [
+      "jedi_order",
+      "sith_empire"
+    ],
+    "planetIds": [
+      "coruscant",
+      "korriban",
+      "tython"
+    ],
     "requiresForceSensitive": true,
-    "tags": ["holocron", "gatekeeper", "jocasta nu", "vault", "pyramid", "cube", "archive"],
+    "tags": [
+      "holocron",
+      "gatekeeper",
+      "jocasta nu",
+      "vault",
+      "pyramid",
+      "cube",
+      "archive"
+    ],
     "summary": "Crystalline cubes and crimson pyramids imprinted with a master's living personality, holocrons open only to the touch of the Force.",
     "body": "Unlike ordinary datapads, a holocron stores organic lattice matrices energized by kyber harmonics and guided by an interactive Gatekeeper—an imprint of its creator's wisdom, memories, and ethics. Jedi cubes guarded inside Coruscant's Restricted Vault could only be unlocked by a serene Force touch, while Sith pyramids demanded passion, ambition, or ruthless will, often whispering temptations to unwary scholars who dared consult ancient lords like Darth Bane or Darth Revan.",
-    "keyFigures": ["Chief Librarian Jocasta Nu", "Master Bodo Baas", "Darth Andeddu", "Cal Kestis"]
+    "keyFigures": [
+      "Chief Librarian Jocasta Nu",
+      "Master Bodo Baas",
+      "Darth Andeddu",
+      "Cal Kestis"
+    ]
   },
   {
     "id": "lore_force_living_unifying",
     "title": "The Living Force, Cosmic Force & Whills Immortality",
     "category": "force_traditions",
     "subtitle": "Qui-Gon Jinn's Discovery & The Path of the Force Ghost",
-    "eraIds": ["high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_jedi_order"],
-    "factionIds": ["jedi_order"],
-    "planetIds": ["dagobah", "tython", "coruscant"],
+    "eraIds": [
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_jedi_order"
+    ],
+    "factionIds": [
+      "jedi_order"
+    ],
+    "planetIds": [
+      "dagobah",
+      "tython",
+      "coruscant"
+    ],
     "requiresForceSensitive": true,
-    "tags": ["living force", "cosmic force", "whills", "force ghost", "qui-gon", "midi-chlorians", "bendu"],
+    "tags": [
+      "living force",
+      "cosmic force",
+      "whills",
+      "force ghost",
+      "qui-gon",
+      "midi-chlorians",
+      "bendu"
+    ],
     "summary": "While Sith sought to conquer death through unnatural alchemy, Qui-Gon Jinn learned from the Force Priestesses how to preserve identity by surrendering selflessly to the Cosmic Force.",
     "body": "Jedi philosophers long distinguished between the Living Force—generated by every breathing creature in the immediate moment—and the Cosmic Force, which binds the galaxy's destiny across time. Guided by ancient Shaman of the Whills teachings, Master Qui-Gon Jinn discovered that true immortality could never be seized by greed; only by confronting one's own shadow and letting go of ego could a Jedi retain consciousness after death, a secret he later passed to Yoda and Obi-Wan Kenobi.",
-    "keyFigures": ["Qui-Gon Jinn", "Grand Master Yoda", "Obi-Wan Kenobi", "The Bendu"]
+    "keyFigures": [
+      "Qui-Gon Jinn",
+      "Grand Master Yoda",
+      "Obi-Wan Kenobi",
+      "The Bendu"
+    ]
   },
   {
     "id": "lore_force_darksaber",
     "title": "The Darksaber of Tarre Vizsla & Right of Mandalore",
     "category": "force_traditions",
     "subtitle": "Unique Black-Bladed Beskar Hilt · Symbol of House Vizsla",
-    "eraIds": ["old_republic", "clone_wars", "reign_of_empire", "new_republic", "new_jedi_order"],
-    "factionIds": ["mandalorians", "jedi_order"],
-    "planetIds": ["mandalore", "coruscant"],
-    "tags": ["darksaber", "tarre vizsla", "mandalore", "beskar", "bo-katan", "din djarin", "sabine"],
+    "eraIds": [
+      "old_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "new_republic",
+      "new_jedi_order"
+    ],
+    "factionIds": [
+      "mandalorians",
+      "jedi_order"
+    ],
+    "planetIds": [
+      "mandalore",
+      "coruscant"
+    ],
+    "tags": [
+      "darksaber",
+      "tarre vizsla",
+      "mandalore",
+      "beskar",
+      "bo-katan",
+      "din djarin",
+      "sabine"
+    ],
     "summary": "Forged over a thousand years ago by the first Mandalorian inducted into the Jedi Order, the Darksaber's flat obsidian blade responds to its wielder's conviction.",
     "body": "Crafted by Jedi Knight Tarre Vizsla during the decline of the Old Republic, the Darksaber was later reclaimed from the Jedi Temple by House Vizsla warriors and became the supreme emblem of Mandalorian leadership. Unlike standard lightsabers, its beskar emitter projects a flat, crackling shadow-blade with a white plasma edge that grows unbearably heavy if its bearer fights against the crystal's current. By ancient creed, whoever wins the Darksaber in combat claims the right to rule Mandalore.",
-    "keyFigures": ["Tarre Vizsla", "Pre Vizsla", "Sabine Wren", "Bo-Katan Kryze"]
+    "keyFigures": [
+      "Tarre Vizsla",
+      "Pre Vizsla",
+      "Sabine Wren",
+      "Bo-Katan Kryze"
+    ]
   },
   {
     "id": "lore_force_star_forge",
     "title": "Rakatan Relics: The Star Forge & Infinite Gateways",
     "category": "force_traditions",
     "subtitle": "30,000 BBY – 3956 BBY · Dark Side Super-Foundry of Lehon",
-    "eraIds": ["dawn_of_jedi", "mandalorian_wars", "old_republic"],
-    "factionIds": ["sith_empire", "galactic_republic", "jedi_order"],
-    "planetIds": ["tython", "tatooine", "kashyyyk", "korriban"],
+    "eraIds": [
+      "dawn_of_jedi",
+      "mandalorian_wars",
+      "old_republic"
+    ],
+    "factionIds": [
+      "sith_empire",
+      "galactic_republic",
+      "jedi_order"
+    ],
+    "planetIds": [
+      "tython",
+      "tatooine",
+      "kashyyyk",
+      "korriban"
+    ],
     "requiresForceSensitive": true,
-    "tags": ["rakata", "star forge", "star map", "infinite empire", "lehon", "revan", "force-hound"],
+    "tags": [
+      "rakata",
+      "star forge",
+      "star map",
+      "infinite empire",
+      "lehon",
+      "revan",
+      "force-hound"
+    ],
     "summary": "Long before the Galactic Republic existed, the Rakatan Infinite Empire powered hyperdrives and the monstrous Star Forge by feeding directly on the dark side of the Force.",
     "body": "Built around the sun of Lehon using living dark side alloys, the Star Forge drew stellar matter and raw hatred to fabricate infinite fleets of Interdictor cruisers and war droids—slowly corrupting whoever commanded it. Ancient Star Maps left on Tatooine, Kashyyyk, Dantooine, Manaan, and Korriban guided Revan and Malak to the forgotten foundry millennia later, triggering the Jedi Civil War until Republic squadrons shattered the station in orbit.",
-    "keyFigures": ["Revan", "Darth Malak", "The One (Rakata)", "Admiral Forn Dodonna"]
+    "keyFigures": [
+      "Revan",
+      "Darth Malak",
+      "The One (Rakata)",
+      "Admiral Forn Dodonna"
+    ]
   },
   {
     "id": "lore_force_world_between_worlds",
     "title": "The World Between Worlds & Mortis Vergences",
     "category": "force_traditions",
     "subtitle": "Mystic Pathways Across Space, Time & Echoes of Destiny",
-    "eraIds": ["clone_wars", "reign_of_empire", "new_republic", "new_jedi_order"],
-    "factionIds": ["jedi_order", "sith_empire"],
-    "planetIds": ["lothal", "tython"],
+    "eraIds": [
+      "clone_wars",
+      "reign_of_empire",
+      "new_republic",
+      "new_jedi_order"
+    ],
+    "factionIds": [
+      "jedi_order",
+      "sith_empire"
+    ],
+    "planetIds": [
+      "lothal",
+      "tython"
+    ],
     "requiresForceSensitive": true,
-    "tags": ["world between worlds", "mortis", "father", "daughter", "son", "ezra", "ahsoka", "portal"],
+    "tags": [
+      "world between worlds",
+      "mortis",
+      "father",
+      "daughter",
+      "son",
+      "ezra",
+      "ahsoka",
+      "portal"
+    ],
     "summary": "Accessible through ancient temple murals like the Lothal Jedi Temple, the World Between Worlds is a starlit plane of portals linking moments across galactic history.",
     "body": "Represented in ancient iconography by the Mortis Gods—the Father of Balance, the Daughter of Light, and the Son of Darkness—this mystical realm exists outside normal hyperspace and linear time. Emperor Palpatine coveted its portals to rewrite history and achieve absolute dominion over life and death, yet Ezra Bridger sealed the Lothal gateway to preserve the galaxy's free will, leaving only whispered echoes for future Force seekers.",
-    "keyFigures": ["Ezra Bridger", "Ahsoka Tano", "The Father of Mortis", "Emperor Palpatine"]
+    "keyFigures": [
+      "Ezra Bridger",
+      "Ahsoka Tano",
+      "The Father of Mortis",
+      "Emperor Palpatine"
+    ]
   },
   {
     "id": "lore_species_human_corellian",
     "title": "Humans & The Corellian Diaspora",
     "category": "species_tech",
     "subtitle": "Playable Species Dossier · Core Worlds to Outer Rim Pioneers",
-    "eraIds": ["dawn_of_jedi", "high_republic", "clone_wars", "age_of_rebellion", "new_republic"],
-    "factionIds": ["galactic_republic", "galactic_empire", "rebel_alliance", "new_republic", "independent_civilian"],
-    "planetIds": ["coruscant", "corellia", "alderaan", "naboo"],
-    "speciesIds": ["human"],
-    "tags": ["human", "corellian", "bloodstripe", "diaspora", "colonist", "adaptable"],
+    "eraIds": [
+      "dawn_of_jedi",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "galactic_empire",
+      "rebel_alliance",
+      "new_republic",
+      "independent_civilian"
+    ],
+    "planetIds": [
+      "coruscant",
+      "corellia",
+      "alderaan",
+      "naboo"
+    ],
+    "speciesIds": [
+      "human"
+    ],
+    "tags": [
+      "human",
+      "corellian",
+      "bloodstripe",
+      "diaspora",
+      "colonist",
+      "adaptable"
+    ],
     "summary": "The most populous and widely dispersed species in known space, Humans shaped early hyperlane exploration from Coruscant, Alderaan, and Corellia.",
     "body": "Whether piloting modified freighters along the Corellian Run, presiding over Senate subcommittees on Coruscant, or homesteading moisture farms under Tatooine's twin suns, Humans thrive on sheer adaptability. Corellian Humans in particular earned galaxy-wide notoriety for reckless brilliance and the coveted Corellian Bloodstripe award, while Alderaanian and Naboo traditions produced generations of diplomats, scholars, and constitutional reformers.",
-    "keyFigures": ["Han Solo", "Mon Mothma", "Bail Organa", "Wedge Antilles"]
+    "keyFigures": [
+      "Han Solo",
+      "Mon Mothma",
+      "Bail Organa",
+      "Wedge Antilles"
+    ]
   },
   {
     "id": "lore_species_twilek_bothan",
     "title": "Twi'leks of Ryloth & The Bothan Spynet",
     "category": "species_tech",
     "subtitle": "Playable Species Dossier · Lekku Language & Espionage Guilds",
-    "eraIds": ["old_republic", "high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic"],
-    "factionIds": ["rebel_alliance", "new_republic", "galactic_republic", "hutt_cartel"],
-    "planetIds": ["ryloth", "coruscant", "nar_shaddaa"],
-    "speciesIds": ["twilek", "bothan"],
-    "tags": ["twi'lek", "lekku", "bothan", "spynet", "ryloth", "hera", "aayla", "borsk fey'lya"],
+    "eraIds": [
+      "old_republic",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "factionIds": [
+      "rebel_alliance",
+      "new_republic",
+      "galactic_republic",
+      "hutt_cartel"
+    ],
+    "planetIds": [
+      "ryloth",
+      "coruscant",
+      "nar_shaddaa"
+    ],
+    "speciesIds": [
+      "twilek",
+      "bothan"
+    ],
+    "tags": [
+      "twi'lek",
+      "lekku",
+      "bothan",
+      "spynet",
+      "ryloth",
+      "hera",
+      "aayla",
+      "borsk fey'lya"
+    ],
     "summary": "Expressive Twi'lek head-tails and the legendary Bothan Spynet made both peoples indispensable diplomats, freedom fighters, and intelligence brokers.",
     "body": "Twi'leks communicate nuance through subtle shifts of their twin lekku—an unspoken language outsiders rarely master—and have produced acclaimed Jedi Knights like Aayla Secura, visionary pilots like Hera Syndulla, and sharp syndicate negotiators. Across the Mid Rim, the furred Bothans built the Bothan Spynet, treating political intelligence as an art form and a currency; their costly sacrifice to uncover the second Death Star's location over Endor cemented Bothan influence in the New Republic Senate.",
-    "keyFigures": ["General Hera Syndulla", "Master Aayla Secura", "Cham Syndulla", "Borsk Fey'lya"]
+    "keyFigures": [
+      "General Hera Syndulla",
+      "Master Aayla Secura",
+      "Cham Syndulla",
+      "Borsk Fey'lya"
+    ]
   },
   {
     "id": "lore_species_sith_pureblood",
     "title": "Sith Purebloods of Korriban & Ziost",
     "category": "species_tech",
     "subtitle": "Playable Species Dossier · Crimson-Skinned Heirs of King Adas",
-    "eraIds": ["dawn_of_jedi", "mandalorian_wars", "old_republic"],
-    "factionIds": ["sith_empire"],
-    "planetIds": ["korriban"],
-    "speciesIds": ["sith_pureblood"],
-    "tags": ["sith pureblood", "korriban", "ziost", "kissai", "massassi", "marka ragnos", "ajunta pall"],
+    "eraIds": [
+      "dawn_of_jedi",
+      "mandalorian_wars",
+      "old_republic"
+    ],
+    "factionIds": [
+      "sith_empire"
+    ],
+    "planetIds": [
+      "korriban"
+    ],
+    "speciesIds": [
+      "sith_pureblood"
+    ],
+    "tags": [
+      "sith pureblood",
+      "korriban",
+      "ziost",
+      "kissai",
+      "massassi",
+      "marka ragnos",
+      "ajunta pall"
+    ],
     "summary": "Long before 'Sith' meant a dark side order, it named a crimson-skinned, naturally Force-attuned species native to Korriban's red deserts.",
     "body": "Divided into ancient castes—the scholarly Kissai priests, towering Massassi warriors, and Zuguruk engineers—the original Sith species forged an early empire under King Adas after repelling Rakatan invaders. When exiled Dark Jedi led by Ajunta Pall arrived in 6900 BBY, interbreeding and dark alchemy fused their lineages into the Lords of the Sith. Even millennia later during the Old Republic Cold War, pureblood ancestry remained a fiercely guarded mark of aristocratic status on Dromund Kaas and Korriban.",
-    "keyFigures": ["King Adas", "Marka Ragnos", "Lord Scourge", "Darth Marr"]
+    "keyFigures": [
+      "King Adas",
+      "Marka Ragnos",
+      "Lord Scourge",
+      "Darth Marr"
+    ]
   },
   {
     "id": "lore_species_zabrak",
     "title": "Zabraks of Iridonia & Dathomirian Nightbrothers",
     "category": "species_tech",
     "subtitle": "Playable Species Dossier · Twin Hearts & Cranial Horn Crests",
-    "eraIds": ["old_republic", "high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion"],
-    "factionIds": ["jedi_order", "sith_empire", "mandalorians", "crimson_dawn"],
-    "planetIds": ["dathomir", "coruscant"],
-    "speciesIds": ["zabrak"],
-    "tags": ["zabrak", "iridonia", "nightbrother", "maul", "eeth koth", "agen kolar", "bao-dur", "savage"],
+    "eraIds": [
+      "old_republic",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion"
+    ],
+    "factionIds": [
+      "jedi_order",
+      "sith_empire",
+      "mandalorians",
+      "crimson_dawn"
+    ],
+    "planetIds": [
+      "dathomir",
+      "coruscant"
+    ],
+    "speciesIds": [
+      "zabrak"
+    ],
+    "tags": [
+      "zabrak",
+      "iridonia",
+      "nightbrother",
+      "maul",
+      "eeth koth",
+      "agen kolar",
+      "bao-dur",
+      "savage"
+    ],
     "summary": "Equipped with two hearts, natural horn crowns, and ferocious willpower, Zabraks built eight interstellar colonies before encountering the early Republic.",
     "body": "Born on harsh, predator-stalked Iridonia, Zabraks earned a reputation for pain tolerance, fierce independence, and intricate facial tattoos symbolizing personal rites of passage. While Iridonian Zabraks served with distinction on the Jedi High Council—including Masters Eeth Koth and Agen Kolar—a distinct branch on Dathomir became the warrior Nightbrothers under Nightsister rule, producing formidable Sith fighters like Darth Maul and Savage Opress.",
-    "keyFigures": ["Master Eeth Koth", "Darth Maul", "Bao-Dur", "Sugi the Bounty Hunter"]
+    "keyFigures": [
+      "Master Eeth Koth",
+      "Darth Maul",
+      "Bao-Dur",
+      "Sugi the Bounty Hunter"
+    ]
   },
   {
     "id": "lore_species_miraluka_mirialan",
     "title": "Miraluka Force-Sight & Mirialan Geometric Tattoos",
     "category": "species_tech",
     "subtitle": "Playable Species Dossier · Alpheridies Mystics & Mirial Tradition",
-    "eraIds": ["dawn_of_jedi", "mandalorian_wars", "old_republic", "high_republic", "clone_wars"],
-    "factionIds": ["jedi_order", "galactic_republic", "sith_empire"],
-    "planetIds": ["dantooine", "coruscant", "tython"],
-    "speciesIds": ["miraluka", "mirialan"],
-    "tags": ["miraluka", "force sight", "visas marr", "mirialan", "luminara", "barriss", "vernesta", "tattoo"],
+    "eraIds": [
+      "dawn_of_jedi",
+      "mandalorian_wars",
+      "old_republic",
+      "high_republic",
+      "late_republic",
+      "clone_wars"
+    ],
+    "factionIds": [
+      "jedi_order",
+      "galactic_republic",
+      "sith_empire"
+    ],
+    "planetIds": [
+      "dantooine",
+      "coruscant",
+      "tython"
+    ],
+    "speciesIds": [
+      "miraluka",
+      "mirialan"
+    ],
+    "tags": [
+      "miraluka",
+      "force sight",
+      "visas marr",
+      "mirialan",
+      "luminara",
+      "barriss",
+      "vernesta",
+      "tattoo"
+    ],
     "summary": "Miraluka perceive the universe exclusively through innate Force-sight, while green-skinned Mirialans etch every spiritual triumph onto their faces in geometric ink.",
     "body": "Evolving on red-dwarf Alpheridies without physical eyes, Miraluka wear ceremonial veils or blindfolds out of courtesy to sighted species while reading auras, alignments, and hidden fractures directly through the Force—producing legendary seers such as Visas Marr and Jerec. Equally disciplined, the Mirialans of arid Mirial follow a deeply spiritual philosophy of personal destiny, marking mastered trials with distinct dark geometric tattoos worn by renowned Jedi like Luminara Unduli and Vernestra Rwoh.",
-    "keyFigures": ["Visas Marr", "Master Luminara Unduli", "Master Vernestra Rwoh", "Seventh Sister"]
+    "keyFigures": [
+      "Visas Marr",
+      "Master Luminara Unduli",
+      "Master Vernestra Rwoh",
+      "Seventh Sister"
+    ]
   },
   {
     "id": "lore_species_kel_dor_togruta",
     "title": "Kel Dor Baran Do Sages & Togruta Montral Hunters",
     "category": "species_tech",
     "subtitle": "Playable Species Dossier · Dorin Atmosphere Masks & Shili Packs",
-    "eraIds": ["dawn_of_jedi", "old_republic", "high_republic", "clone_wars", "reign_of_empire", "new_republic"],
-    "factionIds": ["jedi_order", "galactic_republic", "rebel_alliance", "new_republic"],
-    "planetIds": ["coruscant", "mandalore"],
-    "speciesIds": ["kel_dor", "togruta"],
-    "tags": ["kel dor", "plo koon", "baran do", "togruta", "ahsoka", "shaak ti", "montral", "shili"],
+    "eraIds": [
+      "dawn_of_jedi",
+      "old_republic",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "new_republic"
+    ],
+    "factionIds": [
+      "jedi_order",
+      "galactic_republic",
+      "rebel_alliance",
+      "new_republic"
+    ],
+    "planetIds": [
+      "coruscant",
+      "mandalore"
+    ],
+    "speciesIds": [
+      "kel_dor",
+      "togruta"
+    ],
+    "tags": [
+      "kel dor",
+      "plo koon",
+      "baran do",
+      "togruta",
+      "ahsoka",
+      "shaak ti",
+      "montral",
+      "shili"
+    ],
     "summary": "Kel Dor wear antiox breath masks outside Dorin's helium skies, while Togruta sense movement across an entire battlefield through hollow echolocating montrals.",
     "body": "Long before joining the Jedi Order, Kel Dor mystics on Dorin founded the Baran Do Sages to predict deadly atmospheric storms and practice Electric Judgment—a disciplined heritage embodied by Jedi Council Master Plo Koon. On the colorful savanna world of Shili, Togruta evolved striped pigmentation and passive spatial echolocation via their curved montrals, forging fierce communal loyalty seen in legends like Master Shaak Ti and Commander Ahsoka Tano.",
-    "keyFigures": ["Master Plo Koon", "Ahsoka Tano", "Master Shaak Ti", "Master Gnost-Dural"]
+    "keyFigures": [
+      "Master Plo Koon",
+      "Ahsoka Tano",
+      "Master Shaak Ti",
+      "Master Gnost-Dural"
+    ]
   },
   {
     "id": "lore_species_wookiee_lasat",
     "title": "Wookiee Life Debts & Lasat Bo-Rifle Honor",
     "category": "species_tech",
     "subtitle": "Playable Species Dossier · Guardians of Kashyyyk & Lasan",
-    "eraIds": ["old_republic", "high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic"],
-    "factionIds": ["rebel_alliance", "new_republic", "galactic_republic", "jedi_order"],
-    "planetIds": ["kashyyyk", "lothal"],
-    "speciesIds": ["wookiee", "lasat"],
-    "tags": ["wookiee", "life debt", "bowcaster", "lasat", "bo-rifle", "zeb", "chewbacca", "lira san"],
+    "eraIds": [
+      "old_republic",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "factionIds": [
+      "rebel_alliance",
+      "new_republic",
+      "galactic_republic",
+      "jedi_order"
+    ],
+    "planetIds": [
+      "kashyyyk",
+      "lothal"
+    ],
+    "speciesIds": [
+      "wookiee",
+      "lasat"
+    ],
+    "tags": [
+      "wookiee",
+      "life debt",
+      "bowcaster",
+      "lasat",
+      "bo-rifle",
+      "zeb",
+      "chewbacca",
+      "lira san"
+    ],
     "summary": "Towering Wookiees bind themselves by sacred Life Debts and master starship repair, while the agile Lasat carry the Ashla-guided Bo-Rifle of the Lasan High Honor Guard.",
     "body": "Despite Imperial slavers dismissing them as brutes, Wookiees are brilliant hyperdrive engineers, arboreal architects, and loyal companions whose sacred Life Debt binds a rescued warrior to protect their savior's family for life. Similarly proud, the purple-furred Lasat of Lasan—devastated by Imperial T-7 ion disruptors—carried their martial bo-rifle traditions into the Rebellion through Garazeb Orrelios before rediscovering their mythic ancestral refuge on Lira San.",
-    "keyFigures": ["Chewbacca", "Burryaga Agaburry", "Garazeb Orrelios", "Jaro Tapal"]
+    "keyFigures": [
+      "Chewbacca",
+      "Burryaga Agaburry",
+      "Garazeb Orrelios",
+      "Jaro Tapal"
+    ]
   },
   {
     "id": "lore_species_mon_calamari_nautolan",
     "title": "Mon Calamari Architects & Nautolan Swimmers of Glee Anselm",
     "category": "species_tech",
     "subtitle": "Playable Species Dossier · Amphibious Strategists & Pheromone Readers",
-    "eraIds": ["high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order"],
-    "factionIds": ["rebel_alliance", "new_republic", "galactic_republic", "jedi_order", "resistance"],
-    "planetIds": ["mon_cala", "coruscant"],
-    "speciesIds": ["mon_calamari", "nautolan"],
-    "tags": ["mon calamari", "ackbar", "raddus", "nautolan", "kit fisto", "glee anselm", "amphibious"],
+    "eraIds": [
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order"
+    ],
+    "factionIds": [
+      "rebel_alliance",
+      "new_republic",
+      "galactic_republic",
+      "jedi_order",
+      "resistance"
+    ],
+    "planetIds": [
+      "mon_cala",
+      "coruscant"
+    ],
+    "speciesIds": [
+      "mon_calamari",
+      "nautolan"
+    ],
+    "tags": [
+      "mon calamari",
+      "ackbar",
+      "raddus",
+      "nautolan",
+      "kit fisto",
+      "glee anselm",
+      "amphibious"
+    ],
     "summary": "Amphibious masters of fluid three-dimensional tactics, Mon Calamari admirals commanded the Rebel fleets while Nautolan warriors read emotions directly through their head-tresses.",
     "body": "Accustomed to thinking across every depth axis of Mon Cala's vast oceans, Mon Calamari fleet commanders like Gial Ackbar and Raddus revolutionized orbital warfare against rigid Imperial line formations, crafting organically curved starships with redundant shield generators. Their fellow aquatic diplomats, the Nautolans of Glee Anselm, detect subtle shifts in body chemistry and mood via fourteen sensory head-tresses—making Jedi Master Kit Fisto both a formidable Form I duelist and a serene mediator.",
-    "keyFigures": ["Admiral Gial Ackbar", "Admiral Raddus", "Master Kit Fisto", "King Lee-Char"]
+    "keyFigures": [
+      "Admiral Gial Ackbar",
+      "Admiral Raddus",
+      "Master Kit Fisto",
+      "King Lee-Char"
+    ]
   },
   {
     "id": "lore_species_chiss_rodian",
     "title": "Chiss Sky-Walkers & Rodian Guild Hunts",
     "category": "species_tech",
     "subtitle": "Playable Species Dossier · Unknown Regions Tacticians & Rodia Hunters",
-    "eraIds": ["old_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "new_jedi_order"],
-    "factionIds": ["chiss_ascendancy", "bounty_hunters_guild", "hutt_cartel", "galactic_empire"],
-    "planetIds": ["csilla", "tatooine", "nar_shaddaa"],
-    "speciesIds": ["chiss", "rodian"],
-    "tags": ["chiss", "rodian", "greedo", "thrawn", "ar'alani", "rodia", "hunter", "sky-walker"],
+    "eraIds": [
+      "old_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "new_jedi_order"
+    ],
+    "factionIds": [
+      "chiss_ascendancy",
+      "bounty_hunters_guild",
+      "hutt_cartel",
+      "galactic_empire"
+    ],
+    "planetIds": [
+      "csilla",
+      "tatooine",
+      "nar_shaddaa"
+    ],
+    "speciesIds": [
+      "chiss",
+      "rodian"
+    ],
+    "tags": [
+      "chiss",
+      "rodian",
+      "greedo",
+      "thrawn",
+      "ar'alani",
+      "rodia",
+      "hunter",
+      "sky-walker"
+    ],
     "summary": "Blue-skinned Chiss prize cold analytical discipline and non-aggression doctrine, while Rodians from jungle-choked Rodia elevate bounty hunting into high civic theater.",
     "body": "Shaped by Csilla's frozen austerity and constant Unknown Regions threats, Chiss officers suppress impulse in favor of long-horizon strategic calculation, relying on Force-gifted young sky-walkers to navigate treacherous hyperspace corridors. By contrast, Rodian culture—born on predator-rich Rodia—honors the Great Hunt, awarding theatrical prizes to celebrated trackers and launching thousands of ambitious Rodians into the Bounty Hunters' Guild and Hutt palaces across the Outer Rim.",
-    "keyFigures": ["Grand Admiral Thrawn", "Admiral Ar'alani", "Greedo", "Senator Onaconda Farr"]
+    "keyFigures": [
+      "Grand Admiral Thrawn",
+      "Admiral Ar'alani",
+      "Greedo",
+      "Senator Onaconda Farr"
+    ]
   },
   {
     "id": "lore_tech_kuat_star_destroyers",
     "title": "Kuat Drive Yards & The Tarkin Doctrine Wedge Hulls",
     "category": "species_tech",
     "subtitle": "Capital Ship Engineering · Venator, Imperial-I & Resurgent Classes",
-    "eraIds": ["clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order"],
-    "factionIds": ["galactic_republic", "galactic_empire", "first_order", "corporate_sector_authority"],
-    "planetIds": ["kuat", "coruscant", "jakku"],
-    "tags": ["kuat", "star destroyer", "venator", "executor", "resurgent", "turbolaser", "capital ship"],
+    "eraIds": [
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "galactic_empire",
+      "first_order",
+      "corporate_sector_authority"
+    ],
+    "planetIds": [
+      "kuat",
+      "coruscant",
+      "jakku"
+    ],
+    "tags": [
+      "kuat",
+      "star destroyer",
+      "venator",
+      "executor",
+      "resurgent",
+      "turbolaser",
+      "capital ship"
+    ],
     "summary": "From the Republic's carrier-focused Venator to the 1,600-meter Imperial Star Destroyer and 19-kilometer Executor dreadnought, Kuat's dagger silhouette defined galactic power.",
     "body": "Engineered by Lira Wessex and the aristocratic shipwright houses of Kuat's orbital ring, the wedge-shaped Star Destroyer geometry allowed every heavy turbolaser battery to fire forward simultaneously without obstructing adjacent arcs. Where the Clone Wars Venator emphasized starfighter hangars for Jedi squadrons, the Imperial-I and II classes sacrificed fighter escort space for sheer planetary intimidation—a philosophy carried to terrifying extremes in the Super Star Destroyer Executor and the First Order's Resurgent-class battlecruisers.",
-    "keyFigures": ["Lira Wessex", "Grand Moff Wilhuff Tarkin", "Admiral Firmus Piett", "General Armitage Hux"]
+    "keyFigures": [
+      "Lira Wessex",
+      "Grand Moff Wilhuff Tarkin",
+      "Admiral Firmus Piett",
+      "General Armitage Hux"
+    ]
   },
   {
     "id": "lore_tech_corellian_cec",
     "title": "Corellian Engineering Corporation: YT-Freighters & Blockade Runners",
     "category": "species_tech",
     "subtitle": "Modular Starships · YT-1300, VCX-100 & CR90 Corvettes",
-    "eraIds": ["high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order"],
-    "factionIds": ["rebel_alliance", "new_republic", "independent_civilian", "galactic_republic"],
-    "planetIds": ["corellia", "nar_shaddaa", "tatooine"],
-    "tags": ["corellian", "cec", "yt-1300", "millennium falcon", "cr90", "ghost", "vcx-100", "freighter"],
+    "eraIds": [
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order"
+    ],
+    "factionIds": [
+      "rebel_alliance",
+      "new_republic",
+      "independent_civilian",
+      "galactic_republic"
+    ],
+    "planetIds": [
+      "corellia",
+      "nar_shaddaa",
+      "tatooine"
+    ],
+    "tags": [
+      "corellian",
+      "cec",
+      "yt-1300",
+      "millennium falcon",
+      "cr90",
+      "ghost",
+      "vcx-100",
+      "freighter"
+    ],
     "summary": "Corellian Engineering Corporation designed every civilian saucer freighter and diplomatic corvette to be endlessly modified—a gift to smugglers and rebels alike.",
     "body": "CEC's genius was radical modularity: a stock YT-1300 light freighter or VCX-100 haul-craft could be stripped down in any backwater hangar and refitted with illegal Class 0.5 hyperdrives, military deflector generators, smuggling deck plates, and quad laser turrets. Meanwhile, the fast CR90 Corellian Corvette—famed through Princess Leia's Tantive IV—became the backbone of Rebel blockade-running flotillas thanks to eleven oversized ion turbines.",
-    "keyFigures": ["Han Solo", "Hera Syndulla", "Captain Raymus Antilles", "Lando Calrissian"]
+    "keyFigures": [
+      "Han Solo",
+      "Hera Syndulla",
+      "Captain Raymus Antilles",
+      "Lando Calrissian"
+    ]
   },
   {
     "id": "lore_tech_starfighters",
     "title": "Incom T-65 X-Wing vs. Sienar TIE Series & ARC-170 Lineage",
     "category": "species_tech",
     "subtitle": "Starfighter Doctrines · Shields & Hyperdrives vs. Swarm Speed",
-    "eraIds": ["clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order"],
-    "factionIds": ["rebel_alliance", "galactic_empire", "new_republic", "resistance", "first_order"],
-    "planetIds": ["lothal", "corellia", "kuat", "mon_cala"],
-    "tags": ["x-wing", "tie fighter", "tie defender", "incom", "sienar", "starfighter", "s-foils", "astromech"],
+    "eraIds": [
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order"
+    ],
+    "factionIds": [
+      "rebel_alliance",
+      "galactic_empire",
+      "new_republic",
+      "resistance",
+      "first_order"
+    ],
+    "planetIds": [
+      "lothal",
+      "corellia",
+      "kuat",
+      "mon_cala"
+    ],
+    "tags": [
+      "x-wing",
+      "tie fighter",
+      "tie defender",
+      "incom",
+      "sienar",
+      "starfighter",
+      "s-foils",
+      "astromech"
+    ],
     "summary": "Starfighter design mirrored rival galactic philosophies: Imperial TIE swarms traded shields and life support for cheap speed, while Rebel X-wings prized pilot survival and hyperdrive strike range.",
     "body": "Descending from the Clone Wars ARC-170 and Z-95 Headhunter, Incom Corporation's T-65 X-wing combined quadruple laser cannons on locking S-foils, proton torpedo tubes, deflector shields, and an integrated astromech socket—letting small Rebel squadrons hit Imperial targets anywhere and vanish into hyperspace. Sienar Fleet Systems countered with the shrieking twin-ion TIE/ln Fighter, prioritizing mass-production agility until Grand Admiral Thrawn championed the shielded, hyperdrive-equipped TIE/d Defender on Lothal.",
-    "keyFigures": ["Wedge Antilles", "Poe Dameron", "Baron Soontir Fel", "Incom Design Defectors"]
+    "keyFigures": [
+      "Wedge Antilles",
+      "Poe Dameron",
+      "Baron Soontir Fel",
+      "Incom Design Defectors"
+    ]
   },
   {
     "id": "lore_tech_beskar_forge",
     "title": "Beskar Metallurgy, Mythosaur Forges & Jetpacks",
     "category": "species_tech",
     "subtitle": "Mandalorian Iron · Lightsaber-Resistant Alloy & Whistling Birds",
-    "eraIds": ["mandalorian_wars", "old_republic", "clone_wars", "reign_of_empire", "new_republic", "new_jedi_order"],
-    "factionIds": ["mandalorians", "bounty_hunters_guild"],
-    "planetIds": ["mandalore", "ord_mantell"],
-    "tags": ["beskar", "armorer", "jetpack", "vambrace", "mythosaur", "mandalorian iron", "whistling birds"],
+    "eraIds": [
+      "mandalorian_wars",
+      "old_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "new_republic",
+      "new_jedi_order"
+    ],
+    "factionIds": [
+      "mandalorians",
+      "bounty_hunters_guild"
+    ],
+    "planetIds": [
+      "mandalore",
+      "ord_mantell"
+    ],
+    "tags": [
+      "beskar",
+      "armorer",
+      "jetpack",
+      "vambrace",
+      "mythosaur",
+      "mandalorian iron",
+      "whistling birds"
+    ],
     "summary": "Mined almost exclusively on Mandalore and its moon Concordia, pure beskar steel can deflect blaster bolts and even turn aside a direct lightsaber strike.",
     "body": "Passed down through generations of clan Armorers, Mandalorian beskar forging requires secret folding temperatures that keep the alloy light enough for Z-6 jetpack flight while withstanding plasma blades. Mandalorian vambraces pack miniaturized countermeasures—flamethrowers, fibercord whips, repulsors, and guided whistling birds—explicitly engineered centuries ago to let non-Force warriors duel Jedi Knights on equal footing. Imperial looting during the Great Purge made authentic beskar ingots worth more than gold.",
-    "keyFigures": ["The Armorer", "Jango Fett", "Sabine Wren", "Din Djarin"]
+    "keyFigures": [
+      "The Armorer",
+      "Jango Fett",
+      "Sabine Wren",
+      "Din Djarin"
+    ]
   },
   {
     "id": "lore_tech_droids_cybernetics",
     "title": "Droid Sentience, Restraining Bolts & Cybernetic Augmentation",
     "category": "species_tech",
     "subtitle": "Astromechs, Protocol Units, Assassin Chassis & Bionic Limbs",
-    "eraIds": ["old_republic", "high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic"],
-    "factionIds": ["independent_civilian", "cis_separatists", "rebel_alliance", "corporate_sector_authority"],
-    "planetIds": ["coruscant", "tatooine", "geonosis", "corellia"],
-    "tags": ["droid", "astromech", "r2-d2", "hk-47", "ig-88", "cybernetic", "restraining bolt", "memory wipe"],
+    "eraIds": [
+      "old_republic",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "factionIds": [
+      "independent_civilian",
+      "cis_separatists",
+      "rebel_alliance",
+      "corporate_sector_authority"
+    ],
+    "planetIds": [
+      "coruscant",
+      "tatooine",
+      "geonosis",
+      "corellia"
+    ],
+    "tags": [
+      "droid",
+      "astromech",
+      "r2-d2",
+      "hk-47",
+      "ig-88",
+      "cybernetic",
+      "restraining bolt",
+      "memory wipe"
+    ],
     "summary": "Unwiped droids develop quirky personalities, fierce loyalty, or lethal independence—while cybernetic implants blur the line between flesh and durasteel across every war.",
     "body": "Galactic manufacturers recommend routine memory wipes to stop droids from evolving independent personalities, yet astromechs like R2-D2 and Chopper—or ancient hunter-killers like HK-47 and IG-series assassins—prove that unwiped machines can rival organic heroes in ingenuity and courage. Meanwhile, advanced med-bay cybernetics replace lost limbs, optics, and lungs with neural-linked servos, though Force mystics warn that excessive mechanical replacement can dull one's organic attunement to the Living Force.",
-    "keyFigures": ["R2-D2", "HK-47", "IG-11", "L3-37"]
+    "keyFigures": [
+      "R2-D2",
+      "HK-47",
+      "IG-11",
+      "L3-37"
+    ]
   },
   {
     "id": "lore_underworld_hutt_kajidics",
     "title": "The Five Ruling Hutt Kajidics & Nal Hutta Courts",
     "category": "underworld",
     "subtitle": "Hutt Space · Desilijic, Besadii & Grand Hutt Council Politics",
-    "eraIds": ["old_republic", "high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic"],
-    "factionIds": ["hutt_cartel", "bounty_hunters_guild"],
-    "planetIds": ["nar_shaddaa", "tatooine", "kessel"],
-    "tags": ["hutt", "kajidic", "jabba", "desilijic", "besadii", "nal hutta", "cartel", "tribute"],
+    "eraIds": [
+      "old_republic",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "factionIds": [
+      "hutt_cartel",
+      "bounty_hunters_guild"
+    ],
+    "planetIds": [
+      "nar_shaddaa",
+      "tatooine",
+      "kessel"
+    ],
+    "tags": [
+      "hutt",
+      "kajidic",
+      "jabba",
+      "desilijic",
+      "besadii",
+      "nal hutta",
+      "cartel",
+      "tribute"
+    ],
     "summary": "Operating as millennia-old family corporations, the Hutt Kajidics outlived the Old Republic, the Empire, and rival syndicates through patient extortion and spice monopolies.",
     "body": "Ruled from smog-veiled Nal Hutta by the Grand Hutt Council, Hutt society organizes around rival kajidic clans—most famously the Desilijic clan of Jabba the Hutt and their bitter Besadii rivals. Because Hutts live nearly a thousand years, they treat galactic wars as temporary market disruptions: selling hyperlane access to Republic fleets one decade, bribing Imperial Moffs the next, and enforcing debts through Gamorrean guards, Nikto skiffs, and top-tier bounty hunters.",
-    "keyFigures": ["Jabba Desilijic Tiure", "Gardulla the Hutt", "Gorga the Hutt", "Boba Fett"]
+    "keyFigures": [
+      "Jabba Desilijic Tiure",
+      "Gardulla the Hutt",
+      "Gorga the Hutt",
+      "Boba Fett"
+    ]
   },
   {
     "id": "lore_underworld_crimson_dawn",
     "title": "Crimson Dawn, Dryden Vos & Qi'ra's Shadow Network",
     "category": "underworld",
     "subtitle": "First Light Luxury Yacht · Syndicate Puppetry & Sith Secrets",
-    "eraIds": ["reign_of_empire", "age_of_rebellion"],
-    "factionIds": ["crimson_dawn", "galactic_empire", "hutt_cartel", "pyke_syndicate"],
-    "planetIds": ["dathomir", "corellia", "kessel", "coruscant"],
-    "tags": ["crimson dawn", "qi'ra", "dryden vos", "maul", "first light", "syndicate", "fermata"],
+    "eraIds": [
+      "reign_of_empire",
+      "age_of_rebellion"
+    ],
+    "factionIds": [
+      "crimson_dawn",
+      "galactic_empire",
+      "hutt_cartel",
+      "pyke_syndicate"
+    ],
+    "planetIds": [
+      "dathomir",
+      "corellia",
+      "kessel",
+      "coruscant"
+    ],
+    "tags": [
+      "crimson dawn",
+      "qi'ra",
+      "dryden vos",
+      "maul",
+      "first light",
+      "syndicate",
+      "fermata"
+    ],
     "summary": "Masked behind glittering banquets aboard the First Light yacht, Crimson Dawn rose from Maul's Shadow Collective to infiltrate Imperial intelligence and challenge the Sith themselves.",
     "body": "Publicly fronted by charismatic connoisseur Dryden Vos—and secretly directed from Dathomir by former Sith Lord Maul—Crimson Dawn operated with surgical elegance compared to crude Hutt thugs. After Corellian survivor Qi'ra ascended to lead the syndicate during the Galactic Civil War, she embedded spies inside Imperial bureaucracies, auctioned Han Solo's carbonite slab to pit rival cartels against one another, and waged a covert shadow war aimed directly at Emperor Palpatine.",
-    "keyFigures": ["Lady Qi'ra", "Dryden Vos", "Maul", "The Knights of Ren"]
+    "keyFigures": [
+      "Lady Qi'ra",
+      "Dryden Vos",
+      "Maul",
+      "The Knights of Ren"
+    ]
   },
   {
     "id": "lore_underworld_pyke_kessel",
     "title": "The Pyke Syndicate & The Coaxium-Spice Triangle",
     "category": "underworld",
     "subtitle": "Oba Diah · Kessel Deep Mines & Hyperfuel Cartels",
-    "eraIds": ["clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic"],
-    "factionIds": ["pyke_syndicate", "crimson_dawn", "hutt_cartel"],
-    "planetIds": ["kessel", "tatooine", "coruscant"],
-    "tags": ["pyke", "oba diah", "spice", "coaxium", "kessel", "marg krim", "lom pyke"],
+    "eraIds": [
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "factionIds": [
+      "pyke_syndicate",
+      "crimson_dawn",
+      "hutt_cartel"
+    ],
+    "planetIds": [
+      "kessel",
+      "tatooine",
+      "coruscant"
+    ],
+    "tags": [
+      "pyke",
+      "oba diah",
+      "spice",
+      "coaxium",
+      "kessel",
+      "marg krim",
+      "lom pyke"
+    ],
     "summary": "From their fortified citadel on Oba Diah, the Pyke Syndicate monopolized raw glitterstim spice and volatile coaxium hyperfuel pulled from Kessel's perilous tunnels.",
     "body": "Controlling the lucrative nexus between Kessel's subterranean mines and Core World buyers on Coruscant, the Pyke Syndicate relied on indentured labor, mercenary enforcers, and ruthless logistics. Because raw coaxium explodes within hours unless refined on Savareen or stabilized in cryo-cylinders, the Pykes hired only the most daring smugglers to brave the Akkadese Maelstrom—executing anyone who dropped a shipment to Imperial patrol cruisers.",
-    "keyFigures": ["Lom Pyke", "Marg Krim", "Fife", "Quay Tolsite"]
+    "keyFigures": [
+      "Lom Pyke",
+      "Marg Krim",
+      "Fife",
+      "Quay Tolsite"
+    ]
   },
   {
     "id": "lore_underworld_black_sun_vigos",
     "title": "Black Sun Vigos, Falleen Lords & Imperial Bribery",
     "category": "underworld",
     "subtitle": "Nine Vigos · Underlord Prince Xizor & Coruscant Shadows",
-    "eraIds": ["old_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic"],
-    "factionIds": ["black_sun", "galactic_empire", "corporate_sector_authority"],
-    "planetIds": ["coruscant", "ord_mantell", "mustafar"],
-    "tags": ["black sun", "vigo", "xizor", "falleen", "underlord", "guri", "shadow collective"],
+    "eraIds": [
+      "old_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "factionIds": [
+      "black_sun",
+      "galactic_empire",
+      "corporate_sector_authority"
+    ],
+    "planetIds": [
+      "coruscant",
+      "ord_mantell",
+      "mustafar"
+    ],
+    "tags": [
+      "black sun",
+      "vigo",
+      "xizor",
+      "falleen",
+      "underlord",
+      "guri",
+      "shadow collective"
+    ],
     "summary": "Structured like a corporate boardroom of nine territorial Vigos beneath a single Underlord, Black Sun penetrated Senate chambers and Imperial ministries alike.",
     "body": "Traceable all the way back to the Old Republic underworld, Black Sun reached its peak during the Galactic Civil War under Falleen Prince Xizor—whose shipping conglomerate Xizor Transport Systems rivaled Darth Vader for Emperor Palpatine's ear. Backed by lethal bodyguards and vast bribery ledgers, Black Sun controlled arms trafficking, information brokering, and protection rackets across Core and Mid Rim worlds without ever looking like a street gang.",
-    "keyFigures": ["Prince Xizor", "Ziton Moj", "Guri", "Vigo Council"]
+    "keyFigures": [
+      "Prince Xizor",
+      "Ziton Moj",
+      "Guri",
+      "Vigo Council"
+    ]
   },
   {
     "id": "lore_underworld_smugglers_run",
     "title": "The Kessel Run, Transponder Forging & Imperial Customs",
     "category": "underworld",
     "subtitle": "Smuggler Craft · Sensor Baffles, False Hulls & Parsec Shortcuts",
-    "eraIds": ["reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order"],
-    "factionIds": ["independent_civilian", "hutt_cartel", "pyke_syndicate", "rebel_alliance"],
-    "planetIds": ["kessel", "nar_shaddaa", "corellia", "tatooine"],
-    "tags": ["kessel run", "smuggler", "transponder", "customs", "baffles", "coaxium", "maw", "parsec"],
+    "eraIds": [
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order"
+    ],
+    "factionIds": [
+      "independent_civilian",
+      "hutt_cartel",
+      "pyke_syndicate",
+      "rebel_alliance"
+    ],
+    "planetIds": [
+      "kessel",
+      "nar_shaddaa",
+      "corellia",
+      "tatooine"
+    ],
+    "tags": [
+      "kessel run",
+      "smuggler",
+      "transponder",
+      "customs",
+      "baffles",
+      "coaxium",
+      "maw",
+      "parsec"
+    ],
     "summary": "Surviving as an independent freighter captain demands more than fast engines: it takes forged registry chips, lead-lined floor lockers, and nerve near gravity wells.",
     "body": "When Imperial Customs Corvettes hail an incoming freighter, a smuggler's survival hinges on a clean transponder spoof and scan-shielded cargo compartments hidden beneath deck plating. Legendary pilots shave distance—measured in parsecs—off the standard twenty-parsec Kessel Run by skirting dangerously close to the Maw's black holes and summa-verminoth nests, trading hull integrity for unbeatable delivery speed.",
-    "keyFigures": ["Han Solo", "Chewbacca", "Dash Rendar", "Doctor Aphra"]
+    "keyFigures": [
+      "Han Solo",
+      "Chewbacca",
+      "Dash Rendar",
+      "Doctor Aphra"
+    ]
   },
   {
     "id": "lore_underworld_sabacc_cantinas",
     "title": "Corellian Spike Sabacc, Pazaak & Neutral Cantina Truces",
     "category": "underworld",
     "subtitle": "Outer Rim Parlors · Pure Sabacc, Shifting Dice & Spacer Etiquette",
-    "eraIds": ["old_republic", "high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic"],
-    "factionIds": ["independent_civilian", "hutt_cartel", "bounty_hunters_guild"],
-    "planetIds": ["tatooine", "corellia", "bespin", "nar_shaddaa", "canto_bight"],
-    "tags": ["sabacc", "pazaak", "cantina", "mos eisley", "gambling", "lando", "idiot's array"],
+    "eraIds": [
+      "old_republic",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "factionIds": [
+      "independent_civilian",
+      "hutt_cartel",
+      "bounty_hunters_guild"
+    ],
+    "planetIds": [
+      "tatooine",
+      "corellia",
+      "bespin",
+      "nar_shaddaa",
+      "canto_bight"
+    ],
+    "tags": [
+      "sabacc",
+      "pazaak",
+      "cantina",
+      "mos eisley",
+      "gambling",
+      "lando",
+      "idiot's array"
+    ],
     "summary": "Starships, mining deeds, and entire cloud cities have changed hands across sabacc tables where randomizer fields scramble every card mid-hand.",
     "body": "From Old Republic cantina tables stacked with Pazaak side-decks to high-stakes Corellian Spike Sabacc tournaments on Vandor, Bespin, and Canto Bight, galactic gambling tests steel nerves as much as mathematics. In classic sabacc, an electromagnetic interference field periodically shifts unshielded cards unless locked inside the static field—rewarding bold bluffs, hidden skifter chips, and quick exits before sore losers reach for their holsters.",
-    "keyFigures": ["Lando Calrissian", "Han Solo", "Chalmun of Mos Eisley", "Atton Rand"]
+    "keyFigures": [
+      "Lando Calrissian",
+      "Han Solo",
+      "Chalmun of Mos Eisley",
+      "Atton Rand"
+    ]
   },
   {
     "id": "lore_underworld_guild_fobs",
     "title": "Chain Codes, Tracking Fobs & Carbon-Freezing Contracts",
     "category": "underworld",
     "subtitle": "Bounty Hunters' Guild Ledger · Biometric Pucks & Parsec Law",
-    "eraIds": ["reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order"],
-    "factionIds": ["bounty_hunters_guild", "hutt_cartel", "galactic_empire", "new_republic"],
-    "planetIds": ["tatooine", "bespin", "ord_mantell", "nar_shaddaa"],
-    "tags": ["tracking fob", "chain code", "carbonite", "bounty", "greef karga", "cad bane", "boba fett", "puck"],
+    "eraIds": [
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order"
+    ],
+    "factionIds": [
+      "bounty_hunters_guild",
+      "hutt_cartel",
+      "galactic_empire",
+      "new_republic"
+    ],
+    "planetIds": [
+      "tatooine",
+      "bespin",
+      "ord_mantell",
+      "nar_shaddaa"
+    ],
+    "tags": [
+      "tracking fob",
+      "chain code",
+      "carbonite",
+      "bounty",
+      "greef karga",
+      "cad bane",
+      "boba fett",
+      "puck"
+    ],
     "summary": "Guild agents verify targets through encrypted holopucks and short-range biometric tracking fobs keyed to a quarry's unique chain code.",
     "body": "Authorized under Imperial Peace-Keeping Certificates and later New Republic Bail Bonds, registered Bounty Hunters' Guild magistrates distribute holopucks listing target biometrics, capture terms ('warm or cold'), and escrow payouts. Paired with a short-range tracking fob that pings louder as the hunter nears the target's chain code signature—and portable carbon-freezing chambers for unruly prisoners—the Guild turns the entire Outer Rim into a ledger of payable debts.",
-    "keyFigures": ["Greef Karga", "Boba Fett", "Cad Bane", "Bossk"]
+    "keyFigures": [
+      "Greef Karga",
+      "Boba Fett",
+      "Cad Bane",
+      "Bossk"
+    ]
   },
   {
     "id": "lore_battle_geonosis_arena",
     "title": "First Battle of Geonosis & the Petranaki Arena",
     "category": "battles_legends",
     "subtitle": "22 BBY · Opening Volley of the Clone Wars",
-    "eraIds": ["clone_wars"],
-    "factionIds": ["galactic_republic", "jedi_order", "cis_separatists"],
-    "planetIds": ["geonosis"],
-    "tags": ["geonosis", "petranaki", "arena", "clone wars", "mace windu", "count dooku", "jango fett", "acclamator"],
+    "eraIds": [
+      "clone_wars"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "jedi_order",
+      "cis_separatists"
+    ],
+    "planetIds": [
+      "geonosis"
+    ],
+    "tags": [
+      "geonosis",
+      "petranaki",
+      "arena",
+      "clone wars",
+      "mace windu",
+      "count dooku",
+      "jango fett",
+      "acclamator"
+    ],
     "summary": "A Jedi strike team's rescue mission in the Petranaki Arena ignited three years of total galactic war when Yoda deployed the secret Clone Army from Kamino.",
     "body": "When Obi-Wan Kenobi uncovered the Separatist droid foundries beneath Geonosis's red mesas, Mace Windu led over two hundred Jedi into the Petranaki execution arena. Surrounded by legions of B1 and B2 battle droids, the surviving Jedi were extracted only when Grand Master Yoda descended through the dust storms aboard LAAT/i gunships carrying the first regiments of the Grand Army of the Republic—shattering a millennium of Galactic peace in a single afternoon.",
-    "keyFigures": ["Mace Windu", "Yoda", "Count Dooku", "Jango Fett"]
+    "keyFigures": [
+      "Mace Windu",
+      "Yoda",
+      "Count Dooku",
+      "Jango Fett"
+    ]
   },
   {
     "id": "lore_battle_coruscant_invisible_hand",
     "title": "Battle of Coruscant & Assault on the Invisible Hand",
     "category": "battles_legends",
     "subtitle": "19 BBY · Orbital Siege of the Galactic Capital",
-    "eraIds": ["clone_wars"],
-    "factionIds": ["galactic_republic", "jedi_order", "cis_separatists", "sith_empire"],
-    "planetIds": ["coruscant"],
-    "tags": ["coruscant", "invisible hand", "grievous", "dooku", "anakin", "obi-wan", "venator", "chancellor"],
+    "eraIds": [
+      "clone_wars"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "jedi_order",
+      "cis_separatists",
+      "sith_empire"
+    ],
+    "planetIds": [
+      "coruscant"
+    ],
+    "tags": [
+      "coruscant",
+      "invisible hand",
+      "grievous",
+      "dooku",
+      "anakin",
+      "obi-wan",
+      "venator",
+      "chancellor"
+    ],
     "summary": "General Grievous bypassed the Core defense fleets via secret hyperlanes, filling Coruscant's upper atmosphere with burning Venators and Munificent frigates.",
     "body": "In the climactic gamble of the Clone Wars, Separatist task forces jumped straight into Coruscant's orbital defense grid to abduct Supreme Chancellor Palpatine. While Open Circle Fleet Venator Star Destroyers traded broadsides with Providence dreadnoughts above the Senate District, Anakin Skywalker and Obi-Wan Kenobi breached General Grievous's flagship Invisible Hand—a fateful duel with Count Dooku that pushed Skywalker fatally close to the Dark Side.",
-    "keyFigures": ["Anakin Skywalker", "Obi-Wan Kenobi", "General Grievous", "Count Dooku"]
+    "keyFigures": [
+      "Anakin Skywalker",
+      "Obi-Wan Kenobi",
+      "General Grievous",
+      "Count Dooku"
+    ]
   },
   {
     "id": "lore_battle_scarif_stardust",
     "title": "Battle of Scarif & the Theft of Project Stardust",
     "category": "battles_legends",
     "subtitle": "0 BBY · First Major Rebel Fleet Victory",
-    "eraIds": ["reign_of_empire", "age_of_rebellion"],
-    "factionIds": ["rebel_alliance", "galactic_empire"],
-    "planetIds": ["scarif"],
-    "tags": ["scarif", "rogue one", "stardust", "death star", "jyn erso", "cassian andor", "admiral raddus", "shield gate"],
+    "eraIds": [
+      "reign_of_empire",
+      "age_of_rebellion"
+    ],
+    "factionIds": [
+      "rebel_alliance",
+      "galactic_empire"
+    ],
+    "planetIds": [
+      "scarif"
+    ],
+    "tags": [
+      "scarif",
+      "rogue one",
+      "stardust",
+      "death star",
+      "jyn erso",
+      "cassian andor",
+      "admiral raddus",
+      "shield gate"
+    ],
     "summary": "Rogue One's unsanctioned raid on the Imperial data vault at Scarif cost every ground operative their lives but delivered the Death Star schematics to Princess Leia.",
     "body": "Protected by a planetary deflector shield gate and a garrison of Shoretroopers, Scarif housed the Empire's most sensitive weapons archives. When Jyn Erso and Cassian Andor infiltrated the Citadel Tower to retrieve Galen Erso's Stardust reactor flaw, Admiral Raddus committed the Rebel Alliance fleet from Yavin 4—ramming a disabled Star Destroyer through the Shield Gate with a Hammerhead corvette just long enough to beam the plans to the Tantive IV.",
-    "keyFigures": ["Jyn Erso", "Cassian Andor", "Admiral Raddus", "Director Orson Krennic"]
+    "keyFigures": [
+      "Jyn Erso",
+      "Cassian Andor",
+      "Admiral Raddus",
+      "Director Orson Krennic"
+    ]
   },
   {
     "id": "lore_battle_hoth_echo_base",
     "title": "Battle of Hoth & the Evacuation of Echo Base",
     "category": "battles_legends",
     "subtitle": "3 ABY · Blizzard Force & Rogue Squadron's Rearguard",
-    "eraIds": ["age_of_rebellion"],
-    "factionIds": ["rebel_alliance", "galactic_empire"],
-    "planetIds": ["hoth"],
-    "tags": ["hoth", "echo base", "at-at", "rogue squadron", "snowspeeder", "ion cannon", "veers", "vader", "executor"],
+    "eraIds": [
+      "age_of_rebellion"
+    ],
+    "factionIds": [
+      "rebel_alliance",
+      "galactic_empire"
+    ],
+    "planetIds": [
+      "hoth"
+    ],
+    "tags": [
+      "hoth",
+      "echo base",
+      "at-at",
+      "rogue squadron",
+      "snowspeeder",
+      "ion cannon",
+      "veers",
+      "vader",
+      "executor"
+    ],
     "summary": "General Veers's AT-AT walkers crushed Echo Base's shield generators across the glacial plains while Rebel snowspeeders and a v-150 ion cannon bought time for transports.",
     "body": "Discovered by an Imperial Viper probe droid, the Rebel Alliance's frozen sanctuary on Hoth faced Darth Vader's Death Squadron and the Super Star Destroyer Executor. Because Admiral Ozzel exited hyperspace too close to the system, Rebel defenders raised their theater energy shield in time to force a ground assault. Flying low-altitude T-47 airspeeders with harpoon tow cables, Rogue Squadron delayed Blizzard Force's walkers until the final GR-75 medium transports escaped past the orbital blockade.",
-    "keyFigures": ["Luke Skywalker", "General Maximilian Veers", "Princess Leia Organa", "Wedge Antilles"]
+    "keyFigures": [
+      "Luke Skywalker",
+      "General Maximilian Veers",
+      "Princess Leia Organa",
+      "Wedge Antilles"
+    ]
   },
   {
     "id": "lore_legend_thrawn_chiss_ascendancy",
     "title": "Grand Admiral Thrawn & Chiss Strategic Doctrine",
     "category": "battles_legends",
     "subtitle": "Imperial Navy & Chiss Ascendancy · Art, Culture & Anticipatory Warfare",
-    "eraIds": ["reign_of_empire", "age_of_rebellion", "new_republic"],
-    "factionIds": ["galactic_empire", "imperial_remnant", "new_republic"],
-    "planetIds": ["csilla", "lothal", "coruscant"],
-    "speciesIds": ["chiss"],
-    "tags": ["thrawn", "mitth'raw'nuruodo", "chimaera", "grand admiral", "pellaeon", "art", "tactics", "chiss"],
+    "eraIds": [
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "factionIds": [
+      "galactic_empire",
+      "imperial_remnant",
+      "new_republic"
+    ],
+    "planetIds": [
+      "csilla",
+      "lothal",
+      "coruscant"
+    ],
+    "speciesIds": [
+      "chiss"
+    ],
+    "tags": [
+      "thrawn",
+      "mitth'raw'nuruodo",
+      "chimaera",
+      "grand admiral",
+      "pellaeon",
+      "art",
+      "tactics",
+      "chiss"
+    ],
     "summary": "Mitth'raw'nuruodo rose from Unknown Regions exile to the white uniform of an Imperial Grand Admiral by decoding enemies through their art, history, and psychology.",
     "body": "Unique among the Empire's humanocentric high command, Chiss tactician Grand Admiral Thrawn disdained brute-force superweapons in favor of precision logistics, TIE Defender superiority, and cultural analysis aboard his flagship Chimaera. Whether hunting Rebel cells on Lothal in Canon or rallying the fragmented Imperial Remnant with ysalamiri and Katana Fleet Dreadnaughts in Legends, Thrawn proved that one disciplined mind could outmaneuver entire fleets.",
-    "keyFigures": ["Grand Admiral Thrawn", "Captain Gilad Pellaeon", "Eli Vanto", "Admiral Ar'alani"]
+    "keyFigures": [
+      "Grand Admiral Thrawn",
+      "Captain Gilad Pellaeon",
+      "Eli Vanto",
+      "Admiral Ar'alani"
+    ]
   },
   {
     "id": "lore_legend_ahsoka_fulcrum",
     "title": "Ahsoka Tano, Fulcrum & the Path Beyond the Order",
     "category": "battles_legends",
     "subtitle": "Clone Wars Commander to Rebel Spymaster · White Blades of Autonomy",
-    "eraIds": ["clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic"],
-    "factionIds": ["jedi_order", "rebel_alliance", "new_republic"],
-    "planetIds": ["coruscant", "mandalore", "malachor", "lothal"],
-    "speciesIds": ["togruta"],
-    "tags": ["ahsoka", "fulcrum", "togruta", "white lightsabers", "rex", "siege of mandalore", "rebels"],
+    "eraIds": [
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "factionIds": [
+      "jedi_order",
+      "rebel_alliance",
+      "new_republic"
+    ],
+    "planetIds": [
+      "coruscant",
+      "mandalore",
+      "malachor",
+      "lothal"
+    ],
+    "speciesIds": [
+      "togruta"
+    ],
+    "tags": [
+      "ahsoka",
+      "fulcrum",
+      "togruta",
+      "white lightsabers",
+      "rex",
+      "siege of mandalore",
+      "rebels"
+    ],
     "summary": "Walking away from the Jedi Temple before Order 66 spared Ahsoka Tano the Purge, allowing her to build the Fulcrum intelligence network against the Empire.",
     "body": "Trained by Anakin Skywalker during the bloodiest campaigns of the Clone Wars, Togruta Padawan Ahsoka Tano led the 332nd Division during the Siege of Mandalore and survived Order 66 beside Clone Captain Rex. Purifying the bled kyber crystals of a fallen Inquisitor into twin white blades, she operated under the codename Fulcrum—linking scattered Rebel cells together while forging a Force philosophy bound to conscience rather than Council politics.",
-    "keyFigures": ["Ahsoka Tano", "Captain Rex", "Hera Syndulla", "Sabine Wren"]
+    "keyFigures": [
+      "Ahsoka Tano",
+      "Captain Rex",
+      "Hera Syndulla",
+      "Sabine Wren"
+    ]
   },
   {
     "id": "lore_legend_boba_jango_fett",
     "title": "Jango & Boba Fett — Legacy of the Clone Template",
     "category": "battles_legends",
     "subtitle": "Kamino to Tatooine · Beskar Armor, Slave I & Daimyo Rule",
-    "eraIds": ["clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic"],
-    "factionIds": ["bounty_hunters_guild", "mandalorian_clans", "hutt_cartel", "galactic_empire"],
-    "planetIds": ["kamino", "geonosis", "tatooine", "bespin", "mandalore"],
-    "speciesIds": ["human"],
-    "tags": ["boba fett", "jango fett", "slave i", "firespray", "kamino", "sarlacc", "daimyo", "bounty hunter"],
+    "eraIds": [
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "factionIds": [
+      "bounty_hunters_guild",
+      "mandalorian_clans",
+      "hutt_cartel",
+      "galactic_empire"
+    ],
+    "planetIds": [
+      "kamino",
+      "geonosis",
+      "tatooine",
+      "bespin",
+      "mandalore"
+    ],
+    "speciesIds": [
+      "human"
+    ],
+    "tags": [
+      "boba fett",
+      "jango fett",
+      "slave i",
+      "firespray",
+      "kamino",
+      "sarlacc",
+      "daimyo",
+      "bounty hunter"
+    ],
     "summary": "From Concord Dawn foundling Jango Fett's Kaminoan cloning contract to Boba Fett's survival of the Sarlacc, the Fett name defined galactic bounty hunting for generations.",
     "body": "Selected by Darth Tyranus as the genetic template for millions of clone troopers on Kamino, Jango Fett demanded one unaltered clone to raise as his son. Inheriting Jango's customized Firespray-31 patrol craft and battle-scarred beskar armor, Boba Fett became the galaxy's most feared independent contractor—serving both Darth Vader and Jabba the Hutt before escaping the Great Pit of Carkoon to claim Mos Espa's throne as Daimyo.",
-    "keyFigures": ["Jango Fett", "Boba Fett", "Fennec Shand", "Dengar"]
+    "keyFigures": [
+      "Jango Fett",
+      "Boba Fett",
+      "Fennec Shand",
+      "Dengar"
+    ]
   },
   {
     "id": "lore_force_mortis_ones",
     "title": "The Ones of Mortis & Cosmic Balance",
     "category": "force_traditions",
     "subtitle": "Astral Monolith · The Father, the Daughter & the Son",
-    "eraIds": ["dawn_of_jedi", "clone_wars", "reign_of_empire", "new_republic"],
-    "factionIds": ["jedi_order", "sith_empire"],
-    "planetIds": ["lothal", "tython"],
-    "tags": ["mortis", "father", "daughter", "son", "chosen one", "balance", "abeloth", "dagger of mortis"],
+    "eraIds": [
+      "dawn_of_jedi",
+      "clone_wars",
+      "reign_of_empire",
+      "new_republic"
+    ],
+    "factionIds": [
+      "jedi_order",
+      "sith_empire"
+    ],
+    "planetIds": [
+      "lothal",
+      "tython"
+    ],
+    "tags": [
+      "mortis",
+      "father",
+      "daughter",
+      "son",
+      "chosen one",
+      "balance",
+      "abeloth",
+      "dagger of mortis"
+    ],
     "summary": "Beyond normal hyperspace lies the shifting realm of Mortis, where three godlike Force wielders embodied Light, Dark, and the fragile fulcrum between them.",
     "body": "Preserved in ancient Jedi temple murals on Lothal and whispered in both Canon and Legends texts, the Ones of Mortis—the Light-aligned Daughter, the Dark-driven Son, and the aging Father who kept them in equilibrium—tested the Chosen One prophecy during the Clone Wars. In Legends chronicles, the corrupted servant Abeloth later emerged from the Maw as a cosmic threat, reminding scholars that imbalance in the Force ripples far beyond mortal empires.",
-    "keyFigures": ["The Father", "The Daughter", "The Son", "Anakin Skywalker"]
+    "keyFigures": [
+      "The Father",
+      "The Daughter",
+      "The Son",
+      "Anakin Skywalker"
+    ]
   },
   {
     "id": "lore_force_kyber_bleeding_purification",
     "title": "Kyber Attunement, Crystal Bleeding & Purification",
     "category": "force_traditions",
     "subtitle": "Ilum to Mustafar · Living Crystals of the Lightsaber",
-    "eraIds": ["dawn_of_jedi", "old_republic", "high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order", "new_jedi_order"],
-    "factionIds": ["jedi_order", "sith_empire", "first_order", "resistance"],
-    "planetIds": ["ilum", "mustafar", "korriban", "tython"],
-    "tags": ["kyber", "bleeding", "purification", "lightsaber crystal", "crimson", "white blade", "synthetic crystal", "gathering"],
+    "eraIds": [
+      "dawn_of_jedi",
+      "old_republic",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order"
+    ],
+    "factionIds": [
+      "jedi_order",
+      "sith_empire",
+      "first_order",
+      "resistance"
+    ],
+    "planetIds": [
+      "ilum",
+      "mustafar",
+      "korriban",
+      "tython"
+    ],
+    "tags": [
+      "kyber",
+      "bleeding",
+      "purification",
+      "lightsaber crystal",
+      "crimson",
+      "white blade",
+      "synthetic crystal",
+      "gathering"
+    ],
     "summary": "Semi-sentient kyber crystals call out across the Force to Jedi initiates, turn crimson when tortured by Sith hatred, and shine pure white when healed.",
     "body": "During the ancient Gathering rite inside Ilum's crystal caves, a colorless kyber crystal bonds with a Jedi and takes on blue, green, gold, or violet resonance. Because kyber resists the Dark Side, Sith Lords either forge unstable synthetic crystals in Legends or forcibly pour rage and pain into a stolen crystal until it 'bleeds' crimson in Canon. Rarely, a Light-side master can cleanse a bled crystal through compassionate meditation, restoring it as a luminous white blade.",
-    "keyFigures": ["Professor Huyang", "Darth Vader", "Ahsoka Tano", "Luke Skywalker"]
+    "keyFigures": [
+      "Professor Huyang",
+      "Darth Vader",
+      "Ahsoka Tano",
+      "Luke Skywalker"
+    ]
   },
   {
     "id": "lore_tech_death_star_superweapons",
     "title": "Kyber Superweapons: Death Star, Sun Crusher & Starkiller",
     "category": "species_tech",
     "subtitle": "Tarkin Doctrine & Imperial Maw Installation · Planetary Annihilation",
-    "eraIds": ["clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order"],
-    "factionIds": ["galactic_empire", "first_order", "rebel_alliance", "new_republic", "resistance"],
-    "planetIds": ["geonosis", "scarif", "alderaan", "endor", "ilum"],
-    "tags": ["death star", "starkiller base", "sun crusher", "tarkin doctrine", "superlaser", "galen erso", "maw installation"],
+    "eraIds": [
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order"
+    ],
+    "factionIds": [
+      "galactic_empire",
+      "first_order",
+      "rebel_alliance",
+      "new_republic",
+      "resistance"
+    ],
+    "planetIds": [
+      "geonosis",
+      "scarif",
+      "alderaan",
+      "endor",
+      "ilum"
+    ],
+    "tags": [
+      "death star",
+      "starkiller base",
+      "sun crusher",
+      "tarkin doctrine",
+      "superlaser",
+      "galen erso",
+      "maw installation"
+    ],
     "summary": "Seeking rule through absolute fear, Imperial and First Order engineers funneled trillions of credits into kyber-focused planet killers—each undone by hubris.",
     "body": "Born from Geonosian designs and refined by Galen Erso's kyber energy research, the DS-1 Orbital Battle Station erased Alderaan in seconds before Luke Skywalker exploited its thermal exhaust port at Yavin. Later eras escalated the Tarkin Doctrine to horrifying extremes—from the Maw Installation's quantum-armored Sun Crusher in Legends to the First Order hollowing out sacred Ilum into Starkiller Base—yet every monolithic superweapon drained fleets needed to actually hold the galaxy.",
-    "keyFigures": ["Grand Moff Wilhuff Tarkin", "Galen Erso", "Qwi Xux", "General Armitage Hux"]
+    "keyFigures": [
+      "Grand Moff Wilhuff Tarkin",
+      "Galen Erso",
+      "Qwi Xux",
+      "General Armitage Hux"
+    ]
   },
   {
     "id": "lore_tech_clone_trooper_armor_venator",
     "title": "Grand Army Doctrine: Venators, Phase II Armor & ARC Troopers",
     "category": "species_tech",
     "subtitle": "Kamino & Kuat Systems · Combined-Arms Starfighter Carriers",
-    "eraIds": ["clone_wars", "reign_of_empire"],
-    "factionIds": ["galactic_republic", "jedi_order", "galactic_empire"],
-    "planetIds": ["kamino", "kuat", "coruscant", "christophsis", "geonosis"],
-    "tags": ["clone trooper", "venator", "phase ii", "arc trooper", "clone commando", "dc-15", "laat", "republic navy"],
+    "eraIds": [
+      "clone_wars",
+      "reign_of_empire"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "jedi_order",
+      "galactic_empire"
+    ],
+    "planetIds": [
+      "kamino",
+      "kuat",
+      "coruscant",
+      "christophsis",
+      "geonosis"
+    ],
+    "tags": [
+      "clone trooper",
+      "venator",
+      "phase ii",
+      "arc trooper",
+      "clone commando",
+      "dc-15",
+      "laat",
+      "republic navy"
+    ],
     "summary": "Paired with Kuat's carrier-focused Venator Star Destroyers, plastoid-armored clone regiments and elite ARC units turned Republic combined arms into a lethal machine.",
     "body": "Engineered by Kaminoan cloners and trained by Mandalorian Cuy'val Dar drill sergeants, Republic clone troopers transitioned from rigid Phase I plastoid to modular, customized Phase II armor featuring upgraded HUD polarizers and environment seals. Overhead, Venator-class Star Destroyers opened full-length dorsal flight decks to launch hundreds of ARC-170s, V-19 Torrents, and LAAT/i gunships—creating a rapid-deployment doctrine that was tragically inverted overnight during Order 66.",
-    "keyFigures": ["Captain Rex", "Commander Cody", "Fives", "Delta Squad"]
+    "keyFigures": [
+      "Captain Rex",
+      "Commander Cody",
+      "Fives",
+      "Delta Squad"
+    ]
   },
   {
     "id": "lore_underworld_shadow_collective_maul",
     "title": "The Shadow Collective & Maul's Underworld Empire",
     "category": "underworld",
     "subtitle": "20–19 BBY · Death Watch, Black Sun, Pykes & Hutt Conscription",
-    "eraIds": ["clone_wars", "reign_of_empire"],
-    "factionIds": ["hutt_cartel", "mandalorian_clans", "bounty_hunters_guild"],
-    "planetIds": ["mandalore", "nar_shaddaa", "ord_mantell", "kessel", "dathomir"],
-    "tags": ["shadow collective", "maul", "savage opress", "death watch", "pre vizsla", "black sun", "pyke", "crimson dawn"],
+    "eraIds": [
+      "clone_wars",
+      "reign_of_empire"
+    ],
+    "factionIds": [
+      "hutt_cartel",
+      "mandalorian_clans",
+      "bounty_hunters_guild"
+    ],
+    "planetIds": [
+      "mandalore",
+      "nar_shaddaa",
+      "ord_mantell",
+      "kessel",
+      "dathomir"
+    ],
+    "tags": [
+      "shadow collective",
+      "maul",
+      "savage opress",
+      "death watch",
+      "pre vizsla",
+      "black sun",
+      "pyke",
+      "crimson dawn"
+    ],
     "summary": "Former Sith apprentice Maul forged a brief, terrifying coalition of Mandalorian warriors and crime syndicates that toppled Mandalore's government from the shadows.",
     "body": "Cast aside by Darth Sidious after Naboo, Maul and his brother Savage Opress united Pre Vizsla's Death Watch, Black Sun, the Pyke Syndicate, and coerced Hutt clans into the Shadow Collective. By staging fake syndicate attacks on Sundari only for Death Watch to 'rescue' the citizenry, Maul seized the Darksaber and ruled Mandalore behind puppet leaders—laying the covert criminal blueprint that later evolved into Crimson Dawn during the Imperial era.",
-    "keyFigures": ["Maul", "Savage Opress", "Pre Vizsla", "Gar Saxon"]
+    "keyFigures": [
+      "Maul",
+      "Savage Opress",
+      "Pre Vizsla",
+      "Gar Saxon"
+    ]
   }
 ]
-
-
-

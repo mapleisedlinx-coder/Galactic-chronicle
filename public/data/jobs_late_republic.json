@@ -1,0 +1,3053 @@
+[
+  {
+    "id": "lr_rep_judicial_cadet",
+    "title": "Republic Judicial Academy Cadet",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Judicial Forces Cadet",
+    "salary": 3500,
+    "risk_level": 34,
+    "promotion_path": "lr_rep_judicial_lieutenant",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Prefsbelt & Coruscant Judicial Academy",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 26,
+        "combat": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_rep_judicial_lieutenant",
+      "yearsRequired": 1,
+      "minFactionRep": 18,
+      "minPerformanceStats": {
+        "intellect": 38,
+        "combat": 36
+      },
+      "branchJobIds": [
+        "lr_rep_judicial_lieutenant"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.015,
+      "notes": "Live-fire boarding drills and Outer Rim anti-piracy escort cruises."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 4,
+      "factionRep": 7
+    },
+    "description": "Train aboard Consular-class cruisers in the Republic's pre-war peacekeeping force, escorting diplomats and policing contested hyperlanes.",
+    "promotion_paths": [
+      "lr_rep_judicial_lieutenant"
+    ]
+  },
+  {
+    "id": "lr_rep_judicial_lieutenant",
+    "title": "Judicial Cruiser Lieutenant",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Peacekeeping Officer",
+    "salary": 6400,
+    "risk_level": 44,
+    "promotion_path": "lr_rep_judicial_captain",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "education": "Republic Judicial Command School",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 38,
+        "combat": 36
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_rep_judicial_captain",
+      "yearsRequired": 2,
+      "minFactionRep": 34,
+      "minPerformanceStats": {
+        "intellect": 52,
+        "combat": 50
+      },
+      "branchJobIds": [
+        "lr_rep_judicial_captain",
+        "lr_rep_senate_guard"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.025,
+      "notes": "Stark Combine raiders, Yinchorri insurgents, and rogue corporate privateers."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Lead tactical bridge watches on crimson-striped diplomatic cruisers enforcing Republic law across the Mid and Outer Rim.",
+    "promotion_paths": [
+      "lr_rep_judicial_captain",
+      "lr_rep_senate_guard"
+    ]
+  },
+  {
+    "id": "lr_rep_judicial_captain",
+    "title": "Judicial Dreadnaught Captain",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Heavy Cruiser Captain",
+    "salary": 13500,
+    "risk_level": 48,
+    "promotion_path": "lr_rep_judicial_commodore",
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 34,
+      "reputation": 34,
+      "education": "Core Naval Staff College",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 52,
+        "combat": 50
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_rep_judicial_commodore",
+      "yearsRequired": 2,
+      "minFactionRep": 55,
+      "minPerformanceStats": {
+        "intellect": 66,
+        "combat": 64
+      },
+      "branchJobIds": [
+        "lr_rep_judicial_commodore"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.03,
+      "notes": "Standing down armed Trade Federation Lucrehulks and Outer Rim pirate armadas."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 4,
+      "factionRep": 9
+    },
+    "description": "Command a Rendili Dreadnaught-class heavy cruiser patrolling sensitive border sectors and breaking illegal corporate blockades.",
+    "promotion_paths": [
+      "lr_rep_judicial_commodore"
+    ]
+  },
+  {
+    "id": "lr_rep_judicial_commodore",
+    "title": "Outland Regions Security Commodore",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Sector Task Force Commander",
+    "salary": 29000,
+    "risk_level": 46,
+    "promotion_path": "lr_rep_judicial_admiral",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "species": null,
+      "minFactionRep": 55,
+      "reputation": 55,
+      "education": "Judicial War College",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 66,
+        "combat": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_rep_judicial_admiral",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "intellect": 78,
+        "combat": 74,
+        "charisma": 66
+      },
+      "branchJobIds": [
+        "lr_rep_judicial_admiral"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.1,
+      "annualFatalityChance": 0.025,
+      "notes": "Political sabotage in the Senate and escalating Rim brushfire wars."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 10
+    },
+    "description": "Coordinate multi-sector task forces from Eriadu to Coruscant, working alongside Jedi Masters to deter secessionist militias.",
+    "promotion_paths": [
+      "lr_rep_judicial_admiral"
+    ]
+  },
+  {
+    "id": "lr_rep_judicial_admiral",
+    "title": "Supreme Admiral of the Judicial Forces",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Apex Fleet Command",
+    "salary": 62000,
+    "risk_level": 36,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 76,
+      "reputation": 76,
+      "education": "Republic Joint Defense Directorate",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "combat": 74,
+        "charisma": 66
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.07,
+      "annualFatalityChance": 0.018,
+      "notes": "Assassination plots by shadow syndicates and rival corporate lobby blocs."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "combat": 7,
+      "charisma": 7,
+      "factionRep": 12
+    },
+    "description": "Hold supreme authority over every Judicial warship and peacekeeper division across the Late Republic, advising the Chancellor on the Military Creation Act.",
+    "promotion_paths": []
+  },
+  {
+    "id": "lr_rep_senate_guard",
+    "title": "Blue-Plumed Senate Guard",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Ceremonial & Close Protection",
+    "salary": 12800,
+    "risk_level": 40,
+    "promotion_path": "lr_rep_senate_guard_captain",
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "species": null,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Coruscant Senate Guard Corps",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 52,
+        "charisma": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_rep_senate_guard_captain",
+      "yearsRequired": 2,
+      "minFactionRep": 68,
+      "minPerformanceStats": {
+        "combat": 72,
+        "intellect": 62,
+        "charisma": 62
+      },
+      "branchJobIds": [
+        "lr_rep_senate_guard_captain"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.09,
+      "annualFatalityChance": 0.02,
+      "notes": "Foiling bounty hunter sniper plots and bombings inside the Senate District."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "charisma": 5,
+      "factionRep": 9
+    },
+    "description": "Stand sentinel in cerulean robes and crested helmets protecting Senators and the Supreme Chancellor inside the Grand Convocation Chamber.",
+    "promotion_paths": [
+      "lr_rep_senate_guard_captain"
+    ]
+  },
+  {
+    "id": "lr_rep_senate_guard_captain",
+    "title": "Captain of the Senate Guard",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Apex Capital Security",
+    "salary": 54000,
+    "risk_level": 35,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "species": null,
+      "minFactionRep": 68,
+      "reputation": 68,
+      "education": "Executive Protection Directorate",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 72,
+        "intellect": 62,
+        "charisma": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.07,
+      "annualFatalityChance": 0.015,
+      "notes": "Direct responsibility for the Supreme Chancellor's personal safety."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 12
+    },
+    "description": "Command the entire Senate Guard and Senate Commando detachments across Coruscant, safeguarding galactic democracy against covert conspiracies.",
+    "promotion_paths": []
+  },
+  {
+    "id": "lr_rep_senate_aide",
+    "title": "Galactic Senate Legislative Aide",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Rotunda Staff",
+    "salary": 3900,
+    "risk_level": 14,
+    "promotion_path": "lr_rep_junior_rep",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "species": null,
+      "minFactionRep": 5,
+      "reputation": 5,
+      "education": "University of Coruscant Political Law",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 32,
+        "charisma": 30
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_rep_junior_rep",
+      "yearsRequired": 1,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "intellect": 46,
+        "charisma": 48
+      },
+      "branchJobIds": [
+        "lr_rep_junior_rep"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.03,
+      "annualFatalityChance": 0.005,
+      "notes": "Cutthroat committee leaks and corporate blackmail dossiers."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 7
+    },
+    "description": "Draft trade-route tariff amendments, negotiate committee votes, and navigate the lavish receptions of Coruscant's Senate District.",
+    "promotion_paths": [
+      "lr_rep_junior_rep"
+    ]
+  },
+  {
+    "id": "lr_rep_junior_rep",
+    "title": "Junior Sector Representative",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Diplomatic Delegation",
+    "salary": 9800,
+    "risk_level": 20,
+    "promotion_path": "lr_rep_galactic_senator",
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Coruscant Diplomatic Corps",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 46,
+        "charisma": 48
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_rep_galactic_senator",
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "intellect": 62,
+        "charisma": 66
+      },
+      "branchJobIds": [
+        "lr_rep_galactic_senator"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.01,
+      "notes": "Trade Federation lobbying pressure and contested Rim diplomatic summits."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 9
+    },
+    "description": "Speak from a repulsorpod for your homeworld's planetary coalition during heated hearings on Free Trade Zone taxation.",
+    "promotion_paths": [
+      "lr_rep_galactic_senator"
+    ]
+  },
+  {
+    "id": "lr_rep_galactic_senator",
+    "title": "Galactic Senator",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Grand Convocation Chamber",
+    "salary": 24500,
+    "risk_level": 28,
+    "promotion_path": "lr_rep_supreme_chancellor",
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Sector Constitutional Seat",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 62,
+        "charisma": 66
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_rep_supreme_chancellor",
+      "yearsRequired": 2,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 78,
+        "charisma": 82
+      },
+      "branchJobIds": [
+        "lr_rep_supreme_chancellor"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.016,
+      "notes": "Hired assassins targeting vocal anti-corruption senators."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 7,
+      "factionRep": 11
+    },
+    "description": "Command an entire sector's votes in the Galactic Senate, brokering coalitions with Bail Organa, Mon Mothma, or the Trade Directorate.",
+    "promotion_paths": [
+      "lr_rep_supreme_chancellor"
+    ]
+  },
+  {
+    "id": "lr_rep_supreme_chancellor",
+    "title": "Supreme Chancellor of the Republic",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Sovereign Head of State",
+    "salary": 88000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "species": null,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Galactic Senate Majority Election",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 82
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.018,
+      "notes": "Votes of No Confidence, corporate coups, and hidden Sith machinations."
+    },
+    "annualStatGrowth": {
+      "charisma": 10,
+      "intellect": 8,
+      "factionRep": 14
+    },
+    "description": "Preside from the central Chancellor's Podium over a million worlds—holding the fate of Republic democracy in your hands as the Separatist storm gathers.",
+    "promotion_paths": []
+  },
+  {
+    "id": "lr_jedi_youngling",
+    "title": "Coruscant Temple Youngling",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Jedi Initiate",
+    "salary": 2400,
+    "risk_level": 8,
+    "promotion_path": "lr_jedi_padawan",
+    "requirements": {
+      "minAge": 6,
+      "min_age": 6,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Coruscant Jedi Temple Crèche",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 22
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minAlignment": 0
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_jedi_padawan",
+      "yearsRequired": 1,
+      "minFactionRep": 15,
+      "minPerformanceStats": {
+        "intellect": 36,
+        "combat": 32
+      },
+      "branchJobIds": [
+        "lr_jedi_padawan"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.02,
+      "annualFatalityChance": 0.002,
+      "notes": "Training-saber bruises and the icy Gathering pilgrimage on Ilum."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "combat": 4,
+      "factionRep": 7
+    },
+    "description": "Study Shii-Cho forms under Master Yoda, meditate in the Room of a Thousand Fountains, and journey to Ilum to bond with your kyber crystal.",
+    "promotion_paths": [
+      "lr_jedi_padawan"
+    ]
+  },
+  {
+    "id": "lr_jedi_padawan",
+    "title": "Late Republic Jedi Padawan",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Padawan Learner",
+    "salary": 4200,
+    "risk_level": 36,
+    "promotion_path": "lr_jedi_knight",
+    "requirements": {
+      "minAge": 13,
+      "min_age": 13,
+      "species": null,
+      "minFactionRep": 15,
+      "reputation": 15,
+      "education": "Jedi Master Apprenticeship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 36,
+        "combat": 32
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minAlignment": 5
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_jedi_knight",
+      "yearsRequired": 2,
+      "minFactionRep": 32,
+      "minPerformanceStats": {
+        "intellect": 50,
+        "combat": 48
+      },
+      "branchJobIds": [
+        "lr_jedi_knight"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.09,
+      "annualFatalityChance": 0.02,
+      "notes": "Diplomatic ambushes, pirate blockades, and Outer Rim hostage rescues."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 4,
+      "factionRep": 8
+    },
+    "description": "Accompany your Jedi Master aboard diplomatic cruisers across volatile Rim systems, mastering lightsaber dueling and Living Force awareness.",
+    "promotion_paths": [
+      "lr_jedi_knight"
+    ]
+  },
+  {
+    "id": "lr_jedi_knight",
+    "title": "Jedi Knight Peacekeeper",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Sworn Jedi Knight",
+    "salary": 9600,
+    "risk_level": 44,
+    "promotion_path": "lr_jedi_consular_envoy",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "species": null,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Jedi Trials of Knighthood",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 50,
+        "combat": 48
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minAlignment": 12
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_jedi_consular_envoy",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "combat": 62
+      },
+      "branchJobIds": [
+        "lr_jedi_consular_envoy",
+        "lr_jedi_sentinel_shadow"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.028,
+      "notes": "Battle droid ambushes, Mandalorian mercenaries, and dark-side cultists."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 9
+    },
+    "description": "Answer the Council's call across the galaxy—mediating trade disputes on Naboo, hunting contraband rings, and defending peace without an army.",
+    "promotion_paths": [
+      "lr_jedi_consular_envoy",
+      "lr_jedi_sentinel_shadow"
+    ]
+  },
+  {
+    "id": "lr_jedi_consular_envoy",
+    "title": "Jedi Consular & Diplomatic Master",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Master Ambassador",
+    "salary": 18500,
+    "risk_level": 36,
+    "promotion_path": "lr_jedi_council_master",
+    "requirements": {
+      "minAge": 25,
+      "min_age": 25,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Jedi Consular Fellowship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 66,
+        "charisma": 60
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minAlignment": 20
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_jedi_council_master",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "intellect": 78,
+        "charisma": 74,
+        "combat": 68
+      },
+      "branchJobIds": [
+        "lr_jedi_council_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.02,
+      "notes": "Treacherous peace summits and covert Sith assassins."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "charisma": 7,
+      "combat": 5,
+      "factionRep": 11
+    },
+    "description": "Negotiate fragile treaties between corporate cartels, planetary monarchs, and the Republic Senate in the spirit of Master Qui-Gon Jinn.",
+    "promotion_paths": [
+      "lr_jedi_council_master"
+    ]
+  },
+  {
+    "id": "lr_jedi_sentinel_shadow",
+    "title": "Jedi Sentinel & Shadow Investigator",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Dark-Side Hunter",
+    "salary": 19200,
+    "risk_level": 54,
+    "promotion_path": "lr_jedi_battlemaster",
+    "requirements": {
+      "minAge": 25,
+      "min_age": 25,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Temple Shadow Archive",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 66,
+        "intellect": 62
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minAlignment": 15
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_jedi_battlemaster",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "combat": 80,
+        "intellect": 74
+      },
+      "branchJobIds": [
+        "lr_jedi_battlemaster"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.036,
+      "notes": "Hunting forbidden Sith relics, Level 1313 crime lords, and shadow duelists."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "intellect": 7,
+      "factionRep": 11
+    },
+    "description": "Track dark-side artifacts and silent conspiracies through the Coruscant Underworld and Outer Rim before the Sith shadow fully awakens.",
+    "promotion_paths": [
+      "lr_jedi_battlemaster"
+    ]
+  },
+  {
+    "id": "lr_jedi_council_master",
+    "title": "Jedi High Council Master",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 10,
+    "rankLabel": "Tier X · High Council Spire",
+    "salary": 48000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "species": null,
+      "minFactionRep": 76,
+      "reputation": 76,
+      "education": "High Council Elevation",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 74,
+        "combat": 68
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minAlignment": 30
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.015,
+      "notes": "Confronting resurgent Sith Lords and steering the Order through Senate crisis."
+    },
+    "annualStatGrowth": {
+      "intellect": 9,
+      "charisma": 8,
+      "combat": 6,
+      "factionRep": 13
+    },
+    "description": "Take one of the twelve seats in the High Council Spire overlooking Coruscant, guiding ten thousand Jedi through the gathering twilight of the Republic.",
+    "promotion_paths": []
+  },
+  {
+    "id": "lr_jedi_battlemaster",
+    "title": "Temple Battlemaster & Grand Master",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Apex Blade & Force Master",
+    "salary": 54000,
+    "risk_level": 44,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 33,
+      "min_age": 33,
+      "species": null,
+      "minFactionRep": 76,
+      "reputation": 76,
+      "education": "Seven-Form Lightsaber Mastery",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 80,
+        "intellect": 74
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minAlignment": 25
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.09,
+      "annualFatalityChance": 0.022,
+      "notes": "Leading strike teams against the galaxy's deadliest dark-side threats."
+    },
+    "annualStatGrowth": {
+      "combat": 10,
+      "intellect": 8,
+      "factionRep": 14
+    },
+    "description": "Master all seven lightsaber forms and oversee the martial readiness of the entire Coruscant Jedi Temple on the eve of galactic war.",
+    "promotion_paths": []
+  },
+  {
+    "id": "lr_mando_foundling",
+    "title": "Mandalorian Clan Foundling",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Creed Initiate",
+    "salary": 3200,
+    "risk_level": 42,
+    "promotion_path": "lr_mando_clan_scout",
+    "requirements": {
+      "minAge": 15,
+      "min_age": 15,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Resol'nare Clan Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 28
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_mando_clan_scout",
+      "yearsRequired": 1,
+      "minFactionRep": 20,
+      "minPerformanceStats": {
+        "combat": 42,
+        "intellect": 32
+      },
+      "branchJobIds": [
+        "lr_mando_clan_scout"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.022,
+      "notes": "Concord Dawn live-fire trials and civil-war skirmishes."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "health": 3,
+      "factionRep": 7
+    },
+    "description": "Learn Mando'a, forge your first pauldrons, and survive the turbulent ideological rift between New Mandalorian pacifists and warrior clans.",
+    "promotion_paths": [
+      "lr_mando_clan_scout"
+    ]
+  },
+  {
+    "id": "lr_mando_clan_scout",
+    "title": "Concordia Jetpack Scout",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Armored Warrior",
+    "salary": 8800,
+    "risk_level": 52,
+    "promotion_path": "lr_mando_supercommando",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "species": null,
+      "minFactionRep": 20,
+      "reputation": 20,
+      "education": "Clan Verd'goten Rite",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 42,
+        "intellect": 32
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_mando_supercommando",
+      "yearsRequired": 2,
+      "minFactionRep": 45,
+      "minPerformanceStats": {
+        "combat": 60,
+        "charisma": 48
+      },
+      "branchJobIds": [
+        "lr_mando_supercommando",
+        "lr_mando_sundari_guard"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.032,
+      "notes": "Factional clashes between True Mandalorians, Death Watch, and Rim syndicates."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 4,
+      "factionRep": 9
+    },
+    "description": "Patrol Concordia's beskar mines and Outer Rim contract zones as a full armored warrior loyal to your house.",
+    "promotion_paths": [
+      "lr_mando_supercommando",
+      "lr_mando_sundari_guard"
+    ]
+  },
+  {
+    "id": "lr_mando_supercommando",
+    "title": "True Mandalorian Supercommando",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Beskar Veteran",
+    "salary": 21500,
+    "risk_level": 60,
+    "promotion_path": "lr_mando_mandalor",
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 45,
+      "reputation": 45,
+      "education": "Supercommando Codex",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 62,
+        "intellect": 48
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_mando_mandalor",
+      "yearsRequired": 2,
+      "minFactionRep": 75,
+      "minPerformanceStats": {
+        "combat": 78,
+        "charisma": 68
+      },
+      "branchJobIds": [
+        "lr_mando_mandalor"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.04,
+      "notes": "Mercenary campaigns on Galidraan and deadly rivalries with Death Watch zealots."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "charisma": 5,
+      "factionRep": 11
+    },
+    "description": "Lead jetpack strike squads under the honorable Supercommando Codex, earning beskar prestige across the Outer Rim.",
+    "promotion_paths": [
+      "lr_mando_mandalor"
+    ]
+  },
+  {
+    "id": "lr_mando_sundari_guard",
+    "title": "Sundari Royal Guard Officer",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · New Mandalorian Protector",
+    "salary": 20000,
+    "risk_level": 40,
+    "promotion_path": "lr_mando_prime_minister",
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 45,
+      "reputation": 45,
+      "education": "Sundari Royal Academy",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 56,
+        "combat": 54
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_mando_prime_minister",
+      "yearsRequired": 2,
+      "minFactionRep": 74,
+      "minPerformanceStats": {
+        "charisma": 76,
+        "intellect": 70
+      },
+      "branchJobIds": [
+        "lr_mando_prime_minister"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.09,
+      "annualFatalityChance": 0.02,
+      "notes": "Defending Duchess Satine's bio-domed capital from Death Watch infiltrators."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "combat": 5,
+      "factionRep": 10
+    },
+    "description": "Safeguard Sundari's glass domes and reformist ministries as Mandalore rebuilds from decades of brutal civil war.",
+    "promotion_paths": [
+      "lr_mando_prime_minister"
+    ]
+  },
+  {
+    "id": "lr_mando_prime_minister",
+    "title": "Prime Minister of New Mandalore",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Sovereign Reformist Ruler",
+    "salary": 58000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 74,
+      "reputation": 74,
+      "education": "Mandalorian Ruling Council",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 76,
+        "intellect": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.016,
+      "notes": "Black-market corruption, Death Watch bombings, and Senate neutrality pressure."
+    },
+    "annualStatGrowth": {
+      "charisma": 9,
+      "intellect": 8,
+      "factionRep": 13
+    },
+    "description": "Steer the domes of Sundari and the Council of Neutral Systems, defending Mandalore's peaceful renaissance against Republic and Separatist pressure alike.",
+    "promotion_paths": []
+  },
+  {
+    "id": "lr_mando_mandalor",
+    "title": "Mand'alor of the Warrior Clans",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Apex Clan Sovereign",
+    "salary": 64000,
+    "risk_level": 56,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "species": null,
+      "minFactionRep": 75,
+      "reputation": 75,
+      "education": "Trial of Combat & Clan Acclamation",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 68
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.13,
+      "annualFatalityChance": 0.032,
+      "notes": "Honor duels from rival warlords and Jedi intervention on the Outer Rim."
+    },
+    "annualStatGrowth": {
+      "combat": 10,
+      "charisma": 8,
+      "factionRep": 14
+    },
+    "description": "Unite the scattered warrior houses of Concordia, Concord Dawn, and Krownest beneath a single beskar banner.",
+    "promotion_paths": []
+  },
+  {
+    "id": "lr_csa_espos_trooper",
+    "title": "Corporate Security & Trade Escort",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Espos Patrol",
+    "salary": 3800,
+    "risk_level": 36,
+    "promotion_path": "lr_csa_trade_factor",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Etti IV Security Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 26,
+        "intellect": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_csa_trade_factor",
+      "yearsRequired": 1,
+      "minFactionRep": 20,
+      "minPerformanceStats": {
+        "intellect": 42,
+        "charisma": 38
+      },
+      "branchJobIds": [
+        "lr_csa_trade_factor",
+        "lr_csa_tariff_lobbyist"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.09,
+      "annualFatalityChance": 0.018,
+      "notes": "Protecting Lucrehulk cargo lanes from Outer Rim raiders."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 4,
+      "factionRep": 7
+    },
+    "description": "Guard hyperlane toll stations and automated freighter convoys across the Corporate Sector and Free Trade Zones.",
+    "promotion_paths": [
+      "lr_csa_trade_factor",
+      "lr_csa_tariff_lobbyist"
+    ]
+  },
+  {
+    "id": "lr_csa_tariff_lobbyist",
+    "title": "Trade Directorate Tariff Lobbyist",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Coruscant Corporate Envoy",
+    "salary": 7600,
+    "risk_level": 18,
+    "promotion_path": "lr_csa_trade_factor",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "species": null,
+      "minFactionRep": 15,
+      "reputation": 15,
+      "education": "Muunilinst Commercial Law",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 40,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_csa_trade_factor",
+      "yearsRequired": 1,
+      "minFactionRep": 30,
+      "minPerformanceStats": {
+        "intellect": 48,
+        "charisma": 48
+      },
+      "branchJobIds": [
+        "lr_csa_trade_factor"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.03,
+      "annualFatalityChance": 0.006,
+      "notes": "Senate ethics inquiries and hostile rival guild buyouts."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "factionRep": 8
+    },
+    "description": "Wine and dine Republic Senators to block Rim taxation bills and secure lucrative corporate monopoly charters.",
+    "promotion_paths": [
+      "lr_csa_trade_factor"
+    ]
+  },
+  {
+    "id": "lr_csa_trade_factor",
+    "title": "Free Trade Zone Factor",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Regional Operations",
+    "salary": 12400,
+    "risk_level": 28,
+    "promotion_path": "lr_csa_picket_commodore",
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "species": null,
+      "minFactionRep": 20,
+      "reputation": 20,
+      "education": "Corporate Sector Logistics Guild",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 42,
+        "charisma": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_csa_picket_commodore",
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "intellect": 62,
+        "charisma": 56
+      },
+      "branchJobIds": [
+        "lr_csa_picket_commodore"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.012,
+      "notes": "Pirate raids on bacta depots and angry planetary tax boycotts."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Manage shipping quotas, banking lines, and droid-crewed cargo convoys linking the Tingel Arm to the Core.",
+    "promotion_paths": [
+      "lr_csa_picket_commodore"
+    ]
+  },
+  {
+    "id": "lr_csa_picket_commodore",
+    "title": "Picket Fleet Viceprex",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Armed Corporate Fleet",
+    "salary": 28000,
+    "risk_level": 40,
+    "promotion_path": "lr_csa_direx_exo",
+    "requirements": {
+      "minAge": 27,
+      "min_age": 27,
+      "species": null,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Direx Executive Staff",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 62,
+        "charisma": 56
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_csa_direx_exo",
+      "yearsRequired": 2,
+      "minFactionRep": 75,
+      "minPerformanceStats": {
+        "intellect": 76,
+        "charisma": 74
+      },
+      "branchJobIds": [
+        "lr_csa_direx_exo"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.02,
+      "notes": "Clashes with Republic Judicial patrols and rival syndicate blockades."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "combat": 4,
+      "factionRep": 11
+    },
+    "description": "Command private Invincible-class picket cruisers enforcing debt collection and trade-route exclusives across thirty thousand stars.",
+    "promotion_paths": [
+      "lr_csa_direx_exo"
+    ]
+  },
+  {
+    "id": "lr_csa_direx_exo",
+    "title": "ExO of the Corporate Directorate",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Apex Megacorp Sovereign",
+    "salary": 78000,
+    "risk_level": 28,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "species": null,
+      "minFactionRep": 75,
+      "reputation": 75,
+      "education": "Direx Board Election",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 76,
+        "charisma": 74
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.014,
+      "notes": "Hostile shareholder assassinations and Republic antitrust tribunals."
+    },
+    "annualStatGrowth": {
+      "intellect": 9,
+      "charisma": 9,
+      "factionRep": 13
+    },
+    "description": "Preside over the Direx Board from Etti IV, wielding credit reserves and private picket armadas that rival the Galactic Senate itself.",
+    "promotion_paths": []
+  },
+  {
+    "id": "lr_chiss_cadet",
+    "title": "Csilla Defense Academy Cadet",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Ascendancy Cadet",
+    "salary": 3600,
+    "risk_level": 32,
+    "promotion_path": "lr_chiss_skywalker_lt",
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Tahâr & Csilla Naval Academy",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 32,
+        "combat": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_chiss_skywalker_lt",
+      "yearsRequired": 1,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "intellect": 48,
+        "combat": 40
+      },
+      "branchJobIds": [
+        "lr_chiss_skywalker_lt"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.07,
+      "annualFatalityChance": 0.015,
+      "notes": "Live-fire maneuvers inside the shifting hyperlanes of the Chaos."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "combat": 4,
+      "factionRep": 7
+    },
+    "description": "Study art-based tactical analysis and astrogation protocols inside Csilla's glacial academies far beyond Republic borders.",
+    "promotion_paths": [
+      "lr_chiss_skywalker_lt"
+    ]
+  },
+  {
+    "id": "lr_chiss_skywalker_lt",
+    "title": "Expansionary Fleet Watch Lieutenant",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Chaos Patrol Officer",
+    "salary": 10200,
+    "risk_level": 44,
+    "promotion_path": "lr_chiss_senior_captain",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "EDF Command Wing",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 48,
+        "combat": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_chiss_senior_captain",
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "intellect": 66,
+        "combat": 58
+      },
+      "branchJobIds": [
+        "lr_chiss_senior_captain"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.1,
+      "annualFatalityChance": 0.025,
+      "notes": "Nikardun raiders, Grysk skirmishes, and treacherous hyperspace eddies."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "combat": 5,
+      "factionRep": 9
+    },
+    "description": "Coordinate Sky-walker navigation jumps aboard Nightdragon man-of-war frigates guarding the Ascendancy's outer borders.",
+    "promotion_paths": [
+      "lr_chiss_senior_captain"
+    ]
+  },
+  {
+    "id": "lr_chiss_senior_captain",
+    "title": "EDF Senior Captain",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Heavy Cruiser Commander",
+    "salary": 24000,
+    "risk_level": 48,
+    "promotion_path": "lr_chiss_supreme_admiral",
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Nine Families Fleet Merit",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 66,
+        "combat": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_chiss_supreme_admiral",
+      "yearsRequired": 2,
+      "minFactionRep": 75,
+      "minPerformanceStats": {
+        "intellect": 82,
+        "combat": 72
+      },
+      "branchJobIds": [
+        "lr_chiss_supreme_admiral"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.026,
+      "notes": "Outmaneuvering unknown threats while navigating cutthroat Syndicure politics."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "combat": 6,
+      "factionRep": 11
+    },
+    "description": "Command a Springhawk-class warship patrolling Lesser Space boundaries and intercepting Republic expeditions such as Outbound Flight.",
+    "promotion_paths": [
+      "lr_chiss_supreme_admiral"
+    ]
+  },
+  {
+    "id": "lr_chiss_supreme_admiral",
+    "title": "Supreme Admiral of the Expansionary Fleet",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Apex Defense Hierarchy",
+    "salary": 64000,
+    "risk_level": 38,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "species": null,
+      "minFactionRep": 75,
+      "reputation": 75,
+      "education": "Chiss Syndicure High Commission",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 82,
+        "combat": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.07,
+      "annualFatalityChance": 0.018,
+      "notes": "Balancing the Nine Ruling Families against encroaching Chaos warlords."
+    },
+    "annualStatGrowth": {
+      "intellect": 10,
+      "combat": 7,
+      "charisma": 5,
+      "factionRep": 13
+    },
+    "description": "Direct the entire Expansionary Defense Fleet from Csaplar, keeping the Ascendancy untouchable as Lesser Space slides toward war.",
+    "promotion_paths": []
+  },
+  {
+    "id": "lr_hutt_podrace_fixer",
+    "title": "Boonta Eve Podrace Bookie & Runner",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Mos Espa Cartel Hand",
+    "salary": 3700,
+    "risk_level": 40,
+    "promotion_path": "lr_hutt_spice_smuggler",
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Mos Espa Arena Circuits",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 26,
+        "intellect": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_hutt_spice_smuggler",
+      "yearsRequired": 1,
+      "minFactionRep": 20,
+      "minPerformanceStats": {
+        "charisma": 42,
+        "combat": 36
+      },
+      "branchJobIds": [
+        "lr_hutt_spice_smuggler"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.1,
+      "annualFatalityChance": 0.022,
+      "notes": "Sore losers, Dug sabotage crews, and impatient Kajidic debt collectors."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 4,
+      "factionRep": 7
+    },
+    "description": "Collect high-stakes podracing wagers across Mos Espa and Nar Shaddaa while skimming tribute for the Desilijic Kajidic.",
+    "promotion_paths": [
+      "lr_hutt_spice_smuggler"
+    ]
+  },
+  {
+    "id": "lr_hutt_spice_smuggler",
+    "title": "Hutt Space Blockade Smuggler",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Kajidic Freight Captain",
+    "salary": 11500,
+    "risk_level": 54,
+    "promotion_path": "lr_hutt_kajidic_majordomo",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 20,
+      "reputation": 20,
+      "education": "Smuggler's Moon Guild",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 42,
+        "combat": 36
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_hutt_kajidic_majordomo",
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "charisma": 60,
+        "intellect": 56
+      },
+      "branchJobIds": [
+        "lr_hutt_kajidic_majordomo"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.032,
+      "notes": "Republic Judicial customs sweeps and rival Black Sun interceptors."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "combat": 5,
+      "intellect": 4,
+      "factionRep": 9
+    },
+    "description": "Slip untaxed bacta, ryll spice, and restricted weapons past Trade Federation toll lanes for Hutt patrons.",
+    "promotion_paths": [
+      "lr_hutt_kajidic_majordomo"
+    ]
+  },
+  {
+    "id": "lr_hutt_kajidic_majordomo",
+    "title": "Kajidic Palace Majordomo",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Court Enforcer & Factor",
+    "salary": 26500,
+    "risk_level": 48,
+    "promotion_path": "lr_hutt_cartel_overlord",
+    "requirements": {
+      "minAge": 25,
+      "min_age": 25,
+      "species": null,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Nal Hutta Grand Court",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 60,
+        "intellect": 56
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_hutt_cartel_overlord",
+      "yearsRequired": 2,
+      "minFactionRep": 75,
+      "minPerformanceStats": {
+        "charisma": 76,
+        "combat": 66,
+        "intellect": 68
+      },
+      "branchJobIds": [
+        "lr_hutt_cartel_overlord"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.028,
+      "notes": "Rancor pits, poisoned goblets, and ruthless Kajidic succession coups."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 6,
+      "combat": 5,
+      "factionRep": 11
+    },
+    "description": "Manage bounty contracts, gladiator arenas, and smuggling ledgers at the right hand of Nal Hutta's wealthiest Hutt lords.",
+    "promotion_paths": [
+      "lr_hutt_cartel_overlord"
+    ]
+  },
+  {
+    "id": "lr_hutt_cartel_overlord",
+    "title": "Grand Cartel Daimyo of Nal Hutta",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Apex Hutt Space Sovereign",
+    "salary": 74000,
+    "risk_level": 44,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 75,
+      "reputation": 75,
+      "education": "Grand Hutt Council Mandate",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 76,
+        "combat": 66,
+        "intellect": 68
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.09,
+      "annualFatalityChance": 0.024,
+      "notes": "Syndicate turf wars and Republic Judicial task forces."
+    },
+    "annualStatGrowth": {
+      "charisma": 9,
+      "intellect": 8,
+      "combat": 6,
+      "factionRep": 13
+    },
+    "description": "Command the spice routes, podracing syndicates, and orbital shipyards of Hutt Space with the tribute of entire Outer Rim sectors.",
+    "promotion_paths": []
+  },
+  {
+    "id": "lr_bs_level1313_runner",
+    "title": "Level 1313 Black Sun Courier",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "black_sun",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Underworld Runner",
+    "salary": 3900,
+    "risk_level": 44,
+    "promotion_path": "lr_bs_falleen_broker",
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Coruscant Lower Levels",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 26,
+        "combat": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_bs_falleen_broker",
+      "yearsRequired": 1,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "charisma": 44,
+        "intellect": 42
+      },
+      "branchJobIds": [
+        "lr_bs_falleen_broker"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.024,
+      "notes": "Coruscant Security Force sweeps and rival gang ambushes."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "combat": 5,
+      "factionRep": 7
+    },
+    "description": "Deliver encrypted blackmail holos and illicit arms through the neon canyons far beneath the Senate spires.",
+    "promotion_paths": [
+      "lr_bs_falleen_broker"
+    ]
+  },
+  {
+    "id": "lr_bs_falleen_broker",
+    "title": "Black Sun Shadow Broker",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "black_sun",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Syndicate Factor",
+    "salary": 12200,
+    "risk_level": 48,
+    "promotion_path": "lr_bs_vigo_captain",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Vigo Inner Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 44,
+        "intellect": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_bs_vigo_captain",
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "combat": 60,
+        "charisma": 60
+      },
+      "branchJobIds": [
+        "lr_bs_vigo_captain"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.028,
+      "notes": "Double-crosses from corrupt senators and Sith shadow operatives."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 9
+    },
+    "description": "Launder corporate kickbacks and broker illegal hyperdrive munitions across Corellia, Coruscant, and Mustafar.",
+    "promotion_paths": [
+      "lr_bs_vigo_captain"
+    ]
+  },
+  {
+    "id": "lr_bs_vigo_captain",
+    "title": "Black Sun High Vigo",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "black_sun",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Ruling Council Member",
+    "salary": 29500,
+    "risk_level": 56,
+    "promotion_path": "lr_bs_underlord",
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Vigo Fortress Initiation",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 60,
+        "charisma": 60
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_bs_underlord",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "charisma": 76,
+        "intellect": 74,
+        "combat": 70
+      },
+      "branchJobIds": [
+        "lr_bs_underlord"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.036,
+      "notes": "Mysterious crimson-bladed assassins targeting Black Sun strongholds."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "combat": 7,
+      "intellect": 6,
+      "factionRep": 11
+    },
+    "description": "Hold one of the nine Vigo seats commanding fleets of mercenaries, corrupt magistrates, and Core-world casinos.",
+    "promotion_paths": [
+      "lr_bs_underlord"
+    ]
+  },
+  {
+    "id": "lr_bs_underlord",
+    "title": "Underlord of the Black Sun Council",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "black_sun",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Apex Shadow Sovereign",
+    "salary": 76000,
+    "risk_level": 50,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "species": null,
+      "minFactionRep": 76,
+      "reputation": 76,
+      "education": "Underlord Ascension",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 76,
+        "intellect": 74,
+        "combat": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.03,
+      "notes": "Rival Vigo coups, Jedi Shadow raids, and Darth Sidious's hidden agents."
+    },
+    "annualStatGrowth": {
+      "charisma": 9,
+      "intellect": 9,
+      "combat": 7,
+      "factionRep": 13
+    },
+    "description": "Reign supreme over the galaxy's most sophisticated crime empire from your Mustafar obsidian citadel and Coruscant penthouses.",
+    "promotion_paths": []
+  },
+  {
+    "id": "lr_pyke_kessel_loader",
+    "title": "Kessel Coaxium & Spice Loader",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "pyke_syndicate",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Kessel Dockhand",
+    "salary": 3500,
+    "risk_level": 44,
+    "promotion_path": "lr_pyke_spice_courier",
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Kessel Spice Docks",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 24,
+        "intellect": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_pyke_spice_courier",
+      "yearsRequired": 1,
+      "minFactionRep": 20,
+      "minPerformanceStats": {
+        "intellect": 40,
+        "combat": 38
+      },
+      "branchJobIds": [
+        "lr_pyke_spice_courier"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Volatile coaxium spills and brutal mine-overseer quotas."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 4,
+      "factionRep": 7
+    },
+    "description": "Weigh raw glitterstim canisters at Kessel's rim ports and guard Oba Diah shipments before they enter the Akkadese Maw.",
+    "promotion_paths": [
+      "lr_pyke_spice_courier"
+    ]
+  },
+  {
+    "id": "lr_pyke_spice_courier",
+    "title": "Kessel Run Spice Pilot",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "pyke_syndicate",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Syndicate Runner",
+    "salary": 11200,
+    "risk_level": 54,
+    "promotion_path": "lr_pyke_corridor_capo",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "species": null,
+      "minFactionRep": 20,
+      "reputation": 20,
+      "education": "Maw Astrogation Guild",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 40,
+        "combat": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_pyke_corridor_capo",
+      "yearsRequired": 2,
+      "minFactionRep": 46,
+      "minPerformanceStats": {
+        "intellect": 58,
+        "charisma": 54
+      },
+      "branchJobIds": [
+        "lr_pyke_corridor_capo"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.032,
+      "notes": "Maw gravity anomalies and Jedi Judicial interdictions."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "combat": 5,
+      "factionRep": 9
+    },
+    "description": "Thread high-speed freighters through the Akkadese Maw to supply Coruscant's elite spice lounges and Outer Rim syndicates.",
+    "promotion_paths": [
+      "lr_pyke_corridor_capo"
+    ]
+  },
+  {
+    "id": "lr_pyke_corridor_capo",
+    "title": "Oba Diah Spice Corridor Capo",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "pyke_syndicate",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Sector Syndicate Officer",
+    "salary": 25800,
+    "risk_level": 48,
+    "promotion_path": "lr_pyke_syndicate_minister",
+    "requirements": {
+      "minAge": 25,
+      "min_age": 25,
+      "species": null,
+      "minFactionRep": 46,
+      "reputation": 46,
+      "education": "Oba Diah Directorate",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 58,
+        "charisma": 54
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_pyke_syndicate_minister",
+      "yearsRequired": 2,
+      "minFactionRep": 74,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "lr_pyke_syndicate_minister"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.026,
+      "notes": "Hutt border skirmishes and covert investigations by Jedi Master Sifo-Dyas."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "combat": 4,
+      "factionRep": 11
+    },
+    "description": "Enforce Pyke transit monopolies across the Outer Rim and negotiate secret contracts with shadow patrons from the Core.",
+    "promotion_paths": [
+      "lr_pyke_syndicate_minister"
+    ]
+  },
+  {
+    "id": "lr_pyke_syndicate_minister",
+    "title": "High Minister of Oba Diah",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "pyke_syndicate",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Apex Spice Sovereign",
+    "salary": 72000,
+    "risk_level": 42,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 74,
+      "reputation": 74,
+      "education": "Pyke High Council",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 74,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.022,
+      "notes": "Rival syndicate strikes and clandestine deals with Count Dooku's intermediaries."
+    },
+    "annualStatGrowth": {
+      "intellect": 9,
+      "charisma": 8,
+      "combat": 5,
+      "factionRep": 13
+    },
+    "description": "Preside over the Oba Diah fortress-palace, controlling the galaxy's primary glitterstim supply as the Republic edges toward civil war.",
+    "promotion_paths": []
+  },
+  {
+    "id": "lr_bhg_rim_tracker",
+    "title": "Outer Rim Fob Tracker",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Probationary Hunter",
+    "salary": 3800,
+    "risk_level": 46,
+    "promotion_path": "lr_bhg_guild_hunter",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Guild Provisional Permit",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 28,
+        "intellect": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_bhg_guild_hunter",
+      "yearsRequired": 1,
+      "minFactionRep": 20,
+      "minPerformanceStats": {
+        "combat": 46,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "lr_bhg_guild_hunter"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.13,
+      "annualFatalityChance": 0.028,
+      "notes": "Cornered bail-jumpers in Tatooine cantinas and Coruscant lower tiers."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 4,
+      "factionRep": 7
+    },
+    "description": "Hunt Republic Judicial skip-tracers and corporate debtors across spaceports to earn your full Guild commission.",
+    "promotion_paths": [
+      "lr_bhg_guild_hunter"
+    ]
+  },
+  {
+    "id": "lr_bhg_guild_hunter",
+    "title": "Licensed Bounty Hunter",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Accredited Guild Hunter",
+    "salary": 11800,
+    "risk_level": 56,
+    "promotion_path": "lr_bhg_warrant_captain",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 20,
+      "reputation": 20,
+      "education": "Guild Code Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 46,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_bhg_warrant_captain",
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "combat": 64,
+        "intellect": 54
+      },
+      "branchJobIds": [
+        "lr_bhg_warrant_captain"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.15,
+      "annualFatalityChance": 0.036,
+      "notes": "Competing against legends like Jango Fett, Aurra Sing, and Zam Wesell."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "factionRep": 9
+    },
+    "description": "Take high-value Republic, Hutt, and Trade Federation acquisition pucks across the galaxy in an era when elite hunters command fortunes.",
+    "promotion_paths": [
+      "lr_bhg_warrant_captain"
+    ]
+  },
+  {
+    "id": "lr_bhg_warrant_captain",
+    "title": "Black-List Acquisition Specialist",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Elite Contractor",
+    "salary": 27500,
+    "risk_level": 60,
+    "promotion_path": "lr_bhg_high_magistrate",
+    "requirements": {
+      "minAge": 25,
+      "min_age": 25,
+      "species": null,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Guild Inner Roster",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 64,
+        "intellect": 54
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_bhg_high_magistrate",
+      "yearsRequired": 2,
+      "minFactionRep": 75,
+      "minPerformanceStats": {
+        "combat": 78,
+        "charisma": 64,
+        "intellect": 66
+      },
+      "branchJobIds": [
+        "lr_bhg_high_magistrate"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.04,
+      "notes": "Bando Gora cultists, rogue Jedi fugitives, and high-security Core targets."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "intellect": 6,
+      "charisma": 4,
+      "factionRep": 11
+    },
+    "description": "Receive encrypted offers from mysterious Outer Rim clients willing to pay millions for the deadliest trackers alive.",
+    "promotion_paths": [
+      "lr_bhg_high_magistrate"
+    ]
+  },
+  {
+    "id": "lr_bhg_high_magistrate",
+    "title": "Guild High Magistrate of the Rim",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Apex Guild Master",
+    "salary": 68000,
+    "risk_level": 44,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 75,
+      "reputation": 75,
+      "education": "Bounty Hunters' Guild Conclave",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 64,
+        "intellect": 66
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.09,
+      "annualFatalityChance": 0.024,
+      "notes": "Enforcing the Guild Code against rogue assassins and cartel bosses."
+    },
+    "annualStatGrowth": {
+      "combat": 9,
+      "charisma": 8,
+      "intellect": 7,
+      "factionRep": 13
+    },
+    "description": "Rule the galactic Guildhouses, setting commission rates for Republic warrants, Senate bounties, and Hutt pucks across every sector.",
+    "promotion_paths": []
+  },
+  {
+    "id": "lr_civ_naboo_artisan",
+    "title": "Theed Royal Civic Clerk & Artisan",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Mid Rim Citizen",
+    "salary": 3400,
+    "risk_level": 10,
+    "promotion_path": "lr_civ_royal_pilot",
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Theed Civic Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 22,
+        "charisma": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_civ_royal_pilot",
+      "yearsRequired": 1,
+      "minFactionRep": 18,
+      "minPerformanceStats": {
+        "intellect": 38,
+        "charisma": 38
+      },
+      "branchJobIds": [
+        "lr_civ_royal_pilot",
+        "lr_civ_boonta_podracer"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.02,
+      "annualFatalityChance": 0.004,
+      "notes": "Everyday planetary governance, trade-blockade shortages, and plasma refinery mishaps."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 5,
+      "factionRep": 7
+    },
+    "description": "Work in Theed's classical plazas crafting starship chromium fittings, managing municipal ledgers, and watching Republic politics unfold.",
+    "promotion_paths": [
+      "lr_civ_royal_pilot",
+      "lr_civ_boonta_podracer"
+    ]
+  },
+  {
+    "id": "lr_civ_royal_pilot",
+    "title": "Naboo N-1 Starfighter & Diplomatic Pilot",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Royal Bravo Squadron",
+    "salary": 9600,
+    "risk_level": 34,
+    "promotion_path": "lr_civ_sector_governor",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "species": null,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "education": "Theed Royal Flight Corps",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 38,
+        "charisma": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_civ_sector_governor",
+      "yearsRequired": 2,
+      "minFactionRep": 45,
+      "minPerformanceStats": {
+        "charisma": 58,
+        "intellect": 56
+      },
+      "branchJobIds": [
+        "lr_civ_sector_governor",
+        "lr_civ_freight_magnate"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.09,
+      "annualFatalityChance": 0.02,
+      "notes": "Escorting royal yachts through Trade Federation blockade rings."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "intellect": 4,
+      "factionRep": 9
+    },
+    "description": "Fly gleaming yellow-and-chrome N-1 starfighters defending peaceful Mid Rim worlds and escorting diplomatic envoys to Coruscant.",
+    "promotion_paths": [
+      "lr_civ_sector_governor",
+      "lr_civ_freight_magnate"
+    ]
+  },
+  {
+    "id": "lr_civ_sector_governor",
+    "title": "Neutral World Governor",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Planetary Head of State",
+    "salary": 24000,
+    "risk_level": 24,
+    "promotion_path": "lr_civ_neutral_chair",
+    "requirements": {
+      "minAge": 25,
+      "min_age": 25,
+      "species": null,
+      "minFactionRep": 45,
+      "reputation": 45,
+      "education": "Planetary Charter Election",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 58,
+        "intellect": 56
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_civ_neutral_chair",
+      "yearsRequired": 2,
+      "minFactionRep": 74,
+      "minPerformanceStats": {
+        "charisma": 76,
+        "intellect": 74
+      },
+      "branchJobIds": [
+        "lr_civ_neutral_chair"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.012,
+      "notes": "Corporate embargo pressure and secessionist agitation."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 7,
+      "factionRep": 11
+    },
+    "description": "Govern a prosperous Mid Rim planet, balancing civic prosperity, plasma exports, and fragile neutrality as galaxy-wide tensions climb.",
+    "promotion_paths": [
+      "lr_civ_neutral_chair"
+    ]
+  },
+  {
+    "id": "lr_civ_neutral_chair",
+    "title": "High Chair of the Neutral Systems Coalition",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Apex Non-Aligned Sovereign",
+    "salary": 62000,
+    "risk_level": 26,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 74,
+      "reputation": 74,
+      "education": "Neutral Worlds Compact",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 76,
+        "intellect": 74
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.014,
+      "notes": "Diplomatic coercion from both Coruscant hawks and Raxus separatists."
+    },
+    "annualStatGrowth": {
+      "charisma": 9,
+      "intellect": 9,
+      "factionRep": 13
+    },
+    "description": "Unite over a thousand peaceful worlds determined to stay free of corporate blockades and looming galactic militarization.",
+    "promotion_paths": []
+  },
+  {
+    "id": "lr_civ_tatooine_mechanic",
+    "title": "Mos Espa Salvage & Droid Mechanic",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Outer Rim Workshop",
+    "salary": 3100,
+    "risk_level": 18,
+    "promotion_path": "lr_civ_boonta_podracer",
+    "requirements": {
+      "minAge": 14,
+      "min_age": 14,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Junkshop & Hyperdrive Bench",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_civ_boonta_podracer",
+      "yearsRequired": 1,
+      "minFactionRep": 18,
+      "minPerformanceStats": {
+        "intellect": 38,
+        "combat": 36
+      },
+      "branchJobIds": [
+        "lr_civ_boonta_podracer"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.008,
+      "notes": "Overheating Radon-Ulzer turbines and sandstorm salvage hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "combat": 3,
+      "factionRep": 7
+    },
+    "description": "Rebuild J-type hyperdrive motivators, tune protocol droids, and assemble custom podracer engines out of Outer Rim scrap.",
+    "promotion_paths": [
+      "lr_civ_boonta_podracer"
+    ]
+  },
+  {
+    "id": "lr_civ_boonta_podracer",
+    "title": "Boonta Eve Champion Podracer",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Outer Rim Circuit Star",
+    "salary": 13200,
+    "risk_level": 58,
+    "promotion_path": "lr_civ_freight_magnate",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "species": null,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "education": "Malastare & Tatooine Circuits",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 38,
+        "combat": 36
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "lr_civ_freight_magnate",
+      "yearsRequired": 2,
+      "minFactionRep": 62,
+      "minPerformanceStats": {
+        "charisma": 70,
+        "intellect": 68
+      },
+      "branchJobIds": [
+        "lr_civ_freight_magnate"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.036,
+      "notes": "Beggar's Canyon walls, Tusken sniper ridges, and Sebulba's dirty tricks."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "charisma": 6,
+      "intellect": 4,
+      "factionRep": 10
+    },
+    "description": "Strap into dual jet turbines blasting across Tatooine and Malastare at 900 km/h for roaring arena crowds and massive prize purses.",
+    "promotion_paths": [
+      "lr_civ_freight_magnate"
+    ]
+  },
+  {
+    "id": "lr_civ_freight_magnate",
+    "title": "Corellian Trade Consortium Magnate",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Apex Merchant Sovereign",
+    "salary": 76000,
+    "risk_level": 24,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 62,
+      "reputation": 62,
+      "education": "Corellian Shipyard & Trade Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 70,
+        "intellect": 68
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.04,
+      "annualFatalityChance": 0.01,
+      "notes": "Trade Federation embargo threats and pirate raids on Corellian Run fleets."
+    },
+    "annualStatGrowth": {
+      "charisma": 9,
+      "intellect": 8,
+      "factionRep": 13
+    },
+    "description": "Own an independent fleet of YT-series freighters, orbital drydocks, and Outer Rim trade exchanges rivaling the galaxy's mega-corporations.",
+    "promotion_paths": []
+  }
+]
