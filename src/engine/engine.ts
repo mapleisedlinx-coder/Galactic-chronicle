@@ -5807,6 +5807,7 @@ export function resolveEraTransition(
     }
 
     const sovereignJob = altEra.proceduralJobs[0];
+    const sovereignTier = sovereignJob?.rankTier ?? 15;
     const nextJobId = sovereignJob ? sovereignJob.id : state.currentJobId;
     let careerHistory = [...state.careerHistory];
     if (sovereignJob && nextJobId !== state.currentJobId) {
@@ -5815,7 +5816,7 @@ export function resolveEraTransition(
         jobId: sovereignJob.id,
         title: sovereignJob.title,
         factionId: state.factionId,
-        rankTier: 10,
+        rankTier: sovereignJob.rankTier,
         startYear: state.currentYear,
         endYear: null,
         yearsServed: 0,
@@ -5852,7 +5853,7 @@ export function resolveEraTransition(
       factionId: choice.new_faction_id,
       factionRep,
       currentJobId: nextJobId,
-      highestRankTier: 10,
+      highestRankTier: Math.max(state.highestRankTier ?? 0, sovereignTier),
       yearsInCurrentJob: 0,
       careerHistory,
       stats: updatedVitals.stats,
@@ -5876,7 +5877,7 @@ export function resolveEraTransition(
             enactedYear: state.currentYear,
             enactedByTitle: sovereignJob?.title ?? 'Supreme Sovereign',
             factionId: state.factionId,
-            rankTier: 10,
+            rankTier: sovereignTier,
             impactPct: 100,
             summary: choice.outcome_text,
             annualCreditModifier: 5000,

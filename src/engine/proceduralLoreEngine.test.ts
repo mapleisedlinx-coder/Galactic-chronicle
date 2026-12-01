@@ -203,7 +203,16 @@ test('Low-tier directives have minimal impact (+1% hegemony) while high-tier dir
   assert.ok(sovereignJobId);
   const sovereignJob = getJobById(catalog, sovereignJobId);
   assert.ok(sovereignJob, 'Expected procedural sovereign job to resolve via getJobById');
-  assert.equal(sovereignJob?.rankTier, 10);
+  assert.equal(sovereignJob?.rankTier, 15);
+  assert.ok(
+    sovereignJob?.rankLabel.startsWith('Tier XV'),
+    `Expected Tier XV label, got ${sovereignJob?.rankLabel}`
+  );
+  assert.equal(divergeRes.state.highestRankTier, 15);
+
+  const altJobs = divergeRes.state.galacticState?.activeAlternateEra?.proceduralJobs ?? [];
+  assert.equal(altJobs[1]?.rankTier, 14);
+  assert.equal(altJobs[2]?.rankTier, 13);
 
   const eraJobs = getJobsForEra(catalog, divergeRes.state.eraId);
   assert.ok(
@@ -264,6 +273,8 @@ test('Divergent timeline suspends predetermined Order 66 era transition at 19 BB
   assert.equal(resolved.state.pendingTransitionId, null);
   assert.equal(resolved.state.galacticState?.timelineMode, 'divergent');
   assert.ok(resolved.state.galacticState?.activeAlternateEra);
+  assert.equal(resolved.state.highestRankTier, 15);
+  assert.equal(resolved.state.galacticState?.activeAlternateEra?.proceduralJobs[0]?.rankTier, 15);
 
   // Aging up across -19 BBY while already in a divergent timeline does NOT trigger predetermined Order 66 transition
   const divergentAt20Bby = {

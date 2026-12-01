@@ -568,11 +568,37 @@ export function getSovereigntySummaryForCharacter(
 const PROCEDURAL_JOB_REGISTRY = new Map<string, JobData>();
 const PROCEDURAL_EVENT_REGISTRY = new Map<string, EventData>();
 
+function normalizeProceduralAlternateJob(job: JobData): JobData {
+  if (job.id.startsWith('alt_sovereign_') && job.rankTier < 15) {
+    return {
+      ...job,
+      rankTier: 15,
+      rankLabel: job.rankLabel.replace(/^Tier X\b/, 'Tier XV'),
+    };
+  }
+  if (job.id.startsWith('alt_warmaster_') && job.rankTier < 14) {
+    return {
+      ...job,
+      rankTier: 14,
+      rankLabel: job.rankLabel.replace(/^Tier IX\b/, 'Tier XIV'),
+    };
+  }
+  if (job.id.startsWith('alt_archon_') && job.rankTier < 13) {
+    return {
+      ...job,
+      rankTier: 13,
+      rankLabel: job.rankLabel.replace(/^Tier VIII\b/, 'Tier XIII'),
+    };
+  }
+  return job;
+}
+
 export function registerProceduralJobsAndEvents(
   jobs: JobData[] = [],
   events: EventData[] = []
 ): void {
-  for (const j of jobs) {
+  for (const rawJob of jobs) {
+    const j = normalizeProceduralAlternateJob(rawJob);
     PROCEDURAL_JOB_REGISTRY.set(j.id, j);
   }
   for (const e of events) {
@@ -622,8 +648,9 @@ export function findJobInStateOrCatalog(
   const procJobs = state?.galacticState?.activeAlternateEra?.proceduralJobs ?? [];
   const foundInState = procJobs.find((j) => j.id === jobId);
   if (foundInState) {
-    PROCEDURAL_JOB_REGISTRY.set(foundInState.id, foundInState);
-    return foundInState;
+    const normalized = normalizeProceduralAlternateJob(foundInState);
+    PROCEDURAL_JOB_REGISTRY.set(normalized.id, normalized);
+    return normalized;
   }
   return PROCEDURAL_JOB_REGISTRY.get(jobId);
 }
@@ -1458,7 +1485,7 @@ const CANON_LEGENDS_DIVERGENCE_MATRICES: DivergenceTemplate[] = [
     summaryTemplate:
       'By exposing Darth Sidious and deactivating the Kaminoan Order 66 bio-chips before the Siege of Coruscant, {name} ({title}) preserved the Galactic Republic, dismantled the Separatist Droid Directorate, and inaugurated the Second Ruusan Golden Age.',
     sovereignJobTitle: 'Supreme Arch-Chancellor of the Sovereign Republic',
-    sovereignRankLabel: 'Tier X · Arch-Chancellor & Protector of the Senate',
+    sovereignRankLabel: 'Tier XV · Arch-Chancellor & Protector of the Senate',
     codexTitle: 'The Unbroken Republic & Fall of Sidious',
     codexBodyTemplate:
       'In an alternate turning point of the Clone Wars, {name} marshaled loyal Republic fleets and Senate intelligence to expose the Sith conspiracy inside 500 Republica. With the inhibitor chip directive purged and the Techno Union nationalized, the Galactic Empire never rose.',
@@ -1478,7 +1505,7 @@ const CANON_LEGENDS_DIVERGENCE_MATRICES: DivergenceTemplate[] = [
     summaryTemplate:
       'Guided by {name} ({title}), the Jedi High Council uncovered the Dark Lord of the Sith on Coruscant, purged the clone bio-chip protocol alongside loyal Clone Commanders, and established a balanced Jedi-Senate Concordat bridging Coruscant, Tython, and Ossus.',
     sovereignJobTitle: 'Supreme Grand Master of the Galactic Concordat',
-    sovereignRankLabel: 'Tier X · Grand Master of the Living Force',
+    sovereignRankLabel: 'Tier XV · Grand Master of the Living Force',
     codexTitle: 'The Jedi Regency & Purification of Coruscant',
     codexBodyTemplate:
       'Rather than falling to Order 66, the Jedi Order under {name} acted decisively when the Force darkened over the Senate District. The Temple stood unbroken, and a new generation of Jedi Watchmen restored peace from the Core to the Outer Rim.',
@@ -1498,7 +1525,7 @@ const CANON_LEGENDS_DIVERGENCE_MATRICES: DivergenceTemplate[] = [
     summaryTemplate:
       'Spearheaded by {name} ({title}), Confederate armadas shattered the Coruscant Home Fleet along the Shawken Spur and severed Darth Sidious’s strings over Raxus. The Core signed the Treaty of Raxus Secundus, birthing a decentralized Confederacy of Sovereign Star Systems.',
     sovereignJobTitle: 'Supreme Head of State of the Confederate Commonwealth',
-    sovereignRankLabel: 'Tier X · Confederate Sovereign & Supreme Strategist',
+    sovereignRankLabel: 'Tier XV · Confederate Sovereign & Supreme Strategist',
     codexTitle: 'Triumph of Raxus & The Decentralized Galaxy',
     codexBodyTemplate:
       'When {name} uncovered the secret Mustafar shutdown relays and fortified Raxus Parliament with cortosis-armored dreadnoughts, the Confederacy of Independent Systems broke Core World hegemony forever.',
@@ -1518,7 +1545,7 @@ const CANON_LEGENDS_DIVERGENCE_MATRICES: DivergenceTemplate[] = [
     summaryTemplate:
       'Under the Darksaber and beskar standard of {name} ({title}), the united clans of Mandalore, Concord Dawn, and Krownest forged an unstoppable Neo-Crusader armada—forcing both Core politicians and Force orders to bow to the Resol’nare.',
     sovereignJobTitle: "Mand'alor the Supreme Conqueror",
-    sovereignRankLabel: "Tier X · Sole Ruler of the Mandalorian Imperium",
+    sovereignRankLabel: "Tier XV · Sole Ruler of the Mandalorian Imperium",
     codexTitle: "The Beskar Ascendancy & Triumph of Mand'alor",
     codexBodyTemplate:
       'Uniting traditional Supercommandos, Death Watch veterans, and foundling legions across the Hydian Way, {name} restored the glory of Mandalore the Ultimate and Jaster Mereel on a galactic scale.',
@@ -1539,7 +1566,7 @@ const CANON_LEGENDS_DIVERGENCE_MATRICES: DivergenceTemplate[] = [
     summaryTemplate:
       'Rejecting wasteful planet-killer superweapons in favor of TIE Defender wings, Interdictor task forces, and Chiss Ascendancy alliances, {name} ({title}) reformed the Galactic Empire into an undefeated strategic bulwark guarding the galaxy against extragalactic invaders.',
     sovereignJobTitle: 'Supreme Commander & Grand Regent of the Imperial Ascendancy',
-    sovereignRankLabel: 'Tier X · Supreme Warlord of the Empire of the Hand',
+    sovereignRankLabel: 'Tier XV · Supreme Warlord of the Empire of the Hand',
     codexTitle: 'The Thrawn-Pellaeon Reformation & Empire of the Hand',
     codexBodyTemplate:
       'By redirecting Death Star resources into mobile Star Destroyer battle groups and reinstating pragmatic meritocracy across the Imperial Navy, {name} crushed the insurgency and allied with Nirauan and Csilla.',
@@ -1560,7 +1587,7 @@ const CANON_LEGENDS_DIVERGENCE_MATRICES: DivergenceTemplate[] = [
     summaryTemplate:
       'Ascending above rival Sith Lords in a decisive Kaggath, {name} ({title}) abolished the Rule of Two in favor of a sovereign Dark Council spanning Coruscant, Dromund Kaas, and Byss—ushering in an open Sith Magocracy.',
     sovereignJobTitle: 'Immortal Sith Emperor & Dark Council Sovereign',
-    sovereignRankLabel: 'Tier X · Dark Lord of the Sith Imperium',
+    sovereignRankLabel: 'Tier XV · Dark Lord of the Sith Imperium',
     codexTitle: 'The Open Sith Magocracy & Citadel of Byss',
     codexBodyTemplate:
       'Drawing upon ancient holocrons of Naga Sadow, Revan, and Darth Marr, {name} forged a disciplined Sith Empire where Force-sensitive legions and alchemy-forged dreadnoughts rule the Core.',
@@ -1580,7 +1607,7 @@ const CANON_LEGENDS_DIVERGENCE_MATRICES: DivergenceTemplate[] = [
     summaryTemplate:
       'Through the decisive leadership of {name} ({title}), the Alliance liberated Coruscant, averted demilitarization, and forged the Galactic Federation of Free Alliances—uniting the New Republic Defense Fleet, Reborn Jedi Order, and Imperial Remnant signatories under the Bastion Accords.',
     sovereignJobTitle: 'Supreme Chief of State & Triumvir of the Galactic Alliance',
-    sovereignRankLabel: 'Tier X · Chief of State of the GFFA',
+    sovereignRankLabel: 'Tier XV · Chief of State of the GFFA',
     codexTitle: 'The Bastion Accords & Birth of the Galactic Alliance',
     codexBodyTemplate:
       'Avoiding the fatal complacency that led to the Hosnian Cataclysm in another timeline, {name} maintained a vigilant five-fleet Galactic Alliance Defense Force capable of repelling both First Order warlords and extragalactic armadas.',
@@ -1609,7 +1636,7 @@ const CANON_LEGENDS_DIVERGENCE_MATRICES: DivergenceTemplate[] = [
     summaryTemplate:
       'By uniting the Hutt Grand Council, Crimson Dawn, the Pyke Syndicate, and the Bounty Hunters’ Guild into a single sovereign cartel, {name} ({title}) bought out the galaxy’s sovereign war debt and turned every major hyperlane from Kessel to Coruscant into a toll road.',
     sovereignJobTitle: 'Supreme Archon of the Shadow Consortium',
-    sovereignRankLabel: 'Tier X · Grand Sovereign of the Five Syndicates',
+    sovereignRankLabel: 'Tier XV · Grand Sovereign of the Five Syndicates',
     codexTitle: 'The Golden Hutt-Crimson Concordat of Nar Shaddaa',
     codexBodyTemplate:
       'When warring galactic governments bankrupted their treasuries, {name} foreclosed on entire sector fleets, crowning Nar Shaddaa as the true financial capital of the galaxy.',
@@ -1629,7 +1656,7 @@ const CANON_LEGENDS_DIVERGENCE_MATRICES: DivergenceTemplate[] = [
     summaryTemplate:
       'Under the stewardship of {name} ({title}), the twin moons Ashla and Bogan inspired a galaxy-wide order of balanced Force-wielders and hyperspace pathfinders—reverse-engineering Rakatan hyperdrives while banishing dogmatic schisms.',
     sovereignJobTitle: "Grand Temple Master of the Je'daii Hegemony",
-    sovereignRankLabel: 'Tier X · Sovereign Keeper of Ashla & Bogan',
+    sovereignRankLabel: 'Tier XV · Sovereign Keeper of Ashla & Bogan',
     codexTitle: 'The Twin Moons Accord & Starlight Renaissance',
     codexBodyTemplate:
       'Bridging ancient Tythonian wisdom with High Republic hyperspace beacons, {name} prevented the Force Wars and forged an era of unmatched exploration into the Unknown Regions.',
@@ -1750,7 +1777,7 @@ export function generateProceduralAlternateEra(
   const sovereignTitle =
     matched?.sovereignJobTitle ?? `Supreme Sovereign of ${eraName}`;
   const sovereignRankLabel =
-    matched?.sovereignRankLabel ?? `Tier X · Supreme Founder of ${shortName}`;
+    matched?.sovereignRankLabel ?? `Tier XV · Supreme Founder of ${shortName}`;
 
   const proceduralJobs: JobData[] = [
     {
@@ -1758,7 +1785,7 @@ export function generateProceduralAlternateEra(
       title: sovereignTitle,
       era: [state.eraId],
       faction: state.factionId,
-      rankTier: 10,
+      rankTier: 15,
       rankLabel: sovereignRankLabel,
       salary: Math.round(baseSalary * 1.35),
       requirements: {
@@ -1793,8 +1820,8 @@ export function generateProceduralAlternateEra(
       title: `Grand Warmaster of the ${shortName}`,
       era: [state.eraId],
       faction: state.factionId,
-      rankTier: 9,
-      rankLabel: 'Tier IX · Supreme Theater Commander',
+      rankTier: 14,
+      rankLabel: 'Tier XIV · Supreme Theater Commander',
       salary: Math.round(baseSalary * 1.15),
       requirements: {
         minAge: 22,
@@ -1826,8 +1853,8 @@ export function generateProceduralAlternateEra(
       title: `High Archon of the ${shortName} Council`,
       era: [state.eraId],
       faction: state.factionId,
-      rankTier: 8,
-      rankLabel: 'Tier VIII · High Council Archon',
+      rankTier: 13,
+      rankLabel: 'Tier XIII · High Council Archon',
       salary: Math.round(baseSalary * 0.95),
       requirements: {
         minAge: 20,
@@ -2306,6 +2333,7 @@ export function executeGalacticDirective(
     };
     nextLoreLog.unshift(newLoreEntry);
 
+    const sovereignTier = sovereignJob?.rankTier ?? Math.max(profile.rankTier, 15);
     const newDecree: GalacticDecreeRecord = {
       id: `decree_div_${state.currentYear}_${nextDecrees.length + 1}`,
       title: `Founding Charter of ${altEra.name}`,
@@ -2313,7 +2341,7 @@ export function executeGalacticDirective(
       enactedYear: state.currentYear,
       enactedByTitle: sovereignJob?.title ?? currentJob?.title ?? 'Supreme Sovereign',
       factionId: state.factionId,
-      rankTier: Math.max(profile.rankTier, 10),
+      rankTier: Math.max(profile.rankTier, sovereignTier),
       impactPct: 100,
       summary: altEra.summary,
       annualCreditModifier: 5500,
@@ -2324,7 +2352,7 @@ export function executeGalacticDirective(
     const netCredits = state.credits - directive.costCredits + directive.rewardCredits;
     nextRep[state.factionId] = clamp((nextRep[state.factionId] ?? 0) + 25, -100, 100);
 
-    // Promote player to the newly created Tier 10 Sovereign role of their alternate timeline
+    // Promote player to the newly created Tier 15 Sovereign role of their alternate timeline
     const assignSovereignId = sovereignJob ? sovereignJob.id : state.currentJobId;
     const careerHistory = [...state.careerHistory];
     if (sovereignJob && assignSovereignId !== state.currentJobId) {
@@ -2338,7 +2366,7 @@ export function executeGalacticDirective(
         jobId: sovereignJob.id,
         title: sovereignJob.title,
         factionId: state.factionId,
-        rankTier: 10,
+        rankTier: sovereignJob.rankTier,
         startYear: state.currentYear,
         endYear: null,
         yearsServed: 0,
@@ -2351,7 +2379,7 @@ export function executeGalacticDirective(
       age: state.age,
       type: 'milestone',
       title: `TIMELINE DIVERGENCE: ${altEra.name}`,
-      body: `[Tier ${profile.rankTier} Sovereign Impact · ${altEra.loreTradition}] ${altEra.summary} Systems realigned: ${flippedNames.join(', ')}. Predetermined historical eras have been superseded by your new galactic order!`,
+      body: `[Tier ${sovereignTier} Sovereign Impact · ${altEra.loreTradition}] ${altEra.summary} Systems realigned: ${flippedNames.join(', ')}. Predetermined historical eras have been superseded by your new galactic order!`,
     };
 
     const nextGalacticState: GalacticTimelineState = {
@@ -2373,7 +2401,7 @@ export function executeGalacticDirective(
       state: {
         ...state,
         currentJobId: assignSovereignId,
-        highestRankTier: 10,
+        highestRankTier: Math.max(state.highestRankTier ?? 0, sovereignTier),
         careerHistory,
         credits: netCredits,
         peakCredits: Math.max(state.peakCredits, netCredits),
