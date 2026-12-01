@@ -1,5 +1,5 @@
-import React from 'react';
-import { AlertTriangle, Crown, Flame, GitBranch, ShieldCheck, Skull } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { AlertTriangle, BookOpen, ChevronDown, ChevronUp, Crown, Flame, GitBranch, ShieldCheck, Skull } from 'lucide-react';
 import type { CharacterState, EraTransition, GameCatalog, JobData } from '../engine/types';
 import {
   ADULT_AGE,
@@ -7,6 +7,7 @@ import {
   formatGalacticYear,
   getEraById,
   getFactionById,
+  getLoreForEra,
   getTierAuthorityProfile,
   getTransitionOutcomeForCharacter,
 } from '../engine/engine';
@@ -33,6 +34,23 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
   const currentFaction = getFactionById(catalog, state.factionId);
   const nextEra = getEraById(catalog, transition.to_era);
   const isMinor = state.age < ADULT_AGE;
+  const [archiveOpen, setArchiveOpen] = useState(false);
+
+  const transitionLore = useMemo(() => {
+    const destLore = getLoreForEra(transition.to_era, catalog);
+    const curLore = getLoreForEra(state.eraId, catalog);
+    const titleLower = transition.title.toLowerCase();
+    const combined = [...destLore, ...curLore];
+    return (
+      combined.find((entry) =>
+        entry.tags?.some((tag) => titleLower.includes(tag.toLowerCase()))
+      ) ??
+      destLore.find((entry) => entry.category === 'battles_legends') ??
+      destLore[0] ??
+      curLore[0] ??
+      null
+    );
+  }, [transition.to_era, transition.title, state.eraId, catalog]);
 
   return (
     <div
@@ -40,6 +58,7 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
       aria-modal="true"
       aria-labelledby="galactic-alert-title"
       data-testid="galactic-alert-modal"
+      data-event-kind="galactic"
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#090507]/95 p-3 sm:p-6 overflow-y-auto"
     >
       <div className="w-full max-w-2xl max-h-[94dvh] overflow-y-auto rounded-2xl border-2 border-[#D64545] bg-gradient-to-b from-[#230C10] via-[#150D12] to-[#0D1117] text-[#F8FAFC] shadow-[0_0_50px_rgba(214,69,69,0.35)]">
@@ -47,8 +66,8 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
         <div className="border-b border-[#E0A43E]/40 bg-gradient-to-r from-[#451014] via-[#2C1013] to-[#3B240C] px-5 py-4 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex items-center gap-2 font-mono-tabular text-xs font-bold tracking-widest uppercase text-[#F8D07A]">
-              <AlertTriangle className="w-4 h-4 text-[#FF5C5C] animate-pulse shrink-0" />
-              Galactic Priority Alert · {formatGalacticYear(transition.trigger_year)}
+              <AlertTriangle className="w-4 h-4 text-[#FF5C5C] shrink-0" aria-hidden="true" />
+              Galactic Event · Priority Alert · {formatGalacticYear(transition.trigger_year)}
             </div>
             <span className="font-mono-tabular text-xs text-[#F5B0B0]">
               Era Shift → {nextEra?.name ?? transition.to_era}
@@ -68,6 +87,44 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
           <p className="text-sm sm:text-base leading-relaxed text-[#F1E6D6]">
             {transition.global_announcement}
           </p>
+
+          {transitionLore && (
+            <div className="rounded-xl border border-[#4D262D] bg-[#160D11]">
+              <button
+                type="button"
+                data-testid="transition-lore-toggle"
+                aria-expanded={archiveOpen}
+                onClick={() => setArchiveOpen((v) => !v)}
+                className="w-full min-h-[40px] px-3.5 py-2 text-left flex items-center justify-between gap-2 text-xs font-medium text-[#F4D18C] hover:text-white transition-colors"
+              >
+                <span className="inline-flex items-center gap-2 min-w-0">
+                  <BookOpen className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                  <span className="truncate">
+                    Historical Archive: <span className="text-white font-semibold">{transitionLore.title}</span>
+                  </span>
+                </span>
+                {archiveOpen ? (
+                  <ChevronUp className="w-4 h-4 text-[#C7B8B8] shrink-0" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-[#C7B8B8] shrink-0" aria-hidden="true" />
+                )}
+              </button>
+              {archiveOpen && (
+                <div className="px-3.5 pb-3.5 pt-2 border-t border-[#3B1E24] space-y-1.5 text-xs">
+                  <div className="font-mono-tabular text-[11px] text-[#E0A43E]">
+                    {transitionLore.subtitle}
+                  </div>
+                  <p className="text-[#E2E8F0] leading-relaxed">{transitionLore.body}</p>
+                  {transitionLore.keyFigures.length > 0 && (
+                    <div className="font-mono-tabular text-[11px] text-[#C7B8B8]">
+                      Key Figures:{' '}
+                      <span className="text-[#F8D07A]">{transitionLore.keyFigures.join(' · ')}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Faction-Specific Situation Briefing */}
           <div className="rounded-xl border border-[#E0A43E]/45 bg-[#1B1315] p-4 space-y-1">

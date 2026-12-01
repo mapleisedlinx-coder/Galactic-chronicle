@@ -2263,7 +2263,7 @@ test('Galactic Codex lore covers all 10 eras, core factions/planets, and filters
   const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
 
   const allLore = getAllLoreEntries(cwCatalog);
-  assert.ok(allLore.length >= 100, `Expected at least 100 lore entries, got ${allLore.length}`);
+  assert.ok(allLore.length >= 120, `Expected at least 120 lore entries, got ${allLore.length}`);
 
   // Unique IDs and all 8 lore categories populated
   const loreIds = new Set(allLore.map((entry) => entry.id));

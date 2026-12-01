@@ -8224,17 +8224,27 @@ export function getLoreForEvent(
     }
 
     // Category alignment
-    if (cat === 'force' && entry.category === 'force_traditions') score += 5;
-    if ((cat === 'crime' || cat === 'underworld') && entry.category === 'underworld') score += 5;
-    if (cat === 'faction' && (entry.category === 'factions' || entry.category === 'battles_legends')) score += 4;
+    if (cat === 'force' && (entry.category === 'force_traditions' || entry.category === 'factions')) score += 7;
+    if ((cat === 'crime' || cat === 'underworld') && entry.category === 'underworld') score += 6;
+    if (cat === 'faction' && (entry.category === 'factions' || entry.category === 'battles_legends')) score += 5;
     if (cat === 'war' && entry.category === 'battles_legends') score += 6;
-    if (cat === 'career' && (entry.category === 'galactic_society' || entry.category === 'species_tech')) score += 2;
-    if (cat === 'galactic' && (entry.category === 'eras' || entry.category === 'battles_legends')) score += 5;
+    if (cat === 'career' && (entry.category === 'galactic_society' || entry.category === 'species_tech')) score += 3;
+    if (cat === 'galactic' && (entry.category === 'eras' || entry.category === 'battles_legends')) score += 6;
 
-    // Active character context tie-breakers
-    if (entry.eraIds?.includes(state.eraId)) score += 3;
+    // Active character context & era consistency
+    const hasEraList = Array.isArray(entry.eraIds) && entry.eraIds.length > 0;
+    const matchesCurrentEra = hasEraList && entry.eraIds!.includes(state.eraId);
+    if (matchesCurrentEra) {
+      score += 6;
+    } else if (
+      hasEraList &&
+      (entry.category === 'eras' || entry.category === 'battles_legends')
+    ) {
+      // Avoid matching an anachronistic battle or era dossier from millennia away unless directly titled
+      score -= 12;
+    }
     if (entry.planetIds?.includes(state.currentPlanetId)) score += 2;
-    if (entry.factionIds?.includes(state.factionId)) score += 2;
+    if (entry.factionIds?.includes(state.factionId)) score += 3;
     if (entry.speciesIds?.includes(state.speciesId)) score += 1;
 
     if (score > bestScore) {

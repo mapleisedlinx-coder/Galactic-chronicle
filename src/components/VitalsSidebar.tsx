@@ -13,6 +13,7 @@ import {
   getStatGrowthEfficiency,
   MEDBAY_PATCH_COST,
 } from '../engine/engine';
+import type { EventImpactSignal } from '../engine/eventSignals';
 import { CharacterAvatar } from './CharacterAvatar';
 
 interface VitalsSidebarProps {
@@ -21,6 +22,7 @@ interface VitalsSidebarProps {
   onAgeUp: () => void;
   onMedbayTreat?: () => void;
   showDesktopAgeButton?: boolean;
+  recentEventSignal?: EventImpactSignal | null;
 }
 
 interface StatRowProps {
@@ -30,6 +32,7 @@ interface StatRowProps {
   statusNote?: string;
   cap?: number;
   growthRate?: number;
+  delta?: number;
   dataTestId?: string;
 }
 
@@ -40,6 +43,7 @@ const StatBarRow: React.FC<StatRowProps> = ({
   statusNote,
   cap = 100,
   growthRate,
+  delta = 0,
   dataTestId,
 }) => {
   const atCap = cap < 100 ? value >= cap : value >= 100;
@@ -53,7 +57,19 @@ const StatBarRow: React.FC<StatRowProps> = ({
   return (
     <div className="space-y-1" data-testid={dataTestId}>
       <div className="flex items-baseline justify-between gap-2 text-xs">
-        <span className="text-[#9FB0C3] font-medium">{label}</span>
+        <span className="text-[#9FB0C3] font-medium inline-flex items-baseline gap-1.5">
+          <span>{label}</span>
+          {delta !== 0 && (
+            <span
+              data-testid={dataTestId ? `${dataTestId}-delta` : undefined}
+              className={`font-mono-tabular text-[11px] font-semibold ${
+                delta > 0 ? 'text-[#6EE7B7]' : 'text-[#FCA5A5]'
+              }`}
+            >
+              {delta > 0 ? `▲+${delta}` : `▼${delta}`}
+            </span>
+          )}
+        </span>
         <span className="font-mono-tabular text-[#E6EDF5] font-medium whitespace-nowrap">
           {value}/{cap}
           {trailingNote ? (
@@ -84,9 +100,12 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
   onAgeUp,
   onMedbayTreat,
   showDesktopAgeButton = true,
+  recentEventSignal = null,
 }) => {
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [aptitudeOpen, setAptitudeOpen] = useState(false);
+  const deltas = recentEventSignal?.statDeltas;
+  const creditsDelta = recentEventSignal?.creditsDelta ?? 0;
   const faction = getFactionById(catalog, state.factionId);
   const job = getJobById(catalog, state.currentJobId);
   const currentPlanet = getCurrentPlanet(state, catalog);
@@ -189,7 +208,21 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
       <div className="border-b border-[#1E2937] pb-3.5 space-y-2">
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <div className="text-[11px] text-[#7B8BA0]">Credits</div>
+            <div className="text-[11px] text-[#7B8BA0] flex items-baseline gap-1.5">
+              <span>Credits</span>
+              {creditsDelta !== 0 && (
+                <span
+                  data-testid="vitals-credits-delta"
+                  className={`font-mono-tabular font-semibold ${
+                    creditsDelta > 0 ? 'text-[#6EE7B7]' : 'text-[#FCA5A5]'
+                  }`}
+                >
+                  {creditsDelta > 0
+                    ? `▲+${creditsDelta.toLocaleString()}`
+                    : `▼${creditsDelta.toLocaleString()}`}
+                </span>
+              )}
+            </div>
             <div
               className={`font-mono-tabular text-lg font-semibold ${
                 state.credits < 0 ? 'text-[#D65A5A]' : 'text-[#F8FAFC]'
@@ -257,6 +290,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
           value={state.stats.health}
           barColor={state.stats.health <= 30 ? '#D65A5A' : '#4EBA87'}
           statusNote={healthStatus}
+          delta={deltas?.health ?? 0}
           dataTestId="stat-row-health"
         />
         {showEmergencyMedbay && (
@@ -271,13 +305,20 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
             <span>Emergency Med-Bay (+24 HP · {MEDBAY_PATCH_COST} cr)</span>
           </button>
         )}
-        <StatBarRow label="Morale" value={state.stats.morale} barColor="#E0A43E" dataTestId="stat-row-morale" />
+        <StatBarRow
+          label="Morale"
+          value={state.stats.morale}
+          barColor="#E0A43E"
+          delta={deltas?.morale ?? 0}
+          dataTestId="stat-row-morale"
+        />
         <StatBarRow
           label="Intellect"
           value={state.stats.intellect}
           barColor="#4EA8DE"
           cap={intellectEff.cap}
           growthRate={intellectEff.multiplier}
+          delta={deltas?.intellect ?? 0}
           dataTestId="stat-row-intellect"
         />
         <StatBarRow
@@ -286,6 +327,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
           barColor="#D97736"
           cap={combatEff.cap}
           growthRate={combatEff.multiplier}
+          delta={deltas?.combat ?? 0}
           dataTestId="stat-row-combat"
         />
         <StatBarRow
@@ -294,6 +336,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
           barColor="#A78BFA"
           cap={charismaEff.cap}
           growthRate={charismaEff.multiplier}
+          delta={deltas?.charisma ?? 0}
           dataTestId="stat-row-charisma"
         />
       </div>
@@ -303,7 +346,21 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
         <div className="space-y-2.5 border-t border-[#1E2937] pt-3.5" data-testid="stat-row-force">
           <div className="space-y-0.5 text-xs">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="font-medium text-[#CBD5E1]">Force Attunement</span>
+              <span className="font-medium text-[#CBD5E1] inline-flex items-baseline gap-1.5">
+                <span>Force Attunement</span>
+                {(deltas?.forceLevel ?? 0) !== 0 && (
+                  <span
+                    data-testid="stat-row-force-delta"
+                    className={`font-mono-tabular text-[11px] font-semibold ${
+                      (deltas?.forceLevel ?? 0) > 0 ? 'text-[#6EE7B7]' : 'text-[#FCA5A5]'
+                    }`}
+                  >
+                    {(deltas?.forceLevel ?? 0) > 0
+                      ? `▲+${deltas?.forceLevel}`
+                      : `▼${deltas?.forceLevel}`}
+                  </span>
+                )}
+              </span>
               <span className="font-mono-tabular text-[#4EA8DE] font-medium whitespace-nowrap">
                 {state.forceLevel}/{forceEff.cap} · {forceEff.atCap ? 'Cap' : `${forceEff.multiplier.toFixed(2)}x`}
               </span>

@@ -5,11 +5,13 @@ import {
   Briefcase,
   Compass,
   FastForward,
+  Globe2,
   Heart,
   Menu,
   ShieldAlert,
   Volume2,
   VolumeX,
+  Zap,
 } from 'lucide-react';
 import { BASE_CATALOG } from './engine/catalog';
 import {
@@ -37,6 +39,8 @@ import {
   getFactionById,
   getJobById,
   getLegacyScore,
+  getLoreForEra,
+  getLoreForEvent,
   getRelevantLoreEntries,
   getTransitionById,
   haveChildWithPartner,
@@ -83,10 +87,18 @@ import type {
   JobMinigameDef,
   PoliticalActionId,
 } from './engine/types';
+import {
+  computeStateEventDeltas,
+  detectAgeUpEventSignal,
+  getDatapadVisualMode,
+  type DatapadVisualMode,
+  type EventImpactSignal,
+} from './engine/eventSignals';
 import { CharacterAvatar } from './components/CharacterAvatar';
 import { ChroniclePanel } from './components/ChroniclePanel';
-import { EraBackdropImage } from './components/DatapadEmblem';
+import { DatapadEmblem, EraBackdropImage } from './components/DatapadEmblem';
 import { EventModal, GameOverModal, PauseModal } from './components/EventModal';
+import { EventSignalBanner } from './components/EventSignalBanner';
 import type { ActiveMinigameConfig } from './components/MinigameModal';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstall';
 import { TitleScreen } from './components/TitleScreen';
@@ -136,6 +148,8 @@ export default function App() {
   const [dispatchIndex, setDispatchIndex] = useState(0);
   const [muted, setMuted] = useState(() => isSoundMuted());
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [activeEventSignal, setActiveEventSignal] = useState<EventImpactSignal | null>(null);
+  const [unreadEventNotice, setUnreadEventNotice] = useState<'galactic' | 'character' | null>(null);
   const [hallOfFameOpen, setHallOfFameOpen] = useState(false);
   const [hallOfFameEntries, setHallOfFameEntries] = useState<HallOfFameEntry[]>(() =>
     loadHallOfFame()
@@ -435,6 +449,8 @@ export default function App() {
       setState(fresh);
       setActiveTab('chronicle');
       setFeedback(null);
+      setActiveEventSignal(null);
+      setUnreadEventNotice(null);
       setPhase('playing');
       if (document.activeElement instanceof HTMLElement) {
         document.activeElement.blur();
@@ -449,6 +465,8 @@ export default function App() {
     await ensureEraDataLoaded(savedState.eraId);
     setState(savedState);
     setActiveTab('chronicle');
+    setActiveEventSignal(null);
+    setUnreadEventNotice(null);
     setPhase(savedState.alive ? 'playing' : 'gameover');
   }, [savedState, ensureEraDataLoaded]);
 
@@ -464,6 +482,16 @@ export default function App() {
       return;
     }
     const next = ageUpYear(state, catalog);
+    const ageSignal = detectAgeUpEventSignal(state, next, catalog);
+    if (ageSignal) {
+      setActiveEventSignal(ageSignal);
+      setFeedback(null);
+      if (activeTab !== 'chronicle') {
+        setUnreadEventNotice(ageSignal.kind);
+      }
+    } else if (!next.pendingEventId && !next.pendingTransitionId && !next.pendingCareerMilestoneId) {
+      setActiveEventSignal(null);
+    }
     playDatapadTone(
       !next.alive
         ? 'hazard'
@@ -473,10 +501,12 @@ export default function App() {
             ? 'promote'
             : next.pendingEventId
               ? 'alert'
-              : 'age'
+              : ageSignal?.kind === 'galactic'
+                ? 'alert'
+                : 'age'
     );
     commitState(next);
-  }, [state, catalog, commitState]);
+  }, [state, catalog, activeTab, commitState]);
 
   const handleMedbayTreat = useCallback(() => {
     if (!state) return;
@@ -524,16 +554,33 @@ export default function App() {
   const handleResolveCareerMilestone = useCallback(
     (choiceId: string) => {
       if (!state) return;
+      const milestone = getCareerMilestoneById(catalog, state.pendingCareerMilestoneId);
       const res = resolveCareerMilestone(state, choiceId, catalog);
       if (res.success) {
         playDatapadTone('victory');
+        const signal = computeStateEventDeltas(
+          state,
+          res.state,
+          {
+            kind: 'character',
+            source: 'career_milestone',
+            category: 'career_milestone',
+            title: milestone?.title ?? 'Career Milestone Achieved',
+            summary: res.message,
+          },
+          catalog
+        );
+        setActiveEventSignal(signal);
+        setFeedback(null);
+        if (activeTab !== 'chronicle') {
+          setUnreadEventNotice('character');
+        }
         commitState(res.state);
-        showFeedback(res.message);
       } else {
         playDatapadTone('alert');
       }
     },
-    [state, catalog, commitState, showFeedback]
+    [state, catalog, activeTab, commitState]
   );
 
   // Resolves a Galactic Era Transition choice, then dynamically loads the new era's jobs & events
@@ -550,19 +597,40 @@ export default function App() {
         const result = resolveEraTransition(state, choiceId, nextEraCatalog);
         if (result.success) {
           playDatapadTone(result.state.alive ? 'hyperspace' : 'hazard');
+          const destLore = getLoreForEra(transition.to_era, nextEraCatalog);
+          const matchedLore =
+            destLore.find((e) => e.category === 'battles_legends') ?? destLore[0];
+          const signal = computeStateEventDeltas(
+            state,
+            result.state,
+            {
+              kind: 'galactic',
+              source: 'era_transition',
+              category: 'transition',
+              title: transition.title,
+              summary: result.message,
+              matchedLoreId: matchedLore?.id,
+            },
+            nextEraCatalog
+          );
+          setActiveEventSignal(signal);
+          setFeedback(null);
+          if (activeTab !== 'chronicle') {
+            setUnreadEventNotice('galactic');
+          }
           commitState(result.state);
-          showFeedback(result.message);
         }
       } finally {
         setTransitionResolving(false);
       }
     },
-    [state, catalog, transitionResolving, ensureEraDataLoaded, commitState, showFeedback]
+    [state, catalog, transitionResolving, activeTab, ensureEraDataLoaded, commitState]
   );
 
   const handleResolveEvent = useCallback(
     (choiceId: string) => {
       if (!state) return;
+      const eventObj = getEventById(catalog, state.pendingEventId);
       const result = resolveEventChoice(state, choiceId, catalog);
       if (result.success) {
         playDatapadTone(
@@ -572,11 +640,30 @@ export default function App() {
               ? 'crime'
               : 'confirm'
         );
+        const matchedLore = eventObj ? getLoreForEvent(eventObj, result.state, catalog) : null;
+        const kind = eventObj?.category === 'galactic' ? 'galactic' : 'character';
+        const signal = computeStateEventDeltas(
+          state,
+          result.state,
+          {
+            kind,
+            source: 'random_event',
+            category: eventObj?.category ?? 'personal',
+            title: eventObj?.title ?? 'Event Resolved',
+            summary: result.message,
+            matchedLoreId: matchedLore?.id,
+          },
+          catalog
+        );
+        setActiveEventSignal(signal);
+        setFeedback(null);
+        if (activeTab !== 'chronicle') {
+          setUnreadEventNotice(kind);
+        }
         commitState(result.state);
-        showFeedback(result.message);
       }
     },
-    [state, catalog, commitState, showFeedback]
+    [state, catalog, activeTab, commitState]
   );
 
   const handleApplyJob = useCallback(
@@ -1085,12 +1172,57 @@ export default function App() {
     state.pendingEventId || state.pendingTransitionId || state.pendingCareerMilestoneId
   );
 
+  const datapadMode: DatapadVisualMode = getDatapadVisualMode(state, activeEventSignal, catalog);
+  const datapadModeClass =
+    datapadMode === 'galactic'
+      ? 'datapad-mode-galactic'
+      : datapadMode === 'character_force'
+        ? 'datapad-mode-character-force'
+        : datapadMode === 'character_underworld'
+          ? 'datapad-mode-character-underworld'
+          : datapadMode === 'character_career'
+            ? 'datapad-mode-character-career'
+            : datapadMode === 'character'
+              ? 'datapad-mode-character'
+              : '';
+
+  const headerBorderClass =
+    datapadMode === 'galactic'
+      ? 'border-[#C84A4A]/70'
+      : datapadMode === 'character_force'
+        ? 'border-[#38BDF8]/60'
+        : datapadMode === 'character_underworld'
+          ? 'border-[#E07A3E]/60'
+          : datapadMode === 'character_career'
+            ? 'border-[#4EBA87]/60'
+            : datapadMode === 'character'
+              ? 'border-[#E0A43E]/60'
+              : 'border-[#1E2937]';
+
+  const handleSwitchTab = (tab: ActiveTab) => {
+    playDatapadTone('nav');
+    setActiveTab(tab);
+    if (tab === 'chronicle') {
+      setUnreadEventNotice(null);
+    }
+  };
+
   return (
-    <div className="min-h-[100dvh] w-full bg-[#070A0F] text-[#E6EDF5] overflow-x-clip flex flex-col datapad-shell m-0 sm:m-2 rounded-none sm:rounded-2xl">
+    <div
+      data-testid="datapad-shell"
+      data-datapad-mode={datapadMode}
+      className={`min-h-[100dvh] w-full bg-[#070A0F] text-[#E6EDF5] overflow-x-clip flex flex-col datapad-shell m-0 sm:m-2 rounded-none sm:rounded-2xl ${datapadModeClass}`}
+    >
+      <div className="datapad-corner-bracket datapad-corner-tl z-20" aria-hidden="true" />
+      <div className="datapad-corner-bracket datapad-corner-tr z-20" aria-hidden="true" />
+      <div className="datapad-corner-bracket datapad-corner-bl z-20" aria-hidden="true" />
+      <div className="datapad-corner-bracket datapad-corner-br z-20" aria-hidden="true" />
+
       {/* Compact Sticky Top Datapad Bar (Android status-banner & cutout safe) */}
-      <header className="sticky top-0 z-30 android-top-bar border-b border-[#1E2937] bg-[#0D131B]/95 backdrop-blur-md">
+      <header className={`sticky top-0 z-30 android-top-bar border-b ${headerBorderClass} bg-[#0D131B]/95 backdrop-blur-md transition-colors`}>
         <div className="mx-auto flex h-12 lg:h-14 w-full max-w-7xl items-center justify-between gap-2.5 sm:gap-3 px-3 sm:px-6">
           <div className="flex items-center gap-2.5 min-w-0">
+            <DatapadEmblem className="w-7 h-7 shrink-0 hidden sm:block" />
             <CharacterAvatar
               name={state.name}
               speciesId={state.speciesId}
@@ -1112,6 +1244,30 @@ export default function App() {
               <span className="hidden sm:inline text-xs text-[#94A3B8] whitespace-nowrap">
                 {currentEra?.name}
               </span>
+              {datapadMode !== 'normal' && (
+                <span
+                  data-testid="header-event-indicator"
+                  className={`hidden md:inline-flex items-center gap-1 font-mono-tabular text-[11px] font-semibold whitespace-nowrap ${
+                    datapadMode === 'galactic'
+                      ? 'text-[#F8B4B4]'
+                      : datapadMode === 'character_force'
+                        ? 'text-[#7DD3FC]'
+                        : datapadMode === 'character_underworld'
+                          ? 'text-[#FDBA74]'
+                          : datapadMode === 'character_career'
+                            ? 'text-[#86EFAC]'
+                            : 'text-[#F4D18C]'
+                  }`}
+                >
+                  <span aria-hidden="true">·</span>
+                  {datapadMode === 'galactic' ? (
+                    <Globe2 className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <Zap className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  )}
+                  <span>{datapadMode === 'galactic' ? 'Galactic Event' : 'Character Event'}</span>
+                </span>
+              )}
             </div>
           </div>
 
@@ -1159,6 +1315,7 @@ export default function App() {
               onAgeUp={handleAgeUp}
               onMedbayTreat={handleMedbayTreat}
               showDesktopAgeButton
+              recentEventSignal={activeEventSignal}
             />
           </aside>
 
@@ -1177,14 +1334,12 @@ export default function App() {
               ].map((tab) => {
                 const Icon = tab.icon;
                 const active = activeTab === tab.id;
+                const hasUnread = tab.id === 'chronicle' && Boolean(unreadEventNotice);
                 return (
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => {
-                      playDatapadTone('nav');
-                      setActiveTab(tab.id as ActiveTab);
-                    }}
+                    onClick={() => handleSwitchTab(tab.id as ActiveTab)}
                     aria-current={active ? 'page' : undefined}
                     className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap ${
                       active
@@ -1193,7 +1348,17 @@ export default function App() {
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    {tab.label}
+                    <span>{tab.label}</span>
+                    {hasUnread && (
+                      <span
+                        data-testid="chronicle-unread-indicator"
+                        className={`font-mono-tabular text-[10px] font-bold ${
+                          unreadEventNotice === 'galactic' ? 'text-[#F87171]' : 'text-[#E0A43E]'
+                        }`}
+                      >
+                        · New
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -1214,6 +1379,15 @@ export default function App() {
               </button>
             )}
 
+            {/* Structured Galactic Event / Character Event Signal Banner */}
+            {activeEventSignal && (
+              <EventSignalBanner
+                signal={activeEventSignal}
+                onDismiss={() => setActiveEventSignal(null)}
+                onOpenLore={handleOpenLoreInCodex}
+              />
+            )}
+
             {/* Transient Action Feedback Strip */}
             {feedback && (
               <div
@@ -1232,10 +1406,11 @@ export default function App() {
                 catalog={catalog}
                 onAgeUp={handleAgeUp}
                 onMedbayTreat={handleMedbayTreat}
-                onSelectTab={setActiveTab}
+                onSelectTab={handleSwitchTab}
                 focusCodexSignal={focusCodexSignal}
                 focusedLoreId={focusedLoreId}
                 onOpenLoreInCodex={handleOpenLoreInCodex}
+                recentEventSignal={activeEventSignal}
               />
             )}
             <Suspense
@@ -1472,17 +1647,20 @@ export default function App() {
         <div className="grid h-full grid-cols-6 items-center px-1">
           <button
             type="button"
-            onClick={() => {
-              playDatapadTone('nav');
-              setActiveTab('chronicle');
-            }}
+            onClick={() => handleSwitchTab('chronicle')}
             aria-current={activeTab === 'chronicle' ? 'page' : undefined}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
-              activeTab === 'chronicle' ? 'text-[#E0A43E]' : 'text-[#8FA0B5]'
+              activeTab === 'chronicle'
+                ? 'text-[#E0A43E]'
+                : unreadEventNotice === 'galactic'
+                  ? 'text-[#F87171]'
+                  : unreadEventNotice === 'character'
+                    ? 'text-[#F4D18C]'
+                    : 'text-[#8FA0B5]'
             }`}
           >
             <BookOpen className="w-4 h-4" aria-hidden="true" />
-            <span>Chronicle</span>
+            <span>{unreadEventNotice ? 'New Log' : 'Chronicle'}</span>
           </button>
 
           <button

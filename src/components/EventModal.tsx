@@ -2,16 +2,22 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
+  Briefcase,
   ChevronDown,
   ChevronUp,
+  Globe2,
+  Heart,
   RotateCcw,
+  Skull,
+  Sparkles,
   Trophy,
   Users,
   Volume2,
   VolumeX,
   X,
+  Zap,
 } from 'lucide-react';
-import type { CharacterState, EventData, GameCatalog } from '../engine/types';
+import type { CharacterState, EventCategory, EventData, GameCatalog } from '../engine/types';
 import {
   calculateChildInheritance,
   checkEventChoiceAvailable,
@@ -33,6 +39,60 @@ interface EventModalProps {
   onChoose: (choiceId: string) => void;
 }
 
+const EVENT_VISUAL_THEME: Record<
+  EventCategory,
+  {
+    kindLabel: string;
+    border: string;
+    headerBg: string;
+    kickerText: string;
+    Icon: React.FC<{ className?: string }>;
+  }
+> = {
+  galactic: {
+    kindLabel: 'Galactic Event',
+    border: 'border-[#C84A4A]/80 shadow-[0_0_40px_rgba(200,74,74,0.24)]',
+    headerBg: 'bg-gradient-to-r from-[#341117] via-[#1C1219] to-[#231910]',
+    kickerText: 'text-[#F8B4B4]',
+    Icon: Globe2,
+  },
+  force: {
+    kindLabel: 'Character Event · The Force',
+    border: 'border-[#38BDF8]/70 shadow-[0_0_36px_rgba(56,189,248,0.18)]',
+    headerBg: 'bg-gradient-to-r from-[#0F2236] via-[#121A28] to-[#151A2B]',
+    kickerText: 'text-[#7DD3FC]',
+    Icon: Sparkles,
+  },
+  underworld: {
+    kindLabel: 'Character Event · Underworld',
+    border: 'border-[#E07A3E]/70 shadow-[0_0_34px_rgba(224,122,62,0.18)]',
+    headerBg: 'bg-gradient-to-r from-[#2A170E] via-[#18141A] to-[#131720]',
+    kickerText: 'text-[#FDBA74]',
+    Icon: Skull,
+  },
+  career: {
+    kindLabel: 'Character Event · Career',
+    border: 'border-[#4EBA87]/65 shadow-[0_0_32px_rgba(78,186,135,0.16)]',
+    headerBg: 'bg-gradient-to-r from-[#0F261D] via-[#121C22] to-[#141A23]',
+    kickerText: 'text-[#86EFAC]',
+    Icon: Briefcase,
+  },
+  faction: {
+    kindLabel: 'Character Event · Faction',
+    border: 'border-[#C084FC]/65 shadow-[0_0_32px_rgba(192,132,252,0.16)]',
+    headerBg: 'bg-gradient-to-r from-[#21152E] via-[#161724] to-[#131822]',
+    kickerText: 'text-[#E9D5FF]',
+    Icon: Users,
+  },
+  personal: {
+    kindLabel: 'Character Event · Personal',
+    border: 'border-[#E0A43E]/65 shadow-[0_0_32px_rgba(224,164,62,0.16)]',
+    headerBg: 'bg-gradient-to-r from-[#261D0F] via-[#171922] to-[#121821]',
+    kickerText: 'text-[#F4D18C]',
+    Icon: Heart,
+  },
+};
+
 export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, onChoose }) => {
   const [loreExpanded, setLoreExpanded] = useState(false);
 
@@ -40,6 +100,10 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
     () => (catalog ? getLoreForEvent(event, state, catalog) : null),
     [catalog, event, state]
   );
+
+  const theme = EVENT_VISUAL_THEME[event.category] ?? EVENT_VISUAL_THEME.personal;
+  const EventIcon = theme.Icon;
+  const eventKind = event.category === 'galactic' ? 'galactic' : 'character';
 
   useEffect(() => {
     setLoreExpanded(false);
@@ -66,13 +130,19 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
       role="dialog"
       aria-modal="true"
       aria-labelledby="event-dialog-title"
+      data-testid="event-modal"
+      data-event-kind={eventKind}
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 sm:p-6"
     >
-      <div className="w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-[#2C3A4F] bg-[#111720] p-5 sm:p-6 text-[#E6EDF5] shadow-2xl space-y-5">
-        <div className="space-y-1.5 border-b border-[#1E2937] pb-4">
-          <div className="font-mono-tabular text-xs font-medium text-[#E0A43E]">
-            {formatGalacticYear(state.currentYear)} · Age {state.age} ·{' '}
-            {event.category[0].toUpperCase() + event.category.slice(1)} Event
+      <div
+        className={`w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border bg-[#111720] text-[#E6EDF5] ${theme.border}`}
+      >
+        <div className={`space-y-1.5 border-b border-[#1E2937] px-5 pt-5 pb-4 sm:px-6 sm:pt-6 ${theme.headerBg}`}>
+          <div className={`inline-flex items-center gap-1.5 font-mono-tabular text-xs font-semibold ${theme.kickerText}`}>
+            <EventIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>
+              {theme.kindLabel} · {formatGalacticYear(state.currentYear)} · Age {state.age}
+            </span>
           </div>
           <h2
             id="event-dialog-title"
@@ -82,6 +152,7 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
           </h2>
         </div>
 
+        <div className="p-5 sm:p-6 space-y-5">
         <p className="text-sm sm:text-base leading-relaxed text-[#CBD5E1]">{event.prompt}</p>
 
         {matchedLore && (
@@ -167,6 +238,7 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
               </button>
             );
           })}
+        </div>
         </div>
       </div>
     </div>

@@ -167,6 +167,78 @@ nav button[aria-current='page'] svg {
     0 0 35px rgba(224, 164, 62, 0.12),
     0 0 15px rgba(56, 189, 248, 0.08);
   border-radius: 1rem;
+  transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.datapad-mode-galactic {
+  border-color: rgba(214, 69, 69, 0.78);
+  box-shadow:
+    inset 0 0 28px rgba(40, 8, 12, 0.75),
+    0 0 38px rgba(214, 69, 69, 0.24),
+    0 0 18px rgba(224, 164, 62, 0.16);
+}
+
+.datapad-mode-galactic .datapad-corner-bracket {
+  border-color: #F87171;
+}
+
+.datapad-mode-character {
+  border-color: rgba(224, 164, 62, 0.72);
+  box-shadow:
+    inset 0 0 25px rgba(0, 0, 0, 0.82),
+    0 0 34px rgba(224, 164, 62, 0.22);
+}
+
+.datapad-mode-character .datapad-corner-bracket {
+  border-color: #F4D18C;
+}
+
+.datapad-mode-character-force {
+  border-color: rgba(56, 189, 248, 0.75);
+  box-shadow:
+    inset 0 0 25px rgba(8, 22, 38, 0.78),
+    0 0 36px rgba(56, 189, 248, 0.22);
+}
+
+.datapad-mode-character-force .datapad-corner-bracket {
+  border-color: #38BDF8;
+}
+
+.datapad-mode-character-underworld {
+  border-color: rgba(224, 122, 62, 0.75);
+  box-shadow:
+    inset 0 0 25px rgba(32, 16, 8, 0.78),
+    0 0 34px rgba(224, 122, 62, 0.22);
+}
+
+.datapad-mode-character-underworld .datapad-corner-bracket {
+  border-color: #FB923C;
+}
+
+.datapad-mode-character-career {
+  border-color: rgba(78, 186, 135, 0.72);
+  box-shadow:
+    inset 0 0 25px rgba(8, 28, 20, 0.75),
+    0 0 34px rgba(78, 186, 135, 0.2);
+}
+
+.datapad-mode-character-career .datapad-corner-bracket {
+  border-color: #6EE7B7;
+}
+
+@keyframes event-banner-slide {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.event-banner-enter {
+  animation: event-banner-slide 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .datapad-shell::before {
@@ -209,6 +281,7 @@ nav button[aria-current='page'] svg {
   border-color: #E0A43E;
   border-style: solid;
   pointer-events: none;
+  transition: border-color 220ms ease;
 }
 
 .datapad-corner-tl {

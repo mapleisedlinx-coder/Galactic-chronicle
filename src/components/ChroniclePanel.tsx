@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowUpRight, BookOpen, ChevronDown, ChevronUp, Compass, ScrollText, Sparkles } from 'lucide-react';
+import { ArrowUpRight, BookOpen, ChevronDown, ChevronUp, Compass, Globe2, ScrollText, Sparkles, Zap } from 'lucide-react';
 import type { CharacterState, ChronicleEntry, GameCatalog } from '../engine/types';
+import type { EventImpactSignal } from '../engine/eventSignals';
 import {
   formatGalacticYear,
   getCurrentPlanet,
@@ -25,6 +26,7 @@ interface ChroniclePanelProps {
   focusCodexSignal?: number;
   focusedLoreId?: string | null;
   onOpenLoreInCodex?: (loreId: string) => void;
+  recentEventSignal?: EventImpactSignal | null;
 }
 
 type ChronicleFilter = 'all' | 'events' | 'career' | 'faction' | 'life' | 'warning';
@@ -74,6 +76,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
   focusCodexSignal = 0,
   focusedLoreId = null,
   onOpenLoreInCodex,
+  recentEventSignal = null,
 }) => {
   const [openLog, setOpenLog] = useState(true);
   const [openEraBriefing, setOpenEraBriefing] = useState(false);
@@ -164,6 +167,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
           onAgeUp={onAgeUp}
           onMedbayTreat={onMedbayTreat}
           showDesktopAgeButton={false}
+          recentEventSignal={recentEventSignal}
         />
       </div>
 
@@ -250,10 +254,30 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
             filteredEntries.map((entry) => {
               const archiveMatch = entryLoreMatches.get(entry.id) ?? null;
               const noteExpanded = Boolean(expandedArchiveNotes[entry.id]);
+              const isGalacticMilestone = entry.type === 'milestone';
+              const isCharacterEvent = entry.type === 'event';
               return (
-                <article key={entry.id} className="px-4 sm:px-5 py-3.5 space-y-1.5">
+                <article
+                  key={entry.id}
+                  data-chronicle-type={entry.type}
+                  className={`px-4 sm:px-5 py-3.5 space-y-1.5 ${
+                    isGalacticMilestone
+                      ? 'bg-[#1A1014]/75'
+                      : isCharacterEvent
+                        ? 'bg-[#121824]/70'
+                        : ''
+                  }`}
+                >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h4 className="text-sm font-semibold text-[#F1F5F9]">{entry.title}</h4>
+                    <h4 className="text-sm font-semibold text-[#F1F5F9] inline-flex items-center gap-1.5">
+                      {isGalacticMilestone && (
+                        <Globe2 className="w-3.5 h-3.5 text-[#F87171] shrink-0" aria-hidden="true" />
+                      )}
+                      {isCharacterEvent && (
+                        <Zap className="w-3.5 h-3.5 text-[#C4B5FD] shrink-0" aria-hidden="true" />
+                      )}
+                      <span>{entry.title}</span>
+                    </h4>
                     <span className="font-mono-tabular text-[11px] text-[#7B8BA0] whitespace-nowrap">
                       {formatGalacticYear(entry.year)} · Age {entry.age} ·{' '}
                       <span className={ENTRY_ACCENT[entry.type]}>{ENTRY_KIND_LABEL[entry.type]}</span>

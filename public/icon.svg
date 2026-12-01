@@ -1,7 +1,118 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <rect width="512" height="512" rx="96" fill="#0B0F14"/>
-  <circle cx="256" cy="256" r="168" stroke="#253142" stroke-width="14"/>
-  <circle cx="256" cy="256" r="134" stroke="#E0A43E" stroke-width="8" stroke-dasharray="28 16"/>
-  <path d="M256 96L288 224L416 256L288 288L256 416L224 288L96 256L224 224L256 96Z" fill="#E0A43E"/>
-  <circle cx="256" cy="256" r="34" fill="#0B0F14" stroke="#F4D18C" stroke-width="8"/>
+  <defs>
+    <radialGradient id="sw-bg" cx="50%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#132238"/>
+      <stop offset="55%" stop-color="#09101B"/>
+      <stop offset="100%" stop-color="#04070D"/>
+    </radialGradient>
+    <linearGradient id="sw-frame" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B4D63"/>
+      <stop offset="50%" stop-color="#1A2534"/>
+      <stop offset="100%" stop-color="#2D3C50"/>
+    </linearGradient>
+    <linearGradient id="sw-gold" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#FFF0BC"/>
+      <stop offset="35%" stop-color="#E8B44D"/>
+      <stop offset="75%" stop-color="#C98D26"/>
+      <stop offset="100%" stop-color="#8F5D12"/>
+    </linearGradient>
+    <linearGradient id="sw-gold-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F7DC94"/>
+      <stop offset="50%" stop-color="#C98D26"/>
+      <stop offset="100%" stop-color="#F2C864"/>
+    </linearGradient>
+    <linearGradient id="sw-hilt" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#CBD5E1"/>
+      <stop offset="50%" stop-color="#64748B"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <filter id="glow-blue" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="glow-red" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Deep Space Rounded App Container -->
+  <rect width="512" height="512" rx="108" fill="url(#sw-bg)"/>
+  <rect x="18" y="18" width="476" height="476" rx="92" fill="none" stroke="url(#sw-frame)" stroke-width="14"/>
+  <rect x="34" y="34" width="444" height="444" rx="78" fill="none" stroke="url(#sw-gold-rim)" stroke-opacity="0.55" stroke-width="3"/>
+
+  <!-- Subtle Starfield -->
+  <circle cx="96" cy="94" r="2.2" fill="#E2E8F0" opacity="0.7"/>
+  <circle cx="416" cy="104" r="2.4" fill="#F8FAFC" opacity="0.75"/>
+  <circle cx="132" cy="170" r="1.6" fill="#93C5FD" opacity="0.6"/>
+  <circle cx="388" cy="186" r="1.8" fill="#FCA5A5" opacity="0.55"/>
+  <circle cx="94" cy="364" r="1.8" fill="#93C5FD" opacity="0.5"/>
+  <circle cx="420" cy="348" r="2" fill="#E2E8F0" opacity="0.6"/>
+  <circle cx="256" cy="64" r="2.5" fill="#FDE68A" opacity="0.8"/>
+
+  <!-- Subtle Etched Orbital Battle Station (Death Star Silhouette) -->
+  <g opacity="0.28">
+    <circle cx="256" cy="244" r="152" fill="#0F1B2B" stroke="#47607E" stroke-width="4"/>
+    <line x1="106" y1="244" x2="406" y2="244" stroke="#6482A3" stroke-width="5"/>
+    <path d="M126 174 H386 M140 314 H372" stroke="#364C66" stroke-width="2.5"/>
+    <circle cx="316" cy="184" r="42" fill="#0A1320" stroke="#6482A3" stroke-width="4"/>
+    <circle cx="316" cy="184" r="14" fill="none" stroke="#6482A3" stroke-width="2.5"/>
+    <line x1="274" y1="184" x2="358" y2="184" stroke="#47607E" stroke-width="2"/>
+    <line x1="316" y1="142" x2="316" y2="226" stroke="#47607E" stroke-width="2"/>
+  </g>
+
+  <!-- Crossed Jedi Cobalt Blue Lightsaber (Bottom-Left to Top-Right) -->
+  <g filter="url(#glow-blue)">
+    <line x1="158" y1="354" x2="388" y2="124" stroke="#0EA5E9" stroke-width="22" stroke-linecap="round" opacity="0.55"/>
+    <line x1="158" y1="354" x2="388" y2="124" stroke="#38BDF8" stroke-width="14" stroke-linecap="round"/>
+    <line x1="158" y1="354" x2="388" y2="124" stroke="#F0F9FF" stroke-width="6.5" stroke-linecap="round"/>
+  </g>
+  <!-- Blue Saber Hilt -->
+  <g transform="translate(158 354) rotate(-45)">
+    <rect x="-74" y="-11" width="76" height="22" rx="4" fill="url(#sw-hilt)" stroke="#0F172A" stroke-width="2.5"/>
+    <rect x="-64" y="-12" width="12" height="24" rx="2" fill="#0F172A"/>
+    <rect x="-44" y="-12" width="8" height="24" rx="1.5" fill="#1E293B"/>
+    <rect x="-28" y="-12" width="8" height="24" rx="1.5" fill="#0F172A"/>
+    <rect x="-10" y="-14" width="14" height="28" rx="3" fill="#E2E8F0" stroke="#0F172A" stroke-width="2"/>
+    <circle cx="-22" cy="0" r="3.5" fill="#38BDF8"/>
+  </g>
+
+  <!-- Crossed Sith Crimson Lightsaber (Bottom-Right to Top-Left) -->
+  <g filter="url(#glow-red)">
+    <line x1="354" y1="354" x2="124" y2="124" stroke="#E11D48" stroke-width="22" stroke-linecap="round" opacity="0.55"/>
+    <line x1="354" y1="354" x2="124" y2="124" stroke="#FB7185" stroke-width="14" stroke-linecap="round"/>
+    <line x1="354" y1="354" x2="124" y2="124" stroke="#FFF1F2" stroke-width="6.5" stroke-linecap="round"/>
+  </g>
+  <!-- Red Saber Hilt -->
+  <g transform="translate(354 354) rotate(45)">
+    <rect x="-2" y="-11" width="76" height="22" rx="4" fill="url(#sw-hilt)" stroke="#0F172A" stroke-width="2.5"/>
+    <rect x="52" y="-12" width="12" height="24" rx="2" fill="#0F172A"/>
+    <rect x="34" y="-12" width="8" height="24" rx="1.5" fill="#1E293B"/>
+    <rect x="18" y="-12" width="8" height="24" rx="1.5" fill="#0F172A"/>
+    <rect x="-4" y="-14" width="14" height="28" rx="3" fill="#E2E8F0" stroke="#0F172A" stroke-width="2"/>
+    <circle cx="22" cy="0" r="3.5" fill="#F43F5E"/>
+  </g>
+
+  <!-- Central Golden Galactic Starbird / Republic-Jedi Crest -->
+  <g>
+    <!-- Outer Crest Ring -->
+    <circle cx="256" cy="256" r="102" fill="#080D16" fill-opacity="0.72" stroke="url(#sw-gold-rim)" stroke-width="7"/>
+    <!-- Sweeping Starbird Wings -->
+    <path d="M256 106 L274 176 L316 146 L296 204 C338 192 374 166 394 128 C398 188 378 242 334 278 C362 276 382 266 396 250 C384 304 342 344 286 356 L256 410 L226 356 C170 344 128 304 116 250 C130 266 150 276 178 278 C134 242 114 188 118 128 C138 166 174 192 216 204 L196 146 L238 176 Z" fill="url(#sw-gold)" stroke="#2A1B08" stroke-width="5" stroke-linejoin="round"/>
+    <!-- Inner Starbird Core & 8-Point Hyperspace Compass -->
+    <path d="M256 152 L272 224 L318 256 L272 288 L256 364 L240 288 L194 256 L240 224 Z" fill="#09101B" stroke="#F7DC94" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M256 196 L266 244 L312 256 L266 268 L256 316 L246 268 L200 256 L246 244 Z" fill="#FFF0BC"/>
+  </g>
+
+  <!-- Corner Datapad Gold Rivets -->
+  <circle cx="64" cy="64" r="6" fill="url(#sw-gold-rim)"/>
+  <circle cx="448" cy="64" r="6" fill="url(#sw-gold-rim)"/>
+  <circle cx="64" cy="448" r="6" fill="url(#sw-gold-rim)"/>
+  <circle cx="448" cy="448" r="6" fill="url(#sw-gold-rim)"/>
 </svg>
