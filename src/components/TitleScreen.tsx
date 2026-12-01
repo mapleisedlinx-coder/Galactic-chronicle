@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Crown, Dice5, Minus, Plus, RotateCcw, Shuffle, Trophy } from 'lucide-react';
+import { ArrowRight, Crown, Dice5, Download, Minus, Plus, RotateCcw, Shuffle, Trash2, Trophy, Upload } from 'lucide-react';
 import type {
   CharacterOriginId,
   CharacterState,
@@ -15,12 +15,20 @@ import {
 } from '../engine/catalog';
 import {
   clampStartYearForEra,
+  deleteSaveSlot,
+  exportCharacterSaveJson,
   formatGalacticYear,
   getActiveFactionsForEra,
+  getActiveSaveSlotId,
   getOriginTraits,
   getUnlockedHeirlooms,
+  importGameStateFromJson,
+  listSaveSlots,
+  loadGameState,
   loadHallOfFame,
+  setActiveSaveSlotId,
 } from '../engine/engine';
+import type { SaveSlotId } from '../engine/saveSlots';
 import {
   generateRandomCharacterSetup,
   generateRandomCitizenName,
@@ -40,7 +48,8 @@ interface TitleScreenProps {
   catalog: GameCatalog;
   savedState: CharacterState | null;
   onStartNew: (options: CreateCharacterOptions) => void;
-  onContinue: () => void;
+  onContinue: (overrideState?: CharacterState) => void;
+  onSaveSlotChanged?: (nextState: CharacterState | null) => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
@@ -48,6 +57,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   savedState,
   onStartNew,
   onContinue,
+  onSaveSlotChanged,
 }) => {
   const [selectedEraId, setSelectedEraId] = useState<string>(catalog.eras[0]?.id ?? 'clone_wars');
   const [startingYear, setStartingYear] = useState<number>(catalog.eras[0]?.startYear ?? -22);
@@ -78,6 +88,81 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   );
   const [hallOfFameOpen, setHallOfFameOpen] = useState(false);
   const [bgFailed, setBgFailed] = useState(false);
+  const [activeSlotId, setActiveSlotId] = useState<SaveSlotId>(() => getActiveSaveSlotId());
+  const [slotTick, setSlotTick] = useState(0);
+  const [showBackupBox, setShowBackupBox] = useState(false);
+  const [importText, setImportText] = useState('');
+  const [backupFeedback, setBackupFeedback] = useState<string | null>(null);
+
+  const saveSlots = useMemo(() => {
+    void slotTick;
+    void savedState;
+    return listSaveSlots(catalog);
+  }, [catalog, slotTick, savedState]);
+
+  const handleSelectSlot = (slotId: SaveSlotId) => {
+    playDatapadTone('nav');
+    setActiveSaveSlotId(slotId);
+    setActiveSlotId(slotId);
+    const loaded = loadGameState(slotId);
+    onSaveSlotChanged?.(loaded);
+  };
+
+  const handleLoadAndPlaySlot = (slotId: SaveSlotId) => {
+    playDatapadTone('confirm');
+    setActiveSaveSlotId(slotId);
+    setActiveSlotId(slotId);
+    const loaded = loadGameState(slotId);
+    if (loaded) {
+      onSaveSlotChanged?.(loaded);
+      onContinue(loaded);
+    }
+  };
+
+  const handleDeleteSlot = (slotId: SaveSlotId) => {
+    playDatapadTone('alert');
+    deleteSaveSlot(slotId);
+    setSlotTick((n) => n + 1);
+    if (slotId === activeSlotId) {
+      onSaveSlotChanged?.(null);
+    }
+    setBackupFeedback(`Cleared ${slotId.replace('_', ' ').toUpperCase()}.`);
+  };
+
+  const handleExportActiveSlot = () => {
+    const current = loadGameState(activeSlotId) ?? savedState;
+    if (!current) {
+      setBackupFeedback('Select a populated slot to export.');
+      return;
+    }
+    const json = exportCharacterSaveJson(current);
+    try {
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `galactic-chronicle-${current.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setBackupFeedback(`Exported ${current.name} backup (.json).`);
+    } catch {
+      setImportText(json);
+      setBackupFeedback('Save JSON placed in box below for copying.');
+    }
+  };
+
+  const handleImportJson = () => {
+    const res = importGameStateFromJson(importText, activeSlotId);
+    setBackupFeedback(res.message);
+    if (res.success && res.state) {
+      playDatapadTone('promote');
+      setImportText('');
+      setSlotTick((n) => n + 1);
+      onSaveSlotChanged?.(res.state);
+    } else {
+      playDatapadTone('alert');
+    }
+  };
 
   const originTraits = useMemo(() => getOriginTraits(), []);
   const heirloomStatuses = useMemo(
@@ -333,30 +418,146 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               </p>
             </div>
 
-            {savedState && (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#E0A43E]/40 bg-[#151D27]/95 p-4">
-                <div className="min-w-0">
-                  <div className="text-xs text-[#E0A43E] font-medium">Saved Datapad Found</div>
-                  <div className="text-sm font-semibold text-white truncate mt-0.5">
-                    {savedState.name}
+            {/* 5-Slot Save Profile Manager & JSON Backup */}
+            <div
+              data-testid="save-slots-manager"
+              className="rounded-xl border border-[#253142] bg-[#111720]/95 p-4 space-y-3"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-xs font-semibold text-[#E0A43E]">
+                    Datapad Save Profiles (5 Slots)
                   </div>
-                  <div className="font-mono-tabular text-xs text-[#94A3B8] mt-0.5">
-                    {formatGalacticYear(savedState.currentYear)} · Age {savedState.age} · {savedState.credits.toLocaleString()} cr
+                  <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                    Active Target: {activeSlotId.replace('_', ' ').toUpperCase()} · Switch lives or export JSON backups
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    playDatapadTone('confirm');
-                    onContinue();
-                  }}
-                  className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-lg bg-[#E0A43E] px-4 text-sm font-semibold text-[#0B0F14] hover:bg-[#EBBA61] transition-colors whitespace-nowrap shrink-0"
-                >
-                  <RotateCcw className="w-4 h-4" aria-hidden="true" />
-                  Continue Saved Life
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleExportActiveSlot}
+                    className="min-h-[36px] inline-flex items-center gap-1 rounded-lg border border-[#283548] bg-[#16202C] px-2.5 text-[11px] font-semibold text-[#CBD5E1] hover:border-[#38BDF8] hover:text-white"
+                  >
+                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                    Export
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowBackupBox((v) => !v)}
+                    className="min-h-[36px] inline-flex items-center gap-1 rounded-lg border border-[#283548] bg-[#16202C] px-2.5 text-[11px] font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white"
+                  >
+                    <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                    Import
+                  </button>
+                </div>
               </div>
-            )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {saveSlots.map((slot) => {
+                  const sid = slot.slotId as SaveSlotId;
+                  const isActive = sid === activeSlotId;
+                  return (
+                    <div
+                      key={slot.slotId}
+                      className={`rounded-lg border p-2.5 flex items-center justify-between gap-2 transition-colors ${
+                        isActive
+                          ? 'border-[#E0A43E]/70 bg-[#191F2B]'
+                          : 'border-[#1E2937] bg-[#0D131B]'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleSelectSlot(sid)}
+                        className="min-w-0 flex-1 text-left"
+                      >
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="font-mono-tabular text-[10px] font-bold uppercase text-[#E0A43E]">
+                            {slot.label}
+                          </span>
+                          <span className="text-xs font-semibold text-white truncate">
+                            {slot.isEmpty ? 'Empty Slot' : slot.characterName}
+                          </span>
+                        </div>
+                        <div className="font-mono-tabular text-[10px] text-[#94A3B8] truncate">
+                          {slot.isEmpty
+                            ? 'Click to target for new character'
+                            : `${formatGalacticYear(slot.currentYear ?? 0)} · Age ${slot.age} · Tier ${slot.rankTier ?? 1} · ${(slot.credits ?? 0).toLocaleString()} cr`}
+                        </div>
+                      </button>
+                      {!slot.isEmpty && (
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleLoadAndPlaySlot(sid)}
+                            className="min-h-[36px] rounded-md bg-[#E0A43E] px-2.5 text-[11px] font-bold text-[#0B0F14] hover:bg-[#EBBA61]"
+                          >
+                            Play
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Delete ${slot.label}`}
+                            onClick={() => handleDeleteSlot(sid)}
+                            className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-md border border-[#3B262B] bg-[#1C1216] text-[#F4A6A6] hover:border-[#F87171]"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {showBackupBox && (
+                <div className="space-y-2 border-t border-[#1E2937] pt-2.5">
+                  <textarea
+                    value={importText}
+                    onChange={(e) => setImportText(e.target.value)}
+                    rows={3}
+                    placeholder="Paste exported Galactic Chronicle JSON save here to restore into the active slot..."
+                    className="w-full rounded-lg border border-[#283548] bg-[#0B1017] p-2 font-mono-tabular text-[11px] text-[#E6EDF5] placeholder:text-[#64748B]"
+                  />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-[#94A3B8]">
+                      Restores into {activeSlotId.replace('_', ' ').toUpperCase()}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleImportJson}
+                      className="min-h-[36px] rounded-lg bg-[#38BDF8] px-3 text-xs font-bold text-[#0B0F14] hover:bg-[#7DD3FC]"
+                    >
+                      Restore Save JSON
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {backupFeedback && (
+                <p className="font-mono-tabular text-[11px] text-[#7DD3FC]">{backupFeedback}</p>
+              )}
+
+              {savedState && (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-[#1E2937] pt-2.5">
+                  <div className="text-xs text-[#CBD5E1] truncate">
+                    Active Profile: <strong className="text-white">{savedState.name}</strong> ·{' '}
+                    <span className="font-mono-tabular text-[#94A3B8]">
+                      {formatGalacticYear(savedState.currentYear)} · Age {savedState.age} · Tier {savedState.highestRankTier ?? 1}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playDatapadTone('confirm');
+                      onContinue(savedState);
+                    }}
+                    className="inline-flex items-center justify-center gap-2 min-h-[42px] rounded-lg bg-[#E0A43E] px-4 text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                    Continue Saved Life
+                  </button>
+                </div>
+              )}
+            </div>
 
             {/* 7-Era Selector: Featured Preview + Compact Grid */}
             <div className="space-y-2.5">

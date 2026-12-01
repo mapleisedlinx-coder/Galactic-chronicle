@@ -1,13 +1,18 @@
 import type {
+  AlternateEraCrisisCampaign,
   AlternateEraState,
   CareerAuthorityTrack,
   CharacterState,
   ChronicleEntry,
+  CrisisApproach,
   DecreeDoctrineOption,
+  DiplomaticPosture,
   DivergenceEngineEvaluation,
   EraData,
   EraTransition,
   EventData,
+  FactionDiplomacyActionId,
+  FactionDiplomacyOption,
   GameCatalog,
   GalacticDecreeRecord,
   GalacticDirectiveExecutionOptions,
@@ -18,6 +23,8 @@ import type {
   GalacticTimelineState,
   JobData,
   LoreEntry,
+  MythicSovereignActionId,
+  MythicSovereignActionOption,
   ProceduralDivergenceScenario,
   SovereigntyEchelonNode,
   SovereigntyTierActionItem,
@@ -569,25 +576,28 @@ const PROCEDURAL_JOB_REGISTRY = new Map<string, JobData>();
 const PROCEDURAL_EVENT_REGISTRY = new Map<string, EventData>();
 
 function normalizeProceduralAlternateJob(job: JobData): JobData {
-  if (job.id.startsWith('alt_sovereign_') && job.rankTier < 15) {
+  if (job.id.startsWith('alt_sovereign_')) {
     return {
       ...job,
-      rankTier: 15,
+      rankTier: Math.max(job.rankTier, 15),
       rankLabel: job.rankLabel.replace(/^Tier X\b/, 'Tier XV'),
+      salary: Math.max(job.salary, 85000),
     };
   }
-  if (job.id.startsWith('alt_warmaster_') && job.rankTier < 14) {
+  if (job.id.startsWith('alt_warmaster_')) {
     return {
       ...job,
-      rankTier: 14,
+      rankTier: Math.max(job.rankTier, 14),
       rankLabel: job.rankLabel.replace(/^Tier IX\b/, 'Tier XIV'),
+      salary: Math.max(job.salary, 64000),
     };
   }
-  if (job.id.startsWith('alt_archon_') && job.rankTier < 13) {
+  if (job.id.startsWith('alt_archon_')) {
     return {
       ...job,
-      rankTier: 13,
+      rankTier: Math.max(job.rankTier, 13),
       rankLabel: job.rankLabel.replace(/^Tier VIII\b/, 'Tier XIII'),
+      salary: Math.max(job.salary, 50000),
     };
   }
   return job;
@@ -1430,8 +1440,16 @@ export function getGalacticDirectivesForCharacter(
     },
     {
       id: 'diverge_timeline',
-      title: tpl.divergeTitle,
-      subtitle: tpl.divergeSub,
+      title:
+        state.galacticState?.timelineMode === 'divergent' &&
+        state.galacticState?.activeAlternateEra
+          ? `Consolidate ${state.galacticState.activeAlternateEra.shortName}`
+          : tpl.divergeTitle,
+      subtitle:
+        state.galacticState?.timelineMode === 'divergent' &&
+        state.galacticState?.activeAlternateEra
+          ? `Expand your active alternate era (${state.galacticState.activeAlternateEra.name}) without overwriting your reign, or select a new custom blueprint to pivot.`
+          : tpl.divergeSub,
       loreReference: tpl.divergeLore,
       minTier: 7,
       unlocked: effTier >= 7,
@@ -1441,7 +1459,11 @@ export function getGalacticDirectivesForCharacter(
           : `Unlocks at Rank Tier 7+ or Track Apex — Only galactic leaders can break predetermined eras`,
       costCredits: Math.max(5000, Math.round((salaryBase * 0.6) / 100) * 100),
       rewardCredits: Math.max(16500, Math.round(salaryBase * 2.2)),
-      impactScaleLabel: `TIMELINE DIVERGENCE · Choose Alternate Era (+${divergeShift}% Hegemony)`,
+      impactScaleLabel:
+        state.galacticState?.timelineMode === 'divergent' &&
+        state.galacticState?.activeAlternateEra
+          ? `CONSOLIDATE ERA · Fortify Hegemony (+${divergeShift}% Hegemony)`
+          : `TIMELINE DIVERGENCE · Choose Alternate Era (+${divergeShift}% Hegemony)`,
       factionPowerShift: divergeShift,
       successChance: computeOdds(7, 70),
       primaryStat: tpl.primaryStat,
@@ -1472,8 +1494,28 @@ interface DivergenceTemplate {
 
 const CANON_LEGENDS_DIVERGENCE_MATRICES: DivergenceTemplate[] = [
   {
+    id: 'div_lr_reformed_republic',
+    eraIds: ['late_republic'],
+    factions: ['galactic_republic'],
+    name: 'The Reformed Constitutional Republic',
+    shortName: 'Reformed Republic',
+    loreTradition: 'Canon & Legends Synthesis — Pre-Geonosis Anti-Corruption & Anti-Sith Reformation',
+    crisisVector: 'Shadow Trade Federation Armada & Count Dooku’s Rogue Dark Acolytes',
+    wartimeIntensity: 'peacetime_golden_age',
+    salaryMultiplier: 1.4,
+    livingCostModifier: 0.9,
+    summaryTemplate:
+      'By dismantling Trade Federation monopolies, auditing Kaminoan black budgets, and unmasking Darth Sidious before the Geonosis crisis, {name} ({title}) averted the Clone Wars entirely and ushered in the Reformed Constitutional Republic.',
+    sovereignJobTitle: 'Supreme Constitutional Chancellor of the Republic',
+    sovereignRankLabel: 'Tier XV · Supreme Constitutional Chancellor',
+    codexTitle: 'The Geonosis Prevention & Constitutional Revival',
+    codexBodyTemplate:
+      'Acting before the Separatist Crisis spiraled into galactic war, {name} broke the mega-corporation voting blocs in the Galactic Senate, exposed the secret droid foundries of Geonosis, and saved billions of lives from the Clone Wars.',
+    keyFigures: ['Finis Valorum', 'Padmé Amidala', 'Bail Organa', 'Qui-Gon Jinn', 'Mon Mothma'],
+  },
+  {
     id: 'div_cw_sovereign_republic',
-    eraIds: ['clone_wars'],
+    eraIds: ['late_republic', 'clone_wars'],
     factions: ['galactic_republic'],
     name: 'The Ruusan Sovereign Republic',
     shortName: 'Sovereign Republic',
@@ -1787,7 +1829,7 @@ export function generateProceduralAlternateEra(
       faction: state.factionId,
       rankTier: 15,
       rankLabel: sovereignRankLabel,
-      salary: Math.round(baseSalary * 1.35),
+      salary: Math.max(Math.round(baseSalary * 1.45), 85000),
       requirements: {
         minAge: 22,
         minFactionRep: 35,
@@ -1822,7 +1864,7 @@ export function generateProceduralAlternateEra(
       faction: state.factionId,
       rankTier: 14,
       rankLabel: 'Tier XIV · Supreme Theater Commander',
-      salary: Math.round(baseSalary * 1.15),
+      salary: Math.max(Math.round(baseSalary * 1.2), 64000),
       requirements: {
         minAge: 22,
         minFactionRep: 25,
@@ -1855,7 +1897,7 @@ export function generateProceduralAlternateEra(
       faction: state.factionId,
       rankTier: 13,
       rankLabel: 'Tier XIII · High Council Archon',
-      salary: Math.round(baseSalary * 0.95),
+      salary: Math.max(Math.round(baseSalary * 1.0), 50000),
       requirements: {
         minAge: 20,
         minFactionRep: 20,
@@ -2096,6 +2138,12 @@ export function generateProceduralAlternateEra(
     proceduralJobs,
     proceduralEvents,
     proceduralMilestones,
+    crisisCampaign: {
+      stage: 0,
+      maxStages: 3,
+      status: 'active',
+      stageLog: [],
+    },
   };
 }
 
@@ -2296,6 +2344,60 @@ export function executeGalacticDirective(
 
   // Special Case: Timeline Divergence at Tier 7+ / Track Apex
   if (directiveId === 'diverge_timeline') {
+    // Prevent accidental self-reformation overwrite when already ruling a divergent era without an explicit new blueprint
+    if (
+      gState.timelineMode === 'divergent' &&
+      gState.activeAlternateEra &&
+      !options?.scenarioId
+    ) {
+      const activeEra = gState.activeAlternateEra;
+      nextPower[state.factionId] = clamp(
+        (nextPower[state.factionId] ?? 65) + Math.max(10, directive.factionPowerShift),
+        10,
+        100
+      );
+      const consolidatedWorlds: string[] = [];
+      for (const p of catalog.planets) {
+        if (consolidatedWorlds.length >= 2) break;
+        const ctrl = getEffectivePlanetController(state, p.id, catalog);
+        if (ctrl !== state.factionId) {
+          nextOverrides[p.id] = state.factionId;
+          consolidatedWorlds.push(p.name);
+        }
+      }
+      const dividend = Math.max(8500, directive.rewardCredits - directive.costCredits);
+      const nextCredits = state.credits + dividend;
+      nextRep[state.factionId] = clamp((nextRep[state.factionId] ?? 0) + 15, -100, 100);
+      const consEntry: ChronicleEntry = {
+        id: `chron_cons_${state.currentYear}_${state.chronicle.length + 1}`,
+        year: state.currentYear,
+        age: state.age,
+        type: 'milestone',
+        title: `Sovereign Consolidation: ${activeEra.name}`,
+        body: `You fortified ${activeEra.name} without overwriting your timeline—bringing ${consolidatedWorlds.length > 0 ? consolidatedWorlds.join(' and ') : 'outer border relays'} into alignment (+${dividend.toLocaleString()} cr treasury dividend).`,
+      };
+      return {
+        success: true,
+        outcome: 'success',
+        divergedTimeline: false,
+        message: `Consolidated ${activeEra.name}! ${consolidatedWorlds.length > 0 ? `Aligned ${consolidatedWorlds.join(' & ')} and ` : ''}secured +${dividend.toLocaleString()} cr.`,
+        state: {
+          ...state,
+          credits: nextCredits,
+          peakCredits: Math.max(state.peakCredits, nextCredits),
+          factionRep: nextRep,
+          actionsRemaining: state.actionsRemaining - 1,
+          galacticState: {
+            ...gState,
+            galacticStability: clamp(gState.galacticStability + 10, 0, 100),
+            planetControlOverrides: nextOverrides,
+            factionPowerBalance: nextPower,
+          },
+          chronicle: [consEntry, ...state.chronicle].slice(0, 120),
+        },
+      };
+    }
+
     const altEra = generateProceduralAlternateEra(
       state,
       catalog,
@@ -2720,6 +2822,30 @@ export function getHighTierTransitionChoices(
   const facShort = currentFaction?.shortName ?? state.factionId;
   const roleLabel = currentJob?.title ?? `Tier ${profile.rankTier} Commander`;
 
+  if (transition.id === 'trans_22_bby_geonosis') {
+    if (state.factionId === 'galactic_republic' || state.factionId === 'jedi_order') {
+      return [
+        {
+          id: 'high_tier_diverge_prevent_clone_wars',
+          label: `[SOVEREIGN OVERRIDE — TIER ${profile.rankTier}] Unmask Dooku & Sidious Before Geonosis & Avert the Clone Wars`,
+          new_faction_id: state.factionId,
+          new_job_id: state.currentJobId,
+          stat_changes: { charisma: 9, intellect: 9, combat: 6, morale: 18 },
+          reputation_changes: { galactic_republic: 40, jedi_order: 35, cis_separatists: -25 },
+          force_alignment_delta: 20,
+          death_chance: 4,
+          outcome_text: `Exercising your supreme authority as ${roleLabel}, you seize the Kaminoan and Geonosian conspiracy dossiers, expose Count Dooku's Sith master before the Senate floor, and avert the Clone Wars—inaugurating the Reformed Constitutional Republic!`,
+          isTimelineDivergence: true,
+          minRankTier: 6,
+          divergenceScenarioId:
+            state.factionId === 'jedi_order'
+              ? 'div_cw_jedi_concordat'
+              : 'div_lr_reformed_republic',
+        },
+      ];
+    }
+  }
+
   if (transition.id === 'trans_19_bby_order_66') {
     if (state.factionId === 'galactic_republic' || state.factionId === 'jedi_order') {
       return [
@@ -2981,5 +3107,669 @@ export function evaluateDivergenceEngine(
     forcedBranchAvailable: isEligibleForDivergence,
     reasons,
     divergenceChoices: isEligibleForDivergence ? choices : [],
+  };
+}
+
+/**
+ * Tier 13-15 Mythic Sovereign Powers:
+ * Exclusive apex directives differentiating Tiers XIII, XIV, and XV from standard Tier X offices.
+ */
+export function getMythicSovereignActions(
+  state: CharacterState,
+  catalog: GameCatalog
+): MythicSovereignActionOption[] {
+  const profile = getTierAuthorityProfile(state, catalog);
+  const rankTier = profile.rankTier;
+  const used = new Set(state.mythicActionsUsedThisYear ?? []);
+  const hasLivingChild = state.relationships.some((r) => Boolean(r.isChild));
+
+  return [
+    {
+      id: 'multi_system_concord',
+      title: 'Multi-System Sector Concord',
+      subtitle: 'Realign two contested star systems simultaneously under your sovereign charter and stabilize hyperlane tariffs.',
+      minTier: 13,
+      tierRoman: 'XIII',
+      costCredits: 9000,
+      unlocked: rankTier >= 13,
+      usedThisYear: used.has('multi_system_concord'),
+      lockReason: rankTier >= 13 ? null : `Unlocks at Rank Tier XIII (Current: Tier ${rankTier})`,
+      rewardSummary: 'Flips 2 systems · +14% Hegemony · +10 Stability · +16,000 cr tariff dividend',
+    },
+    {
+      id: 'dynastic_heir_investiture',
+      title: 'Dynastic Heir Investiture',
+      subtitle: 'Appoint your child or foundling heir directly to High Office, securing a Tier V career head-start for the next generation.',
+      minTier: 14,
+      tierRoman: 'XIV',
+      costCredits: 12000,
+      unlocked: rankTier >= 14 && hasLivingChild,
+      usedThisYear: used.has('dynastic_heir_investiture'),
+      lockReason:
+        rankTier < 14
+          ? `Unlocks at Rank Tier XIV (Current: Tier ${rankTier})`
+          : !hasLivingChild
+            ? 'Requires a living child or adopted foundling heir'
+            : null,
+      rewardSummary: 'Grants Heir Tier V Head-Start · +20 Heir Bond · +6 Charisma · +5 Intellect',
+    },
+    {
+      id: 'galactic_armada_mobilization',
+      title: 'Galactic Armada Mobilization',
+      subtitle: 'Issue a galaxy-wide transcendent mobilization order—breaking active sector sieges and cementing mythic sovereignty.',
+      minTier: 15,
+      tierRoman: 'XV',
+      costCredits: 18000,
+      unlocked: rankTier >= 15,
+      usedThisYear: used.has('galactic_armada_mobilization'),
+      lockReason: rankTier >= 15 ? null : `Unlocks at Rank Tier XV (Current: Tier ${rankTier})`,
+      rewardSummary: 'Clears Active Sieges · +18% Hegemony · +15 Stability · Mythic Regalia & +30,000 cr war chest',
+    },
+  ];
+}
+
+export function executeMythicSovereignAction(
+  state: CharacterState,
+  actionId: MythicSovereignActionId,
+  catalog: GameCatalog,
+  _rng: RngFn = Math.random
+): GalacticDirectiveResult {
+  if (!state.alive) {
+    return { state, success: false, outcome: 'blocked', message: 'Deceased characters cannot issue mythic decrees.' };
+  }
+  if (state.actionsRemaining <= 0) {
+    return { state, success: false, outcome: 'blocked', message: 'No actions remaining this year. Age up to issue new mythic orders.' };
+  }
+  const option = getMythicSovereignActions(state, catalog).find((a) => a.id === actionId);
+  if (!option) {
+    return { state, success: false, outcome: 'blocked', message: 'Unknown Mythic Sovereign action.' };
+  }
+  if (!option.unlocked) {
+    return { state, success: false, outcome: 'blocked', message: option.lockReason ?? 'Locked.' };
+  }
+  if (option.usedThisYear) {
+    return { state, success: false, outcome: 'blocked', message: `${option.title} was already enacted this year.` };
+  }
+  if (state.credits < option.costCredits) {
+    return { state, success: false, outcome: 'blocked', message: `Requires ${option.costCredits.toLocaleString()} cr.` };
+  }
+
+  const gState = ensureGalacticTimelineState(state, catalog);
+  const nextOverrides = { ...gState.planetControlOverrides };
+  const nextPower = { ...gState.factionPowerBalance };
+  const nextUsed = Array.from(new Set([...(state.mythicActionsUsedThisYear ?? []), actionId]));
+  const currentFaction = catalog.factions.find((f) => f.id === state.factionId);
+  const facName = currentFaction?.name ?? state.factionId;
+
+  if (actionId === 'multi_system_concord') {
+    const flipped: string[] = [];
+    for (const p of catalog.planets) {
+      if (flipped.length >= 2) break;
+      if (getEffectivePlanetController(state, p.id, catalog) !== state.factionId) {
+        nextOverrides[p.id] = state.factionId;
+        flipped.push(p.name);
+      }
+    }
+    nextPower[state.factionId] = clamp((nextPower[state.factionId] ?? 65) + 14, 10, 100);
+    const nextCredits = state.credits - option.costCredits + 16000;
+    const entry: ChronicleEntry = {
+      id: `chron_mythic_concord_${state.currentYear}_${state.chronicle.length + 1}`,
+      year: state.currentYear,
+      age: state.age,
+      type: 'milestone',
+      title: 'Tier XIII Concord: Multi-System Sector Treaty',
+      body: `Wielding Tier XIII authority, you brought ${flipped.length > 0 ? flipped.join(' and ') : 'border trade hubs'} into the ${facName} concord (+14% Hegemony, +10 Stability, +7,000 net cr).`,
+    };
+    return {
+      success: true,
+      outcome: 'success',
+      message: `Sector Concord ratified! ${flipped.length > 0 ? `Aligned ${flipped.join(' & ')}.` : 'Border sectors stabilized.'}`,
+      state: {
+        ...state,
+        credits: nextCredits,
+        peakCredits: Math.max(state.peakCredits, nextCredits),
+        actionsRemaining: state.actionsRemaining - 1,
+        mythicActionsUsedThisYear: nextUsed,
+        stats: {
+          ...state.stats,
+          charisma: clamp(state.stats.charisma + 4, 0, 100),
+          morale: clamp(state.stats.morale + 8, 0, 100),
+        },
+        galacticState: {
+          ...gState,
+          galacticStability: clamp(gState.galacticStability + 10, 0, 100),
+          planetControlOverrides: nextOverrides,
+          factionPowerBalance: nextPower,
+        },
+        chronicle: [entry, ...state.chronicle].slice(0, 120),
+      },
+    };
+  }
+
+  if (actionId === 'dynastic_heir_investiture') {
+    const nextRelationships = state.relationships.map((r) =>
+      r.isChild ? { ...r, affinity: clamp(r.affinity + 20, 0, 100) } : r
+    );
+    const heir = nextRelationships.find((r) => Boolean(r.isChild));
+    const nextCredits = state.credits - option.costCredits;
+    const entry: ChronicleEntry = {
+      id: `chron_mythic_heir_${state.currentYear}_${state.chronicle.length + 1}`,
+      year: state.currentYear,
+      age: state.age,
+      type: 'milestone',
+      title: 'Tier XIV Decree: Dynastic Heir Investiture',
+      body: `You formally invested ${heir?.name ?? 'your heir'} into ${facName} High Command, guaranteeing Tier V career eligibility when passing the torch.`,
+    };
+    return {
+      success: true,
+      outcome: 'success',
+      message: `${heir?.name ?? 'Your heir'} invested into High Office (Tier V Dynasty Head-Start unlocked)!`,
+      state: {
+        ...state,
+        credits: nextCredits,
+        actionsRemaining: state.actionsRemaining - 1,
+        mythicActionsUsedThisYear: nextUsed,
+        heirAppointedTier: Math.max(state.heirAppointedTier ?? 0, 5),
+        relationships: nextRelationships,
+        stats: {
+          ...state.stats,
+          charisma: clamp(state.stats.charisma + 6, 0, 100),
+          intellect: clamp(state.stats.intellect + 5, 0, 100),
+          morale: clamp(state.stats.morale + 15, 0, 100),
+        },
+        chronicle: [entry, ...state.chronicle].slice(0, 120),
+      },
+    };
+  }
+
+  // galactic_armada_mobilization (Tier 15)
+  nextPower[state.factionId] = clamp((nextPower[state.factionId] ?? 70) + 18, 10, 100);
+  const resolvedSieges: CharacterState['activeSieges'] = [];
+  const mythicRelicId = `mythic_sovereign_signet_${state.factionId}`;
+  const hasRelic = (state.ownedUniqueGear ?? []).some((g) => g.itemId === mythicRelicId);
+  const nextGear: UnlockedMilestoneItem[] = hasRelic
+    ? [...(state.ownedUniqueGear ?? [])]
+    : [
+        ...(state.ownedUniqueGear ?? []),
+        {
+          milestoneId: 'mythic_tier_15_mobilization',
+          path: 'political',
+          rewardType: 'relic',
+          itemId: mythicRelicId,
+          itemName: `Tier XV Sovereign Armada Signet (${facName})`,
+          itemDescription: 'Transcendent command seal conferring supreme fleet authority across every charted hyperlane.',
+          annualStipend: 10000,
+          passiveBonus: {
+            type: 'all_checks',
+            value: 10,
+            summary: '+10% All Command & Sovereignty Checks',
+          },
+          unlockedYear: state.currentYear,
+          unlockedJobTitle: catalog.jobs.find((j) => j.id === state.currentJobId)?.title ?? 'Galactic Sovereign',
+        },
+      ];
+  const nextCredits = state.credits - option.costCredits + 30000;
+  const entry: ChronicleEntry = {
+    id: `chron_mythic_armada_${state.currentYear}_${state.chronicle.length + 1}`,
+    year: state.currentYear,
+    age: state.age,
+    type: 'milestone',
+    title: 'Tier XV Mandate: Galactic Armada Mobilization',
+    body: `Your transcendent Tier XV mobilization rallied every loyal sector armada of ${facName}, lifting active sieges across the galaxy (+18% Hegemony, +15 Stability, +12,000 net cr).`,
+  };
+  return {
+    success: true,
+    outcome: 'success',
+    message: `Galactic Armada Mobilization complete! Active sieges cleared and ${facName} hegemony surged +18%.`,
+    state: {
+      ...state,
+      credits: nextCredits,
+      peakCredits: Math.max(state.peakCredits, nextCredits),
+      actionsRemaining: state.actionsRemaining - 1,
+      mythicActionsUsedThisYear: nextUsed,
+      activeSieges: resolvedSieges,
+      ownedUniqueGear: nextGear,
+      stats: {
+        ...state.stats,
+        combat: clamp(state.stats.combat + 5, 0, 100),
+        charisma: clamp(state.stats.charisma + 5, 0, 100),
+        morale: clamp(state.stats.morale + 15, 0, 100),
+      },
+      galacticState: {
+        ...gState,
+        galacticStability: clamp(gState.galacticStability + 15, 0, 100),
+        factionPowerBalance: nextPower,
+      },
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    },
+  };
+}
+
+/**
+ * 3-Stage Playable Alternate-Era Crisis Campaign:
+ * Lets rulers of a divergent timeline actively confront and defeat their Crisis Vector.
+ */
+export function advanceAlternateEraCrisis(
+  state: CharacterState,
+  approach: CrisisApproach,
+  catalog: GameCatalog,
+  rng: RngFn = Math.random
+): GalacticDirectiveResult {
+  if (!state.alive) {
+    return { state, success: false, outcome: 'blocked', message: 'Deceased characters cannot direct crisis campaigns.' };
+  }
+  const gState = ensureGalacticTimelineState(state, catalog);
+  const altEra = gState.activeAlternateEra;
+  if (gState.timelineMode !== 'divergent' || !altEra) {
+    return { state, success: false, outcome: 'blocked', message: 'Requires an active Divergent Alternate Era.' };
+  }
+  const campaign: AlternateEraCrisisCampaign = altEra.crisisCampaign ?? {
+    stage: 0,
+    maxStages: 3,
+    status: 'active',
+    stageLog: [],
+  };
+  if (campaign.status === 'resolved' || campaign.stage >= 3) {
+    return { state, success: false, outcome: 'blocked', message: `${altEra.crisisVector} has already been decisively resolved!` };
+  }
+  if (state.actionsRemaining <= 0) {
+    return { state, success: false, outcome: 'blocked', message: 'No actions remaining this year.' };
+  }
+
+  const nextStage = (campaign.stage + 1) as 1 | 2 | 3;
+  const stageCost = nextStage === 1 ? 4500 : nextStage === 2 ? 7500 : 12000;
+  if (state.credits < stageCost) {
+    return { state, success: false, outcome: 'blocked', message: `Stage ${nextStage} operation requires ${stageCost.toLocaleString()} cr.` };
+  }
+
+  const statScore =
+    approach === 'military'
+      ? state.stats.combat
+      : approach === 'diplomatic'
+        ? state.stats.charisma
+        : state.stats.intellect;
+  const odds = clamp(56 + Math.round(statScore * 0.42), 55, 96);
+  const roll = Math.round(rng() * 100);
+  const won = roll <= odds;
+
+  if (!won) {
+    const failCredits = state.credits - stageCost;
+    const failEntry: ChronicleEntry = {
+      id: `chron_crisis_fail_${state.currentYear}_${state.chronicle.length + 1}`,
+      year: state.currentYear,
+      age: state.age,
+      type: 'warning',
+      title: `Crisis Setback (Stage ${nextStage}/3): ${altEra.crisisVector}`,
+      body: `Your ${approach} strike against the ${altEra.crisisVector} met fierce resistance. Regroup and strike again next turn.`,
+    };
+    return {
+      success: false,
+      outcome: 'fail',
+      message: `Stage ${nextStage} setback against ${altEra.crisisVector}. Regroup and try again!`,
+      state: {
+        ...state,
+        credits: failCredits,
+        actionsRemaining: state.actionsRemaining - 1,
+        stats: {
+          ...state.stats,
+          morale: clamp(state.stats.morale - 5, 0, 100),
+          health: clamp(state.stats.health - (approach === 'military' ? 6 : 2), 1, 100),
+        },
+        chronicle: [failEntry, ...state.chronicle].slice(0, 120),
+      },
+    };
+  }
+
+  const stageNames: Record<1 | 2 | 3, string> = {
+    1: 'Stage I · Vanguard Interception & Intelligence Sweep',
+    2: 'Stage II · Sector Theater Counter-Offensive',
+    3: 'Stage III · Final Galactic Reckoning',
+  };
+  const stageSummary = `${stageNames[nextStage]} (${approach.toUpperCase()}): Overcame ${altEra.crisisVector} forces in ${formatYear(state.currentYear)}.`;
+  const isFinal = nextStage === 3;
+  const rewardAssetName = isFinal ? `Sovereign Flagship of ${altEra.shortName}` : undefined;
+  const rewardTitle = isFinal ? `Conqueror of ${altEra.shortName}` : undefined;
+
+  const updatedCampaign: AlternateEraCrisisCampaign = {
+    stage: nextStage,
+    maxStages: 3,
+    status: isFinal ? 'resolved' : 'active',
+    stageLog: [...campaign.stageLog, stageSummary],
+    rewardTitle,
+    rewardAssetName,
+  };
+
+  const payout = isFinal ? 35000 : nextStage === 2 ? 12000 : 7500;
+  const nextCredits = state.credits - stageCost + payout;
+  const nextGear: UnlockedMilestoneItem[] = isFinal
+    ? [
+        ...(state.ownedUniqueGear ?? []),
+        {
+          milestoneId: `crisis_resolved_${altEra.id}`,
+          path: 'military',
+          rewardType: 'command_ship',
+          itemId: `crisis_flagship_${altEra.id}`,
+          itemName: rewardAssetName!,
+          itemDescription: `Legendary dreadnought flagship awarded for decisively ending the ${altEra.crisisVector}.`,
+          annualStipend: 12000,
+          passiveBonus: {
+            type: 'combat_check',
+            value: 12,
+            summary: '+12% Fleet & Combat Checks',
+          },
+          unlockedYear: state.currentYear,
+          unlockedJobTitle: catalog.jobs.find((j) => j.id === state.currentJobId)?.title ?? 'Galactic Sovereign',
+        },
+      ]
+    : [...(state.ownedUniqueGear ?? [])];
+
+  const nextPower = { ...gState.factionPowerBalance };
+  nextPower[state.factionId] = clamp((nextPower[state.factionId] ?? 65) + (isFinal ? 16 : 6), 10, 100);
+
+  const entry: ChronicleEntry = {
+    id: `chron_crisis_${nextStage}_${state.currentYear}_${state.chronicle.length + 1}`,
+    year: state.currentYear,
+    age: state.age,
+    type: 'milestone',
+    title: isFinal
+      ? `CRISIS RESOLVED: ${altEra.crisisVector}`
+      : `${stageNames[nextStage]} Complete`,
+    body: isFinal
+      ? `Through a decisive ${approach} triumph, you ended the ${altEra.crisisVector} forever! Awarded ${rewardAssetName} and +${payout.toLocaleString()} cr.`
+      : `${stageSummary} Treasury requisitioned +${payout.toLocaleString()} cr.`,
+  };
+
+  return {
+    success: true,
+    outcome: 'success',
+    message: isFinal
+      ? `Galactic Crisis Resolved! Earned ${rewardAssetName} and +${(payout - stageCost).toLocaleString()} net cr.`
+      : `${stageNames[nextStage]} victorious! (${nextStage}/3 stages complete)`,
+    state: {
+      ...state,
+      credits: nextCredits,
+      peakCredits: Math.max(state.peakCredits, nextCredits),
+      actionsRemaining: state.actionsRemaining - 1,
+      ownedUniqueGear: nextGear,
+      stats: {
+        ...state.stats,
+        combat: clamp(state.stats.combat + (approach === 'military' ? 4 : 1), 0, 100),
+        charisma: clamp(state.stats.charisma + (approach === 'diplomatic' ? 4 : 1), 0, 100),
+        intellect: clamp(state.stats.intellect + (approach === 'covert' ? 4 : 1), 0, 100),
+        morale: clamp(state.stats.morale + (isFinal ? 18 : 7), 0, 100),
+      },
+      galacticState: {
+        ...gState,
+        galacticStability: clamp(gState.galacticStability + (isFinal ? 20 : 6), 0, 100),
+        factionPowerBalance: nextPower,
+        activeAlternateEra: {
+          ...altEra,
+          wartimeIntensity: isFinal ? 'peacetime_golden_age' : altEra.wartimeIntensity,
+          crisisCampaign: updatedCampaign,
+        },
+      },
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    },
+  };
+}
+
+/**
+ * Active Faction Diplomacy & Coalitions:
+ * Enables Tier 3-7+ leaders to broker Trade Pacts, Ceasefires, Coalitions, or Wars.
+ */
+export function getFactionDiplomacyOptions(
+  state: CharacterState,
+  targetFactionId: string,
+  catalog: GameCatalog
+): FactionDiplomacyOption[] {
+  const target = catalog.factions.find((f) => f.id === targetFactionId);
+  if (!target || targetFactionId === state.factionId) return [];
+  const gState = ensureGalacticTimelineState(state, catalog);
+  const profile = getTierAuthorityProfile(state, catalog);
+  const effTier = profile.effectiveAuthorityTier;
+  const posture: DiplomaticPosture = gState.diplomaticPacts?.[targetFactionId] ?? 'neutral';
+
+  return [
+    {
+      id: 'trade_pact',
+      targetFactionId,
+      targetFactionName: target.name,
+      currentPosture: posture,
+      title: 'Broker Hyperlane Trade Pact',
+      description: `Open tariff-free trade corridors with ${target.shortName} (+2,800 cr/yr dividend, +12 Standing).`,
+      costCredits: 1800,
+      minTier: 3,
+      unlocked: effTier >= 3 && posture !== 'war' && posture !== 'trade_pact' && posture !== 'allied',
+      lockReason:
+        effTier < 3
+          ? 'Requires Rank Tier 3+'
+          : posture === 'war'
+            ? 'Negotiate a Ceasefire before opening trade'
+            : posture === 'trade_pact' || posture === 'allied'
+              ? 'Trade corridor already active'
+              : null,
+      annualTradeIncomeDelta: 2800,
+      hegemonyDelta: 3,
+    },
+    {
+      id: 'ceasefire',
+      targetFactionId,
+      targetFactionName: target.name,
+      currentPosture: posture,
+      title: 'Negotiate Sector Ceasefire',
+      description: `Halt hostilities with ${target.shortName}, restoring +10 Galactic Stability and +15 Standing.`,
+      costCredits: 2500,
+      minTier: 5,
+      unlocked: effTier >= 5 && posture !== 'ceasefire' && posture !== 'allied',
+      lockReason:
+        effTier < 5
+          ? 'Requires Rank Tier 5+'
+          : posture === 'ceasefire' || posture === 'allied'
+            ? 'Hostilities already suspended'
+            : null,
+      annualTradeIncomeDelta: 0,
+      hegemonyDelta: 2,
+    },
+    {
+      id: 'coalition',
+      targetFactionId,
+      targetFactionName: target.name,
+      currentPosture: posture,
+      title: 'Forge Grand Coalition Alliance',
+      description: `Unite ${target.shortName} into a strategic coalition (+4,500 cr/yr tariffs, +10% Hegemony, aligns 1 border world).`,
+      costCredits: 5500,
+      minTier: 7,
+      unlocked: effTier >= 7 && posture !== 'war' && posture !== 'allied',
+      lockReason:
+        effTier < 7
+          ? 'Requires Rank Tier 7+ or Track Apex'
+          : posture === 'war'
+            ? 'End active war via Ceasefire first'
+            : posture === 'allied'
+              ? 'Already allied in Grand Coalition'
+              : null,
+      annualTradeIncomeDelta: 4500,
+      hegemonyDelta: 10,
+    },
+    {
+      id: 'declare_war',
+      targetFactionId,
+      targetFactionName: target.name,
+      currentPosture: posture,
+      title: 'Declare Open Galactic War',
+      description: `Mobilize against ${target.shortName} — spikes defense stocks & smuggling margins, contests a rival world (+8% Hegemony).`,
+      costCredits: 3500,
+      minTier: 6,
+      unlocked: effTier >= 6 && posture !== 'war',
+      lockReason:
+        effTier < 6
+          ? 'Requires Rank Tier 6+'
+          : posture === 'war'
+            ? 'Already at open war'
+            : null,
+      annualTradeIncomeDelta: -1500,
+      hegemonyDelta: 8,
+    },
+  ];
+}
+
+export function executeFactionDiplomacy(
+  state: CharacterState,
+  targetFactionId: string,
+  actionId: FactionDiplomacyActionId,
+  catalog: GameCatalog,
+  _rng: RngFn = Math.random
+): GalacticDirectiveResult {
+  if (!state.alive) {
+    return { state, success: false, outcome: 'blocked', message: 'Deceased characters cannot conduct diplomacy.' };
+  }
+  if (state.actionsRemaining <= 0) {
+    return { state, success: false, outcome: 'blocked', message: 'No actions remaining this year.' };
+  }
+  const option = getFactionDiplomacyOptions(state, targetFactionId, catalog).find((o) => o.id === actionId);
+  if (!option) {
+    return { state, success: false, outcome: 'blocked', message: 'Invalid diplomatic target.' };
+  }
+  if (!option.unlocked) {
+    return { state, success: false, outcome: 'blocked', message: option.lockReason ?? 'Action locked.' };
+  }
+  if (state.credits < option.costCredits) {
+    return { state, success: false, outcome: 'blocked', message: `Requires ${option.costCredits.toLocaleString()} cr.` };
+  }
+
+  const gState = ensureGalacticTimelineState(state, catalog);
+  const nextPacts: Record<string, DiplomaticPosture> = { ...(gState.diplomaticPacts ?? {}) };
+  const nextPower = { ...gState.factionPowerBalance };
+  const nextOverrides = { ...gState.planetControlOverrides };
+  const nextRep = { ...state.factionRep };
+
+  const nextPosture: DiplomaticPosture =
+    actionId === 'trade_pact'
+      ? 'trade_pact'
+      : actionId === 'ceasefire'
+        ? 'ceasefire'
+        : actionId === 'coalition'
+          ? 'allied'
+          : 'war';
+
+  nextPacts[targetFactionId] = nextPosture;
+  nextPower[state.factionId] = clamp((nextPower[state.factionId] ?? 50) + option.hegemonyDelta, 10, 100);
+  if (actionId === 'declare_war') {
+    nextPower[targetFactionId] = clamp((nextPower[targetFactionId] ?? 50) - 8, 5, 100);
+    nextRep[targetFactionId] = clamp((nextRep[targetFactionId] ?? 0) - 35, -100, 100);
+  } else {
+    nextRep[targetFactionId] = clamp(
+      (nextRep[targetFactionId] ?? 0) + (actionId === 'coalition' ? 25 : 14),
+      -100,
+      100
+    );
+  }
+
+  let flippedPlanetName: string | null = null;
+  if (actionId === 'coalition' || actionId === 'declare_war') {
+    const candidate = catalog.planets.find(
+      (p) => getEffectivePlanetController(state, p.id, catalog) === targetFactionId
+    );
+    if (candidate) {
+      nextOverrides[candidate.id] = state.factionId;
+      flippedPlanetName = candidate.name;
+    }
+  }
+
+  // Recompute annual diplomatic trade income across all active pacts
+  let totalTradeIncome = 0;
+  for (const posture of Object.values(nextPacts)) {
+    if (posture === 'trade_pact') totalTradeIncome += 2800;
+    else if (posture === 'allied') totalTradeIncome += 4500;
+  }
+
+  const stabilityShift =
+    actionId === 'declare_war' ? -10 : actionId === 'ceasefire' ? 10 : actionId === 'coalition' ? 8 : 4;
+
+  const entry: ChronicleEntry = {
+    id: `chron_dip_${actionId}_${state.currentYear}_${state.chronicle.length + 1}`,
+    year: state.currentYear,
+    age: state.age,
+    type: 'faction',
+    title: `Diplomacy: ${option.title} (${option.targetFactionName})`,
+    body: `${option.description}${flippedPlanetName ? ` ${flippedPlanetName} shifted into your faction's sphere.` : ''}`,
+  };
+
+  return {
+    success: true,
+    outcome: 'success',
+    message: `${option.title} enacted with ${option.targetFactionName}${flippedPlanetName ? ` (${flippedPlanetName} aligned)` : ''}!`,
+    state: {
+      ...state,
+      credits: state.credits - option.costCredits,
+      factionRep: nextRep,
+      actionsRemaining: state.actionsRemaining - 1,
+      stats: {
+        ...state.stats,
+        charisma: clamp(state.stats.charisma + (actionId === 'declare_war' ? 1 : 3), 0, 100),
+        morale: clamp(state.stats.morale + (actionId === 'declare_war' ? 2 : 5), 0, 100),
+      },
+      galacticState: {
+        ...gState,
+        galacticStability: clamp(gState.galacticStability + stabilityShift, 0, 100),
+        factionPowerBalance: nextPower,
+        planetControlOverrides: nextOverrides,
+        diplomaticPacts: nextPacts,
+        diplomaticTradeIncome: totalTradeIncome,
+      },
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    },
+  };
+}
+
+/**
+ * Computes war-driven and decree-driven economic multipliers for the Galactic Exchange
+ * and Planetary Trade / Contraband markets.
+ */
+export function getWarAndDiplomacyEconomyModifiers(state: CharacterState): {
+  activeWars: number;
+  activeTradePacts: number;
+  activeSieges: number;
+  decreeCount: number;
+  defenseStockMultiplier: number;
+  commerceStockMultiplier: number;
+  contrabandPriceMultiplier: number;
+  legalCargoMultiplier: number;
+  summaryLabel: string;
+} {
+  const pacts = Object.values(state.galacticState?.diplomaticPacts ?? {});
+  const activeWars = pacts.filter((p) => p === 'war').length;
+  const activeTradePacts = pacts.filter((p) => p === 'trade_pact' || p === 'allied').length;
+  const activeSieges = (state.activeSieges ?? []).length;
+  const decreeCount = state.galacticState?.activeGalacticDecrees.length ?? 0;
+  const isTotalWar = state.galacticState?.activeAlternateEra?.wartimeIntensity === 'total_galactic_war';
+
+  const warHeat = activeWars + activeSieges + (isTotalWar ? 1 : 0);
+  const defenseStockMultiplier = Number((1 + Math.min(0.45, warHeat * 0.12)).toFixed(2));
+  const commerceStockMultiplier = Number(
+    (1 + Math.min(0.35, activeTradePacts * 0.08 + decreeCount * 0.03) - Math.min(0.25, warHeat * 0.06)).toFixed(2)
+  );
+  const contrabandPriceMultiplier = Number((1 + Math.min(0.5, warHeat * 0.14)).toFixed(2));
+  const legalCargoMultiplier = Number(
+    (1 + Math.min(0.3, activeTradePacts * 0.08 + decreeCount * 0.02)).toFixed(2)
+  );
+
+  const summaryLabel =
+    warHeat > 0
+      ? `Wartime Surge (${warHeat} active fronts · Defense ×${defenseStockMultiplier}, Contraband ×${contrabandPriceMultiplier})`
+      : activeTradePacts > 0 || decreeCount > 0
+        ? `Trade Boom (${activeTradePacts} pacts, ${decreeCount} decrees · Commerce ×${commerceStockMultiplier})`
+        : 'Stable Galactic Markets (Normal tariff baseline)';
+
+  return {
+    activeWars,
+    activeTradePacts,
+    activeSieges,
+    decreeCount,
+    defenseStockMultiplier,
+    commerceStockMultiplier,
+    contrabandPriceMultiplier,
+    legalCargoMultiplier,
+    summaryLabel,
   };
 }

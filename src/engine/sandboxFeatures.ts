@@ -1,4 +1,5 @@
 import { applyScaledStatMods } from './statGrowth';
+import { getWarAndDiplomacyEconomyModifiers } from './proceduralLoreEngine';
 import type {
   ActiveMasterRecord,
   ApprenticeRecord,
@@ -668,6 +669,13 @@ export function getPlanetCommodityQuotes(
     }
     if (isOuter && def.id === 'bacta_vials') {
       multiplier *= 1.18;
+    }
+
+    const warEcon = getWarAndDiplomacyEconomyModifiers(state);
+    if (def.contraband) {
+      multiplier *= warEcon.contrabandPriceMultiplier;
+    } else {
+      multiplier *= warEcon.legalCargoMultiplier;
     }
 
     let blockadeBoost = false;

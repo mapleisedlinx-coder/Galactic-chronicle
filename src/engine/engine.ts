@@ -64,10 +64,13 @@ import type {
   UnlockedMilestoneItem,
 } from './types';
 import {
+  advanceAlternateEraCrisis,
   classifyCareerAuthorityTrack,
   createInitialGalacticTimelineState,
   ensureGalacticTimelineState,
+  executeFactionDiplomacy,
   executeGalacticDirective,
+  executeMythicSovereignAction,
   findEventInStateOrCatalog,
   findJobInStateOrCatalog,
   generateHighTierGovernanceEvents,
@@ -77,20 +80,51 @@ import {
   evaluateDivergenceEngine,
   getEffectiveEraData,
   getEffectivePlanetController,
+  getFactionDiplomacyOptions,
   getGalacticDirectivesForCharacter,
   getHighTierTransitionChoices,
   getJobTrackInfo,
+  getMythicSovereignActions,
   getRegisteredProceduralEvent,
   getRegisteredProceduralJob,
   getRegisteredProceduralJobsForEra,
   getSovereigntySummaryForCharacter,
   getTierAuthorityProfile,
   getTierImpactPercentage,
+  getWarAndDiplomacyEconomyModifiers,
   isSupremeJob,
   registerProceduralJobsAndEvents,
   registerProceduralStateContent,
   stepProceduralGalacticYear,
 } from './proceduralLoreEngine';
+import {
+  HOUSING_TIERS,
+  YOUTH_TRACKS,
+  applyMedicalTreatment,
+  createInjuryForCharacter,
+  getHousingTierById,
+  getMedicalTreatmentOptions,
+  getSpouseCareerInfo,
+  getSpouseHouseholdIncome,
+  getYouthTrackById,
+  selectHousingTier,
+  selectYouthTrack,
+} from './everydayLife';
+import {
+  ACTIVE_SAVE_SLOT_KEY,
+  MAX_SAVE_SLOTS,
+  SAVE_SLOTS_STORAGE_KEY,
+  SAVE_SLOT_IDS,
+  deleteSaveSlot,
+  exportCharacterSaveJson,
+  getActiveSaveSlotId,
+  listSaveSlots,
+  loadRawStateFromSlot,
+  parseImportedSaveJson,
+  saveCharacterToSlot,
+  setActiveSaveSlotId,
+  type SaveSlotId,
+} from './saveSlots';
 import {
   HALL_OF_FAME_STORAGE_KEY,
   LEGACY_HEIRLOOMS,
@@ -172,6 +206,34 @@ import {
 } from './holoNetNews';
 
 export {
+  ACTIVE_SAVE_SLOT_KEY,
+  HOUSING_TIERS,
+  MAX_SAVE_SLOTS,
+  SAVE_SLOTS_STORAGE_KEY,
+  SAVE_SLOT_IDS,
+  YOUTH_TRACKS,
+  advanceAlternateEraCrisis,
+  applyMedicalTreatment,
+  createInjuryForCharacter,
+  deleteSaveSlot,
+  executeFactionDiplomacy,
+  executeMythicSovereignAction,
+  exportCharacterSaveJson,
+  getActiveSaveSlotId,
+  getFactionDiplomacyOptions,
+  getHousingTierById,
+  getMedicalTreatmentOptions,
+  getMythicSovereignActions,
+  getSpouseCareerInfo,
+  getSpouseHouseholdIncome,
+  getWarAndDiplomacyEconomyModifiers,
+  getYouthTrackById,
+  listSaveSlots,
+  parseImportedSaveJson,
+  saveCharacterToSlot,
+  selectHousingTier,
+  selectYouthTrack,
+  setActiveSaveSlotId,
   HOLONET_CATEGORY_LABELS,
   formatTurnsAgoLabel,
   getHoloNetNewsHistory,
@@ -5138,6 +5200,13 @@ export function ageUpYear(
   }
   if (!isNowAdult) {
     applyYearScaled({ intellect: 1, combat: 1, charisma: 1 }, 1);
+    const activeYouth = getYouthTrackById(state.youthTrackId);
+    if (activeYouth) {
+      applyYearScaled(activeYouth.annualStatBonus, 1);
+      if (activeYouth.annualCreditsDelta !== 0) {
+        credits += activeYouth.annualCreditsDelta;
+      }
+    }
   }
 
   // Salary, planetary living costs, asset & starship upkeep + hauling income (suspended while incarcerated)
@@ -5202,13 +5271,53 @@ export function ageUpYear(
     }
   }
 
-  // Galactic Exchange annual price step & dividend payout
+  // Everyday Life: Housing tier, spouse household income, and diplomatic trade income
+  const activeHousing = getHousingTierById(state.housingTierId);
+  if (isNowAdult && !nextPrison) {
+    assetUpkeep += activeHousing.annualCost;
+    assetMorale += activeHousing.annualMoraleDelta;
+    if (activeHousing.annualCharismaDelta > 0) {
+      applyYearScaled({ charisma: activeHousing.annualCharismaDelta }, 1);
+    }
+    const spouseIncome = getSpouseHouseholdIncome(state);
+    if (spouseIncome > 0) {
+      assetIncome += spouseIncome;
+    }
+    const dipTradeIncome = state.galacticState?.diplomaticTradeIncome ?? 0;
+    if (dipTradeIncome > 0) {
+      assetIncome += dipTradeIncome;
+    }
+  }
+
+  // Active Injury tracking & severe health wound check
+  let nextActiveInjury = state.activeInjury ?? null;
+  if (nextActiveInjury && !nextPrison) {
+    health = clamp(health - 3, 1, 100);
+  } else if (!nextActiveInjury && !nextPrison && health <= 42 && rng() < 0.35) {
+    nextActiveInjury = createInjuryForCharacter({ ...state, currentYear: nextYear }, rng);
+    pushLog(
+      'warning',
+      `Medical Alert: ${nextActiveInjury.name}`,
+      `${nextActiveInjury.description} Visit the Med-Bay in the Life tab for Bacta Tank Therapy or a Cybernetic Prosthetic.`
+    );
+  }
+
+  // Galactic Exchange annual price step & dividend payout (reactive to wars, sieges, pacts & decrees)
+  const warEcon = getWarAndDiplomacyEconomyModifiers(state);
   const nextMarketPrices: Record<string, number> = { ...(state.marketPrices ?? {}) };
   const portfolio = state.portfolio ?? {};
   for (const sec of catalog.life.galacticMarket ?? []) {
     const prevPrice = nextMarketPrices[sec.id] ?? sec.basePrice;
+    const sectorLower = (sec.sector ?? '').toLowerCase();
+    const isDefenseStock = /defense|military|shipyard|weapons|arms|imperial|naval/.test(sectorLower);
+    const isCommerceStock = /bank|trade|commerce|finance|transport|medical|media/.test(sectorLower);
+    const targetBase = isDefenseStock
+      ? Math.round(sec.basePrice * warEcon.defenseStockMultiplier)
+      : isCommerceStock
+        ? Math.round(sec.basePrice * warEcon.commerceStockMultiplier)
+        : sec.basePrice;
     const drift = (rng() * 2 - 0.94) * sec.volatility;
-    const meanRev = ((sec.basePrice - prevPrice) / Math.max(1, sec.basePrice)) * 0.14;
+    const meanRev = ((targetBase - prevPrice) / Math.max(1, targetBase)) * 0.18;
     const updatedPrice = Math.max(
       Math.round(sec.basePrice * 0.25),
       Math.round(prevPrice * (1 + drift + meanRev))
@@ -5636,6 +5745,9 @@ export function ageUpYear(
     rivals: nextRivals,
     mentorship: nextMentorship,
     activeSieges: nextActiveSieges,
+    activeInjury: nextActiveInjury,
+    spouseCareer: getSpouseCareerInfo({ ...state, relationships: agedRelationships }),
+    mythicActionsUsedThisYear: [],
     chronicle: chronicle.slice(0, 120),
   };
 
@@ -6234,86 +6346,192 @@ export function resolveEventChoice(
   };
 }
 
-export function saveGameState(state: CharacterState): boolean {
+export function migrateCharacterState(parsed: Partial<CharacterState> | null | undefined): CharacterState | null {
+  if (!parsed || !parsed.eraId || !parsed.stats) return null;
+  if (parsed.version !== undefined && parsed.version !== SAVE_SCHEMA_VERSION && parsed.version !== 2) {
+    return null;
+  }
+
+  // Auto-upgrade legacy Tier 10 alternate-timeline sovereign jobs, history, and decrees to Tier 15/14/13
+  const upgradedCareerHistory = Array.isArray(parsed.careerHistory)
+    ? parsed.careerHistory.map((entry) => {
+        if (entry?.jobId?.startsWith('alt_sovereign_') && (entry.rankTier ?? 1) < 15) {
+          return { ...entry, rankTier: 15 };
+        }
+        if (entry?.jobId?.startsWith('alt_warmaster_') && (entry.rankTier ?? 1) < 14) {
+          return { ...entry, rankTier: 14 };
+        }
+        if (entry?.jobId?.startsWith('alt_archon_') && (entry.rankTier ?? 1) < 13) {
+          return { ...entry, rankTier: 13 };
+        }
+        return entry;
+      })
+    : [];
+
+  let upgradedGalacticState = parsed.galacticState;
+  if (upgradedGalacticState?.activeAlternateEra) {
+    const alt = upgradedGalacticState.activeAlternateEra;
+    const upgradedJobs = (alt.proceduralJobs ?? []).map((j) => {
+      if (j.id.startsWith('alt_sovereign_')) {
+        return {
+          ...j,
+          rankTier: Math.max(j.rankTier, 15),
+          rankLabel: j.rankLabel.replace(/^Tier X\b/, 'Tier XV'),
+          salary: Math.max(j.salary, 85000),
+        };
+      }
+      if (j.id.startsWith('alt_warmaster_')) {
+        return {
+          ...j,
+          rankTier: Math.max(j.rankTier, 14),
+          rankLabel: j.rankLabel.replace(/^Tier IX\b/, 'Tier XIV'),
+          salary: Math.max(j.salary, 64000),
+        };
+      }
+      if (j.id.startsWith('alt_archon_')) {
+        return {
+          ...j,
+          rankTier: Math.max(j.rankTier, 13),
+          rankLabel: j.rankLabel.replace(/^Tier VIII\b/, 'Tier XIII'),
+          salary: Math.max(j.salary, 50000),
+        };
+      }
+      return j;
+    });
+    const upgradedDecrees = (upgradedGalacticState.activeGalacticDecrees ?? []).map((d) =>
+      d.id.startsWith('decree_div_') || d.id.startsWith('dec_trans_')
+        ? { ...d, rankTier: Math.max(d.rankTier, 15) }
+        : d
+    );
+    upgradedGalacticState = {
+      ...upgradedGalacticState,
+      activeGalacticDecrees: upgradedDecrees,
+      activeAlternateEra: {
+        ...alt,
+        proceduralJobs: upgradedJobs,
+        crisisCampaign: alt.crisisCampaign ?? {
+          stage: 0,
+          maxStages: 3,
+          status: 'active',
+          stageLog: [],
+        },
+      },
+    };
+  }
+
+  const holdsAltSovereign =
+    typeof parsed.currentJobId === 'string' && parsed.currentJobId.startsWith('alt_sovereign_');
+
+  const restored: CharacterState = {
+    ...(parsed as CharacterState),
+    version: SAVE_SCHEMA_VERSION,
+    currentPlanetId: parsed.currentPlanetId ?? 'coruscant',
+    ownedStarshipIds: Array.isArray(parsed.ownedStarshipIds) ? parsed.ownedStarshipIds : [],
+    unlockedMilestoneIds: Array.isArray(parsed.unlockedMilestoneIds)
+      ? parsed.unlockedMilestoneIds
+      : [],
+    ownedUniqueGear: Array.isArray(parsed.ownedUniqueGear) ? parsed.ownedUniqueGear : [],
+    learnedForcePowerIds: Array.isArray(parsed.learnedForcePowerIds)
+      ? parsed.learnedForcePowerIds
+      : [],
+    triggeredTransitions: Array.isArray(parsed.triggeredTransitions)
+      ? parsed.triggeredTransitions
+      : [],
+    pendingTransitionId: parsed.pendingTransitionId ?? null,
+    pendingCareerMilestoneId: parsed.pendingCareerMilestoneId ?? null,
+    prison: parsed.prison ?? null,
+    criminalRecord: typeof parsed.criminalRecord === 'number' ? parsed.criminalRecord : 0,
+    politicalCorruption:
+      typeof parsed.politicalCorruption === 'number' ? parsed.politicalCorruption : 0,
+    politicalPromotionBoost:
+      typeof parsed.politicalPromotionBoost === 'number' ? parsed.politicalPromotionBoost : 0,
+    galactic_heat: typeof parsed.galactic_heat === 'number' ? parsed.galactic_heat : 0,
+    activities_this_year:
+      parsed.activities_this_year &&
+      typeof parsed.activities_this_year === 'object' &&
+      !Array.isArray(parsed.activities_this_year)
+        ? parsed.activities_this_year
+        : {},
+    generation: typeof parsed.generation === 'number' && parsed.generation >= 1 ? parsed.generation : 1,
+    dynastyName:
+      typeof parsed.dynastyName === 'string' && parsed.dynastyName.trim().length > 0
+        ? parsed.dynastyName
+        : extractDynastySurname(parsed.name ?? 'Citizen'),
+    parentSummary: parsed.parentSummary ?? null,
+    careerHistory: upgradedCareerHistory,
+    highestRankTier: Math.max(
+      1,
+      holdsAltSovereign ? 15 : 1,
+      typeof parsed.highestRankTier === 'number' ? parsed.highestRankTier : 1,
+      ...upgradedCareerHistory.map((e) => (typeof e?.rankTier === 'number' ? e.rankTier : 1))
+    ),
+    retirement: parsed.retirement ?? null,
+    minigameStats: parsed.minigameStats ?? emptyMinigameStats(),
+    galacticState: upgradedGalacticState,
+    rivals: Array.isArray(parsed.rivals) ? parsed.rivals : [],
+    shipCrew: Array.isArray(parsed.shipCrew) ? parsed.shipCrew : [],
+    activeStoryArcs: Array.isArray(parsed.activeStoryArcs) ? parsed.activeStoryArcs : [],
+    completedStoryArcIds: Array.isArray(parsed.completedStoryArcIds) ? parsed.completedStoryArcIds : [],
+    heirloomId: parsed.heirloomId ?? null,
+    statProfile: parsed.statProfile,
+    statProgress:
+      parsed.statProgress && typeof parsed.statProgress === 'object' ? parsed.statProgress : {},
+    housingTierId: parsed.housingTierId ?? 'spacer_berth',
+    youthTrackId: parsed.youthTrackId ?? null,
+    activeInjury: parsed.activeInjury ?? null,
+    mythicActionsUsedThisYear: Array.isArray(parsed.mythicActionsUsedThisYear)
+      ? parsed.mythicActionsUsedThisYear
+      : [],
+  };
+  restored.spouseCareer = getSpouseCareerInfo(restored);
+  registerProceduralStateContent(restored);
+  return restored;
+}
+
+export function saveGameState(state: CharacterState, slotId?: SaveSlotId): boolean {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return false;
-    window.localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(state));
+    saveCharacterToSlot(state, slotId ?? getActiveSaveSlotId());
     return true;
   } catch {
     return false;
   }
 }
 
-export function loadGameState(): CharacterState | null {
+export function loadGameState(slotId?: SaveSlotId): CharacterState | null {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return null;
+    const rawFromSlot = loadRawStateFromSlot(slotId ?? getActiveSaveSlotId());
+    if (rawFromSlot) {
+      return migrateCharacterState(rawFromSlot);
+    }
     const raw = window.localStorage.getItem(SAVE_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<CharacterState>;
-    if (!parsed || !parsed.eraId || !parsed.stats) return null;
-    if (parsed.version !== SAVE_SCHEMA_VERSION && parsed.version !== 2) {
-      return null;
-    }
-    const restored: CharacterState = {
-      ...(parsed as CharacterState),
-      version: SAVE_SCHEMA_VERSION,
-      currentPlanetId: parsed.currentPlanetId ?? 'coruscant',
-      ownedStarshipIds: Array.isArray(parsed.ownedStarshipIds) ? parsed.ownedStarshipIds : [],
-      unlockedMilestoneIds: Array.isArray(parsed.unlockedMilestoneIds)
-        ? parsed.unlockedMilestoneIds
-        : [],
-      ownedUniqueGear: Array.isArray(parsed.ownedUniqueGear) ? parsed.ownedUniqueGear : [],
-      learnedForcePowerIds: Array.isArray(parsed.learnedForcePowerIds)
-        ? parsed.learnedForcePowerIds
-        : [],
-      triggeredTransitions: Array.isArray(parsed.triggeredTransitions)
-        ? parsed.triggeredTransitions
-        : [],
-      pendingTransitionId: parsed.pendingTransitionId ?? null,
-      pendingCareerMilestoneId: parsed.pendingCareerMilestoneId ?? null,
-      prison: parsed.prison ?? null,
-      criminalRecord: typeof parsed.criminalRecord === 'number' ? parsed.criminalRecord : 0,
-      politicalCorruption:
-        typeof parsed.politicalCorruption === 'number' ? parsed.politicalCorruption : 0,
-      politicalPromotionBoost:
-        typeof parsed.politicalPromotionBoost === 'number' ? parsed.politicalPromotionBoost : 0,
-      galactic_heat: typeof parsed.galactic_heat === 'number' ? parsed.galactic_heat : 0,
-      activities_this_year:
-        parsed.activities_this_year &&
-        typeof parsed.activities_this_year === 'object' &&
-        !Array.isArray(parsed.activities_this_year)
-          ? parsed.activities_this_year
-          : {},
-      generation: typeof parsed.generation === 'number' && parsed.generation >= 1 ? parsed.generation : 1,
-      dynastyName:
-        typeof parsed.dynastyName === 'string' && parsed.dynastyName.trim().length > 0
-          ? parsed.dynastyName
-          : extractDynastySurname(parsed.name ?? 'Citizen'),
-      parentSummary: parsed.parentSummary ?? null,
-      highestRankTier: Math.max(
-        1,
-        typeof parsed.highestRankTier === 'number' ? parsed.highestRankTier : 1,
-        ...(Array.isArray(parsed.careerHistory)
-          ? parsed.careerHistory.map((e) => (typeof e?.rankTier === 'number' ? e.rankTier : 1))
-          : [])
-      ),
-      retirement: parsed.retirement ?? null,
-      minigameStats: parsed.minigameStats ?? emptyMinigameStats(),
-      galacticState: parsed.galacticState,
-      rivals: Array.isArray(parsed.rivals) ? parsed.rivals : [],
-      shipCrew: Array.isArray(parsed.shipCrew) ? parsed.shipCrew : [],
-      activeStoryArcs: Array.isArray(parsed.activeStoryArcs) ? parsed.activeStoryArcs : [],
-      completedStoryArcIds: Array.isArray(parsed.completedStoryArcIds) ? parsed.completedStoryArcIds : [],
-      heirloomId: parsed.heirloomId ?? null,
-      statProfile: parsed.statProfile,
-      statProgress:
-        parsed.statProgress && typeof parsed.statProgress === 'object' ? parsed.statProgress : {},
-    };
-    registerProceduralStateContent(restored);
-    return restored;
+    return migrateCharacterState(parsed);
   } catch {
     return null;
   }
+}
+
+export function importGameStateFromJson(
+  rawJson: string,
+  targetSlotId?: SaveSlotId
+): { success: boolean; state: CharacterState | null; message: string } {
+  const parsed = parseImportedSaveJson(rawJson);
+  if (!parsed.success || !parsed.state) {
+    return { success: false, state: null, message: parsed.error ?? 'Import failed.' };
+  }
+  const migrated = migrateCharacterState(parsed.state);
+  if (!migrated) {
+    return { success: false, state: null, message: 'Save file version or structure is incompatible.' };
+  }
+  saveGameState(migrated, targetSlotId ?? getActiveSaveSlotId());
+  return {
+    success: true,
+    state: migrated,
+    message: `Imported ${migrated.name} into ${(targetSlotId ?? getActiveSaveSlotId()).replace('_', ' ').toUpperCase()}.`,
+  };
 }
 
 export function getActivityById(
@@ -7373,7 +7591,7 @@ export function continueAsChild(
     learnedForcePowerIds: [],
     currentJobId: null,
     yearsInCurrentJob: 0,
-    highestRankTier: 1,
+    highestRankTier: Math.max(1, parentState.heirAppointedTier ?? 1),
     retirement: null,
     careerHistory: [],
     ownedAssetIds,
@@ -8584,6 +8802,13 @@ export function getAnnualEconomyBreakdown(
   const crewBonus = getCrewPassiveBonuses(state);
   assetUpkeep += crewBonus.annualUpkeep;
   const crewIncome = crewBonus.annualCargoIncome;
+
+  const activeHousing = getHousingTierById(state.housingTierId);
+  if (state.age >= ADULT_AGE && !state.prison) {
+    assetUpkeep += activeHousing.annualCost;
+    assetIncome += getSpouseHouseholdIncome(state);
+    assetIncome += state.galacticState?.diplomaticTradeIncome ?? 0;
+  }
 
   const livingCost =
     state.age >= ADULT_AGE && !state.prison

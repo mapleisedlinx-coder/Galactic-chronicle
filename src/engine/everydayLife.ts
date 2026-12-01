@@ -1,0 +1,380 @@
+import type {
+  ActiveInjuryState,
+  CharacterState,
+  ChronicleEntry,
+  GameCatalog,
+  HousingTierDefinition,
+  HousingTierId,
+  MedicalTreatmentOptionId,
+  SpouseCareerInfo,
+  YouthTrackDefinition,
+  YouthTrackId,
+} from './types';
+
+function clamp(val: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, Math.round(val)));
+}
+
+export const HOUSING_TIERS: readonly HousingTierDefinition[] = [
+  {
+    id: 'spacer_berth',
+    name: 'Starport Spacer Berth',
+    annualCost: 0,
+    annualMoraleDelta: -2,
+    annualCharismaDelta: 0,
+    minCreditsToLease: 0,
+    description: 'Compact docking-bay bunk included in basic living costs. Functional and cheap, though cramped.',
+  },
+  {
+    id: 'sector_apartment',
+    name: 'Mid-Level Sector Apartment',
+    annualCost: 1400,
+    annualMoraleDelta: 3,
+    annualCharismaDelta: 1,
+    minCreditsToLease: 1500,
+    description: 'Clean residential suite with holonet uplink, climate control, and private security door.',
+  },
+  {
+    id: 'core_spire',
+    name: 'Core Spire Penthouse',
+    annualCost: 4800,
+    annualMoraleDelta: 7,
+    annualCharismaDelta: 3,
+    minCreditsToLease: 8000,
+    description: 'Skyline-view residence hosting diplomats, officers, and corporate brokers.',
+  },
+  {
+    id: 'planetary_estate',
+    name: 'Planetary Estate & Landing Pad',
+    annualCost: 12000,
+    annualMoraleDelta: 12,
+    annualCharismaDelta: 5,
+    minCreditsToLease: 25000,
+    description: 'Private lakeside or spiretop estate with dedicated shuttle pad, gardens, and personal staff.',
+  },
+] as const;
+
+export const YOUTH_TRACKS: readonly YouthTrackDefinition[] = [
+  {
+    id: 'force_initiate_study',
+    name: 'Temple & Force Meditations',
+    subtitle: 'Force Focus · Light & Discipline',
+    annualStatBonus: { forceLevel: 5, intellect: 2, morale: 3 },
+    annualCreditsDelta: 0,
+    requiresForceSensitive: true,
+    description: 'Study holocron fundamentals, saber stances, and Living Force awareness during your youth.',
+  },
+  {
+    id: 'cadet_academy',
+    name: 'Junior Naval & Tactical Cadets',
+    subtitle: 'Combat & Command Prep',
+    annualStatBonus: { combat: 4, health: 2, charisma: 1 },
+    annualCreditsDelta: 150,
+    description: 'Train in starfighter simulators, physical drills, and squad leadership.',
+  },
+  {
+    id: 'core_university',
+    name: 'Galactic Preparatory Academy',
+    subtitle: 'Intellect & Civic Statecraft',
+    annualStatBonus: { intellect: 4, charisma: 3 },
+    annualCreditsDelta: 0,
+    description: 'Excel in galactic history, astrogation math, and Senate rhetoric.',
+  },
+  {
+    id: 'outer_rim_hustle',
+    name: 'Spaceport Apprentice & Streetwise Hustle',
+    subtitle: 'Credits & Street Smarts',
+    annualStatBonus: { charisma: 3, combat: 2, intellect: 1 },
+    annualCreditsDelta: 650,
+    description: 'Repair speeders, run docking-bay errands, and build early savings before adulthood.',
+  },
+] as const;
+
+const SPOUSE_OCCUPATION_POOL: Array<{ occupation: string; sector: string; baseIncome: number }> = [
+  { occupation: 'Starport Astrogation Officer', sector: 'Transport', baseIncome: 4600 },
+  { occupation: 'Med-Bay Bacta Specialist', sector: 'Medical', baseIncome: 5800 },
+  { occupation: 'Holo-Net Investigative Correspondent', sector: 'Media', baseIncome: 5200 },
+  { occupation: 'Corellian Freight Broker', sector: 'Commerce', baseIncome: 6400 },
+  { occupation: 'Droid Systems Architect', sector: 'Engineering', baseIncome: 6900 },
+  { occupation: 'Planetary Diplomatic Attaché', sector: 'Civic', baseIncome: 6100 },
+  { occupation: 'Kyber & Antiquities Archivist', sector: 'Research', baseIncome: 5400 },
+  { occupation: 'Sector Security Investigator', sector: 'Defense', baseIncome: 5900 },
+];
+
+const INJURY_TEMPLATES: Array<Omit<ActiveInjuryState, 'sustainedYear'>> = [
+  {
+    id: 'inj_blaster_shoulder',
+    name: 'Scorched Blaster Shoulder Wound',
+    severity: 'moderate',
+    healthPenalty: 8,
+    combatPenalty: 5,
+    description: 'Lingering nerve damage from plasma burns reduces combat precision until treated.',
+  },
+  {
+    id: 'inj_shrapnel_limb',
+    name: 'Shattered Forearm & Shrapnel Trauma',
+    severity: 'severe',
+    healthPenalty: 12,
+    combatPenalty: 8,
+    description: 'Severe limb trauma suitable for either organic Bacta regeneration or a cybernetic prosthetic.',
+  },
+  {
+    id: 'inj_optic_flash',
+    name: 'Thermal Detonator Optic Trauma',
+    severity: 'moderate',
+    healthPenalty: 6,
+    combatPenalty: 6,
+    description: 'Impaired depth perception that can be healed organically or upgraded with an ocular implant.',
+  },
+];
+
+function hashString(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
+
+export function getHousingTierById(id: HousingTierId | null | undefined): HousingTierDefinition {
+  return HOUSING_TIERS.find((h) => h.id === id) ?? HOUSING_TIERS[0];
+}
+
+export function getYouthTrackById(id: YouthTrackId | null | undefined): YouthTrackDefinition | null {
+  if (!id) return null;
+  return YOUTH_TRACKS.find((y) => y.id === id) ?? null;
+}
+
+export function selectHousingTier(
+  state: CharacterState,
+  tierId: HousingTierId,
+  _catalog?: GameCatalog
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive) {
+    return { state, success: false, message: 'Character is deceased.' };
+  }
+  if (state.prison) {
+    return { state, success: false, message: 'Cannot lease new housing while incarcerated.' };
+  }
+  const tier = getHousingTierById(tierId);
+  if ((state.housingTierId ?? 'spacer_berth') === tier.id) {
+    return { state, success: false, message: `You already reside in a ${tier.name}.` };
+  }
+  if (state.credits < tier.minCreditsToLease) {
+    return {
+      state,
+      success: false,
+      message: `Requires at least ${tier.minCreditsToLease.toLocaleString()} cr to lease ${tier.name}.`,
+    };
+  }
+  const deposit = tier.annualCost > 0 ? Math.round(tier.annualCost * 0.25) : 0;
+  const entry: ChronicleEntry = {
+    id: `chron_house_${state.currentYear}_${state.chronicle.length + 1}`,
+    year: state.currentYear,
+    age: state.age,
+    type: 'life',
+    title: `Relocated: ${tier.name}`,
+    body: `Moved into ${tier.name} (${tier.annualCost.toLocaleString()} cr/yr upkeep, ${tier.annualMoraleDelta >= 0 ? '+' : ''}${tier.annualMoraleDelta} Morale/yr).`,
+  };
+  return {
+    success: true,
+    message: `Moved into ${tier.name}${deposit > 0 ? ` (-${deposit.toLocaleString()} cr move-in deposit)` : ''}.`,
+    state: {
+      ...state,
+      housingTierId: tier.id,
+      credits: state.credits - deposit,
+      stats: {
+        ...state.stats,
+        morale: clamp(state.stats.morale + Math.max(0, tier.annualMoraleDelta), 0, 100),
+      },
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    },
+  };
+}
+
+export function selectYouthTrack(
+  state: CharacterState,
+  trackId: YouthTrackId
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive) {
+    return { state, success: false, message: 'Character is deceased.' };
+  }
+  if (state.age >= 18) {
+    return { state, success: false, message: 'Youth study tracks apply during ages 6–17.' };
+  }
+  const track = getYouthTrackById(trackId);
+  if (!track) {
+    return { state, success: false, message: 'Unknown youth track.' };
+  }
+  if (track.requiresForceSensitive && !state.forceSensitive) {
+    return { state, success: false, message: 'Requires Force sensitivity.' };
+  }
+  const entry: ChronicleEntry = {
+    id: `chron_youth_${state.currentYear}_${state.chronicle.length + 1}`,
+    year: state.currentYear,
+    age: state.age,
+    type: 'life',
+    title: `Youth Focus: ${track.name}`,
+    body: `Committed your formative years to ${track.name} — ${track.description}`,
+  };
+  return {
+    success: true,
+    message: `Youth focus set to ${track.name}! Annual stat growth will apply each year until age 18.`,
+    state: {
+      ...state,
+      youthTrackId: track.id,
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    },
+  };
+}
+
+/**
+ * Resolves the character's living spouse career & household income contribution.
+ * Deterministic per spouse name so existing saves with a spouse gain a realistic occupation immediately.
+ */
+export function getSpouseCareerInfo(state: CharacterState): SpouseCareerInfo | null {
+  const spouse = state.relationships.find(
+    (r) => Boolean(r.married) || /\b(spouse|husband|wife)\b/i.test(r.role)
+  );
+  if (!spouse) return null;
+  if (state.spouseCareer && state.spouseCareer.spouseName === spouse.name) {
+    return state.spouseCareer;
+  }
+  const idx = hashString(`${spouse.id}:${spouse.name}`) % SPOUSE_OCCUPATION_POOL.length;
+  const tpl = SPOUSE_OCCUPATION_POOL[idx];
+  const affinityScale = 0.8 + (clamp(spouse.affinity, 20, 100) / 100) * 0.45;
+  return {
+    spouseName: spouse.name,
+    occupation: tpl.occupation,
+    sector: tpl.sector,
+    annualIncome: Math.round((tpl.baseIncome * affinityScale) / 100) * 100,
+  };
+}
+
+export function getSpouseHouseholdIncome(state: CharacterState): number {
+  if (state.prison || !state.alive) return 0;
+  return getSpouseCareerInfo(state)?.annualIncome ?? 0;
+}
+
+export function createInjuryForCharacter(
+  state: CharacterState,
+  rng: () => number = Math.random
+): ActiveInjuryState {
+  const idx = Math.floor(rng() * INJURY_TEMPLATES.length) % INJURY_TEMPLATES.length;
+  const tpl = INJURY_TEMPLATES[idx];
+  return {
+    ...tpl,
+    sustainedYear: state.currentYear,
+  };
+}
+
+export function getMedicalTreatmentOptions(state: CharacterState): Array<{
+  id: MedicalTreatmentOptionId;
+  title: string;
+  costCredits: number;
+  summary: string;
+  available: boolean;
+}> {
+  const hasInjury = Boolean(state.activeInjury);
+  const needsCare = hasInjury || state.stats.health < 75;
+  return [
+    {
+      id: 'bacta_therapy',
+      title: 'Full Bacta Tank Regeneration',
+      costCredits: hasInjury ? 3200 : 1400,
+      summary: 'Complete organic cellular healing: clears active injuries and restores +28 Health with zero Force side-effects.',
+      available: needsCare,
+    },
+    {
+      id: 'cybernetic_prosthetic',
+      title: 'Cybernetic Prosthetic Replacement',
+      costCredits: hasInjury ? 1600 : 2200,
+      summary: state.forceSensitive
+        ? 'Clears injury, restores +18 Health, permanently adds +5 Combat & +3 Intellect (-4 Force Level tradeoff).'
+        : 'Clears injury, restores +18 Health, and permanently adds +5 Combat & +3 Intellect.',
+      available: needsCare,
+    },
+  ];
+}
+
+export function applyMedicalTreatment(
+  state: CharacterState,
+  treatmentId: MedicalTreatmentOptionId
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive) {
+    return { state, success: false, message: 'Character is deceased.' };
+  }
+  if (state.prison) {
+    return { state, success: false, message: 'Specialized med-bay surgery is unavailable in prison.' };
+  }
+  const opt = getMedicalTreatmentOptions(state).find((o) => o.id === treatmentId);
+  if (!opt) {
+    return { state, success: false, message: 'Unknown medical treatment.' };
+  }
+  if (!opt.available) {
+    return { state, success: false, message: 'You are in peak health with no active injuries.' };
+  }
+  if (state.credits < opt.costCredits) {
+    return { state, success: false, message: `Requires ${opt.costCredits.toLocaleString()} cr.` };
+  }
+
+  const clearedName = state.activeInjury?.name ?? 'chronic fatigue';
+
+  if (treatmentId === 'bacta_therapy') {
+    const entry: ChronicleEntry = {
+      id: `chron_med_bacta_${state.currentYear}_${state.chronicle.length + 1}`,
+      year: state.currentYear,
+      age: state.age,
+      type: 'life',
+      title: 'Med-Bay: Bacta Tank Regeneration',
+      body: `Completed full organic Bacta therapy for ${clearedName} (+28 Health, +6 Morale, -${opt.costCredits.toLocaleString()} cr).`,
+    };
+    return {
+      success: true,
+      message: `Bacta therapy complete! Recovered from ${clearedName} (+28 Health).`,
+      state: {
+        ...state,
+        credits: state.credits - opt.costCredits,
+        activeInjury: null,
+        stats: {
+          ...state.stats,
+          health: clamp(state.stats.health + 28, 1, 100),
+          morale: clamp(state.stats.morale + 6, 0, 100),
+        },
+        chronicle: [entry, ...state.chronicle].slice(0, 120),
+      },
+    };
+  }
+
+  // Cybernetic Prosthetic Replacement
+  const nextForceLevel = state.forceSensitive
+    ? clamp(state.forceLevel - 4, 0, 100)
+    : state.forceLevel;
+  const entry: ChronicleEntry = {
+    id: `chron_med_cyber_${state.currentYear}_${state.chronicle.length + 1}`,
+    year: state.currentYear,
+    age: state.age,
+    type: 'life',
+    title: 'Med-Bay: Cybernetic Prosthetic Augmentation',
+    body: `Installed military-grade cybernetic augmentation after ${clearedName} (+18 Health, +5 Combat, +3 Intellect${state.forceSensitive ? ', -4 Force sensitivity resonance' : ''}).`,
+  };
+  return {
+    success: true,
+    message: `Cybernetic prosthetic fitted! +5 Combat, +3 Intellect, +18 Health${state.forceSensitive ? ' (-4 Force)' : ''}.`,
+    state: {
+      ...state,
+      credits: state.credits - opt.costCredits,
+      activeInjury: null,
+      forceLevel: nextForceLevel,
+      stats: {
+        ...state.stats,
+        health: clamp(state.stats.health + 18, 1, 100),
+        combat: clamp(state.stats.combat + 5, 0, 100),
+        intellect: clamp(state.stats.intellect + 3, 0, 100),
+        morale: clamp(state.stats.morale + 3, 0, 100),
+      },
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    },
+  };
+}

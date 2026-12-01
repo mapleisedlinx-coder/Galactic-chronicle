@@ -485,15 +485,17 @@ export default function App() {
     [ensureEraDataLoaded]
   );
 
-  const handleContinue = useCallback(async () => {
-    if (!savedState) return;
+  const handleContinue = useCallback(async (overrideState?: CharacterState) => {
+    const target = overrideState ?? savedState;
+    if (!target) return;
     playDatapadTone('confirm');
-    await ensureEraDataLoaded(savedState.eraId);
-    setState(savedState);
+    await ensureEraDataLoaded(target.eraId);
+    setSavedState(target);
+    setState(target);
     setActiveTab('chronicle');
     setActiveEventSignal(null);
     setUnreadEventNotice(null);
-    setPhase(savedState.alive ? 'playing' : 'gameover');
+    setPhase(target.alive ? 'playing' : 'gameover');
   }, [savedState, ensureEraDataLoaded]);
 
   // Step 4C Age-Up Handler: advances year +1 -> checks transitions.json FIRST -> else 65% weighted event
@@ -1185,6 +1187,7 @@ export default function App() {
           savedState={savedState}
           onStartNew={handleStartNew}
           onContinue={handleContinue}
+          onSaveSlotChanged={(next) => setSavedState(next)}
         />
         <OfflineIndicator />
       </>
@@ -1468,6 +1471,7 @@ export default function App() {
                   onPoliticalAction={handlePoliticalAction}
                   onExecuteDirective={handleExecuteDirective}
                   onTravelPlanet={handleTravelPlanet}
+                  onCommitExpansionState={handleCommitExpansionState}
                 />
               )}
               {activeTab === 'activities' && (

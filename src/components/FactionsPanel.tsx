@@ -6,14 +6,18 @@ import {
   canDefectToFaction,
   ensureGalacticTimelineState,
   evaluateLifeRibbons,
+  executeFactionDiplomacy,
   formatGalacticYear,
   getActiveFactionsForEra,
   getEffectiveEraData,
   getFactionById,
+  getFactionDiplomacyOptions,
   getLoreForEra,
   getLoreForFaction,
   getReputationStanding,
+  getWarAndDiplomacyEconomyModifiers,
 } from '../engine/engine';
+import type { DiplomaticPosture, FactionDiplomacyActionId } from '../engine/types';
 import { participateInSectorSiege } from '../engine/sandboxFeatures';
 import { CollapsibleSection } from './CollapsibleSection';
 import { EraBackdropImage } from './DatapadEmblem';
@@ -75,6 +79,21 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
     onCommitState(synced, res.message, res.success ? 'victory' : 'alert');
   };
 
+  const handleDiplomacyAction = (targetFactionId: string, actionId: FactionDiplomacyActionId) => {
+    if (!onCommitState) return;
+    const res = executeFactionDiplomacy(state, targetFactionId, actionId, catalog);
+    onCommitState(res.state, res.message, res.success ? 'promote' : 'alert');
+  };
+
+  const warEconomy = getWarAndDiplomacyEconomyModifiers(state);
+  const postureLabels: Record<DiplomaticPosture, string> = {
+    neutral: 'Neutral Relations',
+    trade_pact: 'Trade Pact (+2,800 cr/yr)',
+    ceasefire: 'Active Ceasefire',
+    allied: 'Grand Coalition (+4,500 cr/yr)',
+    war: 'Open Galactic War',
+  };
+
   const allExpanded = openEraOverview && openSieges && openFactions && openTimeline;
   const setAll = (next: boolean) => {
     setOpenEraOverview(next);
@@ -90,7 +109,8 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
           {activeFactions.length} Active Factions · Allegiance: {currentFaction?.shortName ?? state.factionId} ·{' '}
           <span className={galacticState.timelineMode === 'divergent' ? 'text-[#38BDF8] font-semibold' : 'text-[#E0A43E]'}>
             {galacticState.timelineMode === 'divergent' ? 'Divergent Timeline Active' : 'Canonical Timeline'}
-          </span>
+          </span>{' '}
+          · <span className="text-[#CBD5E1]">{warEconomy.summaryLabel}</span>
         </span>
         <button
           type="button"
@@ -443,6 +463,65 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
                 {!isAligned && !defectCheck.eligible && (
                   <p className="text-xs text-[#D68989]">{defectCheck.reasons[0]}</p>
                 )}
+
+                {/* Active Faction Diplomacy Console */}
+                {!isAligned && onCommitState && (() => {
+                  const diplomacyOptions = getFactionDiplomacyOptions(state, fac.id, catalog);
+                  const posture: DiplomaticPosture = galacticState.diplomaticPacts?.[fac.id] ?? 'neutral';
+                  const postureColor =
+                    posture === 'war'
+                      ? 'text-[#F87171]'
+                      : posture === 'allied' || posture === 'trade_pact'
+                        ? 'text-[#4EBA87]'
+                        : posture === 'ceasefire'
+                          ? 'text-[#38BDF8]'
+                          : 'text-[#94A3B8]';
+                  return (
+                    <div
+                      data-testid={`faction-diplomacy-${fac.id}`}
+                      className="rounded-xl border border-[#1E2937] bg-[#0D131B] p-3 space-y-2"
+                    >
+                      <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
+                        <span className="font-semibold text-[#E6EDF5]">Diplomatic Channels</span>
+                        <span className={`font-mono-tabular ${postureColor}`}>
+                          {postureLabels[posture]}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                        {diplomacyOptions.map((opt) => {
+                          const disabled =
+                            !opt.unlocked ||
+                            siegeActionsLocked ||
+                            state.credits < opt.costCredits;
+                          const shortLabel =
+                            opt.id === 'trade_pact'
+                              ? 'Trade Pact'
+                              : opt.id === 'ceasefire'
+                                ? 'Ceasefire'
+                                : opt.id === 'coalition'
+                                  ? 'Coalition'
+                                  : 'Declare War';
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              disabled={disabled}
+                              title={opt.lockReason ?? opt.description}
+                              onClick={() => handleDiplomacyAction(fac.id, opt.id)}
+                              className={`min-h-[40px] rounded-lg border px-2.5 text-[11px] font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                                opt.id === 'declare_war'
+                                  ? 'border-[#5A2D35] bg-[#211318] text-[#FCA5A5] hover:border-[#F87171]'
+                                  : 'border-[#28384D] bg-[#141D29] text-[#E2E8F0] hover:border-[#38BDF8]'
+                              }`}
+                            >
+                              {shortLabel} ({opt.costCredits.toLocaleString()} cr)
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })()}
               </article>
             );
           })}

@@ -1497,9 +1497,17 @@ export function buildHallOfFameEntry(
   const era = catalog.eras.find((e) => e.id === state.eraId);
   const faction = catalog.factions.find((f) => f.id === state.factionId);
   const bestCareer = state.careerHistory.reduce(
-    (best, cur) => (cur.rankTier > best.rankTier ? cur : best),
+    (best, cur) => {
+      const effectiveTier =
+        cur.jobId?.startsWith('alt_sovereign_') ? Math.max(cur.rankTier, 15) : cur.rankTier;
+      return effectiveTier > best.rankTier ? { title: cur.title, rankTier: effectiveTier } : best;
+    },
     { title: 'Independent Citizen', rankTier: state.highestRankTier ?? 1 }
   );
+  const crisisRewardTitle =
+    state.galacticState?.activeAlternateEra?.crisisCampaign?.status === 'resolved'
+      ? state.galacticState.activeAlternateEra.crisisCampaign.rewardTitle
+      : undefined;
   const derivedOutcome: HallOfFameEntry['outcome'] =
     outcome ??
     (!state.alive
@@ -1520,7 +1528,9 @@ export function buildHallOfFameEntry(
     generation: state.generation ?? 1,
     archetypeName: state.statProfile?.archetypeName,
     heirloomUsedId: state.heirloomId ?? null,
-    highestJobTitle: bestCareer.title,
+    highestJobTitle: crisisRewardTitle
+      ? `${bestCareer.title} · ${crisisRewardTitle}`
+      : bestCareer.title,
     highestRankTier: Math.max(state.highestRankTier ?? 1, bestCareer.rankTier),
     factionName: faction?.shortName ?? state.factionId,
     ageReached: state.age,

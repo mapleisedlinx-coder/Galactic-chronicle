@@ -159,7 +159,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
               </button>
             </div>
             <p className="mt-3 text-sm text-[#CBD5E1] leading-relaxed">
-              Get the latest compiled Android APK and offline Capacitor bundle containing all 10 eras, 791 careers, expanded procedural lore engine, promotion investitures, and 20 minigames.
+              Get the latest compiled Android APK and offline Capacitor bundle containing all 11 eras, 1,200+ careers, expanded procedural lore engine, Tier XV sovereign reformations, and 25 minigames.
             </p>
             <div className="mt-5 flex flex-col gap-3">
               <a
@@ -175,14 +175,14 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
                 onClick={() => {
                   if (isInstallable && install) {
                     install();
+                    setShowAndroidModal(false);
                   } else {
-                    alert('To install on Android, tap your browser menu (3 dots) and select "Add to Home Screen" or "Install App".');
+                    setShowAndroidModal(false);
                   }
-                  setShowAndroidModal(false);
                 }}
                 className="flex items-center justify-center gap-2 min-h-[44px] rounded-lg border border-[#2C3A4F] bg-[#1B2430] px-4 text-sm font-medium text-[#E6EDF5] hover:bg-[#222D3B]"
               >
-                Install Direct PWA on Device
+                {isInstallable ? 'Install Direct PWA on Device' : 'Use Browser Menu → Add to Home Screen'}
               </button>
             </div>
             <button

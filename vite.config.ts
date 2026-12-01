@@ -18,7 +18,7 @@ export default defineConfig(() => {
           id: './',
           name: 'Galactic Chronicle v2.0 — Expanded Edition',
           short_name: 'SW Life Sim',
-          description: 'A mobile-first, data-driven Star Wars life simulator datapad covering the Clone Wars and Galactic Civil War.',
+          description: 'A mobile-first, data-driven Star Wars life simulator datapad spanning 11 galactic eras from Dawn of the Jedi through the Late Republic to the New Jedi Order.',
           theme_color: '#0B0F14',
           background_color: '#0B0F14',
           display: 'standalone',
@@ -80,7 +80,9 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
+          // vite-plugin-pwa dev SW registration relies on import.meta.hot.send,
+          // which throws when Vite HMR is disabled (DISABLE_HMR=true).
+          enabled: process.env.DISABLE_HMR !== 'true',
           type: 'module',
         },
       }),

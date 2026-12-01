@@ -1089,7 +1089,139 @@ export interface CharacterState {
   parentEntryId?: string | null;
   /** Rolling archive of past-turn Holo-Net News dispatches and random galactic event headlines */
   holoNetNews?: HoloNetNewsItem[];
+  /** Selected civilian housing tier impacting annual upkeep, morale, and charisma */
+  housingTierId?: HousingTierId;
+  /** Selected youth / academy study focus during ages 6-17 */
+  youthTrackId?: YouthTrackId | null;
+  /** Spouse occupation & annual household income contribution */
+  spouseCareer?: SpouseCareerInfo | null;
+  /** Active organic injury or chronic wound eligible for Bacta Therapy or Cybernetic Prosthetic */
+  activeInjury?: ActiveInjuryState | null;
+  /** Inherited starting rank tier granted by a parent's Tier 14 Dynastic Heir Investiture */
+  heirAppointedTier?: number;
+  /** Mythic Sovereign actions already enacted this year */
+  mythicActionsUsedThisYear?: MythicSovereignActionId[];
   chronicle: ChronicleEntry[];
+}
+
+export type HousingTierId =
+  | 'spacer_berth'
+  | 'sector_apartment'
+  | 'core_spire'
+  | 'planetary_estate';
+
+export interface HousingTierDefinition {
+  id: HousingTierId;
+  name: string;
+  annualCost: number;
+  annualMoraleDelta: number;
+  annualCharismaDelta: number;
+  minCreditsToLease: number;
+  description: string;
+}
+
+export type YouthTrackId =
+  | 'force_initiate_study'
+  | 'cadet_academy'
+  | 'core_university'
+  | 'outer_rim_hustle';
+
+export interface YouthTrackDefinition {
+  id: YouthTrackId;
+  name: string;
+  subtitle: string;
+  annualStatBonus: StatModifiers;
+  annualCreditsDelta: number;
+  requiresForceSensitive?: boolean;
+  description: string;
+}
+
+export interface SpouseCareerInfo {
+  spouseName: string;
+  occupation: string;
+  sector: string;
+  annualIncome: number;
+}
+
+export type MedicalTreatmentOptionId = 'bacta_therapy' | 'cybernetic_prosthetic';
+
+export interface ActiveInjuryState {
+  id: string;
+  name: string;
+  severity: 'moderate' | 'severe';
+  sustainedYear: number;
+  healthPenalty: number;
+  combatPenalty: number;
+  description: string;
+}
+
+export type MythicSovereignActionId =
+  | 'multi_system_concord'
+  | 'dynastic_heir_investiture'
+  | 'galactic_armada_mobilization';
+
+export interface MythicSovereignActionOption {
+  id: MythicSovereignActionId;
+  title: string;
+  subtitle: string;
+  minTier: 13 | 14 | 15;
+  tierRoman: 'XIII' | 'XIV' | 'XV';
+  costCredits: number;
+  unlocked: boolean;
+  usedThisYear: boolean;
+  lockReason: string | null;
+  rewardSummary: string;
+}
+
+export type CrisisApproach = 'military' | 'diplomatic' | 'covert';
+
+export interface AlternateEraCrisisCampaign {
+  stage: 0 | 1 | 2 | 3;
+  maxStages: 3;
+  status: 'active' | 'resolved';
+  stageLog: string[];
+  rewardTitle?: string;
+  rewardAssetName?: string;
+}
+
+export type DiplomaticPosture = 'neutral' | 'trade_pact' | 'ceasefire' | 'allied' | 'war';
+
+export type FactionDiplomacyActionId =
+  | 'trade_pact'
+  | 'ceasefire'
+  | 'coalition'
+  | 'declare_war';
+
+export interface FactionDiplomacyOption {
+  id: FactionDiplomacyActionId;
+  targetFactionId: string;
+  targetFactionName: string;
+  currentPosture: DiplomaticPosture;
+  title: string;
+  description: string;
+  costCredits: number;
+  minTier: number;
+  unlocked: boolean;
+  lockReason: string | null;
+  annualTradeIncomeDelta: number;
+  hegemonyDelta: number;
+}
+
+export interface SaveSlotSummary {
+  slotId: string;
+  slotIndex: number;
+  label: string;
+  isEmpty: boolean;
+  updatedAt: string | null;
+  characterName?: string;
+  eraId?: string;
+  eraName?: string;
+  age?: number;
+  currentYear?: number;
+  credits?: number;
+  rankTier?: number;
+  generation?: number;
+  alive?: boolean;
 }
 
 export type GalacticDirectiveId =
@@ -1259,6 +1391,8 @@ export interface AlternateEraState {
   proceduralJobs: JobData[];
   proceduralEvents: EventData[];
   proceduralMilestones: GalacticMilestone[];
+  /** Multi-stage playable campaign to resolve this alternate era's Crisis Vector */
+  crisisCampaign?: AlternateEraCrisisCampaign;
 }
 
 export interface GalacticTimelineState {
@@ -1270,6 +1404,10 @@ export interface GalacticTimelineState {
   factionPowerBalance: Record<string, number>;
   activeGalacticDecrees: GalacticDecreeRecord[];
   proceduralLoreLog: LoreEntry[];
+  /** Diplomatic posture toward other factions (keyed by target factionId) */
+  diplomaticPacts?: Record<string, DiplomaticPosture>;
+  /** Annual passive income/tariff bonus from active trade pacts and coalitions */
+  diplomaticTradeIncome?: number;
 }
 
 export interface DivergenceEngineEvaluation {

@@ -51,13 +51,18 @@ import {
   getJobById,
   getJobsForEra,
   getMinigamesForJob,
+  getMythicSovereignActions,
   getPoliticalMenuSummary,
   getRequiredPlanetsForJob,
   getSovereigntySummaryForCharacter,
   getTierAuthorityProfile,
   getTravelCost,
   getUpcomingCareerMilestonesForEra,
+  advanceAlternateEraCrisis,
+  executeMythicSovereignAction,
 } from '../engine/engine';
+import type { CrisisApproach, MythicSovereignActionId } from '../engine/types';
+import type { ExpansionCommitFn } from './ExpansionPanels';
 
 interface CareerPanelProps {
   state: CharacterState;
@@ -76,6 +81,7 @@ interface CareerPanelProps {
     options?: GalacticDirectiveExecutionOptions
   ) => void;
   onTravelPlanet?: (planetId: string) => void;
+  onCommitExpansionState?: ExpansionCommitFn;
 }
 
 const RISK_LABEL: Record<string, { text: string; colorClass: string }> = {
@@ -107,6 +113,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   onPoliticalAction,
   onExecuteDirective,
   onTravelPlanet,
+  onCommitExpansionState,
 }) => {
   const activeFactions = useMemo(
     () => getActiveFactionsForEra(catalog, state.eraId),
@@ -172,6 +179,26 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
       ),
     [catalog.planets, state]
   );
+  const mythicActions = useMemo(
+    () => getMythicSovereignActions(state, catalog),
+    [state, catalog]
+  );
+
+  const handleMythicAction = (actionId: MythicSovereignActionId) => {
+    if (!onCommitExpansionState) return;
+    const res = executeMythicSovereignAction(state, actionId, catalog);
+    onCommitExpansionState(res.state, res.message, res.success ? 'victory' : 'alert');
+  };
+
+  const handleCrisisStrike = (approach: CrisisApproach) => {
+    if (!onCommitExpansionState) return;
+    const res = advanceAlternateEraCrisis(state, approach, catalog);
+    onCommitExpansionState(
+      res.state,
+      res.message,
+      res.success ? 'victory' : res.outcome === 'fail' ? 'hazard' : 'alert'
+    );
+  };
 
   const activeAnnexPlanetId =
     selectedAnnexPlanetId && annexablePlanets.some((p) => p.id === selectedAnnexPlanetId)
@@ -812,11 +839,11 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                   </p>
                 </div>
 
-                {/* Active Divergent Timeline Banner inside Console */}
+                {/* Active Divergent Timeline Banner & Playable 3-Stage Crisis Campaign */}
                 {galacticState.activeAlternateEra && (
                   <div
                     data-testid="career-alternate-era-banner"
-                    className="rounded-lg border border-[#38BDF8]/50 bg-[#0F2234] px-3 py-2.5 space-y-1"
+                    className="rounded-lg border border-[#38BDF8]/50 bg-[#0F2234] px-3.5 py-3 space-y-2.5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-bold uppercase tracking-wider text-[#38BDF8]">
@@ -830,6 +857,126 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                     <p className="text-[11px] text-[#BAE6FD] leading-snug">
                       {galacticState.activeAlternateEra.loreTradition} — Active Crisis Vector: <strong>{galacticState.activeAlternateEra.crisisVector}</strong>.
                     </p>
+
+                    {onCommitExpansionState && (() => {
+                      const campaign = galacticState.activeAlternateEra!.crisisCampaign ?? {
+                        stage: 0 as const,
+                        maxStages: 3 as const,
+                        status: 'active' as const,
+                        stageLog: [],
+                      };
+                      const nextStage = campaign.stage + 1;
+                      const stageCost = nextStage === 1 ? 4500 : nextStage === 2 ? 7500 : 12000;
+                      const busy = !state.alive || Boolean(state.prison) || state.actionsRemaining <= 0;
+                      return (
+                        <div
+                          data-testid="alternate-era-crisis-campaign"
+                          className="rounded-lg border border-[#24435E] bg-[#0B1724] p-2.5 space-y-2"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                            <span className="font-semibold text-white">
+                              Era Crisis Campaign · Stage {campaign.stage}/{campaign.maxStages}
+                            </span>
+                            <span className={`font-mono-tabular ${campaign.status === 'resolved' ? 'text-[#4EBA87]' : 'text-[#E0A43E]'}`}>
+                              {campaign.status === 'resolved'
+                                ? `Resolved · ${campaign.rewardTitle ?? 'Golden Age Secured'}`
+                                : `Next Op Cost: ${stageCost.toLocaleString()} cr`}
+                            </span>
+                          </div>
+                          {campaign.status === 'resolved' ? (
+                            <p className="text-[11px] text-[#86EFAC]">
+                              {campaign.rewardAssetName} commissioned and recorded in your Hall of Fame legacy.
+                            </p>
+                          ) : (
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                              <button
+                                type="button"
+                                disabled={busy || state.credits < stageCost}
+                                onClick={() => handleCrisisStrike('military')}
+                                className="min-h-[40px] rounded-lg border border-[#5A2D35] bg-[#211318] px-3 text-xs font-semibold text-[#FCA5A5] hover:border-[#F87171] disabled:opacity-40"
+                              >
+                                Military Strike (CBM)
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busy || state.credits < stageCost}
+                                onClick={() => handleCrisisStrike('diplomatic')}
+                                className="min-h-[40px] rounded-lg border border-[#3B526E] bg-[#122030] px-3 text-xs font-semibold text-[#93C5FD] hover:border-[#38BDF8] disabled:opacity-40"
+                              >
+                                Coalition Accord (CHR)
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busy || state.credits < stageCost}
+                                onClick={() => handleCrisisStrike('covert')}
+                                className="min-h-[40px] rounded-lg border border-[#4E4224] bg-[#1E190E] px-3 text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-40"
+                              >
+                                Covert Sabotage (INT)
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
+                  </div>
+                )}
+
+                {/* Tier XIII-XV Mythic Sovereign Powers */}
+                {onCommitExpansionState && tierAuthority.rankTier >= 10 && (
+                  <div
+                    data-testid="mythic-sovereign-powers"
+                    className="rounded-lg border border-[#E0A43E]/40 bg-[#141410] p-3 space-y-2.5"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="text-xs font-bold text-[#F4D18C]">
+                        Mythic Sovereign Powers (Tier XIII–XV)
+                      </span>
+                      <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                        Current Rank: Tier {tierAuthority.rankTier}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                      {mythicActions.map((act) => {
+                        const disabled =
+                          !act.unlocked ||
+                          act.usedThisYear ||
+                          !state.alive ||
+                          Boolean(state.prison) ||
+                          state.actionsRemaining <= 0 ||
+                          state.credits < act.costCredits;
+                        return (
+                          <div
+                            key={act.id}
+                            className="rounded-lg border border-[#2C2A1E] bg-[#0E1014] p-2.5 flex flex-col justify-between gap-2"
+                          >
+                            <div className="space-y-1">
+                              <div className="flex items-baseline justify-between gap-1">
+                                <span className="text-xs font-semibold text-white">{act.title}</span>
+                                <span className="font-mono-tabular text-[10px] text-[#E0A43E]">
+                                  Tier {act.tierRoman}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-[#9FB0C3] leading-snug">{act.subtitle}</p>
+                              <div className="font-mono-tabular text-[10px] text-[#7DD3FC]">
+                                {act.rewardSummary}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              disabled={disabled}
+                              onClick={() => handleMythicAction(act.id)}
+                              className="min-h-[40px] w-full rounded-lg bg-[#E0A43E] px-3 text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:bg-[#1A212B] disabled:text-[#64748B]"
+                            >
+                              {act.usedThisYear
+                                ? 'Enacted This Year'
+                                : !act.unlocked
+                                  ? act.lockReason ?? `Requires Tier ${act.tierRoman}`
+                                  : `Enact (${act.costCredits.toLocaleString()} cr)`}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
 

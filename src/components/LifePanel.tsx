@@ -79,6 +79,15 @@ import {
   checkCrewRecruitEligibility,
   recruitShipCrew,
   dismissShipCrew,
+  HOUSING_TIERS,
+  YOUTH_TRACKS,
+  applyMedicalTreatment,
+  getHousingTierById,
+  getMedicalTreatmentOptions,
+  getSpouseCareerInfo,
+  getWarAndDiplomacyEconomyModifiers,
+  selectHousingTier,
+  selectYouthTrack,
 } from '../engine/engine';
 import { type DatapadToneKind } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
@@ -687,6 +696,14 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
           open={isSectionOpen('exchange')}
           onToggle={() => toggleSection('exchange')}
         >
+          <div className="px-4 sm:px-5 pt-4">
+            <div className="rounded-lg border border-[#1E2B3D] bg-[#0D131B] px-3 py-2 text-xs text-[#CBD5E1] flex flex-wrap items-center justify-between gap-2">
+              <span className="font-medium text-[#7DD3FC]">Galactic Market Pulse</span>
+              <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
+                {getWarAndDiplomacyEconomyModifiers(state).summaryLabel}
+              </span>
+            </div>
+          </div>
           <div className="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-2.5">
             {(catalog.life.galacticMarket ?? []).map((sec) => {
               const price = getMarketPrice(state, sec);
@@ -895,6 +912,132 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                       : `Adopt Foundling (${ADOPTION_COST.toLocaleString()} cr)`}
                 </span>
               </button>
+            </div>
+
+            {/* Everyday Life: Youth Focus (Age < 18), Housing Tiers (Adult), Spouse Income & Med-Bay Recovery */}
+            <div data-testid="everyday-life-household-block" className="space-y-3 border-b border-[#1E2937] pb-4">
+              {/* Spouse Career & Shared Household Income */}
+              {(() => {
+                const spouseInfo = getSpouseCareerInfo(state);
+                if (!spouseInfo) return null;
+                return (
+                  <div className="rounded-xl border border-[#243B35] bg-[#0D1716] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-xs">
+                      <span className="font-semibold text-white">Household Partner: {spouseInfo.spouseName}</span>
+                      <span className="text-[#94A3B8]"> · {spouseInfo.occupation} ({spouseInfo.sector})</span>
+                    </div>
+                    <span className="font-mono-tabular text-xs font-semibold text-[#4EBA87]">
+                      +{spouseInfo.annualIncome.toLocaleString()} cr/yr Shared Income
+                    </span>
+                  </div>
+                );
+              })()}
+
+              {/* Youth Study & Academy Focus (Ages 6-17) */}
+              {state.age < 18 && (
+                <div className="rounded-xl border border-[#243449] bg-[#0D131B] p-3.5 space-y-2.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="text-xs font-bold text-white">Youth & Academy Path (Ages 6–17)</span>
+                    <span className="font-mono-tabular text-[11px] text-[#38BDF8]">
+                      Active: {YOUTH_TRACKS.find((t) => t.id === state.youthTrackId)?.name ?? 'None Selected'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {YOUTH_TRACKS.map((track) => {
+                      const active = state.youthTrackId === track.id;
+                      const locked = Boolean(track.requiresForceSensitive && !state.forceSensitive);
+                      return (
+                        <button
+                          key={track.id}
+                          type="button"
+                          disabled={locked || active}
+                          onClick={() => runExpansion(selectYouthTrack(state, track.id), 'promote')}
+                          className={`min-h-[44px] rounded-lg border p-2.5 text-left transition-colors ${
+                            active
+                              ? 'border-[#38BDF8] bg-[#102436] text-white'
+                              : 'border-[#253142] bg-[#111720] text-[#CBD5E1] hover:border-[#E0A43E] disabled:opacity-40'
+                          }`}
+                        >
+                          <div className="text-xs font-semibold">{track.name}</div>
+                          <div className="text-[11px] text-[#94A3B8]">{track.subtitle}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Adult Housing & Residence Tiers */}
+              {state.age >= ADULT_AGE && (
+                <div className="rounded-xl border border-[#243449] bg-[#0D131B] p-3.5 space-y-2.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="text-xs font-bold text-white">Planetary Housing Tier</span>
+                    <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
+                      Current: {getHousingTierById(state.housingTierId).name} ({getHousingTierById(state.housingTierId).annualCost.toLocaleString()} cr/yr)
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    {HOUSING_TIERS.map((tier) => {
+                      const active = (state.housingTierId ?? 'spacer_berth') === tier.id;
+                      const disabled = active || Boolean(state.prison) || state.credits < tier.minCreditsToLease;
+                      return (
+                        <button
+                          key={tier.id}
+                          type="button"
+                          disabled={disabled}
+                          onClick={() => runExpansion(selectHousingTier(state, tier.id, catalog), 'credits')}
+                          className={`min-h-[44px] rounded-lg border p-2.5 text-left transition-colors ${
+                            active
+                              ? 'border-[#E0A43E] bg-[#1D180F] text-white'
+                              : 'border-[#253142] bg-[#111720] text-[#CBD5E1] hover:border-[#38BDF8] disabled:opacity-40'
+                          }`}
+                        >
+                          <div className="text-xs font-semibold truncate">{tier.name}</div>
+                          <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
+                            {tier.annualCost === 0 ? 'Included' : `${tier.annualCost.toLocaleString()} cr/yr`} · {tier.annualMoraleDelta >= 0 ? `+${tier.annualMoraleDelta}` : tier.annualMoraleDelta} Morale
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Med-Bay Recovery: Bacta Tank Therapy vs. Cybernetic Prosthetic */}
+              {(state.activeInjury || state.stats.health < 75) && (
+                <div
+                  data-testid="medbay-recovery-panel"
+                  className="rounded-xl border border-[#5A2D35] bg-[#1A1014] p-3.5 space-y-2.5"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="text-xs font-bold text-[#FCA5A5]">
+                      Med-Bay Care: {state.activeInjury ? state.activeInjury.name : `Low Health (${state.stats.health}/100)`}
+                    </span>
+                    <span className="font-mono-tabular text-[11px] text-[#CBD5E1]">
+                      Choose Organic Bacta or Cybernetic Replacement
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {getMedicalTreatmentOptions(state).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        disabled={!opt.available || Boolean(state.prison) || state.credits < opt.costCredits}
+                        onClick={() => runExpansion(applyMedicalTreatment(state, opt.id), 'heal')}
+                        className="min-h-[44px] rounded-lg border border-[#3B4B61] bg-[#121A24] p-2.5 text-left hover:border-[#4EBA87] disabled:opacity-40"
+                      >
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="text-xs font-semibold text-white">{opt.title}</span>
+                          <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
+                            {opt.costCredits.toLocaleString()} cr
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[#9FB0C3] mt-0.5 leading-snug">{opt.summary}</p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {state.relationships.length === 0 ? (
