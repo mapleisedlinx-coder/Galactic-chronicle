@@ -163,8 +163,20 @@ import {
   trainWithMaster,
   upgradeStrongholdWing,
 } from './sandboxFeatures';
+import {
+  HOLONET_CATEGORY_LABELS,
+  formatTurnsAgoLabel,
+  getHoloNetNewsHistory,
+  seedInitialHoloNetNews,
+  stepTurnHoloNetNews,
+} from './holoNetNews';
 
 export {
+  HOLONET_CATEGORY_LABELS,
+  formatTurnsAgoLabel,
+  getHoloNetNewsHistory,
+  seedInitialHoloNetNews,
+  stepTurnHoloNetNews,
   APTITUDE_ARCHETYPES,
   HALL_OF_FAME_STORAGE_KEY,
   LEGACY_HEIRLOOMS,
@@ -1921,6 +1933,7 @@ export function createCharacter(
       return initialSiege ? [initialSiege] : [];
     })(),
     parentEntryId: null,
+    holoNetNews: seedInitialHoloNetNews(era.id, startYear, catalog, rng),
     chronicle: initialChronicle,
   };
 }
@@ -1959,6 +1972,78 @@ export function getAnnualPensionTotal(state: CharacterState): number {
   return Math.max(0, state.retirement.annualPension ?? 0);
 }
 
+const JOB_PLANET_TITLE_MATCHERS: ReadonlyArray<{ planetId: string; regex: RegExp }> = [
+  { planetId: 'coruscant', regex: /\b(coruscant|coruscanti|level 1313)\b/i },
+  { planetId: 'tatooine', regex: /\b(tatooine|mos eisley|mos espa)\b/i },
+  { planetId: 'naboo', regex: /\b(naboo|theed)\b/i },
+  { planetId: 'nar_shaddaa', regex: /\b(nar shaddaa|nar_shaddaa)\b/i },
+  { planetId: 'mandalore', regex: /\b(mandalore|sundari)\b/i },
+  { planetId: 'korriban', regex: /\b(korriban|moraband)\b/i },
+  { planetId: 'lothal', regex: /\b(lothal)\b/i },
+  { planetId: 'onderon', regex: /\b(onderon|iziz)\b/i },
+  { planetId: 'christophsis', regex: /\b(christophsis)\b/i },
+  { planetId: 'dantooine', regex: /\b(dantooine)\b/i },
+  { planetId: 'corellia', regex: /\b(corellia|corellian|corsec)\b/i },
+  { planetId: 'bespin', regex: /\b(bespin|cloud city|cloud_city)\b/i },
+  { planetId: 'kashyyyk', regex: /\b(kashyyyk|kachirho|wroshyr)\b/i },
+  { planetId: 'mon_cala', regex: /\b(mon cala|mon calamari|mon_cala|dac)\b/i },
+  { planetId: 'csilla', regex: /\b(csilla)\b/i },
+  { planetId: 'kamino', regex: /\b(kamino|kaminoan|tipoca)\b/i },
+  { planetId: 'mustafar', regex: /\b(mustafar|fortress inquisitorius)\b/i },
+  { planetId: 'dathomir', regex: /\b(dathomir)\b/i },
+  { planetId: 'canto_bight', regex: /\b(canto bight|canto_bight|cantonica)\b/i },
+  { planetId: 'dagobah', regex: /\b(dagobah)\b/i },
+  { planetId: 'exegol', regex: /\b(exegol)\b/i },
+  { planetId: 'alderaan', regex: /\b(alderaan|alderaanian)\b/i },
+  { planetId: 'kuat', regex: /\b(kuat)\b/i },
+  { planetId: 'tython', regex: /\b(tython)\b/i },
+  { planetId: 'jakku', regex: /\b(jakku)\b/i },
+  { planetId: 'ord_mantell', regex: /\b(ord mantell|ord_mantell)\b/i },
+  { planetId: 'ryloth', regex: /\b(ryloth)\b/i },
+  { planetId: 'geonosis', regex: /\b(geonosis|geonosian)\b/i },
+  { planetId: 'kessel', regex: /\b(kessel)\b/i },
+  { planetId: 'hoth', regex: /\b(hoth|echo base)\b/i },
+  { planetId: 'endor', regex: /\b(endor)\b/i },
+  { planetId: 'scarif', regex: /\b(scarif)\b/i },
+  { planetId: 'taris', regex: /\b(taris)\b/i },
+  { planetId: 'malachor', regex: /\b(malachor)\b/i },
+  { planetId: 'odessen', regex: /\b(odessen)\b/i },
+  { planetId: 'ilum', regex: /\b(ilum|starkiller)\b/i },
+];
+
+/**
+ * Resolves any specific charted planet(s) a career role is stationed on,
+ * either from explicit job.requirements.planetIds or when a planet / planetary landmark
+ * is named in the job's title or identifier.
+ */
+export function getRequiredPlanetsForJob(
+  job: JobData,
+  catalog: GameCatalog
+): PlanetData[] {
+  const matchedIds = new Set<string>();
+
+  if (Array.isArray(job.requirements?.planetIds) && job.requirements.planetIds.length > 0) {
+    for (const pid of job.requirements.planetIds) {
+      if (pid) matchedIds.add(pid);
+    }
+  } else {
+    const titleAndId = `${job.title} ${job.id}`;
+    for (const matcher of JOB_PLANET_TITLE_MATCHERS) {
+      if (matcher.regex.test(titleAndId)) {
+        matchedIds.add(matcher.planetId);
+      }
+    }
+  }
+
+  if (matchedIds.size === 0) return [];
+  const planets: PlanetData[] = [];
+  for (const pid of matchedIds) {
+    const p = getPlanetById(catalog, pid);
+    if (p) planets.push(p);
+  }
+  return planets;
+}
+
 export function checkJobEligibility(
   state: CharacterState,
   job: JobData,
@@ -1970,6 +2055,18 @@ export function checkJobEligibility(
   if (state.prison) reasons.push('Cannot apply while incarcerated');
   if (!job.era.includes(state.eraId)) reasons.push('Unavailable in the current galactic era');
   if (state.currentJobId === job.id) reasons.push('Current active assignment');
+
+  const requiredPlanets = getRequiredPlanetsForJob(job, catalog);
+  if (
+    requiredPlanets.length > 0 &&
+    !requiredPlanets.some((p) => p.id === state.currentPlanetId)
+  ) {
+    const currentPlanet = getPlanetById(catalog, state.currentPlanetId);
+    const requiredLabel = requiredPlanets.map((p) => p.name).join(' or ');
+    reasons.push(
+      `Requires traveling to ${requiredLabel} (currently on ${currentPlanet?.name ?? state.currentPlanetId})`
+    );
+  }
 
   const playerTier = getCharacterCareerTier(state, catalog);
   if (job.rankTier > playerTier) {
@@ -2359,6 +2456,20 @@ function evaluateSinglePromotionTarget(
     !targetJob.requirements.species.includes(state.speciesId)
   ) {
     reasons.push(`Restricted to ${targetJob.requirements.species.join('/')} species`);
+  }
+
+  if (catalog) {
+    const requiredPlanets = getRequiredPlanetsForJob(targetJob, catalog);
+    if (
+      requiredPlanets.length > 0 &&
+      !requiredPlanets.some((p) => p.id === state.currentPlanetId)
+    ) {
+      const currentPlanet = getPlanetById(catalog, state.currentPlanetId);
+      const requiredLabel = requiredPlanets.map((p) => p.name).join(' or ');
+      reasons.push(
+        `Requires traveling to ${requiredLabel} (currently on ${currentPlanet?.name ?? state.currentPlanetId})`
+      );
+    }
   }
 
   const targetTier = clamp(targetJob.rankTier, 1, 15);
@@ -4197,7 +4308,7 @@ export function performLifeActivity(
   if (activity.canMeetCompanion && rng() < 0.55) {
     const existingNames = new Set(relationships.map((r) => r.name));
     const candidates = catalog.life.companionPool.filter((c) => !existingNames.has(c.name));
-    if (candidates.length > 0) {
+    if (candidates.length > 0 && rng() < 0.72) {
       const pick = candidates[Math.floor(rng() * candidates.length)];
       relationships.push({
         id: `rel_${Date.now()}_${relationships.length}`,
@@ -4207,6 +4318,50 @@ export function performLifeActivity(
         affinity: 52 + Math.floor(rng() * 18),
       });
       companionNote = ` You hit it off with ${pick.name} (${pick.species} ${pick.role}).`;
+    } else {
+      const era = getEraById(catalog, state.eraId) ?? catalog.eras[0];
+      const spPool = era?.speciesPool?.length ? era.speciesPool : [{ id: 'human', name: 'Human' }];
+      const chosenSp = spPool[Math.floor(rng() * spPool.length)] ?? spPool[0];
+      const procRoles = [
+        'Starfighter Mechanic',
+        'HoloNet Correspondent',
+        'Cantina Sabacc Regular',
+        'Freighter Navigator',
+        'Archivist Scholar',
+        'Sector Diplomat',
+        'Bacta Clinic Medic',
+        'Bounty Guild Scout',
+        'Kyber Artisan',
+        'Orbital Dockmaster',
+        'Outrider Pilot',
+        'Spice Lane Broker',
+      ];
+      const procSurnames = [
+        'Vey', 'Ordo', 'Sol', 'Kestrel', 'Nall', 'Halcyon', 'Kryze', 'Shan', 'Wren', 'Syndulla',
+        'Bridger', 'Rendar', 'Vanto', 'Nuruodo', 'Sunrider', 'Trennis', 'Rwoh', 'Kestis', 'Gios', 'Mann',
+        'Farr', 'Secura', 'Fisto', 'Koon', 'Offee', 'Unduli', 'Tano', 'Bralor', 'Skirata', 'Carrick',
+      ];
+      let procName = '';
+      for (let attempt = 0; attempt < 10; attempt++) {
+        const f = CHILD_FIRST_NAMES[Math.floor(rng() * CHILD_FIRST_NAMES.length)];
+        const l = procSurnames[Math.floor(rng() * procSurnames.length)];
+        const candidateName = `${f} ${l}`;
+        if (!existingNames.has(candidateName)) {
+          procName = candidateName;
+          break;
+        }
+      }
+      if (procName) {
+        const role = procRoles[Math.floor(rng() * procRoles.length)];
+        relationships.push({
+          id: `rel_${Date.now()}_${relationships.length}`,
+          name: procName,
+          role,
+          species: chosenSp.name,
+          affinity: 52 + Math.floor(rng() * 18),
+        });
+        companionNote = ` You hit it off with ${procName} (${chosenSp.name} ${role}).`;
+      }
     }
   }
 
@@ -5483,6 +5638,8 @@ export function ageUpYear(
     chronicle: chronicle.slice(0, 120),
   };
 
+  nextState.holoNetNews = stepTurnHoloNetNews(state, nextState, catalog, rng);
+
   // Evaluate newly earned BitLife-style Life Ribbons
   const ribbonCheck = evaluateLifeRibbons(nextState, catalog);
   nextState.unlockedRibbonIds = ribbonCheck.unlockedRibbonIds;
@@ -6650,10 +6807,21 @@ export const ADOPTION_COST = 800;
 export const MIN_PARENT_AGE = 18;
 export const MAX_CHILDREN = 6;
 
-const CHILD_FIRST_NAMES = [
+export const CHILD_FIRST_NAMES = [
   'Aryn', 'Bryn', 'Cade', 'Dara', 'Elen', 'Fenn', 'Garr', 'Hera', 'Ilan', 'Jaina',
   'Kieran', 'Lira', 'Milo', 'Nera', 'Orin', 'Pella', 'Quin', 'Reya', 'Soren', 'Tavin',
   'Vela', 'Wren', 'Yara', 'Zev', 'Jacen', 'Kira', 'Bram', 'Lyra', 'Corran', 'Talia',
+  'Kaelen', 'Renn', 'Jaro', 'Sora', 'Varek', 'Nadia', 'Dax', 'Maren', 'Cal', 'Ahsoka',
+  'Cassian', 'Sabine', 'Ezra', 'Orson', 'Merrin', 'Zayne', 'Bastila', 'Torian', 'Avar', 'Elzar',
+  'Iden', 'Wedge', 'Revan', 'Satele', 'Theron', 'Lana', 'Arcann', 'Senya', 'Koth', 'Juhani',
+  'Carth', 'Mission', 'Atton', 'Visas', 'Mira', 'Brianna', 'Mical', 'Meetra', 'Nomi', 'Ulic',
+  'Cay', 'Zannah', 'Stellan', 'Bell', 'Loden', 'Keeve', 'Vernestra', 'Imri', 'Reath', 'Cohmac',
+  'Orla', 'Affie', 'Leox', 'Lourna', 'Porter', 'Dagan', 'Santari', 'Cere', 'Eno', 'Trilla',
+  'Taron', 'Quinlan', 'Barriss', 'Luminara', 'Aayla', 'Kit', 'Shaak', 'Depa', 'Caleb', 'Kanan',
+  'Omega', 'Fennec', 'Dash', 'Kyle', 'Mara', 'Anakin', 'Tahiri', 'Tenel', 'Zekk', 'Jagged',
+  'Ganner', 'Kyp', 'Tionne', 'Cilghal', 'Mon', 'Breha', 'Winter', 'Tycho', 'Gavin', 'Poe',
+  'Zorii', 'Jannah', 'Tallie', 'Kaydel', 'Enfys', 'Qi’ra', 'Sana', 'Aphra', 'Ciena', 'Thane',
+  'Rae', 'Norra', 'Temmin', 'Eli', 'Thalias', 'Che’ri', 'Vah’nya', 'Ferus', 'Siri', 'Bant',
 ] as const;
 
 export function extractDynastySurname(fullName: string): string {
@@ -7267,6 +7435,7 @@ export function continueAsChild(
       inheritedCredits: inheritance.creditsShare,
       inheritedStarshipsCount: inheritance.starshipIds.length,
     },
+    holoNetNews: getHoloNetNewsHistory(parentState, catalog),
     chronicle: [openingEntry],
   };
 

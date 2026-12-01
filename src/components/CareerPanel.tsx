@@ -52,8 +52,10 @@ import {
   getJobsForEra,
   getMinigamesForJob,
   getPoliticalMenuSummary,
+  getRequiredPlanetsForJob,
   getSovereigntySummaryForCharacter,
   getTierAuthorityProfile,
+  getTravelCost,
   getUpcomingCareerMilestonesForEra,
 } from '../engine/engine';
 
@@ -73,6 +75,7 @@ interface CareerPanelProps {
     directiveId: GalacticDirectiveId,
     options?: GalacticDirectiveExecutionOptions
   ) => void;
+  onTravelPlanet?: (planetId: string) => void;
 }
 
 const RISK_LABEL: Record<string, { text: string; colorClass: string }> = {
@@ -103,6 +106,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   onExecuteJobOperation,
   onPoliticalAction,
   onExecuteDirective,
+  onTravelPlanet,
 }) => {
   const activeFactions = useMemo(
     () => getActiveFactionsForEra(catalog, state.eraId),
@@ -1379,6 +1383,11 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                     const tenureDone = yrsServed >= effYrs;
                     const repDone = (opt.currentRep ?? 0) >= (opt.reqRep ?? 0);
                     const preview = opt.rewardPreview;
+                    const requiredPromoPlanets = getRequiredPlanetsForJob(opt.targetJob, catalog);
+                    const isOnRequiredPromoPlanet =
+                      requiredPromoPlanets.length === 0 ||
+                      requiredPromoPlanets.some((p) => p.id === state.currentPlanetId);
+                    const primaryPromoPlanet = requiredPromoPlanets[0] ?? null;
 
                     return (
                       <div
@@ -1438,6 +1447,18 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                                 {repDone ? '✓' : '•'} Rep {opt.currentRep}/{opt.reqRep}
                               </span>
                             )}
+                            {requiredPromoPlanets.length > 0 && (
+                              <span
+                                className={`rounded px-1.5 py-0.5 border ${
+                                  isOnRequiredPromoPlanet
+                                    ? 'border-[#275442] bg-[#10241C] text-[#4EBA87]'
+                                    : 'border-[#3B262B] bg-[#1C1216] text-[#F4A6A6]'
+                                }`}
+                              >
+                                {isOnRequiredPromoPlanet ? '✓' : '•'} Planet:{' '}
+                                {requiredPromoPlanets.map((p) => p.name).join(' / ')}
+                              </span>
+                            )}
                           </div>
 
                           {/* Tenure Progress Bar */}
@@ -1486,19 +1507,31 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                             </p>
                           )}
                         </div>
-                        <button
-                          type="button"
-                          disabled={!opt.eligible}
-                          onClick={() => onPromote(opt.targetJob.id)}
-                          className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] w-full rounded-lg px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
-                            opt.eligible
-                              ? 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
-                              : 'border border-[#253142] bg-[#17202C] text-[#64748B] cursor-not-allowed'
-                          }`}
-                        >
-                          <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                          Promote to {opt.targetJob.title}
-                        </button>
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                          {!isOnRequiredPromoPlanet && primaryPromoPlanet && onTravelPlanet && (
+                            <button
+                              type="button"
+                              onClick={() => onTravelPlanet(primaryPromoPlanet.id)}
+                              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg border border-[#4EA8DE]/60 bg-[#0F2233] px-3 text-xs font-semibold text-[#7DD3FC] hover:bg-[#152F45] transition-colors whitespace-nowrap"
+                            >
+                              <Globe2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                              Travel to {primaryPromoPlanet.name} ({getTravelCost(state, primaryPromoPlanet.id, catalog).toLocaleString()} cr)
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            disabled={!opt.eligible}
+                            onClick={() => onPromote(opt.targetJob.id)}
+                            className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] flex-1 rounded-lg px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
+                              opt.eligible
+                                ? 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
+                                : 'border border-[#253142] bg-[#17202C] text-[#64748B] cursor-not-allowed'
+                            }`}
+                          >
+                            <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            Promote to {opt.targetJob.title}
+                          </button>
+                        </div>
                       </div>
                     );
                   })}
@@ -1786,6 +1819,11 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
           {displayedEraJobs.map((job) => {
             const check = checkJobEligibility(state, job, catalog);
             const fac = getFactionById(catalog, job.faction);
+            const requiredJobPlanets = getRequiredPlanetsForJob(job, catalog);
+            const isOnRequiredJobPlanet =
+              requiredJobPlanets.length === 0 ||
+              requiredJobPlanets.some((p) => p.id === state.currentPlanetId);
+            const primaryJobPlanet = requiredJobPlanets[0] ?? null;
             const branchTargets = (
               job.promotionPath.branchJobIds ??
               job.promotion_paths ??
@@ -1797,6 +1835,9 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
             const riskInfo = RISK_LABEL[job.riskLevel.level] ?? RISK_LABEL.low;
 
             const reqParts: string[] = [];
+            if (requiredJobPlanets.length > 0) {
+              reqParts.push(`Planet: ${requiredJobPlanets.map((p) => p.name).join(' / ')}`);
+            }
             if (job.requirements.minAge > 0) reqParts.push(`Age ${job.requirements.minAge}+`);
             if (Array.isArray(job.requirements.species) && job.requirements.species.length > 0) {
               reqParts.push(
@@ -1832,7 +1873,16 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                       </span>
                     </div>
                     <div className="font-mono-tabular text-xs text-[#94A3B8]">
-                      {fac?.shortName ?? job.faction} · {job.rankLabel} ·{' '}
+                      {fac?.shortName ?? job.faction} · {job.rankLabel}
+                      {requiredJobPlanets.length > 0 && (
+                        <>
+                          {' · '}
+                          <span className={isOnRequiredJobPlanet ? 'text-[#4EBA87]' : 'text-[#7DD3FC]'}>
+                            Location: {requiredJobPlanets.map((p) => p.name).join(' / ')}
+                          </span>
+                        </>
+                      )}
+                      {' · '}
                       <span className={riskInfo.colorClass}>
                         {riskInfo.text}
                         {typeof job.risk_level === 'number' ? ` (${job.risk_level}/100)` : ''}
@@ -1845,25 +1895,37 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    disabled={!check.eligible || isCurrent}
-                    onClick={() => onApplyJob(job.id)}
-                    aria-label={isCurrent ? `${job.title} active` : `Apply for ${job.title}`}
-                    className={`min-h-[44px] px-4 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                      isCurrent
-                        ? 'bg-[#1D2A3A] text-[#4EBA87] cursor-default'
-                        : check.eligible
-                          ? 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
-                          : 'bg-[#17202C] text-[#64748B] cursor-not-allowed'
-                    }`}
-                  >
-                    {isCurrent
-                      ? 'Active Role'
-                      : job.rankTier > playerTier
-                        ? 'Promotion Only'
-                        : 'Apply'}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    {!isOnRequiredJobPlanet && !isCurrent && primaryJobPlanet && onTravelPlanet && (
+                      <button
+                        type="button"
+                        onClick={() => onTravelPlanet(primaryJobPlanet.id)}
+                        className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg border border-[#4EA8DE]/60 bg-[#0F2233] px-3 text-xs font-semibold text-[#7DD3FC] hover:bg-[#152F45] transition-colors whitespace-nowrap"
+                      >
+                        <Globe2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        Travel to {primaryJobPlanet.name} ({getTravelCost(state, primaryJobPlanet.id, catalog).toLocaleString()} cr)
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={!check.eligible || isCurrent}
+                      onClick={() => onApplyJob(job.id)}
+                      aria-label={isCurrent ? `${job.title} active` : `Apply for ${job.title}`}
+                      className={`min-h-[44px] px-4 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                        isCurrent
+                          ? 'bg-[#1D2A3A] text-[#4EBA87] cursor-default'
+                          : check.eligible
+                            ? 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
+                            : 'bg-[#17202C] text-[#64748B] cursor-not-allowed'
+                      }`}
+                    >
+                      {isCurrent
+                        ? 'Active Role'
+                        : job.rankTier > playerTier
+                          ? 'Promotion Only'
+                          : 'Apply'}
+                    </button>
+                  </div>
                 </div>
 
                 <p className="text-sm text-[#A5B4C6] leading-relaxed">{job.description}</p>

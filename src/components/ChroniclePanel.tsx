@@ -197,8 +197,12 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
         </div>
       )}
 
-      {/* Procedural HoloNet News Feed Synthesizing Recent High-Tier Impacts & Milestones */}
-      <HoloNetNewsFeed state={state} catalog={catalog} />
+      {/* Holo-Net News Feed: Short flavor-text headlines about random galactic events from previous turns */}
+      <HoloNetNewsFeed
+        state={state}
+        catalog={catalog}
+        onOpenLoreInCodex={handleJumpToCodex}
+      />
 
       {/* Category Controls Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">

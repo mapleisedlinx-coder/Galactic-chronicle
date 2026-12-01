@@ -81,6 +81,7 @@ export interface JobRequirements {
   minAge: number;
   min_age?: number;
   species?: string[] | null;
+  planetIds?: string[] | null;
   minFactionRep?: number;
   reputation?: number;
   education?: string;
@@ -929,6 +930,28 @@ export interface ChronicleEntry {
   body: string;
 }
 
+export type HoloNetNewsCategory =
+  | 'conflict'
+  | 'politics'
+  | 'economy'
+  | 'underworld'
+  | 'culture';
+
+export interface HoloNetNewsItem {
+  id: string;
+  /** Galactic year in which the event occurred (strictly a previous turn: year < state.currentYear) */
+  year: number;
+  eraId: string;
+  category: HoloNetNewsCategory;
+  bureau: string;
+  planetId: string;
+  planetName: string;
+  headline: string;
+  summary: string;
+  relatedLoreId?: string | null;
+}
+
+
 export type PoliticalActionId =
   | 'campaign_lobby'
   | 'accept_bribe'
@@ -1064,6 +1087,8 @@ export interface CharacterState {
   activeSieges?: SectorSiegeRecord[];
   /** Parent Hall of Fame entry ID when continuing as an heir (used to build the Dynasty Family Tree) */
   parentEntryId?: string | null;
+  /** Rolling archive of past-turn Holo-Net News dispatches and random galactic event headlines */
+  holoNetNews?: HoloNetNewsItem[];
   chronicle: ChronicleEntry[];
 }
 

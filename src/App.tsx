@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   BookOpen,
@@ -254,9 +254,35 @@ export default function App() {
     document.body.dataset.state = phase;
   }, [phase]);
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [activeTab, phase]);
+  const scrollToTopOfPage = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    const resetScroll = () => {
+      try {
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      } catch {
+        window.scrollTo(0, 0);
+      }
+      if (document.scrollingElement) {
+        document.scrollingElement.scrollTop = 0;
+      }
+      document.documentElement.scrollTop = 0;
+      if (document.body) {
+        document.body.scrollTop = 0;
+      }
+      const rootEl = document.getElementById('root');
+      if (rootEl) rootEl.scrollTop = 0;
+      const shellEl = document.querySelector('[data-testid="datapad-shell"]');
+      if (shellEl) (shellEl as HTMLElement).scrollTop = 0;
+    };
+
+    resetScroll();
+    window.requestAnimationFrame(resetScroll);
+    window.setTimeout(resetScroll, 40);
+  }, []);
+
+  useLayoutEffect(() => {
+    scrollToTopOfPage();
+  }, [activeTab, phase, scrollToTopOfPage]);
 
   // Ensure every interactive button, toggle, filter, select, and slider produces audio
   useEffect(() => {
@@ -1201,10 +1227,17 @@ export default function App() {
 
   const handleSwitchTab = (tab: ActiveTab) => {
     playDatapadTone('nav');
+    if (
+      document.activeElement instanceof HTMLElement &&
+      document.activeElement !== document.body
+    ) {
+      document.activeElement.blur();
+    }
     setActiveTab(tab);
     if (tab === 'chronicle') {
       setUnreadEventNotice(null);
     }
+    scrollToTopOfPage();
   };
 
   return (
@@ -1368,7 +1401,7 @@ export default function App() {
             {state.prison && activeTab !== 'life' && (
               <button
                 type="button"
-                onClick={() => setActiveTab('life')}
+                onClick={() => handleSwitchTab('life')}
                 className="w-full text-left rounded-xl border border-[#A8383B] bg-[#241015] px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm text-[#FFB4B4]"
               >
                 <span className="inline-flex items-center gap-2 font-semibold">
@@ -1434,6 +1467,7 @@ export default function App() {
                   onExecuteJobOperation={handleExecuteJobOperation}
                   onPoliticalAction={handlePoliticalAction}
                   onExecuteDirective={handleExecuteDirective}
+                  onTravelPlanet={handleTravelPlanet}
                 />
               )}
               {activeTab === 'activities' && (
@@ -1441,7 +1475,7 @@ export default function App() {
                   state={state}
                   catalog={catalog}
                   onPerformGalacticActivity={handlePerformGalacticActivity}
-                  onOpenTravel={() => setActiveTab('life')}
+                  onOpenTravel={() => handleSwitchTab('life')}
                   onCommitState={handleCommitExpansionState}
                 />
               )}
@@ -1665,10 +1699,7 @@ export default function App() {
 
           <button
             type="button"
-            onClick={() => {
-              playDatapadTone('nav');
-              setActiveTab('career');
-            }}
+            onClick={() => handleSwitchTab('career')}
             aria-current={activeTab === 'career' ? 'page' : undefined}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
               activeTab === 'career' ? 'text-[#E0A43E]' : 'text-[#8FA0B5]'
@@ -1696,10 +1727,7 @@ export default function App() {
 
           <button
             type="button"
-            onClick={() => {
-              playDatapadTone('nav');
-              setActiveTab('activities');
-            }}
+            onClick={() => handleSwitchTab('activities')}
             aria-current={activeTab === 'activities' ? 'page' : undefined}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
               activeTab === 'activities' ? 'text-[#E0A43E]' : 'text-[#8FA0B5]'
@@ -1711,10 +1739,7 @@ export default function App() {
 
           <button
             type="button"
-            onClick={() => {
-              playDatapadTone('nav');
-              setActiveTab('factions');
-            }}
+            onClick={() => handleSwitchTab('factions')}
             aria-current={activeTab === 'factions' ? 'page' : undefined}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
               activeTab === 'factions' ? 'text-[#E0A43E]' : 'text-[#8FA0B5]'
@@ -1726,10 +1751,7 @@ export default function App() {
 
           <button
             type="button"
-            onClick={() => {
-              playDatapadTone('nav');
-              setActiveTab('life');
-            }}
+            onClick={() => handleSwitchTab('life')}
             aria-current={activeTab === 'life' ? 'page' : undefined}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
               activeTab === 'life' ? 'text-[#E0A43E]' : 'text-[#8FA0B5]'

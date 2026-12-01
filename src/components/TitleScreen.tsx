@@ -24,7 +24,9 @@ import {
 import {
   generateRandomCharacterSetup,
   generateRandomCitizenName,
+  generateRandomNameBatch,
   type ForceSensitivityMode,
+  type NameGenerationStyle,
 } from '../engine/characterRandomizer';
 import { playDatapadTone } from '../engine/sound';
 import { CharacterAvatar } from './CharacterAvatar';
@@ -49,9 +51,25 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 }) => {
   const [selectedEraId, setSelectedEraId] = useState<string>(catalog.eras[0]?.id ?? 'clone_wars');
   const [startingYear, setStartingYear] = useState<number>(catalog.eras[0]?.startYear ?? -22);
-  const [name, setName] = useState<string>('Kaelen Vey');
   const [speciesId, setSpeciesId] = useState<string>(catalog.eras[0]?.speciesPool[0]?.id ?? 'human');
   const [factionId, setFactionId] = useState<string>(catalog.eras[0]?.defaultFactionId ?? 'galactic_republic');
+  const [nameStyle, setNameStyle] = useState<NameGenerationStyle>('species_era');
+  const [name, setName] = useState<string>(() =>
+    generateRandomCitizenName(undefined, Math.random, {
+      speciesId: catalog.eras[0]?.speciesPool[0]?.id ?? 'human',
+      factionId: catalog.eras[0]?.defaultFactionId ?? 'galactic_republic',
+      eraId: catalog.eras[0]?.id ?? 'clone_wars',
+      style: 'species_era',
+    })
+  );
+  const [suggestedNames, setSuggestedNames] = useState<string[]>(() =>
+    generateRandomNameBatch(4, {
+      speciesId: catalog.eras[0]?.speciesPool[0]?.id ?? 'human',
+      factionId: catalog.eras[0]?.defaultFactionId ?? 'galactic_republic',
+      eraId: catalog.eras[0]?.id ?? 'clone_wars',
+      style: 'species_era',
+    })
+  );
   const [forceMode, setForceMode] = useState<ForceSensitivityMode>('random');
   const [originId, setOriginId] = useState<CharacterOriginId>('core_aristocrat');
   const [selectedHeirloomId, setSelectedHeirloomId] = useState<string>('');
@@ -127,9 +145,72 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     setStartingYear(clampStartYearForEra(selectedEra, clampedStartYear + delta));
   };
 
+  useEffect(() => {
+    setSuggestedNames(
+      generateRandomNameBatch(
+        4,
+        {
+          speciesId,
+          factionId,
+          eraId: selectedEra.id,
+          style: nameStyle,
+        },
+        [name]
+      )
+    );
+  }, [speciesId, factionId, selectedEra.id, nameStyle]);
+
   const handleRandomizeName = () => {
     playDatapadTone('sabacc');
-    setName(generateRandomCitizenName(name));
+    const nextName = generateRandomCitizenName(name, Math.random, {
+      speciesId,
+      factionId,
+      eraId: selectedEra.id,
+      style: nameStyle,
+    });
+    setName(nextName);
+    setSuggestedNames(
+      generateRandomNameBatch(
+        4,
+        {
+          speciesId,
+          factionId,
+          eraId: selectedEra.id,
+          style: nameStyle,
+        },
+        [nextName, ...suggestedNames]
+      )
+    );
+  };
+
+  const handleCreateMoreNames = () => {
+    playDatapadTone('nav');
+    const freshBatch = generateRandomNameBatch(
+      4,
+      {
+        speciesId,
+        factionId,
+        eraId: selectedEra.id,
+        style: nameStyle,
+      },
+      [name, ...suggestedNames]
+    );
+    setSuggestedNames(freshBatch);
+    if (freshBatch[0]) {
+      setName(freshBatch[0]);
+    }
+  };
+
+  const handleSelectNameStyle = (nextStyle: NameGenerationStyle) => {
+    playDatapadTone('nav');
+    setNameStyle(nextStyle);
+    const nextName = generateRandomCitizenName(name, Math.random, {
+      speciesId,
+      factionId,
+      eraId: selectedEra.id,
+      style: nextStyle,
+    });
+    setName(nextName);
   };
 
   const handleRandomizeCharacter = () => {
@@ -390,16 +471,48 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               </div>
             </div>
 
-            {/* Name */}
-            <div className="space-y-1.5">
-              <label htmlFor="citizen-name" className="block text-xs font-medium text-[#CBD5E1]">
-                Character Name
-              </label>
+            {/* Name & Name Generator Studio */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="citizen-name" className="block text-xs font-medium text-[#CBD5E1]">
+                  Character Name
+                </label>
+                <div
+                  className="inline-flex items-center gap-1"
+                  role="group"
+                  aria-label="Name generator mode"
+                >
+                  {(
+                    [
+                      { id: 'species_era', label: 'Species' },
+                      { id: 'curated', label: 'Archive' },
+                      { id: 'synthesized', label: 'Forged' },
+                      { id: 'callsign', label: 'Callsign' },
+                    ] as const
+                  ).map((mode) => {
+                    const active = nameStyle === mode.id;
+                    return (
+                      <button
+                        key={mode.id}
+                        type="button"
+                        onClick={() => handleSelectNameStyle(mode.id)}
+                        className={`px-2 py-0.5 rounded text-[11px] font-mono-tabular transition-colors whitespace-nowrap ${
+                          active
+                            ? 'bg-[#E0A43E]/20 text-[#E0A43E] border border-[#E0A43E]/60'
+                            : 'bg-[#0B0F14] text-[#94A3B8] border border-[#1E293B] hover:text-white'
+                        }`}
+                      >
+                        {mode.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
               <div className="flex items-center gap-2">
                 <input
                   id="citizen-name"
                   type="text"
-                  maxLength={32}
+                  maxLength={36}
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -410,10 +523,47 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   type="button"
                   onClick={handleRandomizeName}
                   aria-label="Randomize character name"
+                  title="Roll a random name"
                   className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg border border-[#283548] bg-[#161F2B] text-[#CBD5E1] hover:border-[#E0A43E] hover:text-[#E0A43E] shrink-0"
                 >
                   <Dice5 className="w-5 h-5" />
                 </button>
+                <button
+                  type="button"
+                  data-testid="create-more-names-btn"
+                  onClick={handleCreateMoreNames}
+                  aria-label="Create more random names"
+                  title="Create 4 new random names"
+                  className="min-h-[44px] px-3 flex items-center justify-center gap-1.5 rounded-lg border border-[#283548] bg-[#161F2B] text-xs font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-[#E0A43E] shrink-0 whitespace-nowrap"
+                >
+                  <Shuffle className="w-3.5 h-3.5 text-[#E0A43E]" aria-hidden="true" />
+                  <span>More Names</span>
+                </button>
+              </div>
+              <div
+                data-testid="random-name-suggestions"
+                className="grid grid-cols-2 gap-1.5 pt-0.5"
+              >
+                {suggestedNames.map((suggestion) => {
+                  const isSelected = name === suggestion;
+                  return (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      onClick={() => {
+                        playDatapadTone('nav');
+                        setName(suggestion);
+                      }}
+                      className={`min-h-[32px] px-2.5 py-1 rounded-md border text-left text-xs font-mono-tabular truncate transition-colors ${
+                        isSelected
+                          ? 'border-[#E0A43E] bg-[#E0A43E]/15 text-[#F6C86E]'
+                          : 'border-[#1E293B] bg-[#0B0F14]/80 text-[#94A3B8] hover:border-[#3B4C63] hover:text-white'
+                      }`}
+                    >
+                      {suggestion}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

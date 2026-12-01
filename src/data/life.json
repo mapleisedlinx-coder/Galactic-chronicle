@@ -1361,6 +1361,136 @@
       "name": "Tala Durith",
       "role": "Imperial Defector",
       "species": "Human"
+    },
+    {
+      "name": "Corran Halcyon",
+      "role": "CorSec Investigator",
+      "species": "Human"
+    },
+    {
+      "name": "Aayla Doneeta",
+      "role": "Ryloth Envoy",
+      "species": "Twi'lek"
+    },
+    {
+      "name": "Vindican Kressh",
+      "role": "Korriban Relic Broker",
+      "species": "Sith Pureblood"
+    },
+    {
+      "name": "Bao-Dur Kolar",
+      "role": "Shield Technician",
+      "species": "Zabrak"
+    },
+    {
+      "name": "Krynda Draay",
+      "role": "Farseeing Mystic",
+      "species": "Miraluka"
+    },
+    {
+      "name": "Gnost Braga",
+      "role": "Baran Do Chronicler",
+      "species": "Kel Dor"
+    },
+    {
+      "name": "Vernestra Offee",
+      "role": "Wayseeker Explorer",
+      "species": "Mirialan"
+    },
+    {
+      "name": "Onaconda Ropal",
+      "role": "Outland Trade Factor",
+      "species": "Rodian"
+    },
+    {
+      "name": "Irizi'ar'sabosen",
+      "role": "Sky-Walker Navigator",
+      "species": "Chiss"
+    },
+    {
+      "name": "Burryaga Wroshyr",
+      "role": "Kashyyyk Pathfinder",
+      "species": "Wookiee"
+    },
+    {
+      "name": "Roshti Montral",
+      "role": "Shili Pack Ranger",
+      "species": "Togruta"
+    },
+    {
+      "name": "Chava Tapal",
+      "role": "Lira San Honor Guard",
+      "species": "Lasat"
+    },
+    {
+      "name": "Eekar Raddus",
+      "role": "Dac Shipyard Architect",
+      "species": "Mon Calamari"
+    },
+    {
+      "name": "Asyr Kre'fey",
+      "role": "Bothan Spynet Handler",
+      "species": "Bothan"
+    },
+    {
+      "name": "Zeph Vanda",
+      "role": "Glee Anselm Reef Diver",
+      "species": "Nautolan"
+    },
+    {
+      "name": "Torian Skirata",
+      "role": "Mandalorian Scout",
+      "species": "Human"
+    },
+    {
+      "name": "Zorii Starros",
+      "role": "Kijimi Spice Runner",
+      "species": "Human"
+    },
+    {
+      "name": "HK-55",
+      "role": "Bodyguard Protocol Unit",
+      "species": "Droid"
+    },
+    {
+      "name": "Borsk Sei'lar",
+      "role": "Sector Intelligence Broker",
+      "species": "Bothan"
+    },
+    {
+      "name": "Mallatobuck Kachirho",
+      "role": "Bowcaster Artisan",
+      "species": "Wookiee"
+    },
+    {
+      "name": "Che'ri Astov",
+      "role": "Expeditionary Cartographer",
+      "species": "Chiss"
+    },
+    {
+      "name": "Jaro Vizsla",
+      "role": "Beskar Forgemaster",
+      "species": "Human"
+    },
+    {
+      "name": "Sinya Fortuna",
+      "role": "Cantina Sabacc Dealer",
+      "species": "Twi'lek"
+    },
+    {
+      "name": "Maris Darach",
+      "role": "Iridonian Duelist",
+      "species": "Zabrak"
+    },
+    {
+      "name": "Cilghal Vebb",
+      "role": "Bacta Healer",
+      "species": "Mon Calamari"
+    },
+    {
+      "name": "Elzar Greatstorm",
+      "role": "High Republic Researcher",
+      "species": "Human"
     }
   ],
   "pets": [
