@@ -28,6 +28,22 @@ export type CharacterAttireStyle =
   | 'youth_tunic'
   | 'civilian_jacket';
 
+export type AvatarStatusBadgeKind =
+  | 'force_star'
+  | 'wanted_poster'
+  | 'career_medal'
+  | 'active_injury';
+
+export interface AvatarStatusBadge {
+  kind: AvatarStatusBadgeKind;
+  label: string;
+  accentColor: string;
+  bgColor: string;
+  borderColor: string;
+  position: 'top-right' | 'bottom-right' | 'bottom-left' | 'top-left';
+  variant?: 'light' | 'dark' | 'balance';
+}
+
 export interface CharacterVisualInput {
   name: string;
   speciesId: string;
@@ -35,10 +51,25 @@ export interface CharacterVisualInput {
   age: number;
   forceSensitive?: boolean;
   forceAlignment?: number;
+  forceLevel?: number;
   currentJobId?: string | null;
   jobTitle?: string | null;
   alive?: boolean;
   incarcerated?: boolean;
+  /** Criminal convictions count (triggers Wanted Poster badge when >= 2) */
+  criminalRecord?: number;
+  /** Active bounty heat 0-100 (triggers Wanted Poster badge when >= 40) */
+  galacticHeat?: number;
+  /** Syndicate notoriety 0-100 (triggers Wanted Poster badge when >= 40) */
+  crimeNotoriety?: number;
+  /** Highest career rank tier unlocked (triggers Decorated Career Medal when >= 3) */
+  highestRankTier?: number;
+  /** Unlocked career milestones count (triggers Decorated Career Medal when >= 1) */
+  unlockedMilestoneCount?: number;
+  /** Unlocked life ribbons count (triggers Decorated Career Medal when >= 2) */
+  unlockedRibbonCount?: number;
+  /** Active organic injury awaiting med-bay treatment */
+  hasActiveInjury?: boolean;
   /** When true (e.g. Character Creator preview), keeps species face uncovered even for helmeted factions */
   showFaceInPreview?: boolean;
 }
@@ -63,6 +94,7 @@ export interface CharacterVisualProfile {
   isDeceased: boolean;
   isIncarcerated: boolean;
   variantIndex: number;
+  statusBadges: AvatarStatusBadge[];
 }
 
 function hashSeed(text: string): number {
@@ -388,6 +420,7 @@ export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVis
 
   const isDeceased = input.alive === false;
   const isIncarcerated = Boolean(input.incarcerated);
+  const statusBadges = deriveAvatarStatusBadges(input);
 
   return {
     speciesId: input.speciesId,
@@ -413,5 +446,111 @@ export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVis
     isDeceased,
     isIncarcerated,
     variantIndex: seed % 4,
+    statusBadges,
   };
 }
+
+/**
+ * Derives small visual status badges for active character conditions:
+ * - Force Star (`force_star`): High Force alignment (|alignment| >= 35) or high Force mastery (forceLevel >= 50)
+ * - Wanted Poster (`wanted_poster`): High criminal record (>= 2 convictions), bounty heat (>= 40), or syndicate notoriety (>= 40)
+ * - Decorated Career Medal (`career_medal`): High career rank tier (>= 3), unlocked career milestones (>= 1), or life ribbons (>= 2)
+ * - Active Injury (`active_injury`): Active organic wound awaiting med-bay treatment
+ */
+export function deriveAvatarStatusBadges(input: CharacterVisualInput): AvatarStatusBadge[] {
+  if (input.showFaceInPreview || input.alive === false) {
+    return [];
+  }
+
+  const badges: AvatarStatusBadge[] = [];
+  const alignment = input.forceAlignment ?? 0;
+  const forceLevel = input.forceLevel ?? 0;
+
+  // 1. Force Star for high-alignment or high-mastery Force users (top-right corner)
+  if (input.forceSensitive && (Math.abs(alignment) >= 35 || forceLevel >= 50)) {
+    if (alignment >= 35) {
+      badges.push({
+        kind: 'force_star',
+        label: `Light Side Force Alignment (+${alignment})`,
+        accentColor: '#38BDF8',
+        bgColor: '#0A1929',
+        borderColor: '#38BDF8',
+        position: 'top-right',
+        variant: 'light',
+      });
+    } else if (alignment <= -35) {
+      badges.push({
+        kind: 'force_star',
+        label: `Dark Side Force Alignment (${alignment})`,
+        accentColor: '#F87171',
+        bgColor: '#250D12',
+        borderColor: '#EF4444',
+        position: 'top-right',
+        variant: 'dark',
+      });
+    } else {
+      badges.push({
+        kind: 'force_star',
+        label: `Balanced Force Mastery (Level ${forceLevel})`,
+        accentColor: '#FBBF24',
+        bgColor: '#231A0B',
+        borderColor: '#E0A43E',
+        position: 'top-right',
+        variant: 'balance',
+      });
+    }
+  }
+
+  // 2. Decorated Career Medal for high rank tiers, career milestones, or life ribbons (bottom-right corner)
+  const rankTier = input.highestRankTier ?? 1;
+  const milestones = input.unlockedMilestoneCount ?? 0;
+  const ribbons = input.unlockedRibbonCount ?? 0;
+  if (rankTier >= 3 || milestones >= 1 || ribbons >= 2) {
+    const honorDetails: string[] = [];
+    if (rankTier >= 3) honorDetails.push(`Tier ${rankTier}`);
+    if (milestones >= 1) honorDetails.push(`${milestones} Milestone${milestones === 1 ? '' : 's'}`);
+    if (ribbons >= 2) honorDetails.push(`${ribbons} Ribbons`);
+    badges.push({
+      kind: 'career_medal',
+      label: `Decorated Service (${honorDetails.join(' · ')})`,
+      accentColor: '#F4D18C',
+      bgColor: '#231B0E',
+      borderColor: '#E0A43E',
+      position: 'bottom-right',
+    });
+  }
+
+  // 3. Wanted Poster for high criminal record, bounty heat, or underworld notoriety (bottom-left corner)
+  const record = input.criminalRecord ?? 0;
+  const heat = input.galacticHeat ?? 0;
+  const notoriety = input.crimeNotoriety ?? 0;
+  if (record >= 2 || heat >= 40 || notoriety >= 40) {
+    const reasonParts: string[] = [];
+    if (record >= 2) reasonParts.push(`Record ${record}`);
+    if (heat >= 40) reasonParts.push(`Heat ${heat}`);
+    if (notoriety >= 40) reasonParts.push(`Notoriety ${notoriety}`);
+    badges.push({
+      kind: 'wanted_poster',
+      label: `Wanted Holo-Bounty (${reasonParts.join(' · ')})`,
+      accentColor: '#FB923C',
+      bgColor: '#26120B',
+      borderColor: '#F97316',
+      position: 'bottom-left',
+    });
+  }
+
+  // 4. Active Injury med-alert (top-left corner)
+  if (input.hasActiveInjury) {
+    badges.push({
+      kind: 'active_injury',
+      label: 'Active Injury (Requires Med-Bay Treatment)',
+      accentColor: '#FCA5A5',
+      bgColor: '#281115',
+      borderColor: '#EF4444',
+      position: 'top-left',
+    });
+  }
+
+  return badges;
+}
+

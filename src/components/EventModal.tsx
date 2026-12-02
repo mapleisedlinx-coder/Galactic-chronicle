@@ -30,6 +30,7 @@ import {
   getLoreForEvent,
   getPlayableChildren,
 } from '../engine/engine';
+import { MusicPlayerControl } from './MusicPlayerControl';
 import { PWAInstallButton } from './PWAInstall';
 
 interface EventModalProps {
@@ -297,13 +298,15 @@ export const PauseModal: React.FC<PauseModalProps> = ({
             Resume Life
           </button>
 
+          <MusicPlayerControl variant="panel" />
+
           <button
             type="button"
             onClick={onToggleMute}
             className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg border border-[#253142] bg-[#161F2B] text-sm font-medium text-[#E6EDF5] hover:border-[#3A4C66]"
           >
             {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-            {muted ? 'Unmute Datapad Audio' : 'Mute Datapad Audio'}
+            {muted ? 'Unmute All Datapad Audio' : 'Mute All Datapad Audio'}
           </button>
 
           {onOpenHallOfFame && (

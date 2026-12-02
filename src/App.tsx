@@ -31,18 +31,21 @@ import {
   endRetirement,
   executeGalacticDirective,
   executeJobOperation,
+  fastForwardYears,
   formatGalacticYear,
   getCareerMilestoneById,
   getEffectiveEraData,
   getEraById,
   getEventById,
   getFactionById,
+  getHousingTierById,
   getJobById,
   getLegacyScore,
   getLoreForEra,
   getLoreForEvent,
   getRelevantLoreEntries,
   getTransitionById,
+  getWarAndDiplomacyEconomyModifiers,
   haveChildWithPartner,
   hydrateCatalogForEra,
   loadGameState,
@@ -54,11 +57,13 @@ import {
   promoteCharacter,
   purchaseAsset,
   purchaseStarship,
+  registerProceduralStateContent,
   resignFromJob,
   resolveCareerMilestone,
   retireFromCareer,
   resolveEraTransition,
   resolveEventChoice,
+  resolveGalacticOpportunity,
   saveGameState,
   saveHallOfFameEntry,
   servePrisonLabor,
@@ -74,6 +79,7 @@ import {
   setSoundMuted,
   subscribeSoundMute,
 } from './engine/sound';
+import { installMusicAutoStart, setMusicContext } from './engine/music';
 import type {
   CharacterState,
   CreateCharacterOptions,
@@ -100,6 +106,7 @@ import { DatapadEmblem, EraBackdropImage } from './components/DatapadEmblem';
 import { EventModal, GameOverModal, PauseModal } from './components/EventModal';
 import { EventSignalBanner } from './components/EventSignalBanner';
 import type { ActiveMinigameConfig } from './components/MinigameModal';
+import { MusicPlayerControl } from './components/MusicPlayerControl';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstall';
 import { TitleScreen } from './components/TitleScreen';
 import { VitalsSidebar } from './components/VitalsSidebar';
@@ -287,12 +294,72 @@ export default function App() {
   // Ensure every interactive button, toggle, filter, select, and slider produces audio
   useEffect(() => {
     const cleanupSounds = installGlobalActionSounds();
+    const cleanupMusic = installMusicAutoStart();
     const unsubscribeMute = subscribeSoundMute(setMuted);
     return () => {
       cleanupSounds();
+      cleanupMusic();
       unsubscribeMute();
     };
   }, []);
+
+  // Dynamically adapt Star Wars musical score to current game screen, era, faction, Force alignment, and crisis state
+  useEffect(() => {
+    if (phase === 'title' || !state) {
+      setMusicContext({
+        phase: 'title',
+        eraId: undefined,
+        factionId: undefined,
+        forceSensitive: false,
+        forceAlignment: 0,
+        inCombatOrCrisis: false,
+        inUnderworldOrCantina: false,
+        criminalRecord: 0,
+      });
+      return;
+    }
+    const activeCrisis = Boolean(
+      state.galacticState?.activeAlternateEra?.crisisCampaign &&
+        state.galacticState.activeAlternateEra.crisisCampaign.status === 'active'
+    );
+    const inCombatMinigame = Boolean(
+      activeMinigame &&
+        (activeMinigame.id.includes('duel') ||
+          activeMinigame.id.includes('trench') ||
+          activeMinigame.id.includes('bounty'))
+    );
+    const inCantinaMinigame = Boolean(
+      activeMinigame &&
+        (activeMinigame.id.includes('sabacc') ||
+          activeMinigame.id.includes('smuggl') ||
+          activeMinigame.id.includes('slicing'))
+    );
+    setMusicContext({
+      phase,
+      eraId: state.eraId,
+      factionId: state.factionId,
+      planetId: state.currentPlanetId,
+      forceSensitive: state.forceSensitive,
+      forceAlignment: state.forceAlignment,
+      inCombatOrCrisis: activeCrisis || inCombatMinigame,
+      inUnderworldOrCantina: inCantinaMinigame,
+      criminalRecord: state.criminalRecord,
+      inquisitorScrutiny: state.forcePathState?.inquisitorScrutiny ?? 0,
+      forceOrderTitle: state.forcePathState?.jediOrderTitle ?? null,
+    });
+  }, [
+    phase,
+    state?.eraId,
+    state?.factionId,
+    state?.currentPlanetId,
+    state?.forceSensitive,
+    state?.forceAlignment,
+    state?.criminalRecord,
+    state?.forcePathState?.inquisitorScrutiny,
+    state?.forcePathState?.jediOrderTitle,
+    state?.galacticState?.activeAlternateEra?.crisisCampaign?.status,
+    activeMinigame,
+  ]);
 
   // Support ?autostart=1 query param for instant launch & automated verification
   useEffect(() => {
@@ -489,6 +556,7 @@ export default function App() {
     const target = overrideState ?? savedState;
     if (!target) return;
     playDatapadTone('confirm');
+    registerProceduralStateContent(target);
     await ensureEraDataLoaded(target.eraId);
     setSavedState(target);
     setState(target);
@@ -546,17 +614,89 @@ export default function App() {
     showFeedback(res.message);
   }, [state, catalog, commitState, showFeedback]);
 
-  // Idle desktop [Space] shortcut to advance +1 year when focus is neutral and no modals are open
-  useEffect(() => {
-    const onSpaceAgeUp = (e: KeyboardEvent) => {
-      if (e.key !== ' ' || phase !== 'playing' || activeMinigame || !state?.alive) return;
+  const handleFastForward = useCallback(
+    (years: number) => {
+      if (!state || !state.alive) return;
       if (state.pendingEventId || state.pendingTransitionId || state.pendingCareerMilestoneId) return;
+      const ff = fastForwardYears(state, years, catalog);
+      const ageSignal = detectAgeUpEventSignal(state, ff.state, catalog);
+      if (ageSignal) {
+        setActiveEventSignal(ageSignal);
+        if (activeTab !== 'chronicle') {
+          setUnreadEventNotice(ageSignal.kind);
+        }
+      } else {
+        setActiveEventSignal(null);
+      }
+      playDatapadTone(
+        !ff.state.alive
+          ? 'hazard'
+          : ff.state.pendingTransitionId
+            ? 'hyperspace'
+            : ff.state.pendingCareerMilestoneId
+              ? 'promote'
+              : ff.stoppedEarly
+                ? 'alert'
+                : 'age'
+      );
+      showFeedback(ff.stopReason);
+      commitState(ff.state);
+    },
+    [state, catalog, activeTab, commitState, showFeedback]
+  );
+
+  const handleResolveOpportunity = useCallback(
+    (opportunityId: string, choiceId: string) => {
+      if (!state) return;
+      const res = resolveGalacticOpportunity(state, opportunityId, choiceId, catalog);
+      playDatapadTone(res.success ? (res.outcome === 'fail' ? 'alert' : 'confirm') : 'alert');
+      if (res.success) {
+        const signal = computeStateEventDeltas(
+          state,
+          res.state,
+          {
+            kind: 'character',
+            source: 'random_event',
+            category: 'personal',
+            title: 'Local Sector Opportunity',
+            summary: res.message,
+          },
+          catalog
+        );
+        setActiveEventSignal(signal);
+        commitState(res.state);
+      }
+      showFeedback(res.message);
+    },
+    [state, catalog, commitState, showFeedback]
+  );
+
+  // Desktop keyboard shortcuts: [Space] to advance +1 year, [1]-[5] to switch Datapad tabs
+  useEffect(() => {
+    const onGlobalShortcut = (e: KeyboardEvent) => {
+      if (phase !== 'playing' || activeMinigame || !state?.alive) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       const el = document.activeElement as HTMLElement | null;
       const tag = el?.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+      if (e.key >= '1' && e.key <= '5') {
+        const tabOrder: ActiveTab[] = ['chronicle', 'career', 'activities', 'factions', 'life'];
+        const target = tabOrder[Number(e.key) - 1];
+        if (target && target !== activeTab) {
+          e.preventDefault();
+          playDatapadTone('nav');
+          setActiveTab(target);
+          if (target === 'chronicle') {
+            setUnreadEventNotice(null);
+          }
+        }
+        return;
+      }
+
+      if (e.key !== ' ') return;
+      if (state.pendingEventId || state.pendingTransitionId || state.pendingCareerMilestoneId) return;
       if (
-        tag === 'INPUT' ||
-        tag === 'SELECT' ||
-        tag === 'TEXTAREA' ||
         tag === 'BUTTON' ||
         tag === 'A' ||
         el?.getAttribute('role') === 'button' ||
@@ -567,11 +707,12 @@ export default function App() {
       e.preventDefault();
       handleAgeUp();
     };
-    window.addEventListener('keydown', onSpaceAgeUp);
-    return () => window.removeEventListener('keydown', onSpaceAgeUp);
+    window.addEventListener('keydown', onGlobalShortcut);
+    return () => window.removeEventListener('keydown', onGlobalShortcut);
   }, [
     phase,
     activeMinigame,
+    activeTab,
     state?.alive,
     state?.pendingEventId,
     state?.pendingTransitionId,
@@ -1124,6 +1265,7 @@ export default function App() {
   const handleToggleMute = useCallback(() => {
     const next = !isSoundMuted();
     setSoundMuted(next);
+    setMuted(next);
     if (!next) {
       playDatapadTone('nav');
     }
@@ -1266,10 +1408,18 @@ export default function App() {
               age={state.age}
               forceSensitive={state.forceSensitive}
               forceAlignment={state.forceAlignment}
+              forceLevel={state.forceLevel}
               currentJobId={state.currentJobId}
               jobTitle={currentJob?.title}
               alive={state.alive}
               incarcerated={Boolean(state.prison)}
+              criminalRecord={state.criminalRecord}
+              galacticHeat={state.galactic_heat}
+              crimeNotoriety={state.crimeNotoriety}
+              highestRankTier={Math.max(state.highestRankTier ?? 1, currentJob?.rankTier ?? 1)}
+              unlockedMilestoneCount={state.unlockedMilestoneIds.length}
+              unlockedRibbonCount={(state.unlockedRibbonIds ?? []).length}
+              hasActiveInjury={Boolean(state.activeInjury)}
               size="sm"
               dataTestId="header-character-avatar"
             />
@@ -1316,7 +1466,9 @@ export default function App() {
               {state.credits.toLocaleString()} cr
             </span>
 
-            <div className="hidden lg:flex items-center gap-1.5 pl-2">
+            <MusicPlayerControl variant="compact" />
+
+            <div className="hidden lg:flex items-center gap-1.5 pl-1">
               <PWAInstallButton compact />
               <button
                 type="button"
@@ -1349,6 +1501,7 @@ export default function App() {
               state={state}
               catalog={catalog}
               onAgeUp={handleAgeUp}
+              onFastForward={handleFastForward}
               onMedbayTreat={handleMedbayTreat}
               showDesktopAgeButton
               recentEventSignal={activeEventSignal}
@@ -1441,6 +1594,8 @@ export default function App() {
                 state={state}
                 catalog={catalog}
                 onAgeUp={handleAgeUp}
+                onFastForward={handleFastForward}
+                onResolveOpportunity={handleResolveOpportunity}
                 onMedbayTreat={handleMedbayTreat}
                 onSelectTab={handleSwitchTab}
                 focusCodexSignal={focusCodexSignal}
@@ -1543,9 +1698,42 @@ export default function App() {
                   <div className="text-[#94A3B8]">
                     Allegiance: <span className="text-[#E6EDF5] font-medium">{currentFaction?.name}</span>
                   </div>
-                  {nextMilestone ? (
+                  {state.galacticState?.timelineMode === 'divergent' &&
+                  state.galacticState.activeAlternateEra?.crisisCampaign ? (
+                    <div className="border-t border-[#1E2937] pt-2.5 space-y-1.5">
+                      <div className="flex items-center justify-between text-[#94A3B8]">
+                        <span>Era Crisis Campaign</span>
+                        <span className="font-mono-tabular text-[#E0A43E] font-semibold">
+                          {state.galacticState.activeAlternateEra.crisisCampaign.stage}/
+                          {state.galacticState.activeAlternateEra.crisisCampaign.maxStages}
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-[#1C2634] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[#E0A43E] transition-[width] duration-300"
+                          style={{
+                            width: `${Math.round(
+                              (state.galacticState.activeAlternateEra.crisisCampaign.stage /
+                                Math.max(1, state.galacticState.activeAlternateEra.crisisCampaign.maxStages)) *
+                                100
+                            )}%`,
+                          }}
+                        />
+                      </div>
+                      <div className="text-[11px] text-[#7B8BA0]">
+                        {state.galacticState.activeAlternateEra.crisisCampaign.status === 'resolved'
+                          ? `Resolved: ${state.galacticState.activeAlternateEra.crisisCampaign.rewardTitle ?? 'Victorious'}`
+                          : state.galacticState.activeAlternateEra.crisisVector}
+                      </div>
+                    </div>
+                  ) : nextMilestone ? (
                     <div className="border-t border-[#1E2937] pt-2.5">
-                      <div className="text-[#7B8BA0]">Approaching Turning Point</div>
+                      <div className="flex items-center justify-between text-[#7B8BA0]">
+                        <span>Approaching Turning Point</span>
+                        <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                          in {Math.max(1, nextMilestone.year - state.currentYear)} yr
+                        </span>
+                      </div>
                       <div className="font-mono-tabular text-[#E0A43E] font-medium mt-0.5">
                         {formatGalacticYear(nextMilestone.year)}
                       </div>
@@ -1560,10 +1748,30 @@ export default function App() {
             )}
 
             <section className="rounded-2xl border border-[#253142] bg-[#111720] p-4 space-y-2.5">
-              <h3 className="font-display text-lg font-bold tracking-wide text-white">
-                Possessions & Circle
-              </h3>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-display text-lg font-bold tracking-wide text-white">
+                  Legacy &amp; Circle
+                </h3>
+                <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E]">
+                  {getLegacyScore(state, catalog).toLocaleString()} pts
+                </span>
+              </div>
               <div className="space-y-1.5 text-xs text-[#9FB0C3]">
+                <div>
+                  Quarters:{' '}
+                  <span className="text-white font-medium">
+                    {getHousingTierById(state.housingTierId).name}
+                  </span>
+                </div>
+                <div>
+                  Diplomacy:{' '}
+                  <span className="font-mono-tabular text-white font-medium">
+                    {(() => {
+                      const mod = getWarAndDiplomacyEconomyModifiers(state);
+                      return `${mod.activeTradePacts} pacts · ${mod.activeWars} wars`;
+                    })()}
+                  </span>
+                </div>
                 <div>
                   Starships Owned:{' '}
                   <span className="font-mono-tabular text-white font-medium">

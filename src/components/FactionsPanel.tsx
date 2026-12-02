@@ -5,8 +5,10 @@ import {
   ADULT_AGE,
   canDefectToFaction,
   ensureGalacticTimelineState,
+  ensureSenateChamberState,
   evaluateLifeRibbons,
   executeFactionDiplomacy,
+  executeSenateLobbyAction,
   formatGalacticYear,
   getActiveFactionsForEra,
   getEffectiveEraData,
@@ -17,7 +19,7 @@ import {
   getReputationStanding,
   getWarAndDiplomacyEconomyModifiers,
 } from '../engine/engine';
-import type { DiplomaticPosture, FactionDiplomacyActionId } from '../engine/types';
+import type { DiplomaticPosture, FactionDiplomacyActionId, SenateLobbyActionId } from '../engine/types';
 import { participateInSectorSiege } from '../engine/sandboxFeatures';
 import { CollapsibleSection } from './CollapsibleSection';
 import { EraBackdropImage } from './DatapadEmblem';
@@ -42,10 +44,19 @@ const FORCE_POLICY_LABEL: Record<string, string> = {
 
 export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, catalog, onDefect, onTravelPlanet, onCommitState }) => {
   const [openEraOverview, setOpenEraOverview] = useState(true);
+  const [openSenate, setOpenSenate] = useState(true);
   const [openSieges, setOpenSieges] = useState(true);
   const [openFactions, setOpenFactions] = useState(true);
   const [openTimeline, setOpenTimeline] = useState(true);
   const [expandedFactionLore, setExpandedFactionLore] = useState<Record<string, boolean>>({});
+
+  const senateChamber = ensureSenateChamberState(state, catalog);
+  const activeBill = senateChamber.activeBill!;
+  const handleSenateAction = (actionId: SenateLobbyActionId) => {
+    if (!onCommitState) return;
+    const res = executeSenateLobbyAction(state, actionId, catalog);
+    onCommitState(res.state, res.message, res.success ? 'promote' : 'alert');
+  };
 
   const era = getEffectiveEraData(state, catalog);
   const galacticState = ensureGalacticTimelineState(state, catalog);
@@ -94,9 +105,10 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
     war: 'Open Galactic War',
   };
 
-  const allExpanded = openEraOverview && openSieges && openFactions && openTimeline;
+  const allExpanded = openEraOverview && openSenate && openSieges && openFactions && openTimeline;
   const setAll = (next: boolean) => {
     setOpenEraOverview(next);
+    setOpenSenate(next);
     setOpenSieges(next);
     setOpenFactions(next);
     setOpenTimeline(next);
@@ -203,6 +215,183 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
           </div>
         </CollapsibleSection>
       )}
+
+      {/* 1.25 Interactive Galactic Senate & Moff Council Floor Vote */}
+      <CollapsibleSection
+        testId="factions-senate-floor-section"
+        title={activeBill.chamberName}
+        subtitle={`Floor Legislation & Roll Call Votes · +${senateChamber.annualSenateStipendBonus.toLocaleString()} cr/yr Senate Stipend`}
+        meta={`${activeBill.supportPct}% Aye · ${senateChamber.billsPassedCount} Passed`}
+        metaAccentClass={activeBill.supportPct >= 51 ? 'text-[#4EBA87]' : 'text-[#E0A43E]'}
+        icon={<Shield className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
+        open={openSenate}
+        onToggle={() => setOpenSenate((v) => !v)}
+      >
+        <div className="p-4 sm:p-5 space-y-4">
+          <div className="rounded-xl border border-[#2C3A4F] bg-[#0D131B] p-4 space-y-3">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="space-y-0.5">
+                <div className="font-mono-tabular text-[11px] font-bold uppercase tracking-wider text-[#E0A43E]">
+                  Active Floor Bill · {activeBill.category.replace('_', ' ')} · Pass Threshold: 51% Aye
+                </div>
+                <h4 className="font-display text-lg font-bold tracking-wide text-white">
+                  {activeBill.title}
+                </h4>
+              </div>
+              <button
+                type="button"
+                data-testid="senate-toggle-stance-btn"
+                onClick={() => handleSenateAction('toggle_stance')}
+                className={`min-h-[36px] rounded-lg border px-3 text-xs font-bold transition-colors shrink-0 ${
+                  activeBill.playerStance === 'aye'
+                    ? 'border-[#4EBA87] bg-[#132920] text-[#86EFAC]'
+                    : 'border-[#F07171] bg-[#291418] text-[#FCA5A5]'
+                }`}
+              >
+                Your Whip Position: {activeBill.playerStance === 'aye' ? 'SUPPORT (AYE)' : 'OPPOSE (NAY)'} · Switch
+              </button>
+            </div>
+
+            <p className="text-xs text-[#B2C0D0] leading-relaxed">{activeBill.summary}</p>
+
+            {/* Chamber Roll Call Projection Bar */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between font-mono-tabular text-xs">
+                <span className="text-[#4EBA87] font-semibold">
+                  Projected Aye: {activeBill.supportPct}%
+                </span>
+                <span className="text-[#94A3B8]">51% Majority Line</span>
+                <span className="text-[#F87171] font-semibold">
+                  Projected Nay: {100 - activeBill.supportPct}%
+                </span>
+              </div>
+              <div className="relative h-3 w-full rounded-full bg-[#2C161B] overflow-hidden border border-[#3B2329]">
+                <div
+                  className="h-full bg-gradient-to-r from-[#2D8A5E] to-[#4EBA87] transition-all duration-300"
+                  style={{ width: `${activeBill.supportPct}%` }}
+                />
+                <div
+                  className="absolute top-0 bottom-0 w-0.5 bg-white/80"
+                  style={{ left: '51%' }}
+                  aria-hidden="true"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono-tabular">
+              <div
+                className={`rounded-lg border p-2.5 ${
+                  activeBill.playerStance === 'aye'
+                    ? 'border-[#4EBA87]/60 bg-[#10211A] text-[#A7F3D0]'
+                    : 'border-[#1E2937] bg-[#111822] text-[#8FA0B5]'
+                }`}
+              >
+                <div className="font-bold">If Passed (AYE ≥ 51%):</div>
+                <div>{activeBill.ayeEffectSummary}</div>
+              </div>
+              <div
+                className={`rounded-lg border p-2.5 ${
+                  activeBill.playerStance === 'nay'
+                    ? 'border-[#F07171]/60 bg-[#231216] text-[#FECACA]'
+                    : 'border-[#1E2937] bg-[#111822] text-[#8FA0B5]'
+                }`}
+              >
+                <div className="font-bold">If Defeated (NAY ≥ 50%):</div>
+                <div>{activeBill.nayEffectSummary}</div>
+              </div>
+            </div>
+
+            {/* 3 Pre-Vote Lobbying Buttons + Call Final Roll Call Vote */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-1">
+              <button
+                type="button"
+                data-testid="senate-persuade-btn"
+                disabled={siegeActionsLocked}
+                title={siegeLockTitle}
+                onClick={() => handleSenateAction('persuade_delegation')}
+                className="min-h-[42px] rounded-lg border border-[#2C3E55] bg-[#141E2B] px-3 py-2 text-left text-xs font-semibold text-[#E6EDF5] hover:border-[#38BDF8] disabled:opacity-45"
+              >
+                <div className="text-[#7DD3FC]">Persuade Delegation</div>
+                <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
+                  1 Action · +12–22% Swing · +2 CHA
+                </div>
+              </button>
+
+              <button
+                type="button"
+                data-testid="senate-bribe-btn"
+                disabled={siegeActionsLocked || state.credits < 3500}
+                title={siegeLockTitle}
+                onClick={() => handleSenateAction('bribe_bloc')}
+                className="min-h-[42px] rounded-lg border border-[#3F3320] bg-[#1C1710] px-3 py-2 text-left text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-45"
+              >
+                <div>Bribe Corporate Bloc</div>
+                <div className="font-mono-tabular text-[10px] text-[#C4A86E]">
+                  3,500 cr · +17–23% Swing · +8 Corr
+                </div>
+              </button>
+
+              <button
+                type="button"
+                data-testid="senate-coerce-btn"
+                disabled={siegeActionsLocked}
+                title={siegeLockTitle}
+                onClick={() => handleSenateAction('coerce_rivals')}
+                className="min-h-[42px] rounded-lg border border-[#4D262A] bg-[#211317] px-3 py-2 text-left text-xs font-semibold text-[#F8B4B4] hover:border-[#F07171] disabled:opacity-45"
+              >
+                <div>
+                  {state.forceSensitive ? 'Mind-Trick / Coerce' : 'Blackmail Rivals'}
+                </div>
+                <div className="font-mono-tabular text-[10px] text-[#E29595]">
+                  1 Action · +16–25% Swing · +6 Heat
+                </div>
+              </button>
+
+              <button
+                type="button"
+                data-testid="senate-call-vote-btn"
+                disabled={siegeActionsLocked}
+                title={siegeLockTitle}
+                onClick={() => handleSenateAction('call_roll_vote')}
+                className="min-h-[42px] rounded-lg bg-[#E0A43E] px-3 py-2 text-left text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:opacity-45"
+              >
+                <div>Call Final Roll Call Vote</div>
+                <div className="font-mono-tabular text-[10px] text-[#1E2937]">
+                  Tally Floor · Win +8k cr &amp; +600/yr
+                </div>
+              </button>
+            </div>
+          </div>
+
+          {senateChamber.history.length > 0 && (
+            <div className="rounded-xl border border-[#1E2937] bg-[#0D131B] p-3 space-y-1.5">
+              <div className="font-mono-tabular text-[11px] font-semibold text-[#94A3B8]">
+                Recent Chamber Roll Call Archive ({senateChamber.billsPassedCount} Passed · {senateChamber.billsDefeatedCount} Defeated)
+              </div>
+              <div className="space-y-1">
+                {senateChamber.history.slice(0, 3).map((h) => (
+                  <div
+                    key={`${h.billId}_${h.year}`}
+                    className="flex flex-wrap items-center justify-between gap-2 text-xs border-t border-[#182230] pt-1.5 first:border-t-0 first:pt-0"
+                  >
+                    <span className="text-[#E6EDF5] font-medium truncate">
+                      {formatGalacticYear(h.year)} · {h.title}
+                    </span>
+                    <span
+                      className={`font-mono-tabular text-[11px] font-semibold ${
+                        h.playerWonVote ? 'text-[#4EBA87]' : 'text-[#F87171]'
+                      }`}
+                    >
+                      {h.passed ? 'PASSED' : 'DEFEATED'} ({h.finalSupportPct}% Aye) ·{' '}
+                      {h.playerWonVote ? 'Coalition Victory' : 'Outvoted'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </CollapsibleSection>
 
       {/* 1.5 Dynamic Sector Sieges & Shifting Map Control */}
       <CollapsibleSection

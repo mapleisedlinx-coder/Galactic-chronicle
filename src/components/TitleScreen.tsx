@@ -40,6 +40,7 @@ import { playDatapadTone } from '../engine/sound';
 import { CharacterAvatar } from './CharacterAvatar';
 import { DatapadEmblem, EraBackdropImage } from './DatapadEmblem';
 import { HallOfFameModal } from './HallOfFameModal';
+import { MusicPlayerControl } from './MusicPlayerControl';
 import { PWAInstallButton } from './PWAInstall';
 
 const TITLE_BG_SRC = './src/assets/images/title_bg_1795898379941.jpg';
@@ -380,6 +381,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
+            <MusicPlayerControl variant="compact" />
             <button
               type="button"
               data-testid="open-hall-of-fame-btn"

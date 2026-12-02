@@ -8,6 +8,7 @@ import {
   ageUpYear,
   applyMedicalTreatment,
   buildHallOfFameEntry,
+  clearGameState,
   continueAsChild,
   createCharacter,
   createInjuryForCharacter,
@@ -16,6 +17,7 @@ import {
   executeGalacticDirective,
   executeMythicSovereignAction,
   exportCharacterSaveJson,
+  fastForwardYears,
   getAnnualEconomyBreakdown,
   getAvailableDivergenceScenarios,
   getFactionDiplomacyOptions,
@@ -27,7 +29,9 @@ import {
   getTierAuthorityProfile,
   getTransitionById,
   getTransitionOutcomeForCharacter,
+  getTurnAdvisorHint,
   getWarAndDiplomacyEconomyModifiers,
+  getYearlyGalacticOpportunity,
   getYouthTrackById,
   hydrateCatalogForEra,
   importGameStateFromJson,
@@ -35,11 +39,43 @@ import {
   loadGameState,
   migrateCharacterState,
   resolveEraTransition,
+  resolveGalacticOpportunity,
   saveGameState,
   selectHousingTier,
   selectYouthTrack,
   setActiveSaveSlotId,
+  JEDI_TRIALS_CATALOG,
+  ensureForcePathState,
+  ensureSenateChamberState,
+  executeForcePathAction,
+  executeSenateLobbyAction,
+  isForcePurgeOrHostileContext,
+  DROID_WORKSHOP_CATALOG,
+  EXOTIC_CREATURES_CATALOG,
+  VENUE_EMPIRE_CATALOG,
+  acquireVenueBusiness,
+  bondWithExoticCreature,
+  buildOrPurchaseCustomDroid,
+  computeVenueAnnualNetProfit,
+  executeCustomDroidTask,
+  executeHolocronLegacyAction,
+  manageVenueBusiness,
+  tameExoticCreature,
+  upgradeCustomDroid,
 } from './engine';
+import {
+  PLANET_AMBIENCE_BIOMES,
+  getActivePlayingTrack,
+  getMusicVolume,
+  getSelectedMusicTrack,
+  resolveAdaptiveStarWarsTrack,
+  resolvePlanetAmbienceBiome,
+  setMusicContext,
+  setMusicVolume,
+  setSelectedMusicTrack,
+  STAR_WARS_TRACKS,
+  stepNextMusicTrack,
+} from './music';
 import type { CharacterState, GameCatalog } from './types';
 
 function createLocalFileFetcher() {
@@ -555,7 +591,562 @@ test('Feature 6: 5-Slot Save Profiles & JSON Backup/Restore with legacy compatib
     deleteSaveSlot('slot_2');
     assert.equal(loadGameState('slot_2'), null);
     assert.equal(loadGameState('slot_1')?.name, 'Slot One Hero');
+
+    // clearGameState wipes ONLY the active slot (slot_1) and preserves slot_3
+    setActiveSaveSlotId('slot_1');
+    clearGameState();
+    assert.equal(loadGameState('slot_1'), null, 'clearGameState clears active slot_1');
+    assert.equal(loadGameState('slot_3')?.name, 'Slot One Hero', 'clearGameState preserves other slots');
   } finally {
     mock.restore();
   }
 });
+
+test('More Fixes: Dynasty inherits alternate timeline, Holo-Net News IDs are 100% valid, youth track clears at 18, and self-faction war is ignored', async () => {
+  // 1. Validate every eraId and preferredPlanetId inside holoNetNews.ts
+  const [erasRaw, planetsRaw, hnSource] = await Promise.all([
+    fs.readFile(path.resolve(process.cwd(), 'src/data/eras.json'), 'utf-8'),
+    fs.readFile(path.resolve(process.cwd(), 'public/data/planets.json'), 'utf-8'),
+    fs.readFile(path.resolve(process.cwd(), 'src/engine/holoNetNews.ts'), 'utf-8'),
+  ]);
+  const validEras = new Set((JSON.parse(erasRaw) as Array<{ id: string }>).map((e) => e.id));
+  const validPlanets = new Set((JSON.parse(planetsRaw) as Array<{ id: string }>).map((p) => p.id));
+
+  for (const m of hnSource.matchAll(/eraIds:\s*\[([^\]]+)\]/g)) {
+    for (const id of [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1])) {
+      assert.ok(validEras.has(id), `Invalid Holo-Net eraId: ${id}`);
+    }
+  }
+  for (const m of hnSource.matchAll(/preferredPlanetIds:\s*\[([^\]]+)\]/g)) {
+    for (const id of [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1])) {
+      assert.ok(validPlanets.has(id), `Invalid Holo-Net planetId: ${id}`);
+    }
+  }
+
+  // 2. Dynasty continuation preserves parent's galacticState (alternate era & pacts)
+  const catalog = await loadFullEraCatalog('late_republic');
+  const apexJob = catalog.jobs.find((j) => j.faction === 'galactic_republic' && j.rankTier >= 10)!;
+  let parent = createCharacter(catalog, {
+    name: 'Dynasty Founder',
+    eraId: 'late_republic',
+    speciesId: 'human',
+    factionId: 'galactic_republic',
+  });
+  parent = {
+    ...parent,
+    age: 45,
+    credits: 200000,
+    actionsRemaining: 6,
+    currentJobId: apexJob.id,
+    highestRankTier: apexJob.rankTier,
+    stats: { ...parent.stats, charisma: 92, intellect: 90, combat: 85 },
+    factionRep: { ...parent.factionRep, galactic_republic: 95 },
+    relationships: [
+      ...parent.relationships,
+      {
+        id: 'rel_dyn_child',
+        name: 'Kira',
+        role: 'Child',
+        species: 'Human',
+        affinity: 90,
+        isChild: true,
+        age: 17,
+        birthYear: parent.currentYear - 17,
+        speciesId: 'human',
+      },
+    ],
+  };
+  const div = executeGalacticDirective(parent, 'diverge_timeline', catalog, () => 0.1, {
+    scenarioId: 'div_lr_reformed_republic',
+  });
+  assert.equal(div.success, true);
+
+  const heir = continueAsChild(div.state, 'rel_dyn_child', catalog, () => 0.5);
+  assert.equal(heir.success, true);
+  assert.equal(
+    heir.state.galacticState?.timelineMode,
+    'divergent',
+    'Heir inherits divergent timeline mode'
+  );
+  assert.equal(
+    heir.state.galacticState?.activeAlternateEra?.id,
+    div.state.galacticState?.activeAlternateEra?.id,
+    'Heir inherits active alternate era'
+  );
+
+  // 3. Youth track stipend shows in economy breakdown under 18 and clears cleanly at age 18
+  const hustler = selectYouthTrack({ ...heir.state, age: 17 }, 'outer_rim_hustle');
+  assert.equal(hustler.success, true);
+  const youthEcon = getAnnualEconomyBreakdown(hustler.state, catalog);
+  assert.ok(youthEcon.net >= 650, `Youth hustle stipend reflected in annual breakdown (${youthEcon.net})`);
+  const turnedAdult = ageUpYear(hustler.state, catalog, () => 0.5);
+  assert.equal(turnedAdult.age, 18);
+  assert.equal(turnedAdult.youthTrackId, null, 'youthTrackId clears automatically at age 18');
+
+  // 4. Self-faction diplomatic war entry is ignored if player switches into that faction
+  const selfWarState: CharacterState = {
+    ...div.state,
+    factionId: 'hutt_cartel',
+    galacticState: {
+      ...div.state.galacticState!,
+      diplomaticPacts: { hutt_cartel: 'war' },
+    },
+  };
+  const selfMods = getWarAndDiplomacyEconomyModifiers(selfWarState);
+  assert.equal(selfMods.activeWars, 0, 'Self-faction war pact is ignored in war economy modifiers');
+});
+
+test('Gameplay Polish: Safe +5 Yr Fast-Forward auto-pauses at Coming of Age / transitions, Yearly Galactic Opportunities resolve cleanly, and Turn Advisor surfaces injuries & youth tracks', async () => {
+  const catalog = await loadFullEraCatalog('late_republic');
+  let youth = createCharacter(catalog, {
+    name: 'Ezra-Style Youth',
+    eraId: 'late_republic',
+    speciesId: 'human',
+    factionId: 'galactic_republic',
+  });
+  youth = {
+    ...youth,
+    age: 15,
+    currentYear: -35,
+    credits: 5000,
+    actionsRemaining: 3,
+    stats: { ...youth.stats, health: 90 },
+  };
+
+  // 1. Turn Advisor recommends selecting a Youth Focus Track when age 6-17 and unset
+  const youthHint = getTurnAdvisorHint(youth, catalog);
+  assert.ok(youthHint && /Youth Focus/i.test(youthHint.title), 'Advisor prompts unselected Youth Focus Track');
+
+  // 2. Yearly Galactic Opportunity generates a youth-tailored micro-encounter & resolves cleanly
+  const opp = getYearlyGalacticOpportunity(youth, catalog);
+  assert.ok(opp, 'Yearly Galactic Opportunity generated for active year');
+  const oppRes = resolveGalacticOpportunity(youth, opp.id, opp.choices[0].id, catalog, () => 0.1);
+  assert.equal(oppRes.success, true);
+  assert.equal(oppRes.state.lastOpportunityYear, youth.currentYear);
+  assert.equal(
+    getYearlyGalacticOpportunity(oppRes.state, catalog),
+    null,
+    'Resolved opportunity does not repeat in the same year'
+  );
+
+  // 3. Safe +5 Yr Fast-Forward from Age 15 auto-pauses early at Age 16 (Coming of Age) or an event
+  const ff = fastForwardYears(oppRes.state, 5, catalog, () => 0.99);
+  assert.ok(ff.yearsAdvanced >= 1 && ff.yearsAdvanced <= 4, `Auto-paused cleanly after ${ff.yearsAdvanced} yr (${ff.stopReason})`);
+  assert.equal(ff.stoppedEarly, true, `Expected early pause, got: ${ff.stopReason}`);
+  assert.ok(
+    ff.state.age === 16 ||
+      Boolean(ff.state.pendingEventId) ||
+      Boolean(ff.state.pendingTransitionId) ||
+      Boolean(ff.state.activeInjury) ||
+      ff.state.stats.health <= 38,
+    `Stopped early with valid reason: ${ff.stopReason} (age=${ff.state.age})`
+  );
+
+  // 4. Turn Advisor prioritizes Active Injury alert over generic tips
+  const injured: CharacterState = {
+    ...ff.state,
+    age: 24,
+    activeInjury: createInjuryForCharacter(ff.state, () => 0.2),
+  };
+  const injHint = getTurnAdvisorHint(injured, catalog);
+  assert.ok(injHint && injHint.tone === 'red' && /Active Injury/i.test(injHint.title));
+});
+
+test('Star Wars Music Engine & Planet Ambience: 12 authentic Star Wars themes, adaptive era/faction/Force score, and 5 planet soundscape biomes', () => {
+  const mock = installMockLocalStorage();
+  try {
+    assert.equal(STAR_WARS_TRACKS.length, 12);
+    const ids = STAR_WARS_TRACKS.map((t) => t.id);
+    assert.deepEqual(ids, [
+      'main_title',
+      'force_theme',
+      'imperial_march',
+      'duel_of_the_fates',
+      'cantina_band',
+      'across_the_stars',
+      'mandalorian_theme',
+      'battle_of_the_heroes',
+      'throne_room',
+      'yodas_theme',
+      'rogue_one_hope',
+      'march_of_the_resistance',
+    ]);
+
+    for (const track of STAR_WARS_TRACKS) {
+      assert.ok(track.leadNotes.length >= 16, `${track.id} has full lead melody`);
+      assert.ok(track.harmonyNotes.length >= 8, `${track.id} has full harmony accompaniment`);
+    }
+
+    assert.equal(PLANET_AMBIENCE_BIOMES.length, 5);
+    assert.equal(resolvePlanetAmbienceBiome('tatooine'), 'desert_wind');
+    assert.equal(resolvePlanetAmbienceBiome('mustafar'), 'volcanic_forge');
+    assert.equal(resolvePlanetAmbienceBiome('kamino'), 'ocean_rain');
+    assert.equal(resolvePlanetAmbienceBiome('dagobah'), 'force_forest');
+    assert.equal(resolvePlanetAmbienceBiome('coruscant'), 'ecumenopolis');
+
+    // Adaptive scoring rules across all 12 themes
+    assert.equal(resolveAdaptiveStarWarsTrack({ phase: 'title' }), 'main_title');
+    assert.equal(resolveAdaptiveStarWarsTrack({ phase: 'gameover' }), 'throne_room');
+    assert.equal(
+      resolveAdaptiveStarWarsTrack({
+        phase: 'playing',
+        eraId: 'reign_of_the_empire',
+        factionId: 'galactic_empire',
+      }),
+      'imperial_march'
+    );
+    assert.equal(
+      resolveAdaptiveStarWarsTrack({
+        phase: 'playing',
+        eraId: 'high_republic',
+        factionId: 'jedi_order',
+        forceSensitive: true,
+        forceAlignment: 65,
+      }),
+      'force_theme'
+    );
+    assert.equal(
+      resolveAdaptiveStarWarsTrack({
+        phase: 'playing',
+        eraId: 'galactic_civil_war',
+        factionId: 'hutt_cartel',
+      }),
+      'cantina_band'
+    );
+    assert.equal(
+      resolveAdaptiveStarWarsTrack({
+        phase: 'playing',
+        eraId: 'late_republic',
+        factionId: 'galactic_republic',
+      }),
+      'across_the_stars'
+    );
+    assert.equal(
+      resolveAdaptiveStarWarsTrack({
+        phase: 'playing',
+        eraId: 'clone_wars',
+        factionId: 'galactic_republic',
+        inCombatOrCrisis: true,
+      }),
+      'battle_of_the_heroes'
+    );
+    assert.equal(
+      resolveAdaptiveStarWarsTrack({
+        phase: 'playing',
+        eraId: 'old_republic',
+        factionId: 'galactic_republic',
+        inCombatOrCrisis: true,
+      }),
+      'duel_of_the_fates'
+    );
+    assert.equal(
+      resolveAdaptiveStarWarsTrack({
+        phase: 'playing',
+        eraId: 'new_republic',
+        factionId: 'mandalorian_clans',
+      }),
+      'mandalorian_theme'
+    );
+    assert.equal(
+      resolveAdaptiveStarWarsTrack({
+        phase: 'playing',
+        eraId: 'reign_of_the_empire',
+        factionId: 'independent',
+        inquisitorScrutiny: 65,
+      }),
+      'rogue_one_hope'
+    );
+    assert.equal(
+      resolveAdaptiveStarWarsTrack({
+        phase: 'playing',
+        eraId: 'rise_of_the_first_order',
+        factionId: 'resistance',
+      }),
+      'march_of_the_resistance'
+    );
+    assert.equal(
+      resolveAdaptiveStarWarsTrack({
+        phase: 'playing',
+        eraId: 'new_jedi_order',
+        factionId: 'jedi_order',
+        forceOrderTitle: 'Jedi Grand Master',
+      }),
+      'yodas_theme'
+    );
+
+    // Holo-Jukebox persistence and cycling
+    setSelectedMusicTrack('auto');
+    setMusicContext({
+      phase: 'playing',
+      eraId: 'reign_of_the_empire',
+      factionId: 'galactic_empire',
+      inquisitorScrutiny: 0,
+    });
+    assert.equal(getActivePlayingTrack().id, 'imperial_march');
+
+    setSelectedMusicTrack('cantina_band');
+    assert.equal(getSelectedMusicTrack(), 'cantina_band');
+    assert.equal(getActivePlayingTrack().id, 'cantina_band');
+
+    const next = stepNextMusicTrack();
+    assert.equal(next, 'across_the_stars');
+
+    setMusicVolume(0.8);
+    assert.equal(getMusicVolume(), 0.8);
+  } finally {
+    mock.restore();
+  }
+});
+
+test('Feature 4 & 6: Jedi Trials, Sith Rule of Two, Inquisitorius Scrutiny & Hidden Path, and Interactive Galactic Senate Floor Votes', async () => {
+  const catalog = await loadFullEraCatalog('reign_of_empire');
+  let jediSurvivor = createCharacter(catalog, {
+    name: 'Kanan-Style Survivor',
+    eraId: 'reign_of_empire',
+    speciesId: 'human',
+    factionId: 'independent_civilian',
+    forceSensitive: true,
+  });
+  jediSurvivor = {
+    ...jediSurvivor,
+    age: 26,
+    credits: 30000,
+    actionsRemaining: 10,
+    forceLevel: 72,
+    forceAlignment: 45,
+    stats: {
+      health: 90,
+      morale: 88,
+      intellect: 82,
+      combat: 84,
+      charisma: 80,
+    },
+  };
+
+  // 1. Hostile purge era detection & Inquisitorius Scrutiny
+  const purge = isForcePurgeOrHostileContext(jediSurvivor);
+  assert.equal(purge.hostile, true, 'Reign of the Empire is hostile to unaligned Light Force users');
+  const initFp = ensureForcePathState(jediSurvivor);
+  assert.ok(initFp.inquisitorScrutiny >= 20, 'Starts with baseline Inquisitorius Scrutiny in Reign of the Empire');
+
+  // 2. Walk the Hidden Path reduces Scrutiny and increments saved refugees
+  const pathRes = executeForcePathAction(jediSurvivor, 'walk_hidden_path', catalog, () => 0.2);
+  assert.equal(pathRes.success, true);
+  assert.equal(pathRes.state.forcePathState?.hiddenPathSavedCount, 1);
+  assert.equal(pathRes.state.forcePathState?.concealedSignature, true);
+
+  // 3. Pass all 4 Canonical Jedi Trials to achieve Jedi Master / Jedi Grand Master
+  assert.equal(JEDI_TRIALS_CATALOG.length, 4);
+  let stateAfterTrials = pathRes.state;
+  for (const trial of JEDI_TRIALS_CATALOG) {
+    const tr = executeForcePathAction(stateAfterTrials, 'attempt_jedi_trial', catalog, () => 0.5, {
+      trialId: trial.id,
+    });
+    assert.equal(tr.success, true, `Expected to pass ${trial.id}`);
+    stateAfterTrials = tr.state;
+  }
+  assert.equal(stateAfterTrials.forcePathState?.completedJediTrialIds.length, 4);
+  assert.ok(
+    stateAfterTrials.forcePathState?.jediOrderTitle === 'Jedi Master' ||
+      stateAfterTrials.forcePathState?.jediOrderTitle === 'Jedi Grand Master'
+  );
+
+  // 4. Sith Rule of Two pledge, secret apprentice, and challenging Sith Master for Dark Lord mantle
+  const pledge = executeForcePathAction(
+    { ...stateAfterTrials, actionsRemaining: 5 },
+    'pledge_rule_of_two',
+    catalog,
+    () => 0.1
+  );
+  assert.equal(pledge.success, true);
+  assert.equal(pledge.state.forcePathState?.sithRuleRole, 'Rule of Two Apprentice');
+  assert.ok(pledge.state.forcePathState?.sithMasterName);
+
+  const secretApp = executeForcePathAction(pledge.state, 'recruit_secret_apprentice', catalog, () => 0.2);
+  assert.equal(secretApp.success, true);
+  assert.ok(secretApp.state.forcePathState?.secretApprenticeName);
+
+  const darkLord = executeForcePathAction(secretApp.state, 'challenge_sith_master', catalog, () => 0.9);
+  assert.equal(darkLord.success, true);
+  assert.equal(darkLord.state.forcePathState?.sithRuleRole, 'Dark Lord of the Sith');
+
+  // 5. Interactive Galactic Senate & Moff Council floor lobbying and Roll Call Vote
+  const chamber0 = ensureSenateChamberState(darkLord.state, catalog);
+  assert.ok(chamber0.activeBill, 'Active floor bill is generated');
+  const startSupport = chamber0.activeBill!.supportPct;
+
+  const persuaded = executeSenateLobbyAction(
+    { ...darkLord.state, actionsRemaining: 5 },
+    'persuade_delegation',
+    catalog,
+    () => 0.5
+  );
+  assert.equal(persuaded.success, true);
+  assert.ok(
+    persuaded.state.senateChamberState!.activeBill!.supportPct > startSupport,
+    'Persuading delegation increases Aye support when stance is Aye'
+  );
+
+  const bribed = executeSenateLobbyAction(persuaded.state, 'bribe_bloc', catalog, () => 0.5);
+  assert.equal(bribed.success, true);
+
+  const rollVote = executeSenateLobbyAction(bribed.state, 'call_roll_vote', catalog, () => 0.8);
+  assert.equal(rollVote.success, true, 'Coalition wins roll call vote after lobbying');
+  assert.equal(rollVote.state.senateChamberState?.history.length, 1);
+  assert.ok(
+    (rollVote.state.senateChamberState?.annualSenateStipendBonus ?? 0) >= 600,
+    'Winning floor vote grants permanent +600 cr/yr Senate stipend'
+  );
+});
+
+test('Personal Droid Workshop, Exotic Creatures, Cantina & Syndicate Venue Empire, and Force Ghost & Holocron Multi-Generation Dynasty Legacy', async () => {
+  const catalog = await loadFullEraCatalog('new_republic');
+  assert.equal(DROID_WORKSHOP_CATALOG.length, 5);
+  assert.equal(EXOTIC_CREATURES_CATALOG.length, 6);
+  assert.equal(VENUE_EMPIRE_CATALOG.length, 4);
+
+  let founder = createCharacter(catalog, {
+    name: 'Master Cassian Skywalker',
+    eraId: 'new_republic',
+    speciesId: 'human',
+    factionId: 'new_republic',
+    forceSensitive: true,
+  });
+  founder = {
+    ...founder,
+    age: 38,
+    credits: 65000,
+    actionsRemaining: 10,
+    forceSensitive: true,
+    forceLevel: 74,
+    forceAlignment: 55,
+    learnedForcePowerIds: ['force_push', 'mind_trick'],
+    relationships: [
+      ...founder.relationships,
+      {
+        id: 'rel_heir_holocron',
+        name: 'Jaina Skywalker',
+        role: 'Child',
+        species: 'Human',
+        affinity: 95,
+        isChild: true,
+        age: 18,
+        birthYear: founder.currentYear - 18,
+        speciesId: 'human',
+      },
+    ],
+  };
+
+  // 1. Assemble an R-Series Astromech, upgrade to Mk II, and run terminal slicing task
+  const builtDroid = buildOrPurchaseCustomDroid(founder, 'astromech_r_series', 'R2-K9');
+  assert.equal(builtDroid.state.customDroids?.length, 1);
+  assert.equal(builtDroid.state.customDroids?.[0].designation, 'R2-K9');
+  assert.equal(builtDroid.state.customDroids?.[0].markLevel, 1);
+
+  const droidId = builtDroid.state.customDroids![0].id;
+  const upgradedDroid = upgradeCustomDroid(builtDroid.state, droidId);
+  assert.equal(upgradedDroid.state.customDroids?.[0].markLevel, 2);
+
+  const afterTask = executeCustomDroidTask(upgradedDroid.state, droidId, 'slice_terminal');
+  assert.ok(afterTask.state.credits > upgradedDroid.state.credits);
+  assert.equal(afterTask.state.customDroids?.[0].memoryYearsIntact, 2);
+
+  // 2. Tame and bond with an Exotic Loth-Cat
+  const tamed = tameExoticCreature(afterTask.state, 'loth_cat');
+  assert.equal(tamed.state.tamedCreatures?.length, 1);
+  assert.equal(tamed.state.tamedCreatures?.[0].speciesId, 'loth_cat');
+  const creatureId = tamed.state.tamedCreatures![0].id;
+  const bonded = bondWithExoticCreature(tamed.state, creatureId);
+  assert.equal(bonded.state.tamedCreatures?.[0].bondLevel, 60);
+
+  // 3. Purchase a Spaceport Cantina, upgrade security, cycle operating policy, and host a gala
+  const venueBought = acquireVenueBusiness(bonded.state, 'spaceport_cantina');
+  assert.equal(venueBought.state.ownedVenues?.length, 1);
+  const venueId = venueBought.state.ownedVenues![0].id;
+  const baseProfit = computeVenueAnnualNetProfit(venueBought.state.ownedVenues![0]);
+
+  const secUp = manageVenueBusiness(venueBought.state, venueId, 'upgrade_security');
+  assert.equal(secUp.state.ownedVenues?.[0].securityTier, 2);
+  const policyUp = manageVenueBusiness(secUp.state, venueId, 'cycle_policy');
+  assert.equal(policyUp.state.ownedVenues?.[0].operatingPolicy, 'high_roller');
+  const upgradedProfit = computeVenueAnnualNetProfit(policyUp.state.ownedVenues![0]);
+  assert.ok(upgradedProfit > baseProfit, 'Security & High-Roller policy boost net annual venue profit');
+
+  const gala = manageVenueBusiness(policyUp.state, venueId, 'host_special_event');
+  assert.ok(gala.state.credits > policyUp.state.credits, 'Hosting venue gala yields direct house profit');
+
+  // Verify annual economy breakdown includes venue profit and droid dividend
+  const econ = getAnnualEconomyBreakdown(gala.state, catalog);
+  assert.ok(econ.assetIncome >= upgradedProfit + 600, 'Annual asset income includes venue profit & droid dividend');
+
+  // 4. Record Personal Jedi Holocron & Attune to Luminous Force Ghost Consciousness
+  const recorded = executeHolocronLegacyAction(gala.state, 'record_personal_holocron', catalog);
+  assert.ok(recorded.state.holocronLegacy?.personalHolocron, 'Personal Jedi Holocron created');
+  assert.equal(recorded.state.holocronLegacy?.personalHolocron?.chaptersRecorded, 1);
+
+  const ghostAttuned = executeHolocronLegacyAction(recorded.state, 'attune_force_ghost', catalog);
+  assert.equal(ghostAttuned.state.holocronLegacy?.attunedForceGhost, true);
+
+  // 5. Continue as Child: Heir inherits unwiped family droid, cantina venue, parent's Holocron, and parent's Force Ghost spirit!
+  const heirRes = continueAsChild(ghostAttuned.state, 'rel_heir_holocron', catalog, () => 0.5);
+  assert.equal(heirRes.success, true);
+  const heir = heirRes.state;
+  assert.equal(heir.customDroids?.length, 1, 'Heir inherits family droid intact');
+  assert.equal(heir.customDroids?.[0].designation, 'R2-K9');
+  assert.ok((heir.customDroids?.[0].memoryYearsIntact ?? 0) >= 7, 'Droid memory years remain unwiped across generation');
+  assert.equal(heir.ownedVenues?.length, 1, 'Heir inherits family cantina venue');
+  assert.equal(heir.holocronLegacy?.inheritedHolocrons.length, 1, 'Heir inherits parent Holocron');
+  assert.equal(heir.holocronLegacy?.ancestorGhost?.ancestorName, 'Master Cassian Skywalker');
+
+  // 6. Heir studies the inherited Holocron and communes with parent's Force Ghost to inherit Force techniques!
+  const studied = executeHolocronLegacyAction(heir, 'study_holocron', catalog);
+  assert.equal(studied.state.forceSensitive, true);
+  assert.ok((studied.state.learnedForcePowerIds?.length ?? 0) >= 1, 'Studying family holocron teaches recorded Force power');
+
+  const communed = executeHolocronLegacyAction(studied.state, 'commune_ancestor_ghost', catalog);
+  assert.ok(communed.state.forceLevel > studied.state.forceLevel, 'Communing with ancestor Force Ghost elevates Force Level');
+});
+
+test('CharacterAvatar conditional status badges: Force Star (Light/Dark/Balance), Wanted Poster, Decorated Career Medal, and Active Injury', async () => {
+  const { deriveCharacterVisual } = await import('./characterVisual');
+
+  // 1. Fresh character with no conditions has zero status badges
+  const fresh = deriveCharacterVisual({
+    name: 'Rookie Spacer',
+    speciesId: 'human',
+    factionId: 'neutral',
+    age: 18,
+  });
+  assert.equal(fresh.statusBadges.length, 0);
+
+  // 2. High-alignment Force user, high criminal record, decorated career, and active injury renders all 4 distinct badges
+  const veteran = deriveCharacterVisual({
+    name: 'Master Rogue',
+    speciesId: 'twilek',
+    factionId: 'jedi_order',
+    age: 34,
+    forceSensitive: true,
+    forceAlignment: 65,
+    forceLevel: 80,
+    criminalRecord: 3,
+    highestRankTier: 4,
+    unlockedMilestoneCount: 2,
+    hasActiveInjury: true,
+  });
+  const kinds = veteran.statusBadges.map((b) => b.kind);
+  assert.deepEqual(kinds, ['force_star', 'career_medal', 'wanted_poster', 'active_injury']);
+  assert.equal(veteran.statusBadges[0].variant, 'light');
+
+  // 3. Dark-side alignment renders Dark variant Force Star
+  const sith = deriveCharacterVisual({
+    name: 'Darth Nox',
+    speciesId: 'sith_pureblood',
+    factionId: 'sith_empire',
+    age: 40,
+    forceSensitive: true,
+    forceAlignment: -70,
+  });
+  assert.equal(sith.statusBadges[0]?.kind, 'force_star');
+  assert.equal(sith.statusBadges[0]?.variant, 'dark');
+});
+

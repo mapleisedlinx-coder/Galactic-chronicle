@@ -54,8 +54,8 @@ const HOLONET_TEMPLATES: readonly HoloNetHeadlineTemplate[] = [
     id: 'hn_conf_mandalore_skirmish',
     category: 'conflict',
     bureau: 'Mandalore Sector Relay',
-    eraIds: ['mandalorian_wars', 'jedi_civil_war', 'clone_wars', 'dark_times', 'new_republic'],
-    preferredPlanetIds: ['mandalore', 'onderon', 'TARIS'.toLowerCase()],
+    eraIds: ['mandalorian_wars', 'old_republic', 'clone_wars', 'reign_of_empire', 'new_republic'],
+    preferredPlanetIds: ['mandalore', 'onderon', 'taris'],
     headline: 'Beskar-Clad Raiders Clash With Garrison Patrols Over {planet}',
     summary:
       'High-altitude jetpack strike teams targeted orbital munitions depots above {planet} before slipping past picket sensors into hyperspace.',
@@ -64,8 +64,8 @@ const HOLONET_TEMPLATES: readonly HoloNetHeadlineTemplate[] = [
     id: 'hn_conf_korriban_tremor',
     category: 'conflict',
     bureau: 'Stygian Caldera Watch',
-    eraIds: ['dawn_of_republic', 'mandalorian_wars', 'jedi_civil_war', 'fall_of_republic'],
-    preferredPlanetIds: ['korriban', 'dathomir', 'malachor', 'ziost'],
+    eraIds: ['dawn_of_jedi', 'mandalorian_wars', 'old_republic', 'late_republic', 'clone_wars'],
+    preferredPlanetIds: ['korriban', 'dathomir', 'malachor', 'exegol'],
     headline: 'Armed Expedition Vanishes in the Valley of the Dark Lords on {planet}',
     summary:
       'Long-range distress transponders ceased broadcasting after a heavily armed excavation convoy triggered ancient ward obelisks on {planet}.',
@@ -75,7 +75,7 @@ const HOLONET_TEMPLATES: readonly HoloNetHeadlineTemplate[] = [
     category: 'conflict',
     bureau: 'Starlight Frontier Beacon',
     eraIds: ['high_republic'],
-    preferredPlanetIds: ['lothal', 'eriadu', 'dantooine', 'ord_mantell'],
+    preferredPlanetIds: ['lothal', 'dantooine', 'ord_mantell', 'naboo'],
     headline: 'Path-Drive Marauders Ambush Frontier Convoy Bound for {planet}',
     summary:
       'Republic Longbeam cruisers scrambled from the nearest relay outpost after raiders emerged from an uncharted hyperspace vector near {planet}.',
@@ -104,8 +104,8 @@ const HOLONET_TEMPLATES: readonly HoloNetHeadlineTemplate[] = [
     id: 'hn_conf_imp_garrison_lockdown',
     category: 'conflict',
     bureau: 'Imperial Sector Command Wire',
-    eraIds: ['dark_times', 'age_of_rebellion'],
-    preferredPlanetIds: ['lothal', 'scarif', 'kashyyyk', 'jedha', 'corellia'],
+    eraIds: ['reign_of_empire', 'age_of_rebellion'],
+    preferredPlanetIds: ['lothal', 'scarif', 'kashyyyk', 'corellia', 'tatooine'],
     headline: 'Star Destroyer Task Force Conducts Orbital Inspection Over {planet}',
     summary:
       'All civilian starport traffic on {planet} was held for six standard hours while Imperial customs teams swept outbound freighters for rebel contraband.',
@@ -115,7 +115,7 @@ const HOLONET_TEMPLATES: readonly HoloNetHeadlineTemplate[] = [
     category: 'conflict',
     bureau: 'Outer Rim Subspace Intercept',
     eraIds: ['age_of_rebellion'],
-    preferredPlanetIds: ['hoth', 'endor', 'mon_cala', 'yavin', 'lothal'],
+    preferredPlanetIds: ['hoth', 'endor', 'mon_cala', 'lothal', 'dantooine'],
     headline: 'Hit-and-Run Starfighter Strike Cripples Fuel Depot Near {planet}',
     summary:
       'Unmarked snubfighters disable orbital coaxium tanks at {planet} and jump to lightspeed seconds before interceptor squadrons launch.',
@@ -125,7 +125,7 @@ const HOLONET_TEMPLATES: readonly HoloNetHeadlineTemplate[] = [
     category: 'conflict',
     bureau: 'New Republic Defense Net',
     eraIds: ['new_republic'],
-    preferredPlanetIds: ['mandalore', 'jakku', 'nevarro', 'corellia'],
+    preferredPlanetIds: ['mandalore', 'jakku', 'tatooine', 'corellia'],
     headline: 'New Republic Rangers Seize Decommissioned Imperial Cruiser Near {planet}',
     summary:
       'Adelphi patrol wings forced an unregistered Arquitens-class light cruiser to heave to after tracking illicit weapons transfers outside {planet}.',
@@ -173,7 +173,7 @@ const HOLONET_TEMPLATES: readonly HoloNetHeadlineTemplate[] = [
     id: 'hn_pol_tariff_filibuster',
     category: 'politics',
     bureau: 'Senate Rotunda Desk',
-    preferredPlanetIds: ['coruscant', 'alderaan', 'naboo', 'chandrilan'],
+    preferredPlanetIds: ['coruscant', 'alderaan', 'naboo', 'corellia'],
     headline: 'Mid Rim Delegation Stages Midnight Filibuster Over {planet} Trade Charter',
     summary:
       'Repulsorpods crowded the central floor on {planet} as sector envoys debated emergency customs exemptions for independent Rimward haulers.',
@@ -255,8 +255,8 @@ const HOLONET_TEMPLATES: readonly HoloNetHeadlineTemplate[] = [
     id: 'hn_pol_imperial_governor_decree',
     category: 'politics',
     bureau: 'Oversector Proclamation Wire',
-    eraIds: ['dark_times', 'age_of_rebellion'],
-    preferredPlanetIds: ['coruscant', 'lothal', 'eriadu', 'corellia', 'taris'],
+    eraIds: ['reign_of_empire', 'age_of_rebellion'],
+    preferredPlanetIds: ['coruscant', 'lothal', 'corellia', 'taris', 'kuat'],
     headline: 'Sector Moff Announces New Industrial Quota Mandate for {planet}',
     summary:
       'Regional administrative bureaus on {planet} extended shift schedules at planetary spaceports to meet fleet logistics targets.',
@@ -266,7 +266,7 @@ const HOLONET_TEMPLATES: readonly HoloNetHeadlineTemplate[] = [
     category: 'politics',
     bureau: 'Galactic Senate Press Corps',
     eraIds: ['new_republic'],
-    preferredPlanetIds: ['coruscant', 'chandrilan', 'mon_cala', 'alderaan'],
+    preferredPlanetIds: ['coruscant', 'mon_cala', 'alderaan', 'naboo'],
     headline: 'Centrist & Populist Coalitions Clash Over Fleet Demilitarization Near {planet}',
     summary:
       'Committee votes on {planet} split sharply over whether sector defense funds should remain with local planetary guard fleets.',

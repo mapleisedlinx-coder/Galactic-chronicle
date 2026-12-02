@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronRight, HeartPulse } from 'lucide-react';
+import { ChevronDown, ChevronRight, FastForward, HeartPulse } from 'lucide-react';
 import type { CharacterState, GameCatalog, TrainableStatKey } from '../engine/types';
 import {
   ADULT_AGE,
@@ -20,6 +20,7 @@ interface VitalsSidebarProps {
   state: CharacterState;
   catalog: GameCatalog;
   onAgeUp: () => void;
+  onFastForward?: (years: number) => void;
   onMedbayTreat?: () => void;
   showDesktopAgeButton?: boolean;
   recentEventSignal?: EventImpactSignal | null;
@@ -98,6 +99,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
   state,
   catalog,
   onAgeUp,
+  onFastForward,
   onMedbayTreat,
   showDesktopAgeButton = true,
   recentEventSignal = null,
@@ -116,7 +118,9 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
     economy.milestoneStipend +
     economy.assetIncome +
     economy.starshipIncome +
-    economy.endgameIncome;
+    economy.endgameIncome +
+    (economy.crewIncome ?? 0) +
+    (economy.strongholdIncome ?? 0);
 
   const statProfile = getEffectiveStatProfile(state);
   const intellectEff = getStatGrowthEfficiency(state, 'intellect');
@@ -162,10 +166,18 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
           age={state.age}
           forceSensitive={state.forceSensitive}
           forceAlignment={state.forceAlignment}
+          forceLevel={state.forceLevel}
           currentJobId={state.currentJobId}
           jobTitle={job?.title}
           alive={state.alive}
           incarcerated={Boolean(state.prison)}
+          criminalRecord={state.criminalRecord}
+          galacticHeat={state.galactic_heat}
+          crimeNotoriety={state.crimeNotoriety}
+          highestRankTier={Math.max(state.highestRankTier ?? 1, job?.rankTier ?? 1)}
+          unlockedMilestoneCount={state.unlockedMilestoneIds.length}
+          unlockedRibbonCount={(state.unlockedRibbonIds ?? []).length}
+          hasActiveInjury={Boolean(state.activeInjury)}
           size="md"
           className="mt-0.5 sm:w-12 sm:h-12"
           dataTestId="vitals-character-avatar"
@@ -275,7 +287,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
             </div>
             {economy.assetUpkeep > 0 && (
               <div className="flex justify-between">
-                <span>Fleet, Assets &amp; Pets</span>
+                <span>Housing, Fleet, Assets &amp; Pets</span>
                 <span className="text-[#F07171]">-{economy.assetUpkeep.toLocaleString()} cr</span>
               </div>
             )}
@@ -293,6 +305,19 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
           delta={deltas?.health ?? 0}
           dataTestId="stat-row-health"
         />
+        {state.activeInjury && (
+          <div
+            data-testid="active-injury-badge"
+            className="rounded-lg border border-[#D65A5A]/50 bg-[#251216] px-2.5 py-2 text-[11px] text-[#F5B0B0]"
+          >
+            <div className="font-semibold text-[#F07171]">
+              Injury: {state.activeInjury.name}
+            </div>
+            <div className="text-[10px] text-[#D89A9A]">
+              -{state.activeInjury.combatPenalty} Combat checks · -3 HP/yr · Treat in Life Med-Bay
+            </div>
+          </div>
+        )}
         {showEmergencyMedbay && (
           <button
             type="button"
@@ -461,6 +486,23 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
 
       {/* Action Pips & Desktop Primary Age-Up CTA */}
       <div className="border-t border-[#1E2937] pt-3 space-y-2.5">
+        <div className="space-y-1">
+          <div className="flex items-center justify-between gap-2 text-[10px] font-mono-tabular text-[#7B8BA0]">
+            <span>{state.speciesName} Lifespan</span>
+            <span>
+              Age {state.age} / ~{state.lifespanMax} yrs
+            </span>
+          </div>
+          <div className="h-1 w-full rounded-full bg-[#1C2634] overflow-hidden">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#4EA8DE] via-[#E0A43E] to-[#D65A5A] transition-[width] duration-300"
+              style={{
+                width: `${Math.max(2, Math.min(100, Math.round((state.age / Math.max(1, state.lifespanMax)) * 100)))}%`,
+              }}
+            />
+          </div>
+        </div>
+
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-medium text-[#94A3B8]">Annual Actions</span>
           <div className="flex items-center gap-1.5" aria-label={`${state.actionsRemaining} of ${state.maxActionsPerYear} actions left`}>
@@ -482,21 +524,36 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
             !state.pendingTransitionId &&
             !state.pendingCareerMilestoneId;
           return (
-            <div className="hidden lg:block pt-0.5">
-              <button
-                type="button"
-                disabled={!canAgeUp}
-                onClick={onAgeUp}
-                data-eligible-ageup={canAgeUp ? 'true' : 'false'}
-                className={`w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#E0A43E] px-4 py-3 text-sm font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] ${
-                  canAgeUp ? 'btn-age-breathe' : ''
-                }`}
-              >
-                <span className="relative z-10">Age Up (+1 Year)</span>
-                <ChevronRight className="w-4 h-4 relative z-10" aria-hidden="true" />
-              </button>
-              <p className="mt-1.5 text-center font-mono-tabular text-[11px] text-[#7B8BA0]">
-                {formatGalacticYear(state.currentYear)} · {state.actionsRemaining}/{state.maxActionsPerYear} actions · [Space]
+            <div className="hidden lg:block pt-0.5 space-y-2">
+              <div className="flex items-stretch gap-2">
+                <button
+                  type="button"
+                  disabled={!canAgeUp}
+                  onClick={onAgeUp}
+                  data-eligible-ageup={canAgeUp ? 'true' : 'false'}
+                  className={`flex-1 min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#E0A43E] px-3 py-3 text-sm font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] ${
+                    canAgeUp ? 'btn-age-breathe' : ''
+                  }`}
+                >
+                  <span className="relative z-10">Age Up (+1 Yr)</span>
+                  <ChevronRight className="w-4 h-4 relative z-10" aria-hidden="true" />
+                </button>
+                {onFastForward && (
+                  <button
+                    type="button"
+                    disabled={!canAgeUp}
+                    onClick={() => onFastForward(5)}
+                    data-testid="fast-forward-5-btn"
+                    title="Fast-forward up to 5 years (auto-pauses on events, transitions, promotions, adulthood, or injuries)"
+                    className="min-h-[48px] px-3 inline-flex items-center justify-center gap-1 rounded-xl border border-[#2C3A4F] bg-[#151F2C] text-xs font-bold text-[#E6EDF5] hover:border-[#E0A43E] hover:text-[#F4D18C] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+                  >
+                    <FastForward className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>+5</span>
+                  </button>
+                )}
+              </div>
+              <p className="text-center font-mono-tabular text-[11px] text-[#7B8BA0]">
+                {formatGalacticYear(state.currentYear)} · {state.actionsRemaining}/{state.maxActionsPerYear} actions · [Space] · [1–5] Tabs
               </p>
             </div>
           );

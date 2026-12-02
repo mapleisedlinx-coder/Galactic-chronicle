@@ -22,12 +22,19 @@ import type {
   GameCatalog,
 } from '../engine/types';
 import {
+  JEDI_TRIALS_CATALOG,
   checkGalacticActivityEligibility,
+  ensureForcePathState,
+  ensureHolocronLegacyState,
+  executeForcePathAction,
+  executeHolocronLegacyAction,
   formatPlanetServiceLabel,
   getCurrentPlanet,
   getLoreForPlanet,
   getPlanetsWithService,
+  isForcePurgeOrHostileContext,
 } from '../engine/engine';
+import type { ForcePathActionId, HolocronActionId, JediTrialId } from '../engine/types';
 import { CollapsibleSection } from './CollapsibleSection';
 import { RivalsAndStoriesSection, type RivalsStoriesCommitFn } from './RivalsAndStoriesSection';
 
@@ -114,12 +121,27 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
   onCommitState,
 }) => {
   const [openOverview, setOpenOverview] = useState(true);
+  const [openForcePath, setOpenForcePath] = useState(true);
   const [openCategories, setOpenCategories] = useState<Record<ActivityCategory, boolean>>({
     mind_body: true,
     cantina_gambling: true,
     underworld_heat: true,
     social_status: true,
   });
+
+  const forcePath = ensureForcePathState(state);
+  const holocronLegacy = ensureHolocronLegacyState(state);
+  const purgeContext = isForcePurgeOrHostileContext(state);
+  const handleForcePathAction = (actionId: ForcePathActionId, trialId?: JediTrialId) => {
+    if (!onCommitState) return;
+    const res = executeForcePathAction(state, actionId, catalog, Math.random, { trialId });
+    onCommitState(res.state, res.message, res.success ? 'force' : 'alert');
+  };
+  const handleHolocronAction = (actionId: HolocronActionId) => {
+    if (!onCommitState) return;
+    const res = executeHolocronLegacyAction(state, actionId, catalog);
+    onCommitState(res.state, res.summary, res.state !== state ? 'force' : 'alert');
+  };
 
   const currentPlanet = getCurrentPlanet(state, catalog);
   const planetLore = useMemo(
@@ -290,6 +312,324 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
           )}
         </div>
       </CollapsibleSection>
+
+      {/* Jedi Trials, Sith Rule of Two & Inquisitorius Survival (Force-Sensitive) */}
+      {state.forceSensitive && (
+        <CollapsibleSection
+          testId="force-trials-inquisitor-section"
+          title="Jedi Trials, Sith Rule of Two & Inquisitorius"
+          subtitle={
+            forcePath.sithRuleRole
+              ? `${forcePath.sithRuleRole}${forcePath.sithMasterName ? ` · Master: ${forcePath.sithMasterName}` : ''}`
+              : `${forcePath.jediOrderTitle ?? 'Force Adept'} · ${forcePath.completedJediTrialIds.length}/4 Jedi Trials Passed`
+          }
+          meta={`Scrutiny ${forcePath.inquisitorScrutiny}/100`}
+          icon={<Sparkles className="w-5 h-5 text-[#38BDF8]" aria-hidden="true" />}
+          open={openForcePath}
+          onToggle={() => setOpenForcePath((v) => !v)}
+        >
+          <div className="p-4 sm:p-5 space-y-4">
+            {/* Inquisitorius / Force Hunter Scrutiny & Hidden Path */}
+            <div className="rounded-xl border border-[#24354A] bg-[#0D131B] p-3.5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                    <ShieldAlert
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        forcePath.inquisitorScrutiny >= 55
+                          ? 'text-[#F07171]'
+                          : purgeContext.hostile
+                            ? 'text-[#E0A43E]'
+                            : 'text-[#4EBA87]'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>{purgeContext.hunterLabel}</span>
+                  </div>
+                  <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                    {purgeContext.reason}
+                  </div>
+                </div>
+                <span className="font-mono-tabular text-xs font-bold text-[#38BDF8]">
+                  Scrutiny {forcePath.inquisitorScrutiny}/100 ·{' '}
+                  {forcePath.concealedSignature ? 'Signature Masked' : 'Open Signature'}
+                </span>
+              </div>
+
+              <div className="h-2 w-full rounded-full bg-[#18212E] overflow-hidden">
+                <div
+                  className={`h-full transition-all duration-300 ${
+                    forcePath.inquisitorScrutiny >= 60
+                      ? 'bg-[#D65A5A]'
+                      : forcePath.inquisitorScrutiny >= 30
+                        ? 'bg-[#E0A43E]'
+                        : 'bg-[#38BDF8]'
+                  }`}
+                  style={{ width: `${forcePath.inquisitorScrutiny}%` }}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  data-testid="force-conceal-toggle-btn"
+                  onClick={() => handleForcePathAction('toggle_conceal_force')}
+                  className="min-h-[38px] rounded-lg border border-[#2C3E55] bg-[#141E2B] px-3 py-1.5 text-left text-xs font-semibold text-[#E6EDF5] hover:border-[#38BDF8]"
+                >
+                  <div className="text-[#7DD3FC]">
+                    {forcePath.concealedSignature ? 'Unmask Force Presence' : 'Conceal Force Signature'}
+                  </div>
+                  <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
+                    Free Toggle · -18 Scrutiny/yr
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="force-hidden-path-btn"
+                  disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
+                  onClick={() => handleForcePathAction('walk_hidden_path')}
+                  className="min-h-[38px] rounded-lg border border-[#2C3E55] bg-[#141E2B] px-3 py-1.5 text-left text-xs font-semibold text-[#E6EDF5] hover:border-[#4EBA87] disabled:opacity-45"
+                >
+                  <div className="text-[#86EFAC]">
+                    Walk the Hidden Path ({forcePath.hiddenPathSavedCount} saved)
+                  </div>
+                  <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
+                    -32 Scrutiny · +4,200 cr · +10 Light
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="force-confront-inquisitor-btn"
+                  disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
+                  onClick={() => handleForcePathAction('confront_inquisitor')}
+                  className="min-h-[38px] rounded-lg border border-[#4D262A] bg-[#211317] px-3 py-1.5 text-left text-xs font-semibold text-[#F8B4B4] hover:border-[#F07171] disabled:opacity-45"
+                >
+                  <div>
+                    Duel Inquisitor ({forcePath.inquisitorsDefeated} defeated)
+                  </div>
+                  <div className="font-mono-tabular text-[10px] text-[#E29595]">
+                    +14,000 cr · +8 Force · Resets Scrutiny
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            {/* Canonical Jedi Trials & Sith Rule of Two Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {/* Left: The 4 Jedi Trials */}
+              <div className="rounded-xl border border-[#22364A] bg-[#0D131B] p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-bold text-[#7DD3FC]">
+                      Canonical Jedi Trials ({forcePath.completedJediTrialIds.length}/4)
+                    </div>
+                    <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
+                      Order Rank: <span className="text-white font-semibold">{forcePath.jediOrderTitle ?? 'Initiate'}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  {JEDI_TRIALS_CATALOG.map((trial) => {
+                    const done = forcePath.completedJediTrialIds.includes(trial.id);
+                    return (
+                      <div
+                        key={trial.id}
+                        className={`rounded-lg border p-2.5 flex items-center justify-between gap-2 ${
+                          done
+                            ? 'border-[#224438] bg-[#0F1E1A]'
+                            : 'border-[#1E2937] bg-[#121A24]'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold text-white flex items-center gap-1.5">
+                            {done && <CheckCircle2 className="w-3.5 h-3.5 text-[#4EBA87] shrink-0" />}
+                            <span className="truncate">{trial.name}</span>
+                          </div>
+                          <div className="font-mono-tabular text-[10px] text-[#8FA0B5]">
+                            Req: Force {trial.minForceLevel} · {trial.statKey.toUpperCase()} {trial.statThreshold} · {trial.rewardSummary}
+                          </div>
+                        </div>
+                        {!done && (
+                          <button
+                            type="button"
+                            data-testid={`attempt-jedi-trial-${trial.id}`}
+                            disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
+                            onClick={() => handleForcePathAction('attempt_jedi_trial', trial.id)}
+                            className="min-h-[32px] rounded-lg border border-[#2D4A68] bg-[#162738] px-2.5 text-[11px] font-bold text-[#7DD3FC] hover:border-[#38BDF8] hover:text-white shrink-0 disabled:opacity-45"
+                          >
+                            Attempt
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Right: Sith Rule of Two & Dark Lord Mantle */}
+              <div className="rounded-xl border border-[#3E2429] bg-[#0D131B] p-3.5 space-y-2.5 flex flex-col justify-between">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <div className="text-xs font-bold text-[#F8B4B4]">
+                        Sith Rule of Two &amp; Shadow Hierarchy
+                      </div>
+                      <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
+                        Mantle:{' '}
+                        <span className="text-white font-semibold">
+                          {forcePath.sithRuleRole ?? 'Uninitiated'}
+                        </span>
+                        {forcePath.sithMasterName ? ` · Master: ${forcePath.sithMasterName}` : ''}
+                      </div>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-[#9FB0C3] leading-relaxed">
+                    &ldquo;Two there should be; no more, no less. One to embody power, the other to crave it.&rdquo; Swear the Banite oath, recruit a secret shadow assassin, or overthrow your Sith Master for the Dark Lord mantle.
+                  </p>
+                  {forcePath.secretApprenticeName && (
+                    <div className="rounded-lg border border-[#4D262A] bg-[#1C1216] px-2.5 py-1.5 font-mono-tabular text-[11px] text-[#F4D18C]">
+                      Shadow Apprentice: <strong>{forcePath.secretApprenticeName}</strong> (+5,500 cr/yr tribute)
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-1.5 pt-1">
+                  {forcePath.sithRuleRole !== 'Dark Lord of the Sith' && (
+                    <button
+                      type="button"
+                      data-testid="sith-pledge-btn"
+                      disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
+                      onClick={() => handleForcePathAction('pledge_rule_of_two')}
+                      className="w-full min-h-[36px] rounded-lg border border-[#4D262A] bg-[#1E1317] px-3 text-xs font-semibold text-[#F8B4B4] hover:border-[#F07171] disabled:opacity-45"
+                    >
+                      {forcePath.sithMasterName
+                        ? `Train Under ${forcePath.sithMasterName} (+7 Force, -18 Dark)`
+                        : 'Swear the Banite Rule of Two (+7 Force, +5 Combat)'}
+                    </button>
+                  )}
+
+                  {(forcePath.sithRuleRole === 'Rule of Two Apprentice' ||
+                    forcePath.sithRuleRole === 'Sith Acolyte' ||
+                    state.forceAlignment <= -25) &&
+                    forcePath.sithRuleRole !== 'Dark Lord of the Sith' && (
+                      <button
+                        type="button"
+                        data-testid="sith-challenge-master-btn"
+                        disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
+                        onClick={() => handleForcePathAction('challenge_sith_master')}
+                        className="w-full min-h-[36px] rounded-lg border border-[#E0A43E]/60 bg-[#241914] px-3 text-xs font-bold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-45"
+                      >
+                        Challenge Sith Master for Dark Lord Mantle (+25,000 cr · +10 Force)
+                      </button>
+                    )}
+
+                  <button
+                    type="button"
+                    data-testid="sith-secret-apprentice-btn"
+                    disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
+                    onClick={() => handleForcePathAction('recruit_secret_apprentice')}
+                    className="w-full min-h-[36px] rounded-lg border border-[#2C3A4F] bg-[#151E29] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#38BDF8] disabled:opacity-45"
+                  >
+                    {forcePath.secretApprenticeName
+                      ? `Dispatch ${forcePath.secretApprenticeName} on Covert Ops (+4 Force)`
+                      : 'Recruit Secret Shadow Apprentice (+5,500 cr/yr tribute)'}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Force Ghost & Holocron Legacy (Multi-Generation Dynasty) */}
+            <div className="rounded-xl border border-[#283B54] bg-[#0D131B] p-3.5 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-xs font-bold text-[#7DD3FC]">
+                    Force Ghost &amp; Holocron Dynasty Legacy
+                  </div>
+                  <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
+                    {holocronLegacy.personalHolocron
+                      ? `${holocronLegacy.personalHolocron.title} (Ch. ${holocronLegacy.personalHolocron.chaptersRecorded}/3)`
+                      : 'Inscribe a Holocron or attune to Force Ghost consciousness for future heirs'}
+                  </div>
+                </div>
+                {holocronLegacy.ancestorGhost && (
+                  <span className="font-mono-tabular text-[11px] font-semibold text-[#C4B5FD]">
+                    Ancestor Spirit: {holocronLegacy.ancestorGhost.ancestorName}
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                <button
+                  type="button"
+                  data-testid="act-holocron-record-btn"
+                  disabled={
+                    state.actionsRemaining <= 0 ||
+                    state.forceLevel < 30 ||
+                    (holocronLegacy.personalHolocron?.chaptersRecorded ?? 0) >= 3 ||
+                    Boolean(state.prison)
+                  }
+                  onClick={() => handleHolocronAction('record_personal_holocron')}
+                  className="min-h-[36px] rounded-lg border border-[#2C4766] bg-[#142233] px-2.5 py-1.5 text-left text-xs font-semibold text-[#7DD3FC] hover:border-[#38BDF8] disabled:opacity-45"
+                >
+                  <div>
+                    {holocronLegacy.personalHolocron
+                      ? holocronLegacy.personalHolocron.chaptersRecorded >= 3
+                        ? 'Holocron Complete (Ch. III)'
+                        : `Inscribe Chapter ${holocronLegacy.personalHolocron.chaptersRecorded + 1}/3`
+                      : 'Inscribe Holocron (Force 30+)'}
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="act-holocron-ghost-btn"
+                  disabled={
+                    state.actionsRemaining <= 0 ||
+                    state.forceLevel < 65 ||
+                    holocronLegacy.attunedForceGhost ||
+                    Boolean(state.prison)
+                  }
+                  onClick={() => handleHolocronAction('attune_force_ghost')}
+                  className="min-h-[36px] rounded-lg border border-[#3B2E58] bg-[#191429] px-2.5 py-1.5 text-left text-xs font-semibold text-[#C4B5FD] hover:border-[#A78BFA] disabled:opacity-45"
+                >
+                  <div>
+                    {holocronLegacy.attunedForceGhost
+                      ? 'Force Ghost Attuned'
+                      : 'Attune Force Ghost (Force 65+)'}
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="act-holocron-study-btn"
+                  disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
+                  onClick={() => handleHolocronAction('study_holocron')}
+                  className="min-h-[36px] rounded-lg border border-[#27463E] bg-[#11221F] px-2.5 py-1.5 text-left text-xs font-semibold text-[#86EFAC] hover:border-[#4EBA87] disabled:opacity-45"
+                >
+                  <div>Study Family / Vault Holocron</div>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="act-holocron-commune-btn"
+                  disabled={
+                    state.actionsRemaining <= 0 ||
+                    holocronLegacy.lastCommuneYear === state.currentYear ||
+                    Boolean(state.prison)
+                  }
+                  onClick={() => handleHolocronAction('commune_ancestor_ghost')}
+                  className="min-h-[36px] rounded-lg border border-[#3C3222] bg-[#221C12] px-2.5 py-1.5 text-left text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-45"
+                >
+                  <div>Commune with Force Ghost</div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </CollapsibleSection>
+      )}
 
       {/* Rivals, Bounties & Multi-Year Story Arcs */}
       <RivalsAndStoriesSection

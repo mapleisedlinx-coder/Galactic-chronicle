@@ -1101,7 +1101,64 @@ export interface CharacterState {
   heirAppointedTier?: number;
   /** Mythic Sovereign actions already enacted this year */
   mythicActionsUsedThisYear?: MythicSovereignActionId[];
+  /** Galactic year of the most recently resolved yearly Galactic Opportunity micro-encounter */
+  lastOpportunityYear?: number;
+  /** Jedi Trials, Sith Rule of Two hierarchy, and Inquisitorius Scrutiny & Hidden Path survival state */
+  forcePathState?: ForcePathState;
+  /** Interactive Galactic Senate & Imperial Moff Council legislative floor state */
+  senateChamberState?: SenateChamberState;
+  /** Personal Droid Workshop units that retain unwiped memory across generations */
+  customDroids?: CustomDroidRecord[];
+  /** Exotic Star Wars creatures tamed across planets */
+  tamedCreatures?: TamedCreatureRecord[];
+  /** Owned Cantinas, Sabacc Casinos, Drydocks, and Syndicate Refineries */
+  ownedVenues?: OwnedVenueRecord[];
+  /** Multi-generation Jedi/Sith Holocron recordings and Ancestor Force Ghost spirits */
+  holocronLegacy?: HolocronLegacyState;
   chronicle: ChronicleEntry[];
+}
+
+export interface GalacticOpportunityChoice {
+  id: string;
+  label: string;
+  tag: string;
+  costCredits?: number;
+  statCheck?: { stat: 'intellect' | 'combat' | 'charisma' | 'forceLevel'; threshold: number };
+  successText: string;
+  failText?: string;
+  successEffects: {
+    credits?: number;
+    health?: number;
+    morale?: number;
+    intellect?: number;
+    combat?: number;
+    charisma?: number;
+    forceLevel?: number;
+    forceAlignment?: number;
+    factionRep?: number;
+  };
+  failEffects?: {
+    credits?: number;
+    health?: number;
+    morale?: number;
+    factionRep?: number;
+  };
+}
+
+export interface GalacticOpportunity {
+  id: string;
+  title: string;
+  category: 'commerce' | 'intrigue' | 'force' | 'combat' | 'youth' | 'civic';
+  locationLabel: string;
+  prompt: string;
+  choices: [GalacticOpportunityChoice, GalacticOpportunityChoice];
+}
+
+export interface FastForwardResult {
+  state: CharacterState;
+  yearsAdvanced: number;
+  stoppedEarly: boolean;
+  stopReason: string;
 }
 
 export type HousingTierId =
@@ -1785,5 +1842,207 @@ export interface SectorSiegeRecord {
   yearsActive: number;
 }
 
+export type JediTrialId =
+  | 'trial_of_skill'
+  | 'trial_of_flesh'
+  | 'trial_of_spirit'
+  | 'trial_of_insight';
 
+export type JediOrderTitle =
+  | 'Initiate'
+  | 'Padawan'
+  | 'Jedi Knight'
+  | 'Jedi Master'
+  | 'Jedi Grand Master';
 
+export type SithRuleRole =
+  | 'Uninitiated'
+  | 'Sith Acolyte'
+  | 'Rule of Two Apprentice'
+  | 'Dark Lord of the Sith';
+
+export type ForcePathActionId =
+  | 'toggle_conceal_force'
+  | 'walk_hidden_path'
+  | 'confront_inquisitor'
+  | 'attempt_jedi_trial'
+  | 'pledge_rule_of_two'
+  | 'challenge_sith_master'
+  | 'recruit_secret_apprentice';
+
+export interface ForcePathState {
+  /** 0-100: Imperial Inquisitorius / Sith Hunter / Jedi Watchman detection meter during hostile eras */
+  inquisitorScrutiny: number;
+  /** True when the Force user is actively masking their signature (-18 scrutiny/yr, lowers open Force gains slightly) */
+  concealedSignature: boolean;
+  completedJediTrialIds: JediTrialId[];
+  jediOrderTitle: JediOrderTitle | null;
+  sithRuleRole: SithRuleRole | null;
+  sithMasterName: string | null;
+  secretApprenticeName: string | null;
+  inquisitorsDefeated: number;
+  hiddenPathSavedCount: number;
+}
+
+export type SenateLobbyActionId =
+  | 'persuade_delegation'
+  | 'bribe_bloc'
+  | 'coerce_rivals'
+  | 'toggle_stance'
+  | 'call_roll_vote';
+
+export interface SenateBillRecord {
+  id: string;
+  title: string;
+  chamberName: string;
+  category: 'military' | 'taxation' | 'force_oversight' | 'superproject' | 'executive';
+  sponsorFactionId: string;
+  summary: string;
+  /** 0-100: Current projected Aye vote share in the chamber (passes at >= 51%) */
+  supportPct: number;
+  /** Whether the player is campaigning for Aye ('aye') or Nay ('nay') */
+  playerStance: 'aye' | 'nay';
+  lobbyActionsThisBill: number;
+  introducedYear: number;
+  ayeEffectSummary: string;
+  nayEffectSummary: string;
+}
+
+export interface SenateVoteHistoryEntry {
+  billId: string;
+  title: string;
+  year: number;
+  passed: boolean;
+  finalSupportPct: number;
+  playerStance: 'aye' | 'nay';
+  playerWonVote: boolean;
+}
+
+export interface SenateChamberState {
+  activeBill: SenateBillRecord | null;
+  billsPassedCount: number;
+  billsDefeatedCount: number;
+  annualSenateStipendBonus: number;
+  history: SenateVoteHistoryEntry[];
+}
+
+// ============================================================================
+// PERSONAL DROID WORKSHOP & EXOTIC STAR WARS CREATURES
+// ============================================================================
+
+export type CustomDroidModelId =
+  | 'astromech_r_series'
+  | 'protocol_3po'
+  | 'assassin_hk_ig'
+  | 'explorer_bd_unit'
+  | 'med_21b_surgical';
+
+export type DroidTaskId =
+  | 'slice_terminal'
+  | 'starship_overhaul'
+  | 'tactical_sweep'
+  | 'diplomatic_protocol';
+
+export interface CustomDroidRecord {
+  id: string;
+  designation: string;
+  modelId: CustomDroidModelId;
+  modelName: string;
+  chassisClass: string;
+  markLevel: 1 | 2 | 3;
+  personalityQuirk: string;
+  memoryYearsIntact: number;
+  inheritedFromGeneration: number;
+  annualDividend: number;
+  passiveBonusLabel: string;
+  lastTaskYear?: number;
+}
+
+export type ExoticCreatureSpeciesId =
+  | 'loth_cat'
+  | 'tooka'
+  | 'voorpak'
+  | 'massiff_tracker'
+  | 'blurrg_mount'
+  | 'juvenile_rancor';
+
+export interface TamedCreatureRecord {
+  id: string;
+  name: string;
+  speciesId: ExoticCreatureSpeciesId;
+  speciesName: string;
+  homeworld: string;
+  bondLevel: number;
+  moraleBonus: number;
+  combatBonus: number;
+  charismaBonus: number;
+  annualUpkeep: number;
+  lastBondYear?: number;
+}
+
+// ============================================================================
+// CANTINA BUSINESS & CRIMINAL SYNDICATE VENUE EMPIRE
+// ============================================================================
+
+export type VenueTypeId =
+  | 'spaceport_cantina'
+  | 'nar_shaddaa_casino'
+  | 'corellian_drydock'
+  | 'spice_bacta_refinery';
+
+export type VenueOperatingPolicy = 'legitimate' | 'high_roller' | 'shadow_front';
+
+export type VenueActionId = 'upgrade_security' | 'cycle_policy' | 'host_special_event';
+
+export interface OwnedVenueRecord {
+  id: string;
+  name: string;
+  typeId: VenueTypeId;
+  planet: string;
+  securityTier: 1 | 2 | 3;
+  operatingPolicy: VenueOperatingPolicy;
+  baseAnnualProfit: number;
+  lastEventYear?: number;
+}
+
+// ============================================================================
+// FORCE GHOST & HOLOCRON LEGACY SYSTEM (MULTI-GENERATION DYNASTY)
+// ============================================================================
+
+export type HolocronTradition = 'jedi' | 'sith' | 'unaligned';
+
+export type HolocronActionId =
+  | 'record_personal_holocron'
+  | 'attune_force_ghost'
+  | 'study_holocron'
+  | 'commune_ancestor_ghost';
+
+export interface HolocronArtifactRecord {
+  id: string;
+  title: string;
+  creatorName: string;
+  creatorGeneration: number;
+  tradition: HolocronTradition;
+  recordedPowerIds: string[];
+  wisdomBonus: number;
+  chaptersRecorded: number;
+  createdYear: number;
+}
+
+export interface ForceGhostSpiritRecord {
+  ancestorName: string;
+  ancestorGeneration: number;
+  tradition: HolocronTradition;
+  forceLevelAtPassing: number;
+  masteredPowerIds: string[];
+  epitaph: string;
+}
+
+export interface HolocronLegacyState {
+  personalHolocron?: HolocronArtifactRecord;
+  inheritedHolocrons: HolocronArtifactRecord[];
+  attunedForceGhost: boolean;
+  ghostTradition?: HolocronTradition;
+  ancestorGhost?: ForceGhostSpiritRecord;
+  lastCommuneYear?: number;
+}

@@ -1,16 +1,37 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowUpRight, BookOpen, ChevronDown, ChevronUp, Compass, Globe2, ScrollText, Sparkles, Zap } from 'lucide-react';
+import {
+  ArrowUpRight,
+  BookOpen,
+  Briefcase,
+  ChevronDown,
+  ChevronUp,
+  Compass,
+  FastForward,
+  Globe2,
+  Home,
+  ScrollText,
+  Shield,
+  Sparkles,
+  Zap,
+} from 'lucide-react';
 import type { CharacterState, ChronicleEntry, GameCatalog } from '../engine/types';
 import type { EventImpactSignal } from '../engine/eventSignals';
 import {
+  ADULT_AGE,
+  checkPromotionEligibility,
   formatGalacticYear,
   getCurrentPlanet,
   getEraById,
+  getFactionById,
+  getHousingTierById,
+  getJobById,
   getLoreForChronicleEntry,
   getLoreForEra,
   getLoreForPlanet,
   getLoreForSpecies,
   getTurnAdvisorHint,
+  getYearlyGalacticOpportunity,
+  getYouthTrackById,
 } from '../engine/engine';
 import { CollapsibleSection } from './CollapsibleSection';
 import { HoloNetNewsFeed } from './HoloNetNewsFeed';
@@ -21,6 +42,8 @@ interface ChroniclePanelProps {
   state: CharacterState;
   catalog: GameCatalog;
   onAgeUp: () => void;
+  onFastForward?: (years: number) => void;
+  onResolveOpportunity?: (opportunityId: string, choiceId: string) => void;
   onMedbayTreat?: () => void;
   onSelectTab?: (tab: 'chronicle' | 'career' | 'activities' | 'factions' | 'life') => void;
   focusCodexSignal?: number;
@@ -71,6 +94,8 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
   state,
   catalog,
   onAgeUp,
+  onFastForward,
+  onResolveOpportunity,
   onMedbayTreat,
   onSelectTab,
   focusCodexSignal = 0,
@@ -125,6 +150,23 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
     [state.speciesId, catalog]
   );
   const advisor = useMemo(() => getTurnAdvisorHint(state, catalog), [state, catalog]);
+  const yearlyOpportunity = useMemo(
+    () => getYearlyGalacticOpportunity(state, catalog),
+    [state, catalog]
+  );
+  const activeJob = useMemo(() => getJobById(catalog, state.currentJobId), [catalog, state.currentJobId]);
+  const activeFaction = useMemo(() => getFactionById(catalog, state.factionId), [catalog, state.factionId]);
+  const promoEligible = useMemo(
+    () => (state.currentJobId ? checkPromotionEligibility(state, catalog).eligible : false),
+    [state, catalog]
+  );
+  const housing = useMemo(() => getHousingTierById(state.housingTierId), [state.housingTierId]);
+  const youthTrack = useMemo(() => getYouthTrackById(state.youthTrackId), [state.youthTrackId]);
+  const canFastForward =
+    state.alive &&
+    !state.pendingEventId &&
+    !state.pendingTransitionId &&
+    !state.pendingCareerMilestoneId;
 
   const filteredEntries = useMemo(() => {
     if (logFilter === 'all') return state.chronicle;
@@ -165,6 +207,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
           state={state}
           catalog={catalog}
           onAgeUp={onAgeUp}
+          onFastForward={onFastForward}
           onMedbayTreat={onMedbayTreat}
           showDesktopAgeButton={false}
           recentEventSignal={recentEventSignal}
@@ -197,6 +240,145 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
         </div>
       )}
 
+      {/* Year-at-a-Glance Quick Pulse Navigation Strip */}
+      {onSelectTab && state.alive && (
+        <div
+          data-testid="chronicle-quick-pulse"
+          className="grid grid-cols-2 sm:grid-cols-4 gap-2"
+        >
+          <button
+            type="button"
+            onClick={() => onSelectTab('career')}
+            className={`text-left rounded-xl border p-2.5 transition-colors ${
+              promoEligible
+                ? 'border-[#4EBA87]/70 bg-[#10241C] hover:border-[#4EBA87]'
+                : 'border-[#253142] bg-[#111720] hover:border-[#4EA8DE]'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-1 text-[10px] uppercase tracking-wider text-[#7B8BA0]">
+              <span className="inline-flex items-center gap-1">
+                <Briefcase className="w-3 h-3 text-[#4EA8DE]" aria-hidden="true" />
+                Career
+              </span>
+              {promoEligible && <span className="font-bold text-[#67D69F]">PROMO</span>}
+            </div>
+            <div className="mt-1 text-xs font-semibold text-white truncate">
+              {activeJob ? activeJob.title : state.retirement ? 'Retired' : state.age < ADULT_AGE ? 'Youth' : 'Unassigned'}
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onSelectTab('activities')}
+            className="text-left rounded-xl border border-[#253142] bg-[#111720] hover:border-[#E0A43E] p-2.5 transition-colors"
+          >
+            <div className="flex items-center justify-between gap-1 text-[10px] uppercase tracking-wider text-[#7B8BA0]">
+              <span className="inline-flex items-center gap-1">
+                <Compass className="w-3 h-3 text-[#E0A43E]" aria-hidden="true" />
+                Location
+              </span>
+              <span className="font-mono-tabular text-[#94A3B8]">{planet?.region?.split(' ')[0] ?? 'Rim'}</span>
+            </div>
+            <div className="mt-1 text-xs font-semibold text-white truncate">
+              {planet?.name ?? state.homeworld}
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onSelectTab('factions')}
+            className="text-left rounded-xl border border-[#253142] bg-[#111720] hover:border-[#E07A3E] p-2.5 transition-colors"
+          >
+            <div className="flex items-center justify-between gap-1 text-[10px] uppercase tracking-wider text-[#7B8BA0]">
+              <span className="inline-flex items-center gap-1">
+                <Shield className="w-3 h-3 text-[#E07A3E]" aria-hidden="true" />
+                Allegiance
+              </span>
+              <span className="font-mono-tabular text-[#E0A43E]">
+                {state.factionRep[state.factionId] ?? 0}
+              </span>
+            </div>
+            <div className="mt-1 text-xs font-semibold text-white truncate">
+              {activeFaction?.shortName ?? state.factionId}
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onSelectTab('life')}
+            className={`text-left rounded-xl border p-2.5 transition-colors ${
+              state.activeInjury
+                ? 'border-[#D65A5A]/70 bg-[#251216] hover:border-[#D65A5A]'
+                : 'border-[#253142] bg-[#111720] hover:border-[#4EBA87]'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-1 text-[10px] uppercase tracking-wider text-[#7B8BA0]">
+              <span className="inline-flex items-center gap-1">
+                <Home className="w-3 h-3 text-[#4EBA87]" aria-hidden="true" />
+                {state.activeInjury ? 'Med-Bay' : state.age < ADULT_AGE ? 'Youth Track' : 'Quarters'}
+              </span>
+              {state.activeInjury && <span className="font-bold text-[#F07171]">INJURED</span>}
+            </div>
+            <div className="mt-1 text-xs font-semibold text-white truncate">
+              {state.activeInjury
+                ? state.activeInjury.name
+                : state.age < ADULT_AGE
+                  ? youthTrack?.name ?? 'Pick Focus'
+                  : housing.name}
+            </div>
+          </button>
+        </div>
+      )}
+
+      {/* Yearly Galactic Opportunity Micro-Encounter */}
+      {yearlyOpportunity && onResolveOpportunity && (
+        <section
+          data-testid="yearly-galactic-opportunity"
+          className="rounded-2xl border border-[#E0A43E]/45 bg-gradient-to-br from-[#171E2A] via-[#121822] to-[#1A1610] p-4 space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-2 min-w-0">
+              <Zap className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <div className="text-[10px] font-mono-tabular uppercase tracking-wider text-[#E0A43E]">
+                  Local Sector Opportunity · {yearlyOpportunity.locationLabel}
+                </div>
+                <h3 className="text-sm font-bold text-white leading-snug">
+                  {yearlyOpportunity.title}
+                </h3>
+              </div>
+            </div>
+            <span className="font-mono-tabular text-[10px] text-[#94A3B8]">
+              1 Action · {formatGalacticYear(state.currentYear)}
+            </span>
+          </div>
+          <p className="text-xs text-[#CBD5E1] leading-relaxed">
+            {yearlyOpportunity.prompt}
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {yearlyOpportunity.choices.map((choice) => {
+              const cantAfford = (choice.costCredits ?? 0) > state.credits;
+              const disabled = state.actionsRemaining <= 0 || cantAfford;
+              return (
+                <button
+                  key={choice.id}
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => onResolveOpportunity(yearlyOpportunity.id, choice.id)}
+                  data-testid={`opportunity-choice-${choice.id}`}
+                  className="text-left min-h-[48px] rounded-xl border border-[#2C3A4F] bg-[#0E141D] hover:border-[#E0A43E] hover:bg-[#151F2C] px-3 py-2.5 transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
+                >
+                  <div className="text-xs font-semibold text-white">{choice.label}</div>
+                  <div className="mt-0.5 font-mono-tabular text-[10px] text-[#E0A43E]">
+                    {choice.tag}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {/* Holo-Net News Feed: Short flavor-text headlines about random galactic events from previous turns */}
       <HoloNetNewsFeed
         state={state}
@@ -209,13 +391,27 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
         <span className="font-mono-tabular text-xs text-[#94A3B8]">
           {era?.name ?? state.eraId} · {formatGalacticYear(state.currentYear)} · {state.actionsRemaining}/{state.maxActionsPerYear} actions left
         </span>
-        <button
-          type="button"
-          onClick={() => setAll(!allExpanded)}
-          className="min-h-[36px] rounded-lg border border-[#253142] bg-[#111720] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white whitespace-nowrap"
-        >
-          {allExpanded ? 'Collapse All' : 'Expand All Categories'}
-        </button>
+        <div className="flex items-center gap-2">
+          {onFastForward && (
+            <button
+              type="button"
+              disabled={!canFastForward}
+              onClick={() => onFastForward(5)}
+              data-testid="mobile-fast-forward-5-btn"
+              className="lg:hidden min-h-[36px] inline-flex items-center gap-1 rounded-lg border border-[#E0A43E]/45 bg-[#1B1710] px-3 text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-40 whitespace-nowrap"
+            >
+              <FastForward className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Skip +5 Yrs</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setAll(!allExpanded)}
+            className="min-h-[36px] rounded-lg border border-[#253142] bg-[#111720] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white whitespace-nowrap"
+          >
+            {allExpanded ? 'Collapse All' : 'Expand All Categories'}
+          </button>
+        </div>
       </div>
 
       {/* 1. Life Chronicle Log Feed */}

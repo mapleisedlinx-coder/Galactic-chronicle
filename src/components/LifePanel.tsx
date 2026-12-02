@@ -88,6 +88,19 @@ import {
   getWarAndDiplomacyEconomyModifiers,
   selectHousingTier,
   selectYouthTrack,
+  DROID_WORKSHOP_CATALOG,
+  EXOTIC_CREATURES_CATALOG,
+  VENUE_EMPIRE_CATALOG,
+  acquireVenueBusiness,
+  bondWithExoticCreature,
+  buildOrPurchaseCustomDroid,
+  computeVenueAnnualNetProfit,
+  ensureHolocronLegacyState,
+  executeCustomDroidTask,
+  executeHolocronLegacyAction,
+  manageVenueBusiness,
+  tameExoticCreature,
+  upgradeCustomDroid,
 } from '../engine/engine';
 import { type DatapadToneKind } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
@@ -871,6 +884,252 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                 );
               })}
             </div>
+
+            {/* Personal Droid Workshop (Unwiped Multi-Generation Memory & Mk I-III Cores) */}
+            {onCommitExpansionState && (
+              <div
+                data-testid="droid-workshop-section"
+                className="rounded-xl border border-[#243B4E] bg-[#0B111A] p-3.5 space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-[#38BDF8]">
+                      Personal Droid Workshop ({(state.customDroids ?? []).length}/4 Active Units)
+                    </div>
+                    <p className="text-[11px] text-[#94A3B8]">
+                      Assemble custom droids with unwiped heuristic memory cores that pass down intact to your heirs across generations.
+                    </p>
+                  </div>
+                </div>
+
+                {(state.customDroids ?? []).length > 0 && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    {(state.customDroids ?? []).map((droid) => {
+                      const modelDef = DROID_WORKSHOP_CATALOG.find((m) => m.id === droid.modelId);
+                      const taskDoneThisYear = droid.lastTaskYear === state.currentYear;
+                      const nextUpgradeCost = droid.markLevel === 1 ? 950 : 1850;
+                      return (
+                        <div
+                          key={droid.id}
+                          data-testid={`active-custom-droid-${droid.id}`}
+                          className="rounded-xl border border-[#27465E] bg-[#0F1824] p-3 space-y-2"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <div className="text-sm font-bold text-white flex items-center gap-1.5">
+                                <span>{droid.designation}</span>
+                                <span className="rounded bg-[#182B3C] px-1.5 py-0.5 font-mono-tabular text-[10px] text-[#38BDF8]">
+                                  Mk {droid.markLevel === 1 ? 'I' : droid.markLevel === 2 ? 'II' : 'III'}
+                                </span>
+                              </div>
+                              <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                                {droid.modelName} · {droid.personalityQuirk}
+                              </div>
+                            </div>
+                            <span className="font-mono-tabular text-xs font-semibold text-[#4EBA87]">
+                              +{droid.annualDividend} cr/yr
+                            </span>
+                          </div>
+                          <div className="font-mono-tabular text-[11px] text-[#7DD3FC]">
+                            Unwiped Memory: {droid.memoryYearsIntact} yr{droid.memoryYearsIntact === 1 ? '' : 's'} (Gen {droid.inheritedFromGeneration}) · {droid.passiveBonusLabel}
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+                            <button
+                              type="button"
+                              data-testid={`droid-task-btn-${droid.id}`}
+                              disabled={
+                                taskDoneThisYear ||
+                                state.actionsRemaining <= 0 ||
+                                Boolean(state.prison) ||
+                                !state.alive
+                              }
+                              onClick={() => {
+                                const res = executeCustomDroidTask(
+                                  state,
+                                  droid.id,
+                                  modelDef?.signatureTaskId ?? 'slice_terminal'
+                                );
+                                runExpansion(
+                                  { state: res.state, success: res.state !== state, message: res.summary },
+                                  'train'
+                                );
+                              }}
+                              className="min-h-[36px] rounded-lg border border-[#2B4C66] bg-[#162736] px-2.5 text-[11px] font-semibold text-[#7DD3FC] hover:border-[#38BDF8] disabled:opacity-40"
+                            >
+                              {taskDoneThisYear
+                                ? 'Task Complete This Year'
+                                : modelDef?.signatureTaskLabel ?? 'Run Field Protocol'}
+                            </button>
+                            <button
+                              type="button"
+                              data-testid={`droid-upgrade-btn-${droid.id}`}
+                              disabled={
+                                droid.markLevel >= 3 ||
+                                state.credits < nextUpgradeCost ||
+                                Boolean(state.prison) ||
+                                !state.alive
+                              }
+                              onClick={() => {
+                                const res = upgradeCustomDroid(state, droid.id);
+                                runExpansion(
+                                  { state: res.state, success: res.state !== state, message: res.summary },
+                                  'promote'
+                                );
+                              }}
+                              className="min-h-[36px] rounded-lg border border-[#3C3222] bg-[#221B12] px-2.5 text-[11px] font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-40"
+                            >
+                              {droid.markLevel >= 3
+                                ? 'Peak Mk III Core'
+                                : `Upgrade Mk ${droid.markLevel + 1 === 2 ? 'II' : 'III'} (${nextUpgradeCost.toLocaleString()} cr)`}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  {DROID_WORKSHOP_CATALOG.map((model) => {
+                    const bayFull = (state.customDroids ?? []).length >= 4;
+                    const cantAfford = state.credits < model.cost;
+                    return (
+                      <div
+                        key={model.id}
+                        className="rounded-xl border border-[#1E2D3D] bg-[#0E1520] p-3 flex flex-col justify-between gap-2"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold text-white">{model.name}</span>
+                            <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E]">
+                              {model.cost.toLocaleString()} cr
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-[#94A3B8] mt-1">{model.description}</p>
+                          <div className="font-mono-tabular text-[11px] text-[#4EBA87] mt-1">
+                            {model.passiveBonusLabel} · +{model.baseAnnualDividend} cr/yr dividend
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          data-testid={`build-droid-${model.id}`}
+                          disabled={bayFull || cantAfford || Boolean(state.prison) || !state.alive}
+                          onClick={() => {
+                            const res = buildOrPurchaseCustomDroid(state, model.id);
+                            runExpansion(
+                              { state: res.state, success: res.state !== state, message: res.summary },
+                              'promote'
+                            );
+                          }}
+                          className="min-h-[36px] rounded-lg bg-[#38BDF8] text-xs font-bold text-[#0B0F14] hover:bg-[#7DD3FC] disabled:bg-[#151D27] disabled:text-[#5B6B7F]"
+                        >
+                          {bayFull ? 'Droid Bay Full (4/4)' : `Assemble ${model.defaultPrefix} Unit`}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Exotic Star Wars Creatures Menagerie */}
+            {onCommitExpansionState && (
+              <div
+                data-testid="exotic-creatures-section"
+                className="rounded-xl border border-[#243B35] bg-[#0B1414] p-3.5 space-y-3"
+              >
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#4EBA87]">
+                    Exotic Star Wars Creatures Menagerie ({(state.tamedCreatures ?? []).length}/{EXOTIC_CREATURES_CATALOG.length} Tamed)
+                  </div>
+                  <p className="text-[11px] text-[#94A3B8]">
+                    Imprint iconic planet-authentic creatures—from Loth-cats and Voorpaks to Blurrg mounts and Juvenile Rancors.
+                  </p>
+                </div>
+
+                {(state.tamedCreatures ?? []).length > 0 && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    {(state.tamedCreatures ?? []).map((creature) => (
+                      <div
+                        key={creature.id}
+                        className="rounded-xl border border-[#284D42] bg-[#0E1C19] p-3 flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-white">
+                            {creature.name} ({creature.speciesName})
+                          </div>
+                          <div className="font-mono-tabular text-[11px] text-[#86EFAC]">
+                            Bond {creature.bondLevel}% · +{creature.moraleBonus} Morale · +{creature.combatBonus} Combat · {creature.annualUpkeep} cr/yr
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          data-testid={`bond-creature-${creature.speciesId}`}
+                          disabled={state.actionsRemaining <= 0 || Boolean(state.prison) || !state.alive}
+                          onClick={() => {
+                            const res = bondWithExoticCreature(state, creature.id);
+                            runExpansion(
+                              { state: res.state, success: res.state !== state, message: res.summary },
+                              'heal'
+                            );
+                          }}
+                          className="min-h-[36px] rounded-lg border border-[#2E5B4E] bg-[#142923] px-3 text-xs font-bold text-[#86EFAC] hover:border-[#4EBA87] disabled:opacity-40 shrink-0"
+                        >
+                          Patrol &amp; Bond
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  {EXOTIC_CREATURES_CATALOG.map((creatureDef) => {
+                    const alreadyTamed = (state.tamedCreatures ?? []).some(
+                      (c) => c.speciesId === creatureDef.id
+                    );
+                    const disabled =
+                      alreadyTamed ||
+                      state.credits < creatureDef.tameCost ||
+                      Boolean(state.prison) ||
+                      !state.alive;
+                    return (
+                      <div
+                        key={creatureDef.id}
+                        className="rounded-xl border border-[#1E2E2B] bg-[#0D1414] p-3 flex flex-col justify-between gap-2"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold text-white">{creatureDef.name}</span>
+                            <span className="font-mono-tabular text-xs text-[#E0A43E]">
+                              {creatureDef.tameCost.toLocaleString()} cr
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-[#94A3B8] mt-1">{creatureDef.description}</p>
+                          <div className="font-mono-tabular text-[11px] text-[#4EBA87] mt-1">
+                            Homeworld: {creatureDef.homeworld} · +{creatureDef.moraleBonus} Morale · +{creatureDef.combatBonus} Combat · +{creatureDef.charismaBonus} Charisma
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          data-testid={`tame-creature-${creatureDef.id}`}
+                          disabled={disabled}
+                          onClick={() => {
+                            const res = tameExoticCreature(state, creatureDef.id);
+                            runExpansion(
+                              { state: res.state, success: res.state !== state, message: res.summary },
+                              'promote'
+                            );
+                          }}
+                          className="min-h-[36px] rounded-lg bg-[#4EBA87] text-xs font-bold text-[#0B0F14] hover:bg-[#6EE7B7] disabled:bg-[#151D27] disabled:text-[#5B6B7F]"
+                        >
+                          {alreadyTamed ? 'Tamed & Bonded' : `Tame ${creatureDef.name}`}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </CollapsibleSection>
       )}
@@ -1434,6 +1693,171 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
               </div>
             </div>
 
+            {/* Force Ghost & Holocron Legacy System (Multi-Generation Dynasty) */}
+            {onCommitExpansionState && (() => {
+              const holocronLegacy = ensureHolocronLegacyState(state);
+              const personal = holocronLegacy.personalHolocron;
+              const inheritedList = holocronLegacy.inheritedHolocrons;
+              const ghost = holocronLegacy.ancestorGhost;
+              return (
+                <div
+                  data-testid="holocron-legacy-section"
+                  className="p-4 sm:px-5 bg-[#0B131E] space-y-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="text-xs font-bold uppercase tracking-wider text-[#7DD3FC]">
+                        Force Ghost &amp; Holocron Dynasty Legacy
+                      </div>
+                      <p className="text-[11px] text-[#94A3B8]">
+                        Inscribe your mastered Force techniques into a crystalline Holocron or attune to immortal Force Ghost consciousness so your heirs inherit your wisdom.
+                      </p>
+                    </div>
+                    {holocronLegacy.attunedForceGhost && (
+                      <span className="rounded-lg border border-[#38BDF8]/50 bg-[#13283C] px-2.5 py-1 font-mono-tabular text-[11px] font-bold text-[#7DD3FC]">
+                        {holocronLegacy.ghostTradition === 'sith'
+                          ? 'Sith Essence Wraith Attuned'
+                          : 'Luminous Force Ghost Attuned'}
+                      </span>
+                    )}
+                  </div>
+
+                  {(personal || inheritedList.length > 0 || ghost) && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                      {personal && (
+                        <div className="rounded-xl border border-[#294866] bg-[#101C2B] p-3 space-y-1">
+                          <div className="text-xs font-bold text-white">{personal.title}</div>
+                          <div className="font-mono-tabular text-[11px] text-[#7DD3FC]">
+                            Chapter {personal.chaptersRecorded}/3 · {personal.recordedPowerIds.length} Force Techniques Encoded
+                          </div>
+                        </div>
+                      )}
+                      {ghost && (
+                        <div className="rounded-xl border border-[#3A2E54] bg-[#151324] p-3 space-y-1">
+                          <div className="text-xs font-bold text-[#C4B5FD]">
+                            Guiding Spirit: {ghost.ancestorName} (Gen {ghost.ancestorGeneration})
+                          </div>
+                          <div className="text-[11px] italic text-[#A5B4C6]">
+                            &ldquo;{ghost.epitaph}&rdquo;
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      data-testid="holocron-record-btn"
+                      disabled={
+                        state.actionsRemaining <= 0 ||
+                        state.forceLevel < 30 ||
+                        (personal?.chaptersRecorded ?? 0) >= 3 ||
+                        Boolean(state.prison)
+                      }
+                      onClick={() => {
+                        const res = executeHolocronLegacyAction(state, 'record_personal_holocron', catalog);
+                        runExpansion(
+                          { state: res.state, success: res.state !== state, message: res.summary },
+                          'force'
+                        );
+                      }}
+                      className="min-h-[38px] rounded-lg border border-[#2C4766] bg-[#142233] px-3 py-1.5 text-left text-xs font-semibold text-[#7DD3FC] hover:border-[#38BDF8] disabled:opacity-40"
+                    >
+                      <div>
+                        {personal
+                          ? personal.chaptersRecorded >= 3
+                            ? 'Personal Holocron Complete (Ch. III)'
+                            : `Inscribe Holocron Chapter ${personal.chaptersRecorded + 1}/3`
+                          : 'Inscribe Personal Force Holocron (Req: Force 30+)'}
+                      </div>
+                      <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
+                        Pass Mastered Powers to Heirs · +5 Force · +4 Intellect
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      data-testid="holocron-ghost-attune-btn"
+                      disabled={
+                        state.actionsRemaining <= 0 ||
+                        state.forceLevel < 65 ||
+                        holocronLegacy.attunedForceGhost ||
+                        Boolean(state.prison)
+                      }
+                      onClick={() => {
+                        const res = executeHolocronLegacyAction(state, 'attune_force_ghost', catalog);
+                        runExpansion(
+                          { state: res.state, success: res.state !== state, message: res.summary },
+                          'force'
+                        );
+                      }}
+                      className="min-h-[38px] rounded-lg border border-[#3B2E58] bg-[#191429] px-3 py-1.5 text-left text-xs font-semibold text-[#C4B5FD] hover:border-[#A78BFA] disabled:opacity-40"
+                    >
+                      <div>
+                        {holocronLegacy.attunedForceGhost
+                          ? 'Immortal Force Consciousness Attuned'
+                          : 'Attune to Force Ghost Immortality (Req: Force 65+)'}
+                      </div>
+                      <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
+                        Guide Future Generations After Passing · +8 Force
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      data-testid="holocron-study-btn"
+                      disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
+                      onClick={() => {
+                        const res = executeHolocronLegacyAction(state, 'study_holocron', catalog);
+                        runExpansion(
+                          { state: res.state, success: res.state !== state, message: res.summary },
+                          'force'
+                        );
+                      }}
+                      className="min-h-[38px] rounded-lg border border-[#27463E] bg-[#11221F] px-3 py-1.5 text-left text-xs font-semibold text-[#86EFAC] hover:border-[#4EBA87] disabled:opacity-40"
+                    >
+                      <div>
+                        {inheritedList.length > 0
+                          ? `Study ${inheritedList[0].title}`
+                          : 'Unearth & Study Ancient Vault Holocron'}
+                      </div>
+                      <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
+                        Learn Recorded Force Technique · +7 Force · +5 Intellect
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      data-testid="holocron-commune-ghost-btn"
+                      disabled={
+                        state.actionsRemaining <= 0 ||
+                        holocronLegacy.lastCommuneYear === state.currentYear ||
+                        Boolean(state.prison)
+                      }
+                      onClick={() => {
+                        const res = executeHolocronLegacyAction(state, 'commune_ancestor_ghost', catalog);
+                        runExpansion(
+                          { state: res.state, success: res.state !== state, message: res.summary },
+                          'force'
+                        );
+                      }}
+                      className="min-h-[38px] rounded-lg border border-[#3C3222] bg-[#221C12] px-3 py-1.5 text-left text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-40"
+                    >
+                      <div>
+                        {ghost
+                          ? `Commune with ${ghost.ancestorName}'s Spirit`
+                          : 'Commune with Luminous Force Ghost'}
+                      </div>
+                      <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
+                        Inherit Mastered Force Technique · +9 Force · +9 Morale
+                      </div>
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
+
             {filteredForcePowers.map((power) => {
               const learned = (state.learnedForcePowerIds ?? []).includes(power.id);
               const check = checkForcePowerEligibility(state, power);
@@ -1728,6 +2152,171 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                 {shopOwnedOnly ? 'Showing Owned Only' : 'Filter: Owned / Resale'}
               </button>
             </div>
+
+            {/* Cantina Business & Criminal Syndicate Venue Empire */}
+            {onCommitExpansionState && (
+              <div
+                data-testid="venue-empire-section"
+                className="p-4 sm:px-5 bg-[#0C1219] space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-[#E0A43E]">
+                      Cantina Business &amp; Syndicate Venue Empire ({(state.ownedVenues ?? []).length} Owned)
+                    </div>
+                    <p className="text-[11px] text-[#94A3B8]">
+                      Own and manage spaceport cantinas, Sabacc casinos, orbital drydocks, and spice/bacta refineries. Upgrade security to repel shakedowns and set house operating policy.
+                    </p>
+                  </div>
+                  {(state.ownedVenues ?? []).length > 0 && (
+                    <span className="font-mono-tabular text-xs font-bold text-[#4EBA87]">
+                      +
+                      {(state.ownedVenues ?? [])
+                        .reduce((sum, v) => sum + computeVenueAnnualNetProfit(v), 0)
+                        .toLocaleString()}{' '}
+                      cr/yr Net Profit
+                    </span>
+                  )}
+                </div>
+
+                {(state.ownedVenues ?? []).length > 0 && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    {(state.ownedVenues ?? []).map((venue) => {
+                      const netProfit = computeVenueAnnualNetProfit(venue);
+                      const eventUsed = venue.lastEventYear === state.currentYear;
+                      const secCost = venue.securityTier === 1 ? 1600 : 3200;
+                      const policyLabel =
+                        venue.operatingPolicy === 'shadow_front'
+                          ? 'Shadow Smuggler Front (1.65x · +3 Heat/yr)'
+                          : venue.operatingPolicy === 'high_roller'
+                            ? 'High-Roller House Odds (1.3x)'
+                            : 'Legitimate Hospitality (1.0x · 0 Heat)';
+                      return (
+                        <div
+                          key={venue.id}
+                          data-testid={`owned-venue-${venue.id}`}
+                          className="rounded-xl border border-[#3B3021] bg-[#131720] p-3.5 space-y-2.5"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <div className="text-sm font-bold text-white">{venue.name}</div>
+                              <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                                Security Tier {venue.securityTier}/3 · {policyLabel}
+                              </div>
+                            </div>
+                            <span className="font-mono-tabular text-xs font-bold text-[#4EBA87] shrink-0">
+                              +{netProfit.toLocaleString()} cr/yr
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                            <button
+                              type="button"
+                              data-testid={`venue-upgrade-sec-${venue.id}`}
+                              disabled={
+                                venue.securityTier >= 3 ||
+                                state.credits < secCost ||
+                                Boolean(state.prison) ||
+                                !state.alive
+                              }
+                              onClick={() => {
+                                const res = manageVenueBusiness(state, venue.id, 'upgrade_security');
+                                runExpansion(
+                                  { state: res.state, success: res.state !== state, message: res.summary },
+                                  'promote'
+                                );
+                              }}
+                              className="min-h-[34px] rounded-lg border border-[#2C3E55] bg-[#152130] px-2 text-[11px] font-semibold text-[#7DD3FC] hover:border-[#38BDF8] disabled:opacity-40"
+                            >
+                              {venue.securityTier >= 3
+                                ? 'Tier 3 Mando Grid'
+                                : `Sec Tier ${venue.securityTier + 1} (${secCost.toLocaleString()} cr)`}
+                            </button>
+
+                            <button
+                              type="button"
+                              data-testid={`venue-cycle-policy-${venue.id}`}
+                              disabled={Boolean(state.prison) || !state.alive}
+                              onClick={() => {
+                                const res = manageVenueBusiness(state, venue.id, 'cycle_policy');
+                                runExpansion(
+                                  { state: res.state, success: true, message: res.summary },
+                                  'nav'
+                                );
+                              }}
+                              className="min-h-[34px] rounded-lg border border-[#3C3222] bg-[#211B12] px-2 text-[11px] font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-40"
+                            >
+                              Cycle Policy
+                            </button>
+
+                            <button
+                              type="button"
+                              data-testid={`venue-host-event-${venue.id}`}
+                              disabled={
+                                eventUsed ||
+                                state.actionsRemaining <= 0 ||
+                                Boolean(state.prison) ||
+                                !state.alive
+                              }
+                              onClick={() => {
+                                const res = manageVenueBusiness(state, venue.id, 'host_special_event');
+                                runExpansion(
+                                  { state: res.state, success: res.state !== state, message: res.summary },
+                                  'credits'
+                                );
+                              }}
+                              className="min-h-[34px] rounded-lg border border-[#284D42] bg-[#122620] px-2 text-[11px] font-semibold text-[#86EFAC] hover:border-[#4EBA87] disabled:opacity-40"
+                            >
+                              {eventUsed ? 'Gala Hosted' : 'Host Gala (+Cr)'}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  {VENUE_EMPIRE_CATALOG.map((vDef) => {
+                    const cantAfford = state.credits < vDef.purchaseCost;
+                    return (
+                      <div
+                        key={vDef.id}
+                        className="rounded-xl border border-[#223042] bg-[#0E141D] p-3 flex flex-col justify-between gap-2"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold text-white">{vDef.name}</span>
+                            <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E]">
+                              {vDef.purchaseCost.toLocaleString()} cr
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-[#94A3B8] mt-1">{vDef.description}</p>
+                          <div className="font-mono-tabular text-[11px] text-[#4EBA87] mt-1">
+                            Base Net Yield: +{vDef.baseAnnualProfit.toLocaleString()} cr/yr (scales up to 2.2x with Security &amp; Policy)
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          data-testid={`buy-venue-${vDef.id}`}
+                          disabled={cantAfford || Boolean(state.prison) || !state.alive}
+                          onClick={() => {
+                            const res = acquireVenueBusiness(state, vDef.id);
+                            runExpansion(
+                              { state: res.state, success: res.state !== state, message: res.summary },
+                              'promote'
+                            );
+                          }}
+                          className="min-h-[36px] rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:bg-[#151D27] disabled:text-[#5B6B7F]"
+                        >
+                          Acquire on {currentPlanet?.name ?? 'Current Planet'} ({vDef.purchaseCost.toLocaleString()} cr)
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {displayedShopAssets.map((asset) => {
               const owned = state.ownedAssetIds.includes(asset.id);

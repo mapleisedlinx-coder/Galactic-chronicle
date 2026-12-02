@@ -1,5 +1,6 @@
 import React, { useId, useMemo } from 'react';
 import {
+  type AvatarStatusBadge,
   deriveCharacterVisual,
   type CharacterVisualInput,
 } from '../engine/characterVisual';
@@ -18,6 +19,72 @@ const SIZE_CLASSES: Record<CharacterAvatarSize, string> = {
   lg: 'w-14 h-14 rounded-xl',
 };
 
+const BADGE_SIZE_CLASSES: Record<CharacterAvatarSize, string> = {
+  sm: 'w-3.5 h-3.5',
+  md: 'w-4 h-4',
+  lg: 'w-4.5 h-4.5',
+};
+
+const BADGE_POSITION_CLASSES: Record<AvatarStatusBadge['position'], string> = {
+  'top-right': '-top-1 -right-1',
+  'bottom-right': '-bottom-1 -right-1',
+  'bottom-left': '-bottom-1 -left-1',
+  'top-left': '-top-1 -left-1',
+};
+
+const StatusBadgeGlyph: React.FC<{ badge: AvatarStatusBadge }> = ({ badge }) => {
+  if (badge.kind === 'force_star') {
+    return (
+      <svg viewBox="0 0 16 16" fill="none" className="w-2.5 h-2.5" aria-hidden="true">
+        <path
+          d="M8 1L9.75 6.25L15 8L9.75 9.75L8 15L6.25 9.75L1 8L6.25 6.25L8 1Z"
+          fill={badge.accentColor}
+        />
+        <circle cx="8" cy="8" r="1.4" fill="#FFFFFF" />
+      </svg>
+    );
+  }
+  if (badge.kind === 'wanted_poster') {
+    return (
+      <svg viewBox="0 0 16 16" fill="none" className="w-2.5 h-2.5" aria-hidden="true">
+        {/* Holo-Wanted Poster frame with bounty skull/target */}
+        <rect
+          x="2.5"
+          y="1.5"
+          width="11"
+          height="13"
+          rx="1.5"
+          stroke={badge.accentColor}
+          strokeWidth="1.4"
+          fill="none"
+        />
+        <circle cx="8" cy="6.2" r="2.1" fill={badge.accentColor} />
+        <line x1="4.8" y1="10.4" x2="11.2" y2="10.4" stroke={badge.accentColor} strokeWidth="1.3" strokeLinecap="round" />
+        <line x1="5.5" y1="12.4" x2="10.5" y2="12.4" stroke={badge.accentColor} strokeWidth="1.2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (badge.kind === 'career_medal') {
+    return (
+      <svg viewBox="0 0 16 16" fill="none" className="w-2.5 h-2.5" aria-hidden="true">
+        {/* Service Ribbon + Star Medal */}
+        <path d="M5 1.8H11L9.6 6.2H6.4L5 1.8Z" fill="#38BDF8" />
+        <circle cx="8" cy="10.2" r="3.8" fill={badge.accentColor} />
+        <path
+          d="M8 7.5L8.75 9.3L10.6 9.45L9.2 10.65L9.65 12.45L8 11.45L6.35 12.45L6.8 10.65L5.4 9.45L7.25 9.3L8 7.5Z"
+          fill="#1F1608"
+        />
+      </svg>
+    );
+  }
+  // active_injury
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className="w-2.5 h-2.5" aria-hidden="true">
+      <path d="M6.4 2.5H9.6V6.4H13.5V9.6H9.6V13.5H6.4V9.6H2.5V6.4H6.4V2.5Z" fill={badge.accentColor} />
+    </svg>
+  );
+};
+
 export const CharacterAvatar: React.FC<CharacterAvatarProps> = ({
   name,
   speciesId,
@@ -25,10 +92,18 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = ({
   age,
   forceSensitive,
   forceAlignment,
+  forceLevel,
   currentJobId,
   jobTitle,
   alive = true,
   incarcerated = false,
+  criminalRecord,
+  galacticHeat,
+  crimeNotoriety,
+  highestRankTier,
+  unlockedMilestoneCount,
+  unlockedRibbonCount,
+  hasActiveInjury,
   showFaceInPreview = false,
   size = 'md',
   className = '',
@@ -44,10 +119,18 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = ({
         age,
         forceSensitive,
         forceAlignment,
+        forceLevel,
         currentJobId,
         jobTitle,
         alive,
         incarcerated,
+        criminalRecord,
+        galacticHeat,
+        crimeNotoriety,
+        highestRankTier,
+        unlockedMilestoneCount,
+        unlockedRibbonCount,
+        hasActiveInjury,
         showFaceInPreview,
       }),
     [
@@ -57,15 +140,27 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = ({
       age,
       forceSensitive,
       forceAlignment,
+      forceLevel,
       currentJobId,
       jobTitle,
       alive,
       incarcerated,
+      criminalRecord,
+      galacticHeat,
+      crimeNotoriety,
+      highestRankTier,
+      unlockedMilestoneCount,
+      unlockedRibbonCount,
+      hasActiveInjury,
       showFaceInPreview,
     ]
   );
 
-  const label = `${name || 'Character'} portrait (${speciesId.replace(/_/g, ' ')})`;
+  const statusSummary =
+    profile.statusBadges.length > 0
+      ? ` — Active status: ${profile.statusBadges.map((b) => b.label).join(', ')}`
+      : '';
+  const label = `${name || 'Character'} portrait (${speciesId.replace(/_/g, ' ')})${statusSummary}`;
   const isChild = !showFaceInPreview && (profile.ageStage === 'infant' || profile.ageStage === 'child');
   const headRadiusX = isChild ? 12.2 : 11.2;
   const headRadiusY = isChild ? 12.6 : 13.4;
@@ -78,7 +173,8 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = ({
       data-testid={dataTestId}
       data-species={profile.speciesId}
       data-attire={profile.attireStyle}
-      className={`relative shrink-0 overflow-hidden bg-[#0E1520] ring-1 ring-inset ${SIZE_CLASSES[size]} ${
+      data-status-badges={profile.statusBadges.map((b) => b.kind).join(',')}
+      className={`relative shrink-0 bg-[#0E1520] ring-1 ring-inset ${SIZE_CLASSES[size]} ${
         profile.isDeceased ? 'grayscale opacity-75' : ''
       } ${className}`}
       style={{
@@ -89,7 +185,7 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = ({
         viewBox="0 0 64 64"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="w-full h-full block"
+        className="w-full h-full block rounded-[inherit] overflow-hidden"
         aria-hidden="true"
       >
         <defs>
@@ -410,6 +506,23 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = ({
           </g>
         )}
       </svg>
+
+      {/* Conditional Visual Status Badges (Force Star, Wanted Poster, Career Medal, Active Injury) */}
+      {profile.statusBadges.map((badge) => (
+        <span
+          key={badge.kind}
+          title={badge.label}
+          aria-label={badge.label}
+          data-testid={dataTestId ? `${dataTestId}-badge-${badge.kind}` : `avatar-badge-${badge.kind}`}
+          className={`absolute ${BADGE_POSITION_CLASSES[badge.position]} ${BADGE_SIZE_CLASSES[size]} rounded-full flex items-center justify-center shadow-sm z-10 pointer-events-auto`}
+          style={{
+            backgroundColor: badge.bgColor,
+            border: `1px solid ${badge.borderColor}`,
+          }}
+        >
+          <StatusBadgeGlyph badge={badge} />
+        </span>
+      ))}
     </div>
   );
 };

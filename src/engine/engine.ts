@@ -18,6 +18,7 @@ import type {
   EventChoice,
   EventData,
   FactionData,
+  FastForwardResult,
   ForceAlignmentTag,
   ForcePassiveBonusType,
   ForcePowerData,
@@ -126,6 +127,10 @@ import {
   type SaveSlotId,
 } from './saveSlots';
 import {
+  getYearlyGalacticOpportunity,
+  resolveGalacticOpportunity,
+} from './galacticOpportunities';
+import {
   HALL_OF_FAME_STORAGE_KEY,
   LEGACY_HEIRLOOMS,
   MAX_ACTIVE_RIVALS,
@@ -204,22 +209,61 @@ import {
   seedInitialHoloNetNews,
   stepTurnHoloNetNews,
 } from './holoNetNews';
+import {
+  JEDI_TRIALS_CATALOG,
+  ensureForcePathState,
+  ensureSenateChamberState,
+  executeForcePathAction,
+  executeSenateLobbyAction,
+  getChamberTitleForEra,
+  isForcePurgeOrHostileContext,
+  tickForcePathYear,
+} from './forceAndSenate';
+import {
+  DROID_WORKSHOP_CATALOG,
+  EXOTIC_CREATURES_CATALOG,
+  VENUE_EMPIRE_CATALOG,
+  acquireVenueBusiness,
+  bondWithExoticCreature,
+  buildInheritedHolocronAndDroidsForChild,
+  buildOrPurchaseCustomDroid,
+  computeVenueAnnualNetProfit,
+  ensureHolocronLegacyState,
+  executeCustomDroidTask,
+  executeHolocronLegacyAction,
+  getAnnualVenueAndDroidEconomy,
+  manageVenueBusiness,
+  tameExoticCreature,
+  upgradeCustomDroid,
+} from './droidsVenuesHolocrons';
 
 export {
   ACTIVE_SAVE_SLOT_KEY,
+  DROID_WORKSHOP_CATALOG,
+  EXOTIC_CREATURES_CATALOG,
   HOUSING_TIERS,
   MAX_SAVE_SLOTS,
   SAVE_SLOTS_STORAGE_KEY,
   SAVE_SLOT_IDS,
+  VENUE_EMPIRE_CATALOG,
   YOUTH_TRACKS,
+  acquireVenueBusiness,
   advanceAlternateEraCrisis,
   applyMedicalTreatment,
+  bondWithExoticCreature,
+  buildInheritedHolocronAndDroidsForChild,
+  buildOrPurchaseCustomDroid,
+  computeVenueAnnualNetProfit,
   createInjuryForCharacter,
   deleteSaveSlot,
+  ensureHolocronLegacyState,
+  executeCustomDroidTask,
   executeFactionDiplomacy,
+  executeHolocronLegacyAction,
   executeMythicSovereignAction,
   exportCharacterSaveJson,
   getActiveSaveSlotId,
+  getAnnualVenueAndDroidEconomy,
   getFactionDiplomacyOptions,
   getHousingTierById,
   getMedicalTreatmentOptions,
@@ -229,16 +273,30 @@ export {
   getWarAndDiplomacyEconomyModifiers,
   getYouthTrackById,
   listSaveSlots,
+  manageVenueBusiness,
   parseImportedSaveJson,
   saveCharacterToSlot,
   selectHousingTier,
   selectYouthTrack,
+  tameExoticCreature,
+  upgradeCustomDroid,
+
   setActiveSaveSlotId,
+  getYearlyGalacticOpportunity,
+  resolveGalacticOpportunity,
   HOLONET_CATEGORY_LABELS,
   formatTurnsAgoLabel,
   getHoloNetNewsHistory,
   seedInitialHoloNetNews,
   stepTurnHoloNetNews,
+  JEDI_TRIALS_CATALOG,
+  ensureForcePathState,
+  ensureSenateChamberState,
+  executeForcePathAction,
+  executeSenateLobbyAction,
+  getChamberTitleForEra,
+  isForcePurgeOrHostileContext,
+  tickForcePathYear,
   APTITUDE_ARCHETYPES,
   HALL_OF_FAME_STORAGE_KEY,
   LEGACY_HEIRLOOMS,
@@ -1026,6 +1084,9 @@ export function getJobsForEra(catalog: GameCatalog, eraId: string, factionId?: s
 function getCharacterStatValue(state: CharacterState, stat: StatCheck['stat']): number {
   if (stat === 'intelligence' || stat === 'intellect') return state.stats.intellect;
   if (stat === 'forceLevel') return state.forceLevel;
+  if (stat === 'combat' && state.activeInjury) {
+    return Math.max(0, (state.stats.combat ?? 0) - state.activeInjury.combatPenalty);
+  }
   return state.stats[stat] ?? 0;
 }
 
@@ -4902,6 +4963,18 @@ export function trainForcePower(
     body: `Unlocked ${power.name} (Tier ${power.tier} ${power.alignment.toUpperCase()}). Passive bonus active: ${power.passive_bonus.summary}.`,
   };
 
+  const prevFp = ensureForcePathState(state);
+  const purgeCtx = isForcePurgeOrHostileContext(state);
+  const scrutinyDelta = purgeCtx.hostile
+    ? prevFp.concealedSignature
+      ? 5
+      : 16
+    : 0;
+  const nextFp = {
+    ...prevFp,
+    inquisitorScrutiny: clamp(prevFp.inquisitorScrutiny + scrutinyDelta, 0, 100),
+  };
+
   return {
     success: true,
     message: `Mastered ${power.name}! (${power.passive_bonus.summary})`,
@@ -4910,6 +4983,7 @@ export function trainForcePower(
       forceLevel: okVitals.forceLevel,
       forceAlignment: okVitals.forceAlignment,
       learnedForcePowerIds: [...(state.learnedForcePowerIds ?? []), power.id],
+      forcePathState: nextFp,
       stats: okVitals.stats,
       statProgress: okVitals.statProgress,
       actionsRemaining: state.actionsRemaining - 1,
@@ -5366,12 +5440,22 @@ export function ageUpYear(
   const strongholdEco = nextPrison
     ? { income: 0, upkeep: 0, healthRegen: 0, moraleRegen: 0, heatReduction: 0 }
     : getStrongholdAnnualEconomy(state);
-  assetUpkeep += strongholdEco.upkeep;
-  assetIncome += strongholdEco.income;
+  const venueDroidEco = nextPrison
+    ? { venueIncome: 0, droidIncome: 0, creatureUpkeep: 0, venueHeatDelta: 0 }
+    : getAnnualVenueAndDroidEconomy(state);
+  assetUpkeep += strongholdEco.upkeep + venueDroidEco.creatureUpkeep;
+  assetIncome += strongholdEco.income + venueDroidEco.venueIncome + venueDroidEco.droidIncome;
+  if (venueDroidEco.venueHeatDelta > 0) {
+    galacticHeat = clamp(galacticHeat + venueDroidEco.venueHeatDelta, 0, 100);
+  }
   const pensionEarned = nextPrison ? 0 : getAnnualPensionTotal(state);
+  const senateStipend = nextPrison
+    ? 0
+    : (state.senateChamberState?.annualSenateStipendBonus ?? 0);
   const milestoneStipend =
     (nextPrison ? 0 : getMilestoneAnnualStipendTotal(state)) +
-    (nextPrison ? 0 : procStep.decreeStipendTotal);
+    (nextPrison ? 0 : procStep.decreeStipendTotal) +
+    senateStipend;
   const planetLivingCost = currentPlanet ? currentPlanet.cost_of_living : era.costOfLivingBase;
   const baseLivingCost = isNowAdult && !nextPrison ? planetLivingCost : 0;
   const totalExpenses = baseLivingCost + (nextPrison ? 0 : assetUpkeep + crewBonus.annualUpkeep);
@@ -5709,7 +5793,7 @@ export function ageUpYear(
     }
   }
 
-  const nextState: CharacterState = {
+  let nextState: CharacterState = {
     ...state,
     eraId: nextEraId,
     currentYear: nextYear,
@@ -5746,10 +5830,19 @@ export function ageUpYear(
     mentorship: nextMentorship,
     activeSieges: nextActiveSieges,
     activeInjury: nextActiveInjury,
+    youthTrackId: isNowAdult ? null : (state.youthTrackId ?? null),
     spouseCareer: getSpouseCareerInfo({ ...state, relationships: agedRelationships }),
     mythicActionsUsedThisYear: [],
+    customDroids: (state.customDroids ?? []).map((d) => ({
+      ...d,
+      memoryYearsIntact: d.memoryYearsIntact + 1,
+    })),
     chronicle: chronicle.slice(0, 120),
   };
+
+  if (alive && !nextPrison) {
+    nextState = tickForcePathYear(nextState, catalog, rng);
+  }
 
   nextState.holoNetNews = stepTurnHoloNetNews(state, nextState, catalog, rng);
 
@@ -7011,6 +7104,7 @@ export function performActivity(
 
 export function clearGameState(): void {
   try {
+    deleteSaveSlot(getActiveSaveSlotId());
     if (typeof window !== 'undefined' && window.localStorage) {
       window.localStorage.removeItem(SAVE_STORAGE_KEY);
     }
@@ -7647,6 +7741,21 @@ export function continueAsChild(
     },
     shipUpgradesByShipId: { ...(parentState.shipUpgradesByShipId ?? {}) },
     activeSieges: [...(parentState.activeSieges ?? [])],
+    galacticState: parentState.galacticState
+      ? {
+          ...parentState.galacticState,
+          planetControlOverrides: { ...parentState.galacticState.planetControlOverrides },
+          factionPowerBalance: { ...parentState.galacticState.factionPowerBalance },
+          activeGalacticDecrees: [...parentState.galacticState.activeGalacticDecrees],
+          diplomaticPacts: parentState.galacticState.diplomaticPacts
+            ? { ...parentState.galacticState.diplomaticPacts }
+            : undefined,
+        }
+      : undefined,
+    housingTierId: 'spacer_berth',
+    youthTrackId: null,
+    activeInjury: null,
+    mythicActionsUsedThisYear: [],
     parentSummary: {
       name: parentState.name,
       eraId: parentState.eraId,
@@ -7656,6 +7765,14 @@ export function continueAsChild(
       inheritedStarshipsCount: inheritance.starshipIds.length,
     },
     holoNetNews: getHoloNetNewsHistory(parentState, catalog),
+    ...(() => {
+      const inheritedDynasty = buildInheritedHolocronAndDroidsForChild(parentState);
+      return {
+        customDroids: inheritedDynasty.inheritedDroids,
+        ownedVenues: inheritedDynasty.inheritedVenues,
+        holocronLegacy: inheritedDynasty.inheritedHolocronLegacy,
+      };
+    })(),
     chronicle: [openingEntry],
   };
 
@@ -8760,7 +8877,13 @@ export function getAnnualEconomyBreakdown(
         (sum, d) => sum + (d.annualCreditModifier ?? 0),
         0
       );
-  const milestoneStipend = state.prison ? 0 : getMilestoneAnnualStipendTotal(state) + decreeStipends;
+  const senateAndSithStipends = state.prison
+    ? 0
+    : (state.senateChamberState?.annualSenateStipendBonus ?? 0) +
+      (state.forcePathState?.secretApprenticeName ? 5500 : 0);
+  const milestoneStipend = state.prison
+    ? 0
+    : getMilestoneAnnualStipendTotal(state) + decreeStipends + senateAndSithStipends;
 
   let assetUpkeep = 0;
   let assetIncome = 0;
@@ -8785,7 +8908,9 @@ export function getAnnualEconomyBreakdown(
   }
 
   const strongholdEco = getStrongholdAnnualEconomy(state);
-  assetUpkeep += strongholdEco.upkeep;
+  const venueDroidEco = getAnnualVenueAndDroidEconomy(state);
+  assetUpkeep += strongholdEco.upkeep + venueDroidEco.creatureUpkeep;
+  assetIncome += venueDroidEco.venueIncome + venueDroidEco.droidIncome;
 
   for (const pet of state.ownedPets ?? []) {
     assetUpkeep += pet.annualUpkeep;
@@ -8808,6 +8933,11 @@ export function getAnnualEconomyBreakdown(
     assetUpkeep += activeHousing.annualCost;
     assetIncome += getSpouseHouseholdIncome(state);
     assetIncome += state.galacticState?.diplomaticTradeIncome ?? 0;
+  } else if (state.age < ADULT_AGE && !state.prison) {
+    const activeYouth = getYouthTrackById(state.youthTrackId);
+    if (activeYouth && activeYouth.annualCreditsDelta > 0) {
+      assetIncome += activeYouth.annualCreditsDelta;
+    }
   }
 
   const livingCost =
@@ -8855,6 +8985,14 @@ export function getTurnAdvisorHint(
       targetTab: 'life',
     };
   }
+  if (state.activeInjury) {
+    return {
+      tone: 'red',
+      title: `Active Injury: ${state.activeInjury.name}`,
+      detail: `Untreated trauma (-${state.activeInjury.combatPenalty} Combat, -3 HP/yr). Visit the Life Med-Bay for Bacta Therapy or a Cybernetic Prosthetic.`,
+      targetTab: 'life',
+    };
+  }
   if (state.stats.health <= 40) {
     return {
       tone: 'red',
@@ -8863,11 +9001,44 @@ export function getTurnAdvisorHint(
       targetTab: 'life',
     };
   }
+  if (state.age >= 6 && state.age < ADULT_AGE && !state.youthTrackId) {
+    return {
+      tone: 'blue',
+      title: 'Select a Youth Focus Track',
+      detail: 'Shape your formative years in the Life tab—pick Preparatory Academy, Cadets, Spaceport Hustle, or Temple Meditations.',
+      targetTab: 'life',
+    };
+  }
   if (state.currentJobId && checkPromotionEligibility(state, catalog).eligible) {
     return {
       tone: 'green',
       title: 'Promotion Ready!',
       detail: 'You meet the tenure, reputation, and stat requirements to advance to the next rank tier.',
+      targetTab: 'career',
+    };
+  }
+  const activeCrisis = state.galacticState?.activeAlternateEra?.crisisCampaign;
+  if (
+    state.galacticState?.timelineMode === 'divergent' &&
+    activeCrisis &&
+    activeCrisis.status === 'active' &&
+    state.actionsRemaining > 0
+  ) {
+    return {
+      tone: 'amber',
+      title: `Crisis Campaign Stage ${activeCrisis.stage + 1}/${activeCrisis.maxStages}`,
+      detail: `Lead a military, diplomatic, or covert strike against ${state.galacticState.activeAlternateEra?.crisisVector ?? 'the galactic crisis'} in Careers.`,
+      targetTab: 'career',
+    };
+  }
+  const mythicAvailable = getMythicSovereignActions(state, catalog).some(
+    (m) => m.unlocked && !m.usedThisYear && state.credits >= m.costCredits
+  );
+  if (mythicAvailable && state.actionsRemaining > 0) {
+    return {
+      tone: 'amber',
+      title: 'Mythic Tier XIII–XV Decree Ready',
+      detail: 'Your transcendent sovereign office unlocks exclusive Multi-System Concord, Heir Investiture, or Armada Mobilization powers in Careers.',
       targetTab: 'career',
     };
   }
@@ -8888,6 +9059,123 @@ export function getTurnAdvisorHint(
     };
   }
   return null;
+}
+
+/**
+ * Safely fast-forwards up to `maxYears` (default 5) one year at a time, automatically
+ * pausing whenever an important decision, turning point, promotion, injury, or adulthood occurs.
+ */
+export function fastForwardYears(
+  state: CharacterState,
+  maxYears: number,
+  catalog: GameCatalog,
+  rng: RngFn = Math.random
+): FastForwardResult {
+  const targetYears = clamp(maxYears, 1, 10);
+  let cur = state;
+  let yearsAdvanced = 0;
+
+  for (let i = 0; i < targetYears; i += 1) {
+    if (
+      !cur.alive ||
+      cur.pendingTransitionId ||
+      cur.pendingEventId ||
+      cur.pendingCareerMilestoneId
+    ) {
+      break;
+    }
+
+    const prevAge = cur.age;
+    const prevHadInjury = Boolean(cur.activeInjury);
+    const prevWasPromoReady =
+      Boolean(cur.currentJobId) && checkPromotionEligibility(cur, catalog).eligible;
+    const prevWasInPrison = Boolean(cur.prison);
+
+    cur = ageUpYear(cur, catalog, rng);
+    yearsAdvanced += 1;
+
+    if (!cur.alive) {
+      return {
+        state: cur,
+        yearsAdvanced,
+        stoppedEarly: yearsAdvanced < targetYears,
+        stopReason: `Stopped after ${yearsAdvanced} yr: ${cur.name} passed away (${cur.causeOfDeath ?? 'final chapter'}).`,
+      };
+    }
+    if (cur.pendingTransitionId) {
+      return {
+        state: cur,
+        yearsAdvanced,
+        stoppedEarly: yearsAdvanced < targetYears,
+        stopReason: `Paused after ${yearsAdvanced} yr: Galactic Era Turning Point triggered!`,
+      };
+    }
+    if (cur.pendingCareerMilestoneId) {
+      return {
+        state: cur,
+        yearsAdvanced,
+        stoppedEarly: yearsAdvanced < targetYears,
+        stopReason: `Paused after ${yearsAdvanced} yr: Career Milestone unlocked!`,
+      };
+    }
+    if (cur.pendingEventId) {
+      return {
+        state: cur,
+        yearsAdvanced,
+        stoppedEarly: yearsAdvanced < targetYears,
+        stopReason: `Paused after ${yearsAdvanced} yr: Branching Encounter awaits your decision.`,
+      };
+    }
+    if (!prevWasInPrison && cur.prison) {
+      return {
+        state: cur,
+        yearsAdvanced,
+        stoppedEarly: yearsAdvanced < targetYears,
+        stopReason: `Paused after ${yearsAdvanced} yr: Detained at ${cur.prison.facilityName}.`,
+      };
+    }
+    if (prevAge < ADULT_AGE && cur.age >= ADULT_AGE) {
+      return {
+        state: cur,
+        yearsAdvanced,
+        stoppedEarly: yearsAdvanced < targetYears,
+        stopReason: `Paused after ${yearsAdvanced} yr: Coming of Age (${ADULT_AGE}) — adult careers & housing unlocked!`,
+      };
+    }
+    if (!prevHadInjury && cur.activeInjury) {
+      return {
+        state: cur,
+        yearsAdvanced,
+        stoppedEarly: yearsAdvanced < targetYears,
+        stopReason: `Paused after ${yearsAdvanced} yr: Sustained injury (${cur.activeInjury.name}).`,
+      };
+    }
+    if (cur.stats.health <= 38) {
+      return {
+        state: cur,
+        yearsAdvanced,
+        stoppedEarly: yearsAdvanced < targetYears,
+        stopReason: `Paused after ${yearsAdvanced} yr: Low Health warning (${cur.stats.health}/100).`,
+      };
+    }
+    const nowPromoReady =
+      Boolean(cur.currentJobId) && checkPromotionEligibility(cur, catalog).eligible;
+    if (!prevWasPromoReady && nowPromoReady) {
+      return {
+        state: cur,
+        yearsAdvanced,
+        stoppedEarly: yearsAdvanced < targetYears,
+        stopReason: `Paused after ${yearsAdvanced} yr: Promotion Ready in Careers!`,
+      };
+    }
+  }
+
+  return {
+    state: cur,
+    yearsAdvanced,
+    stoppedEarly: false,
+    stopReason: `Fast-forwarded ${yearsAdvanced} year${yearsAdvanced === 1 ? '' : 's'} to ${formatGalacticYear(cur.currentYear)} (Age ${cur.age}).`,
+  };
 }
 
 export const MEDBAY_PATCH_COST = 250;

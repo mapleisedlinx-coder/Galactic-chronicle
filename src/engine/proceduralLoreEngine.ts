@@ -3653,6 +3653,7 @@ export function executeFactionDiplomacy(
           : 'war';
 
   nextPacts[targetFactionId] = nextPosture;
+  delete nextPacts[state.factionId];
   nextPower[state.factionId] = clamp((nextPower[state.factionId] ?? 50) + option.hegemonyDelta, 10, 100);
   if (actionId === 'declare_war') {
     nextPower[targetFactionId] = clamp((nextPower[targetFactionId] ?? 50) - 8, 5, 100);
@@ -3737,7 +3738,10 @@ export function getWarAndDiplomacyEconomyModifiers(state: CharacterState): {
   legalCargoMultiplier: number;
   summaryLabel: string;
 } {
-  const pacts = Object.values(state.galacticState?.diplomaticPacts ?? {});
+  const pactEntries = Object.entries(state.galacticState?.diplomaticPacts ?? {}).filter(
+    ([fid]) => fid !== state.factionId
+  );
+  const pacts = pactEntries.map(([, posture]) => posture);
   const activeWars = pacts.filter((p) => p === 'war').length;
   const activeTradePacts = pacts.filter((p) => p === 'trade_pact' || p === 'allied').length;
   const activeSieges = (state.activeSieges ?? []).length;
