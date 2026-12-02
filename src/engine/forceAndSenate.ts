@@ -685,7 +685,7 @@ export function tickForcePathYear(
   if (fp.concealedSignature) {
     nextScrutiny = clamp(nextScrutiny - 18, 0, 100);
   } else if (ctx.hostile) {
-    const gain = state.forceLevel >= 60 ? 18 : 11;
+    const gain = state.forceLevel >= 60 ? 10 : 6;
     nextScrutiny = clamp(nextScrutiny + gain, 0, 100);
   } else {
     nextScrutiny = clamp(nextScrutiny - 10, 0, 100);
@@ -702,8 +702,8 @@ export function tickForcePathYear(
 
   // If scrutiny hits >= 85 in a hostile era, an Inquisitorius strike team ambushes the character!
   if (ctx.hostile && nextScrutiny >= 85) {
-    const survivedCleanly = state.forceLevel + state.stats.combat >= 115 || rng() < 0.55;
-    nextScrutiny = 40;
+    const survivedCleanly = state.forceLevel + state.stats.combat >= 100 || rng() < 0.65;
+    nextScrutiny = 35;
     if (survivedCleanly) {
       nextCombat = clamp(nextCombat + 3, 0, 100);
       nextChronicle = [
@@ -713,12 +713,12 @@ export function tickForcePathYear(
           age: state.age,
           type: 'warning',
           title: 'Inquisitorius Strike Team Repelled',
-          body: `Your unmasked Force signature drew a squad of ${ctx.hunterLabel}. You deflected their blaster fire and escaped off-world (+3 Combat, Scrutiny reset to 40/100).`,
+          body: `Your unmasked Force signature drew a squad of ${ctx.hunterLabel}. You deflected their blaster fire and escaped off-world (+3 Combat, Scrutiny reset to 35/100).`,
         },
         ...nextChronicle,
       ];
     } else {
-      nextHealth = clamp(nextHealth - 14, 5, 100);
+      nextHealth = clamp(nextHealth - 8, 30, 100);
       nextChronicle = [
         {
           id: `chr_inq_ambush_hit_${state.currentYear}`,
@@ -726,7 +726,7 @@ export function tickForcePathYear(
           age: state.age,
           type: 'warning',
           title: 'Hunted by the Inquisitorius',
-          body: `Agents of the ${ctx.hunterLabel} tracked your Force signature and ambushed your quarters (-14 Health, Scrutiny dropped to 40/100 after relocation).`,
+          body: `Agents of the ${ctx.hunterLabel} tracked your Force signature and ambushed your quarters (-8 Health, Scrutiny dropped to 35/100 after relocation).`,
         },
         ...nextChronicle,
       ];

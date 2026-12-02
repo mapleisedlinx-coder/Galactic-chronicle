@@ -5366,8 +5366,8 @@ export function ageUpYear(
   // Active Injury tracking & severe health wound check
   let nextActiveInjury = state.activeInjury ?? null;
   if (nextActiveInjury && !nextPrison) {
-    health = clamp(health - 3, 1, 100);
-  } else if (!nextActiveInjury && !nextPrison && health <= 42 && rng() < 0.35) {
+    health = clamp(health - 2, 1, 100);
+  } else if (!nextActiveInjury && !nextPrison && isNowAdult && health <= 28 && rng() < 0.25) {
     nextActiveInjury = createInjuryForCharacter({ ...state, currentYear: nextYear }, rng);
     pushLog(
       'warning',
@@ -5474,9 +5474,12 @@ export function ageUpYear(
     morale = clamp(morale + Math.min(4, Math.floor(assetMorale / 2)) + retirementMorale, 0, 100);
   }
 
-  // Passive Force power + Career Milestone unique gear + Ship Crew + Stronghold annual regeneration & heat mitigation
+  // Passive Force power + Career Milestone unique gear + Ship Crew + Stronghold + natural annual rest regeneration
   if (!nextPrison) {
+    const naturalRestRegen =
+      health >= 30 && !nextActiveInjury && nextAge < state.lifespanMin - 15 ? 4 : 0;
     const fpHealthRegen =
+      naturalRestRegen +
       (state.forceSensitive ? getForcePowerPassiveBonusTotal(state, catalog, 'health_regen') : 0) +
       getMilestonePassiveBonusTotal(state, 'health_regen') +
       crewBonus.healthRegen +
@@ -5585,27 +5588,43 @@ export function ageUpYear(
         politicalCorruption = Math.max(0, politicalCorruption - 4);
       }
 
+      const personalStatMitigation =
+        combat * 0.0035 +
+        intellect * 0.0015 +
+        (state.forceSensitive ? forceLevel * 0.0025 : 0);
       const survivalBonus =
+        personalStatMitigation +
         (getForcePowerPassiveBonusTotal(state, catalog, 'combat_survival') +
           getMilestonePassiveBonusTotal(state, 'combat_survival')) /
           100 +
         bestShipCombat * 0.001;
       const fatalityChance = Math.max(
-        0.002,
-        activeJob.riskLevel.annualFatalityChance * (1 - Math.min(0.65, survivalBonus))
+        0.0008,
+        activeJob.riskLevel.annualFatalityChance * 0.28 * (1 - Math.min(0.82, survivalBonus))
       );
       const injuryChance = Math.max(
-        0.01,
-        activeJob.riskLevel.annualInjuryChance * (1 - Math.min(0.5, survivalBonus))
+        0.008,
+        activeJob.riskLevel.annualInjuryChance * 0.65 * (1 - Math.min(0.65, survivalBonus))
       );
 
       if (rng() < fatalityChance) {
-        alive = false;
-        health = 0;
-        causeOfDeath = `Killed in the line of duty serving as ${activeJob.title} (${formatGalacticYear(nextYear)}).`;
-        pushLog('death', `Fallen in Service`, causeOfDeath);
+        if (health >= 38) {
+          // Second-chance survival: healthy characters survive a lethal career roll with a severe wound instead of instant death
+          const severeWound = 18 + Math.floor(rng() * 10);
+          health = Math.max(18, health - severeWound);
+          pushLog(
+            'warning',
+            `Narrow Escape in the Line of Duty — ${activeJob.title}`,
+            `You survived a near-fatal ambush on assignment (-${severeWound} Health). Emergency med-evac stabilized your vitals.`
+          );
+        } else {
+          alive = false;
+          health = 0;
+          causeOfDeath = `Killed in the line of duty serving as ${activeJob.title} (${formatGalacticYear(nextYear)}).`;
+          pushLog('death', `Fallen in Service`, causeOfDeath);
+        }
       } else if (rng() < injuryChance) {
-        const wound = 8 + Math.floor(rng() * 14);
+        const wound = 5 + Math.floor(rng() * 8);
         health = clamp(health - wound, 1, 100);
         pushLog(
           'warning',
@@ -5622,10 +5641,10 @@ export function ageUpYear(
     const isWartime = wartimeEras.includes(nextEraId);
     const prematureRisk =
       health < 30
-        ? 0.045
+        ? 0.035
         : isWartime
-          ? 0.008
-          : 0.004;
+          ? 0.0012
+          : 0.0005;
 
     if (rng() < prematureRisk) {
       alive = false;
