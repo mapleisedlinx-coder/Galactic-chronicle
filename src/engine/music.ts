@@ -85,12 +85,25 @@ export interface MusicNoteEvent {
   gate?: number;
 }
 
+export type MusicPlaybackMode = 'movie_ost' | 'holo_synth';
+
+export type MusicStreamStatus =
+  | 'idle'
+  | 'loading'
+  | 'streaming_ost'
+  | 'custom_file'
+  | 'synth_fallback'
+  | 'holo_synth';
+
 export interface StarWarsTrackDef {
   id: StarWarsTrackId;
   title: string;
   subtitle: string;
+  composer: string;
+  filmSource: string;
   eraTag: string;
   bpm: number;
+  audioUrls: string[];
   leadVoice: InstrumentVoice;
   harmonyVoice: InstrumentVoice;
   leadNotes: MusicNoteEvent[];
@@ -114,6 +127,7 @@ export interface AdaptiveMusicContext {
 const MUSIC_ENABLED_KEY = 'galactic_chronicle_music_enabled';
 const MUSIC_TRACK_KEY = 'galactic_chronicle_music_track';
 const MUSIC_VOLUME_KEY = 'galactic_chronicle_music_volume';
+const MUSIC_MODE_KEY = 'galactic_chronicle_music_mode';
 const AMBIENCE_ENABLED_KEY = 'galactic_chronicle_ambience_enabled';
 const AMBIENCE_BIOME_KEY = 'galactic_chronicle_ambience_biome';
 
@@ -171,9 +185,16 @@ export const STAR_WARS_TRACKS: StarWarsTrackDef[] = [
   {
     id: 'main_title',
     title: 'Star Wars Main Title & Rebel Fanfare',
-    subtitle: 'Heroic Symphonic Brass · Bb Major',
+    subtitle: 'John Williams · London Symphony Orchestra (1977 OST)',
+    composer: 'John Williams · London Symphony Orchestra',
+    filmSource: 'Star Wars: Episode IV – A New Hope (Original Motion Picture Soundtrack)',
     eraTag: 'Galactic Civil War · New Republic · Title Theme',
     bpm: 108,
+    audioUrls: [
+      'https://archive.org/download/0413BinarySunsetAlternate_201707/0402%20Main%20Title%20%20Rebel%20Blockade%20Runner.mp3',
+      'https://archive.org/download/101MainTitleFromStarWars1977/1-01%20-%20%27Main%20Title%27%20from%20Star%20Wars%20(1977).mp3',
+      'https://archive.org/download/tvtunes_7011/Star%20Wars%20-%20Main%20Theme.mp3',
+    ],
     leadVoice: 'brass_fanfare',
     harmonyVoice: 'warm_pad',
     leadNotes: [
@@ -239,9 +260,16 @@ export const STAR_WARS_TRACKS: StarWarsTrackDef[] = [
   {
     id: 'force_theme',
     title: 'Binary Sunset (The Force Theme)',
-    subtitle: 'Twin Suns French Horn & Strings · G Minor',
+    subtitle: 'John Williams · London Symphony Orchestra (1977 OST)',
+    composer: 'John Williams · London Symphony Orchestra',
+    filmSource: 'Star Wars: Episode IV – A New Hope (Binary Sunset)',
     eraTag: 'Jedi Order · Dawn of the Jedi · High Republic · The Force',
     bpm: 74,
+    audioUrls: [
+      'https://archive.org/download/0413BinarySunsetAlternate_201707/0406%20The%20Hologram%20%20Binary%20Sunset.mp3',
+      'https://archive.org/download/StarWarsMusicPickEpisodeIVTheForceTheme/Star%20Wars%20Music%20Pick%20Episode%20IV-%20The%20Force%20Theme.mp3',
+      'https://archive.org/download/0413BinarySunsetAlternate_201707/0408%20Tales%20Of%20A%20Jedi%20Knight%20%20Learn%20About%20The%20Force.mp3',
+    ],
     leadVoice: 'french_horn',
     harmonyVoice: 'orchestral_strings',
     leadNotes: [
@@ -290,9 +318,16 @@ export const STAR_WARS_TRACKS: StarWarsTrackDef[] = [
   {
     id: 'imperial_march',
     title: 'The Imperial March (Darth Vader’s Theme)',
-    subtitle: 'Martial Imperial Brass & Timpani · G Minor',
+    subtitle: 'John Williams · London Symphony Orchestra (1980 OST)',
+    composer: 'John Williams · London Symphony Orchestra',
+    filmSource: 'Star Wars: Episode V – The Empire Strikes Back (Original Soundtrack)',
     eraTag: 'Reign of the Empire · First Order · Sith Empire',
     bpm: 104,
+    audioUrls: [
+      'https://archive.org/download/0413BinarySunsetAlternate_201707/0701%20The%20Imperial%20March%20(Darth%20Vader%27s%20Theme).mp3',
+      'https://archive.org/download/101MainTitleFromStarWars1977/1-10%20-%20%27The%20Imperial%20March%27%20from%20The%20Empire%20Strikes%20Back%20(1980).mp3',
+      'https://archive.org/download/tvtunes_16519/Star%20Wars%20-%20The%20Imperial%20March.mp3',
+    ],
     leadVoice: 'imperial_brass',
     harmonyVoice: 'bass_pulse',
     leadNotes: [
@@ -371,9 +406,15 @@ export const STAR_WARS_TRACKS: StarWarsTrackDef[] = [
   {
     id: 'duel_of_the_fates',
     title: 'Duel of the Fates',
-    subtitle: 'Korah Matah Ostinato & Choral Brass · E Minor',
+    subtitle: 'John Williams · London Symphony Orchestra & Choir (1999 OST)',
+    composer: 'John Williams · London Symphony Orchestra & London Voices',
+    filmSource: 'Star Wars: Episode I – The Phantom Menace (Original Soundtrack)',
     eraTag: 'Old Republic · Mandalorian Wars · Clone Wars · Crisis & Combat',
     bpm: 138,
+    audioUrls: [
+      'https://archive.org/download/0413BinarySunsetAlternate_201707/0102%20Duel%20Of%20The%20Fates.mp3',
+      'https://archive.org/download/duel-of-the-fates-john-williams/Duel%20of%20the%20Fates.mp3',
+    ],
     leadVoice: 'choral_brass',
     harmonyVoice: 'bass_pulse',
     leadNotes: [
@@ -425,9 +466,16 @@ export const STAR_WARS_TRACKS: StarWarsTrackDef[] = [
   {
     id: 'cantina_band',
     title: 'Mos Eisley Cantina Band (Mad About Me)',
-    subtitle: 'Figrin D’an Jizz-Wailer Swing · D Minor / F Major',
+    subtitle: 'John Williams · London Symphony Jazz Ensemble (1977 OST)',
+    composer: 'John Williams · London Symphony Orchestra',
+    filmSource: 'Star Wars: Episode IV – A New Hope (Mos Eisley Cantina)',
     eraTag: 'Underworld · Hutt Cartel · Smugglers · Sabacc Tables',
     bpm: 136,
+    audioUrls: [
+      'https://archive.org/download/0413BinarySunsetAlternate_201707/0411%20Cantina%20Band.mp3',
+      'https://archive.org/download/star-wars-john-williams-cantina-band-original_202004/star-wars-john-williams-cantina-band-original.mp3',
+      'https://archive.org/download/tvtunes_17324/Star%20Wars%20-%20Cantina%20Song.mp3',
+    ],
     leadVoice: 'cantina_reed',
     harmonyVoice: 'bass_pulse',
     leadNotes: [
@@ -492,9 +540,16 @@ export const STAR_WARS_TRACKS: StarWarsTrackDef[] = [
   {
     id: 'across_the_stars',
     title: 'Across the Stars (Republic Elegy)',
-    subtitle: 'Sweeping Symphonic Oboe & Strings · D Minor',
+    subtitle: 'John Williams · London Symphony Orchestra (2002 OST)',
+    composer: 'John Williams · London Symphony Orchestra',
+    filmSource: 'Star Wars: Episode II – Attack of the Clones (Original Soundtrack)',
     eraTag: 'Late Republic · Clone Wars · Senate & Dynasty',
     bpm: 82,
+    audioUrls: [
+      'https://archive.org/download/0413BinarySunsetAlternate_201707/0202%20Across%20The%20Stars%20(Love%20Theme%20From%20Star%20Wars%20Episode%20II).mp3',
+      'https://archive.org/download/AcrossTheStarsLoveTheme/Across%20the%20Stars-%20Love%20Theme.mp3',
+      'https://archive.org/download/across-the-stars_202404/Across%20the%20Stars.mp3',
+    ],
     leadVoice: 'french_horn',
     harmonyVoice: 'orchestral_strings',
     leadNotes: [
@@ -543,9 +598,15 @@ export const STAR_WARS_TRACKS: StarWarsTrackDef[] = [
   {
     id: 'mandalorian_theme',
     title: 'The Mandalorian (Way of the Mand’alor)',
-    subtitle: 'Lone Bass Recorder & Beskar War Pulse · C Minor',
+    subtitle: 'Ludwig Göransson · Original Series Soundtrack (OST)',
+    composer: 'Ludwig Göransson',
+    filmSource: 'Star Wars: The Mandalorian (Original Soundtrack)',
     eraTag: 'Mandalorians · Bounty Hunters · Outer Rim Frontier',
     bpm: 88,
+    audioUrls: [
+      'https://archive.org/download/the-mandalorian-ost-main-theme/The%20Mandalorian%20OST%20-%20Main%20Theme.mp3',
+      'https://archive.org/download/the-mandalorian-main-theme/The%20Mandalorian%20Main%20Theme.mp3',
+    ],
     leadVoice: 'mando_recorder',
     harmonyVoice: 'bass_pulse',
     leadNotes: [
@@ -597,9 +658,16 @@ export const STAR_WARS_TRACKS: StarWarsTrackDef[] = [
   {
     id: 'battle_of_the_heroes',
     title: 'Battle of the Heroes (Mustafar Fate)',
-    subtitle: 'Tragic Choral Brass & Volcanic Strings · D Minor',
+    subtitle: 'John Williams · London Symphony Orchestra & Choir (2005 OST)',
+    composer: 'John Williams · London Symphony Orchestra & London Voices',
+    filmSource: 'Star Wars: Episode III – Revenge of the Sith (Original Soundtrack)',
     eraTag: 'Jedi Trials · Sith Rule of Two · Order 66 · Mustafar',
     bpm: 124,
+    audioUrls: [
+      'https://archive.org/download/0413BinarySunsetAlternate_201707/0303%20Battle%20Of%20The%20Heroes.mp3',
+      'https://archive.org/download/battle-of-the-heroes-film-mix-remaster/Battle%20of%20the%20Heroes%20Film%20Mix%20Remaster.mp3',
+      'https://archive.org/download/tvtunes_19103/Star%20Wars%20-%20Battle%20of%20the%20Heroes.mp3',
+    ],
     leadVoice: 'choral_brass',
     harmonyVoice: 'orchestral_strings',
     leadNotes: [
@@ -641,9 +709,16 @@ export const STAR_WARS_TRACKS: StarWarsTrackDef[] = [
   {
     id: 'throne_room',
     title: 'The Throne Room & End Title (Yavin IV Ceremony)',
-    subtitle: 'Majestic Ceremonial Brass Processional · F Major',
+    subtitle: 'John Williams · London Symphony Orchestra (1977 OST)',
+    composer: 'John Williams · London Symphony Orchestra',
+    filmSource: 'Star Wars: Episode IV – A New Hope (The Throne Room & End Title)',
     eraTag: 'High Sovereign Investiture · Rebel Triumph · Hall of Fame',
     bpm: 98,
+    audioUrls: [
+      'https://archive.org/download/0413BinarySunsetAlternate_201707/0511%20The%20Throne%20Room%20%20End%20Title.mp3',
+      'https://archive.org/download/StarWarsJohnWilliamsTheThroneRoomEndTitle/Star%20Wars%20-%20John%20Williams%20-%20The%20Throne%20Room%20End%20Title.mp3',
+      'https://archive.org/download/tvtunes_31434/Star%20Wars%20-%20Return%20of%20the%20Jedi%20-%20Victory%20Celebration%20-%20End%20Title.mp3',
+    ],
     leadVoice: 'brass_fanfare',
     harmonyVoice: 'orchestral_strings',
     leadNotes: [
@@ -690,9 +765,15 @@ export const STAR_WARS_TRACKS: StarWarsTrackDef[] = [
   {
     id: 'yodas_theme',
     title: 'Yoda’s Theme (Luminous Beings Are We)',
-    subtitle: 'Warm Cello, Horn & Woodwinds · C Major',
+    subtitle: 'John Williams · London Symphony Orchestra (1980 OST)',
+    composer: 'John Williams · London Symphony Orchestra',
+    filmSource: 'Star Wars: Episode V – The Empire Strikes Back (Yoda’s Theme)',
     eraTag: 'Jedi Master Lineage · Dagobah · Ahch-To · Force Wisdom',
     bpm: 76,
+    audioUrls: [
+      'https://archive.org/download/0413BinarySunsetAlternate_201707/0702%20Yoda%27s%20Theme.mp3',
+      'https://archive.org/download/0413BinarySunsetAlternate_201707/0704%20Yoda%20And%20The%20Force.mp3',
+    ],
     leadVoice: 'french_horn',
     harmonyVoice: 'warm_pad',
     leadNotes: [
@@ -734,10 +815,17 @@ export const STAR_WARS_TRACKS: StarWarsTrackDef[] = [
   },
   {
     id: 'rogue_one_hope',
-    title: 'Imperial Suite & Rebel Hope (Scarif)',
-    subtitle: 'Inquisitorius Tension & Soaring Choir · C Minor',
+    title: 'Imperial Attack & Rebel Hope (Death Star Suite)',
+    subtitle: 'John Williams · London Symphony Orchestra (Film OST)',
+    composer: 'John Williams · London Symphony Orchestra',
+    filmSource: 'Star Wars Original Motion Picture Soundtrack (Imperial Attack)',
     eraTag: 'Inquisitorius Scrutiny · Hidden Path · Early Rebellion',
     bpm: 96,
+    audioUrls: [
+      'https://archive.org/download/0413BinarySunsetAlternate_201707/0403%20Imperial%20Attack.mp3',
+      'https://archive.org/download/0413BinarySunsetAlternate_201707/0504%20The%20Death%20Star%20%20The%20Stormtroopers.mp3',
+      'https://archive.org/download/tvtunes_23446/Star%20Wars%20-%20Revenge%20of%20the%20Sith%20-%20Execute%20Order%2066.mp3',
+    ],
     leadVoice: 'imperial_brass',
     harmonyVoice: 'orchestral_strings',
     leadNotes: [
@@ -780,9 +868,15 @@ export const STAR_WARS_TRACKS: StarWarsTrackDef[] = [
   {
     id: 'march_of_the_resistance',
     title: 'March of the Resistance',
-    subtitle: 'Fugato Brass & Staccato Strings · A Minor',
+    subtitle: 'John Williams · Symphonic Film Recording (2015 OST)',
+    composer: 'John Williams',
+    filmSource: 'Star Wars: Episode VII – The Force Awakens (Original Soundtrack)',
     eraTag: 'Rise of the First Order · Resistance Starfighters',
     bpm: 118,
+    audioUrls: [
+      'https://archive.org/download/john-williams-march-of-the-resistance-audio-only/john-williams-march-of-the-resistance-audio-only.mp3',
+      'https://archive.org/download/0413BinarySunsetAlternate_201707/0510%20The%20Battle%20Of%20Yavin%20(Launch%20From%20The%20Fourth%20Moon%20%20X-Wings%20Draw%20Fire%20%20Use%20The%20Force).mp3',
+    ],
     leadVoice: 'brass_fanfare',
     harmonyVoice: 'bass_pulse',
     leadNotes: [
@@ -984,11 +1078,16 @@ export function resolveAdaptiveStarWarsTrack(ctx: AdaptiveMusicContext): StarWar
 let musicEnabledState: boolean | null = null;
 let selectedTrackState: StarWarsTrackSelection | null = null;
 let musicVolumeState: number | null = null;
+let musicPlaybackModeState: MusicPlaybackMode | null = null;
+let musicStreamStatusState: MusicStreamStatus = 'idle';
 let ambienceEnabledState: boolean | null = null;
 let selectedAmbienceState: 'auto' | PlanetAmbienceBiome | null = null;
 let currentContext: AdaptiveMusicContext = { phase: 'title' };
 let activePlayingTrackId: StarWarsTrackId = 'main_title';
 let isCurrentlyPlaying = false;
+
+// Optional user-loaded custom local audio files per track (blob URLs)
+const customTrackAudioUrls = new Map<StarWarsTrackId, { url: string; fileName: string }>();
 
 const stateListeners = new Set<() => void>();
 
@@ -1001,6 +1100,76 @@ export function subscribeMusicState(listener: () => void): () => void {
   return () => {
     stateListeners.delete(listener);
   };
+}
+
+export function getMusicPlaybackMode(): MusicPlaybackMode {
+  if (musicPlaybackModeState !== null) return musicPlaybackModeState;
+  try {
+    const raw = localStorage.getItem(MUSIC_MODE_KEY);
+    musicPlaybackModeState = raw === 'holo_synth' ? 'holo_synth' : 'movie_ost';
+  } catch {
+    musicPlaybackModeState = 'movie_ost';
+  }
+  return musicPlaybackModeState;
+}
+
+export function setMusicPlaybackMode(mode: MusicPlaybackMode): void {
+  musicPlaybackModeState = mode;
+  try {
+    localStorage.setItem(MUSIC_MODE_KEY, mode);
+  } catch {
+    // Ignore storage errors
+  }
+  if (isMusicEnabled() && !isSoundMuted()) {
+    restartMusicWithTrack(activePlayingTrackId);
+  } else {
+    stopMusicEngine();
+  }
+  notifyMusicListeners();
+}
+
+export function getMusicStreamStatus(): MusicStreamStatus {
+  return musicStreamStatusState;
+}
+
+export function setCustomTrackAudioFile(
+  trackId: StarWarsTrackId,
+  blobUrl: string,
+  fileName: string
+): void {
+  const prev = customTrackAudioUrls.get(trackId);
+  if (prev && prev.url.startsWith('blob:') && prev.url !== blobUrl) {
+    try {
+      URL.revokeObjectURL(prev.url);
+    } catch {
+      // Ignore revoke errors
+    }
+  }
+  customTrackAudioUrls.set(trackId, { url: blobUrl, fileName });
+  if (activePlayingTrackId === trackId && isMusicEnabled() && !isSoundMuted()) {
+    restartMusicWithTrack(trackId);
+  }
+  notifyMusicListeners();
+}
+
+export function clearCustomTrackAudioFile(trackId: StarWarsTrackId): void {
+  const prev = customTrackAudioUrls.get(trackId);
+  if (prev && prev.url.startsWith('blob:')) {
+    try {
+      URL.revokeObjectURL(prev.url);
+    } catch {
+      // Ignore
+    }
+  }
+  customTrackAudioUrls.delete(trackId);
+  if (activePlayingTrackId === trackId && isMusicEnabled() && !isSoundMuted()) {
+    restartMusicWithTrack(trackId);
+  }
+  notifyMusicListeners();
+}
+
+export function getCustomTrackAudioName(trackId: StarWarsTrackId): string | null {
+  return customTrackAudioUrls.get(trackId)?.fileName ?? null;
 }
 
 export function isMusicEnabled(): boolean {
@@ -1206,8 +1375,13 @@ export function setMusicContext(nextContext: AdaptiveMusicContext): void {
 }
 
 // ============================================================================
-// Polyphonic Web Audio Star Wars Synthesizer & Planet Ambience Generator
+// Movie OST HTML5 Audio Streamer & Web Audio Synthesizer Fallback
 // ============================================================================
+
+let movieAudioElement: HTMLAudioElement | null = null;
+let movieAudioTrackId: StarWarsTrackId | null = null;
+let movieAudioCandidateIndex = 0;
+let movieAudioRequestGeneration = 0;
 
 let musicAudioCtx: AudioContext | null = null;
 let masterMusicGain: GainNode | null = null;
@@ -1224,6 +1398,184 @@ let harmonyNextNoteTime = 0;
 
 function midiToHz(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+function getOrCreateMovieAudioElement(): HTMLAudioElement | null {
+  if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
+  if (!movieAudioElement) {
+    try {
+      movieAudioElement = new Audio();
+      movieAudioElement.loop = true;
+      movieAudioElement.preload = 'auto';
+      movieAudioElement.volume = getMusicVolume();
+    } catch {
+      return null;
+    }
+  }
+  return movieAudioElement;
+}
+
+function stopMovieAudioElement(): void {
+  movieAudioRequestGeneration += 1;
+  if (!movieAudioElement) return;
+  try {
+    movieAudioElement.onplaying = null;
+    movieAudioElement.oncanplay = null;
+    movieAudioElement.onerror = null;
+    movieAudioElement.pause();
+  } catch {
+    // Ignore pause errors
+  }
+}
+
+function stopSynthScheduler(): void {
+  if (schedulerTimerId) {
+    clearInterval(schedulerTimerId);
+    schedulerTimerId = null;
+  }
+  if (musicAudioCtx && masterMusicGain) {
+    try {
+      masterMusicGain.gain.setTargetAtTime(0.0001, musicAudioCtx.currentTime, 0.03);
+    } catch {
+      // Ignore
+    }
+  }
+}
+
+function startSynthPlayback(status: 'holo_synth' | 'synth_fallback'): void {
+  stopMovieAudioElement();
+  const ctx = getOrCreateMusicContext();
+  if (!ctx) return;
+
+  musicStreamStatusState = status;
+  if (!isCurrentlyPlaying || !schedulerTimerId) {
+    isCurrentlyPlaying = true;
+    leadCursorIndex = 0;
+    harmonyCursorIndex = 0;
+    leadNextNoteTime = ctx.currentTime + 0.05;
+    harmonyNextNoteTime = ctx.currentTime + 0.05;
+  }
+
+  updateMasterMusicGain();
+
+  if (!schedulerTimerId) {
+    scheduleLookaheadNotes();
+    schedulerTimerId = setInterval(scheduleLookaheadNotes, 80);
+  }
+  notifyMusicListeners();
+}
+
+function startMovieOstPlayback(trackId: StarWarsTrackId, forceReload = false): void {
+  stopSynthScheduler();
+  const audio = getOrCreateMovieAudioElement();
+  if (!audio) {
+    startSynthPlayback('synth_fallback');
+    return;
+  }
+
+  const track = getStarWarsTrackById(trackId);
+  const customOverride = customTrackAudioUrls.get(trackId);
+  const candidates: Array<{ url: string; isCustom: boolean }> = [];
+  if (customOverride) {
+    candidates.push({ url: customOverride.url, isCustom: true });
+  }
+  for (const url of track.audioUrls) {
+    candidates.push({ url, isCustom: false });
+  }
+
+  if (candidates.length === 0) {
+    startSynthPlayback('synth_fallback');
+    return;
+  }
+
+  // If the exact same track is already loaded and paused, just resume it
+  if (
+    !forceReload &&
+    movieAudioTrackId === trackId &&
+    audio.src &&
+    movieAudioCandidateIndex < candidates.length
+  ) {
+    audio.volume = isMusicEnabled() && !isSoundMuted() ? getMusicVolume() : 0;
+    const activeCand = candidates[movieAudioCandidateIndex];
+    const playPromise = audio.play();
+    isCurrentlyPlaying = true;
+    musicStreamStatusState = activeCand?.isCustom ? 'custom_file' : 'streaming_ost';
+    notifyMusicListeners();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch((err: unknown) => {
+        const errName = (err as { name?: string })?.name ?? '';
+        if (errName === 'NotAllowedError') {
+          isCurrentlyPlaying = false;
+          musicStreamStatusState = 'idle';
+          notifyMusicListeners();
+        }
+      });
+    }
+    return;
+  }
+
+  movieAudioTrackId = trackId;
+  movieAudioCandidateIndex = 0;
+  const generation = ++movieAudioRequestGeneration;
+
+  const tryLoadCandidate = (index: number) => {
+    if (generation !== movieAudioRequestGeneration) return;
+    if (!isMusicEnabled() || isSoundMuted()) return;
+
+    if (index >= candidates.length) {
+      // All movie OST streams failed (e.g., offline airplane mode) -> fall back to synth
+      startSynthPlayback('synth_fallback');
+      return;
+    }
+
+    movieAudioCandidateIndex = index;
+    const candidate = candidates[index];
+    musicStreamStatusState = 'loading';
+    isCurrentlyPlaying = true;
+    notifyMusicListeners();
+
+    audio.onplaying = () => {
+      if (generation !== movieAudioRequestGeneration) return;
+      isCurrentlyPlaying = true;
+      musicStreamStatusState = candidate.isCustom ? 'custom_file' : 'streaming_ost';
+      notifyMusicListeners();
+    };
+
+    audio.onerror = () => {
+      if (generation !== movieAudioRequestGeneration) return;
+      tryLoadCandidate(index + 1);
+    };
+
+    try {
+      audio.pause();
+      audio.src = candidate.url;
+      audio.loop = true;
+      audio.volume = isMusicEnabled() && !isSoundMuted() ? getMusicVolume() : 0;
+      audio.load();
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch((err: unknown) => {
+          if (generation !== movieAudioRequestGeneration) return;
+          const errName = (err as { name?: string })?.name ?? '';
+          if (errName === 'NotAllowedError') {
+            // Browser blocked autoplay prior to first user interaction; keep track armed
+            isCurrentlyPlaying = false;
+            musicStreamStatusState = 'idle';
+            notifyMusicListeners();
+            return;
+          }
+          if (errName === 'AbortError') {
+            return;
+          }
+          tryLoadCandidate(index + 1);
+        });
+      }
+    } catch {
+      tryLoadCandidate(index + 1);
+    }
+  };
+
+  tryLoadCandidate(0);
 }
 
 function getOrCreateMusicContext(): AudioContext | null {
@@ -1276,8 +1628,23 @@ function getOrCreateMusicContext(): AudioContext | null {
 }
 
 function updateMasterMusicGain(): void {
+  if (movieAudioElement) {
+    try {
+      movieAudioElement.volume =
+        isMusicEnabled() && !isSoundMuted() ? getMusicVolume() : 0;
+    } catch {
+      // Ignore volume assignment errors
+    }
+  }
   if (!musicAudioCtx || !masterMusicGain) return;
-  const target = isMusicEnabled() && !isSoundMuted() ? getMusicVolume() * 0.24 : 0.0001;
+  const synthActive =
+    getMusicPlaybackMode() === 'holo_synth' ||
+    musicStreamStatusState === 'synth_fallback' ||
+    musicStreamStatusState === 'holo_synth';
+  const target =
+    synthActive && isMusicEnabled() && !isSoundMuted()
+      ? getMusicVolume() * 0.24
+      : 0.0001;
   masterMusicGain.gain.setTargetAtTime(target, musicAudioCtx.currentTime, 0.04);
 }
 
@@ -1679,27 +2046,16 @@ export function startMusicEngine(): void {
   if (typeof window === 'undefined') return;
   if (!isMusicEnabled() || isSoundMuted()) return;
 
-  const ctx = getOrCreateMusicContext();
-  if (!ctx) return;
-
   const sel = getSelectedMusicTrack();
   activePlayingTrackId =
     sel === 'auto' ? resolveAdaptiveStarWarsTrack(currentContext) : sel;
 
-  if (!isCurrentlyPlaying) {
-    isCurrentlyPlaying = true;
-    leadCursorIndex = 0;
-    harmonyCursorIndex = 0;
-    leadNextNoteTime = ctx.currentTime + 0.05;
-    harmonyNextNoteTime = ctx.currentTime + 0.05;
+  if (getMusicPlaybackMode() === 'movie_ost') {
+    startMovieOstPlayback(activePlayingTrackId, false);
+  } else {
+    startSynthPlayback('holo_synth');
   }
 
-  updateMasterMusicGain();
-
-  if (!schedulerTimerId) {
-    scheduleLookaheadNotes();
-    schedulerTimerId = setInterval(scheduleLookaheadNotes, 80);
-  }
   if (isPlanetAmbienceEnabled()) {
     startPlanetAmbienceNode();
   }
@@ -1708,32 +2064,28 @@ export function startMusicEngine(): void {
 
 export function stopMusicEngine(): void {
   isCurrentlyPlaying = false;
-  if (schedulerTimerId) {
-    clearInterval(schedulerTimerId);
-    schedulerTimerId = null;
-  }
-  if (musicAudioCtx && masterMusicGain) {
-    try {
-      masterMusicGain.gain.setTargetAtTime(0.0001, musicAudioCtx.currentTime, 0.03);
-    } catch {
-      // Ignore
-    }
-  }
+  musicStreamStatusState = 'idle';
+  stopMovieAudioElement();
+  stopSynthScheduler();
   notifyMusicListeners();
 }
 
 function restartMusicWithTrack(trackId: StarWarsTrackId): void {
   activePlayingTrackId = trackId;
-  const ctx = getOrCreateMusicContext();
-  if (!ctx) return;
-  leadCursorIndex = 0;
-  harmonyCursorIndex = 0;
-  leadNextNoteTime = ctx.currentTime + 0.06;
-  harmonyNextNoteTime = ctx.currentTime + 0.06;
-  if (!isCurrentlyPlaying) {
-    startMusicEngine();
+  if (typeof window === 'undefined') return;
+  if (!isMusicEnabled() || isSoundMuted()) return;
+
+  if (getMusicPlaybackMode() === 'movie_ost') {
+    startMovieOstPlayback(trackId, true);
   } else {
-    scheduleLookaheadNotes();
+    leadCursorIndex = 0;
+    harmonyCursorIndex = 0;
+    const ctx = getOrCreateMusicContext();
+    if (ctx) {
+      leadNextNoteTime = ctx.currentTime + 0.06;
+      harmonyNextNoteTime = ctx.currentTime + 0.06;
+    }
+    startSynthPlayback('holo_synth');
   }
 }
 
@@ -1781,3 +2133,4 @@ export function installMusicAutoStart(): () => void {
     autoStartInstalled = false;
   };
 }
+

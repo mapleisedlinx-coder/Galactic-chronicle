@@ -65,12 +65,17 @@ import {
 } from './engine';
 import {
   PLANET_AMBIENCE_BIOMES,
+  clearCustomTrackAudioFile,
   getActivePlayingTrack,
+  getCustomTrackAudioName,
+  getMusicPlaybackMode,
   getMusicVolume,
   getSelectedMusicTrack,
   resolveAdaptiveStarWarsTrack,
   resolvePlanetAmbienceBiome,
+  setCustomTrackAudioFile,
   setMusicContext,
+  setMusicPlaybackMode,
   setMusicVolume,
   setSelectedMusicTrack,
   STAR_WARS_TRACKS,
@@ -775,7 +780,30 @@ test('Star Wars Music Engine & Planet Ambience: 12 authentic Star Wars themes, a
     for (const track of STAR_WARS_TRACKS) {
       assert.ok(track.leadNotes.length >= 16, `${track.id} has full lead melody`);
       assert.ok(track.harmonyNotes.length >= 8, `${track.id} has full harmony accompaniment`);
+      assert.ok(
+        Array.isArray(track.audioUrls) && track.audioUrls.length >= 2,
+        `${track.id} has primary and backup movie OST audio stream URLs`
+      );
+      for (const url of track.audioUrls) {
+        assert.match(url, /^https:\/\/archive\.org\/download\/.+\.mp3$/, `${track.id} URL is a valid MP3 stream`);
+      }
+      assert.ok(track.composer.length > 0, `${track.id} has composer credit`);
+      assert.ok(track.filmSource.length > 0, `${track.id} has film soundtrack source credit`);
     }
+
+    // Default playback mode is actual movie OST ('movie_ost')
+    assert.equal(getMusicPlaybackMode(), 'movie_ost');
+    setMusicPlaybackMode('holo_synth');
+    assert.equal(getMusicPlaybackMode(), 'holo_synth');
+    setMusicPlaybackMode('movie_ost');
+    assert.equal(getMusicPlaybackMode(), 'movie_ost');
+
+    // Custom audio file override per track
+    assert.equal(getCustomTrackAudioName('main_title'), null);
+    setCustomTrackAudioFile('main_title', 'https://example.com/custom_main_title.mp3', 'custom_main_title.mp3');
+    assert.equal(getCustomTrackAudioName('main_title'), 'custom_main_title.mp3');
+    clearCustomTrackAudioFile('main_title');
+    assert.equal(getCustomTrackAudioName('main_title'), null);
 
     assert.equal(PLANET_AMBIENCE_BIOMES.length, 5);
     assert.equal(resolvePlanetAmbienceBiome('tatooine'), 'desert_wind');

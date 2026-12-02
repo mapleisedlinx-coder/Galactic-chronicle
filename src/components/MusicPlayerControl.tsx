@@ -1,18 +1,26 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ChevronDown,
+  Disc3,
   Globe2,
   Music,
   Pause,
   Play,
+  Radio,
   SkipForward,
   Sparkles,
+  Upload,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
 import {
+  clearCustomTrackAudioFile,
   getActiveAmbienceDef,
   getActivePlayingTrack,
+  getCustomTrackAudioName,
+  getMusicPlaybackMode,
+  getMusicStreamStatus,
   getMusicVolume,
   getSelectedAmbienceBiome,
   getSelectedMusicTrack,
@@ -20,7 +28,9 @@ import {
   isMusicEnabled,
   isPlanetAmbienceEnabled,
   PLANET_AMBIENCE_BIOMES,
+  setCustomTrackAudioFile,
   setMusicEnabled,
+  setMusicPlaybackMode,
   setMusicVolume,
   setPlanetAmbienceEnabled,
   setSelectedAmbienceBiome,
@@ -29,6 +39,8 @@ import {
   startMusicEngine,
   stepNextMusicTrack,
   subscribeMusicState,
+  type MusicPlaybackMode,
+  type MusicStreamStatus,
   type PlanetAmbienceBiome,
   type StarWarsTrackSelection,
 } from '../engine/music';
@@ -37,6 +49,48 @@ import { isSoundMuted, playDatapadTone, setSoundMuted } from '../engine/sound';
 interface MusicPlayerControlProps {
   /** Compact header pill vs full menu card */
   variant?: 'compact' | 'panel';
+}
+
+function formatStreamStatusLabel(
+  mode: MusicPlaybackMode,
+  status: MusicStreamStatus,
+  enabled: boolean,
+  playing: boolean
+): { label: string; colorClass: string } {
+  if (!enabled || !playing) {
+    return {
+      label: mode === 'movie_ost' ? 'Original Movie OST Ready' : 'Holo-Synth Ready',
+      colorClass: 'border-[#2B3B4E] bg-[#141D28] text-[#94A3B8]',
+    };
+  }
+  if (status === 'custom_file') {
+    return {
+      label: 'Custom Audio File',
+      colorClass: 'border-[#38BDF8]/60 bg-[#38BDF8]/15 text-[#7DD3FC]',
+    };
+  }
+  if (status === 'streaming_ost') {
+    return {
+      label: 'Original Movie OST (LSO)',
+      colorClass: 'border-[#4EBA87]/60 bg-[#4EBA87]/15 text-[#6EE7B7]',
+    };
+  }
+  if (status === 'loading') {
+    return {
+      label: 'Buffering Movie OST...',
+      colorClass: 'border-[#E0A43E]/60 bg-[#E0A43E]/15 text-[#F4D18C]',
+    };
+  }
+  if (status === 'synth_fallback') {
+    return {
+      label: 'Offline Holo-Synth Fallback',
+      colorClass: 'border-[#E0A43E]/50 bg-[#E0A43E]/10 text-[#F4D18C]',
+    };
+  }
+  return {
+    label: 'Datapad Holo-Synth',
+    colorClass: 'border-[#A855F7]/50 bg-[#A855F7]/15 text-[#D8B4FE]',
+  };
 }
 
 export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
@@ -49,6 +103,15 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
   );
   const [activeTrack, setActiveTrack] = useState(() => getActivePlayingTrack());
   const [volume, setVolume] = useState<number>(() => getMusicVolume());
+  const [playbackMode, setPlaybackMode] = useState<MusicPlaybackMode>(() =>
+    getMusicPlaybackMode()
+  );
+  const [streamStatus, setStreamStatus] = useState<MusicStreamStatus>(() =>
+    getMusicStreamStatus()
+  );
+  const [customFileName, setCustomFileName] = useState<string | null>(() =>
+    getCustomTrackAudioName(getActivePlayingTrack().id)
+  );
   const [ambienceEnabled, setAmbienceEnabled] = useState<boolean>(() =>
     isPlanetAmbienceEnabled()
   );
@@ -60,14 +123,19 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
   );
   const [popoverOpen, setPopoverOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     const sync = () => {
+      const currentTrack = getActivePlayingTrack();
       setEnabled(isMusicEnabled());
       setPlaying(isMusicActivelyPlaying());
       setSelection(getSelectedMusicTrack());
-      setActiveTrack(getActivePlayingTrack());
+      setActiveTrack(currentTrack);
       setVolume(getMusicVolume());
+      setPlaybackMode(getMusicPlaybackMode());
+      setStreamStatus(getMusicStreamStatus());
+      setCustomFileName(getCustomTrackAudioName(currentTrack.id));
       setAmbienceEnabled(isPlanetAmbienceEnabled());
       setAmbienceSelection(getSelectedAmbienceBiome());
       setActiveAmbience(getActiveAmbienceDef());
@@ -128,6 +196,39 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
     startMusicEngine();
   };
 
+  const handleSetPlaybackMode = (mode: MusicPlaybackMode) => {
+    playDatapadTone('tap');
+    if (isSoundMuted()) {
+      setSoundMuted(false);
+    }
+    if (!enabled) {
+      setMusicEnabled(true);
+    }
+    setMusicPlaybackMode(mode);
+    startMusicEngine();
+  };
+
+  const handleCustomFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const blobUrl = URL.createObjectURL(file);
+    if (isSoundMuted()) {
+      setSoundMuted(false);
+    }
+    if (!enabled) {
+      setMusicEnabled(true);
+    }
+    setMusicPlaybackMode('movie_ost');
+    setCustomTrackAudioFile(activeTrack.id, blobUrl, file.name);
+    startMusicEngine();
+    e.target.value = '';
+  };
+
+  const handleClearCustomFile = () => {
+    playDatapadTone('tap');
+    clearCustomTrackAudioFile(activeTrack.id);
+  };
+
   const handleToggleAmbience = () => {
     playDatapadTone('tap');
     if (isSoundMuted()) {
@@ -147,24 +248,44 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
     setSelectedAmbienceBiome(nextBiome);
   };
 
+  const statusBadge = formatStreamStatusLabel(
+    playbackMode,
+    streamStatus,
+    enabled,
+    playing
+  );
+
   if (variant === 'panel') {
     return (
       <div
         data-testid="music-player-panel"
         className="rounded-xl border border-[#253142] bg-[#0D131B] p-3.5 space-y-3"
       >
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="audio/*"
+          onChange={handleCustomFileUpload}
+          className="hidden"
+        />
+
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E0A43E]">
-              <Music className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Star Wars Holo-Symphony (12 Themes)</span>
+              <Disc3 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Star Wars Original Movie Soundtrack</span>
+              <span
+                className={`rounded border px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold ${statusBadge.colorClass}`}
+              >
+                {statusBadge.label}
+              </span>
             </div>
             <div className="text-xs font-semibold text-white truncate mt-0.5">
               {activeTrack.title}
             </div>
             <div className="font-mono-tabular text-[11px] text-[#94A3B8] truncate">
               {selection === 'auto' ? 'Auto Adaptive Score · ' : ''}
-              {activeTrack.subtitle}
+              {activeTrack.filmSource}
             </div>
           </div>
 
@@ -203,13 +324,71 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
           </div>
         </div>
 
+        {/* Audio Source Mode Toggle: Original Movie OST vs Datapad Synth */}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#1E2937] bg-[#111823] p-2">
+          <div className="inline-flex items-center gap-1">
+            <button
+              type="button"
+              data-testid="music-mode-movie-ost-btn"
+              onClick={() => handleSetPlaybackMode('movie_ost')}
+              className={`min-h-[30px] inline-flex items-center gap-1.5 rounded-md border px-2.5 text-[11px] font-bold transition-colors ${
+                playbackMode === 'movie_ost'
+                  ? 'border-[#E0A43E] bg-[#E0A43E]/20 text-[#F4D18C]'
+                  : 'border-[#253244] bg-[#0D131B] text-[#94A3B8] hover:text-white'
+              }`}
+            >
+              <Disc3 className="w-3 h-3" aria-hidden="true" />
+              <span>Original Movie OST</span>
+            </button>
+            <button
+              type="button"
+              data-testid="music-mode-holo-synth-btn"
+              onClick={() => handleSetPlaybackMode('holo_synth')}
+              className={`min-h-[30px] inline-flex items-center gap-1.5 rounded-md border px-2.5 text-[11px] font-bold transition-colors ${
+                playbackMode === 'holo_synth'
+                  ? 'border-[#A855F7] bg-[#A855F7]/20 text-[#D8B4FE]'
+                  : 'border-[#253244] bg-[#0D131B] text-[#94A3B8] hover:text-white'
+              }`}
+            >
+              <Radio className="w-3 h-3" aria-hidden="true" />
+              <span>Holo-Synth</span>
+            </button>
+          </div>
+
+          <div className="inline-flex items-center gap-1.5">
+            {customFileName ? (
+              <div className="inline-flex items-center gap-1 rounded border border-[#38BDF8]/50 bg-[#38BDF8]/10 px-2 py-0.5 text-[10px] text-[#7DD3FC]">
+                <span className="max-w-[120px] truncate">{customFileName}</span>
+                <button
+                  type="button"
+                  onClick={handleClearCustomFile}
+                  title="Restore Original Movie OST Stream"
+                  className="hover:text-white"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                title="Load a custom local MP3/WAV file for this theme"
+                className="min-h-[30px] inline-flex items-center gap-1 rounded-md border border-[#283548] bg-[#16202C] px-2 text-[10px] font-semibold text-[#CBD5E1] hover:border-[#38BDF8] hover:text-white"
+              >
+                <Upload className="w-3 h-3" aria-hidden="true" />
+                <span>Custom MP3</span>
+              </button>
+            )}
+          </div>
+        </div>
+
         {/* Track Selector List */}
         <div className="space-y-1.5">
           <label
             htmlFor="datapad-music-track-select"
             className="block font-mono-tabular text-[11px] text-[#8FA0B5]"
           >
-            Select Star Wars Theme ({STAR_WARS_TRACKS.length} Iconic Tracks):
+            Select Star Wars Movie Theme ({STAR_WARS_TRACKS.length} Orchestral Recordings):
           </label>
           <select
             id="datapad-music-track-select"
@@ -221,11 +400,11 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
             className="w-full min-h-[38px] rounded-lg border border-[#283548] bg-[#141D28] px-2.5 text-xs font-medium text-[#E6EDF5] focus:border-[#E0A43E] focus:outline-none"
           >
             <option value="auto">
-              ★ Adaptive Score (Auto-Matches Era, Faction &amp; Force)
+              ★ Adaptive Movie Score (Auto-Matches Era, Faction &amp; Force)
             </option>
             {STAR_WARS_TRACKS.map((track) => (
               <option key={track.id} value={track.id}>
-                ♫ {track.title}
+                ♫ {track.title} — {track.composer}
               </option>
             ))}
           </select>
@@ -301,6 +480,13 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
 
   return (
     <div ref={containerRef} className="relative inline-flex items-center">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="audio/*"
+        onChange={handleCustomFileUpload}
+        className="hidden"
+      />
       <div className="inline-flex items-center rounded-lg border border-[#283548] bg-[#111720]/95 overflow-hidden">
         <button
           type="button"
@@ -308,13 +494,13 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
           onClick={handleTogglePlay}
           aria-label={
             enabled && playing
-              ? 'Pause Star Wars Music'
-              : 'Play Star Wars Music'
+              ? 'Pause Star Wars Movie Music'
+              : 'Play Star Wars Movie Music'
           }
           title={
             enabled && playing
-              ? `Playing: ${activeTrack.title} (Click to pause)`
-              : `Play Star Wars Music (${activeTrack.title})`
+              ? `Playing: ${activeTrack.title} — ${activeTrack.composer} (Click to pause)`
+              : `Play Star Wars Movie Music (${activeTrack.title})`
           }
           className={`min-h-[36px] inline-flex items-center gap-1.5 px-2.5 text-xs font-semibold transition-colors ${
             enabled && playing
@@ -345,7 +531,7 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
           onClick={() => setPopoverOpen((v) => !v)}
           aria-label="Open Star Wars Soundtrack Selector"
           aria-expanded={popoverOpen}
-          title="Select Star Wars Theme & Planet Ambience"
+          title="Select Star Wars Movie Soundtrack & Planet Ambience"
           className="min-h-[36px] px-1.5 border-l border-[#223042] text-[#94A3B8] hover:text-[#E0A43E] hover:bg-[#19222E] inline-flex items-center justify-center"
         >
           <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
@@ -361,13 +547,20 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
             <div className="min-w-0">
               <div className="inline-flex items-center gap-1.5 font-mono-tabular text-[10px] font-bold uppercase tracking-wider text-[#E0A43E]">
                 <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
-                <span>Star Wars Holo-Jukebox (12 Themes)</span>
+                <span>Star Wars Movie OST Jukebox</span>
               </div>
               <div className="text-xs font-bold text-white truncate mt-0.5">
                 {activeTrack.title}
               </div>
               <div className="font-mono-tabular text-[10px] text-[#8FA0B5] truncate">
-                {activeTrack.subtitle}
+                {activeTrack.composer}
+              </div>
+              <div className="mt-1">
+                <span
+                  className={`inline-block rounded border px-1.5 py-0.5 font-mono-tabular text-[9px] font-bold ${statusBadge.colorClass}`}
+                >
+                  {statusBadge.label}
+                </span>
               </div>
             </div>
 
@@ -404,6 +597,58 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
             </div>
           </div>
 
+          {/* Audio Source Mode Toggle inside Popover */}
+          <div className="flex items-center justify-between gap-1.5 rounded-lg border border-[#1E2937] bg-[#121923] p-1.5">
+            <div className="inline-flex items-center gap-1">
+              <button
+                type="button"
+                data-testid="popover-mode-movie-ost-btn"
+                onClick={() => handleSetPlaybackMode('movie_ost')}
+                className={`rounded px-2 py-1 font-mono-tabular text-[10px] font-bold transition-colors ${
+                  playbackMode === 'movie_ost'
+                    ? 'bg-[#E0A43E] text-[#0B0F14]'
+                    : 'text-[#94A3B8] hover:text-white'
+                }`}
+              >
+                Movie OST
+              </button>
+              <button
+                type="button"
+                data-testid="popover-mode-holo-synth-btn"
+                onClick={() => handleSetPlaybackMode('holo_synth')}
+                className={`rounded px-2 py-1 font-mono-tabular text-[10px] font-bold transition-colors ${
+                  playbackMode === 'holo_synth'
+                    ? 'bg-[#A855F7] text-white'
+                    : 'text-[#94A3B8] hover:text-white'
+                }`}
+              >
+                Holo-Synth
+              </button>
+            </div>
+
+            {customFileName ? (
+              <button
+                type="button"
+                onClick={handleClearCustomFile}
+                title="Reset custom MP3 to Original Movie OST"
+                className="inline-flex items-center gap-1 rounded border border-[#38BDF8]/50 bg-[#38BDF8]/15 px-1.5 py-0.5 text-[10px] text-[#7DD3FC]"
+              >
+                <span className="max-w-[75px] truncate">{customFileName}</span>
+                <X className="w-2.5 h-2.5" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                title="Load a custom MP3/WAV file for this track"
+                className="inline-flex items-center gap-1 rounded border border-[#283548] bg-[#16202C] px-2 py-1 font-mono-tabular text-[10px] text-[#CBD5E1] hover:text-white"
+              >
+                <Upload className="w-2.5 h-2.5" aria-hidden="true" />
+                <span>Custom MP3</span>
+              </button>
+            )}
+          </div>
+
           <div className="space-y-1 max-h-52 overflow-y-auto pr-0.5">
             <button
               type="button"
@@ -417,7 +662,7 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-[#F4D18C]">
-                  ★ Adaptive Star Wars Score (Auto)
+                  ★ Adaptive Movie Score (Auto)
                 </span>
                 {selection === 'auto' && (
                   <span className="font-mono-tabular text-[10px] text-[#4EBA87]">
@@ -426,7 +671,7 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
                 )}
               </div>
               <div className="font-mono-tabular text-[10px] text-[#8FA0B5]">
-                Shifts theme by Era, Jedi/Sith, Mandalorian &amp; Cantina
+                Streams official movie themes by Era, Jedi/Sith &amp; Cantina
               </div>
             </button>
 
@@ -456,7 +701,7 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
                     )}
                   </div>
                   <div className="font-mono-tabular text-[10px] text-[#8FA0B5] truncate">
-                    {track.eraTag}
+                    {track.composer} · {track.eraTag}
                   </div>
                 </button>
               );
