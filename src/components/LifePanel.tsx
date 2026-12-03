@@ -1342,6 +1342,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                           <div className="font-mono-tabular text-xs text-[#94A3B8]">
                             {rel.role} · {rel.species}
                             {typeof rel.age === 'number' ? ` · Age ${rel.age}` : ''}
+                            {isChild && rel.birthHomeworld ? ` · Born on ${rel.birthHomeworld}` : ''}
                             {' · '}Affinity {rel.affinity}/100
                             {rel.forceSensitive ? (
                               <span className="text-[#4EA8DE]"> · Force-Attuned</span>
@@ -1439,7 +1440,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                         >
                           <p className="text-xs text-[#D5E0EC] leading-relaxed">
                             Pass the datapad to <strong className="text-white">{rel.name}</strong> (Age{' '}
-                            {rel.age ?? 0}) now with a{' '}
+                            {rel.age ?? 0}{rel.birthHomeworld ? `, Born on ${rel.birthHomeworld}` : ''}) now with a{' '}
                             <span className="font-mono-tabular text-[#E0A43E]">
                               {liveInheritance.creditsShare.toLocaleString()} cr
                             </span>{' '}

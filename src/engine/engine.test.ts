@@ -209,7 +209,7 @@ test('all 11 per-era job & event files and transitions.json pass full cross-refe
   }
 
   assert.equal(totalJobs, TOTAL_PLAYABLE_JOBS);
-  assert.equal(totalJobs, 1514);
+  assert.equal(totalJobs, 1571);
 
   // Verify transitions.json covers all 6 fixed trigger years and valid target job IDs
   const cwHydrated = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
@@ -242,7 +242,7 @@ test('hydrateCatalogForEra fetches ONLY the requested era jobs & events plus sha
   assert.equal(cw.jobs.length, ERA_JOB_COUNTS.clone_wars);
   assert.equal(cw.events.length, 43);
   assert.equal(cw.transitions.length, 6);
-  assert.equal(cw.planets.length, 46);
+  assert.equal(cw.planets.length, 73);
   assert.equal(cw.starships.length, 28);
   assert.equal(cw.forcePowers.length, 24);
   assert.equal(cw.careerMilestones.length, 24);
@@ -695,7 +695,7 @@ test('Expansion Part A: planets travel, starship hangar & hyperdrive discount, a
   const fetcher = createLocalFileFetcher();
   const gcwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'age_of_rebellion', { fetcher });
 
-  assert.equal(gcwCatalog.planets.length, 46);
+  assert.equal(gcwCatalog.planets.length, 73);
   assert.equal(gcwCatalog.starships.length, 28);
   assert.equal(gcwCatalog.forcePowers.length, 24);
   assert.equal(gcwCatalog.forcePowers.filter((p) => p.alignment === 'light').length, 8);
@@ -911,12 +911,12 @@ test('Quick-Travel Astrogation summary accurately distinguishes Home Base, comme
   pilot.currentPlanetId = 'corellia';
   pilot.credits = 2000;
 
-  // 1) No starships: Corellia is Home Base, 42 known-galaxy planets are commercial (650 cr), Csilla, Exegol & Ilum (Unknown Regions) are locked_ship
+  // 1) No starships: Corellia is Home Base, 69 known-galaxy planets are commercial (650 cr), Csilla, Exegol & Ilum (Unknown Regions) are locked_ship
   const noShipSummary = getQuickTravelSummary(pilot, gcwCatalog);
   assert.equal(noShipSummary.homeBasePlanet?.id, 'corellia');
   assert.equal(noShipSummary.hasHyperdrive, false);
   assert.equal(noShipSummary.canReachUnknownRegions, false);
-  assert.equal(noShipSummary.commercialCount, 42);
+  assert.equal(noShipSummary.commercialCount, 69);
   assert.equal(noShipSummary.shipDirectCount, 0);
   assert.equal(noShipSummary.lockedCount, 3);
   assert.equal(noShipSummary.entries.find((e) => e.planet.id === 'corellia')?.status, 'home_base');
@@ -938,19 +938,19 @@ test('Quick-Travel Astrogation summary accurately distinguishes Home Base, comme
   assert.equal(slowShipSummary.bestHyperdriveShip?.id, 'ship_z95_headhunter');
   assert.equal(slowShipSummary.hasHyperdrive, true);
   assert.equal(slowShipSummary.canReachUnknownRegions, false);
-  assert.equal(slowShipSummary.shipDirectCount, 42);
+  assert.equal(slowShipSummary.shipDirectCount, 69);
   assert.equal(slowShipSummary.lockedCount, 3);
   assert.equal(slowShipSummary.entries.find((e) => e.planet.id === 'naboo')?.status, 'ship_direct');
   assert.equal(slowShipSummary.entries.find((e) => e.planet.id === 'naboo')?.fare, 150);
   assert.equal(slowShipSummary.entries.find((e) => e.planet.id === 'csilla')?.status, 'locked_ship');
   assert.equal(travelToPlanet(pilot, 'csilla', gcwCatalog).success, false);
 
-  // 4) Class 0.5 Hyperdrive (YT-1300): bestHyperdriveShip upgrades to YT-1300, ALL 45 non-home worlds including Unknown Regions become ship_direct @ 150 cr
+  // 4) Class 0.5 Hyperdrive (YT-1300): bestHyperdriveShip upgrades to YT-1300, ALL 72 non-home worlds including Unknown Regions become ship_direct @ 150 cr
   pilot.ownedStarshipIds = ['ship_z95_headhunter', 'ship_yt1300_freighter'];
   const fastShipSummary = getQuickTravelSummary(pilot, gcwCatalog);
   assert.equal(fastShipSummary.bestHyperdriveShip?.id, 'ship_yt1300_freighter');
   assert.equal(fastShipSummary.canReachUnknownRegions, true);
-  assert.equal(fastShipSummary.shipDirectCount, 45);
+  assert.equal(fastShipSummary.shipDirectCount, 72);
   assert.equal(fastShipSummary.lockedCount, 0);
   assert.equal(fastShipSummary.entries.find((e) => e.planet.id === 'csilla')?.status, 'ship_direct');
   assert.equal(fastShipSummary.entries.find((e) => e.planet.id === 'csilla')?.fare, 150);
@@ -1026,7 +1026,7 @@ test('Expanded Independent careers and full-stack Political ladders work end-to-
     assert.equal(res.state.currentJobId, nextId);
     polChar = res.state;
   }
-  assert.equal(cwCatalog.jobs.find((j) => j.id === polChar.currentJobId)?.rankTier, 10);
+  assert.equal(cwCatalog.jobs.find((j) => j.id === polChar.currentJobId)?.rankTier, 12);
 
   // 3) Full 10-tier Reign of the Empire Imperial Political Stack (Bureaucracy -> Grand Vizier)
   const empCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'reign_of_empire', { fetcher });
@@ -2328,8 +2328,8 @@ test('Galactic Codex lore covers all 10 eras, core factions/planets, and filters
     );
   }
 
-  // 100% planetary coverage: all 46 charted worlds have a dedicated 'worlds' dossier sorted first
-  assert.equal(cwCatalog.planets.length, 46, 'Expected 46 charted worlds');
+  // 100% planetary coverage: all 73 charted worlds have a dedicated 'worlds' dossier sorted first
+  assert.equal(cwCatalog.planets.length, 73, 'Expected 73 charted worlds');
   for (const planet of cwCatalog.planets) {
     const pLore = getLoreForPlanet(planet.id, cwCatalog);
     assert.ok(pLore.length >= 1, `Missing planetary lore for ${planet.id}`);

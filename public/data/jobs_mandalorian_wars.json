@@ -736,8 +736,10 @@
     "rankLabel": "Tier X · Kajidic Enforcer",
     "salary": 56000,
     "risk_level": 25,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "mandalorian_wars_hutt_cartel_tier12_sovereign",
+    "promotion_paths": [
+      "mandalorian_wars_hutt_cartel_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 28,
       "min_age": 28,
@@ -755,9 +757,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 2,
-      "minFactionRep": 0,
+      "nextJobId": "mandalorian_wars_hutt_cartel_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
       "minPerformanceStats": {}
     },
     "riskLevel": {
@@ -895,8 +897,10 @@
     "rankLabel": "Tier X · Guild Command",
     "salary": 56000,
     "risk_level": 25,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign",
+    "promotion_paths": [
+      "mandalorian_wars_bounty_hunters_guild_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 28,
       "min_age": 28,
@@ -914,9 +918,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 2,
-      "minFactionRep": 0,
+      "nextJobId": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
       "minPerformanceStats": {}
     },
     "riskLevel": {
@@ -1110,8 +1114,10 @@
     "rankLabel": "Tier X · Planetary Leader",
     "salary": 56000,
     "risk_level": 25,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "mandalorian_wars_independent_civilian_tier12_sovereign",
+    "promotion_paths": [
+      "mandalorian_wars_independent_civilian_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 32,
       "min_age": 32,
@@ -1129,9 +1135,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 2,
-      "minFactionRep": 0,
+      "nextJobId": "mandalorian_wars_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
       "minPerformanceStats": {}
     },
     "riskLevel": {
@@ -2317,8 +2323,10 @@
     "rankLabel": "Tier X · Supreme Med-Science",
     "salary": 60000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "mw_rep_wartime_senator",
+    "promotion_paths": [
+      "mw_rep_wartime_senator"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -2336,11 +2344,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "mw_rep_wartime_senator",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -2534,8 +2541,10 @@
     "rankLabel": "Tier X · Clan Forge Sovereignty",
     "salary": 60000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "mandalorian_wars_mando_mythic_darksaber_sovereign",
+    "promotion_paths": [
+      "mandalorian_wars_mando_mythic_darksaber_sovereign"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -2553,11 +2562,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "mandalorian_wars_mando_mythic_darksaber_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -2695,8 +2703,10 @@
     "rankLabel": "Tier X · Executive Cabinet",
     "salary": 60000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "mw_rep_wartime_senator",
+    "promotion_paths": [
+      "mw_rep_wartime_senator"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -2714,11 +2724,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "mw_rep_wartime_senator",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -2906,8 +2915,10 @@
     "rankLabel": "Tier X · Galactic Engineering",
     "salary": 60000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "mandalorian_wars_independent_civilian_tier12_sovereign",
+    "promotion_paths": [
+      "mandalorian_wars_independent_civilian_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -2924,11 +2935,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "mandalorian_wars_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -3066,8 +3076,10 @@
     "rankLabel": "Tier XI · High War Council",
     "salary": 74000,
     "risk_level": 62,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "mandalorian_wars_mando_mythic_darksaber_sovereign",
+    "promotion_paths": [
+      "mandalorian_wars_mando_mythic_darksaber_sovereign"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -3085,11 +3097,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "mandalorian_wars_mando_mythic_darksaber_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "high",
@@ -3227,8 +3238,10 @@
     "rankLabel": "Tier X · Apex Admiralty",
     "salary": 60000,
     "risk_level": 62,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "mw_rep_wartime_senator",
+    "promotion_paths": [
+      "mw_rep_wartime_senator"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -3246,11 +3259,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "mw_rep_wartime_senator",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "high",
@@ -3394,8 +3406,10 @@
     "rankLabel": "Tier XI · Sanctum Leadership",
     "salary": 74000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "mw_jedi_council_master",
+    "promotion_paths": [
+      "mw_jedi_council_master"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -3414,11 +3428,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "mw_jedi_council_master",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -3557,8 +3570,10 @@
     "rankLabel": "Tier X · Syndicate Sovereignty",
     "salary": 60000,
     "risk_level": 62,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "mandalorian_wars_hutt_cartel_tier12_sovereign",
+    "promotion_paths": [
+      "mandalorian_wars_hutt_cartel_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -3576,11 +3591,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "mandalorian_wars_hutt_cartel_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "high",
@@ -3594,5 +3608,131 @@
       "factionRep": 10
     },
     "description": "Monopolize black-market munitions and refugee smuggling corridors across devastated sectors."
+  },
+  {
+    "id": "mandalorian_wars_hutt_cartel_tier12_sovereign",
+    "title": "Supreme Moguls of the Grand Kajidic Council",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Grand Kajidic Sovereign",
+    "salary": 78000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "charisma": 68,
+        "intellect": 68
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Presides over Nal Hutta, Nar Shaddaa, and Outer Rim spice monopolies with unchallenged cartel veto."
+  },
+  {
+    "id": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign",
+    "title": "Supreme Grandmaster of the Bounty Guild",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Guild Supreme Grandmaster",
+    "salary": 72000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "combat": 74,
+        "charisma": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Arbitrates sector-wide puck charters, Mandalorian guild pacts, and high-value galactic bounties."
+  },
+  {
+    "id": "mandalorian_wars_independent_civilian_tier12_sovereign",
+    "title": "Supreme Arbiter of the Free Galactic League",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Sovereign Free Worlds Arbiter",
+    "salary": 68000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Chairs the interstellar neutral trade, shipyard, medical, and reconstruction directorates across unaligned worlds."
   }
 ]

@@ -329,6 +329,8 @@ export interface RelationshipRecord {
   birthYear?: number;
   speciesId?: string;
   forceSensitive?: boolean;
+  birthPlanetId?: string;
+  birthHomeworld?: string;
 }
 
 export interface ParentLegacySummary {
@@ -443,6 +445,7 @@ export interface TransitionChoice {
   death_chance: number;
   outcome_text: string;
   isTimelineDivergence?: boolean;
+  isFactionPreservation?: boolean;
   minRankTier?: number;
   divergenceScenarioId?: string;
 }
@@ -991,6 +994,7 @@ export interface CharacterState {
   speciesId: string;
   speciesName: string;
   homeworld: string;
+  birthPlanetId?: string;
   currentPlanetId: string;
   eraId: string;
   currentYear: number;
@@ -1311,6 +1315,7 @@ export type GalacticDirectiveId =
   | 'theater_offensive'
   | 'purge_high_command'
   | 'commission_superproject'
+  | 'preserve_faction_regime'
   | 'diverge_timeline';
 
 export interface DecreeDoctrineOption {
@@ -1468,6 +1473,10 @@ export interface AlternateEraState {
   proceduralMilestones: GalacticMilestone[];
   /** Multi-stage playable campaign to resolve this alternate era's Crisis Vector */
   crisisCampaign?: AlternateEraCrisisCampaign;
+  /** True when the faction survived an era collapse via Tier 6+ Faction Preservation without claiming the Sovereign Throne yet */
+  preservedOnly?: boolean;
+  /** True once a character has claimed the Tier 12+ Emperor / Supreme Sovereign throne */
+  sovereignClaimed?: boolean;
 }
 
 export interface GalacticTimelineState {
@@ -2332,5 +2341,54 @@ export interface TransitionContinuationResolution {
   preservedTenureYears: number;
   preservedPromotionMerit: number;
 }
+
+export type CareerPathMilestoneTier = 1 | 3 | 6 | 12 | 15;
+
+export type CareerPathShortcutType =
+  | 'open_jobs'
+  | 'promote_next'
+  | 'preserve_faction'
+  | 'claim_throne'
+  | 'open_sovereignty'
+  | 'none';
+
+export interface CareerPathRequirement {
+  id: string;
+  label: string;
+  met: boolean;
+  detail?: string;
+}
+
+export interface CareerPathMilestone {
+  tier: CareerPathMilestoneTier;
+  tierRoman: string;
+  title: string;
+  shortLabel: string;
+  subtitle: string;
+  status: 'reached' | 'current_goal' | 'locked';
+  unlockSummary: string;
+  requirements: CareerPathRequirement[];
+  ladderPreview: Array<{ jobId: string; title: string; rankTier: number }>;
+  shortcutType: CareerPathShortcutType;
+  shortcutLabel: string | null;
+  shortcutTargetJobId?: string;
+  shortcutDisabledReason?: string | null;
+}
+
+export interface CareerPathSummary {
+  currentTier: number;
+  currentTierRoman: string;
+  currentJobTitle: string;
+  factionName: string;
+  highestRankTier: number;
+  maxTier: 15;
+  progressPct: number;
+  isFactionPreserved: boolean;
+  isSovereign: boolean;
+  nextMilestoneTier: CareerPathMilestoneTier | null;
+  activeAlternateEraName: string | null;
+  milestones: CareerPathMilestone[];
+}
+
 
 

@@ -188,6 +188,7 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
               const targetFaction = getFactionById(catalog, choice.new_faction_id);
               const highDeath = choice.death_chance >= 20;
               const isDivergence = Boolean(choice.isTimelineDivergence);
+              const isPreservation = Boolean(choice.isFactionPreservation);
               const continuation = resolveTransitionContinuationJob(
                 state,
                 choice.new_job_id,
@@ -200,8 +201,13 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
               let roleText = isMinor ? 'Youth Dependent' : 'Unassigned / Exile';
               let roleTone = 'text-[#E2E8F0]';
               if (isDivergence) {
-                roleText = 'Sovereign Apex Command (Alternate Timeline)';
+                roleText = 'Sovereign Apex Command (Tier XV Throne)';
                 roleTone = 'text-[#7DD3FC]';
+              } else if (isPreservation) {
+                roleText = continuation.job
+                  ? `${continuation.job.title} (Tier ${continuation.job.rankTier} — Rank & Ladder Retained)`
+                  : `Current Command Retained (Tier ${tierAuthority.rankTier})`;
+                roleTone = 'text-[#F8D07A]';
               } else if (choice.new_job_id) {
                 if (continuation.eligible && continuation.job) {
                   roleText = `${continuation.job.title} (Tier ${continuation.job.rankTier})`;
@@ -216,7 +222,7 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
               }
 
               const retainedYears =
-                isDivergence && state.currentJobId
+                (isDivergence || isPreservation) && state.currentJobId
                   ? Math.max(0, state.yearsInCurrentJob ?? 0)
                   : continuation.eligible
                   ? continuation.preservedTenureYears
@@ -228,22 +234,41 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                   type="button"
                   disabled={loading}
                   onClick={() => onChoose(choice.id)}
-                  data-testid={isDivergence ? 'transition-divergence-choice' : undefined}
+                  data-testid={
+                    isDivergence
+                      ? 'transition-divergence-choice'
+                      : isPreservation
+                        ? 'transition-preservation-choice'
+                        : undefined
+                  }
                   className={`w-full min-h-[56px] text-left rounded-xl p-4 transition-colors active:scale-[0.99] disabled:opacity-50 ${
                     isDivergence
                       ? 'border-2 border-[#38BDF8] bg-gradient-to-r from-[#102336] via-[#172338] to-[#241A10] hover:border-[#F8D07A] shadow-[0_0_25px_rgba(56,189,248,0.22)]'
-                      : 'border border-[#5B2A2E] bg-[#1A1115] hover:border-[#E0A43E] hover:bg-[#26181A]'
+                      : isPreservation
+                        ? 'border-2 border-[#E0A43E] bg-gradient-to-r from-[#241A0F] via-[#1E1612] to-[#131822] hover:border-[#F8D07A] shadow-[0_0_20px_rgba(224,164,62,0.18)]'
+                        : 'border border-[#5B2A2E] bg-[#1A1115] hover:border-[#E0A43E] hover:bg-[#26181A]'
                   }`}
                 >
                   {isDivergence && (
                     <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-bold uppercase tracking-wider text-[#38BDF8]">
                         <GitBranch className="w-3.5 h-3.5 shrink-0" />
-                        Procedural Canon / Legends Timeline Divergence · Tier {choice.minRankTier ?? 6}+ Sovereign Authority
+                        Sovereign Throne Override · Tier {choice.minRankTier ?? 12}+ Supreme Authority
                       </span>
                       <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-[#F8D07A]">
                         <Crown className="w-3.5 h-3.5 shrink-0" />
-                        Rewrites Galactic Era
+                        Claims Tier XV Throne
+                      </span>
+                    </div>
+                  )}
+                  {isPreservation && (
+                    <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-bold uppercase tracking-wider text-[#F4D18C]">
+                        <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                        Faction Survival · Tier {choice.minRankTier ?? 6}+ Command Continuity
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-[#7DD3FC]">
+                        Prevents Collapse · Promote to Tier XII+ for Throne
                       </span>
                     </div>
                   )}

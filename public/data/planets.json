@@ -1354,5 +1354,800 @@
       "shipyard"
     ],
     "description": "Humid rainforest cartel world whose Vratix alazhi fields and Xucphra refineries monopolize nearly all galactic bacta production."
+  },
+  {
+    "id": "kaleth",
+    "name": "Kaleth",
+    "region": "Core Worlds",
+    "mapX": 462,
+    "mapY": 256,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "jedi_order",
+      "mandalorian_wars": "jedi_order",
+      "old_republic": "jedi_order",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "independent_civilian",
+      "age_of_rebellion": "independent_civilian",
+      "new_republic": "jedi_order",
+      "rise_of_first_order": "jedi_order",
+      "new_jedi_order": "jedi_order"
+    },
+    "cost_of_living": 780,
+    "crime_rate": 12,
+    "force_nexus": true,
+    "available_services": [
+      "jedi_temple",
+      "ancient_tombs",
+      "academy"
+    ],
+    "description": "Ancient Je'daii temple mountain-city on Tython where Pilgrims studied Ashla and Bogan beneath carved Force monoliths."
+  },
+  {
+    "id": "ziost",
+    "name": "Ziost",
+    "region": "Outer Rim",
+    "mapX": 794,
+    "mapY": 118,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "sith_empire",
+      "high_republic": "independent_civilian",
+      "late_republic": "independent_civilian",
+      "clone_wars": "independent_civilian",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "independent_civilian",
+      "rise_of_first_order": "first_order",
+      "new_jedi_order": "independent_civilian"
+    },
+    "cost_of_living": 840,
+    "crime_rate": 62,
+    "force_nexus": true,
+    "available_services": [
+      "sith_academy",
+      "ancient_tombs",
+      "armory"
+    ],
+    "description": "Frozen dark-wooded Sith imperial seat near Korriban, crowned by the obsidian People's Tower and Dark Side citadels."
+  },
+  {
+    "id": "iridonia",
+    "name": "Iridonia",
+    "region": "Mid Rim",
+    "mapX": 454,
+    "mapY": 192,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "mandalorians",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "first_order",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 980,
+    "crime_rate": 48,
+    "force_nexus": false,
+    "available_services": [
+      "armory",
+      "cantina",
+      "bounty_board",
+      "academy"
+    ],
+    "description": "Storm-swept rocky Zabrak cradleworld of subterranean clan fortresses, martial gauntlets, and unyielding warriors."
+  },
+  {
+    "id": "alpheridies",
+    "name": "Alpheridies",
+    "region": "Mid Rim",
+    "mapX": 604,
+    "mapY": 174,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "jedi_order",
+      "mandalorian_wars": "jedi_order",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "jedi_order"
+    },
+    "cost_of_living": 890,
+    "crime_rate": 16,
+    "force_nexus": true,
+    "available_services": [
+      "jedi_temple",
+      "academy",
+      "medical_bay"
+    ],
+    "description": "Dim-lit red-dwarf homeworld of the Force-sighted Miraluka and the ancient Luka Sene scholarly enclaves."
+  },
+  {
+    "id": "dorin",
+    "name": "Dorin",
+    "region": "Mid Rim",
+    "mapX": 444,
+    "mapY": 222,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "galactic_republic",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 1120,
+    "crime_rate": 19,
+    "force_nexus": false,
+    "available_services": [
+      "academy",
+      "medical_bay",
+      "trade_exchange"
+    ],
+    "description": "Helium-atmosphered Kel Dor homeworld wedged between twin black holes, revered for the Baran Do Force sages."
+  },
+  {
+    "id": "dxun",
+    "name": "Dxun",
+    "region": "Inner Rim",
+    "mapX": 646,
+    "mapY": 236,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "mandalorians",
+      "old_republic": "mandalorians",
+      "high_republic": "independent_civilian",
+      "late_republic": "independent_civilian",
+      "clone_wars": "cis_separatists",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "independent_civilian",
+      "new_republic": "mandalorians",
+      "rise_of_first_order": "mandalorians",
+      "new_jedi_order": "mandalorians"
+    },
+    "cost_of_living": 860,
+    "crime_rate": 55,
+    "force_nexus": true,
+    "available_services": [
+      "armory",
+      "ancient_tombs",
+      "bounty_board"
+    ],
+    "description": "Savagely overgrown Demon Moon orbiting Onderon, sheltering Mandalorian jungle fortresses and Freedon Nadd's Sith tomb."
+  },
+  {
+    "id": "mirial",
+    "name": "Mirial",
+    "region": "Outer Rim",
+    "mapX": 734,
+    "mapY": 142,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "galactic_republic",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 920,
+    "crime_rate": 21,
+    "force_nexus": true,
+    "available_services": [
+      "jedi_temple",
+      "academy",
+      "medical_bay"
+    ],
+    "description": "Cold desert homeworld of the spiritual Mirialan people, famed for geometric sacred tattoos and deep Force traditions."
+  },
+  {
+    "id": "rodia",
+    "name": "Rodia",
+    "region": "Outer Rim",
+    "mapX": 694,
+    "mapY": 464,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "hutt_cartel",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "hutt_cartel",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "independent_civilian",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 1020,
+    "crime_rate": 69,
+    "force_nexus": false,
+    "available_services": [
+      "bounty_board",
+      "cantina",
+      "armory",
+      "trade_exchange"
+    ],
+    "description": "Steaming swamp-jungle Rodian homeworld of domed industrial cities, hunter guilds, and treacherous clan rivalries."
+  },
+  {
+    "id": "dromund_kaas",
+    "name": "Dromund Kaas",
+    "region": "Outer Rim",
+    "mapX": 818,
+    "mapY": 108,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "sith_empire",
+      "high_republic": "independent_civilian",
+      "late_republic": "independent_civilian",
+      "clone_wars": "independent_civilian",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "independent_civilian",
+      "rise_of_first_order": "first_order",
+      "new_jedi_order": "independent_civilian"
+    },
+    "cost_of_living": 1280,
+    "crime_rate": 54,
+    "force_nexus": true,
+    "available_services": [
+      "sith_academy",
+      "armory",
+      "shipyard",
+      "ancient_tombs"
+    ],
+    "description": "Perpetually lightning-lashed jungle capital of the Reconstituted Sith Empire, dominated by Kaas City and the Dark Citadel."
+  },
+  {
+    "id": "hetzel",
+    "name": "Hetzel",
+    "region": "Outer Rim",
+    "mapX": 682,
+    "mapY": 332,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 880,
+    "crime_rate": 25,
+    "force_nexus": false,
+    "available_services": [
+      "trade_exchange",
+      "medical_bay",
+      "shipyard"
+    ],
+    "description": "Bountiful Outer Rim agricultural hub saved during the Great Hyperspace Disaster by High Republic Jedi pathfinders."
+  },
+  {
+    "id": "valo",
+    "name": "Valo",
+    "region": "Outer Rim",
+    "mapX": 716,
+    "mapY": 318,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 1090,
+    "crime_rate": 31,
+    "force_nexus": false,
+    "available_services": [
+      "trade_exchange",
+      "academy",
+      "cantina",
+      "shipyard"
+    ],
+    "description": "Lakeside frontier showcase world that hosted the great Republic Fair before enduring the Nihil Stormwall occupation."
+  },
+  {
+    "id": "starlight_sector",
+    "name": "Starlight Sector",
+    "region": "Outer Rim",
+    "mapX": 760,
+    "mapY": 258,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 1180,
+    "crime_rate": 28,
+    "force_nexus": false,
+    "available_services": [
+      "jedi_temple",
+      "shipyard",
+      "medical_bay",
+      "trade_exchange"
+    ],
+    "description": "Deep frontier hyperspace crossroads anchored by the towering Starlight Beacon orbital hub and Republic Relief convoys."
+  },
+  {
+    "id": "batuu",
+    "name": "Batuu",
+    "region": "Outer Rim",
+    "mapX": 258,
+    "mapY": 358,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "independent_civilian",
+      "high_republic": "independent_civilian",
+      "late_republic": "independent_civilian",
+      "clone_wars": "independent_civilian",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "independent_civilian",
+      "new_republic": "independent_civilian",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "independent_civilian"
+    },
+    "cost_of_living": 790,
+    "crime_rate": 67,
+    "force_nexus": true,
+    "available_services": [
+      "cantina",
+      "black_market",
+      "bounty_board",
+      "scrapyard"
+    ],
+    "description": "Petrified-tree edge world of Black Spire Outpost where smugglers, Resistance cells, and Chiss scouts cross paths on the rim of Wild Space."
+  },
+  {
+    "id": "shili",
+    "name": "Shili",
+    "region": "Mid Rim",
+    "mapX": 598,
+    "mapY": 266,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "galactic_republic",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 870,
+    "crime_rate": 22,
+    "force_nexus": true,
+    "available_services": [
+      "jedi_temple",
+      "medical_bay",
+      "academy"
+    ],
+    "description": "Scarlet turu-grass savannah world where Togruta tribes live in tree-root villages in deep harmony with predator and Force."
+  },
+  {
+    "id": "eiram",
+    "name": "Eiram",
+    "region": "Outer Rim",
+    "mapX": 648,
+    "mapY": 456,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "independent_civilian",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 930,
+    "crime_rate": 29,
+    "force_nexus": false,
+    "available_services": [
+      "medical_bay",
+      "senate_hall",
+      "shipyard"
+    ],
+    "description": "Emerald archipelagic twin-world paired with E'ronoh along frontier hyperlanes, renowned for deep-sea medicines and royal diplomacy."
+  },
+  {
+    "id": "eriadu",
+    "name": "Eriadu",
+    "region": "Outer Rim",
+    "mapX": 416,
+    "mapY": 448,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "galactic_republic",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "first_order",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 1580,
+    "crime_rate": 44,
+    "force_nexus": false,
+    "available_services": [
+      "shipyard",
+      "armory",
+      "senate_hall",
+      "trade_exchange"
+    ],
+    "description": "Smog-shrouded Rimma Trade Route industrial fortress—ancestral seat of House Tarkin and key Imperial shipyard bastion."
+  },
+  {
+    "id": "kiros",
+    "name": "Kiros",
+    "region": "Mid Rim",
+    "mapX": 638,
+    "mapY": 318,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "cis_separatists",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 960,
+    "crime_rate": 24,
+    "force_nexus": false,
+    "available_services": [
+      "academy",
+      "medical_bay",
+      "trade_exchange"
+    ],
+    "description": "Peaceful golden-meadow Togruta artisan colony famed for pacifist philosophy, delicate sculptures, and Clone Wars survival."
+  },
+  {
+    "id": "ferrix",
+    "name": "Ferrix",
+    "region": "Outer Rim",
+    "mapX": 352,
+    "mapY": 138,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "independent_civilian",
+      "high_republic": "galactic_republic",
+      "late_republic": "corporate_sector_authority",
+      "clone_wars": "corporate_sector_authority",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "independent_civilian",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 850,
+    "crime_rate": 51,
+    "force_nexus": false,
+    "available_services": [
+      "scrapyard",
+      "cantina",
+      "black_market",
+      "trade_exchange"
+    ],
+    "description": "Red-brick Morlana salvage community united by the Daughters of Ferrix bell-tower and fierce defiance against Imperial occupation."
+  },
+  {
+    "id": "lasan",
+    "name": "Lasan",
+    "region": "Outer Rim",
+    "mapX": 842,
+    "mapY": 204,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 890,
+    "crime_rate": 27,
+    "force_nexus": true,
+    "available_services": [
+      "armory",
+      "academy",
+      "medical_bay"
+    ],
+    "description": "Wind-carved ancestral Lasat homeworld guarded by the Honor Guard's bo-rifles before Agent Kallus's Imperial devastation."
+  },
+  {
+    "id": "chandrila",
+    "name": "Chandrila",
+    "region": "Core Worlds",
+    "mapX": 544,
+    "mapY": 232,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "galactic_republic",
+      "mandalorian_wars": "galactic_republic",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 1950,
+    "crime_rate": 14,
+    "force_nexus": false,
+    "available_services": [
+      "senate_hall",
+      "academy",
+      "medical_bay",
+      "trade_exchange"
+    ],
+    "description": "Emerald Core democracy of Hanna City coastal spires—homeworld of Mon Mothma and first postwar capital of the New Republic."
+  },
+  {
+    "id": "bothawui",
+    "name": "Bothawui",
+    "region": "Mid Rim",
+    "mapX": 742,
+    "mapY": 358,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "galactic_republic",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 1380,
+    "crime_rate": 43,
+    "force_nexus": false,
+    "available_services": [
+      "senate_hall",
+      "trade_exchange",
+      "black_market",
+      "shipyard"
+    ],
+    "description": "Cosmopolitan Bothan heartworld where diplomatic embassies mask the galaxy's most lethal espionage and information-brokering guild."
+  },
+  {
+    "id": "kothlis",
+    "name": "Kothlis",
+    "region": "Mid Rim",
+    "mapX": 764,
+    "mapY": 374,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "galactic_republic",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 1210,
+    "crime_rate": 39,
+    "force_nexus": false,
+    "available_services": [
+      "shipyard",
+      "black_market",
+      "cantina",
+      "trade_exchange"
+    ],
+    "description": "Lush coastal Bothan colony world famous for intelligence listening posts and smuggling the second Death Star plans."
+  },
+  {
+    "id": "hosnian_prime",
+    "name": "Hosnian Prime",
+    "region": "Core Worlds",
+    "mapX": 500,
+    "mapY": 292,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "galactic_republic",
+      "mandalorian_wars": "galactic_republic",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "independent_civilian",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 2050,
+    "crime_rate": 24,
+    "force_nexus": false,
+    "available_services": [
+      "senate_hall",
+      "shipyard",
+      "medical_bay",
+      "academy"
+    ],
+    "description": "Cosmopolitan Core ecumenopolis serving as the rotating New Republic Senate capital prior to Starkiller Base's cataclysm."
+  },
+  {
+    "id": "d_qar",
+    "name": "D'Qar",
+    "region": "Outer Rim",
+    "mapX": 548,
+    "mapY": 472,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "independent_civilian",
+      "high_republic": "independent_civilian",
+      "late_republic": "independent_civilian",
+      "clone_wars": "independent_civilian",
+      "reign_of_empire": "rebel_alliance",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 740,
+    "crime_rate": 15,
+    "force_nexus": false,
+    "available_services": [
+      "shipyard",
+      "armory",
+      "medical_bay"
+    ],
+    "description": "Verdant Ileenium system world concealing General Leia Organa's hidden Resistance X-wing hangars and strategic command bunker."
+  },
+  {
+    "id": "ajan_kloss",
+    "name": "Ajan Kloss",
+    "region": "Outer Rim",
+    "mapX": 658,
+    "mapY": 422,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "independent_civilian",
+      "high_republic": "independent_civilian",
+      "late_republic": "independent_civilian",
+      "clone_wars": "independent_civilian",
+      "reign_of_empire": "rebel_alliance",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "jedi_order",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "jedi_order"
+    },
+    "cost_of_living": 710,
+    "crime_rate": 12,
+    "force_nexus": true,
+    "available_services": [
+      "jedi_temple",
+      "armory",
+      "medical_bay"
+    ],
+    "description": "Uncharted jungle moon where Luke and Leia trained in secret and the Resistance staged the final strike against Exegol."
+  },
+  {
+    "id": "kijimi",
+    "name": "Kijimi",
+    "region": "Mid Rim",
+    "mapX": 368,
+    "mapY": 204,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "independent_civilian",
+      "high_republic": "independent_civilian",
+      "late_republic": "black_sun",
+      "clone_wars": "pyke_syndicate",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "independent_civilian",
+      "new_republic": "independent_civilian",
+      "rise_of_first_order": "first_order",
+      "new_jedi_order": "independent_civilian"
+    },
+    "cost_of_living": 910,
+    "crime_rate": 79,
+    "force_nexus": false,
+    "available_services": [
+      "cantina",
+      "black_market",
+      "bounty_board"
+    ],
+    "description": "Snow-swept mountain thieves' quarter of winding rooftops, droidsmith workshops, and Zorii Bliss's Spice Runners."
+  },
+  {
+    "id": "glee_anselm",
+    "name": "Glee Anselm",
+    "region": "Mid Rim",
+    "mapX": 452,
+    "mapY": 142,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "galactic_republic",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 940,
+    "crime_rate": 23,
+    "force_nexus": false,
+    "available_services": [
+      "medical_bay",
+      "academy",
+      "shipyard"
+    ],
+    "description": "Azure ocean-world home of amphibious Nautolans and Anselmi—famous for floating Sabilon reefs and Jedi Master Kit Fisto's kin."
   }
 ]

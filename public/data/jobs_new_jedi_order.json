@@ -574,8 +574,10 @@
     "rankLabel": "Tier XI · High Command",
     "salary": 68000,
     "risk_level": 25,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "new_jedi_order_resistance_tier12_sovereign",
+    "promotion_paths": [
+      "new_jedi_order_resistance_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 28,
       "min_age": 28,
@@ -594,9 +596,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 2,
-      "minFactionRep": 0,
+      "nextJobId": "new_jedi_order_resistance_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
       "minPerformanceStats": {}
     },
     "riskLevel": {
@@ -892,8 +894,10 @@
     "rankLabel": "Tier X · Cartel Overlord",
     "salary": 56000,
     "risk_level": 25,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "new_jedi_order_hutt_cartel_tier12_sovereign",
+    "promotion_paths": [
+      "new_jedi_order_hutt_cartel_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 29,
       "min_age": 29,
@@ -911,9 +915,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 2,
-      "minFactionRep": 0,
+      "nextJobId": "new_jedi_order_hutt_cartel_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
       "minPerformanceStats": {}
     },
     "riskLevel": {
@@ -1051,8 +1055,10 @@
     "rankLabel": "Tier X · Guild Council",
     "salary": 56000,
     "risk_level": 25,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "new_jedi_order_bounty_hunters_guild_tier12_sovereign",
+    "promotion_paths": [
+      "new_jedi_order_bounty_hunters_guild_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 29,
       "min_age": 29,
@@ -1070,9 +1076,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 2,
-      "minFactionRep": 0,
+      "nextJobId": "new_jedi_order_bounty_hunters_guild_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
       "minPerformanceStats": {}
     },
     "riskLevel": {
@@ -1265,8 +1271,10 @@
     "rankLabel": "Tier X · Planetary Leader",
     "salary": 56000,
     "risk_level": 25,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "new_jedi_order_independent_civilian_tier12_sovereign",
+    "promotion_paths": [
+      "new_jedi_order_independent_civilian_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 32,
       "min_age": 32,
@@ -1284,9 +1292,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 2,
-      "minFactionRep": 0,
+      "nextJobId": "new_jedi_order_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
       "minPerformanceStats": {}
     },
     "riskLevel": {
@@ -3892,8 +3900,10 @@
     "rankLabel": "Tier X · Scientific Apex",
     "salary": 60000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "njo_nr_coalition_chancellor",
+    "promotion_paths": [
+      "njo_nr_coalition_chancellor"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -3911,11 +3921,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "njo_nr_coalition_chancellor",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -4053,8 +4062,10 @@
     "rankLabel": "Tier X · Trade Sovereignty",
     "salary": 60000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "new_jedi_order_csa_supreme_megacorp_dir",
+    "promotion_paths": [
+      "new_jedi_order_csa_supreme_megacorp_dir"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -4072,11 +4083,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "new_jedi_order_csa_supreme_megacorp_dir",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -4264,8 +4274,10 @@
     "rankLabel": "Tier X · Civilian Apex",
     "salary": 60000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "new_jedi_order_independent_civilian_tier12_sovereign",
+    "promotion_paths": [
+      "new_jedi_order_independent_civilian_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -4282,11 +4294,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "new_jedi_order_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -4424,8 +4435,10 @@
     "rankLabel": "Tier X · Executive Cabinet",
     "salary": 60000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "njo_nr_coalition_chancellor",
+    "promotion_paths": [
+      "njo_nr_coalition_chancellor"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -4443,11 +4456,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "njo_nr_coalition_chancellor",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -4585,8 +4597,10 @@
     "rankLabel": "Tier X · Joint Ground Command",
     "salary": 60000,
     "risk_level": 62,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "new_jedi_order_resistance_tier12_sovereign",
+    "promotion_paths": [
+      "new_jedi_order_resistance_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -4604,11 +4618,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "new_jedi_order_resistance_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "high",
@@ -4746,8 +4759,10 @@
     "rankLabel": "Tier XI · Supreme Admiralty",
     "salary": 74000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "njo_nr_coalition_chancellor",
+    "promotion_paths": [
+      "njo_nr_coalition_chancellor"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -4765,11 +4780,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "njo_nr_coalition_chancellor",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -4917,8 +4931,10 @@
     "rankLabel": "Tier XI · High Sanctum",
     "salary": 74000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "new_jedi_order_jedi_mythic_whills_grand_master",
+    "promotion_paths": [
+      "new_jedi_order_jedi_mythic_whills_grand_master"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -4937,11 +4953,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "new_jedi_order_jedi_mythic_whills_grand_master",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -5080,8 +5095,10 @@
     "rankLabel": "Tier XI · Guild Pinnacle",
     "salary": 74000,
     "risk_level": 62,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "new_jedi_order_bounty_hunters_guild_tier12_sovereign",
+    "promotion_paths": [
+      "new_jedi_order_bounty_hunters_guild_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -5099,11 +5116,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "new_jedi_order_bounty_hunters_guild_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "high",
@@ -5241,8 +5257,10 @@
     "rankLabel": "Tier X · Cartel Sovereignty",
     "salary": 60000,
     "risk_level": 62,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "new_jedi_order_hutt_cartel_tier12_sovereign",
+    "promotion_paths": [
+      "new_jedi_order_hutt_cartel_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -5260,11 +5278,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "new_jedi_order_hutt_cartel_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "high",
@@ -5278,5 +5295,173 @@
       "factionRep": 10
     },
     "description": "Rule Nal Hutta’s shadow economy across the turbulent post-war Outer Rim."
+  },
+  {
+    "id": "new_jedi_order_resistance_tier12_sovereign",
+    "title": "Supreme General of the Resistance Coalition",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Resistance Supreme General",
+    "salary": 44000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "charisma": 72,
+        "combat": 66
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Leads the Citizens' Fleet coalition and Resistance starfighter wings against tyranny."
+  },
+  {
+    "id": "new_jedi_order_hutt_cartel_tier12_sovereign",
+    "title": "Supreme Moguls of the Grand Kajidic Council",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Grand Kajidic Sovereign",
+    "salary": 78000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "charisma": 68,
+        "intellect": 68
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Presides over Nal Hutta, Nar Shaddaa, and Outer Rim spice monopolies with unchallenged cartel veto."
+  },
+  {
+    "id": "new_jedi_order_bounty_hunters_guild_tier12_sovereign",
+    "title": "Supreme Grandmaster of the Bounty Guild",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Guild Supreme Grandmaster",
+    "salary": 72000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "combat": 74,
+        "charisma": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Arbitrates sector-wide puck charters, Mandalorian guild pacts, and high-value galactic bounties."
+  },
+  {
+    "id": "new_jedi_order_independent_civilian_tier12_sovereign",
+    "title": "Supreme Arbiter of the Free Galactic League",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Sovereign Free Worlds Arbiter",
+    "salary": 68000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Chairs the interstellar neutral trade, shipyard, medical, and reconstruction directorates across unaligned worlds."
   }
 ]

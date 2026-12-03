@@ -1419,7 +1419,7 @@
     "rankLabel": "Tier X · Syndicate Boss",
     "salary": 56000,
     "risk_level": 70,
-    "promotion_path": null,
+    "promotion_path": "clone_wars_hutt_cartel_tier12_sovereign",
     "requirements": {
       "minAge": 28,
       "min_age": 28,
@@ -1438,9 +1438,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "clone_wars_hutt_cartel_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "high",
@@ -1454,7 +1454,9 @@
       "factionRep": 12
     },
     "description": "Rule an entire sector of smuggling ports, podracing rings, and black-market arms deals with the blessing of the Hutt Council.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "clone_wars_hutt_cartel_tier12_sovereign"
+    ]
   },
   {
     "id": "cw_cd_shadow_courier",
@@ -1641,7 +1643,7 @@
     "rankLabel": "Tier X · Inner Circle Master",
     "salary": 56000,
     "risk_level": 78,
-    "promotion_path": null,
+    "promotion_path": "clone_wars_crimson_dawn_tier12_sovereign",
     "requirements": {
       "minAge": 28,
       "min_age": 28,
@@ -1660,9 +1662,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "clone_wars_crimson_dawn_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "extreme",
@@ -1677,7 +1679,9 @@
       "factionRep": 12
     },
     "description": "Host senators, arms barons, and syndicate bosses aboard your opulent star yacht while pulling the strings of the galactic underworld.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "clone_wars_crimson_dawn_tier12_sovereign"
+    ]
   },
   {
     "id": "cw_pyke_kessel_loader",
@@ -1802,7 +1806,7 @@
     "rankLabel": "Tier X · Oba Diah Council",
     "salary": 56000,
     "risk_level": 60,
-    "promotion_path": null,
+    "promotion_path": "clone_wars_pyke_syndicate_tier12_sovereign",
     "requirements": {
       "minAge": 26,
       "min_age": 26,
@@ -1820,9 +1824,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "clone_wars_pyke_syndicate_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "high",
@@ -1836,7 +1840,9 @@
       "factionRep": 12
     },
     "description": "Oversee galactic spice quotas, bribed customs officers, and mercenary garrisons from the towering fortress of Oba Diah.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "clone_wars_pyke_syndicate_tier12_sovereign"
+    ]
   },
   {
     "id": "cw_bhg_unlicensed_tracker",
@@ -1960,7 +1966,7 @@
     "rankLabel": "Tier X · Legend of the Guild",
     "salary": 56000,
     "risk_level": 88,
-    "promotion_path": null,
+    "promotion_path": "clone_wars_bounty_hunters_guild_tier12_sovereign",
     "requirements": {
       "minAge": 24,
       "min_age": 24,
@@ -1979,9 +1985,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "clone_wars_bounty_hunters_guild_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "extreme",
@@ -1996,7 +2002,9 @@
       "factionRep": 12
     },
     "description": "Command hand-picked hunter crews on impossible heists and high-profile extractions for senators, Hutts, and Separatist warlords.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "clone_wars_bounty_hunters_guild_tier12_sovereign"
+    ]
   },
   {
     "id": "cw_civ_rim_scavenger",
@@ -4031,7 +4039,7 @@
     "rankLabel": "Tier X · Industrial Titan",
     "salary": 56000,
     "risk_level": 18,
-    "promotion_path": null,
+    "promotion_path": "clone_wars_independent_civilian_tier12_sovereign",
     "requirements": {
       "minAge": 32,
       "min_age": 32,
@@ -4049,11 +4057,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "clone_wars_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "low",
@@ -4296,7 +4303,7 @@
     "rankLabel": "Tier X · Scientific Luminary",
     "salary": 56000,
     "risk_level": 8,
-    "promotion_path": null,
+    "promotion_path": "clone_wars_independent_civilian_tier12_sovereign",
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -4314,11 +4321,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "clone_wars_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "low",
@@ -4670,7 +4676,7 @@
     "rankLabel": "Tier X · Cultural Powerbroker",
     "salary": 56000,
     "risk_level": 16,
-    "promotion_path": null,
+    "promotion_path": "clone_wars_independent_civilian_tier12_sovereign",
     "requirements": {
       "minAge": 30,
       "min_age": 30,
@@ -4688,11 +4694,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "clone_wars_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "low",
@@ -4931,7 +4936,7 @@
     "rankLabel": "Tier X · Mercantile Sovereign",
     "salary": 58000,
     "risk_level": 20,
-    "promotion_path": null,
+    "promotion_path": "clone_wars_independent_civilian_tier12_sovereign",
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -4949,11 +4954,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "clone_wars_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -5246,7 +5250,7 @@
     "rankLabel": "Tier X · Galactic Statesperson",
     "salary": 56000,
     "risk_level": 26,
-    "promotion_path": null,
+    "promotion_path": "clone_wars_independent_civilian_tier12_sovereign",
     "requirements": {
       "minAge": 36,
       "min_age": 36,
@@ -5264,11 +5268,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "clone_wars_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -5890,8 +5893,8 @@
       "clone_wars"
     ],
     "faction": "galactic_republic",
-    "rankTier": 10,
-    "rankLabel": "Tier X · Head of Galactic Government",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Supreme Chancellor",
     "salary": 92000,
     "risk_level": 32,
     "promotion_path": null,
@@ -8922,8 +8925,10 @@
     "rankLabel": "Tier X · Scientific Apex",
     "salary": 60000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "cw_rep_clone_commander",
+    "promotion_paths": [
+      "cw_rep_clone_commander"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -8941,11 +8946,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "cw_rep_clone_commander",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -9089,8 +9093,10 @@
     "rankLabel": "Tier XI · Order High Command",
     "salary": 74000,
     "risk_level": 62,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "clone_wars_jedi_mythic_living_force_keeper",
+    "promotion_paths": [
+      "clone_wars_jedi_mythic_living_force_keeper"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -9109,11 +9115,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "clone_wars_jedi_mythic_living_force_keeper",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "high",
@@ -9252,8 +9257,10 @@
     "rankLabel": "Tier X · Trade Sovereignty",
     "salary": 60000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "clone_wars_independent_civilian_tier12_sovereign",
+    "promotion_paths": [
+      "clone_wars_independent_civilian_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -9271,11 +9278,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "clone_wars_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -9409,8 +9415,10 @@
     "rankLabel": "Tier X · Engineering Apex",
     "salary": 60000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "clone_wars_independent_civilian_tier12_sovereign",
+    "promotion_paths": [
+      "clone_wars_independent_civilian_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -9427,11 +9435,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "clone_wars_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -9569,8 +9576,10 @@
     "rankLabel": "Tier X · Confederate State",
     "salary": 60000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "cw_cis_council_strategist",
+    "promotion_paths": [
+      "cw_cis_council_strategist"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -9588,11 +9597,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "cw_cis_council_strategist",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -9730,8 +9738,10 @@
     "rankLabel": "Tier XI · Separatist High Command",
     "salary": 74000,
     "risk_level": 62,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "cw_cis_council_strategist",
+    "promotion_paths": [
+      "cw_cis_council_strategist"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -9749,11 +9759,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "cw_cis_council_strategist",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "high",
@@ -9891,8 +9900,10 @@
     "rankLabel": "Tier XI · Republic Admiralty",
     "salary": 74000,
     "risk_level": 62,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "cw_rep_clone_commander",
+    "promotion_paths": [
+      "cw_rep_clone_commander"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -9910,11 +9921,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "cw_rep_clone_commander",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "high",
@@ -10052,8 +10062,10 @@
     "rankLabel": "Tier X · Cartel Apex",
     "salary": 60000,
     "risk_level": 62,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "clone_wars_crimson_dawn_tier12_sovereign",
+    "promotion_paths": [
+      "clone_wars_crimson_dawn_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -10071,11 +10083,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "clone_wars_crimson_dawn_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "high",
@@ -10089,5 +10100,215 @@
       "factionRep": 10
     },
     "description": "Command an alliance of Outer Rim syndicates eclipsing both Republic and Separatist law."
+  },
+  {
+    "id": "clone_wars_hutt_cartel_tier12_sovereign",
+    "title": "Supreme Moguls of the Grand Kajidic Council",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Grand Kajidic Sovereign",
+    "salary": 78000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "charisma": 68,
+        "intellect": 68
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Presides over Nal Hutta, Nar Shaddaa, and Outer Rim spice monopolies with unchallenged cartel veto."
+  },
+  {
+    "id": "clone_wars_crimson_dawn_tier12_sovereign",
+    "title": "Supreme Architect of Crimson Dawn",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "crimson_dawn",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Crimson Dawn Sovereign",
+    "salary": 76000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "charisma": 72,
+        "intellect": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Pulls the hidden strings of shadow syndicates, galactic banks, and underworld fleets from the Vermilion flagship."
+  },
+  {
+    "id": "clone_wars_pyke_syndicate_tier12_sovereign",
+    "title": "Supreme Majordomo of the Pyke Syndicate",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "pyke_syndicate",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Pyke Supreme Syndicate Lord",
+    "salary": 74000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "intellect": 68,
+        "charisma": 66
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Controls Kessel coaxium corridors and galaxy-wide spice distribution cartels from Oba Diah."
+  },
+  {
+    "id": "clone_wars_bounty_hunters_guild_tier12_sovereign",
+    "title": "Supreme Grandmaster of the Bounty Guild",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Guild Supreme Grandmaster",
+    "salary": 72000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "combat": 74,
+        "charisma": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Arbitrates sector-wide puck charters, Mandalorian guild pacts, and high-value galactic bounties."
+  },
+  {
+    "id": "clone_wars_independent_civilian_tier12_sovereign",
+    "title": "Supreme Arbiter of the Free Galactic League",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Sovereign Free Worlds Arbiter",
+    "salary": 68000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Chairs the interstellar neutral trade, shipyard, medical, and reconstruction directorates across unaligned worlds."
   }
 ]

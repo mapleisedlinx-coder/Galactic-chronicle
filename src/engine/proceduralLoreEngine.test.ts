@@ -12,6 +12,7 @@ import {
   getAnnualEconomyBreakdown,
   getAvailableDecreeDoctrines,
   getAvailableDivergenceScenarios,
+  getCareerPathSummary,
   getEffectiveEraData,
   getEffectivePlanets,
   getEventById,
@@ -94,20 +95,20 @@ test('Tier Authority Profile scales galactic impact non-linearly from Tier 1 (5%
     'annex_planet',
   ]);
 
-  // Tier 10 Supreme Chancellor -> 100% impact, all 12 directives unlocked including Mega-Projects, Supreme Decrees & Timeline Divergence
+  // Tier 12 Supreme Chancellor -> 100% impact, all 13 directives unlocked including Preserve Regime, Mega-Projects, Supreme Decrees & Timeline Divergence
   const chancellorState = {
     ...unassigned,
     currentJobId: 'cw_rep_supreme_chancellor',
-    highestRankTier: 10,
+    highestRankTier: 12,
   };
-  const tier10 = getTierAuthorityProfile(chancellorState, catalog);
-  assert.equal(tier10.rankTier, 10);
-  assert.equal(tier10.impactPct, 100);
-  assert.equal(tier10.trackCategory, 'political');
+  const tier12 = getTierAuthorityProfile(chancellorState, catalog);
+  assert.equal(tier12.rankTier, 12);
+  assert.equal(tier12.impactPct, 100);
+  assert.equal(tier12.trackCategory, 'political');
 
-  const tier10Directives = getGalacticDirectivesForCharacter(chancellorState, catalog);
-  assert.equal(tier10Directives.length, 12);
-  assert.equal(tier10Directives.every((d) => d.unlocked), true);
+  const tier12Directives = getGalacticDirectivesForCharacter(chancellorState, catalog);
+  assert.equal(tier12Directives.length, 13);
+  assert.equal(tier12Directives.every((d) => d.unlocked), true);
 });
 
 test('Low-tier directives have minimal impact (+1% hegemony) while high-tier directives annex worlds, enact permanent decrees, and diverge the timeline', async () => {
@@ -139,11 +140,11 @@ test('Low-tier directives have minimal impact (+1% hegemony) while high-tier dir
   assert.equal(blockedDecree.success, false);
   assert.equal(blockedDecree.outcome, 'blocked');
 
-  // Tier 10 Supreme Chancellor executing high-tier directives
+  // Tier 12 Supreme Chancellor executing high-tier directives
   const supremeChar = {
     ...baseChar,
     currentJobId: 'cw_rep_supreme_chancellor',
-    highestRankTier: 10,
+    highestRankTier: 12,
     credits: 250000,
     stats: {
       health: 95,
@@ -255,17 +256,19 @@ test('Divergent timeline suspends predetermined Order 66 era transition at 19 BB
   const rookieOutcome = getTransitionOutcomeForCharacter(order66, rookie, catalog);
   assert.equal(rookieOutcome.choices.length, 3);
 
-  // High-tier character (Supreme General / Fleet Admiral / Supreme Chancellor, Tier 6+) gets the 4th Sovereign Timeline Divergence choice
+  // Tier 12+ Supreme Chancellor gets the Sovereign Timeline Divergence choice AND Faction Preservation choice
   const highGeneral = {
     ...rookie,
-    name: 'General Kaelen Vey',
+    name: 'Chancellor Kaelen Vey',
     currentJobId: 'cw_rep_supreme_chancellor',
-    highestRankTier: 10,
+    highestRankTier: 12,
   };
   const generalOutcome = getTransitionOutcomeForCharacter(order66, highGeneral, catalog);
-  assert.equal(generalOutcome.choices.length, 4);
+  assert.equal(generalOutcome.choices.length, 5);
   const divChoice = generalOutcome.choices.find((c) => c.isTimelineDivergence);
-  assert.ok(divChoice, 'Expected Sovereign Timeline Divergence choice for Tier 10 leader');
+  assert.ok(divChoice, 'Expected Sovereign Timeline Divergence choice for Tier 12 leader');
+  const preserveChoice = generalOutcome.choices.find((c) => c.isFactionPreservation);
+  assert.ok(preserveChoice, 'Expected Faction Preservation choice for Tier 6+ leader');
 
   // Resolving the divergence choice rewrites the timeline instead of forcing the canonical Galactic Empire transition
   const resolved = resolveEraTransition(highGeneral, divChoice.id, catalog, () => 0.1);
@@ -414,7 +417,7 @@ test('Expanded Procedural Lore Engine supports selectable Decree Doctrines, Targ
       startingAge: 44,
     }),
     currentJobId: 'cw_rep_supreme_chancellor',
-    highestRankTier: 10,
+    highestRankTier: 12,
     credits: 450000,
     actionsRemaining: 3,
     stats: {
@@ -533,7 +536,7 @@ test('DivergenceEngine function checks high-tier stat thresholds and allows forc
   assert.equal(rookieEval.isEligibleForDivergence, false);
   assert.ok(rookieEval.reasons.length > 0);
 
-  // High-tier Supreme Chancellor meeting stats successfully evaluates and permits forcing the divergent branch
+  // High-tier Supreme Chancellor (Tier 12) meeting stats successfully evaluates and permits forcing the divergent branch
   const chancellor = {
     ...createCharacter(catalog, {
       name: 'Supreme Chancellor Valorum',
@@ -542,19 +545,19 @@ test('DivergenceEngine function checks high-tier stat thresholds and allows forc
       startingAge: 50,
     }),
     currentJobId: 'cw_rep_supreme_chancellor',
-    highestRankTier: 10,
+    highestRankTier: 12,
     stats: { health: 95, morale: 95, intellect: 90, combat: 85, charisma: 95 },
     factionRep: { galactic_republic: 80 },
   };
   const chancellorEval = evaluateDivergenceEngine(chancellor, order66, catalog);
   assert.equal(chancellorEval.isEligibleForDivergence, true);
-  assert.equal(chancellorEval.effectiveAuthorityTier, 10);
+  assert.equal(chancellorEval.effectiveAuthorityTier, 12);
   assert.equal(chancellorEval.forcedBranchAvailable, true);
   assert.ok(chancellorEval.divergenceChoices.length > 0);
   assert.ok(chancellorEval.divergenceChoices[0].isTimelineDivergence);
 });
 
-test('All Supreme and Track-Apex jobs across all 10 eras are Tier 10-15 and have whole (12/12) access to Tier-Scaled Command & Sovereignty Directives', async () => {
+test('All Supreme and Track-Apex jobs across all 11 eras are Tier 12-15 and have whole (13/13) access to Tier-Scaled Command & Sovereignty Directives', async () => {
   const allEras = BASE_CATALOG.eras.map((e) => e.id);
   let totalSupremeTested = 0;
 
@@ -562,7 +565,7 @@ test('All Supreme and Track-Apex jobs across all 10 eras are Tier 10-15 and have
     const catalog = await loadFullEraCatalog(eraId);
     const byId = new Map(catalog.jobs.map((j) => [j.id, j]));
 
-    // Every terminal / track-apex job in this era must be Tier 10 to Tier 15
+    // Every terminal / track-apex job in this era must be Tier 12 to Tier 15
     const terminalJobs = catalog.jobs.filter((j) => {
       const nextIds = [
         ...(j.promotionPath.branchJobIds ?? []),
@@ -576,8 +579,8 @@ test('All Supreme and Track-Apex jobs across all 10 eras are Tier 10-15 and have
 
     for (const supJob of terminalJobs) {
       assert.ok(
-        supJob.rankTier >= 10 && supJob.rankTier <= 15,
-        `Supreme job ${supJob.id} (${supJob.title}) in ${eraId} should be Tier 10-15, got Tier ${supJob.rankTier}`
+        supJob.rankTier >= 12 && supJob.rankTier <= 15,
+        `Supreme job ${supJob.id} (${supJob.title}) in ${eraId} should be Tier 12-15, got Tier ${supJob.rankTier}`
       );
 
       const charState = {
@@ -600,8 +603,8 @@ test('All Supreme and Track-Apex jobs across all 10 eras are Tier 10-15 and have
         `Expected ${supJob.id} to be recognized as Track Apex / Supreme`
       );
       assert.ok(
-        profile.effectiveAuthorityTier >= 10,
-        `Expected ${supJob.id} effectiveAuthorityTier >= 10, got ${profile.effectiveAuthorityTier}`
+        profile.effectiveAuthorityTier >= 12,
+        `Expected ${supJob.id} effectiveAuthorityTier >= 12, got ${profile.effectiveAuthorityTier}`
       );
       assert.equal(
         profile.impactPct,
@@ -610,12 +613,12 @@ test('All Supreme and Track-Apex jobs across all 10 eras are Tier 10-15 and have
       );
 
       const directives = getGalacticDirectivesForCharacter(charState, catalog);
-      assert.equal(directives.length, 12);
+      assert.equal(directives.length, 13);
       const unlockedCount = directives.filter((d) => d.unlocked).length;
       assert.equal(
         unlockedCount,
-        12,
-        `Expected Supreme job ${supJob.id} (${supJob.title}) to unlock all 12/12 directives, got ${unlockedCount}/12`
+        13,
+        `Expected Supreme job ${supJob.id} (${supJob.title}) to unlock all 13/13 directives, got ${unlockedCount}/13`
       );
       totalSupremeTested += 1;
     }
@@ -646,15 +649,15 @@ test('getSovereigntySummaryForCharacter computes visual Sovereignty Echelon (0-V
     startingAge: 28,
   });
 
-  // Unassigned -> Sovereignty Level 0, 0/12 actions
+  // Unassigned -> Sovereignty Level 0, 0/13 actions
   const lvl0 = getSovereigntySummaryForCharacter(baseChar, catalog);
   assert.equal(lvl0.sovereigntyLevel, 0);
   assert.equal(lvl0.sovereigntyRoman, '0');
   assert.equal(lvl0.unlockedCount, 0);
-  assert.equal(lvl0.totalDirectives, 12);
+  assert.equal(lvl0.totalDirectives, 13);
   assert.equal(lvl0.nextUnlockTier, 1);
 
-  // Tier 1 Clone Trooper -> Sovereignty Level 1 (Echelon I), 1/12 actions
+  // Tier 1 Clone Trooper -> Sovereignty Level 1 (Echelon I), 1/13 actions
   const lvl1 = getSovereigntySummaryForCharacter(
     { ...baseChar, currentJobId: 'cw_rep_clone_trooper', highestRankTier: 1 },
     catalog
@@ -665,7 +668,7 @@ test('getSovereigntySummaryForCharacter computes visual Sovereignty Echelon (0-V
   assert.equal(lvl1.echelons[0].status, 'active');
   assert.equal(lvl1.echelons[1].status, 'locked');
 
-  // Tier 5 Sector Governor-General -> Sovereignty Level 3 (Echelon III), 6/12 actions
+  // Tier 5 Sector Governor-General -> Sovereignty Level 3 (Echelon III), 6/13 actions
   const lvl3 = getSovereigntySummaryForCharacter(
     { ...baseChar, currentJobId: 'cw_rep_sector_governor', highestRankTier: 5 },
     catalog
@@ -678,19 +681,260 @@ test('getSovereigntySummaryForCharacter computes visual Sovereignty Echelon (0-V
   assert.equal(lvl3.echelons[2].status, 'active');
   assert.equal(lvl3.echelons[3].status, 'locked');
 
-  // Supreme Chancellor -> Sovereignty Level 5 (Echelon V), isSupreme: true, 12/12 actions
+  // Supreme Chancellor (Tier 12) -> Sovereignty Level 5 (Echelon V), isSupreme: true, 13/13 actions
   const lvl5 = getSovereigntySummaryForCharacter(
-    { ...baseChar, currentJobId: 'cw_rep_supreme_chancellor', highestRankTier: 10 },
+    { ...baseChar, currentJobId: 'cw_rep_supreme_chancellor', highestRankTier: 12 },
     catalog
   );
   assert.equal(lvl5.sovereigntyLevel, 5);
   assert.equal(lvl5.sovereigntyRoman, 'V');
   assert.equal(lvl5.isSupreme, true);
-  assert.equal(lvl5.unlockedCount, 12);
+  assert.equal(lvl5.unlockedCount, 13);
   assert.equal(lvl5.nextUnlockTier, null);
   assert.equal(lvl5.echelons[4].status, 'active');
   assert.equal(lvl5.tierActions.every((a) => a.unlocked), true);
 });
+
+test('Imperial Commodore (Tier 9) and Tier 10-11 officers CANNOT claim Emperor/Sovereign throne, while Tier 6+ officers in ALL factions & eras can keep their faction intact, promote to Tier 12+, and claim the throne', async () => {
+  // 1. Imperial Commodore (Tier 9) in Galactic Civil War (age_of_rebellion)
+  const gcwCatalog = await loadFullEraCatalog('age_of_rebellion');
+  const commodoreJob = gcwCatalog.jobs.find((j) => j.id === 'gcw_imp_navy_commodore');
+  assert.ok(commodoreJob, 'Expected gcw_imp_navy_commodore in age_of_rebellion');
+  assert.equal(commodoreJob.rankTier, 9);
+
+  const endor = getTransitionById(gcwCatalog, 'trans_4_aby_endor');
+  assert.ok(endor, 'Expected trans_4_aby_endor transition');
+
+  const commodore = {
+    ...createCharacter(gcwCatalog, {
+      name: 'Commodore Gideon Vey',
+      eraId: 'age_of_rebellion',
+      speciesId: 'human',
+      factionId: 'galactic_empire',
+      startingAge: 42,
+    }),
+    age: 42,
+    currentYear: 4,
+    credits: 350000,
+    actionsRemaining: 5,
+    currentJobId: commodoreJob.id,
+    highestRankTier: 9,
+    yearsInCurrentJob: 3,
+    pendingTransitionId: endor.id,
+    stats: { health: 90, morale: 90, intellect: 90, combat: 88, charisma: 92 },
+    factionRep: { galactic_empire: 95 },
+  };
+
+  // Strict Tier 12+ gate: Tier 9 Commodore cannot execute diverge_timeline
+  const commodoreDirectives = getGalacticDirectivesForCharacter(commodore, gcwCatalog);
+  const preserveDir = commodoreDirectives.find((d) => d.id === 'preserve_faction_regime');
+  const divergeDir = commodoreDirectives.find((d) => d.id === 'diverge_timeline');
+  assert.equal(preserveDir?.unlocked, true, 'Tier 9 Commodore unlocks Tier 6+ preserve_faction_regime');
+  assert.equal(divergeDir?.unlocked, false, 'Tier 9 Commodore MUST NOT unlock Tier 12+ diverge_timeline');
+
+  const blockedThrone = executeGalacticDirective(commodore, 'diverge_timeline', gcwCatalog, () => 0.1);
+  assert.equal(blockedThrone.success, false);
+  assert.equal(blockedThrone.outcome, 'blocked');
+
+  // DivergenceEngine & Endor transition: Tier 9 gets ONLY preservation choice, NOT throne divergence
+  const commEval = evaluateDivergenceEngine(commodore, endor, gcwCatalog);
+  assert.equal(commEval.isEligibleForDivergence, false);
+  const endorOutcome = getTransitionOutcomeForCharacter(endor, commodore, gcwCatalog);
+  assert.equal(
+    endorOutcome.choices.some((c) => c.isTimelineDivergence),
+    false,
+    'Tier 9 Commodore must NOT receive Emperor/Sovereign timeline divergence choice at Endor'
+  );
+  const preserveEndorChoice = endorOutcome.choices.find((c) => c.isFactionPreservation);
+  assert.ok(preserveEndorChoice, 'Tier 9 Commodore MUST receive Tier 6+ Faction Preservation choice at Endor');
+
+  // Preserving the Empire keeps the player at Tier 9 Commodore and prevents Imperial dissolution
+  const preservedRes = resolveEraTransition(commodore, preserveEndorChoice.id, gcwCatalog, () => 0.1);
+  assert.equal(preservedRes.success, true);
+  assert.equal(preservedRes.state.eraId, 'age_of_rebellion');
+  assert.equal(preservedRes.state.factionId, 'galactic_empire');
+  assert.equal(preservedRes.state.currentJobId, 'gcw_imp_navy_commodore');
+  assert.equal(getTierAuthorityProfile(preservedRes.state, gcwCatalog).rankTier, 9);
+  assert.equal(preservedRes.state.galacticState?.timelineMode, 'divergent');
+  assert.equal(preservedRes.state.galacticState?.activeAlternateEra?.preservedOnly, true);
+  assert.equal(preservedRes.state.galacticState?.activeAlternateEra?.sovereignClaimed, false);
+
+  // Player continues promoting through the Imperial ladder from Tier 9 -> Tier 10 -> Tier 11 -> Tier 12
+  let risingImp = { ...preservedRes.state, actionsRemaining: 10 };
+  while ((getJobById(gcwCatalog, risingImp.currentJobId!)?.rankTier ?? 0) < 12) {
+    const opts = getPromotionOptions({ ...risingImp, yearsInCurrentJob: 15, promotionMerit: 100 }, gcwCatalog);
+    assert.ok(opts.length > 0, `Expected promotion options from ${risingImp.currentJobId}`);
+    const nextOpt = opts.sort((a, b) => b.targetJob.rankTier - a.targetJob.rankTier)[0];
+    const pRes = promoteCharacter(
+      { ...risingImp, yearsInCurrentJob: 15, promotionMerit: 100, credits: 500000 },
+      gcwCatalog,
+      nextOpt.targetJob.id
+    );
+    assert.equal(pRes.success, true, `Failed promoting to ${nextOpt.targetJob.id}: ${pRes.message}`);
+    risingImp = pRes.state;
+  }
+  const tier12Job = getJobById(gcwCatalog, risingImp.currentJobId!);
+  assert.ok(tier12Job && tier12Job.rankTier >= 12, 'Commodore promoted cleanly to Tier 12+');
+
+  // Once at Tier 12+ inside the preserved Empire, Claim Sovereign Throne unlocks & crowns Tier 15 Emperor!
+  const tier12Directives = getGalacticDirectivesForCharacter(risingImp, gcwCatalog);
+  const claimThroneDir = tier12Directives.find((d) => d.id === 'diverge_timeline');
+  assert.equal(claimThroneDir?.unlocked, true);
+  assert.match(claimThroneDir?.title ?? '', /Claim the Sovereign Throne/i);
+
+  const crownedRes = executeGalacticDirective(
+    {
+      ...risingImp,
+      actionsRemaining: 5,
+      credits: 500000,
+      pendingCareerMilestoneId: null,
+      pendingEventId: null,
+      pendingTransitionId: null,
+    },
+    'diverge_timeline',
+    gcwCatalog,
+    () => 0.1
+  );
+  assert.equal(crownedRes.success, true, crownedRes.message);
+  assert.equal(crownedRes.state.galacticState?.activeAlternateEra?.sovereignClaimed, true);
+  assert.equal(crownedRes.state.galacticState?.activeAlternateEra?.preservedOnly, false);
+  assert.equal(getTierAuthorityProfile(crownedRes.state, gcwCatalog).rankTier, 15);
+
+  // 2. Verify Tier 6+ preserve_faction_regime works across ALL 11 eras and ALL active factions
+  for (const era of BASE_CATALOG.eras) {
+    const eraCatalog = await loadFullEraCatalog(era.id);
+    const activeFactions = Array.from(new Set(eraCatalog.jobs.map((j) => j.faction)));
+    for (const factionId of activeFactions) {
+      const tier6Job =
+        eraCatalog.jobs.find((j) => j.faction === factionId && j.rankTier >= 6 && j.rankTier < 12) ??
+        eraCatalog.jobs.find((j) => j.faction === factionId && j.rankTier >= 6);
+      assert.ok(tier6Job, `Expected Tier 6+ job for faction ${factionId} in era ${era.id}`);
+      const leader = {
+        ...createCharacter(eraCatalog, {
+          name: 'Regime Defender',
+          eraId: era.id,
+          factionId,
+          startingAge: 34,
+          forceSensitive: Boolean(tier6Job.requirements.force.requiredSensitive),
+        }),
+        currentJobId: tier6Job.id,
+        highestRankTier: tier6Job.rankTier,
+        yearsInCurrentJob: 4,
+        credits: 200000,
+        actionsRemaining: 4,
+        stats: { health: 90, morale: 90, intellect: 90, combat: 90, charisma: 90 },
+        factionRep: { [factionId]: 90 },
+      };
+      const pres = executeGalacticDirective(leader, 'preserve_faction_regime', eraCatalog, () => 0.1);
+      assert.equal(
+        pres.success,
+        true,
+        `Expected preserve_faction_regime to succeed for ${factionId} in ${era.id}: ${pres.message}`
+      );
+      assert.equal(pres.state.currentJobId, tier6Job.id);
+      assert.equal(pres.state.yearsInCurrentJob, 4);
+      assert.equal(pres.state.galacticState?.activeAlternateEra?.sovereignClaimed, false);
+    }
+  }
+});
+
+test('getCareerPathSummary projects stepped Tier 1-15 milestones, requirements, ladder previews, and action shortcuts accurately', async () => {
+  const gcwCatalog = await loadFullEraCatalog('age_of_rebellion');
+
+  // 1. Unassigned adult citizen -> Tier 0, Next Milestone = Tier 1, shortcut opens Job Board
+  const unassigned = createCharacter(gcwCatalog, {
+    name: 'Recruit Mara',
+    eraId: 'age_of_rebellion',
+    speciesId: 'human',
+    factionId: 'galactic_empire',
+    startingAge: 20,
+  });
+  const path0 = getCareerPathSummary({ ...unassigned, age: 20 }, gcwCatalog);
+  assert.equal(path0.currentTier, 0);
+  assert.equal(path0.progressPct, 0);
+  assert.equal(path0.nextMilestoneTier, 1);
+  assert.deepEqual(path0.milestones.map((m) => m.tier), [1, 3, 6, 12, 15]);
+  assert.equal(path0.milestones[0].status, 'current_goal');
+  assert.equal(path0.milestones[0].shortcutType, 'open_jobs');
+
+  // 2. Tier 9 Imperial Commodore -> T1/T3/T6 reached, T12 is current_goal with ladderPreview to Tier 12, T6 offers preserve_faction
+  const commodore = {
+    ...unassigned,
+    age: 42,
+    credits: 350000,
+    actionsRemaining: 5,
+    currentJobId: 'gcw_imp_navy_commodore',
+    highestRankTier: 9,
+    yearsInCurrentJob: 10,
+    promotionMerit: 95,
+    stats: { health: 90, morale: 90, intellect: 90, combat: 90, charisma: 92 },
+    factionRep: { galactic_empire: 95 },
+  };
+  const path9 = getCareerPathSummary(commodore, gcwCatalog);
+  assert.equal(path9.currentTier, 9);
+  assert.equal(path9.progressPct, 60);
+  assert.equal(path9.nextMilestoneTier, 12);
+  assert.equal(path9.isFactionPreserved, false);
+  assert.equal(path9.isSovereign, false);
+  assert.equal(path9.milestones.find((m) => m.tier === 6)?.status, 'reached');
+  assert.equal(path9.milestones.find((m) => m.tier === 6)?.shortcutType, 'preserve_faction');
+  const m12Path9 = path9.milestones.find((m) => m.tier === 12)!;
+  assert.equal(m12Path9.status, 'current_goal');
+  assert.ok(m12Path9.ladderPreview.length >= 1, 'Expected remaining promotion ladder steps toward Tier 12');
+  assert.ok(
+    m12Path9.ladderPreview[m12Path9.ladderPreview.length - 1].rankTier >= 12,
+    'Ladder preview ends at Tier 12+'
+  );
+  assert.equal(m12Path9.shortcutType, 'promote_next');
+
+  // Preserve the Empire at Tier 9 -> isFactionPreserved becomes true while remaining Tier 9
+  const preserved = executeGalacticDirective(commodore, 'preserve_faction_regime', gcwCatalog, () => 0.1);
+  assert.equal(preserved.success, true);
+  const path9Preserved = getCareerPathSummary(preserved.state, gcwCatalog);
+  assert.equal(path9Preserved.isFactionPreserved, true);
+  assert.equal(path9Preserved.isSovereign, false);
+  assert.equal(path9Preserved.currentTier, 9);
+  assert.equal(
+    path9Preserved.milestones.find((m) => m.tier === 6)?.requirements.every((r) => r.met),
+    true
+  );
+
+  // 3. Tier 12+ Supreme Officer -> T12 reached, T15 is current_goal with claim_throne shortcut
+  const tier12Job = gcwCatalog.jobs.find((j) => j.faction === 'galactic_empire' && j.rankTier >= 12)!;
+  assert.ok(tier12Job);
+  const apexChar = {
+    ...preserved.state,
+    currentJobId: tier12Job.id,
+    highestRankTier: tier12Job.rankTier,
+    actionsRemaining: 4,
+    credits: 500000,
+    pendingCareerMilestoneId: null,
+    pendingEventId: null,
+    pendingTransitionId: null,
+  };
+  const path12 = getCareerPathSummary(apexChar, gcwCatalog);
+  assert.equal(path12.currentTier, tier12Job.rankTier);
+  assert.equal(path12.nextMilestoneTier, 15);
+  const m15Path12 = path12.milestones.find((m) => m.tier === 15)!;
+  assert.equal(m15Path12.status, 'current_goal');
+  assert.equal(m15Path12.shortcutType, 'claim_throne');
+  assert.equal(m15Path12.shortcutDisabledReason, null);
+
+  // 4. Tier 15 Sovereign -> 100%, all 5 milestones reached, nextMilestoneTier === null
+  const crowned = executeGalacticDirective(apexChar, 'diverge_timeline', gcwCatalog, () => 0.1);
+  assert.equal(crowned.success, true, crowned.message);
+  const path15 = getCareerPathSummary(crowned.state, gcwCatalog);
+  assert.equal(path15.currentTier, 15);
+  assert.equal(path15.progressPct, 100);
+  assert.equal(path15.isSovereign, true);
+  assert.equal(path15.nextMilestoneTier, null);
+  assert.equal(
+    path15.milestones.every((m) => m.status === 'reached'),
+    true
+  );
+});
+
+
 
 
 

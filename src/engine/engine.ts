@@ -72,6 +72,11 @@ import type {
   ConflictInstigationVectorId,
   ConflictInstigationDef,
   CommandHierarchyState,
+  CareerPathMilestone,
+  CareerPathMilestoneTier,
+  CareerPathRequirement,
+  CareerPathShortcutType,
+  CareerPathSummary,
 } from './types';
 import {
   COMMAND_POLICY_CATALOG,
@@ -100,6 +105,7 @@ import {
   findEventInStateOrCatalog,
   findJobInStateOrCatalog,
   generateHighTierGovernanceEvents,
+  generatePreservedRegimeAlternateEra,
   generateProceduralAlternateEra,
   getAvailableDecreeDoctrines,
   getAvailableDivergenceScenarios,
@@ -1228,6 +1234,67 @@ export function formatStatCheckLabel(check: StatCheck): string {
   return `${names[check.stat] ?? check.stat} ${check.threshold}+`;
 }
 
+const HOMEWORLD_ALIASES: Record<string, string> = {
+  'imperial center': 'coruscant',
+  dac: 'mon_cala',
+  'mon cala': 'mon_cala',
+  'canto bight': 'canto_bight',
+  cantonica: 'canto_bight',
+  endor: 'endor',
+  'forest moon of endor': 'endor',
+  'outer rim': 'ord_mantell',
+  'ord mantell': 'ord_mantell',
+  'nar shaddaa': 'nar_shaddaa',
+  "d'qar": 'd_qar',
+  dqar: 'd_qar',
+  'dromund kaas': 'dromund_kaas',
+  'starlight sector': 'starlight_sector',
+  'ajan kloss': 'ajan_kloss',
+  'hosnian prime': 'hosnian_prime',
+  'glee anselm': 'glee_anselm',
+};
+
+function normalizeHomeworldSlug(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+}
+
+export function resolveHomeworldPlanet(
+  catalog: GameCatalog,
+  homeworldNameOrId: string | null | undefined
+): PlanetData | undefined {
+  if (!homeworldNameOrId) return undefined;
+  const trimmed = homeworldNameOrId.trim();
+  if (!trimmed) return undefined;
+  const lower = trimmed.toLowerCase();
+
+  const aliasId = HOMEWORLD_ALIASES[lower];
+  if (aliasId) {
+    const aliased = getPlanetById(catalog, aliasId);
+    if (aliased) return aliased;
+  }
+
+  const byId = getPlanetById(catalog, trimmed) ?? getPlanetById(catalog, lower);
+  if (byId) return byId;
+
+  const byName = catalog.planets.find((p) => p.name.toLowerCase() === lower);
+  if (byName) return byName;
+
+  const slug = normalizeHomeworldSlug(trimmed);
+  if (slug) {
+    const bySlug =
+      getPlanetById(catalog, slug) ??
+      catalog.planets.find((p) => normalizeHomeworldSlug(p.name) === slug);
+    if (bySlug) return bySlug;
+  }
+
+  return undefined;
+}
+
 export function getPlanetById(
   catalog: GameCatalog,
   planetId: string | null | undefined
@@ -1242,7 +1309,8 @@ export function getCurrentPlanet(
 ): PlanetData | undefined {
   return (
     getPlanetById(catalog, state.currentPlanetId) ??
-    catalog.planets.find((p) => p.name.toLowerCase() === state.homeworld.toLowerCase()) ??
+    getPlanetById(catalog, state.birthPlanetId) ??
+    resolveHomeworldPlanet(catalog, state.homeworld) ??
     catalog.planets[0]
   );
 }
@@ -1912,10 +1980,17 @@ export function createCharacter(
     era.speciesPool[Math.floor(rng() * era.speciesPool.length)] ??
     era.speciesPool[0];
 
+  const requestedHomeworld = options.homeworld?.trim();
+  const matchedPoolHomeworld = requestedHomeworld
+    ? species.homeworlds.find((w) => w.toLowerCase() === requestedHomeworld.toLowerCase())
+    : undefined;
   const homeworld =
-    options.homeworld && species.homeworlds.includes(options.homeworld)
-      ? options.homeworld
-      : species.homeworlds[Math.floor(rng() * species.homeworlds.length)] ?? species.homeworlds[0];
+    matchedPoolHomeworld ??
+    (requestedHomeworld && resolveHomeworldPlanet(catalog, requestedHomeworld)
+      ? resolveHomeworldPlanet(catalog, requestedHomeworld)!.name
+      : undefined) ??
+    species.homeworlds[Math.floor(rng() * species.homeworlds.length)] ??
+    species.homeworlds[0];
 
   const validFactions = getActiveFactionsForEra(catalog, era.id);
   const startingFaction =
@@ -2037,10 +2112,9 @@ export function createCharacter(
         ? 15
         : 0;
 
-  const matchedHomePlanet = catalog.planets.find(
-    (p) => p.name.toLowerCase() === homeworld.toLowerCase()
-  );
-  const currentPlanetId = matchedHomePlanet?.id ?? catalog.planets[0]?.id ?? 'coruscant';
+  const matchedHomePlanet = resolveHomeworldPlanet(catalog, homeworld);
+  const birthPlanetId = matchedHomePlanet?.id ?? catalog.planets[0]?.id ?? 'coruscant';
+  const currentPlanetId = birthPlanetId;
   const charId = `char_${Date.now()}_${Math.floor(rng() * 10000)}`;
   const initialForceLevel = forceSensitive
     ? clamp(
@@ -2086,6 +2160,7 @@ export function createCharacter(
     speciesId: species.id,
     speciesName: species.name,
     homeworld,
+    birthPlanetId,
     currentPlanetId,
     eraId: era.id,
     currentYear: startYear,
@@ -2909,7 +2984,7 @@ function evaluateSinglePromotionTarget(
   const currentImpactPct = catalog
     ? getTierAuthorityProfile(state, catalog).impactPct
     : getTierImpactPercentage(currentJob.rankTier);
-  const targetIsApex = catalog ? getJobTrackInfo(targetJob, catalog).isTrackApex : targetTier >= 9;
+  const targetIsApex = catalog ? getJobTrackInfo(targetJob, catalog).isTrackApex : targetTier >= 12;
   const newImpactPct = getTierImpactPercentage(targetJob.rankTier, targetIsApex);
   const signingBonusCredits = computePromotionSigningBonus(targetJob);
   const factionRepGain = clamp(3 + Math.round(targetTier * 1.3), 4, 16);
@@ -2920,8 +2995,8 @@ function evaluateSinglePromotionTarget(
   const curEffTier = catalog
     ? getTierAuthorityProfile(state, catalog).effectiveAuthorityTier
     : clamp(currentJob.rankTier, 1, 15);
-  const nextEffTier = targetIsApex ? Math.max(targetTier, 10) : targetTier;
-  const directiveUnlockTiers = [1, 2, 3, 4, 5, 5, 6, 7, 7, 7, 8, 7];
+  const nextEffTier = clamp(targetJob.rankTier, 1, 15);
+  const directiveUnlockTiers = [1, 2, 3, 4, 5, 5, 6, 6, 7, 7, 7, 8, 12];
   const newlyUnlockedDirectivesCount = directiveUnlockTiers.filter(
     (t) => t > curEffTier && t <= nextEffTier
   ).length;
@@ -6377,8 +6452,106 @@ export function resolveEraTransition(
     factionRep[fid] = clamp((factionRep[fid] ?? 0) + delta, -100, 100);
   }
 
-  // Handle High-Tier Sovereign Timeline Divergence Choice inside Era Transition
+  // Handle Tier 6+ Faction Preservation Choice inside Era Transition (keeps current rank & tenure without crowning Emperor)
+  if (choice.isFactionPreservation) {
+    const profile = getTierAuthorityProfile(state, catalog);
+    if (profile.rankTier < 6) {
+      return {
+        state,
+        success: false,
+        message: `Faction Preservation requires Rank Tier 6+ (Current: Tier ${profile.rankTier}).`,
+        nextEraId: state.eraId,
+      };
+    }
+
+    const preservedEra = generatePreservedRegimeAlternateEra(
+      state,
+      catalog,
+      choice.divergenceScenarioId
+    );
+    const gState = ensureGalacticTimelineState(state, catalog);
+    const nextOverrides = { ...gState.planetControlOverrides };
+    const nextPower = { ...gState.factionPowerBalance };
+    nextPower[state.factionId] = clamp((nextPower[state.factionId] ?? 50) + 18, 10, 100);
+    if (state.currentPlanetId) {
+      nextOverrides[state.currentPlanetId] = state.factionId;
+    }
+
+    const currentJob = findJobInStateOrCatalog(state, catalog, state.currentJobId);
+    const preservedTenure = state.currentJobId ? Math.max(0, state.yearsInCurrentJob ?? 0) : 0;
+    const triggeredTransitions = Array.from(
+      new Set([...state.triggeredTransitions, transition.id])
+    );
+
+    const newLore: LoreEntry = {
+      id: `lore_pres_${preservedEra.id}`,
+      title: `${preservedEra.shortName} — Defying ${transition.title}`,
+      category: 'eras',
+      subtitle: preservedEra.loreTradition,
+      eraIds: [state.eraId],
+      factionIds: [state.factionId],
+      summary: choice.outcome_text,
+      body: `${choice.outcome_text} ${preservedEra.summary}`,
+      keyFigures: [state.name],
+    };
+
+    const entry: ChronicleEntry = {
+      id: makeLogId('trans_pres', state.currentYear, state.age, state.chronicle.length + 1),
+      year: state.currentYear,
+      age: state.age,
+      type: 'milestone',
+      title: `FACTION PRESERVED: ${preservedEra.name}`,
+      body: `${choice.outcome_text} You remain ${currentJob?.title ?? `Tier ${profile.rankTier} Officer`} (Tier ${profile.rankTier}) with full promotion access toward Tier 12+ Sovereignty.`,
+    };
+
+    const preservedState: CharacterState = {
+      ...state,
+      factionId: choice.new_faction_id,
+      factionRep,
+      currentJobId: state.currentJobId,
+      highestRankTier: Math.max(state.highestRankTier ?? 1, profile.rankTier),
+      yearsInCurrentJob: preservedTenure,
+      promotionMerit: state.promotionMerit,
+      careerHistory: state.careerHistory,
+      stats: updatedVitals.stats,
+      statProgress: updatedVitals.statProgress,
+      forceLevel: updatedVitals.forceLevel,
+      forceAlignment: updatedVitals.forceAlignment,
+      triggeredTransitions,
+      pendingTransitionId: null,
+      galacticState: {
+        ...gState,
+        timelineMode: 'divergent',
+        divergenceCount: Math.max(1, gState.divergenceCount + 1),
+        galacticStability: clamp(gState.galacticStability + 10, 0, 100),
+        activeAlternateEra: preservedEra,
+        planetControlOverrides: nextOverrides,
+        factionPowerBalance: nextPower,
+        proceduralLoreLog: [newLore, ...gState.proceduralLoreLog].slice(0, 20),
+      },
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    };
+
+    return {
+      success: true,
+      message: `${choice.outcome_text}`,
+      nextEraId: state.eraId,
+      state: preservedState,
+    };
+  }
+
+  // Handle Tier 12+ Sovereign Timeline Divergence Choice inside Era Transition
   if (choice.isTimelineDivergence) {
+    const profile = getTierAuthorityProfile(state, catalog);
+    if (profile.rankTier < 12) {
+      return {
+        state,
+        success: false,
+        message: `Requires Rank Tier 12+ to claim the Emperor / Supreme Sovereign throne (Current: Tier ${profile.rankTier}). Choose Faction Preservation to keep your faction alive while promoting to Tier 12+.`,
+        nextEraId: state.eraId,
+      };
+    }
+
     const altEra = generateProceduralAlternateEra(
       state,
       catalog,
@@ -6930,10 +7103,19 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
   const holdsAltSovereign =
     typeof parsed.currentJobId === 'string' && parsed.currentJobId.startsWith('alt_sovereign_');
 
+  const inferredBirthPlanetId =
+    parsed.birthPlanetId ??
+    parsed.currentPlanetId ??
+    (parsed.homeworld
+      ? HOMEWORLD_ALIASES[parsed.homeworld.trim().toLowerCase()] ??
+        normalizeHomeworldSlug(parsed.homeworld)
+      : 'coruscant');
+
   const restored: CharacterState = {
     ...(parsed as CharacterState),
     version: SAVE_SCHEMA_VERSION,
-    currentPlanetId: parsed.currentPlanetId ?? 'coruscant',
+    birthPlanetId: inferredBirthPlanetId || 'coruscant',
+    currentPlanetId: parsed.currentPlanetId ?? inferredBirthPlanetId ?? 'coruscant',
     ownedStarshipIds: Array.isArray(parsed.ownedStarshipIds) ? parsed.ownedStarshipIds : [],
     unlockedMilestoneIds: Array.isArray(parsed.unlockedMilestoneIds)
       ? parsed.unlockedMilestoneIds
@@ -7717,6 +7899,13 @@ export function haveChildWithPartner(
     : 0.22 + (childSpecies?.forceAffinityBonus ?? 0);
   const childForceSensitive = rng() < Math.min(0.85, forceOdds);
 
+  const birthPlanet =
+    getPlanetById(catalog, state.currentPlanetId) ??
+    resolveHomeworldPlanet(catalog, state.homeworld) ??
+    catalog.planets[0];
+  const birthPlanetId = birthPlanet?.id ?? state.currentPlanetId ?? 'coruscant';
+  const birthHomeworld = birthPlanet?.name ?? state.homeworld;
+
   const childRecord: RelationshipRecord = {
     id: `child_${state.currentYear}_${state.relationships.length}_${Math.floor(rng() * 10000)}`,
     name: childName,
@@ -7727,6 +7916,8 @@ export function haveChildWithPartner(
     isChild: true,
     age: 0,
     birthYear: state.currentYear,
+    birthPlanetId,
+    birthHomeworld,
     forceSensitive: childForceSensitive,
   };
 
@@ -7736,8 +7927,8 @@ export function haveChildWithPartner(
     year: state.currentYear,
     age: state.age,
     type: 'milestone',
-    title: `Child Born — ${childName}`,
-    body: `You and ${partner.name} welcomed ${childName} (${childRecord.species}) into the galaxy in ${formatGalacticYear(state.currentYear)}.${
+    title: `Child Born on ${birthHomeworld} — ${childName}`,
+    body: `You and ${partner.name} welcomed ${childName} (${childRecord.species}) on ${birthHomeworld} in ${formatGalacticYear(state.currentYear)}.${
       childForceSensitive
         ? ' A faint, unmistakable spark of the Force lingers around your newborn.'
         : ''
@@ -7802,6 +7993,13 @@ export function adoptFoundling(
   );
   const childForceSensitive = rng() < Math.min(0.75, 0.28 + (childSpecies?.forceAffinityBonus ?? 0));
 
+  const birthPlanet =
+    getPlanetById(catalog, state.currentPlanetId) ??
+    resolveHomeworldPlanet(catalog, state.homeworld) ??
+    catalog.planets[0];
+  const birthPlanetId = birthPlanet?.id ?? state.currentPlanetId ?? 'coruscant';
+  const birthHomeworld = birthPlanet?.name ?? state.homeworld;
+
   const childRecord: RelationshipRecord = {
     id: `child_${state.currentYear}_${state.relationships.length}_${Math.floor(rng() * 10000)}`,
     name: childName,
@@ -7812,6 +8010,8 @@ export function adoptFoundling(
     isChild: true,
     age: childAge,
     birthYear: state.currentYear - childAge,
+    birthPlanetId,
+    birthHomeworld,
     forceSensitive: childForceSensitive,
   };
 
@@ -7821,8 +8021,8 @@ export function adoptFoundling(
     year: state.currentYear,
     age: state.age,
     type: 'milestone',
-    title: `Adopted Foundling — ${childName}`,
-    body: `You filed a ward charter (${ADOPTION_COST.toLocaleString()} cr) and took in ${childName}, a ${childAge}-year-old ${childRecord.species} foundling, as your heir.${
+    title: `Adopted Foundling on ${birthHomeworld} — ${childName}`,
+    body: `You filed a ward charter (${ADOPTION_COST.toLocaleString()} cr) on ${birthHomeworld} and took in ${childName}, a ${childAge}-year-old ${childRecord.species} foundling, as your heir.${
       childForceSensitive
         ? ' Quiet instincts hint that the Force moves strongly through this young ward.'
         : ''
@@ -8037,14 +8237,22 @@ export function continueAsChild(
       ? ` You inherited ${inheritanceNotes.join(' and ')} from the ${dynastyName} estate.`
       : '';
 
-  const homePlanetObj =
-    catalog.planets.find((p) => p.name.toLowerCase() === parentState.homeworld.toLowerCase()) ??
-    null;
+  const childBirthPlanet =
+    getPlanetById(catalog, child.birthPlanetId) ??
+    resolveHomeworldPlanet(catalog, child.birthHomeworld) ??
+    getPlanetById(catalog, parentState.currentPlanetId) ??
+    resolveHomeworldPlanet(catalog, parentState.homeworld) ??
+    catalog.planets[0];
+  const childBirthPlanetId =
+    child.birthPlanetId ?? childBirthPlanet?.id ?? parentState.currentPlanetId ?? 'coruscant';
+  const childHomeworld =
+    child.birthHomeworld ?? childBirthPlanet?.name ?? parentState.homeworld;
+
   const heirloom = parentState.heirloomId ? getHeirloomById(parentState.heirloomId) ?? null : null;
   const childStatProfile = rollStatGrowthProfile({
     species,
     origin: null,
-    homePlanet: homePlanetObj,
+    homePlanet: childBirthPlanet ?? null,
     heirloom,
     forceSensitive: childForceSensitive,
     parentProfile: parentState.statProfile ?? null,
@@ -8067,10 +8275,10 @@ export function continueAsChild(
     type: 'milestone',
     title: `Generation ${nextGeneration} — ${child.name} Takes Up the Chronicle`,
     body: (isPosthumous
-      ? `Following the passing of ${parentState.name} (${highestRank.title}) in ${formatGalacticYear(parentState.currentYear)}, ${child.name} (Age ${childAge}, ${species.name}) steps forward to carry the ${dynastyName} legacy across ${era.name}.${inheritanceClause}${
+      ? `Following the passing of ${parentState.name} (${highestRank.title}) in ${formatGalacticYear(parentState.currentYear)}, ${child.name} (Age ${childAge}, ${species.name}) steps forward on ${childHomeworld} to carry the ${dynastyName} legacy across ${era.name}.${inheritanceClause}${
           childForceSensitive ? ' The Force resonates clearly within your bloodline.' : ''
         }`
-      : `${parentState.name} passed the family datapad to ${child.name} (Age ${childAge}, ${species.name}) in ${formatGalacticYear(parentState.currentYear)} during ${era.name}.${inheritanceClause}${
+      : `${parentState.name} passed the family datapad to ${child.name} (Age ${childAge}, ${species.name}) on ${childHomeworld} in ${formatGalacticYear(parentState.currentYear)} during ${era.name}.${inheritanceClause}${
           childForceSensitive ? ' A quiet resonance in the Force guides your path ahead.' : ''
         }`) + ` Innate Aptitude: ${formatStatProfileSummary(childStatProfile, childForceSensitive)}.`,
   };
@@ -8081,8 +8289,9 @@ export function continueAsChild(
     name: child.name,
     speciesId: species.id,
     speciesName: species.name,
-    homeworld: parentState.homeworld,
-    currentPlanetId: parentState.currentPlanetId,
+    homeworld: childHomeworld,
+    birthPlanetId: childBirthPlanetId,
+    currentPlanetId: childBirthPlanetId,
     eraId: era.id,
     currentYear: parentState.currentYear,
     age: childAge,
@@ -10035,5 +10244,484 @@ export function executeJobOperation(
     },
   };
 }
+
+const CAREER_PATH_ROMAN: Record<number, string> = {
+  0: '0',
+  1: 'I',
+  2: 'II',
+  3: 'III',
+  4: 'IV',
+  5: 'V',
+  6: 'VI',
+  7: 'VII',
+  8: 'VIII',
+  9: 'IX',
+  10: 'X',
+  11: 'XI',
+  12: 'XII',
+  13: 'XIII',
+  14: 'XIV',
+  15: 'XV',
+};
+
+function findShortestLadderToTier(
+  startJob: JobData | null,
+  targetTier: number,
+  catalog: GameCatalog
+): Array<{ jobId: string; title: string; rankTier: number }> {
+  if (!startJob || startJob.rankTier >= targetTier) return [];
+  const queue: Array<{ job: JobData; path: Array<{ jobId: string; title: string; rankTier: number }> }> = [
+    { job: startJob, path: [] },
+  ];
+  const visited = new Set<string>([startJob.id]);
+  let bestPartial: Array<{ jobId: string; title: string; rankTier: number }> = [];
+
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    const branchIds = getBranchTargetIds(current.job);
+    for (const nextId of branchIds) {
+      if (visited.has(nextId)) continue;
+      visited.add(nextId);
+      const nextJob = getJobById(catalog, nextId);
+      if (!nextJob) continue;
+      const nextPath = [
+        ...current.path,
+        { jobId: nextJob.id, title: nextJob.title, rankTier: nextJob.rankTier },
+      ];
+      if (nextJob.rankTier >= targetTier) {
+        return nextPath;
+      }
+      if (nextPath.length > bestPartial.length) {
+        bestPartial = nextPath;
+      }
+      if (nextPath.length < 15) {
+        queue.push({ job: nextJob, path: nextPath });
+      }
+    }
+  }
+  return bestPartial;
+}
+
+/**
+ * Computes a complete Tier 1–15 Career Path projection for the Active Duty tab,
+ * showing current rank tier, milestones (T1, T3, T6 Faction Survival, T12 Supreme Apex,
+ * T15 Emperor/Supreme Sovereign), exact requirement checklists, and direct UI shortcuts.
+ */
+export function getCareerPathSummary(
+  state: CharacterState,
+  catalog: GameCatalog
+): CareerPathSummary {
+  const currentJob = getJobById(catalog, state.currentJobId);
+  const profile = getTierAuthorityProfile(state, catalog);
+  const currentTier = profile.rankTier;
+  const highestRankTier = Math.max(currentTier, state.highestRankTier ?? 0);
+  const factionObj = catalog.factions.find((f) => f.id === state.factionId);
+  const factionName = factionObj?.shortName ?? factionObj?.name ?? state.factionId;
+
+  const altEra =
+    state.galacticState?.timelineMode === 'divergent'
+      ? state.galacticState.activeAlternateEra ?? null
+      : null;
+  const isFactionPreserved = Boolean(altEra);
+  const isSovereign = Boolean(
+    currentTier >= 15 || (altEra && altEra.sovereignClaimed !== false)
+  );
+
+  const promoCheck = checkPromotionEligibility(state, catalog);
+  const primaryPromoOpt =
+    promoCheck.options.find((o) => o.eligible) ?? promoCheck.options[0] ?? null;
+  const directives = getGalacticDirectivesForCharacter(state, catalog);
+  const preserveDir = directives.find((d) => d.id === 'preserve_faction_regime');
+  const sovereignDir = directives.find((d) => d.id === 'diverge_timeline');
+
+  const blockedAlertReason = state.prison
+    ? 'Unavailable while incarcerated'
+    : state.pendingTransitionId || state.pendingEventId || state.pendingCareerMilestoneId
+      ? 'Resolve active alert modal first'
+      : state.actionsRemaining <= 0
+        ? 'No actions left this year'
+        : null;
+
+  const buildPromotionRequirements = (targetTier: number): CareerPathRequirement[] => {
+    const reqs: CareerPathRequirement[] = [
+      {
+        id: `tier_${targetTier}_rank`,
+        label: `Reach Rank Tier ${targetTier}+`,
+        met: currentTier >= targetTier,
+        detail: `Current: Tier ${currentTier}`,
+      },
+    ];
+    if (currentTier >= targetTier) {
+      return reqs;
+    }
+    if (!currentJob) {
+      reqs.push({
+        id: `tier_${targetTier}_job`,
+        label: 'Hold an active career posting',
+        met: false,
+        detail: 'Select an entry career in Job Board',
+      });
+      return reqs;
+    }
+    if (primaryPromoOpt) {
+      const effYrs =
+        primaryPromoOpt.effectiveYearsRequired ?? currentJob.promotionPath.yearsRequired;
+      const yrsServed = primaryPromoOpt.yearsServed ?? state.yearsInCurrentJob;
+      const reqMerit = primaryPromoOpt.requiredMerit ?? 0;
+      const curMerit = state.promotionMerit ?? 0;
+      const reqRep = primaryPromoOpt.reqRep ?? 0;
+      const curRep = primaryPromoOpt.currentRep ?? 0;
+
+      reqs.push({
+        id: `tier_${targetTier}_tenure`,
+        label: `Next Step (${primaryPromoOpt.targetJob.title}): Tenure ${yrsServed}/${effYrs} yrs`,
+        met: yrsServed >= effYrs,
+      });
+      if (reqMerit > 0) {
+        reqs.push({
+          id: `tier_${targetTier}_merit`,
+          label: `Duty Merit ${curMerit}/${reqMerit}`,
+          met: curMerit >= reqMerit,
+        });
+      }
+      if (reqRep > 0) {
+        reqs.push({
+          id: `tier_${targetTier}_rep`,
+          label: `${factionName} Standing ${curRep}/${reqRep}`,
+          met: curRep >= reqRep,
+        });
+      }
+      const extraBlockers = primaryPromoOpt.reasons.filter(
+        (r) =>
+          !/Requires \d+ yr|Requires Duty Merit|faction standing/i.test(r)
+      );
+      if (extraBlockers.length > 0) {
+        reqs.push({
+          id: `tier_${targetTier}_extra`,
+          label: extraBlockers[0],
+          met: false,
+        });
+      }
+    }
+    return reqs;
+  };
+
+  const resolvePromoOrJobsShortcut = (): {
+    type: CareerPathShortcutType;
+    label: string | null;
+    targetJobId?: string;
+    disabledReason?: string | null;
+  } => {
+    if (!currentJob) {
+      return {
+        type: 'open_jobs',
+        label: state.age >= 16 ? 'Browse Job Board' : 'Youth (Age 16+ Required)',
+        disabledReason: state.age < 16 ? 'Must reach Age 16 to enlist' : null,
+      };
+    }
+    if (promoCheck.eligible && promoCheck.nextJob) {
+      return {
+        type: 'promote_next',
+        label: `Promote to ${promoCheck.nextJob.title}`,
+        targetJobId: promoCheck.nextJob.id,
+        disabledReason: state.prison ? 'Unavailable in prison' : null,
+      };
+    }
+    return {
+      type: 'open_jobs',
+      label: 'Explore Career Board',
+      disabledReason: null,
+    };
+  };
+
+  // Milestone 1: Tier 1 First Commission
+  const m1Reached = currentTier >= 1;
+  const m1Shortcut = !m1Reached
+    ? {
+        type: 'open_jobs' as CareerPathShortcutType,
+        label: state.age >= 16 ? 'Browse Job Board' : 'Unlock Jobs at Age 16',
+        disabledReason: state.age < 16 ? 'Must be Age 16+ to hold a career' : null,
+      }
+    : {
+        type: 'open_jobs' as CareerPathShortcutType,
+        label: 'View Career Board',
+        disabledReason: null,
+      };
+
+  // Milestone 3: Tier 3 Officer / Specialist Commission
+  const m3Reached = currentTier >= 3;
+  const m3Shortcut = m3Reached
+    ? {
+        type: 'open_sovereignty' as CareerPathShortcutType,
+        label: 'Open Sovereignty Matrix',
+        disabledReason: null,
+      }
+    : resolvePromoOrJobsShortcut();
+
+  // Milestone 6: Tier 6 Faction Survival & Sector Command
+  const m6Reached = currentTier >= 6;
+  let m6Shortcut: {
+    type: CareerPathShortcutType;
+    label: string | null;
+    targetJobId?: string;
+    disabledReason?: string | null;
+  };
+  if (isFactionPreserved) {
+    m6Shortcut = {
+      type: 'open_sovereignty',
+      label: 'View Preserved Regime',
+      disabledReason: null,
+    };
+  } else if (m6Reached && preserveDir?.unlocked) {
+    const costShortfall =
+      state.credits < preserveDir.costCredits
+        ? `Need ${preserveDir.costCredits.toLocaleString()} cr`
+        : null;
+    m6Shortcut = {
+      type: 'preserve_faction',
+      label: `Preserve ${factionName} Order`,
+      disabledReason: blockedAlertReason ?? costShortfall,
+    };
+  } else {
+    m6Shortcut = resolvePromoOrJobsShortcut();
+  }
+
+  // Milestone 12: Tier 12 Supreme Apex Authority
+  const m12Reached = currentTier >= 12;
+  const m12Shortcut = m12Reached
+    ? {
+        type: 'open_sovereignty' as CareerPathShortcutType,
+        label: 'Open Sovereignty Throne Panel',
+        disabledReason: null,
+      }
+    : resolvePromoOrJobsShortcut();
+
+  // Milestone 15: Tier 15 Emperor / Supreme Sovereign
+  const m15Reached = isSovereign;
+  let m15Shortcut: {
+    type: CareerPathShortcutType;
+    label: string | null;
+    targetJobId?: string;
+    disabledReason?: string | null;
+  };
+  if (m15Reached) {
+    m15Shortcut = {
+      type: 'open_sovereignty',
+      label: 'Open Mythic Sovereign Powers',
+      disabledReason: null,
+    };
+  } else if (m12Reached && sovereignDir?.unlocked) {
+    const costShortfall =
+      state.credits < sovereignDir.costCredits
+        ? `Need ${sovereignDir.costCredits.toLocaleString()} cr`
+        : null;
+    m15Shortcut = {
+      type: 'claim_throne',
+      label: 'Claim Sovereign Throne',
+      disabledReason: blockedAlertReason ?? costShortfall,
+    };
+  } else if (m6Reached) {
+    m15Shortcut =
+      promoCheck.eligible && promoCheck.nextJob
+        ? {
+            type: 'promote_next',
+            label: `Promote to ${promoCheck.nextJob.title}`,
+            targetJobId: promoCheck.nextJob.id,
+            disabledReason: state.prison ? 'Unavailable in prison' : null,
+          }
+        : {
+            type: 'open_sovereignty',
+            label: 'Inspect Throne Requirements',
+            disabledReason: null,
+          };
+  } else {
+    m15Shortcut = resolvePromoOrJobsShortcut();
+  }
+
+  const m6Requirements: CareerPathRequirement[] = [
+    ...buildPromotionRequirements(6),
+    {
+      id: 'tier_6_preserve_directive',
+      label: `Preserve ${factionName} Order & Defy Collapse`,
+      met: isFactionPreserved,
+      detail: isFactionPreserved
+        ? `${altEra?.shortName ?? factionName} is protected from dissolution`
+        : m6Reached && preserveDir
+          ? `Ready (${preserveDir.costCredits.toLocaleString()} cr · 1 Action · ${preserveDir.successChance}% odds)`
+          : 'Unlocks at Rank Tier 6+ or during Era Collapse Alerts',
+    },
+  ];
+
+  const m12Ladder = findShortestLadderToTier(currentJob ?? null, 12, catalog);
+  const m12Requirements: CareerPathRequirement[] = [
+    ...buildPromotionRequirements(12),
+    {
+      id: 'tier_12_ladder',
+      label:
+        m12Reached
+          ? `Supreme Apex Office Held (${currentJob?.title ?? 'Tier 12+'})`
+          : m12Ladder.length > 0
+            ? `${m12Ladder.length} rank${m12Ladder.length === 1 ? '' : 's'} remaining on ladder to Tier 12`
+            : currentJob
+              ? 'Switch to a Supreme-track career on Job Board if branch caps below Tier 12'
+              : 'Commission into a faction career first',
+      met: m12Reached,
+    },
+  ];
+
+  const throneCost = sovereignDir?.costCredits ?? 5000;
+  const m15Requirements: CareerPathRequirement[] = [
+    {
+      id: 'tier_15_tier12_gate',
+      label: 'Hold Rank Tier 12+ Supreme Office',
+      met: m12Reached,
+      detail: m12Reached ? `Cleared (${currentJob?.title ?? 'Tier 12+'})` : `Current: Tier ${currentTier} / 12`,
+    },
+    {
+      id: 'tier_15_resources',
+      label: `Have 1 Annual Action & ${throneCost.toLocaleString()} cr Treasury`,
+      met: isSovereign || (state.actionsRemaining >= 1 && state.credits >= throneCost),
+      detail: `${state.actionsRemaining} action · ${state.credits.toLocaleString()} cr`,
+    },
+    {
+      id: 'tier_15_directive',
+      label: 'Execute Claim Sovereign Throne or Tier 12+ Era Override',
+      met: m15Reached,
+      detail: isSovereign
+        ? `Crowned in ${altEra?.name ?? 'Alternate Era'}`
+        : sovereignDir?.unlocked
+          ? `${sovereignDir.successChance}% Ascension Odds`
+          : 'Locked until Rank Tier 12+',
+    },
+  ];
+
+  const rawMilestones: Array<Omit<CareerPathMilestone, 'status'> & { reached: boolean }> = [
+    {
+      tier: 1,
+      tierRoman: 'I',
+      title: 'Enlistment & First Commission',
+      shortLabel: 'T1 Enlist',
+      subtitle: 'Enter an active faction or civilian career track to begin earning salary and Duty Merit.',
+      reached: m1Reached,
+      unlockSummary: 'Unlocks Local Field Operations (Tier I) & Duty Minigames',
+      requirements: [
+        {
+          id: 'tier_1_age',
+          label: 'Reach Age 16+',
+          met: state.age >= 16,
+          detail: `Current Age: ${state.age}`,
+        },
+        {
+          id: 'tier_1_job',
+          label: 'Hold an Active Career Posting',
+          met: m1Reached,
+          detail: currentJob ? `${currentJob.title} (Tier ${currentJob.rankTier})` : 'Unassigned',
+        },
+      ],
+      ladderPreview: [],
+      shortcutType: m1Shortcut.type,
+      shortcutLabel: m1Shortcut.label,
+      shortcutDisabledReason: m1Shortcut.disabledReason,
+    },
+    {
+      tier: 3,
+      tierRoman: 'III',
+      title: 'Officer & Specialist Rank',
+      shortLabel: 'T3 Officer',
+      subtitle: 'Mid-tier command standing unlocking Planetary Charters, Rank Investiture Regalia, and Subordinate Officers.',
+      reached: m3Reached,
+      unlockSummary: 'Unlocks Planetary Charters, Subordinate Delegation & Regalia',
+      requirements: buildPromotionRequirements(3),
+      ladderPreview: findShortestLadderToTier(currentJob ?? null, 3, catalog),
+      shortcutType: m3Shortcut.type,
+      shortcutLabel: m3Shortcut.label,
+      shortcutTargetJobId: m3Shortcut.targetJobId,
+      shortcutDisabledReason: m3Shortcut.disabledReason,
+    },
+    {
+      tier: 6,
+      tierRoman: 'VI',
+      title: 'Faction Survival & Sector Command',
+      shortLabel: 'T6 Survival',
+      subtitle: 'Critical survival threshold: keep your faction from dissolving at era collapse while keeping your exact rank & career ladder.',
+      reached: m6Reached,
+      unlockSummary: 'Unlocks Preserve Faction Order, Sabotage & Command Policies',
+      requirements: m6Requirements,
+      ladderPreview: findShortestLadderToTier(currentJob ?? null, 6, catalog),
+      shortcutType: m6Shortcut.type,
+      shortcutLabel: m6Shortcut.label,
+      shortcutTargetJobId: m6Shortcut.targetJobId,
+      shortcutDisabledReason: m6Shortcut.disabledReason,
+    },
+    {
+      tier: 12,
+      tierRoman: 'XII',
+      title: 'Supreme Apex Office',
+      shortLabel: 'T12 Apex',
+      subtitle: 'Pinnacle of your faction’s career ladder (Grand Moff, Grand Admiral, Supreme Chancellor, Dark Lord, or Grand Master).',
+      reached: m12Reached,
+      unlockSummary: 'Unlocks Claim the Sovereign Throne & Tier 12+ Era Transition Override',
+      requirements: m12Requirements,
+      ladderPreview: m12Ladder,
+      shortcutType: m12Shortcut.type,
+      shortcutLabel: m12Shortcut.label,
+      shortcutTargetJobId: m12Shortcut.targetJobId,
+      shortcutDisabledReason: m12Shortcut.disabledReason,
+    },
+    {
+      tier: 15,
+      tierRoman: 'XV',
+      title: 'Emperor / Supreme Sovereign',
+      shortLabel: 'T15 Throne',
+      subtitle: 'Ascend above canonical history to inaugurate your own Alternate Era and wield Tier XIII–XV Mythic Sovereign Powers.',
+      reached: m15Reached,
+      unlockSummary: 'Unlocks Tier XV Sovereign Reign, Mythic Powers & 3-Stage Crisis Campaign',
+      requirements: m15Requirements,
+      ladderPreview: [],
+      shortcutType: m15Shortcut.type,
+      shortcutLabel: m15Shortcut.label,
+      shortcutTargetJobId: m15Shortcut.targetJobId,
+      shortcutDisabledReason: m15Shortcut.disabledReason,
+    },
+  ];
+
+  let nextGoalAssigned = false;
+  let nextMilestoneTier: CareerPathMilestoneTier | null = null;
+  const milestones: CareerPathMilestone[] = rawMilestones.map((m) => {
+    let status: 'reached' | 'current_goal' | 'locked' = 'locked';
+    if (m.reached) {
+      status = 'reached';
+    } else if (!nextGoalAssigned) {
+      status = 'current_goal';
+      nextGoalAssigned = true;
+      nextMilestoneTier = m.tier;
+    }
+    const { reached: _r, ...rest } = m;
+    return { ...rest, status };
+  });
+
+  const displayTier = isSovereign ? 15 : Math.min(15, Math.max(0, currentTier));
+  const progressPct = Math.round((displayTier / 15) * 100);
+
+  return {
+    currentTier: displayTier,
+    currentTierRoman: CAREER_PATH_ROMAN[displayTier] ?? String(displayTier),
+    currentJobTitle: currentJob
+      ? currentJob.title
+      : state.retirement
+        ? `Retired ${state.retirement.formerJobTitle}`
+        : 'Unassigned Citizen',
+    factionName,
+    highestRankTier,
+    maxTier: 15,
+    progressPct,
+    isFactionPreserved,
+    isSovereign,
+    nextMilestoneTier,
+    activeAlternateEraName: altEra?.name ?? null,
+    milestones,
+  };
+}
+
 
 

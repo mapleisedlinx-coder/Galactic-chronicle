@@ -239,7 +239,7 @@
     "rankLabel": "Tier X · Apex Fleet Command",
     "salary": 62000,
     "risk_level": 36,
-    "promotion_path": null,
+    "promotion_path": "lr_rep_supreme_chancellor",
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -258,9 +258,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "lr_rep_supreme_chancellor",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "moderate",
@@ -275,7 +275,9 @@
       "factionRep": 12
     },
     "description": "Hold supreme authority over every Judicial warship and peacekeeper division across the Late Republic, advising the Chancellor on the Military Creation Act.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "lr_rep_supreme_chancellor"
+    ]
   },
   {
     "id": "lr_rep_senate_guard",
@@ -345,7 +347,7 @@
     "rankLabel": "Tier X · Apex Capital Security",
     "salary": 54000,
     "risk_level": 35,
-    "promotion_path": null,
+    "promotion_path": "lr_rep_supreme_chancellor",
     "requirements": {
       "minAge": 30,
       "min_age": 30,
@@ -364,9 +366,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "lr_rep_supreme_chancellor",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "moderate",
@@ -381,7 +383,9 @@
       "factionRep": 12
     },
     "description": "Command the entire Senate Guard and Senate Commando detachments across Coruscant, safeguarding galactic democracy against covert conspiracies.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "lr_rep_supreme_chancellor"
+    ]
   },
   {
     "id": "lr_rep_senate_aide",
@@ -899,7 +903,7 @@
     "rankLabel": "Tier X · High Council Spire",
     "salary": 48000,
     "risk_level": 34,
-    "promotion_path": null,
+    "promotion_path": "late_republic_jedi_order_tier12_sovereign",
     "requirements": {
       "minAge": 32,
       "min_age": 32,
@@ -919,9 +923,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "late_republic_jedi_order_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "moderate",
@@ -936,7 +940,9 @@
       "factionRep": 13
     },
     "description": "Take one of the twelve seats in the High Council Spire overlooking Coruscant, guiding ten thousand Jedi through the gathering twilight of the Republic.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "late_republic_jedi_order_tier12_sovereign"
+    ]
   },
   {
     "id": "lr_jedi_battlemaster",
@@ -949,7 +955,7 @@
     "rankLabel": "Tier XI · Apex Blade & Force Master",
     "salary": 54000,
     "risk_level": 44,
-    "promotion_path": null,
+    "promotion_path": "late_republic_jedi_order_tier12_sovereign",
     "requirements": {
       "minAge": 33,
       "min_age": 33,
@@ -968,9 +974,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "late_republic_jedi_order_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "moderate",
@@ -984,7 +990,9 @@
       "factionRep": 14
     },
     "description": "Master all seven lightsaber forms and oversee the martial readiness of the entire Coruscant Jedi Temple on the eve of galactic war.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "late_republic_jedi_order_tier12_sovereign"
+    ]
   },
   {
     "id": "lr_mando_foundling",
@@ -1223,7 +1231,7 @@
     "rankLabel": "Tier X · Sovereign Reformist Ruler",
     "salary": 58000,
     "risk_level": 34,
-    "promotion_path": null,
+    "promotion_path": "late_republic_mandalorians_tier12_sovereign",
     "requirements": {
       "minAge": 31,
       "min_age": 31,
@@ -1241,9 +1249,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "late_republic_mandalorians_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "moderate",
@@ -1257,7 +1265,9 @@
       "factionRep": 13
     },
     "description": "Steer the domes of Sundari and the Council of Neutral Systems, defending Mandalore's peaceful renaissance against Republic and Separatist pressure alike.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "late_republic_mandalorians_tier12_sovereign"
+    ]
   },
   {
     "id": "lr_mando_mandalor",
@@ -1270,7 +1280,7 @@
     "rankLabel": "Tier XI · Apex Clan Sovereign",
     "salary": 64000,
     "risk_level": 56,
-    "promotion_path": null,
+    "promotion_path": "late_republic_mandalorians_tier12_sovereign",
     "requirements": {
       "minAge": 30,
       "min_age": 30,
@@ -1288,9 +1298,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "late_republic_mandalorians_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "high",
@@ -1304,7 +1314,9 @@
       "factionRep": 14
     },
     "description": "Unite the scattered warrior houses of Concordia, Concord Dawn, and Krownest beneath a single beskar banner.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "late_republic_mandalorians_tier12_sovereign"
+    ]
   },
   {
     "id": "lr_csa_espos_trooper",
@@ -1544,7 +1556,7 @@
     "rankLabel": "Tier X · Apex Megacorp Sovereign",
     "salary": 78000,
     "risk_level": 28,
-    "promotion_path": null,
+    "promotion_path": "late_republic_corporate_sector_authority_tier12_sovereign",
     "requirements": {
       "minAge": 32,
       "min_age": 32,
@@ -1562,9 +1574,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "late_republic_corporate_sector_authority_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "low",
@@ -1578,7 +1590,9 @@
       "factionRep": 13
     },
     "description": "Preside over the Direx Board from Etti IV, wielding credit reserves and private picket armadas that rival the Galactic Senate itself.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "late_republic_corporate_sector_authority_tier12_sovereign"
+    ]
   },
   {
     "id": "lr_chiss_cadet",
@@ -1759,7 +1773,7 @@
     "rankLabel": "Tier X · Apex Defense Hierarchy",
     "salary": 64000,
     "risk_level": 38,
-    "promotion_path": null,
+    "promotion_path": "late_republic_chiss_ascendancy_tier12_sovereign",
     "requirements": {
       "minAge": 32,
       "min_age": 32,
@@ -1777,9 +1791,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "late_republic_chiss_ascendancy_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "moderate",
@@ -1794,7 +1808,9 @@
       "factionRep": 13
     },
     "description": "Direct the entire Expansionary Defense Fleet from Csaplar, keeping the Ascendancy untouchable as Lesser Space slides toward war.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "late_republic_chiss_ascendancy_tier12_sovereign"
+    ]
   },
   {
     "id": "lr_hutt_podrace_fixer",
@@ -1978,7 +1994,7 @@
     "rankLabel": "Tier X · Apex Hutt Space Sovereign",
     "salary": 74000,
     "risk_level": 44,
-    "promotion_path": null,
+    "promotion_path": "late_republic_hutt_cartel_tier12_sovereign",
     "requirements": {
       "minAge": 31,
       "min_age": 31,
@@ -1997,9 +2013,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "late_republic_hutt_cartel_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "moderate",
@@ -2014,7 +2030,9 @@
       "factionRep": 13
     },
     "description": "Command the spice routes, podracing syndicates, and orbital shipyards of Hutt Space with the tribute of entire Outer Rim sectors.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "late_republic_hutt_cartel_tier12_sovereign"
+    ]
   },
   {
     "id": "lr_bs_level1313_runner",
@@ -2197,7 +2215,7 @@
     "rankLabel": "Tier X · Apex Shadow Sovereign",
     "salary": 76000,
     "risk_level": 50,
-    "promotion_path": null,
+    "promotion_path": "late_republic_black_sun_tier12_sovereign",
     "requirements": {
       "minAge": 32,
       "min_age": 32,
@@ -2216,9 +2234,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "late_republic_black_sun_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "high",
@@ -2233,7 +2251,9 @@
       "factionRep": 13
     },
     "description": "Reign supreme over the galaxy's most sophisticated crime empire from your Mustafar obsidian citadel and Coruscant penthouses.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "late_republic_black_sun_tier12_sovereign"
+    ]
   },
   {
     "id": "lr_pyke_kessel_loader",
@@ -2415,7 +2435,7 @@
     "rankLabel": "Tier X · Apex Spice Sovereign",
     "salary": 72000,
     "risk_level": 42,
-    "promotion_path": null,
+    "promotion_path": "late_republic_pyke_syndicate_tier12_sovereign",
     "requirements": {
       "minAge": 31,
       "min_age": 31,
@@ -2433,9 +2453,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "late_republic_pyke_syndicate_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "moderate",
@@ -2450,7 +2470,9 @@
       "factionRep": 13
     },
     "description": "Preside over the Oba Diah fortress-palace, controlling the galaxy's primary glitterstim supply as the Republic edges toward civil war.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "late_republic_pyke_syndicate_tier12_sovereign"
+    ]
   },
   {
     "id": "lr_bhg_rim_tracker",
@@ -2633,7 +2655,7 @@
     "rankLabel": "Tier X · Apex Guild Master",
     "salary": 68000,
     "risk_level": 44,
-    "promotion_path": null,
+    "promotion_path": "late_republic_bounty_hunters_guild_tier12_sovereign",
     "requirements": {
       "minAge": 31,
       "min_age": 31,
@@ -2652,9 +2674,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "late_republic_bounty_hunters_guild_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "moderate",
@@ -2669,7 +2691,9 @@
       "factionRep": 13
     },
     "description": "Rule the galactic Guildhouses, setting commission rates for Republic warrants, Senate bounties, and Hutt pucks across every sector.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "late_republic_bounty_hunters_guild_tier12_sovereign"
+    ]
   },
   {
     "id": "lr_civ_naboo_artisan",
@@ -2855,7 +2879,7 @@
     "rankLabel": "Tier X · Apex Non-Aligned Sovereign",
     "salary": 62000,
     "risk_level": 26,
-    "promotion_path": null,
+    "promotion_path": "late_republic_independent_civilian_tier12_sovereign",
     "requirements": {
       "minAge": 31,
       "min_age": 31,
@@ -2873,9 +2897,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "late_republic_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "low",
@@ -2889,7 +2913,9 @@
       "factionRep": 13
     },
     "description": "Unite over a thousand peaceful worlds determined to stay free of corporate blockades and looming galactic militarization.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "late_republic_independent_civilian_tier12_sovereign"
+    ]
   },
   {
     "id": "lr_civ_tatooine_mechanic",
@@ -3014,7 +3040,7 @@
     "rankLabel": "Tier X · Apex Merchant Sovereign",
     "salary": 76000,
     "risk_level": 24,
-    "promotion_path": null,
+    "promotion_path": "late_republic_independent_civilian_tier12_sovereign",
     "requirements": {
       "minAge": 28,
       "min_age": 28,
@@ -3032,9 +3058,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "late_republic_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "low",
@@ -3048,7 +3074,9 @@
       "factionRep": 13
     },
     "description": "Own an independent fleet of YT-series freighters, orbital drydocks, and Outer Rim trade exchanges rivaling the galaxy's mega-corporations.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "late_republic_independent_civilian_tier12_sovereign"
+    ]
   },
   {
     "id": "lr_ind_coruscant_orderly",
@@ -3226,8 +3254,10 @@
     "rankLabel": "Tier X · Scientific Luminary",
     "salary": 60000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "late_republic_independent_civilian_tier12_sovereign",
+    "promotion_paths": [
+      "late_republic_independent_civilian_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -3245,11 +3275,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "late_republic_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -3443,8 +3472,10 @@
     "rankLabel": "Tier X · Trade Sovereignty",
     "salary": 60000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "late_republic_corporate_sector_authority_tier12_sovereign",
+    "promotion_paths": [
+      "late_republic_corporate_sector_authority_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -3462,11 +3493,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "late_republic_corporate_sector_authority_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -3654,8 +3684,10 @@
     "rankLabel": "Tier X · Infrastructure Apex",
     "salary": 60000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "late_republic_independent_civilian_tier12_sovereign",
+    "promotion_paths": [
+      "late_republic_independent_civilian_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -3672,11 +3704,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "late_republic_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -3870,8 +3901,10 @@
     "rankLabel": "Tier XI · Apex Defense Command",
     "salary": 74000,
     "risk_level": 62,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "lr_rep_supreme_chancellor",
+    "promotion_paths": [
+      "lr_rep_supreme_chancellor"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -3889,11 +3922,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "lr_rep_supreme_chancellor",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "high",
@@ -4031,8 +4063,10 @@
     "rankLabel": "Tier X · Naval Sovereignty",
     "salary": 60000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "late_republic_independent_civilian_tier12_sovereign",
+    "promotion_paths": [
+      "late_republic_independent_civilian_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -4050,11 +4084,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "late_republic_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -4192,8 +4225,10 @@
     "rankLabel": "Tier X · Cabinet Apex",
     "salary": 60000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "lr_rep_supreme_chancellor",
+    "promotion_paths": [
+      "lr_rep_supreme_chancellor"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -4211,11 +4246,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "lr_rep_supreme_chancellor",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -4359,8 +4393,10 @@
     "rankLabel": "Tier XI · Temple Pinnacle",
     "salary": 74000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "late_republic_jedi_order_tier12_sovereign",
+    "promotion_paths": [
+      "late_republic_jedi_order_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -4379,11 +4415,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "late_republic_jedi_order_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -4522,8 +4557,10 @@
     "rankLabel": "Tier X · Cartel Sovereignty",
     "salary": 60000,
     "risk_level": 62,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "late_republic_pyke_syndicate_tier12_sovereign",
+    "promotion_paths": [
+      "late_republic_pyke_syndicate_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -4541,11 +4578,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "late_republic_pyke_syndicate_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "high",
@@ -4559,5 +4595,383 @@
       "factionRep": 10
     },
     "description": "Command the Pyke spice empire on the brink of the Clone Wars."
+  },
+  {
+    "id": "late_republic_jedi_order_tier12_sovereign",
+    "title": "Grand Master of the Jedi High Council",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Jedi Grand Master",
+    "salary": 38000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 68
+      },
+      "force": {
+        "requiredSensitive": true
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 3,
+      "factionRep": 5
+    },
+    "description": "First Voice of the Jedi High Council, steward of ancient Kyber archives and guardian of Force harmony across the galaxy."
+  },
+  {
+    "id": "late_republic_mandalorians_tier12_sovereign",
+    "title": "Mand'alor — Sole Sovereign of the Clans",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Mand'alor",
+    "salary": 54000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "combat": 74,
+        "charisma": 66
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Wields the Darksaber and commands the united Beskar clans of Mandalore, Concord Dawn, and Dxun."
+  },
+  {
+    "id": "late_republic_chiss_ascendancy_tier12_sovereign",
+    "title": "Supreme Aristocra & Defense Hierarchy Sovereign",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Ascendancy Supreme Sovereign",
+    "salary": 64000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "intellect": 76,
+        "combat": 66
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Directs the Nine Ruling Families and Expansionary Defense Fleet from Csilla across the Chaos."
+  },
+  {
+    "id": "late_republic_corporate_sector_authority_tier12_sovereign",
+    "title": "Supreme Direx Autarch of the Corporate Sector",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Corporate Sector Supreme Autarch",
+    "salary": 82000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "intellect": 74,
+        "charisma": 68
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Commands Corporate Sector picket armadas, orbital drydocks, and megacorp trade charters from Etti IV."
+  },
+  {
+    "id": "late_republic_hutt_cartel_tier12_sovereign",
+    "title": "Supreme Moguls of the Grand Kajidic Council",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Grand Kajidic Sovereign",
+    "salary": 78000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "charisma": 68,
+        "intellect": 68
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Presides over Nal Hutta, Nar Shaddaa, and Outer Rim spice monopolies with unchallenged cartel veto."
+  },
+  {
+    "id": "late_republic_black_sun_tier12_sovereign",
+    "title": "Supreme Underlord of the Black Sun Vigos",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "black_sun",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Black Sun Supreme Underlord",
+    "salary": 78000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "charisma": 70,
+        "intellect": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Rules the Nine Vigos of Black Sun across Coruscant, Mustafar, and Corellian shipping lanes."
+  },
+  {
+    "id": "late_republic_pyke_syndicate_tier12_sovereign",
+    "title": "Supreme Majordomo of the Pyke Syndicate",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "pyke_syndicate",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Pyke Supreme Syndicate Lord",
+    "salary": 74000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "intellect": 68,
+        "charisma": 66
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Controls Kessel coaxium corridors and galaxy-wide spice distribution cartels from Oba Diah."
+  },
+  {
+    "id": "late_republic_bounty_hunters_guild_tier12_sovereign",
+    "title": "Supreme Grandmaster of the Bounty Guild",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Guild Supreme Grandmaster",
+    "salary": 72000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "combat": 74,
+        "charisma": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Arbitrates sector-wide puck charters, Mandalorian guild pacts, and high-value galactic bounties."
+  },
+  {
+    "id": "late_republic_independent_civilian_tier12_sovereign",
+    "title": "Supreme Arbiter of the Free Galactic League",
+    "era": [
+      "late_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Sovereign Free Worlds Arbiter",
+    "salary": 68000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Chairs the interstellar neutral trade, shipyard, medical, and reconstruction directorates across unaligned worlds."
   }
 ]

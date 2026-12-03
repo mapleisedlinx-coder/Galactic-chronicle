@@ -126,7 +126,7 @@
     "rankLabel": "Tier X · High Diplomacy",
     "salary": 56000,
     "risk_level": 22,
-    "promotion_path": null,
+    "promotion_path": "hr_pol_supreme_chancellor",
     "requirements": {
       "minAge": 27,
       "min_age": 27,
@@ -144,9 +144,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "hr_pol_supreme_chancellor",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "low",
@@ -160,7 +160,9 @@
       "factionRep": 12
     },
     "description": "Represent the Supreme Chancellor on flagship Great Works initiatives welcoming Outer Rim worlds into the Republic.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "hr_pol_supreme_chancellor"
+    ]
   },
   {
     "id": "hr_jedi_youngling",
@@ -403,7 +405,7 @@
     "rankLabel": "Tier XI · Armored Veteran",
     "salary": 68000,
     "risk_level": 74,
-    "promotion_path": null,
+    "promotion_path": "high_republic_mandalorians_tier12_sovereign",
     "requirements": {
       "minAge": 18,
       "min_age": 18,
@@ -420,9 +422,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "high_republic_mandalorians_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "high",
@@ -436,7 +438,9 @@
       "factionRep": 10
     },
     "description": "Defend Mandalorian space and command high-paying frontier escort contracts in full beskar plate.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "high_republic_mandalorians_tier12_sovereign"
+    ]
   },
   {
     "id": "hr_hutt_rim_broker",
@@ -504,7 +508,7 @@
     "rankLabel": "Tier X · Cartel Magnate",
     "salary": 56000,
     "risk_level": 64,
-    "promotion_path": null,
+    "promotion_path": "high_republic_hutt_cartel_tier12_sovereign",
     "requirements": {
       "minAge": 23,
       "min_age": 23,
@@ -522,9 +526,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "high_republic_hutt_cartel_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "high",
@@ -538,7 +542,9 @@
       "factionRep": 10
     },
     "description": "Administer Hutt fleet convoys, shadowports, and spice auctions bordering the Republic frontier.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "high_republic_hutt_cartel_tier12_sovereign"
+    ]
   },
   {
     "id": "hr_pyke_kessel_scout",
@@ -606,7 +612,7 @@
     "rankLabel": "Tier X · Syndicate Boss",
     "salary": 56000,
     "risk_level": 66,
-    "promotion_path": null,
+    "promotion_path": "high_republic_pyke_syndicate_tier12_sovereign",
     "requirements": {
       "minAge": 24,
       "min_age": 24,
@@ -624,9 +630,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "high_republic_pyke_syndicate_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "high",
@@ -640,7 +646,9 @@
       "factionRep": 10
     },
     "description": "Oversee glitterstim distribution across newly settled Outer Rim colonies from hidden Oba Diah relays.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "high_republic_pyke_syndicate_tier12_sovereign"
+    ]
   },
   {
     "id": "hr_bhg_frontier_tracker",
@@ -708,7 +716,7 @@
     "rankLabel": "Tier X · Senior Contractor",
     "salary": 56000,
     "risk_level": 82,
-    "promotion_path": null,
+    "promotion_path": "high_republic_bounty_hunters_guild_tier12_sovereign",
     "requirements": {
       "minAge": 23,
       "min_age": 23,
@@ -726,9 +734,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "high_republic_bounty_hunters_guild_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "extreme",
@@ -742,7 +750,9 @@
       "factionRep": 10
     },
     "description": "Command a sector Guildhouse and personally execute the most dangerous frontier bounties.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "high_republic_bounty_hunters_guild_tier12_sovereign"
+    ]
   },
   {
     "id": "hr_civ_hyperspace_prospector",
@@ -812,7 +822,7 @@
     "rankLabel": "Tier X · Master Navigator",
     "salary": 56000,
     "risk_level": 34,
-    "promotion_path": null,
+    "promotion_path": "high_republic_independent_civilian_tier12_sovereign",
     "requirements": {
       "minAge": 22,
       "min_age": 22,
@@ -830,9 +840,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "branchJobIds": []
+      "nextJobId": "high_republic_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "moderate",
@@ -846,7 +856,9 @@
       "factionRep": 9
     },
     "description": "Lead multi-ship survey expeditions opening thriving trade routes to newly discovered star systems.",
-    "promotion_paths": []
+    "promotion_paths": [
+      "high_republic_independent_civilian_tier12_sovereign"
+    ]
   },
   {
     "id": "hr_rdc_trooper",
@@ -1118,7 +1130,7 @@
     "rankLabel": "Tier XI · RDC High Command",
     "salary": 68000,
     "risk_level": 38,
-    "promotion_path": null,
+    "promotion_path": "hr_pol_supreme_chancellor",
     "requirements": {
       "minAge": 16,
       "min_age": 16,
@@ -1136,8 +1148,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 3
+      "nextJobId": "hr_pol_supreme_chancellor",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "moderate",
@@ -1818,7 +1831,7 @@
     "rankLabel": "Tier XI · RDC High Command",
     "salary": 68000,
     "risk_level": 30,
-    "promotion_path": null,
+    "promotion_path": "hr_pol_supreme_chancellor",
     "requirements": {
       "minAge": 31,
       "min_age": 31,
@@ -1837,8 +1850,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 3
+      "nextJobId": "hr_pol_supreme_chancellor",
+      "yearsRequired": 3,
+      "minFactionRep": 45
     },
     "riskLevel": {
       "level": "moderate",
@@ -2377,7 +2391,7 @@
     "rankLabel": "Tier X · Industrial Titan",
     "salary": 56000,
     "risk_level": 18,
-    "promotion_path": null,
+    "promotion_path": "high_republic_independent_civilian_tier12_sovereign",
     "requirements": {
       "minAge": 32,
       "min_age": 32,
@@ -2395,11 +2409,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "high_republic_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "low",
@@ -2642,7 +2655,7 @@
     "rankLabel": "Tier X · Scientific Luminary",
     "salary": 56000,
     "risk_level": 8,
-    "promotion_path": null,
+    "promotion_path": "high_republic_independent_civilian_tier12_sovereign",
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -2660,11 +2673,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "high_republic_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "low",
@@ -3016,7 +3028,7 @@
     "rankLabel": "Tier X · Cultural Powerbroker",
     "salary": 56000,
     "risk_level": 16,
-    "promotion_path": null,
+    "promotion_path": "high_republic_independent_civilian_tier12_sovereign",
     "requirements": {
       "minAge": 30,
       "min_age": 30,
@@ -3034,11 +3046,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "high_republic_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "low",
@@ -3277,7 +3288,7 @@
     "rankLabel": "Tier X · Mercantile Sovereign",
     "salary": 58000,
     "risk_level": 20,
-    "promotion_path": null,
+    "promotion_path": "high_republic_independent_civilian_tier12_sovereign",
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -3295,11 +3306,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "high_republic_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -3592,7 +3602,7 @@
     "rankLabel": "Tier X · Galactic Statesperson",
     "salary": 56000,
     "risk_level": 26,
-    "promotion_path": null,
+    "promotion_path": "high_republic_independent_civilian_tier12_sovereign",
     "requirements": {
       "minAge": 36,
       "min_age": 36,
@@ -3610,11 +3620,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "high_republic_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -6594,8 +6603,10 @@
     "rankLabel": "Tier X · Scientific Luminary",
     "salary": 60000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "hr_pol_supreme_chancellor",
+    "promotion_paths": [
+      "hr_pol_supreme_chancellor"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -6613,11 +6624,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "hr_pol_supreme_chancellor",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -6983,8 +6993,10 @@
     "rankLabel": "Tier X · Commercial Sovereignty",
     "salary": 60000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "high_republic_csa_supreme_megacorp_dir",
+    "promotion_paths": [
+      "high_republic_csa_supreme_megacorp_dir"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -7002,11 +7014,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "high_republic_csa_supreme_megacorp_dir",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -7140,8 +7151,10 @@
     "rankLabel": "Tier X · Orbital Engineering",
     "salary": 60000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "high_republic_independent_civilian_tier12_sovereign",
+    "promotion_paths": [
+      "high_republic_independent_civilian_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -7158,11 +7171,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "high_republic_independent_civilian_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -7300,8 +7312,10 @@
     "rankLabel": "Tier XI · Supreme Chancellery",
     "salary": 74000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "hr_pol_supreme_chancellor",
+    "promotion_paths": [
+      "hr_pol_supreme_chancellor"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -7319,11 +7333,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "hr_pol_supreme_chancellor",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "moderate",
@@ -7461,8 +7474,10 @@
     "rankLabel": "Tier X · High Defense Command",
     "salary": 60000,
     "risk_level": 62,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "hr_pol_supreme_chancellor",
+    "promotion_paths": [
+      "hr_pol_supreme_chancellor"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -7480,11 +7495,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "hr_pol_supreme_chancellor",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "high",
@@ -7622,8 +7636,10 @@
     "rankLabel": "Tier X · Coalition Admiralty",
     "salary": 60000,
     "risk_level": 62,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "hr_pol_supreme_chancellor",
+    "promotion_paths": [
+      "hr_pol_supreme_chancellor"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -7641,11 +7657,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "hr_pol_supreme_chancellor",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "high",
@@ -7783,8 +7798,10 @@
     "rankLabel": "Tier X · Syndicate Sovereignty",
     "salary": 60000,
     "risk_level": 62,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "high_republic_pyke_syndicate_tier12_sovereign",
+    "promotion_paths": [
+      "high_republic_pyke_syndicate_tier12_sovereign"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -7802,11 +7819,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "high_republic_pyke_syndicate_tier12_sovereign",
+      "yearsRequired": 3,
+      "minFactionRep": 45,
+      "minPerformanceStats": {}
     },
     "riskLevel": {
       "level": "high",
@@ -7820,5 +7836,215 @@
       "factionRep": 10
     },
     "description": "Rule black-market supply chains spanning Oba Diah, Hutts, and the Occlusion Zone."
+  },
+  {
+    "id": "high_republic_mandalorians_tier12_sovereign",
+    "title": "Mand'alor — Sole Sovereign of the Clans",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Mand'alor",
+    "salary": 54000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "combat": 74,
+        "charisma": 66
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Wields the Darksaber and commands the united Beskar clans of Mandalore, Concord Dawn, and Dxun."
+  },
+  {
+    "id": "high_republic_hutt_cartel_tier12_sovereign",
+    "title": "Supreme Moguls of the Grand Kajidic Council",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Grand Kajidic Sovereign",
+    "salary": 78000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "charisma": 68,
+        "intellect": 68
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Presides over Nal Hutta, Nar Shaddaa, and Outer Rim spice monopolies with unchallenged cartel veto."
+  },
+  {
+    "id": "high_republic_pyke_syndicate_tier12_sovereign",
+    "title": "Supreme Majordomo of the Pyke Syndicate",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "pyke_syndicate",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Pyke Supreme Syndicate Lord",
+    "salary": 74000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "intellect": 68,
+        "charisma": 66
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Controls Kessel coaxium corridors and galaxy-wide spice distribution cartels from Oba Diah."
+  },
+  {
+    "id": "high_republic_bounty_hunters_guild_tier12_sovereign",
+    "title": "Supreme Grandmaster of the Bounty Guild",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Guild Supreme Grandmaster",
+    "salary": 72000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "combat": 74,
+        "charisma": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Arbitrates sector-wide puck charters, Mandalorian guild pacts, and high-value galactic bounties."
+  },
+  {
+    "id": "high_republic_independent_civilian_tier12_sovereign",
+    "title": "Supreme Arbiter of the Free Galactic League",
+    "era": [
+      "high_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Sovereign Free Worlds Arbiter",
+    "salary": 68000,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 55,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 4,
+      "minFactionRep": 75
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Chairs the interstellar neutral trade, shipyard, medical, and reconstruction directorates across unaligned worlds."
   }
 ]

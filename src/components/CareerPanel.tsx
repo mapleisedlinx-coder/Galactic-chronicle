@@ -3,6 +3,9 @@ import {
   ArrowUpRight,
   Award,
   Briefcase,
+  CheckCircle2,
+  ChevronRight,
+  Circle,
   Coins,
   Crown,
   FileText,
@@ -15,7 +18,7 @@ import {
   Lock,
   Megaphone,
   Rocket,
-  ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Swords,
 } from 'lucide-react';
@@ -23,7 +26,10 @@ import { CollapsibleSection } from './CollapsibleSection';
 import { SubTabBar, type SubTabItem } from './SubTabBar';
 import { CinematicHubBanner } from './AtmosphereBackdrop';
 import { CINEMATIC_SCENES, resolveGalacticAtmosphere } from '../engine/visualAtmosphere';
+import { MobileJobBoardView } from '../ui.js';
 import type {
+  CareerPathMilestone,
+  CareerPathMilestoneTier,
   CharacterState,
   GalacticDirectiveExecutionOptions,
   GalacticDirectiveId,
@@ -35,24 +41,21 @@ import {
   ADULT_AGE,
   MIN_RETIREMENT_AGE,
   MIN_RETIREMENT_SERVICE_YEARS,
-  checkJobEligibility,
   checkPromotionEligibility,
   checkRetirementEligibility,
-  classifyCareerAuthorityTrack,
   ensureGalacticTimelineState,
   evaluateStatCheck,
   formatGalacticYear,
-  getActiveFactionsForEra,
   getAvailableDecreeDoctrines,
   getAvailableDivergenceScenarios,
   getAvailableJobOperations,
+  getCareerPathSummary,
   getCareerStandingLabel,
   getCharacterCareerTier,
   getEffectiveEraData,
   getEffectivePlanetController,
   getFactionById,
   getGalacticDirectivesForCharacter,
-  getJobArchetype,
   getJobById,
   getJobsForEra,
   getMinigamesForJob,
@@ -125,40 +128,6 @@ const TRACK_BADGE_LABEL: Record<string, string> = {
   corporate_science: 'Techno-Corporate & Guild Directorate',
 };
 
-const TRACK_SHORT_LABEL: Record<string, string> = {
-  political: 'Political Track',
-  military: 'Military Track',
-  force: 'Force Council Track',
-  underworld: 'Syndicate Track',
-  corporate_science: 'Commerce & Science Track',
-};
-
-const JOB_BRANCH_OPTIONS = [
-  { id: 'all', label: 'All Branches' },
-  { id: 'politics_intel', label: 'Politics & Gov' },
-  { id: 'civilian_tech', label: 'Independent & Civilian' },
-  { id: 'medical_science', label: 'Medical & Science' },
-  { id: 'artisan_merchant', label: 'Trade & Artisan' },
-  { id: 'military_combat', label: 'Army & Ground' },
-  { id: 'pilot_navy', label: 'Navy & Starfighter' },
-  { id: 'force_order', label: 'Force Orders' },
-  { id: 'underworld_bounty', label: 'Underworld & Guild' },
-] as const;
-
-const JOB_BRANCH_LABEL: Record<string, string> = Object.fromEntries(
-  JOB_BRANCH_OPTIONS.filter((b) => b.id !== 'all').map((b) => [b.id, b.label])
-);
-
-type TierBandFilter = 'all' | 'entry' | 'mid' | 'senior' | 'apex';
-
-const TIER_BAND_OPTIONS: { id: TierBandFilter; label: string }[] = [
-  { id: 'all', label: 'All Tiers' },
-  { id: 'entry', label: 'Entry (I–III)' },
-  { id: 'mid', label: 'Mid (IV–VI)' },
-  { id: 'senior', label: 'Senior (VII–IX)' },
-  { id: 'apex', label: 'Apex (X–XV)' },
-];
-
 export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   state,
   catalog,
@@ -175,18 +144,11 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   onTravelPlanet,
   onCommitExpansionState,
 }) => {
-  const activeFactions = useMemo(
-    () => getActiveFactionsForEra(catalog, state.eraId),
-    [catalog, state.eraId]
-  );
   const [activeSubTab, setActiveSubTab] = useState<'duty' | 'sovereignty' | 'fleet_covert' | 'jobs'>('duty');
-  const [selectedFaction, setSelectedFaction] = useState<string>('all');
-  const [selectedBranch, setSelectedBranch] = useState<string>('all');
-  const [selectedTierBand, setSelectedTierBand] = useState<TierBandFilter>('all');
-  const [jobSearch, setJobSearch] = useState<string>('');
-  const [eligibleJobsOnly, setEligibleJobsOnly] = useState<boolean>(false);
-  const [visibleJobsCount, setVisibleJobsCount] = useState<number>(24);
   const [openSovereignty, setOpenSovereignty] = useState(true);
+  const [openCareerPath, setOpenCareerPath] = useState(true);
+  const [selectedMilestoneTier, setSelectedMilestoneTier] =
+    useState<CareerPathMilestoneTier | null>(null);
   const [sovereigntyFilter, setSovereigntyFilter] = useState<'all' | 'unlocked' | 'locked'>('all');
   const [openAssignment, setOpenAssignment] = useState(true);
   const [openMilestones, setOpenMilestones] = useState(true);
@@ -198,19 +160,6 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>('');
   const [selectedConflictPlanetId, setSelectedConflictPlanetId] = useState<string>('');
   const [openCommandHierarchy, setOpenCommandHierarchy] = useState(true);
-
-  useEffect(() => {
-    setSelectedFaction('all');
-    setSelectedBranch('all');
-    setSelectedTierBand('all');
-    setJobSearch('');
-    setEligibleJobsOnly(false);
-    setVisibleJobsCount(24);
-  }, [state.eraId]);
-
-  useEffect(() => {
-    setVisibleJobsCount(24);
-  }, [selectedFaction, selectedBranch, selectedTierBand, jobSearch, eligibleJobsOnly]);
 
   const currentJob = getJobById(catalog, state.currentJobId);
   const currentFaction = currentJob ? getFactionById(catalog, currentJob.faction) : undefined;
@@ -225,6 +174,15 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
     () => getSovereigntySummaryForCharacter(state, catalog),
     [state, catalog]
   );
+  const careerPath = useMemo(
+    () => getCareerPathSummary(state, catalog),
+    [state, catalog]
+  );
+  const activeMilestoneTier: CareerPathMilestoneTier =
+    selectedMilestoneTier ?? careerPath.nextMilestoneTier ?? 15;
+  const activeCareerMilestone: CareerPathMilestone =
+    careerPath.milestones.find((m) => m.tier === activeMilestoneTier) ??
+    careerPath.milestones[careerPath.milestones.length - 1];
   const galacticDirectives = useMemo(
     () => getGalacticDirectivesForCharacter(state, catalog),
     [state, catalog]
@@ -337,6 +295,28 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
     () => ensureGalacticTimelineState(state, catalog),
     [state, catalog]
   );
+  const handleCareerPathShortcut = (milestone: CareerPathMilestone) => {
+    if (milestone.shortcutDisabledReason) return;
+    switch (milestone.shortcutType) {
+      case 'open_jobs':
+        setActiveSubTab('jobs');
+        break;
+      case 'open_sovereignty':
+        setActiveSubTab('sovereignty');
+        break;
+      case 'promote_next':
+        onPromote(milestone.shortcutTargetJobId);
+        break;
+      case 'preserve_faction':
+        onExecuteDirective('preserve_faction_regime');
+        break;
+      case 'claim_throne':
+        onExecuteDirective('diverge_timeline', { scenarioId: activeScenarioId });
+        break;
+      default:
+        break;
+    }
+  };
   const effectiveEra = useMemo(
     () => getEffectiveEraData(state, catalog),
     [state, catalog]
@@ -367,36 +347,9 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
     [state.promotionMerit, state.yearsInCurrentJob]
   );
 
-  const eraJobs = useMemo(() => {
-    const q = jobSearch.trim().toLowerCase();
-    const list = getJobsForEra(
-      catalog,
-      state.eraId,
-      selectedFaction === 'all' ? undefined : selectedFaction
-    ).filter((job) => {
-      if (selectedBranch !== 'all' && getJobArchetype(job) !== selectedBranch) return false;
-      if (selectedTierBand === 'entry' && job.rankTier > 3) return false;
-      if (selectedTierBand === 'mid' && (job.rankTier < 4 || job.rankTier > 6)) return false;
-      if (selectedTierBand === 'senior' && (job.rankTier < 7 || job.rankTier > 9)) return false;
-      if (selectedTierBand === 'apex' && job.rankTier < 10) return false;
-      if (q && !job.title.toLowerCase().includes(q) && !job.rankLabel.toLowerCase().includes(q)) {
-        return false;
-      }
-      if (eligibleJobsOnly && !checkJobEligibility(state, job, catalog).eligible) {
-        return false;
-      }
-      return true;
-    });
-    return [...list].sort((a, b) => {
-      if (a.faction === state.factionId && b.faction !== state.factionId) return -1;
-      if (b.faction === state.factionId && a.faction !== state.factionId) return 1;
-      if (a.rankTier !== b.rankTier) return a.rankTier - b.rankTier;
-      return a.title.localeCompare(b.title);
-    });
-  }, [catalog, state, selectedFaction, selectedBranch, selectedTierBand, jobSearch, eligibleJobsOnly]);
-  const displayedEraJobs = useMemo(
-    () => eraJobs.slice(0, visibleJobsCount),
-    [eraJobs, visibleJobsCount]
+  const activeEraJobCount = useMemo(
+    () => getJobsForEra(catalog, state.eraId).length,
+    [catalog, state.eraId]
   );
 
   const upcomingMilestones = useMemo(
@@ -454,7 +407,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
       id: 'jobs',
       label: 'Job Board',
       icon: Landmark,
-      badge: eraJobs.length,
+      badge: activeEraJobCount,
     },
   ];
 
@@ -757,7 +710,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                   Command Actions Unlocked by Job Rank Tier ({sovereigntySummary.unlockedCount}/{sovereigntySummary.totalDirectives})
                 </h5>
                 <p className="text-[11px] text-[#8C9BAE]">
-                  Specific {sovereigntySummary.trackTitle.toLowerCase()} directives unlocked at each rank threshold from Tier I to Tier X–XV Supreme.
+                  Specific {sovereigntySummary.trackTitle.toLowerCase()} directives unlocked at each rank threshold from Tier I to Tier XII–XV Supreme.
                 </p>
               </div>
               <div className="flex items-center gap-1.5">
@@ -894,9 +847,338 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
       </CollapsibleSection>
       )}
 
-      {/* Active Assignment Panel & Career Milestones */}
+      {/* Active Assignment Panel, Visual Career Path & Career Milestones */}
       {activeSubTab === 'duty' && (
       <>
+      <CollapsibleSection
+        testId="career-path-section"
+        title="Career Path — Road to Tier XV"
+        subtitle={
+          careerPath.isSovereign
+            ? `Crowned Tier XV Sovereign · ${careerPath.activeAlternateEraName ?? careerPath.factionName}`
+            : `Rank Tier ${careerPath.currentTierRoman} (${careerPath.currentTier}/15) · ${careerPath.currentJobTitle}`
+        }
+        meta={
+          careerPath.isSovereign
+            ? 'Tier 15/15'
+            : `Tier ${careerPath.currentTier}/15 (${careerPath.progressPct}%)`
+        }
+        metaAccentClass={
+          careerPath.isSovereign || careerPath.currentTier >= 12
+            ? 'text-[#38BDF8]'
+            : 'text-[#E0A43E]'
+        }
+        icon={<Crown className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
+        open={openCareerPath}
+        onToggle={() => setOpenCareerPath((v) => !v)}
+      >
+        <div className="p-4 sm:p-5 space-y-4" data-testid="career-path-container">
+          {/* Top Progression Summary */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="font-mono-tabular text-xs text-[#CBD5E1]">
+              <span>
+                Active Tier:{' '}
+                <strong className="text-[#E0A43E]">
+                  {careerPath.currentTier}/15 (Tier {careerPath.currentTierRoman})
+                </strong>
+              </span>
+              <span className="mx-1.5 text-[#475569]" aria-hidden="true">·</span>
+              <span className="text-[#94A3B8]">{careerPath.factionName}</span>
+            </div>
+            <div className="font-mono-tabular text-xs font-semibold">
+              {careerPath.isSovereign ? (
+                <span className="inline-flex items-center gap-1.5 text-[#38BDF8]">
+                  <Crown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  Emperor / Supreme Sovereign Active
+                </span>
+              ) : careerPath.isFactionPreserved ? (
+                <span className="inline-flex items-center gap-1.5 text-[#F4D18C]">
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  Faction Preserved · Goal: Tier {careerPath.nextMilestoneTier ?? 15}
+                </span>
+              ) : (
+                <span className="text-[#7DD3FC]">
+                  Next Milestone: Tier {careerPath.nextMilestoneTier ?? 15}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Stepped Tier 1 to 15 Progress Track */}
+          <div className="rounded-xl border border-[#222D3D] bg-[#0B1018] p-3.5 sm:p-4 space-y-2.5">
+            <div
+              role="progressbar"
+              aria-label="Career tier progress toward Tier 15 Emperor or Supreme Sovereign"
+              aria-valuemin={0}
+              aria-valuemax={15}
+              aria-valuenow={careerPath.currentTier}
+              data-testid="career-path-progressbar"
+              className="grid grid-cols-15 gap-0.5 sm:gap-1"
+            >
+              {Array.from({ length: 15 }, (_, idx) => {
+                const stepTier = idx + 1;
+                const filled = careerPath.currentTier >= stepTier;
+                const isCurrent = careerPath.currentTier === stepTier;
+                const isApexZone = stepTier >= 12;
+                const isMilestone = stepTier === 1 || stepTier === 3 || stepTier === 6 || stepTier === 12 || stepTier === 15;
+                return (
+                  <div
+                    key={stepTier}
+                    title={`Tier ${stepTier}${isMilestone ? ' Milestone' : ''}`}
+                    className={`h-3 rounded-sm transition-colors duration-200 ${
+                      filled
+                        ? isApexZone
+                          ? 'bg-[#38BDF8]'
+                          : 'bg-[#E0A43E]'
+                        : isMilestone
+                          ? 'bg-[#263448]'
+                          : 'bg-[#17202D]'
+                    } ${isCurrent ? 'ring-2 ring-white/80' : ''}`}
+                  />
+                );
+              })}
+            </div>
+
+            {/* Aligned 1..15 Step Labels */}
+            <div className="grid grid-cols-15 gap-0.5 sm:gap-1 font-mono-tabular text-[10px] text-center">
+              {Array.from({ length: 15 }, (_, idx) => {
+                const stepTier = idx + 1;
+                const isMilestone =
+                  stepTier === 1 ||
+                  stepTier === 3 ||
+                  stepTier === 6 ||
+                  stepTier === 12 ||
+                  stepTier === 15;
+                const reached = careerPath.currentTier >= stepTier;
+                return (
+                  <span
+                    key={stepTier}
+                    className={
+                      isMilestone
+                        ? stepTier >= 12
+                          ? reached
+                            ? 'font-bold text-[#38BDF8]'
+                            : 'font-bold text-[#7DD3FC]'
+                          : reached
+                            ? 'font-bold text-[#F4D18C]'
+                            : 'font-semibold text-[#E0A43E]'
+                        : reached
+                          ? 'text-[#CBD5E1]'
+                          : 'text-[#64748B]'
+                    }
+                  >
+                    {stepTier}
+                  </span>
+                );
+              })}
+            </div>
+
+            {/* 5 Interactive Milestone Nodes */}
+            <div className="pt-1.5 grid grid-cols-5 gap-1.5 sm:gap-2">
+              {careerPath.milestones.map((m) => {
+                const isSelected = activeCareerMilestone.tier === m.tier;
+                const isReached = m.status === 'reached';
+                const isCurrentGoal = m.status === 'current_goal';
+                const statusWord = isReached
+                  ? 'Reached'
+                  : isCurrentGoal
+                    ? 'Next'
+                    : 'Locked';
+
+                return (
+                  <button
+                    key={m.tier}
+                    type="button"
+                    data-testid={`career-path-node-${m.tier}`}
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedMilestoneTier(m.tier)}
+                    className={`min-h-[54px] rounded-lg border px-1.5 py-2 text-center flex flex-col items-center justify-center gap-0.5 transition-all active:scale-[0.98] ${
+                      isSelected
+                        ? m.tier >= 12
+                          ? 'border-[#38BDF8] bg-[#10253A] ring-1 ring-[#38BDF8]/70'
+                          : 'border-[#E0A43E] bg-[#221A0F] ring-1 ring-[#E0A43E]/70'
+                        : isReached
+                          ? 'border-[#2B4E42] bg-[#10201A] hover:border-[#4EBA87]'
+                          : isCurrentGoal
+                            ? 'border-[#3B526E] bg-[#131E2D] hover:border-[#E0A43E]'
+                            : 'border-[#1E2937] bg-[#0E141D] hover:border-[#334155]'
+                    }`}
+                  >
+                    <div className="inline-flex items-center gap-1 font-mono-tabular text-[11px] font-bold text-white">
+                      {isReached ? (
+                        <CheckCircle2
+                          className="w-3 h-3 text-[#4EBA87] shrink-0"
+                          aria-hidden="true"
+                        />
+                      ) : isCurrentGoal ? (
+                        <Sparkles
+                          className="w-3 h-3 text-[#E0A43E] shrink-0"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <Lock
+                          className="w-3 h-3 text-[#64748B] shrink-0"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>T{m.tier}</span>
+                    </div>
+                    <div className="text-[10px] font-medium text-[#CBD5E1] leading-tight truncate max-w-full">
+                      {m.shortLabel.replace(/^T\d+\s+/, '')}
+                    </div>
+                    <div
+                      className={`font-mono-tabular text-[9px] uppercase tracking-wider ${
+                        isReached
+                          ? 'text-[#4EBA87]'
+                          : isCurrentGoal
+                            ? 'text-[#F4D18C]'
+                            : 'text-[#64748B]'
+                      }`}
+                    >
+                      {statusWord}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Interactive Milestone Inspector & Action Shortcut */}
+          <div
+            data-testid="career-path-inspector"
+            className="rounded-xl border border-[#243245] bg-[#111926] p-4 space-y-3"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="space-y-0.5">
+                <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                  <span>Tier {activeCareerMilestone.tierRoman} Milestone</span>
+                  <span className="mx-1.5 text-[#475569]" aria-hidden="true">·</span>
+                  <span
+                    className={
+                      activeCareerMilestone.status === 'reached'
+                        ? 'font-semibold text-[#4EBA87]'
+                        : activeCareerMilestone.status === 'current_goal'
+                          ? 'font-semibold text-[#F4D18C]'
+                          : 'text-[#94A3B8]'
+                    }
+                  >
+                    {activeCareerMilestone.status === 'reached'
+                      ? 'Completed'
+                      : activeCareerMilestone.status === 'current_goal'
+                        ? 'Active Goal'
+                        : 'Upcoming Milestone'}
+                  </span>
+                </div>
+                <h4 className="font-display text-base font-bold text-white">
+                  {activeCareerMilestone.title}
+                </h4>
+              </div>
+              <span className="font-mono-tabular text-[11px] text-[#7DD3FC]">
+                {activeCareerMilestone.unlockSummary}
+              </span>
+            </div>
+
+            <p className="text-xs text-[#B2C0D0] leading-relaxed">
+              {activeCareerMilestone.subtitle}
+            </p>
+
+            {/* Live Requirement Checklist */}
+            <div className="space-y-1.5 border-t border-[#1E2937] pt-3">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                Milestone Requirements
+              </div>
+              <ul className="space-y-1.5">
+                {activeCareerMilestone.requirements.map((req) => (
+                  <li
+                    key={req.id}
+                    className="flex flex-wrap items-center justify-between gap-2 text-xs"
+                  >
+                    <span
+                      className={`inline-flex items-center gap-2 ${
+                        req.met ? 'text-[#E2E8F0]' : 'text-[#F4A6A6]'
+                      }`}
+                    >
+                      {req.met ? (
+                        <CheckCircle2
+                          className="w-3.5 h-3.5 text-[#4EBA87] shrink-0"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <Circle
+                          className="w-3.5 h-3.5 text-[#F4A6A6] shrink-0"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>{req.label}</span>
+                    </span>
+                    {req.detail && (
+                      <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                        {req.detail}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Remaining Faction Career Ladder Preview */}
+            {activeCareerMilestone.ladderPreview.length > 0 && (
+              <div className="border-t border-[#1E2937] pt-3 space-y-1.5">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                  Career Ladder Steps Ahead
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5 font-mono-tabular text-[11px] text-[#CBD5E1]">
+                  {activeCareerMilestone.ladderPreview.map((step, idx) => (
+                    <React.Fragment key={step.jobId}>
+                      {idx > 0 && (
+                        <ChevronRight
+                          className="w-3.5 h-3.5 text-[#64748B] shrink-0"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span
+                        className={
+                          step.rankTier >= 12
+                            ? 'font-semibold text-[#38BDF8]'
+                            : 'text-[#F4D18C]'
+                        }
+                      >
+                        {step.title} (T{step.rankTier})
+                      </span>
+                    </React.Fragment>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Direct Action Shortcut */}
+            {activeCareerMilestone.shortcutLabel && (
+              <div className="border-t border-[#1E2937] pt-3 flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  data-testid="career-path-shortcut-btn"
+                  disabled={Boolean(activeCareerMilestone.shortcutDisabledReason)}
+                  onClick={() => handleCareerPathShortcut(activeCareerMilestone)}
+                  className={`min-h-[44px] px-4 py-2 rounded-lg font-semibold text-xs inline-flex items-center gap-2 transition-colors active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed ${
+                    activeCareerMilestone.tier >= 12
+                      ? 'bg-[#0E3A5C] border border-[#38BDF8] text-[#E0F2FE] hover:bg-[#155180]'
+                      : 'bg-[#2C2010] border border-[#E0A43E] text-[#FFF4DC] hover:bg-[#3D2C14]'
+                  }`}
+                >
+                  <span>{activeCareerMilestone.shortcutLabel}</span>
+                  <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </button>
+                {activeCareerMilestone.shortcutDisabledReason && (
+                  <span className="font-mono-tabular text-[11px] text-[#F4A6A6]">
+                    {activeCareerMilestone.shortcutDisabledReason}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </CollapsibleSection>
+
       <CollapsibleSection
         testId="career-assignment-section"
         title="Current Assignment"
@@ -983,12 +1265,16 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                       data-testid="timeline-mode-indicator"
                       className={
                         galacticState.timelineMode === 'divergent'
-                          ? 'text-[#38BDF8] font-bold'
+                          ? galacticState.activeAlternateEra?.sovereignClaimed === false
+                            ? 'text-[#F4D18C] font-bold'
+                            : 'text-[#38BDF8] font-bold'
                           : 'text-[#94A3B8]'
                       }
                     >
                       {galacticState.timelineMode === 'divergent'
-                        ? `DIVERGENT TIMELINE (${effectiveEra?.name ?? state.eraId})`
+                        ? galacticState.activeAlternateEra?.sovereignClaimed === false
+                          ? `PRESERVED REGIME (${effectiveEra?.name ?? state.eraId})`
+                          : `DIVERGENT TIMELINE (${effectiveEra?.name ?? state.eraId})`
                         : 'Canonical Era Trajectory'}
                     </span>
                   </div>
@@ -1015,19 +1301,37 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                   </p>
                 </div>
 
-                {/* Active Divergent Timeline Banner & Playable 3-Stage Crisis Campaign */}
+                {/* Active Divergent Timeline / Preserved Regime Banner & Playable 3-Stage Crisis Campaign */}
                 {galacticState.activeAlternateEra && (
                   <div
                     data-testid="career-alternate-era-banner"
-                    className="rounded-lg border border-[#38BDF8]/50 bg-[#0F2234] px-3.5 py-3 space-y-2.5"
+                    className={`rounded-lg border px-3.5 py-3 space-y-2.5 ${
+                      galacticState.activeAlternateEra.sovereignClaimed === false
+                        ? 'border-[#E0A43E]/55 bg-[#1C160E]'
+                        : 'border-[#38BDF8]/50 bg-[#0F2234]'
+                    }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-bold uppercase tracking-wider text-[#38BDF8]">
-                        <GitBranch className="w-3.5 h-3.5 shrink-0" />
-                        Active Alternate Era: {galacticState.activeAlternateEra.name}
+                      <span
+                        className={`inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-bold uppercase tracking-wider ${
+                          galacticState.activeAlternateEra.sovereignClaimed === false
+                            ? 'text-[#F4D18C]'
+                            : 'text-[#38BDF8]'
+                        }`}
+                      >
+                        {galacticState.activeAlternateEra.sovereignClaimed === false ? (
+                          <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                        ) : (
+                          <GitBranch className="w-3.5 h-3.5 shrink-0" />
+                        )}
+                        {galacticState.activeAlternateEra.sovereignClaimed === false
+                          ? `Preserved Faction Regime: ${galacticState.activeAlternateEra.name}`
+                          : `Active Alternate Era: ${galacticState.activeAlternateEra.name}`}
                       </span>
                       <span className="font-mono-tabular text-[11px] text-[#F4D18C]">
-                        Divergence ×{galacticState.divergenceCount} · Salary ×{galacticState.activeAlternateEra.salaryMultiplier.toFixed(2)}
+                        {galacticState.activeAlternateEra.sovereignClaimed === false
+                          ? `Tier XII+ Required for Throne (Current: Tier ${tierAuthority.rankTier})`
+                          : `Divergence ×${galacticState.divergenceCount} · Salary ×${galacticState.activeAlternateEra.salaryMultiplier.toFixed(2)}`}
                       </span>
                     </div>
                     <p className="text-[11px] text-[#BAE6FD] leading-snug">
@@ -1237,13 +1541,13 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                       )}
                     </div>
 
-                    {/* 3. Alternate Timeline Divergence Scenario Selector (Tier 7+) */}
+                    {/* 3. Alternate Timeline Divergence Scenario Selector (Tier 12+) */}
                     <div className="rounded-lg border border-[#243449] bg-[#101824] p-2.5 space-y-1">
                       <label
                         htmlFor="divergence-scenario-select"
                         className="block font-mono-tabular text-[10px] uppercase tracking-wider text-[#38BDF8]"
                       >
-                        Alternate Timeline Blueprint (Tier 7+)
+                        Sovereign Throne Blueprint (Tier 12+)
                       </label>
                       <select
                         id="divergence-scenario-select"
@@ -1289,6 +1593,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {visibleDirectives.map((dir) => {
                   const isDiverge = dir.id === 'diverge_timeline';
+                  const isPreserve = dir.id === 'preserve_faction_regime';
                   const isApexDirective = dir.minTier >= 7;
                   const canAfford = state.credits >= dir.costCredits;
                   const btnDisabled = dutyDisabled || !dir.unlocked || !canAfford;
@@ -1326,9 +1631,11 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                           ? 'border border-[#1E2937] bg-[#0C1118] opacity-65 cursor-not-allowed'
                           : isDiverge
                             ? 'border-2 border-[#38BDF8]/80 bg-gradient-to-r from-[#0F2336] via-[#152234] to-[#231B12] hover:border-[#F8D07A] disabled:opacity-45 disabled:cursor-not-allowed'
-                            : isApexDirective
-                              ? 'border border-[#E0A43E]/65 bg-[#1B1711] hover:border-[#E0A43E] hover:bg-[#241E14] disabled:opacity-45 disabled:cursor-not-allowed'
-                              : 'border border-[#2C3A4F] bg-[#151F2C] hover:border-[#4EA8DE] hover:bg-[#1B2838] disabled:opacity-45 disabled:cursor-not-allowed'
+                            : isPreserve
+                              ? 'border border-[#E0A43E]/75 bg-gradient-to-r from-[#211910] to-[#171E2A] hover:border-[#F8D07A] disabled:opacity-45 disabled:cursor-not-allowed'
+                              : isApexDirective
+                                ? 'border border-[#E0A43E]/65 bg-[#1B1711] hover:border-[#E0A43E] hover:bg-[#241E14] disabled:opacity-45 disabled:cursor-not-allowed'
+                                : 'border border-[#2C3A4F] bg-[#151F2C] hover:border-[#4EA8DE] hover:bg-[#1B2838] disabled:opacity-45 disabled:cursor-not-allowed'
                       }`}
                     >
                       <div className="space-y-1">
@@ -1338,6 +1645,8 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                               <Lock className="w-3.5 h-3.5 text-[#64748B] shrink-0" aria-hidden="true" />
                             ) : isDiverge ? (
                               <GitBranch className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" aria-hidden="true" />
+                            ) : isPreserve ? (
+                              <ShieldCheck className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
                             ) : isApexDirective ? (
                               <Crown className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
                             ) : (
@@ -2374,291 +2683,20 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
       <>
       <CollapsibleSection
         testId="career-registry-section"
-        title={`Era Career Registry (${eraJobs.length})`}
-        subtitle={`Unlocked Tier: Tier ${playerTier} · Apply to Tier ${playerTier} or lower (higher tiers via promotion)`}
+        title="Era Career Registry"
+        subtitle={`Unlocked Tier: Tier ${playerTier} · Switch between Clone Wars and Galactic Civil War roles`}
         meta={`Tier ${playerTier} Max`}
         icon={<Landmark className="w-5 h-5 text-[#4EA8DE]" aria-hidden="true" />}
         open={openRegistry}
         onToggle={() => setOpenRegistry((v) => !v)}
       >
-        <div className="p-4 sm:p-5 space-y-3.5">
-        <div className="flex flex-col gap-2.5">
-          <div
-            className="flex items-center gap-1 overflow-x-auto max-w-full rounded-lg bg-[#111720] p-1 border border-[#253142]"
-            role="tablist"
-            aria-label="Filter jobs by faction"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={selectedFaction === 'all'}
-              onClick={() => setSelectedFaction('all')}
-              className={`min-h-[38px] px-3 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
-                selectedFaction === 'all'
-                  ? 'bg-[#253142] text-white'
-                  : 'text-[#94A3B8] hover:text-white'
-              }`}
-            >
-              All Factions
-            </button>
-            {activeFactions.map((fac) => (
-              <button
-                key={fac.id}
-                type="button"
-                role="tab"
-                aria-selected={selectedFaction === fac.id}
-                onClick={() => setSelectedFaction(fac.id)}
-                className={`min-h-[38px] px-3 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
-                  selectedFaction === fac.id
-                    ? 'bg-[#253142] text-white'
-                    : 'text-[#94A3B8] hover:text-white'
-                }`}
-              >
-                {fac.shortName}
-              </button>
-            ))}
-          </div>
-
-          <div
-            className="flex items-center gap-1 overflow-x-auto max-w-full rounded-lg bg-[#0D131B] p-1 border border-[#1E2937]"
-            role="tablist"
-            aria-label="Filter jobs by branch"
-          >
-            {JOB_BRANCH_OPTIONS.map((branch) => (
-              <button
-                key={branch.id}
-                type="button"
-                role="tab"
-                aria-selected={selectedBranch === branch.id}
-                onClick={() => setSelectedBranch(branch.id)}
-                className={`min-h-[36px] px-3 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                  selectedBranch === branch.id
-                    ? 'bg-[#E0A43E] text-[#0B0F14] font-semibold'
-                    : 'text-[#94A3B8] hover:text-white'
-                }`}
-              >
-                {branch.label}
-              </button>
-            ))}
-          </div>
-
-          <div
-            className="flex items-center gap-1 overflow-x-auto max-w-full rounded-lg bg-[#0D131B] p-1 border border-[#1E2937]"
-            role="tablist"
-            aria-label="Filter jobs by rank tier"
-          >
-            {TIER_BAND_OPTIONS.map((band) => (
-              <button
-                key={band.id}
-                type="button"
-                role="tab"
-                data-testid={`job-tier-filter-${band.id}`}
-                aria-selected={selectedTierBand === band.id}
-                onClick={() => setSelectedTierBand(band.id)}
-                className={`min-h-[36px] px-3 rounded-md text-xs font-mono-tabular font-medium transition-colors whitespace-nowrap shrink-0 ${
-                  selectedTierBand === band.id
-                    ? 'bg-[#38BDF8] text-[#081018] font-semibold'
-                    : 'text-[#94A3B8] hover:text-white'
-                }`}
-              >
-                {band.label}
-              </button>
-            ))}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              type="search"
-              value={jobSearch}
-              onChange={(e) => setJobSearch(e.target.value)}
-              placeholder="Search ranks or job titles..."
-              aria-label="Search career registry"
-              className="flex-1 min-w-[180px] rounded-lg border border-[#253142] bg-[#0D131B] px-3 py-1.5 text-xs text-white placeholder-[#64748B] focus:border-[#E0A43E] focus:outline-none"
-            />
-            <button
-              type="button"
-              onClick={() => setEligibleJobsOnly((v) => !v)}
-              className={`min-h-[34px] rounded-lg px-3 text-xs font-mono-tabular font-semibold transition-colors whitespace-nowrap ${
-                eligibleJobsOnly
-                  ? 'bg-[#4EBA87] text-[#0B0F14]'
-                  : 'border border-[#253142] bg-[#0D131B] text-[#94A3B8] hover:text-white'
-              }`}
-            >
-              {eligibleJobsOnly ? 'Showing Eligible Only' : 'Eligible Only'}
-            </button>
-          </div>
-        </div>
-
-        <div className="divide-y divide-[#1E2937] rounded-xl border border-[#1E2937] bg-[#0D131B] overflow-hidden">
-          {jobsLoading && eraJobs.length === 0 ? (
-            <div className="p-6 text-sm text-[#94A3B8]">
-              Synchronizing era career registry (<span className="font-mono-tabular">data/jobs_{state.eraId}.json</span>)...
-            </div>
-          ) : null}
-          {!jobsLoading && eraJobs.length === 0 ? (
-            <div className="p-6 text-sm text-[#94A3B8]">
-              No roles match your current faction, branch, or eligibility filters.
-            </div>
-          ) : null}
-          {displayedEraJobs.map((job) => {
-            const check = checkJobEligibility(state, job, catalog);
-            const fac = getFactionById(catalog, job.faction);
-            const requiredJobPlanets = getRequiredPlanetsForJob(job, catalog);
-            const isOnRequiredJobPlanet =
-              requiredJobPlanets.length === 0 ||
-              requiredJobPlanets.some((p) => p.id === state.currentPlanetId);
-            const primaryJobPlanet = requiredJobPlanets[0] ?? null;
-            const branchTargets = (
-              job.promotionPath.branchJobIds ??
-              job.promotion_paths ??
-              (job.promotionPath.nextJobId ? [job.promotionPath.nextJobId] : [])
-            )
-              .map((tid) => getJobById(catalog, tid))
-              .filter((t): t is NonNullable<typeof t> => Boolean(t));
-            const isCurrent = state.currentJobId === job.id;
-            const riskInfo = RISK_LABEL[job.riskLevel.level] ?? RISK_LABEL.low;
-            const branchKey = getJobArchetype(job);
-            const branchLabel = JOB_BRANCH_LABEL[branchKey] ?? 'Civilian';
-            const authorityTrack = classifyCareerAuthorityTrack(job);
-            const trackShortLabel =
-              TRACK_SHORT_LABEL[authorityTrack.trackCategory] ?? authorityTrack.trackTitle;
-
-            const reqParts: string[] = [];
-            if (requiredJobPlanets.length > 0) {
-              reqParts.push(`Planet: ${requiredJobPlanets.map((p) => p.name).join(' / ')}`);
-            }
-            if (job.requirements.minAge > 0) reqParts.push(`Age ${job.requirements.minAge}+`);
-            if (Array.isArray(job.requirements.species) && job.requirements.species.length > 0) {
-              reqParts.push(
-                `${job.requirements.species.map((s) => s[0].toUpperCase() + s.slice(1)).join('/')} Only`
-              );
-            }
-            if (job.requirements.education && job.requirements.education !== 'None') {
-              reqParts.push(job.requirements.education);
-            }
-            if (job.requirements.minFactionRep && job.requirements.minFactionRep > 0) {
-              reqParts.push(`${fac?.shortName ?? job.faction} Rep ${job.requirements.minFactionRep}+`);
-            }
-            for (const [k, v] of Object.entries(job.requirements.minStats)) {
-              if (typeof v === 'number') {
-                reqParts.push(`${k[0].toUpperCase() + k.slice(1)} ${v}+`);
-              }
-            }
-            if (job.requirements.force.requiredSensitive) {
-              const align = job.requirements.force.allowedAlignment?.join('/');
-              reqParts.push(
-                `Force ${job.requirements.force.minForceLevel ?? 1}+${align ? ` (${align})` : ''}`
-              );
-            }
-
-            return (
-              <article key={job.id} className="p-4 sm:p-5 space-y-2.5">
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                      <h4 className="text-base font-semibold text-white">{job.title}</h4>
-                      <span className="font-mono-tabular text-xs font-medium text-[#E0A43E]">
-                        {job.salary.toLocaleString()} cr/yr
-                      </span>
-                    </div>
-                    <div className="font-mono-tabular text-xs text-[#94A3B8]">
-                      {fac?.shortName ?? job.faction} · {job.rankLabel}
-                      {requiredJobPlanets.length > 0 && (
-                        <>
-                          {' · '}
-                          <span className={isOnRequiredJobPlanet ? 'text-[#4EBA87]' : 'text-[#7DD3FC]'}>
-                            Location: {requiredJobPlanets.map((p) => p.name).join(' / ')}
-                          </span>
-                        </>
-                      )}
-                      {' · '}
-                      <span className={riskInfo.colorClass}>
-                        {riskInfo.text}
-                        {typeof job.risk_level === 'number' ? ` (${job.risk_level}/100)` : ''}
-                      </span>
-                      {branchTargets.length > 1
-                        ? ` · Branches to ${branchTargets.map((b) => b.title).join(' OR ')}`
-                        : branchTargets.length === 1
-                          ? ` · Advances to ${branchTargets[0].title}`
-                          : ' · Peak Track Rank'}
-                    </div>
-                    <div className="font-mono-tabular text-[11px] text-[#7DD3FC]">
-                      {branchLabel}
-                      <span className="text-[#475569]" aria-hidden="true"> · </span>
-                      <span className="text-[#CBD5E1]">{trackShortLabel}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    {!isOnRequiredJobPlanet && !isCurrent && primaryJobPlanet && onTravelPlanet && (
-                      <button
-                        type="button"
-                        onClick={() => onTravelPlanet(primaryJobPlanet.id)}
-                        className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg border border-[#4EA8DE]/60 bg-[#0F2233] px-3 text-xs font-semibold text-[#7DD3FC] hover:bg-[#152F45] transition-colors whitespace-nowrap"
-                      >
-                        <Globe2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        Travel to {primaryJobPlanet.name} ({getTravelCost(state, primaryJobPlanet.id, catalog).toLocaleString()} cr)
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      disabled={!check.eligible || isCurrent}
-                      onClick={() => onApplyJob(job.id)}
-                      aria-label={isCurrent ? `${job.title} active` : `Apply for ${job.title}`}
-                      className={`min-h-[44px] px-4 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                        isCurrent
-                          ? 'bg-[#1D2A3A] text-[#4EBA87] cursor-default'
-                          : check.eligible
-                            ? 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
-                            : 'bg-[#17202C] text-[#64748B] cursor-not-allowed'
-                      }`}
-                    >
-                      {isCurrent
-                        ? 'Active Role'
-                        : job.rankTier > playerTier
-                          ? 'Promotion Only'
-                          : 'Apply'}
-                    </button>
-                  </div>
-                </div>
-
-                <p className="text-sm text-[#A5B4C6] leading-relaxed">{job.description}</p>
-
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#7B8BA0]">
-                  <span>
-                    Requirements: {reqParts.length > 0 ? reqParts.join(' · ') : 'Open entry'}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    Injury {Math.round(job.riskLevel.annualInjuryChance * 100)}% / Fatality{' '}
-                    {Math.round(job.riskLevel.annualFatalityChance * 100)}%
-                  </span>
-                  <span className="text-[#4EA8DE]">5 Duty Minigames</span>
-                </div>
-
-                {!check.eligible && !isCurrent && (
-                  <p className="text-xs text-[#D68989]">
-                    Locked: {check.reasons[0]}
-                  </p>
-                )}
-              </article>
-            );
-          })}
-          {eraJobs.length > displayedEraJobs.length && (
-            <div className="p-4 flex flex-wrap items-center justify-between gap-2 bg-[#0B1018]">
-              <span className="font-mono-tabular text-xs text-[#94A3B8]">
-                Showing {displayedEraJobs.length} of {eraJobs.length} roles
-              </span>
-              <button
-                type="button"
-                onClick={() => setVisibleJobsCount((c) => c + 24)}
-                className="min-h-[38px] rounded-lg border border-[#253142] bg-[#141D29] px-4 text-xs font-semibold text-[#E0A43E] hover:border-[#E0A43E]"
-              >
-                Load {Math.min(24, eraJobs.length - displayedEraJobs.length)} More Roles
-              </button>
-            </div>
-          )}
-        </div>
-        </div>
+        <MobileJobBoardView
+          state={state}
+          catalog={catalog}
+          jobsLoading={jobsLoading}
+          onApplyJob={onApplyJob}
+          onTravelPlanet={onTravelPlanet}
+        />
       </CollapsibleSection>
 
       {/* Career History Record */}

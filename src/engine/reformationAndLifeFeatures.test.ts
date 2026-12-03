@@ -145,14 +145,14 @@ test('Fix 2 & Fix 4: migrateCharacterState upgrades legacy Tier 10 alternate-era
     factionId: 'galactic_republic',
   });
   const highJob =
-    catalog.jobs.find((j) => j.rankTier >= 10 && j.faction === 'galactic_republic') ??
-    catalog.jobs.find((j) => j.rankTier >= 10)!;
+    catalog.jobs.find((j) => j.rankTier >= 12 && j.faction === 'galactic_republic') ??
+    catalog.jobs.find((j) => j.rankTier >= 12)!;
   state = {
     ...state,
     age: 38,
     credits: 150000,
     currentJobId: highJob.id,
-    highestRankTier: 10,
+    highestRankTier: highJob.rankTier,
     stats: { ...state.stats, charisma: 90, intellect: 90, combat: 85 },
     factionRep: { ...state.factionRep, [state.factionId]: 95 },
   };
@@ -208,9 +208,9 @@ test('Fix 2 & Fix 4: migrateCharacterState upgrades legacy Tier 10 alternate-era
 test('Fix 3: Late Republic has bespoke div_lr_reformed_republic and custom Sovereign Override on trans_22_bby_geonosis', async () => {
   const catalog = await loadFullEraCatalog('late_republic');
   const chancellorJob = catalog.jobs.find(
-    (j) => j.faction === 'galactic_republic' && j.rankTier >= 10
+    (j) => j.faction === 'galactic_republic' && j.rankTier >= 12
   )!;
-  assert.ok(chancellorJob, 'Late Republic has Tier 10+ Galactic Republic job');
+  assert.ok(chancellorJob, 'Late Republic has Tier 12+ Galactic Republic job');
 
   let state = createCharacter(catalog, {
     name: 'Finis Organa',
@@ -255,7 +255,7 @@ test('Fix 3: Late Republic has bespoke div_lr_reformed_republic and custom Sover
 test('Fix 5: Self-reformation guard consolidates active alternate era instead of overwriting it', async () => {
   const catalog = await loadFullEraCatalog('late_republic');
   const chancellorJob = catalog.jobs.find(
-    (j) => j.faction === 'galactic_republic' && j.rankTier >= 10
+    (j) => j.faction === 'galactic_republic' && j.rankTier >= 12
   )!;
   let state = createCharacter(catalog, {
     name: 'Sovereign Bail',
@@ -304,8 +304,8 @@ test('Fix 5: Self-reformation guard consolidates active alternate era instead of
 test('Feature 1 & 2: Tier XIII–XV Mythic Sovereign Powers and 3-Stage Alternate-Era Crisis Campaign', async () => {
   const catalog = await loadFullEraCatalog('age_of_rebellion');
   const apexJob =
-    catalog.jobs.find((j) => j.rankTier >= 10 && j.faction === 'galactic_empire') ??
-    catalog.jobs.find((j) => j.rankTier >= 10)!;
+    catalog.jobs.find((j) => j.rankTier >= 12 && j.faction === 'galactic_empire') ??
+    catalog.jobs.find((j) => j.rankTier >= 12)!;
   let state = createCharacter(catalog, {
     name: 'Empress Mara',
     eraId: 'age_of_rebellion',
@@ -630,7 +630,7 @@ test('More Fixes: Dynasty inherits alternate timeline, Holo-Net News IDs are 100
 
   // 2. Dynasty continuation preserves parent's galacticState (alternate era & pacts)
   const catalog = await loadFullEraCatalog('late_republic');
-  const apexJob = catalog.jobs.find((j) => j.faction === 'galactic_republic' && j.rankTier >= 10)!;
+  const apexJob = catalog.jobs.find((j) => j.faction === 'galactic_republic' && j.rankTier >= 12)!;
   let parent = createCharacter(catalog, {
     name: 'Dynasty Founder',
     eraId: 'late_republic',
@@ -1177,4 +1177,92 @@ test('CharacterAvatar conditional status badges: Force Star (Light/Dark/Balance)
   assert.equal(sith.statusBadges[0]?.kind, 'force_star');
   assert.equal(sith.statusBadges[0]?.variant, 'dark');
 });
+
+test('All species homeworlds resolve to real charted worlds and characters/children stay locked on their birth planet until moved', async () => {
+  const { resolveHomeworldPlanet, travelToPlanet, courtCompanion, haveChildWithPartner, adoptFoundling } =
+    await import('./engine');
+
+  // 1. Every homeworld listed across all 11 eras resolves accurately without unintended Coruscant fallback
+  const cwCatalog = await loadFullEraCatalog('clone_wars');
+  for (const era of cwCatalog.eras) {
+    for (const sp of era.speciesPool) {
+      for (const hw of sp.homeworlds) {
+        const resolved = resolveHomeworldPlanet(cwCatalog, hw);
+        assert.ok(resolved, `Homeworld "${hw}" for species ${sp.id} in ${era.id} failed to resolve`);
+        if (!/coruscant|imperial center/i.test(hw)) {
+          assert.notEqual(
+            resolved.id,
+            'coruscant',
+            `Homeworld "${hw}" (${sp.id}) should NOT fall back to Coruscant`
+          );
+        }
+      }
+    }
+  }
+
+  // 2. Character created on Csilla stays on Csilla across ageUpYear until travelToPlanet is explicitly called
+  let parent = createCharacter(
+    cwCatalog,
+    {
+      name: 'Mitth-Nuruodo',
+      eraId: 'clone_wars',
+      speciesId: 'chiss',
+      factionId: 'galactic_republic',
+      homeworld: 'Csilla',
+      startingAge: 20,
+    },
+    () => 0.4
+  );
+  assert.equal(parent.birthPlanetId, 'csilla');
+  assert.equal(parent.currentPlanetId, 'csilla');
+
+  parent = ageUpYear({ ...parent, currentYear: -21 }, cwCatalog, () => 0.95);
+  assert.equal(parent.currentPlanetId, 'csilla', 'Character must stay on birth planet across ageUpYear');
+  assert.equal(parent.birthPlanetId, 'csilla');
+
+  // 3. Biological child & adopted foundling born on Csilla record Csilla as birthPlanetId, even if parent later moves to Naboo
+  parent = {
+    ...parent,
+    credits: 80000,
+    actionsRemaining: 6,
+    relationships: [
+      {
+        id: 'rel_partner_chiss',
+        name: 'Aralani Vey',
+        role: 'Companion',
+        species: 'Chiss',
+        speciesId: 'chiss',
+        affinity: 85,
+      },
+    ],
+  };
+  parent = courtCompanion(parent, 'rel_partner_chiss').state;
+  const bio = haveChildWithPartner(parent, 'rel_partner_chiss', cwCatalog, 'Kres', () => 0.5);
+  assert.equal(bio.success, true);
+  assert.equal(bio.child?.birthPlanetId, 'csilla');
+  assert.equal(bio.child?.birthHomeworld, 'Csilla');
+
+  const adopted = adoptFoundling(bio.state, cwCatalog, 'Talin', () => 0.5);
+  assert.equal(adopted.success, true);
+  assert.equal(adopted.child?.birthPlanetId, 'csilla');
+
+  // Parent explicitly moves to Naboo
+  const moved = travelToPlanet({ ...adopted.state, credits: 80000 }, 'naboo', cwCatalog);
+  assert.equal(moved.success, true);
+  assert.equal(moved.state.currentPlanetId, 'naboo');
+  assert.equal(moved.state.birthPlanetId, 'csilla');
+
+  // Continuing as the child restores the child onto Csilla (their own birth planet), NOT Naboo!
+  const agedChildState = {
+    ...moved.state,
+    relationships: moved.state.relationships.map((r) =>
+      r.id === bio.child!.id ? { ...r, age: 18 } : r
+    ),
+  };
+  const heirRes = continueAsChild(agedChildState, bio.child!.id, cwCatalog, () => 0.5);
+  assert.equal(heirRes.success, true);
+  assert.equal(heirRes.state.currentPlanetId, 'csilla', 'Heir must start on their own birth planet (Csilla), not parent travel destination (Naboo)');
+  assert.equal(heirRes.state.birthPlanetId, 'csilla');
+});
+
 

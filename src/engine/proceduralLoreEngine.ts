@@ -141,7 +141,7 @@ const SUPREME_JOB_TITLE_PATTERN =
 
 export function isSupremeJobTitle(job: JobData | undefined): boolean {
   if (!job) return false;
-  return job.rankTier >= 10 || SUPREME_JOB_TITLE_PATTERN.test(`${job.title} ${job.rankLabel}`);
+  return job.rankTier >= 12;
 }
 
 export function getTierImpactPercentage(rankTier: number, isTrackApex = false): number {
@@ -154,7 +154,7 @@ export function getTierImpactPercentage(rankTier: number, isTrackApex = false): 
 
 /**
  * Determines the highest rank tier reachable along a job's promotion graph,
- * and whether the job sits at the apex of its career ladder.
+ * and whether the job sits at the Sovereign apex (Tier 12+) of its career ladder.
  */
 export function getJobTrackInfo(
   job: JobData | undefined,
@@ -176,7 +176,7 @@ export function getJobTrackInfo(
 
   if (validNext.length === 0) {
     return {
-      isTrackApex: job.rankTier >= 5 || isSupremeJobTitle(job),
+      isTrackApex: job.rankTier >= 12,
       maxTrackTier: job.rankTier,
     };
   }
@@ -204,14 +204,14 @@ export function getJobTrackInfo(
   }
 
   return {
-    isTrackApex: job.rankTier >= 10 || isSupremeJobTitle(job),
+    isTrackApex: job.rankTier >= 12,
     maxTrackTier: maxTier,
   };
 }
 
 export function isSupremeJob(job: JobData | undefined, catalog: GameCatalog): boolean {
   if (!job) return false;
-  if (job.rankTier >= 10 || isSupremeJobTitle(job)) return true;
+  if (job.rankTier >= 12) return true;
   return getJobTrackInfo(job, catalog).isTrackApex;
 }
 
@@ -310,7 +310,7 @@ export function getTierAuthorityProfile(
   const maxTrackTier = Math.max(rawTrack.maxTrackTier, job.rankTier);
   const { trackCategory, trackTitle } = classifyCareerAuthorityTrack(job);
   const rankTier = clamp(job.rankTier, 1, 15);
-  const effectiveAuthorityTier = isTrackApex ? Math.max(rankTier, 10) : rankTier;
+  const effectiveAuthorityTier = rankTier;
   const impactPct = getTierImpactPercentage(rankTier, isTrackApex);
   const entry = TIER_IMPACT_TABLE[clamp(rankTier, 1, 15)] ?? TIER_IMPACT_TABLE[10];
 
@@ -360,13 +360,14 @@ const DIRECTIVE_CATEGORY_LABELS: Record<GalacticDirectiveId, string> = {
   theater_offensive: 'Multi-System Armada',
   purge_high_command: 'High Command Purge',
   commission_superproject: 'Sovereign Mega-Project',
-  diverge_timeline: 'Timeline Divergence',
+  preserve_faction_regime: 'Faction Preservation',
+  diverge_timeline: 'Sovereign Throne',
 };
 
 /**
  * Builds the comprehensive Sovereignty Level & Tier-Scaled Command Matrix summary
  * for the Careers tab, showing the character's current Sovereignty Echelon (0-5),
- * 5-stage visual echelon progression, and the specific 12 command actions unlocked
+ * 5-stage visual echelon progression, and the specific 13 command actions unlocked
  * by their job's rank tier.
  */
 export function getSovereigntySummaryForCharacter(
@@ -381,7 +382,7 @@ export function getSovereigntySummaryForCharacter(
 
   const effTier = profile.effectiveAuthorityTier;
   const rawTier = profile.rankTier;
-  const isSupreme = profile.isTrackApex || rawTier >= 10 || effTier >= 10;
+  const isSupreme = rawTier >= 12 || profile.isTrackApex;
 
   let sovereigntyLevel: 0 | 1 | 2 | 3 | 4 | 5 = 0;
   let sovereigntyRoman: '0' | 'I' | 'II' | 'III' | 'IV' | 'V' = '0';
@@ -394,19 +395,19 @@ export function getSovereigntySummaryForCharacter(
     sovereigntyRoman = 'V';
     sovereigntyTitle = 'Supreme Galactic Sovereign';
     sovereigntySubtitle =
-      'Whole 12/12 Command & Sovereignty Access — Full jurisdiction over Galactic Decrees, System Annexation, Sovereign Mega-Projects, and Timeline Divergence.';
+      `Whole ${directives.length}/${directives.length} Command & Sovereignty Access — Full jurisdiction over Galactic Decrees, System Annexation, Sovereign Mega-Projects, and claiming the Emperor / Supreme Sovereign Throne.`;
   } else if (effTier >= 7) {
     sovereigntyLevel = 4;
     sovereigntyRoman = 'IV';
     sovereigntyTitle = 'Oversector & Galactic High Command';
     sovereigntySubtitle =
-      'High Command clearance unlocking Supreme Galactic Decrees, Multi-System Theater Offensives, High Command Purges, and Timeline Divergence.';
+      'High Command clearance unlocking Supreme Galactic Decrees, Multi-System Theater Offensives, High Command Purges, and Sovereign Mega-Projects. Promote to Tier XII+ to claim the Emperor / Supreme Sovereign Throne.';
   } else if (effTier >= 5) {
     sovereigntyLevel = 3;
     sovereigntyRoman = 'III';
     sovereigntyTitle = 'Sector & Star System Command';
     sovereigntySubtitle =
-      'Regional command jurisdiction unlocking Sector Mobilization, Planetary Annexation / Liberation, and Covert Black-Ops Sabotage (Tier VI).';
+      'Regional command jurisdiction unlocking Sector Mobilization, Planetary Annexation / Liberation, Covert Black-Ops Sabotage (Tier VI), and Faction Preservation against collapse (Tier VI+).';
   } else if (effTier >= 3) {
     sovereigntyLevel = 2;
     sovereigntyRoman = 'II';
@@ -489,31 +490,30 @@ export function getSovereigntySummaryForCharacter(
       impactRangeLabel: '50%–68% Impact',
       minTier: 5,
       maxTier: 6,
-      actionIds: ['sector_mobilization', 'annex_planet', 'black_ops_sabotage'],
+      actionIds: ['sector_mobilization', 'annex_planet', 'black_ops_sabotage', 'preserve_faction_regime'],
     },
     {
       echelon: 4,
       roman: 'IV',
       title: 'High Command',
-      tierRangeLabel: 'Tiers VII–IX',
-      impactRangeLabel: '84%–96% Impact',
+      tierRangeLabel: 'Tiers VII–XI',
+      impactRangeLabel: '84%–100% Impact',
       minTier: 7,
-      maxTier: 9,
+      maxTier: 11,
       actionIds: [
         'supreme_decree',
         'theater_offensive',
         'purge_high_command',
         'commission_superproject',
-        'diverge_timeline',
       ],
     },
     {
       echelon: 5,
       roman: 'V',
       title: 'Supreme Sovereign',
-      tierRangeLabel: 'Tiers X–XV',
-      impactRangeLabel: '100% Impact · 12/12',
-      minTier: 10,
+      tierRangeLabel: 'Tiers XII–XV',
+      impactRangeLabel: `100% Impact · ${directives.length}/${directives.length}`,
+      minTier: 12,
       maxTier: 15,
       actionIds: [
         'supreme_decree',
@@ -1209,10 +1209,22 @@ export function getGalacticDirectivesForCharacter(
   const profile = getTierAuthorityProfile(state, catalog);
   const tpl = TRACK_DIRECTIVE_TEMPLATES[profile.trackCategory];
   const job = findJobInStateOrCatalog(state, catalog, state.currentJobId);
+  const currentFaction = catalog.factions.find((f) => f.id === state.factionId);
+  const facShort = currentFaction?.shortName ?? state.factionId;
   const salaryBase = job?.salary ?? 1500;
   const effTier = profile.effectiveAuthorityTier;
   const rawTier = profile.rankTier;
   const targetPlanet = selectTargetPlanetForAnnexation(state, catalog);
+  const isPreservedPendingThrone = Boolean(
+    state.galacticState?.timelineMode === 'divergent' &&
+    state.galacticState?.activeAlternateEra &&
+    state.galacticState.activeAlternateEra.sovereignClaimed === false
+  );
+  const isActiveSovereign = Boolean(
+    state.galacticState?.timelineMode === 'divergent' &&
+    state.galacticState?.activeAlternateEra &&
+    !isPreservedPendingThrone
+  );
 
   const statVal =
     tpl.primaryStat === 'forceLevel'
@@ -1439,33 +1451,51 @@ export function getGalacticDirectivesForCharacter(
       primaryStat: tpl.primaryStat,
     },
     {
+      id: 'preserve_faction_regime',
+      title: `Preserve ${facShort} Order & Defy Collapse`,
+      subtitle: isPreservedPendingThrone || isActiveSovereign
+        ? `Reinforce ${state.galacticState?.activeAlternateEra?.shortName ?? facShort} defenses and garrison supply lines while advancing your career toward Tier 12+ Sovereignty.`
+        : `Mobilize loyal fleets and sector governors to prevent ${facShort} from dissolving on its canonical collapse date—preserving your current rank and tenure.`,
+      loreReference: `Canon/Legends Contingency: ${facShort} Continuity & Emergency Holdout Protocol`,
+      minTier: 6,
+      unlocked: rawTier >= 6,
+      lockReason:
+        rawTier >= 6
+          ? null
+          : `Unlocks at Rank Tier 6+ (Current: Tier ${rawTier} — Requires Sector / Fleet Command to keep your faction intact)`,
+      costCredits: Math.max(2200, Math.round((salaryBase * 0.32) / 100) * 100),
+      rewardCredits: Math.max(5500, Math.round(salaryBase * 0.9)),
+      impactScaleLabel: `FACTION SURVIVAL · Prevents Collapse (+12% Hegemony, Keeps Rank)`,
+      factionPowerShift: Math.max(10, sabotageShift),
+      successChance: computeOdds(6, 58),
+      primaryStat: tpl.primaryStat,
+    },
+    {
       id: 'diverge_timeline',
-      title:
-        state.galacticState?.timelineMode === 'divergent' &&
-        state.galacticState?.activeAlternateEra
-          ? `Consolidate ${state.galacticState.activeAlternateEra.shortName}`
+      title: isActiveSovereign
+        ? `Consolidate ${state.galacticState!.activeAlternateEra!.shortName}`
+        : isPreservedPendingThrone
+          ? `Claim the Sovereign Throne — Ascend as Supreme Sovereign`
           : tpl.divergeTitle,
-      subtitle:
-        state.galacticState?.timelineMode === 'divergent' &&
-        state.galacticState?.activeAlternateEra
-          ? `Expand your active alternate era (${state.galacticState.activeAlternateEra.name}) without overwriting your reign, or select a new custom blueprint to pivot.`
+      subtitle: isActiveSovereign
+        ? `Expand your active alternate era (${state.galacticState!.activeAlternateEra!.name}) without overwriting your reign, or select a new custom blueprint to pivot.`
+        : isPreservedPendingThrone
+          ? `Your faction survived collapse—now wield Tier 12+ Supreme Authority to claim the Emperor / Supreme Sovereign throne!`
           : tpl.divergeSub,
       loreReference: tpl.divergeLore,
-      minTier: 7,
-      unlocked: effTier >= 7,
+      minTier: 12,
+      unlocked: rawTier >= 12,
       lockReason:
-        effTier >= 7
+        rawTier >= 12
           ? null
-          : `Unlocks at Rank Tier 7+ or Track Apex — Only galactic leaders can break predetermined eras`,
+          : `Unlocks at Rank Tier 12+ (Current: Tier ${rawTier} — Preserve your faction at Tier 6+ and promote to Tier 12+ to claim the Emperor / Supreme Sovereign throne)`,
       costCredits: Math.max(5000, Math.round((salaryBase * 0.6) / 100) * 100),
       rewardCredits: Math.max(16500, Math.round(salaryBase * 2.2)),
-      impactScaleLabel:
-        state.galacticState?.timelineMode === 'divergent' &&
-        state.galacticState?.activeAlternateEra
-          ? `CONSOLIDATE ERA · Fortify Hegemony (+${divergeShift}% Hegemony)`
-          : `TIMELINE DIVERGENCE · Choose Alternate Era (+${divergeShift}% Hegemony)`,
+      impactScaleLabel: isActiveSovereign
+        ? `CONSOLIDATE ERA · Fortify Hegemony (+${divergeShift}% Hegemony)`
+        : `SOVEREIGN THRONE · Claim Emperor / Supreme Rule (+${divergeShift}% Hegemony)`,
       factionPowerShift: divergeShift,
-      successChance: computeOdds(7, 70),
+      successChance: computeOdds(12, 68),
       primaryStat: tpl.primaryStat,
       isTimelineDivergence: true,
     },
@@ -2144,6 +2174,80 @@ export function generateProceduralAlternateEra(
       status: 'active',
       stageLog: [],
     },
+    preservedOnly: false,
+    sovereignClaimed: true,
+  };
+}
+
+/**
+ * Creates a preserved-regime AlternateEraState when a Tier 6-11 officer prevents their
+ * faction from dissolving during an era collapse without falsely ascending as Emperor / Sovereign.
+ * Keeps `proceduralJobs: []` so the officer remains on their faction's normal career ladder
+ * and can promote up to Tier 12+ before claiming the Sovereign Throne.
+ */
+export function generatePreservedRegimeAlternateEra(
+  state: CharacterState,
+  catalog: GameCatalog,
+  scenarioOverrideId?: string
+): AlternateEraState {
+  const currentJob = findJobInStateOrCatalog(state, catalog, state.currentJobId);
+  const currentFaction = catalog.factions.find((f) => f.id === state.factionId);
+  const facName = currentFaction?.name ?? state.factionId;
+  const facShort = currentFaction?.shortName ?? state.factionId;
+  const baseEra = catalog.eras.find((e) => e.id === state.eraId);
+  const nextDivCount = (state.galacticState?.divergenceCount ?? 0) + 1;
+
+  const matched = scenarioOverrideId
+    ? CANON_LEGENDS_DIVERGENCE_MATRICES.find((m) => m.id === scenarioOverrideId)
+    : CANON_LEGENDS_DIVERGENCE_MATRICES.find(
+        (m) => m.eraIds.includes(state.eraId) && m.factions.includes(state.factionId)
+      );
+
+  const eraName = `The Preserved ${facName} (${baseEra?.shortName ?? 'Holdout'})`;
+  const shortName = `Preserved ${facShort}`;
+  const crisis =
+    matched?.crisisVector ??
+    PROCEDURAL_CRISIS_VECTORS[
+      (Math.abs(state.currentYear) + nextDivCount * 5) % PROCEDURAL_CRISIS_VECTORS.length
+    ];
+  const officerTitle = currentJob?.title ?? `Tier ${currentJob?.rankTier ?? 6} Commander`;
+
+  return {
+    id: `alt_preserved_${state.eraId}_${state.factionId}_${nextDivCount}`,
+    baseEraId: state.eraId,
+    name: eraName,
+    shortName,
+    divergedYear: state.currentYear,
+    founderName: state.name,
+    founderTitle: officerTitle,
+    rulingFactionId: state.factionId,
+    summary: `Rallying loyal commands as ${officerTitle}, ${state.name} prevented ${facName} from collapsing in ${formatYear(state.currentYear)}. The regime endures on its unbroken career ladder while confronting the ${crisis}.`,
+    loreTradition:
+      matched?.loreTradition ??
+      `Canon & Legends Continuity — ${facShort} Holdout & Regime Preservation`,
+    crisisVector: crisis,
+    salaryMultiplier: 1.0,
+    livingCostModifier: 1.0,
+    wartimeIntensity: 'total_galactic_war',
+    proceduralJobs: [],
+    proceduralEvents: [],
+    proceduralMilestones: [
+      {
+        year: state.currentYear + 1,
+        title: `${shortName} Continuity Secured`,
+        description: `Under emergency command reforms backed by ${state.name} (${officerTitle}), ${facName} held its core sectors instead of dissolving.`,
+        moraleDelta: 5,
+        factionRepShift: { [state.factionId]: 6 },
+      },
+    ],
+    crisisCampaign: {
+      stage: 0,
+      maxStages: 3,
+      status: 'active',
+      stageLog: [],
+    },
+    preservedOnly: true,
+    sovereignClaimed: false,
   };
 }
 
@@ -2342,12 +2446,103 @@ export function executeGalacticDirective(
   const roll = rng() * 100;
   const succeeded = roll <= directive.successChance;
 
-  // Special Case: Timeline Divergence at Tier 7+ / Track Apex
+  // Tier 6+ Faction Preservation: keeps faction alive without claiming Emperor / Sovereign Throne
+  if (directiveId === 'preserve_faction_regime') {
+    if (profile.rankTier < 6) {
+      return {
+        state,
+        success: false,
+        outcome: 'blocked',
+        message: `Requires Rank Tier 6+ to stabilize and preserve ${facName} (Current: Tier ${profile.rankTier}).`,
+      };
+    }
+
+    const existingAlt = gState.activeAlternateEra;
+    const preservedEra =
+      gState.timelineMode === 'divergent' && existingAlt
+        ? existingAlt
+        : generatePreservedRegimeAlternateEra(state, catalog, options?.scenarioId);
+
+    nextPower[state.factionId] = clamp(
+      (nextPower[state.factionId] ?? 50) + Math.max(12, directive.factionPowerShift),
+      10,
+      100
+    );
+    nextRep[state.factionId] = clamp((nextRep[state.factionId] ?? 0) + 18, -100, 100);
+    const netCredits = state.credits - directive.costCredits + directive.rewardCredits;
+    const nextLoreEntry: LoreEntry = {
+      id: `lore_pres_${state.currentYear}_${nextLoreLog.length + 1}`,
+      title: `${preservedEra.shortName} Defense Charter (${formatYear(state.currentYear)})`,
+      category: 'eras',
+      subtitle: `${preservedEra.loreTradition} · Stabilized by ${state.name}`,
+      eraIds: [state.eraId],
+      factionIds: [state.factionId],
+      summary: preservedEra.summary,
+      body: `${state.name} (${currentJob?.title ?? 'Tier 6+ Commander'}) reinforced ${facName} continuity against predetermined collapse—retaining their current posting (${currentJob?.title ?? 'Unassigned'}) while paving the road to Tier 12+ Sovereignty.`,
+      keyFigures: [state.name, ...(currentFaction ? [currentFaction.name] : [])],
+    };
+    if (!existingAlt) {
+      nextLoreLog.unshift(nextLoreEntry);
+    }
+
+    const presEntry: ChronicleEntry = {
+      id: `chron_pres_${state.currentYear}_${state.chronicle.length + 1}`,
+      year: state.currentYear,
+      age: state.age,
+      type: 'milestone',
+      title: `Faction Preserved: ${facName} Holds the Line`,
+      body: `[Tier ${profile.rankTier} Command Continuity] You fortified ${facName} supply lines and chain of command (+${directive.factionPowerShift}% Hegemony), preventing canonical collapse while retaining your rank as ${currentJob?.title ?? 'Commander'}. Advance to Rank Tier 12+ to claim the Emperor / Supreme Sovereign throne.`,
+    };
+
+    return {
+      success: true,
+      outcome: 'success',
+      divergedTimeline: false,
+      message: `${facName} order preserved! You kept your posting (${currentJob?.title ?? 'Rank Tier ' + profile.rankTier}) and prevented faction collapse. Promote to Tier 12+ to claim the Sovereign Throne.`,
+      state: {
+        ...state,
+        credits: netCredits,
+        peakCredits: Math.max(state.peakCredits, netCredits),
+        factionRep: nextRep,
+        promotionMerit: clamp((state.promotionMerit ?? 0) + 25, 0, 100),
+        stats: {
+          ...state.stats,
+          intellect: clamp(state.stats.intellect + 2, 0, 100),
+          charisma: clamp(state.stats.charisma + 2, 0, 100),
+          morale: clamp(state.stats.morale + 10, 0, 100),
+        },
+        actionsRemaining: state.actionsRemaining - 1,
+        galacticState: {
+          ...gState,
+          timelineMode: 'divergent',
+          divergenceCount: Math.max(1, gState.divergenceCount),
+          galacticStability: clamp(gState.galacticStability + 10, 0, 100),
+          activeAlternateEra: preservedEra,
+          planetControlOverrides: nextOverrides,
+          factionPowerBalance: nextPower,
+          proceduralLoreLog: nextLoreLog.slice(0, 20),
+        },
+        chronicle: [presEntry, ...state.chronicle].slice(0, 120),
+      },
+    };
+  }
+
+  // Special Case: Sovereign Timeline Divergence & Throne Claim strictly at Tier 12+
   if (directiveId === 'diverge_timeline') {
-    // Prevent accidental self-reformation overwrite when already ruling a divergent era without an explicit new blueprint
+    if (profile.rankTier < 12) {
+      return {
+        state,
+        success: false,
+        outcome: 'blocked',
+        message: `Requires Rank Tier 12+ to claim the Emperor / Supreme Sovereign throne (Current: Tier ${profile.rankTier}). Use Tier 6+ Faction Preservation to keep your faction alive while promoting to Tier 12+.`,
+      };
+    }
+
+    // Prevent accidental self-reformation overwrite ONLY when already ruling as Sovereign (sovereignClaimed !== false)
     if (
       gState.timelineMode === 'divergent' &&
       gState.activeAlternateEra &&
+      gState.activeAlternateEra.sovereignClaimed !== false &&
       !options?.scenarioId
     ) {
       const activeEra = gState.activeAlternateEra;
@@ -2803,9 +2998,12 @@ export function executeGalacticDirective(
 }
 
 /**
- * Generates High-Tier Sovereign Timeline-Divergence choices for Galactic Era Transitions
- * whenever the player holds Rank Tier 6+ or a Track Apex office (e.g. Supreme Chancellor,
- * Supreme General, Fleet Admiral, Jedi Master / Grand Master, Mand'alor, Crime Sovereign).
+ * Generates High-Tier Era Transition choices:
+ * - At Rank Tier 6+ (all factions & eras): "Faction Preservation / Survival" so officers
+ *   (e.g., Imperial Commodores, Generals, Jedi Masters, Moffs) can help their faction survive
+ *   instead of dissolving, keeping their current rank & tenure so they can promote up to Tier 12+.
+ * - Strictly at Rank Tier 12+: "Claim Sovereign Throne / Timeline Divergence" so supreme leaders
+ *   can rewrite galactic history and ascend as Tier 15 Emperor / Supreme Sovereign.
  */
 export function getHighTierTransitionChoices(
   transition: EraTransition,
@@ -2813,132 +3011,197 @@ export function getHighTierTransitionChoices(
   catalog: GameCatalog
 ): TransitionChoice[] {
   const profile = getTierAuthorityProfile(state, catalog);
-  if (profile.effectiveAuthorityTier < 6) {
+  if (profile.rankTier < 6) {
     return [];
   }
 
   const currentJob = findJobInStateOrCatalog(state, catalog, state.currentJobId);
   const currentFaction = catalog.factions.find((f) => f.id === state.factionId);
+  const facName = currentFaction?.name ?? state.factionId;
   const facShort = currentFaction?.shortName ?? state.factionId;
   const roleLabel = currentJob?.title ?? `Tier ${profile.rankTier} Commander`;
 
-  if (transition.id === 'trans_22_bby_geonosis') {
-    if (state.factionId === 'galactic_republic' || state.factionId === 'jedi_order') {
-      return [
-        {
-          id: 'high_tier_diverge_prevent_clone_wars',
-          label: `[SOVEREIGN OVERRIDE — TIER ${profile.rankTier}] Unmask Dooku & Sidious Before Geonosis & Avert the Clone Wars`,
-          new_faction_id: state.factionId,
-          new_job_id: state.currentJobId,
-          stat_changes: { charisma: 9, intellect: 9, combat: 6, morale: 18 },
-          reputation_changes: { galactic_republic: 40, jedi_order: 35, cis_separatists: -25 },
-          force_alignment_delta: 20,
-          death_chance: 4,
-          outcome_text: `Exercising your supreme authority as ${roleLabel}, you seize the Kaminoan and Geonosian conspiracy dossiers, expose Count Dooku's Sith master before the Senate floor, and avert the Clone Wars—inaugurating the Reformed Constitutional Republic!`,
-          isTimelineDivergence: true,
-          minRankTier: 6,
-          divergenceScenarioId:
-            state.factionId === 'jedi_order'
-              ? 'div_cw_jedi_concordat'
-              : 'div_lr_reformed_republic',
-        },
-      ];
-    }
+  let preservationChoice: TransitionChoice;
+  if (transition.id === 'trans_22_bby_geonosis' && (state.factionId === 'galactic_republic' || state.factionId === 'jedi_order')) {
+    preservationChoice = {
+      id: `high_tier_preserve_${transition.id}_${state.factionId}`,
+      label: `[HOLD THE LINE — TIER ${profile.rankTier}] Stabilize ${facShort} & Keep Your Post (${roleLabel})`,
+      new_faction_id: state.factionId,
+      new_job_id: state.currentJobId,
+      stat_changes: { intellect: 5, charisma: 4, combat: 4, morale: 10 },
+      reputation_changes: { [state.factionId]: 22 },
+      death_chance: 3,
+      outcome_text: `As ${roleLabel} (Tier ${profile.rankTier}), you shore up ${facName}'s emergency command grid—preventing systemic collapse and holding your current post so you can keep climbing toward Tier 12+ Sovereignty.`,
+      isFactionPreservation: true,
+      minRankTier: 6,
+      divergenceScenarioId:
+        state.factionId === 'jedi_order' ? 'div_cw_jedi_concordat' : 'div_lr_reformed_republic',
+    };
+  } else if (transition.id === 'trans_19_bby_order_66' && (state.factionId === 'galactic_republic' || state.factionId === 'jedi_order')) {
+    preservationChoice = {
+      id: `high_tier_preserve_${transition.id}_${state.factionId}`,
+      label: `[FACTION SURVIVAL — TIER ${profile.rankTier}] Jam Order 66 Relays & Prevent ${facShort} Dissolution`,
+      new_faction_id: state.factionId,
+      new_job_id: state.currentJobId,
+      stat_changes: { intellect: 5, combat: 5, charisma: 4, morale: 12 },
+      reputation_changes: { galactic_republic: 25, jedi_order: 25, cis_separatists: -15 },
+      force_alignment_delta: 12,
+      death_chance: 5,
+      outcome_text: `Executing emergency protocols as ${roleLabel} (Tier ${profile.rankTier}), you sever the inhibitor-chip broadcast across your sector and keep ${facName} intact rather than letting it dissolve. You retain your rank and can promote toward Tier 12+ to claim Supreme Sovereignty.`,
+      isFactionPreservation: true,
+      minRankTier: 6,
+      divergenceScenarioId:
+        state.factionId === 'jedi_order' ? 'div_cw_jedi_concordat' : 'div_cw_sovereign_republic',
+    };
+  } else if (transition.id === 'trans_19_bby_order_66' && state.factionId === 'cis_separatists') {
+    preservationChoice = {
+      id: `high_tier_preserve_${transition.id}_${state.factionId}`,
+      label: `[FACTION SURVIVAL — TIER ${profile.rankTier}] Cut the Mustafar Shutdown Signal & Keep the Confederacy Intact`,
+      new_faction_id: 'cis_separatists',
+      new_job_id: state.currentJobId,
+      stat_changes: { intellect: 5, combat: 5, morale: 10 },
+      reputation_changes: { cis_separatists: 25, galactic_republic: -20 },
+      death_chance: 5,
+      outcome_text: `Acting swiftly as ${roleLabel} (Tier ${profile.rankTier}), you isolate the Mustafar deactivation override and keep Separatist droid armies operational—saving the Confederacy from dissolution while keeping your rank to advance toward Tier 12+ leadership.`,
+      isFactionPreservation: true,
+      minRankTier: 6,
+      divergenceScenarioId: 'div_cw_confederate_commonwealth',
+    };
+  } else if (
+    (transition.id === 'trans_0_bby_yavin' || transition.id === 'trans_4_aby_endor') &&
+    state.factionId === 'galactic_empire'
+  ) {
+    preservationChoice = {
+      id: `high_tier_preserve_${transition.id}_${state.factionId}`,
+      label: `[IMPERIAL CONTINUITY — TIER ${profile.rankTier}] Rally Loyal Sector Fleets & Prevent the Empire from Dissolving`,
+      new_faction_id: 'galactic_empire',
+      new_job_id: state.currentJobId,
+      stat_changes: { intellect: 5, combat: 5, charisma: 4, morale: 10 },
+      reputation_changes: { galactic_empire: 25, rebel_alliance: -25 },
+      death_chance: 4,
+      outcome_text: `As ${roleLabel} (Tier ${profile.rankTier}), you secure Imperial hypercomm relays, stabilize sector moffs and fleet formations, and keep the Galactic Empire intact instead of fragmenting or dissolving. You remain at your current rank (${roleLabel}) with full career progression open up to Tier 12+ to later claim the Imperial Throne.`,
+      isFactionPreservation: true,
+      minRankTier: 6,
+      divergenceScenarioId: 'div_imp_thrawn_ascendancy',
+    };
+  } else {
+    preservationChoice = {
+      id: `high_tier_preserve_${transition.id}_${state.factionId}`,
+      label: `[FACTION SURVIVAL — TIER ${profile.rankTier}] Rally ${facShort} & Prevent Faction Collapse`,
+      new_faction_id: state.factionId,
+      new_job_id: state.currentJobId,
+      stat_changes: { intellect: 4, combat: 4, charisma: 4, morale: 10 },
+      reputation_changes: { [state.factionId]: 24 },
+      death_chance: 4,
+      outcome_text: `Wielding your Tier ${profile.rankTier} authority as ${roleLabel}, you rally ${facName}'s loyal fleets and governors to hold your sectors intact and survive ${transition.title} without dissolving. You keep your exact rank and tenure, and can climb through your faction ladder to Tier 12+ to later claim the Emperor / Supreme Sovereign throne.`,
+      isFactionPreservation: true,
+      minRankTier: 6,
+    };
   }
 
-  if (transition.id === 'trans_19_bby_order_66') {
-    if (state.factionId === 'galactic_republic' || state.factionId === 'jedi_order') {
-      return [
-        {
-          id: 'high_tier_diverge_prevent_order_66',
-          label: `[SOVEREIGN OVERRIDE — TIER ${profile.rankTier}] Countermand Order 66, Expose Sidious & Preserve the Republic`,
-          new_faction_id: state.factionId,
-          new_job_id: state.currentJobId,
-          stat_changes: { charisma: 8, intellect: 8, combat: 6, morale: 16 },
-          reputation_changes: { galactic_republic: 35, jedi_order: 35, cis_separatists: -25 },
-          force_alignment_delta: 20,
-          death_chance: 5,
-          outcome_text: `Exercising your supreme authority as ${roleLabel}, you lock down Coruscant's bio-chip broadcast relays, expose Darth Sidious before the Senate Guard and Jedi High Council, and prevent the rise of the Galactic Empire—launching the Ruusan Sovereign Republic!`,
-          isTimelineDivergence: true,
-          minRankTier: 6,
-          divergenceScenarioId:
-            state.factionId === 'jedi_order'
-              ? 'div_cw_jedi_concordat'
-              : 'div_cw_sovereign_republic',
-        },
-      ];
-    }
-    if (state.factionId === 'cis_separatists') {
-      return [
-        {
-          id: 'high_tier_diverge_cis_victory',
-          label: `[SOVEREIGN OVERRIDE — TIER ${profile.rankTier}] Block the Mustafar Shutdown Signal & Crush Coruscant`,
-          new_faction_id: 'cis_separatists',
-          new_job_id: state.currentJobId,
-          stat_changes: { intellect: 8, combat: 8, charisma: 6, morale: 15 },
-          reputation_changes: { cis_separatists: 40, galactic_republic: -40 },
-          death_chance: 6,
-          outcome_text: `As ${roleLabel}, you sever Sidious's Mustafar override frequency and unleash reserve Bulwark battlecruisers against a divided Coruscant—winning the Clone Wars for the Confederate Rim Commonwealth!`,
-          isTimelineDivergence: true,
-          minRankTier: 6,
-          divergenceScenarioId: 'div_cw_confederate_commonwealth',
-        },
-      ];
-    }
+  // Sub-Tier-12 officers (Tier 6-11) can ONLY preserve their faction—never claim Emperor / Supreme Sovereign!
+  if (profile.rankTier < 12) {
+    return [preservationChoice];
   }
 
-  if (transition.id === 'trans_0_bby_yavin' || transition.id === 'trans_4_aby_endor') {
-    if (state.factionId === 'galactic_empire') {
-      return [
-        {
-          id: 'high_tier_diverge_thrawn_ascendancy',
-          label: `[SOVEREIGN OVERRIDE — TIER ${profile.rankTier}] Enact Grand Admiral Thrawn's Armada Doctrine & Reform the Empire`,
-          new_faction_id: 'galactic_empire',
-          new_job_id: state.currentJobId,
-          stat_changes: { intellect: 8, combat: 8, charisma: 6, morale: 14 },
-          reputation_changes: { galactic_empire: 38, rebel_alliance: -35 },
-          death_chance: 4,
-          outcome_text: `Using your high command authority as ${roleLabel}, you supersede Tarkin's flawed superweapon obsession, deploy TIE Defender wings and Interdictor task forces, and forge the undefeated Chiss-Imperial Strategic Ascendancy!`,
-          isTimelineDivergence: true,
-          minRankTier: 6,
-          divergenceScenarioId: 'div_imp_thrawn_ascendancy',
-        },
-      ];
-    }
-    if (state.factionId === 'rebel_alliance') {
-      return [
-        {
-          id: 'high_tier_diverge_gffa_early',
-          label: `[SOVEREIGN OVERRIDE — TIER ${profile.rankTier}] Spark the Coruscant Fleet Mutiny & Found the Galactic Alliance (GFFA)`,
-          new_faction_id: 'rebel_alliance',
-          new_job_id: state.currentJobId,
-          stat_changes: { charisma: 8, combat: 6, intellect: 6, morale: 16 },
-          reputation_changes: { rebel_alliance: 38, galactic_empire: -40 },
-          death_chance: 5,
-          outcome_text: `Coordinating Alliance High Command and defecting Core sector fleets as ${roleLabel}, you liberate Coruscant years ahead of schedule and inaugurate the Legends Galactic Federation of Free Alliances!`,
-          isTimelineDivergence: true,
-          minRankTier: 6,
-          divergenceScenarioId: 'div_rebel_galactic_alliance',
-        },
-      ];
-    }
-  }
-
-  // Generic High-Tier Sovereign Divergence choice for any transition (Geonosis, Hosnian, Exegol, or any faction)
-  return [
-    {
+  // Tier 12+ Supreme Leaders ALSO unlock the Sovereign Throne / Timeline Divergence override
+  let divergenceChoice: TransitionChoice;
+  if (transition.id === 'trans_22_bby_geonosis' && (state.factionId === 'galactic_republic' || state.factionId === 'jedi_order')) {
+    divergenceChoice = {
+      id: 'high_tier_diverge_prevent_clone_wars',
+      label: `[SOVEREIGN OVERRIDE — TIER ${profile.rankTier}] Unmask Dooku & Sidious Before Geonosis & Avert the Clone Wars`,
+      new_faction_id: state.factionId,
+      new_job_id: state.currentJobId,
+      stat_changes: { charisma: 9, intellect: 9, combat: 6, morale: 18 },
+      reputation_changes: { galactic_republic: 40, jedi_order: 35, cis_separatists: -25 },
+      force_alignment_delta: 20,
+      death_chance: 4,
+      outcome_text: `Exercising your supreme Tier ${profile.rankTier} authority as ${roleLabel}, you seize the Kaminoan and Geonosian conspiracy dossiers, expose Count Dooku's Sith master before the Senate floor, and avert the Clone Wars—ascending as Sovereign Architect of the Reformed Constitutional Republic!`,
+      isTimelineDivergence: true,
+      minRankTier: 12,
+      divergenceScenarioId:
+        state.factionId === 'jedi_order' ? 'div_cw_jedi_concordat' : 'div_lr_reformed_republic',
+    };
+  } else if (transition.id === 'trans_19_bby_order_66' && (state.factionId === 'galactic_republic' || state.factionId === 'jedi_order')) {
+    divergenceChoice = {
+      id: 'high_tier_diverge_prevent_order_66',
+      label: `[SOVEREIGN OVERRIDE — TIER ${profile.rankTier}] Countermand Order 66, Expose Sidious & Claim Supreme Sovereignty`,
+      new_faction_id: state.factionId,
+      new_job_id: state.currentJobId,
+      stat_changes: { charisma: 8, intellect: 8, combat: 6, morale: 16 },
+      reputation_changes: { galactic_republic: 35, jedi_order: 35, cis_separatists: -25 },
+      force_alignment_delta: 20,
+      death_chance: 5,
+      outcome_text: `Exercising your supreme Tier ${profile.rankTier} authority as ${roleLabel}, you lock down Coruscant's bio-chip broadcast relays, expose Darth Sidious before the Senate Guard and Jedi High Council, and prevent the rise of the Galactic Empire—ascending to lead the Ruusan Sovereign Republic!`,
+      isTimelineDivergence: true,
+      minRankTier: 12,
+      divergenceScenarioId:
+        state.factionId === 'jedi_order' ? 'div_cw_jedi_concordat' : 'div_cw_sovereign_republic',
+    };
+  } else if (transition.id === 'trans_19_bby_order_66' && state.factionId === 'cis_separatists') {
+    divergenceChoice = {
+      id: 'high_tier_diverge_cis_victory',
+      label: `[SOVEREIGN OVERRIDE — TIER ${profile.rankTier}] Block the Mustafar Shutdown Signal & Claim the Confederate Throne`,
+      new_faction_id: 'cis_separatists',
+      new_job_id: state.currentJobId,
+      stat_changes: { intellect: 8, combat: 8, charisma: 6, morale: 15 },
+      reputation_changes: { cis_separatists: 40, galactic_republic: -40 },
+      death_chance: 6,
+      outcome_text: `As ${roleLabel} (Tier ${profile.rankTier}), you sever Sidious's Mustafar override frequency and unleash reserve Bulwark battlecruisers against a divided Coruscant—winning the Clone Wars as Supreme Sovereign of the Confederate Rim Commonwealth!`,
+      isTimelineDivergence: true,
+      minRankTier: 12,
+      divergenceScenarioId: 'div_cw_confederate_commonwealth',
+    };
+  } else if (
+    (transition.id === 'trans_0_bby_yavin' || transition.id === 'trans_4_aby_endor') &&
+    state.factionId === 'galactic_empire'
+  ) {
+    divergenceChoice = {
+      id: 'high_tier_diverge_thrawn_ascendancy',
+      label: `[IMPERIAL THRONE — TIER ${profile.rankTier}] Claim Supreme Sovereignty, Enact Armada Doctrine & Reform the Empire`,
+      new_faction_id: 'galactic_empire',
+      new_job_id: state.currentJobId,
+      stat_changes: { intellect: 8, combat: 8, charisma: 6, morale: 14 },
+      reputation_changes: { galactic_empire: 38, rebel_alliance: -35 },
+      death_chance: 4,
+      outcome_text: `Using your supreme Tier ${profile.rankTier} authority as ${roleLabel}, you claim the Imperial Throne, supersede Tarkin's flawed superweapon obsession, deploy TIE Defender wings and Interdictor task forces, and forge the undefeated Chiss-Imperial Strategic Ascendancy!`,
+      isTimelineDivergence: true,
+      minRankTier: 12,
+      divergenceScenarioId: 'div_imp_thrawn_ascendancy',
+    };
+  } else if (
+    (transition.id === 'trans_0_bby_yavin' || transition.id === 'trans_4_aby_endor') &&
+    state.factionId === 'rebel_alliance'
+  ) {
+    divergenceChoice = {
+      id: 'high_tier_diverge_gffa_early',
+      label: `[SOVEREIGN OVERRIDE — TIER ${profile.rankTier}] Spark the Coruscant Fleet Mutiny & Found the Galactic Alliance (GFFA)`,
+      new_faction_id: 'rebel_alliance',
+      new_job_id: state.currentJobId,
+      stat_changes: { charisma: 8, combat: 6, intellect: 6, morale: 16 },
+      reputation_changes: { rebel_alliance: 38, galactic_empire: -40 },
+      death_chance: 5,
+      outcome_text: `Coordinating Alliance High Command and defecting Core sector fleets as ${roleLabel} (Tier ${profile.rankTier}), you liberate Coruscant years ahead of schedule and ascend as Supreme Chief of the Legends Galactic Federation of Free Alliances!`,
+      isTimelineDivergence: true,
+      minRankTier: 12,
+      divergenceScenarioId: 'div_rebel_galactic_alliance',
+    };
+  } else {
+    divergenceChoice = {
       id: `high_tier_diverge_${transition.id}_${state.factionId}`,
-      label: `[SOVEREIGN OVERRIDE — TIER ${profile.rankTier}] Defy Predetermined History & Forge a ${facShort} Alternate Era`,
+      label: `[SOVEREIGN THRONE — TIER ${profile.rankTier}] Claim Supreme Rule & Forge a ${facShort} Alternate Era`,
       new_faction_id: state.factionId,
       new_job_id: state.currentJobId,
       stat_changes: { charisma: 7, intellect: 7, combat: 6, morale: 14 },
       reputation_changes: { [state.factionId]: 35 },
       death_chance: 4,
-      outcome_text: `Wielding the full executive and military weight of ${roleLabel} (${profile.impactPct}% Galactic Impact), you refuse to let predetermined history dictate the galaxy's fate—mobilizing ${facShort} forces to inaugurate a new alternate timeline under your command!`,
+      outcome_text: `Wielding your Tier ${profile.rankTier} apex standing as ${roleLabel} (100% Galactic Impact), you ascend to the Supreme Sovereign throne of ${facName} and rewrite predetermined history into a new alternate timeline!`,
       isTimelineDivergence: true,
-      minRankTier: 6,
-    },
-  ];
+      minRankTier: 12,
+    };
+  }
+
+  return [divergenceChoice, preservationChoice];
 }
 
 /**
@@ -3059,9 +3322,11 @@ export function evaluateDivergenceEngine(
   const rankTitle = currentJob?.title ?? `Tier ${profile.rankTier} Commander`;
   const reasons: string[] = [];
 
-  if (profile.effectiveAuthorityTier < 6) {
+  if (profile.rankTier < 12) {
     reasons.push(
-      `Requires Rank Tier 6+ (Supreme General, Fleet Admiral, Jedi Master, Chancellor, or Sovereign). Current: Tier ${profile.rankTier}`
+      profile.rankTier >= 6
+        ? `Claiming the Emperor / Supreme Sovereign throne requires Rank Tier 12+ (Current: Tier ${profile.rankTier}). Faction Preservation is available at Tier 6+ to prevent collapse while you promote to Tier 12+.`
+        : `Requires Rank Tier 12+ to claim Sovereign Timeline Divergence (Current: Tier ${profile.rankTier}). Tier 6+ unlocks Faction Preservation.`
     );
     return {
       isEligibleForDivergence: false,
@@ -3069,7 +3334,7 @@ export function evaluateDivergenceEngine(
       rankTitle,
       unconventionalChoicesCount: 0,
       statRequirementSummary:
-        'Requires Tier 6+ Authority & High Command Stats (Intellect/Combat/Charisma 65+)',
+        'Requires Tier 12+ Sovereign Rank & High Command Stats (Intellect/Combat/Charisma 65+)',
       forcedBranchAvailable: false,
       reasons,
       divergenceChoices: [],
@@ -3095,7 +3360,9 @@ export function evaluateDivergenceEngine(
     reasons.push(`Requires faction standing 35+. (Current: ${factionRep})`);
   }
 
-  const choices = getHighTierTransitionChoices(transition, state, catalog);
+  const choices = getHighTierTransitionChoices(transition, state, catalog).filter(
+    (c) => Boolean(c.isTimelineDivergence)
+  );
   const isEligibleForDivergence = reasons.length === 0 && choices.length > 0;
 
   return {

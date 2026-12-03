@@ -65,6 +65,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const [selectedEraId, setSelectedEraId] = useState<string>(catalog.eras[0]?.id ?? 'clone_wars');
   const [startingYear, setStartingYear] = useState<number>(catalog.eras[0]?.startYear ?? -22);
   const [speciesId, setSpeciesId] = useState<string>(catalog.eras[0]?.speciesPool[0]?.id ?? 'human');
+  const [homeworld, setHomeworld] = useState<string>(
+    catalog.eras[0]?.speciesPool[0]?.homeworlds[0] ?? 'Coruscant'
+  );
   const [factionId, setFactionId] = useState<string>(catalog.eras[0]?.defaultFactionId ?? 'galactic_republic');
   const [nameStyle, setNameStyle] = useState<NameGenerationStyle>('species_era');
   const [name, setName] = useState<string>(() =>
@@ -210,14 +213,28 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     [selectedEra.galacticMilestones, clampedStartYear]
   );
 
+  const selectedSpecies = useMemo(
+    () =>
+      selectedEra.speciesPool.find((s) => s.id === speciesId) ?? selectedEra.speciesPool[0],
+    [selectedEra.speciesPool, speciesId]
+  );
+
   useEffect(() => {
     if (!selectedEra.speciesPool.some((s) => s.id === speciesId)) {
-      setSpeciesId(selectedEra.speciesPool[0]?.id ?? 'human');
+      const fallbackSpecies = selectedEra.speciesPool[0];
+      setSpeciesId(fallbackSpecies?.id ?? 'human');
+      setHomeworld(fallbackSpecies?.homeworlds[0] ?? 'Coruscant');
+    } else if (
+      selectedSpecies &&
+      selectedSpecies.homeworlds.length > 0 &&
+      !selectedSpecies.homeworlds.includes(homeworld)
+    ) {
+      setHomeworld(selectedSpecies.homeworlds[0]);
     }
     if (!activeFactions.some((f) => f.id === factionId)) {
       setFactionId(selectedEra.defaultFactionId);
     }
-  }, [selectedEra, activeFactions, speciesId, factionId]);
+  }, [selectedEra, selectedSpecies, activeFactions, speciesId, factionId, homeworld]);
 
   const handleSelectEra = (eraId: string) => {
     playDatapadTone('hyperspace');
@@ -316,6 +333,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     setStartingYear(next.startingYear);
     setName(next.name);
     setSpeciesId(next.speciesId);
+    const nextEraObj = catalog.eras.find((e) => e.id === next.eraId) ?? selectedEra;
+    const nextSpeciesObj = nextEraObj.speciesPool.find((s) => s.id === next.speciesId);
+    const homePool = nextSpeciesObj?.homeworlds ?? [];
+    if (homePool.length > 0) {
+      setHomeworld(homePool[Math.floor(Math.random() * homePool.length)]);
+    }
     setFactionId(next.factionId);
     setForceMode(next.forceMode);
     setOriginId(next.originId);
@@ -328,6 +351,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       eraId: selectedEra.id,
       startingYear: clampedStartYear,
       speciesId,
+      homeworld: homeworld || undefined,
       factionId,
       originId,
       heirloomId: selectedHeirloomId || undefined,
@@ -716,7 +740,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     data-testid="creator-birth-summary"
                     className="font-mono-tabular text-xs text-[#9FB0C3] whitespace-nowrap"
                   >
-                    Born Age 0 · {formatGalacticYear(clampedStartYear)}
+                    Born Age 0 · {formatGalacticYear(clampedStartYear)} · {homeworld || selectedSpecies?.homeworlds[0] || 'Coruscant'}
                   </span>
                 </div>
               </div>
@@ -818,8 +842,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               </div>
             </div>
 
-            {/* Species & Faction */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Species, Birth Homeworld & Faction */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div className="space-y-1.5">
                 <label htmlFor="citizen-species" className="block text-xs font-medium text-[#CBD5E1]">
                   Species
@@ -827,12 +851,41 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 <select
                   id="citizen-species"
                   value={speciesId}
-                  onChange={(e) => setSpeciesId(e.target.value)}
+                  onChange={(e) => {
+                    const nextSpId = e.target.value;
+                    setSpeciesId(nextSpId);
+                    const nextSp = selectedEra.speciesPool.find((sp) => sp.id === nextSpId);
+                    if (nextSp?.homeworlds[0]) {
+                      setHomeworld(nextSp.homeworlds[0]);
+                    }
+                  }}
                   className="w-full min-h-[44px] rounded-lg border border-[#283548] bg-[#0B0F14] pl-3 pr-8 text-sm text-white focus:border-[#E0A43E] focus:outline-none truncate"
                 >
                   {selectedEra.speciesPool.map((sp) => (
                     <option key={sp.id} value={sp.id}>
                       {sp.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="citizen-homeworld" className="block text-xs font-medium text-[#CBD5E1]">
+                  Birth Planet
+                </label>
+                <select
+                  id="citizen-homeworld"
+                  data-testid="citizen-homeworld-select"
+                  value={homeworld}
+                  onChange={(e) => {
+                    playDatapadTone('nav');
+                    setHomeworld(e.target.value);
+                  }}
+                  className="w-full min-h-[44px] rounded-lg border border-[#283548] bg-[#0B0F14] pl-3 pr-8 text-sm text-white focus:border-[#E0A43E] focus:outline-none truncate"
+                >
+                  {(selectedSpecies?.homeworlds ?? ['Coruscant']).map((hw) => (
+                    <option key={hw} value={hw}>
+                      {hw}
                     </option>
                   ))}
                 </select>

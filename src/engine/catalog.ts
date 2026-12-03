@@ -16,17 +16,17 @@ import type {
 } from './types';
 
 export const ERA_JOB_COUNTS: Record<string, number> = {
-  dawn_of_jedi: 64,
-  mandalorian_wars: 66,
-  old_republic: 186,
-  high_republic: 146,
-  late_republic: 84,
-  clone_wars: 187,
-  reign_of_empire: 178,
-  age_of_rebellion: 187,
-  new_republic: 156,
-  rise_of_first_order: 163,
-  new_jedi_order: 97,
+  dawn_of_jedi: 67,
+  mandalorian_wars: 69,
+  old_republic: 189,
+  high_republic: 151,
+  late_republic: 93,
+  clone_wars: 192,
+  reign_of_empire: 185,
+  age_of_rebellion: 194,
+  new_republic: 161,
+  rise_of_first_order: 169,
+  new_jedi_order: 101,
 };
 
 export const TOTAL_PLAYABLE_JOBS = Object.values(ERA_JOB_COUNTS).reduce(
@@ -53,7 +53,7 @@ export const TOTAL_PLAYABLE_EVENTS = Object.values(ERA_EVENT_COUNTS).reduce(
   0
 );
 
-export const TOTAL_CHARTED_WORLDS = 46;
+export const TOTAL_CHARTED_WORLDS = 73;
 
 export const TOTAL_MINIGAME_TYPES = new Set([
   ...(minigamesJson as MinigameCatalogData).funMinigames.map((m) => m.type),
