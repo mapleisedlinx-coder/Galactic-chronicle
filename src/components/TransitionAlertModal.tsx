@@ -162,6 +162,20 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
             <p className="text-sm text-[#E2E8F0] leading-relaxed">
               {factionOutcome.briefing}
             </p>
+            <div
+              data-testid="transition-tier-readiness"
+              className="pt-2 border-t border-white/10 font-mono-tabular text-[11px] flex flex-wrap items-center gap-x-3 gap-y-1"
+            >
+              <span className={tierAuthority.rankTier >= 6 ? 'text-[#4EBA87]' : 'text-[#CBD5E1]'}>
+                Faction Survival (Tier 6+):{' '}
+                <strong>{tierAuthority.rankTier >= 6 ? 'Ready' : `Locked (Tier ${tierAuthority.rankTier}/6)`}</strong>
+              </span>
+              <span className="text-[#475569]" aria-hidden="true">·</span>
+              <span className={tierAuthority.rankTier >= 12 ? 'text-[#38BDF8]' : 'text-[#CBD5E1]'}>
+                Supreme Throne (Tier 12+):{' '}
+                <strong>{tierAuthority.rankTier >= 12 ? 'Ready' : `Locked (Tier ${tierAuthority.rankTier}/12)`}</strong>
+              </span>
+            </div>
           </div>
 
           {/* Youth Safeguard Banner for Minors */}
@@ -314,6 +328,25 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                           Force {choice.force_alignment_delta > 0 ? '+Light' : '+Dark'}
                         </span>
                       )}
+                    {Object.entries(choice.reputation_changes ?? {})
+                      .filter(([, d]) => d !== 0)
+                      .slice(0, 2)
+                      .map(([fid, d]) => {
+                        const fac = getFactionById(catalog, fid);
+                        return (
+                          <span key={fid} className={d > 0 ? 'text-[#4EBA87]' : 'text-[#FF8A8A]'}>
+                            {d > 0 ? '+' : ''}{d} {fac?.shortName ?? fid} Rep
+                          </span>
+                        );
+                      })}
+                    {Object.entries(choice.stat_changes ?? {})
+                      .filter(([, d]) => typeof d === 'number' && d !== 0)
+                      .slice(0, 3)
+                      .map(([k, d]) => (
+                        <span key={k} className={(d ?? 0) > 0 ? 'text-[#7DD3FC]' : 'text-[#FF8A8A]'}>
+                          {(d ?? 0) > 0 ? '+' : ''}{d} {k}
+                        </span>
+                      ))}
                   </div>
                 </button>
               );

@@ -22,6 +22,7 @@ import {
   formatGalacticYear,
   getCurrentPlanet,
   getEraById,
+  getEraHorizonForecast,
   getFactionById,
   getHousingTierById,
   getJobById,
@@ -163,6 +164,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
   );
   const housing = useMemo(() => getHousingTierById(state.housingTierId), [state.housingTierId]);
   const youthTrack = useMemo(() => getYouthTrackById(state.youthTrackId), [state.youthTrackId]);
+  const eraForecast = useMemo(() => getEraHorizonForecast(state, catalog), [state, catalog]);
   const canFastForward =
     state.alive &&
     !state.pendingEventId &&
@@ -220,6 +222,119 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
         />
       </div>
 
+      {/* Compact Quick-Command & Turn Readiness Strip */}
+      {state.alive && (
+        <section
+          data-testid="mobile-command-strip"
+          aria-label="Annual turn command strip"
+          className="rounded-xl border border-[#223042] bg-[#0D131B]/95 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5"
+        >
+          <div className="min-w-0 font-mono-tabular text-xs text-[#CBD5E1] flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>
+              Actions <strong className="text-[#E0A43E]">{state.actionsRemaining}/{state.maxActionsPerYear}</strong>
+            </span>
+            <span className="text-[#475569]" aria-hidden="true">·</span>
+            <span>{formatGalacticYear(state.currentYear)}</span>
+            {eraForecast && !eraForecast.isDivergentTimeline && (
+              <>
+                <span className="text-[#475569]" aria-hidden="true">·</span>
+                <span className={eraForecast.withinWarningWindow ? 'text-[#F4D18C] font-semibold' : 'text-[#94A3B8]'}>
+                  Era Shift in {eraForecast.yearsRemaining} yr{eraForecast.yearsRemaining === 1 ? '' : 's'}
+                </span>
+              </>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            {(state.activeInjury || state.stats.health < 60) && onMedbayTreat && (
+              <button
+                type="button"
+                disabled={state.actionsRemaining <= 0 || state.credits < 250 || Boolean(state.prison)}
+                onClick={onMedbayTreat}
+                className="min-h-[44px] flex-1 sm:flex-none px-3 rounded-lg border border-[#A8383B] bg-[#241015] text-xs font-semibold text-[#FFB4B4] hover:border-[#D65A5A] disabled:opacity-40 whitespace-nowrap"
+              >
+                Treat Injury
+              </button>
+            )}
+            {onSelectTab && (
+              <button
+                type="button"
+                onClick={() => onSelectTab(promoEligible || activeJob ? 'career' : 'life')}
+                className={`min-h-[44px] flex-1 sm:flex-none px-3 rounded-lg border text-xs font-semibold whitespace-nowrap transition-colors ${
+                  promoEligible
+                    ? 'border-[#4EBA87]/70 bg-[#10241C] text-[#9BEBC5] hover:border-[#6EE7B7]'
+                    : 'border-[#2B3B4E] bg-[#131B26] text-[#E2E8F0] hover:border-[#4EA8DE]'
+                }`}
+              >
+                {promoEligible ? 'Review Promotion' : activeJob ? 'Duty Operations' : 'Explore & Train'}
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={!canFastForward}
+              onClick={onAgeUp}
+              data-testid="command-strip-age-up-btn"
+              className="min-h-[44px] flex-1 sm:flex-none px-4 rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:opacity-45 whitespace-nowrap"
+            >
+              Advance Year
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* Galactic Horizon Forecast (when within 5 years of an era shift or divergent timeline active) */}
+      {state.alive && eraForecast && (eraForecast.withinWarningWindow || eraForecast.isDivergentTimeline) && (
+        <section
+          data-testid="era-horizon-forecast"
+          className={`rounded-xl border p-4 space-y-2.5 ${
+            eraForecast.isDivergentTimeline
+              ? 'border-[#38BDF8]/45 bg-[#0E1A28]'
+              : 'border-[#E0A43E]/55 bg-[#1B150E]'
+          }`}
+        >
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="min-w-0 space-y-0.5">
+              <div className="font-mono-tabular text-[11px] font-semibold text-[#E0A43E]">
+                {eraForecast.isDivergentTimeline
+                  ? `Divergent Timeline Active · ${eraForecast.currentEraName}`
+                  : `Approaching Era Shift · ${eraForecast.yearsRemaining} yr${eraForecast.yearsRemaining === 1 ? '' : 's'} left · ${formatGalacticYear(eraForecast.triggerYear)}`}
+              </div>
+              <h3 className="text-sm font-bold text-white leading-snug">
+                {eraForecast.isDivergentTimeline ? eraForecast.currentEraName : eraForecast.transitionTitle}
+              </h3>
+            </div>
+            {onSelectTab && (
+              <button
+                type="button"
+                onClick={() => onSelectTab('career')}
+                className="min-h-[44px] px-3 rounded-lg border border-[#38BDF8]/50 bg-[#0F2233] text-xs font-semibold text-[#7DD3FC] hover:bg-[#16314A] whitespace-nowrap shrink-0"
+              >
+                Open Career Command
+              </button>
+            )}
+          </div>
+          <div className="text-xs text-[#E2E8F0]">
+            {eraForecast.factionTransitionSummary}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono-tabular text-[11px]">
+            <div className="rounded-lg border border-white/10 bg-black/25 px-3 py-2">
+              <span className={eraForecast.canPreserveFaction ? 'text-[#4EBA87] font-semibold' : 'text-[#F4A6A6] font-semibold'}>
+                Faction Survival (Tier 6+):
+              </span>{' '}
+              <span className="text-[#CBD5E1]">{eraForecast.survivalReadinessLabel}</span>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-black/25 px-3 py-2">
+              <span className={eraForecast.canClaimSupremeThrone ? 'text-[#38BDF8] font-semibold' : 'text-[#F4D18C] font-semibold'}>
+                Supreme Throne (Tier 12+):
+              </span>{' '}
+              <span className="text-[#CBD5E1]">{eraForecast.throneReadinessLabel}</span>
+            </div>
+          </div>
+          <p className="text-xs text-[#9FB0C3] leading-snug">
+            {eraForecast.recommendedStep}
+          </p>
+        </section>
+      )}
+
       {/* Turn Advisor Tactical Recommendation */}
       {advisor && (
         <div
@@ -237,7 +352,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
             <button
               type="button"
               onClick={() => onSelectTab(advisor.targetTab!)}
-              className="min-h-[36px] inline-flex items-center justify-center gap-1 rounded-lg border border-current/30 bg-black/25 px-3 text-xs font-semibold hover:bg-black/40 whitespace-nowrap shrink-0"
+              className="min-h-[44px] inline-flex items-center justify-center gap-1 rounded-lg border border-current/30 bg-black/25 px-3 text-xs font-semibold hover:bg-black/40 whitespace-nowrap shrink-0"
             >
               <span>Open {advisor.targetTab[0].toUpperCase() + advisor.targetTab.slice(1)}</span>
               <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

@@ -54,6 +54,7 @@ import {
   getCharacterCareerTier,
   getEffectiveEraData,
   getEffectivePlanetController,
+  getEraHorizonForecast,
   getFactionById,
   getGalacticDirectivesForCharacter,
   getJobById,
@@ -61,6 +62,8 @@ import {
   getMinigamesForJob,
   getMythicSovereignActions,
   getPoliticalMenuSummary,
+  getPromotionGapAnalysis,
+  getRegimeStabilitySummary,
   getRequiredPlanetsForJob,
   getSovereigntySummaryForCharacter,
   getTierAuthorityProfile,
@@ -68,6 +71,7 @@ import {
   getUpcomingCareerMilestonesForEra,
   advanceAlternateEraCrisis,
   executeMythicSovereignAction,
+  executeRegimeStabilityAction,
   COMMAND_POLICY_CATALOG,
   CONFLICT_INSTIGATION_CATALOG,
   MAX_ACTIVE_COMMAND_POLICIES,
@@ -206,6 +210,20 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
     () => getMythicSovereignActions(state, catalog),
     [state, catalog]
   );
+  const regimeStability = useMemo(
+    () => getRegimeStabilitySummary(state, catalog),
+    [state, catalog]
+  );
+  const eraForecast = useMemo(
+    () => getEraHorizonForecast(state, catalog),
+    [state, catalog]
+  );
+
+  const handleFortifySectorStability = () => {
+    if (!onCommitExpansionState) return;
+    const res = executeRegimeStabilityAction(state, catalog);
+    onCommitExpansionState(res.state, res.message, res.success ? 'victory' : 'alert');
+  };
 
   const handleMythicAction = (actionId: MythicSovereignActionId) => {
     if (!onCommitExpansionState) return;
@@ -620,6 +638,60 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
             </div>
           </div>
 
+          {/* Consolidated Regime Stability & Galaxy Control War Room */}
+          <div
+            data-testid="sovereignty-war-room"
+            className="rounded-xl border border-[#2C3A4E] bg-[#0B111A] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
+            <div className="space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-white">
+                <span>Regime Stability &amp; Galaxy Control War Room</span>
+                <span className="text-[#475569]" aria-hidden="true">·</span>
+                <span className="font-mono-tabular text-[#4EBA87]">
+                  {regimeStability.controlledPlanetsCount}/{regimeStability.totalPlanetsCount} Worlds Controlled
+                </span>
+              </div>
+              <div className="font-mono-tabular text-[11px] text-[#94A3B8] flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span>
+                  Status:{' '}
+                  <strong className="text-[#F4D18C]">
+                    {regimeStability.isSupremeSovereign
+                      ? 'Supreme Sovereign Throne'
+                      : regimeStability.isPreservedRegime
+                        ? 'Preserved Faction Regime'
+                        : 'Canonical Era Trajectory'}
+                  </strong>
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>Hegemony {regimeStability.hegemonyPct}%</span>
+                <span aria-hidden="true">·</span>
+                <span>{regimeStability.activePoliciesCount} Active Policies</span>
+              </div>
+            </div>
+
+            {onCommitExpansionState && (
+              <button
+                type="button"
+                data-testid="fortify-sector-stability-btn"
+                disabled={
+                  !regimeStability.canFortifySector ||
+                  dutyDisabled ||
+                  state.credits < regimeStability.fortifyCost
+                }
+                onClick={handleFortifySectorStability}
+                className={`min-h-[44px] px-3.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
+                  regimeStability.canFortifySector
+                    ? 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61] disabled:opacity-45'
+                    : 'border border-[#253142] bg-[#141C28] text-[#64748B] cursor-not-allowed'
+                }`}
+              >
+                {regimeStability.canFortifySector
+                  ? `Fortify Sector (${regimeStability.fortifyCost.toLocaleString()} cr)`
+                  : 'Sector Fortify (Tier VI+)'}
+              </button>
+            )}
+          </div>
+
           {/* 5-Stage Sovereignty Echelon Progression Ladder */}
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -850,6 +922,59 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
       {/* Active Assignment Panel, Visual Career Path & Career Milestones */}
       {activeSubTab === 'duty' && (
       <>
+      {/* Mobile Career Command Readiness Strip */}
+      <div
+        data-testid="career-command-strip"
+        className="rounded-xl border border-[#223042] bg-[#0D131B]/95 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5"
+      >
+        <div className="font-mono-tabular text-xs text-[#CBD5E1] flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span>
+            Actions <strong className="text-[#E0A43E]">{state.actionsRemaining}/{state.maxActionsPerYear}</strong>
+          </span>
+          <span className="text-[#475569]" aria-hidden="true">·</span>
+          <span>
+            Rank <strong className="text-white">Tier {tierAuthority.rankTier}</strong> ({tierAuthority.impactPct}% Impact)
+          </span>
+          {eraForecast && !eraForecast.isDivergentTimeline && eraForecast.withinWarningWindow && (
+            <>
+              <span className="text-[#475569]" aria-hidden="true">·</span>
+              <span className="text-[#F4D18C] font-semibold">
+                {eraForecast.transitionTitle} in {eraForecast.yearsRemaining} yr{eraForecast.yearsRemaining === 1 ? '' : 's'}
+              </span>
+            </>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          {promoCheck.eligible && promoCheck.nextJob ? (
+            <button
+              type="button"
+              disabled={Boolean(state.prison) || !state.alive}
+              onClick={() => onPromote(promoCheck.nextJob!.id)}
+              className="min-h-[44px] flex-1 sm:flex-none px-3.5 rounded-lg bg-[#4EBA87] text-xs font-bold text-[#0B0F14] hover:bg-[#6EE7B7] disabled:opacity-40 whitespace-nowrap"
+            >
+              Promote Now: {promoCheck.nextJob.title}
+            </button>
+          ) : jobOperations.length > 0 ? (
+            <button
+              type="button"
+              disabled={dutyDisabled}
+              onClick={() => onExecuteJobOperation(jobOperations[0].id)}
+              className="min-h-[44px] flex-1 sm:flex-none px-3.5 rounded-lg border border-[#38BDF8]/55 bg-[#0F2233] text-xs font-semibold text-[#7DD3FC] hover:bg-[#16314A] disabled:opacity-40 whitespace-nowrap"
+            >
+              Run Routine Op (+{jobOperations[0].meritReward} Merit)
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setActiveSubTab('jobs')}
+              className="min-h-[44px] flex-1 sm:flex-none px-3.5 rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] whitespace-nowrap"
+            >
+              Open Job Board
+            </button>
+          )}
+        </div>
+      </div>
+
       <CollapsibleSection
         testId="career-path-section"
         title="Career Path — Road to Tier XV"
@@ -2362,6 +2487,9 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                       requiredPromoPlanets.length === 0 ||
                       requiredPromoPlanets.some((p) => p.id === state.currentPlanetId);
                     const primaryPromoPlanet = requiredPromoPlanets[0] ?? null;
+                    const gapAnalysis = !opt.eligible
+                      ? getPromotionGapAnalysis(state, catalog, opt.targetJob.id)
+                      : null;
 
                     return (
                       <div
@@ -2475,10 +2603,54 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                             </div>
                           )}
 
-                          {!opt.eligible && opt.reasons.length > 0 && (
-                            <p className="text-[11px] text-[#D68989] leading-snug">
-                              Requirements Pending: {opt.reasons.join(' · ')}
-                            </p>
+                          {/* Actionable Promotion Gap Breakdown & 1-Tap Prep Shortcuts */}
+                          {!opt.eligible && gapAnalysis && gapAnalysis.gaps.length > 0 && (
+                            <div
+                              data-testid={`promotion-gap-${opt.targetJob.id}`}
+                              className="rounded-lg border border-[#3B2A2E] bg-[#151118] p-2.5 space-y-2"
+                            >
+                              <div className="font-mono-tabular text-[11px] font-semibold text-[#F4D18C]">
+                                Promotion Gap Prep ({gapAnalysis.gaps.length} remaining)
+                              </div>
+                              <div className="space-y-1.5">
+                                {gapAnalysis.gaps.map((gap, gIdx) => (
+                                  <div
+                                    key={`${gap.kind}-${gIdx}`}
+                                    className="flex flex-wrap items-center justify-between gap-2 text-[11px]"
+                                  >
+                                    <span className="font-mono-tabular text-[#E2E8F0]">
+                                      {gap.label}
+                                    </span>
+                                    {(gap.shortcut === 'duty_op' || gap.shortcut === 'train_stat') &&
+                                      jobOperations.length > 0 && (
+                                        <button
+                                          type="button"
+                                          disabled={dutyDisabled}
+                                          onClick={() =>
+                                            onExecuteJobOperation(
+                                              (jobOperations[1] ?? jobOperations[0]).id
+                                            )
+                                          }
+                                          className="min-h-[36px] px-2.5 rounded-md border border-[#38BDF8]/50 bg-[#0F2233] text-[11px] font-semibold text-[#7DD3FC] hover:bg-[#16314A] disabled:opacity-40 whitespace-nowrap"
+                                        >
+                                          {gap.shortcutLabel}
+                                        </button>
+                                      )}
+                                    {gap.shortcut === 'travel_planet' &&
+                                      gap.planetId &&
+                                      onTravelPlanet && (
+                                        <button
+                                          type="button"
+                                          onClick={() => onTravelPlanet(gap.planetId!)}
+                                          className="min-h-[36px] px-2.5 rounded-md border border-[#4EA8DE]/55 bg-[#0F2233] text-[11px] font-semibold text-[#7DD3FC] hover:bg-[#16314A] whitespace-nowrap"
+                                        >
+                                          {gap.shortcutLabel}
+                                        </button>
+                                      )}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
                           )}
                         </div>
                         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">

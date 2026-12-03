@@ -77,6 +77,14 @@ import type {
   CareerPathRequirement,
   CareerPathShortcutType,
   CareerPathSummary,
+  EraHorizonForecast,
+  EventChoiceOutcomePreview,
+  HeirMentorshipFocus,
+  PlanetDistrictExpedition,
+  PlanetDistrictType,
+  PromotionGapAnalysis,
+  PromotionGapEntry,
+  RegimeStabilitySummary,
 } from './types';
 import {
   COMMAND_POLICY_CATALOG,
@@ -8247,9 +8255,13 @@ export function continueAsChild(
     child.birthPlanetId ?? childBirthPlanet?.id ?? parentState.currentPlanetId ?? 'coruscant';
   const childHomeworld =
     child.birthHomeworld ?? childBirthPlanet?.name ?? parentState.homeworld;
+  const childActivePlanet =
+    (child.currentPlanetId ? getPlanetById(catalog, child.currentPlanetId) : undefined) ??
+    childBirthPlanet;
+  const childActivePlanetId = childActivePlanet?.id ?? childBirthPlanetId;
 
   const heirloom = parentState.heirloomId ? getHeirloomById(parentState.heirloomId) ?? null : null;
-  const childStatProfile = rollStatGrowthProfile({
+  const rawProfile = rollStatGrowthProfile({
     species,
     origin: null,
     homePlanet: childBirthPlanet ?? null,
@@ -8258,14 +8270,30 @@ export function continueAsChild(
     parentProfile: parentState.statProfile ?? null,
     rng,
   });
+  const mentorSessions = child.mentorshipPoints ?? 0;
+  const mentorCapBonus = Math.min(8, mentorSessions * 2);
+  const childStatProfile =
+    mentorCapBonus > 0
+      ? {
+          ...rawProfile,
+          caps: {
+            intellect: clamp(rawProfile.caps.intellect + mentorCapBonus, 40, 100),
+            combat: clamp(rawProfile.caps.combat + mentorCapBonus, 40, 100),
+            charisma: clamp(rawProfile.caps.charisma + mentorCapBonus, 40, 100),
+            forceLevel: rawProfile.caps.forceLevel > 0 ? clamp(rawProfile.caps.forceLevel + mentorCapBonus, 40, 100) : 0,
+          },
+        }
+      : rawProfile;
+
+  const mentorBonus = child.mentorStatBonuses ?? {};
   const cappedChildStats = {
     ...stats,
-    intellect: Math.min(stats.intellect, childStatProfile.caps.intellect),
-    combat: Math.min(stats.combat, childStatProfile.caps.combat),
-    charisma: Math.min(stats.charisma, childStatProfile.caps.charisma),
+    intellect: Math.min(stats.intellect + (mentorBonus.intellect ?? 0), childStatProfile.caps.intellect),
+    combat: Math.min(stats.combat + (mentorBonus.combat ?? 0), childStatProfile.caps.combat),
+    charisma: Math.min(stats.charisma + (mentorBonus.charisma ?? 0), childStatProfile.caps.charisma),
   };
   const cappedChildForceLevel = childForceSensitive
-    ? Math.min(childForceLevel, childStatProfile.caps.forceLevel)
+    ? Math.min(childForceLevel + (mentorBonus.forceLevel ?? 0), childStatProfile.caps.forceLevel)
     : 0;
 
   const openingEntry: ChronicleEntry = {
@@ -8275,10 +8303,10 @@ export function continueAsChild(
     type: 'milestone',
     title: `Generation ${nextGeneration} — ${child.name} Takes Up the Chronicle`,
     body: (isPosthumous
-      ? `Following the passing of ${parentState.name} (${highestRank.title}) in ${formatGalacticYear(parentState.currentYear)}, ${child.name} (Age ${childAge}, ${species.name}) steps forward on ${childHomeworld} to carry the ${dynastyName} legacy across ${era.name}.${inheritanceClause}${
+      ? `Following the passing of ${parentState.name} (${highestRank.title}) in ${formatGalacticYear(parentState.currentYear)}, ${child.name} (Age ${childAge}, ${species.name}) steps forward on ${childActivePlanet?.name ?? childHomeworld} to carry the ${dynastyName} legacy across ${era.name}.${inheritanceClause}${
           childForceSensitive ? ' The Force resonates clearly within your bloodline.' : ''
         }`
-      : `${parentState.name} passed the family datapad to ${child.name} (Age ${childAge}, ${species.name}) on ${childHomeworld} in ${formatGalacticYear(parentState.currentYear)} during ${era.name}.${inheritanceClause}${
+      : `${parentState.name} passed the family datapad to ${child.name} (Age ${childAge}, ${species.name}) on ${childActivePlanet?.name ?? childHomeworld} in ${formatGalacticYear(parentState.currentYear)} during ${era.name}.${inheritanceClause}${
           childForceSensitive ? ' A quiet resonance in the Force guides your path ahead.' : ''
         }`) + ` Innate Aptitude: ${formatStatProfileSummary(childStatProfile, childForceSensitive)}.`,
   };
@@ -8291,7 +8319,7 @@ export function continueAsChild(
     speciesName: species.name,
     homeworld: childHomeworld,
     birthPlanetId: childBirthPlanetId,
-    currentPlanetId: childBirthPlanetId,
+    currentPlanetId: childActivePlanetId,
     eraId: era.id,
     currentYear: parentState.currentYear,
     age: childAge,
@@ -8741,9 +8769,22 @@ export function interactWithRelationship(
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
       actionsRemaining: state.actionsRemaining - 1,
-      relationships: state.relationships.map((r) =>
-        r.id === relId ? { ...r, affinity: clamp(r.affinity + affinityDelta, 0, 100) } : r
-      ),
+      relationships: state.relationships.map((r) => {
+        if (r.id !== relId) return r;
+        if (action === 'mentor_child') {
+          const prevBonuses = r.mentorStatBonuses ?? {};
+          return {
+            ...r,
+            affinity: clamp(r.affinity + affinityDelta, 0, 100),
+            mentorshipPoints: (r.mentorshipPoints ?? 0) + 1,
+            mentorStatBonuses: {
+              ...prevBonuses,
+              intellect: clamp((prevBonuses.intellect ?? 0) + 2, 0, 24),
+            },
+          };
+        }
+        return { ...r, affinity: clamp(r.affinity + affinityDelta, 0, 100) };
+      }),
       stats: relVitals.stats,
       statProgress: relVitals.statProgress,
     },
@@ -10722,6 +10763,852 @@ export function getCareerPathSummary(
     milestones,
   };
 }
+
+/**
+ * Projects the next approaching galactic era transition or era end-year so Chronicle
+ * and Career views can warn players within 5 years and surface Tier 6+ Survival vs Tier 12+ Throne readiness.
+ */
+export function getEraHorizonForecast(
+  state: CharacterState,
+  catalog: GameCatalog
+): EraHorizonForecast | null {
+  const era = getEffectiveEraData(state, catalog) ?? getEraById(catalog, state.eraId);
+  if (!era) return null;
+
+  const isDivergentTimeline = state.galacticState?.timelineMode === 'divergent';
+  const profile = getTierAuthorityProfile(state, catalog);
+  const rankTier = profile.rankTier;
+  const currentFaction = getFactionById(catalog, state.factionId);
+  const currentFactionName = currentFaction?.name ?? state.factionId;
+
+  const candidateTransitions = isDivergentTimeline
+    ? []
+    : (catalog.transitions ?? [])
+        .filter(
+          (tr) =>
+            !state.triggeredTransitions.includes(tr.id) &&
+            tr.trigger_year >= state.currentYear &&
+            (tr.from_era === state.eraId || tr.to_era !== state.eraId)
+        )
+        .sort((a, b) => a.trigger_year - b.trigger_year);
+
+  const nextTransition = candidateTransitions[0] ?? null;
+  const nextEraId = nextTransition?.to_era ?? era.nextEraId ?? null;
+  const nextEra = nextEraId ? getEraById(catalog, nextEraId) : undefined;
+  const nextEraName = nextEra?.name ?? (nextEraId ? nextEraId.replace(/_/g, ' ') : null);
+
+  if (!nextTransition && !nextEraId && !isDivergentTimeline) {
+    return null;
+  }
+
+  const triggerYear = nextTransition ? nextTransition.trigger_year : era.endYear;
+  const yearsRemaining = Math.max(0, triggerYear - state.currentYear);
+  const withinWarningWindow = !isDivergentTimeline && yearsRemaining <= 5;
+
+  const transitionMap = era.factionTransitions ?? {};
+  const mappedNextFactionId = transitionMap[state.factionId];
+  let projectedFactionId = state.factionId;
+  if (nextEra) {
+    if (nextEra.activeFactions.includes(state.factionId)) {
+      projectedFactionId = state.factionId;
+    } else if (mappedNextFactionId && nextEra.activeFactions.includes(mappedNextFactionId)) {
+      projectedFactionId = mappedNextFactionId;
+    } else {
+      projectedFactionId = nextEra.defaultFactionId;
+    }
+  } else if (mappedNextFactionId) {
+    projectedFactionId = mappedNextFactionId;
+  }
+
+  const projectedFaction = getFactionById(catalog, projectedFactionId);
+  const projectedFactionName = projectedFaction?.name ?? projectedFactionId;
+  const factionTransitionSummary =
+    projectedFactionId === state.factionId
+      ? `${currentFactionName} persists into ${nextEraName ?? 'the coming era'}`
+      : `${currentFactionName} → Transforms into ${projectedFactionName}`;
+
+  const canPreserveFaction = rankTier >= 6;
+  const canClaimSupremeThrone = rankTier >= 12;
+
+  const survivalReadinessLabel = canPreserveFaction
+    ? `Tier ${rankTier}/6+ Ready — Can keep ${currentFactionName} alive`
+    : `Locked (Tier ${rankTier}/6) — Need Tier 6+ to prevent collapse`;
+  const throneReadinessLabel = canClaimSupremeThrone
+    ? `Tier ${rankTier}/12+ Ready — Can claim Emperor / Supreme Throne`
+    : `Locked (Tier ${rankTier}/12) — Reach Tier 12+ to claim Throne`;
+
+  let recommendedStep = 'Advance your career to Tier 6+ before the era shift to keep your faction intact.';
+  if (isDivergentTimeline) {
+    recommendedStep = canClaimSupremeThrone
+      ? 'Sovereign authority active — enforce Sector Stability and Mythic Directives in Career.'
+      : 'Faction preserved — promote through your career ladder to Tier 12+ to claim the Supreme Throne.';
+  } else if (canClaimSupremeThrone) {
+    recommendedStep = 'Supreme Throne unlocked — seize Sovereign Command or reshape the coming transition.';
+  } else if (canPreserveFaction) {
+    recommendedStep = `Tier ${rankTier} grants Faction Preservation! Prepare credits/hegemony or promote toward Tier 12+ for the Throne.`;
+  }
+
+  return {
+    currentEraId: era.id,
+    currentEraName: era.name,
+    nextEraId,
+    nextEraName,
+    transitionId: nextTransition?.id ?? null,
+    transitionTitle: nextTransition?.title ?? `${era.name} Transition`,
+    triggerYear,
+    yearsRemaining,
+    withinWarningWindow,
+    isDivergentTimeline,
+    currentFactionId: state.factionId,
+    currentFactionName,
+    projectedFactionId,
+    projectedFactionName,
+    factionTransitionSummary,
+    canPreserveFaction,
+    canClaimSupremeThrone,
+    rankTier,
+    survivalReadinessLabel,
+    throneReadinessLabel,
+    recommendedStep,
+  };
+}
+
+/**
+ * Analyzes exact gaps between the character's current stats/merit/rep/tenure/planet
+ * and the selected promotion branch, providing 1-tap prep shortcuts for mobile UI.
+ */
+export function getPromotionGapAnalysis(
+  state: CharacterState,
+  catalog: GameCatalog,
+  targetJobId?: string
+): PromotionGapAnalysis | null {
+  const check = checkPromotionEligibility(state, catalog, targetJobId);
+  const opt =
+    (targetJobId ? check.options.find((o) => o.targetJob.id === targetJobId) : undefined) ??
+    check.options.find((o) => o.eligible) ??
+    check.options[0];
+  if (!opt) return null;
+
+  const gaps: PromotionGapEntry[] = [];
+  const currentJob = getJobById(catalog, state.currentJobId);
+  const effYrs = opt.effectiveYearsRequired ?? currentJob?.promotionPath.yearsRequired ?? 2;
+  const yrsServed = opt.yearsServed ?? state.yearsInCurrentJob;
+  if (yrsServed < effYrs) {
+    const missing = effYrs - yrsServed;
+    gaps.push({
+      kind: 'tenure',
+      label: `Tenure (${yrsServed}/${effYrs} yrs)`,
+      currentText: `${yrsServed} yrs`,
+      requiredText: `${effYrs} yrs`,
+      missingAmount: missing,
+      shortcut: 'age_up',
+      shortcutLabel: `Advance +${missing} yr${missing === 1 ? '' : 's'} (or earn 40 Merit)`,
+    });
+  }
+
+  const reqMerit = opt.requiredMerit ?? 0;
+  const curMerit = clamp(state.promotionMerit ?? 0, 0, 100);
+  if (reqMerit > 0 && curMerit < reqMerit) {
+    const missing = reqMerit - curMerit;
+    gaps.push({
+      kind: 'merit',
+      label: `Duty Merit (${curMerit}/${reqMerit})`,
+      currentText: `${curMerit}`,
+      requiredText: `${reqMerit}`,
+      missingAmount: missing,
+      shortcut: 'duty_op',
+      shortcutLabel: 'Run Field Op (+14–36 Merit)',
+    });
+  }
+
+  const reqRep = opt.reqRep ?? 0;
+  const curRep = opt.currentRep ?? 0;
+  if (reqRep > 0 && curRep < reqRep) {
+    const missing = reqRep - curRep;
+    gaps.push({
+      kind: 'rep',
+      label: `Faction Standing (${curRep}/${reqRep})`,
+      currentText: `${curRep}`,
+      requiredText: `${reqRep}`,
+      missingAmount: missing,
+      shortcut: 'duty_op',
+      shortcutLabel: 'Run Duty Op (+3–12 Rep)',
+    });
+  }
+
+  const requiredPlanets = getRequiredPlanetsForJob(opt.targetJob, catalog);
+  if (
+    requiredPlanets.length > 0 &&
+    !requiredPlanets.some((p) => p.id === state.currentPlanetId)
+  ) {
+    const dest = requiredPlanets[0];
+    gaps.push({
+      kind: 'planet',
+      label: `Posting World (${dest.name})`,
+      currentText: getCurrentPlanet(state, catalog)?.name ?? state.homeworld,
+      requiredText: dest.name,
+      missingAmount: 1,
+      shortcut: 'travel_planet',
+      shortcutLabel: `Travel to ${dest.name}`,
+      planetId: dest.id,
+      planetName: dest.name,
+    });
+  }
+
+  // Parse stat/force/age blockers cleanly from evaluation reasons
+  for (const reason of opt.reasons) {
+    const statMatch = reason.match(/^Requires (Intellect|Combat|Charisma) (\d+)\+/i);
+    if (statMatch) {
+      const statKey = statMatch[1].toLowerCase() as 'intellect' | 'combat' | 'charisma';
+      const reqVal = Number(statMatch[2]);
+      const curVal = state.stats[statKey] ?? 0;
+      gaps.push({
+        kind: 'stat',
+        label: `${statMatch[1]} (${curVal}/${reqVal}+)`,
+        currentText: `${curVal}`,
+        requiredText: `${reqVal}+`,
+        missingAmount: Math.max(1, reqVal - curVal),
+        shortcut: 'train_stat',
+        shortcutLabel: `Boost ${statMatch[1]} via Duty Ops`,
+      });
+    } else if (/^Requires Force Attunement (\d+)\+/i.test(reason)) {
+      const reqForce = Number(reason.match(/(\d+)\+/)?.[1] ?? 10);
+      gaps.push({
+        kind: 'force',
+        label: `Force Attunement (${state.forceLevel}/${reqForce}+)`,
+        currentText: `${state.forceLevel}`,
+        requiredText: `${reqForce}+`,
+        missingAmount: Math.max(1, reqForce - state.forceLevel),
+        shortcut: 'force_train',
+        shortcutLabel: 'Train Force Power in Life',
+      });
+    } else if (/^Requires Age (\d+)\+/i.test(reason)) {
+      const reqAge = Number(reason.match(/(\d+)\+/)?.[1] ?? 18);
+      gaps.push({
+        kind: 'age',
+        label: `Minimum Age (${state.age}/${reqAge}+)`,
+        currentText: `${state.age}`,
+        requiredText: `${reqAge}+`,
+        missingAmount: Math.max(1, reqAge - state.age),
+        shortcut: 'age_up',
+        shortcutLabel: `Age Up +${Math.max(1, reqAge - state.age)} yr`,
+      });
+    }
+  }
+
+  return {
+    targetJobId: opt.targetJob.id,
+    targetJobTitle: opt.targetJob.title,
+    ready: opt.eligible,
+    gaps,
+    summaryText: opt.eligible
+      ? `All requirements met — ready to promote to ${opt.targetJob.title}.`
+      : gaps.length > 0
+        ? `${gaps.length} gate${gaps.length === 1 ? '' : 's'} remaining: ${gaps.map((g) => g.label).join(' · ')}`
+        : opt.reasons.join(' · '),
+  };
+}
+
+/**
+ * Summarizes planetary territory control, regime preservation, and stability readiness
+ * for the Sovereignty War Room header.
+ */
+export function getRegimeStabilitySummary(
+  state: CharacterState,
+  catalog: GameCatalog
+): RegimeStabilitySummary {
+  const planets = catalog.planets ?? [];
+  const controlledPlanetsCount = planets.filter(
+    (p) => getEffectivePlanetController(state, p.id, catalog) === state.factionId
+  ).length;
+  const gState = ensureGalacticTimelineState(state, catalog);
+  const profile = getTierAuthorityProfile(state, catalog);
+  const altEra =
+    gState.timelineMode === 'divergent' ? gState.activeAlternateEra ?? null : null;
+  const isPreservedRegime = Boolean(altEra);
+  const isSupremeSovereign = Boolean(
+    profile.rankTier >= 12 || profile.isTrackApex || (altEra && altEra.sovereignClaimed !== false)
+  );
+  const rankTier = Math.max(profile.rankTier, profile.effectiveAuthorityTier);
+  const canFortifySector = rankTier >= 6 || isPreservedRegime || isSupremeSovereign;
+  const fortifyCost = isSupremeSovereign ? 2500 : 1200;
+  const activePoliciesCount = state.commandState?.activePolicyIds?.length ?? 0;
+
+  return {
+    controlledPlanetsCount,
+    totalPlanetsCount: planets.length,
+    hegemonyPct: gState.factionPowerBalance[state.factionId] ?? 50,
+    isPreservedRegime,
+    isSupremeSovereign,
+    canFortifySector,
+    fortifyCost,
+    activePoliciesCount,
+    rankTier: profile.rankTier,
+  };
+}
+
+/**
+ * Tier 6+ / Sovereign action to fortify sector garrisons, reinforce hegemony,
+ * and stabilize contested worlds across the galaxy.
+ */
+export function executeRegimeStabilityAction(
+  state: CharacterState,
+  catalog: GameCatalog,
+  _rng: RngFn = Math.random
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
+  if (state.actionsRemaining <= 0) {
+    return { state, success: false, message: 'No annual actions remaining.' };
+  }
+  const summary = getRegimeStabilitySummary(state, catalog);
+  if (!summary.canFortifySector) {
+    return {
+      state,
+      success: false,
+      message: 'Requires Rank Tier VI+ or Preserved Regime leadership to fortify sectors.',
+    };
+  }
+  if (state.credits < summary.fortifyCost) {
+    return {
+      state,
+      success: false,
+      message: `Requires ${summary.fortifyCost.toLocaleString()} credits to deploy sector garrisons.`,
+    };
+  }
+
+  const gState = ensureGalacticTimelineState(state, catalog);
+  const hegemonyBoost = summary.isSupremeSovereign ? 9 : 6;
+  const repBoost = summary.isSupremeSovereign ? 7 : 5;
+  const meritBoost = state.currentJobId ? 8 : 0;
+
+  const nextPower = {
+    ...gState.factionPowerBalance,
+    [state.factionId]: clamp((gState.factionPowerBalance[state.factionId] ?? 50) + hegemonyBoost, 5, 100),
+  };
+
+  // If stationed on a planet not currently held by our faction and Tier 12+, bring it under garrison charter
+  const curPlanet = getCurrentPlanet(state, catalog);
+  const nextPlanetControllers = { ...(gState.planetControlOverrides ?? {}) };
+  let garrisonPlanetNote = '';
+  if (
+    curPlanet &&
+    getEffectivePlanetController(state, curPlanet.id, catalog) !== state.factionId &&
+    summary.isSupremeSovereign
+  ) {
+    nextPlanetControllers[curPlanet.id] = state.factionId;
+    garrisonPlanetNote = ` Brought ${curPlanet.name} under loyal garrison control.`;
+  }
+
+  const nextCredits = state.credits - summary.fortifyCost;
+  const factionName = getFactionById(catalog, state.factionId)?.name ?? state.factionId;
+  const nextRep = {
+    ...state.factionRep,
+    [state.factionId]: clamp((state.factionRep[state.factionId] ?? 0) + repBoost, -100, 100),
+  };
+
+  const entry: ChronicleEntry = {
+    id: makeLogId('regime', state.currentYear, state.age, state.chronicle.length + 1),
+    year: state.currentYear,
+    age: state.age,
+    type: 'faction',
+    title: `Sector Stability Fortified (${factionName})`,
+    body: `Deployed ${summary.fortifyCost.toLocaleString()} credits to reinforce regional garrisons and supply corridors (+${hegemonyBoost}% ${factionName} Hegemony, +${repBoost} Standing).${garrisonPlanetNote}`,
+  };
+
+  return {
+    success: true,
+    message: `Sector fortified (+${hegemonyBoost}% Hegemony, +${repBoost} Standing).${garrisonPlanetNote}`,
+    state: {
+      ...state,
+      credits: nextCredits,
+      actionsRemaining: state.actionsRemaining - 1,
+      promotionMerit: clamp((state.promotionMerit ?? 0) + meritBoost, 0, 100),
+      factionRep: nextRep,
+      stats: {
+        ...state.stats,
+        morale: clamp(state.stats.morale + 4, 0, 100),
+      },
+      galacticState: {
+        ...gState,
+        factionPowerBalance: nextPower,
+        planetControlOverrides: nextPlanetControllers,
+      },
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    },
+  };
+}
+
+/**
+ * Dynamically generates 3 planet-biome & lore-driven local district expeditions
+ * for any of the 73 charted worlds in planets.json.
+ */
+export function getPlanetDistrictExpeditions(
+  state: CharacterState,
+  catalog: GameCatalog
+): PlanetDistrictExpedition[] {
+  const planet = getCurrentPlanet(state, catalog) ?? catalog.planets[0];
+  if (!planet) return [];
+
+  const controllerId = getEffectivePlanetController(state, planet.id, catalog);
+  const controllerName = getFactionById(catalog, controllerId)?.shortName ?? controllerId;
+  const services = new Set(planet.available_services ?? []);
+  const regionLower = planet.region.toLowerCase();
+  const isCore = regionLower.includes('core');
+  const isUnknown = regionLower.includes('unknown');
+  const highCrime = planet.crime_rate >= 55;
+
+  const civicTitle = services.has('senate_access') || isCore
+    ? `${planet.name} Senate & Civic Concourse`
+    : services.has('research_labs') || services.has('medical_center')
+      ? `${planet.name} Scholarly & Med-Lab Quarter`
+      : `${planet.name} Governor's Citadel & Guild Hall`;
+
+  const marketTitle = highCrime || services.has('black_market')
+    ? `${planet.name} Shadow Cantina & Smuggler Docks`
+    : services.has('shipyard')
+      ? `${planet.name} Orbital Shipyard Ring`
+      : `${planet.name} Starport Bazaar & Exchange`;
+
+  const frontierTitle = planet.force_nexus
+    ? `${planet.name} Ancient Force Vergence Ruins`
+    : isUnknown
+      ? `${planet.name} Uncharted Hyperlane Observatory`
+      : `${planet.name} Outer Garrison & Frontier Sector`;
+
+  return [
+    {
+      id: `district:${planet.id}:civic_hub`,
+      planetId: planet.id,
+      planetName: planet.name,
+      districtType: 'civic_hub',
+      title: civicTitle,
+      subtitle: `Network with ${controllerName} administrators, archive clerks, and local dignitaries.`,
+      loreTag: `${planet.region} · ${controllerName} Hub`,
+      actionCost: 1,
+      creditCost: 0,
+      recommendedStat: 'charisma',
+      rewardSummary: `+4–8 ${controllerName} Rep · +2 Charisma/Intellect · +250–650 cr`,
+    },
+    {
+      id: `district:${planet.id}:spaceport_market`,
+      planetId: planet.id,
+      planetName: planet.name,
+      districtType: 'spaceport_market',
+      title: marketTitle,
+      subtitle: highCrime
+        ? `Run freelance freight brokering and hazard salvage along ${planet.name}'s crime-ridden docks (${planet.crime_rate}% crime).`
+        : `Haggle with starport traders, shipwrights, and off-world merchants on ${planet.name}.`,
+      loreTag: highCrime ? `Crime ${planet.crime_rate}% · Underworld Docks` : 'Trade & Shipyard Ring',
+      actionCost: 1,
+      creditCost: 0,
+      recommendedStat: highCrime ? 'combat' : 'intellect',
+      rewardSummary: `+550–1,450 cr · +2 ${highCrime ? 'Combat' : 'Intellect'} · Local Intel`,
+    },
+    {
+      id: `district:${planet.id}:nexus_frontier`,
+      planetId: planet.id,
+      planetName: planet.name,
+      districtType: 'nexus_frontier',
+      title: frontierTitle,
+      subtitle: planet.force_nexus
+        ? `Meditate amid living Force echoes and explore ancient stone shrines unique to ${planet.name}.`
+        : `Scout ${planet.name}'s wild outer reaches and uncharted perimeter ruins for relics.`,
+      loreTag: planet.force_nexus ? 'Force Nexus Vergence' : `${planet.region} Frontier`,
+      actionCost: 1,
+      creditCost: 0,
+      recommendedStat: planet.force_nexus ? 'forceLevel' : 'combat',
+      rewardSummary: planet.force_nexus
+        ? '+4 Force/Morale · +2 Intellect · Codex Echo'
+        : '+3 Combat · +4 Morale · +350–900 cr',
+    },
+  ];
+}
+
+/**
+ * Resolves a local planetary surface district expedition on the character's current world.
+ */
+export function explorePlanetDistrict(
+  state: CharacterState,
+  districtId: string,
+  catalog: GameCatalog,
+  rng: RngFn = Math.random
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
+  if (state.actionsRemaining <= 0) {
+    return { state, success: false, message: 'No annual actions remaining.' };
+  }
+
+  const options = getPlanetDistrictExpeditions(state, catalog);
+  const chosen = options.find((o) => o.id === districtId);
+  if (!chosen) {
+    return { state, success: false, message: 'Selected planetary district not found on your current world.' };
+  }
+
+  const planet = getCurrentPlanet(state, catalog);
+  const controllerId = planet ? getEffectivePlanetController(state, planet.id, catalog) : state.factionId;
+  const controllerName = getFactionById(catalog, controllerId)?.shortName ?? controllerId;
+
+  let creditsGain = 0;
+  let repGain = 0;
+  let forceGain = 0;
+  const statMods: StatModifiers = { morale: 4 };
+
+  if (chosen.districtType === 'civic_hub') {
+    creditsGain = 250 + Math.floor(rng() * 400);
+    repGain = 4 + Math.floor(rng() * 5);
+    statMods.charisma = 2;
+    statMods.intellect = 1;
+  } else if (chosen.districtType === 'spaceport_market') {
+    const highCrime = (planet?.crime_rate ?? 20) >= 55;
+    creditsGain = 550 + Math.floor(rng() * 900);
+    if (highCrime) {
+      statMods.combat = 2;
+      statMods.charisma = 1;
+    } else {
+      statMods.intellect = 2;
+      statMods.charisma = 1;
+    }
+    repGain = 2;
+  } else {
+    if (planet?.force_nexus) {
+      creditsGain = 200 + Math.floor(rng() * 350);
+      statMods.intellect = 2;
+      statMods.morale = 6;
+      if (state.forceSensitive) {
+        forceGain = 4;
+      } else {
+        statMods.charisma = 2;
+      }
+    } else {
+      creditsGain = 350 + Math.floor(rng() * 550);
+      statMods.combat = 3;
+      statMods.morale = 4;
+    }
+  }
+
+  const vitals = applyScaledStatMods(state, { ...statMods, forceLevel: forceGain });
+  const nextCredits = state.credits + creditsGain;
+  const nextRep = {
+    ...state.factionRep,
+    [controllerId]: clamp((state.factionRep[controllerId] ?? 0) + repGain, -100, 100),
+  };
+
+  const parts = [`+${creditsGain.toLocaleString()} cr`];
+  if (repGain > 0) parts.push(`+${repGain} ${controllerName} Rep`);
+  if (forceGain > 0) parts.push(`+${forceGain} Force`);
+
+  const entry: ChronicleEntry = {
+    id: makeLogId('district', state.currentYear, state.age, state.chronicle.length + 1),
+    year: state.currentYear,
+    age: state.age,
+    type: 'life',
+    title: `Explored ${chosen.title}`,
+    body: `Spent time navigating ${chosen.planetName}'s ${chosen.title} (${chosen.loreTag}), earning ${parts.join(', ')}.`,
+  };
+
+  return {
+    success: true,
+    message: `Explored ${chosen.title} (${parts.join(' · ')}).`,
+    state: {
+      ...state,
+      credits: nextCredits,
+      peakCredits: Math.max(state.peakCredits, nextCredits),
+      actionsRemaining: state.actionsRemaining - 1,
+      factionRep: nextRep,
+      stats: vitals.stats,
+      statProgress: vitals.statProgress,
+      forceLevel: vitals.forceLevel,
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    },
+  };
+}
+
+/**
+ * Focused dynasty heir mentorship (Combat Drills, Diplomatic Tutoring, or Force Attunement)
+ * that strengthens the child's affinity, starting inherited stats, and aptitude caps upon Continue as Child.
+ */
+export function mentorDynastyChild(
+  state: CharacterState,
+  childId: string,
+  focus: HeirMentorshipFocus,
+  _catalog: GameCatalog
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
+  if (state.actionsRemaining <= 0) {
+    return { state, success: false, message: 'No annual actions remaining.' };
+  }
+
+  const child = state.relationships.find((r) => r.id === childId);
+  if (!child || !isChildRelationship(child)) {
+    return { state, success: false, message: 'Selected child not found in household.' };
+  }
+  if (child.lastMentoredYear === state.currentYear) {
+    return {
+      state,
+      success: false,
+      message: `${child.name} has already completed an annual mentorship session this year.`,
+    };
+  }
+  if (focus === 'force' && !child.forceSensitive && !state.forceSensitive) {
+    return {
+      state,
+      success: false,
+      message: 'Force Attunement requires either parent or child to be Force-sensitive.',
+    };
+  }
+
+  const prevBonuses = child.mentorStatBonuses ?? {};
+  const nextBonuses = { ...prevBonuses };
+  const parentMods: StatModifiers = { morale: 4 };
+  let focusTitle = '';
+  let childGainText = '';
+
+  if (focus === 'combat') {
+    nextBonuses.combat = clamp((prevBonuses.combat ?? 0) + 4, 0, 28);
+    nextBonuses.intellect = clamp((prevBonuses.intellect ?? 0) + 1, 0, 28);
+    parentMods.combat = 2;
+    focusTitle = 'Combat & Tactical Drills';
+    childGainText = '+4 Inherited Combat, +1 Intellect';
+  } else if (focus === 'diplomacy') {
+    nextBonuses.charisma = clamp((prevBonuses.charisma ?? 0) + 4, 0, 28);
+    nextBonuses.intellect = clamp((prevBonuses.intellect ?? 0) + 2, 0, 28);
+    parentMods.charisma = 2;
+    focusTitle = 'Statecraft & Galactic Lore';
+    childGainText = '+4 Inherited Charisma, +2 Intellect';
+  } else {
+    nextBonuses.forceLevel = clamp((prevBonuses.forceLevel ?? 0) + 5, 0, 30);
+    nextBonuses.intellect = clamp((prevBonuses.intellect ?? 0) + 2, 0, 28);
+    parentMods.forceLevel = state.forceSensitive ? 2 : 0;
+    parentMods.intellect = 1;
+    focusTitle = 'Force Attunement Meditation';
+    childGainText = '+5 Inherited Force, +2 Intellect';
+  }
+
+  const vitals = applyScaledStatMods(state, parentMods);
+  const nextRelationships = state.relationships.map((r) => {
+    if (r.id !== childId) return r;
+    return {
+      ...r,
+      affinity: clamp(r.affinity + 12, 0, 100),
+      mentorshipPoints: (r.mentorshipPoints ?? 0) + 1,
+      mentorStatBonuses: nextBonuses,
+      lastMentoredYear: state.currentYear,
+      forceSensitive: focus === 'force' ? true : r.forceSensitive,
+    };
+  });
+
+  const entry: ChronicleEntry = {
+    id: makeLogId('mentor', state.currentYear, state.age, state.chronicle.length + 1),
+    year: state.currentYear,
+    age: state.age,
+    type: 'life',
+    title: `Mentored Heir ${child.name} (${focusTitle})`,
+    body: `Guided ${child.name} through ${focusTitle}, raising their affinity (+12) and strengthening their dynasty readiness (${childGainText}, +2 Aptitude Cap).`,
+  };
+
+  return {
+    success: true,
+    message: `Mentored ${child.name} (${childGainText}, +12 Affinity).`,
+    state: {
+      ...state,
+      actionsRemaining: state.actionsRemaining - 1,
+      relationships: nextRelationships,
+      stats: vitals.stats,
+      statProgress: vitals.statProgress,
+      forceLevel: vitals.forceLevel,
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    },
+  };
+}
+
+/**
+ * Explicitly relocates a child from their birth/current world to the parent's current planet,
+ * while preserving the child's locked birthPlanetId & birthHomeworld.
+ */
+export function relocateChildToParentPlanet(
+  state: CharacterState,
+  childId: string,
+  catalog: GameCatalog
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
+
+  const child = state.relationships.find((r) => r.id === childId);
+  if (!child || !isChildRelationship(child)) {
+    return { state, success: false, message: 'Child record not found.' };
+  }
+
+  const targetPlanet = getCurrentPlanet(state, catalog);
+  if (!targetPlanet) {
+    return { state, success: false, message: 'Current parent planet unavailable.' };
+  }
+
+  const childCurrentId = child.currentPlanetId ?? child.birthPlanetId ?? state.birthPlanetId;
+  if (childCurrentId === targetPlanet.id) {
+    return {
+      state,
+      success: false,
+      message: `${child.name} is already residing on ${targetPlanet.name}.`,
+    };
+  }
+
+  const hasShip = Boolean(getBestHyperdriveShip(state, catalog));
+  const escortCost = hasShip ? 0 : 150;
+  if (state.credits < escortCost) {
+    return {
+      state,
+      success: false,
+      message: `Requires ${escortCost} credits for commercial shuttle escort.`,
+    };
+  }
+
+  const nextRelationships = state.relationships.map((r) =>
+    r.id === childId
+      ? {
+          ...r,
+          currentPlanetId: targetPlanet.id,
+          currentHomeworld: targetPlanet.name,
+        }
+      : r
+  );
+
+  const entry: ChronicleEntry = {
+    id: makeLogId('relocate', state.currentYear, state.age, state.chronicle.length + 1),
+    year: state.currentYear,
+    age: state.age,
+    type: 'life',
+    title: `Brought ${child.name} to ${targetPlanet.name}`,
+    body: `Arranged ${hasShip ? 'family starship transport' : 'escorted commercial passage (150 cr)'} to relocate ${child.name} to ${targetPlanet.name}. Their birthplace remains ${child.birthHomeworld ?? 'recorded in family archives'}.`,
+  };
+
+  return {
+    success: true,
+    message: `Relocated ${child.name} to ${targetPlanet.name}${escortCost > 0 ? ` (-${escortCost} cr)` : ''}.`,
+    state: {
+      ...state,
+      credits: state.credits - escortCost,
+      relationships: nextRelationships,
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    },
+  };
+}
+
+/**
+ * Pure helper generating transparent consequence & stat-check previews for EventModal choices.
+ */
+export function getEventChoiceOutcomePreview(
+  state: CharacterState,
+  choice: EventChoice,
+  catalog?: GameCatalog
+): EventChoiceOutcomePreview {
+  let statCheck: EventChoiceOutcomePreview['statCheck'] = null;
+  if (choice.stat_check) {
+    const evalRes = evaluateStatCheck(state, choice.stat_check, catalog);
+    const diff = evalRes.current - evalRes.threshold;
+    const oddsPct = evalRes.passed ? 100 : clamp(Math.round(50 + diff * 3), 5, 95);
+    statCheck = {
+      label: formatStatCheckLabel(choice.stat_check),
+      current: evalRes.current,
+      threshold: evalRes.threshold,
+      passed: evalRes.passed,
+      oddsPct,
+    };
+  }
+
+  const statDeltas: string[] = [];
+  const factionRepDeltas: Array<{ factionName: string; delta: number }> = [];
+  let creditsDelta: number | null = null;
+  let forceAlignmentLabel: string | null = null;
+  let fatalityRiskPct = 0;
+  const specialFlags: string[] = [];
+
+  if (choice.success_outcome) {
+    const activeOutcome =
+      statCheck && !statCheck.passed && choice.fail_outcome
+        ? choice.fail_outcome
+        : choice.success_outcome;
+
+    if (activeOutcome.credits_delta !== 0) {
+      creditsDelta = activeOutcome.credits_delta;
+    }
+    const sc = activeOutcome.stat_changes ?? {};
+    const statLabels: Array<[keyof StatModifiers, string]> = [
+      ['health', 'HP'],
+      ['morale', 'Morale'],
+      ['intellect', 'INT'],
+      ['combat', 'CMB'],
+      ['charisma', 'CHA'],
+      ['forceLevel', 'Force'],
+    ];
+    for (const [k, label] of statLabels) {
+      const val = sc[k];
+      if (typeof val === 'number' && val !== 0) {
+        statDeltas.push(`${val > 0 ? '+' : ''}${val} ${label}`);
+      }
+    }
+    for (const [fid, delta] of Object.entries(activeOutcome.reputation_delta ?? {})) {
+      if (delta !== 0) {
+        const fac = catalog ? getFactionById(catalog, fid) : undefined;
+        factionRepDeltas.push({ factionName: fac?.shortName ?? fid, delta });
+      }
+    }
+    if (activeOutcome.force_alignment_delta) {
+      forceAlignmentLabel =
+        activeOutcome.force_alignment_delta > 0
+          ? `+${activeOutcome.force_alignment_delta} Light`
+          : `${activeOutcome.force_alignment_delta} Dark`;
+    }
+    fatalityRiskPct = activeOutcome.death_chance ?? 0;
+    if (activeOutcome.grant_faction) {
+      const fac = catalog ? getFactionById(catalog, activeOutcome.grant_faction) : undefined;
+      specialFlags.push(`Switches Allegiance → ${fac?.shortName ?? activeOutcome.grant_faction}`);
+    }
+    if (activeOutcome.fire_from_job) specialFlags.push('May forfeit current job');
+    if (activeOutcome.jail_years && activeOutcome.jail_years > 0) {
+      specialFlags.push(`Risk: ${activeOutcome.jail_years} yr detention`);
+    }
+  } else if (choice.effects) {
+    const eff = choice.effects;
+    if (typeof eff.credits === 'number' && eff.credits !== 0) creditsDelta = eff.credits;
+    if (eff.health) statDeltas.push(`${eff.health > 0 ? '+' : ''}${eff.health} HP`);
+    if (eff.morale) statDeltas.push(`${eff.morale > 0 ? '+' : ''}${eff.morale} Morale`);
+    if (eff.intellect) statDeltas.push(`${eff.intellect > 0 ? '+' : ''}${eff.intellect} INT`);
+    if (eff.combat) statDeltas.push(`${eff.combat > 0 ? '+' : ''}${eff.combat} CMB`);
+    if (eff.charisma) statDeltas.push(`${eff.charisma > 0 ? '+' : ''}${eff.charisma} CHA`);
+    if (eff.forceLevel) statDeltas.push(`${eff.forceLevel > 0 ? '+' : ''}${eff.forceLevel} Force`);
+    for (const [fid, delta] of Object.entries(eff.factionRep ?? {})) {
+      if (delta !== 0) {
+        const fac = catalog ? getFactionById(catalog, fid) : undefined;
+        factionRepDeltas.push({ factionName: fac?.shortName ?? fid, delta });
+      }
+    }
+    if (eff.forceAlignment) {
+      forceAlignmentLabel =
+        eff.forceAlignment > 0 ? `+${eff.forceAlignment} Light` : `${eff.forceAlignment} Dark`;
+    }
+    fatalityRiskPct = eff.fatalChance ? Math.round(eff.fatalChance * 100) : 0;
+    if (eff.defectToFaction) {
+      const fac = catalog ? getFactionById(catalog, eff.defectToFaction) : undefined;
+      specialFlags.push(`Defects → ${fac?.shortName ?? eff.defectToFaction}`);
+    }
+    if (eff.loseJob) specialFlags.push('Forfeits current job');
+    if (eff.addRelationship) specialFlags.push(`Meets ${eff.addRelationship.name}`);
+  }
+
+  return {
+    statCheck,
+    creditsDelta,
+    statDeltas: statDeltas.slice(0, 4),
+    factionRepDeltas: factionRepDeltas.slice(0, 2),
+    forceAlignmentLabel,
+    fatalityRiskPct,
+    specialFlags,
+  };
+}
+
 
 
 

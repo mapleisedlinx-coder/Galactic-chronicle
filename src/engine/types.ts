@@ -331,6 +331,16 @@ export interface RelationshipRecord {
   forceSensitive?: boolean;
   birthPlanetId?: string;
   birthHomeworld?: string;
+  currentPlanetId?: string;
+  currentHomeworld?: string;
+  mentorshipPoints?: number;
+  mentorStatBonuses?: {
+    intellect?: number;
+    combat?: number;
+    charisma?: number;
+    forceLevel?: number;
+  };
+  lastMentoredYear?: number;
 }
 
 export interface ParentLegacySummary {
@@ -2389,6 +2399,105 @@ export interface CareerPathSummary {
   activeAlternateEraName: string | null;
   milestones: CareerPathMilestone[];
 }
+
+export interface EraHorizonForecast {
+  currentEraId: string;
+  currentEraName: string;
+  nextEraId: string | null;
+  nextEraName: string | null;
+  transitionId: string | null;
+  transitionTitle: string;
+  triggerYear: number;
+  yearsRemaining: number;
+  withinWarningWindow: boolean;
+  isDivergentTimeline: boolean;
+  currentFactionId: string;
+  currentFactionName: string;
+  projectedFactionId: string;
+  projectedFactionName: string;
+  factionTransitionSummary: string;
+  canPreserveFaction: boolean;
+  canClaimSupremeThrone: boolean;
+  rankTier: number;
+  survivalReadinessLabel: string;
+  throneReadinessLabel: string;
+  recommendedStep: string;
+}
+
+export type PromotionGapShortcut =
+  | 'duty_op'
+  | 'travel_planet'
+  | 'age_up'
+  | 'train_stat'
+  | 'force_train'
+  | 'none';
+
+export interface PromotionGapEntry {
+  kind: 'tenure' | 'merit' | 'rep' | 'stat' | 'force' | 'planet' | 'age';
+  label: string;
+  currentText: string;
+  requiredText: string;
+  missingAmount: number;
+  shortcut: PromotionGapShortcut;
+  shortcutLabel: string;
+  planetId?: string;
+  planetName?: string;
+}
+
+export interface PromotionGapAnalysis {
+  targetJobId: string;
+  targetJobTitle: string;
+  ready: boolean;
+  gaps: PromotionGapEntry[];
+  summaryText: string;
+}
+
+export interface RegimeStabilitySummary {
+  controlledPlanetsCount: number;
+  totalPlanetsCount: number;
+  hegemonyPct: number;
+  isPreservedRegime: boolean;
+  isSupremeSovereign: boolean;
+  canFortifySector: boolean;
+  fortifyCost: number;
+  activePoliciesCount: number;
+  rankTier: number;
+}
+
+export type PlanetDistrictType = 'civic_hub' | 'spaceport_market' | 'nexus_frontier';
+
+export interface PlanetDistrictExpedition {
+  id: string;
+  planetId: string;
+  planetName: string;
+  districtType: PlanetDistrictType;
+  title: string;
+  subtitle: string;
+  loreTag: string;
+  actionCost: number;
+  creditCost: number;
+  recommendedStat: 'intellect' | 'combat' | 'charisma' | 'forceLevel';
+  rewardSummary: string;
+}
+
+export type HeirMentorshipFocus = 'combat' | 'diplomacy' | 'force';
+
+export interface EventChoiceOutcomePreview {
+  statCheck: {
+    label: string;
+    current: number;
+    threshold: number;
+    passed: boolean;
+    oddsPct: number;
+  } | null;
+  creditsDelta: number | null;
+  statDeltas: string[];
+  factionRepDeltas: Array<{ factionName: string; delta: number }>;
+  forceAlignmentLabel: string | null;
+  fatalityRiskPct: number;
+  specialFlags: string[];
+}
+
 
 
 

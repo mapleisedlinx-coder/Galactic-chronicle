@@ -98,7 +98,11 @@ import {
   ensureHolocronLegacyState,
   executeCustomDroidTask,
   executeHolocronLegacyAction,
+  explorePlanetDistrict,
+  getPlanetDistrictExpeditions,
   manageVenueBusiness,
+  mentorDynastyChild,
+  relocateChildToParentPlanet,
   tameExoticCreature,
   upgradeCustomDroid,
 } from '../engine/engine';
@@ -602,6 +606,66 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
             onTravelPlanet={onTravelPlanet}
             onScrollToShipyard={eraStarships.length > 0 ? handleOpenShipyard : undefined}
           />
+          {onCommitExpansionState && currentPlanet && (
+            <div
+              data-testid="planet-districts-section"
+              className="border-t border-[#1E2C3E] bg-[#0B121C] px-4 sm:px-5 py-4 space-y-3"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#38BDF8]">
+                    {currentPlanet.name} Surface Districts (1 Action)
+                  </h4>
+                  <p className="text-[11px] text-[#94A3B8]">
+                    Explore local sectors tailored to {currentPlanet.name}&apos;s starports, politics, and Force anomalies.
+                  </p>
+                </div>
+                <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
+                  {state.actionsRemaining}/{state.maxActionsPerYear} actions left
+                </span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                {getPlanetDistrictExpeditions(state, catalog).map((dist) => (
+                  <div
+                    key={dist.id}
+                    data-testid={`district-card-${dist.districtType}`}
+                    className="rounded-xl border border-[#223348] bg-[#101824] p-3 flex flex-col justify-between gap-2.5"
+                  >
+                    <div className="space-y-1">
+                      <div className="font-mono-tabular text-[10px] text-[#7DD3FC]">
+                        {dist.loreTag}
+                      </div>
+                      <div className="text-xs font-bold text-white leading-snug">
+                        {dist.title}
+                      </div>
+                      <p className="text-[11px] text-[#9FB0C3] leading-snug">
+                        {dist.subtitle}
+                      </p>
+                    </div>
+                    <div className="space-y-2 pt-1 border-t border-[#1C2A3B]">
+                      <div className="font-mono-tabular text-[10px] text-[#4EBA87]">
+                        {dist.rewardSummary}
+                      </div>
+                      <button
+                        type="button"
+                        data-testid={`explore-district-${dist.districtType}`}
+                        disabled={actionsLocked}
+                        onClick={() =>
+                          runExpansion(
+                            explorePlanetDistrict(state, dist.id, catalog),
+                            dist.districtType === 'nexus_frontier' ? 'train' : 'credits'
+                          )
+                        }
+                        className="w-full min-h-[44px] rounded-lg border border-[#38BDF8]/50 bg-[#0F2233] px-3 text-xs font-semibold text-[#93D5FF] hover:bg-[#17334D] disabled:opacity-40 transition-colors"
+                      >
+                        Explore District
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </CollapsibleSection>
       )}
 
@@ -1334,6 +1398,19 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                       : []),
                   ];
 
+                  const childLocationId = rel.currentPlanetId ?? rel.birthPlanetId ?? state.birthPlanetId;
+                  const childLocationName =
+                    rel.currentHomeworld ?? rel.birthHomeworld ?? currentPlanet?.name ?? state.homeworld;
+                  const isRelocated = Boolean(
+                    rel.currentPlanetId && rel.birthPlanetId && rel.currentPlanetId !== rel.birthPlanetId
+                  );
+                  const mentoredThisYear = rel.lastMentoredYear === state.currentYear;
+                  const canRelocateHere =
+                    Boolean(currentPlanet) &&
+                    !Boolean(state.prison) &&
+                    state.alive &&
+                    childLocationId !== currentPlanet?.id;
+
                   return (
                     <div key={rel.id} className="py-3.5 space-y-2.5">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1343,7 +1420,13 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                             {rel.role} · {rel.species}
                             {typeof rel.age === 'number' ? ` · Age ${rel.age}` : ''}
                             {isChild && rel.birthHomeworld ? ` · Born on ${rel.birthHomeworld}` : ''}
+                            {isChild && childLocationName
+                              ? ` · Residing: ${childLocationName}${isRelocated ? ' (Relocated)' : ' (Birthplace Lock)'}`
+                              : ''}
                             {' · '}Affinity {rel.affinity}/100
+                            {isChild && (rel.mentorshipPoints ?? 0) > 0
+                              ? ` · Mentored ×${rel.mentorshipPoints}`
+                              : ''}
                             {rel.forceSensitive ? (
                               <span className="text-[#4EA8DE]"> · Force-Attuned</span>
                             ) : null}
@@ -1355,7 +1438,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                             type="button"
                             disabled={actionsLocked}
                             onClick={() => onBondRelationship(rel.id)}
-                            className="min-h-[40px] px-3 rounded-lg border border-[#2C3A4F] bg-[#161F2B] text-xs font-medium text-[#E6EDF5] hover:border-[#E0A43E] hover:text-[#E0A43E] disabled:opacity-40 whitespace-nowrap"
+                            className="min-h-[44px] px-3 rounded-lg border border-[#2C3A4F] bg-[#161F2B] text-xs font-medium text-[#E6EDF5] hover:border-[#E0A43E] hover:text-[#E0A43E] disabled:opacity-40 whitespace-nowrap"
                           >
                             Spend Time
                           </button>
@@ -1365,7 +1448,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                               type="button"
                               disabled={actionsLocked}
                               onClick={() => onCourtCompanion(rel.id)}
-                              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 rounded-lg border border-[#3B2E42] bg-[#1D1624] text-xs font-semibold text-[#F0C6E8] hover:border-[#E0A43E] hover:text-[#E0A43E] disabled:opacity-40 whitespace-nowrap"
+                              className="min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-lg border border-[#3B2E42] bg-[#1D1624] text-xs font-semibold text-[#F0C6E8] hover:border-[#E0A43E] hover:text-[#E0A43E] disabled:opacity-40 whitespace-nowrap"
                             >
                               <Heart className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                               <span>Date</span>
@@ -1378,7 +1461,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                               data-testid={`have-child-btn-${rel.id}`}
                               disabled={!canHaveChild}
                               onClick={() => onHaveChild(rel.id)}
-                              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 rounded-lg border border-[#2D4539] bg-[#13221C] text-xs font-semibold text-[#7CE0B0] hover:border-[#4EBA87] disabled:opacity-40 whitespace-nowrap"
+                              className="min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-lg border border-[#2D4539] bg-[#13221C] text-xs font-semibold text-[#7CE0B0] hover:border-[#4EBA87] disabled:opacity-40 whitespace-nowrap"
                             >
                               <Baby className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                               <span>Have Child</span>
@@ -1395,7 +1478,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                                 Boolean(state.pendingCareerMilestoneId)
                               }
                               onClick={() => setConfirmSwitchChildId(rel.id)}
-                              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:opacity-40 whitespace-nowrap"
+                              className="min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:opacity-40 whitespace-nowrap"
                             >
                               <span>Play as Child</span>
                               <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1403,6 +1486,77 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                           )}
                         </div>
                       </div>
+
+                      {/* Dynasty Heir Focused Mentorship & Explicit Relocation Controls */}
+                      {isChild && onCommitExpansionState && (
+                        <div
+                          data-testid={`heir-controls-${rel.id}`}
+                          className="rounded-lg border border-[#223042] bg-[#0D131B] p-2.5 flex flex-wrap items-center justify-between gap-2"
+                        >
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              data-testid={`mentor-heir-combat-${rel.id}`}
+                              disabled={actionsLocked || mentoredThisYear}
+                              onClick={() =>
+                                runExpansion(
+                                  mentorDynastyChild(state, rel.id, 'combat', catalog),
+                                  'train'
+                                )
+                              }
+                              className="min-h-[40px] px-2.5 rounded-md border border-[#2C3A4F] bg-[#131C28] text-[11px] font-semibold text-[#E2E8F0] hover:border-[#E0A43E] disabled:opacity-40 whitespace-nowrap"
+                            >
+                              {mentoredThisYear ? 'Mentored This Year' : 'Combat Drills (+4 CMB)'}
+                            </button>
+                            <button
+                              type="button"
+                              data-testid={`mentor-heir-diplomacy-${rel.id}`}
+                              disabled={actionsLocked || mentoredThisYear}
+                              onClick={() =>
+                                runExpansion(
+                                  mentorDynastyChild(state, rel.id, 'diplomacy', catalog),
+                                  'train'
+                                )
+                              }
+                              className="min-h-[40px] px-2.5 rounded-md border border-[#2C3A4F] bg-[#131C28] text-[11px] font-semibold text-[#E2E8F0] hover:border-[#4EA8DE] disabled:opacity-40 whitespace-nowrap"
+                            >
+                              Diplomatic Tutoring (+4 CHA)
+                            </button>
+                            {(rel.forceSensitive || state.forceSensitive) && (
+                              <button
+                                type="button"
+                                data-testid={`mentor-heir-force-${rel.id}`}
+                                disabled={actionsLocked || mentoredThisYear}
+                                onClick={() =>
+                                  runExpansion(
+                                    mentorDynastyChild(state, rel.id, 'force', catalog),
+                                    'train'
+                                  )
+                                }
+                                className="min-h-[40px] px-2.5 rounded-md border border-[#38BDF8]/45 bg-[#0F2233] text-[11px] font-semibold text-[#7DD3FC] hover:border-[#38BDF8] disabled:opacity-40 whitespace-nowrap"
+                              >
+                                Force Attunement (+5 Force)
+                              </button>
+                            )}
+                          </div>
+
+                          {canRelocateHere && currentPlanet && (
+                            <button
+                              type="button"
+                              data-testid={`relocate-child-${rel.id}`}
+                              onClick={() =>
+                                runExpansion(
+                                  relocateChildToParentPlanet(state, rel.id, catalog),
+                                  'confirm'
+                                )
+                              }
+                              className="min-h-[40px] px-3 rounded-md border border-[#4EBA87]/50 bg-[#10241C] text-[11px] font-semibold text-[#86EFAC] hover:border-[#4EBA87] whitespace-nowrap"
+                            >
+                              Bring to {currentPlanet.name}
+                            </button>
+                          )}
+                        </div>
+                      )}
 
                       {onCommitExpansionState && (
                         <div className="flex flex-wrap gap-1.5">

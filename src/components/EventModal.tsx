@@ -25,6 +25,7 @@ import {
   formatGalacticYear,
   formatStatCheckLabel,
   getEffectiveEraData,
+  getEventChoiceOutcomePreview,
   getFactionById,
   getForceAlignmentLabel,
   getLegacyScore,
@@ -228,9 +229,45 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
           {event.choices.map((choice, idx) => {
             const check = checkEventChoiceAvailable(state, choice);
             const statCheckResult = choice.stat_check
-              ? evaluateStatCheck(state, choice.stat_check)
+              ? evaluateStatCheck(state, choice.stat_check, catalog)
               : null;
+            const preview = getEventChoiceOutcomePreview(state, choice, catalog);
             const hint = choice.risk_hint ?? choice.riskHint ?? '';
+
+            const previewTokens: Array<{ text: string; tone: string }> = [];
+            if (preview.creditsDelta !== null) {
+              previewTokens.push({
+                text: `${preview.creditsDelta > 0 ? '+' : ''}${preview.creditsDelta.toLocaleString()} cr`,
+                tone: preview.creditsDelta > 0 ? 'text-[#4EBA87]' : 'text-[#F4A6A6]',
+              });
+            }
+            for (const sd of preview.statDeltas) {
+              previewTokens.push({
+                text: sd,
+                tone: sd.startsWith('-') ? 'text-[#F4A6A6]' : 'text-[#7DD3FC]',
+              });
+            }
+            for (const fr of preview.factionRepDeltas) {
+              previewTokens.push({
+                text: `${fr.delta > 0 ? '+' : ''}${fr.delta} ${fr.factionName} Rep`,
+                tone: fr.delta > 0 ? 'text-[#E0A43E]' : 'text-[#F4A6A6]',
+              });
+            }
+            if (preview.forceAlignmentLabel) {
+              previewTokens.push({
+                text: `Force ${preview.forceAlignmentLabel}`,
+                tone: preview.forceAlignmentLabel.startsWith('+') ? 'text-[#7DD3FC]' : 'text-[#F4A6A6]',
+              });
+            }
+            if (preview.fatalityRiskPct > 0) {
+              previewTokens.push({
+                text: `${preview.fatalityRiskPct}% Fatality Risk`,
+                tone: 'text-[#FF8A8A]',
+              });
+            }
+            for (const flag of preview.specialFlags) {
+              previewTokens.push({ text: flag, tone: 'text-[#F4D18C]' });
+            }
 
             return (
               <button
@@ -251,19 +288,40 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
                     </span>
                     {choice.label}
                   </span>
-                  {choice.stat_check && statCheckResult && (
+                  {choice.stat_check && statCheckResult && preview.statCheck && (
                     <span
                       className={`font-mono-tabular text-[11px] font-semibold ${
                         statCheckResult.passed ? 'text-[#4EBA87]' : 'text-[#F29C9C]'
                       }`}
                     >
-                      {formatStatCheckLabel(choice.stat_check)} ({statCheckResult.current})
+                      {formatStatCheckLabel(choice.stat_check)} ({statCheckResult.current}) ·{' '}
+                      {preview.statCheck.passed ? 'Pass 100%' : `Odds ${preview.statCheck.oddsPct}%`}
                     </span>
                   )}
                 </div>
-                <div className="font-mono-tabular text-xs text-[#94A3B8] mt-1">
-                  {check.eligible ? hint : `Unavailable: ${check.reasons.join(' · ')}`}
-                </div>
+                {hint && (
+                  <div className="font-mono-tabular text-xs text-[#94A3B8] mt-1">
+                    {check.eligible ? hint : `Unavailable: ${check.reasons.join(' · ')}`}
+                  </div>
+                )}
+                {!hint && !check.eligible && (
+                  <div className="font-mono-tabular text-xs text-[#F29C9C] mt-1">
+                    Unavailable: {check.reasons.join(' · ')}
+                  </div>
+                )}
+                {check.eligible && previewTokens.length > 0 && (
+                  <div
+                    data-testid={`event-choice-preview-${choice.id}`}
+                    className="font-mono-tabular text-[11px] mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[#CBD5E1]"
+                  >
+                    {previewTokens.map((tok, tIdx) => (
+                      <React.Fragment key={tIdx}>
+                        {tIdx > 0 && <span className="text-[#475569]" aria-hidden="true">·</span>}
+                        <span className={tok.tone}>{tok.text}</span>
+                      </React.Fragment>
+                    ))}
+                  </div>
+                )}
               </button>
             );
           })}
