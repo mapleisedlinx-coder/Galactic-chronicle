@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { ChevronDown, ChevronRight, FastForward, HeartPulse } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ChevronDown, ChevronRight, FastForward, HeartPulse, Maximize2, X } from 'lucide-react';
 import type { CharacterState, GameCatalog, TrainableStatKey } from '../engine/types';
 import {
   ADULT_AGE,
@@ -7,6 +8,7 @@ import {
   getAnnualEconomyBreakdown,
   getCurrentPlanet,
   getEffectiveStatProfile,
+  getEraById,
   getFactionById,
   getForceAlignmentLabel,
   getJobById,
@@ -14,6 +16,7 @@ import {
   MEDBAY_PATCH_COST,
 } from '../engine/engine';
 import type { EventImpactSignal } from '../engine/eventSignals';
+import { resolveGalacticAtmosphere } from '../engine/visualAtmosphere';
 import { CharacterAvatar } from './CharacterAvatar';
 
 interface VitalsSidebarProps {
@@ -56,9 +59,9 @@ const StatBarRow: React.FC<StatRowProps> = ({
   const trailingNote = statusNote ?? rateText;
 
   return (
-    <div className="space-y-1" data-testid={dataTestId}>
+    <div className="space-y-1.5" data-testid={dataTestId}>
       <div className="flex items-baseline justify-between gap-2 text-xs">
-        <span className="text-[#9FB0C3] font-medium inline-flex items-baseline gap-1.5">
+        <span className="text-[#A8B9CC] font-medium inline-flex items-baseline gap-1.5">
           <span>{label}</span>
           {delta !== 0 && (
             <span
@@ -71,24 +74,28 @@ const StatBarRow: React.FC<StatRowProps> = ({
             </span>
           )}
         </span>
-        <span className="font-mono-tabular text-[#E6EDF5] font-medium whitespace-nowrap">
+        <span className="font-mono-tabular text-[#EDF3FA] font-medium whitespace-nowrap">
           {value}/{cap}
           {trailingNote ? (
             <span className="text-[#8FA0B5] font-normal"> · {trailingNote}</span>
           ) : null}
         </span>
       </div>
-      <div className="relative h-1.5 w-full rounded-full bg-[#1C2634] overflow-hidden">
+      <div className="relative h-2 w-full rounded-full bg-[#090F18] ring-1 ring-inset ring-white/[0.06] overflow-hidden">
         {cap < 100 && (
           <div
             aria-hidden="true"
-            className="absolute inset-y-0 right-0 bg-[#0B0F14]/85 border-l border-[#475569]"
+            className="absolute inset-y-0 right-0 bg-[#05080D]/80 border-l border-[#475569]/80"
             style={{ left: `${Math.max(0, Math.min(100, cap))}%` }}
           />
         )}
         <div
-          className="relative h-full rounded-full transition-[width] duration-200"
-          style={{ width: `${Math.max(0, Math.min(100, value))}%`, backgroundColor: barColor }}
+          className="relative h-full rounded-full transition-[width] duration-300"
+          style={{
+            width: `${Math.max(0, Math.min(100, value))}%`,
+            background: `linear-gradient(90deg, ${barColor}CC 0%, ${barColor} 100%)`,
+            boxShadow: value > 0 ? `0 0 10px ${barColor}45` : undefined,
+          }}
         />
       </div>
     </div>
@@ -106,11 +113,25 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
 }) => {
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [aptitudeOpen, setAptitudeOpen] = useState(false);
+  const [portraitModalOpen, setPortraitModalOpen] = useState(false);
   const deltas = recentEventSignal?.statDeltas;
   const creditsDelta = recentEventSignal?.creditsDelta ?? 0;
   const faction = getFactionById(catalog, state.factionId);
+  const era = getEraById(catalog, state.eraId);
   const job = getJobById(catalog, state.currentJobId);
   const currentPlanet = getCurrentPlanet(state, catalog);
+  const atmosphere = resolveGalacticAtmosphere(state, catalog);
+
+  useEffect(() => {
+    if (!portraitModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setPortraitModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [portraitModalOpen]);
   const economy = getAnnualEconomyBreakdown(state, catalog);
   const annualNet = economy.net;
   const passiveIncomeTotal =
@@ -155,43 +176,75 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
   return (
     <section
       aria-label="Character vitals and dossier"
-      className="rounded-2xl border border-[#253142] bg-[#111720] p-4 sm:p-5 space-y-4"
+      className="relative overflow-hidden rounded-2xl border border-white/10 holo-glass p-4 sm:p-5 space-y-4"
     >
+      {/* Subtle reactive faction/Force top rim illumination */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-20 opacity-50"
+        style={{
+          background: `radial-gradient(ellipse 90% 100% at 20% 0%, rgba(${atmosphere.accentRgb}, 0.24), transparent 72%)`,
+        }}
+      />
+
       {/* Identity Block */}
-      <div className="flex items-start gap-3 border-b border-[#1E2937] pb-3.5">
-        <CharacterAvatar
-          name={state.name}
-          speciesId={state.speciesId}
-          factionId={state.factionId}
-          age={state.age}
-          forceSensitive={state.forceSensitive}
-          forceAlignment={state.forceAlignment}
-          forceLevel={state.forceLevel}
-          currentJobId={state.currentJobId}
-          jobTitle={job?.title}
-          alive={state.alive}
-          incarcerated={Boolean(state.prison)}
-          criminalRecord={state.criminalRecord}
-          galacticHeat={state.galactic_heat}
-          crimeNotoriety={state.crimeNotoriety}
-          highestRankTier={Math.max(state.highestRankTier ?? 1, job?.rankTier ?? 1)}
-          unlockedMilestoneCount={state.unlockedMilestoneIds.length}
-          unlockedRibbonCount={(state.unlockedRibbonIds ?? []).length}
-          hasActiveInjury={Boolean(state.activeInjury)}
-          size="md"
-          className="mt-0.5 sm:w-12 sm:h-12"
-          dataTestId="vitals-character-avatar"
-        />
+      <div className="relative flex items-start gap-3.5 border-b border-white/[0.08] pb-3.5">
+        <button
+          type="button"
+          onClick={() => setPortraitModalOpen(true)}
+          aria-label={`Inspect ${state.name} portrait and holographic dossier`}
+          data-testid="vitals-portrait-inspect-btn"
+          className="group relative shrink-0 rounded-2xl p-[2.5px] mt-0.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E]"
+          style={{
+            background: `linear-gradient(135deg, ${atmosphere.portraitRingColor}EE, rgba(255,255,255,0.2) 52%, ${atmosphere.portraitRingColor}55)`,
+            boxShadow: `0 0 22px ${atmosphere.portraitGlowRgba}`,
+          }}
+        >
+          <div className="holo-portrait-frame rounded-[14px] bg-[#0B111A]">
+            <CharacterAvatar
+              name={state.name}
+              speciesId={state.speciesId}
+              factionId={state.factionId}
+              age={state.age}
+              forceSensitive={state.forceSensitive}
+              forceAlignment={state.forceAlignment}
+              forceLevel={state.forceLevel}
+              currentJobId={state.currentJobId}
+              jobTitle={job?.title}
+              alive={state.alive}
+              incarcerated={Boolean(state.prison)}
+              criminalRecord={state.criminalRecord}
+              galacticHeat={state.galactic_heat}
+              crimeNotoriety={state.crimeNotoriety}
+              highestRankTier={Math.max(state.highestRankTier ?? 1, job?.rankTier ?? 1)}
+              unlockedMilestoneCount={state.unlockedMilestoneIds.length}
+              unlockedRibbonCount={(state.unlockedRibbonIds ?? []).length}
+              hasActiveInjury={Boolean(state.activeInjury)}
+              size="lg"
+              className="sm:w-[72px] sm:h-[72px] border-0"
+              dataTestId="vitals-character-avatar"
+            />
+          </div>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-1.5 right-1.5 z-20 flex h-5 w-5 items-center justify-center rounded-md bg-[#080D15]/80 text-[#CBD5E1] opacity-0 group-hover:opacity-100 transition-opacity"
+          >
+            <Maximize2 className="w-3 h-3" />
+          </span>
+        </button>
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-baseline justify-between gap-2">
             <h2 className="font-display text-xl font-bold tracking-wide text-white leading-tight break-words">
               {state.name}
             </h2>
-            <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E] whitespace-nowrap shrink-0">
+            <span
+              className="font-mono-tabular text-xs font-semibold whitespace-nowrap shrink-0"
+              style={{ color: atmosphere.accentHex }}
+            >
               {(state.generation ?? 1) > 1 ? `Gen ${state.generation} · ` : ''}Age {state.age}
             </span>
           </div>
-          <p className="text-xs leading-snug text-[#94A3B8]">
+          <p className="text-xs leading-snug text-[#9FB0C3]">
             {state.speciesName} · {currentPlanet?.name ?? state.homeworld} · {faction?.shortName ?? state.factionId}
           </p>
           {state.originName && (
@@ -202,7 +255,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
               Heir of {state.parentSummary.name}
             </p>
           )}
-          <p className="text-xs text-[#CBD5E1] pt-0.5 leading-snug">
+          <p className="text-xs text-[#D5E0EC] pt-0.5 leading-snug">
             {state.prison
               ? `Incarcerated — ${state.prison.facilityName} (${state.prison.yearsRemaining} yr left)`
               : job
@@ -217,10 +270,10 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
       </div>
 
       {/* Economy Summary + Collapsible Budget Ledger */}
-      <div className="border-b border-[#1E2937] pb-3.5 space-y-2">
+      <div className="relative border-b border-white/[0.08] pb-3.5 space-y-2">
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <div className="text-[11px] text-[#7B8BA0] flex items-baseline gap-1.5">
+            <div className="text-[11px] text-[#8A9BB0] flex items-baseline gap-1.5">
               <span>Credits</span>
               {creditsDelta !== 0 && (
                 <span
@@ -237,21 +290,21 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
             </div>
             <div
               className={`font-mono-tabular text-lg font-semibold ${
-                state.credits < 0 ? 'text-[#D65A5A]' : 'text-[#F8FAFC]'
+                state.credits < 0 ? 'text-[#F07171]' : 'text-[#F8FAFC]'
               }`}
             >
               {state.credits.toLocaleString()} cr
             </div>
           </div>
           <div className="text-right">
-            <div className="text-[11px] text-[#7B8BA0]">Annual Net</div>
+            <div className="text-[11px] text-[#8A9BB0]">Annual Net</div>
             <button
               type="button"
               onClick={() => setBudgetOpen((v) => !v)}
               aria-expanded={budgetOpen}
               data-testid="toggle-budget-ledger"
               className={`inline-flex items-center justify-end gap-1 font-mono-tabular text-lg font-semibold hover:underline ${
-                annualNet >= 0 ? 'text-[#4EBA87]' : 'text-[#D65A5A]'
+                annualNet >= 0 ? 'text-[#4EBA87]' : 'text-[#F07171]'
               }`}
             >
               <span>
@@ -269,7 +322,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
         {budgetOpen && (
           <div
             data-testid="annual-budget-ledger"
-            className="rounded-xl border border-[#1E2937] bg-[#0B0F14] p-2.5 text-[11px] font-mono-tabular space-y-1 text-[#9FB0C3]"
+            className="rounded-xl border border-white/[0.08] bg-[#080D15]/85 p-2.5 text-[11px] font-mono-tabular space-y-1 text-[#9FB0C3]"
           >
             <div className="flex justify-between">
               <span>Salary (w/ Edu)</span>
@@ -368,7 +421,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
 
       {/* Force Attunement Section (if Force Sensitive) */}
       {state.forceSensitive && (
-        <div className="space-y-2.5 border-t border-[#1E2937] pt-3.5" data-testid="stat-row-force">
+        <div className="relative space-y-2.5 border-t border-white/[0.08] pt-3.5" data-testid="stat-row-force">
           <div className="space-y-0.5 text-xs">
             <div className="flex items-baseline justify-between gap-2">
               <span className="font-medium text-[#CBD5E1] inline-flex items-baseline gap-1.5">
@@ -386,34 +439,40 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                   </span>
                 )}
               </span>
-              <span className="font-mono-tabular text-[#4EA8DE] font-medium whitespace-nowrap">
+              <span className="font-mono-tabular text-[#56CCF2] font-medium whitespace-nowrap">
                 {state.forceLevel}/{forceEff.cap} · {forceEff.atCap ? 'Cap' : `${forceEff.multiplier.toFixed(2)}x`}
               </span>
             </div>
-            <div className="flex items-baseline justify-between gap-2 text-[11px] font-mono-tabular text-[#7B8BA0]">
+            <div className="flex items-baseline justify-between gap-2 text-[11px] font-mono-tabular text-[#8A9BB0]">
               <span>Alignment</span>
               <span className="text-[#7DD3FC]">{getForceAlignmentLabel(state.forceAlignment)}</span>
             </div>
           </div>
-          <div className="relative h-2 w-full rounded-full bg-[#1C2634] overflow-hidden">
-            <div
-              className="absolute top-0 bottom-0 left-1/2 w-px bg-[#475569]"
-              aria-hidden="true"
-            />
-            <div
-              className="h-full rounded-full transition-[width] duration-200"
-              style={{
-                width: `${Math.round(((state.forceAlignment + 100) / 200) * 100)}%`,
-                backgroundColor:
-                  state.forceAlignment >= 20
-                    ? '#4EA8DE'
-                    : state.forceAlignment <= -20
-                      ? '#D65A5A'
-                      : '#E0A43E',
-              }}
-            />
-          </div>
-          <div className="flex justify-between text-[11px] text-[#7B8BA0]">
+          {(() => {
+            const kyberColor =
+              state.forceAlignment >= 20
+                ? '#56CCF2'
+                : state.forceAlignment <= -20
+                  ? '#F06464'
+                  : '#E0A43E';
+            return (
+              <div className="relative h-2.5 w-full rounded-full bg-[#090F18] ring-1 ring-inset ring-white/[0.07] overflow-hidden">
+                <div
+                  className="absolute top-0 bottom-0 left-1/2 z-10 w-px bg-white/35"
+                  aria-hidden="true"
+                />
+                <div
+                  className="h-full rounded-full transition-[width] duration-300"
+                  style={{
+                    width: `${Math.round(((state.forceAlignment + 100) / 200) * 100)}%`,
+                    background: `linear-gradient(90deg, ${kyberColor}AA 0%, ${kyberColor} 100%)`,
+                    boxShadow: `0 0 12px ${kyberColor}66`,
+                  }}
+                />
+              </div>
+            );
+          })()}
+          <div className="flex justify-between text-[11px] text-[#8A9BB0]">
             <span>Dark Side</span>
             <span>{(state.learnedForcePowerIds ?? []).length} Powers</span>
             <span>Light Side</span>
@@ -422,7 +481,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
       )}
 
       {/* Collapsible Innate Aptitude & Caps Breakdown */}
-      <div className="border-t border-[#1E2937] pt-3 space-y-2">
+      <div className="relative border-t border-white/[0.08] pt-3 space-y-2">
         <button
           type="button"
           onClick={() => setAptitudeOpen((v) => !v)}
@@ -433,7 +492,10 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
           <span className="font-medium text-[#CBD5E1] group-hover:text-white">
             Innate Aptitude
           </span>
-          <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-[#E0A43E] shrink-0">
+          <span
+            className="inline-flex items-center gap-1 font-mono-tabular text-[11px] shrink-0"
+            style={{ color: atmosphere.accentHex }}
+          >
             <span>{statProfile.archetypeName}</span>
             <ChevronDown
               className={`w-3.5 h-3.5 text-[#7B8BA0] transition-transform ${aptitudeOpen ? 'rotate-180' : ''}`}
@@ -445,14 +507,14 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
         {aptitudeOpen && (
           <div
             data-testid="aptitude-profile-panel"
-            className="rounded-xl border border-[#1E2937] bg-[#0B0F14] p-2.5 space-y-2 text-[11px]"
+            className="rounded-xl border border-white/[0.08] bg-[#080D15]/85 p-2.5 space-y-2 text-[11px]"
           >
             <div className="space-y-0.5">
               <p className="text-[#CBD5E1] leading-snug">{statProfile.archetypeSummary}</p>
               <p className="text-[#7DD3FC]">Upbringing: {statProfile.upbringingTrait}</p>
             </div>
 
-            <div className="border-t border-[#1E2937] pt-2 space-y-1 font-mono-tabular">
+            <div className="border-t border-white/[0.08] pt-2 space-y-1 font-mono-tabular">
               {trainableRows.map((row) => {
                 const rateChanged = Math.abs(row.eff.multiplier - row.eff.baseMultiplier) >= 0.02;
                 return (
@@ -472,7 +534,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
             </div>
 
             {statProfile.factors.length > 0 && (
-              <div className="border-t border-[#1E2937] pt-2 space-y-0.5 text-[#8FA0B5]">
+              <div className="border-t border-white/[0.08] pt-2 space-y-0.5 text-[#8FA0B5]">
                 {statProfile.factors.map((factor, idx) => (
                   <p key={idx} className="leading-snug">
                     {factor}
@@ -485,17 +547,17 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
       </div>
 
       {/* Action Pips & Desktop Primary Age-Up CTA */}
-      <div className="border-t border-[#1E2937] pt-3 space-y-2.5">
+      <div className="relative border-t border-white/[0.08] pt-3 space-y-2.5">
         <div className="space-y-1">
-          <div className="flex items-center justify-between gap-2 text-[10px] font-mono-tabular text-[#7B8BA0]">
+          <div className="flex items-center justify-between gap-2 text-[10px] font-mono-tabular text-[#8A9BB0]">
             <span>{state.speciesName} Lifespan</span>
             <span>
               Age {state.age} / ~{state.lifespanMax} yrs
             </span>
           </div>
-          <div className="h-1 w-full rounded-full bg-[#1C2634] overflow-hidden">
+          <div className="h-1.5 w-full rounded-full bg-[#090F18] ring-1 ring-inset ring-white/[0.05] overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#4EA8DE] via-[#E0A43E] to-[#D65A5A] transition-[width] duration-300"
+              className="h-full rounded-full bg-gradient-to-r from-[#56CCF2] via-[#E0A43E] to-[#F06464] transition-[width] duration-300"
               style={{
                 width: `${Math.max(2, Math.min(100, Math.round((state.age / Math.max(1, state.lifespanMax)) * 100)))}%`,
               }}
@@ -504,13 +566,15 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
         </div>
 
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-medium text-[#94A3B8]">Annual Actions</span>
+          <span className="text-[11px] font-medium text-[#9FB0C3]">Annual Actions</span>
           <div className="flex items-center gap-1.5" aria-label={`${state.actionsRemaining} of ${state.maxActionsPerYear} actions left`}>
             {Array.from({ length: Math.max(1, state.maxActionsPerYear) }, (_, idx) => (
               <span
                 key={idx}
-                className={`h-2 w-4 rounded-sm transition-colors ${
-                  idx < state.actionsRemaining ? 'bg-[#E0A43E]' : 'bg-[#1C2634]'
+                className={`h-2 w-4 rounded-sm transition-all ${
+                  idx < state.actionsRemaining
+                    ? 'bg-gradient-to-b from-[#F4CA74] to-[#D9952B] shadow-[0_0_8px_rgba(224,164,62,0.45)]'
+                    : 'bg-[#121B28] ring-1 ring-inset ring-white/[0.06]'
                 }`}
               />
             ))}
@@ -531,7 +595,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                   disabled={!canAgeUp}
                   onClick={onAgeUp}
                   data-eligible-ageup={canAgeUp ? 'true' : 'false'}
-                  className={`flex-1 min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#E0A43E] px-3 py-3 text-sm font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] ${
+                  className={`flex-1 min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#F0C468] to-[#D6942B] px-3 py-3 text-sm font-bold text-[#0B0F14] shadow-[0_4px_18px_rgba(224,164,62,0.28)] hover:from-[#F6D282] hover:to-[#E0A23A] disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] ${
                     canAgeUp ? 'btn-age-breathe' : ''
                   }`}
                 >
@@ -545,20 +609,175 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                     onClick={() => onFastForward(5)}
                     data-testid="fast-forward-5-btn"
                     title="Fast-forward up to 5 years (auto-pauses on events, transitions, promotions, adulthood, or injuries)"
-                    className="min-h-[48px] px-3 inline-flex items-center justify-center gap-1 rounded-xl border border-[#2C3A4F] bg-[#151F2C] text-xs font-bold text-[#E6EDF5] hover:border-[#E0A43E] hover:text-[#F4D18C] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+                    className="min-h-[48px] px-3 inline-flex items-center justify-center gap-1 rounded-xl border border-white/15 bg-[#121B28]/80 text-xs font-bold text-[#E6EDF5] hover:border-[#E0A43E] hover:text-[#F4D18C] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
                   >
                     <FastForward className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>+5</span>
                   </button>
                 )}
               </div>
-              <p className="text-center font-mono-tabular text-[11px] text-[#7B8BA0]">
+              <p className="text-center font-mono-tabular text-[11px] text-[#8A9BB0]">
                 {formatGalacticYear(state.currentYear)} · {state.actionsRemaining}/{state.maxActionsPerYear} actions · [Space] · [1–5] Tabs
               </p>
             </div>
           );
         })()}
       </div>
+
+      {/* Holographic Portrait & Identity Dossier Inspector Modal */}
+      {portraitModalOpen && typeof document !== 'undefined'
+        ? createPortal(
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="portrait-dossier-modal-title"
+              data-testid="portrait-inspector-modal"
+              onClick={() => setPortraitModalOpen(false)}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-[#04070D]/80 backdrop-blur-md p-4"
+            >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="modal-cinema-enter relative w-full max-w-md overflow-hidden rounded-2xl border border-white/15 holo-glass shadow-2xl"
+          >
+            {/* Atmospheric top light wash */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-36 opacity-70"
+              style={{
+                background: `radial-gradient(ellipse 90% 90% at 50% 0%, rgba(${atmosphere.accentRgb}, 0.34), transparent 72%)`,
+              }}
+            />
+
+            <div className="relative flex items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-3.5">
+              <div className="min-w-0">
+                <div
+                  className="font-mono-tabular text-[11px] uppercase tracking-wider font-semibold"
+                  style={{ color: atmosphere.accentHex }}
+                >
+                  Holographic Citizen Dossier
+                </div>
+                <h3
+                  id="portrait-dossier-modal-title"
+                  className="font-display text-2xl font-bold tracking-wide text-white truncate"
+                >
+                  {state.name}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPortraitModalOpen(false)}
+                aria-label="Close portrait dossier"
+                data-testid="portrait-inspector-close"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-[#CBD5E1] hover:border-white/25 hover:text-white shrink-0"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="relative p-5 space-y-4">
+              <div className="flex flex-col items-center text-center space-y-3">
+                <div
+                  className="rounded-[20px] p-[3px]"
+                  style={{
+                    background: `linear-gradient(135deg, ${atmosphere.portraitRingColor}, rgba(255,255,255,0.22) 50%, ${atmosphere.portraitRingColor}55)`,
+                    boxShadow: `0 0 32px ${atmosphere.portraitGlowRgba}`,
+                  }}
+                >
+                  <div className="holo-portrait-frame rounded-[17px] bg-[#0B111A]">
+                    <CharacterAvatar
+                      name={state.name}
+                      speciesId={state.speciesId}
+                      factionId={state.factionId}
+                      age={state.age}
+                      forceSensitive={state.forceSensitive}
+                      forceAlignment={state.forceAlignment}
+                      forceLevel={state.forceLevel}
+                      currentJobId={state.currentJobId}
+                      jobTitle={job?.title}
+                      alive={state.alive}
+                      incarcerated={Boolean(state.prison)}
+                      criminalRecord={state.criminalRecord}
+                      galacticHeat={state.galactic_heat}
+                      crimeNotoriety={state.crimeNotoriety}
+                      highestRankTier={Math.max(state.highestRankTier ?? 1, job?.rankTier ?? 1)}
+                      unlockedMilestoneCount={state.unlockedMilestoneIds.length}
+                      unlockedRibbonCount={(state.unlockedRibbonIds ?? []).length}
+                      hasActiveInjury={Boolean(state.activeInjury)}
+                      size="2xl"
+                      className="border-0"
+                      dataTestId="inspector-character-avatar"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <p className="text-sm font-medium text-[#E6EDF5]">
+                    {state.speciesName} · Age {state.age} · {formatGalacticYear(state.currentYear)}
+                  </p>
+                  <p className="text-xs text-[#9FB0C3]">
+                    {faction?.name ?? state.factionId} · {era?.name ?? state.eraId}
+                  </p>
+                  <p className="font-mono-tabular text-xs" style={{ color: atmosphere.accentHex }}>
+                    {currentPlanet?.name ?? state.homeworld} · {atmosphere.biomeName}
+                  </p>
+                </div>
+              </div>
+
+              {/* Clean structured dossier rows */}
+              <div className="rounded-xl border border-white/[0.08] bg-[#080D15]/80 p-3.5 space-y-2 text-xs">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-[#8A9BB0]">Current Station</span>
+                  <span className="text-right font-medium text-white">
+                    {state.prison
+                      ? `Incarcerated (${state.prison.facilityName})`
+                      : job
+                        ? `${job.title} (${job.rankLabel})`
+                        : state.retirement
+                          ? `Retired ${state.retirement.formerJobTitle}`
+                          : state.age < ADULT_AGE
+                            ? 'Youth Dependent'
+                            : 'Independent Citizen'}
+                  </span>
+                </div>
+                {state.originName && (
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-[#8A9BB0]">Origin</span>
+                    <span className="text-right font-medium text-[#7DD3FC]">{state.originName}</span>
+                  </div>
+                )}
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-[#8A9BB0]">Innate Aptitude</span>
+                  <span className="text-right font-medium text-[#E6EDF5]">{statProfile.archetypeName}</span>
+                </div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-[#8A9BB0]">Force Sensitivity</span>
+                  <span className="text-right font-mono-tabular text-[#56CCF2]">
+                    {state.forceSensitive
+                      ? `${getForceAlignmentLabel(state.forceAlignment)} (Lvl ${state.forceLevel})`
+                      : 'Non-Sensitive'}
+                  </span>
+                </div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-[#8A9BB0]">Standing &amp; Honors</span>
+                  <span className="text-right font-mono-tabular text-[#F4D18C]">
+                    Tier {Math.max(state.highestRankTier ?? 1, job?.rankTier ?? 1)} · {state.unlockedMilestoneIds.length} Milestones · {(state.unlockedRibbonIds ?? []).length} Ribbons
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setPortraitModalOpen(false)}
+                className="w-full min-h-[44px] rounded-xl border border-white/15 bg-white/[0.06] px-4 text-xs font-semibold text-white hover:border-[#E0A43E] hover:text-[#F4D18C] transition-colors"
+              >
+                Return to Datapad
+              </button>
+            </div>
+          </div>
+        </div>,
+            document.body
+          )
+        : null}
     </section>
   );
 });

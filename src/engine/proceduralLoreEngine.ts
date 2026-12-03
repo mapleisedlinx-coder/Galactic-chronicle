@@ -257,7 +257,7 @@ export function classifyCareerAuthorityTrack(job: JobData | undefined): {
   }
 
   if (
-    /\b(senat|chancellor|moff|governor|minister|ambassador|representative|magistrate|mayor|vizier|prefect|commissar|councilor|chief of state|head of state|parliament|legislat|diplomat|lobbyist|envoy|delegate|compnor|isb|intelligence|spy|agent|watcher|fulcrum)\b/.test(
+    /\b(senate|senator|senatorial|aide|diplomat|diplomatic|attach[eé]|chancellor|moff|governor|minister|ministry|ambassador|representative|magistrate|justice|mayor|vizier|prefect|commissar|councilor|chief of state|head of state|parliament|legislat|legislation|legislative|lobbyist|envoy|delegate|compnor|isb|intelligence|spy|agent|watcher|fulcrum|speaker|chair|treaty)\b/.test(
       combined
     )
   ) {

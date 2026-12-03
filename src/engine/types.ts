@@ -496,7 +496,11 @@ export type MinigameType =
   | 'astromech_circuit'
   | 'bounty_tracking'
   | 'shield_frequency_defense'
-  | 'holocron_alchemy';
+  | 'holocron_alchemy'
+  | 'trench_torpedo_run'
+  | 'hyperwave_intercept'
+  | 'imperial_code_cylinder'
+  | 'carbonite_calibration';
 
 export type CharacterOriginId =
   | 'core_aristocrat'
@@ -1115,6 +1119,18 @@ export interface CharacterState {
   ownedVenues?: OwnedVenueRecord[];
   /** Multi-generation Jedi/Sith Holocron recordings and Ancestor Force Ghost spirits */
   holocronLegacy?: HolocronLegacyState;
+  /** #2 Podracing & Swoop Circuit Championship state */
+  racingState?: RacingCareerState;
+  /** #3 Starfighter Squadron & Capital Flagship Command state */
+  fleetCommand?: FleetCommandState;
+  /** #4 Bounty Hunters' Guild & Carbonite Quarry Board state */
+  bountyGuild?: BountyGuildState;
+  /** #5 Secret Identity, Double-Agent Espionage & Fulcrum Network state */
+  espionage?: EspionageIdentityState;
+  /** #6 Galactic Holodrama Celebrity, Sports & High-Society Fame state */
+  celebrity?: CelebrityFameState;
+  /** #7 Unknown Regions Cartography & Ancient Artifact Archaeology state */
+  archaeology?: ArchaeologyState;
   chronicle: ChronicleEntry[];
 }
 
@@ -2046,3 +2062,179 @@ export interface HolocronLegacyState {
   ancestorGhost?: ForceGhostSpiritRecord;
   lastCommuneYear?: number;
 }
+
+// ============================================================================
+// #2 PODRACING & SWOOP CIRCUIT CHAMPIONSHIP
+// ============================================================================
+
+export type RacerVehicleClass = 'podracer' | 'swoop';
+export type RacerUpgradePart = 'engine' | 'cooling' | 'steering';
+
+export interface OwnedRacerRecord {
+  chassisId: string;
+  name: string;
+  vehicleClass: RacerVehicleClass;
+  baseSpeed: number;
+  engineLevel: number;
+  coolingLevel: number;
+  steeringLevel: number;
+  inheritedFromGeneration?: number;
+}
+
+export interface RacingCareerState {
+  ownedRacer: OwnedRacerRecord | null;
+  racesEntered: number;
+  wins: number;
+  podiums: number;
+  championshipTrophies: string[];
+  lastRaceYear?: number;
+}
+
+// ============================================================================
+// #3 STARFIGHTER SQUADRON & CAPITAL FLAGSHIP COMMAND
+// ============================================================================
+
+export type FleetCategory = 'starfighter_squadron' | 'capital_flagship';
+export type FleetOperationId = 'sector_patrol' | 'convoy_escort' | 'fleet_strike';
+
+export interface FleetCommandState {
+  hullId: string;
+  hullName: string;
+  callsign: string;
+  category: FleetCategory;
+  wingmenCount: number;
+  maxWingmen: number;
+  upgradeLevel: 1 | 2 | 3;
+  readiness: number;
+  annualUpkeep: number;
+  missionsCompleted: number;
+  eraCommissioned: string;
+  inheritedFromGeneration?: number;
+  lastMissionYear?: number;
+}
+
+// ============================================================================
+// #4 BOUNTY HUNTERS' GUILD & CARBONITE QUARRY BOARD
+// ============================================================================
+
+export type BountyGuildRank =
+  | 'Initiate'
+  | 'Tracker'
+  | 'Licensed Hunter'
+  | 'Guild Master'
+  | 'Mythosaur Legend';
+
+export type BountyDeliveryMode = 'warm_carbonite' | 'cold_disintegration';
+
+export interface BountyContractRecord {
+  id: string;
+  targetName: string;
+  targetSpecies: string;
+  targetRole: string;
+  planetName: string;
+  difficulty: number;
+  warmPayout: number;
+  coldPayout: number;
+  trackingStage: number; // 0 = Unstarted/Trail, 1 = Sighted, 2 = Cornered (ready to resolve)
+  issuerLabel: string;
+}
+
+export interface BountyGuildState {
+  isMember: boolean;
+  guildStanding: number;
+  guildRank: BountyGuildRank;
+  completedWarm: number;
+  completedCold: number;
+  activeContract: BountyContractRecord | null;
+  availableBoard: BountyContractRecord[];
+  lastBoardRefreshYear?: number;
+}
+
+// ============================================================================
+// #5 SECRET IDENTITY, DOUBLE-AGENT ESPIONAGE & FULCRUM NETWORK
+// ============================================================================
+
+export type SecretHandlerId =
+  | 'rebel_fulcrum'
+  | 'cis_shadow_intel'
+  | 'isb_sleeper_cell'
+  | 'hutt_informant_ring'
+  | 'jedi_shadow_watch';
+
+export type EspionageOpId =
+  | 'leak_classified_intel'
+  | 'sabotage_supply_line'
+  | 'siphon_black_budget'
+  | 'reinforce_cover';
+
+export interface EspionageIdentityState {
+  active: boolean;
+  codename: string;
+  handlerId: SecretHandlerId;
+  handlerName: string;
+  coverIntegrity: number; // 0..100
+  opsCompleted: number;
+  creditsSiphoned: number;
+  compromised: boolean;
+  lastOpYear?: number;
+}
+
+// ============================================================================
+// #6 GALACTIC HOLODRAMA CELEBRITY, SPORTS & HIGH-SOCIETY FAME
+// ============================================================================
+
+export type CelebrityVentureId =
+  | 'holodrama_role'
+  | 'huttball_match'
+  | 'shockboxing_bout'
+  | 'coruscant_gala';
+
+export type CelebritySponsorshipId =
+  | 'corellian_engineering'
+  | 'sorosuub_luxury'
+  | 'coruscant_opera_patron'
+  | 'holonet_prime_brand';
+
+export interface CelebrityFameState {
+  fame: number; // 0..100
+  holoNetFollowers: number;
+  specialty: string;
+  activeSponsorshipId: CelebritySponsorshipId | null;
+  productionsCompleted: number;
+  sportsVictories: number;
+  galasHosted: number;
+  lastVentureYear?: number;
+}
+
+// ============================================================================
+// #7 UNKNOWN REGIONS CARTOGRAPHY & ANCIENT ARTIFACT ARCHAEOLOGY
+// ============================================================================
+
+export type UnknownSectorId =
+  | 'csilla_fringe'
+  | 'lehon_rakatan'
+  | 'zeffo_tombs'
+  | 'wild_space_spurs'
+  | 'exegol_outer_veil';
+
+export interface ExcavatedRelicRecord {
+  id: string;
+  relicDefId: string;
+  name: string;
+  originCulture: string;
+  passiveBonusLabel: string;
+  statKey: 'intellect' | 'combat' | 'charisma' | 'forceLevel';
+  statBonus: number;
+  museumValue: number;
+  discoveredYear: number;
+  discoveredGeneration: number;
+}
+
+export interface ArchaeologyState {
+  chartedHyperlanes: number;
+  expeditionsCompleted: number;
+  ownedRelics: ExcavatedRelicRecord[];
+  relicsDonated: number;
+  lastExpeditionYear?: number;
+}
+

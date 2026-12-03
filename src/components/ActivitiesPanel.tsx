@@ -8,6 +8,7 @@ import {
   Compass,
   Dices,
   Flame,
+  Gauge,
   HeartPulse,
   Lock,
   MapPin,
@@ -37,6 +38,10 @@ import {
 import type { ForcePathActionId, HolocronActionId, JediTrialId } from '../engine/types';
 import { CollapsibleSection } from './CollapsibleSection';
 import { RivalsAndStoriesSection, type RivalsStoriesCommitFn } from './RivalsAndStoriesSection';
+import { ActivitiesRacingBountyExploreSections } from './GalacticSystems2To7Panels';
+import { SubTabBar, type SubTabItem } from './SubTabBar';
+import { CinematicHubBanner } from './AtmosphereBackdrop';
+import { CINEMATIC_SCENES, resolveGalacticAtmosphere } from '../engine/visualAtmosphere';
 
 interface ActivitiesPanelProps {
   state: CharacterState;
@@ -120,13 +125,16 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
   onOpenTravel,
   onCommitState,
 }) => {
+  const [activeSubTab, setActiveSubTab] = useState<
+    'planet' | 'racing_guild' | 'force_stories' | 'unknown_regions'
+  >('planet');
   const [openOverview, setOpenOverview] = useState(true);
   const [openForcePath, setOpenForcePath] = useState(true);
   const [openCategories, setOpenCategories] = useState<Record<ActivityCategory, boolean>>({
     mind_body: true,
-    cantina_gambling: true,
-    underworld_heat: true,
-    social_status: true,
+    cantina_gambling: false,
+    underworld_heat: false,
+    social_status: false,
   });
 
   const forcePath = ensureForcePathState(state);
@@ -175,34 +183,105 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
     setOpenCategories((prev) => ({ ...prev, [catId]: !prev[catId] }));
   };
 
-  const allExpanded = openOverview && CATEGORY_ORDER.every((c) => openCategories[c.id]);
-  const setAll = (next: boolean) => {
-    setOpenOverview(next);
-    setOpenCategories({
-      mind_body: next,
-      cantina_gambling: next,
-      underworld_heat: next,
-      social_status: next,
-    });
-  };
+  const activeRivalsCount = (state.rivals ?? []).filter((r) => r.status === 'active').length;
+  const activeStoriesCount = (state.activeStoryArcs ?? []).length;
+  const forceStoryBadge = activeRivalsCount + activeStoriesCount;
+  const relicCount = state.archaeology?.ownedRelics?.length ?? 0;
+
+  const activitySubTabs: SubTabItem<
+    'planet' | 'racing_guild' | 'force_stories' | 'unknown_regions'
+  >[] = [
+    {
+      id: 'planet',
+      label: 'Planet & Daily',
+      icon: Activity,
+      badge: `${completedTotal}/${activities.length}`,
+    },
+    {
+      id: 'racing_guild',
+      label: 'Racing & Guild',
+      icon: Gauge,
+      badge: state.bountyGuild?.activeContract ? 'Fob' : undefined,
+      alert: Boolean(state.bountyGuild?.activeContract),
+    },
+    {
+      id: 'force_stories',
+      label: 'Force & Stories',
+      icon: Sparkles,
+      badge: forceStoryBadge > 0 ? forceStoryBadge : undefined,
+      alert: Boolean(state.forceSensitive && forcePath.inquisitorScrutiny >= 60),
+    },
+    {
+      id: 'unknown_regions',
+      label: 'Unknown Regions',
+      icon: Compass,
+      badge: relicCount > 0 ? relicCount : undefined,
+    },
+  ];
+
+  const atmosphere = useMemo(
+    () => resolveGalacticAtmosphere(state, catalog),
+    [state, catalog]
+  );
 
   return (
     <div className="space-y-4" data-testid="activities-panel">
-      {/* Category Expand/Collapse Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-        <span className="font-mono-tabular text-xs text-[#94A3B8]">
-          {completedTotal}/{activities.length} Done This Year · Heat {heat}%
-        </span>
-        <button
-          type="button"
-          onClick={() => setAll(!allExpanded)}
-          className="min-h-[36px] rounded-lg border border-[#253142] bg-[#111720] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white whitespace-nowrap"
-        >
-          {allExpanded ? 'Collapse All' : 'Expand All Categories'}
-        </button>
-      </div>
+      <CinematicHubBanner
+        imageSrc={CINEMATIC_SCENES.activitiesSpaceport}
+        imageAlt="Dusk spaceport promenade and cantina terrace"
+        kicker={`${currentPlanet?.region ?? 'Outer Rim'} · ${atmosphere.biomeName}`}
+        title={currentPlanet?.name ?? state.homeworld}
+        accentHex={atmosphere.accentHex}
+        meta={
+          <>
+            <div className="font-semibold text-white">
+              {completedTotal}/{activities.length} Done
+            </div>
+            <div
+              className={`text-[10px] ${
+                heat >= 65
+                  ? 'text-[#F87171]'
+                  : heat >= 30
+                    ? 'text-[#E0A43E]'
+                    : 'text-[#6EE7B7]'
+              }`}
+            >
+              Heat {heat}%
+            </div>
+          </>
+        }
+      />
+
+      <SubTabBar
+        ariaLabel="Activity sections"
+        testIdPrefix="activities-subtab"
+        items={activitySubTabs}
+        activeId={activeSubTab}
+        onChange={setActiveSubTab}
+        summary={
+          <>
+            Stationed:{' '}
+            <span className="text-[#E6EDF5] font-semibold">
+              {currentPlanet?.name ?? state.homeworld}
+            </span>{' '}
+            · Done {completedTotal}/{activities.length} ·{' '}
+            <span
+              className={
+                heat >= 65
+                  ? 'text-[#F07171] font-semibold'
+                  : heat >= 30
+                    ? 'text-[#E0A43E]'
+                    : 'text-[#4EBA87]'
+              }
+            >
+              Heat {heat}%
+            </span>
+          </>
+        }
+      />
 
       {/* Collapsible Header: Planetary Services, Sector Lore & Galactic Heat */}
+      {activeSubTab === 'planet' && (
       <CollapsibleSection
         testId="activities-overview-section"
         title="Galactic Activities & Sector Status"
@@ -312,9 +391,10 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
           )}
         </div>
       </CollapsibleSection>
+      )}
 
       {/* Jedi Trials, Sith Rule of Two & Inquisitorius Survival (Force-Sensitive) */}
-      {state.forceSensitive && (
+      {activeSubTab === 'force_stories' && state.forceSensitive && (
         <CollapsibleSection
           testId="force-trials-inquisitor-section"
           title="Jedi Trials, Sith Rule of Two & Inquisitorius"
@@ -632,14 +712,38 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
       )}
 
       {/* Rivals, Bounties & Multi-Year Story Arcs */}
-      <RivalsAndStoriesSection
-        state={state}
-        catalog={catalog}
-        onCommitState={onCommitState}
-      />
+      {activeSubTab === 'force_stories' && (
+        <RivalsAndStoriesSection
+          state={state}
+          catalog={catalog}
+          onCommitState={onCommitState}
+        />
+      )}
+
+      {/* #2 Podracing & Swoop Circuit + #4 Bounty Hunters' Guild */}
+      {activeSubTab === 'racing_guild' && (
+        <ActivitiesRacingBountyExploreSections
+          state={state}
+          catalog={catalog}
+          onCommitState={onCommitState}
+          mode="racing_guild"
+          defaultOpen
+        />
+      )}
+
+      {/* #7 Unknown Regions Cartography & Ancient Artifact Archaeology */}
+      {activeSubTab === 'unknown_regions' && (
+        <ActivitiesRacingBountyExploreSections
+          state={state}
+          catalog={catalog}
+          onCommitState={onCommitState}
+          mode="unknown_regions"
+          defaultOpen
+        />
+      )}
 
       {/* 4 Categorized Accordions */}
-      {activities.length === 0 ? (
+      {activeSubTab === 'planet' && (activities.length === 0 ? (
         <div className="rounded-2xl border border-[#253142] bg-[#111720] p-6 text-sm text-[#94A3B8]">
           Loading galactic activities registry (<span className="font-mono-tabular">data/activities.json</span>)...
         </div>
@@ -807,7 +911,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
             );
           })}
         </div>
-      )}
+      ))}
     </div>
   );
 });

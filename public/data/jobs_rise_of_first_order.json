@@ -6794,5 +6794,1869 @@
       "factionRep": 10
     },
     "description": "Wield absolute military sovereignty over the entire First Order and Unknown Regions dreadnought fleets."
+  },
+  {
+    "id": "rfo_fo_ren_acolyte",
+    "title": "Shadow Acolyte of Ren",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "first_order",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Knights of Ren",
+    "salary": 4600,
+    "risk_level": 62,
+    "promotion_path": "rfo_fo_knight_of_ren",
+    "promotion_paths": [
+      "rfo_fo_knight_of_ren"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 20,
+        "combat": 20
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 22,
+        "allowedAlignment": [
+          "dark"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_fo_knight_of_ren",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minForceLevel": 46,
+      "minPerformanceStats": {
+        "intellect": 44,
+        "combat": 44
+      },
+      "branchJobIds": [
+        "rfo_fo_knight_of_ren"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 5,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Embrace untamed Dark Side fury on scorched worlds pursuing the Supreme Leader’s quarry."
+  },
+  {
+    "id": "rfo_fo_knight_of_ren",
+    "title": "Knight of Ren Shadow Raider",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "first_order",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Night Buzzard Vanguard",
+    "salary": 22500,
+    "risk_level": 62,
+    "promotion_path": "rfo_fo_supreme_shadow_ren",
+    "promotion_paths": [
+      "rfo_fo_supreme_shadow_ren"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 44,
+        "combat": 44
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 46,
+        "allowedAlignment": [
+          "dark"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_fo_supreme_shadow_ren",
+      "yearsRequired": 2,
+      "minFactionRep": 80,
+      "minForceLevel": 76,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "combat": 74
+      },
+      "branchJobIds": [
+        "rfo_fo_supreme_shadow_ren"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 6,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 7
+    },
+    "description": "Raid Jedi tombs and Resistance outposts with vibro-cleavers alongside Kylo Ren."
+  },
+  {
+    "id": "rfo_fo_supreme_shadow_ren",
+    "title": "Supreme Shadow of Ren",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "first_order",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Final Order Mystics",
+    "salary": 74000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 74,
+        "combat": 74
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 76,
+        "allowedAlignment": [
+          "dark"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 7,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 10
+    },
+    "description": "Command the Knights of Ren and Exegol’s Sith Eternal cultists at the apex of First Order terror."
+  },
+  {
+    "id": "rfo_res_force_seeker",
+    "title": "Resistance Force-Sensitive Seeker",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Spark of Hope",
+    "salary": 4600,
+    "risk_level": 62,
+    "promotion_path": "rfo_res_ahchto_warden",
+    "promotion_paths": [
+      "rfo_res_ahchto_warden"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 20,
+        "combat": 20
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 22,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_res_ahchto_warden",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minForceLevel": 46,
+      "minPerformanceStats": {
+        "intellect": 44,
+        "combat": 44
+      },
+      "branchJobIds": [
+        "rfo_res_ahchto_warden"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 5,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Track lost Jedi star-compasses and awaken hidden allies across First Order-occupied sectors."
+  },
+  {
+    "id": "rfo_res_ahchto_warden",
+    "title": "Sacred Jedi Text Warden",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Ajan Kloss Sanctum",
+    "salary": 22500,
+    "risk_level": 62,
+    "promotion_path": "rfo_res_dawn_jedi_master",
+    "promotion_paths": [
+      "rfo_res_dawn_jedi_master"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 44,
+        "combat": 44
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 46,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_res_dawn_jedi_master",
+      "yearsRequired": 2,
+      "minFactionRep": 80,
+      "minForceLevel": 76,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "combat": 74
+      },
+      "branchJobIds": [
+        "rfo_res_dawn_jedi_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 6,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 7
+    },
+    "description": "Safeguard the ancient Ahch-To manuscripts and train covert Resistance Jedi initiates."
+  },
+  {
+    "id": "rfo_res_dawn_jedi_master",
+    "title": "New Dawn Jedi Master",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Living Jedi Vanguard",
+    "salary": 74000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 74,
+        "combat": 74
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 76,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 7,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 10
+    },
+    "description": "Inspire the galaxy at Exegol as a beacon of the reborn Jedi Order."
+  },
+  {
+    "id": "rfo_ind_canto_spark",
+    "title": "Outer Rim Force Spark Initiate",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Unbound Awakening",
+    "salary": 2800,
+    "risk_level": 16,
+    "promotion_path": "rfo_ind_exegol_mystic",
+    "promotion_paths": [
+      "rfo_ind_exegol_mystic"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 14,
+        "combat": 14
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 16
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_ind_exegol_mystic",
+      "yearsRequired": 2,
+      "minFactionRep": 32,
+      "minForceLevel": 40,
+      "minPerformanceStats": {
+        "intellect": 38,
+        "combat": 38
+      },
+      "branchJobIds": [
+        "rfo_ind_exegol_mystic"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 5,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Sense subtle threads of the Cosmic Force even while working forgotten Outer Rim stables and docks."
+  },
+  {
+    "id": "rfo_ind_exegol_mystic",
+    "title": "Unbound Relic Force Mystic",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Hidden Hermits",
+    "salary": 15800,
+    "risk_level": 16,
+    "promotion_path": "rfo_ind_living_force_sage",
+    "promotion_paths": [
+      "rfo_ind_living_force_sage"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 38,
+        "combat": 38
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 40
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_ind_living_force_sage",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minForceLevel": 70,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "combat": 68
+      },
+      "branchJobIds": [
+        "rfo_ind_living_force_sage"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 5,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Decode ancient wayfinders and shield isolated communities from First Order sweeps."
+  },
+  {
+    "id": "rfo_ind_living_force_sage",
+    "title": "Unbound Living Force Sage",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Mystic Sovereignty",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 68,
+        "combat": 68
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 70
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 7,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 10
+    },
+    "description": "Preserve unaffiliated Force wisdom across the Unknown Regions during total war."
+  },
+  {
+    "id": "rfo_hutt_canto_fixer",
+    "title": "Canto Bight Syndicate Fixer",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Cantonica Underworld",
+    "salary": 2800,
+    "risk_level": 34,
+    "promotion_path": "rfo_hutt_kijimi_smuggler",
+    "promotion_paths": [
+      "rfo_hutt_kijimi_smuggler"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 16,
+        "charisma": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_hutt_kijimi_smuggler",
+      "yearsRequired": 2,
+      "minFactionRep": 32,
+      "minPerformanceStats": {
+        "combat": 40,
+        "charisma": 34
+      },
+      "branchJobIds": [
+        "rfo_hutt_kijimi_smuggler"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 4,
+      "charisma": 4,
+      "factionRep": 5
+    },
+    "description": "Broker black-market codebreakers and illicit wagering markers behind Canto Bight’s casinos."
+  },
+  {
+    "id": "rfo_hutt_kijimi_smuggler",
+    "title": "Kijimi Spice Runner Smuggler",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Spice Runners of Kijimi",
+    "salary": 15800,
+    "risk_level": 62,
+    "promotion_path": "rfo_hutt_canto_crime_lord",
+    "promotion_paths": [
+      "rfo_hutt_canto_crime_lord"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 40,
+        "charisma": 34
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_hutt_canto_crime_lord",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "combat": 70,
+        "charisma": 64
+      },
+      "branchJobIds": [
+        "rfo_hutt_canto_crime_lord"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 4,
+      "charisma": 4,
+      "factionRep": 5
+    },
+    "description": "Slip high-grade spice and First Order medallions past blockades on frigid Kijimi."
+  },
+  {
+    "id": "rfo_hutt_canto_crime_lord",
+    "title": "Outer Rim Kajidic Crime Lord",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Cartel Sovereignty",
+    "salary": 60000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 70,
+        "charisma": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 4,
+      "factionRep": 10
+    },
+    "description": "Control smuggling guilds and war-profiteering supply lines spanning Cantonica to Pasaana."
+  },
+  {
+    "id": "rfo_bhg_fo_contractor",
+    "title": "First Order Bounty Contractor",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Guild Warrants",
+    "salary": 4600,
+    "risk_level": 62,
+    "promotion_path": "rfo_bhg_enforcer_ace",
+    "promotion_paths": [
+      "rfo_bhg_enforcer_ace"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 22,
+        "charisma": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_bhg_enforcer_ace",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "combat": 46,
+        "charisma": 40
+      },
+      "branchJobIds": [
+        "rfo_bhg_enforcer_ace"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 4,
+      "charisma": 4,
+      "factionRep": 5
+    },
+    "description": "Track high-value Resistance couriers and rogue spice runners on Jakku and Takodana."
+  },
+  {
+    "id": "rfo_bhg_enforcer_ace",
+    "title": "Guild Heavy Bounty Enforcer",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Elite Trackers",
+    "salary": 22500,
+    "risk_level": 62,
+    "promotion_path": "rfo_bhg_guild_underlord",
+    "promotion_paths": [
+      "rfo_bhg_guild_underlord"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 46,
+        "charisma": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_bhg_guild_underlord",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "combat": 70,
+        "charisma": 64
+      },
+      "branchJobIds": [
+        "rfo_bhg_guild_underlord"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Lead armored hunter teams pursuing war-sector fugitives across the Mid Rim."
+  },
+  {
+    "id": "rfo_bhg_guild_underlord",
+    "title": "Bounty Guild Master Underlord",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Guild Apex",
+    "salary": 60000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 70,
+        "charisma": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 4,
+      "factionRep": 10
+    },
+    "description": "Govern Outer Rim bounty contracts and mercenary syndicates from hidden guild strongholds."
+  },
+  {
+    "id": "rfo_res_dqar_medic",
+    "title": "D'Qar Resistance Field Medic",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Mobile Med-Bay",
+    "salary": 2800,
+    "risk_level": 16,
+    "promotion_path": "rfo_res_bacta_surgeon",
+    "promotion_paths": [
+      "rfo_res_bacta_surgeon"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 18,
+        "health": 20
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_res_bacta_surgeon",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 36
+      },
+      "branchJobIds": [
+        "rfo_res_bacta_surgeon"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "health": 2,
+      "factionRep": 5
+    },
+    "description": "Treat injured X-wing pilots and base defenders amid rapid Resistance evacuations."
+  },
+  {
+    "id": "rfo_res_bacta_surgeon",
+    "title": "Ajan Kloss Bacta Trauma Surgeon",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Allied Trauma Care",
+    "salary": 11200,
+    "risk_level": 16,
+    "promotion_path": "rfo_res_exegol_scientist",
+    "promotion_paths": [
+      "rfo_res_exegol_scientist"
+    ],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 36,
+        "health": 26
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_res_exegol_scientist",
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "intellect": 54
+      },
+      "branchJobIds": [
+        "rfo_res_exegol_scientist"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "health": 2,
+      "factionRep": 5
+    },
+    "description": "Perform field surgery inside jungle caves on Ajan Kloss with scarce Rebel-era supplies."
+  },
+  {
+    "id": "rfo_res_exegol_scientist",
+    "title": "Allied Bio-Defense Scientist",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Galactic Science",
+    "salary": 30000,
+    "risk_level": 16,
+    "promotion_path": "rfo_res_med_laureate",
+    "promotion_paths": [
+      "rfo_res_med_laureate"
+    ],
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "species": null,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 54,
+        "health": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_res_med_laureate",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 72
+      },
+      "branchJobIds": [
+        "rfo_res_med_laureate"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "health": 2,
+      "factionRep": 7
+    },
+    "description": "Counter First Order chemical conditioning and synthesize field bacta packs for the Citizens’ Fleet."
+  },
+  {
+    "id": "rfo_res_med_laureate",
+    "title": "Free Worlds Medical Science Laureate",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Scientific Apex",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "health": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "health": 2,
+      "factionRep": 10
+    },
+    "description": "Coordinate galaxy-wide trauma relief and war-victim rehabilitation post-Crait."
+  },
+  {
+    "id": "rfo_csa_kijimi_broker",
+    "title": "Kijimi Arms & Trade Broker",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 2,
+    "rankLabel": "Tier II · War Profiteering",
+    "salary": 4600,
+    "risk_level": 16,
+    "promotion_path": "rfo_csa_canto_financier",
+    "promotion_paths": [
+      "rfo_csa_canto_financier"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 20,
+        "charisma": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_csa_canto_financier",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 44,
+        "charisma": 48
+      },
+      "branchJobIds": [
+        "rfo_csa_canto_financier"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Trade starship shields and tibanna cells to desperate systems caught between Resistance and First Order."
+  },
+  {
+    "id": "rfo_csa_canto_financier",
+    "title": "Canto Bight Corporate Financier",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Cantonica Exchanges",
+    "salary": 22500,
+    "risk_level": 16,
+    "promotion_path": "rfo_csa_war_magnate",
+    "promotion_paths": [
+      "rfo_csa_war_magnate"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 44,
+        "charisma": 48
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_csa_war_magnate",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "rfo_csa_war_magnate"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 5,
+      "factionRep": 7
+    },
+    "description": "Manage billionaire munitions portfolios across Canto Bight’s gleaming casino boardrooms."
+  },
+  {
+    "id": "rfo_csa_war_magnate",
+    "title": "Galactic War-Economy Magnate",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Commerce Sovereignty",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 68,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Command interstellar shipyards and corporate banks funding galactic reconstruction."
+  },
+  {
+    "id": "rfo_ind_niima_tech",
+    "title": "Niima Outpost Salvage Technician",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Frontier Tech",
+    "salary": 2800,
+    "risk_level": 16,
+    "promotion_path": "rfo_ind_droid_engineer",
+    "promotion_paths": [
+      "rfo_ind_droid_engineer"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_ind_droid_engineer",
+      "yearsRequired": 2,
+      "minFactionRep": 32,
+      "minPerformanceStats": {
+        "intellect": 42
+      },
+      "branchJobIds": [
+        "rfo_ind_droid_engineer"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 2,
+      "factionRep": 5
+    },
+    "description": "Strip working power couplings and hyperdrive coils from Jakku wrecks for quarter-portion trades."
+  },
+  {
+    "id": "rfo_ind_droid_engineer",
+    "title": "Kijimi Droid Memory Engineer",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Cybernetic Tech",
+    "salary": 15800,
+    "risk_level": 16,
+    "promotion_path": "rfo_ind_fleet_engineer",
+    "promotion_paths": [
+      "rfo_ind_fleet_engineer"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_ind_fleet_engineer",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 72
+      },
+      "branchJobIds": [
+        "rfo_ind_fleet_engineer"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 2,
+      "factionRep": 5
+    },
+    "description": "Bypass forbidden Sith-language translation locks and repair battered astromechs."
+  },
+  {
+    "id": "rfo_ind_fleet_engineer",
+    "title": "Chief Core-Systems Hyperdrive Engineer",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Engineering Apex",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 2,
+      "factionRep": 10
+    },
+    "description": "Coordinate emergency hyperdrive synchronization for thousands of civilian starships."
+  },
+  {
+    "id": "rfo_res_relief_envoy",
+    "title": "Post-Hosnian Relief Envoy",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Resistance Diplomacy",
+    "salary": 4600,
+    "risk_level": 16,
+    "promotion_path": "rfo_res_allied_diplomat",
+    "promotion_paths": [
+      "rfo_res_allied_diplomat"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 24,
+        "intellect": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_res_allied_diplomat",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 46,
+        "charisma": 48
+      },
+      "branchJobIds": [
+        "rfo_res_allied_diplomat"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Carry General Organa’s distress beacons to shattered New Republic member worlds."
+  },
+  {
+    "id": "rfo_res_allied_diplomat",
+    "title": "Resistance Allied Systems Diplomat",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Coalition Outreach",
+    "salary": 22500,
+    "risk_level": 16,
+    "promotion_path": "rfo_res_coalition_chancellor",
+    "promotion_paths": [
+      "rfo_res_coalition_chancellor"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 48,
+        "intellect": 46
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_res_coalition_chancellor",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 70,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "rfo_res_coalition_chancellor"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 7
+    },
+    "description": "Forge secret mutual-defense pacts uniting Corellia, Mon Cala, and Naboo."
+  },
+  {
+    "id": "rfo_res_coalition_chancellor",
+    "title": "Free Systems Coalition Chancellor",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Executive Sovereignty",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 72,
+        "intellect": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Unify free planetary governments to rally behind the Citizens’ Fleet at Exegol."
+  },
+  {
+    "id": "rfo_res_crait_commando",
+    "title": "Crait Trench Commando Trooper",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Resistance Ground",
+    "salary": 4600,
+    "risk_level": 62,
+    "promotion_path": "rfo_res_strike_major",
+    "promotion_paths": [
+      "rfo_res_strike_major"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 24,
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_res_strike_major",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 40,
+        "combat": 48
+      },
+      "branchJobIds": [
+        "rfo_res_strike_major"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Hold salt-flat trenches against towering First Order AT-M6 siege walkers."
+  },
+  {
+    "id": "rfo_res_strike_major",
+    "title": "Resistance Strike Battalion Major",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Commando Operations",
+    "salary": 22500,
+    "risk_level": 62,
+    "promotion_path": "rfo_res_ground_general",
+    "promotion_paths": [
+      "rfo_res_ground_general"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 48,
+        "intellect": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_res_ground_general",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "combat": 72
+      },
+      "branchJobIds": [
+        "rfo_res_ground_general"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 7
+    },
+    "description": "Lead stealth boarding teams disabling First Order Resurgent-class tracking arrays."
+  },
+  {
+    "id": "rfo_res_ground_general",
+    "title": "Resistance Ground Corps General",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 10,
+    "rankLabel": "Tier X · High Defense Command",
+    "salary": 60000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 72,
+        "intellect": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 10
+    },
+    "description": "Direct allied planetary liberation armies across the Outer Rim uprising."
+  },
+  {
+    "id": "rfo_res_t70_pilot",
+    "title": "Black Squadron T-70 X-Wing Pilot",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Resistance Flight",
+    "salary": 2800,
+    "risk_level": 62,
+    "promotion_path": "rfo_res_wing_cmdr",
+    "promotion_paths": [
+      "rfo_res_wing_cmdr"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 18,
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_res_wing_cmdr",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 40,
+        "combat": 48
+      },
+      "branchJobIds": [
+        "rfo_res_wing_cmdr"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Fly razor-thin dogfights against TIE/sf fighters over Takodana, Starkiller Base, and D’Qar."
+  },
+  {
+    "id": "rfo_res_wing_cmdr",
+    "title": "Ajan Kloss Starfighter Wing Commander",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Allied Air Group",
+    "salary": 22500,
+    "risk_level": 62,
+    "promotion_path": "rfo_res_citizens_admiral",
+    "promotion_paths": [
+      "rfo_res_citizens_admiral"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 48,
+        "intellect": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "rfo_res_citizens_admiral",
+      "yearsRequired": 2,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 70,
+        "combat": 78
+      },
+      "branchJobIds": [
+        "rfo_res_citizens_admiral"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 7
+    },
+    "description": "Lead daring bomber and X-wing raids cracking First Order Dreadnought shields."
+  },
+  {
+    "id": "rfo_res_citizens_admiral",
+    "title": "Citizens’ Armada Fleet Admiral",
+    "era": [
+      "rise_of_first_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Supreme Admiralty",
+    "salary": 74000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "intellect": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 10
+    },
+    "description": "Command the 14,000-ship Citizens’ Armada over Exegol in the battle to free the galaxy."
   }
 ]

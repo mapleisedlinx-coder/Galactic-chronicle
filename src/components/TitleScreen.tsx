@@ -10,6 +10,8 @@ import type {
 import {
   ERA_EVENT_COUNTS,
   ERA_JOB_COUNTS,
+  TOTAL_CHARTED_WORLDS,
+  TOTAL_MINIGAME_TYPES,
   TOTAL_PLAYABLE_EVENTS,
   TOTAL_PLAYABLE_JOBS,
 } from '../engine/catalog';
@@ -353,7 +355,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       <div className="datapad-corner-bracket datapad-corner-tr z-20"></div>
       <div className="datapad-corner-bracket datapad-corner-bl z-20"></div>
       <div className="datapad-corner-bracket datapad-corner-br z-20"></div>
-      {/* Key-Art Backdrop with Measured Negative-Space Scrim */}
+      {/* Key-Art Backdrop + Deep-Space Starfield & Measured Negative-Space Scrim */}
       <div className="fixed inset-0 pointer-events-none select-none overflow-hidden">
         {!bgFailed ? (
           <img
@@ -361,26 +363,36 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             alt="Galactic capital orbital horizon"
             referrerPolicy="no-referrer"
             onError={() => setBgFailed(true)}
-            className="h-full w-full object-cover object-right opacity-45"
+            className="h-full w-full object-cover object-right opacity-50"
           />
         ) : (
           <div className="h-full w-full bg-gradient-to-br from-[#0E1520] via-[#0B0F14] to-[#080B0F]" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0B0F14] via-[#0B0F14]/88 to-[#0B0F14]/45" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F14] via-transparent to-[#0B0F14]/70" />
+        <div className="starfield-layer starfield-layer-far" aria-hidden="true" />
+        <div className="starfield-layer starfield-layer-near" aria-hidden="true" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 opacity-60"
+          style={{
+            background:
+              'radial-gradient(ellipse 65% 50% at 80% 18%, rgba(78, 168, 222, 0.2), transparent 70%), radial-gradient(ellipse 55% 45% at 14% 85%, rgba(224, 164, 62, 0.14), transparent 70%)',
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#070B11] via-[#070B11]/82 to-[#070B11]/38" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#070B11] via-transparent to-[#070B11]/65" />
       </div>
 
       {/* Main Content Layout (Android status-banner safe top padding) */}
       <main className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-6xl flex-col justify-between px-4 pb-6 pt-safe-page sm:px-6 lg:px-10 lg:py-10">
         {/* Top Utility Row */}
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <DatapadEmblem className="w-9 h-9 shrink-0" />
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <DatapadEmblem className="w-8 h-8 sm:w-9 sm:h-9 shrink-0" />
             <span className="font-display text-xl font-bold tracking-wider text-[#F8FAFC] whitespace-nowrap">
               GALACTIC CHRONICLE
             </span>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2">
             <MusicPlayerControl variant="compact" />
             <button
               type="button"
@@ -390,7 +402,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 setHallOfFameEntries(loadHallOfFame());
                 setHallOfFameOpen(true);
               }}
-              className="min-h-[38px] inline-flex items-center gap-1.5 rounded-lg border border-[#283548] bg-[#111720]/90 px-3 text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] hover:text-white whitespace-nowrap shrink-0"
+              className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg border border-[#283548] bg-[#111720]/90 px-3 text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] hover:text-white whitespace-nowrap shrink-0"
             >
               <Trophy className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
               <span>
@@ -416,14 +428,14 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 Chart a Life Across a Divided Galaxy
               </h1>
               <p className="max-w-lg text-sm sm:text-base leading-relaxed text-[#B2C0D0]">
-                Choose your era and origin across 36 charted worlds, command flagship crews, pursue multi-year story arcs, confront bounty rivals, and build a multi-generation dynasty.
+                Choose your era and origin across {catalog.planets.length || TOTAL_CHARTED_WORLDS} charted worlds, command flagship crews, pursue multi-year story arcs, confront bounty rivals, and build a multi-generation dynasty.
               </p>
             </div>
 
             {/* 5-Slot Save Profile Manager & JSON Backup */}
             <div
               data-testid="save-slots-manager"
-              className="rounded-xl border border-[#253142] bg-[#111720]/95 p-4 space-y-3"
+              className="rounded-xl border border-white/10 holo-glass p-4 space-y-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -573,20 +585,20 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               </div>
 
               {/* Featured Selected Era Preview */}
-              <div className="rounded-xl border border-[#253142] bg-[#111720]/95 overflow-hidden">
-                <div className="relative h-28 sm:h-32 w-full overflow-hidden">
+              <div className="rounded-xl border border-white/10 holo-glass overflow-hidden">
+                <div className="relative h-32 sm:h-36 w-full overflow-hidden">
                   <EraBackdropImage
                     src={selectedEra.bannerImage}
                     alt={selectedEra.name}
                     title={selectedEra.name}
                     className="h-full w-full"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#111720] via-[#111720]/70 to-[#111720]/15" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B111A] via-[#0B111A]/45 to-transparent" />
                   <div className="absolute bottom-2.5 left-3.5 right-3.5 flex items-baseline justify-between gap-2">
-                    <span className="font-display text-xl sm:text-2xl font-bold tracking-wide text-white truncate">
+                    <span className="font-display text-xl sm:text-2xl font-bold tracking-wide text-white drop-shadow truncate">
                       {selectedEra.name}
                     </span>
-                    <span className="font-mono-tabular text-xs font-medium text-[#E0A43E] whitespace-nowrap shrink-0">
+                    <span className="font-mono-tabular text-xs font-semibold text-[#F4CA74] whitespace-nowrap shrink-0">
                       {formatGalacticYear(selectedEra.startYear)}
                     </span>
                   </div>
@@ -639,34 +651,70 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           {/* Right Column: Character Dossier Form */}
           <form
             onSubmit={handleSubmit}
-            className="lg:col-span-6 rounded-2xl border border-[#253142] bg-[#111720]/95 p-5 sm:p-6 space-y-5 shadow-2xl"
+            className="lg:col-span-6 relative overflow-hidden rounded-2xl border border-white/10 holo-glass p-5 sm:p-6 space-y-5 shadow-2xl"
           >
-            <div className="flex items-center justify-between gap-3 border-b border-[#1E2937] pb-3.5">
-              <div className="flex items-center gap-3 min-w-0">
-                <CharacterAvatar
-                  name={name || 'Kaelen Vey'}
-                  speciesId={speciesId}
-                  factionId={factionId}
-                  age={20}
-                  forceSensitive={forceMode === 'yes'}
-                  forceAlignment={
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-24 opacity-60"
+              style={{
+                background:
+                  factionId === 'sith_empire' || factionId === 'first_order'
+                    ? 'radial-gradient(ellipse 85% 90% at 18% 0%, rgba(214, 90, 90, 0.28), transparent 72%)'
+                    : forceMode === 'yes' || factionId === 'jedi_order'
+                      ? 'radial-gradient(ellipse 85% 90% at 18% 0%, rgba(78, 168, 222, 0.28), transparent 72%)'
+                      : 'radial-gradient(ellipse 85% 90% at 18% 0%, rgba(224, 164, 62, 0.24), transparent 72%)',
+              }}
+            />
+            <div className="relative flex items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+              <div className="flex items-center gap-4 min-w-0">
+                {(() => {
+                  const previewAccent =
                     factionId === 'sith_empire' || factionId === 'first_order'
-                      ? -40
-                      : factionId === 'jedi_order' || factionId === 'rebel_alliance' || factionId === 'resistance'
-                        ? 40
-                        : 0
-                  }
-                  showFaceInPreview
-                  size="md"
-                  dataTestId="creator-character-avatar"
-                />
-                <div className="min-w-0">
-                  <h2 className="font-display text-2xl font-bold tracking-wide text-white leading-tight truncate">
+                      ? '#E05252'
+                      : forceMode === 'yes' || factionId === 'jedi_order'
+                        ? '#56CCF2'
+                        : '#E0A43E';
+                  return (
+                    <div
+                      className="shrink-0 rounded-[18px] p-[2.5px]"
+                      style={{
+                        background: `linear-gradient(135deg, ${previewAccent}, rgba(255,255,255,0.2) 50%, ${previewAccent}55)`,
+                        boxShadow: `0 0 24px ${previewAccent}45`,
+                      }}
+                    >
+                      <div className="holo-portrait-frame rounded-[15px] bg-[#0B111A]">
+                        <CharacterAvatar
+                          name={name || 'Kaelen Vey'}
+                          speciesId={speciesId}
+                          factionId={factionId}
+                          age={20}
+                          forceSensitive={forceMode === 'yes'}
+                          forceAlignment={
+                            factionId === 'sith_empire' || factionId === 'first_order'
+                              ? -40
+                              : factionId === 'jedi_order' || factionId === 'rebel_alliance' || factionId === 'resistance'
+                                ? 40
+                                : 0
+                          }
+                          showFaceInPreview
+                          size="xl"
+                          className="border-0"
+                          dataTestId="creator-character-avatar"
+                        />
+                      </div>
+                    </div>
+                  );
+                })()}
+                <div className="min-w-0 space-y-0.5">
+                  <div className="font-mono-tabular text-[11px] uppercase tracking-wider text-[#E0A43E]">
+                    Live Holographic Preview
+                  </div>
+                  <h2 className="font-display text-2xl sm:text-[26px] font-bold tracking-wide text-white leading-tight truncate">
                     New Citizen Dossier
                   </h2>
                   <span
                     data-testid="creator-birth-summary"
-                    className="font-mono-tabular text-xs text-[#94A3B8] whitespace-nowrap"
+                    className="font-mono-tabular text-xs text-[#9FB0C3] whitespace-nowrap"
                   >
                     Born Age 0 · {formatGalacticYear(clampedStartYear)}
                   </span>
@@ -1020,7 +1068,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 type="submit"
                 data-start="true"
                 data-no-global-sound="true"
-                className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#E0A43E] px-5 py-3 text-sm font-bold text-[#0B0F14] hover:bg-[#EBBA61] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] whitespace-nowrap"
+                className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F0C468] to-[#D6942B] px-5 py-3 text-sm font-bold text-[#0B0F14] shadow-[0_4px_18px_rgba(224,164,62,0.3)] hover:from-[#F6D282] hover:to-[#E0A23A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] whitespace-nowrap"
               >
                 <span>Start Life</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -1033,7 +1081,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-[#7B8BA0]">
           <span>Auto-saved locally on your device · Works offline</span>
           <span className="font-mono-tabular">
-            {catalog.eras.length} Eras · 36 Worlds · {TOTAL_PLAYABLE_JOBS} Careers · {TOTAL_PLAYABLE_EVENTS} Events · 25 Minigames · {catalog.crimes.length} Crimes · {catalog.life.assets.length} Shop Assets · {(catalog.life.ribbons ?? []).length} Ribbons
+            {catalog.eras.length} Eras · {catalog.planets.length || TOTAL_CHARTED_WORLDS} Worlds · {TOTAL_PLAYABLE_JOBS} Careers · {TOTAL_PLAYABLE_EVENTS} Events · {TOTAL_MINIGAME_TYPES} Minigames · {catalog.crimes.length} Crimes · {catalog.life.assets.length} Shop Assets · {(catalog.life.ribbons ?? []).length} Ribbons
           </span>
         </div>
       </main>

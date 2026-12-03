@@ -81,6 +81,23 @@ const HYPERLANE_LINKS: Array<[string, string]> = [
   ['odessen', 'csilla'],
   ['csilla', 'exegol'],
   ['exegol', 'endor'],
+  ['ord_mantell', 'mygeeto'],
+  ['mygeeto', 'dantooine'],
+  ['jakku', 'takodana'],
+  ['takodana', 'tython'],
+  ['bespin', 'jedha'],
+  ['jedha', 'thyferra'],
+  ['thyferra', 'corellia'],
+  ['thyferra', 'sullust'],
+  ['sullust', 'dagobah'],
+  ['naboo', 'manaan'],
+  ['manaan', 'umbara'],
+  ['umbara', 'kashyyyk'],
+  ['mandalore', 'yavin_4'],
+  ['yavin_4', 'felucia'],
+  ['felucia', 'mon_cala'],
+  ['tatooine', 'nevarro'],
+  ['nevarro', 'scarif'],
 ];
 
 function matchesMapFilter(

@@ -8745,5 +8745,1349 @@
       "factionRep": 10
     },
     "description": "Command every Republic Open Circle Fleet and clone legion across the Outer Rim Sieges with supreme strategic authority."
+  },
+  {
+    "id": "cw_rep_kamino_orderly",
+    "title": "Kaminoan Clone Med-Bay Orderly",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · GAR Med-Corp",
+    "salary": 2800,
+    "risk_level": 16,
+    "promotion_path": "cw_rep_field_surgeon",
+    "promotion_paths": [
+      "cw_rep_field_surgeon"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 18,
+        "health": 20
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_rep_field_surgeon",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 36
+      },
+      "branchJobIds": [
+        "cw_rep_field_surgeon"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "health": 2,
+      "factionRep": 5
+    },
+    "description": "Monitor clone trooper growth tubes and treat training injuries inside Tipoca City."
+  },
+  {
+    "id": "cw_rep_field_surgeon",
+    "title": "Grand Army Med-Corp Field Surgeon",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Frontline Trauma",
+    "salary": 11200,
+    "risk_level": 34,
+    "promotion_path": "cw_rep_cyber_scientist",
+    "promotion_paths": [
+      "cw_rep_cyber_scientist"
+    ],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 36,
+        "health": 26
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_rep_cyber_scientist",
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "intellect": 54
+      },
+      "branchJobIds": [
+        "cw_rep_cyber_scientist"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "health": 2,
+      "factionRep": 5
+    },
+    "description": "Operate inside Kaliida Shoals medstations saving Jedi and clones from Separatist bioweapons."
+  },
+  {
+    "id": "cw_rep_cyber_scientist",
+    "title": "Republic Cyberneticist Scientist",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Wartime Bio-Tech",
+    "salary": 30000,
+    "risk_level": 16,
+    "promotion_path": "cw_rep_med_laureate",
+    "promotion_paths": [
+      "cw_rep_med_laureate"
+    ],
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "species": null,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 54,
+        "health": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_rep_med_laureate",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 72
+      },
+      "branchJobIds": [
+        "cw_rep_med_laureate"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "health": 2,
+      "factionRep": 7
+    },
+    "description": "Engineer neural-link prosthetics and Blue Shadow Virus vaccines for besieged sectors."
+  },
+  {
+    "id": "cw_rep_med_laureate",
+    "title": "Republic Medical Science Laureate",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Scientific Apex",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "health": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "health": 2,
+      "factionRep": 10
+    },
+    "description": "Lead the Grand Army Medical Directorate across every Outer Rim hospital frigate."
+  },
+  {
+    "id": "cw_jedi_temple_warden",
+    "title": "Jedi Temple Battlemaster Padawan",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Temple Defense",
+    "salary": 4600,
+    "risk_level": 34,
+    "promotion_path": "cw_jedi_shadow_hunter",
+    "promotion_paths": [
+      "cw_jedi_shadow_hunter"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 20,
+        "combat": 20
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 22
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_jedi_shadow_hunter",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minForceLevel": 46,
+      "minPerformanceStats": {
+        "intellect": 44,
+        "combat": 44
+      },
+      "branchJobIds": [
+        "cw_jedi_shadow_hunter"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 5,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Train younglings in Soresu blaster deflection and guard the Temple against Separatist infiltrators."
+  },
+  {
+    "id": "cw_jedi_shadow_hunter",
+    "title": "Jedi Shadow Investigator",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Covert Order",
+    "salary": 22500,
+    "risk_level": 62,
+    "promotion_path": "cw_jedi_high_strategist",
+    "promotion_paths": [
+      "cw_jedi_high_strategist"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 44,
+        "combat": 44
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 46
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_jedi_high_strategist",
+      "yearsRequired": 2,
+      "minFactionRep": 80,
+      "minForceLevel": 76,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "combat": 74
+      },
+      "branchJobIds": [
+        "cw_jedi_high_strategist"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 6,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 7
+    },
+    "description": "Hunt Dark Acolytes, Dathomiri assassins, and Sith artifacts hidden behind Confederate lines."
+  },
+  {
+    "id": "cw_jedi_high_strategist",
+    "title": "Jedi High General & Council Master",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Order High Command",
+    "salary": 74000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 74,
+        "combat": 74
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 76
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 7,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 10
+    },
+    "description": "Coordinate entire Galactic Republic sector armies from the Jedi High Council chamber."
+  },
+  {
+    "id": "cw_ind_techno_broker",
+    "title": "Mid-Rim Munitions Guild Broker",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 2,
+    "rankLabel": "Tier II · War Supply Trade",
+    "salary": 4600,
+    "risk_level": 16,
+    "promotion_path": "cw_ind_fondor_shipwright",
+    "promotion_paths": [
+      "cw_ind_fondor_shipwright"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 20,
+        "charisma": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_ind_fondor_shipwright",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 44,
+        "charisma": 48
+      },
+      "branchJobIds": [
+        "cw_ind_fondor_shipwright"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Move rare coaxium, hypermatter, and starfighter alloys between neutral Corellian yards."
+  },
+  {
+    "id": "cw_ind_fondor_shipwright",
+    "title": "Fondor Orbital Drydock Shipwright",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Capital Yards",
+    "salary": 22500,
+    "risk_level": 16,
+    "promotion_path": "cw_ind_war_trade_magnate",
+    "promotion_paths": [
+      "cw_ind_war_trade_magnate"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 44,
+        "charisma": 48
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_ind_war_trade_magnate",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "cw_ind_war_trade_magnate"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 5,
+      "factionRep": 7
+    },
+    "description": "Refit damaged Venator destroyers and Munificent cruisers on towering orbital gantries."
+  },
+  {
+    "id": "cw_ind_war_trade_magnate",
+    "title": "Galactic Wartime Commerce Magnate",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Trade Sovereignty",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 68,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Dominate galactic wartime shipping trusts and neutral banking cartels."
+  },
+  {
+    "id": "cw_ind_1313_slicer",
+    "title": "Level 1313 HoloNet Slicer",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Underlevel Tech",
+    "salary": 2800,
+    "risk_level": 34,
+    "promotion_path": "cw_ind_war_correspondent",
+    "promotion_paths": [
+      "cw_ind_war_correspondent"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_ind_war_correspondent",
+      "yearsRequired": 2,
+      "minFactionRep": 32,
+      "minPerformanceStats": {
+        "intellect": 42
+      },
+      "branchJobIds": [
+        "cw_ind_war_correspondent"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 2,
+      "factionRep": 5
+    },
+    "description": "Decrypt Black Sun data-pads and repair droid circuits beneath the Coruscant skyline."
+  },
+  {
+    "id": "cw_ind_war_correspondent",
+    "title": "Outer Rim Siege HoloNet Anchor",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Galactic Press",
+    "salary": 15800,
+    "risk_level": 34,
+    "promotion_path": "cw_ind_orbital_eng_apex",
+    "promotion_paths": [
+      "cw_ind_orbital_eng_apex"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_ind_orbital_eng_apex",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 72
+      },
+      "branchJobIds": [
+        "cw_ind_orbital_eng_apex"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 2,
+      "factionRep": 5
+    },
+    "description": "Broadcast front-line dispatches from Christophsis, Ryloth, and Umbara across the HoloNet."
+  },
+  {
+    "id": "cw_ind_orbital_eng_apex",
+    "title": "Chief Orbital Defense Engineer",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Engineering Apex",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 2,
+      "factionRep": 10
+    },
+    "description": "Design planetary deflector shields protecting Core capitals against dreadnought bombardment."
+  },
+  {
+    "id": "cw_cis_parliament_delegate",
+    "title": "Raxus Separatist Parliament Envoy",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "cis_separatists",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Confederate Senate",
+    "salary": 4600,
+    "risk_level": 16,
+    "promotion_path": "cw_cis_intel_minister",
+    "promotion_paths": [
+      "cw_cis_intel_minister"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 24,
+        "intellect": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_cis_intel_minister",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 46,
+        "charisma": 48
+      },
+      "branchJobIds": [
+        "cw_cis_intel_minister"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Rally Outer Rim systems to the Separatist Parliament while seeking honorable peace accords."
+  },
+  {
+    "id": "cw_cis_intel_minister",
+    "title": "Confederate Intelligence Minister",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "cis_separatists",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Separatist Cabinet",
+    "salary": 22500,
+    "risk_level": 16,
+    "promotion_path": "cw_cis_council_head",
+    "promotion_paths": [
+      "cw_cis_council_head"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 48,
+        "intellect": 46
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_cis_council_head",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 70,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "cw_cis_council_head"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 7
+    },
+    "description": "Orchestrate covert shadow operations and corporate coalition diplomacy from Raxus."
+  },
+  {
+    "id": "cw_cis_council_head",
+    "title": "Separatist High Parliament Chair",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "cis_separatists",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Confederate State",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 72,
+        "intellect": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Preside over the Confederate Executive Council commanding thousands of seceded worlds."
+  },
+  {
+    "id": "cw_cis_tactical_sergeant",
+    "title": "Separatist Tactical Droid Sergeant",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "cis_separatists",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Droid Army Infantry",
+    "salary": 4600,
+    "risk_level": 34,
+    "promotion_path": "cw_cis_assault_commander",
+    "promotion_paths": [
+      "cw_cis_assault_commander"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 24,
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_cis_assault_commander",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 40,
+        "combat": 48
+      },
+      "branchJobIds": [
+        "cw_cis_assault_commander"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Coordinate BX-commando squads and B2 super battle droids in planetary siege assaults."
+  },
+  {
+    "id": "cw_cis_assault_commander",
+    "title": "Confederate Assault Commando Major",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "cis_separatists",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Outer Rim Legions",
+    "salary": 22500,
+    "risk_level": 62,
+    "promotion_path": "cw_cis_supreme_droid_general",
+    "promotion_paths": [
+      "cw_cis_supreme_droid_general"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 48,
+        "intellect": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_cis_supreme_droid_general",
+      "yearsRequired": 2,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 70,
+        "combat": 78
+      },
+      "branchJobIds": [
+        "cw_cis_supreme_droid_general"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 7
+    },
+    "description": "Lead multi-legion droid offensives across Geonosis, Felucia, and Saleucami."
+  },
+  {
+    "id": "cw_cis_supreme_droid_general",
+    "title": "Confederate Supreme Army General",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "cis_separatists",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Separatist High Command",
+    "salary": 74000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "intellect": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 10
+    },
+    "description": "Direct the full Confederate Droid Army across every Outer Rim theater."
+  },
+  {
+    "id": "cw_rep_v19_pilot",
+    "title": "V-19 Torrent Starfighter Pilot",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Open Circle Fleet",
+    "salary": 2800,
+    "risk_level": 34,
+    "promotion_path": "cw_rep_arc170_wing_cmdr",
+    "promotion_paths": [
+      "cw_rep_arc170_wing_cmdr"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 18,
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_rep_arc170_wing_cmdr",
+      "yearsRequired": 2,
+      "minFactionRep": 32,
+      "minPerformanceStats": {
+        "intellect": 34,
+        "combat": 42
+      },
+      "branchJobIds": [
+        "cw_rep_arc170_wing_cmdr"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Escort LAAT gunships through flak-filled skies in V-19 Torrent and ARC-170 fighters."
+  },
+  {
+    "id": "cw_rep_arc170_wing_cmdr",
+    "title": "ARC-170 Flight Captain",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Fleet Air Group",
+    "salary": 15800,
+    "risk_level": 62,
+    "promotion_path": "cw_rep_venator_high_admiral",
+    "promotion_paths": [
+      "cw_rep_venator_high_admiral"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 42,
+        "intellect": 34
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_rep_venator_high_admiral",
+      "yearsRequired": 2,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 70,
+        "combat": 78
+      },
+      "branchJobIds": [
+        "cw_rep_venator_high_admiral"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Lead heavy starfighter wings breaking droid tri-fighter swarms over Coruscant and Cato Neimoidia."
+  },
+  {
+    "id": "cw_rep_venator_high_admiral",
+    "title": "Open Circle Fleet High Admiral",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Republic Admiralty",
+    "salary": 74000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "intellect": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 10
+    },
+    "description": "Command massive Venator Star Destroyer battle-groups in the Outer Rim Sieges."
+  },
+  {
+    "id": "cw_cd_shadow_smuggler",
+    "title": "Shadow Collective Spice Smuggler",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "crimson_dawn",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Maul Syndicate",
+    "salary": 4600,
+    "risk_level": 34,
+    "promotion_path": "cw_cd_shadow_enforcer",
+    "promotion_paths": [
+      "cw_cd_shadow_enforcer"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 22,
+        "charisma": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_cd_shadow_enforcer",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "combat": 46,
+        "charisma": 40
+      },
+      "branchJobIds": [
+        "cw_cd_shadow_enforcer"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 4,
+      "charisma": 4,
+      "factionRep": 5
+    },
+    "description": "Move unregistered hypermatter and spice across Mandalore, Zanbar, and Nal Hutta."
+  },
+  {
+    "id": "cw_cd_shadow_enforcer",
+    "title": "Shadow Collective Enforcer",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "crimson_dawn",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Syndicate Muscle",
+    "salary": 22500,
+    "risk_level": 62,
+    "promotion_path": "cw_cd_crime_lord",
+    "promotion_paths": [
+      "cw_cd_crime_lord"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 46,
+        "charisma": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_cd_crime_lord",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "combat": 70,
+        "charisma": 64
+      },
+      "branchJobIds": [
+        "cw_cd_crime_lord"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Seize cartel ports and eliminate rival Pyke and Black Sun lieutenants."
+  },
+  {
+    "id": "cw_cd_crime_lord",
+    "title": "Shadow Collective Syndicate Lord",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "crimson_dawn",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Cartel Apex",
+    "salary": 60000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 70,
+        "charisma": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 4,
+      "factionRep": 10
+    },
+    "description": "Command an alliance of Outer Rim syndicates eclipsing both Republic and Separatist law."
   }
 ]

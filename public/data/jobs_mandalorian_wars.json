@@ -2140,5 +2140,1459 @@
       "factionRep": 10
     },
     "description": "Ascend beyond Mandalore the Ultimate, forging an eternal Mandalorian Imperium that bows to no senate or Force order."
+  },
+  {
+    "id": "mw_rep_taris_medic",
+    "title": "Republic Taris Frontline Medic",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Wartime Med-Corp",
+    "salary": 2800,
+    "risk_level": 34,
+    "promotion_path": "mw_rep_kolto_surgeon",
+    "promotion_paths": [
+      "mw_rep_kolto_surgeon"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 18,
+        "health": 20
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_rep_kolto_surgeon",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 36
+      },
+      "branchJobIds": [
+        "mw_rep_kolto_surgeon"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "health": 2,
+      "factionRep": 5
+    },
+    "description": "Triage wounded Republic troopers under orbital siege on the burning spires of Taris."
+  },
+  {
+    "id": "mw_rep_kolto_surgeon",
+    "title": "Manaan Kolto Trauma Surgeon",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Battlefield Surgery",
+    "salary": 11200,
+    "risk_level": 16,
+    "promotion_path": "mw_rep_war_biologist",
+    "promotion_paths": [
+      "mw_rep_war_biologist"
+    ],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 36,
+        "health": 26
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_rep_war_biologist",
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "intellect": 54
+      },
+      "branchJobIds": [
+        "mw_rep_war_biologist"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "health": 2,
+      "factionRep": 5
+    },
+    "description": "Perform high-stakes cybernetic grafts and kolto tank immersion surgeries aboard hospital cruisers."
+  },
+  {
+    "id": "mw_rep_war_biologist",
+    "title": "Republic Bio-Defense Scientist",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Wartime Research",
+    "salary": 30000,
+    "risk_level": 16,
+    "promotion_path": "mw_rep_surgeon_laureate",
+    "promotion_paths": [
+      "mw_rep_surgeon_laureate"
+    ],
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "species": null,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 54,
+        "health": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_rep_surgeon_laureate",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 72
+      },
+      "branchJobIds": [
+        "mw_rep_surgeon_laureate"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "health": 2,
+      "factionRep": 7
+    },
+    "description": "Develop radiation shields and chemical countermeasures against Neo-Crusader orbital bombardments."
+  },
+  {
+    "id": "mw_rep_surgeon_laureate",
+    "title": "Republic Medical Corps Laureate",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Supreme Med-Science",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "health": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "health": 2,
+      "factionRep": 10
+    },
+    "description": "Direct galaxy-wide kolto rationing and trauma medicine across every Republic war theater."
+  },
+  {
+    "id": "mw_mando_beskar_smith",
+    "title": "Mandalorian Beskar Armorer Apprentice",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Clan Forge",
+    "salary": 2800,
+    "risk_level": 16,
+    "promotion_path": "mw_mando_forgemaster",
+    "promotion_paths": [
+      "mw_mando_forgemaster"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 14,
+        "charisma": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_mando_forgemaster",
+      "yearsRequired": 2,
+      "minFactionRep": 32,
+      "minPerformanceStats": {
+        "intellect": 38,
+        "charisma": 42
+      },
+      "branchJobIds": [
+        "mw_mando_forgemaster"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Hammer beskar-iron plates and calibrate wrist-gauntlet flamethrowers for Neo-Crusader recruits."
+  },
+  {
+    "id": "mw_mando_forgemaster",
+    "title": "Neo-Crusader Beskar Forgemaster",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Master Armorers",
+    "salary": 15800,
+    "risk_level": 16,
+    "promotion_path": "mw_mando_war_shipwright",
+    "promotion_paths": [
+      "mw_mando_war_shipwright"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 38,
+        "charisma": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_mando_war_shipwright",
+      "yearsRequired": 2,
+      "minFactionRep": 56,
+      "minPerformanceStats": {
+        "intellect": 56,
+        "charisma": 60
+      },
+      "branchJobIds": [
+        "mw_mando_war_shipwright"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Forge masterwork gold and crimson Neo-Crusader armor and Basilisk war-mount plating."
+  },
+  {
+    "id": "mw_mando_war_shipwright",
+    "title": "Mandalore Drydock Shipwright",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Crusade Yards",
+    "salary": 39000,
+    "risk_level": 34,
+    "promotion_path": "mw_mando_armory_magnate",
+    "promotion_paths": [
+      "mw_mando_armory_magnate"
+    ],
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "species": null,
+      "minFactionRep": 56,
+      "reputation": 56,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 56,
+        "charisma": 60
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_mando_armory_magnate",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "mw_mando_armory_magnate"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 5,
+      "factionRep": 7
+    },
+    "description": "Oversee mass refits of Kandosii dreadnoughts and Kyramud assault cruisers for the Outer Rim push."
+  },
+  {
+    "id": "mw_mando_armory_magnate",
+    "title": "Supreme Mandalorian Forge Magnate",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Clan Forge Sovereignty",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 68,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Control the beskar mines of Mandalore and Concordia, arming the entire Neo-Crusader war machine."
+  },
+  {
+    "id": "mw_rep_defense_aide",
+    "title": "Senate Defense Appropriations Aide",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Wartime Senate",
+    "salary": 4600,
+    "risk_level": 16,
+    "promotion_path": "mw_rep_border_magistrate",
+    "promotion_paths": [
+      "mw_rep_border_magistrate"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 24,
+        "intellect": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_rep_border_magistrate",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 46,
+        "charisma": 48
+      },
+      "branchJobIds": [
+        "mw_rep_border_magistrate"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Audit war-bond budgets and expedite emergency defense charters for battered Outer Rim sectors."
+  },
+  {
+    "id": "mw_rep_border_magistrate",
+    "title": "Outer Rim Relief Magistrate",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Crisis Governance",
+    "salary": 22500,
+    "risk_level": 16,
+    "promotion_path": "mw_rep_wartime_minister",
+    "promotion_paths": [
+      "mw_rep_wartime_minister"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 48,
+        "intellect": 46
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_rep_wartime_minister",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 70,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "mw_rep_wartime_minister"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 7
+    },
+    "description": "Coordinate refugee evacuations from Cathar, Onderon, and Taris while countering war-profiteers."
+  },
+  {
+    "id": "mw_rep_wartime_minister",
+    "title": "Republic Wartime Defense Minister",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Executive Cabinet",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 72,
+        "intellect": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Steer full-mobilization wartime legislation and joint fleet budgets in the Coruscant Senate."
+  },
+  {
+    "id": "mw_ind_undercity_mechanic",
+    "title": "Taris Lower-City Foundry Mechanic",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Civilian Tech",
+    "salary": 2800,
+    "risk_level": 16,
+    "promotion_path": "mw_ind_warfront_slicer",
+    "promotion_paths": [
+      "mw_ind_warfront_slicer"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_ind_warfront_slicer",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 36
+      },
+      "branchJobIds": [
+        "mw_ind_warfront_slicer"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 2,
+      "factionRep": 5
+    },
+    "description": "Tune repulsor engines and repair black-market shield generators amid Taris gang turf wars."
+  },
+  {
+    "id": "mw_ind_warfront_slicer",
+    "title": "HoloNet Warfront Anchor & Slicer",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Wartime Media",
+    "salary": 11200,
+    "risk_level": 16,
+    "promotion_path": "mw_ind_malachor_salvager",
+    "promotion_paths": [
+      "mw_ind_malachor_salvager"
+    ],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 36
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_ind_malachor_salvager",
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "intellect": 54
+      },
+      "branchJobIds": [
+        "mw_ind_malachor_salvager"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 2,
+      "factionRep": 5
+    },
+    "description": "Transmit uncensored Mandalorian front-line dispatches past Republic military censors."
+  },
+  {
+    "id": "mw_ind_malachor_salvager",
+    "title": "Outer Rim Battlefield Salvager",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Wreckage Engineering",
+    "salary": 30000,
+    "risk_level": 34,
+    "promotion_path": "mw_ind_chief_defense_eng",
+    "promotion_paths": [
+      "mw_ind_chief_defense_eng"
+    ],
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "species": null,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 54
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_ind_chief_defense_eng",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 72
+      },
+      "branchJobIds": [
+        "mw_ind_chief_defense_eng"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 2,
+      "factionRep": 7
+    },
+    "description": "Strip intact hyperdrives and power cores from shattered war cruisers in contested nebulae."
+  },
+  {
+    "id": "mw_ind_chief_defense_eng",
+    "title": "Chief Orbital Defense Engineer",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Galactic Engineering",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 2,
+      "factionRep": 10
+    },
+    "description": "Architect planetary shield grids and massive spacedock repair rings for post-invasion worlds."
+  },
+  {
+    "id": "mw_mando_basilisk_trooper",
+    "title": "Basilisk War-Droid Shock Trooper",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Neo-Crusader Vanguard",
+    "salary": 4600,
+    "risk_level": 62,
+    "promotion_path": "mw_mando_crusader_captain",
+    "promotion_paths": [
+      "mw_mando_crusader_captain"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 24,
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_mando_crusader_captain",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 40,
+        "combat": 48
+      },
+      "branchJobIds": [
+        "mw_mando_crusader_captain"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Drop from upper orbit astride shrieking Basilisk war-droids onto fortified Republic lines."
+  },
+  {
+    "id": "mw_mando_crusader_captain",
+    "title": "Neo-Crusader Field Captain",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Crusade Command",
+    "salary": 22500,
+    "risk_level": 62,
+    "promotion_path": "mw_mando_war_marshal",
+    "promotion_paths": [
+      "mw_mando_war_marshal"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 48,
+        "intellect": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_mando_war_marshal",
+      "yearsRequired": 2,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 70,
+        "combat": 78
+      },
+      "branchJobIds": [
+        "mw_mando_war_marshal"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 7
+    },
+    "description": "Lead shock-drop raiding clans across Dxun, Onderon, and the Mid Rim flashpoints."
+  },
+  {
+    "id": "mw_mando_war_marshal",
+    "title": "Neo-Crusader Rally Marshal",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · High War Council",
+    "salary": 74000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "intellect": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 10
+    },
+    "description": "Command entire multi-clan crusade fronts beneath Mandalore the Ultimate."
+  },
+  {
+    "id": "mw_rep_aurek_pilot",
+    "title": "Aurek Tactical Starfighter Pilot",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Republic Starfighter",
+    "salary": 2800,
+    "risk_level": 34,
+    "promotion_path": "mw_rep_hammerhead_captain",
+    "promotion_paths": [
+      "mw_rep_hammerhead_captain"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 18,
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_rep_hammerhead_captain",
+      "yearsRequired": 2,
+      "minFactionRep": 32,
+      "minPerformanceStats": {
+        "intellect": 34,
+        "combat": 42
+      },
+      "branchJobIds": [
+        "mw_rep_hammerhead_captain"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Fly agile Aurek interceptors shielding troop transports from Mandalorian Davaab fighters."
+  },
+  {
+    "id": "mw_rep_hammerhead_captain",
+    "title": "Hammerhead Cruiser Fleet Helmsman",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Wartime Navy",
+    "salary": 15800,
+    "risk_level": 34,
+    "promotion_path": "mw_rep_outer_rim_admiral",
+    "promotion_paths": [
+      "mw_rep_outer_rim_admiral"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 42,
+        "intellect": 34
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_rep_outer_rim_admiral",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "combat": 72
+      },
+      "branchJobIds": [
+        "mw_rep_outer_rim_admiral"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Command Hammerhead-class battlecruisers holding the line at Vanquo and Duro."
+  },
+  {
+    "id": "mw_rep_outer_rim_admiral",
+    "title": "Malachor Campaign Fleet Admiral",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Apex Admiralty",
+    "salary": 60000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 72,
+        "intellect": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 10
+    },
+    "description": "Orchestrate Revan’s decisive naval encirclements in the war’s climactic Outer Rim battles."
+  },
+  {
+    "id": "mw_jedi_revanchist_sentinel",
+    "title": "Revanchist Jedi Sentinel",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Defiant Order",
+    "salary": 4600,
+    "risk_level": 34,
+    "promotion_path": "mw_jedi_crusader_master",
+    "promotion_paths": [
+      "mw_jedi_crusader_master"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 20,
+        "combat": 20
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 22
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_jedi_crusader_master",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minForceLevel": 46,
+      "minPerformanceStats": {
+        "intellect": 44,
+        "combat": 44
+      },
+      "branchJobIds": [
+        "mw_jedi_crusader_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 5,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Defy the High Council’s hesitation and ride to the Outer Rim alongside Revan and Malak."
+  },
+  {
+    "id": "mw_jedi_crusader_master",
+    "title": "Jedi Crusader Battlefield Master",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Frontline Guardians",
+    "salary": 22500,
+    "risk_level": 62,
+    "promotion_path": "mw_jedi_watchman_council",
+    "promotion_paths": [
+      "mw_jedi_watchman_council"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 44,
+        "combat": 44
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 46
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_jedi_watchman_council",
+      "yearsRequired": 2,
+      "minFactionRep": 80,
+      "minForceLevel": 76,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "combat": 74
+      },
+      "branchJobIds": [
+        "mw_jedi_watchman_council"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 6,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 7
+    },
+    "description": "Lead Republic battalions from the front while resisting the creeping temptation of the Dark Side."
+  },
+  {
+    "id": "mw_jedi_watchman_council",
+    "title": "Jedi Watchman High Councilor",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Sanctum Leadership",
+    "salary": 74000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 74,
+        "combat": 74
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 76
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 7,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 10
+    },
+    "description": "Bridge the schism between the cautious Council and war-hardened Jedi Crusaders."
+  },
+  {
+    "id": "mw_hutt_blockade_smuggler",
+    "title": "War-Zone Blockade Smuggler",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Cartel Contraband",
+    "salary": 2800,
+    "risk_level": 34,
+    "promotion_path": "mw_hutt_guild_enforcer",
+    "promotion_paths": [
+      "mw_hutt_guild_enforcer"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 16,
+        "charisma": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_hutt_guild_enforcer",
+      "yearsRequired": 2,
+      "minFactionRep": 32,
+      "minPerformanceStats": {
+        "combat": 40,
+        "charisma": 34
+      },
+      "branchJobIds": [
+        "mw_hutt_guild_enforcer"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 4,
+      "charisma": 4,
+      "factionRep": 5
+    },
+    "description": "Slip kolto, weapons, and deserters past both Republic patrols and Mandalorian dreadnoughts."
+  },
+  {
+    "id": "mw_hutt_guild_enforcer",
+    "title": "Taris Exchange Bounty Enforcer",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Syndicate Enforcers",
+    "salary": 15800,
+    "risk_level": 62,
+    "promotion_path": "mw_hutt_rim_crime_lord",
+    "promotion_paths": [
+      "mw_hutt_rim_crime_lord"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 40,
+        "charisma": 34
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_hutt_rim_crime_lord",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "combat": 70,
+        "charisma": 64
+      },
+      "branchJobIds": [
+        "mw_hutt_rim_crime_lord"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 4,
+      "charisma": 4,
+      "factionRep": 5
+    },
+    "description": "Collect wartime bounties on Republic deserters and rogue Neo-Crusader mercenaries."
+  },
+  {
+    "id": "mw_hutt_rim_crime_lord",
+    "title": "Outer Rim War-Profiteer Crime Lord",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Syndicate Sovereignty",
+    "salary": 60000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 70,
+        "charisma": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 4,
+      "factionRep": 10
+    },
+    "description": "Monopolize black-market munitions and refugee smuggling corridors across devastated sectors."
   }
 ]

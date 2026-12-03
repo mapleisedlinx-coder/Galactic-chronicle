@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Download, WifiOff, X } from 'lucide-react';
+import { CheckCircle2, Download, Smartphone, WifiOff, X } from 'lucide-react';
+import {
+  BASE_CATALOG,
+  TOTAL_CHARTED_WORLDS,
+  TOTAL_MINIGAME_TYPES,
+  TOTAL_PLAYABLE_EVENTS,
+  TOTAL_PLAYABLE_JOBS,
+} from '../engine/catalog';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -61,6 +68,8 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
   const [showAndroidModal, setShowAndroidModal] = useState(false);
+  const hasServiceWorker =
+    typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
 
   return (
     <div className="flex items-center gap-2">
@@ -93,10 +102,10 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
           className={`inline-flex items-center justify-center gap-2 rounded-lg border border-[#E0A43E]/50 bg-[#1D2633] text-[#E0A43E] font-medium transition-colors hover:bg-[#253244] whitespace-nowrap shrink-0 ${
             compact ? 'min-h-[44px] px-3 text-xs' : 'min-h-[44px] px-4 py-2 text-sm'
           }`}
-          title="Download Android APK & PWA Package"
+          title="Android App & Offline PWA Setup"
         >
-          <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
-          Download Android APK
+          <Smartphone className="w-4 h-4 shrink-0" aria-hidden="true" />
+          {isInstalled ? 'App Installed' : 'Android & Offline'}
         </button>
       )}
 
@@ -144,51 +153,65 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
           aria-labelledby="android-apk-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
         >
-          <div className="w-full max-w-md rounded-xl border border-[#253142] bg-[#131A23] p-6 text-[#E6EDF5] shadow-2xl">
+          <div className="w-full max-w-md rounded-xl border border-[#253142] bg-[#131A23] p-6 text-[#E6EDF5] shadow-2xl space-y-4">
             <div className="flex items-center justify-between gap-4">
               <h3 id="android-apk-title" className="font-display text-xl font-bold tracking-wide text-[#E0A43E]">
-                Download Android APK & PWA Package
+                Android &amp; Offline Datapad
               </h3>
               <button
                 type="button"
-                aria-label="Close Android APK modal"
+                aria-label="Close Android modal"
                 onClick={() => setShowAndroidModal(false)}
                 className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#94A3B8] hover:text-white"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <p className="mt-3 text-sm text-[#CBD5E1] leading-relaxed">
-              Get the latest compiled Android APK and offline Capacitor bundle containing all 11 eras, 1,200+ careers, expanded procedural lore engine, Tier XV sovereign reformations, and 25 minigames.
+            <p className="text-sm text-[#CBD5E1] leading-relaxed">
+              Play completely offline with all {BASE_CATALOG.eras.length} eras, {TOTAL_CHARTED_WORLDS} worlds,{' '}
+              {TOTAL_PLAYABLE_JOBS.toLocaleString()} careers, {TOTAL_PLAYABLE_EVENTS} events,{' '}
+              {TOTAL_MINIGAME_TYPES} minigames, {BASE_CATALOG.crimes.length} crimes, and{' '}
+              {BASE_CATALOG.life.assets.length} shop assets stored locally in your device cache.
             </p>
-            <div className="mt-5 flex flex-col gap-3">
-              <a
-                href="/Galactic-chronicle-expanded.zip"
-                download="Galactic-Chronicle-v2-Android-APK-Bundle.zip"
-                className="flex items-center justify-center gap-2 min-h-[48px] rounded-lg bg-[#E0A43E] px-4 text-sm font-semibold text-[#0B0F14] hover:bg-[#EBBA61]"
-              >
-                <Download className="w-4 h-4 shrink-0" />
-                Download Full APK & Source Archive (.zip)
-              </a>
-              <button
-                type="button"
-                onClick={() => {
-                  if (isInstallable && install) {
-                    install();
+
+            <div className="rounded-lg border border-[#1E2937] bg-[#0D131B] p-3 text-xs text-[#94A3B8] space-y-1.5">
+              <div className="flex items-center gap-2 font-semibold text-[#4EBA87]">
+                <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {hasServiceWorker
+                    ? 'Offline Service Worker & LocalStorage Auto-Save Ready'
+                    : 'LocalStorage Auto-Save Active'}
+                </span>
+              </div>
+              <p className="leading-relaxed">
+                Android Capacitor APK builds automatically via GitHub Actions (<code className="text-[#CBD5E1]">build-apk.yml</code>) or locally with <code className="text-[#CBD5E1]">npm run build &amp;&amp; npx cap sync android</code>.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-2.5">
+              {isInstallable ? (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await install();
                     setShowAndroidModal(false);
-                  } else {
-                    setShowAndroidModal(false);
-                  }
-                }}
-                className="flex items-center justify-center gap-2 min-h-[44px] rounded-lg border border-[#2C3A4F] bg-[#1B2430] px-4 text-sm font-medium text-[#E6EDF5] hover:bg-[#222D3B]"
-              >
-                {isInstallable ? 'Install Direct PWA on Device' : 'Use Browser Menu → Add to Home Screen'}
-              </button>
+                  }}
+                  className="flex items-center justify-center gap-2 min-h-[48px] rounded-lg bg-[#E0A43E] px-4 text-sm font-semibold text-[#0B0F14] hover:bg-[#EBBA61]"
+                >
+                  <Download className="w-4 h-4 shrink-0" />
+                  Install App on This Device
+                </button>
+              ) : (
+                <div className="rounded-lg border border-[#2C3A4F] bg-[#16202C] px-4 py-3 text-xs text-[#CBD5E1] leading-relaxed">
+                  In Chrome or Edge on Android, tap the browser menu (<strong>⋮</strong>) and choose{' '}
+                  <strong>Install app</strong> / <strong>Add to Home screen</strong> for full-screen standalone play.
+                </div>
+              )}
             </div>
             <button
               type="button"
               onClick={() => setShowAndroidModal(false)}
-              className="mt-4 w-full min-h-[40px] text-xs text-[#94A3B8] hover:text-white text-center"
+              className="w-full min-h-[42px] rounded-lg bg-[#1F2A38] text-xs font-medium text-[#E6EDF5] hover:bg-[#273547] text-center"
             >
               Close
             </button>

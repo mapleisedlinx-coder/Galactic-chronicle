@@ -25,6 +25,9 @@ import { CollapsibleSection } from './CollapsibleSection';
 import { EraBackdropImage } from './DatapadEmblem';
 import { type ExpansionCommitFn } from './ExpansionPanels';
 import { GalaxyMapPanel } from './GalaxyMapPanel';
+import { SubTabBar, type SubTabItem } from './SubTabBar';
+import { CinematicHubBanner } from './AtmosphereBackdrop';
+import { CINEMATIC_SCENES, resolveGalacticAtmosphere } from '../engine/visualAtmosphere';
 
 interface FactionsPanelProps {
   state: CharacterState;
@@ -43,6 +46,7 @@ const FORCE_POLICY_LABEL: Record<string, string> = {
 };
 
 export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, catalog, onDefect, onTravelPlanet, onCommitState }) => {
+  const [activeSubTab, setActiveSubTab] = useState<'galaxy_sieges' | 'senate_factions' | 'timeline'>('galaxy_sieges');
   const [openEraOverview, setOpenEraOverview] = useState(true);
   const [openSenate, setOpenSenate] = useState(true);
   const [openSieges, setOpenSieges] = useState(true);
@@ -105,36 +109,85 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
     war: 'Open Galactic War',
   };
 
-  const allExpanded = openEraOverview && openSenate && openSieges && openFactions && openTimeline;
-  const setAll = (next: boolean) => {
-    setOpenEraOverview(next);
-    setOpenSenate(next);
-    setOpenSieges(next);
-    setOpenFactions(next);
-    setOpenTimeline(next);
-  };
+  const reachedMilestones = era
+    ? era.galacticMilestones.filter((m) => state.currentYear >= m.year).length
+    : 0;
+
+  const factionSubTabs: SubTabItem<'galaxy_sieges' | 'senate_factions' | 'timeline'>[] = [
+    {
+      id: 'galaxy_sieges',
+      label: 'Galaxy & Sieges',
+      icon: Compass,
+      badge: activeSieges.length > 0 ? activeSieges.length : undefined,
+      alert: activeSieges.length > 0,
+    },
+    {
+      id: 'senate_factions',
+      label: 'Senate & Factions',
+      icon: Shield,
+      badge: activeFactions.length,
+    },
+    {
+      id: 'timeline',
+      label: 'Timeline',
+      icon: History,
+      badge: era ? `${reachedMilestones}/${era.galacticMilestones.length}` : undefined,
+    },
+  ];
+
+  const atmosphere = resolveGalacticAtmosphere(state, catalog);
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-        <span className="font-mono-tabular text-xs text-[#94A3B8]">
-          {activeFactions.length} Active Factions · Allegiance: {currentFaction?.shortName ?? state.factionId} ·{' '}
-          <span className={galacticState.timelineMode === 'divergent' ? 'text-[#38BDF8] font-semibold' : 'text-[#E0A43E]'}>
-            {galacticState.timelineMode === 'divergent' ? 'Divergent Timeline Active' : 'Canonical Timeline'}
-          </span>{' '}
-          · <span className="text-[#CBD5E1]">{warEconomy.summaryLabel}</span>
-        </span>
-        <button
-          type="button"
-          onClick={() => setAll(!allExpanded)}
-          className="min-h-[36px] rounded-lg border border-[#253142] bg-[#111720] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white whitespace-nowrap"
-        >
-          {allExpanded ? 'Collapse All' : 'Expand All Categories'}
-        </button>
-      </div>
+      <CinematicHubBanner
+        imageSrc={CINEMATIC_SCENES.eventGalactic}
+        imageAlt="Orbital starships arrayed above a twilight planetary horizon"
+        kicker={`${era?.name ?? state.eraId} · ${formatGalacticYear(state.currentYear)}`}
+        title={currentFaction?.name ?? 'Galactic Factions'}
+        accentHex={atmosphere.accentHex}
+        meta={
+          <>
+            <div className="font-semibold text-white">
+              {activeFactions.length} Powers
+            </div>
+            <div className="text-[10px] text-[#9FB0C3]">
+              {activeSieges.length > 0 ? `${activeSieges.length} Active Siege${activeSieges.length === 1 ? '' : 's'}` : warEconomy.summaryLabel}
+            </div>
+          </>
+        }
+      />
+
+      <SubTabBar
+        ariaLabel="Factions sections"
+        testIdPrefix="factions-subtab"
+        items={factionSubTabs}
+        activeId={activeSubTab}
+        onChange={setActiveSubTab}
+        summary={
+          <>
+            Allegiance:{' '}
+            <span className="text-[#E6EDF5] font-semibold">
+              {currentFaction?.shortName ?? state.factionId}
+            </span>{' '}
+            ·{' '}
+            <span
+              className={
+                galacticState.timelineMode === 'divergent'
+                  ? 'text-[#38BDF8] font-semibold'
+                  : 'text-[#E0A43E]'
+              }
+            >
+              {galacticState.timelineMode === 'divergent'
+                ? 'Divergent Timeline'
+                : 'Canonical Timeline'}
+            </span>{' '}
+            · {warEconomy.summaryLabel}
+          </>
+        }
+      />
 
       {/* 1. Current Era Overview & Lore Briefing */}
-      {era && (
+      {activeSubTab === 'galaxy_sieges' && era && (
         <CollapsibleSection
           testId="factions-era-overview"
           title={era.name}
@@ -190,7 +243,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
 
               <p className="text-sm text-[#B2C0D0] leading-relaxed">{era.summary}</p>
 
-              {/* Interactive Galactic Territory Map (36 Worlds) */}
+              {/* Interactive Galactic Territory Map (Charted Worlds) */}
               <GalaxyMapPanel
                 state={state}
                 catalog={catalog}
@@ -217,6 +270,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
       )}
 
       {/* 1.25 Interactive Galactic Senate & Moff Council Floor Vote */}
+      {activeSubTab === 'senate_factions' && (
       <CollapsibleSection
         testId="factions-senate-floor-section"
         title={activeBill.chamberName}
@@ -392,8 +446,10 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
           )}
         </div>
       </CollapsibleSection>
+      )}
 
       {/* 1.5 Dynamic Sector Sieges & Shifting Map Control */}
+      {activeSubTab === 'galaxy_sieges' && (
       <CollapsibleSection
         testId="factions-sieges-section"
         title="Dynamic Sector Sieges & Warfronts"
@@ -519,8 +575,10 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
           )}
         </div>
       </CollapsibleSection>
+      )}
 
       {/* 2. Active Factions Standing, Lore & Defection */}
+      {activeSubTab === 'senate_factions' && (
       <CollapsibleSection
         testId="factions-list-section"
         title="Active Galactic Factions"
@@ -716,9 +774,10 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
           })}
         </div>
       </CollapsibleSection>
+      )}
 
       {/* 3. Galactic Historical Timeline */}
-      {era && (
+      {activeSubTab === 'timeline' && era && (
         <CollapsibleSection
           testId="factions-timeline-section"
           title="Era Historical Timeline"

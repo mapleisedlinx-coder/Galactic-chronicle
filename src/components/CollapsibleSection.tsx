@@ -27,8 +27,8 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
   icon,
   open,
   onToggle,
-  borderClass = 'border-[#253142]',
-  bgClass = 'bg-[#111720]',
+  borderClass = 'border-[#29384D]/85',
+  bgClass = 'holo-glass',
   headerBgClass = '',
   testId,
   children,
@@ -37,7 +37,7 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
     <section
       id={id}
       data-testid={testId}
-      className={`rounded-2xl border ${borderClass} ${bgClass} overflow-hidden scroll-mt-20`}
+      className={`rounded-2xl border ${borderClass} ${bgClass} overflow-hidden scroll-mt-20 transition-colors`}
     >
       <button
         type="button"
@@ -46,7 +46,7 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
           onToggle();
         }}
         aria-expanded={open}
-        className={`w-full min-h-[52px] flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 text-left transition-colors hover:bg-[#161F2C]/80 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#E0A43E] ${headerBgClass}`}
+        className={`w-full min-h-[52px] flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 text-left transition-colors hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--theme-accent,#E0A43E)] ${headerBgClass}`}
       >
         <div className="min-w-0 flex-1 space-y-0.5">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
@@ -61,19 +61,19 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
             )}
           </div>
           {subtitle && (
-            <p className="text-xs text-[#8FA0B5] leading-snug line-clamp-2">{subtitle}</p>
+            <p className="text-xs text-[#94A6BA] leading-snug line-clamp-2">{subtitle}</p>
           )}
         </div>
 
         <span
-          className="w-8 h-8 rounded-lg border border-[#253142] bg-[#0D131B] flex items-center justify-center text-[#94A3B8] shrink-0"
+          className="w-8 h-8 rounded-lg border border-white/10 bg-[#0A1019]/80 flex items-center justify-center text-[#9FB0C3] shrink-0"
           aria-hidden="true"
         >
           {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
         </span>
       </button>
 
-      {open && <div className="border-t border-[#1E2937]">{children}</div>}
+      {open && <div className="border-t border-white/[0.07]">{children}</div>}
     </section>
   );
 };

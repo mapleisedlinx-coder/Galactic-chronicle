@@ -8309,5 +8309,1708 @@
       "factionRep": 10
     },
     "description": "Command the entire Imperial Starfleet above the Moffs and Admirals, reshaping the Galactic Civil War at will."
+  },
+  {
+    "id": "aor_imp_shadow_inquisitor",
+    "title": "Imperial Shadow Inquisitor",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Purge Remnant",
+    "salary": 4600,
+    "risk_level": 62,
+    "promotion_path": "aor_imp_emperor_hand",
+    "promotion_paths": [
+      "aor_imp_emperor_hand"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 20,
+        "combat": 20
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 22,
+        "allowedAlignment": [
+          "dark"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "aor_imp_emperor_hand",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minForceLevel": 46,
+      "minPerformanceStats": {
+        "intellect": 44,
+        "combat": 44
+      },
+      "branchJobIds": [
+        "aor_imp_emperor_hand"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 5,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Hunt lingering Jedi survivors and Force-sensitive rebel commanders under Imperial black-ops orders."
+  },
+  {
+    "id": "aor_imp_emperor_hand",
+    "title": "Emperor's Shadow Force Adept",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Throne Operatives",
+    "salary": 22500,
+    "risk_level": 62,
+    "promotion_path": "aor_imp_supreme_inquisitor",
+    "promotion_paths": [
+      "aor_imp_supreme_inquisitor"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 44,
+        "combat": 44
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 46,
+        "allowedAlignment": [
+          "dark"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "aor_imp_supreme_inquisitor",
+      "yearsRequired": 2,
+      "minFactionRep": 80,
+      "minForceLevel": 76,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "combat": 74
+      },
+      "branchJobIds": [
+        "aor_imp_supreme_inquisitor"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 6,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 7
+    },
+    "description": "Operate autonomously across the Empire executing Palpatine’s personal Force directives."
+  },
+  {
+    "id": "aor_imp_supreme_inquisitor",
+    "title": "Supreme Imperial Inquisitor",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Dark Side Sovereignty",
+    "salary": 74000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 74,
+        "combat": 74
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 76,
+        "allowedAlignment": [
+          "dark"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 7,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 10
+    },
+    "description": "Lead the Empire’s covert Dark Side mystics and relic vaults from Byss and Coruscant."
+  },
+  {
+    "id": "aor_reb_hidden_path_initiate",
+    "title": "Hidden Path Rebel Initiate",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Clandestine Force",
+    "salary": 4600,
+    "risk_level": 62,
+    "promotion_path": "aor_reb_force_warden",
+    "promotion_paths": [
+      "aor_reb_force_warden"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 20,
+        "combat": 20
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 22,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "aor_reb_force_warden",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minForceLevel": 46,
+      "minPerformanceStats": {
+        "intellect": 44,
+        "combat": 44
+      },
+      "branchJobIds": [
+        "aor_reb_force_warden"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 5,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Smuggle Force-sensitive youths away from Imperial census sweeps while training in secret."
+  },
+  {
+    "id": "aor_reb_force_warden",
+    "title": "Rebel Alliance Force Warden",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Alliance Vanguard",
+    "salary": 22500,
+    "risk_level": 62,
+    "promotion_path": "aor_reb_phoenix_jedi_master",
+    "promotion_paths": [
+      "aor_reb_phoenix_jedi_master"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 44,
+        "combat": 44
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 46,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "aor_reb_phoenix_jedi_master",
+      "yearsRequired": 2,
+      "minFactionRep": 80,
+      "minForceLevel": 76,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "combat": 74
+      },
+      "branchJobIds": [
+        "aor_reb_phoenix_jedi_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 6,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 7
+    },
+    "description": "Protect Rebel High Command against Vader’s agents and recover lost Temple kyber crystals."
+  },
+  {
+    "id": "aor_reb_phoenix_jedi_master",
+    "title": "Secret Order Jedi Master",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Reborn Council",
+    "salary": 74000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 74,
+        "combat": 74
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 76,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 7,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 10
+    },
+    "description": "Guide the rebirth of Jedi teachings alongside Luke Skywalker during the Galactic Civil War."
+  },
+  {
+    "id": "aor_ind_bendu_pilgrim",
+    "title": "Unbound Kyber Relic Seeker",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Bendu Tradition",
+    "salary": 2800,
+    "risk_level": 16,
+    "promotion_path": "aor_ind_dagobah_mystic",
+    "promotion_paths": [
+      "aor_ind_dagobah_mystic"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 14,
+        "combat": 14
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 16
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "aor_ind_dagobah_mystic",
+      "yearsRequired": 2,
+      "minFactionRep": 32,
+      "minForceLevel": 40,
+      "minPerformanceStats": {
+        "intellect": 38,
+        "combat": 38
+      },
+      "branchJobIds": [
+        "aor_ind_dagobah_mystic"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 5,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Follow ancient Force whispers to forgotten Jedha shrines and remote Outer Rim caves."
+  },
+  {
+    "id": "aor_ind_dagobah_mystic",
+    "title": "Outer Rim Hermit Force Mystic",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Living Force",
+    "salary": 15800,
+    "risk_level": 16,
+    "promotion_path": "aor_ind_whills_sage",
+    "promotion_paths": [
+      "aor_ind_whills_sage"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 38,
+        "combat": 38
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 40
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "aor_ind_whills_sage",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minForceLevel": 70,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "combat": 68
+      },
+      "branchJobIds": [
+        "aor_ind_whills_sage"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 5,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Master quiet harmony between Ashla and Bogan far beyond the reach of Imperial star charts."
+  },
+  {
+    "id": "aor_ind_whills_sage",
+    "title": "Grand Mystic of the Whills",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Ancient Wisdom",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 68,
+        "combat": 68
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 70
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 7,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 10
+    },
+    "description": "Serve as a living guardian of the Journal of the Whills during the galaxy’s darkest hour."
+  },
+  {
+    "id": "aor_reb_hoth_medic",
+    "title": "Echo Base Bacta Triage Medic",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Alliance Med-Corp",
+    "salary": 2800,
+    "risk_level": 16,
+    "promotion_path": "aor_reb_moncala_surgeon",
+    "promotion_paths": [
+      "aor_reb_moncala_surgeon"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 18,
+        "health": 20
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "aor_reb_moncala_surgeon",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 36
+      },
+      "branchJobIds": [
+        "aor_reb_moncala_surgeon"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "health": 2,
+      "factionRep": 5
+    },
+    "description": "Treat wampa wounds, frostbite, and plasma burns inside hidden Rebel bases on Hoth and Yavin."
+  },
+  {
+    "id": "aor_reb_moncala_surgeon",
+    "title": "Alliance Med-Ship Trauma Surgeon",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Nebulon-B Medships",
+    "salary": 11200,
+    "risk_level": 16,
+    "promotion_path": "aor_reb_scarif_xenobiol",
+    "promotion_paths": [
+      "aor_reb_scarif_xenobiol"
+    ],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 36,
+        "health": 26
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "aor_reb_scarif_xenobiol",
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "intellect": 54
+      },
+      "branchJobIds": [
+        "aor_reb_scarif_xenobiol"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "health": 2,
+      "factionRep": 5
+    },
+    "description": "Run emergency surgery aboard Redemption-class medical frigates between fleet jumps."
+  },
+  {
+    "id": "aor_reb_scarif_xenobiol",
+    "title": "Alliance Bio-Defense Scientist",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Galactic Science",
+    "salary": 30000,
+    "risk_level": 16,
+    "promotion_path": "aor_reb_med_laureate",
+    "promotion_paths": [
+      "aor_reb_med_laureate"
+    ],
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "species": null,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 54,
+        "health": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "aor_reb_med_laureate",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 72
+      },
+      "branchJobIds": [
+        "aor_reb_med_laureate"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "health": 2,
+      "factionRep": 7
+    },
+    "description": "Reverse-engineer Imperial toxins and engineer field trauma countermeasures for frontline troops."
+  },
+  {
+    "id": "aor_reb_med_laureate",
+    "title": "Alliance Medical Science Laureate",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Scientific Apex",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "health": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "health": 2,
+      "factionRep": 10
+    },
+    "description": "Lead the Rebel Alliance Medical Directorate saving thousands across the Galactic Civil War."
+  },
+  {
+    "id": "aor_reb_sullust_broker",
+    "title": "Alliance Supply Guild Broker",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Rebel Logistics",
+    "salary": 4600,
+    "risk_level": 16,
+    "promotion_path": "aor_reb_moncala_shipwright",
+    "promotion_paths": [
+      "aor_reb_moncala_shipwright"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 20,
+        "charisma": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "aor_reb_moncala_shipwright",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 44,
+        "charisma": 48
+      },
+      "branchJobIds": [
+        "aor_reb_moncala_shipwright"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Acquire fuel cells, X-wing parts, and bacta shipments from sympathetic Outer Rim merchants."
+  },
+  {
+    "id": "aor_reb_moncala_shipwright",
+    "title": "Mon Cala Drydock Shipwright",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Alliance Yards",
+    "salary": 22500,
+    "risk_level": 16,
+    "promotion_path": "aor_reb_free_trade_magnate",
+    "promotion_paths": [
+      "aor_reb_free_trade_magnate"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 44,
+        "charisma": 48
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "aor_reb_free_trade_magnate",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "aor_reb_free_trade_magnate"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 5,
+      "factionRep": 7
+    },
+    "description": "Convert towering Mon Calamari ocean liners into heavily shielded MC80 Star Cruisers."
+  },
+  {
+    "id": "aor_reb_free_trade_magnate",
+    "title": "Galactic Free-Trade Baron Magnate",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Allied Commerce",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 68,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Bankroll the Rebel Fleet’s wartime logistics network from hidden Sullust and Mon Cala shipyards."
+  },
+  {
+    "id": "aor_ind_droid_tech",
+    "title": "Outer Rim Astromech Technician",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Frontier Tech",
+    "salary": 2800,
+    "risk_level": 16,
+    "promotion_path": "aor_ind_sullust_salvager",
+    "promotion_paths": [
+      "aor_ind_sullust_salvager"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "aor_ind_sullust_salvager",
+      "yearsRequired": 2,
+      "minFactionRep": 32,
+      "minPerformanceStats": {
+        "intellect": 42
+      },
+      "branchJobIds": [
+        "aor_ind_sullust_salvager"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 2,
+      "factionRep": 5
+    },
+    "description": "Refurbish R2 units, moisture condensers, and battered tramp-freighter nav-computers."
+  },
+  {
+    "id": "aor_ind_sullust_salvager",
+    "title": "Sullustan Deep-Core Salvager",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Wreckage Engineering",
+    "salary": 15800,
+    "risk_level": 34,
+    "promotion_path": "aor_ind_chief_hyper_eng",
+    "promotion_paths": [
+      "aor_ind_chief_hyper_eng"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "aor_ind_chief_hyper_eng",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 72
+      },
+      "branchJobIds": [
+        "aor_ind_chief_hyper_eng"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 2,
+      "factionRep": 5
+    },
+    "description": "Extract working hyperdrives and shield coils from Imperial battlefields without detection."
+  },
+  {
+    "id": "aor_ind_chief_hyper_eng",
+    "title": "Chief Galactic Hyperdrive Engineer",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Civilian Apex",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 2,
+      "factionRep": 10
+    },
+    "description": "Architect breakthrough fleet stealth hyperdrives and orbital drydock automation."
+  },
+  {
+    "id": "aor_reb_alliance_diplomat",
+    "title": "Alliance Diplomatic Envoy",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Civilian Leadership",
+    "salary": 4600,
+    "risk_level": 16,
+    "promotion_path": "aor_reb_bothan_intel_officer",
+    "promotion_paths": [
+      "aor_reb_bothan_intel_officer"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 24,
+        "intellect": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "aor_reb_bothan_intel_officer",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 46,
+        "charisma": 48
+      },
+      "branchJobIds": [
+        "aor_reb_bothan_intel_officer"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Persuade neutral Mid-Rim worlds to pledge ships, pilots, and refuge to the Rebel Alliance."
+  },
+  {
+    "id": "aor_reb_bothan_intel_officer",
+    "title": "Alliance Spynet Intelligence Envoy",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Rebel Spynet",
+    "salary": 22500,
+    "risk_level": 34,
+    "promotion_path": "aor_reb_provisional_minister",
+    "promotion_paths": [
+      "aor_reb_provisional_minister"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 48,
+        "intellect": 46
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "aor_reb_provisional_minister",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 70,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "aor_reb_provisional_minister"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 7
+    },
+    "description": "Coordinate Bothan and Fulcrum intelligence networks uncovering Imperial superweapon convoys."
+  },
+  {
+    "id": "aor_reb_provisional_minister",
+    "title": "Alliance Provisional State Minister",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 10,
+    "rankLabel": "Tier X · High Command Cabinet",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 72,
+        "intellect": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Shape the Rebel Alliance Charter and prepare the democratic restoration beside Mon Mothma."
+  },
+  {
+    "id": "aor_reb_endor_pathfinder",
+    "title": "Endor Rebel Pathfinder Commando",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 2,
+    "rankLabel": "Tier II · SpecForce Vanguard",
+    "salary": 4600,
+    "risk_level": 62,
+    "promotion_path": "aor_reb_specforce_colonel",
+    "promotion_paths": [
+      "aor_reb_specforce_colonel"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 24,
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "aor_reb_specforce_colonel",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 40,
+        "combat": 48
+      },
+      "branchJobIds": [
+        "aor_reb_specforce_colonel"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Infiltrate Imperial bunker perimeters on Endor, Scarif, and Sullust."
+  },
+  {
+    "id": "aor_reb_specforce_colonel",
+    "title": "Alliance SpecForce Assault Colonel",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Special Operations",
+    "salary": 22500,
+    "risk_level": 62,
+    "promotion_path": "aor_reb_specforce_high_general",
+    "promotion_paths": [
+      "aor_reb_specforce_high_general"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 48,
+        "intellect": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "aor_reb_specforce_high_general",
+      "yearsRequired": 2,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 70,
+        "combat": 78
+      },
+      "branchJobIds": [
+        "aor_reb_specforce_high_general"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 7
+    },
+    "description": "Lead elite rebel commando divisions toppling Imperial planetary garrisons."
+  },
+  {
+    "id": "aor_reb_specforce_high_general",
+    "title": "Alliance SpecForce High General",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Supreme Ground Command",
+    "salary": 74000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "intellect": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 10
+    },
+    "description": "Command the Alliance’s decisive planetary strike armies at Endor and Jakku."
+  },
+  {
+    "id": "aor_reb_ywing_pilot",
+    "title": "Gold Squadron Y-Wing Pilot",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Alliance Starfighter",
+    "salary": 2800,
+    "risk_level": 62,
+    "promotion_path": "aor_reb_bwing_commander",
+    "promotion_paths": [
+      "aor_reb_bwing_commander"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 18,
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "aor_reb_bwing_commander",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 40,
+        "combat": 48
+      },
+      "branchJobIds": [
+        "aor_reb_bwing_commander"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Fly armored Y-Wing proton-torpedo runs against Imperial Star Destroyers and Death Star trenches."
+  },
+  {
+    "id": "aor_reb_bwing_commander",
+    "title": "Blade Squadron Wing Commander",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Assault Starfighters",
+    "salary": 22500,
+    "risk_level": 62,
+    "promotion_path": "aor_reb_home_one_admiral",
+    "promotion_paths": [
+      "aor_reb_home_one_admiral"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 48,
+        "intellect": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "aor_reb_home_one_admiral",
+      "yearsRequired": 2,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 70,
+        "combat": 78
+      },
+      "branchJobIds": [
+        "aor_reb_home_one_admiral"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 7
+    },
+    "description": "Lead heavy A-Wing and B-Wing wings tearing through Imperial naval screens."
+  },
+  {
+    "id": "aor_reb_home_one_admiral",
+    "title": "Mon Cala Fleet Admiral",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Alliance Admiralty",
+    "salary": 74000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "intellect": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 10
+    },
+    "description": "Direct the entire Rebel Armada from the bridge of an MC80 Home One flagship."
+  },
+  {
+    "id": "aor_hutt_jabba_smuggler",
+    "title": "Tatooine Spice & Cartel Smuggler",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Hutt Space",
+    "salary": 4600,
+    "risk_level": 62,
+    "promotion_path": "aor_hutt_palace_enforcer",
+    "promotion_paths": [
+      "aor_hutt_palace_enforcer"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 22,
+        "charisma": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "aor_hutt_palace_enforcer",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "combat": 46,
+        "charisma": 40
+      },
+      "branchJobIds": [
+        "aor_hutt_palace_enforcer"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 4,
+      "charisma": 4,
+      "factionRep": 5
+    },
+    "description": "Run Kessel spice and Imperial contraband out of Mos Eisley spaceport for the Desilijic Kajidic."
+  },
+  {
+    "id": "aor_hutt_palace_enforcer",
+    "title": "Nar Shaddaa Cartel Enforcer",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Syndicate Muscle",
+    "salary": 22500,
+    "risk_level": 62,
+    "promotion_path": "aor_hutt_kajidic_crime_lord",
+    "promotion_paths": [
+      "aor_hutt_kajidic_crime_lord"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 46,
+        "charisma": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "aor_hutt_kajidic_crime_lord",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "combat": 70,
+        "charisma": 64
+      },
+      "branchJobIds": [
+        "aor_hutt_kajidic_crime_lord"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Collect carbonite debts and defend Hutt treasure convoys from Rebel and Imperial raiders."
+  },
+  {
+    "id": "aor_hutt_kajidic_crime_lord",
+    "title": "Desilijic Kajidic Crime Lord",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Cartel Sovereignty",
+    "salary": 60000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 70,
+        "charisma": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 4,
+      "factionRep": 10
+    },
+    "description": "Rule Tatooine and Nal Hutta’s underworld markets atop a sprawling Hutt spice cartel."
   }
 ]

@@ -50,13 +50,13 @@ function fixedRng(val: number): () => number {
   return () => val;
 }
 
-test('36 charted worlds have unique galactic coordinates, 11-era controllers, and pass catalog validation', async () => {
+test('46 charted worlds have unique galactic coordinates, 11-era controllers, and pass catalog validation', async () => {
   clearEraDataCaches();
   const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', {
     fetcher: createLocalFileFetcher(),
   });
 
-  assert.equal(catalog.planets.length, 36);
+  assert.equal(catalog.planets.length, 46);
   const validationErrors = validateCatalog(catalog);
   assert.deepEqual(validationErrors, []);
 

@@ -8651,5 +8651,1353 @@
       "factionRep": 10
     },
     "description": "Claim the obsidian throne of the Sith Empire as an immortal Dark Sovereign rewriting galactic destiny."
+  },
+  {
+    "id": "or_rep_manaan_medic",
+    "title": "Manaan Kolto Field Medic",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Republic Med-Corp",
+    "salary": 2800,
+    "risk_level": 16,
+    "promotion_path": "or_rep_bionic_surgeon",
+    "promotion_paths": [
+      "or_rep_bionic_surgeon"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 18,
+        "health": 20
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_rep_bionic_surgeon",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 36
+      },
+      "branchJobIds": [
+        "or_rep_bionic_surgeon"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "health": 2,
+      "factionRep": 5
+    },
+    "description": "Stabilize Republic soldiers injured during the Cold War skirmishes across Balmorra and Alderaan."
+  },
+  {
+    "id": "or_rep_bionic_surgeon",
+    "title": "Republic Cybernetic Trauma Surgeon",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Advanced Medicine",
+    "salary": 11200,
+    "risk_level": 16,
+    "promotion_path": "or_rep_xenobiologist",
+    "promotion_paths": [
+      "or_rep_xenobiologist"
+    ],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 36,
+        "health": 26
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_rep_xenobiologist",
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "intellect": 54
+      },
+      "branchJobIds": [
+        "or_rep_xenobiologist"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "health": 2,
+      "factionRep": 5
+    },
+    "description": "Rebuild severed limbs and combat-scarred veterans with precision Corellian prosthetics."
+  },
+  {
+    "id": "or_rep_xenobiologist",
+    "title": "Core Worlds Xenobiologist Scientist",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Galactic Science",
+    "salary": 30000,
+    "risk_level": 16,
+    "promotion_path": "or_rep_med_laureate",
+    "promotion_paths": [
+      "or_rep_med_laureate"
+    ],
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "species": null,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 54,
+        "health": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_rep_med_laureate",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 72
+      },
+      "branchJobIds": [
+        "or_rep_med_laureate"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "health": 2,
+      "factionRep": 7
+    },
+    "description": "Synthesize antidotes for Sith-engineered rakghoul toxins and Makeb isotope radiation."
+  },
+  {
+    "id": "or_rep_med_laureate",
+    "title": "Galactic Kolto Science Laureate",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Scientific Apex",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "health": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "health": 2,
+      "factionRep": 10
+    },
+    "description": "Lead the Republic’s highest medical research council, uniting Manaan and Coruscant institutes."
+  },
+  {
+    "id": "or_ind_nar_shaddaa_trader",
+    "title": "Nar Shaddaa Promenade Merchant",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Free Trade",
+    "salary": 4600,
+    "risk_level": 16,
+    "promotion_path": "or_ind_corellian_shipwright",
+    "promotion_paths": [
+      "or_ind_corellian_shipwright"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 20,
+        "charisma": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_ind_corellian_shipwright",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 44,
+        "charisma": 48
+      },
+      "branchJobIds": [
+        "or_ind_corellian_shipwright"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Trade Corellian alloys, luxury goods, and rare starship parts in the neon canyons of Nar Shaddaa."
+  },
+  {
+    "id": "or_ind_corellian_shipwright",
+    "title": "Corellian Drydock Shipwright",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Starship Artisans",
+    "salary": 22500,
+    "risk_level": 16,
+    "promotion_path": "or_ind_trade_guild_magnate",
+    "promotion_paths": [
+      "or_ind_trade_guild_magnate"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 44,
+        "charisma": 48
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_ind_trade_guild_magnate",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "or_ind_trade_guild_magnate"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 5,
+      "factionRep": 7
+    },
+    "description": "Customize Defender corvettes and Fury interceptors for elite Republic, Sith, and independent captains."
+  },
+  {
+    "id": "or_ind_trade_guild_magnate",
+    "title": "Galactic Trade Network Magnate",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Commerce Sovereignty",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 68,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Control trans-galactic GTN brokerage houses bridging Republic and Outer Rim markets."
+  },
+  {
+    "id": "or_ind_coruscant_slicer",
+    "title": "Galactic City Network Technician",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Urban Engineering",
+    "salary": 2800,
+    "risk_level": 16,
+    "promotion_path": "or_ind_taris_salvager",
+    "promotion_paths": [
+      "or_ind_taris_salvager"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_ind_taris_salvager",
+      "yearsRequired": 2,
+      "minFactionRep": 32,
+      "minPerformanceStats": {
+        "intellect": 42
+      },
+      "branchJobIds": [
+        "or_ind_taris_salvager"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 2,
+      "factionRep": 5
+    },
+    "description": "Maintain Coruscant’s deep-level holo-relays and atmospheric scrubber turbines."
+  },
+  {
+    "id": "or_ind_taris_salvager",
+    "title": "Taris Reconstruction Salvager",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Frontier Engineering",
+    "salary": 15800,
+    "risk_level": 16,
+    "promotion_path": "or_ind_chief_systems_eng",
+    "promotion_paths": [
+      "or_ind_chief_systems_eng"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_ind_chief_systems_eng",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 72
+      },
+      "branchJobIds": [
+        "or_ind_chief_systems_eng"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 2,
+      "factionRep": 5
+    },
+    "description": "Clear toxic wastelands and salvage pre-bombardment reactor cores for the Taris resettlement."
+  },
+  {
+    "id": "or_ind_chief_systems_eng",
+    "title": "Chief Republic Orbital Engineer",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Civilian Apex",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 2,
+      "factionRep": 10
+    },
+    "description": "Oversee mega-shipyard automation and planetary defense grids across the Core Worlds."
+  },
+  {
+    "id": "or_sith_diplomatic_attache",
+    "title": "Imperial Diplomatic Attaché",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Dromund Kaas Ministry",
+    "salary": 4600,
+    "risk_level": 16,
+    "promotion_path": "or_sith_treaty_commissar",
+    "promotion_paths": [
+      "or_sith_treaty_commissar"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 24,
+        "intellect": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_sith_treaty_commissar",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 46,
+        "charisma": 48
+      },
+      "branchJobIds": [
+        "or_sith_treaty_commissar"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Broker vassal treaties on Balmorra and Alderaan under the watchful eye of Imperial Intelligence."
+  },
+  {
+    "id": "or_sith_treaty_commissar",
+    "title": "Imperial Intelligence Watcher",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Cipher Bureaucracy",
+    "salary": 22500,
+    "risk_level": 16,
+    "promotion_path": "or_sith_sphere_minister",
+    "promotion_paths": [
+      "or_sith_sphere_minister"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 48,
+        "intellect": 46
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_sith_sphere_minister",
+      "yearsRequired": 2,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 76,
+        "charisma": 78
+      },
+      "branchJobIds": [
+        "or_sith_sphere_minister"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 7
+    },
+    "description": "Coordinate Cipher agents and purge traitorous Moffs across disputed border sectors."
+  },
+  {
+    "id": "or_sith_sphere_minister",
+    "title": "Imperial Sphere Grand Minister",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Imperial Ministry",
+    "salary": 74000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 78,
+        "intellect": 76
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Run an entire Imperial Ministry of Logistics or Diplomacy directly beneath the Dark Council."
+  },
+  {
+    "id": "or_rep_havoc_scout",
+    "title": "Republic Havoc SpecForce Trooper",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Special Forces",
+    "salary": 4600,
+    "risk_level": 62,
+    "promotion_path": "or_rep_vanguard_major",
+    "promotion_paths": [
+      "or_rep_vanguard_major"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 24,
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_rep_vanguard_major",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 40,
+        "combat": 48
+      },
+      "branchJobIds": [
+        "or_rep_vanguard_major"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Execute behind-the-lines demolitions on Quesh and Corellia with the Republic’s elite Havoc division."
+  },
+  {
+    "id": "or_rep_vanguard_major",
+    "title": "Republic Vanguard Commando Major",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Special Operations",
+    "salary": 22500,
+    "risk_level": 62,
+    "promotion_path": "or_rep_specforce_marshal",
+    "promotion_paths": [
+      "or_rep_specforce_marshal"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 48,
+        "intellect": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_rep_specforce_marshal",
+      "yearsRequired": 2,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 70,
+        "combat": 78
+      },
+      "branchJobIds": [
+        "or_rep_specforce_marshal"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 7
+    },
+    "description": "Lead armored heavy-weapons strike teams piercing Imperial fortress worlds."
+  },
+  {
+    "id": "or_rep_specforce_marshal",
+    "title": "Republic SpecForce Field Marshal",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Joint Ground Command",
+    "salary": 74000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "intellect": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 10
+    },
+    "description": "Command every special operations regiment across the Republic Strategic Information Service."
+  },
+  {
+    "id": "or_sith_fury_pilot",
+    "title": "Imperial Interceptor Squadron Pilot",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Imperial Starfighter",
+    "salary": 2800,
+    "risk_level": 34,
+    "promotion_path": "or_sith_termin_captain",
+    "promotion_paths": [
+      "or_sith_termin_captain"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 18,
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_sith_termin_captain",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 40,
+        "combat": 48
+      },
+      "branchJobIds": [
+        "or_sith_termin_captain"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Sortie from Kuat-built Imperial carriers in razor-fast Rycer and Quell starfighters."
+  },
+  {
+    "id": "or_sith_termin_captain",
+    "title": "Terminus Destroyer Fleet Commander",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Imperial Navy",
+    "salary": 22500,
+    "risk_level": 34,
+    "promotion_path": "or_sith_harrower_admiral",
+    "promotion_paths": [
+      "or_sith_harrower_admiral"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 48,
+        "intellect": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_sith_harrower_admiral",
+      "yearsRequired": 2,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 70,
+        "combat": 78
+      },
+      "branchJobIds": [
+        "or_sith_harrower_admiral"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 7
+    },
+    "description": "Command Terminus-class destroyers enforcing Imperial blockades over the Hydian Way."
+  },
+  {
+    "id": "or_sith_harrower_admiral",
+    "title": "Harrower Dreadnought Fleet Admiral",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Imperial Admiralty",
+    "salary": 74000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "intellect": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 10
+    },
+    "description": "Lead massive Harrower dreadnought armadas in fleet actions against Coruscant and Corellia."
+  },
+  {
+    "id": "or_jedi_consular_scholar",
+    "title": "Tython Consular Jedi Scholar",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Tython Temple",
+    "salary": 4600,
+    "risk_level": 16,
+    "promotion_path": "or_jedi_voss_mystic_envoy",
+    "promotion_paths": [
+      "or_jedi_voss_mystic_envoy"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 20,
+        "combat": 20
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 22,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_jedi_voss_mystic_envoy",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minForceLevel": 46,
+      "minPerformanceStats": {
+        "intellect": 44,
+        "combat": 44
+      },
+      "branchJobIds": [
+        "or_jedi_voss_mystic_envoy"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 5,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Study lost holocrons in the rebuilt Tython Jedi Temple and advise Republic planetary governors."
+  },
+  {
+    "id": "or_jedi_voss_mystic_envoy",
+    "title": "Jedi Shadow Master & Mystic",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Sanctum Vanguard",
+    "salary": 22500,
+    "risk_level": 34,
+    "promotion_path": "or_jedi_barsenthor_master",
+    "promotion_paths": [
+      "or_jedi_barsenthor_master"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 44,
+        "combat": 44
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 46
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_jedi_barsenthor_master",
+      "yearsRequired": 2,
+      "minFactionRep": 80,
+      "minForceLevel": 76,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "combat": 74
+      },
+      "branchJobIds": [
+        "or_jedi_barsenthor_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 6,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 7
+    },
+    "description": "Track Sith infiltrators and shield Force-nexus worlds from Dark Side corruption."
+  },
+  {
+    "id": "or_jedi_barsenthor_master",
+    "title": "Barsen’thor High Jedi Master",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Jedi High Council",
+    "salary": 74000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 74,
+        "combat": 74
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 76
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 7,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 10
+    },
+    "description": "Serve as Warden of the Order, guiding the Rift Alliance and defending Tython’s living Force."
+  },
+  {
+    "id": "or_bs_coruscant_fixer",
+    "title": "Black Sun Works Sector Fixer",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "black_sun",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Coruscant Underworld",
+    "salary": 2800,
+    "risk_level": 34,
+    "promotion_path": "or_bs_nar_shaddaa_enforcer",
+    "promotion_paths": [
+      "or_bs_nar_shaddaa_enforcer"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 16,
+        "charisma": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_bs_nar_shaddaa_enforcer",
+      "yearsRequired": 2,
+      "minFactionRep": 32,
+      "minPerformanceStats": {
+        "combat": 40,
+        "charisma": 34
+      },
+      "branchJobIds": [
+        "or_bs_nar_shaddaa_enforcer"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 4,
+      "charisma": 4,
+      "factionRep": 5
+    },
+    "description": "Manage extortion rackets and spice couriers inside Coruscant’s industrial Works district."
+  },
+  {
+    "id": "or_bs_nar_shaddaa_enforcer",
+    "title": "Nar Shaddaa Syndicate Enforcer",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "black_sun",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Cartel Operations",
+    "salary": 15800,
+    "risk_level": 62,
+    "promotion_path": "or_bs_syndicate_vigo",
+    "promotion_paths": [
+      "or_bs_syndicate_vigo"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 40,
+        "charisma": 34
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_bs_syndicate_vigo",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "combat": 70,
+        "charisma": 64
+      },
+      "branchJobIds": [
+        "or_bs_syndicate_vigo"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 4,
+      "charisma": 4,
+      "factionRep": 5
+    },
+    "description": "Crush rival Exchange crews and hijack Republic relief freighters along the Rimma Trade Route."
+  },
+  {
+    "id": "or_bs_syndicate_vigo",
+    "title": "Black Sun Outer Rim Vigo",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "black_sun",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Syndicate High Table",
+    "salary": 60000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 70,
+        "charisma": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 4,
+      "factionRep": 10
+    },
+    "description": "Sit at the Black Sun high table controlling smuggling fleets from Nal Hutta to Ord Mantell."
   }
 ]

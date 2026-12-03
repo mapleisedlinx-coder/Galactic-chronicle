@@ -1057,5 +1057,302 @@
       "armory"
     ],
     "description": "Sacred Unknown Regions ice world of the Kyber Crystal Caves—later hollowed into Imperial mines and First Order Starkiller Base."
+  },
+  {
+    "id": "jedha",
+    "name": "Jedha",
+    "region": "Mid Rim",
+    "mapX": 428,
+    "mapY": 378,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "jedi_order",
+      "mandalorian_wars": "jedi_order",
+      "old_republic": "jedi_order",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "independent_civilian",
+      "rise_of_first_order": "independent_civilian",
+      "new_jedi_order": "jedi_order"
+    },
+    "cost_of_living": 790,
+    "crime_rate": 54,
+    "force_nexus": true,
+    "available_services": [
+      "jedi_temple",
+      "ancient_tombs",
+      "cantina",
+      "black_market"
+    ],
+    "description": "Frost-swept desert pilgrimage moon housing the Kyber Temple of the Whills, Guardian monasteries, and Saw Gerrera's Partisan cells."
+  },
+  {
+    "id": "nevarro",
+    "name": "Nevarro",
+    "region": "Outer Rim",
+    "mapX": 784,
+    "mapY": 404,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "hutt_cartel",
+      "high_republic": "independent_civilian",
+      "late_republic": "bounty_hunters_guild",
+      "clone_wars": "bounty_hunters_guild",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "bounty_hunters_guild",
+      "rise_of_first_order": "independent_civilian",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 960,
+    "crime_rate": 72,
+    "force_nexus": false,
+    "available_services": [
+      "bounty_board",
+      "cantina",
+      "armory",
+      "trade_exchange",
+      "black_market"
+    ],
+    "description": "Volcanic black-sand trade hub reformed from a covert Bounty Hunters' Guild bastion and hidden Mandalorian covert into a prosperous Magistrate frontier port."
+  },
+  {
+    "id": "yavin_4",
+    "name": "Yavin 4",
+    "region": "Outer Rim",
+    "mapX": 695,
+    "mapY": 172,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "sith_empire",
+      "old_republic": "sith_empire",
+      "high_republic": "independent_civilian",
+      "late_republic": "independent_civilian",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "rebel_alliance",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "jedi_order",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "jedi_order"
+    },
+    "cost_of_living": 760,
+    "crime_rate": 18,
+    "force_nexus": true,
+    "available_services": [
+      "jedi_temple",
+      "ancient_tombs",
+      "shipyard",
+      "armory"
+    ],
+    "description": "Lush jungle moon crowned by monumental Massassi Sith ziggurats that sheltered the Rebel Great Temple and Luke Skywalker's New Jedi Praxeum."
+  },
+  {
+    "id": "felucia",
+    "name": "Felucia",
+    "region": "Outer Rim",
+    "mapX": 798,
+    "mapY": 218,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "late_republic": "cis_separatists",
+      "clone_wars": "cis_separatists",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "independent_civilian",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 710,
+    "crime_rate": 39,
+    "force_nexus": true,
+    "available_services": [
+      "medical_bay",
+      "armory",
+      "black_market"
+    ],
+    "description": "Bioluminescent fungal jungle world steeped in the Living Force—producing priceless nysillin healing herbs and haunted by endless Clone Wars sieges."
+  },
+  {
+    "id": "mygeeto",
+    "name": "Mygeeto",
+    "region": "Outer Rim",
+    "mapX": 418,
+    "mapY": 122,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "cis_separatists",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "first_order",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 1340,
+    "crime_rate": 41,
+    "force_nexus": false,
+    "available_services": [
+      "trade_exchange",
+      "armory",
+      "shipyard"
+    ],
+    "description": "Frigid crystalline fortress world of the InterGalactic Banking Clan, laced with sky-bridges, nova-crystal mines, and ash-choked battlefield spans."
+  },
+  {
+    "id": "takodana",
+    "name": "Takodana",
+    "region": "Mid Rim",
+    "mapX": 412,
+    "mapY": 232,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "independent_civilian",
+      "high_republic": "independent_civilian",
+      "late_republic": "independent_civilian",
+      "clone_wars": "independent_civilian",
+      "reign_of_empire": "independent_civilian",
+      "age_of_rebellion": "independent_civilian",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 940,
+    "crime_rate": 64,
+    "force_nexus": true,
+    "available_services": [
+      "cantina",
+      "bounty_board",
+      "black_market",
+      "trade_exchange"
+    ],
+    "description": "Verdant neutral sanctuary along the Nymeve lake shore where Maz Kanata's millennia-old castle hosts smugglers, spies, and lost lightsaber relics."
+  },
+  {
+    "id": "sullust",
+    "name": "Sullust",
+    "region": "Outer Rim",
+    "mapX": 514,
+    "mapY": 442,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "cis_separatists",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "rebel_alliance",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 1160,
+    "crime_rate": 38,
+    "force_nexus": false,
+    "available_services": [
+      "shipyard",
+      "armory",
+      "trade_exchange",
+      "cantina"
+    ],
+    "description": "Volcanic SoroSuub foundry world of subterranean magma cities and massive Rebel fleet muster yards ahead of the Battle of Endor."
+  },
+  {
+    "id": "umbara",
+    "name": "Umbara",
+    "region": "Mid Rim",
+    "mapX": 642,
+    "mapY": 294,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "sith_empire",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "cis_separatists",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "first_order",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 1240,
+    "crime_rate": 52,
+    "force_nexus": false,
+    "available_services": [
+      "armory",
+      "academy",
+      "black_market"
+    ],
+    "description": "Perpetually night-shrouded Shadow World inside the Ghost Nebula, prized for ultraviolet crawler weapons and treacherous political espionage."
+  },
+  {
+    "id": "manaan",
+    "name": "Manaan",
+    "region": "Inner Rim",
+    "mapX": 614,
+    "mapY": 346,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "independent_civilian",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "independent_civilian",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 1480,
+    "crime_rate": 24,
+    "force_nexus": false,
+    "available_services": [
+      "medical_bay",
+      "senate_hall",
+      "trade_exchange",
+      "academy"
+    ],
+    "description": "Gleaming white oceanic sanctuary of Ahto City where neutral Selkath diplomats guard the galaxy's original healing kolto abyss."
+  },
+  {
+    "id": "thyferra",
+    "name": "Thyferra",
+    "region": "Inner Rim",
+    "mapX": 482,
+    "mapY": 356,
+    "controlling_faction_by_era": {
+      "dawn_of_jedi": "independent_civilian",
+      "mandalorian_wars": "independent_civilian",
+      "old_republic": "galactic_republic",
+      "high_republic": "galactic_republic",
+      "late_republic": "galactic_republic",
+      "clone_wars": "galactic_republic",
+      "reign_of_empire": "galactic_empire",
+      "age_of_rebellion": "galactic_empire",
+      "new_republic": "new_republic",
+      "rise_of_first_order": "resistance",
+      "new_jedi_order": "new_republic"
+    },
+    "cost_of_living": 1390,
+    "crime_rate": 34,
+    "force_nexus": false,
+    "available_services": [
+      "medical_bay",
+      "trade_exchange",
+      "shipyard"
+    ],
+    "description": "Humid rainforest cartel world whose Vratix alazhi fields and Xucphra refineries monopolize nearly all galactic bacta production."
   }
 ]

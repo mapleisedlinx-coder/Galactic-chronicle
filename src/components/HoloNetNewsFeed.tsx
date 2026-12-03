@@ -66,20 +66,20 @@ export const HoloNetNewsFeed: React.FC<HoloNetNewsFeedProps> = React.memo(({
     <section
       data-testid="holonet-news-feed"
       aria-label="Holo-Net News"
-      className="rounded-xl border border-[#253142] bg-[#0D131B] text-[#E6EDF5] overflow-hidden"
+      className="rounded-2xl border border-white/10 holo-glass text-[#E6EDF5] overflow-hidden"
     >
       {/* Header */}
-      <div className="px-4 sm:px-5 py-3.5 border-b border-[#1E2937] bg-[#111720] flex flex-wrap items-center justify-between gap-3">
+      <div className="px-4 sm:px-5 py-3.5 border-b border-white/[0.08] bg-white/[0.02] flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <Newspaper className="w-5 h-5 text-[#38BDF8] shrink-0" aria-hidden="true" />
+          <Newspaper className="w-5 h-5 text-[#56CCF2] shrink-0" aria-hidden="true" />
           <div className="min-w-0">
             <h3 className="text-sm font-semibold text-white">Holo-Net News</h3>
-            <p className="text-xs text-[#94A3B8]">
+            <p className="text-xs text-[#9FB0C3]">
               Galactic dispatches &amp; random sector headlines recorded across previous turns
             </p>
           </div>
         </div>
-        <span className="font-mono-tabular text-xs text-[#94A3B8] whitespace-nowrap shrink-0">
+        <span className="font-mono-tabular text-xs text-[#9FB0C3] whitespace-nowrap shrink-0">
           {filteredDispatches.length} Past-Turn {filteredDispatches.length === 1 ? 'Dispatch' : 'Dispatches'}
         </span>
       </div>

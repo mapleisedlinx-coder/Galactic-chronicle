@@ -1961,5 +1961,1517 @@
       "factionRep": 10
     },
     "description": "Ascend to the Eternal Throne of Zakuul as an immortal Mythic Sovereign—bending fleets, empires, and the Force itself to your decree."
+  },
+  {
+    "id": "doj_ind_tython_herbalist",
+    "title": "Tython Botanical Medic",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Early Medicine",
+    "salary": 2800,
+    "risk_level": 16,
+    "promotion_path": "doj_ind_flesh_shaper",
+    "promotion_paths": [
+      "doj_ind_flesh_shaper"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 18,
+        "health": 20
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_ind_flesh_shaper",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 36
+      },
+      "branchJobIds": [
+        "doj_ind_flesh_shaper"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "health": 2,
+      "factionRep": 5
+    },
+    "description": "Brew poultices and stabilizing tonics from Tython jungle flora for frontier settlements and pilgrims."
+  },
+  {
+    "id": "doj_ind_flesh_shaper",
+    "title": "Rakata Bio-Splicer Scientist",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Pre-Republic Bio-Science",
+    "salary": 11200,
+    "risk_level": 34,
+    "promotion_path": "doj_ind_kolto_researcher",
+    "promotion_paths": [
+      "doj_ind_kolto_researcher"
+    ],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 36,
+        "health": 26
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_ind_kolto_researcher",
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "intellect": 54
+      },
+      "branchJobIds": [
+        "doj_ind_kolto_researcher"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "health": 2,
+      "factionRep": 5
+    },
+    "description": "Reverse-engineer ancient Rakatan cellular vats and experimental regeneration therapies across the Deep Core."
+  },
+  {
+    "id": "doj_ind_kolto_researcher",
+    "title": "Manaan Kolto Research Physician",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Galactic Biomedicine",
+    "salary": 30000,
+    "risk_level": 16,
+    "promotion_path": "doj_ind_life_sciences_laureate",
+    "promotion_paths": [
+      "doj_ind_life_sciences_laureate"
+    ],
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "species": null,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 54,
+        "health": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_ind_life_sciences_laureate",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 72
+      },
+      "branchJobIds": [
+        "doj_ind_life_sciences_laureate"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "health": 2,
+      "factionRep": 7
+    },
+    "description": "Lead early Selkath-funded expeditions harvesting oceanic kolto to cure planetary plagues."
+  },
+  {
+    "id": "doj_ind_life_sciences_laureate",
+    "title": "First Galactic Medical Laureate",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Scientific Luminary",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "health": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "health": 2,
+      "factionRep": 10
+    },
+    "description": "Chair the founding Core Worlds Academy of Medicine, standardizing multi-species surgery and pharmacology."
+  },
+  {
+    "id": "doj_ind_kyber_smith",
+    "title": "Tython Ore & Blade Smith",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Frontier Artisans",
+    "salary": 2800,
+    "risk_level": 16,
+    "promotion_path": "doj_ind_corellian_shipwright",
+    "promotion_paths": [
+      "doj_ind_corellian_shipwright"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 14,
+        "charisma": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_ind_corellian_shipwright",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 32,
+        "charisma": 36
+      },
+      "branchJobIds": [
+        "doj_ind_corellian_shipwright"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Smelt meteoric alloys and calibrate crystal-focused blades in the mountain forges of Vur Tepe."
+  },
+  {
+    "id": "doj_ind_corellian_shipwright",
+    "title": "Corellian Guild Shipwright",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Early Hyperdrive Yards",
+    "salary": 11200,
+    "risk_level": 16,
+    "promotion_path": "doj_ind_perlemian_merchant",
+    "promotion_paths": [
+      "doj_ind_perlemian_merchant"
+    ],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 32,
+        "charisma": 36
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_ind_perlemian_merchant",
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "intellect": 50,
+        "charisma": 54
+      },
+      "branchJobIds": [
+        "doj_ind_perlemian_merchant"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Construct rugged sub-light sleeper hulls and early experimental hyperdrive rings for pioneer explorers."
+  },
+  {
+    "id": "doj_ind_perlemian_merchant",
+    "title": "Core Hyperlane Trade Merchant",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Founding Commerce",
+    "salary": 30000,
+    "risk_level": 16,
+    "promotion_path": "doj_ind_first_guild_magnate",
+    "promotion_paths": [
+      "doj_ind_first_guild_magnate"
+    ],
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "species": null,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 50,
+        "charisma": 54
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_ind_first_guild_magnate",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "doj_ind_first_guild_magnate"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 5,
+      "factionRep": 7
+    },
+    "description": "Broker inaugural spice, ore, and colony supply caravans linking Coruscant, Alsakan, and Corellia."
+  },
+  {
+    "id": "doj_ind_first_guild_magnate",
+    "title": "First Galactic Commerce Magnate",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Sovereign Trade Guild",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 68,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Command the primordial Merchant Guilds underwriting the expansion of the Core Founders."
+  },
+  {
+    "id": "doj_rep_frontier_militia",
+    "title": "Core Founder Militia Trooper",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Founder Defense Corps",
+    "salary": 2800,
+    "risk_level": 34,
+    "promotion_path": "doj_rep_wardroid_sergeant",
+    "promotion_paths": [
+      "doj_rep_wardroid_sergeant"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 18,
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_rep_wardroid_sergeant",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 28,
+        "combat": 36
+      },
+      "branchJobIds": [
+        "doj_rep_wardroid_sergeant"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Guard newly charted hyperspace outposts against pirate raiders and wild frontier fauna."
+  },
+  {
+    "id": "doj_rep_wardroid_sergeant",
+    "title": "Republic Wardroid Sergeant",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Early Infantry Command",
+    "salary": 11200,
+    "risk_level": 34,
+    "promotion_path": "doj_rep_sector_ranger_colonel",
+    "promotion_paths": [
+      "doj_rep_sector_ranger_colonel"
+    ],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 36,
+        "intellect": 28
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_rep_sector_ranger_colonel",
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "intellect": 46,
+        "combat": 54
+      },
+      "branchJobIds": [
+        "doj_rep_sector_ranger_colonel"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Deploy alongside Xim-era war-droids and proto-shield infantry in contested Core border skirmishes."
+  },
+  {
+    "id": "doj_rep_sector_ranger_colonel",
+    "title": "Core Shield Commando Colonel",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Unification Guard",
+    "salary": 30000,
+    "risk_level": 62,
+    "promotion_path": "doj_rep_unification_general",
+    "promotion_paths": [
+      "doj_rep_unification_general"
+    ],
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "species": null,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 54,
+        "intellect": 46
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_rep_unification_general",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "combat": 72
+      },
+      "branchJobIds": [
+        "doj_rep_unification_general"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 7
+    },
+    "description": "Lead fortified planetary assault brigades defending Core Founder worlds from warlord incursions."
+  },
+  {
+    "id": "doj_rep_unification_general",
+    "title": "Unification Wars High General",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Supreme Ground Command",
+    "salary": 60000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 72,
+        "intellect": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 10
+    },
+    "description": "Direct the Republic’s founding planetary armies across the Unification Campaigns."
+  },
+  {
+    "id": "doj_rep_sleeper_scout",
+    "title": "Sub-Light Pioneer Pilot",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Frontier Flight",
+    "salary": 2800,
+    "risk_level": 34,
+    "promotion_path": "doj_rep_beacon_navigator",
+    "promotion_paths": [
+      "doj_rep_beacon_navigator"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 18,
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_rep_beacon_navigator",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 28,
+        "combat": 36
+      },
+      "branchJobIds": [
+        "doj_rep_beacon_navigator"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Chart treacherous Deep Core gravity wells aboard unshielded hyperspace cannon sleds and scout couriers."
+  },
+  {
+    "id": "doj_rep_beacon_navigator",
+    "title": "Hyperspace Beacon Fleet Pilot",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Pioneer Star-Charts",
+    "salary": 11200,
+    "risk_level": 34,
+    "promotion_path": "doj_rep_pioneer_commodore",
+    "promotion_paths": [
+      "doj_rep_pioneer_commodore"
+    ],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 36,
+        "intellect": 28
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_rep_pioneer_commodore",
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "intellect": 46,
+        "combat": 54
+      },
+      "branchJobIds": [
+        "doj_rep_pioneer_commodore"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Drop orbital nav-buoys along the first Perlemian and Hydian jumps while outrunning Rakatan raiders."
+  },
+  {
+    "id": "doj_rep_pioneer_commodore",
+    "title": "Core Pioneer Fleet Commodore",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Founding Armada",
+    "salary": 30000,
+    "risk_level": 62,
+    "promotion_path": "doj_rep_first_fleet_admiral",
+    "promotion_paths": [
+      "doj_rep_first_fleet_admiral"
+    ],
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "species": null,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 54,
+        "intellect": 46
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_rep_first_fleet_admiral",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "combat": 72
+      },
+      "branchJobIds": [
+        "doj_rep_first_fleet_admiral"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 7
+    },
+    "description": "Escort colonization convoys with dreadnought-era cruisers across newly opened Corellian trade lanes."
+  },
+  {
+    "id": "doj_rep_first_fleet_admiral",
+    "title": "First Core-Founder Fleet Admiral",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Apex Admiralty",
+    "salary": 60000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 72,
+        "intellect": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 10
+    },
+    "description": "Command the combined Founding Armada protecting the fledgling Republic from Tion and Rakata warfleets."
+  },
+  {
+    "id": "doj_rep_charter_diplomat",
+    "title": "Core Charter Diplomat",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Founding Chancellery",
+    "salary": 4600,
+    "risk_level": 16,
+    "promotion_path": "doj_rep_concordat_envoy",
+    "promotion_paths": [
+      "doj_rep_concordat_envoy"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 24,
+        "intellect": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_rep_concordat_envoy",
+      "yearsRequired": 2,
+      "minFactionRep": 32,
+      "minPerformanceStats": {
+        "intellect": 40,
+        "charisma": 42
+      },
+      "branchJobIds": [
+        "doj_rep_concordat_envoy"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Draft inter-system navigation treaties and planetary accession accords for the emerging Republic."
+  },
+  {
+    "id": "doj_rep_concordat_envoy",
+    "title": "Duros-Corellia Concordat Envoy",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Interstellar Diplomacy",
+    "salary": 15800,
+    "risk_level": 16,
+    "promotion_path": "doj_rep_constitutional_chair",
+    "promotion_paths": [
+      "doj_rep_constitutional_chair"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 42,
+        "intellect": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_rep_constitutional_chair",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 70,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "doj_rep_constitutional_chair"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Mediate tariff disputes and hyperspace lane jurisdiction between proud Core Founder dynasties."
+  },
+  {
+    "id": "doj_rep_constitutional_chair",
+    "title": "Core Constitutional Parliament Chair",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Founding Chancellery",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 72,
+        "intellect": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Preside over the Galactic Constitution ratification uniting dozens of Core systems under common law."
+  },
+  {
+    "id": "doj_ind_ruins_salvager",
+    "title": "Tho Yor Ruins Salvager",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Frontier Tech",
+    "salary": 2800,
+    "risk_level": 16,
+    "promotion_path": "doj_ind_hyperdrive_mechanic",
+    "promotion_paths": [
+      "doj_ind_hyperdrive_mechanic"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_ind_hyperdrive_mechanic",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 36
+      },
+      "branchJobIds": [
+        "doj_ind_hyperdrive_mechanic"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 2,
+      "factionRep": 5
+    },
+    "description": "Recover intact star-maps and power cores from pre-Republic ruins without triggering ancient traps."
+  },
+  {
+    "id": "doj_ind_hyperdrive_mechanic",
+    "title": "Proto-Hyperdrive Engineer",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Astrogation Engineering",
+    "salary": 11200,
+    "risk_level": 16,
+    "promotion_path": "doj_ind_orbital_architect",
+    "promotion_paths": [
+      "doj_ind_orbital_architect"
+    ],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 36
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_ind_orbital_architect",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 72
+      },
+      "branchJobIds": [
+        "doj_ind_orbital_architect"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 2,
+      "factionRep": 5
+    },
+    "description": "Stabilize volatile hypermatter motivators and sub-light thrusters for Corellian frontier crews."
+  },
+  {
+    "id": "doj_ind_orbital_architect",
+    "title": "Chief Core-Worlds Orbital Engineer",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Orbital Infrastructure",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 2,
+      "factionRep": 10
+    },
+    "description": "Design the first multi-ring orbital shipyards and atmospheric spire grids over Coruscant."
+  },
+  {
+    "id": "doj_jedaii_stav_kesh_adept",
+    "title": "Stav Kesh Je'daii Martial Adept",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Tython Temple Discipline",
+    "salary": 4600,
+    "risk_level": 34,
+    "promotion_path": "doj_jedaii_anil_kesh_mystic",
+    "promotion_paths": [
+      "doj_jedaii_anil_kesh_mystic"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 20,
+        "combat": 20
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 22
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_jedaii_anil_kesh_mystic",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minForceLevel": 46,
+      "minPerformanceStats": {
+        "intellect": 44,
+        "combat": 44
+      },
+      "branchJobIds": [
+        "doj_jedaii_anil_kesh_mystic"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 5,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Hone unarmed teras-like combat and balanced Force discipline beneath the snowy peaks of Stav Kesh."
+  },
+  {
+    "id": "doj_jedaii_anil_kesh_mystic",
+    "title": "Anil Kesh Je'daii Mystic",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Force Research Scholar",
+    "salary": 22500,
+    "risk_level": 16,
+    "promotion_path": "doj_jedaii_balance_grandmaster",
+    "promotion_paths": [
+      "doj_jedaii_balance_grandmaster"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 44,
+        "combat": 44
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 46
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_jedaii_balance_grandmaster",
+      "yearsRequired": 2,
+      "minFactionRep": 80,
+      "minForceLevel": 76,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "combat": 74
+      },
+      "branchJobIds": [
+        "doj_jedaii_balance_grandmaster"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 6,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 7
+    },
+    "description": "Study deep-chasm alchemy and harmonic Ashla-Bogan equilibrium above the Abyss of Anil Kesh."
+  },
+  {
+    "id": "doj_jedaii_balance_grandmaster",
+    "title": "Je’daii Grand Master of Balance",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Council of Tython",
+    "salary": 74000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 74,
+        "combat": 74
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 76
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 7,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 10
+    },
+    "description": "Preserve cosmic equilibrium across all nine temples as the supreme arbiter of the Je’daii Order."
+  },
+  {
+    "id": "doj_hutt_frontier_smuggler",
+    "title": "Desilijic Frontier Smuggler",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Early Kajidic",
+    "salary": 2800,
+    "risk_level": 34,
+    "promotion_path": "doj_hutt_relic_bounty_tracker",
+    "promotion_paths": [
+      "doj_hutt_relic_bounty_tracker"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 16,
+        "charisma": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_hutt_relic_bounty_tracker",
+      "yearsRequired": 2,
+      "minFactionRep": 32,
+      "minPerformanceStats": {
+        "combat": 40,
+        "charisma": 34
+      },
+      "branchJobIds": [
+        "doj_hutt_relic_bounty_tracker"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 4,
+      "charisma": 4,
+      "factionRep": 5
+    },
+    "description": "Run illicit Rakatan tech and spice across uncharted Corellian backwaters for fledgling Hutt clans."
+  },
+  {
+    "id": "doj_hutt_relic_bounty_tracker",
+    "title": "Rakatan Relic Bounty Stalker",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Outer Rim Guild",
+    "salary": 15800,
+    "risk_level": 62,
+    "promotion_path": "doj_hutt_proto_crime_lord",
+    "promotion_paths": [
+      "doj_hutt_proto_crime_lord"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 40,
+        "charisma": 34
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_hutt_proto_crime_lord",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "combat": 70,
+        "charisma": 64
+      },
+      "branchJobIds": [
+        "doj_hutt_proto_crime_lord"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 4,
+      "charisma": 4,
+      "factionRep": 5
+    },
+    "description": "Track fugitive Force-hounds and rival treasure hunters across deadly Wild Space worlds."
+  },
+  {
+    "id": "doj_hutt_proto_crime_lord",
+    "title": "Nal Hutta Kajidic Crime Lord",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Syndicate Sovereignty",
+    "salary": 60000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 70,
+        "charisma": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 4,
+      "factionRep": 10
+    },
+    "description": "Rule early Hutt Bootana Hutta spice lanes and off-ledger hyperspace smuggling routes."
   }
 ]

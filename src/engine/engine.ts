@@ -236,34 +236,97 @@ import {
   tameExoticCreature,
   upgradeCustomDroid,
 } from './droidsVenuesHolocrons';
+import {
+  ANCIENT_RELICS_CATALOG,
+  CELEBRITY_SPONSORSHIPS_CATALOG,
+  FLEET_HULLS_CATALOG,
+  RACER_CHASSIS_CATALOG,
+  RACING_CIRCUITS_CATALOG,
+  SECRET_HANDLER_CATALOG,
+  UNKNOWN_REGIONS_SECTORS_CATALOG,
+  acceptBountyContract,
+  buildInheritedSystems2To7ForChild,
+  commissionFleetCommand,
+  computeFleetCombatPower,
+  computeRacerRating,
+  disposeExcavatedRelic,
+  ensureArchaeologyState,
+  ensureBountyGuildState,
+  ensureCelebrityState,
+  ensureRacingState,
+  enterCircuitRace,
+  establishSecretIdentity,
+  executeEspionageOp,
+  executeFleetOperation,
+  generateBountyBoard,
+  getAnnualSystems2To7Economy,
+  getAvailableFleetHullsForEra,
+  joinBountyGuild,
+  launchUnknownRegionsExpedition,
+  performCelebrityVenture,
+  purchaseRacerChassis,
+  recruitSquadronWingman,
+  resolveBountyContract,
+  resolveBountyGuildRank,
+  retireSecretIdentity,
+  signCelebritySponsorship,
+  tickSystems2To7Year,
+  trackBountyQuarry,
+  upgradeFleetHull,
+  upgradeRacerPart,
+} from './galacticSystems2To7';
 
 export {
   ACTIVE_SAVE_SLOT_KEY,
+  ANCIENT_RELICS_CATALOG,
+  CELEBRITY_SPONSORSHIPS_CATALOG,
   DROID_WORKSHOP_CATALOG,
   EXOTIC_CREATURES_CATALOG,
+  FLEET_HULLS_CATALOG,
   HOUSING_TIERS,
   MAX_SAVE_SLOTS,
+  RACER_CHASSIS_CATALOG,
+  RACING_CIRCUITS_CATALOG,
   SAVE_SLOTS_STORAGE_KEY,
   SAVE_SLOT_IDS,
+  SECRET_HANDLER_CATALOG,
+  UNKNOWN_REGIONS_SECTORS_CATALOG,
   VENUE_EMPIRE_CATALOG,
   YOUTH_TRACKS,
+  acceptBountyContract,
   acquireVenueBusiness,
   advanceAlternateEraCrisis,
   applyMedicalTreatment,
   bondWithExoticCreature,
   buildInheritedHolocronAndDroidsForChild,
+  buildInheritedSystems2To7ForChild,
   buildOrPurchaseCustomDroid,
+  commissionFleetCommand,
+  computeFleetCombatPower,
+  computeRacerRating,
   computeVenueAnnualNetProfit,
   createInjuryForCharacter,
   deleteSaveSlot,
+  disposeExcavatedRelic,
+  ensureArchaeologyState,
+  ensureBountyGuildState,
+  ensureCelebrityState,
   ensureHolocronLegacyState,
+  ensureRacingState,
+  enterCircuitRace,
+  establishSecretIdentity,
   executeCustomDroidTask,
+  executeEspionageOp,
   executeFactionDiplomacy,
+  executeFleetOperation,
   executeHolocronLegacyAction,
   executeMythicSovereignAction,
   exportCharacterSaveJson,
+  generateBountyBoard,
   getActiveSaveSlotId,
+  getAnnualSystems2To7Economy,
   getAnnualVenueAndDroidEconomy,
+  getAvailableFleetHullsForEra,
   getFactionDiplomacyOptions,
   getHousingTierById,
   getMedicalTreatmentOptions,
@@ -272,14 +335,27 @@ export {
   getSpouseHouseholdIncome,
   getWarAndDiplomacyEconomyModifiers,
   getYouthTrackById,
+  joinBountyGuild,
+  launchUnknownRegionsExpedition,
   listSaveSlots,
   manageVenueBusiness,
   parseImportedSaveJson,
+  performCelebrityVenture,
+  purchaseRacerChassis,
+  recruitSquadronWingman,
+  resolveBountyContract,
+  resolveBountyGuildRank,
+  retireSecretIdentity,
   saveCharacterToSlot,
   selectHousingTier,
   selectYouthTrack,
+  signCelebritySponsorship,
   tameExoticCreature,
+  tickSystems2To7Year,
+  trackBountyQuarry,
   upgradeCustomDroid,
+  upgradeFleetHull,
+  upgradeRacerPart,
 
   setActiveSaveSlotId,
   getYearlyGalacticOpportunity,
@@ -1402,7 +1478,7 @@ export function getJobArchetype(job: JobData): string {
   if (
     job.requirements.force.requiredSensitive ||
     job.faction === 'jedi_order' ||
-    /\b(inquisitor|jedi|sith lord|sith apprentice|sith acolyte|sith marauder|sith sorcerer|sith inquisitor|darth|padawan|kyber|je'daii|force adept|force mystic)\b/.test(
+    /\b(inquisitor|jedi|sith lord|sith apprentice|sith acolyte|sith marauder|sith sorcerer|sith inquisitor|darth|padawan|kyber|je'daii|force adept|force mystic|knight of ren|ren acolyte|hidden path)\b/.test(
       titleLower
     )
   ) {
@@ -5443,8 +5519,16 @@ export function ageUpYear(
   const venueDroidEco = nextPrison
     ? { venueIncome: 0, droidIncome: 0, creatureUpkeep: 0, venueHeatDelta: 0 }
     : getAnnualVenueAndDroidEconomy(state);
-  assetUpkeep += strongholdEco.upkeep + venueDroidEco.creatureUpkeep;
-  assetIncome += strongholdEco.income + venueDroidEco.venueIncome + venueDroidEco.droidIncome;
+  const systems27Eco = nextPrison
+    ? { sponsorshipIncome: 0, hyperlaneRoyalties: 0, fleetUpkeep: 0 }
+    : getAnnualSystems2To7Economy(state);
+  assetUpkeep += strongholdEco.upkeep + venueDroidEco.creatureUpkeep + systems27Eco.fleetUpkeep;
+  assetIncome +=
+    strongholdEco.income +
+    venueDroidEco.venueIncome +
+    venueDroidEco.droidIncome +
+    systems27Eco.sponsorshipIncome +
+    systems27Eco.hyperlaneRoyalties;
   if (venueDroidEco.venueHeatDelta > 0) {
     galacticHeat = clamp(galacticHeat + venueDroidEco.venueHeatDelta, 0, 100);
   }
@@ -5861,6 +5945,9 @@ export function ageUpYear(
 
   if (alive && !nextPrison) {
     nextState = tickForcePathYear(nextState, catalog, rng);
+  }
+  if (alive) {
+    nextState = tickSystems2To7Year(nextState, catalog, rng);
   }
 
   nextState.holoNetNews = stepTurnHoloNetNews(state, nextState, catalog, rng);
@@ -7786,10 +7873,12 @@ export function continueAsChild(
     holoNetNews: getHoloNetNewsHistory(parentState, catalog),
     ...(() => {
       const inheritedDynasty = buildInheritedHolocronAndDroidsForChild(parentState);
+      const inheritedSystems27 = buildInheritedSystems2To7ForChild(parentState);
       return {
         customDroids: inheritedDynasty.inheritedDroids,
         ownedVenues: inheritedDynasty.inheritedVenues,
         holocronLegacy: inheritedDynasty.inheritedHolocronLegacy,
+        ...inheritedSystems27,
       };
     })(),
     chronicle: [openingEntry],
@@ -8928,8 +9017,13 @@ export function getAnnualEconomyBreakdown(
 
   const strongholdEco = getStrongholdAnnualEconomy(state);
   const venueDroidEco = getAnnualVenueAndDroidEconomy(state);
-  assetUpkeep += strongholdEco.upkeep + venueDroidEco.creatureUpkeep;
-  assetIncome += venueDroidEco.venueIncome + venueDroidEco.droidIncome;
+  const systems27Eco = getAnnualSystems2To7Economy(state);
+  assetUpkeep += strongholdEco.upkeep + venueDroidEco.creatureUpkeep + systems27Eco.fleetUpkeep;
+  assetIncome +=
+    venueDroidEco.venueIncome +
+    venueDroidEco.droidIncome +
+    systems27Eco.sponsorshipIncome +
+    systems27Eco.hyperlaneRoyalties;
 
   for (const pet of state.ownedPets ?? []) {
     assetUpkeep += pet.annualUpkeep;

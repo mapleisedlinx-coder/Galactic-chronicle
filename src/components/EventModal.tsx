@@ -24,12 +24,14 @@ import {
   evaluateStatCheck,
   formatGalacticYear,
   formatStatCheckLabel,
+  getEffectiveEraData,
   getFactionById,
   getForceAlignmentLabel,
   getLegacyScore,
   getLoreForEvent,
   getPlayableChildren,
 } from '../engine/engine';
+import { getEventSceneImage } from '../engine/visualAtmosphere';
 import { MusicPlayerControl } from './MusicPlayerControl';
 import { PWAInstallButton } from './PWAInstall';
 
@@ -96,18 +98,25 @@ const EVENT_VISUAL_THEME: Record<
 
 export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, onChoose }) => {
   const [loreExpanded, setLoreExpanded] = useState(false);
+  const [sceneFailed, setSceneFailed] = useState(false);
 
   const matchedLore = useMemo(
     () => (catalog ? getLoreForEvent(event, state, catalog) : null),
     [catalog, event, state]
   );
+  const eraData = useMemo(
+    () => (catalog ? getEffectiveEraData(state, catalog) : undefined),
+    [catalog, state]
+  );
 
   const theme = EVENT_VISUAL_THEME[event.category] ?? EVENT_VISUAL_THEME.personal;
   const EventIcon = theme.Icon;
   const eventKind = event.category === 'galactic' ? 'galactic' : 'character';
+  const sceneImage = getEventSceneImage(event.category, eraData?.bannerImage);
 
   useEffect(() => {
     setLoreExpanded(false);
+    setSceneFailed(false);
   }, [event.id]);
 
   useEffect(() => {
@@ -133,24 +142,43 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
       aria-labelledby="event-dialog-title"
       data-testid="event-modal"
       data-event-kind={eventKind}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 sm:p-6"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-md sm:p-6"
     >
       <div
-        className={`w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border bg-[#111720] text-[#E6EDF5] ${theme.border}`}
+        className={`modal-cinema-enter w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border holo-glass text-[#E6EDF5] ${theme.border}`}
       >
-        <div className={`space-y-1.5 border-b border-[#1E2937] px-5 pt-5 pb-4 sm:px-6 sm:pt-6 ${theme.headerBg}`}>
-          <div className={`inline-flex items-center gap-1.5 font-mono-tabular text-xs font-semibold ${theme.kickerText}`}>
-            <EventIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>
-              {theme.kindLabel} · {formatGalacticYear(state.currentYear)} · Age {state.age}
-            </span>
+        <div className={`relative h-36 sm:h-44 overflow-hidden border-b border-white/10 ${theme.headerBg}`}>
+          {!sceneFailed && (
+            <img
+              src={sceneImage}
+              alt=""
+              referrerPolicy="no-referrer"
+              onError={() => setSceneFailed(true)}
+              className="absolute inset-0 h-full w-full object-cover object-center opacity-80"
+            />
+          )}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(7,11,17,0.22) 0%, rgba(7,11,17,0.72) 55%, rgba(11,17,26,0.98) 100%)',
+            }}
+          />
+          <div className="relative h-full flex flex-col justify-end space-y-1.5 px-5 pb-4 pt-5 sm:px-6">
+            <div className={`inline-flex items-center gap-1.5 font-mono-tabular text-xs font-semibold ${theme.kickerText}`}>
+              <EventIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>
+                {theme.kindLabel} · {formatGalacticYear(state.currentYear)} · Age {state.age}
+              </span>
+            </div>
+            <h2
+              id="event-dialog-title"
+              className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-white leading-tight"
+            >
+              {event.title}
+            </h2>
           </div>
-          <h2
-            id="event-dialog-title"
-            className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-white"
-          >
-            {event.title}
-          </h2>
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
@@ -210,10 +238,10 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
                 type="button"
                 disabled={!check.eligible}
                 onClick={() => onChoose(choice.id)}
-                className={`w-full min-h-[54px] text-left rounded-xl border p-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] ${
+                className={`w-full min-h-[54px] text-left rounded-xl border p-4 transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] ${
                   check.eligible
-                    ? 'border-[#2B3A4F] bg-[#16202C] hover:border-[#E0A43E] hover:bg-[#1B2736]'
-                    : 'border-[#1E2733] bg-[#0F151D] opacity-55 cursor-not-allowed'
+                    ? 'border-white/12 bg-[#121B28]/85 hover:border-[#E0A43E] hover:bg-[#192638]/95'
+                    : 'border-white/[0.06] bg-[#0B1018]/75 opacity-55 cursor-not-allowed'
                 }`}
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -272,9 +300,9 @@ export const PauseModal: React.FC<PauseModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="pause-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4"
     >
-      <div className="w-full max-w-sm rounded-2xl border border-[#253142] bg-[#111720] p-5 text-[#E6EDF5] shadow-2xl space-y-4">
+      <div className="modal-cinema-enter w-full max-w-sm rounded-2xl border border-white/12 holo-glass p-5 text-[#E6EDF5] shadow-2xl space-y-4">
         <div className="flex items-center justify-between gap-4 border-b border-[#1E2937] pb-3">
           <h2 id="pause-modal-title" className="font-display text-2xl font-bold tracking-wide text-white">
             Datapad Menu
@@ -377,9 +405,9 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="epitaph-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
     >
-      <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-[#2C3A4F] bg-[#111720] p-5 sm:p-6 text-[#E6EDF5] shadow-2xl space-y-5">
+      <div className="modal-cinema-enter w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-white/15 holo-glass p-5 sm:p-6 text-[#E6EDF5] shadow-2xl space-y-5">
         <div className="space-y-1 border-b border-[#1E2937] pb-4">
           <div className="font-mono-tabular text-xs text-[#D65A5A]">
             Chronicle Concluded · {formatGalacticYear(state.currentYear)}

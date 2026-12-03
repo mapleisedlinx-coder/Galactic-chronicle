@@ -171,17 +171,36 @@ test('all 11 per-era job & event files and transitions.json pass full cross-refe
       assert.ok(facJobs.length >= 2, `Era ${era.id} faction ${fac.id} must have >= 2 career tiers`);
     }
 
-    // Verify every single job across all 10 eras gets 7 tailored interactive minigames
+    // Verify every single job across all 11 eras gets 7 tailored interactive minigames
     for (const job of hydrated.jobs) {
       assert.ok(!globalJobIds.has(job.id), `Duplicate job ID "${job.id}" across era files`);
       globalJobIds.add(job.id);
       const jobMinigames = getMinigamesForJob(job, hydrated);
       assert.equal(jobMinigames.length, 7, `Job ${job.id} must expose 7 duty minigames`);
     }
+
+    // Verify all 8 career categories have multi-tier coverage in every era
+    const REQUIRED_CATEGORIES = [
+      'politics_intel',
+      'civilian_tech',
+      'medical_science',
+      'artisan_merchant',
+      'military_combat',
+      'pilot_navy',
+      'force_order',
+      'underworld_bounty',
+    ];
+    for (const category of REQUIRED_CATEGORIES) {
+      const catCount = hydrated.jobs.filter((j) => getJobArchetype(j) === category).length;
+      assert.ok(
+        catCount >= 4,
+        `Era ${era.id} category ${category} must have >= 4 careers, got ${catCount}`
+      );
+    }
   }
 
   assert.equal(totalJobs, TOTAL_PLAYABLE_JOBS);
-  assert.equal(totalJobs, 1208);
+  assert.equal(totalJobs, 1514);
 
   // Verify transitions.json covers all 6 fixed trigger years and valid target job IDs
   const cwHydrated = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
@@ -211,10 +230,10 @@ test('hydrateCatalogForEra fetches ONLY the requested era jobs & events plus sha
   const fetcher = createLocalFileFetcher(calls);
 
   const cw = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
-  assert.equal(cw.jobs.length, 162);
+  assert.equal(cw.jobs.length, ERA_JOB_COUNTS.clone_wars);
   assert.equal(cw.events.length, 43);
   assert.equal(cw.transitions.length, 6);
-  assert.equal(cw.planets.length, 36);
+  assert.equal(cw.planets.length, 46);
   assert.equal(cw.starships.length, 28);
   assert.equal(cw.forcePowers.length, 24);
   assert.equal(cw.careerMilestones.length, 24);
@@ -236,7 +255,7 @@ test('hydrateCatalogForEra fetches ONLY the requested era jobs & events plus sha
 
   // Switching to Reign of the Empire fetches ONLY empire jobs & empire events (shared registries stay cached)
   const emp = await hydrateCatalogForEra(BASE_CATALOG, 'reign_of_empire', { fetcher });
-  assert.equal(emp.jobs.length, 150);
+  assert.equal(emp.jobs.length, ERA_JOB_COUNTS.reign_of_empire);
   assert.equal(calls.length, 10);
   assert.ok(calls.includes('./data/jobs_reign_of_empire.json'));
   assert.ok(calls.includes('./data/events_reign_of_empire.json'));
@@ -667,7 +686,7 @@ test('Expansion Part A: planets travel, starship hangar & hyperdrive discount, a
   const fetcher = createLocalFileFetcher();
   const gcwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'age_of_rebellion', { fetcher });
 
-  assert.equal(gcwCatalog.planets.length, 36);
+  assert.equal(gcwCatalog.planets.length, 46);
   assert.equal(gcwCatalog.starships.length, 28);
   assert.equal(gcwCatalog.forcePowers.length, 24);
   assert.equal(gcwCatalog.forcePowers.filter((p) => p.alignment === 'light').length, 8);
@@ -883,12 +902,12 @@ test('Quick-Travel Astrogation summary accurately distinguishes Home Base, comme
   pilot.currentPlanetId = 'corellia';
   pilot.credits = 2000;
 
-  // 1) No starships: Corellia is Home Base, 32 known-galaxy planets are commercial (650 cr), Csilla, Exegol & Ilum (Unknown Regions) are locked_ship
+  // 1) No starships: Corellia is Home Base, 42 known-galaxy planets are commercial (650 cr), Csilla, Exegol & Ilum (Unknown Regions) are locked_ship
   const noShipSummary = getQuickTravelSummary(pilot, gcwCatalog);
   assert.equal(noShipSummary.homeBasePlanet?.id, 'corellia');
   assert.equal(noShipSummary.hasHyperdrive, false);
   assert.equal(noShipSummary.canReachUnknownRegions, false);
-  assert.equal(noShipSummary.commercialCount, 32);
+  assert.equal(noShipSummary.commercialCount, 42);
   assert.equal(noShipSummary.shipDirectCount, 0);
   assert.equal(noShipSummary.lockedCount, 3);
   assert.equal(noShipSummary.entries.find((e) => e.planet.id === 'corellia')?.status, 'home_base');
@@ -910,19 +929,19 @@ test('Quick-Travel Astrogation summary accurately distinguishes Home Base, comme
   assert.equal(slowShipSummary.bestHyperdriveShip?.id, 'ship_z95_headhunter');
   assert.equal(slowShipSummary.hasHyperdrive, true);
   assert.equal(slowShipSummary.canReachUnknownRegions, false);
-  assert.equal(slowShipSummary.shipDirectCount, 32);
+  assert.equal(slowShipSummary.shipDirectCount, 42);
   assert.equal(slowShipSummary.lockedCount, 3);
   assert.equal(slowShipSummary.entries.find((e) => e.planet.id === 'naboo')?.status, 'ship_direct');
   assert.equal(slowShipSummary.entries.find((e) => e.planet.id === 'naboo')?.fare, 150);
   assert.equal(slowShipSummary.entries.find((e) => e.planet.id === 'csilla')?.status, 'locked_ship');
   assert.equal(travelToPlanet(pilot, 'csilla', gcwCatalog).success, false);
 
-  // 4) Class 0.5 Hyperdrive (YT-1300): bestHyperdriveShip upgrades to YT-1300, ALL 35 non-home worlds including Unknown Regions become ship_direct @ 150 cr
+  // 4) Class 0.5 Hyperdrive (YT-1300): bestHyperdriveShip upgrades to YT-1300, ALL 45 non-home worlds including Unknown Regions become ship_direct @ 150 cr
   pilot.ownedStarshipIds = ['ship_z95_headhunter', 'ship_yt1300_freighter'];
   const fastShipSummary = getQuickTravelSummary(pilot, gcwCatalog);
   assert.equal(fastShipSummary.bestHyperdriveShip?.id, 'ship_yt1300_freighter');
   assert.equal(fastShipSummary.canReachUnknownRegions, true);
-  assert.equal(fastShipSummary.shipDirectCount, 35);
+  assert.equal(fastShipSummary.shipDirectCount, 45);
   assert.equal(fastShipSummary.lockedCount, 0);
   assert.equal(fastShipSummary.entries.find((e) => e.planet.id === 'csilla')?.status, 'ship_direct');
   assert.equal(fastShipSummary.entries.find((e) => e.planet.id === 'csilla')?.fare, 150);
@@ -2300,8 +2319,8 @@ test('Galactic Codex lore covers all 10 eras, core factions/planets, and filters
     );
   }
 
-  // 100% planetary coverage: all 36 charted worlds have a dedicated 'worlds' dossier sorted first
-  assert.equal(cwCatalog.planets.length, 36, 'Expected 36 charted worlds');
+  // 100% planetary coverage: all 46 charted worlds have a dedicated 'worlds' dossier sorted first
+  assert.equal(cwCatalog.planets.length, 46, 'Expected 46 charted worlds');
   for (const planet of cwCatalog.planets) {
     const pLore = getLoreForPlanet(planet.id, cwCatalog);
     assert.ok(pLore.length >= 1, `Missing planetary lore for ${planet.id}`);
@@ -2448,13 +2467,13 @@ test('Galactic Codex lore covers all 10 eras, core factions/planets, and filters
   assert.equal(excludedHits.length, 0, 'Category filter must exclude non-matching categories');
 });
 
-test('Expanded life-sim mechanics: 6 Character Origins, Minigame Mastery stats, Annual Economy Breakdown, Turn Advisor, Med-Bay & 25 minigame types', async () => {
+test('Expanded life-sim mechanics: 6 Character Origins, Minigame Mastery stats, Annual Economy Breakdown, Turn Advisor, Med-Bay & 29 minigame types', async () => {
   clearEraDataCaches();
   const fetcher = createLocalFileFetcher();
   const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
 
-  // 1. Validate 21 fun minigames & 25 distinct minigame types across catalog
-  assert.equal(cwCatalog.minigames.funMinigames.length, 21);
+  // 1. Validate 25 fun minigames & 29 distinct minigame types across catalog
+  assert.equal(cwCatalog.minigames.funMinigames.length, 25);
   const allMinigameTypes = new Set<string>();
   for (const fg of cwCatalog.minigames.funMinigames) {
     allMinigameTypes.add(fg.type);
@@ -2465,7 +2484,7 @@ test('Expanded life-sim mechanics: 6 Character Origins, Minigame Mastery stats, 
       allMinigameTypes.add(jmg.type);
     }
   }
-  assert.equal(allMinigameTypes.size, 25, `Expected 25 distinct minigame types, got ${allMinigameTypes.size}`);
+  assert.equal(allMinigameTypes.size, 29, `Expected 29 distinct minigame types, got ${allMinigameTypes.size}`);
   assert.ok(allMinigameTypes.has('cantina_pazaak'));
   assert.ok(allMinigameTypes.has('quickdraw_duel'));
   assert.ok(allMinigameTypes.has('turret_defense'));
@@ -2479,6 +2498,10 @@ test('Expanded life-sim mechanics: 6 Character Origins, Minigame Mastery stats, 
   assert.ok(allMinigameTypes.has('bounty_tracking'));
   assert.ok(allMinigameTypes.has('shield_frequency_defense'));
   assert.ok(allMinigameTypes.has('holocron_alchemy'));
+  assert.ok(allMinigameTypes.has('trench_torpedo_run'));
+  assert.ok(allMinigameTypes.has('hyperwave_intercept'));
+  assert.ok(allMinigameTypes.has('imperial_code_cylinder'));
+  assert.ok(allMinigameTypes.has('carbonite_calibration'));
 
   // 2. Origin traits & character creator setup randomization
   const origins = getOriginTraits();
@@ -2541,7 +2564,7 @@ test('Expanded life-sim mechanics: 6 Character Origins, Minigame Mastery stats, 
   assert.equal(medRes.state.actionsRemaining, injured.actionsRemaining - 1);
 });
 
-test('All 1,152 jobs across 10 eras and all 18 crimes receive role-appropriate minigames with zero Jedi/Force games on crime or non-Force military roles', async () => {
+test('All 1,514 jobs across 11 eras and all 28 crimes receive role-appropriate minigames with zero Jedi/Force games on crime or non-Force military roles', async () => {
   clearEraDataCaches();
   const fetcher = createLocalFileFetcher();
   const FORCE_GAMES = new Set(['lightsaber_duel', 'force_telekinesis', 'kyber_resonance', 'holocron_alchemy']);
@@ -2601,7 +2624,7 @@ test('All 1,152 jobs across 10 eras and all 18 crimes receive role-appropriate m
   }
 });
 
-test('Active Career Operations, harder Duty Merit/Tenure gates, expanded Life catalog (60 assets, 18 pets, 16 stocks, 20 endgame, 31 ribbons), and O(1) WeakMap lookups', async () => {
+test('Active Career Operations, harder Duty Merit/Tenure gates, expanded Life catalog (80 assets, 28 crimes, 18 pets, 16 stocks, 20 endgame, 31 ribbons), and O(1) WeakMap lookups', async () => {
   clearEraDataCaches();
   const fetcher = createLocalFileFetcher();
   const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
@@ -2614,8 +2637,9 @@ test('Active Career Operations, harder Duty Merit/Tenure gates, expanded Life ca
     getJobById,
   } = await import('./engine');
 
-  // 1. Expanded Life catalog counts
-  assert.equal(cwCatalog.life.assets.length, 60);
+  // 1. Expanded Life & Crime catalog counts
+  assert.equal(cwCatalog.life.assets.length, 80);
+  assert.equal(cwCatalog.crimes.length, 28);
   assert.equal(cwCatalog.life.pets?.length, 18);
   assert.equal(cwCatalog.life.galacticMarket?.length, 16);
   assert.equal(cwCatalog.life.endgameProjects?.length, 20);
@@ -2676,13 +2700,13 @@ test('Active Career Operations, harder Duty Merit/Tenure gates, expanded Life ca
 
   // 5. WeakMap catalog index invalidates cleanly if catalog.jobs array changes
   const testCatalog = { ...cwCatalog, jobs: [...cwCatalog.jobs] };
-  assert.equal(getJobsForEra(testCatalog, 'clone_wars').length, 162);
+  assert.equal(getJobsForEra(testCatalog, 'clone_wars').length, ERA_JOB_COUNTS.clone_wars);
   testCatalog.jobs.push({
     ...cwCatalog.jobs[0],
     id: 'cw_test_synthetic_job',
     title: 'Synthetic Validator',
   });
-  assert.equal(getJobsForEra(testCatalog, 'clone_wars').length, 163);
+  assert.equal(getJobsForEra(testCatalog, 'clone_wars').length, ERA_JOB_COUNTS.clone_wars + 1);
   assert.equal(getJobById(testCatalog, 'cw_test_synthetic_job')?.title, 'Synthetic Validator');
 });
 
@@ -2697,7 +2721,7 @@ test('Late Republic era spans 49 BBY to 22 BBY (30-18 years before 19 BBY), hydr
   assert.equal(lrEra.startYear, -49, 'Should start 30 years before 19 BBY (49 BBY)');
   assert.equal(lrEra.endYear, -22, 'Should span through 37 BBY (18 years before 19 BBY) up to 22 BBY');
   assert.equal(lrEra.nextEraId, 'clone_wars');
-  assert.equal(lrCatalog.jobs.length, 56);
+  assert.equal(lrCatalog.jobs.length, ERA_JOB_COUNTS.late_republic);
   assert.equal(lrCatalog.events.length, 20);
 
   // Starting at default 49 BBY (30 years before 19 BBY)

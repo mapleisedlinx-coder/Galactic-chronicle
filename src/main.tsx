@@ -1,9 +1,10 @@
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
+import {ErrorBoundary} from './components/ErrorBoundary.tsx';
 import './index.css';
 
-// Clear stale Service Worker / Workbox caches when upgrading from v1 APK to v2.0 Expanded Edition
-const APP_CACHE_VERSION = '2.0.0-expanded';
+// Clear stale Service Worker / Workbox caches when upgrading to finalized edition
+const APP_CACHE_VERSION = '3.0.0-final';
 try {
   if (typeof window !== 'undefined' && window.localStorage.getItem('gc_app_version') !== APP_CACHE_VERSION) {
     window.localStorage.setItem('gc_app_version', APP_CACHE_VERSION);
@@ -22,4 +23,8 @@ try {
   // Ignore storage/SW errors in restricted WebViews
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(
+  <ErrorBoundary>
+    <App />
+  </ErrorBoundary>
+);

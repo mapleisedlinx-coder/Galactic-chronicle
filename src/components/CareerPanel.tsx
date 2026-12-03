@@ -14,11 +14,15 @@ import {
   Landmark,
   Lock,
   Megaphone,
+  Rocket,
   ShieldAlert,
   Sparkles,
   Swords,
 } from 'lucide-react';
 import { CollapsibleSection } from './CollapsibleSection';
+import { SubTabBar, type SubTabItem } from './SubTabBar';
+import { CinematicHubBanner } from './AtmosphereBackdrop';
+import { CINEMATIC_SCENES, resolveGalacticAtmosphere } from '../engine/visualAtmosphere';
 import type {
   CharacterState,
   GalacticDirectiveExecutionOptions,
@@ -34,6 +38,7 @@ import {
   checkJobEligibility,
   checkPromotionEligibility,
   checkRetirementEligibility,
+  classifyCareerAuthorityTrack,
   ensureGalacticTimelineState,
   evaluateStatCheck,
   formatGalacticYear,
@@ -63,6 +68,7 @@ import {
 } from '../engine/engine';
 import type { CrisisApproach, MythicSovereignActionId } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
+import { CareerFleetAndEspionageSections } from './GalacticSystems2To7Panels';
 
 interface CareerPanelProps {
   state: CharacterState;
@@ -99,6 +105,40 @@ const TRACK_BADGE_LABEL: Record<string, string> = {
   corporate_science: 'Techno-Corporate & Guild Directorate',
 };
 
+const TRACK_SHORT_LABEL: Record<string, string> = {
+  political: 'Political Track',
+  military: 'Military Track',
+  force: 'Force Council Track',
+  underworld: 'Syndicate Track',
+  corporate_science: 'Commerce & Science Track',
+};
+
+const JOB_BRANCH_OPTIONS = [
+  { id: 'all', label: 'All Branches' },
+  { id: 'politics_intel', label: 'Politics & Gov' },
+  { id: 'civilian_tech', label: 'Independent & Civilian' },
+  { id: 'medical_science', label: 'Medical & Science' },
+  { id: 'artisan_merchant', label: 'Trade & Artisan' },
+  { id: 'military_combat', label: 'Army & Ground' },
+  { id: 'pilot_navy', label: 'Navy & Starfighter' },
+  { id: 'force_order', label: 'Force Orders' },
+  { id: 'underworld_bounty', label: 'Underworld & Guild' },
+] as const;
+
+const JOB_BRANCH_LABEL: Record<string, string> = Object.fromEntries(
+  JOB_BRANCH_OPTIONS.filter((b) => b.id !== 'all').map((b) => [b.id, b.label])
+);
+
+type TierBandFilter = 'all' | 'entry' | 'mid' | 'senior' | 'apex';
+
+const TIER_BAND_OPTIONS: { id: TierBandFilter; label: string }[] = [
+  { id: 'all', label: 'All Tiers' },
+  { id: 'entry', label: 'Entry (I–III)' },
+  { id: 'mid', label: 'Mid (IV–VI)' },
+  { id: 'senior', label: 'Senior (VII–IX)' },
+  { id: 'apex', label: 'Apex (X–XV)' },
+];
+
 export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   state,
   catalog,
@@ -119,17 +159,19 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
     () => getActiveFactionsForEra(catalog, state.eraId),
     [catalog, state.eraId]
   );
+  const [activeSubTab, setActiveSubTab] = useState<'duty' | 'sovereignty' | 'fleet_covert' | 'jobs'>('duty');
   const [selectedFaction, setSelectedFaction] = useState<string>('all');
   const [selectedBranch, setSelectedBranch] = useState<string>('all');
+  const [selectedTierBand, setSelectedTierBand] = useState<TierBandFilter>('all');
   const [jobSearch, setJobSearch] = useState<string>('');
   const [eligibleJobsOnly, setEligibleJobsOnly] = useState<boolean>(false);
   const [visibleJobsCount, setVisibleJobsCount] = useState<number>(24);
   const [openSovereignty, setOpenSovereignty] = useState(true);
   const [sovereigntyFilter, setSovereigntyFilter] = useState<'all' | 'unlocked' | 'locked'>('all');
   const [openAssignment, setOpenAssignment] = useState(true);
-  const [openMilestones, setOpenMilestones] = useState(false);
+  const [openMilestones, setOpenMilestones] = useState(true);
   const [openRegistry, setOpenRegistry] = useState(true);
-  const [openHistory, setOpenHistory] = useState(false);
+  const [openHistory, setOpenHistory] = useState(true);
   const [showLockedDirectives, setShowLockedDirectives] = useState(true);
   const [selectedAnnexPlanetId, setSelectedAnnexPlanetId] = useState<string>('');
   const [selectedDoctrineId, setSelectedDoctrineId] = useState<string>('');
@@ -138,6 +180,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   useEffect(() => {
     setSelectedFaction('all');
     setSelectedBranch('all');
+    setSelectedTierBand('all');
     setJobSearch('');
     setEligibleJobsOnly(false);
     setVisibleJobsCount(24);
@@ -145,7 +188,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
 
   useEffect(() => {
     setVisibleJobsCount(24);
-  }, [selectedFaction, selectedBranch, jobSearch, eligibleJobsOnly]);
+  }, [selectedFaction, selectedBranch, selectedTierBand, jobSearch, eligibleJobsOnly]);
 
   const currentJob = getJobById(catalog, state.currentJobId);
   const currentFaction = currentJob ? getFactionById(catalog, currentJob.faction) : undefined;
@@ -259,6 +302,10 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
       selectedFaction === 'all' ? undefined : selectedFaction
     ).filter((job) => {
       if (selectedBranch !== 'all' && getJobArchetype(job) !== selectedBranch) return false;
+      if (selectedTierBand === 'entry' && job.rankTier > 3) return false;
+      if (selectedTierBand === 'mid' && (job.rankTier < 4 || job.rankTier > 6)) return false;
+      if (selectedTierBand === 'senior' && (job.rankTier < 7 || job.rankTier > 9)) return false;
+      if (selectedTierBand === 'apex' && job.rankTier < 10) return false;
       if (q && !job.title.toLowerCase().includes(q) && !job.rankLabel.toLowerCase().includes(q)) {
         return false;
       }
@@ -273,7 +320,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
       if (a.rankTier !== b.rankTier) return a.rankTier - b.rankTier;
       return a.title.localeCompare(b.title);
     });
-  }, [catalog, state, selectedFaction, selectedBranch, jobSearch, eligibleJobsOnly]);
+  }, [catalog, state, selectedFaction, selectedBranch, selectedTierBand, jobSearch, eligibleJobsOnly]);
   const displayedEraJobs = useMemo(
     () => eraJobs.slice(0, visibleJobsCount),
     [eraJobs, visibleJobsCount]
@@ -292,20 +339,6 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
     Boolean(state.pendingTransitionId) ||
     Boolean(state.pendingCareerMilestoneId);
 
-  const allExpanded =
-    openSovereignty &&
-    openAssignment &&
-    openMilestones &&
-    openRegistry &&
-    (state.careerHistory.length === 0 || openHistory);
-  const setAll = (next: boolean) => {
-    setOpenSovereignty(next);
-    setOpenAssignment(next);
-    setOpenMilestones(next);
-    setOpenRegistry(next);
-    setOpenHistory(next);
-  };
-
   const unlockedDirectivesCount = galacticDirectives.filter((d) => d.unlocked).length;
   const visibleDirectives = showLockedDirectives
     ? galacticDirectives
@@ -321,22 +354,87 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   }, [sovereigntySummary.tierActions, sovereigntyFilter]);
   const currentMerit = state.promotionMerit ?? 0;
 
+  const careerSubTabs: SubTabItem<'duty' | 'sovereignty' | 'fleet_covert' | 'jobs'>[] = [
+    {
+      id: 'duty',
+      label: 'Active Duty',
+      icon: Briefcase,
+      badge: currentJob ? `T${currentJob.rankTier}` : undefined,
+    },
+    {
+      id: 'sovereignty',
+      label: 'Sovereignty',
+      icon: Crown,
+      badge: `${sovereigntySummary.unlockedCount}/${sovereigntySummary.totalDirectives}`,
+    },
+    {
+      id: 'fleet_covert',
+      label: 'Fleet & Covert',
+      icon: Rocket,
+      badge:
+        (state.fleetCommand ? 1 : 0) + (state.espionage?.active ? 1 : 0) > 0
+          ? (state.fleetCommand ? 1 : 0) + (state.espionage?.active ? 1 : 0)
+          : undefined,
+      alert: Boolean(state.espionage?.active && state.espionage.coverIntegrity <= 30),
+    },
+    {
+      id: 'jobs',
+      label: 'Job Board',
+      icon: Landmark,
+      badge: eraJobs.length,
+    },
+  ];
+
+  const atmosphere = useMemo(
+    () => resolveGalacticAtmosphere(state, catalog),
+    [state, catalog]
+  );
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-        <span className="font-mono-tabular text-xs text-[#E0A43E]">
-          Sovereignty: Echelon {sovereigntySummary.sovereigntyRoman} ({sovereigntySummary.sovereigntyTitle}) · Tier {sovereigntySummary.rankTierRoman} · {sovereigntySummary.unlockedCount}/{sovereigntySummary.totalDirectives} Command Actions · Impact: {sovereigntySummary.impactPct}% · Merit: {currentMerit}/100
-        </span>
-        <button
-          type="button"
-          onClick={() => setAll(!allExpanded)}
-          className="min-h-[36px] rounded-lg border border-[#253142] bg-[#111720] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white whitespace-nowrap"
-        >
-          {allExpanded ? 'Collapse All' : 'Expand All Categories'}
-        </button>
-      </div>
+      <CinematicHubBanner
+        imageSrc={CINEMATIC_SCENES.careersBridge}
+        imageAlt="Starship command bridge overlooking a deep starfield"
+        kicker={currentFaction?.name ?? 'Galactic Career Command'}
+        title={
+          currentJob
+            ? currentJob.title
+            : state.retirement
+              ? 'Retired Veteran'
+              : 'Career Command'
+        }
+        accentHex={atmosphere.accentHex}
+        meta={
+          <>
+            <div className="font-semibold text-white">
+              Echelon {sovereigntySummary.sovereigntyRoman}
+            </div>
+            <div className="text-[10px] text-[#9FB0C3]">
+              Tier {sovereigntySummary.rankTierRoman} · {sovereigntySummary.impactPct}% Impact
+            </div>
+          </>
+        }
+      />
+
+      <SubTabBar
+        ariaLabel="Career sections"
+        testIdPrefix="career-subtab"
+        items={careerSubTabs}
+        activeId={activeSubTab}
+        onChange={setActiveSubTab}
+        summary={
+          <>
+            <span className="text-[#E0A43E] font-semibold">
+              Echelon {sovereigntySummary.sovereigntyRoman}
+            </span>{' '}
+            ({sovereigntySummary.sovereigntyTitle}) · Tier {sovereigntySummary.rankTierRoman} ·{' '}
+            Impact {sovereigntySummary.impactPct}% · Merit {currentMerit}/100
+          </>
+        }
+      />
 
       {/* Visual Sovereignty Level & Tier-Scaled Command Matrix Summary */}
+      {activeSubTab === 'sovereignty' && (
       <CollapsibleSection
         testId="sovereignty-summary-section"
         title="Sovereignty Level & Tier-Scaled Command Matrix"
@@ -351,23 +449,25 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
           <div className="rounded-xl border border-[#2C3A4E] bg-gradient-to-br from-[#141D29] via-[#111722] to-[#0D121A] p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-[#E0A43E]/50 bg-[#E0A43E]/15 px-2.5 py-0.5 font-mono-tabular text-xs font-bold uppercase tracking-wider text-[#E0A43E]">
-                    <Crown className="h-3.5 w-3.5" />
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono-tabular text-[11px]">
+                  <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-[#E0A43E]">
+                    <Crown className="h-3.5 w-3.5 shrink-0" />
                     Sovereignty Level {sovereigntySummary.sovereigntyLevel}/5 · Echelon {sovereigntySummary.sovereigntyRoman}
                   </span>
+                  <span className="text-[#475569]">·</span>
+                  <span className="text-[#94A3B8]">{sovereigntySummary.trackTitle}</span>
                   {sovereigntySummary.isSupreme && (
-                    <span
-                      data-testid="sovereignty-supreme-badge"
-                      className="inline-flex items-center gap-1 rounded-md border border-[#38BDF8]/50 bg-[#38BDF8]/15 px-2.5 py-0.5 font-mono-tabular text-[11px] font-bold uppercase tracking-wider text-[#38BDF8]"
-                    >
-                      <Sparkles className="h-3 w-3" />
-                      Supreme Office · Whole 12/12 Command Access
-                    </span>
+                    <>
+                      <span className="text-[#475569]">·</span>
+                      <span
+                        data-testid="sovereignty-supreme-badge"
+                        className="inline-flex items-center gap-1 font-bold uppercase tracking-wider text-[#38BDF8]"
+                      >
+                        <Sparkles className="h-3 w-3 shrink-0" />
+                        Supreme Office (12/12 Access)
+                      </span>
+                    </>
                   )}
-                  <span className="rounded-md border border-[#253142] bg-[#0F141C] px-2 py-0.5 font-mono-tabular text-[11px] text-[#94A3B8]">
-                    {sovereigntySummary.trackTitle}
-                  </span>
                 </div>
                 <h4
                   data-testid="sovereignty-level-title"
@@ -719,8 +819,11 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
           </div>
         </div>
       </CollapsibleSection>
+      )}
 
-      {/* Active Assignment Panel */}
+      {/* Active Assignment Panel & Career Milestones */}
+      {activeSubTab === 'duty' && (
+      <>
       <CollapsibleSection
         testId="career-assignment-section"
         title="Current Assignment"
@@ -1848,8 +1951,12 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
         )}
         </div>
       </CollapsibleSection>
+      </>
+      )}
 
       {/* Job Board Filter & Listings */}
+      {activeSubTab === 'jobs' && (
+      <>
       <CollapsibleSection
         testId="career-registry-section"
         title={`Era Career Registry (${eraJobs.length})`}
@@ -1902,30 +2009,44 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
             role="tablist"
             aria-label="Filter jobs by branch"
           >
-            {[
-              { id: 'all', label: 'All Branches' },
-              { id: 'politics_intel', label: 'Politics & Gov' },
-              { id: 'civilian_tech', label: 'Independent & Civilian' },
-              { id: 'medical_science', label: 'Medical & Science' },
-              { id: 'artisan_merchant', label: 'Trade & Artisan' },
-              { id: 'military_combat', label: 'Army & Ground' },
-              { id: 'pilot_navy', label: 'Navy & Starfighter' },
-              { id: 'force_order', label: 'Force Orders' },
-              { id: 'underworld_bounty', label: 'Underworld & Guild' },
-            ].map((branch) => (
+            {JOB_BRANCH_OPTIONS.map((branch) => (
               <button
                 key={branch.id}
                 type="button"
                 role="tab"
                 aria-selected={selectedBranch === branch.id}
                 onClick={() => setSelectedBranch(branch.id)}
-                className={`min-h-[36px] px-3 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+                className={`min-h-[36px] px-3 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   selectedBranch === branch.id
                     ? 'bg-[#E0A43E] text-[#0B0F14] font-semibold'
                     : 'text-[#94A3B8] hover:text-white'
                 }`}
               >
                 {branch.label}
+              </button>
+            ))}
+          </div>
+
+          <div
+            className="flex items-center gap-1 overflow-x-auto max-w-full rounded-lg bg-[#0D131B] p-1 border border-[#1E2937]"
+            role="tablist"
+            aria-label="Filter jobs by rank tier"
+          >
+            {TIER_BAND_OPTIONS.map((band) => (
+              <button
+                key={band.id}
+                type="button"
+                role="tab"
+                data-testid={`job-tier-filter-${band.id}`}
+                aria-selected={selectedTierBand === band.id}
+                onClick={() => setSelectedTierBand(band.id)}
+                className={`min-h-[36px] px-3 rounded-md text-xs font-mono-tabular font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  selectedTierBand === band.id
+                    ? 'bg-[#38BDF8] text-[#081018] font-semibold'
+                    : 'text-[#94A3B8] hover:text-white'
+                }`}
+              >
+                {band.label}
               </button>
             ))}
           </div>
@@ -1980,6 +2101,11 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
               .filter((t): t is NonNullable<typeof t> => Boolean(t));
             const isCurrent = state.currentJobId === job.id;
             const riskInfo = RISK_LABEL[job.riskLevel.level] ?? RISK_LABEL.low;
+            const branchKey = getJobArchetype(job);
+            const branchLabel = JOB_BRANCH_LABEL[branchKey] ?? 'Civilian';
+            const authorityTrack = classifyCareerAuthorityTrack(job);
+            const trackShortLabel =
+              TRACK_SHORT_LABEL[authorityTrack.trackCategory] ?? authorityTrack.trackTitle;
 
             const reqParts: string[] = [];
             if (requiredJobPlanets.length > 0) {
@@ -2039,6 +2165,11 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                         : branchTargets.length === 1
                           ? ` · Advances to ${branchTargets[0].title}`
                           : ' · Peak Track Rank'}
+                    </div>
+                    <div className="font-mono-tabular text-[11px] text-[#7DD3FC]">
+                      {branchLabel}
+                      <span className="text-[#475569]" aria-hidden="true"> · </span>
+                      <span className="text-[#CBD5E1]">{trackShortLabel}</span>
                     </div>
                   </div>
 
@@ -2149,6 +2280,18 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
             })}
           </div>
         </CollapsibleSection>
+      )}
+      </>
+      )}
+
+      {/* #3 Starfighter Squadron & Capital Flagship Command + #5 Secret Identity & Fulcrum Espionage */}
+      {activeSubTab === 'fleet_covert' && (
+        <CareerFleetAndEspionageSections
+          state={state}
+          catalog={catalog}
+          onCommitState={onCommitExpansionState}
+          defaultOpen
+        />
       )}
     </div>
   );

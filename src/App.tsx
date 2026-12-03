@@ -100,11 +100,14 @@ import {
   type DatapadVisualMode,
   type EventImpactSignal,
 } from './engine/eventSignals';
+import { resolveGalacticAtmosphere } from './engine/visualAtmosphere';
+import { AtmosphereBackdrop } from './components/AtmosphereBackdrop';
 import { CharacterAvatar } from './components/CharacterAvatar';
 import { ChroniclePanel } from './components/ChroniclePanel';
 import { DatapadEmblem, EraBackdropImage } from './components/DatapadEmblem';
 import { EventModal, GameOverModal, PauseModal } from './components/EventModal';
 import { EventSignalBanner } from './components/EventSignalBanner';
+import { HallOfFameModal } from './components/HallOfFameModal';
 import type { ActiveMinigameConfig } from './components/MinigameModal';
 import { MusicPlayerControl } from './components/MusicPlayerControl';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstall';
@@ -132,9 +135,6 @@ const CareerMilestoneModal = lazy(() =>
 const TransitionAlertModal = lazy(() =>
   import('./components/TransitionAlertModal').then((m) => ({ default: m.TransitionAlertModal }))
 );
-const HallOfFameModal = lazy(() =>
-  import('./components/HallOfFameModal').then((m) => ({ default: m.HallOfFameModal }))
-);
 
 type GamePhase = 'title' | 'playing' | 'paused' | 'gameover';
 type ActiveTab = 'chronicle' | 'career' | 'activities' | 'factions' | 'life';
@@ -150,6 +150,10 @@ export default function App() {
   const [activeMinigame, setActiveMinigame] = useState<ActiveMinigameConfig | null>(null);
   const [phase, setPhase] = useState<GamePhase>('title');
   const [activeTab, setActiveTab] = useState<ActiveTab>('chronicle');
+  const [lifeSubTabRequest, setLifeSubTabRequest] = useState<{
+    tab: 'family_daily' | 'travel_fleet' | 'trade_market' | 'gear_force_crime' | 'fame_legacy';
+    nonce: number;
+  } | null>(null);
   const [focusCodexSignal, setFocusCodexSignal] = useState(0);
   const [focusedLoreId, setFocusedLoreId] = useState<string | null>(null);
   const [dispatchIndex, setDispatchIndex] = useState(0);
@@ -1385,44 +1389,64 @@ export default function App() {
     scrollToTopOfPage();
   };
 
+  const atmosphere = resolveGalacticAtmosphere(state, catalog);
+  const themeStyle = {
+    '--theme-accent': atmosphere.accentHex,
+    '--theme-accent-rgb': atmosphere.accentRgb,
+    '--theme-secondary': atmosphere.secondaryHex,
+    '--theme-secondary-rgb': atmosphere.secondaryRgb,
+  } as React.CSSProperties;
+
   return (
     <div
       data-testid="datapad-shell"
       data-datapad-mode={datapadMode}
-      className={`min-h-[100dvh] w-full bg-[#070A0F] text-[#E6EDF5] overflow-x-clip flex flex-col datapad-shell m-0 sm:m-2 rounded-none sm:rounded-2xl ${datapadModeClass}`}
+      data-theme-biome={atmosphere.biomeName}
+      style={themeStyle}
+      className={`relative min-h-[100dvh] w-full text-[#E6EDF5] overflow-x-clip flex flex-col datapad-shell m-0 sm:m-2 rounded-none sm:rounded-2xl ${datapadModeClass}`}
     >
+      <AtmosphereBackdrop atmosphere={atmosphere} />
       <div className="datapad-corner-bracket datapad-corner-tl z-20" aria-hidden="true" />
       <div className="datapad-corner-bracket datapad-corner-tr z-20" aria-hidden="true" />
       <div className="datapad-corner-bracket datapad-corner-bl z-20" aria-hidden="true" />
       <div className="datapad-corner-bracket datapad-corner-br z-20" aria-hidden="true" />
 
       {/* Compact Sticky Top Datapad Bar (Android status-banner & cutout safe) */}
-      <header className={`sticky top-0 z-30 android-top-bar border-b ${headerBorderClass} bg-[#0D131B]/95 backdrop-blur-md transition-colors`}>
+      <header className={`sticky top-0 z-30 android-top-bar border-b ${headerBorderClass} holo-glass-bar transition-colors`}>
         <div className="mx-auto flex h-12 lg:h-14 w-full max-w-7xl items-center justify-between gap-2.5 sm:gap-3 px-3 sm:px-6">
           <div className="flex items-center gap-2.5 min-w-0">
             <DatapadEmblem className="w-7 h-7 shrink-0 hidden sm:block" />
-            <CharacterAvatar
-              name={state.name}
-              speciesId={state.speciesId}
-              factionId={state.factionId}
-              age={state.age}
-              forceSensitive={state.forceSensitive}
-              forceAlignment={state.forceAlignment}
-              forceLevel={state.forceLevel}
-              currentJobId={state.currentJobId}
-              jobTitle={currentJob?.title}
-              alive={state.alive}
-              incarcerated={Boolean(state.prison)}
-              criminalRecord={state.criminalRecord}
-              galacticHeat={state.galactic_heat}
-              crimeNotoriety={state.crimeNotoriety}
-              highestRankTier={Math.max(state.highestRankTier ?? 1, currentJob?.rankTier ?? 1)}
-              unlockedMilestoneCount={state.unlockedMilestoneIds.length}
-              unlockedRibbonCount={(state.unlockedRibbonIds ?? []).length}
-              hasActiveInjury={Boolean(state.activeInjury)}
-              size="sm"
-              dataTestId="header-character-avatar"
-            />
+            <div
+              className="shrink-0 rounded-[10px] p-[1.5px]"
+              style={{
+                background: `linear-gradient(135deg, ${atmosphere.portraitRingColor}DD, rgba(255,255,255,0.16) 55%, ${atmosphere.portraitRingColor}50)`,
+                boxShadow: `0 0 12px ${atmosphere.portraitGlowRgba}`,
+              }}
+            >
+              <CharacterAvatar
+                name={state.name}
+                speciesId={state.speciesId}
+                factionId={state.factionId}
+                age={state.age}
+                forceSensitive={state.forceSensitive}
+                forceAlignment={state.forceAlignment}
+                forceLevel={state.forceLevel}
+                currentJobId={state.currentJobId}
+                jobTitle={currentJob?.title}
+                alive={state.alive}
+                incarcerated={Boolean(state.prison)}
+                criminalRecord={state.criminalRecord}
+                galacticHeat={state.galactic_heat}
+                crimeNotoriety={state.crimeNotoriety}
+                highestRankTier={Math.max(state.highestRankTier ?? 1, currentJob?.rankTier ?? 1)}
+                unlockedMilestoneCount={state.unlockedMilestoneIds.length}
+                unlockedRibbonCount={(state.unlockedRibbonIds ?? []).length}
+                hasActiveInjury={Boolean(state.activeInjury)}
+                size="sm"
+                className="border-0"
+                dataTestId="header-character-avatar"
+              />
+            </div>
             <div className="min-w-0 flex items-baseline gap-2">
               <span className="font-display text-lg font-bold tracking-wider text-white truncate">
                 {state.name}
@@ -1466,9 +1490,8 @@ export default function App() {
               {state.credits.toLocaleString()} cr
             </span>
 
-            <MusicPlayerControl variant="compact" />
-
-            <div className="hidden lg:flex items-center gap-1.5 pl-1">
+            <div className="hidden lg:flex items-center gap-2 pl-1">
+              <MusicPlayerControl variant="compact" />
               <PWAInstallButton compact />
               <button
                 type="button"
@@ -1493,7 +1516,7 @@ export default function App() {
       </header>
 
       {/* Main Responsive Datapad Grid */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-3.5 sm:px-6 pt-4 pb-24 lg:pb-8">
+      <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-3.5 sm:px-6 pt-4 pb-24 lg:pb-8">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
           {/* Desktop Left Rail */}
           <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 lg:sticky lg:top-20">
@@ -1512,7 +1535,7 @@ export default function App() {
           <div className="lg:col-span-8 xl:col-span-6 space-y-4 min-w-0">
             <nav
               aria-label="Datapad sections"
-              className="hidden lg:grid grid-cols-5 gap-1 rounded-xl border border-[#253142] bg-[#111720] p-1"
+              className="hidden lg:grid grid-cols-5 gap-1 rounded-xl border border-white/10 holo-glass-bar p-1"
             >
               {[
                 { id: 'chronicle', label: 'Chronicle', icon: BookOpen },
@@ -1530,10 +1553,10 @@ export default function App() {
                     type="button"
                     onClick={() => handleSwitchTab(tab.id as ActiveTab)}
                     aria-current={active ? 'page' : undefined}
-                    className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap ${
+                    className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${
                       active
-                        ? 'bg-[#1D2837] text-[#E0A43E]'
-                        : 'text-[#94A3B8] hover:text-white hover:bg-[#161F2B]'
+                        ? 'bg-white/[0.09] text-[var(--theme-accent,#E0A43E)] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+                        : 'text-[#9FB0C3] hover:text-white hover:bg-white/[0.04]'
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -1634,7 +1657,10 @@ export default function App() {
                   state={state}
                   catalog={catalog}
                   onPerformGalacticActivity={handlePerformGalacticActivity}
-                  onOpenTravel={() => handleSwitchTab('life')}
+                  onOpenTravel={() => {
+                    setLifeSubTabRequest({ tab: 'travel_fleet', nonce: Date.now() });
+                    handleSwitchTab('life');
+                  }}
                   onCommitState={handleCommitExpansionState}
                 />
               )}
@@ -1651,6 +1677,7 @@ export default function App() {
                 <LifePanel
                   state={state}
                   catalog={catalog}
+                  requestedSubTab={lifeSubTabRequest}
                   onPerformActivity={handlePerformActivity}
                   onBondRelationship={handleBondRelationship}
                   onCourtCompanion={handleCourtCompanion}
@@ -1676,20 +1703,23 @@ export default function App() {
           {/* Wide Desktop Right Context Rail */}
           <aside className="hidden xl:block xl:col-span-3 xl:sticky xl:top-20 space-y-5">
             {currentEra && (
-              <section className="rounded-2xl border border-[#253142] bg-[#111720] overflow-hidden">
-                <div className="relative h-32 w-full">
+              <section className="rounded-2xl border border-white/10 holo-glass overflow-hidden">
+                <div className="relative h-36 w-full">
                   <EraBackdropImage
                     src={currentEra.bannerImage}
                     alt={currentEra.name}
                     title={currentEra.name}
                     className="h-full w-full"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#111720] via-[#111720]/70 to-[#111720]/10" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0D141F] via-[#0D141F]/45 to-transparent" />
                   <div className="absolute bottom-2.5 left-4 right-4">
-                    <div className="font-mono-tabular text-[11px] text-[#E0A43E]">
-                      {formatGalacticYear(state.currentYear)}
+                    <div
+                      className="font-mono-tabular text-[11px] font-semibold drop-shadow"
+                      style={{ color: atmosphere.accentHex }}
+                    >
+                      {formatGalacticYear(state.currentYear)} · {atmosphere.biomeName}
                     </div>
-                    <div className="font-display text-xl font-bold tracking-wide text-white">
+                    <div className="font-display text-xl font-bold tracking-wide text-white drop-shadow">
                       {currentEra.name}
                     </div>
                   </div>
@@ -1700,7 +1730,7 @@ export default function App() {
                   </div>
                   {state.galacticState?.timelineMode === 'divergent' &&
                   state.galacticState.activeAlternateEra?.crisisCampaign ? (
-                    <div className="border-t border-[#1E2937] pt-2.5 space-y-1.5">
+                    <div className="border-t border-white/[0.07] pt-2.5 space-y-1.5">
                       <div className="flex items-center justify-between text-[#94A3B8]">
                         <span>Era Crisis Campaign</span>
                         <span className="font-mono-tabular text-[#E0A43E] font-semibold">
@@ -1727,7 +1757,7 @@ export default function App() {
                       </div>
                     </div>
                   ) : nextMilestone ? (
-                    <div className="border-t border-[#1E2937] pt-2.5">
+                    <div className="border-t border-white/[0.07] pt-2.5">
                       <div className="flex items-center justify-between text-[#7B8BA0]">
                         <span>Approaching Turning Point</span>
                         <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
@@ -1739,7 +1769,7 @@ export default function App() {
                       </div>
                     </div>
                   ) : (
-                    <div className="border-t border-[#1E2937] pt-2.5 text-[#7B8BA0]">
+                    <div className="border-t border-white/[0.07] pt-2.5 text-[#7B8BA0]">
                       Final chapter of this era&apos;s recorded timeline.
                     </div>
                   )}
@@ -1747,7 +1777,7 @@ export default function App() {
               </section>
             )}
 
-            <section className="rounded-2xl border border-[#253142] bg-[#111720] p-4 space-y-2.5">
+            <section className="rounded-2xl border border-white/10 holo-glass p-4 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-display text-lg font-bold tracking-wide text-white">
                   Legacy &amp; Circle
@@ -1834,7 +1864,7 @@ export default function App() {
             {topLoreDispatch && (
               <section
                 data-testid="lore-dispatch-card"
-                className="rounded-2xl border border-[#24364B] bg-[#111720] p-4 space-y-2.5"
+                className="rounded-2xl border border-white/10 holo-glass p-4 space-y-2.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono-tabular text-[11px] uppercase tracking-wider text-[#4EA8DE]">
@@ -1861,7 +1891,7 @@ export default function App() {
                     type="button"
                     data-testid="lore-dispatch-open"
                     onClick={() => handleOpenLoreInCodex(topLoreDispatch.id)}
-                    className="min-h-[38px] flex-1 rounded-lg border border-[#2C3A4F] bg-[#151F2C] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#4EA8DE] hover:text-white transition-colors whitespace-nowrap"
+                    className="min-h-[38px] flex-1 rounded-lg border border-white/15 bg-white/[0.05] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#4EA8DE] hover:text-white transition-colors whitespace-nowrap"
                   >
                     Read in Codex ({catalog.lore?.length ?? 0})
                   </button>
@@ -1873,7 +1903,7 @@ export default function App() {
                         playDatapadTone('nav');
                         setDispatchIndex((n) => (n + 1) % relevantLoreDispatches.length);
                       }}
-                      className="min-h-[38px] rounded-lg border border-[#253142] bg-[#0D131B] px-3 text-xs font-semibold text-[#94A3B8] hover:border-[#E0A43E] hover:text-white transition-colors whitespace-nowrap shrink-0"
+                      className="min-h-[38px] rounded-lg border border-white/10 bg-[#0A1019]/75 px-3 text-xs font-semibold text-[#94A3B8] hover:border-[#E0A43E] hover:text-white transition-colors whitespace-nowrap shrink-0"
                     >
                       Next
                     </button>
@@ -1888,7 +1918,7 @@ export default function App() {
       {/* Mobile Fixed Thumb-Zone Navigation & Center Age-Up CTA */}
       <nav
         aria-label="Mobile navigation and age up"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 pb-safe border-t border-[#253142] bg-[#0D131B]/95 backdrop-blur-md"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 pb-safe border-t border-white/10 holo-glass-bar"
       >
         <div className="grid h-full grid-cols-6 items-center px-1">
           <button

@@ -249,18 +249,18 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
           <button
             type="button"
             onClick={() => onSelectTab('career')}
-            className={`text-left rounded-xl border p-2.5 transition-colors ${
+            className={`text-left rounded-xl border p-2.5 transition-all ${
               promoEligible
-                ? 'border-[#4EBA87]/70 bg-[#10241C] hover:border-[#4EBA87]'
-                : 'border-[#253142] bg-[#111720] hover:border-[#4EA8DE]'
+                ? 'border-[#4EBA87]/70 bg-gradient-to-br from-[#10281F]/90 to-[#0C1717]/90 hover:border-[#6EE7B7]'
+                : 'holo-glass border-white/10 hover:border-[#56CCF2]/60'
             }`}
           >
-            <div className="flex items-center justify-between gap-1 text-[10px] uppercase tracking-wider text-[#7B8BA0]">
+            <div className="flex items-center justify-between gap-1 text-[10px] uppercase tracking-wider text-[#8A9BB0]">
               <span className="inline-flex items-center gap-1">
-                <Briefcase className="w-3 h-3 text-[#4EA8DE]" aria-hidden="true" />
+                <Briefcase className="w-3 h-3 text-[#56CCF2]" aria-hidden="true" />
                 Career
               </span>
-              {promoEligible && <span className="font-bold text-[#67D69F]">PROMO</span>}
+              {promoEligible && <span className="font-bold text-[#6EE7B7]">PROMO</span>}
             </div>
             <div className="mt-1 text-xs font-semibold text-white truncate">
               {activeJob ? activeJob.title : state.retirement ? 'Retired' : state.age < ADULT_AGE ? 'Youth' : 'Unassigned'}
@@ -270,14 +270,14 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
           <button
             type="button"
             onClick={() => onSelectTab('activities')}
-            className="text-left rounded-xl border border-[#253142] bg-[#111720] hover:border-[#E0A43E] p-2.5 transition-colors"
+            className="text-left rounded-xl border holo-glass border-white/10 hover:border-[#E0A43E]/60 p-2.5 transition-all"
           >
-            <div className="flex items-center justify-between gap-1 text-[10px] uppercase tracking-wider text-[#7B8BA0]">
+            <div className="flex items-center justify-between gap-1 text-[10px] uppercase tracking-wider text-[#8A9BB0]">
               <span className="inline-flex items-center gap-1">
                 <Compass className="w-3 h-3 text-[#E0A43E]" aria-hidden="true" />
                 Location
               </span>
-              <span className="font-mono-tabular text-[#94A3B8]">{planet?.region?.split(' ')[0] ?? 'Rim'}</span>
+              <span className="font-mono-tabular text-[#9FB0C3]">{planet?.region?.split(' ')[0] ?? 'Rim'}</span>
             </div>
             <div className="mt-1 text-xs font-semibold text-white truncate">
               {planet?.name ?? state.homeworld}
@@ -287,9 +287,9 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
           <button
             type="button"
             onClick={() => onSelectTab('factions')}
-            className="text-left rounded-xl border border-[#253142] bg-[#111720] hover:border-[#E07A3E] p-2.5 transition-colors"
+            className="text-left rounded-xl border holo-glass border-white/10 hover:border-[#E07A3E]/60 p-2.5 transition-all"
           >
-            <div className="flex items-center justify-between gap-1 text-[10px] uppercase tracking-wider text-[#7B8BA0]">
+            <div className="flex items-center justify-between gap-1 text-[10px] uppercase tracking-wider text-[#8A9BB0]">
               <span className="inline-flex items-center gap-1">
                 <Shield className="w-3 h-3 text-[#E07A3E]" aria-hidden="true" />
                 Allegiance
@@ -306,13 +306,13 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
           <button
             type="button"
             onClick={() => onSelectTab('life')}
-            className={`text-left rounded-xl border p-2.5 transition-colors ${
+            className={`text-left rounded-xl border p-2.5 transition-all ${
               state.activeInjury
-                ? 'border-[#D65A5A]/70 bg-[#251216] hover:border-[#D65A5A]'
-                : 'border-[#253142] bg-[#111720] hover:border-[#4EBA87]'
+                ? 'border-[#D65A5A]/70 bg-gradient-to-br from-[#291217]/90 to-[#160D12]/90 hover:border-[#F07171]'
+                : 'holo-glass border-white/10 hover:border-[#4EBA87]/60'
             }`}
           >
-            <div className="flex items-center justify-between gap-1 text-[10px] uppercase tracking-wider text-[#7B8BA0]">
+            <div className="flex items-center justify-between gap-1 text-[10px] uppercase tracking-wider text-[#8A9BB0]">
               <span className="inline-flex items-center gap-1">
                 <Home className="w-3 h-3 text-[#4EBA87]" aria-hidden="true" />
                 {state.activeInjury ? 'Med-Bay' : state.age < ADULT_AGE ? 'Youth Track' : 'Quarters'}
@@ -334,9 +334,17 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
       {yearlyOpportunity && onResolveOpportunity && (
         <section
           data-testid="yearly-galactic-opportunity"
-          className="rounded-2xl border border-[#E0A43E]/45 bg-gradient-to-br from-[#171E2A] via-[#121822] to-[#1A1610] p-4 space-y-3"
+          className="relative overflow-hidden rounded-2xl border border-[#E0A43E]/40 holo-glass p-4 space-y-3"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-16 opacity-60"
+            style={{
+              background:
+                'radial-gradient(ellipse 80% 100% at 15% 0%, rgba(224,164,62,0.18), transparent 72%)',
+            }}
+          />
+          <div className="relative flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex items-center gap-2 min-w-0">
               <Zap className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
               <div className="min-w-0">
@@ -348,14 +356,14 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
                 </h3>
               </div>
             </div>
-            <span className="font-mono-tabular text-[10px] text-[#94A3B8]">
+            <span className="font-mono-tabular text-[10px] text-[#9FB0C3]">
               1 Action · {formatGalacticYear(state.currentYear)}
             </span>
           </div>
-          <p className="text-xs text-[#CBD5E1] leading-relaxed">
+          <p className="relative text-xs text-[#CBD5E1] leading-relaxed">
             {yearlyOpportunity.prompt}
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="relative grid grid-cols-1 sm:grid-cols-2 gap-2">
             {yearlyOpportunity.choices.map((choice) => {
               const cantAfford = (choice.costCredits ?? 0) > state.credits;
               const disabled = state.actionsRemaining <= 0 || cantAfford;
@@ -366,7 +374,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
                   disabled={disabled}
                   onClick={() => onResolveOpportunity(yearlyOpportunity.id, choice.id)}
                   data-testid={`opportunity-choice-${choice.id}`}
-                  className="text-left min-h-[48px] rounded-xl border border-[#2C3A4F] bg-[#0E141D] hover:border-[#E0A43E] hover:bg-[#151F2C] px-3 py-2.5 transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
+                  className="text-left min-h-[48px] rounded-xl border border-white/10 bg-[#0B111A]/80 hover:border-[#E0A43E]/75 hover:bg-[#131D2B]/90 px-3 py-2.5 transition-all disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <div className="text-xs font-semibold text-white">{choice.label}</div>
                   <div className="mt-0.5 font-mono-tabular text-[10px] text-[#E0A43E]">
@@ -388,7 +396,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
 
       {/* Category Controls Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-        <span className="font-mono-tabular text-xs text-[#94A3B8]">
+        <span className="font-mono-tabular text-xs text-[#9FB0C3]">
           {era?.name ?? state.eraId} · {formatGalacticYear(state.currentYear)} · {state.actionsRemaining}/{state.maxActionsPerYear} actions left
         </span>
         <div className="flex items-center gap-2">
@@ -398,7 +406,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
               disabled={!canFastForward}
               onClick={() => onFastForward(5)}
               data-testid="mobile-fast-forward-5-btn"
-              className="lg:hidden min-h-[36px] inline-flex items-center gap-1 rounded-lg border border-[#E0A43E]/45 bg-[#1B1710] px-3 text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-40 whitespace-nowrap"
+              className="lg:hidden min-h-[36px] inline-flex items-center gap-1 rounded-lg border border-[#E0A43E]/45 bg-[#1B1710]/85 px-3 text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-40 whitespace-nowrap"
             >
               <FastForward className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Skip +5 Yrs</span>
@@ -407,7 +415,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
           <button
             type="button"
             onClick={() => setAll(!allExpanded)}
-            className="min-h-[36px] rounded-lg border border-[#253142] bg-[#111720] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white whitespace-nowrap"
+            className="min-h-[36px] rounded-lg border border-white/10 bg-[#101722]/85 px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white whitespace-nowrap transition-colors"
           >
             {allExpanded ? 'Collapse All' : 'Expand All Categories'}
           </button>
@@ -425,7 +433,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
         open={openLog}
         onToggle={() => setOpenLog((v) => !v)}
       >
-        <div className="px-4 sm:px-5 py-2.5 border-b border-[#1E2937] bg-[#0D131B] flex flex-wrap gap-1.5">
+        <div className="px-4 sm:px-5 py-2.5 border-b border-white/[0.07] bg-[#090E16]/75 flex flex-wrap gap-1.5">
           {CHRONICLE_FILTERS.map((f) => {
             const active = logFilter === f.id;
             return (
@@ -434,10 +442,10 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
                 type="button"
                 onClick={() => setLogFilter(f.id)}
                 data-testid={`chronicle-filter-${f.id}`}
-                className={`min-h-[32px] rounded-md px-2.5 text-[11px] font-semibold transition-colors whitespace-nowrap ${
+                className={`min-h-[32px] rounded-lg px-2.5 text-[11px] font-semibold transition-all whitespace-nowrap ${
                   active
-                    ? 'bg-[#E0A43E] text-[#0B0F14]'
-                    : 'border border-[#253142] bg-[#111720] text-[#94A3B8] hover:text-white'
+                    ? 'bg-gradient-to-b from-[#F0C468] to-[#D6942B] text-[#0B0F14] shadow-[0_2px_10px_rgba(224,164,62,0.28)]'
+                    : 'border border-white/10 bg-[#101722]/80 text-[#9FB0C3] hover:text-white hover:border-white/20'
                 }`}
               >
                 {f.label}
@@ -445,96 +453,121 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
             );
           })}
         </div>
-        <div className="divide-y divide-[#1E2937]">
+        <div className="divide-y divide-white/[0.06]">
           {filteredEntries.length === 0 ? (
             <p className="px-4 sm:px-5 py-6 text-xs text-[#7B8BA0]">
               No entries recorded under this filter yet.
             </p>
           ) : (
-            filteredEntries.map((entry) => {
+            filteredEntries.map((entry, idx) => {
               const archiveMatch = entryLoreMatches.get(entry.id) ?? null;
               const noteExpanded = Boolean(expandedArchiveNotes[entry.id]);
               const isGalacticMilestone = entry.type === 'milestone';
               const isCharacterEvent = entry.type === 'event';
+              const isLatest = idx === 0;
               return (
                 <article
                   key={entry.id}
                   data-chronicle-type={entry.type}
-                  className={`px-4 sm:px-5 py-3.5 space-y-1.5 ${
+                  className={`relative px-4 sm:px-5 py-3.5 transition-colors ${
                     isGalacticMilestone
-                      ? 'bg-[#1A1014]/75'
+                      ? 'bg-gradient-to-r from-[#2A1217]/75 via-[#18121B]/55 to-transparent'
                       : isCharacterEvent
-                        ? 'bg-[#121824]/70'
-                        : ''
+                        ? 'bg-gradient-to-r from-[#131F33]/75 via-[#101826]/45 to-transparent'
+                        : isLatest
+                          ? 'bg-white/[0.025]'
+                          : ''
                   }`}
                 >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h4 className="text-sm font-semibold text-[#F1F5F9] inline-flex items-center gap-1.5">
-                      {isGalacticMilestone && (
-                        <Globe2 className="w-3.5 h-3.5 text-[#F87171] shrink-0" aria-hidden="true" />
-                      )}
-                      {isCharacterEvent && (
-                        <Zap className="w-3.5 h-3.5 text-[#C4B5FD] shrink-0" aria-hidden="true" />
-                      )}
-                      <span>{entry.title}</span>
-                    </h4>
-                    <span className="font-mono-tabular text-[11px] text-[#7B8BA0] whitespace-nowrap">
-                      {formatGalacticYear(entry.year)} · Age {entry.age} ·{' '}
-                      <span className={ENTRY_ACCENT[entry.type]}>{ENTRY_KIND_LABEL[entry.type]}</span>
-                    </span>
-                  </div>
-                  <p className="text-sm text-[#B2C0D0] leading-relaxed">{entry.body}</p>
-                  {archiveMatch && (
-                    <div className="pt-0.5">
-                      <button
-                        type="button"
-                        data-testid={`chronicle-archive-note-${entry.id}`}
-                        aria-expanded={noteExpanded}
-                        onClick={() =>
-                          setExpandedArchiveNotes((prev) => ({
-                            ...prev,
-                            [entry.id]: !prev[entry.id],
-                          }))
-                        }
-                        className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#4EA8DE] hover:text-[#7CC4EE] transition-colors"
-                      >
-                        <BookOpen className="w-3 h-3 shrink-0" aria-hidden="true" />
-                        <span>Archive Note: {archiveMatch.title}</span>
-                        {noteExpanded ? (
-                          <ChevronUp className="w-3 h-3 shrink-0" aria-hidden="true" />
-                        ) : (
-                          <ChevronDown className="w-3 h-3 shrink-0" aria-hidden="true" />
-                        )}
-                      </button>
-                      {noteExpanded && (
-                        <div className="mt-2 rounded-lg border border-[#1E2C3E] bg-[#0B1119] p-3 space-y-1.5 text-xs">
-                          <div className="font-mono-tabular text-[11px] text-[#4EA8DE]">
-                            {archiveMatch.subtitle}
-                          </div>
-                          <p className="text-[#CBD5E1] leading-relaxed">{archiveMatch.body}</p>
-                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                            {archiveMatch.keyFigures.length > 0 ? (
-                              <span className="font-mono-tabular text-[11px] text-[#8FA0B5]">
-                                Key Figures:{' '}
-                                <span className="text-[#E0A43E]">
-                                  {archiveMatch.keyFigures.join(' · ')}
-                                </span>
-                              </span>
+                  <div className="flex gap-3">
+                    {/* Subtle editorial timeline spine */}
+                    <div className="hidden sm:flex flex-col items-center pt-1 shrink-0" aria-hidden="true">
+                      <span
+                        className={`h-2 w-2 rounded-full ${
+                          isGalacticMilestone
+                            ? 'bg-[#F87171] shadow-[0_0_8px_rgba(248,113,113,0.65)]'
+                            : isCharacterEvent
+                              ? 'bg-[#C4B5FD] shadow-[0_0_8px_rgba(196,181,253,0.55)]'
+                              : isLatest
+                                ? 'bg-[#E0A43E] shadow-[0_0_8px_rgba(224,164,62,0.6)]'
+                                : 'bg-[#3B4C63]'
+                        }`}
+                      />
+                      <span className="mt-1.5 flex-1 w-px bg-white/[0.08]" />
+                    </div>
+
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <h4 className="text-sm font-semibold text-[#F5F8FC] inline-flex items-center gap-1.5">
+                          {isGalacticMilestone && (
+                            <Globe2 className="w-3.5 h-3.5 text-[#F87171] shrink-0" aria-hidden="true" />
+                          )}
+                          {isCharacterEvent && (
+                            <Zap className="w-3.5 h-3.5 text-[#C4B5FD] shrink-0" aria-hidden="true" />
+                          )}
+                          <span>{entry.title}</span>
+                        </h4>
+                        <span className="font-mono-tabular text-[11px] text-[#8A9BB0] whitespace-nowrap">
+                          {formatGalacticYear(entry.year)} · Age {entry.age} ·{' '}
+                          <span className={`font-medium ${ENTRY_ACCENT[entry.type]}`}>
+                            {ENTRY_KIND_LABEL[entry.type]}
+                          </span>
+                        </span>
+                      </div>
+                      <p className="text-sm text-[#BFD0E0] leading-relaxed">{entry.body}</p>
+                      {archiveMatch && (
+                        <div className="pt-0.5">
+                          <button
+                            type="button"
+                            data-testid={`chronicle-archive-note-${entry.id}`}
+                            aria-expanded={noteExpanded}
+                            onClick={() =>
+                              setExpandedArchiveNotes((prev) => ({
+                                ...prev,
+                                [entry.id]: !prev[entry.id],
+                              }))
+                            }
+                            className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#56CCF2] hover:text-[#93E2FB] transition-colors"
+                          >
+                            <BookOpen className="w-3 h-3 shrink-0" aria-hidden="true" />
+                            <span>Archive Note: {archiveMatch.title}</span>
+                            {noteExpanded ? (
+                              <ChevronUp className="w-3 h-3 shrink-0" aria-hidden="true" />
                             ) : (
-                              <span />
+                              <ChevronDown className="w-3 h-3 shrink-0" aria-hidden="true" />
                             )}
-                            <button
-                              type="button"
-                              onClick={() => handleJumpToCodex(archiveMatch.id)}
-                              className="font-mono-tabular text-[11px] font-semibold text-[#4EA8DE] hover:text-white underline underline-offset-2 whitespace-nowrap"
-                            >
-                              View in Codex
-                            </button>
-                          </div>
+                          </button>
+                          {noteExpanded && (
+                            <div className="mt-2 rounded-xl border border-white/10 bg-[#080E16]/90 p-3 space-y-1.5 text-xs">
+                              <div className="font-mono-tabular text-[11px] text-[#56CCF2]">
+                                {archiveMatch.subtitle}
+                              </div>
+                              <p className="text-[#CBD5E1] leading-relaxed">{archiveMatch.body}</p>
+                              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                {archiveMatch.keyFigures.length > 0 ? (
+                                  <span className="font-mono-tabular text-[11px] text-[#8FA0B5]">
+                                    Key Figures:{' '}
+                                    <span className="text-[#E0A43E]">
+                                      {archiveMatch.keyFigures.join(' · ')}
+                                    </span>
+                                  </span>
+                                ) : (
+                                  <span />
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => handleJumpToCodex(archiveMatch.id)}
+                                  className="font-mono-tabular text-[11px] font-semibold text-[#56CCF2] hover:text-white underline underline-offset-2 whitespace-nowrap"
+                                >
+                                  View in Codex
+                                </button>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
-                  )}
+                  </div>
                 </article>
               );
             })

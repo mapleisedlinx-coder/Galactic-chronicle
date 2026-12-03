@@ -931,7 +931,8 @@ export function resolvePlanetAmbienceBiome(planetId?: string): PlanetAmbienceBio
     pid.includes('jedha') ||
     pid.includes('korriban') ||
     pid.includes('moraband') ||
-    pid.includes('ryloth')
+    pid.includes('ryloth') ||
+    pid.includes('mygeeto')
   ) {
     return 'desert_wind';
   }
@@ -941,7 +942,8 @@ export function resolvePlanetAmbienceBiome(planetId?: string): PlanetAmbienceBio
     pid.includes('kuat') ||
     pid.includes('geonosis') ||
     pid.includes('sullust') ||
-    pid.includes('corellia')
+    pid.includes('corellia') ||
+    pid.includes('nevarro')
   ) {
     return 'volcanic_forge';
   }
@@ -964,7 +966,11 @@ export function resolvePlanetAmbienceBiome(planetId?: string): PlanetAmbienceBio
     pid.includes('yavin') ||
     pid.includes('endor') ||
     pid.includes('onderon') ||
-    pid.includes('lothal')
+    pid.includes('lothal') ||
+    pid.includes('felucia') ||
+    pid.includes('takodana') ||
+    pid.includes('thyferra') ||
+    pid.includes('umbara')
   ) {
     return 'force_forest';
   }

@@ -1239,6 +1239,287 @@
         "charisma": 7
       },
       "description": "Lucrative commercial stake in Thyferra's pristine bacta-harvesting valleys, yielding steady dividends."
+    },
+    {
+      "id": "housing_jedha_sanctuary_quarters",
+      "name": "Jedha Pilgrim Stone Courtyard",
+      "type": "housing",
+      "minAge": 18,
+      "price": 32000,
+      "annualUpkeep": 950,
+      "annualMoraleBonus": 10,
+      "statBonus": {
+        "forceLevel": 6,
+        "intellect": 3
+      },
+      "description": "Quiet sandstone monastery residence beside the Holy City streets of Jedha, imbued with subtle kyber resonance."
+    },
+    {
+      "id": "housing_nevarro_magistrate_manor",
+      "name": "Nevarro High Magistrate Lava Manor",
+      "type": "housing",
+      "minAge": 21,
+      "price": 175000,
+      "annualUpkeep": 5200,
+      "annualMoraleBonus": 14,
+      "annualIncomeBonus": 14000,
+      "statBonus": {
+        "charisma": 7,
+        "combat": 5
+      },
+      "description": "Reinforced basalt estate overlooking Nevarro's bustling starport plaza with private guild landing pad."
+    },
+    {
+      "id": "housing_yavin_jungle_bastion",
+      "name": "Yavin 4 Massassi Canopy Bastion",
+      "type": "housing",
+      "minAge": 20,
+      "price": 155000,
+      "annualUpkeep": 4300,
+      "annualMoraleBonus": 15,
+      "statBonus": {
+        "forceLevel": 7,
+        "health": 6
+      },
+      "description": "Ancient stone-and-vine sanctuary overlooking emerald treetops and uncharted Force temples."
+    },
+    {
+      "id": "housing_manaan_floating_villa",
+      "name": "Manaan Ahto Oceanic Observatory Villa",
+      "type": "housing",
+      "minAge": 22,
+      "price": 240000,
+      "annualUpkeep": 7200,
+      "annualMoraleBonus": 17,
+      "annualIncomeBonus": 18500,
+      "statBonus": {
+        "health": 8,
+        "charisma": 6
+      },
+      "description": "Gleaming hydrostatic suite anchored above Manaan's kolto reefs with panoramic underwater lounges."
+    },
+    {
+      "id": "veh_v35_courier_speeder",
+      "name": "SoroSuub V-35 Desert Courier Landspeeder",
+      "type": "vehicle",
+      "minAge": 16,
+      "price": 8500,
+      "annualUpkeep": 320,
+      "annualMoraleBonus": 5,
+      "statBonus": {
+        "intellect": 3
+      },
+      "description": "Rugged boxy frontier courier built for moisture farmers, prospectors, and Outer Rim traders."
+    },
+    {
+      "id": "veh_atrt_scout_walker",
+      "name": "Surplus AT-RT All-Terrain Recon Walker",
+      "type": "vehicle",
+      "minAge": 18,
+      "price": 36000,
+      "annualUpkeep": 1400,
+      "annualMoraleBonus": 8,
+      "statBonus": {
+        "combat": 9,
+        "health": 4
+      },
+      "description": "Agile bipedal reconnaissance walker fitted with a heavy repeating blaster and rough-jungle gyro stabilizers."
+    },
+    {
+      "id": "veh_ubrikkian_luxury_skiff",
+      "name": "Ubrikkian Repulsor Luxury Yacht Skiff",
+      "type": "vehicle",
+      "minAge": 20,
+      "price": 76000,
+      "annualUpkeep": 2500,
+      "annualMoraleBonus": 13,
+      "statBonus": {
+        "charisma": 9
+      },
+      "description": "Polished Naboo-and-Corellian gala barge with shielded canopy and diplomatic reception deck."
+    },
+    {
+      "id": "ship_n1_naboo_starfighter",
+      "name": "Theed N-1 Chrome Starfighter Charter",
+      "type": "starship",
+      "minAge": 18,
+      "price": 94000,
+      "annualUpkeep": 3100,
+      "annualMoraleBonus": 13,
+      "statBonus": {
+        "combat": 9,
+        "charisma": 6
+      },
+      "description": "Gleaming hand-finished chromium interceptor boasting twin J-type thrusters and custom astromech socket."
+    },
+    {
+      "id": "ship_delta7_aethersprite",
+      "name": "Kuat Delta-7 Aethersprite Interceptor",
+      "type": "starship",
+      "minAge": 19,
+      "price": 118000,
+      "annualUpkeep": 3800,
+      "annualMoraleBonus": 12,
+      "statBonus": {
+        "combat": 10,
+        "forceLevel": 6
+      },
+      "description": "Razor-nimble wedge interceptor prized by Temple Knights and elite squadron aces."
+    },
+    {
+      "id": "ship_sorosuub_luxury_yacht",
+      "name": "SoroSuub Personal Luxury Yacht 3000",
+      "type": "starship",
+      "minAge": 22,
+      "price": 265000,
+      "annualUpkeep": 8200,
+      "annualMoraleBonus": 17,
+      "annualIncomeBonus": 22000,
+      "statBonus": {
+        "charisma": 10,
+        "intellect": 5
+      },
+      "description": "Sullustan executive star-yacht equipped with holographic boardrooms and private courier charter berths."
+    },
+    {
+      "id": "droid_bd1_explorer",
+      "name": "BD-1 Bipedal Pathfinder Explorer Droid",
+      "type": "droid",
+      "minAge": 14,
+      "price": 16500,
+      "annualUpkeep": 420,
+      "annualMoraleBonus": 9,
+      "statBonus": {
+        "intellect": 7,
+        "health": 6
+      },
+      "description": "Perches neatly on your shoulder, projecting 3D holo-maps, slicing terminals, and dispensing emergency stims."
+    },
+    {
+      "id": "droid_kx_security_enforcer",
+      "name": "Reprogrammed KX-Series Security Enforcer",
+      "type": "droid",
+      "minAge": 18,
+      "price": 54000,
+      "annualUpkeep": 1600,
+      "annualMoraleBonus": 8,
+      "statBonus": {
+        "combat": 11,
+        "intellect": 6
+      },
+      "description": "Towering Imperial tactical droid with wiped loyalties, blunt humor, and titanium chassis."
+    },
+    {
+      "id": "droid_gnk_fusion_companion",
+      "name": "Upgraded GNK Mobile Fusion Power Droid",
+      "type": "droid",
+      "minAge": 12,
+      "price": 6200,
+      "annualUpkeep": 180,
+      "annualMoraleBonus": 6,
+      "annualIncomeBonus": 1800,
+      "statBonus": {
+        "intellect": 3
+      },
+      "description": "Steadfast walking power generator keeping workshop tools, shield packs, and hangar bays humming."
+    },
+    {
+      "id": "cyber_slicer_neural_jack",
+      "name": "Lobot-Grade Aj^6 Slicer Neural Interface",
+      "type": "cybernetic",
+      "minAge": 18,
+      "price": 39000,
+      "annualUpkeep": 880,
+      "annualMoraleBonus": 5,
+      "statBonus": {
+        "intellect": 12
+      },
+      "description": "Cranial telemetry crown linking directly into starport mainframes, stock tickers, and ship navicomputers."
+    },
+    {
+      "id": "cyber_combat_reflex_boosters",
+      "name": "Adrenal Synaptic Reflex Boosters",
+      "type": "cybernetic",
+      "minAge": 19,
+      "price": 52000,
+      "annualUpkeep": 1150,
+      "annualMoraleBonus": 6,
+      "statBonus": {
+        "combat": 11,
+        "health": 5
+      },
+      "description": "Bio-wired peripheral nerves shaving critical milliseconds off quickdraw duels and starfighter turns."
+    },
+    {
+      "id": "cyber_rebreather_synth_lungs",
+      "name": "Atmospheric Synth-Lung & Filter Implant",
+      "type": "cybernetic",
+      "minAge": 16,
+      "price": 27000,
+      "annualUpkeep": 620,
+      "annualMoraleBonus": 5,
+      "statBonus": {
+        "health": 12,
+        "combat": 4
+      },
+      "description": "Scrubs toxic sulfur, spore clouds, and vacuum leaks so you thrive on Mustafar, Felucia, or Sullust."
+    },
+    {
+      "id": "collect_beskar_spear_relic",
+      "name": "Hand-Forged Pure Beskar Spear",
+      "type": "collectible",
+      "minAge": 20,
+      "price": 185000,
+      "annualUpkeep": 350,
+      "annualMoraleBonus": 13,
+      "statBonus": {
+        "combat": 13,
+        "charisma": 5
+      },
+      "description": "Ancient Mandalorian dueling polearm able to turn aside lightsabers without scorching."
+    },
+    {
+      "id": "collect_boonta_trophy",
+      "name": "Boonta Eve Golden Turbine Trophy",
+      "type": "collectible",
+      "minAge": 16,
+      "price": 62000,
+      "annualUpkeep": 200,
+      "annualMoraleBonus": 11,
+      "annualIncomeBonus": 5500,
+      "statBonus": {
+        "charisma": 8
+      },
+      "description": "Signed Mos Espa championship heirloom drawing racing sponsors and cantina respect across the Rim."
+    },
+    {
+      "id": "collect_jedi_astrolabe",
+      "name": "High Republic Brass & Kyber Wayfinder Astrolabe",
+      "type": "collectible",
+      "minAge": 18,
+      "price": 132000,
+      "annualUpkeep": 400,
+      "annualMoraleBonus": 12,
+      "statBonus": {
+        "intellect": 9,
+        "forceLevel": 8
+      },
+      "description": "Precision Starlight-era orbital instrument charting golden-age hyperlanes across the Outer Rim."
+    },
+    {
+      "id": "collect_manaan_kolto_bond",
+      "name": "Manaan Ahto Kolto Export Syndicate Bond",
+      "type": "collectible",
+      "minAge": 22,
+      "price": 290000,
+      "annualUpkeep": 6500,
+      "annualMoraleBonus": 11,
+      "annualIncomeBonus": 39000,
+      "statBonus": {
+        "intellect": 6,
+        "charisma": 6
+      },
+      "description": "Diplomatic trade bond backed by Selkath deep-sea kolto harvesters paying dependable galactic dividends."
     }
   ],
   "companionPool": [

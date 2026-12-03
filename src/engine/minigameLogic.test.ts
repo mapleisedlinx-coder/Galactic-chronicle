@@ -47,7 +47,22 @@ import {
   stepTractorEscapeState,
   stepTradeMarket,
   sumCards,
+  createCarboniteCalibrationState,
+  createCodeCylinderState,
+  createHyperwaveInterceptState,
+  createTrenchTorpedoState,
+  scoreCarboniteCalibration,
+  scoreCodeCylinder,
+  scoreHyperwaveIntercept,
+  scoreTrenchTorpedo,
+  stepCarboniteCalibration,
+  stepHyperwaveInterceptState,
+  stepTrenchTorpedoState,
+  submitCodeCylinderGuess,
   swapWorstSabaccCard,
+  type CodeCylinderState,
+  type HyperwaveInterceptState,
+  type TrenchTorpedoState,
 } from './minigameLogic';
 
 function seqRng(values: number[]): () => number {
@@ -347,4 +362,64 @@ test('Holocron Kyber Alchemy: cross pulses invert 5 cells and solve scrambled la
   assert.equal(solved.finished, true);
   assert.ok(scoreHolocronAlchemy(solved) >= 90);
 });
+
+test('Proton Torpedo Trench Run: builds lock in target lane and wins on exhaust port impact', () => {
+  let st: TrenchTorpedoState = {
+    ...createTrenchTorpedoState(() => 0.1),
+    targetLane: 1,
+    turretLane: 0,
+    progress: 72,
+    lockCharge: 50,
+  };
+  st = stepTrenchTorpedoState(st, 'advance', () => 0.1);
+  assert.ok(st.progress >= 75);
+  assert.ok(st.lockCharge >= 60);
+
+  const hit = stepTrenchTorpedoState(st, 'fire_torpedo', () => 0.1);
+  assert.equal(hit.finished, true);
+  assert.equal(hit.won, true);
+  assert.ok(scoreTrenchTorpedo(hit) >= 90);
+});
+
+test('Hyperwave Signal Intercept: captures priority cipher packets and avoids trace lock', () => {
+  let st: HyperwaveInterceptState = {
+    ...createHyperwaveInterceptState(() => 0.2),
+    captured: 4,
+    bandPackets: ['cipher_burst', 'hunter_trace', null],
+  };
+  st = stepHyperwaveInterceptState(st, { kind: 'intercept', band: 0 }, () => 0.2);
+  assert.equal(st.finished, true);
+  assert.equal(st.won, true);
+  assert.ok(scoreHyperwaveIntercept(st) >= 85);
+});
+
+test('Imperial Chain-Code Cipher: scores exact & misplaced glyphs and unlocks on match', () => {
+  const base: CodeCylinderState = {
+    ...createCodeCylinderState(() => 0.3),
+    secret: ['Aurek', 'Besh', 'Cresh', 'Dorn'],
+  };
+  const partial = submitCodeCylinderGuess(base, ['Aurek', 'Cresh', 'Esk', 'Forn']);
+  assert.equal(partial.finished, false);
+  assert.equal(partial.attempts[0].exact, 1);
+  assert.equal(partial.attempts[0].misplaced, 1);
+
+  const cracked = submitCodeCylinderGuess(partial, ['Aurek', 'Besh', 'Cresh', 'Dorn']);
+  assert.equal(cracked.finished, true);
+  assert.equal(cracked.won, true);
+  assert.ok(scoreCodeCylinder(cracked) >= 94);
+});
+
+test('Carbonite Calibration: stabilizes dual thermal/pressure gauges inside 38-62% band', () => {
+  let st = {
+    ...createCarboniteCalibrationState(() => 0.5),
+    temperature: 58,
+    pressure: 38,
+    stableCycles: 3,
+  };
+  st = stepCarboniteCalibration(st, 'cool_pressurize', () => 0.5);
+  assert.equal(st.finished, true);
+  assert.equal(st.won, true);
+  assert.ok(scoreCarboniteCalibration(st) >= 90);
+});
+
 

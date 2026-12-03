@@ -383,6 +383,79 @@
         "forceLevel": 2,
         "morale": -1
       }
+    },
+    {
+      "id": "fun_trench_torpedo_run",
+      "type": "trench_torpedo_run",
+      "name": "Thermal Exhaust Trench Run",
+      "minAge": 12,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Thread a 3-lane station trench, dodge red turbolaser sweeps, hold targeting lock, and bank proton torpedoes into the exhaust shaft.",
+      "rewardCredits": 560,
+      "rewardStats": {
+        "combat": 7,
+        "intellect": 3,
+        "morale": 9
+      },
+      "failStats": {
+        "health": -4,
+        "morale": -2
+      }
+    },
+    {
+      "id": "fun_hyperwave_intercept",
+      "type": "hyperwave_intercept",
+      "name": "Hyperwave Subspace Intercept",
+      "minAge": 12,
+      "cost": 50,
+      "requiresForceSensitive": false,
+      "description": "Decode priority allied packets across 3 encrypted frequency bands while jamming Imperial counter-trace spikes.",
+      "rewardCredits": 520,
+      "rewardStats": {
+        "intellect": 7,
+        "charisma": 4,
+        "morale": 6
+      },
+      "failStats": {
+        "morale": -2
+      }
+    },
+    {
+      "id": "fun_imperial_code_cylinder",
+      "type": "imperial_code_cylinder",
+      "name": "Imperial Chain-Code Breaker",
+      "minAge": 10,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Deduce a 4-glyph Aurebesh security cylinder sequence in 6 probes using exact-slot and misplaced feedback telemetry.",
+      "rewardCredits": 480,
+      "rewardStats": {
+        "intellect": 8,
+        "morale": 6
+      },
+      "failStats": {
+        "intellect": 2,
+        "morale": -1
+      }
+    },
+    {
+      "id": "fun_carbonite_calibration",
+      "type": "carbonite_calibration",
+      "name": "Carbonite & Cryo-Stasis Chamber",
+      "minAge": 14,
+      "cost": 80,
+      "requiresForceSensitive": false,
+      "description": "Balance dual cryo-thermal and tibanna pressure valves in the narrow stabilization band to seal a live bounty or medical specimen.",
+      "rewardCredits": 540,
+      "rewardStats": {
+        "intellect": 6,
+        "combat": 4,
+        "morale": 7
+      },
+      "failStats": {
+        "morale": -2
+      }
     }
   ],
   "jobArchetypes": {
@@ -525,11 +598,11 @@
         "primaryStat": "combat"
       },
       {
-        "suffix": "nav_slice",
-        "type": "slicer_override",
-        "titleTemplate": "{title} — Tactical Fleet Sensor Override",
-        "subtitle": "Decode a 3-stage encrypted targeting matrix under combat jamming to synchronize fleet volleys.",
-        "primaryStat": "intellect"
+        "suffix": "trench_torpedo",
+        "type": "trench_torpedo_run",
+        "titleTemplate": "{title} — Trench Run Torpedo Assault",
+        "subtitle": "Evade fortress turbolaser sweeps, charge targeting computer lock, and fire proton torpedoes.",
+        "primaryStat": "combat"
       },
       {
         "suffix": "reactor",
@@ -627,17 +700,17 @@
         "primaryStat": "charisma"
       },
       {
-        "suffix": "treasury",
-        "type": "trade_arbitrage",
-        "titleTemplate": "{title} — Sector Treasury & Tariff Arbitrage",
-        "subtitle": "React to HoloNet geopolitical news wires and steer sector reserves past the fiscal target.",
+        "suffix": "hyperwave_tap",
+        "type": "hyperwave_intercept",
+        "titleTemplate": "{title} — Subspace Hyperwave Intercept",
+        "subtitle": "Capture priority cipher bursts across 3 encrypted frequency bands while jamming counter-traces.",
         "primaryStat": "intellect"
       },
       {
-        "suffix": "security_bypass",
-        "type": "astromech_circuit",
-        "titleTemplate": "{title} — Black-Ops Embassy Grid Bypass",
-        "subtitle": "Reroute encrypted holo-conduits cleanly without tripping Senate Guard alarms.",
+        "suffix": "code_cylinder",
+        "type": "imperial_code_cylinder",
+        "titleTemplate": "{title} — Chain-Code Cylinder Audit",
+        "subtitle": "Crack a 4-glyph Aurebesh clearance cylinder sequence within 6 telemetry probes.",
         "primaryStat": "intellect"
       }
     ],
@@ -678,11 +751,11 @@
         "primaryStat": "combat"
       },
       {
-        "suffix": "standoff",
-        "type": "quickdraw_duel",
-        "titleTemplate": "{title} — Cantina Bounty Quickdraw",
-        "subtitle": "Ignore syndicate twitch decoys and beat a rival gunman on the true DRAW flash.",
-        "primaryStat": "combat"
+        "suffix": "carbonite_freeze",
+        "type": "carbonite_calibration",
+        "titleTemplate": "{title} — Carbonite Quarry Stabilization",
+        "subtitle": "Balance cryo-thermal and pressure valves to freeze a high-value bounty alive in carbonite.",
+        "primaryStat": "intellect"
       },
       {
         "suffix": "syndicate_sabacc",

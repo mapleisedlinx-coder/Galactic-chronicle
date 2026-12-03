@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Award, Crown, Rocket, Shield, Sparkles } from 'lucide-react';
 import type { CareerMilestoneData, CharacterState, GameCatalog } from '../engine/types';
 import { formatGalacticYear, getStarshipById } from '../engine/engine';
+import { CINEMATIC_SCENES } from '../engine/visualAtmosphere';
 
 interface CareerMilestoneModalProps {
   milestone: CareerMilestoneData;
@@ -17,7 +18,7 @@ const PATH_STYLE: Record<
   military: { label: 'Military Commendation', accent: 'text-[#E07A3E]', border: 'border-[#E07A3E]/50' },
   civilian: { label: 'Guild & Trade Charter', accent: 'text-[#4EBA87]', border: 'border-[#4EBA87]/50' },
   political: { label: 'Political & State Honor', accent: 'text-[#A78BFA]', border: 'border-[#A78BFA]/50' },
-  force: { label: 'Force Order Relic', accent: 'text-[#4EA8DE]', border: 'border-[#4EA8DE]/50' },
+  force: { label: 'Force Order Relic', accent: 'text-[#56CCF2]', border: 'border-[#56CCF2]/50' },
 };
 
 const REWARD_ICON: Record<CareerMilestoneData['reward']['reward_type'], React.FC<{ className?: string }>> = {
@@ -43,11 +44,16 @@ export const CareerMilestoneModal: React.FC<CareerMilestoneModalProps> = ({
   catalog,
   onChoose,
 }) => {
+  const [sceneFailed, setSceneFailed] = useState(false);
   const pathMeta = PATH_STYLE[milestone.path];
   const RewardIcon = REWARD_ICON[milestone.reward.reward_type] ?? Award;
   const grantedShip = milestone.reward.grant_starship_id
     ? getStarshipById(catalog, milestone.reward.grant_starship_id)
     : undefined;
+  const headerScene =
+    milestone.path === 'force'
+      ? CINEMATIC_SCENES.eventForce
+      : CINEMATIC_SCENES.careersBridge;
 
   const statSummary = Object.entries(milestone.reward.stat_bonuses)
     .filter(([, v]) => typeof v === 'number' && v !== 0)
@@ -58,27 +64,53 @@ export const CareerMilestoneModal: React.FC<CareerMilestoneModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="career-milestone-title"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/85 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md sm:p-6 overflow-y-auto"
     >
-      <div className="w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-[#E0A43E]/60 bg-[#111720] text-[#E6EDF5] shadow-2xl">
-        {/* Header */}
-        <div className="px-5 pt-5 pb-4 border-b border-[#1E2937] bg-gradient-to-b from-[#1D2430] to-[#111720] space-y-1.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className={`inline-flex items-center gap-1.5 font-mono-tabular text-xs font-semibold uppercase tracking-wider ${pathMeta.accent}`}>
-              <Award className="w-4 h-4 shrink-0" aria-hidden="true" />
-              {pathMeta.label} · Tier {milestone.min_rank_tier}+
-            </span>
-            <span className="font-mono-tabular text-xs text-[#E0A43E]">
-              {formatGalacticYear(state.currentYear)}
-            </span>
+      <div className="modal-cinema-enter w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-[#E0A43E]/60 holo-glass text-[#E6EDF5] shadow-[0_0_52px_rgba(224,164,62,0.22)]">
+        {/* Cinematic Ceremonial Header */}
+        <div className="relative h-36 sm:h-40 overflow-hidden border-b border-[#E0A43E]/30 bg-gradient-to-b from-[#1D2430] to-[#111720]">
+          {!sceneFailed && (
+            <img
+              src={headerScene}
+              alt=""
+              referrerPolicy="no-referrer"
+              onError={() => setSceneFailed(true)}
+              className="absolute inset-0 h-full w-full object-cover object-center opacity-75"
+            />
+          )}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(7,11,17,0.28) 0%, rgba(11,16,25,0.78) 55%, rgba(11,17,26,0.98) 100%)',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-px"
+            style={{
+              background: 'linear-gradient(90deg, transparent, rgba(240,196,104,0.75), transparent)',
+            }}
+          />
+          <div className="relative h-full flex flex-col justify-end px-5 pb-4 pt-5 space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className={`inline-flex items-center gap-1.5 font-mono-tabular text-xs font-semibold uppercase tracking-wider ${pathMeta.accent}`}>
+                <Award className="w-4 h-4 shrink-0" aria-hidden="true" />
+                {pathMeta.label} · Tier {milestone.min_rank_tier}+
+              </span>
+              <span className="font-mono-tabular text-xs text-[#F4D18C]">
+                {formatGalacticYear(state.currentYear)}
+              </span>
+            </div>
+            <h2
+              id="career-milestone-title"
+              className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-white leading-tight"
+            >
+              {milestone.title}
+            </h2>
+            <p className="text-xs font-medium text-[#CBD5E1] truncate">{milestone.event_headline}</p>
           </div>
-          <h2
-            id="career-milestone-title"
-            className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-white"
-          >
-            {milestone.title}
-          </h2>
-          <p className="text-xs font-medium text-[#CBD5E1]">{milestone.event_headline}</p>
         </div>
 
         {/* Body */}
@@ -86,10 +118,10 @@ export const CareerMilestoneModal: React.FC<CareerMilestoneModalProps> = ({
           <p className="text-sm text-[#CBD5E1] leading-relaxed">{milestone.narrative}</p>
 
           {/* Reward Showcase Card */}
-          <div className={`rounded-xl border ${pathMeta.border} bg-[#0D131B] p-4 space-y-2.5`}>
+          <div className={`rounded-xl border ${pathMeta.border} bg-[#090F18]/90 p-4 space-y-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]`}>
             <div className="flex items-start gap-3">
-              <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1A2433] border border-[#2C3A4F]">
-                <RewardIcon className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />
+              <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#232F42] to-[#121B28] border border-[#E0A43E]/40 shadow-[0_0_14px_rgba(224,164,62,0.2)]">
+                <RewardIcon className="w-5 h-5 text-[#F0C468]" aria-hidden="true" />
               </div>
               <div className="min-w-0 space-y-1">
                 <div className="text-[11px] font-mono-tabular uppercase tracking-wider text-[#E0A43E]">

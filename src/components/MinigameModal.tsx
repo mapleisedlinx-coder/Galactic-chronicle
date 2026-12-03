@@ -63,6 +63,12 @@ import {
   ShieldFrequencyDefenseGame,
   TractorEscapeGame,
 } from './minigames/ExpandedGames';
+import {
+  CarboniteCalibrationGame,
+  HyperwaveInterceptGame,
+  ImperialCodeCylinderGame,
+  TrenchTorpedoRunGame,
+} from './minigames/FinalExpansionGames';
 
 export interface ActiveMinigameConfig {
   mode: 'fun' | 'job' | 'crime' | 'escape';
@@ -105,6 +111,10 @@ const CONTROL_HINTS: Record<MinigameType, string> = {
   bounty_tracking: 'Tap sectors to Probe · Press [M] to toggle Capture Mode and intercept',
   shield_frequency_defense: 'Keys [WASD] Quadrant · [1–3] Harmonic · [Space] Deflect · [Q] Surge',
   holocron_alchemy: 'Tap or press [1–9] to pulse lattice nodes · [Space] Cross / Single Focus',
+  trench_torpedo_run: 'Steer [A/D/Arrows] · [W] Boost · [Space] Fire Torpedo when Lock ≥ 60% & Trench ≥ 75%',
+  hyperwave_intercept: 'Tap Band or press [1–3] Intercept · [J] Chaff Jammer · [Space] Go Dark',
+  imperial_code_cylinder: 'Tap slots or press [1–6] Aurebesh Glyph · [Enter] Transmit Probe',
+  carbonite_calibration: 'Valve combos [Q/W/A/S] — hold BOTH Temp & Pressure in 38–62% for 4 cycles',
 };
 
 export const MinigameModal: React.FC<MinigameModalProps> = ({
@@ -146,6 +156,10 @@ export const MinigameModal: React.FC<MinigameModalProps> = ({
     bounty_tracking: <Crosshair className="w-5 h-5 text-[#E0A43E]" />,
     shield_frequency_defense: <Shield className="w-5 h-5 text-[#38BDF8]" />,
     holocron_alchemy: <Sparkles className="w-5 h-5 text-[#38BDF8]" />,
+    trench_torpedo_run: <Target className="w-5 h-5 text-[#4EBA87]" />,
+    hyperwave_intercept: <Radio className="w-5 h-5 text-[#E0A43E]" />,
+    imperial_code_cylinder: <KeyRound className="w-5 h-5 text-[#38BDF8]" />,
+    carbonite_calibration: <Gauge className="w-5 h-5 text-[#93C5FD]" />,
   };
 
   const toggleMute = () => {
@@ -288,6 +302,18 @@ export const MinigameModal: React.FC<MinigameModalProps> = ({
         )}
         {config.type === 'holocron_alchemy' && (
           <HolocronAlchemyGame onFinish={(won, score) => onComplete({ won, score })} />
+        )}
+        {config.type === 'trench_torpedo_run' && (
+          <TrenchTorpedoRunGame onFinish={(won, score) => onComplete({ won, score })} />
+        )}
+        {config.type === 'hyperwave_intercept' && (
+          <HyperwaveInterceptGame onFinish={(won, score) => onComplete({ won, score })} />
+        )}
+        {config.type === 'imperial_code_cylinder' && (
+          <ImperialCodeCylinderGame onFinish={(won, score) => onComplete({ won, score })} />
+        )}
+        {config.type === 'carbonite_calibration' && (
+          <CarboniteCalibrationGame onFinish={(won, score) => onComplete({ won, score })} />
         )}
 
         <div className="border-t border-[#1E2937] pt-2.5 text-[11px] font-mono-tabular text-[#7B8BA0] text-center">

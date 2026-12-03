@@ -6972,5 +6972,1353 @@
       "factionRep": 10
     },
     "description": "Reign as Mythic Mand'alor, turning the rebuilt beskar armadas into the premier power of the New Republic era."
+  },
+  {
+    "id": "nr_nr_chandrila_medic",
+    "title": "Chandrila Reconstruction Medic",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Reconstruction Medicine",
+    "salary": 2800,
+    "risk_level": 16,
+    "promotion_path": "nr_nr_amnesty_scientist",
+    "promotion_paths": [
+      "nr_nr_amnesty_scientist"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 18,
+        "health": 20
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_nr_amnesty_scientist",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 36
+      },
+      "branchJobIds": [
+        "nr_nr_amnesty_scientist"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "health": 2,
+      "factionRep": 5
+    },
+    "description": "Treat war-torn Outer Rim populations and demobilized Rebel veterans after the Battle of Jakku."
+  },
+  {
+    "id": "nr_nr_amnesty_scientist",
+    "title": "New Republic Amnesty Bio-Scientist",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Reclamation Research",
+    "salary": 11200,
+    "risk_level": 16,
+    "promotion_path": "nr_nr_bacta_surgeon",
+    "promotion_paths": [
+      "nr_nr_bacta_surgeon"
+    ],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 36,
+        "health": 26
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_nr_bacta_surgeon",
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "intellect": 54
+      },
+      "branchJobIds": [
+        "nr_nr_bacta_surgeon"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "health": 2,
+      "factionRep": 5
+    },
+    "description": "Repurpose Imperial medical labs into galaxy-wide bacta purification and genetics clinics."
+  },
+  {
+    "id": "nr_nr_bacta_surgeon",
+    "title": "Thyferra Liberated Bacta Surgeon",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Galactic Healthcare",
+    "salary": 30000,
+    "risk_level": 16,
+    "promotion_path": "nr_nr_med_laureate",
+    "promotion_paths": [
+      "nr_nr_med_laureate"
+    ],
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "species": null,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 54,
+        "health": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_nr_med_laureate",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 72
+      },
+      "branchJobIds": [
+        "nr_nr_med_laureate"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "health": 2,
+      "factionRep": 7
+    },
+    "description": "Break the old Bacta War monopolies while pioneering next-generation trauma regeneration."
+  },
+  {
+    "id": "nr_nr_med_laureate",
+    "title": "New Republic Medical Science Laureate",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Scientific Apex",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "health": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "health": 2,
+      "factionRep": 10
+    },
+    "description": "Lead the New Republic Health Directorate across thousands of liberated worlds."
+  },
+  {
+    "id": "nr_jedi_yavin_apprentice",
+    "title": "Yavin IV Praxeum Jedi Apprentice",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 1,
+    "rankLabel": "Tier I · New Order Initiate",
+    "salary": 2800,
+    "risk_level": 16,
+    "promotion_path": "nr_jedi_praxeum_knight",
+    "promotion_paths": [
+      "nr_jedi_praxeum_knight"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 14,
+        "combat": 14
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 16,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_jedi_praxeum_knight",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minForceLevel": 46,
+      "minPerformanceStats": {
+        "intellect": 44,
+        "combat": 44
+      },
+      "branchJobIds": [
+        "nr_jedi_praxeum_knight"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 5,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Study lost Jedi holocrons beside jungle ruins at Luke Skywalker’s fledgling academy."
+  },
+  {
+    "id": "nr_jedi_praxeum_knight",
+    "title": "Jedi Praxeum Knight & Battlemaster",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Praxeum Guardians",
+    "salary": 22500,
+    "risk_level": 34,
+    "promotion_path": "nr_jedi_yavin_grand_master",
+    "promotion_paths": [
+      "nr_jedi_yavin_grand_master"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 44,
+        "combat": 44
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 46
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_jedi_yavin_grand_master",
+      "yearsRequired": 2,
+      "minFactionRep": 80,
+      "minForceLevel": 76,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "combat": 74
+      },
+      "branchJobIds": [
+        "nr_jedi_yavin_grand_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 6,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 7
+    },
+    "description": "Protect fragile New Republic treaties and confront resurgent Imperial Dark Side remnants."
+  },
+  {
+    "id": "nr_jedi_yavin_grand_master",
+    "title": "Yavin Praxeum Jedi Grand Master",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Sanctum Leadership",
+    "salary": 74000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 74,
+        "combat": 74
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 76
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 7,
+      "combat": 4,
+      "intellect": 4,
+      "factionRep": 10
+    },
+    "description": "Mentor the new generation of Jedi Knights restoring balance to the galaxy."
+  },
+  {
+    "id": "nr_mando_salvage_smith",
+    "title": "Nevarro Beskar Armorer Apprentice",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Covert Forge",
+    "salary": 4600,
+    "risk_level": 16,
+    "promotion_path": "nr_mando_forgemaster",
+    "promotion_paths": [
+      "nr_mando_forgemaster"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 20,
+        "charisma": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_mando_forgemaster",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 44,
+        "charisma": 48
+      },
+      "branchJobIds": [
+        "nr_mando_forgemaster"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Reclaim scattered beskar ingots from Imperial vaults to reforge ancestral clan armor."
+  },
+  {
+    "id": "nr_mando_forgemaster",
+    "title": "Nevarro Beskar Forgemaster",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Mandalorian Artisans",
+    "salary": 22500,
+    "risk_level": 16,
+    "promotion_path": "nr_mando_commerce_magnate",
+    "promotion_paths": [
+      "nr_mando_commerce_magnate"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 44,
+        "charisma": 48
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_mando_commerce_magnate",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "nr_mando_commerce_magnate"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 5,
+      "factionRep": 7
+    },
+    "description": "Operate the Great Forge, tempering gleaming beskar cuirasses and whistling-bird gauntlets."
+  },
+  {
+    "id": "nr_mando_commerce_magnate",
+    "title": "Outer Rim Beskar Trade Magnate",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Guild Sovereignty",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 68,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Finance the reconstruction of Mandalore through legitimate Outer Rim forge guilds."
+  },
+  {
+    "id": "nr_ind_jakku_scavenger",
+    "title": "Jakku Star-Destroyer Scavenger",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Graveyard Salvage",
+    "salary": 2800,
+    "risk_level": 34,
+    "promotion_path": "nr_ind_hosnian_anchor",
+    "promotion_paths": [
+      "nr_ind_hosnian_anchor"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_ind_hosnian_anchor",
+      "yearsRequired": 2,
+      "minFactionRep": 32,
+      "minPerformanceStats": {
+        "intellect": 42
+      },
+      "branchJobIds": [
+        "nr_ind_hosnian_anchor"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 2,
+      "factionRep": 5
+    },
+    "description": "Climb hollowed Super Star Destroyer wrecks on Jakku extracting pristine hyperdrive motivators."
+  },
+  {
+    "id": "nr_ind_hosnian_anchor",
+    "title": "Hosnian Prime HoloNet Anchor",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Democratic Press",
+    "salary": 15800,
+    "risk_level": 16,
+    "promotion_path": "nr_ind_reconstruction_eng",
+    "promotion_paths": [
+      "nr_ind_reconstruction_eng"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_ind_reconstruction_eng",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 72
+      },
+      "branchJobIds": [
+        "nr_ind_reconstruction_eng"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 2,
+      "factionRep": 5
+    },
+    "description": "Report New Republic Senate debates and expose First Order shell-company build-ups."
+  },
+  {
+    "id": "nr_ind_reconstruction_eng",
+    "title": "Chief Galactic Reconstruction Engineer",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Infrastructure Apex",
+    "salary": 60000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 2,
+      "factionRep": 10
+    },
+    "description": "Rebuild hyperlane beacons and orbital shipyards across liberated Core and Rim systems."
+  },
+  {
+    "id": "nr_nr_constitutional_envoy",
+    "title": "Chandrila Constitutional Envoy",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Senate Diplomacy",
+    "salary": 4600,
+    "risk_level": 16,
+    "promotion_path": "nr_nr_hosnian_senator",
+    "promotion_paths": [
+      "nr_nr_hosnian_senator"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 24,
+        "intellect": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_nr_hosnian_senator",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 46,
+        "charisma": 48
+      },
+      "branchJobIds": [
+        "nr_nr_hosnian_senator"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Negotiate planetary disarmament accords and trade charters for newly freed worlds."
+  },
+  {
+    "id": "nr_nr_hosnian_senator",
+    "title": "Hosnian Prime Galactic Senator",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Populist & Centrist Blocs",
+    "salary": 22500,
+    "risk_level": 16,
+    "promotion_path": "nr_nr_chief_of_state",
+    "promotion_paths": [
+      "nr_nr_chief_of_state"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 48,
+        "intellect": 46
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_nr_chief_of_state",
+      "yearsRequired": 2,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 76,
+        "charisma": 78
+      },
+      "branchJobIds": [
+        "nr_nr_chief_of_state"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.05,
+      "annualFatalityChance": 0.004,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 7
+    },
+    "description": "Debate military preparedness and Outer Rim autonomy inside the rotating Senate capital."
+  },
+  {
+    "id": "nr_nr_chief_of_state",
+    "title": "New Republic Chief of State",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Executive Chancellery",
+    "salary": 74000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 78,
+        "intellect": 76
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Govern the restored galactic democracy during its precarious golden peace."
+  },
+  {
+    "id": "nr_nr_sector_ranger",
+    "title": "Outer Rim Sector Marshal Ranger",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Frontier Rangers",
+    "salary": 4600,
+    "risk_level": 62,
+    "promotion_path": "nr_nr_commando_colonel",
+    "promotion_paths": [
+      "nr_nr_commando_colonel"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 24,
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_nr_commando_colonel",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 40,
+        "combat": 48
+      },
+      "branchJobIds": [
+        "nr_nr_commando_colonel"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Patrol lawless frontier cantinas tracking Imperial war-criminals and cartel gunrunners."
+  },
+  {
+    "id": "nr_nr_commando_colonel",
+    "title": "New Republic SpecForce Colonel",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Defense Brigades",
+    "salary": 22500,
+    "risk_level": 62,
+    "promotion_path": "nr_nr_defense_general",
+    "promotion_paths": [
+      "nr_nr_defense_general"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 48,
+        "intellect": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_nr_defense_general",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "combat": 72
+      },
+      "branchJobIds": [
+        "nr_nr_defense_general"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 7
+    },
+    "description": "Lead rapid-response peacekeeping troops dismantling Moff remnant fortresses."
+  },
+  {
+    "id": "nr_nr_defense_general",
+    "title": "New Republic Defense Corps General",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 10,
+    "rankLabel": "Tier X · High Defense Command",
+    "salary": 60000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 72,
+        "intellect": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 10
+    },
+    "description": "Command the standing New Republic ground forces guarding the Core and Mid Rim."
+  },
+  {
+    "id": "nr_nr_t85_pilot",
+    "title": "New Republic X-Wing Patrol Pilot",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Adelphi Wing",
+    "salary": 2800,
+    "risk_level": 34,
+    "promotion_path": "nr_nr_wing_commander",
+    "promotion_paths": [
+      "nr_nr_wing_commander"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 18,
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_nr_wing_commander",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 40,
+        "combat": 48
+      },
+      "branchJobIds": [
+        "nr_nr_wing_commander"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Patrol the Outer Rim in sleek T-70 and T-85 X-wings investigating pirate and Imperial raids."
+  },
+  {
+    "id": "nr_nr_wing_commander",
+    "title": "New Republic Wing Commander",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Defense Fleet Air",
+    "salary": 22500,
+    "risk_level": 34,
+    "promotion_path": "nr_nr_starhawk_admiral",
+    "promotion_paths": [
+      "nr_nr_starhawk_admiral"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 48,
+        "intellect": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_nr_starhawk_admiral",
+      "yearsRequired": 2,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 70,
+        "combat": 78
+      },
+      "branchJobIds": [
+        "nr_nr_starhawk_admiral"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 7
+    },
+    "description": "Coordinate E-wing and X-wing interceptors protecting Starhawk naval task forces."
+  },
+  {
+    "id": "nr_nr_starhawk_admiral",
+    "title": "Starhawk Defense Fleet Admiral",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · New Republic Admiralty",
+    "salary": 74000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "intellect": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.11,
+      "annualFatalityChance": 0.018,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 10
+    },
+    "description": "Command the Home Fleet anchored around Hosnian Prime aboard Starhawk-class battleships."
+  },
+  {
+    "id": "nr_pyke_rim_smuggler",
+    "title": "Remnant Corridor Spice Smuggler",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "pyke_syndicate",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Post-Empire Cartels",
+    "salary": 4600,
+    "risk_level": 62,
+    "promotion_path": "nr_pyke_nevarro_enforcer",
+    "promotion_paths": [
+      "nr_pyke_nevarro_enforcer"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 22,
+        "charisma": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_pyke_nevarro_enforcer",
+      "yearsRequired": 2,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "combat": 46,
+        "charisma": 40
+      },
+      "branchJobIds": [
+        "nr_pyke_nevarro_enforcer"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 4,
+      "charisma": 4,
+      "factionRep": 5
+    },
+    "description": "Exploit gaps left by New Republic demilitarization to run Mos Espa spice shipments."
+  },
+  {
+    "id": "nr_pyke_nevarro_enforcer",
+    "title": "Outer Rim Syndicate Enforcer",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "pyke_syndicate",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Cartel Operations",
+    "salary": 22500,
+    "risk_level": 62,
+    "promotion_path": "nr_pyke_cartel_crime_lord",
+    "promotion_paths": [
+      "nr_pyke_cartel_crime_lord"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 46,
+        "charisma": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_pyke_cartel_crime_lord",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "combat": 70,
+        "charisma": 64
+      },
+      "branchJobIds": [
+        "nr_pyke_cartel_crime_lord"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Battle rival Hutt twins and Mandalorian marshals for control of Outer Rim spaceports."
+  },
+  {
+    "id": "nr_pyke_cartel_crime_lord",
+    "title": "Galactic Syndicate Crime Lord",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "pyke_syndicate",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Cartel Sovereignty",
+    "salary": 60000,
+    "risk_level": 62,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 70,
+        "charisma": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 4,
+      "factionRep": 10
+    },
+    "description": "Command shadowy post-Imperial cartels stretching from Tatooine to Canto Bight."
   }
 ]

@@ -11,6 +11,7 @@ import {
   getTierAuthorityProfile,
   getTransitionOutcomeForCharacter,
 } from '../engine/engine';
+import { CINEMATIC_SCENES } from '../engine/visualAtmosphere';
 
 interface TransitionAlertModalProps {
   transition: EraTransition;
@@ -35,6 +36,8 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
   const nextEra = getEraById(catalog, transition.to_era);
   const isMinor = state.age < ADULT_AGE;
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const [bannerFailed, setBannerFailed] = useState(false);
+  const headerScene = nextEra?.bannerImage || CINEMATIC_SCENES.eventGalactic;
 
   const transitionLore = useMemo(() => {
     const destLore = getLoreForEra(transition.to_era, catalog);
@@ -59,27 +62,46 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
       aria-labelledby="galactic-alert-title"
       data-testid="galactic-alert-modal"
       data-event-kind="galactic"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#090507]/95 p-3 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#070406]/85 backdrop-blur-md p-3 sm:p-6 overflow-y-auto"
     >
-      <div className="w-full max-w-2xl max-h-[94dvh] overflow-y-auto rounded-2xl border-2 border-[#D64545] bg-gradient-to-b from-[#230C10] via-[#150D12] to-[#0D1117] text-[#F8FAFC] shadow-[0_0_50px_rgba(214,69,69,0.35)]">
-        {/* Red / Gold Galactic Alert Header */}
-        <div className="border-b border-[#E0A43E]/40 bg-gradient-to-r from-[#451014] via-[#2C1013] to-[#3B240C] px-5 py-4 space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex items-center gap-2 font-mono-tabular text-xs font-bold tracking-widest uppercase text-[#F8D07A]">
-              <AlertTriangle className="w-4 h-4 text-[#FF5C5C] shrink-0" aria-hidden="true" />
-              Galactic Event · Priority Alert · {formatGalacticYear(transition.trigger_year)}
+      <div className="modal-cinema-enter w-full max-w-2xl max-h-[94dvh] overflow-y-auto rounded-2xl border-2 border-[#D64545] bg-gradient-to-b from-[#200B10]/95 via-[#130C12]/95 to-[#0B1018]/98 text-[#F8FAFC] shadow-[0_0_55px_rgba(214,69,69,0.35)]">
+        {/* Cinematic Red / Gold Galactic Alert Header */}
+        <div className="relative h-36 sm:h-44 overflow-hidden border-b border-[#E0A43E]/40 bg-gradient-to-r from-[#451014] via-[#2C1013] to-[#3B240C]">
+          {!bannerFailed && (
+            <img
+              src={headerScene}
+              alt=""
+              referrerPolicy="no-referrer"
+              onError={() => setBannerFailed(true)}
+              className="absolute inset-0 h-full w-full object-cover object-center opacity-70"
+            />
+          )}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(45,10,14,0.35) 0%, rgba(28,10,14,0.78) 55%, rgba(22,11,15,0.98) 100%)',
+            }}
+          />
+          <div className="relative h-full flex flex-col justify-end px-5 py-4 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-2 font-mono-tabular text-xs font-bold tracking-widest uppercase text-[#F8D07A]">
+                <AlertTriangle className="w-4 h-4 text-[#FF5C5C] shrink-0" aria-hidden="true" />
+                Galactic Event · Priority Alert · {formatGalacticYear(transition.trigger_year)}
+              </div>
+              <span className="font-mono-tabular text-xs text-[#F5B0B0]">
+                Era Shift → {nextEra?.name ?? transition.to_era}
+              </span>
             </div>
-            <span className="font-mono-tabular text-xs text-[#F5B0B0]">
-              Era Shift → {nextEra?.name ?? transition.to_era}
-            </span>
-          </div>
 
-          <h2
-            id="galactic-alert-title"
-            className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-[#FFF4DC]"
-          >
-            {transition.title}
-          </h2>
+            <h2
+              id="galactic-alert-title"
+              className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-[#FFF4DC] leading-tight"
+            >
+              {transition.title}
+            </h2>
+          </div>
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
