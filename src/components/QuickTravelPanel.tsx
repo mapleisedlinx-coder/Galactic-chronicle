@@ -11,15 +11,20 @@ import {
 import type {
   CharacterState,
   GameCatalog,
-  QuickTravelPlanetEntry,
   QuickTravelReachStatus,
 } from '../engine/types';
 import {
+  ensureGalacticTimelineState,
+  getFactionById,
   getLoreForPlanet,
   getQuickTravelSummary,
   UNKNOWN_REGIONS_MAX_HYPERDRIVE,
 } from '../engine/engine';
-import { playDatapadTone } from '../engine/sound';
+import {
+  matchesGalaxyMapFilter,
+  type GalaxyMapFilter,
+} from '../engine/galaxyMapViewport';
+import { InteractiveGalaxyHolomap } from './InteractiveGalaxyHolomap';
 
 interface QuickTravelPanelProps {
   state: CharacterState;
@@ -29,211 +34,8 @@ interface QuickTravelPanelProps {
   embedded?: boolean;
 }
 
-type RegionFilter = 'all' | 'core' | 'mid' | 'outer' | 'unknown';
-
-interface PlottedPlanetNode {
-  entry: QuickTravelPlanetEntry;
-  x: number;
-  y: number;
-  labelX: number;
-  labelY: number;
-  textAnchor: 'start' | 'middle' | 'end';
-  ringIndex: number;
-}
-
-const SVG_WIDTH = 360;
-const SVG_HEIGHT = 236;
-const CENTER_X = 186;
-const CENTER_Y = 112;
-
-const RING_CONFIGS = [
-  { key: 'core', label: 'CORE', rx: 38, ry: 26, startDeg: -22 },
-  { key: 'mid', label: 'INNER / MID RIM', rx: 78, ry: 52, startDeg: -45 },
-  { key: 'outer', label: 'OUTER RIM', rx: 128, ry: 84, startDeg: -84 },
-  { key: 'unknown', label: 'UNKNOWN', rx: 152, ry: 96, startDeg: -146 },
-] as const;
-
-function getRegionBucket(region: string): Exclude<RegionFilter, 'all'> {
-  const normalized = region.trim().toLowerCase();
-  if (normalized.includes('core')) return 'core';
-  if (normalized.includes('inner') || normalized.includes('mid')) return 'mid';
-  if (normalized.includes('unknown')) return 'unknown';
-  return 'outer';
-}
-
-function getRingIndex(bucket: Exclude<RegionFilter, 'all'>): number {
-  if (bucket === 'core') return 0;
-  if (bucket === 'mid') return 1;
-  if (bucket === 'unknown') return 3;
-  return 2;
-}
-
-function computeHolomapNodes(entries: QuickTravelPlanetEntry[]): PlottedPlanetNode[] {
-  const withCoords = entries.filter(
-    (e) => typeof e.planet.mapX === 'number' && typeof e.planet.mapY === 'number'
-  );
-
-  // If catalog planets carry explicit 1000x560 galactic coordinates, scale cleanly onto the compact holomap
-  if (withCoords.length === entries.length && entries.length > 0) {
-    return entries.map((entry) => {
-      const mx = entry.planet.mapX ?? 500;
-      const my = entry.planet.mapY ?? 280;
-      const x = Number((18 + (mx / 1000) * (SVG_WIDTH - 36)).toFixed(1));
-      const y = Number((18 + (my / 560) * (SVG_HEIGHT - 36)).toFixed(1));
-      const dx = x - CENTER_X;
-      const dy = y - CENTER_Y;
-
-      let textAnchor: 'start' | 'middle' | 'end' = 'middle';
-      if (dx > 18) textAnchor = 'start';
-      else if (dx < -18) textAnchor = 'end';
-
-      let rawLabelX =
-        textAnchor === 'start' ? x + 6.5 : textAnchor === 'end' ? x - 6.5 : x;
-      let rawLabelY = dy >= 0 ? y + 10.5 : y - 6.5;
-
-      // Explicit clearances for dense Core & Inner/Mid neighbor clusters
-      switch (entry.planet.id) {
-        case 'coruscant':
-          textAnchor = 'end';
-          rawLabelX = x - 6;
-          rawLabelY = y - 6.5;
-          break;
-        case 'alderaan':
-          textAnchor = 'start';
-          rawLabelX = x + 6;
-          rawLabelY = y - 5.5;
-          break;
-        case 'kuat':
-          textAnchor = 'start';
-          rawLabelX = x + 6;
-          rawLabelY = y + 8.5;
-          break;
-        case 'tython':
-          textAnchor = 'end';
-          rawLabelX = x - 6;
-          rawLabelY = y + 9;
-          break;
-        case 'corellia':
-          textAnchor = 'middle';
-          rawLabelX = x;
-          rawLabelY = y + 11;
-          break;
-        case 'onderon':
-          textAnchor = 'start';
-          rawLabelX = x + 6;
-          rawLabelY = y - 3;
-          break;
-        case 'dathomir':
-          textAnchor = 'middle';
-          rawLabelX = x;
-          rawLabelY = y - 6.5;
-          break;
-        case 'kashyyyk':
-          textAnchor = 'start';
-          rawLabelX = x + 6.5;
-          rawLabelY = y + 2;
-          break;
-        case 'christophsis':
-          textAnchor = 'end';
-          rawLabelX = x - 6.5;
-          rawLabelY = y + 2;
-          break;
-        case 'naboo':
-          textAnchor = 'end';
-          rawLabelX = x - 6.5;
-          rawLabelY = y - 3;
-          break;
-        case 'cantonica':
-        case 'canto_bight':
-          textAnchor = 'start';
-          rawLabelX = x + 6;
-          rawLabelY = y - 4;
-          break;
-        default:
-          break;
-      }
-
-      const labelX = Math.max(24, Math.min(SVG_WIDTH - 24, Number(rawLabelX.toFixed(1))));
-      const labelY = Math.max(12, Math.min(SVG_HEIGHT - 7, Number(rawLabelY.toFixed(1))));
-      if (labelX > SVG_WIDTH - 54 && textAnchor === 'start') textAnchor = 'end';
-      if (labelX < 54 && textAnchor === 'end') textAnchor = 'start';
-
-      return {
-        entry,
-        x,
-        y,
-        labelX,
-        labelY,
-        textAnchor,
-        ringIndex: getRingIndex(getRegionBucket(entry.planet.region)),
-      };
-    });
-  }
-
-  const grouped: Record<Exclude<RegionFilter, 'all'>, QuickTravelPlanetEntry[]> = {
-    core: [],
-    mid: [],
-    outer: [],
-    unknown: [],
-  };
-
-  for (const entry of entries) {
-    grouped[getRegionBucket(entry.planet.region)].push(entry);
-  }
-
-  const nodes: PlottedPlanetNode[] = [];
-
-  RING_CONFIGS.forEach((ring, ringIndex) => {
-    const ringEntries = grouped[ring.key];
-    const count = ringEntries.length;
-    if (count === 0) return;
-
-    ringEntries.forEach((entry, idx) => {
-      const spanDeg = ring.key === 'unknown' ? Math.min(80, count * 28) : 360;
-      const angleDeg =
-        count === 1
-          ? ring.startDeg
-          : ring.startDeg + (spanDeg / count) * idx;
-      const rad = (angleDeg * Math.PI) / 180;
-
-      const x = Number((CENTER_X + ring.rx * Math.cos(rad)).toFixed(1));
-      const y = Number((CENTER_Y + ring.ry * Math.sin(rad)).toFixed(1));
-
-      // Place label slightly outward from center and clamp inside SVG bounds
-      const cos = Math.cos(rad);
-      const sin = Math.sin(rad);
-      const rawLabelX = x + cos * 11;
-      const rawLabelY = y + (sin >= 0 ? 15 : -10);
-      const labelX = Math.max(24, Math.min(SVG_WIDTH - 24, Number(rawLabelX.toFixed(1))));
-      const labelY = Math.max(13, Math.min(SVG_HEIGHT - 8, Number(rawLabelY.toFixed(1))));
-
-      let textAnchor: 'start' | 'middle' | 'end' = 'middle';
-      if (cos > 0.55) textAnchor = 'start';
-      else if (cos < -0.55) textAnchor = 'end';
-
-      // Keep textAnchor inside horizontal safe margins
-      if (labelX > SVG_WIDTH - 58 && textAnchor === 'start') textAnchor = 'end';
-      if (labelX < 58 && textAnchor === 'end') textAnchor = 'start';
-
-      nodes.push({
-        entry,
-        x,
-        y,
-        labelX,
-        labelY,
-        textAnchor,
-        ringIndex,
-      });
-    });
-  });
-
-  return nodes;
-}
-
 function getStatusColors(status: QuickTravelReachStatus): {
   dotFill: string;
-  dotStroke: string;
-  arcStroke: string;
   badgeClass: string;
   cardClass: string;
   statusText: string;
@@ -242,36 +44,28 @@ function getStatusColors(status: QuickTravelReachStatus): {
     case 'home_base':
       return {
         dotFill: '#E0A43E',
-        dotStroke: '#FFF3D6',
-        arcStroke: '#E0A43E',
-        badgeClass: 'bg-[#2C2210] text-[#F5C96B] border border-[#E0A43E]/60',
+        badgeClass: 'text-[#F5C96B]',
         cardClass: 'border-[#E0A43E]/75 bg-gradient-to-br from-[#201A10] to-[#12161E]',
         statusText: 'Home Base',
       };
     case 'ship_direct':
       return {
         dotFill: '#4EA8DE',
-        dotStroke: '#B8E4FF',
-        arcStroke: '#4EA8DE',
-        badgeClass: 'bg-[#102638] text-[#8CD1FF] border border-[#4EA8DE]/50',
+        badgeClass: 'text-[#8CD1FF]',
         cardClass: 'border-[#25445E] bg-[#101A26]',
         statusText: 'Ship Reachable',
       };
     case 'commercial':
       return {
         dotFill: '#4EBA87',
-        dotStroke: '#B7F0D3',
-        arcStroke: '#4EBA87',
-        badgeClass: 'bg-[#112822] text-[#7BE0B0] border border-[#4EBA87]/45',
+        badgeClass: 'text-[#7BE0B0]',
         cardClass: 'border-[#223B36] bg-[#101A1B]',
         statusText: 'Commercial',
       };
     case 'insufficient_credits':
       return {
         dotFill: '#7B8BA0',
-        dotStroke: '#CBD5E1',
-        arcStroke: '#64748B',
-        badgeClass: 'bg-[#19212D] text-[#94A3B8] border border-[#334155]',
+        badgeClass: 'text-[#94A3B8]',
         cardClass: 'border-[#253142] bg-[#111720]',
         statusText: 'Low Credits',
       };
@@ -279,22 +73,11 @@ function getStatusColors(status: QuickTravelReachStatus): {
     default:
       return {
         dotFill: '#A84252',
-        dotStroke: '#F09AA7',
-        arcStroke: '#6E2A35',
-        badgeClass: 'bg-[#2A1419] text-[#F29BA7] border border-[#A84252]/60',
+        badgeClass: 'text-[#F29BA7]',
         cardClass: 'border-[#47252C] bg-[#171115]',
         statusText: 'Ship-Locked',
       };
   }
-}
-
-function buildCurvedArcPath(x1: number, y1: number, x2: number, y2: number): string {
-  const mx = (x1 + x2) / 2;
-  const my = (y1 + y2) / 2;
-  // Pull control point slightly toward the galactic core for natural hyperlane curvature
-  const cx = Number((mx * 0.8 + CENTER_X * 0.2).toFixed(1));
-  const cy = Number((my * 0.8 + CENTER_Y * 0.2).toFixed(1));
-  return `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`;
 }
 
 export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
@@ -309,19 +92,26 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
     [state, catalog]
   );
 
-  const [regionFilter, setRegionFilter] = useState<RegionFilter>('all');
+  const [mapFilter, setMapFilter] = useState<GalaxyMapFilter>('all');
   const [selectedPlanetId, setSelectedPlanetId] = useState<string | null>(null);
   const [showAllCards, setShowAllCards] = useState(false);
   const [showPlanetLore, setShowPlanetLore] = useState(false);
 
-  const plottedNodes = useMemo(
-    () => computeHolomapNodes(summary.entries),
-    [summary.entries]
-  );
+  const galacticState = ensureGalacticTimelineState(state, catalog);
+  const flippedMap = galacticState.planetControlOverrides ?? {};
+  const activeSieges = state.activeSieges ?? [];
 
-  const homeNode = useMemo(
-    () => plottedNodes.find((n) => n.entry.isHomeBase) ?? null,
-    [plottedNodes]
+  const siegeByPlanetId = useMemo(() => {
+    const map = new Map<string, (typeof activeSieges)[number]>();
+    for (const s of activeSieges) {
+      map.set(s.planetId, s);
+    }
+    return map;
+  }, [activeSieges]);
+
+  const besiegedIdSet = useMemo(
+    () => new Set(activeSieges.map((s) => s.planetId)),
+    [activeSieges]
   );
 
   const activeSelectedEntry = useMemo(() => {
@@ -347,31 +137,27 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
     };
     return summary.entries
       .filter((entry) =>
-        regionFilter === 'all'
-          ? true
-          : getRegionBucket(entry.planet.region) === regionFilter
+        matchesGalaxyMapFilter(entry, mapFilter, flippedMap, besiegedIdSet)
       )
       .sort((a, b) => statusOrder[a.status] - statusOrder[b.status]);
-  }, [summary.entries, regionFilter]);
+  }, [summary.entries, mapFilter, flippedMap, besiegedIdSet]);
 
   if (summary.entries.length === 0) return null;
 
   const visibleCards =
-    regionFilter === 'all' && !showAllCards
+    mapFilter === 'all' && !showAllCards
       ? filteredEntries.slice(0, 6)
       : filteredEntries;
 
   const selectedColors = activeSelectedEntry
     ? getStatusColors(activeSelectedEntry.status)
     : null;
-
-  const regionTabs: Array<{ id: RegionFilter; label: string }> = [
-    { id: 'all', label: `All (${summary.entries.length})` },
-    { id: 'core', label: 'Core' },
-    { id: 'mid', label: 'Mid Rim' },
-    { id: 'outer', label: 'Outer' },
-    { id: 'unknown', label: 'Unknown' },
-  ];
+  const selectedSiege = activeSelectedEntry
+    ? siegeByPlanetId.get(activeSelectedEntry.planet.id)
+    : undefined;
+  const selectedFlipped = activeSelectedEntry
+    ? Boolean(flippedMap[activeSelectedEntry.planet.id])
+    : false;
 
   const WrapperTag = embedded ? 'div' : 'section';
   const selectedPlanetLore = activeSelectedEntry
@@ -397,18 +183,16 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
                 Quick-Travel Astrogation
               </h2>
               <p className="text-xs text-[#94A3B8] mt-0.5">
-                Tap any charted world on the holomap or list below to jump directly from your home base
+                Pinch, drag, or tap any charted world on the holomap to inspect routes and jump
               </p>
             </div>
             {summary.homeBasePlanet && (
               <div
                 data-testid="home-base-pill"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E0A43E]/60 bg-[#231B0E] px-2.5 py-1.5"
+                className="inline-flex items-center gap-1.5 font-mono-tabular text-xs font-semibold text-[#F6D07C]"
               >
                 <Home className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
-                <span className="font-mono-tabular text-xs font-semibold text-[#F6D07C]">
-                  Home Base: {summary.homeBasePlanet.name}
-                </span>
+                <span>Home Base: {summary.homeBasePlanet.name}</span>
               </div>
             )}
           </div>
@@ -509,7 +293,7 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
               <button
                 type="button"
                 onClick={onScrollToShipyard}
-                className="min-h-[34px] px-2.5 rounded-lg border border-[#E0A43E]/50 bg-[#231A0F] text-[11px] font-semibold text-[#F4D18C] hover:border-[#E0A43E] whitespace-nowrap shrink-0"
+                className="min-h-[36px] px-2.5 rounded-lg border border-[#E0A43E]/50 bg-[#231A0F] text-[11px] font-semibold text-[#F4D18C] hover:border-[#E0A43E] whitespace-nowrap shrink-0"
               >
                 Open Shipyard
               </button>
@@ -517,277 +301,28 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
         </div>
       </div>
 
-      {/* Interactive Concentric Galactic Holomap SVG */}
-      <div className="px-3 sm:px-5 pt-3 pb-2 bg-gradient-to-b from-[#090F18] to-[#0D1522] border-b border-[#1E2C3E]">
-        <div className="relative rounded-xl border border-[#1B2B3F] bg-[#070C14] overflow-hidden">
-          <svg
-            data-testid="quick-travel-holomap"
-            viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
-            className="w-full h-auto block select-none"
-            role="img"
-            aria-label={`Galactic astrogation map centered on Home Base ${summary.homeBasePlanet?.name ?? ''}`}
-          >
-            <defs>
-              <radialGradient id="qt-core-glow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#4EA8DE" stopOpacity="0.18" />
-                <stop offset="55%" stopColor="#1B324C" stopOpacity="0.07" />
-                <stop offset="100%" stopColor="#070C14" stopOpacity="0" />
-              </radialGradient>
-              <radialGradient id="qt-home-halo" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#E0A43E" stopOpacity="0.45" />
-                <stop offset="100%" stopColor="#E0A43E" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-
-            {/* Subtle galactic core glow & crosshairs */}
-            <rect x="0" y="0" width={SVG_WIDTH} height={SVG_HEIGHT} fill="#070C14" />
-            <ellipse cx={CENTER_X} cy={CENTER_Y} rx="158" ry="102" fill="url(#qt-core-glow)" />
-            <line
-              x1={CENTER_X}
-              y1="10"
-              x2={CENTER_X}
-              y2={SVG_HEIGHT - 10}
-              stroke="#142334"
-              strokeWidth="0.75"
-              strokeDasharray="2 4"
-            />
-            <line
-              x1="14"
-              y1={CENTER_Y}
-              x2={SVG_WIDTH - 14}
-              y2={CENTER_Y}
-              stroke="#142334"
-              strokeWidth="0.75"
-              strokeDasharray="2 4"
-            />
-
-            {/* Concentric Galactic Region Rings */}
-            {RING_CONFIGS.map((ring) => (
-              <g key={ring.key}>
-                <ellipse
-                  cx={CENTER_X}
-                  cy={CENTER_Y}
-                  rx={ring.rx}
-                  ry={ring.ry}
-                  fill="none"
-                  stroke={ring.key === 'unknown' ? '#3B232A' : '#1A2D42'}
-                  strokeWidth={ring.key === 'unknown' ? '0.9' : '0.8'}
-                  strokeDasharray={ring.key === 'unknown' ? '4 4' : '2 3'}
-                />
-              </g>
-            ))}
-
-            {/* Subtle Region Watermarks */}
-            <text
-              x={CENTER_X}
-              y={CENTER_Y - 25}
-              textAnchor="middle"
-              fill="#3A5573"
-              fontSize="6.5"
-              fontFamily="monospace"
-              letterSpacing="1.2"
-            >
-              CORE
-            </text>
-            <text
-              x={CENTER_X}
-              y={CENTER_Y - 51}
-              textAnchor="middle"
-              fill="#35506B"
-              fontSize="6.5"
-              fontFamily="monospace"
-              letterSpacing="1.2"
-            >
-              MID RIM
-            </text>
-            <text
-              x={CENTER_X}
-              y={CENTER_Y - 81}
-              textAnchor="middle"
-              fill="#324B64"
-              fontSize="6.5"
-              fontFamily="monospace"
-              letterSpacing="1.2"
-            >
-              OUTER RIM
-            </text>
-            <text
-              x="16"
-              y="18"
-              textAnchor="start"
-              fill="#8D4D5A"
-              fontSize="6.5"
-              fontFamily="monospace"
-              letterSpacing="1"
-            >
-              UNKNOWN REGIONS
-            </text>
-
-            {/* Hyperlane Vectors Radiating From Home Base */}
-            {homeNode &&
-              plottedNodes.map((node) => {
-                if (node.entry.isHomeBase) return null;
-                if (node.entry.status === 'locked_ship') return null;
-
-                const isSelected = activeSelectedEntry?.planet.id === node.entry.planet.id;
-                const colors = getStatusColors(node.entry.status);
-                const pathD = buildCurvedArcPath(homeNode.x, homeNode.y, node.x, node.y);
-
-                return (
-                  <path
-                    key={`lane-${node.entry.planet.id}`}
-                    d={pathD}
-                    fill="none"
-                    stroke={colors.arcStroke}
-                    strokeWidth={isSelected ? '2' : '0.95'}
-                    strokeOpacity={
-                      isSelected
-                        ? 0.95
-                        : node.entry.status === 'insufficient_credits'
-                          ? 0.22
-                          : 0.36
-                    }
-                    strokeDasharray={
-                      node.entry.status === 'insufficient_credits'
-                        ? '3 3'
-                        : node.entry.status === 'commercial' && !isSelected
-                          ? '4 2.5'
-                          : undefined
-                    }
-                  />
-                );
-              })}
-
-            {/* Planet Nodes */}
-            {plottedNodes.map((node) => {
-              const { entry, x, y, labelX, labelY, textAnchor } = node;
-              const colors = getStatusColors(entry.status);
-              const isSelected = activeSelectedEntry?.planet.id === entry.planet.id;
-              const isDimmedByFilter =
-                regionFilter !== 'all' &&
-                getRegionBucket(entry.planet.region) !== regionFilter &&
-                !entry.isHomeBase &&
-                !isSelected;
-
-              return (
-                <g
-                  key={entry.planet.id}
-                  data-testid={`holomap-node-${entry.planet.id}`}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`${entry.planet.name} (${entry.planet.region}) - ${colors.statusText}`}
-                  onClick={() => {
-                    playDatapadTone('nav');
-                    setSelectedPlanetId(entry.planet.id);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      playDatapadTone('nav');
-                      setSelectedPlanetId(entry.planet.id);
-                    }
-                  }}
-                  className="focus:outline-none"
-                  style={{ cursor: 'pointer', opacity: isDimmedByFilter ? 0.28 : 1 }}
-                >
-                  {/* Generous invisible hit circle for mobile thumb taps */}
-                  <circle cx={x} cy={y} r="15" fill="transparent" />
-
-                  {/* Home Base warm beacon halo */}
-                  {entry.isHomeBase && (
-                    <>
-                      <circle cx={x} cy={y} r="16" fill="url(#qt-home-halo)" />
-                      <circle
-                        cx={x}
-                        cy={y}
-                        r="9.5"
-                        fill="none"
-                        stroke="#E0A43E"
-                        strokeWidth="1.2"
-                        strokeDasharray="2.5 2"
-                      />
-                    </>
-                  )}
-
-                  {/* Selected destination targeting reticle */}
-                  {isSelected && !entry.isHomeBase && (
-                    <circle
-                      cx={x}
-                      cy={y}
-                      r="9.5"
-                      fill="none"
-                      stroke="#FFFFFF"
-                      strokeWidth="1.3"
-                      strokeOpacity="0.9"
-                    />
-                  )}
-
-                  {/* Force Nexus diamond glint */}
-                  {entry.planet.force_nexus && (
-                    <polygon
-                      points={`${x},${y - 7.5} ${x + 7.5},${y} ${x},${y + 7.5} ${x - 7.5},${y}`}
-                      fill="none"
-                      stroke="#6EC6FF"
-                      strokeWidth="0.7"
-                      strokeOpacity="0.6"
-                    />
-                  )}
-
-                  {/* Core planet marker */}
-                  <circle
-                    cx={x}
-                    cy={y}
-                    r={entry.isHomeBase ? 5.2 : isSelected ? 4.8 : 3.4}
-                    fill={colors.dotFill}
-                    stroke={colors.dotStroke}
-                    strokeWidth={entry.isHomeBase || isSelected ? '1.4' : '0.85'}
-                  />
-
-                  {/* Planet Label */}
-                  <text
-                    x={labelX}
-                    y={labelY}
-                    textAnchor={textAnchor}
-                    fill={
-                      entry.isHomeBase
-                        ? '#F8D481'
-                        : isSelected
-                          ? '#FFFFFF'
-                          : entry.status === 'locked_ship'
-                            ? '#D98E99'
-                            : '#B8C7D9'
-                    }
-                    fontSize={entry.isHomeBase || isSelected ? '8.2' : '6.1'}
-                    fontWeight={entry.isHomeBase || isSelected ? '700' : '500'}
-                    fontFamily="ui-sans-serif, system-ui, sans-serif"
-                  >
-                    {entry.planet.name}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-        </div>
-
-        {/* Compact 2x2 Color Legend */}
-        <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 pt-2.5 pb-1 text-[11px] font-mono-tabular text-[#9BB0C7]">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#E0A43E] ring-2 ring-[#E0A43E]/35 shrink-0" />
-            Home Base
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#4EA8DE] shrink-0" />
-            Ship Jump (150 cr)
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#4EBA87] shrink-0" />
-            Commercial (650 cr)
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#A84252] shrink-0" />
-            Ship-Locked
-          </span>
-        </div>
+      {/* Zoomable, Pannable Interactive Galactic Holomap */}
+      <div className="px-3 sm:px-5 pt-3 pb-3 bg-gradient-to-b from-[#090F18] to-[#0D1522] border-b border-[#1E2C3E]">
+        <InteractiveGalaxyHolomap
+          state={state}
+          catalog={catalog}
+          entries={summary.entries}
+          selectedPlanetId={activeSelectedEntry?.planet.id ?? null}
+          onSelectPlanet={(planetId) => {
+            setSelectedPlanetId(planetId);
+            setShowPlanetLore(false);
+          }}
+          onTravelPlanet={onTravelPlanet}
+          onScrollToShipyard={onScrollToShipyard}
+          defaultColorMode="reachability"
+          filter={mapFilter}
+          onFilterChange={setMapFilter}
+          svgTestId="quick-travel-holomap"
+          nodeTestIdPrefix="holomap-node-"
+          filterTestIdPrefix="quick-travel-map-filter-"
+          showRegionFilterBar={true}
+          showFactionLegend={true}
+        />
       </div>
 
       {/* Selected Planet Quick-Jump Card */}
@@ -798,12 +333,12 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
         >
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                 <h3 className="font-display text-xl font-bold tracking-wide text-white">
                   {activeSelectedEntry.planet.name}
                 </h3>
                 <span
-                  className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono-tabular text-[10px] font-bold uppercase tracking-wider ${selectedColors.badgeClass}`}
+                  className={`inline-flex items-center gap-1 font-mono-tabular text-xs font-semibold ${selectedColors.badgeClass}`}
                 >
                   {activeSelectedEntry.isHomeBase && (
                     <Home className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -817,6 +352,11 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
                   <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-[#6EC6FF]">
                     <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
                     Force Nexus
+                  </span>
+                )}
+                {selectedFlipped && (
+                  <span className="font-mono-tabular text-[11px] text-[#38BDF8]">
+                    · Annexed
                   </span>
                 )}
               </div>
@@ -866,6 +406,19 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
           <p className="text-xs text-[#A8B8CA] leading-relaxed">
             {activeSelectedEntry.planet.description}
           </p>
+
+          {selectedSiege && (
+            <div className="rounded-lg border border-[#5A2930] bg-[#1F1216] px-3 py-2 font-mono-tabular text-xs text-[#FCA5A5]">
+              Orbital Siege Active:{' '}
+              {getFactionById(catalog, selectedSiege.attackerFactionId)?.shortName ??
+                selectedSiege.attackerFactionId}{' '}
+              ({selectedSiege.warfrontProgress}%) vs{' '}
+              {getFactionById(catalog, selectedSiege.defenderFactionId)?.shortName ??
+                selectedSiege.defenderFactionId}
+              {selectedSiege.blockadeActive ? ' · Trade Blockade Surge (+55% war goods)' : ''}
+            </div>
+          )}
+
           <div className="font-mono-tabular text-[11px] text-[#7D91A8]">
             Route: {activeSelectedEntry.travelModeLabel} · Services:{' '}
             {activeSelectedEntry.planet.available_services
@@ -878,7 +431,7 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
                 type="button"
                 onClick={() => setShowPlanetLore((v) => !v)}
                 aria-expanded={showPlanetLore}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4EA8DE] hover:text-[#7CC4EE]"
+                className="min-h-[36px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#4EA8DE] hover:text-[#7CC4EE]"
               >
                 <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>
@@ -902,25 +455,21 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
         </div>
       )}
 
-      {/* Region Filter Bar + Visual Quick-Travel Planet Tiles */}
+      {/* Visual Quick-Travel Planet Tiles (Synced with Map Filter) */}
       <div className="px-4 sm:px-5 py-3.5 space-y-3">
-        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter planets by galactic region">
-          {regionTabs.map((tab) => (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#94A3B8]">
+          <span className="font-semibold text-white">
+            Charted Destinations ({filteredEntries.length})
+          </span>
+          {mapFilter !== 'all' && (
             <button
-              key={tab.id}
               type="button"
-              role="tab"
-              aria-selected={regionFilter === tab.id}
-              onClick={() => setRegionFilter(tab.id)}
-              className={`min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap ${
-                regionFilter === tab.id
-                  ? 'bg-[#21364E] text-white border border-[#4EA8DE]/60'
-                  : 'bg-[#0C121B] text-[#8FA0B5] border border-[#1E2B3B] hover:text-white'
-              }`}
+              onClick={() => setMapFilter('all')}
+              className="text-xs font-semibold text-[#4EA8DE] hover:underline"
             >
-              {tab.label}
+              Show All Worlds
             </button>
-          ))}
+          )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -932,7 +481,10 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
               <div
                 key={entry.planet.id}
                 data-testid={`quick-travel-card-${entry.planet.id}`}
-                onClick={() => setSelectedPlanetId(entry.planet.id)}
+                onClick={() => {
+                  setSelectedPlanetId(entry.planet.id);
+                  setShowPlanetLore(false);
+                }}
                 className={`rounded-xl border p-3 flex items-center justify-between gap-2.5 cursor-pointer transition-colors ${
                   colors.cardClass
                 } ${isSelected ? 'ring-1 ring-white/45' : ''}`}
@@ -969,7 +521,7 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
                 </div>
 
                 {entry.isHomeBase ? (
-                  <span className="min-h-[40px] px-3 rounded-lg bg-[#2A2111] text-[11px] font-semibold text-[#F5C96B] inline-flex items-center whitespace-nowrap shrink-0">
+                  <span className="min-h-[44px] px-3 rounded-lg bg-[#2A2111] text-[11px] font-semibold text-[#F5C96B] inline-flex items-center whitespace-nowrap shrink-0">
                     Stationed
                   </span>
                 ) : entry.status === 'locked_ship' ? (
@@ -979,7 +531,7 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
                       e.stopPropagation();
                       onScrollToShipyard?.();
                     }}
-                    className="min-h-[40px] px-2.5 rounded-lg border border-[#A84252]/60 bg-[#271318] text-[11px] font-semibold text-[#F29BA7] inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                    className="min-h-[44px] px-2.5 rounded-lg border border-[#A84252]/60 bg-[#271318] text-[11px] font-semibold text-[#F29BA7] inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                   >
                     <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />
                     Shipyard
@@ -993,7 +545,7 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
                       setSelectedPlanetId(entry.planet.id);
                       onTravelPlanet(entry.planet.id);
                     }}
-                    className={`min-h-[40px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 ${
+                    className={`min-h-[44px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 ${
                       entry.canJumpNow
                         ? entry.status === 'ship_direct'
                           ? 'bg-[#173047] border border-[#4EA8DE]/60 text-[#B8E4FF] hover:bg-[#1F415F]'
@@ -1009,12 +561,12 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
           })}
         </div>
 
-        {regionFilter === 'all' && filteredEntries.length > 6 && (
+        {mapFilter === 'all' && filteredEntries.length > 6 && (
           <div className="pt-1">
             <button
               type="button"
               onClick={() => setShowAllCards((v) => !v)}
-              className="min-h-[40px] text-xs font-semibold text-[#4EA8DE] hover:underline"
+              className="min-h-[44px] text-xs font-semibold text-[#4EA8DE] hover:underline"
             >
               {showAllCards
                 ? 'Show Compact Sector List'
