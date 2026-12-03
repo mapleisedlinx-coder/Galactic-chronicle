@@ -147,6 +147,14 @@ function scheduleTone(ctx: AudioContext, baseTime: number, layer: ToneLayer): vo
   gain.gain.exponentialRampToValueAtTime(layer.gainPeak, startTime + Math.min(0.014, layer.duration * 0.25));
   gain.gain.exponentialRampToValueAtTime(0.0008, stopTime);
 
+  osc.onended = () => {
+    try {
+      gain.disconnect();
+      osc.disconnect();
+    } catch {
+      // Ignore disconnect errors
+    }
+  };
   osc.start(startTime);
   osc.stop(stopTime + 0.008);
 }
@@ -502,6 +510,9 @@ export function installGlobalActionSounds(): () => void {
 
   const onClick = (event: MouseEvent) => {
     if (muted) return;
+    const now = nowTimestamp();
+    if (now - lastSoundAtMs <= 45) return;
+
     const rawTarget = event.target;
     if (!(rawTarget instanceof Element)) return;
 
@@ -520,9 +531,6 @@ export function installGlobalActionSounds(): () => void {
       control.hasAttribute('disabled') ||
       control.getAttribute('aria-disabled') === 'true';
     if (isDisabled) return;
-
-    const now = nowTimestamp();
-    if (now - lastSoundAtMs <= 45) return;
 
     const role = control.getAttribute('role');
     const tag = control.tagName;

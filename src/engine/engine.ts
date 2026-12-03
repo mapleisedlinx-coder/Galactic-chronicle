@@ -61,9 +61,34 @@ import type {
   StatModifiers,
   TransitionFactionOutcome,
   TransitionJobEligibility,
+  TransitionContinuationResolution,
   TurnAdvisorHint,
   UnlockedMilestoneItem,
+  SubordinateDelegationTask,
+  SubordinateDirectOrderId,
+  SubordinateRecord,
+  CommandPolicyId,
+  CommandPolicyDef,
+  ConflictInstigationVectorId,
+  ConflictInstigationDef,
+  CommandHierarchyState,
 } from './types';
+import {
+  COMMAND_POLICY_CATALOG,
+  CONFLICT_INSTIGATION_CATALOG,
+  MAX_ACTIVE_COMMAND_POLICIES,
+  MIN_POLICY_AND_CONFLICT_TIER,
+  MIN_SUBORDINATE_COMMAND_TIER,
+  SUBORDINATE_TASK_META,
+  assignSubordinateTask,
+  ensureCommandHierarchyState,
+  getEffectiveCommandTier,
+  instigateGalacticConflict,
+  issueSubordinateOrder,
+  recruitSubordinate,
+  tickCommandHierarchyYear,
+  toggleCommandPolicy,
+} from './commandHierarchy';
 import {
   advanceAlternateEraCrisis,
   classifyCareerAuthorityTrack,
@@ -462,6 +487,31 @@ export {
   stepProceduralGalacticYear,
   trainWithMaster,
   upgradeStrongholdWing,
+  COMMAND_POLICY_CATALOG,
+  CONFLICT_INSTIGATION_CATALOG,
+  MAX_ACTIVE_COMMAND_POLICIES,
+  MIN_POLICY_AND_CONFLICT_TIER,
+  MIN_SUBORDINATE_COMMAND_TIER,
+  SUBORDINATE_TASK_META,
+  assignSubordinateTask,
+  ensureCommandHierarchyState,
+  getEffectiveCommandTier,
+  instigateGalacticConflict,
+  issueSubordinateOrder,
+  recruitSubordinate,
+  tickCommandHierarchyYear,
+  toggleCommandPolicy,
+};
+export type {
+  TransitionContinuationResolution,
+  SubordinateDelegationTask,
+  SubordinateDirectOrderId,
+  SubordinateRecord,
+  CommandPolicyId,
+  CommandPolicyDef,
+  ConflictInstigationVectorId,
+  ConflictInstigationDef,
+  CommandHierarchyState,
 };
 
 export function getEffectivePlanets(
@@ -5945,6 +5995,7 @@ export function ageUpYear(
 
   if (alive && !nextPrison) {
     nextState = tickForcePathYear(nextState, catalog, rng);
+    nextState = tickCommandHierarchyYear(nextState, catalog);
   }
   if (alive) {
     nextState = tickSystems2To7Year(nextState, catalog, rng);
@@ -6059,6 +6110,232 @@ export function evaluateTransitionJobEligibility(
 }
 
 /**
+ * Resolves the career-continuity job when a Galactic Era Transition occurs.
+ * If the character held an active career posting prior to the transition, matches
+ * their previous rank tier and specialty track in the destination era and faction
+ * (falling back to the nearest available rank tier in the same track and faction),
+ * while preserving their accumulated tenure (`yearsInCurrentJob`) and `promotionMerit`.
+ */
+export function resolveTransitionContinuationJob(
+  state: CharacterState,
+  choiceJobId: string | null,
+  targetFactionId: string,
+  catalog: GameCatalog,
+  targetEraJobs?: JobData[],
+  targetEraId?: string
+): TransitionContinuationResolution {
+  const destJobs: JobData[] = (() => {
+    if (targetEraJobs && targetEraJobs.length > 0) {
+      return targetEraJobs;
+    }
+    if (targetEraId) {
+      const fromCatalog = (catalog.jobs ?? []).filter((j) => j.era.includes(targetEraId));
+      if (fromCatalog.length > 0) return fromCatalog;
+      const fromCache = eraJobsCache.get(targetEraId);
+      if (fromCache && fromCache.length > 0) return fromCache;
+    }
+    return catalog.jobs ?? [];
+  })();
+
+  const lookupPreviousJob = (): JobData | undefined => {
+    if (!state.currentJobId) return undefined;
+    const fromCurrentEraCache = eraJobsCache
+      .get(state.eraId)
+      ?.find((j) => j.id === state.currentJobId);
+    if (fromCurrentEraCache) return fromCurrentEraCache;
+
+    const fromCatalog = getJobById(catalog, state.currentJobId);
+    if (fromCatalog) return fromCatalog;
+
+    for (const cachedList of eraJobsCache.values()) {
+      const found = cachedList.find((j) => j.id === state.currentJobId);
+      if (found) return found;
+    }
+
+    const activeHistory =
+      state.careerHistory.find((e) => e.endYear === null && e.jobId === state.currentJobId) ??
+      [...state.careerHistory].reverse().find((e) => e.jobId === state.currentJobId) ??
+      [...state.careerHistory].reverse()[0];
+
+    if (activeHistory) {
+      return {
+        id: activeHistory.jobId,
+        title: activeHistory.title,
+        faction: activeHistory.factionId,
+        rankTier: activeHistory.rankTier,
+        rankLabel: `Tier ${activeHistory.rankTier}`,
+        salary: 0,
+        era: [state.eraId],
+        description: activeHistory.title,
+        requirements: {
+          minAge: ADULT_AGE,
+          min_age: ADULT_AGE,
+          force: { requiredSensitive: false },
+          minStats: {},
+        },
+        promotionPath: {
+          nextJobId: null,
+          yearsRequired: 2,
+        },
+        riskLevel: {
+          level: 'low',
+          annualInjuryChance: 2,
+          annualFatalityChance: 0,
+          notes: '',
+        },
+        annualStatGrowth: {},
+      };
+    }
+    return undefined;
+  };
+
+  const prevJob = lookupPreviousJob();
+  const hadActiveJob = Boolean(state.currentJobId && prevJob);
+  const previousRankTier = prevJob?.rankTier ?? null;
+  const previousJobTitle = prevJob?.title ?? null;
+  const previousTrack = prevJob ? classifyCareerAuthorityTrack(prevJob).trackCategory : null;
+  const previousArchetype = prevJob ? getJobArchetype(prevJob) : null;
+  const preservedTenureYears = hadActiveJob ? Math.max(0, state.yearsInCurrentJob ?? 0) : 0;
+  const preservedPromotionMerit = hadActiveJob ? Math.max(0, state.promotionMerit ?? 0) : (state.promotionMerit ?? 0);
+
+  if (!choiceJobId) {
+    return {
+      eligible: false,
+      job: null,
+      minAge: ADULT_AGE,
+      reason: null,
+      matchedFromCareer: false,
+      previousJobTitle,
+      previousRankTier,
+      previousTrack,
+      preservedTenureYears: 0,
+      preservedPromotionMerit,
+    };
+  }
+
+  const seedCheck = evaluateTransitionJobEligibility(state, choiceJobId, catalog, destJobs);
+
+  // If the character had no active job (or is a youth below the seed job's minimum age),
+  // use standard transition job eligibility on the seed choiceJobId.
+  if (!hadActiveJob || !prevJob || previousRankTier === null) {
+    return {
+      ...seedCheck,
+      matchedFromCareer: false,
+      previousJobTitle: null,
+      previousRankTier: null,
+      previousTrack: null,
+      preservedTenureYears: 0,
+      preservedPromotionMerit,
+    };
+  }
+
+  if (!seedCheck.eligible && state.age < seedCheck.minAge) {
+    return {
+      ...seedCheck,
+      matchedFromCareer: false,
+      previousJobTitle,
+      previousRankTier,
+      previousTrack,
+      preservedTenureYears: 0,
+      preservedPromotionMerit: 0,
+    };
+  }
+
+  // If the seed job already matches the target faction, track, and rank tier and is eligible, keep it directly.
+  if (
+    seedCheck.eligible &&
+    seedCheck.job &&
+    seedCheck.job.faction === targetFactionId &&
+    seedCheck.job.rankTier === previousRankTier &&
+    classifyCareerAuthorityTrack(seedCheck.job).trackCategory === previousTrack
+  ) {
+    return {
+      ...seedCheck,
+      matchedFromCareer: previousRankTier > 1 || preservedTenureYears > 0,
+      previousJobTitle,
+      previousRankTier,
+      previousTrack,
+      preservedTenureYears,
+      preservedPromotionMerit,
+    };
+  }
+
+  // Gather all eligible destination jobs in targetFactionId
+  const eligibleFactionJobs = destJobs.filter((candidate) => {
+    if (candidate.faction !== targetFactionId) return false;
+    return evaluateTransitionJobEligibility(state, candidate.id, catalog, destJobs).eligible;
+  });
+
+  if (eligibleFactionJobs.length === 0) {
+    return {
+      ...seedCheck,
+      matchedFromCareer: false,
+      previousJobTitle,
+      previousRankTier,
+      previousTrack,
+      preservedTenureYears: seedCheck.eligible ? preservedTenureYears : 0,
+      preservedPromotionMerit,
+    };
+  }
+
+  // Prefer candidates in the same specialty track; fall back to all eligible jobs in targetFactionId
+  const sameTrackCandidates = previousTrack
+    ? eligibleFactionJobs.filter(
+        (candidate) => classifyCareerAuthorityTrack(candidate).trackCategory === previousTrack
+      )
+    : [];
+
+  const candidatePool =
+    sameTrackCandidates.length > 0 ? sameTrackCandidates : eligibleFactionJobs;
+
+  const sortedCandidates = [...candidatePool].sort((a, b) => {
+    const distA = Math.abs(a.rankTier - previousRankTier);
+    const distB = Math.abs(b.rankTier - previousRankTier);
+    if (distA !== distB) return distA - distB;
+
+    if (previousArchetype) {
+      const archMatchA = getJobArchetype(a) === previousArchetype ? 0 : 1;
+      const archMatchB = getJobArchetype(b) === previousArchetype ? 0 : 1;
+      if (archMatchA !== archMatchB) return archMatchA - archMatchB;
+    }
+
+    // Prefer not demoting on equal tier distance
+    const noDemoteA = a.rankTier >= previousRankTier ? 0 : 1;
+    const noDemoteB = b.rankTier >= previousRankTier ? 0 : 1;
+    if (noDemoteA !== noDemoteB) return noDemoteA - noDemoteB;
+
+    // Prefer explicit choice seed job on tie
+    const seedA = a.id === choiceJobId ? 0 : 1;
+    const seedB = b.id === choiceJobId ? 0 : 1;
+    if (seedA !== seedB) return seedA - seedB;
+
+    return b.salary - a.salary;
+  });
+
+  const matchedJob = sortedCandidates[0]!;
+  const matchedEligibility = evaluateTransitionJobEligibility(
+    state,
+    matchedJob.id,
+    catalog,
+    destJobs
+  );
+
+  return {
+    ...matchedEligibility,
+    job: matchedJob,
+    matchedFromCareer:
+      matchedJob.id !== choiceJobId ||
+      matchedJob.rankTier > 1 ||
+      preservedTenureYears > 0,
+    previousJobTitle,
+    previousRankTier,
+    previousTrack,
+    preservedTenureYears,
+    preservedPromotionMerit,
+  };
+}
+
+/**
  * Resolves the player's faction-specific choice during a major Galactic Era Transition
  * (e.g., 22 BBY Geonosis, 19 BBY Order 66, 0 BBY Yavin, 4 ABY Endor, 34 ABY Hosnian).
  */
@@ -6120,6 +6397,7 @@ export function resolveEraTransition(
     const sovereignJob = altEra.proceduralJobs[0];
     const sovereignTier = sovereignJob?.rankTier ?? 15;
     const nextJobId = sovereignJob ? sovereignJob.id : state.currentJobId;
+    const preservedSovereignTenure = state.currentJobId ? Math.max(0, state.yearsInCurrentJob ?? 0) : 0;
     let careerHistory = [...state.careerHistory];
     if (sovereignJob && nextJobId !== state.currentJobId) {
       careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
@@ -6130,7 +6408,7 @@ export function resolveEraTransition(
         rankTier: sovereignJob.rankTier,
         startYear: state.currentYear,
         endYear: null,
-        yearsServed: 0,
+        yearsServed: preservedSovereignTenure,
       });
     }
 
@@ -6165,7 +6443,8 @@ export function resolveEraTransition(
       factionRep,
       currentJobId: nextJobId,
       highestRankTier: Math.max(state.highestRankTier ?? 0, sovereignTier),
-      yearsInCurrentJob: 0,
+      yearsInCurrentJob: preservedSovereignTenure,
+      promotionMerit: state.promotionMerit,
       careerHistory,
       stats: updatedVitals.stats,
       statProgress: updatedVitals.statProgress,
@@ -6210,13 +6489,24 @@ export function resolveEraTransition(
   }
 
   let careerHistory = closeCurrentCareerEntry(state.careerHistory, state.currentYear);
-  const jobEligibility = evaluateTransitionJobEligibility(state, choice.new_job_id, catalog);
-  const nextJobId = jobEligibility.eligible ? choice.new_job_id : null;
+  const continuation = resolveTransitionContinuationJob(
+    state,
+    choice.new_job_id,
+    choice.new_faction_id,
+    catalog,
+    undefined,
+    transition.to_era
+  );
+  const nextJobId = continuation.eligible && continuation.job ? continuation.job.id : null;
   const nextEra = getEraById(catalog, transition.to_era);
   let resolvedNarrative = choice.outcome_text;
+  const retainedTenureYears = nextJobId ? continuation.preservedTenureYears : 0;
+  const retainedPromotionMerit = nextJobId
+    ? continuation.preservedPromotionMerit
+    : state.promotionMerit;
 
   if (nextJobId) {
-    const targetJob = jobEligibility.job ?? getJobById(catalog, nextJobId);
+    const targetJob = continuation.job ?? getJobById(catalog, nextJobId);
     careerHistory = [
       ...careerHistory,
       {
@@ -6226,17 +6516,28 @@ export function resolveEraTransition(
         rankTier: targetJob?.rankTier ?? 1,
         startYear: state.currentYear,
         endYear: null,
-        yearsServed: 0,
+        yearsServed: retainedTenureYears,
       },
     ];
-  } else if (choice.new_job_id && jobEligibility.reason) {
+    if (
+      continuation.matchedFromCareer &&
+      targetJob &&
+      (targetJob.id !== choice.new_job_id || retainedTenureYears > 0)
+    ) {
+      const tenureClause =
+        retainedTenureYears > 0
+          ? `, retaining ${retainedTenureYears} yr${retainedTenureYears === 1 ? '' : 's'} of service tenure`
+          : '';
+      resolvedNarrative = `${choice.outcome_text} Continuing at your rank tier as ${targetJob.title} (Tier ${targetJob.rankTier}${tenureClause}).`;
+    }
+  } else if (choice.new_job_id && continuation.reason) {
     const targetFactionName =
       getFactionById(catalog, choice.new_faction_id)?.name ?? choice.new_faction_id;
-    const roleLabel = jobEligibility.job?.title ?? 'an adult posting';
-    if (state.age < jobEligibility.minAge) {
-      resolvedNarrative = `As ${transition.title} reshapes the galaxy, your family aligns with ${targetFactionName} entering ${nextEra?.name ?? transition.to_era}. At age ${state.age}, you are too young to begin ${roleLabel} (requires Age ${jobEligibility.minAge}+), so you grow up as a youth dependent.`;
+    const roleLabel = continuation.job?.title ?? 'an adult posting';
+    if (state.age < continuation.minAge) {
+      resolvedNarrative = `As ${transition.title} reshapes the galaxy, your family aligns with ${targetFactionName} entering ${nextEra?.name ?? transition.to_era}. At age ${state.age}, you are too young to begin ${roleLabel} (requires Age ${continuation.minAge}+), so you grow up as a youth dependent.`;
     } else {
-      resolvedNarrative = `${choice.outcome_text} Unable to assume ${roleLabel} (${jobEligibility.reason}); you enter the new era unassigned under ${targetFactionName}.`;
+      resolvedNarrative = `${choice.outcome_text} Unable to assume ${roleLabel} (${continuation.reason}); you enter the new era unassigned under ${targetFactionName}.`;
     }
   }
 
@@ -6266,13 +6567,21 @@ export function resolveEraTransition(
     body: alive ? resolvedNarrative : `${resolvedNarrative} ${causeOfDeath}`,
   };
 
+  const transitionedRankTier = continuation.job?.rankTier ?? 1;
+
   const transitionedState: CharacterState = {
     ...state,
     eraId: transition.to_era,
     factionId: choice.new_faction_id,
     factionRep,
     currentJobId: nextJobId,
-    yearsInCurrentJob: 0,
+    highestRankTier: Math.max(
+      state.highestRankTier ?? 1,
+      nextJobId ? transitionedRankTier : 1,
+      continuation.previousRankTier ?? 1
+    ),
+    yearsInCurrentJob: retainedTenureYears,
+    promotionMerit: retainedPromotionMerit,
     careerHistory,
     alive,
     causeOfDeath,
@@ -6286,7 +6595,7 @@ export function resolveEraTransition(
   };
 
   if (alive && nextJobId) {
-    const nextJob = getJobById(catalog, nextJobId);
+    const nextJob = continuation.job ?? getJobById(catalog, nextJobId);
     const ms = findTriggeredCareerMilestone(transitionedState, nextJob, catalog);
     if (ms && !transitionedState.pendingCareerMilestoneId) {
       transitionedState.pendingCareerMilestoneId = ms.id;
@@ -6681,6 +6990,9 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     mythicActionsUsedThisYear: Array.isArray(parsed.mythicActionsUsedThisYear)
       ? parsed.mythicActionsUsedThisYear
       : [],
+    commandState: parsed.commandState
+      ? ensureCommandHierarchyState(parsed as CharacterState)
+      : undefined,
   };
   restored.spouseCareer = getSpouseCareerInfo(restored);
   registerProceduralStateContent(restored);

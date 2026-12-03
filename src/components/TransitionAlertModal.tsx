@@ -3,13 +3,13 @@ import { AlertTriangle, BookOpen, ChevronDown, ChevronUp, Crown, Flame, GitBranc
 import type { CharacterState, EraTransition, GameCatalog, JobData } from '../engine/types';
 import {
   ADULT_AGE,
-  evaluateTransitionJobEligibility,
   formatGalacticYear,
   getEraById,
   getFactionById,
   getLoreForEra,
   getTierAuthorityProfile,
   getTransitionOutcomeForCharacter,
+  resolveTransitionContinuationJob,
 } from '../engine/engine';
 import { CINEMATIC_SCENES } from '../engine/visualAtmosphere';
 
@@ -188,11 +188,13 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
               const targetFaction = getFactionById(catalog, choice.new_faction_id);
               const highDeath = choice.death_chance >= 20;
               const isDivergence = Boolean(choice.isTimelineDivergence);
-              const jobCheck = evaluateTransitionJobEligibility(
+              const continuation = resolveTransitionContinuationJob(
                 state,
                 choice.new_job_id,
+                choice.new_faction_id,
                 catalog,
-                targetEraJobs
+                targetEraJobs,
+                transition.to_era
               );
 
               let roleText = isMinor ? 'Youth Dependent' : 'Unassigned / Exile';
@@ -201,16 +203,24 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                 roleText = 'Sovereign Apex Command (Alternate Timeline)';
                 roleTone = 'text-[#7DD3FC]';
               } else if (choice.new_job_id) {
-                if (jobCheck.eligible) {
-                  roleText = jobCheck.job?.title ?? 'New Era Assignment';
-                } else if (state.age < jobCheck.minAge) {
-                  roleText = `Youth Dependent (${jobCheck.job?.title ?? 'Posting'} requires Age ${jobCheck.minAge}+)`;
+                if (continuation.eligible && continuation.job) {
+                  roleText = `${continuation.job.title} (Tier ${continuation.job.rankTier})`;
+                  roleTone = continuation.matchedFromCareer ? 'text-[#7DD3FC]' : 'text-[#E2E8F0]';
+                } else if (state.age < continuation.minAge) {
+                  roleText = `Youth Dependent (${continuation.job?.title ?? 'Posting'} requires Age ${continuation.minAge}+)`;
                   roleTone = 'text-[#93C5FD]';
                 } else {
-                  roleText = `Unassigned (${jobCheck.reason ?? 'Requirements unmet'})`;
+                  roleText = `Unassigned (${continuation.reason ?? 'Requirements unmet'})`;
                   roleTone = 'text-[#CBD5E1]';
                 }
               }
+
+              const retainedYears =
+                isDivergence && state.currentJobId
+                  ? Math.max(0, state.yearsInCurrentJob ?? 0)
+                  : continuation.eligible
+                  ? continuation.preservedTenureYears
+                  : 0;
 
               return (
                 <button
@@ -262,6 +272,11 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                     <span>
                       Role → <strong className={roleTone}>{roleText}</strong>
                     </span>
+                    {retainedYears > 0 && (
+                      <span className="text-[#6EE7B7]">
+                        Retains {retainedYears} yr{retainedYears === 1 ? '' : 's'} tenure
+                      </span>
+                    )}
                     {typeof choice.force_alignment_delta === 'number' &&
                       choice.force_alignment_delta !== 0 && (
                         <span

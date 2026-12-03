@@ -1466,7 +1466,7 @@ function startSynthPlayback(status: 'holo_synth' | 'synth_fallback'): void {
 
   if (!schedulerTimerId) {
     scheduleLookaheadNotes();
-    schedulerTimerId = setInterval(scheduleLookaheadNotes, 80);
+    schedulerTimerId = setInterval(scheduleLookaheadNotes, 160);
   }
   notifyMusicListeners();
 }
@@ -1654,6 +1654,30 @@ function updateMasterMusicGain(): void {
   masterMusicGain.gain.setTargetAtTime(target, musicAudioCtx.currentTime, 0.04);
 }
 
+let cachedAmbienceNoiseBuffer: AudioBuffer | null = null;
+let cachedAmbienceNoiseSampleRate = 0;
+
+function getOrCreateAmbienceNoiseBuffer(ctx: AudioContext): AudioBuffer {
+  if (
+    cachedAmbienceNoiseBuffer &&
+    cachedAmbienceNoiseSampleRate === ctx.sampleRate
+  ) {
+    return cachedAmbienceNoiseBuffer;
+  }
+  const bufferSize = ctx.sampleRate * 3;
+  const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = noiseBuffer.getChannelData(0);
+  let lastOut = 0;
+  for (let i = 0; i < bufferSize; i++) {
+    const white = Math.random() * 2 - 1;
+    lastOut = (lastOut + 0.03 * white) / 1.03;
+    data[i] = lastOut * 3.2;
+  }
+  cachedAmbienceNoiseBuffer = noiseBuffer;
+  cachedAmbienceNoiseSampleRate = ctx.sampleRate;
+  return noiseBuffer;
+}
+
 function startPlanetAmbienceNode(): void {
   stopPlanetAmbienceNode();
   if (typeof window === 'undefined' || !isPlanetAmbienceEnabled() || isSoundMuted()) {
@@ -1666,16 +1690,7 @@ function startPlanetAmbienceNode(): void {
     const biome = getActiveAmbienceDef().id;
     const now = ctx.currentTime;
 
-    // Generate 3-second looping brown/pink noise buffer for organic wind/rain/traffic texture
-    const bufferSize = ctx.sampleRate * 3;
-    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = noiseBuffer.getChannelData(0);
-    let lastOut = 0;
-    for (let i = 0; i < bufferSize; i++) {
-      const white = Math.random() * 2 - 1;
-      lastOut = (lastOut + 0.03 * white) / 1.03;
-      data[i] = lastOut * 3.2;
-    }
+    const noiseBuffer = getOrCreateAmbienceNoiseBuffer(ctx);
 
     const noiseSource = ctx.createBufferSource();
     noiseSource.buffer = noiseBuffer;
@@ -1988,6 +2003,17 @@ function synthesizeStarWarsNote(
   }
 
   const stopAt = startTime + noteGateSec + release + 0.02;
+  osc1.onended = () => {
+    try {
+      amp.disconnect();
+      filter.disconnect();
+      osc1.disconnect();
+      osc2.disconnect();
+      osc2Gain.disconnect();
+    } catch {
+      // Ignore already disconnected
+    }
+  };
   osc1.start(startTime);
   osc2.start(startTime);
   osc1.stop(stopAt);
@@ -2001,7 +2027,7 @@ function scheduleLookaheadNotes(): void {
 
   const track = getStarWarsTrackById(activePlayingTrackId);
   const secondsPerBeat = 60 / track.bpm;
-  const lookaheadWindowSec = 0.25;
+  const lookaheadWindowSec = 0.42;
   const now = ctx.currentTime;
 
   if (leadNextNoteTime < now - 0.5) {

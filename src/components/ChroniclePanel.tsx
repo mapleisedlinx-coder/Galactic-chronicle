@@ -107,6 +107,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
   const [openEraBriefing, setOpenEraBriefing] = useState(false);
   const [openCodex, setOpenCodex] = useState(false);
   const [logFilter, setLogFilter] = useState<ChronicleFilter>('all');
+  const [showAllChronicleEntries, setShowAllChronicleEntries] = useState(false);
   const [expandedArchiveNotes, setExpandedArchiveNotes] = useState<Record<string, boolean>>({});
   const [localFocusedLoreId, setLocalFocusedLoreId] = useState<string | null>(null);
   const [localFocusSignal, setLocalFocusSignal] = useState(0);
@@ -177,10 +178,15 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
     });
   }, [state.chronicle, logFilter]);
 
+  const visibleEntries = useMemo(
+    () => (showAllChronicleEntries ? filteredEntries : filteredEntries.slice(0, 35)),
+    [filteredEntries, showAllChronicleEntries]
+  );
+
   const entryLoreMatches = useMemo(() => {
     const map = new Map<string, ReturnType<typeof getLoreForChronicleEntry>>();
     let prevLoreId: string | null = null;
-    for (const entry of filteredEntries) {
+    for (const entry of visibleEntries) {
       const matched = getLoreForChronicleEntry(entry, state, catalog);
       if (matched && matched.id !== prevLoreId) {
         map.set(entry.id, matched);
@@ -190,7 +196,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
       }
     }
     return map;
-  }, [filteredEntries, state, catalog]);
+  }, [visibleEntries, state, catalog]);
 
   const allExpanded = openLog && openEraBriefing && openCodex;
   const setAll = (next: boolean) => {
@@ -454,12 +460,12 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
           })}
         </div>
         <div className="divide-y divide-white/[0.06]">
-          {filteredEntries.length === 0 ? (
+          {visibleEntries.length === 0 ? (
             <p className="px-4 sm:px-5 py-6 text-xs text-[#7B8BA0]">
               No entries recorded under this filter yet.
             </p>
           ) : (
-            filteredEntries.map((entry, idx) => {
+            visibleEntries.map((entry, idx) => {
               const archiveMatch = entryLoreMatches.get(entry.id) ?? null;
               const noteExpanded = Boolean(expandedArchiveNotes[entry.id]);
               const isGalacticMilestone = entry.type === 'milestone';
@@ -571,6 +577,22 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
                 </article>
               );
             })
+          )}
+          {filteredEntries.length > 35 && (
+            <div className="px-4 sm:px-5 py-3 bg-[#090E16]/60 flex items-center justify-between gap-2">
+              <span className="font-mono-tabular text-[11px] text-[#8A9BB0]">
+                Showing {visibleEntries.length} of {filteredEntries.length} entries
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowAllChronicleEntries((v) => !v)}
+                className="min-h-[32px] rounded-lg border border-white/10 bg-[#101722] px-3 text-xs font-semibold text-[#E0A43E] hover:border-[#E0A43E]/60"
+              >
+                {showAllChronicleEntries
+                  ? 'Show Recent 35'
+                  : `Show All (${filteredEntries.length})`}
+              </button>
+            </div>
           )}
         </div>
       </CollapsibleSection>

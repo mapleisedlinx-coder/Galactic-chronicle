@@ -83,6 +83,15 @@ import {
   resolveCareerMilestone,
   retireFromCareer,
   resolveEraTransition,
+  resolveTransitionContinuationJob,
+  classifyCareerAuthorityTrack,
+  getJobById,
+  assignSubordinateTask,
+  ensureCommandHierarchyState,
+  instigateGalacticConflict,
+  issueSubordinateOrder,
+  recruitSubordinate,
+  toggleCommandPolicy,
   resolveEventChoice,
   selectWeightedEvent,
   servePrisonLabor,
@@ -2759,3 +2768,208 @@ test('Late Republic era spans 49 BBY to 22 BBY (30-18 years before 19 BBY), hydr
   assert.equal(atGeonosis.currentYear, -22);
   assert.equal(atGeonosis.pendingTransitionId, 'trans_22_bby_geonosis');
 });
+
+test('Era Transition Continuity: Republic Officer & Senator preserve rank tier, specialty track, tenure, and promotion merit when transitioning to the Galactic Empire', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+  const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+  const empCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'reign_of_empire', { fetcher });
+
+  // Find a Tier 7 Republic military officer and Tier 7 Republic political official in clone_wars
+  const repMilTier7 = cwCatalog.jobs.find(
+    (j) =>
+      j.faction === 'galactic_republic' &&
+      j.rankTier === 7 &&
+      classifyCareerAuthorityTrack(j).trackCategory === 'military'
+  );
+  assert.ok(repMilTier7, 'Expected a Tier 7 Republic military job in clone_wars');
+
+  let officer = createCharacter(
+    cwCatalog,
+    {
+      name: 'Cassian Vane',
+      eraId: 'clone_wars',
+      speciesId: 'human',
+      factionId: 'galactic_republic',
+      startingAge: 34,
+    },
+    fixedRng(0.5)
+  );
+  officer = {
+    ...officer,
+    currentYear: -19,
+    currentJobId: repMilTier7.id,
+    highestRankTier: 7,
+    yearsInCurrentJob: 6,
+    promotionMerit: 72,
+    pendingTransitionId: 'trans_19_bby_order_66',
+    careerHistory: [
+      {
+        jobId: repMilTier7.id,
+        title: repMilTier7.title,
+        factionId: 'galactic_republic',
+        rankTier: 7,
+        startYear: -25,
+        endYear: null,
+        yearsServed: 6,
+      },
+    ],
+  };
+
+  // Preview via resolveTransitionContinuationJob
+  const preview = resolveTransitionContinuationJob(
+    officer,
+    'imp_stormtrooper',
+    'galactic_empire',
+    empCatalog,
+    empCatalog.jobs,
+    'reign_of_empire'
+  );
+  assert.equal(preview.eligible, true);
+  assert.ok(preview.job, 'Expected a matched destination Imperial job');
+  assert.equal(preview.job.faction, 'galactic_empire');
+  assert.equal(preview.job.rankTier, 7, 'Must keep Tier 7 rank in the Empire');
+  assert.equal(
+    classifyCareerAuthorityTrack(preview.job).trackCategory,
+    'military',
+    'Must stay in the military specialty track'
+  );
+  assert.equal(preview.preservedTenureYears, 6);
+  assert.equal(preview.preservedPromotionMerit, 72);
+
+  // Execute transition (Republic -> Empire via o66_rep_empire)
+  const resolved = resolveEraTransition(officer, 'o66_rep_empire', empCatalog, fixedRng(0.95));
+  assert.equal(resolved.success, true);
+  assert.equal(resolved.state.eraId, 'reign_of_empire');
+  assert.equal(resolved.state.factionId, 'galactic_empire');
+  assert.equal(resolved.state.currentJobId, preview.job.id);
+  assert.equal(resolved.state.yearsInCurrentJob, 6, 'Must retain 6 years of accumulated tenure');
+  assert.equal(resolved.state.promotionMerit, 72, 'Must retain 72 promotion merit');
+  assert.equal(resolved.state.highestRankTier, 7);
+  const newActiveCareer = resolved.state.careerHistory.find((e) => e.endYear === null);
+  assert.ok(newActiveCareer);
+  assert.equal(newActiveCareer.rankTier, 7);
+  assert.equal(newActiveCareer.yearsServed, 6);
+
+  // Nearest-tier fallback test: if a character holds an artificial Tier 14 in military track and destination era max is Tier 10, picks nearest available tier (10) in same track & faction
+  const syntheticTier14Officer = {
+    ...officer,
+    currentJobId: 'synthetic_tier14_mil',
+    yearsInCurrentJob: 9,
+    promotionMerit: 85,
+    careerHistory: [
+      {
+        jobId: 'synthetic_tier14_mil',
+        title: 'Grand Marshal Commander',
+        factionId: 'galactic_republic',
+        rankTier: 14,
+        startYear: -28,
+        endYear: null,
+        yearsServed: 9,
+      },
+    ],
+  };
+  const fallbackRes = resolveTransitionContinuationJob(
+    syntheticTier14Officer,
+    'imp_stormtrooper',
+    'galactic_empire',
+    empCatalog,
+    empCatalog.jobs,
+    'reign_of_empire'
+  );
+  assert.equal(fallbackRes.eligible, true);
+  assert.ok(fallbackRes.job);
+  assert.equal(fallbackRes.job.faction, 'galactic_empire');
+  assert.equal(classifyCareerAuthorityTrack(fallbackRes.job).trackCategory, 'military');
+  assert.ok(fallbackRes.job.rankTier >= 9, 'Should pick highest nearest available military tier in Empire');
+  assert.equal(fallbackRes.preservedTenureYears, 9);
+});
+
+test('Subordinate Delegation (Tier 3+), Policy Charters (Tier 6+), and Conflict Instigation (Tier 6+) work end-to-end', async () => {
+  clearEraDataCaches();
+  const fetcher = createLocalFileFetcher();
+  const empCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'reign_of_empire', { fetcher });
+
+  const tier7Job = empCatalog.jobs.find(
+    (j) => j.faction === 'galactic_empire' && j.rankTier === 7
+  )!;
+  assert.ok(tier7Job);
+
+  let commander = createCharacter(
+    empCatalog,
+    {
+      name: 'Moff Tarken Vos',
+      eraId: 'reign_of_empire',
+      speciesId: 'human',
+      factionId: 'galactic_empire',
+      startingAge: 36,
+    },
+    fixedRng(0.4)
+  );
+  commander = {
+    ...commander,
+    currentJobId: tier7Job.id,
+    highestRankTier: 7,
+    credits: 10000,
+    actionsRemaining: 3,
+    promotionMerit: 20,
+  };
+
+  // 1. Recruit a subordinate
+  const recRes = recruitSubordinate(commander, empCatalog, 'duty_merit', fixedRng(0.3));
+  assert.equal(recRes.success, true);
+  commander = recRes.state;
+  const cmdState1 = ensureCommandHierarchyState(commander);
+  assert.equal(cmdState1.subordinates.length, 1);
+  const subId = cmdState1.subordinates[0]!.id;
+
+  // 2. Reassign standing delegation task
+  const taskRes = assignSubordinateTask(commander, subId, 'logistics_revenue');
+  assert.equal(taskRes.success, true);
+  commander = taskRes.state;
+  assert.equal(ensureCommandHierarchyState(commander).subordinates[0]!.standingTask, 'logistics_revenue');
+
+  // 3. Issue direct order: Delegate Field Op
+  const opRes = issueSubordinateOrder(commander, subId, 'delegate_field_op', empCatalog, fixedRng(0.2));
+  assert.equal(opRes.success, true);
+  assert.ok(opRes.state.credits > commander.credits, 'Delegated field op should award credits');
+  assert.ok(
+    (opRes.state.promotionMerit ?? 0) > (commander.promotionMerit ?? 0),
+    'Delegated field op should award merit'
+  );
+  commander = opRes.state;
+
+  // 4. Enact a High-Level Command Policy (Tier 6+)
+  const polRes = toggleCommandPolicy(commander, 'martial_law_garrison', empCatalog);
+  assert.equal(polRes.success, true);
+  commander = polRes.state;
+  assert.ok(
+    ensureCommandHierarchyState(commander).activePolicyIds.includes('martial_law_garrison')
+  );
+
+  // 5. Instigate a Sector Conflict (Tier 6+) and verify an active siege is spawned on the target world
+  commander = { ...commander, actionsRemaining: 3 };
+  const conflictRes = instigateGalacticConflict(
+    commander,
+    'provoke_border_siege',
+    'lothal',
+    empCatalog,
+    fixedRng(0.25)
+  );
+  assert.equal(conflictRes.success, true);
+  commander = conflictRes.state;
+  assert.equal(ensureCommandHierarchyState(commander).conflictsInstigated, 1);
+  assert.ok(
+    (commander.activeSieges ?? []).some((s) => s.planetId === 'lothal'),
+    'Instigating a conflict must spawn or escalate a live sector siege on the target planet'
+  );
+
+  // 6. Age up 1 year and verify annual subordinate delegation + policy charter tick runs cleanly
+  const beforeCredits = commander.credits;
+  const aged = ageUpYear(commander, empCatalog, fixedRng(0.95));
+  assert.ok(
+    aged.credits > beforeCredits,
+    'Annual tick must award salary plus delegated revenue from subordinate and active policy'
+  );
+});
+

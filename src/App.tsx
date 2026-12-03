@@ -267,28 +267,14 @@ export default function App() {
 
   const scrollToTopOfPage = useCallback(() => {
     if (typeof window === 'undefined') return;
-    const resetScroll = () => {
-      try {
-        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-      } catch {
-        window.scrollTo(0, 0);
-      }
-      if (document.scrollingElement) {
-        document.scrollingElement.scrollTop = 0;
-      }
-      document.documentElement.scrollTop = 0;
-      if (document.body) {
-        document.body.scrollTop = 0;
-      }
-      const rootEl = document.getElementById('root');
-      if (rootEl) rootEl.scrollTop = 0;
-      const shellEl = document.querySelector('[data-testid="datapad-shell"]');
-      if (shellEl) (shellEl as HTMLElement).scrollTop = 0;
-    };
-
-    resetScroll();
-    window.requestAnimationFrame(resetScroll);
-    window.setTimeout(resetScroll, 40);
+    try {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    } catch {
+      window.scrollTo(0, 0);
+    }
+    if (document.scrollingElement) {
+      document.scrollingElement.scrollTop = 0;
+    }
   }, []);
 
   useLayoutEffect(() => {
@@ -498,7 +484,7 @@ export default function App() {
         const toSave = pendingSaveStateRef.current;
         pendingSaveStateRef.current = null;
         if (toSave) saveGameState(toSave);
-      }, 140);
+      }, 350);
     },
     [catalog]
   );
@@ -1325,7 +1311,68 @@ export default function App() {
     setFocusCodexSignal((n) => n + 1);
   }, []);
 
-  if (phase === 'title' || !state) {
+  const handleSwitchTab = useCallback(
+    (tab: ActiveTab) => {
+      playDatapadTone('nav');
+      if (
+        document.activeElement instanceof HTMLElement &&
+        document.activeElement !== document.body
+      ) {
+        document.activeElement.blur();
+      }
+      setActiveTab(tab);
+      if (tab === 'chronicle') {
+        setUnreadEventNotice(null);
+      }
+      scrollToTopOfPage();
+    },
+    [scrollToTopOfPage]
+  );
+
+  const handleOpenTravel = useCallback(() => {
+    setLifeSubTabRequest({ tab: 'travel_fleet', nonce: Date.now() });
+    handleSwitchTab('life');
+  }, [handleSwitchTab]);
+
+  const currentJob = useMemo(
+    () => (state ? getJobById(catalog, state.currentJobId) : undefined),
+    [catalog, state]
+  );
+
+  const datapadMode: DatapadVisualMode = useMemo(
+    () => (state ? getDatapadVisualMode(state, activeEventSignal, catalog) : 'normal'),
+    [state, activeEventSignal, catalog]
+  );
+
+  const atmosphere = useMemo(
+    () => (state ? resolveGalacticAtmosphere(state, catalog) : null),
+    [state, catalog]
+  );
+
+  const themeStyle = useMemo(
+    () =>
+      atmosphere
+        ? ({
+            '--theme-accent': atmosphere.accentHex,
+            '--theme-accent-rgb': atmosphere.accentRgb,
+            '--theme-secondary': atmosphere.secondaryHex,
+            '--theme-secondary-rgb': atmosphere.secondaryRgb,
+          } as React.CSSProperties)
+        : undefined,
+    [atmosphere]
+  );
+
+  const legacyScore = useMemo(
+    () => (state ? getLegacyScore(state, catalog) : 0),
+    [state, catalog]
+  );
+
+  const diplomacyMod = useMemo(
+    () => (state ? getWarAndDiplomacyEconomyModifiers(state) : { activeTradePacts: 0, activeWars: 0 }),
+    [state]
+  );
+
+  if (phase === 'title' || !state || !atmosphere) {
     return (
       <>
         <TitleScreen
@@ -1340,14 +1387,11 @@ export default function App() {
     );
   }
 
-  const currentJob = getJobById(catalog, state.currentJobId);
-
   const nextMilestone = currentEra?.galacticMilestones.find((m) => m.year > state.currentYear);
   const turnBlocked = Boolean(
     state.pendingEventId || state.pendingTransitionId || state.pendingCareerMilestoneId
   );
 
-  const datapadMode: DatapadVisualMode = getDatapadVisualMode(state, activeEventSignal, catalog);
   const datapadModeClass =
     datapadMode === 'galactic'
       ? 'datapad-mode-galactic'
@@ -1373,29 +1417,6 @@ export default function App() {
             : datapadMode === 'character'
               ? 'border-[#E0A43E]/60'
               : 'border-[#1E2937]';
-
-  const handleSwitchTab = (tab: ActiveTab) => {
-    playDatapadTone('nav');
-    if (
-      document.activeElement instanceof HTMLElement &&
-      document.activeElement !== document.body
-    ) {
-      document.activeElement.blur();
-    }
-    setActiveTab(tab);
-    if (tab === 'chronicle') {
-      setUnreadEventNotice(null);
-    }
-    scrollToTopOfPage();
-  };
-
-  const atmosphere = resolveGalacticAtmosphere(state, catalog);
-  const themeStyle = {
-    '--theme-accent': atmosphere.accentHex,
-    '--theme-accent-rgb': atmosphere.accentRgb,
-    '--theme-secondary': atmosphere.secondaryHex,
-    '--theme-secondary-rgb': atmosphere.secondaryRgb,
-  } as React.CSSProperties;
 
   return (
     <div
@@ -1657,10 +1678,7 @@ export default function App() {
                   state={state}
                   catalog={catalog}
                   onPerformGalacticActivity={handlePerformGalacticActivity}
-                  onOpenTravel={() => {
-                    setLifeSubTabRequest({ tab: 'travel_fleet', nonce: Date.now() });
-                    handleSwitchTab('life');
-                  }}
+                  onOpenTravel={handleOpenTravel}
                   onCommitState={handleCommitExpansionState}
                 />
               )}
@@ -1783,7 +1801,7 @@ export default function App() {
                   Legacy &amp; Circle
                 </h3>
                 <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E]">
-                  {getLegacyScore(state, catalog).toLocaleString()} pts
+                  {legacyScore.toLocaleString()} pts
                 </span>
               </div>
               <div className="space-y-1.5 text-xs text-[#9FB0C3]">
@@ -1796,10 +1814,7 @@ export default function App() {
                 <div>
                   Diplomacy:{' '}
                   <span className="font-mono-tabular text-white font-medium">
-                    {(() => {
-                      const mod = getWarAndDiplomacyEconomyModifiers(state);
-                      return `${mod.activeTradePacts} pacts · ${mod.activeWars} wars`;
-                    })()}
+                    {`${diplomacyMod.activeTradePacts} pacts · ${diplomacyMod.activeWars} wars`}
                   </span>
                 </div>
                 <div>

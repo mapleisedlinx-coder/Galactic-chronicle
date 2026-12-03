@@ -65,8 +65,28 @@ import {
   getUpcomingCareerMilestonesForEra,
   advanceAlternateEraCrisis,
   executeMythicSovereignAction,
+  COMMAND_POLICY_CATALOG,
+  CONFLICT_INSTIGATION_CATALOG,
+  MAX_ACTIVE_COMMAND_POLICIES,
+  MIN_POLICY_AND_CONFLICT_TIER,
+  MIN_SUBORDINATE_COMMAND_TIER,
+  SUBORDINATE_TASK_META,
+  assignSubordinateTask,
+  ensureCommandHierarchyState,
+  getEffectiveCommandTier,
+  instigateGalacticConflict,
+  issueSubordinateOrder,
+  recruitSubordinate,
+  toggleCommandPolicy,
 } from '../engine/engine';
-import type { CrisisApproach, MythicSovereignActionId } from '../engine/types';
+import type {
+  CommandPolicyId,
+  ConflictInstigationVectorId,
+  CrisisApproach,
+  MythicSovereignActionId,
+  SubordinateDelegationTask,
+  SubordinateDirectOrderId,
+} from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { CareerFleetAndEspionageSections } from './GalacticSystems2To7Panels';
 
@@ -176,6 +196,8 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   const [selectedAnnexPlanetId, setSelectedAnnexPlanetId] = useState<string>('');
   const [selectedDoctrineId, setSelectedDoctrineId] = useState<string>('');
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>('');
+  const [selectedConflictPlanetId, setSelectedConflictPlanetId] = useState<string>('');
+  const [openCommandHierarchy, setOpenCommandHierarchy] = useState(true);
 
   useEffect(() => {
     setSelectedFaction('all');
@@ -241,6 +263,57 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
       res.message,
       res.success ? 'victory' : res.outcome === 'fail' ? 'hazard' : 'alert'
     );
+  };
+
+  const commandHierarchy = useMemo(
+    () => ensureCommandHierarchyState(state),
+    [state]
+  );
+  const commandProfile = useMemo(
+    () => getEffectiveCommandTier(state, catalog),
+    [state, catalog]
+  );
+  const effectiveCommandTier = commandProfile.activeTier;
+  const maxSubordinates = commandProfile.maxSubordinates;
+  const activeConflictPlanetId =
+    selectedConflictPlanetId && (catalog.planets ?? []).some((p) => p.id === selectedConflictPlanetId)
+      ? selectedConflictPlanetId
+      : annexablePlanets[0]?.id ?? state.currentPlanetId ?? catalog.planets[0]?.id ?? 'coruscant';
+
+  const handleRecruitSubordinate = () => {
+    if (!onCommitExpansionState) return;
+    const res = recruitSubordinate(state, catalog);
+    onCommitExpansionState(res.state, res.message, res.success ? 'victory' : 'alert');
+  };
+
+  const handleAssignSubordinateTask = (
+    subordinateId: string,
+    task: SubordinateDelegationTask
+  ) => {
+    if (!onCommitExpansionState) return;
+    const res = assignSubordinateTask(state, subordinateId, task);
+    onCommitExpansionState(res.state, res.message, res.success ? 'victory' : 'alert');
+  };
+
+  const handleIssueSubordinateOrder = (
+    subordinateId: string,
+    orderId: SubordinateDirectOrderId
+  ) => {
+    if (!onCommitExpansionState) return;
+    const res = issueSubordinateOrder(state, subordinateId, orderId, catalog);
+    onCommitExpansionState(res.state, res.message, res.success ? 'victory' : 'alert');
+  };
+
+  const handleToggleCommandPolicy = (policyId: CommandPolicyId) => {
+    if (!onCommitExpansionState) return;
+    const res = toggleCommandPolicy(state, policyId, catalog);
+    onCommitExpansionState(res.state, res.message, res.success ? 'victory' : 'alert');
+  };
+
+  const handleInstigateConflict = (vectorId: ConflictInstigationVectorId) => {
+    if (!onCommitExpansionState) return;
+    const res = instigateGalacticConflict(state, vectorId, activeConflictPlanetId, catalog);
+    onCommitExpansionState(res.state, res.message, res.success ? 'hazard' : 'alert');
   };
 
   const activeAnnexPlanetId =
@@ -1479,6 +1552,348 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                     </div>
                   )}
                 </div>
+              </div>
+            )}
+
+            {/* Subordinate Delegation Desk (Tier 3+) & High-Level Policy / Conflict Console (Tier 6+) */}
+            {onCommitExpansionState && (
+              <div
+                data-testid="command-hierarchy-section"
+                className="border-t border-[#1E2937] pt-3.5 space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#F4D18C]">
+                      <Crown className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                      Subordinate Delegation, Policy Charters &amp; Conflict Command
+                    </div>
+                    <p className="text-[11px] text-[#94A3B8]">
+                      Tier {MIN_SUBORDINATE_COMMAND_TIER}+ managers &amp; officers command subordinates; Tier {MIN_POLICY_AND_CONFLICT_TIER}+ leaders enact policies &amp; instigate sector conflicts.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setOpenCommandHierarchy((v) => !v)}
+                    className="min-h-[36px] rounded-lg border border-[#2C3A4F] bg-[#131C28] px-2.5 py-1 font-mono-tabular text-[11px] font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white"
+                  >
+                    {openCommandHierarchy ? 'Collapse Console' : 'Expand Console'} ({commandHierarchy.subordinates.length}/{maxSubordinates} Staff · {commandHierarchy.activePolicyIds.length}/{MAX_ACTIVE_COMMAND_POLICIES} Policies)
+                  </button>
+                </div>
+
+                {openCommandHierarchy && (
+                  <div className="space-y-3.5">
+                    {/* 1. Subordinate Command & Delegation Desk (Tier 3+) */}
+                    <div
+                      data-testid="subordinate-delegation-desk"
+                      className="rounded-xl border border-[#263547] bg-[#0D141E] p-3.5 space-y-3"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <div className="text-xs font-bold uppercase tracking-wider text-white">
+                            Subordinate Command &amp; Delegation Roster ({commandHierarchy.subordinates.length}/{maxSubordinates})
+                          </div>
+                          <div className="font-mono-tabular text-[11px] text-[#8C9BAE]">
+                            Delegated Operations Completed: <span className="text-[#38BDF8]">{commandHierarchy.delegatedOpsCompleted}</span> · Active Staff Capacity: <span className="text-[#4EBA87]">{maxSubordinates}</span>
+                          </div>
+                        </div>
+
+                        {effectiveCommandTier >= MIN_SUBORDINATE_COMMAND_TIER ? (
+                          <button
+                            type="button"
+                            data-testid="recruit-subordinate-btn"
+                            disabled={
+                              dutyDisabled ||
+                              commandHierarchy.subordinates.length >= maxSubordinates ||
+                              state.credits < 1000
+                            }
+                            onClick={handleRecruitSubordinate}
+                            className="min-h-[44px] rounded-xl border border-[#E0A43E]/60 bg-[#E0A43E]/15 px-3.5 py-2 font-mono-tabular text-xs font-bold text-[#F4D18C] hover:bg-[#E0A43E] hover:text-[#090D12] disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+                          >
+                            {commandHierarchy.subordinates.length >= maxSubordinates
+                              ? `Roster Full (${maxSubordinates})`
+                              : 'Commission Subordinate'}
+                          </button>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 rounded-lg border border-[#2C3A4F] bg-[#131C28] px-2.5 py-1 font-mono-tabular text-[11px] text-[#94A3B8]">
+                            <Lock className="w-3.5 h-3.5 text-[#E0A43E]" aria-hidden="true" />
+                            Unlocks at Rank Tier {MIN_SUBORDINATE_COMMAND_TIER}+ (Current: Tier {effectiveCommandTier})
+                          </span>
+                        )}
+                      </div>
+
+                      {commandHierarchy.subordinates.length === 0 ? (
+                        <div className="rounded-lg border border-[#1E2937] bg-[#0B1018] p-3 text-xs text-[#94A3B8]">
+                          {effectiveCommandTier >= MIN_SUBORDINATE_COMMAND_TIER
+                            ? 'No subordinate aides or junior officers commissioned yet. Commission a subordinate to delegate field operations, counter-intel networks, revenue logistics, or garrison security details.'
+                            : `Advance to Rank Tier ${MIN_SUBORDINATE_COMMAND_TIER} (Manager / Officer / Knight / Capo) to commission subordinates and delegate annual operations.`}
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {commandHierarchy.subordinates.map((sub) => {
+                            const taskMeta = SUBORDINATE_TASK_META[sub.standingTask];
+                            return (
+                              <div
+                                key={sub.id}
+                                data-testid={`subordinate-card-${sub.id}`}
+                                className="rounded-xl border border-[#253346] bg-[#121A26] p-3 space-y-2.5 flex flex-col justify-between"
+                              >
+                                <div className="space-y-1.5">
+                                  <div className="flex items-start justify-between gap-2">
+                                    <div>
+                                      <div className="text-sm font-bold text-white">{sub.name}</div>
+                                      <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                                        {sub.title} · {sub.species}
+                                      </div>
+                                    </div>
+                                    <div className="text-right font-mono-tabular text-[11px]">
+                                      <div className="text-[#38BDF8]">Skill {sub.skill}</div>
+                                      <div
+                                        className={
+                                          sub.loyalty >= 70
+                                            ? 'text-[#4EBA87]'
+                                            : sub.loyalty >= 45
+                                            ? 'text-[#E0A43E]'
+                                            : 'text-[#F07171]'
+                                        }
+                                      >
+                                        Loyalty {sub.loyalty}%
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  {/* Standing Annual Delegation Task Selector */}
+                                  <div className="space-y-1 pt-1">
+                                    <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#8C9BAE]">
+                                      Standing Delegation: <strong className="text-[#F4D18C]">{taskMeta.shortLabel}</strong> ({taskMeta.annualEffectLabel})
+                                    </div>
+                                    <div className="flex flex-wrap gap-1">
+                                      {(Object.keys(SUBORDINATE_TASK_META) as SubordinateDelegationTask[]).map(
+                                        (taskKey) => {
+                                          const active = sub.standingTask === taskKey;
+                                          return (
+                                            <button
+                                              key={taskKey}
+                                              type="button"
+                                              onClick={() => handleAssignSubordinateTask(sub.id, taskKey)}
+                                              className={`min-h-[30px] rounded-md px-2 py-1 font-mono-tabular text-[10px] font-semibold transition-colors ${
+                                                active
+                                                  ? 'bg-[#38BDF8] text-[#090D12]'
+                                                  : 'border border-[#273548] bg-[#0E1520] text-[#9FB0C3] hover:border-[#38BDF8] hover:text-white'
+                                              }`}
+                                            >
+                                              {SUBORDINATE_TASK_META[taskKey].shortLabel}
+                                            </button>
+                                          );
+                                        }
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* Direct Orders to Subordinate */}
+                                <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-[#1E2A3A]">
+                                  <button
+                                    type="button"
+                                    data-testid={`sub-order-field-op-${sub.id}`}
+                                    disabled={dutyDisabled}
+                                    onClick={() => handleIssueSubordinateOrder(sub.id, 'delegate_field_op')}
+                                    className="min-h-[40px] rounded-lg border border-[#2C3E55] bg-[#162231] px-2.5 py-1.5 text-left font-mono-tabular text-[11px] font-semibold text-[#7DD3FC] hover:border-[#38BDF8] hover:bg-[#1B2A3C] disabled:opacity-45"
+                                  >
+                                    Delegate Op (1 Act)
+                                  </button>
+                                  <button
+                                    type="button"
+                                    data-testid={`sub-order-drill-${sub.id}`}
+                                    disabled={dutyDisabled}
+                                    onClick={() => handleIssueSubordinateOrder(sub.id, 'inspect_and_drill')}
+                                    className="min-h-[40px] rounded-lg border border-[#2C3E55] bg-[#162231] px-2.5 py-1.5 text-left font-mono-tabular text-[11px] font-semibold text-[#4EBA87] hover:border-[#4EBA87] hover:bg-[#1A2923] disabled:opacity-45"
+                                  >
+                                    Inspect &amp; Drill (1 Act)
+                                  </button>
+                                  <button
+                                    type="button"
+                                    data-testid={`sub-order-bonus-${sub.id}`}
+                                    disabled={state.credits < 600}
+                                    onClick={() => handleIssueSubordinateOrder(sub.id, 'commend_bonus')}
+                                    className="min-h-[40px] rounded-lg border border-[#4A3820] bg-[#1D1812] px-2.5 py-1.5 text-left font-mono-tabular text-[11px] font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-45"
+                                  >
+                                    Bonus (-600 cr)
+                                  </button>
+                                  <button
+                                    type="button"
+                                    data-testid={`sub-order-dismiss-${sub.id}`}
+                                    onClick={() => handleIssueSubordinateOrder(sub.id, 'dismiss_subordinate')}
+                                    className="min-h-[40px] rounded-lg border border-[#4E2529] bg-[#1E1215] px-2.5 py-1.5 text-left font-mono-tabular text-[11px] font-semibold text-[#F4A6A6] hover:border-[#D65A5A]"
+                                  >
+                                    Relieve Staff
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* 2. High-Level Policy Charters & Conflict Instigation Console (Tier 6+) */}
+                    <div
+                      data-testid="policy-and-conflict-console"
+                      className="rounded-xl border border-[#2B374B] bg-[#0D141E] p-3.5 space-y-3.5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <div className="text-xs font-bold uppercase tracking-wider text-white">
+                            High-Command Policy Charters &amp; Conflict Instigation
+                          </div>
+                          <div className="font-mono-tabular text-[11px] text-[#8C9BAE]">
+                            Active Policies: <span className="text-[#E0A43E]">{commandHierarchy.activePolicyIds.length}/{MAX_ACTIVE_COMMAND_POLICIES}</span> · Conflicts Instigated: <span className="text-[#F07171]">{commandHierarchy.conflictsInstigated}</span>
+                          </div>
+                        </div>
+                        {effectiveCommandTier < MIN_POLICY_AND_CONFLICT_TIER && (
+                          <span className="inline-flex items-center gap-1 rounded-lg border border-[#2C3A4F] bg-[#131C28] px-2.5 py-1 font-mono-tabular text-[11px] text-[#94A3B8]">
+                            <Lock className="w-3.5 h-3.5 text-[#E0A43E]" aria-hidden="true" />
+                            Unlocks at Rank Tier {MIN_POLICY_AND_CONFLICT_TIER}+ (Current: Tier {effectiveCommandTier})
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Policy Charters Grid */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                        {COMMAND_POLICY_CATALOG.map((policy) => {
+                          const isActive = commandHierarchy.activePolicyIds.includes(policy.id);
+                          const canToggle =
+                            effectiveCommandTier >= policy.minRankTier &&
+                            (isActive ||
+                              (!dutyDisabled &&
+                                state.credits >= policy.enactCostCredits &&
+                                commandHierarchy.activePolicyIds.length < MAX_ACTIVE_COMMAND_POLICIES));
+                          return (
+                            <div
+                              key={policy.id}
+                              data-testid={`command-policy-card-${policy.id}`}
+                              className={`rounded-xl border p-3 flex flex-col justify-between gap-2 ${
+                                isActive
+                                  ? 'border-[#E0A43E] bg-[#1E1912]'
+                                  : 'border-[#222E3E] bg-[#111823]'
+                              }`}
+                            >
+                              <div className="space-y-1">
+                                <div className="flex items-center justify-between gap-1.5">
+                                  <span className="text-xs font-bold text-white">{policy.title}</span>
+                                  <span
+                                    className={`font-mono-tabular text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${
+                                      isActive
+                                        ? 'bg-[#E0A43E]/25 text-[#F4D18C]'
+                                        : 'bg-[#192330] text-[#94A3B8]'
+                                    }`}
+                                  >
+                                    {isActive ? 'Enacted' : `Tier ${policy.minRankTier}+`}
+                                  </span>
+                                </div>
+                                <p className="text-[11px] text-[#9FB0C3] leading-snug">
+                                  {policy.description}
+                                </p>
+                              </div>
+
+                              <div className="pt-2 border-t border-[#1E2937] flex items-center justify-between gap-2">
+                                <span className="font-mono-tabular text-[10px] text-[#CBD5E1]">
+                                  {policy.annualCreditsDelta >= 0 ? '+' : ''}
+                                  {policy.annualCreditsDelta} cr/yr · {policy.annualHegemonyDelta >= 0 ? '+' : ''}
+                                  {policy.annualHegemonyDelta}% Pwr
+                                </span>
+                                <button
+                                  type="button"
+                                  data-testid={`toggle-policy-btn-${policy.id}`}
+                                  disabled={!canToggle}
+                                  onClick={() => handleToggleCommandPolicy(policy.id)}
+                                  className={`min-h-[36px] rounded-lg px-2.5 py-1 font-mono-tabular text-[11px] font-bold transition-colors disabled:opacity-40 ${
+                                    isActive
+                                      ? 'border border-[#D65A5A]/70 bg-[#2A1418] text-[#F4A6A6] hover:bg-[#D65A5A] hover:text-white'
+                                      : 'border border-[#E0A43E]/60 bg-[#E0A43E]/15 text-[#F4D18C] hover:bg-[#E0A43E] hover:text-[#090D12]'
+                                  }`}
+                                >
+                                  {isActive ? 'Repeal' : `Enact (-${policy.enactCostCredits} cr)`}
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Conflict Instigation Bar */}
+                      <div className="border-t border-[#1E2937] pt-3 space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="text-xs font-bold uppercase tracking-wider text-[#F4A6A6]">
+                            Instigate Galactic Sector Conflict or Proxy War (Spawns Live Sector Siege)
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <label
+                              htmlFor="conflict-target-planet-select"
+                              className="font-mono-tabular text-[11px] text-[#94A3B8]"
+                            >
+                              Target World:
+                            </label>
+                            <select
+                              id="conflict-target-planet-select"
+                              data-testid="conflict-target-planet-select"
+                              value={activeConflictPlanetId}
+                              onChange={(e) => setSelectedConflictPlanetId(e.target.value)}
+                              className="min-h-[38px] rounded-lg border border-[#2C3A4F] bg-[#131C28] px-2.5 py-1 font-mono-tabular text-xs text-white"
+                            >
+                              {(catalog.planets ?? []).map((p) => (
+                                <option key={p.id} value={p.id}>
+                                  {p.name} ({p.region})
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {CONFLICT_INSTIGATION_CATALOG.map((vec) => {
+                            const canLaunch =
+                              effectiveCommandTier >= vec.minRankTier &&
+                              !dutyDisabled &&
+                              state.credits >= vec.costCredits;
+                            return (
+                              <div
+                                key={vec.id}
+                                data-testid={`conflict-vector-card-${vec.id}`}
+                                className="rounded-xl border border-[#4D252B] bg-[#191115] p-3 flex flex-col justify-between gap-2"
+                              >
+                                <div className="space-y-1">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs font-bold text-[#FFE4E6]">{vec.title}</span>
+                                    <span className="font-mono-tabular text-[10px] text-[#F4D18C]">
+                                      -{vec.costCredits.toLocaleString()} cr · 1 Act
+                                    </span>
+                                  </div>
+                                  <p className="text-[11px] text-[#D8B4B8] leading-snug">
+                                    {vec.subtitle}
+                                  </p>
+                                </div>
+                                <div className="pt-2 border-t border-[#2E181C] flex items-center justify-between gap-2">
+                                  <span className="font-mono-tabular text-[10px] text-[#94A3B8]">
+                                    +{vec.hegemonyGain}% Hegemony · +{vec.meritGain} Merit · +{vec.rewardCredits.toLocaleString()} cr
+                                  </span>
+                                  <button
+                                    type="button"
+                                    data-testid={`instigate-conflict-btn-${vec.id}`}
+                                    disabled={!canLaunch}
+                                    onClick={() => handleInstigateConflict(vec.id)}
+                                    className="min-h-[38px] rounded-lg border border-[#D65A5A] bg-[#D65A5A]/20 px-3 py-1 font-mono-tabular text-[11px] font-bold text-[#FFD1D1] hover:bg-[#D65A5A] hover:text-white disabled:opacity-40 transition-colors"
+                                  >
+                                    Instigate
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 

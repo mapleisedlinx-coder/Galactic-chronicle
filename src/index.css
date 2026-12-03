@@ -44,113 +44,77 @@
 button:not(:disabled) {
   cursor: pointer;
   transition:
-    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 160ms ease,
-    border-color 160ms ease,
-    color 160ms ease,
-    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    filter 160ms ease;
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease,
+    opacity 120ms ease;
 }
 
 @media (hover: hover) {
   button:not(:disabled):hover {
     transform: translateY(-1px);
-    filter: brightness(1.06);
   }
 }
 
 button:not(:disabled):active {
-  transform: scale(0.965) translateY(0);
-  filter: brightness(0.96);
-  transition-duration: 90ms;
+  transform: scale(0.97) translateY(0);
+  transition-duration: 75ms;
 }
 
 button:disabled {
-  transition: opacity 160ms ease;
+  transition: opacity 140ms ease;
 }
 
 /* Crisp icon pop when switching active datapad navigation tabs */
 nav button[aria-current='page'] svg {
-  animation: datapad-tab-pop 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: datapad-tab-pop 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes datapad-tab-pop {
   0% {
-    transform: scale(0.84);
+    transform: scale(0.86);
   }
   65% {
-    transform: scale(1.12);
+    transform: scale(1.1);
   }
   100% {
     transform: scale(1);
-  }
-}
-
-@keyframes age-up-breathe {
-  0%,
-  100% {
-    transform: scale(1);
-    box-shadow:
-      0 0 0 0 rgba(224, 164, 62, 0.24),
-      0 2px 10px rgba(224, 164, 62, 0.18);
-  }
-  50% {
-    transform: scale(1.04);
-    box-shadow:
-      0 0 0 3px rgba(224, 164, 62, 0.16),
-      0 0 18px 2px rgba(224, 164, 62, 0.48);
-  }
-}
-
-@keyframes age-up-sheen {
-  0% {
-    transform: translateX(-140%) skewX(-20deg);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.45;
-  }
-  45%,
-  100% {
-    transform: translateX(220%) skewX(-20deg);
-    opacity: 0;
   }
 }
 
 .btn-age-breathe {
   position: relative;
   overflow: hidden;
-  animation: age-up-breathe 2.6s ease-in-out infinite;
+  box-shadow:
+    0 0 0 1px rgba(224, 164, 62, 0.25),
+    0 4px 14px rgba(224, 164, 62, 0.28);
 }
 
 .btn-age-breathe::after {
   content: '';
   position: absolute;
   inset: 0;
-  width: 45%;
   background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 250, 235, 0.42),
-    transparent
+    115deg,
+    transparent 30%,
+    rgba(255, 250, 235, 0.22) 50%,
+    transparent 70%
   );
   pointer-events: none;
-  animation: age-up-sheen 3.8s ease-in-out infinite;
 }
 
 @media (hover: hover) {
   .btn-age-breathe:not(:disabled):hover {
-    animation-play-state: paused;
-    transform: translateY(-1px) scale(1.025);
+    transform: translateY(-1px) scale(1.02);
     box-shadow:
-      0 0 0 2px rgba(224, 164, 62, 0.26),
+      0 0 0 2px rgba(224, 164, 62, 0.32),
       0 4px 18px rgba(224, 164, 62, 0.42);
   }
 }
 
 .btn-age-breathe:not(:disabled):active {
-  animation: none;
-  transform: scale(0.95);
+  transform: scale(0.96);
 }
 
 .font-display {
@@ -165,46 +129,40 @@ nav button[aria-current='page'] svg {
 /* Authentic Star Wars Cinematic Holo-Datapad Theme */
 .datapad-shell {
   position: relative;
-  background: rgba(8, 13, 21, 0.72);
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(8, 13, 21, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.18);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    inset 0 0 32px rgba(0, 0, 0, 0.65),
-    0 12px 48px rgba(0, 0, 0, 0.55),
-    0 0 36px rgba(var(--theme-accent-rgb), 0.1);
+    0 12px 36px rgba(0, 0, 0, 0.55);
   border-radius: 1rem;
-  transition: border-color 260ms ease, box-shadow 260ms ease;
 }
 
-/* Frosted Holo-Datapad Glass Surfaces */
+/* High-Craft Holo-Datapad Surfaces (zero per-card backdrop-filter re-blur cost during scroll) */
 .holo-glass {
   background: linear-gradient(
     180deg,
-    rgba(20, 30, 44, 0.84) 0%,
-    rgba(13, 20, 30, 0.82) 100%
+    rgba(19, 29, 43, 0.95) 0%,
+    rgba(12, 19, 29, 0.96) 100%
   );
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 6px 24px rgba(0, 0, 0, 0.34);
+    0 4px 18px rgba(0, 0, 0, 0.32);
 }
 
 .holo-glass-bar {
-  background: rgba(10, 15, 24, 0.82);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(10, 15, 24, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 6px 24px rgba(0, 0, 0, 0.38);
+    0 6px 20px rgba(0, 0, 0, 0.38);
 }
 
-/* Multi-Depth Compositor-Only Deep-Space Starfield */
+/* Static GPU-Cached Deep-Space Starfield */
 .starfield-layer {
   position: absolute;
-  inset: -40px;
+  inset: 0;
   pointer-events: none;
-  will-change: transform, opacity;
 }
 
 .starfield-layer-far {
@@ -220,8 +178,7 @@ nav button[aria-current='page'] svg {
     radial-gradient(1px 1px at 84% 86%, rgba(255, 242, 220, 0.4), transparent),
     radial-gradient(1px 1px at 36% 52%, rgba(214, 232, 255, 0.35), transparent);
   background-size: 360px 360px;
-  opacity: 0.65;
-  animation: starfield-drift 90s linear infinite;
+  opacity: 0.62;
 }
 
 .starfield-layer-near {
@@ -233,33 +190,13 @@ nav button[aria-current='page'] svg {
     radial-gradient(1.5px 1.5px at 93% 76%, rgba(186, 230, 253, 0.62), transparent),
     radial-gradient(1.3px 1.3px at 47% 92%, rgba(255, 255, 255, 0.55), transparent);
   background-size: 520px 520px;
-  opacity: 0.5;
-  animation: starfield-twinkle 7.5s ease-in-out infinite;
-}
-
-@keyframes starfield-drift {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-36px, -24px, 0);
-  }
-}
-
-@keyframes starfield-twinkle {
-  0%,
-  100% {
-    opacity: 0.38;
-  }
-  50% {
-    opacity: 0.66;
-  }
+  opacity: 0.52;
 }
 
 @keyframes modal-cinema-in {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.985);
+    transform: translateY(8px) scale(0.985);
   }
   to {
     opacity: 1;
@@ -268,10 +205,10 @@ nav button[aria-current='page'] svg {
 }
 
 .modal-cinema-enter {
-  animation: modal-cinema-in 210ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: modal-cinema-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Holographic portrait bezel with subtle compositor-only diagonal glint */
+/* Holographic portrait bezel with static diagonal specular highlight */
 .holo-portrait-frame {
   position: relative;
   overflow: hidden;
@@ -280,32 +217,13 @@ nav button[aria-current='page'] svg {
 .holo-portrait-frame::after {
   content: '';
   position: absolute;
-  inset: -40% -80%;
+  inset: 0;
   background: linear-gradient(
-    115deg,
-    transparent 42%,
-    rgba(255, 255, 255, 0.22) 50%,
-    transparent 58%
+    125deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    transparent 45%
   );
   pointer-events: none;
-  transform: translate3d(-65%, 0, 0);
-  animation: holo-portrait-glint 6.5s ease-in-out infinite;
-}
-
-@keyframes holo-portrait-glint {
-  0%,
-  72% {
-    transform: translate3d(-65%, 0, 0);
-    opacity: 0;
-  }
-  82% {
-    opacity: 0.75;
-  }
-  96%,
-  100% {
-    transform: translate3d(65%, 0, 0);
-    opacity: 0;
-  }
 }
 
 .datapad-mode-galactic {
@@ -376,28 +294,7 @@ nav button[aria-current='page'] svg {
 }
 
 .event-banner-enter {
-  animation: event-banner-slide 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.datapad-shell::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-      rgba(18, 24, 34, 0) 50%,
-      rgba(0, 0, 0, 0.3) 50%
-    ),
-    linear-gradient(
-      90deg,
-      rgba(255, 0, 0, 0.02),
-      rgba(0, 255, 0, 0.01),
-      rgba(0, 0, 255, 0.02)
-    );
-  background-size: 100% 3px, 4px 100%;
-  pointer-events: none;
-  z-index: 40;
-  opacity: 0.28;
-  border-radius: inherit;
+  animation: event-banner-slide 190ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .datapad-hud-border {

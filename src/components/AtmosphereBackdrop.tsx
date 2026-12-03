@@ -15,20 +15,23 @@ export const AtmosphereBackdrop: React.FC<AtmosphereBackdropProps> = React.memo(
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
+        style={{ contain: 'strict' }}
       >
         {/* Subtle Era Horizon Silhouette Wash */}
         {atmosphere.eraBannerImage && (
           <img
             src={atmosphere.eraBannerImage}
             alt=""
+            decoding="async"
+            loading="lazy"
             referrerPolicy="no-referrer"
-            className="absolute inset-0 h-full w-full object-cover opacity-[0.07] scale-105 blur-[2px]"
+            className="absolute inset-0 h-full w-full object-cover opacity-[0.07]"
           />
         )}
 
         {/* Planet Biome & Faction Radial Horizon Glow */}
         <div
-          className="absolute inset-0 transition-[background] duration-700"
+          className="absolute inset-0"
           style={{
             background: `radial-gradient(ellipse 80% 55% at 18% 0%, ${atmosphere.biomeGlowTop}, transparent 65%), radial-gradient(ellipse 70% 50% at 88% 100%, ${atmosphere.biomeGlowBottom}, transparent 68%), radial-gradient(ellipse 50% 40% at 50% 25%, rgba(${atmosphere.accentRgb}, 0.06), transparent 70%)`,
           }}

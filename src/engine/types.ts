@@ -1131,6 +1131,8 @@ export interface CharacterState {
   celebrity?: CelebrityFameState;
   /** #7 Unknown Regions Cartography & Ancient Artifact Archaeology state */
   archaeology?: ArchaeologyState;
+  /** #8 Subordinate Command & Delegation (Tier 3+), High-Level Policy Charters & Conflict Instigation (Tier 6+) */
+  commandState?: CommandHierarchyState;
   chronicle: ChronicleEntry[];
 }
 
@@ -2237,4 +2239,98 @@ export interface ArchaeologyState {
   relicsDonated: number;
   lastExpeditionYear?: number;
 }
+
+// ============================================================================
+// #8 SUBORDINATE DELEGATION (TIER 3+), HIGH-LEVEL POLICIES & CONFLICTS (TIER 6+)
+// ============================================================================
+
+export type SubordinateDelegationTask =
+  | 'duty_merit'
+  | 'logistics_revenue'
+  | 'counter_intel'
+  | 'security_patrol'
+  | 'tactical_training';
+
+export type SubordinateDirectOrderId =
+  | 'delegate_field_op'
+  | 'inspect_and_drill'
+  | 'commend_bonus'
+  | 'dismiss_subordinate';
+
+export interface SubordinateRecord {
+  id: string;
+  name: string;
+  species: string;
+  title: string;
+  track: CareerAuthorityTrack;
+  skill: number; // 35..100
+  loyalty: number; // 35..100
+  standingTask: SubordinateDelegationTask;
+  recruitedYear: number;
+  lastOrderYear?: number;
+}
+
+export type CommandPolicyId =
+  | 'martial_law_garrison'
+  | 'free_trade_tariffs'
+  | 'conscription_mobilization'
+  | 'force_inquisition_edict'
+  | 'shadow_syndicate_compact'
+  | 'research_fleet_subsidy';
+
+export interface CommandPolicyDef {
+  id: CommandPolicyId;
+  title: string;
+  categoryLabel: string;
+  minRankTier: number;
+  enactCostCredits: number;
+  annualCreditsDelta: number;
+  annualMeritDelta: number;
+  annualHegemonyDelta: number;
+  annualStabilityDelta: number;
+  annualHeatDelta: number;
+  annualRepDelta: number;
+  description: string;
+}
+
+export type ConflictInstigationVectorId =
+  | 'provoke_border_siege'
+  | 'orbital_trade_blockade'
+  | 'false_flag_incident'
+  | 'syndicate_turf_war';
+
+export interface ConflictInstigationDef {
+  id: ConflictInstigationVectorId;
+  title: string;
+  subtitle: string;
+  minRankTier: number;
+  costCredits: number;
+  primaryStat: 'combat' | 'intellect' | 'charisma';
+  hegemonyGain: number;
+  meritGain: number;
+  rewardCredits: number;
+  heatDelta: number;
+}
+
+export interface CommandHierarchyState {
+  subordinates: SubordinateRecord[];
+  activePolicyIds: CommandPolicyId[];
+  conflictsInstigated: number;
+  delegatedOpsCompleted: number;
+  lastConflictYear?: number;
+}
+
+export interface TransitionContinuationResolution {
+  eligible: boolean;
+  job: JobData | null;
+  minAge: number;
+  reason: string | null;
+  matchedFromCareer: boolean;
+  previousJobTitle: string | null;
+  previousRankTier: number | null;
+  previousTrack: CareerAuthorityTrack | null;
+  preservedTenureYears: number;
+  preservedPromotionMerit: number;
+}
+
 
