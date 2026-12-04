@@ -11,6 +11,7 @@ import type {
   YouthTrackId,
 } from './types';
 import { checkIndependentHousingAccess } from './ageAndRoleGates';
+import { makeUniqueChronicleId } from './chronicleIds';
 
 function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, Math.round(val)));
@@ -177,7 +178,7 @@ export function selectHousingTier(
   }
   const deposit = tier.annualCost > 0 ? Math.round(tier.annualCost * 0.25) : 0;
   const entry: ChronicleEntry = {
-    id: `chron_house_${state.currentYear}_${state.chronicle.length + 1}`,
+    id: makeUniqueChronicleId('chron_house', state.currentYear, state.chronicle),
     year: state.currentYear,
     age: state.age,
     type: 'life',
@@ -218,7 +219,7 @@ export function selectYouthTrack(
     return { state, success: false, message: 'Requires Force sensitivity.' };
   }
   const entry: ChronicleEntry = {
-    id: `chron_youth_${state.currentYear}_${state.chronicle.length + 1}`,
+    id: makeUniqueChronicleId('chron_youth', state.currentYear, state.chronicle),
     year: state.currentYear,
     age: state.age,
     type: 'life',
@@ -330,7 +331,7 @@ export function applyMedicalTreatment(
 
   if (treatmentId === 'bacta_therapy') {
     const entry: ChronicleEntry = {
-      id: `chron_med_bacta_${state.currentYear}_${state.chronicle.length + 1}`,
+      id: makeUniqueChronicleId('chron_med_bacta', state.currentYear, state.chronicle),
       year: state.currentYear,
       age: state.age,
       type: 'life',
@@ -359,7 +360,7 @@ export function applyMedicalTreatment(
     ? clamp(state.forceLevel - 4, 0, 100)
     : state.forceLevel;
   const entry: ChronicleEntry = {
-    id: `chron_med_cyber_${state.currentYear}_${state.chronicle.length + 1}`,
+    id: makeUniqueChronicleId('chron_med_cyber', state.currentYear, state.chronicle),
     year: state.currentYear,
     age: state.age,
     type: 'life',

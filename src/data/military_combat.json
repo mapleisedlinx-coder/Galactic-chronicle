@@ -1,0 +1,622 @@
+{
+  "enemyIntents": {
+    "heavy_assault": {
+      "id": "heavy_assault",
+      "spaceLabel": "Concentrated Turbolaser Volley",
+      "spaceWarning": "Enemy locking heavy batteries — Raise Deflectors or Evade to blunt impact.",
+      "groundLabel": "Artillery & Heavy Walker Barrage",
+      "groundWarning": "Incoming heavy ordnance — Dig In & Brace Cover to absorb shock.",
+      "damageMult": 1.38,
+      "incomingDamageMult": 1.0,
+      "counteredByRole": "defend"
+    },
+    "defensive_brace": {
+      "id": "defensive_brace",
+      "spaceLabel": "Forward Shield Wall",
+      "spaceWarning": "Enemy reinforced forward deflectors — Flank Vector breaks shield formation.",
+      "groundLabel": "Fortified Bunker Line",
+      "groundWarning": "Enemy dug into entrenched bunkers — Flanking Maneuver bypasses front fire.",
+      "damageMult": 0.72,
+      "incomingDamageMult": 0.65,
+      "counteredByRole": "flank"
+    },
+    "flank_surge": {
+      "id": "flank_surge",
+      "spaceLabel": "Interceptor Flanking Swarm",
+      "spaceWarning": "Enemy fighters sweeping your flank — Press Direct Fire to scatter formation.",
+      "groundLabel": "Shock-Troop Pincer Charge",
+      "groundWarning": "Enemy rushing your perimeter — Suppressing Assault pins their advance.",
+      "damageMult": 1.12,
+      "incomingDamageMult": 1.15,
+      "counteredByRole": "strike"
+    },
+    "vulnerable_opening": {
+      "id": "vulnerable_opening",
+      "spaceLabel": "Exposed Reactor & Bridge Screen",
+      "spaceWarning": "Enemy deflectors cycling — Unleash Tactical Finisher or Direct Strike now!",
+      "groundLabel": "Fractured Command Relay",
+      "groundWarning": "Enemy line exposed after regrouping — Call Heavy Support or Press Assault!",
+      "damageMult": 0.85,
+      "incomingDamageMult": 1.32,
+      "counteredByRole": "special"
+    }
+  },
+  "spaceOrders": [
+    {
+      "id": "space_strike",
+      "role": "strike",
+      "primaryStat": "combat",
+      "countersIntent": "flank_surge",
+      "resourceCost": 0,
+      "resourceGain": 1,
+      "baseDamage": 22,
+      "selfRestore": 0,
+      "defensePct": 0.1,
+      "momentumGain": 10,
+      "frontline": {
+        "title": "Laser Cannon Strafing Run",
+        "subtitle": "Lock target computer and rake hostile interceptors with twin cannons."
+      },
+      "officer": {
+        "title": "Focused Turbolaser Salvo",
+        "subtitle": "Align forward battery arcs onto enemy cruisers and shred flanking wings."
+      },
+      "high_command": {
+        "title": "Concentrated Armada Broadside",
+        "subtitle": "Coordinate battlegroup capital batteries to crush the enemy vanguard."
+      }
+    },
+    {
+      "id": "space_defend",
+      "role": "defend",
+      "primaryStat": "intellect",
+      "countersIntent": "heavy_assault",
+      "resourceCost": 0,
+      "resourceGain": 2,
+      "baseDamage": 10,
+      "selfRestore": 14,
+      "defensePct": 0.52,
+      "momentumGain": 8,
+      "frontline": {
+        "title": "Evasive Barrel Roll & Deflectors",
+        "subtitle": "Divert auxiliary power to shields and break enemy missile lock."
+      },
+      "officer": {
+        "title": "Double-Front Shield Screen",
+        "subtitle": "Angle forward deflectors and launch point-defense chaff against heavy volleys."
+      },
+      "high_command": {
+        "title": "Interlocking Frigate Shield Wall",
+        "subtitle": "Rotate escort frigates forward to absorb dreadnought fire and recharge batteries."
+      }
+    },
+    {
+      "id": "space_flank",
+      "role": "flank",
+      "primaryStat": "charisma",
+      "countersIntent": "defensive_brace",
+      "resourceCost": 0,
+      "resourceGain": 2,
+      "baseDamage": 16,
+      "selfRestore": 4,
+      "defensePct": 0.22,
+      "momentumGain": 18,
+      "frontline": {
+        "title": "Sensor-Shadow Wing Flank",
+        "subtitle": "Dive below enemy firing arcs to bypass forward deflector shields."
+      },
+      "officer": {
+        "title": "Micro-Jump Pincer Vector",
+        "subtitle": "Slip escorts around enemy shield facings and disrupt fleet communications."
+      },
+      "high_command": {
+        "title": "Marg Sabl Envelopment",
+        "subtitle": "Execute a classic naval flank maneuver to shatter enemy defensive screens."
+      }
+    },
+    {
+      "id": "space_special",
+      "role": "special",
+      "primaryStat": "combat",
+      "countersIntent": "vulnerable_opening",
+      "resourceCost": 2,
+      "resourceGain": 0,
+      "baseDamage": 36,
+      "selfRestore": 0,
+      "defensePct": 0.15,
+      "momentumGain": 14,
+      "frontline": {
+        "title": "Proton Torpedo Trench Strike",
+        "subtitle": "Expend 2 Tactical Power to fire a precision torpedo salvo into weak points."
+      },
+      "officer": {
+        "title": "Ion Cannon & Bomber Alpha Strike",
+        "subtitle": "Expend 2 Tactical Power to disable shields and vector bombers onto the bridge."
+      },
+      "high_command": {
+        "title": "Flagship Super-Salvo & Boarding Wing",
+        "subtitle": "Expend 2 Tactical Power to unleash total fleet firepower on the enemy command ship."
+      }
+    }
+  ],
+  "groundOrders": [
+    {
+      "id": "ground_strike",
+      "role": "strike",
+      "primaryStat": "combat",
+      "countersIntent": "flank_surge",
+      "resourceCost": 0,
+      "resourceGain": 1,
+      "baseDamage": 22,
+      "selfRestore": 0,
+      "defensePct": 0.1,
+      "momentumGain": 10,
+      "frontline": {
+        "title": "Blaster Fire & Assault Push",
+        "subtitle": "Lay down heavy carbine fire to cut down charging enemy troopers."
+      },
+      "officer": {
+        "title": "Coordinated Platoon Advance",
+        "subtitle": "Drive infantry squads forward behind repeating blasters to break enemy surges."
+      },
+      "high_command": {
+        "title": "Armored Walker Spearhead",
+        "subtitle": "Commit heavy mechanized battalions to smash enemy frontline formations."
+      }
+    },
+    {
+      "id": "ground_defend",
+      "role": "defend",
+      "primaryStat": "intellect",
+      "countersIntent": "heavy_assault",
+      "resourceCost": 0,
+      "resourceGain": 2,
+      "baseDamage": 10,
+      "selfRestore": 14,
+      "defensePct": 0.52,
+      "momentumGain": 8,
+      "frontline": {
+        "title": "Take Cover & Field Medpac",
+        "subtitle": "Drop behind permacrete barricades to weather artillery and rally squad stamina."
+      },
+      "officer": {
+        "title": "Entrench & Deploy Squad Shields",
+        "subtitle": "Anchor portable ray shields and coordinate counter-battery suppression."
+      },
+      "high_command": {
+        "title": "Theater Defense-in-Depth",
+        "subtitle": "Pull regiments into hardened bunkers while resupply drops restore combat readiness."
+      }
+    },
+    {
+      "id": "ground_flank",
+      "role": "flank",
+      "primaryStat": "charisma",
+      "countersIntent": "defensive_brace",
+      "resourceCost": 0,
+      "resourceGain": 2,
+      "baseDamage": 16,
+      "selfRestore": 4,
+      "defensePct": 0.22,
+      "momentumGain": 18,
+      "frontline": {
+        "title": "Recon Flank & Smoke Breach",
+        "subtitle": "Slip past bunker fire arcs using terrain cover to flush entrenched hostiles."
+      },
+      "officer": {
+        "title": "Speeder & Spec-Ops Envelopment",
+        "subtitle": "Swing scout teams around fortified ridges to collapse enemy firing lanes."
+      },
+      "high_command": {
+        "title": "Gunship Air-Cavalry Drop",
+        "subtitle": "Insert elite airborne divisions behind enemy bastions to cut command lines."
+      }
+    },
+    {
+      "id": "ground_special",
+      "role": "special",
+      "primaryStat": "combat",
+      "countersIntent": "vulnerable_opening",
+      "resourceCost": 2,
+      "resourceGain": 0,
+      "baseDamage": 36,
+      "selfRestore": 0,
+      "defensePct": 0.15,
+      "momentumGain": 14,
+      "frontline": {
+        "title": "Thermal Detonator & Rocket Breach",
+        "subtitle": "Spend 2 Fire-Support Points to shatter enemy armor or command nests."
+      },
+      "officer": {
+        "title": "Close Air Support & Artillery Strike",
+        "subtitle": "Spend 2 Fire-Support Points to paint targets for low-orbit gunship runs."
+      },
+      "high_command": {
+        "title": "Precision Orbital Bombardment",
+        "subtitle": "Spend 2 Fire-Support Points to call turbolaser fire onto enemy headquarters."
+      }
+    }
+  ],
+  "spaceScenarios": [
+    {
+      "id": "space_patrol_intercept",
+      "theater": "space",
+      "difficulty": "standard",
+      "minScale": "frontline",
+      "title": "Sector Blockade Interception",
+      "briefing": "Hostile picket vessels have cut off hyperspace lanes above the sector. Break their screen and clear the navigation corridor.",
+      "maxRounds": 4,
+      "enemyIntegrity": 85,
+      "enemyPower": 14,
+      "rewardCredits": 2600,
+      "rewardMerit": 10,
+      "rewardRep": 6,
+      "warfrontShift": 10,
+      "hegemonyShift": 2
+    },
+    {
+      "id": "space_convoy_escort",
+      "theater": "space",
+      "difficulty": "veteran",
+      "minScale": "frontline",
+      "title": "Supply Convoy Ambush Defense",
+      "briefing": "Enemy interceptors and torpedo gunboats dropped out of hyperspace to raid a critical medical and fuel convoy.",
+      "maxRounds": 5,
+      "enemyIntegrity": 100,
+      "enemyPower": 16,
+      "rewardCredits": 4200,
+      "rewardMerit": 14,
+      "rewardRep": 8,
+      "warfrontShift": 14,
+      "hegemonyShift": 3
+    },
+    {
+      "id": "space_orbital_clash",
+      "theater": "space",
+      "difficulty": "veteran",
+      "minScale": "officer",
+      "title": "Orbital Line-of-Battle Clash",
+      "briefing": "Rival cruisers are massing in high orbit to bombard planetary garrisons. Engage their line and force a hyperspace retreat.",
+      "maxRounds": 5,
+      "enemyIntegrity": 115,
+      "enemyPower": 18,
+      "rewardCredits": 6800,
+      "rewardMerit": 18,
+      "rewardRep": 10,
+      "warfrontShift": 18,
+      "hegemonyShift": 4
+    },
+    {
+      "id": "space_dreadnought_duel",
+      "theater": "space",
+      "difficulty": "elite",
+      "minScale": "high_command",
+      "title": "Flagship Dreadnought Showdown",
+      "briefing": "An enemy sector flagship leads a full battle group into your core hyperlane. Destroy their command carrier to swing the entire war.",
+      "maxRounds": 5,
+      "enemyIntegrity": 135,
+      "enemyPower": 21,
+      "rewardCredits": 11500,
+      "rewardMerit": 24,
+      "rewardRep": 14,
+      "warfrontShift": 24,
+      "hegemonyShift": 5
+    }
+  ],
+  "groundScenarios": [
+    {
+      "id": "ground_beachhead_drop",
+      "theater": "ground",
+      "difficulty": "standard",
+      "minScale": "frontline",
+      "title": "Hot Drop Landing Zone Assault",
+      "briefing": "Touch down under anti-air flak, clear hostile perimeter trenches, and secure a foothold for planetary reinforcements.",
+      "maxRounds": 4,
+      "enemyIntegrity": 85,
+      "enemyPower": 14,
+      "rewardCredits": 2500,
+      "rewardMerit": 10,
+      "rewardRep": 6,
+      "warfrontShift": 10,
+      "hegemonyShift": 2
+    },
+    {
+      "id": "ground_urban_extraction",
+      "theater": "ground",
+      "difficulty": "veteran",
+      "minScale": "frontline",
+      "title": "Contested City Garrison Hold",
+      "briefing": "Hostile shock battalions are closing in on a vital communications spire. Hold the approaches and crush their vanguard.",
+      "maxRounds": 5,
+      "enemyIntegrity": 100,
+      "enemyPower": 16,
+      "rewardCredits": 4100,
+      "rewardMerit": 14,
+      "rewardRep": 8,
+      "warfrontShift": 14,
+      "hegemonyShift": 3
+    },
+    {
+      "id": "ground_armor_clash",
+      "theater": "ground",
+      "difficulty": "veteran",
+      "minScale": "officer",
+      "title": "Armored Walker Ridge Offensive",
+      "briefing": "Enemy heavy walkers and artillery batteries control the mountain pass. Shatter their armor column and seize the high ground.",
+      "maxRounds": 5,
+      "enemyIntegrity": 115,
+      "enemyPower": 18,
+      "rewardCredits": 6600,
+      "rewardMerit": 18,
+      "rewardRep": 10,
+      "warfrontShift": 18,
+      "hegemonyShift": 4
+    },
+    {
+      "id": "ground_citadel_siege",
+      "theater": "ground",
+      "difficulty": "elite",
+      "minScale": "high_command",
+      "title": "Planetary Citadel Shield Siege",
+      "briefing": "Lead a full theater offensive against the enemy sector command fortress and bring down their planetary shield generator.",
+      "maxRounds": 5,
+      "enemyIntegrity": 135,
+      "enemyPower": 21,
+      "rewardCredits": 11200,
+      "rewardMerit": 24,
+      "rewardRep": 14,
+      "warfrontShift": 24,
+      "hegemonyShift": 5
+    }
+  ],
+  "adversariesByFaction": {
+    "galactic_republic": {
+      "enemyFactionName": "Separatist Coalition",
+      "space": {
+        "frontline": "Vulture Droid Interceptor Wing",
+        "officer": "Munificent-Class Frigate Flotilla",
+        "high_command": "Providence Dreadnought Armada"
+      },
+      "ground": {
+        "frontline": "B1 & B2 Battle Droid Company",
+        "officer": "AAT Tank & Droideka Battalion",
+        "high_command": "Separatist Siege Citadel Corps"
+      }
+    },
+    "jedi_order": {
+      "enemyFactionName": "Separatist & Sith Warhosts",
+      "space": {
+        "frontline": "Tri-Fighter Hunter Squadron",
+        "officer": "Recusant Light Destroyer Group",
+        "high_command": "Lucrehulk Battleship Fleet"
+      },
+      "ground": {
+        "frontline": "Commando Droid Strike Platoon",
+        "officer": "Hailfire & Spider Droid Regiment",
+        "high_command": "Fortified Droid Foundry Legion"
+      }
+    },
+    "cis_separatists": {
+      "enemyFactionName": "Republic Task Force",
+      "space": {
+        "frontline": "V-19 Torrent & ARC-170 Wing",
+        "officer": "Acclamator Assault Cruiser Squadron",
+        "high_command": "Open Circle Venator Armada"
+      },
+      "ground": {
+        "frontline": "GAR Clone Infantry Company",
+        "officer": "AT-TE Walker & Gunship Division",
+        "high_command": "Republic Grand Sector Legion"
+      }
+    },
+    "galactic_empire": {
+      "enemyFactionName": "Rebel Alliance Cell",
+      "space": {
+        "frontline": "Incom T-65 X-Wing Strike Wing",
+        "officer": "Nebulon-B & Corellian Corvette Group",
+        "high_command": "Mon Calamari MC80 Task Force"
+      },
+      "ground": {
+        "frontline": "Rebel SpecForce Pathfinder Unit",
+        "officer": "Alliance Armored Repulsor Regiment",
+        "high_command": "Planetary Insurgent Defense Army"
+      }
+    },
+    "rebel_alliance": {
+      "enemyFactionName": "Imperial Sector Forces",
+      "space": {
+        "frontline": "TIE Interceptor Pursuit Wing",
+        "officer": "Imperial Arquitens & Quasar Flotilla",
+        "high_command": "Imperial-II Star Destroyer Task Force"
+      },
+      "ground": {
+        "frontline": "Imperial Stormtrooper Garrison Squad",
+        "officer": "AT-ST & Death Trooper Strike Force",
+        "high_command": "Imperial AT-AT Siege Legion"
+      }
+    },
+    "new_republic": {
+      "enemyFactionName": "Imperial Remnant Warlords",
+      "space": {
+        "frontline": "Remnant TIE Defender Squadron",
+        "officer": "Warlord Victory-Class Cruiser Group",
+        "high_command": "Shadow Council Dreadnought Fleet"
+      },
+      "ground": {
+        "frontline": "Remnant Stormtrooper Marauders",
+        "officer": "Warlord Mechanized Assault Corps",
+        "high_command": "Fortified Moff Citadel Army"
+      }
+    },
+    "first_order": {
+      "enemyFactionName": "Resistance Fleet & Vanguard",
+      "space": {
+        "frontline": "T-70 X-Wing Interceptor Squadron",
+        "officer": "Resistance Heavy Cruiser Wing",
+        "high_command": "Allied Free-Worlds Starfleet"
+      },
+      "ground": {
+        "frontline": "Resistance Commando Strike Team",
+        "officer": "Ski-Speeder & Heavy Trench Division",
+        "high_command": "Sector Uprising Coalition Army"
+      }
+    },
+    "resistance": {
+      "enemyFactionName": "First Order Battlegroup",
+      "space": {
+        "frontline": "First Order TIE/sf Fighter Wing",
+        "officer": "Resurgent-Class Star Destroyer Escort",
+        "high_command": "First Order Siege Dreadnought Fleet"
+      },
+      "ground": {
+        "frontline": "First Order Stormtrooper Fireteam",
+        "officer": "AT-M6 Heavy Walker Assault Group",
+        "high_command": "First Order Planetary Occupation Corps"
+      }
+    },
+    "sith_empire": {
+      "enemyFactionName": "Old Republic Defense Fleet",
+      "space": {
+        "frontline": "Liberator Starfighter Squadron",
+        "officer": "Thranta-Class Corvette Flotilla",
+        "high_command": "Valor-Class Republic Battlefleet"
+      },
+      "ground": {
+        "frontline": "Republic Havoc Commando Squad",
+        "officer": "Republic Heavy Walker Regiment",
+        "high_command": "Core World Allied Defense Corps"
+      }
+    },
+    "chiss_ascendancy": {
+      "enemyFactionName": "Grysk & Nikardun Raiders",
+      "space": {
+        "frontline": "Nikardun Fast Raider Wing",
+        "officer": "Grysk Warship Ambush Flotilla",
+        "high_command": "Unknown Regions Conquest Armada"
+      },
+      "ground": {
+        "frontline": "Grysk Shock Boarding Platoon",
+        "officer": "Client-Species Armored Strike Corps",
+        "high_command": "Grysk Planetary Subjugation Host"
+      }
+    },
+    "mandalorians": {
+      "enemyFactionName": "Rival Sector Occupation Force",
+      "space": {
+        "frontline": "Interceptor Patrol Squadron",
+        "officer": "Sector Blockade Frigate Group",
+        "high_command": "Occupation Dreadnought Fleet"
+      },
+      "ground": {
+        "frontline": "Heavy Garrison Trooper Squad",
+        "officer": "Armored Gunship & Walker Company",
+        "high_command": "Planetary Occupation Citadel Army"
+      }
+    },
+    "default": {
+      "enemyFactionName": "Hostile Sector Warhost",
+      "space": {
+        "frontline": "Hostile Starfighter Wing",
+        "officer": "Raider Cruiser Flotilla",
+        "high_command": "Enemy Sector Battlefleet"
+      },
+      "ground": {
+        "frontline": "Hostile Shock Infantry Platoon",
+        "officer": "Armored Assault Battalion",
+        "high_command": "Planetary Siege Army"
+      }
+    }
+  },
+  "medals": [
+    {
+      "id": "medal_space_first_blood",
+      "theater": "space",
+      "name": "Orbital Starburst Ribbon",
+      "description": "Awarded for winning your first naval combat deployment.",
+      "condition": "first_win"
+    },
+    {
+      "id": "medal_space_ace",
+      "theater": "space",
+      "name": "Starfighter Ace Citation",
+      "description": "Awarded for scoring 3 Space Combat victories.",
+      "condition": "three_wins"
+    },
+    {
+      "id": "medal_space_flawless",
+      "theater": "space",
+      "name": "Unbroken Deflector Cross",
+      "description": "Awarded for winning a Space battle with 75%+ hull integrity remaining.",
+      "condition": "decisive_win"
+    },
+    {
+      "id": "medal_space_armada",
+      "theater": "space",
+      "name": "Grand Armada Laurel",
+      "description": "Awarded for winning an Elite or High Command naval engagement.",
+      "condition": "high_command_win"
+    },
+    {
+      "id": "medal_ground_first_blood",
+      "theater": "ground",
+      "name": "Vanguard Valor Medal",
+      "description": "Awarded for winning your first ground combat deployment.",
+      "condition": "first_win"
+    },
+    {
+      "id": "medal_ground_veteran",
+      "theater": "ground",
+      "name": "Iron Front Campaign Star",
+      "description": "Awarded for scoring 3 Ground Combat victories.",
+      "condition": "three_wins"
+    },
+    {
+      "id": "medal_ground_flawless",
+      "theater": "ground",
+      "name": "Unbreakable Line Cross",
+      "description": "Awarded for winning a Ground battle with 75%+ unit readiness remaining.",
+      "condition": "decisive_win"
+    },
+    {
+      "id": "medal_ground_siegebreaker",
+      "theater": "ground",
+      "name": "Planetary Siegebreaker Crest",
+      "description": "Awarded for winning an Elite or High Command ground campaign.",
+      "condition": "high_command_win"
+    }
+  ],
+  "injuries": {
+    "space": [
+      {
+        "name": "Bridge Console Plasma Burns",
+        "severity": "moderate",
+        "healthPenalty": 10,
+        "combatPenalty": 7,
+        "description": "Superheated conduit feedback across the bridge left deep thermal burns requiring Bacta recovery."
+      },
+      {
+        "name": "Zero-G Hull Breach Trauma",
+        "severity": "severe",
+        "healthPenalty": 16,
+        "combatPenalty": 12,
+        "description": "Explosive decompression during a naval engagement damaged nerve reflexes until treated with Bacta or Cybernetics."
+      }
+    ],
+    "ground": [
+      {
+        "name": "Thermal Shrapnel Laceration",
+        "severity": "moderate",
+        "healthPenalty": 10,
+        "combatPenalty": 8,
+        "description": "Artillery shrapnel pierced your armor plating during the assault, hampering frontline mobility."
+      },
+      {
+        "name": "Concussive Blast Limb Injury",
+        "severity": "severe",
+        "healthPenalty": 16,
+        "combatPenalty": 13,
+        "description": "A heavy walker detonation shattered limb stability; requires Bacta immersion or a cybernetic replacement."
+      }
+    ]
+  }
+}

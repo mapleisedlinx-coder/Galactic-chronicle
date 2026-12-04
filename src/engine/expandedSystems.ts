@@ -14,6 +14,7 @@ import type {
   StatCheck,
   StoryArcDef,
 } from './types';
+import { makeMonotonicChronicleId } from './chronicleIds';
 import { getLoadoutCheckBonuses } from './sandboxFeatures';
 import { applyScaledStatMods } from './statGrowth';
 
@@ -35,7 +36,7 @@ function formatYear(year: number): string {
 }
 
 function makeEntryId(prefix: string, year: number, age: number, seq: number): string {
-  return `${prefix}_${year}_${age}_${seq}`;
+  return makeMonotonicChronicleId(prefix, year, age, seq);
 }
 
 // ---------------------------------------------------------------------------

@@ -1,3 +1,4 @@
+import { makeUniqueChronicleId } from './chronicleIds';
 import type {
   CharacterState,
   ChronicleEntry,
@@ -374,7 +375,7 @@ export function resolveGalacticOpportunity(
 
   const narrative = passed ? choice.successText : (choice.failText ?? choice.successText);
   const entry: ChronicleEntry = {
-    id: `chron_opp_${state.currentYear}_${state.chronicle.length + 1}`,
+    id: makeUniqueChronicleId('chron_opp', state.currentYear, state.chronicle),
     year: state.currentYear,
     age: state.age,
     type: passed ? 'event' : 'warning',

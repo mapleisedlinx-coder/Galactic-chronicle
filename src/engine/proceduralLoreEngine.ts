@@ -1,3 +1,22 @@
+import {
+  DOCTRINE_PILLAR_LABELS,
+  applyRepealShockAndCooldown,
+  buildAvailableDecreeDoctrines,
+  buildDoctrineCabinetSummary,
+  buildDoctrineCrisisEvent,
+  evaluateCabinetSynergiesAndFrictions,
+  inferDecreeKind,
+  inferDecreePillar,
+  reconstructProceduralDoctrineCrisisEvent,
+} from './doctrineChamber';
+import { makeUniqueChronicleId } from './chronicleIds';
+import { getWarAndDiplomacyEconomyModifiers } from './economyModifiers';
+export {
+  DOCTRINE_PILLAR_LABELS,
+  getWarAndDiplomacyEconomyModifiers,
+  inferDecreeKind,
+  inferDecreePillar,
+};
 import type {
   AlternateEraCrisisCampaign,
   AlternateEraState,
@@ -8,6 +27,8 @@ import type {
   DecreeDoctrineOption,
   DiplomaticPosture,
   DivergenceEngineEvaluation,
+  DoctrineCabinetSummary,
+  DoctrineCrisisTheme,
   EraData,
   EraTransition,
   EventData,
@@ -687,6 +708,13 @@ export function findEventInStateOrCatalog(
       return foundDyn;
     }
   }
+  if (eventId.startsWith('proc_decree_crisis__')) {
+    const reconstructed = reconstructProceduralDoctrineCrisisEvent(eventId, catalog, state);
+    if (reconstructed) {
+      PROCEDURAL_EVENT_REGISTRY.set(reconstructed.id, reconstructed);
+      return reconstructed;
+    }
+  }
   return PROCEDURAL_EVENT_REGISTRY.get(eventId);
 }
 
@@ -1058,8 +1086,8 @@ function selectTargetPlanetForAnnexation(
 }
 
 /**
- * Returns 4 selectable Canon & Legends Supreme Decree Doctrines so players at Tier 7+
- * can tailor their galactic laws (Martial Armada, Free-Trade Boom, High Council Orthodoxy, or Sovereign Levy).
+ * Returns 4-6 selectable era- and faction-tailored Supreme Decree Doctrines
+ * with strict eligibility gates, asymmetric trade-offs, and ratification odds.
  */
 export function getAvailableDecreeDoctrines(
   state: CharacterState,
@@ -1067,48 +1095,85 @@ export function getAvailableDecreeDoctrines(
 ): DecreeDoctrineOption[] {
   const job = findJobInStateOrCatalog(state, catalog, state.currentJobId);
   const baseSal = job?.salary ?? 12000;
-  return [
-    {
-      id: 'doctrine_martial_armada',
-      title: 'Anaxes-Thrawn Total Armada Mobilization',
-      loreReference: 'Canon/Legends: Grand Admiral Thrawn & Anaxes War College Fleet Mandate',
-      summary: 'Prioritizes capital shipyard production, dreadnought task forces, and frontline combat readiness across all sectors.',
-      annualCreditModifier: Math.max(2000, Math.round(baseSal * 0.16)),
-      stabilityShift: 8,
-      hegemonyBoost: 18,
-      statBonus: { combat: 5, intellect: 3, morale: 8 },
+  const profile = getTierAuthorityProfile(state, catalog);
+  const gState = ensureGalacticTimelineState(state, catalog);
+  return buildAvailableDecreeDoctrines(
+    state,
+    catalog,
+    gState,
+    profile.effectiveAuthorityTier,
+    baseSal
+  );
+}
+
+/**
+ * Computes the player's Sovereign Doctrine Cabinet summary:
+ * active doctrine slots vs. cap, institutional charters, cooldown, Regime Scrutiny,
+ * synergies/frictions, and signed annual fiscal & political impacts.
+ */
+export function getDoctrineCabinetSummary(
+  state: CharacterState,
+  catalog: GameCatalog
+): DoctrineCabinetSummary {
+  const profile = getTierAuthorityProfile(state, catalog);
+  const gState = ensureGalacticTimelineState(state, catalog);
+  return buildDoctrineCabinetSummary(state, gState, profile.effectiveAuthorityTier);
+}
+
+/**
+ * Voluntarily repeals an active Doctrine from the Sovereign Cabinet, freeing its slot
+ * at the cost of Repeal Shock (-5 Stability, -5 Standing, -6 Morale) and a 2-year Constitutional Cooldown.
+ */
+export function repealGalacticDecree(
+  state: CharacterState,
+  decreeId: string,
+  catalog: GameCatalog
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive) {
+    return { state, success: false, message: 'Deceased characters cannot repeal decrees.' };
+  }
+  if (state.prison) {
+    return { state, success: false, message: 'Cannot convene the Doctrine Cabinet while incarcerated.' };
+  }
+  if (state.pendingTransitionId || state.pendingEventId || state.pendingCareerMilestoneId) {
+    return { state, success: false, message: 'Resolve the active galactic event first.' };
+  }
+  if (state.actionsRemaining <= 0) {
+    return { state, success: false, message: 'No annual actions remaining this cycle.' };
+  }
+
+  const gState = ensureGalacticTimelineState(state, catalog);
+  const currentFaction = catalog.factions.find((f) => f.id === state.factionId);
+  const facShort = currentFaction?.shortName ?? state.factionId;
+  const repealRes = applyRepealShockAndCooldown(state, gState, decreeId, facShort);
+  if (!repealRes) {
+    return {
+      state,
+      success: false,
+      message: 'Only active Sovereign Doctrines can be repealed from Cabinet slots.',
+    };
+  }
+
+  return {
+    success: true,
+    message: `Repealed "${repealRes.removed.title}". Slot freed (-5 Stability, -5 Standing, 2-yr cooldown).`,
+    state: {
+      ...state,
+      factionRep: repealRes.nextRep,
+      actionsRemaining: state.actionsRemaining - 1,
+      stats: {
+        ...state.stats,
+        morale: repealRes.nextMorale,
+      },
+      galacticState: {
+        ...gState,
+        galacticStability: repealRes.nextStability,
+        activeGalacticDecrees: repealRes.nextDecrees,
+        decreeCooldownUntilYear: repealRes.cooldownUntilYear,
+      },
+      chronicle: [repealRes.logEntry, ...state.chronicle].slice(0, 120),
     },
-    {
-      id: 'doctrine_perlemian_commerce',
-      title: 'Perlemian & Hydian Free-Commerce Boom',
-      loreReference: 'Canon/Legends: Galactic Senate Free Trade Zone & Corellian Commerce Charter',
-      summary: 'Slashes hyperlane customs barriers and subsidizes merchant guilds, generating massive annual sovereign treasury dividends.',
-      annualCreditModifier: Math.max(3800, Math.round(baseSal * 0.28)),
-      stabilityShift: 10,
-      hegemonyBoost: 14,
-      statBonus: { charisma: 5, intellect: 4, morale: 10 },
-    },
-    {
-      id: 'doctrine_high_orthodoxy',
-      title: 'Citadel & Sanctum Doctrinal Orthodoxy',
-      loreReference: 'Canon/Legends: Ruusan Reformation, Tython Conclave & Imperial COMPNOR Edict',
-      summary: 'Enforces strict ideological and spiritual alignment across planetary academies, surging faction loyalty and Force/Intellect mastery.',
-      annualCreditModifier: Math.max(2400, Math.round(baseSal * 0.18)),
-      stabilityShift: 12,
-      hegemonyBoost: 16,
-      statBonus: { intellect: 5, charisma: 4, forceLevel: 4, morale: 8 },
-    },
-    {
-      id: 'doctrine_shadow_tribute',
-      title: 'Sovereign Sector Tribute & Prerogative Levy',
-      loreReference: 'Canon/Legends: Kuat-Muunilinst Sovereign Audit & Kajidic Protection Concordat',
-      summary: 'Directs planetary governors and syndicate ports to remit direct emergency revenues to the Supreme Executive Office.',
-      annualCreditModifier: Math.max(4800, Math.round(baseSal * 0.34)),
-      stabilityShift: 5,
-      hegemonyBoost: 15,
-      statBonus: { charisma: 4, combat: 3, morale: 9 },
-    },
-  ];
+  };
 }
 
 /**
@@ -1389,11 +1454,28 @@ export function getGalacticDirectivesForCharacter(
         effTier >= 7
           ? null
           : `Unlocks at Rank Tier 7+ or Track Apex (Chancellor / General / Grand Master / Overlord)`,
-      costCredits: Math.max(3500, Math.round((salaryBase * 0.45) / 100) * 100),
-      rewardCredits: Math.max(9000, Math.round(salaryBase * 1.4)),
-      impactScaleLabel: `Galactic Sovereign · Selectable Doctrine +${decreeShift}% Hegemony`,
+      costCredits: (() => {
+        const docs = getAvailableDecreeDoctrines(state, catalog);
+        const preferred = docs.find((d) => d.unlocked) ?? docs[0];
+        return preferred?.enactmentCostCredits ?? Math.max(15000, Math.round((salaryBase * 0.65) / 500) * 500);
+      })(),
+      rewardCredits: 0,
+      impactScaleLabel: (() => {
+        const cab = buildDoctrineCabinetSummary(
+          state,
+          ensureGalacticTimelineState(state, catalog),
+          effTier
+        );
+        return cab.cooldownRemainingYears > 0
+          ? `Cooldown ${cab.cooldownRemainingYears} yr · Cabinet ${cab.occupiedSlots}/${cab.maxSlots}`
+          : `Cabinet ${cab.occupiedSlots}/${cab.maxSlots} · ${cab.scrutinyLabel} Scrutiny (${cab.scrutinyScore})`;
+      })(),
       factionPowerShift: decreeShift,
-      successChance: computeOdds(7, 68),
+      successChance: (() => {
+        const docs = getAvailableDecreeDoctrines(state, catalog);
+        const preferred = docs.find((d) => d.unlocked) ?? docs[0];
+        return preferred?.ratificationOdds ?? computeOdds(7, 72);
+      })(),
       primaryStat: tpl.primaryStat,
     },
     {
@@ -2421,7 +2503,7 @@ export function executeGalacticDirective(
       message: directive.lockReason ?? `Requires Rank Tier ${directive.minTier}+`,
     };
   }
-  if (state.credits < directive.costCredits) {
+  if (directiveId !== 'supreme_decree' && state.credits < directive.costCredits) {
     return {
       state,
       success: false,
@@ -2486,7 +2568,7 @@ export function executeGalacticDirective(
     }
 
     const presEntry: ChronicleEntry = {
-      id: `chron_pres_${state.currentYear}_${state.chronicle.length + 1}`,
+      id: makeUniqueChronicleId('chron_pres', state.currentYear, state.chronicle),
       year: state.currentYear,
       age: state.age,
       type: 'milestone',
@@ -2564,7 +2646,7 @@ export function executeGalacticDirective(
       const nextCredits = state.credits + dividend;
       nextRep[state.factionId] = clamp((nextRep[state.factionId] ?? 0) + 15, -100, 100);
       const consEntry: ChronicleEntry = {
-        id: `chron_cons_${state.currentYear}_${state.chronicle.length + 1}`,
+        id: makeUniqueChronicleId('chron_cons', state.currentYear, state.chronicle),
         year: state.currentYear,
         age: state.age,
         type: 'milestone',
@@ -2634,6 +2716,7 @@ export function executeGalacticDirective(
     const newDecree: GalacticDecreeRecord = {
       id: `decree_div_${state.currentYear}_${nextDecrees.length + 1}`,
       title: `Founding Charter of ${altEra.name}`,
+      kind: 'institution',
       loreReference: altEra.loreTradition,
       enactedYear: state.currentYear,
       enactedByTitle: sovereignJob?.title ?? currentJob?.title ?? 'Supreme Sovereign',
@@ -2671,7 +2754,7 @@ export function executeGalacticDirective(
     }
 
     const entry: ChronicleEntry = {
-      id: `chron_div_${state.currentYear}_${state.chronicle.length + 1}`,
+      id: makeUniqueChronicleId('chron_div', state.currentYear, state.chronicle),
       year: state.currentYear,
       age: state.age,
       type: 'milestone',
@@ -2720,6 +2803,306 @@ export function executeGalacticDirective(
     };
   }
 
+  // Special Case: Sovereign Doctrine Cabinet Ratification & Trade-Offs (Tier 7+)
+  if (directiveId === 'supreme_decree') {
+    const cabinet = buildDoctrineCabinetSummary(state, gState, profile.effectiveAuthorityTier);
+    if (profile.effectiveAuthorityTier < 7 || cabinet.maxSlots <= 0) {
+      return {
+        state,
+        success: false,
+        outcome: 'blocked',
+        message: 'Requires Rank Tier 7+ to convene the Sovereign Doctrine Cabinet.',
+      };
+    }
+    if (cabinet.cooldownRemainingYears > 0) {
+      return {
+        state,
+        success: false,
+        outcome: 'blocked',
+        message: `Constitutional Cooldown active: ${cabinet.cooldownRemainingYears} yr(s) remaining before proposing another Supreme Decree.`,
+      };
+    }
+
+    const doctrines = getAvailableDecreeDoctrines(state, catalog);
+    const chosenDoc = options?.doctrineId
+      ? doctrines.find((d) => d.id === options.doctrineId)
+      : doctrines.find((d) => d.unlocked) ?? doctrines[0];
+
+    if (!chosenDoc) {
+      return {
+        state,
+        success: false,
+        outcome: 'blocked',
+        message: 'Selected Supreme Decree doctrine is not recognized in this era.',
+      };
+    }
+    if (!chosenDoc.unlocked) {
+      return {
+        state,
+        success: false,
+        outcome: 'blocked',
+        message: chosenDoc.lockReasons[0] ?? `Doctrine "${chosenDoc.title}" requirements not met.`,
+      };
+    }
+    if (state.credits < chosenDoc.enactmentCostCredits) {
+      return {
+        state,
+        success: false,
+        outcome: 'blocked',
+        message: `Need ${chosenDoc.enactmentCostCredits.toLocaleString()} credits to fund ratification of "${chosenDoc.title}".`,
+      };
+    }
+
+    let workingDecrees = [...nextDecrees];
+    let workingStability = gState.galacticStability;
+    let workingRep = { ...nextRep };
+    let workingMorale = state.stats.morale;
+    let workingChronicle = [...state.chronicle];
+    let swappedTitle: string | null = null;
+
+    if (cabinet.isFull) {
+      if (!options?.replaceDecreeId) {
+        return {
+          state,
+          success: false,
+          outcome: 'blocked',
+          message: `Doctrine Cabinet full (${cabinet.occupiedSlots}/${cabinet.maxSlots}). Repeal an active doctrine or choose a slot to swap.`,
+        };
+      }
+      const repealRes = applyRepealShockAndCooldown(
+        state,
+        gState,
+        options.replaceDecreeId,
+        facName
+      );
+      if (!repealRes) {
+        return {
+          state,
+          success: false,
+          outcome: 'blocked',
+          message: 'Selected doctrine slot to replace was not found in Cabinet.',
+        };
+      }
+      workingDecrees = repealRes.nextDecrees;
+      workingStability = repealRes.nextStability;
+      workingRep = repealRes.nextRep;
+      workingMorale = repealRes.nextMorale;
+      workingChronicle = [repealRes.logEntry, ...workingChronicle];
+      swappedTitle = repealRes.removed.title;
+    }
+
+    const postCostCredits = state.credits - chosenDoc.enactmentCostCredits;
+    const docRoll = rng() * 100;
+    const docPassed = docRoll <= chosenDoc.ratificationOdds;
+    let nextHeat = state.galactic_heat ?? 0;
+    let nextCorruption = state.politicalCorruption ?? 0;
+
+    if (!docPassed) {
+      const nextFailedYears = [
+        state.currentYear,
+        ...(gState.recentFailedDecreeYears ?? []),
+      ].slice(0, 6);
+      const failCooldownUntil = state.currentYear + (swappedTitle ? 2 : 1);
+      workingStability = clamp(workingStability - 8, 0, 100);
+      workingRep[state.factionId] = clamp((workingRep[state.factionId] ?? 0) - 10, -100, 100);
+      workingMorale = clamp(workingMorale - 8, 0, 100);
+      nextCorruption = clamp(nextCorruption + 10, 0, 100);
+      nextHeat = clamp(nextHeat + 8, 0, 100);
+
+      // Rival retaliation on failed decree
+      let seizedWorldNote = '';
+      const rivalId =
+        currentFaction?.rivals.find((rid) => typeof nextPower[rid] === 'number') ??
+        Object.keys(nextPower).find((fid) => fid !== state.factionId);
+      if (rivalId && (rng() * 100 < chosenDoc.rivalRetaliationChance || workingStability <= 38)) {
+        nextPower[rivalId] = clamp((nextPower[rivalId] ?? 40) + 6, 5, 100);
+        const lostWorld = catalog.planets.find(
+          (p) =>
+            p.id !== state.currentPlanetId &&
+            getEffectivePlanetController(state, p.id, catalog) === state.factionId
+        );
+        if (lostWorld) {
+          nextOverrides[lostWorld.id] = rivalId;
+          seizedWorldNote = ` Rival coalition seized ${lostWorld.name} amid the legislative crisis!`;
+        }
+      }
+
+      const crisisEvent = buildDoctrineCrisisEvent({
+        theme: chosenDoc.crisisTheme,
+        mode: 'ratification_failed',
+        doctrineTitle: chosenDoc.title,
+        factionId: state.factionId,
+        factionName: facName,
+        eraId: state.eraId,
+        year: state.currentYear,
+      });
+      PROCEDURAL_EVENT_REGISTRY.set(crisisEvent.id, crisisEvent);
+
+      const failEntry: ChronicleEntry = {
+        id: makeUniqueChronicleId('chron_dec_fail', state.currentYear, workingChronicle),
+        year: state.currentYear,
+        age: state.age,
+        type: 'warning',
+        title: `Ratification Collapsed: ${chosenDoc.title}`,
+        body: `[${chosenDoc.ratificationOdds}% Odds] High Command & sector blocs blocked "${chosenDoc.title}" (-${chosenDoc.enactmentCostCredits.toLocaleString()} cr, -8 Stability, -10 Standing, +10 Corruption).${seizedWorldNote} Immediate crisis triggered: ${crisisEvent.title}.`,
+      };
+
+      return {
+        success: true,
+        outcome: 'fail',
+        triggeredCrisisEventId: crisisEvent.id,
+        message: `Ratification collapsed for "${chosenDoc.title}" (-${chosenDoc.enactmentCostCredits.toLocaleString()} cr). Crisis: ${crisisEvent.title}!`,
+        state: {
+          ...state,
+          credits: postCostCredits,
+          factionRep: workingRep,
+          politicalCorruption: nextCorruption,
+          galactic_heat: nextHeat,
+          pendingEventId: state.pendingEventId ?? crisisEvent.id,
+          stats: {
+            ...state.stats,
+            morale: workingMorale,
+          },
+          actionsRemaining: state.actionsRemaining - 1,
+          galacticState: {
+            ...gState,
+            galacticStability: workingStability,
+            planetControlOverrides: nextOverrides,
+            factionPowerBalance: nextPower,
+            activeGalacticDecrees: workingDecrees,
+            decreeCooldownUntilYear: failCooldownUntil,
+            recentFailedDecreeYears: nextFailedYears,
+          },
+          chronicle: [failEntry, ...workingChronicle].slice(0, 120),
+        },
+      };
+    }
+
+    // Passed Ratification
+    const effectivePowerShift = Math.max(directive.factionPowerShift, chosenDoc.hegemonyBoost);
+    nextPower[state.factionId] = clamp(
+      (nextPower[state.factionId] ?? 45) + effectivePowerShift,
+      5,
+      100
+    );
+    if (currentFaction) {
+      for (const rivId of currentFaction.rivals) {
+        if (typeof nextPower[rivId] === 'number') {
+          nextPower[rivId] = clamp(
+            nextPower[rivId] - Math.max(2, Math.round(effectivePowerShift * 0.55)),
+            5,
+            100
+          );
+        }
+      }
+    }
+
+    const decreeRecord: GalacticDecreeRecord = {
+      id: `decree_${state.currentYear}_${workingDecrees.length + 1}`,
+      title: `${directive.title}: ${chosenDoc.title}`,
+      kind: 'doctrine',
+      doctrineId: chosenDoc.id,
+      pillar: chosenDoc.pillar,
+      loreReference: chosenDoc.loreReference,
+      enactedYear: state.currentYear,
+      enactedByTitle: currentJob?.title ?? 'Supreme Commander',
+      factionId: state.factionId,
+      rankTier: profile.rankTier,
+      impactPct: profile.impactPct,
+      summary: `${chosenDoc.summary} (${chosenDoc.loreReference})`,
+      annualCreditModifier: chosenDoc.annualCreditModifier,
+      annualHeatDelta: chosenDoc.annualHeatDelta,
+      annualCorruptionDelta: chosenDoc.annualCorruptionDelta,
+      annualStabilityDelta: chosenDoc.annualStabilityDelta,
+      statBonus: chosenDoc.statBonus,
+    };
+    workingDecrees.unshift(decreeRecord);
+
+    workingStability = clamp(workingStability + chosenDoc.stabilityShift, 0, 100);
+    nextHeat = clamp(nextHeat + chosenDoc.heatDelta, 0, 100);
+    nextCorruption = clamp(nextCorruption + chosenDoc.corruptionDelta, 0, 100);
+    workingMorale = clamp(workingMorale + chosenDoc.moraleDelta, 0, 100);
+    const repGain = clamp(Math.round(4 + effectivePowerShift * 0.45), 3, 14);
+    workingRep[state.factionId] = clamp((workingRep[state.factionId] ?? 0) + repGain, -100, 100);
+    const cooldownUntilYear = state.currentYear + 2;
+
+    const postGalacticState: GalacticTimelineState = {
+      ...gState,
+      galacticStability: workingStability,
+      planetControlOverrides: nextOverrides,
+      factionPowerBalance: nextPower,
+      activeGalacticDecrees: workingDecrees.slice(0, 20),
+      decreeCooldownUntilYear: cooldownUntilYear,
+    };
+    const postCabinet = buildDoctrineCabinetSummary(
+      { ...state, galactic_heat: nextHeat, politicalCorruption: nextCorruption },
+      postGalacticState,
+      profile.effectiveAuthorityTier
+    );
+
+    let pyrrhicEventId: string | undefined;
+    let pyrrhicNote = '';
+    if (
+      postCabinet.scrutinyScore >= 60 ||
+      (postCabinet.scrutinyScore >= 42 && rng() * 100 < chosenDoc.rivalRetaliationChance)
+    ) {
+      const pyrrhicEvent = buildDoctrineCrisisEvent({
+        theme: chosenDoc.crisisTheme,
+        mode: 'pyrrhic_scrutiny',
+        doctrineTitle: chosenDoc.title,
+        factionId: state.factionId,
+        factionName: facName,
+        eraId: state.eraId,
+        year: state.currentYear,
+      });
+      PROCEDURAL_EVENT_REGISTRY.set(pyrrhicEvent.id, pyrrhicEvent);
+      pyrrhicEventId = pyrrhicEvent.id;
+      pyrrhicNote = ` Extreme Regime Scrutiny (${postCabinet.scrutinyScore}/100) triggered immediate opposition: ${pyrrhicEvent.title}!`;
+    }
+
+    const fiscalText =
+      chosenDoc.annualCreditModifier >= 0
+        ? `+${chosenDoc.annualCreditModifier.toLocaleString()} cr/yr revenue`
+        : `${chosenDoc.annualCreditModifier.toLocaleString()} cr/yr fleet/ministry upkeep`;
+    const swapText = swappedTitle ? ` Replaced "${swappedTitle}".` : '';
+
+    const okEntry: ChronicleEntry = {
+      id: makeUniqueChronicleId('chron_dec_ok', state.currentYear, workingChronicle),
+      year: state.currentYear,
+      age: state.age,
+      type: 'milestone',
+      title: `Decree Ratified: ${chosenDoc.title}`,
+      body: `[${DOCTRINE_PILLAR_LABELS[chosenDoc.pillar]} · ${chosenDoc.ratificationOdds}% Odds] Ratified for ${chosenDoc.enactmentCostCredits.toLocaleString()} cr (${fiscalText}, +${effectivePowerShift}% Hegemony, Cabinet ${postCabinet.occupiedSlots}/${postCabinet.maxSlots}).${swapText}${pyrrhicNote}`,
+    };
+
+    const nextStats = { ...state.stats, morale: workingMorale };
+    if (directive.primaryStat === 'forceLevel') {
+      nextStats.intellect = clamp(nextStats.intellect + 2, 0, 100);
+    } else {
+      nextStats[directive.primaryStat] = clamp(nextStats[directive.primaryStat] + 2, 0, 100);
+    }
+
+    return {
+      success: true,
+      outcome: 'success',
+      triggeredCrisisEventId: pyrrhicEventId,
+      message: `Ratified "${chosenDoc.title}" (${fiscalText}).${swapText}${pyrrhicNote ? ' Regime Scrutiny sparked a Crisis!' : ''}`,
+      state: {
+        ...state,
+        credits: postCostCredits,
+        factionRep: workingRep,
+        politicalCorruption: nextCorruption,
+        galactic_heat: nextHeat,
+        promotionMerit: clamp((state.promotionMerit ?? 0) + 18, 0, 100),
+        pendingEventId: state.pendingEventId ?? pyrrhicEventId ?? null,
+        stats: nextStats,
+        actionsRemaining: state.actionsRemaining - 1,
+        galacticState: postGalacticState,
+        chronicle: [okEntry, ...workingChronicle].slice(0, 120),
+      },
+    };
+  }
+
   // Standard & High-Tier Directives
   if (!succeeded) {
     const minorLoss = Math.round(directive.costCredits);
@@ -2730,7 +3113,7 @@ export function executeGalacticDirective(
       100
     );
     const failEntry: ChronicleEntry = {
-      id: `chron_dir_fail_${state.currentYear}_${state.chronicle.length + 1}`,
+      id: makeUniqueChronicleId('chron_dir_fail', state.currentYear, state.chronicle),
       year: state.currentYear,
       age: state.age,
       type: 'career',
@@ -2805,6 +3188,7 @@ export function executeGalacticDirective(
     const academyDecree: GalacticDecreeRecord = {
       id: `decree_acad_${state.currentYear}_${nextDecrees.length + 1}`,
       title: `${tpl.academyTitle} (${currentPlanet?.name ?? 'Capital World'})`,
+      kind: 'institution',
       loreReference: directive.loreReference,
       enactedYear: state.currentYear,
       enactedByTitle: currentJob?.title ?? 'Director',
@@ -2839,36 +3223,6 @@ export function executeGalacticDirective(
       extraNarrative = ` Multi-system offensive brought ${captured.join(', ')} under ${facName} control!`;
     }
     nextStability = clamp(nextStability + 7, 0, 100);
-  } else if (directiveId === 'supreme_decree') {
-    const doctrines = getAvailableDecreeDoctrines(state, catalog);
-    const chosenDoc =
-      (options?.doctrineId
-        ? doctrines.find((d) => d.id === options.doctrineId)
-        : undefined) ?? doctrines[0];
-
-    effectivePowerShift = Math.max(effectivePowerShift, chosenDoc.hegemonyBoost);
-    nextPower[state.factionId] = clamp(
-      (gState.factionPowerBalance[state.factionId] ?? 45) + effectivePowerShift,
-      5,
-      100
-    );
-
-    const decreeRecord: GalacticDecreeRecord = {
-      id: `decree_${state.currentYear}_${nextDecrees.length + 1}`,
-      title: `${directive.title}: ${chosenDoc.title}`,
-      loreReference: chosenDoc.loreReference,
-      enactedYear: state.currentYear,
-      enactedByTitle: currentJob?.title ?? 'Supreme Commander',
-      factionId: state.factionId,
-      rankTier: profile.rankTier,
-      impactPct: profile.impactPct,
-      summary: `${chosenDoc.summary} (${chosenDoc.loreReference})`,
-      annualCreditModifier: chosenDoc.annualCreditModifier,
-      statBonus: chosenDoc.statBonus,
-    };
-    nextDecrees.unshift(decreeRecord);
-    extraNarrative = ` Enacted "${chosenDoc.title}" as permanent Galactic Law (+${decreeRecord.annualCreditModifier.toLocaleString()} cr/yr sovereign stipend)!`;
-    nextStability = clamp(nextStability + chosenDoc.stabilityShift, 0, 100);
   } else if (directiveId === 'purge_high_command') {
     nextCorruption = 0;
     nextHeat = 0;
@@ -2879,6 +3233,7 @@ export function executeGalacticDirective(
     const superDecree: GalacticDecreeRecord = {
       id: `decree_super_${state.currentYear}_${nextDecrees.length + 1}`,
       title: tpl.superprojectTitle,
+      kind: 'institution',
       loreReference: tpl.superprojectLore,
       enactedYear: state.currentYear,
       enactedByTitle: currentJob?.title ?? 'Supreme Sovereign',
@@ -2945,7 +3300,7 @@ export function executeGalacticDirective(
   const statGain = directive.minTier >= 7 ? 4 : directive.minTier >= 5 ? 3 : 2;
 
   const entry: ChronicleEntry = {
-    id: `chron_dir_ok_${state.currentYear}_${state.chronicle.length + 1}`,
+    id: makeUniqueChronicleId('chron_dir_ok', state.currentYear, state.chronicle),
     year: state.currentYear,
     age: state.age,
     type: directive.minTier >= 7 ? 'milestone' : 'career',
@@ -2989,7 +3344,7 @@ export function executeGalacticDirective(
         galacticStability: nextStability,
         planetControlOverrides: nextOverrides,
         factionPowerBalance: nextPower,
-        activeGalacticDecrees: nextDecrees.slice(0, 12),
+        activeGalacticDecrees: nextDecrees.slice(0, 20),
         proceduralLoreLog: nextLoreLog.slice(0, 20),
       },
       chronicle: [entry, ...state.chronicle].slice(0, 120),
@@ -3220,6 +3575,12 @@ export function stepProceduralGalacticYear(
 ): {
   galacticState: GalacticTimelineState;
   decreeStipendTotal: number;
+  decreeRevenue: number;
+  decreeUpkeep: number;
+  annualHeatDelta: number;
+  annualCorruptionDelta: number;
+  annualStabilityDelta: number;
+  triggeredAnnualCrisisEventId?: string;
   dispatchEntries: ChronicleEntry[];
 } {
   const gState = ensureGalacticTimelineState(state, catalog);
@@ -3229,10 +3590,23 @@ export function stepProceduralGalacticYear(
   const nextLoreLog = [...gState.proceduralLoreLog];
   const dispatchEntries: ChronicleEntry[] = [];
 
-  // 1. Annual stipend from enacted Supreme Galactic Decrees
-  let decreeStipendTotal = 0;
-  for (const dec of gState.activeGalacticDecrees) {
-    decreeStipendTotal += dec.annualCreditModifier ?? 0;
+  // 1. Signed Cabinet fiscal & political ripples from active Doctrines & Institutions
+  const cabinet = buildDoctrineCabinetSummary(state, gState, profile.effectiveAuthorityTier);
+  const synFric = evaluateCabinetSynergiesAndFrictions(cabinet.activeDoctrines);
+
+  const decreeRevenue = state.prison ? 0 : cabinet.netAnnualRevenue;
+  const decreeUpkeep = state.prison ? 0 : cabinet.netAnnualUpkeep;
+  const decreeStipendTotal = decreeRevenue - decreeUpkeep;
+  const annualHeatDelta = state.prison ? 0 : cabinet.netAnnualHeatDelta;
+  const annualCorruptionDelta = state.prison ? 0 : cabinet.netAnnualCorruptionDelta;
+  const annualStabilityDelta = state.prison ? 0 : cabinet.netAnnualStabilityDelta;
+
+  if (!state.prison && synFric.rivalSuppressionPerYear > 0) {
+    for (const fid of Object.keys(nextPower)) {
+      if (fid !== state.factionId) {
+        nextPower[fid] = clamp(nextPower[fid] - synFric.rivalSuppressionPerYear, 5, 100);
+      }
+    }
   }
 
   // 2. Tier-scaled annual faction hegemony influence:
@@ -3256,7 +3630,40 @@ export function stepProceduralGalacticYear(
     );
   }
 
-  // 3. Procedural World-State Dispatches in Divergent Timelines or at Tier 7+ Command
+  const nextStability = clamp(gState.galacticStability + annualStabilityDelta, 0, 100);
+
+  // 3. Annual Regime Scrutiny Governance Audit Crisis check
+  let triggeredAnnualCrisisEventId: string | undefined;
+  if (
+    !state.prison &&
+    cabinet.activeDoctrines.length > 0 &&
+    cabinet.scrutinyScore >= 68 &&
+    rng() < (cabinet.scrutinyScore >= 82 ? 0.45 : 0.25)
+  ) {
+    const newestDoc = cabinet.activeDoctrines[0];
+    const pillar = inferDecreePillar(newestDoc);
+    const themeByPillar: Record<typeof pillar, DoctrineCrisisTheme> = {
+      martial: 'rival_offensive',
+      commerce: 'tax_revolt',
+      orthodoxy: 'senate_coup',
+      shadow: 'ethics_leak',
+      civic: 'ministry_deadlock',
+    };
+    const currentFaction = catalog.factions.find((f) => f.id === state.factionId);
+    const auditEvent = buildDoctrineCrisisEvent({
+      theme: themeByPillar[pillar],
+      mode: 'annual_audit',
+      doctrineTitle: newestDoc.title,
+      factionId: state.factionId,
+      factionName: currentFaction?.shortName ?? state.factionId,
+      eraId: state.eraId,
+      year: nextYear,
+    });
+    PROCEDURAL_EVENT_REGISTRY.set(auditEvent.id, auditEvent);
+    triggeredAnnualCrisisEventId = auditEvent.id;
+  }
+
+  // 4. Procedural World-State Dispatches in Divergent Timelines or at Tier 7+ Command
   const alt = gState.activeAlternateEra;
   if (
     (gState.timelineMode === 'divergent' && alt) ||
@@ -3298,11 +3705,18 @@ export function stepProceduralGalacticYear(
   return {
     galacticState: {
       ...gState,
+      galacticStability: nextStability,
       planetControlOverrides: nextOverrides,
       factionPowerBalance: nextPower,
       proceduralLoreLog: nextLoreLog,
     },
     decreeStipendTotal,
+    decreeRevenue,
+    decreeUpkeep,
+    annualHeatDelta,
+    annualCorruptionDelta,
+    annualStabilityDelta,
+    triggeredAnnualCrisisEventId,
     dispatchEntries,
   };
 }
@@ -3480,7 +3894,7 @@ export function executeMythicSovereignAction(
     nextPower[state.factionId] = clamp((nextPower[state.factionId] ?? 65) + 14, 10, 100);
     const nextCredits = state.credits - option.costCredits + 16000;
     const entry: ChronicleEntry = {
-      id: `chron_mythic_concord_${state.currentYear}_${state.chronicle.length + 1}`,
+      id: makeUniqueChronicleId('chron_mythic_concord', state.currentYear, state.chronicle),
       year: state.currentYear,
       age: state.age,
       type: 'milestone',
@@ -3520,7 +3934,7 @@ export function executeMythicSovereignAction(
     const heir = nextRelationships.find((r) => Boolean(r.isChild));
     const nextCredits = state.credits - option.costCredits;
     const entry: ChronicleEntry = {
-      id: `chron_mythic_heir_${state.currentYear}_${state.chronicle.length + 1}`,
+      id: makeUniqueChronicleId('chron_mythic_heir', state.currentYear, state.chronicle),
       year: state.currentYear,
       age: state.age,
       type: 'milestone',
@@ -3577,7 +3991,7 @@ export function executeMythicSovereignAction(
       ];
   const nextCredits = state.credits - option.costCredits + 30000;
   const entry: ChronicleEntry = {
-    id: `chron_mythic_armada_${state.currentYear}_${state.chronicle.length + 1}`,
+    id: makeUniqueChronicleId('chron_mythic_armada', state.currentYear, state.chronicle),
     year: state.currentYear,
     age: state.age,
     type: 'milestone',
@@ -3662,7 +4076,7 @@ export function advanceAlternateEraCrisis(
   if (!won) {
     const failCredits = state.credits - stageCost;
     const failEntry: ChronicleEntry = {
-      id: `chron_crisis_fail_${state.currentYear}_${state.chronicle.length + 1}`,
+      id: makeUniqueChronicleId('chron_crisis_fail', state.currentYear, state.chronicle),
       year: state.currentYear,
       age: state.age,
       type: 'warning',
@@ -3734,7 +4148,7 @@ export function advanceAlternateEraCrisis(
   nextPower[state.factionId] = clamp((nextPower[state.factionId] ?? 65) + (isFinal ? 16 : 6), 10, 100);
 
   const entry: ChronicleEntry = {
-    id: `chron_crisis_${nextStage}_${state.currentYear}_${state.chronicle.length + 1}`,
+    id: makeUniqueChronicleId(`chron_crisis_${nextStage}`, state.currentYear, state.chronicle),
     year: state.currentYear,
     age: state.age,
     type: 'milestone',
@@ -3955,7 +4369,7 @@ export function executeFactionDiplomacy(
     actionId === 'declare_war' ? -10 : actionId === 'ceasefire' ? 10 : actionId === 'coalition' ? 8 : 4;
 
   const entry: ChronicleEntry = {
-    id: `chron_dip_${actionId}_${state.currentYear}_${state.chronicle.length + 1}`,
+    id: makeUniqueChronicleId(`chron_dip_${actionId}`, state.currentYear, state.chronicle),
     year: state.currentYear,
     age: state.age,
     type: 'faction',
@@ -3990,57 +4404,4 @@ export function executeFactionDiplomacy(
   };
 }
 
-/**
- * Computes war-driven and decree-driven economic multipliers for the Galactic Exchange
- * and Planetary Trade / Contraband markets.
- */
-export function getWarAndDiplomacyEconomyModifiers(state: CharacterState): {
-  activeWars: number;
-  activeTradePacts: number;
-  activeSieges: number;
-  decreeCount: number;
-  defenseStockMultiplier: number;
-  commerceStockMultiplier: number;
-  contrabandPriceMultiplier: number;
-  legalCargoMultiplier: number;
-  summaryLabel: string;
-} {
-  const pactEntries = Object.entries(state.galacticState?.diplomaticPacts ?? {}).filter(
-    ([fid]) => fid !== state.factionId
-  );
-  const pacts = pactEntries.map(([, posture]) => posture);
-  const activeWars = pacts.filter((p) => p === 'war').length;
-  const activeTradePacts = pacts.filter((p) => p === 'trade_pact' || p === 'allied').length;
-  const activeSieges = (state.activeSieges ?? []).length;
-  const decreeCount = state.galacticState?.activeGalacticDecrees.length ?? 0;
-  const isTotalWar = state.galacticState?.activeAlternateEra?.wartimeIntensity === 'total_galactic_war';
-
-  const warHeat = activeWars + activeSieges + (isTotalWar ? 1 : 0);
-  const defenseStockMultiplier = Number((1 + Math.min(0.45, warHeat * 0.12)).toFixed(2));
-  const commerceStockMultiplier = Number(
-    (1 + Math.min(0.35, activeTradePacts * 0.08 + decreeCount * 0.03) - Math.min(0.25, warHeat * 0.06)).toFixed(2)
-  );
-  const contrabandPriceMultiplier = Number((1 + Math.min(0.5, warHeat * 0.14)).toFixed(2));
-  const legalCargoMultiplier = Number(
-    (1 + Math.min(0.3, activeTradePacts * 0.08 + decreeCount * 0.02)).toFixed(2)
-  );
-
-  const summaryLabel =
-    warHeat > 0
-      ? `Wartime Surge (${warHeat} active fronts · Defense ×${defenseStockMultiplier}, Contraband ×${contrabandPriceMultiplier})`
-      : activeTradePacts > 0 || decreeCount > 0
-        ? `Trade Boom (${activeTradePacts} pacts, ${decreeCount} decrees · Commerce ×${commerceStockMultiplier})`
-        : 'Stable Galactic Markets (Normal tariff baseline)';
-
-  return {
-    activeWars,
-    activeTradePacts,
-    activeSieges,
-    decreeCount,
-    defenseStockMultiplier,
-    commerceStockMultiplier,
-    contrabandPriceMultiplier,
-    legalCargoMultiplier,
-    summaryLabel,
-  };
-}
+// Re-exported from ./economyModifiers at top of file to keep module graph acyclic.

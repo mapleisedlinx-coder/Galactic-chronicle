@@ -13,6 +13,7 @@ import {
   getAvailableDecreeDoctrines,
   getAvailableDivergenceScenarios,
   getCareerPathSummary,
+  getDoctrineCabinetSummary,
   getEffectiveEraData,
   getEffectivePlanets,
   getEventById,
@@ -27,8 +28,11 @@ import {
   getTransitionOutcomeForCharacter,
   getTransitionOutcomeForFaction,
   hydrateCatalogForEra,
+  migrateCharacterState,
   promoteCharacter,
+  repealGalacticDecree,
   resolveEraTransition,
+  resolveEventChoice,
 } from './engine';
 import type { GameCatalog } from './types';
 
@@ -165,14 +169,17 @@ test('Low-tier directives have minimal impact (+1% hegemony) while high-tier dir
   const flippedPlanet = effectivePlanets.find((p) => p.id === flippedPlanetId);
   assert.equal(flippedPlanet?.controlling_faction, 'galactic_republic');
 
-  // 2. Supreme Decree enacts a permanent Galactic Decree that adds annual stipend to economy breakdown
+  // 2. Supreme Decree enacts a permanent Galactic Decree (positive Commerce or negative Martial upkeep)
+  const availDocs = getAvailableDecreeDoctrines(annexRes.state, catalog);
+  const commerceDoc = availDocs.find((d) => d.annualCreditModifier > 0) ?? availDocs[0];
   const decreeRes = executeGalacticDirective(
     { ...annexRes.state, actionsRemaining: 3 },
     'supreme_decree',
     catalog,
-    () => 0.1
+    () => 0.1,
+    { doctrineId: commerceDoc.id }
   );
-  assert.equal(decreeRes.success, true);
+  assert.equal(decreeRes.success, true, decreeRes.message);
   assert.equal(decreeRes.state.galacticState?.activeGalacticDecrees.length, 1);
   const enactedDecree = decreeRes.state.galacticState!.activeGalacticDecrees[0];
   assert.ok(enactedDecree.annualCreditModifier > 0);
@@ -430,19 +437,23 @@ test('Expanded Procedural Lore Engine supports selectable Decree Doctrines, Targ
   };
 
   // 1. Verify selectable Decree Doctrines and Divergence Scenarios
-  const doctrines = getAvailableDecreeDoctrines(chancellor, catalog);
-  assert.equal(doctrines.length, 4);
-  const scenarios = getAvailableDivergenceScenarios(chancellor, catalog);
+  const primedChancellor = {
+    ...chancellor,
+    factionRep: { ...chancellor.factionRep, galactic_republic: 55 },
+  };
+  const doctrines = getAvailableDecreeDoctrines(primedChancellor, catalog);
+  assert.ok(doctrines.length >= 4 && doctrines.length <= 6);
+  const scenarios = getAvailableDivergenceScenarios(primedChancellor, catalog);
   assert.ok(scenarios.length >= 4);
 
   // 2. Selectable target planet annexation flips the specific chosen planet
-  const effectiveBefore = getEffectivePlanets(chancellor, catalog);
+  const effectiveBefore = getEffectivePlanets(primedChancellor, catalog);
   const targetPlanet = effectiveBefore.find(
     (p) => p.controlling_faction !== 'galactic_republic'
   );
   assert.ok(targetPlanet);
   const annexSpecific = executeGalacticDirective(
-    chancellor,
+    primedChancellor,
     'annex_planet',
     catalog,
     () => 0.1,
@@ -455,7 +466,7 @@ test('Expanded Procedural Lore Engine supports selectable Decree Doctrines, Targ
   );
 
   // 3. Selectable Supreme Decree Doctrine enacts the chosen doctrine
-  const chosenDoctrine = doctrines[1]; // Commerce doctrine
+  const chosenDoctrine = doctrines.find((d) => d.unlocked) ?? doctrines[1];
   const decreeSpecific = executeGalacticDirective(
     { ...annexSpecific.state, actionsRemaining: 3 },
     'supreme_decree',
@@ -463,7 +474,7 @@ test('Expanded Procedural Lore Engine supports selectable Decree Doctrines, Targ
     () => 0.1,
     { doctrineId: chosenDoctrine.id }
   );
-  assert.equal(decreeSpecific.success, true);
+  assert.equal(decreeSpecific.success, true, decreeSpecific.message);
   const latestDecree = decreeSpecific.state.galacticState?.activeGalacticDecrees[0];
   assert.ok(latestDecree);
   assert.ok(latestDecree.title.includes(chosenDoctrine.title));
@@ -935,8 +946,287 @@ test('getCareerPathSummary projects stepped Tier 1-15 milestones, requirements, 
   );
 });
 
+test('Doctrine Chamber: faction/era tailoring, gear-assisted gates, slot caps, institutional separation, negative upkeep & repeal/swap cooldown', async () => {
+  const cwCatalog = await loadFullEraCatalog('clone_wars');
+  const gcwCatalog = await loadFullEraCatalog('age_of_rebellion');
 
+  // 1. Tailoring across factions & eras
+  const jediMasterJob = cwCatalog.jobs.find((j) => j.faction === 'jedi_order' && j.rankTier >= 7)!;
+  const jediChar = {
+    ...createCharacter(cwCatalog, {
+      name: 'Master Kael Vos',
+      eraId: 'clone_wars',
+      factionId: 'jedi_order',
+      startingAge: 38,
+      forceSensitive: true,
+    }),
+    currentJobId: jediMasterJob.id,
+    highestRankTier: jediMasterJob.rankTier,
+    forceLevel: 78,
+    factionRep: { jedi_order: 50 },
+    credits: 300000,
+    stats: { health: 90, morale: 90, intellect: 80, combat: 75, charisma: 75 },
+  };
+  const jediDocs = getAvailableDecreeDoctrines(jediChar, cwCatalog);
+  assert.ok(
+    jediDocs.some((d) => d.id === 'doc_jedi_wayseeker_mandate'),
+    'Jedi Order should receive tailored Jedi doctrines'
+  );
 
+  const moffJob = gcwCatalog.jobs.find((j) => j.faction === 'galactic_empire' && j.rankTier >= 7)!;
+  const impChar = {
+    ...createCharacter(gcwCatalog, {
+      name: 'Moff Cassian Bren',
+      eraId: 'age_of_rebellion',
+      factionId: 'galactic_empire',
+      startingAge: 42,
+    }),
+    currentJobId: moffJob.id,
+    highestRankTier: moffJob.rankTier,
+    factionRep: { galactic_empire: 50 },
+    credits: 300000,
+    stats: { health: 90, morale: 90, intellect: 82, combat: 52, charisma: 78 },
+  };
+  const impDocsBeforeGear = getAvailableDecreeDoctrines(impChar, gcwCatalog);
+  const tarkinLocked = impDocsBeforeGear.find((d) => d.id === 'doc_imp_tarkin_fear');
+  assert.ok(tarkinLocked, 'Galactic Empire should receive Tarkin Doctrine');
+  assert.equal(tarkinLocked.unlocked, false, 'Base Combat 52 should fail Combat 64+ gate');
 
+  // Equipping +14 Combat gear unlocks Combat 64+ gate without changing raw base stats
+  const impGeared = {
+    ...impChar,
+    ownedUniqueGear: [
+      {
+        milestoneId: 'test_gear',
+        path: 'military' as const,
+        rewardType: 'unique_gear' as const,
+        itemId: 'test_blaster_carbine',
+        itemName: 'Imperial Command Carbine',
+        itemDescription: 'Test gear',
+        annualStipend: 0,
+        passiveBonus: { type: 'combat_check' as const, value: 14, summary: '+14 Combat' },
+        unlockedYear: impChar.currentYear,
+        unlockedJobTitle: moffJob.title,
+      },
+    ],
+  };
+  const impDocsAfterGear = getAvailableDecreeDoctrines(impGeared, gcwCatalog);
+  const tarkinUnlocked = impDocsAfterGear.find((d) => d.id === 'doc_imp_tarkin_fear')!;
+  assert.equal(tarkinUnlocked.effectiveStatValue >= 66, true);
+  assert.equal(tarkinUnlocked.unlocked, true, 'Equipped Combat gear must count toward doctrine stat gate');
 
+  // 2. Slot Cap at Tier 7-8 (1 slot), Institutional Charters don't consume Doctrine slots, and Negative Upkeep flows to economy
+  const tier7RepJob = cwCatalog.jobs.find((j) => j.faction === 'galactic_republic' && j.rankTier === 7)!;
+  const tier7Char = {
+    ...createCharacter(cwCatalog, {
+      name: 'Admiral Orson Vale',
+      eraId: 'clone_wars',
+      factionId: 'galactic_republic',
+      startingAge: 36,
+    }),
+    currentJobId: tier7RepJob.id,
+    highestRankTier: 7,
+    factionRep: { galactic_republic: 60 },
+    credits: 350000,
+    actionsRemaining: 5,
+    stats: { health: 95, morale: 95, intellect: 88, combat: 88, charisma: 88 },
+  };
 
+  // Enact an institution (Academy) first — must stay slot-free!
+  const acadRes = executeGalacticDirective(tier7Char, 'establish_academy', cwCatalog, () => 0.1);
+  assert.equal(acadRes.success, true);
+  const cabAfterAcad = getDoctrineCabinetSummary(acadRes.state, cwCatalog);
+  assert.equal(cabAfterAcad.maxSlots, 1);
+  assert.equal(cabAfterAcad.occupiedSlots, 0);
+  assert.equal(cabAfterAcad.activeInstitutions.length, 1);
+
+  // Enact negative-upkeep Martial doctrine (Ruusan & Grand Army Mobilization Act)
+  const repDocs = getAvailableDecreeDoctrines(acadRes.state, cwCatalog);
+  const martialDoc = repDocs.find((d) => d.id === 'doc_rep_military_creation')!;
+  assert.ok(martialDoc.annualCreditModifier < 0, 'Martial doctrine must impose annual fleet upkeep deficit');
+  const enacted1 = executeGalacticDirective(
+    acadRes.state,
+    'supreme_decree',
+    cwCatalog,
+    () => 0.1,
+    { doctrineId: martialDoc.id }
+  );
+  assert.equal(enacted1.success, true, enacted1.message);
+  assert.equal(enacted1.outcome, 'success');
+  assert.equal(
+    enacted1.state.credits,
+    acadRes.state.credits - martialDoc.enactmentCostCredits,
+    'Supreme decree must deduct enactment cost with zero cash windfall'
+  );
+  const cab1 = getDoctrineCabinetSummary(enacted1.state, cwCatalog);
+  assert.equal(cab1.occupiedSlots, 1);
+  assert.equal(cab1.isFull, true);
+  assert.equal(cab1.cooldownRemainingYears, 2);
+  assert.ok(cab1.netAnnualUpkeep >= Math.abs(martialDoc.annualCreditModifier));
+
+  const econ1 = getAnnualEconomyBreakdown(enacted1.state, cwCatalog);
+  assert.ok((econ1.decreeUpkeep ?? 0) >= Math.abs(martialDoc.annualCreditModifier));
+
+  // Immediate re-proposal blocked by 2-year Constitutional Cooldown
+  const blockedCd = executeGalacticDirective(
+    { ...enacted1.state, actionsRemaining: 3, pendingEventId: null },
+    'supreme_decree',
+    cwCatalog,
+    () => 0.1,
+    { doctrineId: 'doc_rep_hyperlane_free_trade' }
+  );
+  assert.equal(blockedCd.outcome, 'blocked');
+  assert.ok(blockedCd.message.includes('Cooldown'));
+
+  // Advance 2 years to expire cooldown; Cabinet is still full (1/1)
+  const y1 = ageUpYear({ ...enacted1.state, pendingEventId: null }, cwCatalog, () => 0.99);
+  const y2 = ageUpYear({ ...y1, pendingEventId: null }, cwCatalog, () => 0.99);
+  const cabReady = getDoctrineCabinetSummary(y2, cwCatalog);
+  assert.equal(cabReady.cooldownRemainingYears, 0);
+  assert.equal(cabReady.isFull, true);
+
+  // Proposal without replaceDecreeId is blocked
+  const blockedFull = executeGalacticDirective(
+    y2,
+    'supreme_decree',
+    cwCatalog,
+    () => 0.1,
+    { doctrineId: 'doc_rep_hyperlane_free_trade' }
+  );
+  assert.equal(blockedFull.outcome, 'blocked');
+  assert.ok(blockedFull.message.includes('full'));
+
+  // Repeal & Swap replaces old Martial doctrine with Commerce doctrine and applies Repeal Shock
+  const activeMartialId = cabReady.activeDoctrines[0].id;
+  const swapped = executeGalacticDirective(
+    y2,
+    'supreme_decree',
+    cwCatalog,
+    () => 0.1,
+    { doctrineId: 'doc_rep_hyperlane_free_trade', replaceDecreeId: activeMartialId }
+  );
+  assert.equal(swapped.success, true, swapped.message);
+  const cabSwapped = getDoctrineCabinetSummary(swapped.state, cwCatalog);
+  assert.equal(cabSwapped.occupiedSlots, 1);
+  assert.equal(cabSwapped.activeDoctrines[0].doctrineId, 'doc_rep_hyperlane_free_trade');
+
+  // Direct repealGalacticDecree frees slot and sets 2-year cooldown
+  const y3 = ageUpYear({ ...swapped.state, pendingEventId: null }, cwCatalog, () => 0.99);
+  const repealed = repealGalacticDecree(
+    { ...y3, pendingEventId: null, pendingTransitionId: null, pendingCareerMilestoneId: null },
+    cabSwapped.activeDoctrines[0].id,
+    cwCatalog
+  );
+  assert.equal(repealed.success, true, repealed.message);
+  const cabAfterRepeal = getDoctrineCabinetSummary(repealed.state, cwCatalog);
+  assert.equal(cabAfterRepeal.occupiedSlots, 0);
+  assert.equal(cabAfterRepeal.cooldownRemainingYears, 2);
+});
+
+test('Doctrine Chamber: ratification failure spawns interactive Crisis Dilemma with impeachment, world seizure, and legacy migration', async () => {
+  const cwCatalog = await loadFullEraCatalog('clone_wars');
+  const chancellorJob = cwCatalog.jobs.find((j) => j.id === 'cw_rep_supreme_chancellor')!;
+  const chancellor = {
+    ...createCharacter(cwCatalog, {
+      name: 'Chancellor Vex',
+      eraId: 'clone_wars',
+      factionId: 'galactic_republic',
+      startingAge: 46,
+    }),
+    currentJobId: chancellorJob.id,
+    highestRankTier: chancellorJob.rankTier,
+    careerHistory: [
+      {
+        jobId: chancellorJob.id,
+        title: chancellorJob.title,
+        factionId: 'galactic_republic',
+        rankTier: chancellorJob.rankTier,
+        startYear: -22,
+        endYear: null,
+        yearsServed: 2,
+      },
+    ],
+    factionRep: { galactic_republic: 55 },
+    credits: 300000,
+    actionsRemaining: 4,
+    stats: { health: 90, morale: 90, intellect: 80, combat: 45, charisma: 72 },
+  };
+
+  // Force ratification roll failure (rng = 0.99 > 92% max odds) using Emergency Executive Powers (crisisTheme: senate_coup)
+  const failedAttempt = executeGalacticDirective(
+    chancellor,
+    'supreme_decree',
+    cwCatalog,
+    () => 0.99,
+    { doctrineId: 'doc_rep_emergency_executive' }
+  );
+  assert.equal(failedAttempt.outcome, 'fail');
+  assert.ok(failedAttempt.triggeredCrisisEventId?.startsWith('proc_decree_crisis__senate_coup__'));
+  assert.equal(failedAttempt.state.pendingEventId, failedAttempt.triggeredCrisisEventId);
+
+  // Event survives lookup & reload reconstruction via getEventById / findEventInStateOrCatalog
+  const crisisEvent = getEventById(cwCatalog, failedAttempt.state.pendingEventId);
+  assert.ok(crisisEvent, 'Crisis Dilemma event must resolve from pendingEventId');
+
+  // Choose martial tribunal defense with Combat 45 vs threshold 68 -> fails -> triggers impeach_or_demote & rival_seize_planets!
+  const crisisResolved = resolveEventChoice(
+    failedAttempt.state,
+    'crisis_coup_martial',
+    cwCatalog,
+    () => 0.99
+  );
+  assert.equal(crisisResolved.success, true);
+  assert.equal(crisisResolved.checkPassed, false);
+  const demotedJob = getJobById(cwCatalog, crisisResolved.state.currentJobId);
+  assert.ok(
+    !demotedJob || demotedJob.rankTier < chancellorJob.rankTier,
+    'Impeachment failure must demote or remove character from Tier 12 office'
+  );
+  const overrides = crisisResolved.state.galacticState?.planetControlOverrides ?? {};
+  assert.ok(
+    Object.values(overrides).some((fid) => fid !== 'galactic_republic'),
+    'Crisis failure must allow rival coalition to seize a contested world'
+  );
+
+  // Verify legacy activeGalacticDecrees migrate cleanly with kind & pillar
+  const legacySave = {
+    ...chancellor,
+    galacticState: {
+      ...chancellor.galacticState!,
+      activeGalacticDecrees: [
+        {
+          id: 'decree_-22_1',
+          title: 'Supreme Galactic Law: Anaxes-Thrawn Total Armada Mobilization',
+          loreReference: 'Legacy',
+          enactedYear: -22,
+          enactedByTitle: 'Supreme Chancellor',
+          factionId: 'galactic_republic',
+          rankTier: 12,
+          impactPct: 100,
+          summary: 'Legacy law',
+          annualCreditModifier: 4000,
+          statBonus: {},
+        },
+        {
+          id: 'decree_super_-22_2',
+          title: 'Grand Republic Dreadnought Foundry',
+          loreReference: 'Legacy',
+          enactedYear: -22,
+          enactedByTitle: 'Supreme Chancellor',
+          factionId: 'galactic_republic',
+          rankTier: 12,
+          impactPct: 100,
+          summary: 'Legacy superproject',
+          annualCreditModifier: 12000,
+          statBonus: {},
+        },
+      ],
+    },
+  };
+  const migrated = migrateCharacterState(legacySave);
+  assert.ok(migrated);
+  const migratedCab = getDoctrineCabinetSummary(migrated, cwCatalog);
+  assert.equal(migratedCab.activeDoctrines.length, 1);
+  assert.equal(migratedCab.activeDoctrines[0].pillar, 'martial');
+  assert.equal(migratedCab.activeInstitutions.length, 1);
+});

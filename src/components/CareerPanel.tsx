@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowUpRight,
   Award,
   Briefcase,
@@ -18,6 +19,7 @@ import {
   Lock,
   Megaphone,
   Rocket,
+  Scale,
   ShieldCheck,
   Sparkles,
   Store,
@@ -40,6 +42,7 @@ import type {
 } from '../engine/types';
 import {
   ADULT_AGE,
+  DOCTRINE_PILLAR_LABELS,
   MIN_RETIREMENT_AGE,
   MIN_RETIREMENT_SERVICE_YEARS,
   checkPromotionEligibility,
@@ -57,6 +60,7 @@ import {
   getCareerPathSummary,
   getCareerStandingLabel,
   getCharacterCareerTier,
+  getDoctrineCabinetSummary,
   getEffectiveEraData,
   getEffectiveJobSalaryWithTempEvent,
   getEffectivePlanetController,
@@ -71,6 +75,7 @@ import {
   getPromotionGapAnalysis,
   getRegimeStabilitySummary,
   getRequiredPlanetsForJob,
+  getSovereigntyStatecraftOptions,
   getSovereigntySummaryForCharacter,
   getTierAuthorityProfile,
   getTravelCost,
@@ -78,7 +83,9 @@ import {
   advanceAlternateEraCrisis,
   executeMythicSovereignAction,
   executeRegimeStabilityAction,
+  executeSovereigntyStatecraftAction,
   manageVenueBusiness,
+  repealGalacticDecree,
   COMMAND_POLICY_CATALOG,
   CONFLICT_INSTIGATION_CATALOG,
   MAX_ACTIVE_COMMAND_POLICIES,
@@ -92,17 +99,22 @@ import {
   issueSubordinateOrder,
   recruitSubordinate,
   toggleCommandPolicy,
+  classifyMilitaryCareer,
 } from '../engine/engine';
 import type {
   CommandPolicyId,
   ConflictInstigationVectorId,
   CrisisApproach,
+  MilitaryDeploymentOption,
   MythicSovereignActionId,
+  SovereigntyStatecraftActionId,
   SubordinateDelegationTask,
   SubordinateDirectOrderId,
 } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { CareerFleetAndEspionageSections } from './GalacticSystems2To7Panels';
+import { MilitaryOperationsDesk } from './MilitaryOperationsDesk';
+import { SovereigntyStatecraftDeck } from './SovereigntyStatecraftDeck';
 
 interface CareerPanelProps {
   state: CharacterState;
@@ -123,6 +135,7 @@ interface CareerPanelProps {
   onTravelPlanet?: (planetId: string) => void;
   onOpenVenues?: () => void;
   onCommitExpansionState?: ExpansionCommitFn;
+  onLaunchMilitaryDeployment?: (deployment: MilitaryDeploymentOption) => void;
 }
 
 const RISK_LABEL: Record<string, { text: string; colorClass: string }> = {
@@ -156,6 +169,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   onTravelPlanet,
   onOpenVenues,
   onCommitExpansionState,
+  onLaunchMilitaryDeployment,
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<'duty' | 'sovereignty' | 'fleet_covert' | 'jobs'>('duty');
   const [openSovereignty, setOpenSovereignty] = useState(true);
@@ -167,14 +181,15 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   const [openMilestones, setOpenMilestones] = useState(true);
   const [openRegistry, setOpenRegistry] = useState(true);
   const [openHistory, setOpenHistory] = useState(true);
-  const [showLockedDirectives, setShowLockedDirectives] = useState(true);
   const [selectedAnnexPlanetId, setSelectedAnnexPlanetId] = useState<string>('');
   const [selectedDoctrineId, setSelectedDoctrineId] = useState<string>('');
+  const [replaceDecreeId, setReplaceDecreeId] = useState<string>('');
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>('');
   const [selectedConflictPlanetId, setSelectedConflictPlanetId] = useState<string>('');
   const [openCommandHierarchy, setOpenCommandHierarchy] = useState(true);
 
   const currentJob = getJobById(catalog, state.currentJobId);
+  const militaryBranch = useMemo(() => classifyMilitaryCareer(currentJob), [currentJob]);
   const currentFaction = currentJob ? getFactionById(catalog, currentJob.faction) : undefined;
   const businessPortfolio = useMemo(
     () => getBusinessOwnerPortfolioSummary(state, catalog),
@@ -208,6 +223,10 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
     () => getAvailableDecreeDoctrines(state, catalog),
     [state, catalog]
   );
+  const doctrineCabinet = useMemo(
+    () => getDoctrineCabinetSummary(state, catalog),
+    [state, catalog]
+  );
   const divergenceScenarios = useMemo(
     () => getAvailableDivergenceScenarios(state, catalog),
     [state, catalog]
@@ -232,10 +251,32 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
     [state, catalog]
   );
 
+  const statecraftOptions = useMemo(
+    () => getSovereigntyStatecraftOptions(state, catalog),
+    [state, catalog]
+  );
+  const readyStatecraftCount = useMemo(
+    () =>
+      statecraftOptions.filter(
+        (opt) => opt.unlocked && !opt.usedThisYear && opt.cooldownRemainingYears === 0
+      ).length,
+    [statecraftOptions]
+  );
+
   const handleFortifySectorStability = () => {
     if (!onCommitExpansionState) return;
     const res = executeRegimeStabilityAction(state, catalog);
     onCommitExpansionState(res.state, res.message, res.success ? 'victory' : 'alert');
+  };
+
+  const handleExecuteStatecraftAction = (actionId: SovereigntyStatecraftActionId) => {
+    if (!onCommitExpansionState) return;
+    const res = executeSovereigntyStatecraftAction(state, actionId, catalog);
+    onCommitExpansionState(
+      res.state,
+      res.message,
+      res.outcome === 'success' ? 'victory' : res.outcome === 'fail' ? 'hazard' : 'alert'
+    );
   };
 
   const handleMythicAction = (actionId: MythicSovereignActionId) => {
@@ -252,6 +293,12 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
       res.message,
       res.success ? 'victory' : res.outcome === 'fail' ? 'hazard' : 'alert'
     );
+  };
+
+  const handleRepealDecree = (decreeId: string) => {
+    if (!onCommitExpansionState) return;
+    const res = repealGalacticDecree(state, decreeId, catalog);
+    onCommitExpansionState(res.state, res.message, res.success ? 'alert' : 'alert');
   };
 
   const commandHierarchy = useMemo(
@@ -312,7 +359,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   const activeDoctrineId =
     selectedDoctrineId && decreeDoctrines.some((d) => d.id === selectedDoctrineId)
       ? selectedDoctrineId
-      : decreeDoctrines[0]?.id ?? '';
+      : (decreeDoctrines.find((d) => d.unlocked) ?? decreeDoctrines[0])?.id ?? '';
   const activeScenarioId =
     selectedScenarioId && divergenceScenarios.some((s) => s.id === selectedScenarioId)
       ? selectedScenarioId
@@ -321,6 +368,11 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
     divergenceScenarios.find((s) => s.id === activeScenarioId) ?? divergenceScenarios[0];
   const activeDoctrine =
     decreeDoctrines.find((d) => d.id === activeDoctrineId) ?? decreeDoctrines[0];
+  const activeReplaceDecreeId = doctrineCabinet.isFull
+    ? replaceDecreeId && doctrineCabinet.activeDoctrines.some((d) => d.id === replaceDecreeId)
+      ? replaceDecreeId
+      : doctrineCabinet.activeDoctrines[0]?.id ?? ''
+    : '';
 
   const galacticState = useMemo(
     () => ensureGalacticTimelineState(state, catalog),
@@ -397,9 +449,6 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
     Boolean(state.pendingCareerMilestoneId);
 
   const unlockedDirectivesCount = galacticDirectives.filter((d) => d.unlocked).length;
-  const visibleDirectives = showLockedDirectives
-    ? galacticDirectives
-    : galacticDirectives.filter((d) => d.unlocked);
   const filteredSovereigntyActions = useMemo(() => {
     if (sovereigntyFilter === 'unlocked') {
       return sovereigntySummary.tierActions.filter((a) => a.unlocked);
@@ -422,7 +471,10 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
       id: 'sovereignty',
       label: 'Sovereignty',
       icon: Crown,
-      badge: `${sovereigntySummary.unlockedCount}/${sovereigntySummary.totalDirectives}`,
+      badge:
+        sovereigntySummary.sovereigntyLevel > 0
+          ? `Ech ${sovereigntySummary.sovereigntyRoman}`
+          : undefined,
     },
     {
       id: 'fleet_covert',
@@ -705,6 +757,656 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
             )}
           </div>
 
+          {/* Exclusive Sovereign Statecraft Prerogatives (Unique to Sovereignty Tab) */}
+          {onCommitExpansionState && (
+            <SovereigntyStatecraftDeck
+              options={statecraftOptions}
+              credits={state.credits}
+              actionsRemaining={state.actionsRemaining}
+              disabled={dutyDisabled}
+              onExecute={handleExecuteStatecraftAction}
+            />
+          )}
+
+          {/* Active Divergent Timeline / Preserved Regime Banner & Playable 3-Stage Crisis Campaign */}
+          {galacticState.activeAlternateEra && (
+            <div
+              data-testid="career-alternate-era-banner"
+              className={`rounded-xl border px-4 py-3.5 space-y-2.5 ${
+                galacticState.activeAlternateEra.sovereignClaimed === false
+                  ? 'border-[#E0A43E]/55 bg-[#1C160E]'
+                  : 'border-[#38BDF8]/50 bg-[#0F2234]'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span
+                  className={`inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-bold uppercase tracking-wider ${
+                    galacticState.activeAlternateEra.sovereignClaimed === false
+                      ? 'text-[#F4D18C]'
+                      : 'text-[#38BDF8]'
+                  }`}
+                >
+                  {galacticState.activeAlternateEra.sovereignClaimed === false ? (
+                    <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                  ) : (
+                    <GitBranch className="w-3.5 h-3.5 shrink-0" />
+                  )}
+                  {galacticState.activeAlternateEra.sovereignClaimed === false
+                    ? `Preserved Faction Regime: ${galacticState.activeAlternateEra.name}`
+                    : `Active Alternate Era: ${galacticState.activeAlternateEra.name}`}
+                </span>
+                <span className="font-mono-tabular text-[11px] text-[#F4D18C]">
+                  {galacticState.activeAlternateEra.sovereignClaimed === false
+                    ? `Tier XII+ Required for Throne (Current: Tier ${tierAuthority.rankTier})`
+                    : `Divergence ×${galacticState.divergenceCount} · Salary ×${galacticState.activeAlternateEra.salaryMultiplier.toFixed(2)}`}
+                </span>
+              </div>
+              <p className="text-xs text-[#BAE6FD] leading-snug">
+                {galacticState.activeAlternateEra.loreTradition} — Active Crisis Vector:{' '}
+                <strong>{galacticState.activeAlternateEra.crisisVector}</strong>.
+              </p>
+
+              {onCommitExpansionState &&
+                (() => {
+                  const campaign = galacticState.activeAlternateEra!.crisisCampaign ?? {
+                    stage: 0 as const,
+                    maxStages: 3 as const,
+                    status: 'active' as const,
+                    stageLog: [],
+                  };
+                  const nextStage = campaign.stage + 1;
+                  const stageCost = nextStage === 1 ? 4500 : nextStage === 2 ? 7500 : 12000;
+                  const busy = !state.alive || Boolean(state.prison) || state.actionsRemaining <= 0;
+                  return (
+                    <div
+                      data-testid="alternate-era-crisis-campaign"
+                      className="rounded-lg border border-[#24435E] bg-[#0B1724] p-3 space-y-2.5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold text-white">
+                          Era Crisis Campaign · Stage {campaign.stage}/{campaign.maxStages}
+                        </span>
+                        <span
+                          className={`font-mono-tabular ${
+                            campaign.status === 'resolved' ? 'text-[#4EBA87]' : 'text-[#E0A43E]'
+                          }`}
+                        >
+                          {campaign.status === 'resolved'
+                            ? `Resolved · ${campaign.rewardTitle ?? 'Golden Age Secured'}`
+                            : `Next Op Cost: ${stageCost.toLocaleString()} cr`}
+                        </span>
+                      </div>
+                      {campaign.status === 'resolved' ? (
+                        <p className="text-xs text-[#86EFAC]">
+                          {campaign.rewardAssetName} commissioned and recorded in your Hall of Fame legacy.
+                        </p>
+                      ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                          <button
+                            type="button"
+                            disabled={busy || state.credits < stageCost}
+                            onClick={() => handleCrisisStrike('military')}
+                            className="min-h-[44px] rounded-lg border border-[#5A2D35] bg-[#211318] px-3 text-xs font-semibold text-[#FCA5A5] hover:border-[#F87171] disabled:opacity-40"
+                          >
+                            Military Strike (CBM)
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busy || state.credits < stageCost}
+                            onClick={() => handleCrisisStrike('diplomatic')}
+                            className="min-h-[44px] rounded-lg border border-[#3B526E] bg-[#122030] px-3 text-xs font-semibold text-[#93C5FD] hover:border-[#38BDF8] disabled:opacity-40"
+                          >
+                            Coalition Accord (CHR)
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busy || state.credits < stageCost}
+                            onClick={() => handleCrisisStrike('covert')}
+                            className="min-h-[44px] rounded-lg border border-[#4E4224] bg-[#1E190E] px-3 text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-40"
+                          >
+                            Covert Sabotage (INT)
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+            </div>
+          )}
+
+          {/* Tier XIII-XV Mythic Sovereign Powers */}
+          {onCommitExpansionState && tierAuthority.rankTier >= 10 && (
+            <div
+              data-testid="mythic-sovereign-powers"
+              className="rounded-xl border border-[#E0A43E]/40 bg-[#141410] p-4 space-y-3"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <span className="text-xs font-bold text-[#F4D18C]">
+                  Mythic Sovereign Powers (Tier XIII–XV)
+                </span>
+                <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                  Current Rank: Tier {tierAuthority.rankTier}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                {mythicActions.map((act) => {
+                  const disabled =
+                    !act.unlocked ||
+                    act.usedThisYear ||
+                    !state.alive ||
+                    Boolean(state.prison) ||
+                    state.actionsRemaining <= 0 ||
+                    state.credits < act.costCredits;
+                  return (
+                    <div
+                      key={act.id}
+                      className="rounded-lg border border-[#2C2A1E] bg-[#0E1014] p-3 flex flex-col justify-between gap-2.5"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-baseline justify-between gap-1">
+                          <span className="text-xs font-semibold text-white">{act.title}</span>
+                          <span className="font-mono-tabular text-[10px] text-[#E0A43E]">
+                            Tier {act.tierRoman}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[#9FB0C3] leading-snug">{act.subtitle}</p>
+                        <div className="font-mono-tabular text-[10px] text-[#7DD3FC]">
+                          {act.rewardSummary}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={disabled}
+                        onClick={() => handleMythicAction(act.id)}
+                        className="min-h-[44px] w-full rounded-lg bg-[#E0A43E] px-3 text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:bg-[#1A212B] disabled:text-[#64748B]"
+                      >
+                        {act.usedThisYear
+                          ? 'Enacted This Year'
+                          : !act.unlocked
+                            ? act.lockReason ?? `Requires Tier ${act.tierRoman}`
+                            : `Enact (${act.costCredits.toLocaleString()} cr)`}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Sovereign Doctrine Chamber & Active Cabinet Slots (Tier 7+) */}
+          {(tierAuthority.effectiveAuthorityTier >= 7 ||
+            doctrineCabinet.activeDoctrines.length > 0 ||
+            doctrineCabinet.activeInstitutions.length > 0) && (
+            <div
+              data-testid="doctrine-cabinet-panel"
+              className="rounded-xl border border-[#243449] bg-[#0B121C] p-4 space-y-3"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1A2636] pb-2.5">
+                <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#F4D18C]">
+                  <Scale className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                  Sovereign Doctrine Chamber
+                </div>
+                <div className="font-mono-tabular text-[11px] text-[#9FB0C3] flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span>
+                    Slots{' '}
+                    <strong className="text-white">
+                      {doctrineCabinet.occupiedSlots}/{doctrineCabinet.maxSlots}
+                    </strong>
+                  </span>
+                  <span className="text-[#475569]">·</span>
+                  <span
+                    className={
+                      doctrineCabinet.cooldownRemainingYears > 0
+                        ? 'text-[#F4D18C] font-semibold'
+                        : 'text-[#4EBA87]'
+                    }
+                  >
+                    {doctrineCabinet.cooldownRemainingYears > 0
+                      ? `Cooldown ${doctrineCabinet.cooldownRemainingYears} yr`
+                      : 'Chamber Ready'}
+                  </span>
+                  <span className="text-[#475569]">·</span>
+                  <span
+                    data-testid="doctrine-scrutiny-readout"
+                    className={
+                      doctrineCabinet.scrutinyLabel === 'Critical'
+                        ? 'text-[#F87171] font-semibold'
+                        : doctrineCabinet.scrutinyLabel === 'High'
+                          ? 'text-[#FB923C] font-semibold'
+                          : doctrineCabinet.scrutinyLabel === 'Elevated'
+                            ? 'text-[#F4D18C]'
+                            : 'text-[#4EBA87]'
+                    }
+                  >
+                    Scrutiny {doctrineCabinet.scrutinyScore}/100 ({doctrineCabinet.scrutinyLabel})
+                  </span>
+                </div>
+              </div>
+
+              {doctrineCabinet.activeDoctrines.length > 0 ? (
+                <div className="space-y-2">
+                  {doctrineCabinet.activeDoctrines.map((dec) => {
+                    const signedMod = dec.annualCreditModifier ?? 0;
+                    const pillarText = dec.pillar
+                      ? DOCTRINE_PILLAR_LABELS[dec.pillar]
+                      : 'Doctrine';
+                    return (
+                      <div
+                        key={dec.id}
+                        data-testid={`active-doctrine-slot-${dec.id}`}
+                        className="rounded-lg border border-[#223044] bg-[#101926] px-3 py-2.5 flex flex-wrap items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <div className="text-xs font-semibold text-white truncate">
+                            {dec.title}
+                          </div>
+                          <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                            <span>{pillarText}</span>
+                            {' · '}
+                            <span className={signedMod >= 0 ? 'text-[#4EBA87]' : 'text-[#FCA5A5]'}>
+                              {signedMod >= 0
+                                ? `+${signedMod.toLocaleString()} cr/yr`
+                                : `${signedMod.toLocaleString()} cr/yr upkeep`}
+                            </span>
+                            {(dec.annualHeatDelta ?? 0) !== 0 && (
+                              <>
+                                {' · '}
+                                <span className="text-[#F4D18C]">
+                                  {(dec.annualHeatDelta ?? 0) > 0 ? '+' : ''}
+                                  {dec.annualHeatDelta} Heat/yr
+                                </span>
+                              </>
+                            )}
+                            {(dec.annualCorruptionDelta ?? 0) !== 0 && (
+                              <>
+                                {' · '}
+                                <span className="text-[#FB923C]">
+                                  {(dec.annualCorruptionDelta ?? 0) > 0 ? '+' : ''}
+                                  {dec.annualCorruptionDelta} Corrupt/yr
+                                </span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                        {onCommitExpansionState && (
+                          <button
+                            type="button"
+                            data-testid={`repeal-decree-${dec.id}`}
+                            disabled={dutyDisabled}
+                            onClick={() => handleRepealDecree(dec.id)}
+                            className="min-h-[44px] shrink-0 rounded-lg border border-[#5C2D36] bg-[#211319] px-3 text-xs font-semibold text-[#FCA5A5] hover:border-[#F87171] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed"
+                          >
+                            Repeal (-5 Stab)
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-xs text-[#8C9BAE]">
+                  No active Supreme Doctrines in Cabinet. Tier 7 unlocks 1 slot, Tier 9 unlocks 2, and Tier 12+ unlocks 3.
+                </p>
+              )}
+
+              {(doctrineCabinet.synergies.length > 0 || doctrineCabinet.frictions.length > 0) && (
+                <div className="space-y-1 border-t border-[#182230] pt-2 text-[11px]">
+                  {doctrineCabinet.synergies.map((syn) => (
+                    <div key={syn.id} className="text-[#86EFAC]">
+                      Synergy — <strong>{syn.title}:</strong> {syn.effectSummary}
+                    </div>
+                  ))}
+                  {doctrineCabinet.frictions.map((fric) => (
+                    <div key={fric.id} className="text-[#FCA5A5]">
+                      Friction — <strong>{fric.title}:</strong> {fric.penaltySummary}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {doctrineCabinet.activeInstitutions.length > 0 && (
+                <div className="border-t border-[#182230] pt-2 font-mono-tabular text-[11px] text-[#7DD3FC]">
+                  Institutional Charters (Slot-Free):{' '}
+                  {doctrineCabinet.activeInstitutions
+                    .slice(0, 3)
+                    .map((inst) => `${inst.title} (+${inst.annualCreditModifier.toLocaleString()} cr/yr)`)
+                    .join(' · ')}
+                </div>
+              )}
+
+              {/* Supreme Decree Doctrine Ledger */}
+              {tierAuthority.effectiveAuthorityTier >= 7 && activeDoctrine && (
+                <div
+                  data-testid="doctrine-ledger-panel"
+                  className="rounded-lg border border-[#2A394D] bg-[#0F1722] p-3 space-y-2.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label
+                      htmlFor="decree-doctrine-select"
+                      className="font-mono-tabular text-[11px] uppercase tracking-wider text-[#E0A43E] font-semibold"
+                    >
+                      Supreme Decree Doctrine Ledger ({DOCTRINE_PILLAR_LABELS[activeDoctrine.pillar]})
+                    </label>
+                    <span className="font-mono-tabular text-xs font-bold text-[#7DD3FC]">
+                      {activeDoctrine.ratificationOdds}% Ratification Odds
+                    </span>
+                  </div>
+
+                  <select
+                    id="decree-doctrine-select"
+                    data-testid="decree-doctrine-select"
+                    value={activeDoctrineId}
+                    onChange={(e) => setSelectedDoctrineId(e.target.value)}
+                    className="min-h-[44px] w-full rounded-md border border-[#2C3A4F] bg-[#0B1018] px-2.5 py-2 text-xs text-white focus:border-[#E0A43E] focus:outline-none"
+                  >
+                    {decreeDoctrines.map((doc) => (
+                      <option key={doc.id} value={doc.id}>
+                        {doc.title} ({doc.annualCreditModifier >= 0 ? `+${doc.annualCreditModifier.toLocaleString()}` : doc.annualCreditModifier.toLocaleString()} cr/yr · {doc.ratificationOdds}% odds{doc.unlocked ? '' : ' · Locked'})
+                      </option>
+                    ))}
+                  </select>
+
+                  <p className="text-xs text-[#CBD5E1] leading-snug">{activeDoctrine.summary}</p>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                    <div className="rounded-lg border border-[#1E332B] bg-[#0C1714] p-2.5 space-y-1">
+                      <div className="font-mono-tabular text-[11px] font-semibold text-[#4EBA87]">
+                        Projected Gains
+                      </div>
+                      <div className="font-mono-tabular text-[11px] text-[#D1FAE5]">
+                        Hegemony +{activeDoctrine.hegemonyBoost}% · Stability{' '}
+                        {activeDoctrine.stabilityShift >= 0
+                          ? `+${activeDoctrine.stabilityShift}`
+                          : activeDoctrine.stabilityShift}
+                      </div>
+                      <div className="font-mono-tabular text-[11px] text-[#A7F3D0]">
+                        {activeDoctrine.annualCreditModifier >= 0
+                          ? `Treasury Dividend: +${activeDoctrine.annualCreditModifier.toLocaleString()} cr/yr`
+                          : `Permanent Upkeep: ${activeDoctrine.annualCreditModifier.toLocaleString()} cr/yr`}
+                      </div>
+                    </div>
+
+                    <div className="rounded-lg border border-[#3B262B] bg-[#160F13] p-2.5 space-y-1">
+                      <div className="font-mono-tabular text-[11px] font-semibold text-[#FCA5A5]">
+                        Trade-Offs &amp; Backlash Risk
+                      </div>
+                      <div className="font-mono-tabular text-[11px] text-[#FECACA]">
+                        Treasury Cost: {activeDoctrine.enactmentCostCredits.toLocaleString()} cr
+                        {activeDoctrine.heatDelta !== 0 &&
+                          ` · ${activeDoctrine.heatDelta > 0 ? '+' : ''}${activeDoctrine.heatDelta} Heat`}
+                        {activeDoctrine.corruptionDelta !== 0 &&
+                          ` · ${activeDoctrine.corruptionDelta > 0 ? '+' : ''}${activeDoctrine.corruptionDelta} Corrupt`}
+                      </div>
+                      <div className="font-mono-tabular text-[11px] text-[#FDA4AF]">
+                        Retaliation Risk {activeDoctrine.rivalRetaliationChance}%
+                        {activeDoctrine.annualHeatDelta !== 0 &&
+                          ` · ${activeDoctrine.annualHeatDelta > 0 ? '+' : ''}${activeDoctrine.annualHeatDelta} Heat/yr`}
+                        {activeDoctrine.annualCorruptionDelta !== 0 &&
+                          ` · ${activeDoctrine.annualCorruptionDelta > 0 ? '+' : ''}${activeDoctrine.annualCorruptionDelta} Corrupt/yr`}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg border border-[#1E2B3D] bg-[#0B111A] p-2.5 space-y-1.5 text-[11px]">
+                    <div className="font-mono-tabular text-[#CBD5E1]">
+                      Gates:{' '}
+                      <span
+                        className={
+                          tierAuthority.effectiveAuthorityTier >= activeDoctrine.minTier
+                            ? 'text-[#4EBA87]'
+                            : 'text-[#F87171]'
+                        }
+                      >
+                        Tier {activeDoctrine.minTier}+ ({tierAuthority.effectiveAuthorityTier})
+                      </span>
+                      {' · '}
+                      <span
+                        className={
+                          (state.factionRep[state.factionId] ?? 0) >= activeDoctrine.minFactionRep
+                            ? 'text-[#4EBA87]'
+                            : 'text-[#F87171]'
+                        }
+                      >
+                        Rep +{activeDoctrine.minFactionRep} ({state.factionRep[state.factionId] ?? 0})
+                      </span>
+                      {' · '}
+                      <span
+                        className={
+                          activeDoctrine.effectiveStatValue >= activeDoctrine.minStat.value
+                            ? 'text-[#4EBA87]'
+                            : 'text-[#F87171]'
+                        }
+                      >
+                        {activeDoctrine.minStat.stat.toUpperCase()} {activeDoctrine.minStat.value}+ w/ gear ({activeDoctrine.effectiveStatValue})
+                      </span>
+                    </div>
+                    <div className="font-mono-tabular text-[#94A3B8]">
+                      Odds Drivers:{' '}
+                      {activeDoctrine.oddsBreakdown
+                        .map((b) => `${b.label} ${b.delta >= 0 ? `+${b.delta}` : b.delta}%`)
+                        .join(' · ')}
+                    </div>
+                    {!activeDoctrine.unlocked && activeDoctrine.lockReasons.length > 0 && (
+                      <div className="flex items-center gap-1.5 text-[#FCA5A5] font-medium">
+                        <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>{activeDoctrine.lockReasons.join(' · ')}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {doctrineCabinet.isFull && doctrineCabinet.activeDoctrines.length > 0 && (
+                    <div className="space-y-1">
+                      <label
+                        htmlFor="replace-doctrine-select"
+                        className="block font-mono-tabular text-[11px] text-[#FCA5A5]"
+                      >
+                        Cabinet Full — Select Slot to Repeal &amp; Swap (-5 Stability, -5 Standing, 2-yr CD):
+                      </label>
+                      <select
+                        id="replace-doctrine-select"
+                        data-testid="replace-doctrine-select"
+                        value={activeReplaceDecreeId}
+                        onChange={(e) => setReplaceDecreeId(e.target.value)}
+                        className="min-h-[44px] w-full rounded-md border border-[#5C2D36] bg-[#160D12] px-2.5 py-2 text-xs text-white focus:border-[#F87171] focus:outline-none"
+                      >
+                        {doctrineCabinet.activeDoctrines.map((dec) => (
+                          <option key={dec.id} value={dec.id}>
+                            Replace: {dec.title}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    data-testid="propose-doctrine-btn"
+                    disabled={
+                      dutyDisabled ||
+                      !activeDoctrine.unlocked ||
+                      doctrineCabinet.cooldownRemainingYears > 0 ||
+                      state.credits < activeDoctrine.enactmentCostCredits ||
+                      (doctrineCabinet.isFull && !activeReplaceDecreeId)
+                    }
+                    onClick={() =>
+                      onExecuteDirective('supreme_decree', {
+                        doctrineId: activeDoctrine.id,
+                        replaceDecreeId: doctrineCabinet.isFull ? activeReplaceDecreeId : undefined,
+                      })
+                    }
+                    className="min-h-[44px] w-full rounded-lg bg-[#E0A43E] px-4 py-2 text-xs font-bold text-[#090D12] hover:bg-[#EBBA61] disabled:bg-[#1A212B] disabled:text-[#64748B] disabled:cursor-not-allowed"
+                  >
+                    {doctrineCabinet.cooldownRemainingYears > 0
+                      ? `Constitutional Cooldown (${doctrineCabinet.cooldownRemainingYears} yr remaining)`
+                      : !activeDoctrine.unlocked
+                        ? activeDoctrine.lockReasons[0] ?? 'Requirements Not Met'
+                        : state.credits < activeDoctrine.enactmentCostCredits
+                          ? `Need ${activeDoctrine.enactmentCostCredits.toLocaleString()} cr`
+                          : doctrineCabinet.isFull
+                            ? `Swap Slot & Propose (${activeDoctrine.ratificationOdds}% Odds · ${activeDoctrine.enactmentCostCredits.toLocaleString()} cr)`
+                            : `Propose Decree (${activeDoctrine.ratificationOdds}% Odds · ${activeDoctrine.enactmentCostCredits.toLocaleString()} cr)`}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* High-Command Policy Charters & Conflict Instigation Console (Tier 6+ — Exclusive to Sovereignty) */}
+          {onCommitExpansionState && (
+            <div
+              data-testid="policy-and-conflict-console"
+              className="rounded-xl border border-[#2B374B] bg-[#0D141E] p-4 space-y-3.5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-sm font-semibold text-white">
+                    High-Command Policy Charters &amp; Conflict Instigation
+                  </h4>
+                  <div className="font-mono-tabular text-[11px] text-[#8C9BAE]">
+                    Active Policies: <span className="text-[#E0A43E]">{commandHierarchy.activePolicyIds.length}/{MAX_ACTIVE_COMMAND_POLICIES}</span> · Conflicts Instigated: <span className="text-[#F07171]">{commandHierarchy.conflictsInstigated}</span>
+                  </div>
+                </div>
+                {effectiveCommandTier < MIN_POLICY_AND_CONFLICT_TIER && (
+                  <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-[#94A3B8]">
+                    <Lock className="w-3.5 h-3.5 text-[#E0A43E]" aria-hidden="true" />
+                    Unlocks at Rank Tier {MIN_POLICY_AND_CONFLICT_TIER}+ (Current: Tier {effectiveCommandTier})
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                {COMMAND_POLICY_CATALOG.map((policy) => {
+                  const isActive = commandHierarchy.activePolicyIds.includes(policy.id);
+                  const canToggle =
+                    effectiveCommandTier >= policy.minRankTier &&
+                    (isActive ||
+                      (!dutyDisabled &&
+                        state.credits >= policy.enactCostCredits &&
+                        commandHierarchy.activePolicyIds.length < MAX_ACTIVE_COMMAND_POLICIES));
+                  return (
+                    <div
+                      key={policy.id}
+                      data-testid={`command-policy-card-${policy.id}`}
+                      className={`rounded-xl border p-3 flex flex-col justify-between gap-2 ${
+                        isActive
+                          ? 'border-[#E0A43E] bg-[#1E1912]'
+                          : 'border-[#222E3E] bg-[#111823]'
+                      }`}
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="text-xs font-semibold text-white">{policy.title}</span>
+                          <span
+                            className={`font-mono-tabular text-[10px] font-semibold ${
+                              isActive ? 'text-[#F4D18C]' : 'text-[#8C9BAE]'
+                            }`}
+                          >
+                            {isActive ? 'Enacted' : `Tier ${policy.minRankTier}+`}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[#9FB0C3] leading-snug">
+                          {policy.description}
+                        </p>
+                      </div>
+
+                      <div className="pt-2 border-t border-[#1E2937] flex items-center justify-between gap-2">
+                        <span className="font-mono-tabular text-[10px] text-[#CBD5E1]">
+                          {policy.annualCreditsDelta >= 0 ? '+' : ''}
+                          {policy.annualCreditsDelta} cr/yr · {policy.annualHegemonyDelta >= 0 ? '+' : ''}
+                          {policy.annualHegemonyDelta}% Pwr
+                        </span>
+                        <button
+                          type="button"
+                          data-testid={`toggle-policy-btn-${policy.id}`}
+                          disabled={!canToggle}
+                          onClick={() => handleToggleCommandPolicy(policy.id)}
+                          className={`min-h-[40px] rounded-lg px-3 py-1 font-mono-tabular text-[11px] font-bold whitespace-nowrap transition-colors disabled:opacity-40 ${
+                            isActive
+                              ? 'border border-[#D65A5A]/70 bg-[#2A1418] text-[#F4A6A6] hover:bg-[#D65A5A] hover:text-white'
+                              : 'border border-[#E0A43E]/60 bg-[#E0A43E]/15 text-[#F4D18C] hover:bg-[#E0A43E] hover:text-[#090D12]'
+                          }`}
+                        >
+                          {isActive ? 'Repeal' : `Enact (-${policy.enactCostCredits} cr)`}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="border-t border-[#1E2937] pt-3 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-semibold text-[#F4A6A6]">
+                    Instigate Galactic Sector Conflict or Proxy War (Spawns Live Sector Siege)
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <label
+                      htmlFor="conflict-target-planet-select"
+                      className="font-mono-tabular text-[11px] text-[#94A3B8]"
+                    >
+                      Target World:
+                    </label>
+                    <select
+                      id="conflict-target-planet-select"
+                      data-testid="conflict-target-planet-select"
+                      value={activeConflictPlanetId}
+                      onChange={(e) => setSelectedConflictPlanetId(e.target.value)}
+                      className="min-h-[40px] rounded-lg border border-[#2C3A4F] bg-[#131C28] px-2.5 py-1 font-mono-tabular text-xs text-white"
+                    >
+                      {(catalog.planets ?? []).map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name} ({p.region})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {CONFLICT_INSTIGATION_CATALOG.map((vec) => {
+                    const canLaunch =
+                      effectiveCommandTier >= vec.minRankTier &&
+                      !dutyDisabled &&
+                      state.credits >= vec.costCredits;
+                    return (
+                      <div
+                        key={vec.id}
+                        data-testid={`conflict-vector-card-${vec.id}`}
+                        className="rounded-xl border border-[#4D252B] bg-[#191115] p-3 flex flex-col justify-between gap-2"
+                      >
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold text-[#FFE4E6]">{vec.title}</span>
+                            <span className="font-mono-tabular text-[10px] text-[#F4D18C]">
+                              -{vec.costCredits.toLocaleString()} cr · 1 Act
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-[#D8B4B8] leading-snug">
+                            {vec.subtitle}
+                          </p>
+                        </div>
+                        <div className="pt-2 border-t border-[#2E181C] flex items-center justify-between gap-2">
+                          <span className="font-mono-tabular text-[10px] text-[#94A3B8]">
+                            +{vec.hegemonyGain}% Hegemony · +{vec.meritGain} Merit · +{vec.rewardCredits.toLocaleString()} cr
+                          </span>
+                          <button
+                            type="button"
+                            data-testid={`instigate-conflict-btn-${vec.id}`}
+                            disabled={!canLaunch}
+                            onClick={() => handleInstigateConflict(vec.id)}
+                            className="min-h-[40px] rounded-lg border border-[#D65A5A] bg-[#D65A5A]/20 px-3 py-1 font-mono-tabular text-[11px] font-bold text-[#FFD1D1] hover:bg-[#D65A5A] hover:text-white disabled:opacity-40 transition-colors"
+                          >
+                            Instigate
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* 5-Stage Sovereignty Echelon Progression Ladder */}
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -792,10 +1494,10 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#1E2734]">
               <div>
                 <h5 className="text-xs font-bold uppercase tracking-wider text-white">
-                  Command Actions Unlocked by Job Rank Tier ({sovereigntySummary.unlockedCount}/{sovereigntySummary.totalDirectives})
+                  Tier-Scaled Strategic Directives ({sovereigntySummary.unlockedCount}/{sovereigntySummary.totalDirectives})
                 </h5>
                 <p className="text-[11px] text-[#8C9BAE]">
-                  Specific {sovereigntySummary.trackTitle.toLowerCase()} directives unlocked at each rank threshold from Tier I to Tier XII–XV Supreme.
+                  Exclusive {sovereigntySummary.trackTitle.toLowerCase()} strategic directives unlocked from Tier I to Tier XII–XV Supreme.
                 </p>
               </div>
               <div className="flex items-center gap-1.5">
@@ -835,13 +1537,95 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
               </div>
             </div>
 
+            {tierAuthority.effectiveAuthorityTier >= 5 && (
+              <div
+                data-testid="procedural-directive-options-bar"
+                className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+              >
+                <div className="rounded-lg border border-[#243449] bg-[#101824] p-2.5 space-y-1">
+                  <label
+                    htmlFor="annex-planet-select"
+                    className="block font-mono-tabular text-[10px] uppercase tracking-wider text-[#E0A43E]"
+                  >
+                    Target World for Annexation
+                  </label>
+                  <select
+                    id="annex-planet-select"
+                    data-testid="annex-planet-select"
+                    value={activeAnnexPlanetId}
+                    onChange={(e) => setSelectedAnnexPlanetId(e.target.value)}
+                    className="min-h-[44px] w-full rounded-md border border-[#2C3A4F] bg-[#0B1018] px-2.5 py-2 text-xs text-white focus:border-[#E0A43E] focus:outline-none"
+                  >
+                    {(annexablePlanets.length > 0 ? annexablePlanets : catalog.planets).map((p) => {
+                      const ctrl = getEffectivePlanetController(state, p.id, catalog);
+                      const ctrlFac = getFactionById(catalog, ctrl);
+                      return (
+                        <option key={p.id} value={p.id}>
+                          {p.name} ({ctrlFac?.shortName ?? ctrl})
+                        </option>
+                      );
+                    })}
+                  </select>
+                  <p className="text-[11px] text-[#94A3B8] leading-tight">
+                    Used by System Annexation / Liberation directive (Tier 5+).
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-[#243449] bg-[#101824] p-2.5 space-y-1">
+                  <label
+                    htmlFor="divergence-scenario-select"
+                    className="block font-mono-tabular text-[10px] uppercase tracking-wider text-[#38BDF8]"
+                  >
+                    Sovereign Throne Blueprint (Tier 12+)
+                  </label>
+                  <select
+                    id="divergence-scenario-select"
+                    data-testid="divergence-scenario-select"
+                    value={activeScenarioId}
+                    onChange={(e) => setSelectedScenarioId(e.target.value)}
+                    className="min-h-[44px] w-full rounded-md border border-[#2C3A4F] bg-[#0B1018] px-2.5 py-2 text-xs text-white focus:border-[#38BDF8] focus:outline-none"
+                  >
+                    {divergenceScenarios.map((sc) => (
+                      <option key={sc.id} value={sc.id}>
+                        {sc.name} (Salary ×{sc.salaryMultiplier.toFixed(2)})
+                      </option>
+                    ))}
+                  </select>
+                  {activeScenario && (
+                    <p className="text-[11px] text-[#BAE6FD] leading-tight">
+                      Crisis: {activeScenario.crisisVector}
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+
             <div
               data-testid="sovereignty-tier-actions-grid"
               className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"
             >
               {filteredSovereigntyActions.map((item) => {
-                const canAfford = state.credits >= item.costCredits;
-                const canExecuteNow = Boolean(currentJob) && item.unlocked && !dutyDisabled && canAfford;
+                const isSupremeDecree = item.id === 'supreme_decree';
+                const effectiveCost =
+                  isSupremeDecree && activeDoctrine
+                    ? activeDoctrine.enactmentCostCredits
+                    : item.costCredits;
+                const effectiveOdds =
+                  isSupremeDecree && activeDoctrine
+                    ? activeDoctrine.ratificationOdds
+                    : item.successChance;
+                const doctrineReady =
+                  !isSupremeDecree ||
+                  (Boolean(activeDoctrine?.unlocked) &&
+                    doctrineCabinet.cooldownRemainingYears === 0 &&
+                    (!doctrineCabinet.isFull || Boolean(activeReplaceDecreeId)));
+                const canAfford = state.credits >= effectiveCost;
+                const canExecuteNow =
+                  Boolean(currentJob) &&
+                  item.unlocked &&
+                  !dutyDisabled &&
+                  canAfford &&
+                  doctrineReady;
                 return (
                   <div
                     key={item.id}
@@ -892,8 +1676,8 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                         <span className="text-[#38BDF8]">+{item.factionPowerShift}% Hegemony</span>
                         {' · '}
                         <span>
-                          {item.costCredits > 0
-                            ? `${item.costCredits.toLocaleString()} cr`
+                          {effectiveCost > 0
+                            ? `${effectiveCost.toLocaleString()} cr`
                             : `+${item.rewardCredits.toLocaleString()} cr`}
                         </span>
                       </div>
@@ -907,15 +1691,20 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                             onExecuteDirective(item.id, {
                               targetPlanetId:
                                 item.id === 'annex_planet' ? activeAnnexPlanetId : undefined,
-                              doctrineId:
-                                item.id === 'supreme_decree' ? activeDoctrineId : undefined,
+                              doctrineId: isSupremeDecree ? activeDoctrineId : undefined,
+                              replaceDecreeId:
+                                isSupremeDecree && doctrineCabinet.isFull
+                                  ? activeReplaceDecreeId
+                                  : undefined,
                               scenarioId:
                                 item.id === 'diverge_timeline' ? activeScenarioId : undefined,
                             })
                           }
-                          className="rounded border border-[#E0A43E]/50 bg-[#E0A43E]/15 px-2 py-0.5 font-mono-tabular text-[10px] font-bold text-[#E0A43E] hover:bg-[#E0A43E] hover:text-[#090D12] disabled:cursor-not-allowed disabled:opacity-40"
+                          className="min-h-[36px] rounded border border-[#E0A43E]/50 bg-[#E0A43E]/15 px-2.5 py-1 font-mono-tabular text-[10px] font-bold text-[#E0A43E] hover:bg-[#E0A43E] hover:text-[#090D12] disabled:cursor-not-allowed disabled:opacity-40"
                         >
-                          Authorize ({item.successChance}%)
+                          {isSupremeDecree && doctrineCabinet.cooldownRemainingYears > 0
+                            ? `CD ${doctrineCabinet.cooldownRemainingYears}y`
+                            : `Authorize (${effectiveOdds}%)`}
                         </button>
                       ) : (
                         <span className="font-mono-tabular text-[10px] text-[#64748B]">
@@ -1633,470 +2422,72 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
               </p>
             </div>
 
-            {/* Galactic Authority & Procedural Sovereignty Console (Scales across Tiers 1 -> 10) */}
+            {/* Military Space (Navy) & Ground (Army) Tactical Combat Operations Desk */}
+            {militaryBranch && onLaunchMilitaryDeployment && (
+              <div className="border-t border-[#1E2937] pt-3.5">
+                <MilitaryOperationsDesk
+                  state={state}
+                  catalog={catalog}
+                  currentJob={currentJob}
+                  branch={militaryBranch}
+                  disabled={!state.alive || Boolean(state.prison)}
+                  onLaunchDeployment={onLaunchMilitaryDeployment}
+                />
+              </div>
+            )}
+
+            {/* Compact Sovereignty Handoff Strip — All Statecraft, Doctrines & Strategic Directives live in Sovereignty Tab */}
             <div
-              data-testid="galactic-authority-console"
-              className="border-t border-[#1E2937] pt-3.5 space-y-3"
+              data-testid="duty-sovereignty-handoff"
+              className="border-t border-[#1E2937] pt-3.5"
             >
-              <div className="rounded-xl border border-[#243449] bg-[#0D141F] p-3.5 space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#38BDF8]">
-                    <Globe2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    Galactic Impact &amp; Procedural Authority ({TRACK_BADGE_LABEL[tierAuthority.trackCategory] ?? tierAuthority.trackTitle})
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 font-mono-tabular text-[11px]">
-                    <span className="text-[#E0A43E]">
-                      {currentFaction?.shortName ?? state.factionId} Hegemony:{' '}
-                      <strong>{galacticState.factionPowerBalance[state.factionId] ?? 50}%</strong>
+              <div className="rounded-xl border border-[#243449] bg-[#0D141F] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-white">
+                    <Crown className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                    <span>
+                      Sovereignty Echelon {sovereigntySummary.sovereigntyRoman} · {sovereigntySummary.sovereigntyTitle}
                     </span>
-                    <span className="text-[#475569]">·</span>
+                  </div>
+                  <div className="font-mono-tabular text-[11px] text-[#94A3B8] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <span>
+                      {currentFaction?.shortName ?? state.factionId} Hegemony{' '}
+                      <strong className="text-[#E0A43E]">
+                        {galacticState.factionPowerBalance[state.factionId] ?? 50}%
+                      </strong>
+                    </span>
+                    <span aria-hidden="true">·</span>
                     <span
                       data-testid="timeline-mode-indicator"
                       className={
                         galacticState.timelineMode === 'divergent'
-                          ? galacticState.activeAlternateEra?.sovereignClaimed === false
-                            ? 'text-[#F4D18C] font-bold'
-                            : 'text-[#38BDF8] font-bold'
-                          : 'text-[#94A3B8]'
+                          ? 'text-[#38BDF8] font-semibold'
+                          : 'text-[#CBD5E1]'
                       }
                     >
                       {galacticState.timelineMode === 'divergent'
-                        ? galacticState.activeAlternateEra?.sovereignClaimed === false
-                          ? `PRESERVED REGIME (${effectiveEra?.name ?? state.eraId})`
-                          : `DIVERGENT TIMELINE (${effectiveEra?.name ?? state.eraId})`
-                        : 'Canonical Era Trajectory'}
+                        ? effectiveEra?.name ?? state.eraId
+                        : 'Canonical Era'}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-[#4EBA87]">
+                      {readyStatecraftCount} Statecraft Ready
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      {unlockedDirectivesCount}/{galacticDirectives.length} Strategic Directives
                     </span>
                   </div>
-                </div>
-
-                {/* Non-linear Tier Impact Progress Bar */}
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-[#E2E8F0]">
-                      Scope: <span className="text-[#F4D18C]">{tierAuthority.scopeLabel}</span>
-                    </span>
-                    <span className="font-mono-tabular text-[11px] text-[#7DD3FC]">
-                      {unlockedDirectivesCount}/{galacticDirectives.length} Command Directives Unlocked
-                    </span>
-                  </div>
-                  <div className="h-2 w-full rounded-full bg-[#182230] overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#475569] via-[#E0A43E] to-[#38BDF8] transition-all duration-300"
-                      style={{ width: `${Math.max(5, tierAuthority.impactPct)}%` }}
-                    />
-                  </div>
-                  <p className="text-xs text-[#9FB0C3] leading-relaxed">
-                    {tierAuthority.tierDescription}
-                  </p>
-                </div>
-
-                {/* Active Divergent Timeline / Preserved Regime Banner & Playable 3-Stage Crisis Campaign */}
-                {galacticState.activeAlternateEra && (
-                  <div
-                    data-testid="career-alternate-era-banner"
-                    className={`rounded-lg border px-3.5 py-3 space-y-2.5 ${
-                      galacticState.activeAlternateEra.sovereignClaimed === false
-                        ? 'border-[#E0A43E]/55 bg-[#1C160E]'
-                        : 'border-[#38BDF8]/50 bg-[#0F2234]'
-                    }`}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-bold uppercase tracking-wider ${
-                          galacticState.activeAlternateEra.sovereignClaimed === false
-                            ? 'text-[#F4D18C]'
-                            : 'text-[#38BDF8]'
-                        }`}
-                      >
-                        {galacticState.activeAlternateEra.sovereignClaimed === false ? (
-                          <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                        ) : (
-                          <GitBranch className="w-3.5 h-3.5 shrink-0" />
-                        )}
-                        {galacticState.activeAlternateEra.sovereignClaimed === false
-                          ? `Preserved Faction Regime: ${galacticState.activeAlternateEra.name}`
-                          : `Active Alternate Era: ${galacticState.activeAlternateEra.name}`}
-                      </span>
-                      <span className="font-mono-tabular text-[11px] text-[#F4D18C]">
-                        {galacticState.activeAlternateEra.sovereignClaimed === false
-                          ? `Tier XII+ Required for Throne (Current: Tier ${tierAuthority.rankTier})`
-                          : `Divergence ×${galacticState.divergenceCount} · Salary ×${galacticState.activeAlternateEra.salaryMultiplier.toFixed(2)}`}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-[#BAE6FD] leading-snug">
-                      {galacticState.activeAlternateEra.loreTradition} — Active Crisis Vector: <strong>{galacticState.activeAlternateEra.crisisVector}</strong>.
-                    </p>
-
-                    {onCommitExpansionState && (() => {
-                      const campaign = galacticState.activeAlternateEra!.crisisCampaign ?? {
-                        stage: 0 as const,
-                        maxStages: 3 as const,
-                        status: 'active' as const,
-                        stageLog: [],
-                      };
-                      const nextStage = campaign.stage + 1;
-                      const stageCost = nextStage === 1 ? 4500 : nextStage === 2 ? 7500 : 12000;
-                      const busy = !state.alive || Boolean(state.prison) || state.actionsRemaining <= 0;
-                      return (
-                        <div
-                          data-testid="alternate-era-crisis-campaign"
-                          className="rounded-lg border border-[#24435E] bg-[#0B1724] p-2.5 space-y-2"
-                        >
-                          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                            <span className="font-semibold text-white">
-                              Era Crisis Campaign · Stage {campaign.stage}/{campaign.maxStages}
-                            </span>
-                            <span className={`font-mono-tabular ${campaign.status === 'resolved' ? 'text-[#4EBA87]' : 'text-[#E0A43E]'}`}>
-                              {campaign.status === 'resolved'
-                                ? `Resolved · ${campaign.rewardTitle ?? 'Golden Age Secured'}`
-                                : `Next Op Cost: ${stageCost.toLocaleString()} cr`}
-                            </span>
-                          </div>
-                          {campaign.status === 'resolved' ? (
-                            <p className="text-[11px] text-[#86EFAC]">
-                              {campaign.rewardAssetName} commissioned and recorded in your Hall of Fame legacy.
-                            </p>
-                          ) : (
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                              <button
-                                type="button"
-                                disabled={busy || state.credits < stageCost}
-                                onClick={() => handleCrisisStrike('military')}
-                                className="min-h-[40px] rounded-lg border border-[#5A2D35] bg-[#211318] px-3 text-xs font-semibold text-[#FCA5A5] hover:border-[#F87171] disabled:opacity-40"
-                              >
-                                Military Strike (CBM)
-                              </button>
-                              <button
-                                type="button"
-                                disabled={busy || state.credits < stageCost}
-                                onClick={() => handleCrisisStrike('diplomatic')}
-                                className="min-h-[40px] rounded-lg border border-[#3B526E] bg-[#122030] px-3 text-xs font-semibold text-[#93C5FD] hover:border-[#38BDF8] disabled:opacity-40"
-                              >
-                                Coalition Accord (CHR)
-                              </button>
-                              <button
-                                type="button"
-                                disabled={busy || state.credits < stageCost}
-                                onClick={() => handleCrisisStrike('covert')}
-                                className="min-h-[40px] rounded-lg border border-[#4E4224] bg-[#1E190E] px-3 text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-40"
-                              >
-                                Covert Sabotage (INT)
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })()}
-                  </div>
-                )}
-
-                {/* Tier XIII-XV Mythic Sovereign Powers */}
-                {onCommitExpansionState && tierAuthority.rankTier >= 10 && (
-                  <div
-                    data-testid="mythic-sovereign-powers"
-                    className="rounded-lg border border-[#E0A43E]/40 bg-[#141410] p-3 space-y-2.5"
-                  >
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="text-xs font-bold text-[#F4D18C]">
-                        Mythic Sovereign Powers (Tier XIII–XV)
-                      </span>
-                      <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                        Current Rank: Tier {tierAuthority.rankTier}
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                      {mythicActions.map((act) => {
-                        const disabled =
-                          !act.unlocked ||
-                          act.usedThisYear ||
-                          !state.alive ||
-                          Boolean(state.prison) ||
-                          state.actionsRemaining <= 0 ||
-                          state.credits < act.costCredits;
-                        return (
-                          <div
-                            key={act.id}
-                            className="rounded-lg border border-[#2C2A1E] bg-[#0E1014] p-2.5 flex flex-col justify-between gap-2"
-                          >
-                            <div className="space-y-1">
-                              <div className="flex items-baseline justify-between gap-1">
-                                <span className="text-xs font-semibold text-white">{act.title}</span>
-                                <span className="font-mono-tabular text-[10px] text-[#E0A43E]">
-                                  Tier {act.tierRoman}
-                                </span>
-                              </div>
-                              <p className="text-[11px] text-[#9FB0C3] leading-snug">{act.subtitle}</p>
-                              <div className="font-mono-tabular text-[10px] text-[#7DD3FC]">
-                                {act.rewardSummary}
-                              </div>
-                            </div>
-                            <button
-                              type="button"
-                              disabled={disabled}
-                              onClick={() => handleMythicAction(act.id)}
-                              className="min-h-[40px] w-full rounded-lg bg-[#E0A43E] px-3 text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:bg-[#1A212B] disabled:text-[#64748B]"
-                            >
-                              {act.usedThisYear
-                                ? 'Enacted This Year'
-                                : !act.unlocked
-                                  ? act.lockReason ?? `Requires Tier ${act.tierRoman}`
-                                  : `Enact (${act.costCredits.toLocaleString()} cr)`}
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {/* Enacted Galactic Decrees Summary */}
-                {galacticState.activeGalacticDecrees.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                    <span className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#94A3B8]">
-                      Enacted Decrees ({galacticState.activeGalacticDecrees.length}):
-                    </span>
-                    {galacticState.activeGalacticDecrees.slice(0, 4).map((dec) => (
-                      <span
-                        key={dec.id}
-                        className="inline-flex items-center gap-1 rounded-md border border-[#E0A43E]/40 bg-[#1B1710] px-2 py-0.5 font-mono-tabular text-[10px] text-[#F4D18C]"
-                      >
-                        {dec.title} (+{dec.annualCreditModifier.toLocaleString()} cr/yr)
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                {/* Strategic Procedural Configuration Selectors (Target Planet, Decree Doctrine, Timeline Scenario) */}
-                {tierAuthority.effectiveAuthorityTier >= 5 && (
-                  <div
-                    data-testid="procedural-directive-options-bar"
-                    className="border-t border-[#1E2B3D] pt-2.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5"
-                  >
-                    {/* 1. Target Planet Selector for Annexation (Tier 5+) */}
-                    <div className="rounded-lg border border-[#243449] bg-[#101824] p-2.5 space-y-1">
-                      <label
-                        htmlFor="annex-planet-select"
-                        className="block font-mono-tabular text-[10px] uppercase tracking-wider text-[#E0A43E]"
-                      >
-                        Target World for Annexation
-                      </label>
-                      <select
-                        id="annex-planet-select"
-                        data-testid="annex-planet-select"
-                        value={activeAnnexPlanetId}
-                        onChange={(e) => setSelectedAnnexPlanetId(e.target.value)}
-                        className="w-full rounded-md border border-[#2C3A4F] bg-[#0B1018] px-2 py-1.5 text-xs text-white focus:border-[#E0A43E] focus:outline-none"
-                      >
-                        {(annexablePlanets.length > 0 ? annexablePlanets : catalog.planets).map((p) => {
-                          const ctrl = getEffectivePlanetController(state, p.id, catalog);
-                          const ctrlFac = getFactionById(catalog, ctrl);
-                          return (
-                            <option key={p.id} value={p.id}>
-                              {p.name} ({ctrlFac?.shortName ?? ctrl})
-                            </option>
-                          );
-                        })}
-                      </select>
-                      <p className="text-[10px] text-[#94A3B8] leading-tight">
-                        Used by System Annexation / Liberation directive (Tier 5+).
-                      </p>
-                    </div>
-
-                    {/* 2. Supreme Decree Doctrine Selector (Tier 7+) */}
-                    <div className="rounded-lg border border-[#243449] bg-[#101824] p-2.5 space-y-1">
-                      <label
-                        htmlFor="decree-doctrine-select"
-                        className="block font-mono-tabular text-[10px] uppercase tracking-wider text-[#E0A43E]"
-                      >
-                        Supreme Decree Doctrine (Tier 7+)
-                      </label>
-                      <select
-                        id="decree-doctrine-select"
-                        data-testid="decree-doctrine-select"
-                        value={activeDoctrineId}
-                        onChange={(e) => setSelectedDoctrineId(e.target.value)}
-                        className="w-full rounded-md border border-[#2C3A4F] bg-[#0B1018] px-2 py-1.5 text-xs text-white focus:border-[#E0A43E] focus:outline-none"
-                      >
-                        {decreeDoctrines.map((doc) => (
-                          <option key={doc.id} value={doc.id}>
-                            {doc.title} (+{doc.annualCreditModifier.toLocaleString()} cr/yr)
-                          </option>
-                        ))}
-                      </select>
-                      {activeDoctrine && (
-                        <p className="text-[10px] text-[#9FB0C3] leading-tight">
-                          +{activeDoctrine.hegemonyBoost}% Hegemony · {activeDoctrine.summary}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* 3. Alternate Timeline Divergence Scenario Selector (Tier 12+) */}
-                    <div className="rounded-lg border border-[#243449] bg-[#101824] p-2.5 space-y-1">
-                      <label
-                        htmlFor="divergence-scenario-select"
-                        className="block font-mono-tabular text-[10px] uppercase tracking-wider text-[#38BDF8]"
-                      >
-                        Sovereign Throne Blueprint (Tier 12+)
-                      </label>
-                      <select
-                        id="divergence-scenario-select"
-                        data-testid="divergence-scenario-select"
-                        value={activeScenarioId}
-                        onChange={(e) => setSelectedScenarioId(e.target.value)}
-                        className="w-full rounded-md border border-[#2C3A4F] bg-[#0B1018] px-2 py-1.5 text-xs text-white focus:border-[#38BDF8] focus:outline-none"
-                      >
-                        {divergenceScenarios.map((sc) => (
-                          <option key={sc.id} value={sc.id}>
-                            {sc.name} (Salary ×{sc.salaryMultiplier.toFixed(2)})
-                          </option>
-                        ))}
-                      </select>
-                      {activeScenario && (
-                        <p className="text-[10px] text-[#BAE6FD] leading-tight">
-                          Crisis: {activeScenario.crisisVector}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Directive Header + Filter */}
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#E0A43E]">
-                  <Swords className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  Tier-Scaled Command &amp; Sovereignty Directives ({galacticDirectives.length} Total)
                 </div>
                 <button
                   type="button"
-                  onClick={() => setShowLockedDirectives((v) => !v)}
-                  className="font-mono-tabular text-[11px] text-[#94A3B8] hover:text-white underline"
+                  data-testid="open-sovereignty-tab-btn"
+                  onClick={() => setActiveSubTab('sovereignty')}
+                  className="min-h-[44px] px-4 py-2 rounded-lg border border-[#E0A43E]/60 bg-[#E0A43E]/15 text-xs font-semibold text-[#F4D18C] hover:bg-[#E0A43E] hover:text-[#090D12] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  {showLockedDirectives
-                    ? `Hide Higher-Tier Locked Directives`
-                    : `Show All ${galacticDirectives.length} Tier Directives`}
+                  <span>Open Sovereignty Chamber</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 </button>
-              </div>
-
-              {/* Directives Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {visibleDirectives.map((dir) => {
-                  const isDiverge = dir.id === 'diverge_timeline';
-                  const isPreserve = dir.id === 'preserve_faction_regime';
-                  const isApexDirective = dir.minTier >= 7;
-                  const canAfford = state.credits >= dir.costCredits;
-                  const btnDisabled = dutyDisabled || !dir.unlocked || !canAfford;
-
-                  const chosenPlanetObj =
-                    dir.id === 'annex_planet'
-                      ? catalog.planets.find((p) => p.id === activeAnnexPlanetId)
-                      : undefined;
-                  const displayTitle =
-                    dir.id === 'annex_planet' && chosenPlanetObj
-                      ? `${dir.title.split(':')[0]}: ${chosenPlanetObj.name}`
-                      : dir.id === 'supreme_decree' && activeDoctrine
-                        ? `${dir.title} (${activeDoctrine.title.split(' ')[0]})`
-                        : isDiverge && activeScenario
-                          ? `${dir.title} → ${activeScenario.shortName}`
-                          : dir.title;
-
-                  return (
-                    <button
-                      key={dir.id}
-                      type="button"
-                      disabled={btnDisabled}
-                      onClick={() =>
-                        onExecuteDirective(dir.id, {
-                          targetPlanetId: activeAnnexPlanetId,
-                          doctrineId: activeDoctrineId,
-                          scenarioId: activeScenarioId,
-                        })
-                      }
-                      data-testid={`directive-btn-${dir.id}`}
-                      className={`min-h-[86px] rounded-xl p-3 text-left transition-colors flex flex-col justify-between gap-1.5 ${
-                        isDiverge ? 'sm:col-span-2' : ''
-                      } ${
-                        !dir.unlocked
-                          ? 'border border-[#1E2937] bg-[#0C1118] opacity-65 cursor-not-allowed'
-                          : isDiverge
-                            ? 'border-2 border-[#38BDF8]/80 bg-gradient-to-r from-[#0F2336] via-[#152234] to-[#231B12] hover:border-[#F8D07A] disabled:opacity-45 disabled:cursor-not-allowed'
-                            : isPreserve
-                              ? 'border border-[#E0A43E]/75 bg-gradient-to-r from-[#211910] to-[#171E2A] hover:border-[#F8D07A] disabled:opacity-45 disabled:cursor-not-allowed'
-                              : isApexDirective
-                                ? 'border border-[#E0A43E]/65 bg-[#1B1711] hover:border-[#E0A43E] hover:bg-[#241E14] disabled:opacity-45 disabled:cursor-not-allowed'
-                                : 'border border-[#2C3A4F] bg-[#151F2C] hover:border-[#4EA8DE] hover:bg-[#1B2838] disabled:opacity-45 disabled:cursor-not-allowed'
-                      }`}
-                    >
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-white">
-                            {!dir.unlocked ? (
-                              <Lock className="w-3.5 h-3.5 text-[#64748B] shrink-0" aria-hidden="true" />
-                            ) : isDiverge ? (
-                              <GitBranch className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" aria-hidden="true" />
-                            ) : isPreserve ? (
-                              <ShieldCheck className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
-                            ) : isApexDirective ? (
-                              <Crown className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
-                            ) : (
-                              <Sparkles className="w-3.5 h-3.5 text-[#4EA8DE] shrink-0" aria-hidden="true" />
-                            )}
-                            {displayTitle}
-                          </span>
-                          <span
-                            className={`font-mono-tabular text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded ${
-                              !dir.unlocked
-                                ? 'bg-[#17202C] text-[#64748B]'
-                                : isDiverge
-                                  ? 'bg-[#0C2D48] text-[#7DD3FC]'
-                                  : isApexDirective
-                                    ? 'bg-[#2C2110] text-[#F4D18C]'
-                                    : 'bg-[#1A2736] text-[#93C5FD]'
-                            }`}
-                          >
-                            {dir.unlocked ? `${dir.successChance}% Odds` : `Tier ${dir.minTier}+ Locked`}
-                          </span>
-                        </div>
-
-                        <div className="font-mono-tabular text-[10px] text-[#7DD3FC]">
-                          <span className="text-[#E0A43E]">{dir.impactScaleLabel}</span>
-                          {dir.id === 'annex_planet' && chosenPlanetObj
-                            ? ` · Target: ${chosenPlanetObj.name}`
-                            : dir.targetPlanetName
-                              ? ` · Target: ${dir.targetPlanetName}`
-                              : ''}
-                        </div>
-
-                        <p className="text-[11px] text-[#B2C0D0] leading-snug">
-                          {isDiverge && activeScenario ? activeScenario.summary : dir.subtitle}
-                        </p>
-                      </div>
-
-                      <div className="pt-1 border-t border-[#1E2937]/80 flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[10px]">
-                        <span className="text-[#94A3B8] truncate max-w-full">
-                          Lore: {isDiverge && activeScenario ? activeScenario.loreTradition : dir.loreReference}
-                        </span>
-                        {dir.unlocked ? (
-                          <span className="shrink-0">
-                            {dir.costCredits > 0 ? (
-                              <span className={canAfford ? 'text-[#E0A43E]' : 'text-[#F07171]'}>
-                                Cost {dir.costCredits.toLocaleString()} cr
-                              </span>
-                            ) : (
-                              <span className="text-[#4EBA87]">No Cost</span>
-                            )}
-                            {' · '}
-                            <span className="text-[#4EBA87]">
-                              +{dir.rewardCredits.toLocaleString()} cr / +{dir.factionPowerShift}% Hegemony
-                            </span>
-                          </span>
-                        ) : (
-                          <span className="text-[#D68989] shrink-0">{dir.lockReason}</span>
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
               </div>
             </div>
 
@@ -2263,10 +2654,10 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                   <div>
                     <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#F4D18C]">
                       <Crown className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
-                      Subordinate Delegation, Policy Charters &amp; Conflict Command
+                      Subordinate Staff &amp; Delegation Desk
                     </div>
                     <p className="text-[11px] text-[#94A3B8]">
-                      Tier {MIN_SUBORDINATE_COMMAND_TIER}+ managers &amp; officers command subordinates; Tier {MIN_POLICY_AND_CONFLICT_TIER}+ leaders enact policies &amp; instigate sector conflicts.
+                      Tier {MIN_SUBORDINATE_COMMAND_TIER}+ managers &amp; officers recruit and direct personal staff. Policy charters &amp; conflict directives are managed in the Sovereignty tab.
                     </p>
                   </div>
                   <button
@@ -2274,7 +2665,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                     onClick={() => setOpenCommandHierarchy((v) => !v)}
                     className="min-h-[36px] rounded-lg border border-[#2C3A4F] bg-[#131C28] px-2.5 py-1 font-mono-tabular text-[11px] font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white"
                   >
-                    {openCommandHierarchy ? 'Collapse Console' : 'Expand Console'} ({commandHierarchy.subordinates.length}/{maxSubordinates} Staff · {commandHierarchy.activePolicyIds.length}/{MAX_ACTIVE_COMMAND_POLICIES} Policies)
+                    {openCommandHierarchy ? 'Collapse Staff' : 'Expand Staff'} ({commandHierarchy.subordinates.length}/{maxSubordinates})
                   </button>
                 </div>
 
@@ -2433,163 +2824,6 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                       )}
                     </div>
 
-                    {/* 2. High-Level Policy Charters & Conflict Instigation Console (Tier 6+) */}
-                    <div
-                      data-testid="policy-and-conflict-console"
-                      className="rounded-xl border border-[#2B374B] bg-[#0D141E] p-3.5 space-y-3.5"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <div className="text-xs font-bold uppercase tracking-wider text-white">
-                            High-Command Policy Charters &amp; Conflict Instigation
-                          </div>
-                          <div className="font-mono-tabular text-[11px] text-[#8C9BAE]">
-                            Active Policies: <span className="text-[#E0A43E]">{commandHierarchy.activePolicyIds.length}/{MAX_ACTIVE_COMMAND_POLICIES}</span> · Conflicts Instigated: <span className="text-[#F07171]">{commandHierarchy.conflictsInstigated}</span>
-                          </div>
-                        </div>
-                        {effectiveCommandTier < MIN_POLICY_AND_CONFLICT_TIER && (
-                          <span className="inline-flex items-center gap-1 rounded-lg border border-[#2C3A4F] bg-[#131C28] px-2.5 py-1 font-mono-tabular text-[11px] text-[#94A3B8]">
-                            <Lock className="w-3.5 h-3.5 text-[#E0A43E]" aria-hidden="true" />
-                            Unlocks at Rank Tier {MIN_POLICY_AND_CONFLICT_TIER}+ (Current: Tier {effectiveCommandTier})
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Policy Charters Grid */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                        {COMMAND_POLICY_CATALOG.map((policy) => {
-                          const isActive = commandHierarchy.activePolicyIds.includes(policy.id);
-                          const canToggle =
-                            effectiveCommandTier >= policy.minRankTier &&
-                            (isActive ||
-                              (!dutyDisabled &&
-                                state.credits >= policy.enactCostCredits &&
-                                commandHierarchy.activePolicyIds.length < MAX_ACTIVE_COMMAND_POLICIES));
-                          return (
-                            <div
-                              key={policy.id}
-                              data-testid={`command-policy-card-${policy.id}`}
-                              className={`rounded-xl border p-3 flex flex-col justify-between gap-2 ${
-                                isActive
-                                  ? 'border-[#E0A43E] bg-[#1E1912]'
-                                  : 'border-[#222E3E] bg-[#111823]'
-                              }`}
-                            >
-                              <div className="space-y-1">
-                                <div className="flex items-center justify-between gap-1.5">
-                                  <span className="text-xs font-bold text-white">{policy.title}</span>
-                                  <span
-                                    className={`font-mono-tabular text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${
-                                      isActive
-                                        ? 'bg-[#E0A43E]/25 text-[#F4D18C]'
-                                        : 'bg-[#192330] text-[#94A3B8]'
-                                    }`}
-                                  >
-                                    {isActive ? 'Enacted' : `Tier ${policy.minRankTier}+`}
-                                  </span>
-                                </div>
-                                <p className="text-[11px] text-[#9FB0C3] leading-snug">
-                                  {policy.description}
-                                </p>
-                              </div>
-
-                              <div className="pt-2 border-t border-[#1E2937] flex items-center justify-between gap-2">
-                                <span className="font-mono-tabular text-[10px] text-[#CBD5E1]">
-                                  {policy.annualCreditsDelta >= 0 ? '+' : ''}
-                                  {policy.annualCreditsDelta} cr/yr · {policy.annualHegemonyDelta >= 0 ? '+' : ''}
-                                  {policy.annualHegemonyDelta}% Pwr
-                                </span>
-                                <button
-                                  type="button"
-                                  data-testid={`toggle-policy-btn-${policy.id}`}
-                                  disabled={!canToggle}
-                                  onClick={() => handleToggleCommandPolicy(policy.id)}
-                                  className={`min-h-[36px] rounded-lg px-2.5 py-1 font-mono-tabular text-[11px] font-bold transition-colors disabled:opacity-40 ${
-                                    isActive
-                                      ? 'border border-[#D65A5A]/70 bg-[#2A1418] text-[#F4A6A6] hover:bg-[#D65A5A] hover:text-white'
-                                      : 'border border-[#E0A43E]/60 bg-[#E0A43E]/15 text-[#F4D18C] hover:bg-[#E0A43E] hover:text-[#090D12]'
-                                  }`}
-                                >
-                                  {isActive ? 'Repeal' : `Enact (-${policy.enactCostCredits} cr)`}
-                                </button>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      {/* Conflict Instigation Bar */}
-                      <div className="border-t border-[#1E2937] pt-3 space-y-2.5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="text-xs font-bold uppercase tracking-wider text-[#F4A6A6]">
-                            Instigate Galactic Sector Conflict or Proxy War (Spawns Live Sector Siege)
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <label
-                              htmlFor="conflict-target-planet-select"
-                              className="font-mono-tabular text-[11px] text-[#94A3B8]"
-                            >
-                              Target World:
-                            </label>
-                            <select
-                              id="conflict-target-planet-select"
-                              data-testid="conflict-target-planet-select"
-                              value={activeConflictPlanetId}
-                              onChange={(e) => setSelectedConflictPlanetId(e.target.value)}
-                              className="min-h-[38px] rounded-lg border border-[#2C3A4F] bg-[#131C28] px-2.5 py-1 font-mono-tabular text-xs text-white"
-                            >
-                              {(catalog.planets ?? []).map((p) => (
-                                <option key={p.id} value={p.id}>
-                                  {p.name} ({p.region})
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          {CONFLICT_INSTIGATION_CATALOG.map((vec) => {
-                            const canLaunch =
-                              effectiveCommandTier >= vec.minRankTier &&
-                              !dutyDisabled &&
-                              state.credits >= vec.costCredits;
-                            return (
-                              <div
-                                key={vec.id}
-                                data-testid={`conflict-vector-card-${vec.id}`}
-                                className="rounded-xl border border-[#4D252B] bg-[#191115] p-3 flex flex-col justify-between gap-2"
-                              >
-                                <div className="space-y-1">
-                                  <div className="flex items-center justify-between gap-2">
-                                    <span className="text-xs font-bold text-[#FFE4E6]">{vec.title}</span>
-                                    <span className="font-mono-tabular text-[10px] text-[#F4D18C]">
-                                      -{vec.costCredits.toLocaleString()} cr · 1 Act
-                                    </span>
-                                  </div>
-                                  <p className="text-[11px] text-[#D8B4B8] leading-snug">
-                                    {vec.subtitle}
-                                  </p>
-                                </div>
-                                <div className="pt-2 border-t border-[#2E181C] flex items-center justify-between gap-2">
-                                  <span className="font-mono-tabular text-[10px] text-[#94A3B8]">
-                                    +{vec.hegemonyGain}% Hegemony · +{vec.meritGain} Merit · +{vec.rewardCredits.toLocaleString()} cr
-                                  </span>
-                                  <button
-                                    type="button"
-                                    data-testid={`instigate-conflict-btn-${vec.id}`}
-                                    disabled={!canLaunch}
-                                    onClick={() => handleInstigateConflict(vec.id)}
-                                    className="min-h-[38px] rounded-lg border border-[#D65A5A] bg-[#D65A5A]/20 px-3 py-1 font-mono-tabular text-[11px] font-bold text-[#FFD1D1] hover:bg-[#D65A5A] hover:text-white disabled:opacity-40 transition-colors"
-                                  >
-                                    Instigate
-                                  </button>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
                   </div>
                 )}
               </div>

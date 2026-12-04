@@ -6,9 +6,11 @@ import minigamesJson from '../data/minigames.json';
 import loreJson from '../data/lore.json';
 import dailyLifeJson from '../data/daily_life.json';
 import frontierContentJson from '../data/frontier_content.json';
+import decreeDoctrinesJson from '../data/decree_doctrines.json';
 import type {
   CrimeSidegig,
   DailyLifeCatalogData,
+  DecreeDoctrineDef,
   EraData,
   FactionData,
   FrontierCatalogData,
@@ -92,6 +94,7 @@ export const BASE_CATALOG: GameCatalog = {
   lore: loreJson as LoreEntry[],
   dailyLife: dailyLifeJson as DailyLifeCatalogData,
   frontier: frontierContentJson as FrontierCatalogData,
+  decreeDoctrines: decreeDoctrinesJson as DecreeDoctrineDef[],
 };
 
 export const GAME_CATALOG: GameCatalog = BASE_CATALOG;

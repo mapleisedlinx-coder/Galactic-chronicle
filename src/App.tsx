@@ -15,6 +15,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { BASE_CATALOG } from './engine/catalog';
+import { dedupeChronicleEntries } from './engine/chronicleIds';
 import {
   adoptFoundling,
   ageUpYear,
@@ -74,6 +75,10 @@ import {
   trainForcePower,
   travelToPlanet,
   treatWoundsMedbay,
+  applyMilitaryBattleOutcome,
+  createMilitaryBattleSession,
+  declineWartimeSurpriseEngagement,
+  rollWartimeSurpriseEngagement,
 } from './engine/engine';
 import {
   type DatapadToneKind,
@@ -95,7 +100,10 @@ import type {
   HallOfFameEntry,
   JobData,
   JobMinigameDef,
+  MilitaryBattleSession,
+  MilitaryDeploymentOption,
   PoliticalActionId,
+  WartimeSurpriseEngagement,
 } from './engine/types';
 import {
   computeStateEventDeltas,
@@ -122,6 +130,7 @@ import {
   type QuickJumpDestination,
 } from './components/DatapadQuickJumpModal';
 import { HolocronLegacyPosterModal } from './components/EconomySparklineAndLegacyModal';
+import { MilitaryCombatModal } from './components/MilitaryCombatModal';
 import { HyperspaceEncounterModal } from './components/StarshipQuartersAndTransitPanel';
 
 const CareerPanel = lazy(() =>
@@ -158,6 +167,10 @@ export default function App() {
   const [transitionResolving, setTransitionResolving] = useState<boolean>(false);
   const [transitionTargetJobs, setTransitionTargetJobs] = useState<JobData[]>([]);
   const [activeMinigame, setActiveMinigame] = useState<ActiveMinigameConfig | null>(null);
+  const [activeMilitaryBattle, setActiveMilitaryBattle] =
+    useState<MilitaryBattleSession | null>(null);
+  const [pendingSurpriseBattle, setPendingSurpriseBattle] =
+    useState<WartimeSurpriseEngagement | null>(null);
   const [phase, setPhase] = useState<GamePhase>('title');
   const [activeTab, setActiveTab] = useState<ActiveTab>('chronicle');
   const [lifeSubTabRequest, setLifeSubTabRequest] = useState<{
@@ -471,23 +484,26 @@ export default function App() {
 
   const commitState = useCallback(
     (next: CharacterState) => {
-      setState(next);
-      setSavedState(next);
-      if (!next.alive) {
+      const dedupedChronicle = dedupeChronicleEntries(next.chronicle);
+      const safeNext =
+        dedupedChronicle === next.chronicle ? next : { ...next, chronicle: dedupedChronicle };
+      setState(safeNext);
+      setSavedState(safeNext);
+      if (!safeNext.alive) {
         if (saveTimerRef.current !== null) {
           window.clearTimeout(saveTimerRef.current);
           saveTimerRef.current = null;
         }
         pendingSaveStateRef.current = null;
-        saveGameState(next);
+        saveGameState(safeNext);
         const hof = saveHallOfFameEntry(
-          buildHallOfFameEntry(next, catalog, getLegacyScore(next, catalog), 'fallen')
+          buildHallOfFameEntry(safeNext, catalog, getLegacyScore(safeNext, catalog), 'fallen')
         );
         setHallOfFameEntries(hof);
         setPhase('gameover');
         return;
       }
-      pendingSaveStateRef.current = next;
+      pendingSaveStateRef.current = safeNext;
       if (saveTimerRef.current !== null) {
         window.clearTimeout(saveTimerRef.current);
       }
@@ -590,6 +606,16 @@ export default function App() {
     } else if (!next.pendingEventId && !next.pendingTransitionId && !next.pendingCareerMilestoneId) {
       setActiveEventSignal(null);
     }
+    const surpriseAlert =
+      next.alive &&
+      !next.pendingEventId &&
+      !next.pendingTransitionId &&
+      !next.pendingCareerMilestoneId
+        ? rollWartimeSurpriseEngagement(next, catalog)
+        : null;
+    if (surpriseAlert) {
+      setPendingSurpriseBattle(surpriseAlert);
+    }
     playDatapadTone(
       !next.alive
         ? 'hazard'
@@ -597,7 +623,7 @@ export default function App() {
           ? 'hyperspace'
           : next.pendingCareerMilestoneId
             ? 'promote'
-            : next.pendingEventId
+            : next.pendingEventId || surpriseAlert
               ? 'alert'
               : ageSignal?.kind === 'galactic'
                 ? 'alert'
@@ -605,6 +631,55 @@ export default function App() {
     );
     commitState(next);
   }, [state, catalog, activeTab, commitState]);
+
+  const handleLaunchMilitaryDeployment = useCallback(
+    (deployment: MilitaryDeploymentOption) => {
+      if (!state || !state.alive || state.prison) return;
+      const session = createMilitaryBattleSession(state, deployment, catalog);
+      playDatapadTone('confirm');
+      setActiveMilitaryBattle(session);
+    },
+    [state, catalog]
+  );
+
+  const handleFinishMilitaryBattle = useCallback(
+    (finalSession: MilitaryBattleSession) => {
+      if (!state) {
+        return {
+          outcome: 'retreat' as const,
+          creditsDelta: 0,
+          meritDelta: 0,
+          repDelta: 0,
+          warfrontNote: null,
+          newMedal: null,
+          injurySustained: null,
+          headline: 'Battle Concluded',
+        };
+      }
+      const res = applyMilitaryBattleOutcome(state, finalSession, catalog);
+      commitState(res.state);
+      showFeedback(res.summary.headline);
+      return res.summary;
+    },
+    [state, catalog, commitState, showFeedback]
+  );
+
+  const handleAcceptSurpriseBattle = useCallback(() => {
+    if (!state || !pendingSurpriseBattle) return;
+    const session = createMilitaryBattleSession(state, pendingSurpriseBattle.deployment, catalog);
+    setPendingSurpriseBattle(null);
+    playDatapadTone('confirm');
+    setActiveMilitaryBattle(session);
+  }, [state, pendingSurpriseBattle, catalog]);
+
+  const handleDeclineSurpriseBattle = useCallback(() => {
+    if (!state || !pendingSurpriseBattle) return;
+    const next = declineWartimeSurpriseEngagement(state, pendingSurpriseBattle);
+    setPendingSurpriseBattle(null);
+    playDatapadTone('alert');
+    commitState(next);
+    showFeedback(`Held reserve during ${pendingSurpriseBattle.deployment.title}.`);
+  }, [state, pendingSurpriseBattle, commitState, showFeedback]);
 
   const handleMedbayTreat = useCallback(() => {
     if (!state) return;
@@ -1844,6 +1919,7 @@ export default function App() {
                   onTravelPlanet={handleTravelPlanet}
                   onOpenVenues={handleOpenVenues}
                   onCommitExpansionState={handleCommitExpansionState}
+                  onLaunchMilitaryDeployment={handleLaunchMilitaryDeployment}
                 />
               )}
               {activeTab === 'activities' && (
@@ -2257,6 +2333,74 @@ export default function App() {
             commitState(res.state);
             showFeedback(res.message);
           }}
+        />
+      )}
+
+      {/* Wartime Surprise Engagement Flashpoint Alert */}
+      {pendingSurpriseBattle && !activeMilitaryBattle && phase === 'playing' && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="wartime-surprise-title"
+          data-testid="wartime-surprise-modal"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#04070C]/85 backdrop-blur-sm sm:p-4"
+        >
+          <div className="w-full max-w-lg rounded-t-2xl sm:rounded-2xl border border-[#7F2929] bg-[#0B111A] p-5 text-white space-y-4">
+            <div className="space-y-1.5">
+              <div className="font-mono-tabular text-xs font-semibold text-[#F87171]">
+                Wartime Flashpoint ·{' '}
+                {pendingSurpriseBattle.deployment.theater === 'space'
+                  ? 'Naval Space Engagement'
+                  : 'Army Ground Engagement'}
+              </div>
+              <h3 id="wartime-surprise-title" className="text-base font-semibold text-white">
+                {pendingSurpriseBattle.alertHeadline}
+              </h3>
+              <p className="text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">
+                {pendingSurpriseBattle.alertBody}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-[#1E2C3E] bg-[#101824] p-3 font-mono-tabular text-xs space-y-1">
+              <div className="text-[#94A3B8]">
+                Hostile Force:{' '}
+                <strong className="text-[#FCA5A5]">
+                  {pendingSurpriseBattle.deployment.enemyForceName}
+                </strong>
+              </div>
+              <div className="text-[#86EFAC]">
+                Bonus Yield: +25% Credits, Merit & Warfront Shift · Costs 0 Annual Actions
+              </div>
+            </div>
+
+            <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-1">
+              <button
+                type="button"
+                data-testid="wartime-surprise-decline-btn"
+                onClick={handleDeclineSurpriseBattle}
+                className="min-h-[44px] sm:flex-1 px-4 py-2.5 rounded-lg border border-[#2B3B50] bg-[#101824] text-xs font-medium text-[#CBD5E1] hover:text-white transition-colors"
+              >
+                Hold Reserve (-3 Standing)
+              </button>
+              <button
+                type="button"
+                data-testid="wartime-surprise-accept-btn"
+                onClick={handleAcceptSurpriseBattle}
+                className="min-h-[44px] sm:flex-1 px-4 py-2.5 rounded-lg bg-[#E0A43E] text-[#090D12] text-xs sm:text-sm font-semibold hover:bg-[#EBBA61] active:scale-[0.98] transition-all"
+              >
+                Take Command
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Multi-Round Military Space (Navy) & Ground (Army) Tactical Battle Modal */}
+      {activeMilitaryBattle && phase === 'playing' && (
+        <MilitaryCombatModal
+          initialSession={activeMilitaryBattle}
+          onFinishBattle={handleFinishMilitaryBattle}
+          onClose={() => setActiveMilitaryBattle(null)}
         />
       )}
 

@@ -446,6 +446,13 @@ export interface BranchingEventOutcome {
   grant_faction?: string;
   fire_from_job?: boolean;
   jail_years?: number;
+  corruption_delta?: number;
+  heat_delta?: number;
+  stability_delta?: number;
+  impeach_or_demote?: boolean;
+  rival_seize_planets?: number;
+  repeal_newest_decree?: boolean;
+  rival_power_shift?: number;
 }
 
 export interface EventEffects {
@@ -608,6 +615,8 @@ export interface AnnualEconomyBreakdown {
   salary: number;
   pension: number;
   milestoneStipend: number;
+  decreeRevenue?: number;
+  decreeUpkeep?: number;
   assetIncome: number;
   starshipIncome: number;
   endgameIncome: number;
@@ -962,6 +971,7 @@ export interface GameCatalog {
   lore?: LoreEntry[];
   dailyLife?: DailyLifeCatalogData;
   frontier?: FrontierCatalogData;
+  decreeDoctrines?: DecreeDoctrineDef[];
 }
 
 export interface CharacterStats {
@@ -1194,6 +1204,12 @@ export interface CharacterState {
   heirAppointedTier?: number;
   /** Mythic Sovereign actions already enacted this year */
   mythicActionsUsedThisYear?: MythicSovereignActionId[];
+  /** Exclusive Sovereignty Statecraft actions already enacted this year */
+  sovereigntyActionsUsedThisYear?: SovereigntyStatecraftActionId[];
+  /** Multi-year cooldowns for Sovereignty Statecraft actions (actionId -> earliest next year) */
+  sovereigntyActionCooldowns?: Record<string, number>;
+  /** Military Space (Navy) & Ground (Army) tactical combat record and medals */
+  militaryCombat?: MilitaryCombatState;
   /** Galactic year of the most recently resolved yearly Galactic Opportunity micro-encounter */
   lastOpportunityYear?: number;
   /** Jedi Trials, Sith Rule of Two hierarchy, and Inquisitorius Scrutiny & Hidden Path survival state */
@@ -1407,15 +1423,107 @@ export type GalacticDirectiveId =
   | 'preserve_faction_regime'
   | 'diverge_timeline';
 
+export type DoctrinePillar = 'martial' | 'commerce' | 'orthodoxy' | 'shadow' | 'civic';
+
+export type DoctrineCrisisTheme =
+  | 'senate_coup'
+  | 'tax_revolt'
+  | 'ethics_leak'
+  | 'rival_offensive'
+  | 'ministry_deadlock';
+
+export interface DecreeDoctrineDef {
+  id: string;
+  title: string;
+  pillar: DoctrinePillar;
+  loreReference: string;
+  summary: string;
+  eraIds: string[];
+  factionIds: string[];
+  minTier: number;
+  minFactionRep: number;
+  minStat: { stat: 'intellect' | 'combat' | 'charisma' | 'forceLevel'; value: number };
+  enactmentCostBase: number;
+  annualCreditBase: number;
+  salaryScaleFactor: number;
+  stabilityDelta: number;
+  annualStabilityDelta: number;
+  hegemonyBoost: number;
+  heatDelta: number;
+  annualHeatDelta: number;
+  corruptionDelta: number;
+  annualCorruptionDelta: number;
+  moraleDelta: number;
+  statBonus: StatModifiers;
+  rivalRetaliationChance: number;
+  crisisTheme: DoctrineCrisisTheme;
+}
+
 export interface DecreeDoctrineOption {
   id: string;
   title: string;
+  pillar: DoctrinePillar;
   loreReference: string;
   summary: string;
   annualCreditModifier: number;
   stabilityShift: number;
   hegemonyBoost: number;
   statBonus: StatModifiers;
+  minTier: number;
+  minFactionRep: number;
+  minStat: { stat: 'intellect' | 'combat' | 'charisma' | 'forceLevel'; value: number };
+  effectiveStatValue: number;
+  enactmentCostCredits: number;
+  heatDelta: number;
+  annualHeatDelta: number;
+  corruptionDelta: number;
+  annualCorruptionDelta: number;
+  annualStabilityDelta: number;
+  moraleDelta: number;
+  rivalRetaliationChance: number;
+  crisisTheme: DoctrineCrisisTheme;
+  unlocked: boolean;
+  lockReasons: string[];
+  ratificationOdds: number;
+  oddsBreakdown: Array<{ label: string; delta: number }>;
+  alreadyEnacted: boolean;
+}
+
+export interface DoctrineSynergyInfo {
+  id: string;
+  title: string;
+  effectSummary: string;
+  upkeepReductionPct: number;
+  scrutinyReduction: number;
+  rivalSuppressionPerYear: number;
+  contrabandTradeBonus: number;
+}
+
+export interface DoctrineFrictionInfo {
+  id: string;
+  title: string;
+  penaltySummary: string;
+  oddsPenalty: number;
+  scrutinyPenalty: number;
+}
+
+export interface DoctrineCabinetSummary {
+  maxSlots: number;
+  activeDoctrines: GalacticDecreeRecord[];
+  activeInstitutions: GalacticDecreeRecord[];
+  occupiedSlots: number;
+  isFull: boolean;
+  cooldownRemainingYears: number;
+  scrutinyScore: number;
+  scrutinyLabel: 'Low' | 'Elevated' | 'High' | 'Critical';
+  synergies: DoctrineSynergyInfo[];
+  frictions: DoctrineFrictionInfo[];
+  netAnnualCreditDelta: number;
+  netAnnualRevenue: number;
+  netAnnualUpkeep: number;
+  netAnnualHeatDelta: number;
+  netAnnualCorruptionDelta: number;
+  netAnnualStabilityDelta: number;
 }
 
 export interface ProceduralDivergenceScenario {
@@ -1435,6 +1543,7 @@ export interface GalacticDirectiveExecutionOptions {
   targetPlanetId?: string;
   doctrineId?: string;
   scenarioId?: string;
+  replaceDecreeId?: string;
 }
 
 export type CareerAuthorityTrack =
@@ -1509,6 +1618,83 @@ export interface SovereigntyVisualSummary {
   tierActions: SovereigntyTierActionItem[];
 }
 
+export type SovereigntyStatecraftActionId =
+  | 'convene_sector_assembly'
+  | 'charter_hyperlane_compact'
+  | 'commission_orbital_defense'
+  | 'dispatch_sovereign_envoy'
+  | 'sovereign_war_bond_levy'
+  | 'proclaim_constitutional_amnesty';
+
+export interface SovereigntyStatecraftEffectBundle {
+  stabilityDelta: number;
+  hegemonyDelta: number;
+  repDelta: number;
+  heatDelta: number;
+  corruptionDelta: number;
+  meritDelta: number;
+  statMods: Partial<Record<StatKey, number>>;
+}
+
+export interface SovereigntyStatecraftActionDef {
+  id: SovereigntyStatecraftActionId;
+  echelon: 1 | 2 | 3 | 4 | 5;
+  echelonRoman: 'I' | 'II' | 'III' | 'IV' | 'V';
+  minTier: number;
+  pillar: string;
+  primaryStat: StatKey;
+  baseCostCredits: number;
+  tierCostScale: number;
+  baseSuccessChance: number;
+  cooldownYears: number;
+  title: string;
+  authoritarianTitle: string;
+  underworldTitle: string;
+  subtitle: string;
+  authoritarianSubtitle: string;
+  underworldSubtitle: string;
+  loreReference: string;
+  gainsSummary: string;
+  tradeoffSummary: string;
+  creditPayoutBase?: number;
+  creditPayoutPerWorld?: number;
+  creditPayoutMax?: number;
+  siegeReductionPct?: number;
+  rivalHegemonyDrain?: number;
+  trimsDoctrineCooldownYears?: number;
+  successEffects: SovereigntyStatecraftEffectBundle;
+  failEffects: SovereigntyStatecraftEffectBundle;
+}
+
+export interface SovereigntyStatecraftOption {
+  id: SovereigntyStatecraftActionId;
+  echelon: 1 | 2 | 3 | 4 | 5;
+  echelonRoman: 'I' | 'II' | 'III' | 'IV' | 'V';
+  minTier: number;
+  pillar: string;
+  primaryStat: StatKey;
+  title: string;
+  subtitle: string;
+  loreReference: string;
+  gainsSummary: string;
+  tradeoffSummary: string;
+  costCredits: number;
+  projectedPayoutCredits: number;
+  successChance: number;
+  cooldownYears: number;
+  cooldownRemainingYears: number;
+  usedThisYear: boolean;
+  unlocked: boolean;
+  lockReason: string | null;
+}
+
+export interface SovereigntyStatecraftResult {
+  state: CharacterState;
+  success: boolean;
+  outcome: 'success' | 'fail' | 'blocked';
+  message: string;
+}
+
 export interface GalacticDirectiveOption {
   id: GalacticDirectiveId;
   title: string;
@@ -1531,6 +1717,9 @@ export interface GalacticDirectiveOption {
 export interface GalacticDecreeRecord {
   id: string;
   title: string;
+  kind?: 'doctrine' | 'institution';
+  doctrineId?: string;
+  pillar?: DoctrinePillar;
   loreReference: string;
   enactedYear: number;
   enactedByTitle: string;
@@ -1539,6 +1728,9 @@ export interface GalacticDecreeRecord {
   impactPct: number;
   summary: string;
   annualCreditModifier: number;
+  annualHeatDelta?: number;
+  annualCorruptionDelta?: number;
+  annualStabilityDelta?: number;
   statBonus: StatModifiers;
 }
 
@@ -1581,6 +1773,10 @@ export interface GalacticTimelineState {
   diplomaticPacts?: Record<string, DiplomaticPosture>;
   /** Annual passive income/tariff bonus from active trade pacts and coalitions */
   diplomaticTradeIncome?: number;
+  /** Earliest galactic year when a Supreme Decree can next be proposed or repealed */
+  decreeCooldownUntilYear?: number;
+  /** Years in which recent Supreme Decree proposals failed (adds escalating resistance) */
+  recentFailedDecreeYears?: number[];
 }
 
 export interface DivergenceEngineEvaluation {
@@ -1600,6 +1796,7 @@ export interface GalacticDirectiveResult {
   outcome: 'success' | 'fail' | 'blocked';
   message: string;
   divergedTimeline?: boolean;
+  triggeredCrisisEventId?: string | null;
 }
 
 export type RivalKind = 'career_rival' | 'bounty_hunter' | 'syndicate_enforcer';
@@ -2978,6 +3175,138 @@ export interface FrontierState {
   swoopWins: number;
   economyHistory: EconomyHistoryPoint[];
 }
+
+export type MilitaryTheater = 'space' | 'ground';
+export type MilitaryBranchClassification = 'navy' | 'army' | 'combined';
+export type MilitaryCommandScale = 'frontline' | 'officer' | 'high_command';
+export type MilitaryEnemyIntentId =
+  | 'heavy_assault'
+  | 'defensive_brace'
+  | 'flank_surge'
+  | 'vulnerable_opening';
+export type MilitaryOrderRole = 'strike' | 'defend' | 'flank' | 'special';
+export type MilitaryBattleOutcome = 'ongoing' | 'victory' | 'defeat' | 'retreat';
+
+export interface MilitaryMedalRecord {
+  id: string;
+  name: string;
+  theater: MilitaryTheater;
+  description: string;
+  awardedYear: number;
+  battleTitle: string;
+}
+
+export interface MilitaryCombatState {
+  battlesWon: number;
+  battlesLost: number;
+  battlesRetreated: number;
+  spaceWins: number;
+  groundWins: number;
+  currentStreak: number;
+  bestStreak: number;
+  medals: MilitaryMedalRecord[];
+  deploymentsUsedThisYear: number;
+  lastSurpriseYear: number | null;
+}
+
+export interface MilitaryOrderOption {
+  id: string;
+  role: MilitaryOrderRole;
+  primaryStat: 'combat' | 'intellect' | 'charisma';
+  countersIntent: MilitaryEnemyIntentId;
+  resourceCost: number;
+  resourceGain: number;
+  baseDamage: number;
+  selfRestore: number;
+  defensePct: number;
+  momentumGain: number;
+  title: string;
+  subtitle: string;
+}
+
+export interface MilitaryDeploymentOption {
+  id: string;
+  theater: MilitaryTheater;
+  difficulty: 'standard' | 'veteran' | 'elite';
+  minScale: MilitaryCommandScale;
+  title: string;
+  briefing: string;
+  locationName: string;
+  targetPlanetId: string | null;
+  enemyFactionName: string;
+  enemyForceName: string;
+  maxRounds: number;
+  enemyIntegrity: number;
+  enemyPower: number;
+  rewardCredits: number;
+  rewardMerit: number;
+  rewardRep: number;
+  warfrontShift: number;
+  hegemonyShift: number;
+  isSurpriseEngagement?: boolean;
+}
+
+export interface MilitaryRoundLogEntry {
+  round: number;
+  orderTitle: string;
+  enemyIntentLabel: string;
+  countered: boolean;
+  damageDealt: number;
+  damageTaken: number;
+  restored: number;
+  summary: string;
+}
+
+export interface MilitaryBattleSession {
+  id: string;
+  theater: MilitaryTheater;
+  scale: MilitaryCommandScale;
+  deployment: MilitaryDeploymentOption;
+  unitDesignation: string;
+  round: number;
+  maxRounds: number;
+  playerIntegrity: number;
+  playerMaxIntegrity: number;
+  enemyIntegrity: number;
+  enemyMaxIntegrity: number;
+  tacticalResource: number;
+  maxTacticalResource: number;
+  momentum: number;
+  enemyIntent: MilitaryEnemyIntentId;
+  enemyIntentLabel: string;
+  enemyIntentWarning: string;
+  orders: MilitaryOrderOption[];
+  log: MilitaryRoundLogEntry[];
+  outcome: MilitaryBattleOutcome;
+  statBonusesSummary: string;
+  playerAttackBonus: number;
+  playerDefenseBonus: number;
+}
+
+export interface MilitaryBattleCommitSummary {
+  outcome: Exclude<MilitaryBattleOutcome, 'ongoing'>;
+  creditsDelta: number;
+  meritDelta: number;
+  repDelta: number;
+  warfrontNote: string | null;
+  newMedal: MilitaryMedalRecord | null;
+  injurySustained: ActiveInjuryState | null;
+  headline: string;
+}
+
+export interface MilitaryBattleCommitResult {
+  state: CharacterState;
+  summary: MilitaryBattleCommitSummary;
+}
+
+export interface WartimeSurpriseEngagement {
+  deployment: MilitaryDeploymentOption;
+  scale: MilitaryCommandScale;
+  branch: MilitaryBranchClassification;
+  alertHeadline: string;
+  alertBody: string;
+}
+
 
 
 

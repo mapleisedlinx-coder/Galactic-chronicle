@@ -15,6 +15,7 @@ import {
   Zap,
 } from 'lucide-react';
 import type { CharacterState, ChronicleEntry, GameCatalog } from '../engine/types';
+import { dedupeChronicleEntries } from '../engine/chronicleIds';
 import type { EventImpactSignal } from '../engine/eventSignals';
 import {
   ADULT_AGE,
@@ -178,14 +179,19 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
     !state.pendingTransitionId &&
     !state.pendingCareerMilestoneId;
 
+  const safeChronicle = useMemo(
+    () => dedupeChronicleEntries(state.chronicle),
+    [state.chronicle]
+  );
+
   const filteredEntries = useMemo(() => {
-    if (logFilter === 'all') return state.chronicle;
-    return state.chronicle.filter((entry) => {
+    if (logFilter === 'all') return safeChronicle;
+    return safeChronicle.filter((entry) => {
       if (logFilter === 'events') return entry.type === 'event' || entry.type === 'milestone';
       if (logFilter === 'warning') return entry.type === 'warning' || entry.type === 'death';
       return entry.type === logFilter;
     });
-  }, [state.chronicle, logFilter]);
+  }, [safeChronicle, logFilter]);
 
   const visibleEntries = useMemo(
     () => (showAllChronicleEntries ? filteredEntries : filteredEntries.slice(0, 35)),

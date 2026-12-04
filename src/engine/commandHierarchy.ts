@@ -1,3 +1,4 @@
+import { makeUniqueChronicleId } from './chronicleIds';
 import { applyScaledStatMods } from './statGrowth';
 import {
   classifyCareerAuthorityTrack,
@@ -512,7 +513,7 @@ export function recruitSubordinate(
 
   const nextCredits = state.credits - recruitCost;
   const entry: ChronicleEntry = {
-    id: `chron_sub_rec_${state.currentYear}_${state.chronicle.length + 1}`,
+    id: makeUniqueChronicleId('chron_sub_rec', state.currentYear, state.chronicle),
     year: state.currentYear,
     age: state.age,
     type: 'career',
@@ -659,7 +660,7 @@ export function issueSubordinateOrder(
     };
     const scaled = applyScaledStatMods(state, { charisma: 2, intellect: 2, morale: 4 });
     const entry: ChronicleEntry = {
-      id: `chron_sub_drill_${state.currentYear}_${state.chronicle.length + 1}`,
+      id: makeUniqueChronicleId('chron_sub_drill', state.currentYear, state.chronicle),
       year: state.currentYear,
       age: state.age,
       type: 'career',
@@ -758,7 +759,7 @@ export function issueSubordinateOrder(
   const scaled = applyScaledStatMods(state, statMods);
 
   const entry: ChronicleEntry = {
-    id: `chron_sub_op_${state.currentYear}_${state.chronicle.length + 1}`,
+    id: makeUniqueChronicleId('chron_sub_op', state.currentYear, state.chronicle),
     year: state.currentYear,
     age: state.age,
     type: 'career',
@@ -813,7 +814,7 @@ export function toggleCommandPolicy(
   if (isAlreadyActive) {
     const remaining = cmd.activePolicyIds.filter((id) => id !== policyId);
     const entry: ChronicleEntry = {
-      id: `chron_pol_rev_${state.currentYear}_${state.chronicle.length + 1}`,
+      id: makeUniqueChronicleId('chron_pol_rev', state.currentYear, state.chronicle),
       year: state.currentYear,
       age: state.age,
       type: 'faction',
@@ -877,7 +878,7 @@ export function toggleCommandPolicy(
   };
 
   const entry: ChronicleEntry = {
-    id: `chron_pol_en_${state.currentYear}_${state.chronicle.length + 1}`,
+    id: makeUniqueChronicleId('chron_pol_en', state.currentYear, state.chronicle),
     year: state.currentYear,
     age: state.age,
     type: 'faction',
@@ -1023,7 +1024,7 @@ export function instigateGalacticConflict(
 
   const cmd = ensureCommandHierarchyState(state);
   const entry: ChronicleEntry = {
-    id: `chron_conf_${state.currentYear}_${state.chronicle.length + 1}`,
+    id: makeUniqueChronicleId('chron_conf', state.currentYear, state.chronicle),
     year: state.currentYear,
     age: state.age,
     type: 'faction',
@@ -1181,7 +1182,7 @@ export function tickCommandHierarchyYear(
   if (heatDelta < 0) detailBits.push(`${heatDelta} Heat`);
 
   const logEntry: ChronicleEntry = {
-    id: `chron_cmd_tick_${state.currentYear}_${state.chronicle.length + 1}`,
+    id: makeUniqueChronicleId('chron_cmd_tick', state.currentYear, state.chronicle),
     year: state.currentYear,
     age: state.age,
     type: 'career',

@@ -1,0 +1,981 @@
+import militaryCombatJson from '../data/military_combat.json';
+import { makeUniqueChronicleId } from './chronicleIds';
+import { getCrewPassiveBonuses } from './expandedSystems';
+import { ensureGalacticTimelineState } from './proceduralLoreEngine';
+import { getLoadoutCheckBonuses } from './sandboxFeatures';
+import { applyScaledStatMods } from './statGrowth';
+import type {
+  ActiveInjuryState,
+  CharacterState,
+  ChronicleEntry,
+  GameCatalog,
+  JobData,
+  MilitaryBattleCommitResult,
+  MilitaryBattleSession,
+  MilitaryBranchClassification,
+  MilitaryCombatState,
+  MilitaryCommandScale,
+  MilitaryDeploymentOption,
+  MilitaryEnemyIntentId,
+  MilitaryMedalRecord,
+  MilitaryOrderOption,
+  MilitaryOrderRole,
+  MilitaryRoundLogEntry,
+  MilitaryTheater,
+  SectorSiegeRecord,
+  WartimeSurpriseEngagement,
+} from './types';
+
+type RngFn = () => number;
+
+export const MAX_MILITARY_DEPLOYMENTS_PER_YEAR = 2;
+
+interface EnemyIntentDef {
+  id: MilitaryEnemyIntentId;
+  spaceLabel: string;
+  spaceWarning: string;
+  groundLabel: string;
+  groundWarning: string;
+  damageMult: number;
+  incomingDamageMult: number;
+  counteredByRole: MilitaryOrderRole;
+}
+
+interface RawOrderDef {
+  id: string;
+  role: MilitaryOrderRole;
+  primaryStat: 'combat' | 'intellect' | 'charisma';
+  countersIntent: MilitaryEnemyIntentId;
+  resourceCost: number;
+  resourceGain: number;
+  baseDamage: number;
+  selfRestore: number;
+  defensePct: number;
+  momentumGain: number;
+  frontline: { title: string; subtitle: string };
+  officer: { title: string; subtitle: string };
+  high_command: { title: string; subtitle: string };
+}
+
+interface RawScenarioDef {
+  id: string;
+  theater: MilitaryTheater;
+  difficulty: 'standard' | 'veteran' | 'elite';
+  minScale: MilitaryCommandScale;
+  title: string;
+  briefing: string;
+  maxRounds: number;
+  enemyIntegrity: number;
+  enemyPower: number;
+  rewardCredits: number;
+  rewardMerit: number;
+  rewardRep: number;
+  warfrontShift: number;
+  hegemonyShift: number;
+}
+
+interface AdversaryProfile {
+  enemyFactionName: string;
+  space: Record<MilitaryCommandScale, string>;
+  ground: Record<MilitaryCommandScale, string>;
+}
+
+interface RawMedalDef {
+  id: string;
+  theater: MilitaryTheater;
+  name: string;
+  description: string;
+  condition: 'first_win' | 'three_wins' | 'decisive_win' | 'high_command_win';
+}
+
+interface RawInjuryDef {
+  name: string;
+  severity: 'moderate' | 'severe';
+  healthPenalty: number;
+  combatPenalty: number;
+  description: string;
+}
+
+interface MilitaryCombatCatalogData {
+  enemyIntents: Record<MilitaryEnemyIntentId, EnemyIntentDef>;
+  spaceOrders: RawOrderDef[];
+  groundOrders: RawOrderDef[];
+  spaceScenarios: RawScenarioDef[];
+  groundScenarios: RawScenarioDef[];
+  adversariesByFaction: Record<string, AdversaryProfile>;
+  medals: RawMedalDef[];
+  injuries: Record<MilitaryTheater, RawInjuryDef[]>;
+}
+
+const COMBAT_CATALOG = militaryCombatJson as unknown as MilitaryCombatCatalogData;
+
+const INTENT_POOL: MilitaryEnemyIntentId[] = [
+  'heavy_assault',
+  'defensive_brace',
+  'flank_surge',
+  'vulnerable_opening',
+];
+
+function clamp(val: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, Math.round(val)));
+}
+
+function formatYear(year: number): string {
+  if (year < 0) return `${Math.abs(year)} BBY`;
+  if (year === 0) return '0 BBY';
+  return `${year} ABY`;
+}
+
+export function createDefaultMilitaryCombatState(): MilitaryCombatState {
+  return {
+    battlesWon: 0,
+    battlesLost: 0,
+    battlesRetreated: 0,
+    spaceWins: 0,
+    groundWins: 0,
+    currentStreak: 0,
+    bestStreak: 0,
+    medals: [],
+    deploymentsUsedThisYear: 0,
+    lastSurpriseYear: null,
+  };
+}
+
+export function ensureMilitaryCombatState(
+  raw?: Partial<MilitaryCombatState> | null
+): MilitaryCombatState {
+  const base = createDefaultMilitaryCombatState();
+  if (!raw || typeof raw !== 'object') return base;
+  return {
+    battlesWon: typeof raw.battlesWon === 'number' ? raw.battlesWon : 0,
+    battlesLost: typeof raw.battlesLost === 'number' ? raw.battlesLost : 0,
+    battlesRetreated: typeof raw.battlesRetreated === 'number' ? raw.battlesRetreated : 0,
+    spaceWins: typeof raw.spaceWins === 'number' ? raw.spaceWins : 0,
+    groundWins: typeof raw.groundWins === 'number' ? raw.groundWins : 0,
+    currentStreak: typeof raw.currentStreak === 'number' ? raw.currentStreak : 0,
+    bestStreak: typeof raw.bestStreak === 'number' ? raw.bestStreak : 0,
+    medals: Array.isArray(raw.medals) ? raw.medals : [],
+    deploymentsUsedThisYear:
+      typeof raw.deploymentsUsedThisYear === 'number' ? raw.deploymentsUsedThisYear : 0,
+    lastSurpriseYear: typeof raw.lastSurpriseYear === 'number' ? raw.lastSurpriseYear : null,
+  };
+}
+
+const CIVILIAN_EXCLUSION_RE =
+  /\b(senator|senate|diplomat|diplomatic|chancellor|minister|commerce|merchant|trader|banker|magnate|proprietor|doctor|medic|surgeon|healer|journalist|holonet|media|podracer|swoop racer|motorsport|cantina|bartender|farmer|homestead|archivist|librarian|scholar|scientist|professor|engineer|mechanic|droidsmith|smuggler|spice runner|freighter captain|blockade-runner|bounty hunter|assassin|crime lord|vigo|kajidic|syndicate boss|clerk|magistrate|jurist|lawyer|actor|musician|chef|hospitality)\b/i;
+
+const COMBINED_ARMS_RE =
+  /\b(jedi knight & general|jedi master & high general|jedi general|high general|supreme commander|grand moff|theater directorate|mythic ascendancy|alliance general|marshal commander|warmaster|mand'alor|mandalor|alor|crusader commander|sith lord of war)\b/i;
+
+const NAVY_RE =
+  /\b(navy|naval|fleet|armada|admiral|commodore|starfighter|wing commander|squadron|x-wing|y-wing|a-wing|b-wing|tie\b|tie\/|v-wing|arc-170|bomber|interceptor|venator|star destroyer|cruiser|frigate|corvette|dreadnought|carrier|helmsman|bridge officer|picket|patrol wing|defense fleet|navigation corps|ensign|gunnery officer|orbital defense|spacecraft commander|capital ship|mon calamari cruiser)\b/i;
+
+const ARMY_RE =
+  /\b(army|gar\b|clone trooper|clone corporal|clone sergeant|clone lieutenant|clone captain|clone major|clone commander|arc trooper|stormtrooper|death trooper|shock trooper|scout trooper|snowtrooper|shoretrooper|rebel trooper|rebel soldier|infantry|commando|specforce|spec-ops|pathfinder|marine|legion|battalion|platoon|regiment|sergeant|corporal|private|artillery|walker|at-at|at-te|at-st|garrison|espos tactical|beskar|mandalorian|nite owl|death watch|vanguard|trooper|rifleman|sniper|heavy gunner|ground forces|sith trooper|havoc squad|colonel|brigadier|army major|army captain|army lieutenant)\b/i;
+
+/**
+ * Classifies any job from the 11-era catalog into Space Navy, Ground Army,
+ * Combined-Arms (both theaters), or null (non-military career).
+ */
+export function classifyMilitaryCareer(
+  job: JobData | null | undefined
+): MilitaryBranchClassification | null {
+  if (!job) return null;
+
+  const titleAndLabel = `${job.title ?? ''} ${job.rankLabel ?? ''} ${job.id ?? ''}`;
+  const fullText = `${titleAndLabel} ${job.description ?? ''}`;
+
+  // Strong rankLabel branch overrides (most accurate signal across all 1,582 careers)
+  const labelSuffix = (job.rankLabel ?? '').split('·')[1]?.trim() ?? '';
+  if (
+    /\b(Republic Navy|Imperial Navy|Alliance Fleet|First Order Navy|Expansionary Defense Fleet|Chiss Patrol Wing|Chiss Picket Division|Chiss Heavy Cruiser Command|Chiss Task Force Command|Chiss Sector Fleet|Chiss Fleet High Command|CSA Picket Armada|Mythic Grand Armada)\b/i.test(
+      labelSuffix
+    )
+  ) {
+    return 'navy';
+  }
+  if (
+    /\b(Imperial Army|GAR Clone Army|GAR Spec-Ops|Alliance Army|Republic Army|First Order Army|Espos Tactical Division)\b/i.test(
+      labelSuffix
+    )
+  ) {
+    return 'army';
+  }
+  if (/\b(GAR High Command|Mythic Theater Directorate)\b/i.test(labelSuffix)) {
+    return 'combined';
+  }
+
+  // Exclude clearly civilian / underworld / political titles unless explicitly combined-arms
+  if (CIVILIAN_EXCLUSION_RE.test(titleAndLabel) && !COMBINED_ARMS_RE.test(titleAndLabel)) {
+    return null;
+  }
+
+  if (COMBINED_ARMS_RE.test(titleAndLabel)) {
+    return 'combined';
+  }
+
+  const isNavy = NAVY_RE.test(titleAndLabel) || (NAVY_RE.test(fullText) && !ARMY_RE.test(titleAndLabel));
+  const isArmy = ARMY_RE.test(titleAndLabel) || (ARMY_RE.test(fullText) && !NAVY_RE.test(titleAndLabel));
+
+  if (isNavy && isArmy) return 'combined';
+  if (isNavy) return 'navy';
+  if (isArmy) return 'army';
+
+  return null;
+}
+
+export function getCombatCommandScale(rankTier: number): MilitaryCommandScale {
+  if (rankTier >= 9) return 'high_command';
+  if (rankTier >= 5) return 'officer';
+  return 'frontline';
+}
+
+export function getCommandScaleLabel(
+  scale: MilitaryCommandScale,
+  theater: MilitaryTheater
+): string {
+  if (theater === 'space') {
+    if (scale === 'high_command') return 'Armada High Command';
+    if (scale === 'officer') return 'Capital Ship Officer';
+    return 'Frontline Flight / Crew';
+  }
+  if (scale === 'high_command') return 'Theater Army Command';
+  if (scale === 'officer') return 'Battalion / Company Officer';
+  return 'Frontline Infantry / Spec-Ops';
+}
+
+function getAdversaryProfile(factionId: string): AdversaryProfile {
+  return (
+    COMBAT_CATALOG.adversariesByFaction[factionId] ??
+    COMBAT_CATALOG.adversariesByFaction.default
+  );
+}
+
+function pickTargetLocation(
+  state: CharacterState,
+  catalog: GameCatalog
+): { locationName: string; targetPlanetId: string | null } {
+  const activeSieges = state.activeSieges ?? [];
+  const factionSiege = activeSieges.find(
+    (s) => s.defenderFactionId === state.factionId || s.attackerFactionId === state.factionId
+  );
+  if (factionSiege) {
+    return { locationName: factionSiege.planetName, targetPlanetId: factionSiege.planetId };
+  }
+  const currentPlanet = catalog.planets.find((p) => p.id === state.currentPlanetId);
+  if (currentPlanet) {
+    return { locationName: currentPlanet.name, targetPlanetId: currentPlanet.id };
+  }
+  return { locationName: 'Contested Sector', targetPlanetId: null };
+}
+
+function scaleValueForRank(base: number, rankTier: number): number {
+  const mult = 1 + Math.max(0, rankTier - 1) * 0.14;
+  return Math.round(base * mult);
+}
+
+/**
+ * Returns 3 tailored Space (Navy) or Ground (Army) combat deployments for Active Duty.
+ */
+export function getAvailableMilitaryDeployments(
+  state: CharacterState,
+  catalog: GameCatalog,
+  theater: MilitaryTheater
+): MilitaryDeploymentOption[] {
+  const job = state.currentJobId
+    ? catalog.jobs.find((j) => j.id === state.currentJobId) ?? null
+    : null;
+  const rankTier = Math.max(1, job?.rankTier ?? state.highestRankTier ?? 1);
+  const scale = getCombatCommandScale(rankTier);
+  const adversary = getAdversaryProfile(state.factionId);
+  const { locationName, targetPlanetId } = pickTargetLocation(state, catalog);
+
+  const rawPool =
+    theater === 'space' ? COMBAT_CATALOG.spaceScenarios : COMBAT_CATALOG.groundScenarios;
+
+  // Pick 3 rank-appropriate scenarios: Frontline gets first 3 (if available) or standard/veteran; Officer/High Command gets escalated ladder
+  let selected: RawScenarioDef[];
+  if (scale === 'high_command') {
+    selected = rawPool.slice(-3);
+  } else if (scale === 'officer') {
+    selected = [rawPool[0], rawPool[2], rawPool[3]].filter(Boolean);
+  } else {
+    selected = rawPool.slice(0, 3);
+  }
+
+  return selected.map((scen) => {
+    const scenScale: MilitaryCommandScale =
+      scen.difficulty === 'elite'
+        ? 'high_command'
+        : scen.minScale === 'officer' && scale !== 'frontline'
+          ? 'officer'
+          : scale;
+    const enemyForceName =
+      theater === 'space' ? adversary.space[scenScale] : adversary.ground[scenScale];
+
+    return {
+      id: scen.id,
+      theater,
+      difficulty: scen.difficulty,
+      minScale: scen.minScale,
+      title: scen.title,
+      briefing: scen.briefing,
+      locationName:
+        theater === 'space' ? `Orbit of ${locationName}` : `${locationName} Front`,
+      targetPlanetId,
+      enemyFactionName: adversary.enemyFactionName,
+      enemyForceName,
+      maxRounds: scen.maxRounds,
+      enemyIntegrity: scen.enemyIntegrity,
+      enemyPower: scen.enemyPower,
+      rewardCredits: scaleValueForRank(scen.rewardCredits, rankTier),
+      rewardMerit: scen.rewardMerit,
+      rewardRep: scen.rewardRep,
+      warfrontShift: scen.warfrontShift,
+      hegemonyShift: scen.hegemonyShift,
+    };
+  });
+}
+
+function buildScaledOrders(
+  theater: MilitaryTheater,
+  scale: MilitaryCommandScale
+): MilitaryOrderOption[] {
+  const rawOrders =
+    theater === 'space' ? COMBAT_CATALOG.spaceOrders : COMBAT_CATALOG.groundOrders;
+  return rawOrders.map((ord) => ({
+    id: ord.id,
+    role: ord.role,
+    primaryStat: ord.primaryStat,
+    countersIntent: ord.countersIntent,
+    resourceCost: ord.resourceCost,
+    resourceGain: ord.resourceGain,
+    baseDamage: ord.baseDamage,
+    selfRestore: ord.selfRestore,
+    defensePct: ord.defensePct,
+    momentumGain: ord.momentumGain,
+    title: ord[scale].title,
+    subtitle: ord[scale].subtitle,
+  }));
+}
+
+function pickEnemyIntent(
+  theater: MilitaryTheater,
+  round: number,
+  rng: RngFn,
+  previousIntent?: MilitaryEnemyIntentId
+): { intent: MilitaryEnemyIntentId; label: string; warning: string } {
+  const candidates =
+    round === 1
+      ? (['heavy_assault', 'defensive_brace', 'flank_surge'] as MilitaryEnemyIntentId[])
+      : INTENT_POOL.filter((i) => i !== previousIntent);
+  const idx = Math.min(candidates.length - 1, Math.floor(rng() * candidates.length));
+  const intent = candidates[idx] ?? 'heavy_assault';
+  const def = COMBAT_CATALOG.enemyIntents[intent];
+  return {
+    intent,
+    label: theater === 'space' ? def.spaceLabel : def.groundLabel,
+    warning: theater === 'space' ? def.spaceWarning : def.groundWarning,
+  };
+}
+
+/**
+ * Initializes an immutable multi-round Space or Ground tactical battle session.
+ */
+export function createMilitaryBattleSession(
+  state: CharacterState,
+  deployment: MilitaryDeploymentOption,
+  catalog: GameCatalog,
+  rng: RngFn = Math.random
+): MilitaryBattleSession {
+  const job = state.currentJobId
+    ? catalog.jobs.find((j) => j.id === state.currentJobId) ?? null
+    : null;
+  const rankTier = Math.max(1, job?.rankTier ?? state.highestRankTier ?? 1);
+  const scale = getCombatCommandScale(rankTier);
+
+  const crewBonus = getCrewPassiveBonuses(state);
+  const loadoutBonus = getLoadoutCheckBonuses(state);
+  const injuryPenalty = state.activeInjury ? Math.round(state.activeInjury.combatPenalty * 0.5) : 0;
+
+  const combatVal = clamp(
+    (state.stats.combat ?? 50) + crewBonus.combatChecks + loadoutBonus.combat + loadoutBonus.all - injuryPenalty,
+    10,
+    130
+  );
+  const intellectVal = clamp(
+    (state.stats.intellect ?? 50) + crewBonus.intellectChecks + loadoutBonus.intellect + loadoutBonus.all,
+    10,
+    130
+  );
+  const charismaVal = clamp(
+    (state.stats.charisma ?? 50) + crewBonus.charismaChecks + loadoutBonus.charisma + loadoutBonus.all,
+    10,
+    130
+  );
+
+  // Owned starships & installed refits directly strengthen Space Navy combat
+  const ownedShipIds = state.ownedStarshipIds ?? [];
+  const ownedShipCount = ownedShipIds.length;
+  const refitCount = ownedShipIds.reduce(
+    (sum, shipId) => sum + (state.shipUpgradesByShipId?.[shipId]?.length ?? 0),
+    0
+  );
+  const shipBonus = deployment.theater === 'space' ? Math.min(12, ownedShipCount * 2 + refitCount * 2) : 0;
+  const forceBonus = state.forceSensitive && state.forceLevel >= 25 ? Math.min(8, Math.floor(state.forceLevel / 15)) : 0;
+  const rankBonus = Math.min(10, Math.floor(rankTier * 0.8));
+
+  const playerAttackBonus = clamp(
+    Math.round((combatVal - 50) * 0.22 + (intellectVal - 50) * 0.1 + shipBonus * 0.6 + forceBonus + rankBonus * 0.5),
+    -8,
+    24
+  );
+  const playerDefenseBonus = clamp(
+    Math.round((intellectVal - 50) * 0.14 + (charismaVal - 50) * 0.1 + shipBonus * 0.5 + forceBonus * 0.5),
+    -6,
+    18
+  );
+
+  const playerMaxIntegrity = 100 + (deployment.theater === 'space' ? shipBonus : Math.min(10, Math.round(loadoutBonus.all + loadoutBonus.combat * 0.4)));
+  const firstIntent = pickEnemyIntent(deployment.theater, 1, rng);
+
+  const bonusParts: string[] = [];
+  if (playerAttackBonus > 0) bonusParts.push(`+${playerAttackBonus} Firepower`);
+  if (playerDefenseBonus > 0) bonusParts.push(`+${playerDefenseBonus}% Mitigation`);
+  if (shipBonus > 0) bonusParts.push(`Ship & Refits +${shipBonus}`);
+  if (forceBonus > 0) bonusParts.push(`Force Reflex +${forceBonus}`);
+  if (injuryPenalty > 0) bonusParts.push(`Injury -${injuryPenalty}`);
+
+  const unitDesignation = job?.title ?? (deployment.theater === 'space' ? 'Naval Officer' : 'Army Trooper');
+
+  return {
+    id: `battle_${deployment.id}_${state.currentYear}_${Math.floor(rng() * 100000)}`,
+    theater: deployment.theater,
+    scale,
+    deployment,
+    unitDesignation,
+    round: 1,
+    maxRounds: deployment.maxRounds,
+    playerIntegrity: playerMaxIntegrity,
+    playerMaxIntegrity,
+    enemyIntegrity: deployment.enemyIntegrity,
+    enemyMaxIntegrity: deployment.enemyIntegrity,
+    tacticalResource: 1,
+    maxTacticalResource: 4,
+    momentum: 0,
+    enemyIntent: firstIntent.intent,
+    enemyIntentLabel: firstIntent.label,
+    enemyIntentWarning: firstIntent.warning,
+    orders: buildScaledOrders(deployment.theater, scale),
+    log: [],
+    outcome: 'ongoing',
+    statBonusesSummary: bonusParts.length > 0 ? bonusParts.join(' · ') : 'Standard Combat Readiness',
+    playerAttackBonus,
+    playerDefenseBonus,
+  };
+}
+
+/**
+ * Resolves a single tactical round in the active Space or Ground combat session.
+ */
+export function resolveBattleRound(
+  session: MilitaryBattleSession,
+  orderId: string,
+  rng: RngFn = Math.random
+): MilitaryBattleSession {
+  if (session.outcome !== 'ongoing') return session;
+
+  const order = session.orders.find((o) => o.id === orderId);
+  if (!order) return session;
+  if (session.tacticalResource < order.resourceCost) return session;
+
+  const intentDef = COMBAT_CATALOG.enemyIntents[session.enemyIntent];
+  const countered =
+    order.countersIntent === session.enemyIntent ||
+    (order.role === 'special' && session.enemyIntent === 'vulnerable_opening');
+
+  // Player damage calculation
+  const variance = 0.9 + rng() * 0.22; // 0.90x to 1.12x
+  const momentumMult = 1 + session.momentum / 200; // up to +50% at 100 momentum
+  const counterDamageMult = countered ? 1.35 : 1.0;
+  const enemyMitigationMult = countered && session.enemyIntent === 'defensive_brace'
+    ? 1.15
+    : intentDef.incomingDamageMult;
+
+  const rawPlayerDamage =
+    (order.baseDamage + session.playerAttackBonus) *
+    variance *
+    momentumMult *
+    counterDamageMult *
+    enemyMitigationMult;
+  const damageDealt = Math.max(4, Math.round(rawPlayerDamage));
+
+  // Enemy damage calculation
+  const enemyVariance = 0.88 + rng() * 0.24;
+  const counterDefenseBonus = countered ? 0.32 : 0;
+  const totalDefense = Math.min(
+    0.82,
+    order.defensePct + session.playerDefenseBonus / 100 + counterDefenseBonus
+  );
+  const rawEnemyDamage =
+    session.deployment.enemyPower * intentDef.damageMult * enemyVariance * (1 - totalDefense);
+  const damageTaken = Math.max(2, Math.round(rawEnemyDamage));
+
+  // Restore (shields / unit morale)
+  const restored = order.selfRestore > 0 ? Math.round(order.selfRestore * (countered ? 1.25 : 1)) : 0;
+
+  const nextEnemyIntegrity = clamp(
+    session.enemyIntegrity - damageDealt,
+    0,
+    session.enemyMaxIntegrity
+  );
+  const nextPlayerIntegrity = clamp(
+    session.playerIntegrity - damageTaken + restored,
+    0,
+    session.playerMaxIntegrity
+  );
+  const nextResource = clamp(
+    session.tacticalResource - order.resourceCost + order.resourceGain,
+    0,
+    session.maxTacticalResource
+  );
+  const nextMomentum = clamp(
+    session.momentum + order.momentumGain + (countered ? 12 : 0) - (order.role === 'special' ? 15 : 0),
+    0,
+    100
+  );
+
+  let nextOutcome: MilitaryBattleSession['outcome'] = 'ongoing';
+  if (nextEnemyIntegrity <= 0) {
+    nextOutcome = 'victory';
+  } else if (nextPlayerIntegrity <= 0) {
+    nextOutcome = 'defeat';
+  } else if (session.round >= session.maxRounds) {
+    const playerPct = nextPlayerIntegrity / session.playerMaxIntegrity;
+    const enemyPct = nextEnemyIntegrity / session.enemyMaxIntegrity;
+    nextOutcome = playerPct >= enemyPct ? 'victory' : 'defeat';
+  }
+
+  const counterText = countered ? 'TACTICAL COUNTER! ' : '';
+  const restoreText =
+    restored > 0
+      ? ` Recovered +${restored} ${session.theater === 'space' ? 'Shields' : 'Readiness'}.`
+      : '';
+  const summary = `${counterText}${order.title} dealt ${damageDealt} dmg against ${session.enemyIntentLabel} (took ${damageTaken} dmg).${restoreText}`;
+
+  const logEntry: MilitaryRoundLogEntry = {
+    round: session.round,
+    orderTitle: order.title,
+    enemyIntentLabel: session.enemyIntentLabel,
+    countered,
+    damageDealt,
+    damageTaken,
+    restored,
+    summary,
+  };
+
+  const nextRound = nextOutcome === 'ongoing' ? session.round + 1 : session.round;
+  const nextIntent =
+    nextOutcome === 'ongoing'
+      ? pickEnemyIntent(session.theater, nextRound, rng, session.enemyIntent)
+      : {
+          intent: session.enemyIntent,
+          label: session.enemyIntentLabel,
+          warning: session.enemyIntentWarning,
+        };
+
+  return {
+    ...session,
+    round: nextRound,
+    playerIntegrity: nextPlayerIntegrity,
+    enemyIntegrity: nextEnemyIntegrity,
+    tacticalResource: nextResource,
+    momentum: nextMomentum,
+    enemyIntent: nextIntent.intent,
+    enemyIntentLabel: nextIntent.label,
+    enemyIntentWarning: nextIntent.warning,
+    log: [logEntry, ...session.log],
+    outcome: nextOutcome,
+  };
+}
+
+/**
+ * Executes an orderly tactical retreat so commanders can save their lives and avoid injury.
+ */
+export function retreatFromMilitaryBattle(
+  session: MilitaryBattleSession
+): MilitaryBattleSession {
+  if (session.outcome !== 'ongoing') return session;
+  const retreatEntry: MilitaryRoundLogEntry = {
+    round: session.round,
+    orderTitle: 'Emergency Tactical Retreat',
+    enemyIntentLabel: session.enemyIntentLabel,
+    countered: false,
+    damageDealt: 0,
+    damageTaken: 0,
+    restored: 0,
+    summary:
+      session.theater === 'space'
+        ? 'Ordered emergency hyperspace jump to preserve ships and crew.'
+        : 'Ordered smoke-screened extraction back to secure allied lines.',
+  };
+  return {
+    ...session,
+    log: [retreatEntry, ...session.log],
+    outcome: 'retreat',
+  };
+}
+
+function evaluateNewMedal(
+  theater: MilitaryTheater,
+  scale: MilitaryCommandScale,
+  difficulty: MilitaryDeploymentOption['difficulty'],
+  playerIntegrityPct: number,
+  nextTheaterWins: number,
+  existingMedals: MilitaryMedalRecord[],
+  year: number,
+  battleTitle: string
+): MilitaryMedalRecord | null {
+  const ownedIds = new Set(existingMedals.map((m) => m.id));
+  const candidates = COMBAT_CATALOG.medals.filter((m) => m.theater === theater && !ownedIds.has(m.id));
+
+  for (const medal of candidates) {
+    const qualified =
+      (medal.condition === 'first_win' && nextTheaterWins >= 1) ||
+      (medal.condition === 'three_wins' && nextTheaterWins >= 3) ||
+      (medal.condition === 'decisive_win' && playerIntegrityPct >= 0.75) ||
+      (medal.condition === 'high_command_win' &&
+        (scale === 'high_command' || difficulty === 'elite'));
+
+    if (qualified) {
+      return {
+        id: medal.id,
+        name: medal.name,
+        theater: medal.theater,
+        description: medal.description,
+        awardedYear: year,
+        battleTitle,
+      };
+    }
+  }
+  return null;
+}
+
+/**
+ * Commits a completed Space or Ground battle session into CharacterState:
+ * awards credits, promotion merit, stat growth, medals, galactic warfront shifts,
+ * or combat injuries, and writes a unique chronicle record.
+ */
+export function applyMilitaryBattleOutcome(
+  state: CharacterState,
+  session: MilitaryBattleSession,
+  catalog: GameCatalog,
+  rng: RngFn = Math.random
+): MilitaryBattleCommitResult {
+  const outcome: Exclude<MilitaryBattleSession['outcome'], 'ongoing'> =
+    session.outcome === 'ongoing' ? 'retreat' : session.outcome;
+
+  const mc = ensureMilitaryCombatState(state.militaryCombat);
+  const gState = ensureGalacticTimelineState(state, catalog);
+  const isSurprise = Boolean(session.deployment.isSurpriseEngagement);
+  const actionsSpent = isSurprise ? 0 : 1;
+  const nextActionsRemaining = Math.max(0, state.actionsRemaining - actionsSpent);
+
+  let creditsDelta = 0;
+  let meritDelta = 0;
+  let repDelta = 0;
+  let statMods: Partial<Record<'combat' | 'intellect' | 'charisma' | 'morale' | 'health', number>> = {};
+  let warfrontNote: string | null = null;
+  let newMedal: MilitaryMedalRecord | null = null;
+  let injurySustained: ActiveInjuryState | null = null;
+
+  let nextActiveSieges: SectorSiegeRecord[] | undefined = state.activeSieges;
+  const nextPower = { ...gState.factionPowerBalance };
+  let nextStability = gState.galacticStability;
+
+  let nextMilitary: MilitaryCombatState = {
+    ...mc,
+    deploymentsUsedThisYear: isSurprise ? mc.deploymentsUsedThisYear : mc.deploymentsUsedThisYear + 1,
+    lastSurpriseYear: isSurprise ? state.currentYear : mc.lastSurpriseYear,
+  };
+
+  if (outcome === 'victory') {
+    const surpriseBonusMult = isSurprise ? 1.25 : 1.0;
+    creditsDelta = Math.round(session.deployment.rewardCredits * surpriseBonusMult);
+    meritDelta = Math.round(session.deployment.rewardMerit * surpriseBonusMult);
+    repDelta = Math.round(session.deployment.rewardRep * surpriseBonusMult);
+    statMods =
+      session.theater === 'space'
+        ? { intellect: 3, combat: 2, charisma: 2, morale: 5 }
+        : { combat: 3, intellect: 2, charisma: 2, morale: 5 };
+
+    const nextSpaceWins = mc.spaceWins + (session.theater === 'space' ? 1 : 0);
+    const nextGroundWins = mc.groundWins + (session.theater === 'ground' ? 1 : 0);
+    const nextStreak = mc.currentStreak + 1;
+    const playerPct = session.playerIntegrity / Math.max(1, session.playerMaxIntegrity);
+
+    newMedal = evaluateNewMedal(
+      session.theater,
+      session.scale,
+      session.deployment.difficulty,
+      playerPct,
+      session.theater === 'space' ? nextSpaceWins : nextGroundWins,
+      mc.medals,
+      state.currentYear,
+      session.deployment.title
+    );
+
+    nextMilitary = {
+      ...nextMilitary,
+      battlesWon: mc.battlesWon + 1,
+      spaceWins: nextSpaceWins,
+      groundWins: nextGroundWins,
+      currentStreak: nextStreak,
+      bestStreak: Math.max(mc.bestStreak, nextStreak),
+      medals: newMedal ? [newMedal, ...mc.medals] : mc.medals,
+    };
+
+    // Galactic warfront shift: push active sieges and boost faction hegemony
+    const hegemonyGain = session.deployment.hegemonyShift;
+    nextPower[state.factionId] = clamp((nextPower[state.factionId] ?? 50) + hegemonyGain, 5, 100);
+    nextStability = clamp(nextStability + 2, 0, 100);
+
+    if (Array.isArray(state.activeSieges) && state.activeSieges.length > 0) {
+      let shiftedPlanet: string | null = null;
+      nextActiveSieges = state.activeSieges.map((s) => {
+        if (
+          !shiftedPlanet &&
+          (s.planetId === session.deployment.targetPlanetId ||
+            s.defenderFactionId === state.factionId ||
+            s.attackerFactionId === state.factionId)
+        ) {
+          shiftedPlanet = s.planetName;
+          const delta =
+            s.defenderFactionId === state.factionId
+              ? -session.deployment.warfrontShift
+              : session.deployment.warfrontShift;
+          return {
+            ...s,
+            warfrontProgress: clamp(s.warfrontProgress + delta, 5, 95),
+          };
+        }
+        return s;
+      });
+      if (shiftedPlanet) {
+        warfrontNote = `Shifted ${shiftedPlanet} warfront by ${session.deployment.warfrontShift}% and +${hegemonyGain}% Faction Hegemony.`;
+      }
+    }
+    if (!warfrontNote) {
+      warfrontNote = `Boosted Faction Hegemony +${hegemonyGain}% and Galactic Stability +2.`;
+    }
+  } else if (outcome === 'defeat') {
+    creditsDelta = 0;
+    meritDelta = -4;
+    repDelta = -5;
+    statMods = { combat: 1, morale: -7, health: -6 };
+
+    nextMilitary = {
+      ...nextMilitary,
+      battlesLost: mc.battlesLost + 1,
+      currentStreak: 0,
+    };
+
+    nextPower[state.factionId] = clamp((nextPower[state.factionId] ?? 50) - 2, 5, 100);
+    warfrontNote = 'Enemy forces seized local initiative (-2% Faction Hegemony).';
+
+    // Bounded combat injury check (only if not already injured)
+    const injuryChance = session.deployment.difficulty === 'elite' ? 0.5 : 0.35;
+    if (!state.activeInjury && rng() < injuryChance) {
+      const pool = COMBAT_CATALOG.injuries[session.theater];
+      const chosen = pool[Math.floor(rng() * pool.length)] ?? pool[0];
+      if (chosen) {
+        injurySustained = {
+          id: `inj_mil_${session.theater}_${state.currentYear}`,
+          name: chosen.name,
+          severity: chosen.severity,
+          sustainedYear: state.currentYear,
+          healthPenalty: chosen.healthPenalty,
+          combatPenalty: chosen.combatPenalty,
+          description: chosen.description,
+        };
+      }
+    }
+  } else {
+    // Tactical Retreat — preserves life & avoids combat injury
+    creditsDelta = 0;
+    meritDelta = -2;
+    repDelta = -3;
+    statMods = { morale: -3 };
+
+    nextMilitary = {
+      ...nextMilitary,
+      battlesRetreated: mc.battlesRetreated + 1,
+      currentStreak: 0,
+    };
+    warfrontNote = 'Orderly extraction preserved unit survival without combat casualties.';
+  }
+
+  const scaled = applyScaledStatMods(state, statMods);
+  const nextCredits = Math.max(0, state.credits + creditsDelta);
+  const nextMerit = clamp((state.promotionMerit ?? 0) + meritDelta, 0, 100);
+  const nextRep = {
+    ...state.factionRep,
+    [state.factionId]: clamp((state.factionRep[state.factionId] ?? 0) + repDelta, -100, 100),
+  };
+
+  const theaterTag = session.theater === 'space' ? 'Space Combat' : 'Ground Combat';
+  const headline =
+    outcome === 'victory'
+      ? `${theaterTag} Victory — ${session.deployment.title}`
+      : outcome === 'defeat'
+        ? `${theaterTag} Defeat — ${session.deployment.title}`
+        : `${theaterTag} Tactical Retreat — ${session.deployment.title}`;
+
+  const bodyParts = [
+    `[${theaterTag} · ${session.deployment.locationName} · ${formatYear(state.currentYear)}]`,
+    `Engaged ${session.deployment.enemyForceName} (${session.deployment.enemyFactionName}) over ${session.round} round${session.round === 1 ? '' : 's'}.`,
+  ];
+  if (creditsDelta > 0) bodyParts.push(`+${creditsDelta.toLocaleString()} cr combat stipend.`);
+  if (meritDelta !== 0) bodyParts.push(`${meritDelta > 0 ? '+' : ''}${meritDelta} Duty Merit.`);
+  if (warfrontNote) bodyParts.push(warfrontNote);
+  if (newMedal) bodyParts.push(`Awarded ${newMedal.name}!`);
+  if (injurySustained) bodyParts.push(`Sustained ${injurySustained.name} — seek Bacta therapy.`);
+
+  const entry: ChronicleEntry = {
+    id: makeUniqueChronicleId(`chron_mil_${session.theater}`, state.currentYear, state.chronicle),
+    year: state.currentYear,
+    age: state.age,
+    type: outcome === 'victory' ? 'career' : 'warning',
+    title: headline,
+    body: bodyParts.join(' '),
+  };
+
+  const nextState: CharacterState = {
+    ...state,
+    actionsRemaining: nextActionsRemaining,
+    credits: nextCredits,
+    peakCredits: Math.max(state.peakCredits, nextCredits),
+    promotionMerit: nextMerit,
+    factionRep: nextRep,
+    stats: scaled.stats,
+    statProgress: scaled.statProgress,
+    activeSieges: nextActiveSieges,
+    activeInjury: injurySustained ?? state.activeInjury ?? null,
+    galacticState: {
+      ...gState,
+      galacticStability: nextStability,
+      factionPowerBalance: nextPower,
+    },
+    militaryCombat: nextMilitary,
+    chronicle: [entry, ...state.chronicle].slice(0, 120),
+  };
+
+  return {
+    state: nextState,
+    summary: {
+      outcome,
+      creditsDelta,
+      meritDelta,
+      repDelta,
+      warfrontNote,
+      newMedal,
+      injurySustained,
+      headline,
+    },
+  };
+}
+
+/**
+ * Checks whether aging up triggers a Wartime Surprise Engagement for an active military character.
+ */
+export function rollWartimeSurpriseEngagement(
+  state: CharacterState,
+  catalog: GameCatalog,
+  rng: RngFn = Math.random
+): WartimeSurpriseEngagement | null {
+  if (!state.alive || state.prison || state.age < 16 || !state.currentJobId) return null;
+
+  const job = catalog.jobs.find((j) => j.id === state.currentJobId) ?? null;
+  const branch = classifyMilitaryCareer(job);
+  if (!branch) return null;
+
+  const mc = ensureMilitaryCombatState(state.militaryCombat);
+  // Respect a 3-year cooldown between surprise wartime flashpoints
+  if (mc.lastSurpriseYear !== null && state.currentYear - mc.lastSurpriseYear < 3) {
+    return null;
+  }
+
+  const hasActiveSiege = (state.activeSieges ?? []).some(
+    (s) => s.defenderFactionId === state.factionId || s.attackerFactionId === state.factionId
+  );
+  const gState = ensureGalacticTimelineState(state, catalog);
+  const lowStability = gState.galacticStability <= 62;
+  const highRiskJob = (job?.risk_level ?? 0) >= 35;
+
+  const triggerChance = hasActiveSiege ? 0.42 : lowStability || highRiskJob ? 0.24 : 0.14;
+  if (rng() >= triggerChance) return null;
+
+  const theater: MilitaryTheater =
+    branch === 'navy' ? 'space' : branch === 'army' ? 'ground' : rng() < 0.5 ? 'space' : 'ground';
+
+  const deployments = getAvailableMilitaryDeployments(state, catalog, theater);
+  const chosen = deployments[Math.min(deployments.length - 1, Math.floor(rng() * deployments.length))];
+  if (!chosen) return null;
+
+  const rankTier = Math.max(1, job?.rankTier ?? state.highestRankTier ?? 1);
+  const scale = getCombatCommandScale(rankTier);
+
+  const surpriseDeployment: MilitaryDeploymentOption = {
+    ...chosen,
+    id: `surprise_${chosen.id}`,
+    title: `Flashpoint: ${chosen.title}`,
+    isSurpriseEngagement: true,
+  };
+
+  return {
+    deployment: surpriseDeployment,
+    scale,
+    branch,
+    alertHeadline:
+      theater === 'space'
+        ? `Red Alert — Hostile Fleet Detected Over ${chosen.locationName.replace(/^Orbit of /i, '')}`
+        : `Flashpoint Alert — Enemy Ground Assault at ${chosen.locationName}`,
+    alertBody: `${chosen.enemyForceName} (${chosen.enemyFactionName}) has launched a surprise offensive. Take immediate ${
+      theater === 'space' ? 'orbital fleet' : 'ground combat'
+    } command for +25% bonus warfront & merit rewards, or hold in reserve.`,
+  };
+}
+
+/**
+ * Cleanly resolves declining a Wartime Surprise Engagement (Hold Reserve / Delegate).
+ */
+export function declineWartimeSurpriseEngagement(
+  state: CharacterState,
+  alert: WartimeSurpriseEngagement
+): CharacterState {
+  const mc = ensureMilitaryCombatState(state.militaryCombat);
+  const nextRep = {
+    ...state.factionRep,
+    [state.factionId]: clamp((state.factionRep[state.factionId] ?? 0) - 3, -100, 100),
+  };
+  const nextMerit = clamp((state.promotionMerit ?? 0) - 2, 0, 100);
+  const entry: ChronicleEntry = {
+    id: makeUniqueChronicleId('chron_mil_reserve', state.currentYear, state.chronicle),
+    year: state.currentYear,
+    age: state.age,
+    type: 'career',
+    title: `Held Reserve — ${alert.deployment.title}`,
+    body: `[${formatYear(state.currentYear)}] Delegated immediate response against ${alert.deployment.enemyForceName} to sector reserves (-3 Standing, -2 Duty Merit).`,
+  };
+
+  return {
+    ...state,
+    promotionMerit: nextMerit,
+    factionRep: nextRep,
+    militaryCombat: {
+      ...mc,
+      lastSurpriseYear: state.currentYear,
+    },
+    chronicle: [entry, ...state.chronicle].slice(0, 120),
+  };
+}

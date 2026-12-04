@@ -1,6 +1,7 @@
 import { AGE_GATES, checkTradeCargoAccess } from './ageAndRoleGates';
+import { makeMonotonicChronicleId } from './chronicleIds';
 import { applyScaledStatMods } from './statGrowth';
-import { getWarAndDiplomacyEconomyModifiers } from './proceduralLoreEngine';
+import { getWarAndDiplomacyEconomyModifiers } from './economyModifiers';
 import type {
   ActiveMasterRecord,
   ApprenticeRecord,
@@ -37,7 +38,7 @@ function clamp(n: number, min: number, max: number): number {
 }
 
 function makeSandboxLogId(prefix: string, year: number, age: number, seq: number): string {
-  return `${prefix}_${year}_${age}_${seq}`;
+  return makeMonotonicChronicleId(prefix, year, age, seq);
 }
 
 function hashSeed(input: string): number {

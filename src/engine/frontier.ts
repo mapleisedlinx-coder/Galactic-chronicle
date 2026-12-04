@@ -1,3 +1,4 @@
+import { makeUniqueChronicleId } from './chronicleIds';
 import type {
   ActivePersonalArcRecord,
   ActiveSmugglingContract,
@@ -74,7 +75,7 @@ function makeChronicle(
   body: string
 ): ChronicleEntry {
   return {
-    id: `${prefix}_${state.currentYear}_${state.age}_${state.chronicle.length + 1}`,
+    id: makeUniqueChronicleId(prefix, state.currentYear, state.chronicle, state.age),
     year: state.currentYear,
     age: state.age,
     type,

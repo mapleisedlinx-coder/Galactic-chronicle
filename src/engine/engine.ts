@@ -1,3 +1,8 @@
+import { dedupeChronicleEntries, makeMonotonicChronicleId } from './chronicleIds';
+import {
+  createDefaultMilitaryCombatState,
+  ensureMilitaryCombatState,
+} from './militaryCombat';
 import type {
   ActiveTempEraEvent,
   ActivityData,
@@ -138,6 +143,7 @@ export {
   stepActiveTempEraEventAtCycleStart,
 };
 import {
+  DOCTRINE_PILLAR_LABELS,
   advanceAlternateEraCrisis,
   classifyCareerAuthorityTrack,
   createInitialGalacticTimelineState,
@@ -153,6 +159,7 @@ import {
   getAvailableDecreeDoctrines,
   getAvailableDivergenceScenarios,
   evaluateDivergenceEngine,
+  getDoctrineCabinetSummary,
   getEffectiveEraData,
   getEffectivePlanetController,
   getFactionDiplomacyOptions,
@@ -167,9 +174,12 @@ import {
   getTierAuthorityProfile,
   getTierImpactPercentage,
   getWarAndDiplomacyEconomyModifiers,
+  inferDecreeKind,
+  inferDecreePillar,
   isSupremeJob,
   registerProceduralJobsAndEvents,
   registerProceduralStateContent,
+  repealGalacticDecree,
   stepProceduralGalacticYear,
 } from './proceduralLoreEngine';
 import {
@@ -710,9 +720,11 @@ export {
   formatStatProfileSummary,
   generateHighTierGovernanceEvents,
   generateProceduralAlternateEra,
+  DOCTRINE_PILLAR_LABELS,
   getAvailableDecreeDoctrines,
   getAvailableDivergenceScenarios,
   getCrewPassiveBonuses,
+  getDoctrineCabinetSummary,
   getDynamicCapAdjustment,
   getEffectiveEraData,
   getEffectivePlanetController,
@@ -739,10 +751,13 @@ export {
   getTierImpactPercentage,
   getUnlockedHeirlooms,
   getUsedCargoSpace,
+  inferDecreeKind,
+  inferDecreePillar,
   installStarshipUpgrade,
   isSupremeJob,
   loadHallOfFame,
   maybeSpawnAnnualRival,
+  repealGalacticDecree,
   mentorApprentice,
   participateInSectorSiege,
   pickSiegeCandidatePlanet,
@@ -778,6 +793,25 @@ export {
   tickCommandHierarchyYear,
   toggleCommandPolicy,
 };
+export {
+  executeSovereigntyStatecraftAction,
+  getSovereigntyStatecraftOptions,
+} from './sovereigntyActions';
+export {
+  MAX_MILITARY_DEPLOYMENTS_PER_YEAR,
+  applyMilitaryBattleOutcome,
+  classifyMilitaryCareer,
+  createDefaultMilitaryCombatState,
+  createMilitaryBattleSession,
+  declineWartimeSurpriseEngagement,
+  ensureMilitaryCombatState,
+  getAvailableMilitaryDeployments,
+  getCombatCommandScale,
+  getCommandScaleLabel,
+  resolveBattleRound,
+  retreatFromMilitaryBattle,
+  rollWartimeSurpriseEngagement,
+} from './militaryCombat';
 export type {
   TransitionContinuationResolution,
   SubordinateDelegationTask,
@@ -2163,7 +2197,7 @@ export function validateCatalog(catalog: GameCatalog): string[] {
 }
 
 function makeLogId(prefix: string, year: number, age: number, seq: number): string {
-  return `${prefix}_${year}_${age}_${seq}`;
+  return makeMonotonicChronicleId(prefix, year, age, seq);
 }
 
 export const CHARACTER_GENDERS: readonly CharacterGender[] = [
@@ -6098,7 +6132,11 @@ export function ageUpYear(
   const systems27Eco = nextPrison
     ? { sponsorshipIncome: 0, hyperlaneRoyalties: 0, fleetUpkeep: 0 }
     : getAnnualSystems2To7Economy(state);
-  assetUpkeep += strongholdEco.upkeep + venueDroidEco.creatureUpkeep + systems27Eco.fleetUpkeep;
+  assetUpkeep +=
+    strongholdEco.upkeep +
+    venueDroidEco.creatureUpkeep +
+    systems27Eco.fleetUpkeep +
+    (nextPrison ? 0 : procStep.decreeUpkeep);
   assetIncome +=
     strongholdEco.income +
     venueDroidEco.venueIncome +
@@ -6108,13 +6146,19 @@ export function ageUpYear(
   if (venueDroidEco.venueHeatDelta > 0) {
     galacticHeat = clamp(galacticHeat + venueDroidEco.venueHeatDelta, 0, 100);
   }
+  if (!nextPrison && procStep.annualHeatDelta !== 0) {
+    galacticHeat = clamp(galacticHeat + procStep.annualHeatDelta, 0, 100);
+  }
+  if (!nextPrison && procStep.annualCorruptionDelta !== 0) {
+    politicalCorruption = clamp(politicalCorruption + procStep.annualCorruptionDelta, 0, 100);
+  }
   const pensionEarned = nextPrison ? 0 : getAnnualPensionTotal(state);
   const senateStipend = nextPrison
     ? 0
     : (state.senateChamberState?.annualSenateStipendBonus ?? 0);
   const milestoneStipend =
     (nextPrison ? 0 : getMilestoneAnnualStipendTotal(state)) +
-    (nextPrison ? 0 : procStep.decreeStipendTotal) +
+    (nextPrison ? 0 : procStep.decreeRevenue) +
     senateStipend;
   const planetLivingCost = currentPlanet ? currentPlanet.cost_of_living : era.costOfLivingBase;
   const baseLivingCost = isNowAdult && !nextPrison ? planetLivingCost : 0;
@@ -6563,6 +6607,13 @@ export function ageUpYear(
     youthTrackId: isNowAdult ? null : (state.youthTrackId ?? null),
     spouseCareer: getSpouseCareerInfo({ ...state, relationships: agedRelationships }),
     mythicActionsUsedThisYear: [],
+    sovereigntyActionsUsedThisYear: [],
+    militaryCombat: state.militaryCombat
+      ? {
+          ...ensureMilitaryCombatState(state.militaryCombat),
+          deploymentsUsedThisYear: 0,
+        }
+      : undefined,
     customDroids: (state.customDroids ?? []).map((d) => ({
       ...d,
       memoryYearsIntact: d.memoryYearsIntact + 1,
@@ -6613,13 +6664,17 @@ export function ageUpYear(
     return nextState;
   }
 
-  // STEP 3: Otherwise roll a 65% chance to trigger a weighted eligible event from events_[era_id].json
+  // STEP 3: Trigger Regime Scrutiny Audit Crisis if active, else roll weighted event
   if (alive && !nextPrison) {
-    const eventChance = nextAge < 4 ? 0.3 : RANDOM_EVENT_CHANCE;
-    if (rng() < eventChance) {
-      const picked = selectWeightedEvent(nextState, catalog, rng);
-      if (picked) {
-        nextState.pendingEventId = picked.id;
+    if (procStep.triggeredAnnualCrisisEventId) {
+      nextState.pendingEventId = procStep.triggeredAnnualCrisisEventId;
+    } else {
+      const eventChance = nextAge < 4 ? 0.3 : RANDOM_EVENT_CHANCE;
+      if (rng() < eventChance) {
+        const picked = selectWeightedEvent(nextState, catalog, rng);
+        if (picked) {
+          nextState.pendingEventId = picked.id;
+        }
       }
     }
   }
@@ -7149,6 +7204,7 @@ export function resolveEraTransition(
           {
             id: `dec_trans_${state.currentYear}`,
             title: `Sovereign Charter of ${altEra.name}`,
+            kind: 'institution' as const,
             loreReference: altEra.loreTradition,
             enactedYear: state.currentYear,
             enactedByTitle: sovereignJob?.title ?? 'Supreme Sovereign',
@@ -7342,6 +7398,13 @@ export function resolveEventChoice(
     let currentJobId = state.currentJobId;
     let yearsInCurrentJob = state.yearsInCurrentJob;
     let careerHistory = [...state.careerHistory];
+    let politicalCorruption = clamp(
+      (state.politicalCorruption ?? 0) + (outcome.corruption_delta ?? 0),
+      0,
+      100
+    );
+    let galacticHeat = clamp((state.galactic_heat ?? 0) + (outcome.heat_delta ?? 0), 0, 100);
+    let promotionMerit = state.promotionMerit ?? 0;
 
     if (outcome.grant_faction && getFactionById(catalog, outcome.grant_faction)) {
       const oldFactionId = factionId;
@@ -7358,6 +7421,160 @@ export function resolveEventChoice(
       careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
       currentJobId = null;
       yearsInCurrentJob = 0;
+    }
+
+    const extraCrisisLogs: ChronicleEntry[] = [];
+    if (outcome.impeach_or_demote && currentJobId) {
+      const curJob = findJobInStateOrCatalog(state, catalog, currentJobId);
+      careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
+      promotionMerit = 0;
+      const demotionCandidates = catalog.jobs
+        .filter(
+          (j) =>
+            j.faction === factionId &&
+            j.era.includes(state.eraId) &&
+            j.rankTier < (curJob?.rankTier ?? 2)
+        )
+        .sort((a, b) => b.rankTier - a.rankTier);
+      const targetTierMax = Math.max(1, (curJob?.rankTier ?? 3) - 2);
+      const lowerJob =
+        demotionCandidates.find((j) => j.rankTier <= targetTierMax) ?? demotionCandidates[0];
+      if (lowerJob) {
+        currentJobId = lowerJob.id;
+        yearsInCurrentJob = 0;
+        careerHistory.push({
+          jobId: lowerJob.id,
+          title: lowerJob.title,
+          factionId,
+          rankTier: lowerJob.rankTier,
+          startYear: state.currentYear,
+          endYear: null,
+          yearsServed: 0,
+        });
+        extraCrisisLogs.push({
+          id: makeLogId('impeach', state.currentYear, state.age, state.chronicle.length + 2),
+          year: state.currentYear,
+          age: state.age,
+          type: 'warning',
+          title: `Impeached & Demoted: ${lowerJob.title}`,
+          body: `Following the governance crisis, you were stripped of ${curJob?.title ?? 'high office'} and demoted down to ${lowerJob.title} (Tier ${lowerJob.rankTier}).`,
+        });
+      } else {
+        currentJobId = null;
+        yearsInCurrentJob = 0;
+        extraCrisisLogs.push({
+          id: makeLogId('impeach', state.currentYear, state.age, state.chronicle.length + 2),
+          year: state.currentYear,
+          age: state.age,
+          type: 'warning',
+          title: `Expelled From Office`,
+          body: `Following the governance crisis, you were impeached and removed from ${curJob?.title ?? 'office'}.`,
+        });
+      }
+    }
+
+    let nextGalacticState = state.galacticState
+      ? {
+          ...state.galacticState,
+          planetControlOverrides: { ...state.galacticState.planetControlOverrides },
+          factionPowerBalance: { ...state.galacticState.factionPowerBalance },
+          activeGalacticDecrees: [...state.galacticState.activeGalacticDecrees],
+        }
+      : outcome.stability_delta ||
+          outcome.rival_power_shift ||
+          outcome.rival_seize_planets ||
+          outcome.repeal_newest_decree
+        ? ensureGalacticTimelineState(state, catalog)
+        : undefined;
+
+    if (nextGalacticState) {
+      if (outcome.stability_delta) {
+        nextGalacticState.galacticStability = clamp(
+          nextGalacticState.galacticStability + outcome.stability_delta,
+          0,
+          100
+        );
+      }
+      if (outcome.rival_power_shift) {
+        const shift = outcome.rival_power_shift;
+        nextGalacticState.factionPowerBalance[factionId] = clamp(
+          (nextGalacticState.factionPowerBalance[factionId] ?? 50) - Math.round(shift * 0.5),
+          5,
+          100
+        );
+        for (const fid of Object.keys(nextGalacticState.factionPowerBalance)) {
+          if (fid !== factionId) {
+            nextGalacticState.factionPowerBalance[fid] = clamp(
+              nextGalacticState.factionPowerBalance[fid] + shift,
+              5,
+              100
+            );
+          }
+        }
+      }
+      if (outcome.rival_seize_planets && outcome.rival_seize_planets > 0) {
+        const currentFac = getFactionById(catalog, factionId);
+        const rivalId =
+          currentFac?.rivals.find(
+            (rid) => typeof nextGalacticState!.factionPowerBalance[rid] === 'number'
+          ) ??
+          Object.keys(nextGalacticState.factionPowerBalance).find((fid) => fid !== factionId) ??
+          'independent_civilian';
+        const seizedNames: string[] = [];
+        const tempStateForCtrl: CharacterState = {
+          ...state,
+          factionId,
+          galacticState: nextGalacticState,
+        };
+        const candidateWorlds = [
+          ...catalog.planets.filter(
+            (p) =>
+              p.id !== state.currentPlanetId &&
+              getEffectivePlanetController(tempStateForCtrl, p.id, catalog) === factionId
+          ),
+          ...catalog.planets.filter(
+            (p) =>
+              p.id === state.currentPlanetId &&
+              getEffectivePlanetController(tempStateForCtrl, p.id, catalog) === factionId
+          ),
+        ];
+        for (const p of candidateWorlds) {
+          if (seizedNames.length >= outcome.rival_seize_planets) break;
+          nextGalacticState.planetControlOverrides[p.id] = rivalId;
+          seizedNames.push(p.name);
+        }
+        if (seizedNames.length > 0) {
+          const rivalShort = getFactionById(catalog, rivalId)?.shortName ?? rivalId;
+          extraCrisisLogs.push({
+            id: makeLogId('seize', state.currentYear, state.age, state.chronicle.length + 3),
+            year: state.currentYear,
+            age: state.age,
+            type: 'warning',
+            title: `Worlds Lost to ${rivalShort}`,
+            body: `Rival fleets capitalized on the crisis to seize ${seizedNames.join(' and ')}.`,
+          });
+        }
+      }
+      if (outcome.repeal_newest_decree) {
+        const idx = nextGalacticState.activeGalacticDecrees.findIndex(
+          (d) => inferDecreeKind(d) === 'doctrine'
+        );
+        if (idx >= 0) {
+          const [repealed] = nextGalacticState.activeGalacticDecrees.splice(idx, 1);
+          nextGalacticState.decreeCooldownUntilYear = Math.max(
+            nextGalacticState.decreeCooldownUntilYear ?? state.currentYear,
+            state.currentYear + 2
+          );
+          extraCrisisLogs.push({
+            id: makeLogId('rep_ev', state.currentYear, state.age, state.chronicle.length + 4),
+            year: state.currentYear,
+            age: state.age,
+            type: 'career',
+            title: `Decree Repealed in Settlement: ${repealed.title}`,
+            body: `As part of the crisis resolution, "${repealed.title}" was repealed from the Doctrine Cabinet.`,
+          });
+        }
+      }
     }
 
     let alive = state.alive;
@@ -7396,6 +7613,9 @@ export function resolveEventChoice(
       causeOfDeath,
       factionId,
       factionRep,
+      politicalCorruption,
+      galactic_heat: galacticHeat,
+      promotionMerit,
       stats: { ...vitals.stats, health },
       statProgress: vitals.statProgress,
       credits,
@@ -7405,9 +7625,10 @@ export function resolveEventChoice(
       currentJobId,
       yearsInCurrentJob,
       careerHistory,
+      galacticState: nextGalacticState,
       triggeredUniqueEvents,
       pendingEventId: null,
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: [...extraCrisisLogs, entry, ...state.chronicle].slice(0, 120),
     };
 
     if (alive && outcome.jail_years && outcome.jail_years > 0) {
@@ -7592,11 +7813,17 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
       }
       return j;
     });
-    const upgradedDecrees = (upgradedGalacticState.activeGalacticDecrees ?? []).map((d) =>
-      d.id.startsWith('decree_div_') || d.id.startsWith('dec_trans_')
-        ? { ...d, rankTier: Math.max(d.rankTier, 15) }
-        : d
-    );
+    const upgradedDecrees = (upgradedGalacticState.activeGalacticDecrees ?? []).map((d) => {
+      const kind = inferDecreeKind(d);
+      const base = {
+        ...d,
+        kind,
+        pillar: d.pillar ?? (kind === 'doctrine' ? inferDecreePillar(d) : undefined),
+      };
+      return base.id.startsWith('decree_div_') || base.id.startsWith('dec_trans_')
+        ? { ...base, rankTier: Math.max(base.rankTier, 15) }
+        : base;
+    });
     upgradedGalacticState = {
       ...upgradedGalacticState,
       activeGalacticDecrees: upgradedDecrees,
@@ -7610,6 +7837,18 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
           stageLog: [],
         },
       },
+    };
+  } else if (upgradedGalacticState?.activeGalacticDecrees) {
+    upgradedGalacticState = {
+      ...upgradedGalacticState,
+      activeGalacticDecrees: upgradedGalacticState.activeGalacticDecrees.map((d) => {
+        const kind = inferDecreeKind(d);
+        return {
+          ...d,
+          kind,
+          pillar: d.pillar ?? (kind === 'doctrine' ? inferDecreePillar(d) : undefined),
+        };
+      }),
     };
   }
 
@@ -7695,9 +7934,22 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     mythicActionsUsedThisYear: Array.isArray(parsed.mythicActionsUsedThisYear)
       ? parsed.mythicActionsUsedThisYear
       : [],
+    sovereigntyActionsUsedThisYear: Array.isArray(parsed.sovereigntyActionsUsedThisYear)
+      ? parsed.sovereigntyActionsUsedThisYear
+      : [],
+    sovereigntyActionCooldowns:
+      parsed.sovereigntyActionCooldowns &&
+      typeof parsed.sovereigntyActionCooldowns === 'object' &&
+      !Array.isArray(parsed.sovereigntyActionCooldowns)
+        ? parsed.sovereigntyActionCooldowns
+        : {},
+    militaryCombat: ensureMilitaryCombatState(parsed.militaryCombat),
     commandState: parsed.commandState
       ? ensureCommandHierarchyState(parsed as CharacterState)
       : undefined,
+    chronicle: Array.isArray(parsed.chronicle)
+      ? dedupeChronicleEntries(parsed.chronicle)
+      : [],
   };
   restored.spouseCareer = getSpouseCareerInfo(restored);
   registerProceduralStateContent(restored);
@@ -8980,6 +9232,9 @@ export function continueAsChild(
     youthTrackId: null,
     activeInjury: null,
     mythicActionsUsedThisYear: [],
+    sovereigntyActionsUsedThisYear: [],
+    sovereigntyActionCooldowns: {},
+    militaryCombat: createDefaultMilitaryCombatState(),
     parentSummary: {
       name: parentState.name,
       eraId: parentState.eraId,
@@ -10209,21 +10464,18 @@ export function getAnnualEconomyBreakdown(
     ? Math.max(0, Math.round(activeJob.salary * eduMultiplier * tempSalaryMultiplier))
     : 0;
   const pension = state.prison ? 0 : getAnnualPensionTotal(state);
-  const decreeStipends = state.prison
-    ? 0
-    : (state.galacticState?.activeGalacticDecrees ?? []).reduce(
-        (sum, d) => sum + (d.annualCreditModifier ?? 0),
-        0
-      );
+  const cabinet = getDoctrineCabinetSummary(state, catalog);
+  const decreeRevenue = state.prison ? 0 : cabinet.netAnnualRevenue;
+  const decreeUpkeep = state.prison ? 0 : cabinet.netAnnualUpkeep;
   const senateAndSithStipends = state.prison
     ? 0
     : (state.senateChamberState?.annualSenateStipendBonus ?? 0) +
       (state.forcePathState?.secretApprenticeName ? 5500 : 0);
   const milestoneStipend = state.prison
     ? 0
-    : getMilestoneAnnualStipendTotal(state) + decreeStipends + senateAndSithStipends;
+    : getMilestoneAnnualStipendTotal(state) + decreeRevenue + senateAndSithStipends;
 
-  let assetUpkeep = 0;
+  let assetUpkeep = state.prison ? 0 : decreeUpkeep;
   let assetIncome = 0;
   for (const aid of state.ownedAssetIds) {
     const asset = catalog.life.assets.find((a) => a.id === aid);
@@ -10313,6 +10565,8 @@ export function getAnnualEconomyBreakdown(
     salary,
     pension,
     milestoneStipend,
+    decreeRevenue,
+    decreeUpkeep,
     assetIncome,
     starshipIncome,
     endgameIncome,

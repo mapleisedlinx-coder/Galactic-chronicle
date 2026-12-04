@@ -3,6 +3,7 @@ import type {
   EventCategory,
   GameCatalog,
 } from './types';
+import { nextChronicleSeq } from './chronicleIds';
 import {
   getEventById,
   getFactionById,
@@ -104,7 +105,7 @@ export function computeStateEventDeltas(
       : undefined;
 
   return {
-    id: `${meta.source}_${next.currentYear}_${next.chronicle.length}_${meta.title.slice(0, 16)}`,
+    id: `${meta.source}_${next.currentYear}_${next.chronicle.length}_${meta.title.slice(0, 16)}_${nextChronicleSeq()}`,
     kind: meta.kind,
     source: meta.source,
     category: meta.category,
