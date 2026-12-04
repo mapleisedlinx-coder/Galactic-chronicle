@@ -37,7 +37,10 @@ import {
 import { CollapsibleSection } from './CollapsibleSection';
 import { HoloNetNewsFeed } from './HoloNetNewsFeed';
 import { LoreCodexSection } from './LoreCodexSection';
+import { PlanetaryLivingAlmanacCard } from './PlanetaryLivingAlmanacCard';
+import { NetWorthSparklineCard } from './EconomySparklineAndLegacyModal';
 import { VitalsSidebar } from './VitalsSidebar';
+import type { ExpansionCommitFn } from './ExpansionPanels';
 
 interface ChroniclePanelProps {
   state: CharacterState;
@@ -47,9 +50,11 @@ interface ChroniclePanelProps {
   onResolveOpportunity?: (opportunityId: string, choiceId: string) => void;
   onMedbayTreat?: () => void;
   onSelectTab?: (tab: 'chronicle' | 'career' | 'activities' | 'factions' | 'life') => void;
+  onCommitExpansionState?: ExpansionCommitFn;
   focusCodexSignal?: number;
   focusedLoreId?: string | null;
   onOpenLoreInCodex?: (loreId: string) => void;
+  onOpenLegacyPoster?: () => void;
   recentEventSignal?: EventImpactSignal | null;
 }
 
@@ -99,9 +104,11 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
   onResolveOpportunity,
   onMedbayTreat,
   onSelectTab,
+  onCommitExpansionState,
   focusCodexSignal = 0,
   focusedLoreId = null,
   onOpenLoreInCodex,
+  onOpenLegacyPoster,
   recentEventSignal = null,
 }) => {
   const [openLog, setOpenLog] = useState(true);
@@ -279,6 +286,24 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
             </button>
           </div>
         </section>
+      )}
+
+      {/* Living in the Galaxy: Planetary Almanac & Interactive Annual Slice-of-Life Scene */}
+      {state.alive && (
+        <PlanetaryLivingAlmanacCard
+          state={state}
+          catalog={catalog}
+          onCommitExpansionState={onCommitExpansionState}
+          onOpenDailyLife={onSelectTab ? () => onSelectTab('life') : undefined}
+        />
+      )}
+
+      {/* Living Frontier: Net-Worth Sparkline & Holocron Legacy Poster Access */}
+      {onOpenLegacyPoster && (
+        <NetWorthSparklineCard
+          state={state}
+          onOpenLegacyPoster={onOpenLegacyPoster}
+        />
       )}
 
       {/* Galactic Horizon Forecast (when within 5 years of an era shift or divergent timeline active) */}
@@ -554,6 +579,15 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
         open={openLog}
         onToggle={() => setOpenLog((v) => !v)}
       >
+        {state.familyPrologue && (
+          <div
+            data-testid="chronicle-family-prologue"
+            className="px-4 sm:px-5 py-2.5 border-b border-white/[0.07] bg-[#0B121C]/80 text-xs text-[#C5D1DF] leading-relaxed"
+          >
+            <span className="font-semibold text-[#E0A43E] mr-1.5">Family Roots:</span>
+            {state.familyPrologue}
+          </div>
+        )}
         <div className="px-4 sm:px-5 py-2.5 border-b border-white/[0.07] bg-[#090E16]/75 flex flex-wrap gap-1.5">
           {CHRONICLE_FILTERS.map((f) => {
             const active = logFilter === f.id;

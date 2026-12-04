@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Crown, Dice5, Download, Minus, Plus, RotateCcw, Shuffle, Trash2, Trophy, Upload } from 'lucide-react';
+import { ArrowRight, Crown, Dice5, Download, Edit3, Minus, Plus, RotateCcw, Shuffle, Trash2, Trophy, Upload, Users } from 'lucide-react';
 import type {
   CharacterOriginId,
   CharacterState,
   CreateCharacterOptions,
+  FamilyBackgroundSeed,
+  FamilyStructureType,
   GameCatalog,
   HallOfFameEntry,
 } from '../engine/types';
@@ -20,14 +22,17 @@ import {
   deleteSaveSlot,
   exportCharacterSaveJson,
   formatGalacticYear,
+  generateFamilyBackgroundSeed,
   getActiveFactionsForEra,
   getActiveSaveSlotId,
+  getFamilyStructureLabel,
   getOriginTraits,
   getUnlockedHeirlooms,
   importGameStateFromJson,
   listSaveSlots,
   loadGameState,
   loadHallOfFame,
+  rebuildFamilyPrologue,
   setActiveSaveSlotId,
 } from '../engine/engine';
 import type { SaveSlotId } from '../engine/saveSlots';
@@ -89,6 +94,20 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const [forceMode, setForceMode] = useState<ForceSensitivityMode>('random');
   const [originId, setOriginId] = useState<CharacterOriginId>('core_aristocrat');
   const [selectedHeirloomId, setSelectedHeirloomId] = useState<string>('');
+  const [isFamilyCustomEdited, setIsFamilyCustomEdited] = useState<boolean>(false);
+  const [editFamilyOpen, setEditFamilyOpen] = useState<boolean>(false);
+  const [familySeed, setFamilySeed] = useState<FamilyBackgroundSeed>(() =>
+    generateFamilyBackgroundSeed(catalog, {
+      characterName: 'Kaelen Vey',
+      eraId: catalog.eras[0]?.id ?? 'clone_wars',
+      speciesId: catalog.eras[0]?.speciesPool[0]?.id ?? 'human',
+      homeworld: catalog.eras[0]?.speciesPool[0]?.homeworlds[0] ?? 'Coruscant',
+      factionId: catalog.eras[0]?.defaultFactionId ?? 'galactic_republic',
+      originId: 'core_aristocrat',
+      startingAge: 0,
+      forceSensitive: false,
+    })
+  );
   const [hallOfFameEntries, setHallOfFameEntries] = useState<HallOfFameEntry[]>(() =>
     loadHallOfFame()
   );
@@ -265,6 +284,93 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     );
   }, [speciesId, factionId, selectedEra.id, nameStyle]);
 
+  useEffect(() => {
+    if (isFamilyCustomEdited) return;
+    setFamilySeed(
+      generateFamilyBackgroundSeed(catalog, {
+        characterName: name.trim() || 'Kaelen Vey',
+        eraId: selectedEra.id,
+        speciesId,
+        homeworld: homeworld || selectedSpecies?.homeworlds[0] || 'Coruscant',
+        factionId,
+        originId,
+        startingAge: 0,
+        forceSensitive: forceMode === 'yes',
+      })
+    );
+  }, [
+    catalog,
+    name,
+    selectedEra.id,
+    speciesId,
+    homeworld,
+    selectedSpecies,
+    factionId,
+    originId,
+    forceMode,
+    isFamilyCustomEdited,
+  ]);
+
+  const handleRerollFamily = (forcedStructure?: FamilyStructureType) => {
+    playDatapadTone(forcedStructure ? 'nav' : 'sabacc');
+    setIsFamilyCustomEdited(Boolean(forcedStructure));
+    setFamilySeed(
+      generateFamilyBackgroundSeed(catalog, {
+        characterName: name.trim() || 'Kaelen Vey',
+        eraId: selectedEra.id,
+        speciesId,
+        homeworld: homeworld || selectedSpecies?.homeworlds[0] || 'Coruscant',
+        factionId,
+        originId,
+        startingAge: 0,
+        forceSensitive: forceMode === 'yes',
+        forcedStructure,
+      })
+    );
+  };
+
+  const handleUpdateParentField = (
+    parentId: string,
+    patch: { name?: string; occupation?: string; alive?: boolean }
+  ) => {
+    setIsFamilyCustomEdited(true);
+    const activeFac =
+      activeFactions.find((f) => f.id === factionId) ??
+      catalog.factions.find((f) => f.id === factionId);
+    const activeOriginName =
+      originTraits.find((t) => t.id === originId)?.name ?? 'Core World Aristocrat';
+    setFamilySeed((prev) => {
+      const nextParents = prev.parents.map((p) =>
+        p.id === parentId
+          ? {
+              ...p,
+              ...patch,
+              causeOfDeath:
+                patch.alive === false
+                  ? p.causeOfDeath ?? 'Passed prior to the chronicle'
+                  : patch.alive === true
+                    ? undefined
+                    : p.causeOfDeath,
+            }
+          : p
+      );
+      return {
+        ...prev,
+        parents: nextParents,
+        familyPrologue: rebuildFamilyPrologue(
+          { structure: prev.structure, parents: nextParents },
+          {
+            characterName: name.trim() || 'Kaelen Vey',
+            homeworld: homeworld || selectedSpecies?.homeworlds[0] || 'Coruscant',
+            eraName: selectedEra.name,
+            factionName: activeFac?.name ?? 'Galactic Citizens',
+            originName: activeOriginName,
+          }
+        ),
+      };
+    });
+  };
+
   const handleRandomizeName = () => {
     playDatapadTone('sabacc');
     const nextName = generateRandomCitizenName(name, Math.random, {
@@ -342,6 +448,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     setFactionId(next.factionId);
     setForceMode(next.forceMode);
     setOriginId(next.originId);
+    setIsFamilyCustomEdited(false);
   };
 
   const handleSubmit = (e?: React.FormEvent) => {
@@ -356,6 +463,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       originId,
       heirloomId: selectedHeirloomId || undefined,
       forceSensitive: forceMode === 'random' ? undefined : forceMode === 'yes',
+      familySeed,
     });
   };
 
@@ -1096,6 +1204,147 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               ) : (
                 <div className="rounded-lg border border-[#1E2937] bg-[#0B0F14]/80 px-3 py-2 text-[11px] text-[#8FA0B5]">
                   Complete a chronicle to unlock permanent Dynasty Heirloom Perks for future lives.
+                </div>
+              )}
+            </div>
+
+            {/* Family & Pre-Game Lore Dossier */}
+            <div
+              data-testid="creator-family-card"
+              className="rounded-xl border border-[#233246] bg-[#0B1018]/90 p-3.5 space-y-2.5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
+                    <Users className="w-3.5 h-3.5 text-[#4EA8DE] shrink-0" aria-hidden="true" />
+                    <span>Family & Pre-Game Lore</span>
+                  </div>
+                  <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                    {familySeed.structureLabel} · {homeworld || selectedSpecies?.homeworlds[0] || 'Coruscant'}
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    data-testid="reroll-family-btn"
+                    onClick={() => handleRerollFamily()}
+                    className="min-h-[40px] px-2.5 rounded-lg border border-[#283548] bg-[#131C28] text-[11px] font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-[#E0A43E] inline-flex items-center gap-1 whitespace-nowrap"
+                  >
+                    <Dice5 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    Reroll
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="edit-family-btn"
+                    aria-expanded={editFamilyOpen}
+                    onClick={() => {
+                      playDatapadTone('nav');
+                      setEditFamilyOpen((v) => !v);
+                    }}
+                    className="min-h-[40px] px-2.5 rounded-lg border border-[#283548] bg-[#131C28] text-[11px] font-semibold text-[#CBD5E1] hover:border-[#4EA8DE] hover:text-white inline-flex items-center gap-1 whitespace-nowrap"
+                  >
+                    <Edit3 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    {editFamilyOpen ? 'Done' : 'Edit'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1.5 divide-y divide-[#182230]">
+                {familySeed.parents.map((p) => (
+                  <div key={p.id} className="pt-1.5 first:pt-0 text-xs">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                      <span className="font-semibold text-white">{p.name}</span>
+                      <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                        {p.roleLabel} · {p.occupation} ·{' '}
+                        {p.alive ? `Living, Age ${p.age}` : 'Deceased'}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <p
+                data-testid="creator-family-prologue"
+                className="text-xs text-[#B2C0D0] leading-relaxed border-t border-[#182230] pt-2"
+              >
+                {familySeed.familyPrologue}
+              </p>
+
+              {editFamilyOpen && (
+                <div
+                  data-testid="creator-family-editor"
+                  className="border-t border-[#233246] pt-2.5 space-y-2.5"
+                >
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(
+                      [
+                        'two_parents',
+                        'single_parent',
+                        'adoptive_guardians',
+                        'orphan',
+                      ] as FamilyStructureType[]
+                    ).map((st) => {
+                      const active = familySeed.structure === st;
+                      return (
+                        <button
+                          key={st}
+                          type="button"
+                          data-testid={`family-structure-${st}`}
+                          onClick={() => handleRerollFamily(st)}
+                          className={`min-h-[36px] px-2.5 rounded-md border text-[11px] font-semibold transition-colors whitespace-nowrap ${
+                            active
+                              ? 'border-[#E0A43E] bg-[#1D1810] text-[#F4D18C]'
+                              : 'border-[#253142] bg-[#0B0F14] text-[#94A3B8] hover:text-white'
+                          }`}
+                        >
+                          {getFamilyStructureLabel(st)}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="space-y-2">
+                    {familySeed.parents.map((p) => (
+                      <div
+                        key={p.id}
+                        className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-1.5 items-center"
+                      >
+                        <input
+                          type="text"
+                          value={p.name}
+                          aria-label={`${p.roleLabel} name`}
+                          onChange={(e) =>
+                            handleUpdateParentField(p.id, { name: e.target.value })
+                          }
+                          placeholder={`${p.roleLabel} name`}
+                          className="min-h-[40px] rounded-lg border border-[#283548] bg-[#0B0F14] px-2.5 text-xs text-white focus:border-[#E0A43E] focus:outline-none"
+                        />
+                        <input
+                          type="text"
+                          value={p.occupation}
+                          aria-label={`${p.roleLabel} occupation`}
+                          onChange={(e) =>
+                            handleUpdateParentField(p.id, { occupation: e.target.value })
+                          }
+                          placeholder="Occupation"
+                          className="min-h-[40px] rounded-lg border border-[#283548] bg-[#0B0F14] px-2.5 text-xs text-white focus:border-[#E0A43E] focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleUpdateParentField(p.id, { alive: !p.alive })
+                          }
+                          className={`min-h-[40px] px-3 rounded-lg border text-[11px] font-semibold whitespace-nowrap ${
+                            p.alive
+                              ? 'border-[#2B664E] bg-[#10241C] text-[#9BEBC5]'
+                              : 'border-[#5A2D35] bg-[#221316] text-[#F4A6A6]'
+                          }`}
+                        >
+                          {p.alive ? 'Living' : 'Deceased'}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>

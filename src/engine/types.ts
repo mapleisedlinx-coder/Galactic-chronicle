@@ -341,6 +341,45 @@ export interface RelationshipRecord {
     forceLevel?: number;
   };
   lastMentoredYear?: number;
+  relationTitle?: string;
+  occupation?: string;
+  careerTier?: ParentCareerTier;
+  loreBio?: string;
+  alive?: boolean;
+  deceasedYear?: number;
+  causeOfDeath?: string;
+  lastAdvisedYear?: number;
+}
+
+export type FamilyStructureType =
+  | 'two_parents'
+  | 'single_parent'
+  | 'adoptive_guardians'
+  | 'orphan';
+
+export type ParentCareerTier = 'modest' | 'established' | 'elite';
+
+export interface PreGameParentDraft {
+  id: string;
+  name: string;
+  roleLabel: 'Mother' | 'Father' | 'Guardian' | 'Adoptive Parent';
+  relationshipRole: 'Parent' | 'Guardian';
+  speciesId: string;
+  speciesName: string;
+  occupation: string;
+  careerTier: ParentCareerTier;
+  age: number;
+  alive: boolean;
+  startingAffinity: number;
+  loreBio: string;
+  causeOfDeath?: string;
+}
+
+export interface FamilyBackgroundSeed {
+  structure: FamilyStructureType;
+  structureLabel: string;
+  parents: PreGameParentDraft[];
+  familyPrologue: string;
 }
 
 export interface ParentLegacySummary {
@@ -765,7 +804,8 @@ export type RelationshipInteractionType =
   | 'argue'
   | 'ask_loan'
   | 'breakup'
-  | 'mentor_child';
+  | 'mentor_child'
+  | 'seek_advice';
 
 export interface LoadEraDataOptions {
   basePath?: string;
@@ -893,6 +933,8 @@ export interface GameCatalog {
   minigames: MinigameCatalogData;
   life: LifeData;
   lore?: LoreEntry[];
+  dailyLife?: DailyLifeCatalogData;
+  frontier?: FrontierCatalogData;
 }
 
 export interface CharacterStats {
@@ -1109,6 +1151,9 @@ export interface CharacterState {
   holoNetNews?: HoloNetNewsItem[];
   /** Selected civilian housing tier impacting annual upkeep, morale, and charisma */
   housingTierId?: HousingTierId;
+  /** Everyday Star Wars living state (routine, roommate, hobbies, festivals, annual scenes, weddings) */
+  dailyLife?: DailyLifeState;
+  frontier?: FrontierState;
   /** Selected youth / academy study focus during ages 6-17 */
   youthTrackId?: YouthTrackId | null;
   /** Spouse occupation & annual household income contribution */
@@ -1147,6 +1192,10 @@ export interface CharacterState {
   archaeology?: ArchaeologyState;
   /** #8 Subordinate Command & Delegation (Tier 3+), High-Level Policy Charters & Conflict Instigation (Tier 6+) */
   commandState?: CommandHierarchyState;
+  /** Pre-game family lore prologue generated at character creation */
+  familyPrologue?: string;
+  /** Pre-game household archetype */
+  familyStructure?: FamilyStructureType;
   chronicle: ChronicleEntry[];
 }
 
@@ -1677,6 +1726,7 @@ export interface CreateCharacterOptions {
   startingYear?: number;
   originId?: CharacterOriginId;
   heirloomId?: string;
+  familySeed?: FamilyBackgroundSeed;
 }
 
 export interface EligibilityResult {
@@ -2497,6 +2547,397 @@ export interface EventChoiceOutcomePreview {
   fatalityRiskPct: number;
   specialFlags: string[];
 }
+
+export type DailyRoutineId =
+  | 'dawn_commuter'
+  | 'cantina_regular'
+  | 'garage_tinkerer'
+  | 'holo_night_owl'
+  | 'quiet_contemplative';
+
+export type HobbyId =
+  | 'swoop_racing'
+  | 'sabacc_nights'
+  | 'holodramas'
+  | 'tinkering';
+
+export type CurfewLevel = 'open' | 'cautious' | 'curfew' | 'martial';
+
+export type DailySceneCategory =
+  | 'checkpoint_law'
+  | 'street_encounter'
+  | 'cantina_life'
+  | 'hobby_moment'
+  | 'roommate_home'
+  | 'festival_moment';
+
+export type WeddingStyleId = 'intimate_rite' | 'cantina_banquet' | 'planetary_gala';
+
+export interface PlanetLocalDishDef {
+  name: string;
+  price: number;
+  description: string;
+  healthDelta: number;
+  moraleDelta: number;
+}
+
+export interface PlanetDateSpotDef {
+  title: string;
+  description: string;
+  cost: number;
+}
+
+export interface PlanetWeddingTraditionDef {
+  name: string;
+  vowSnippet: string;
+  description: string;
+}
+
+export interface PlanetNeighborTemplate {
+  name: string;
+  occupation: string;
+  species: string;
+}
+
+export interface PlanetLivingProfileData {
+  weatherOptions: string[];
+  localDish: PlanetLocalDishDef;
+  streetSights: string[];
+  cantinaName: string;
+  dateSpot: PlanetDateSpotDef;
+  weddingTradition: PlanetWeddingTraditionDef;
+  localCustoms: string;
+  neighborNames: PlanetNeighborTemplate[];
+}
+
+export interface EraCivicProfileData {
+  curfewLevel: CurfewLevel;
+  curfewLabel: string;
+  patrolPresence: string;
+  trendingHoloDrama: string;
+  streetMood: string;
+}
+
+export interface DailyRoutineDef {
+  id: DailyRoutineId;
+  name: string;
+  tagline: string;
+  annualEffectSummary: string;
+  annualDeltas: {
+    health?: number;
+    morale?: number;
+    intellect?: number;
+    charisma?: number;
+    credits?: number;
+    forceIfSensitive?: number;
+  };
+}
+
+export interface PlanetaryFestivalDef {
+  id: string;
+  name: string;
+  subtitle: string;
+  yearMod: number;
+  yearOffset: number;
+  regions?: string[];
+  planetIds?: string[];
+  eraIds?: string[];
+  cost: number;
+  moraleDelta: number;
+  affinityDelta: number;
+  marketCantinaBoost: number;
+  marketCasinoBoost: number;
+  marketDrydockBoost: number;
+}
+
+export interface HobbyTrackDef {
+  id: HobbyId;
+  name: string;
+  subtitle: string;
+  cost: number;
+  primaryStat: 'combat' | 'charisma' | 'intellect';
+  xpPerSession: number;
+  winCredits: number;
+  baseMorale: number;
+}
+
+export interface DailySceneChoiceEffects {
+  credits?: number;
+  health?: number;
+  morale?: number;
+  intellect?: number;
+  combat?: number;
+  charisma?: number;
+  reputation?: number;
+  heat?: number;
+  roommateAffinity?: number;
+}
+
+export interface DailySceneChoiceDef {
+  id: string;
+  label: string;
+  statCheck?: {
+    stat: 'intellect' | 'combat' | 'charisma';
+    threshold: number;
+  };
+  successText: string;
+  failText: string;
+  successEffects: DailySceneChoiceEffects;
+  failEffects: DailySceneChoiceEffects;
+}
+
+export interface DailySceneDef {
+  id: string;
+  category: DailySceneCategory;
+  title: string;
+  prompt: string;
+  requiresCurfew?: CurfewLevel[];
+  requiresRoommate?: boolean;
+  requiresFestival?: boolean;
+  choices: DailySceneChoiceDef[];
+}
+
+export interface DailyLifeCatalogData {
+  planetProfiles: Record<string, PlanetLivingProfileData>;
+  regionFallbacks: Record<string, PlanetLivingProfileData>;
+  eraCivicProfiles: Record<string, EraCivicProfileData>;
+  housingViews: Record<HousingTierId, string>;
+  routines: DailyRoutineDef[];
+  festivals: PlanetaryFestivalDef[];
+  hobbies: HobbyTrackDef[];
+  scenes: DailySceneDef[];
+}
+
+export interface WeddingRecord {
+  year: number;
+  partnerName: string;
+  planetName: string;
+  traditionName: string;
+  styleId: WeddingStyleId;
+}
+
+export interface DailyLifeState {
+  routineId: DailyRoutineId;
+  roommateRelationshipId: string | null;
+  hobbyMastery: Record<HobbyId, number>;
+  resolvedSceneYear: number | null;
+  lastSceneSummary: string | null;
+  lastMealYear: number | null;
+  lastFestivalYear: number | null;
+  lastHobbyYear: number | null;
+  lastDateYear: number | null;
+  lastNeighborYear: number | null;
+  weddingHistory: WeddingRecord[];
+}
+
+// ============================================================================
+// THE LIVING FRONTIER — STARSHIP HOME, HYPERSPACE VOYAGES, SMUGGLING,
+// SHADOW RELIC AUCTIONS, PERSONAL STORY ARCS & ECONOMY HISTORY
+// ============================================================================
+
+export type CabinAmenityId =
+  | 'dejarik_lounge'
+  | 'smuggler_hold'
+  | 'bacta_bunk'
+  | 'tinker_bench';
+
+export type HyperlaneRouteId = 'safe_core' | 'rim_shortcut' | 'shadow_run';
+
+export type PersonalArcCastSlot = 'roommate' | 'parent' | 'partner' | 'rival' | 'crew';
+
+export interface CabinAmenityDef {
+  id: CabinAmenityId;
+  name: string;
+  cost: number;
+  subtitle: string;
+  effectSummary: string;
+  annualMoraleDelta: number;
+  annualHealthDelta: number;
+  smugglingEvadeBonus: number;
+  transitDiplomacyBonus: number;
+  cargoBonus: number;
+}
+
+export interface HyperlaneRouteDef {
+  id: HyperlaneRouteId;
+  name: string;
+  subtitle: string;
+  fareMultiplier: number;
+  encounterChance: number;
+  smugglingBonusPct: number;
+  heatDeltaOnRun: number;
+}
+
+export interface FrontierChoiceEffects {
+  credits?: number;
+  health?: number;
+  morale?: number;
+  intellect?: number;
+  combat?: number;
+  charisma?: number;
+  reputation?: number;
+  heat?: number;
+  npcAffinity?: number;
+}
+
+export interface HyperspaceEncounterChoiceDef {
+  id: string;
+  label: string;
+  costCredits?: number;
+  statCheck?: {
+    stat: 'intellect' | 'combat' | 'charisma';
+    threshold: number;
+  };
+  usesSmugglerHold?: boolean;
+  usesDiplomacy?: boolean;
+  successText: string;
+  failText: string;
+  successEffects: FrontierChoiceEffects;
+  failEffects: FrontierChoiceEffects;
+}
+
+export interface HyperspaceEncounterDef {
+  id: string;
+  title: string;
+  category: 'patrol' | 'salvage' | 'pirates' | 'story' | 'rescue' | 'hazard';
+  routes: HyperlaneRouteId[];
+  prompt: string;
+  choices: HyperspaceEncounterChoiceDef[];
+}
+
+export interface SmugglingContractTemplate {
+  id: string;
+  cargoName: string;
+  isContraband: boolean;
+  venueSynergy: VenueTypeId;
+  basePayout: number;
+  heatOnComplete: number;
+  loreBlurb: string;
+}
+
+export interface ActiveSmugglingContract {
+  id: string;
+  templateId: string;
+  cargoName: string;
+  isContraband: boolean;
+  venueSynergy: VenueTypeId;
+  originPlanetId: string;
+  originPlanetName: string;
+  destinationPlanetId: string;
+  destinationPlanetName: string;
+  payoutCredits: number;
+  marketMultiplier: number;
+  heatOnComplete: number;
+  acceptedYear: number;
+  expiresYear: number;
+}
+
+export interface ShadowRelicDef {
+  id: string;
+  name: string;
+  eraTag: string;
+  openingBid: number;
+  maxValuation: number;
+  legacyPoints: number;
+  bonusSummary: string;
+  statBonus: Partial<Record<'combat' | 'intellect' | 'charisma' | 'morale', number>>;
+  lore: string;
+}
+
+export interface AuctionBidderDef {
+  id: string;
+  name: string;
+  factionLabel: string;
+  aggressiveness: number;
+  bluffSusceptibility: number;
+}
+
+export interface PersonalArcChoiceDef {
+  id: string;
+  label: string;
+  costCredits?: number;
+  statCheck?: {
+    stat: 'intellect' | 'combat' | 'charisma';
+    threshold: number;
+  };
+  successText: string;
+  failText: string;
+  successEffects: FrontierChoiceEffects;
+  failEffects: FrontierChoiceEffects;
+}
+
+export interface PersonalArcChapterDef {
+  chapterNumber: number;
+  title: string;
+  prompt: string;
+  choices: PersonalArcChoiceDef[];
+}
+
+export interface PersonalArcTemplateDef {
+  id: string;
+  title: string;
+  castSlot: PersonalArcCastSlot;
+  subtitle: string;
+  chapters: PersonalArcChapterDef[];
+}
+
+export interface ActivePersonalArcRecord {
+  arcId: string;
+  castSlot: PersonalArcCastSlot;
+  castNpcId: string;
+  castNpcName: string;
+  planetName: string;
+  currentChapter: number;
+  startedYear: number;
+  lastPlayedYear: number | null;
+}
+
+export interface PendingHyperspaceTransit {
+  destinationPlanetId: string;
+  destinationPlanetName: string;
+  routeId: HyperlaneRouteId;
+  encounterId: string;
+  fareCredits: number;
+  hasContraband: boolean;
+}
+
+export interface EconomyHistoryPoint {
+  year: number;
+  age: number;
+  credits: number;
+  netAnnual: number;
+}
+
+export interface FrontierCatalogData {
+  cabinAmenities: CabinAmenityDef[];
+  routeProfiles: HyperlaneRouteDef[];
+  crewBanterTemplates: string[];
+  hyperspaceEncounters: HyperspaceEncounterDef[];
+  smugglingTemplates: SmugglingContractTemplate[];
+  shadowRelics: ShadowRelicDef[];
+  auctionBidders: AuctionBidderDef[];
+  personalArcTemplates: PersonalArcTemplateDef[];
+}
+
+export interface FrontierState {
+  flagshipName: string;
+  cabinAmenityId: CabinAmenityId | null;
+  selectedRouteId: HyperlaneRouteId;
+  lastCrewBanterYear: number | null;
+  lastBanterLine: string | null;
+  pendingTransit: PendingHyperspaceTransit | null;
+  activeContracts: ActiveSmugglingContract[];
+  completedContractsCount: number;
+  ownedRelicIds: string[];
+  lastAuctionYear: number | null;
+  activePersonalArcs: ActivePersonalArcRecord[];
+  completedPersonalArcIds: string[];
+  sabaccWins: number;
+  swoopWins: number;
+  economyHistory: EconomyHistoryPoint[];
+}
+
+
 
 
 

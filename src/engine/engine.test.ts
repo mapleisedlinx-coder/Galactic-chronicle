@@ -209,7 +209,7 @@ test('all 11 per-era job & event files and transitions.json pass full cross-refe
   }
 
   assert.equal(totalJobs, TOTAL_PLAYABLE_JOBS);
-  assert.equal(totalJobs, 1571);
+  assert.equal(totalJobs, 1582);
 
   // Verify transitions.json covers all 6 fixed trigger years and valid target job IDs
   const cwHydrated = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
@@ -518,7 +518,10 @@ test('strict age barriers, promotion ladder, species gating, and formatGalacticY
   officer.stats.combat = 55;
   officer.factionRep.rebel_alliance = 40;
   officer.relationships.push({ id: 'p1', name: 'Maren', role: 'Partner', species: 'Human', affinity: 90 });
-  assert.equal(bondWithRelationship(officer, 'p1').state.relationships[0].married, true);
+  assert.equal(
+    bondWithRelationship(officer, 'p1').state.relationships.find((r) => r.id === 'p1')?.married,
+    true
+  );
 
   officer = applyForJob(officer, 'gcw_reb_cell_courier', rebCatalog).state;
   officer = ageUpYear(officer, rebCatalog, fixedRng(0.95));

@@ -49,6 +49,8 @@ import {
   donateGalacticCharity,
   enrollEducation,
   evaluateLifeRibbons,
+  formatGalacticYear,
+  formatMarketMultiplierPct,
   fundEndgameProject,
   getAvailableStarshipsForEra,
   getCharacterCareerTier,
@@ -58,7 +60,9 @@ import {
   getFactionById,
   getLegacyScore,
   getMarketPrice,
+  getPlanetMarketDemandByIdOrName,
   getPlayableChildren,
+  getVenueMarketDemandMultiplier,
   getVisibleActivitiesForCharacter,
   hirePrisonLawyer,
   interactWithPet,
@@ -99,12 +103,23 @@ import {
   executeCustomDroidTask,
   executeHolocronLegacyAction,
   explorePlanetDistrict,
+  getBusinessOwnerPortfolioSummary,
+  getEffectiveVenuePurchaseCost,
   getPlanetDistrictExpeditions,
   manageVenueBusiness,
   mentorDynastyChild,
   relocateChildToParentPlanet,
   tameExoticCreature,
   upgradeCustomDroid,
+  WEDDING_STYLE_OPTIONS,
+  ensureDailyLifeState,
+  getActiveRoommate,
+  getEffectiveAnnualHousingCost,
+  getPlanetaryLivingAlmanac,
+  goOnPlanetaryDate,
+  hostCulturalWedding,
+  meetLocalNeighbor,
+  toggleRoommate,
 } from '../engine/engine';
 import { type DatapadToneKind } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
@@ -112,6 +127,10 @@ import { type ExpansionCommitFn } from './ExpansionPanels';
 import { QuickTravelPanel } from './QuickTravelPanel';
 import { SandboxSystemsPanel, type SandboxSectionId } from './SandboxSystemsPanel';
 import { LifeCelebrityAndHeirloomSection } from './GalacticSystems2To7Panels';
+import { EverydayLifeHubSection } from './EverydayLifeHubSection';
+import { StarshipQuartersSection } from './StarshipQuartersAndTransitPanel';
+import { SmugglingAndAuctionSection } from './SmugglingAndAuctionSection';
+import { PersonalStoryArcsSection } from './PersonalStoryArcsSection';
 import { SubTabBar, type SubTabItem } from './SubTabBar';
 import { CinematicHubBanner } from './AtmosphereBackdrop';
 import { CINEMATIC_SCENES, resolveGalacticAtmosphere } from '../engine/visualAtmosphere';
@@ -235,6 +254,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   const [endgameCatFilter, setEndgameCatFilter] = useState<string>('all');
   const [forceFilter, setForceFilter] = useState<'all' | ForceAlignmentTag>('all');
   const [confirmSwitchChildId, setConfirmSwitchChildId] = useState<string | null>(null);
+  const [openWeddingRelId, setOpenWeddingRelId] = useState<string | null>(null);
 
   useEffect(() => {
     setVisibleShopCount(24);
@@ -254,6 +274,9 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   useEffect(() => {
     if (requestedSubTab) {
       handleSelectSubTab(requestedSubTab.tab);
+      if (requestedSubTab.tab === 'trade_market') {
+        setOpenMap((prev) => ({ ...prev, shop: true }));
+      }
     }
   }, [requestedSubTab]);
 
@@ -297,6 +320,10 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   );
   const children = useMemo(() => getPlayableChildren(state), [state]);
   const liveInheritance = useMemo(() => calculateChildInheritance(state, false), [state]);
+  const dailyLifeState = useMemo(() => ensureDailyLifeState(state), [state]);
+  const livingAlmanac = useMemo(() => getPlanetaryLivingAlmanac(state, catalog), [state, catalog]);
+  const activeRoommate = useMemo(() => getActiveRoommate(state), [state]);
+  const housingRentInfo = useMemo(() => getEffectiveAnnualHousingCost(state), [state]);
   const actionsLocked =
     !state.alive ||
     Boolean(state.prison) ||
@@ -585,6 +612,15 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
         </CollapsibleSection>
       )}
 
+      {/* 1.9 Starship Home Quarters, Crew Banter & Hyperlane Routes */}
+      {isSectionVisible('travel') && onCommitExpansionState && (
+        <StarshipQuartersSection
+          state={state}
+          catalog={catalog}
+          onRunExpansion={runExpansion}
+        />
+      )}
+
       {/* 2. Quick-Travel Astrogation & Holomap */}
       {isSectionVisible('travel') && (
         <CollapsibleSection
@@ -761,6 +797,15 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
             </div>
           </div>
         </CollapsibleSection>
+      )}
+
+      {/* 3.9 Smuggling Contracts & Shadow Relic Auctions */}
+      {isSectionVisible('exchange') && onCommitExpansionState && (
+        <SmugglingAndAuctionSection
+          state={state}
+          catalog={catalog}
+          onRunExpansion={runExpansion}
+        />
       )}
 
       {/* 4. Galactic Exchange (Stocks & Commodities) */}
@@ -1222,22 +1267,45 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
               <span className="text-xs text-[#94A3B8]">
                 Meet residents via Cantina Networking, Local Promenade, or Coruscant Opera Galas.
               </span>
-              <button
-                type="button"
-                data-testid="adopt-foundling-btn"
-                disabled={!canAdopt}
-                onClick={onAdoptFoundling}
-                className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#2E3D52] bg-[#16202C] px-3.5 text-xs font-semibold text-[#E6EDF5] hover:border-[#E0A43E] hover:text-[#E0A43E] disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
-              >
-                <UserPlus className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
-                <span>
-                  {state.age < MIN_PARENT_AGE
-                    ? `Adopt (Age ${MIN_PARENT_AGE}+)`
-                    : children.length >= MAX_CHILDREN
-                      ? 'Household Full'
-                      : `Adopt Foundling (${ADOPTION_COST.toLocaleString()} cr)`}
-                </span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {onCommitExpansionState && (
+                  <button
+                    type="button"
+                    data-testid="meet-local-neighbor-btn"
+                    disabled={
+                      !state.alive ||
+                      Boolean(state.prison) ||
+                      dailyLifeState.lastNeighborYear === state.currentYear
+                    }
+                    onClick={() => runExpansion(meetLocalNeighbor(state, catalog), 'confirm')}
+                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#284863] bg-[#0F1D2C] px-3.5 text-xs font-semibold text-[#9ED8FF] hover:border-[#4EA8DE] disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
+                  >
+                    <Users className="w-3.5 h-3.5 text-[#4EA8DE] shrink-0" aria-hidden="true" />
+                    <span>
+                      {dailyLifeState.lastNeighborYear === state.currentYear
+                        ? 'Met Neighbor This Year'
+                        : `Meet Local on ${livingAlmanac.planetName}`}
+                    </span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  data-testid="adopt-foundling-btn"
+                  disabled={!canAdopt}
+                  onClick={onAdoptFoundling}
+                  className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#2E3D52] bg-[#16202C] px-3.5 text-xs font-semibold text-[#E6EDF5] hover:border-[#E0A43E] hover:text-[#E0A43E] disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
+                >
+                  <UserPlus className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                  <span>
+                    {state.age < MIN_PARENT_AGE
+                      ? `Adopt (Age ${MIN_PARENT_AGE}+)`
+                      : children.length >= MAX_CHILDREN
+                        ? 'Household Full'
+                        : `Adopt Foundling (${ADOPTION_COST.toLocaleString()} cr)`}
+                  </span>
+                </button>
+              </div>
             </div>
 
             {/* Everyday Life: Youth Focus (Age < 18), Housing Tiers (Adult), Spouse Income & Med-Bay Recovery */}
@@ -1299,7 +1367,12 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <span className="text-xs font-bold text-white">Planetary Housing Tier</span>
                     <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
-                      Current: {getHousingTierById(state.housingTierId).name} ({getHousingTierById(state.housingTierId).annualCost.toLocaleString()} cr/yr)
+                      Current: {getHousingTierById(state.housingTierId).name} (
+                      {housingRentInfo.effectiveCost.toLocaleString()} cr/yr
+                      {housingRentInfo.hasRoommateSplit && activeRoommate
+                        ? ` · Roommate Split -${housingRentInfo.rentSavings.toLocaleString()} cr/yr with ${activeRoommate.name}`
+                        : ''}
+                      )
                     </span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
@@ -1366,6 +1439,16 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
               )}
             </div>
 
+            {state.familyPrologue && (
+              <p
+                data-testid="life-family-prologue"
+                className="text-xs text-[#B2C0D0] leading-relaxed border-b border-[#1E2937] pb-3 mb-2"
+              >
+                <span className="font-semibold text-[#E0A43E] mr-1.5">Family Roots:</span>
+                {state.familyPrologue}
+              </p>
+            )}
+
             {state.relationships.length === 0 ? (
               <p className="text-sm text-[#94A3B8]">
                 {state.age < 8
@@ -1376,6 +1459,8 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
               <div className="divide-y divide-[#1E2937]">
                 {state.relationships.map((rel) => {
                   const isChild = isChildRelationship(rel);
+                  const isParent = rel.role === 'Parent' || rel.role === 'Guardian';
+                  const isDeceased = rel.alive === false;
                   const canCourt = canCourtRelationship(state, rel);
                   const isPartnerOrSpouse = rel.role === 'Partner' || rel.role === 'Spouse';
                   const canHaveChild =
@@ -1385,18 +1470,21 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                     rel.affinity >= 60 &&
                     children.length < MAX_CHILDREN;
                   const confirmingSwitch = confirmSwitchChildId === rel.id;
-                  const deepActions: Array<{ id: RelationshipInteractionType; label: string }> = [
-                    { id: 'compliment', label: 'Compliment' },
-                    { id: 'deep_talk', label: 'Deep Talk' },
-                    { id: 'gift', label: 'Gift (350)' },
-                    ...(isChild
-                      ? [{ id: 'mentor_child' as const, label: 'Mentor Child' }]
-                      : [{ id: 'ask_loan' as const, label: 'Ask Loan' }]),
-                    { id: 'argue', label: 'Argue' },
-                    ...(!isChild
-                      ? [{ id: 'breakup' as const, label: rel.married ? 'Divorce' : 'Break Up' }]
-                      : []),
-                  ];
+                  const advisedThisYear = rel.lastAdvisedYear === state.currentYear;
+                  const deepActions: Array<{ id: RelationshipInteractionType; label: string }> = isDeceased
+                    ? []
+                    : [
+                        { id: 'compliment', label: 'Compliment' },
+                        { id: 'deep_talk', label: 'Deep Talk' },
+                        { id: 'gift', label: 'Gift (350)' },
+                        ...(isChild
+                          ? [{ id: 'mentor_child' as const, label: 'Mentor Child' }]
+                          : [{ id: 'ask_loan' as const, label: isParent ? 'Ask Support' : 'Ask Loan' }]),
+                        { id: 'argue', label: 'Argue' },
+                        ...(!isChild && !isParent
+                          ? [{ id: 'breakup' as const, label: rel.married ? 'Divorce' : 'Break Up' }]
+                          : []),
+                      ];
 
                   const childLocationId = rel.currentPlanetId ?? rel.birthPlanetId ?? state.birthPlanetId;
                   const childLocationName =
@@ -1417,22 +1505,37 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                         <div className="space-y-0.5 min-w-0">
                           <div className="text-sm font-semibold text-white truncate">{rel.name}</div>
                           <div className="font-mono-tabular text-xs text-[#94A3B8]">
-                            {rel.role} · {rel.species}
-                            {typeof rel.age === 'number' ? ` · Age ${rel.age}` : ''}
+                            {rel.relationTitle ? `${rel.relationTitle} (${rel.role})` : rel.role} · {rel.species}
+                            {isDeceased
+                              ? ` · Deceased${rel.deceasedYear ? ` (${formatGalacticYear(rel.deceasedYear)})` : ''}`
+                              : typeof rel.age === 'number'
+                                ? ` · Age ${rel.age}`
+                                : ''}
+                            {rel.occupation ? ` · ${rel.occupation}` : ''}
                             {isChild && rel.birthHomeworld ? ` · Born on ${rel.birthHomeworld}` : ''}
                             {isChild && childLocationName
                               ? ` · Residing: ${childLocationName}${isRelocated ? ' (Relocated)' : ' (Birthplace Lock)'}`
                               : ''}
-                            {' · '}Affinity {rel.affinity}/100
+                            {!isDeceased ? ` · Affinity ${rel.affinity}/100` : ''}
                             {isChild && (rel.mentorshipPoints ?? 0) > 0
                               ? ` · Mentored ×${rel.mentorshipPoints}`
                               : ''}
                             {rel.forceSensitive ? (
                               <span className="text-[#4EA8DE]"> · Force-Attuned</span>
                             ) : null}
+                            {activeRoommate?.id === rel.id ? (
+                              <span className="text-[#4EBA87]"> · Roommate</span>
+                            ) : null}
                           </div>
+                          {rel.loreBio && (
+                            <p className="text-xs text-[#8FA0B5] leading-snug pt-0.5">
+                              {rel.loreBio}
+                              {isDeceased && rel.causeOfDeath ? ` · ${rel.causeOfDeath}` : ''}
+                            </p>
+                          )}
                         </div>
 
+                        {!isDeceased && (
                         <div className="flex flex-wrap items-center gap-2 shrink-0">
                           <button
                             type="button"
@@ -1442,6 +1545,23 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                           >
                             Spend Time
                           </button>
+
+                          {isParent && onCommitExpansionState && (
+                            <button
+                              type="button"
+                              data-testid={`parent-seek-advice-${rel.id}`}
+                              disabled={actionsLocked || advisedThisYear}
+                              onClick={() =>
+                                runExpansion(
+                                  interactWithRelationship(state, rel.id, 'seek_advice'),
+                                  'train'
+                                )
+                              }
+                              className="min-h-[44px] px-3 rounded-lg border border-[#284863] bg-[#0E1B28] text-xs font-semibold text-[#9ED8FF] hover:border-[#4EA8DE] disabled:opacity-40 whitespace-nowrap"
+                            >
+                              {advisedThisYear ? 'Advised This Year' : 'Seek Advice'}
+                            </button>
+                          )}
 
                           {canCourt && (
                             <button
@@ -1485,6 +1605,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                             </button>
                           )}
                         </div>
+                        )}
                       </div>
 
                       {/* Dynasty Heir Focused Mentorship & Explicit Relocation Controls */}
@@ -1559,31 +1680,150 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                       )}
 
                       {onCommitExpansionState && (
-                        <div className="flex flex-wrap gap-1.5">
-                          {deepActions.map((act) => (
-                            <button
-                              key={act.id}
-                              type="button"
-                              disabled={state.actionsRemaining <= 0 || !state.alive}
-                              onClick={() =>
-                              runExpansion(
-                                interactWithRelationship(state, rel.id, act.id),
-                                act.id === 'argue' || act.id === 'breakup'
-                                  ? 'defect'
-                                  : act.id === 'ask_loan' || act.id === 'gift'
-                                    ? 'credits'
-                                    : 'heal'
-                              )
-                            }
-                              className={`min-h-[34px] rounded-lg px-2.5 text-[11px] font-semibold border disabled:opacity-40 ${
-                                act.id === 'argue' || act.id === 'breakup'
-                                  ? 'border-[#5A2D35] bg-[#221316] text-[#F4A6A6]'
-                                  : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:border-[#E0A43E]'
-                              }`}
-                            >
-                              {act.label}
-                            </button>
-                          ))}
+                        <div className="space-y-2">
+                          <div className="flex flex-wrap gap-1.5">
+                            {deepActions.map((act) => (
+                              <button
+                                key={act.id}
+                                type="button"
+                                disabled={state.actionsRemaining <= 0 || !state.alive}
+                                onClick={() =>
+                                  runExpansion(
+                                    interactWithRelationship(state, rel.id, act.id),
+                                    act.id === 'argue' || act.id === 'breakup'
+                                      ? 'defect'
+                                      : act.id === 'ask_loan' || act.id === 'gift'
+                                        ? 'credits'
+                                        : 'heal'
+                                  )
+                                }
+                                className={`min-h-[36px] rounded-lg px-2.5 text-[11px] font-semibold border disabled:opacity-40 ${
+                                  act.id === 'argue' || act.id === 'breakup'
+                                    ? 'border-[#5A2D35] bg-[#221316] text-[#F4A6A6]'
+                                    : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:border-[#E0A43E]'
+                                }`}
+                              >
+                                {act.label}
+                              </button>
+                            ))}
+
+                            {/* Roommate, Planetary Date & Cultural Wedding Actions */}
+                            {!isDeceased && !isChild && !isParent && (
+                              <>
+                                <button
+                                  type="button"
+                                  data-testid={`toggle-roommate-${rel.id}`}
+                                  disabled={!state.alive || Boolean(state.prison)}
+                                  onClick={() =>
+                                    runExpansion(toggleRoommate(state, rel.id, catalog), 'confirm')
+                                  }
+                                  className={`min-h-[36px] rounded-lg px-2.5 text-[11px] font-semibold border disabled:opacity-40 whitespace-nowrap ${
+                                    activeRoommate?.id === rel.id
+                                      ? 'border-[#4EBA87]/60 bg-[#10241C] text-[#86EFAC]'
+                                      : 'border-[#284863] bg-[#0E1B28] text-[#9ED8FF] hover:border-[#4EA8DE]'
+                                  }`}
+                                >
+                                  {activeRoommate?.id === rel.id
+                                    ? 'End Roommate'
+                                    : 'Invite Roommate'}
+                                </button>
+
+                                <button
+                                  type="button"
+                                  data-testid={`planet-date-${rel.id}`}
+                                  disabled={
+                                    !state.alive ||
+                                    Boolean(state.prison) ||
+                                    dailyLifeState.lastDateYear === state.currentYear ||
+                                    state.credits < livingAlmanac.dateSpot.cost
+                                  }
+                                  onClick={() =>
+                                    runExpansion(goOnPlanetaryDate(state, rel.id, catalog), 'heal')
+                                  }
+                                  className="min-h-[36px] rounded-lg px-2.5 text-[11px] font-semibold border border-[#3B2E42] bg-[#1B1422] text-[#F0C6E8] hover:border-[#E0A43E] disabled:opacity-40 whitespace-nowrap"
+                                >
+                                  {dailyLifeState.lastDateYear === state.currentYear
+                                    ? 'Date Done This Year'
+                                    : `Date: ${livingAlmanac.dateSpot.title} (${livingAlmanac.dateSpot.cost} cr)`}
+                                </button>
+
+                                {state.age >= ADULT_AGE && (rel.married || rel.affinity >= 75) && (
+                                  <button
+                                    type="button"
+                                    data-testid={`open-wedding-planner-${rel.id}`}
+                                    disabled={!state.alive || Boolean(state.prison)}
+                                    onClick={() =>
+                                      setOpenWeddingRelId((prev) => (prev === rel.id ? null : rel.id))
+                                    }
+                                    className="min-h-[36px] rounded-lg px-2.5 text-[11px] font-semibold border border-[#E0A43E]/55 bg-[#1F180D] text-[#F6C86E] hover:border-[#E0A43E] disabled:opacity-40 whitespace-nowrap"
+                                  >
+                                    {openWeddingRelId === rel.id
+                                      ? 'Close Ceremony'
+                                      : rel.married
+                                        ? 'Renew Vows'
+                                        : 'Plan Cultural Wedding'}
+                                  </button>
+                                )}
+                              </>
+                            )}
+                          </div>
+
+                          {/* Expandable Planetary Cultural Wedding Planner */}
+                          {!isDeceased &&
+                            !isChild &&
+                            !isParent &&
+                            openWeddingRelId === rel.id && (
+                              <div
+                                data-testid={`wedding-planner-${rel.id}`}
+                                className="rounded-xl border border-[#E0A43E]/40 bg-[#15130E] p-3 space-y-2.5"
+                              >
+                                <div>
+                                  <div className="text-xs font-bold text-[#F6C86E]">
+                                    {livingAlmanac.weddingTradition.name} on {livingAlmanac.planetName}
+                                  </div>
+                                  <p className="text-[11px] text-[#D5E0EC] italic mt-0.5">
+                                    &ldquo;{livingAlmanac.weddingTradition.vowSnippet}&rdquo;
+                                  </p>
+                                  <p className="text-[11px] text-[#94A3B8] mt-0.5">
+                                    {livingAlmanac.weddingTradition.description}
+                                  </p>
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                  {WEDDING_STYLE_OPTIONS.map((style) => (
+                                    <button
+                                      key={style.id}
+                                      type="button"
+                                      data-testid={`host-wedding-${style.id}`}
+                                      disabled={
+                                        !state.alive ||
+                                        Boolean(state.prison) ||
+                                        state.credits < style.cost
+                                      }
+                                      onClick={() => {
+                                        runExpansion(
+                                          hostCulturalWedding(state, rel.id, style.id, catalog),
+                                          'victory'
+                                        );
+                                        setOpenWeddingRelId(null);
+                                      }}
+                                      className="min-h-[44px] rounded-lg border border-[#3B3322] bg-[#1C1810] p-2.5 text-left hover:border-[#E0A43E] disabled:opacity-40 transition-colors"
+                                    >
+                                      <div className="flex items-baseline justify-between gap-2">
+                                        <span className="text-xs font-semibold text-white">
+                                          {style.name}
+                                        </span>
+                                        <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
+                                          {style.cost.toLocaleString()} cr
+                                        </span>
+                                      </div>
+                                      <p className="text-[10px] text-[#9FB0C3] mt-0.5 leading-snug">
+                                        +{style.moraleDelta} Morale · +{style.repDelta} Rep
+                                      </p>
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
                         </div>
                       )}
 
@@ -1629,6 +1869,24 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
             )}
           </div>
         </CollapsibleSection>
+      )}
+
+      {/* 6.5 Everyday Rhythm, Local Table/Festivals & Hobbies Hub */}
+      {isSectionVisible('daily') && onCommitExpansionState && (
+        <EverydayLifeHubSection
+          state={state}
+          catalog={catalog}
+          onRunExpansion={runExpansion}
+        />
+      )}
+
+      {/* 6.6 Multi-Year Personal & Family Story Arcs */}
+      {isSectionVisible('daily') && onCommitExpansionState && (
+        <PersonalStoryArcsSection
+          state={state}
+          catalog={catalog}
+          onRunExpansion={runExpansion}
+        />
       )}
 
       {/* 7. Daily & Annual Life Activities */}
@@ -2312,7 +2570,14 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
             </div>
 
             {/* Cantina Business & Criminal Syndicate Venue Empire */}
-            {onCommitExpansionState && (
+            {onCommitExpansionState && (() => {
+              const businessSummary = getBusinessOwnerPortfolioSummary(state, catalog);
+              const currentPlanetDemand = getPlanetMarketDemandByIdOrName(
+                state.currentPlanetId,
+                state,
+                catalog
+              );
+              return (
               <div
                 data-testid="venue-empire-section"
                 className="p-4 sm:px-5 bg-[#0C1219] space-y-3"
@@ -2323,24 +2588,62 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                       Cantina Business &amp; Syndicate Venue Empire ({(state.ownedVenues ?? []).length} Owned)
                     </div>
                     <p className="text-[11px] text-[#94A3B8]">
-                      Own and manage spaceport cantinas, Sabacc casinos, orbital drydocks, and spice/bacta refineries. Upgrade security to repel shakedowns and set house operating policy.
+                      Own and manage spaceport cantinas, Sabacc casinos, orbital drydocks, and spice/bacta refineries. Local planetary demand fluctuates with galactic eras, blockades, and recent events.
                     </p>
+                    {businessSummary.isBusinessOwner && (
+                      <div
+                        data-testid="life-venue-business-owner-bonus"
+                        className="font-mono-tabular text-[11px] text-[#4EBA87] mt-1"
+                      >
+                        Business Owner Active · +{businessSummary.baseProfitBonusPct}% Venue Profit
+                        {businessSummary.syndicateFrontBonusPct > 0
+                          ? ` · +${businessSummary.syndicateFrontBonusPct}% Syndicate Shadow Front`
+                          : ''}{' '}
+                        · {businessSummary.deedDiscountPct}% Deed Discount
+                      </div>
+                    )}
                   </div>
                   {(state.ownedVenues ?? []).length > 0 && (
                     <span className="font-mono-tabular text-xs font-bold text-[#4EBA87]">
-                      +
-                      {(state.ownedVenues ?? [])
-                        .reduce((sum, v) => sum + computeVenueAnnualNetProfit(v), 0)
-                        .toLocaleString()}{' '}
-                      cr/yr Net Profit
+                      +{businessSummary.totalAnnualVenueProfit.toLocaleString()} cr/yr Net Profit
                     </span>
                   )}
                 </div>
 
+                {currentPlanetDemand && (
+                  <div
+                    data-testid="life-venue-local-market-banner"
+                    className="rounded-xl border border-[#223347] bg-[#0B121C] px-3.5 py-2.5 space-y-1"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="font-mono-tabular text-[#CBD5E1]">
+                        {currentPlanetDemand.planetName} Local Market:{' '}
+                        <strong style={{ color: currentPlanetDemand.colorHex }}>
+                          {currentPlanetDemand.tierLabel} (
+                          {formatMarketMultiplierPct(currentPlanetDemand.overallMultiplier)})
+                        </strong>
+                      </div>
+                      <div className="font-mono-tabular text-[11px] text-[#8FA0B5]">
+                        Top Venue:{' '}
+                        <strong className="text-white">
+                          {currentPlanetDemand.bestVenueLabel} (×
+                          {currentPlanetDemand.venueMultipliers[currentPlanetDemand.bestVenueTypeId].toFixed(2)})
+                        </strong>
+                      </div>
+                    </div>
+                    {currentPlanetDemand.drivers.length > 0 && (
+                      <div className="font-mono-tabular text-[10px] text-[#8FA0B5]">
+                        Drivers: {currentPlanetDemand.drivers.join(' · ')}
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {(state.ownedVenues ?? []).length > 0 && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                     {(state.ownedVenues ?? []).map((venue) => {
-                      const netProfit = computeVenueAnnualNetProfit(venue);
+                      const netProfit = computeVenueAnnualNetProfit(venue, state, catalog);
+                      const venueDemandMult = getVenueMarketDemandMultiplier(venue, state, catalog);
                       const eventUsed = venue.lastEventYear === state.currentYear;
                       const secCost = venue.securityTier === 1 ? 1600 : 3200;
                       const policyLabel =
@@ -2361,6 +2664,18 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                               <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
                                 Security Tier {venue.securityTier}/3 · {policyLabel}
                               </div>
+                              <div
+                                className={`font-mono-tabular text-[11px] mt-0.5 ${
+                                  venueDemandMult >= 1.12
+                                    ? 'text-[#4EBA87]'
+                                    : venueDemandMult >= 0.95
+                                      ? 'text-[#E0A43E]'
+                                      : 'text-[#F07171]'
+                                }`}
+                              >
+                                Local Demand: ×{venueDemandMult.toFixed(2)} (
+                                {formatMarketMultiplierPct(venueDemandMult)}) on {venue.planet}
+                              </div>
                             </div>
                             <span className="font-mono-tabular text-xs font-bold text-[#4EBA87] shrink-0">
                               +{netProfit.toLocaleString()} cr/yr
@@ -2378,7 +2693,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                                 !state.alive
                               }
                               onClick={() => {
-                                const res = manageVenueBusiness(state, venue.id, 'upgrade_security');
+                                const res = manageVenueBusiness(state, venue.id, 'upgrade_security', catalog);
                                 runExpansion(
                                   { state: res.state, success: res.state !== state, message: res.summary },
                                   'promote'
@@ -2396,7 +2711,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                               data-testid={`venue-cycle-policy-${venue.id}`}
                               disabled={Boolean(state.prison) || !state.alive}
                               onClick={() => {
-                                const res = manageVenueBusiness(state, venue.id, 'cycle_policy');
+                                const res = manageVenueBusiness(state, venue.id, 'cycle_policy', catalog);
                                 runExpansion(
                                   { state: res.state, success: true, message: res.summary },
                                   'nav'
@@ -2417,7 +2732,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                                 !state.alive
                               }
                               onClick={() => {
-                                const res = manageVenueBusiness(state, venue.id, 'host_special_event');
+                                const res = manageVenueBusiness(state, venue.id, 'host_special_event', catalog);
                                 runExpansion(
                                   { state: res.state, success: res.state !== state, message: res.summary },
                                   'credits'
@@ -2436,7 +2751,16 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                   {VENUE_EMPIRE_CATALOG.map((vDef) => {
-                    const cantAfford = state.credits < vDef.purchaseCost;
+                    const effectiveCost = getEffectiveVenuePurchaseCost(state, vDef.purchaseCost);
+                    const isDiscounted = effectiveCost < vDef.purchaseCost;
+                    const cantAfford = state.credits < effectiveCost;
+                    const localVenueMult = currentPlanetDemand?.venueMultipliers[vDef.id] ?? 1.0;
+                    const proprietorMult = businessSummary.isBusinessOwner
+                      ? 1 + businessSummary.baseProfitBonusPct / 100
+                      : 1.0;
+                    const projectedBaseProfit = Math.round(
+                      vDef.baseAnnualProfit * proprietorMult * localVenueMult
+                    );
                     return (
                       <div
                         key={vDef.id}
@@ -2445,13 +2769,30 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                         <div>
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-xs font-bold text-white">{vDef.name}</span>
-                            <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E]">
-                              {vDef.purchaseCost.toLocaleString()} cr
+                            <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E] whitespace-nowrap">
+                              {isDiscounted && (
+                                <span className="line-through text-[#64748B] mr-1.5 font-normal">
+                                  {vDef.purchaseCost.toLocaleString()}
+                                </span>
+                              )}
+                              {effectiveCost.toLocaleString()} cr
                             </span>
                           </div>
                           <p className="text-[11px] text-[#94A3B8] mt-1">{vDef.description}</p>
                           <div className="font-mono-tabular text-[11px] text-[#4EBA87] mt-1">
-                            Base Net Yield: +{vDef.baseAnnualProfit.toLocaleString()} cr/yr (scales up to 2.2x with Security &amp; Policy)
+                            Projected Net Yield: +{projectedBaseProfit.toLocaleString()} cr/yr · Market{' '}
+                            <span
+                              className={
+                                localVenueMult >= 1.12
+                                  ? 'text-[#4EBA87]'
+                                  : localVenueMult >= 0.95
+                                    ? 'text-[#E0A43E]'
+                                    : 'text-[#F07171]'
+                              }
+                            >
+                              ×{localVenueMult.toFixed(2)} ({formatMarketMultiplierPct(localVenueMult)})
+                            </span>
+                            {businessSummary.isBusinessOwner ? ' · +25% Proprietor' : ''}
                           </div>
                         </div>
                         <button
@@ -2459,22 +2800,23 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                           data-testid={`buy-venue-${vDef.id}`}
                           disabled={cantAfford || Boolean(state.prison) || !state.alive}
                           onClick={() => {
-                            const res = acquireVenueBusiness(state, vDef.id);
+                            const res = acquireVenueBusiness(state, vDef.id, catalog);
                             runExpansion(
                               { state: res.state, success: res.state !== state, message: res.summary },
                               'promote'
                             );
                           }}
-                          className="min-h-[36px] rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:bg-[#151D27] disabled:text-[#5B6B7F]"
+                          className="min-h-[44px] rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:bg-[#151D27] disabled:text-[#5B6B7F]"
                         >
-                          Acquire on {currentPlanet?.name ?? 'Current Planet'} ({vDef.purchaseCost.toLocaleString()} cr)
+                          Acquire on {currentPlanet?.name ?? 'Current Planet'} ({effectiveCost.toLocaleString()} cr)
                         </button>
                       </div>
                     );
                   })}
                 </div>
               </div>
-            )}
+              );
+            })()}
 
             {displayedShopAssets.map((asset) => {
               const owned = state.ownedAssetIds.includes(asset.id);

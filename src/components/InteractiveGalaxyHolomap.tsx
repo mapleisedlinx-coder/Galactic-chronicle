@@ -20,7 +20,9 @@ import type {
   QuickTravelReachStatus,
 } from '../engine/types';
 import {
+  computeAllPlanetsMarketDemand,
   ensureGalacticTimelineState,
+  formatMarketMultiplierPct,
   getFactionById,
   UNKNOWN_REGIONS_MAX_HYPERDRIVE,
 } from '../engine/engine';
@@ -281,6 +283,21 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
     [entries]
   );
 
+  const marketDemandByPlanet = useMemo(
+    () => computeAllPlanetsMarketDemand(state, catalog),
+    [state, catalog]
+  );
+
+  const boomingMarketCount = useMemo(() => {
+    let count = 0;
+    for (const entry of entries) {
+      if (marketDemandByPlanet.get(entry.planet.id)?.tier === 'booming') {
+        count += 1;
+      }
+    }
+    return count;
+  }, [entries, marketDemandByPlanet]);
+
   const factionTerritories = useMemo(() => {
     const counts = new Map<string, { id: string; name: string; color: string; count: number }>();
     for (const entry of entries) {
@@ -540,6 +557,22 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
           }`}
         >
           Faction Control
+        </button>
+        <button
+          type="button"
+          data-testid="holomap-mode-market"
+          aria-pressed={colorMode === 'market'}
+          onClick={() => {
+            playDatapadTone('nav');
+            setColorMode('market');
+          }}
+          className={`min-h-[36px] px-2.5 rounded-md text-[11px] font-semibold whitespace-nowrap transition-colors ${
+            colorMode === 'market'
+              ? 'bg-[#4EBA87] text-[#08130E]'
+              : 'text-[#9FB0C3] hover:text-white'
+          }`}
+        >
+          Market Demand
         </button>
       </div>
 
@@ -931,16 +964,23 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
 
           const reachColors = getReachabilityColors(entry.status);
           const faction = getFactionById(catalog, entry.controllerId);
+          const marketDemand = marketDemandByPlanet.get(entry.planet.id);
           const dotFill =
             colorMode === 'reachability'
               ? reachColors.dotFill
-              : faction?.accentColor ?? '#94A3B8';
+              : colorMode === 'market'
+                ? marketDemand?.colorHex ?? '#E0A43E'
+                : faction?.accentColor ?? '#94A3B8';
           const dotStroke =
             colorMode === 'reachability'
               ? reachColors.dotStroke
-              : isSelected || entry.isHomeBase
-                ? '#FFFFFF'
-                : '#0B111A';
+              : colorMode === 'market'
+                ? isSelected || entry.isHomeBase
+                  ? '#FFFFFF'
+                  : marketDemand?.strokeHex ?? '#FDE68A'
+                : isSelected || entry.isHomeBase
+                  ? '#FFFFFF'
+                  : '#0B111A';
 
           const placement = getLabelPlacement(entry.planet.id, px, py);
           const baseRadius = entry.isHomeBase ? 7.2 : isSelected ? 6.6 : 5.2;
@@ -953,7 +993,11 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
               data-testid={`${nodeTestIdPrefix}${entry.planet.id}`}
               role="button"
               tabIndex={0}
-              aria-label={`${entry.planet.name} (${entry.planet.region}) · ${entry.controllerName} · ${reachColors.statusText}`}
+              aria-label={`${entry.planet.name} (${entry.planet.region}) · ${entry.controllerName} · ${reachColors.statusText}${
+                marketDemand
+                  ? ` · Market ${marketDemand.tierLabel} (${formatMarketMultiplierPct(marketDemand.overallMultiplier)})`
+                  : ''
+              }`}
               onClick={() => handleSelectNode(entry.planet.id)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -1053,6 +1097,20 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
                 />
               )}
 
+              {/* Booming Local Market Demand beacon ring */}
+              {colorMode === 'market' && marketDemand?.tier === 'booming' && (
+                <circle
+                  cx={px}
+                  cy={py}
+                  r={11.8 * invScale}
+                  fill="none"
+                  stroke="#4EBA87"
+                  strokeWidth={1.5 * invScale}
+                  strokeOpacity="0.88"
+                  strokeDasharray="3 2"
+                />
+              )}
+
               {/* Selected planet white targeting reticle */}
               {isSelected && (
                 <circle
@@ -1093,6 +1151,22 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
               >
                 {entry.planet.name}
               </text>
+
+              {colorMode === 'market' &&
+                marketDemand &&
+                (isSelected || marketDemand.tier === 'booming' || clampedScale >= 1.35) && (
+                  <text
+                    x={px + placement.dx * invScale}
+                    y={py + (placement.dy + (placement.dy >= 0 ? 10.5 : -9.5)) * invScale}
+                    textAnchor={placement.textAnchor}
+                    fill={marketDemand.colorHex}
+                    fontSize={8.8 * invScale}
+                    fontWeight="700"
+                    fontFamily="ui-monospace, SFMono-Regular, monospace"
+                  >
+                    {formatMarketMultiplierPct(marketDemand.overallMultiplier)}
+                  </text>
+                )}
             </g>
           );
         })}
@@ -1126,6 +1200,29 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
           <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
             <span className="w-2.5 h-2.5 rounded-full bg-[#A84252] shrink-0" />
             Ship-Locked
+          </span>
+        </>
+      ) : colorMode === 'market' ? (
+        <>
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#7BE3B5]">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#4EBA87] ring-2 ring-[#4EBA87]/35 shrink-0" />
+            Booming (≥+24% · {boomingMarketCount})
+          </span>
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#7DD3FC]">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#38BDF8] shrink-0" />
+            High Demand (+10–23%)
+          </span>
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#F4D18C]">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#E0A43E] shrink-0" />
+            Steady
+          </span>
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#F4B38A]">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#E07A3E] shrink-0" />
+            Strained
+          </span>
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#FCA5A5]">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#D65A5A] shrink-0" />
+            Depressed
           </span>
         </>
       ) : (
@@ -1170,6 +1267,9 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
 
   if (isFullscreen) {
     const activeSiege = activeEntry ? siegeByPlanetId.get(activeEntry.planet.id) : undefined;
+    const activeMarketDemand = activeEntry
+      ? marketDemandByPlanet.get(activeEntry.planet.id)
+      : undefined;
     return (
       <div
         data-testid="holomap-fullscreen-modal"
@@ -1217,6 +1317,16 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
               <div className="font-mono-tabular text-[11px] text-[#8FA0B5]">
                 Living {activeEntry.planet.cost_of_living.toLocaleString()} cr · Crime{' '}
                 {activeEntry.planet.crime_rate}%
+                {activeMarketDemand && (
+                  <>
+                    {' · '}
+                    <span style={{ color: activeMarketDemand.colorHex }}>
+                      Market {activeMarketDemand.tierLabel} (
+                      {formatMarketMultiplierPct(activeMarketDemand.overallMultiplier)}) · Top:{' '}
+                      {activeMarketDemand.bestVenueLabel}
+                    </span>
+                  </>
+                )}
                 {activeEntry.planet.force_nexus ? ' · Force Nexus' : ''}
                 {activeSiege ? ' · Orbital Siege Active' : ''}
               </div>

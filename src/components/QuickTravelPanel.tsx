@@ -7,18 +7,23 @@ import {
   Navigation,
   Rocket,
   Sparkles,
+  TrendingUp,
 } from 'lucide-react';
 import type {
   CharacterState,
   GameCatalog,
   QuickTravelReachStatus,
+  VenueTypeId,
 } from '../engine/types';
 import {
+  computeAllPlanetsMarketDemand,
   ensureGalacticTimelineState,
+  formatMarketMultiplierPct,
   getFactionById,
   getLoreForPlanet,
   getQuickTravelSummary,
   UNKNOWN_REGIONS_MAX_HYPERDRIVE,
+  VENUE_SHORT_LABELS,
 } from '../engine/engine';
 import {
   matchesGalaxyMapFilter,
@@ -149,6 +154,11 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
       ? filteredEntries.slice(0, 6)
       : filteredEntries;
 
+  const marketDemandByPlanet = useMemo(
+    () => computeAllPlanetsMarketDemand(state, catalog),
+    [state, catalog]
+  );
+
   const selectedColors = activeSelectedEntry
     ? getStatusColors(activeSelectedEntry.status)
     : null;
@@ -158,6 +168,9 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
   const selectedFlipped = activeSelectedEntry
     ? Boolean(flippedMap[activeSelectedEntry.planet.id])
     : false;
+  const selectedMarketDemand = activeSelectedEntry
+    ? marketDemandByPlanet.get(activeSelectedEntry.planet.id) ?? null
+    : null;
 
   const WrapperTag = embedded ? 'div' : 'section';
   const selectedPlanetLore = activeSelectedEntry
@@ -419,6 +432,83 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
             </div>
           )}
 
+          {selectedMarketDemand && (
+            <div
+              data-testid="quick-travel-market-demand-card"
+              className="rounded-xl border border-[#223347] bg-[#0B121C] p-3 space-y-2.5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex flex-wrap items-center gap-1.5 text-xs font-semibold text-white">
+                  <TrendingUp
+                    className="w-3.5 h-3.5 shrink-0"
+                    style={{ color: selectedMarketDemand.colorHex }}
+                    aria-hidden="true"
+                  />
+                  <span>Local Market Demand</span>
+                  <span className="text-[#475569]" aria-hidden="true">·</span>
+                  <span
+                    className="font-mono-tabular font-bold"
+                    style={{ color: selectedMarketDemand.colorHex }}
+                  >
+                    {selectedMarketDemand.tierLabel} (
+                    {formatMarketMultiplierPct(selectedMarketDemand.overallMultiplier)})
+                  </span>
+                </div>
+                <span className="font-mono-tabular text-[11px] text-[#CBD5E1]">
+                  Business Ledgers{' '}
+                  <strong style={{ color: selectedMarketDemand.colorHex }}>
+                    ×{selectedMarketDemand.ledgerMultiplier.toFixed(2)}
+                  </strong>
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-1.5">
+                {(
+                  [
+                    'spaceport_cantina',
+                    'nar_shaddaa_casino',
+                    'corellian_drydock',
+                    'spice_bacta_refinery',
+                  ] as VenueTypeId[]
+                ).map((venueTypeId) => {
+                  const mult = selectedMarketDemand.venueMultipliers[venueTypeId];
+                  const isBest = selectedMarketDemand.bestVenueTypeId === venueTypeId;
+                  return (
+                    <div
+                      key={venueTypeId}
+                      className={`rounded-lg border px-2.5 py-1.5 flex items-center justify-between gap-1.5 ${
+                        isBest
+                          ? 'border-[#4EBA87]/45 bg-[#10201C]'
+                          : 'border-[#1C2A3B] bg-[#0F1723]'
+                      }`}
+                    >
+                      <span className="text-[11px] text-[#CBD5E1] truncate">
+                        {VENUE_SHORT_LABELS[venueTypeId]}
+                      </span>
+                      <span
+                        className={`font-mono-tabular text-[11px] font-bold shrink-0 ${
+                          mult >= 1.15
+                            ? 'text-[#4EBA87]'
+                            : mult >= 0.96
+                              ? 'text-[#E0A43E]'
+                              : 'text-[#F07171]'
+                        }`}
+                      >
+                        ×{mult.toFixed(2)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {selectedMarketDemand.drivers.length > 0 && (
+                <div className="font-mono-tabular text-[10px] text-[#8FA0B5] leading-snug">
+                  Drivers: {selectedMarketDemand.drivers.join(' · ')}
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="font-mono-tabular text-[11px] text-[#7D91A8]">
             Route: {activeSelectedEntry.travelModeLabel} · Services:{' '}
             {activeSelectedEntry.planet.available_services
@@ -476,6 +566,7 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
           {visibleCards.map((entry) => {
             const colors = getStatusColors(entry.status);
             const isSelected = activeSelectedEntry?.planet.id === entry.planet.id;
+            const cardMarket = marketDemandByPlanet.get(entry.planet.id);
 
             return (
               <div
@@ -518,6 +609,15 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
                     Living {entry.planet.cost_of_living.toLocaleString()} cr · Crime{' '}
                     {entry.planet.crime_rate}%
                   </div>
+                  {cardMarket && (
+                    <div
+                      className="font-mono-tabular text-[10px] truncate"
+                      style={{ color: cardMarket.colorHex }}
+                    >
+                      Market {cardMarket.tierLabel} ({formatMarketMultiplierPct(cardMarket.overallMultiplier)}) · Top:{' '}
+                      {cardMarket.bestVenueLabel}
+                    </div>
+                  )}
                 </div>
 
                 {entry.isHomeBase ? (

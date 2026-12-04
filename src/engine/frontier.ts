@@ -1,0 +1,1575 @@
+import type {
+  ActivePersonalArcRecord,
+  ActiveSmugglingContract,
+  AuctionBidderDef,
+  CabinAmenityDef,
+  CabinAmenityId,
+  CharacterState,
+  ChronicleEntry,
+  EconomyHistoryPoint,
+  FrontierCatalogData,
+  FrontierChoiceEffects,
+  FrontierState,
+  GameCatalog,
+  HyperlaneRouteDef,
+  HyperlaneRouteId,
+  HyperspaceEncounterChoiceDef,
+  HyperspaceEncounterDef,
+  PersonalArcCastSlot,
+  PersonalArcChoiceDef,
+  PersonalArcTemplateDef,
+  PlanetData,
+  RelationshipRecord,
+  ShadowRelicDef,
+} from './types';
+import { ensureDailyLifeState, getActiveRoommate, getHobbyMasteryRank } from './dailyLife';
+import { computePlanetMarketDemand } from './localMarketDemand';
+
+const DEFAULT_FRONTIER_STATE: FrontierState = {
+  flagshipName: 'Starlight Runner',
+  cabinAmenityId: null,
+  selectedRouteId: 'safe_core',
+  lastCrewBanterYear: null,
+  lastBanterLine: null,
+  pendingTransit: null,
+  activeContracts: [],
+  completedContractsCount: 0,
+  ownedRelicIds: [],
+  lastAuctionYear: null,
+  activePersonalArcs: [],
+  completedPersonalArcIds: [],
+  sabaccWins: 0,
+  swoopWins: 0,
+  economyHistory: [],
+};
+
+function clamp(val: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, Math.round(val)));
+}
+
+function hashSeed(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function makeChronicle(
+  state: CharacterState,
+  prefix: string,
+  type: ChronicleEntry['type'],
+  title: string,
+  body: string
+): ChronicleEntry {
+  return {
+    id: `${prefix}_${state.currentYear}_${state.age}_${state.chronicle.length + 1}`,
+    year: state.currentYear,
+    age: state.age,
+    type,
+    title,
+    body,
+  };
+}
+
+function applyFactionRepDelta(
+  factionRep: Record<string, number>,
+  factionId: string,
+  delta: number
+): Record<string, number> {
+  if (!delta) return factionRep;
+  return {
+    ...factionRep,
+    [factionId]: clamp((factionRep[factionId] ?? 0) + delta, -100, 100),
+  };
+}
+
+function getFrontierData(catalog?: GameCatalog): FrontierCatalogData | null {
+  return catalog?.frontier ?? null;
+}
+
+function resolveCurrentPlanet(state: CharacterState, catalog?: GameCatalog): PlanetData | null {
+  if (!catalog?.planets?.length) return null;
+  return (
+    catalog.planets.find((p) => p.id === state.currentPlanetId) ??
+    catalog.planets.find((p) => p.name.toLowerCase() === state.homeworld.toLowerCase()) ??
+    catalog.planets[0] ??
+    null
+  );
+}
+
+export function ensureFrontierState(state: CharacterState): FrontierState {
+  const existing = state.frontier;
+  if (!existing) {
+    return {
+      ...DEFAULT_FRONTIER_STATE,
+      activeContracts: [],
+      ownedRelicIds: [],
+      activePersonalArcs: [],
+      completedPersonalArcIds: [],
+      economyHistory: [
+        {
+          year: state.currentYear,
+          age: state.age,
+          credits: state.credits,
+          netAnnual: 0,
+        },
+      ],
+    };
+  }
+  return {
+    flagshipName: existing.flagshipName?.trim() || DEFAULT_FRONTIER_STATE.flagshipName,
+    cabinAmenityId: existing.cabinAmenityId ?? null,
+    selectedRouteId: existing.selectedRouteId ?? 'safe_core',
+    lastCrewBanterYear: existing.lastCrewBanterYear ?? null,
+    lastBanterLine: existing.lastBanterLine ?? null,
+    pendingTransit: existing.pendingTransit ?? null,
+    activeContracts: Array.isArray(existing.activeContracts) ? existing.activeContracts : [],
+    completedContractsCount: existing.completedContractsCount ?? 0,
+    ownedRelicIds: Array.isArray(existing.ownedRelicIds) ? existing.ownedRelicIds : [],
+    lastAuctionYear: existing.lastAuctionYear ?? null,
+    activePersonalArcs: Array.isArray(existing.activePersonalArcs)
+      ? existing.activePersonalArcs
+      : [],
+    completedPersonalArcIds: Array.isArray(existing.completedPersonalArcIds)
+      ? existing.completedPersonalArcIds
+      : [],
+    sabaccWins: existing.sabaccWins ?? 0,
+    swoopWins: existing.swoopWins ?? 0,
+    economyHistory:
+      Array.isArray(existing.economyHistory) && existing.economyHistory.length > 0
+        ? existing.economyHistory
+        : [
+            {
+              year: state.currentYear,
+              age: state.age,
+              credits: state.credits,
+              netAnnual: 0,
+            },
+          ],
+  };
+}
+
+export function getCabinAmenities(catalog?: GameCatalog): CabinAmenityDef[] {
+  return getFrontierData(catalog)?.cabinAmenities ?? [];
+}
+
+export function getHyperlaneRoutes(catalog?: GameCatalog): HyperlaneRouteDef[] {
+  return getFrontierData(catalog)?.routeProfiles ?? [];
+}
+
+export function getShadowRelics(catalog?: GameCatalog): ShadowRelicDef[] {
+  return getFrontierData(catalog)?.shadowRelics ?? [];
+}
+
+export function getAuctionBidders(catalog?: GameCatalog): AuctionBidderDef[] {
+  return getFrontierData(catalog)?.auctionBidders ?? [];
+}
+
+export function getPersonalArcTemplates(catalog?: GameCatalog): PersonalArcTemplateDef[] {
+  return getFrontierData(catalog)?.personalArcTemplates ?? [];
+}
+
+export function getActiveCabinAmenity(
+  state: CharacterState,
+  catalog?: GameCatalog
+): CabinAmenityDef | null {
+  const frontier = ensureFrontierState(state);
+  if (!frontier.cabinAmenityId) return null;
+  return getCabinAmenities(catalog).find((a) => a.id === frontier.cabinAmenityId) ?? null;
+}
+
+export function getMaxActiveContracts(state: CharacterState, catalog?: GameCatalog): number {
+  const amenity = getActiveCabinAmenity(state, catalog);
+  return 2 + (amenity?.cargoBonus ?? 0);
+}
+
+// ============================================================================
+// 1. STARSHIP LIVING QUARTERS & CREW BANTER
+// ============================================================================
+
+export function renameFlagship(
+  state: CharacterState,
+  rawName: string
+): { state: CharacterState; success: boolean; message: string } {
+  const cleaned = rawName.trim().slice(0, 36);
+  if (cleaned.length < 2) {
+    return { state, success: false, message: 'Enter a vessel name of at least 2 characters.' };
+  }
+  const frontier = ensureFrontierState(state);
+  return {
+    state: {
+      ...state,
+      frontier: {
+        ...frontier,
+        flagshipName: cleaned,
+      },
+    },
+    success: true,
+    message: `Flagship transponder updated to "${cleaned}".`,
+  };
+}
+
+export function installCabinAmenity(
+  state: CharacterState,
+  amenityId: CabinAmenityId,
+  catalog?: GameCatalog
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || state.prison) {
+    return { state, success: false, message: 'Cannot outfit ship quarters right now.' };
+  }
+  if ((state.ownedStarshipIds ?? []).length === 0) {
+    return {
+      state,
+      success: false,
+      message: 'Purchase a personal starship in the Shipyard before outfitting ship quarters.',
+    };
+  }
+  const amenity = getCabinAmenities(catalog).find((a) => a.id === amenityId);
+  if (!amenity) {
+    return { state, success: false, message: 'Cabin upgrade not found.' };
+  }
+  const frontier = ensureFrontierState(state);
+  if (frontier.cabinAmenityId === amenityId) {
+    return { state, success: false, message: `${amenity.name} is already installed aboard ${frontier.flagshipName}.` };
+  }
+  if (state.credits < amenity.cost) {
+    return { state, success: false, message: `Need ${amenity.cost.toLocaleString()} cr to install ${amenity.name}.` };
+  }
+
+  const body = `Outfitted ${frontier.flagshipName} with ${amenity.name} (${amenity.effectSummary}) for ${amenity.cost.toLocaleString()} cr.`;
+  return {
+    state: {
+      ...state,
+      credits: state.credits - amenity.cost,
+      stats: {
+        ...state.stats,
+        morale: clamp(state.stats.morale + 5, 0, 100),
+      },
+      frontier: {
+        ...frontier,
+        cabinAmenityId: amenityId,
+      },
+      chronicle: [
+        makeChronicle(state, 'ship_cabin', 'life', `Ship Quarters: ${amenity.name}`, body),
+        ...state.chronicle,
+      ].slice(0, 120),
+    },
+    success: true,
+    message: body,
+  };
+}
+
+export function selectHyperlaneRoute(
+  state: CharacterState,
+  routeId: HyperlaneRouteId,
+  catalog?: GameCatalog
+): { state: CharacterState; success: boolean; message: string } {
+  const route = getHyperlaneRoutes(catalog).find((r) => r.id === routeId);
+  if (!route) {
+    return { state, success: false, message: 'Route profile not found.' };
+  }
+  const frontier = ensureFrontierState(state);
+  return {
+    state: {
+      ...state,
+      frontier: {
+        ...frontier,
+        selectedRouteId: routeId,
+      },
+    },
+    success: true,
+    message: `Astrogation route set to ${route.name}.`,
+  };
+}
+
+export function getCrewBanterDispatch(state: CharacterState, catalog?: GameCatalog): string {
+  const frontier = ensureFrontierState(state);
+  if (frontier.lastBanterLine && frontier.lastCrewBanterYear === state.currentYear) {
+    return frontier.lastBanterLine;
+  }
+  const templates = getFrontierData(catalog)?.crewBanterTemplates ?? [];
+  const planet = resolveCurrentPlanet(state, catalog);
+  const planetName = planet?.name ?? state.homeworld;
+  const crewList = state.shipCrew ?? [];
+  const roommate = getActiveRoommate(state);
+  const crewName =
+    crewList.length > 0
+      ? crewList[hashSeed(`${state.id}:${state.currentYear}`) % crewList.length].name
+      : roommate?.name ?? 'your co-pilot droid';
+
+  if (templates.length === 0) {
+    return `Aboard ${frontier.flagshipName}, ${crewName} double-checks landing telemetry above ${planetName}.`;
+  }
+  const seed = hashSeed(`${state.id}:${planetName}:${state.currentYear}:${state.age}:banter`);
+  const template = templates[seed % templates.length];
+  return template
+    .replace(/\{ship\}/g, frontier.flagshipName)
+    .replace(/\{crew\}/g, crewName)
+    .replace(/\{roommate\}/g, roommate?.name ?? crewName)
+    .replace(/\{planet\}/g, planetName);
+}
+
+export function hostCrewLoungeEvening(
+  state: CharacterState,
+  catalog?: GameCatalog
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || state.prison) {
+    return { state, success: false, message: 'Unavailable while detained.' };
+  }
+  if ((state.ownedStarshipIds ?? []).length === 0) {
+    return { state, success: false, message: 'Own a starship first to host an onboard crew evening.' };
+  }
+  const frontier = ensureFrontierState(state);
+  if (frontier.lastCrewBanterYear === state.currentYear) {
+    return { state, success: false, message: 'You already hosted an onboard lounge night this year.' };
+  }
+  const amenity = getActiveCabinAmenity(state, catalog);
+  const moraleGain = amenity?.id === 'dejarik_lounge' ? 9 : 5;
+  const banter = getCrewBanterDispatch(state, catalog);
+  const roommate = getActiveRoommate(state);
+  const nextRelationships = roommate
+    ? state.relationships.map((r) =>
+        r.id === roommate.id
+          ? { ...r, affinity: clamp(r.affinity + (amenity?.id === 'dejarik_lounge' ? 8 : 5), 0, 100) }
+          : r
+      )
+    : state.relationships;
+
+  return {
+    state: {
+      ...state,
+      stats: {
+        ...state.stats,
+        morale: clamp(state.stats.morale + moraleGain, 0, 100),
+      },
+      relationships: nextRelationships,
+      frontier: {
+        ...frontier,
+        lastCrewBanterYear: state.currentYear,
+        lastBanterLine: banter,
+      },
+      chronicle: [
+        makeChronicle(
+          state,
+          'crew_lounge',
+          'life',
+          `Aboard ${frontier.flagshipName}`,
+          `${banter} (+${moraleGain} Morale)`
+        ),
+        ...state.chronicle,
+      ].slice(0, 120),
+    },
+    success: true,
+    message: `${banter} (+${moraleGain} Morale)`,
+  };
+}
+
+// ============================================================================
+// 2. SMUGGLING & FREIGHT CONTRACTS (PRICED BY LOCAL MARKET DEMAND)
+// ============================================================================
+
+export function getAvailableSmugglingContracts(
+  state: CharacterState,
+  catalog: GameCatalog
+): ActiveSmugglingContract[] {
+  const data = getFrontierData(catalog);
+  const origin = resolveCurrentPlanet(state, catalog);
+  if (!data || !origin || catalog.planets.length < 2) return [];
+
+  const candidates = catalog.planets.filter((p) => p.id !== origin.id);
+  const seed = hashSeed(`${state.id}:${origin.id}:${state.currentYear}:contracts`);
+  const contracts: ActiveSmugglingContract[] = [];
+  const usedDestIds = new Set<string>();
+
+  for (let i = 0; i < Math.min(4, data.smugglingTemplates.length); i += 1) {
+    const tpl = data.smugglingTemplates[(seed + i * 3) % data.smugglingTemplates.length];
+    let dest = candidates[(seed + i * 11 + 5) % candidates.length];
+    if (usedDestIds.has(dest.id)) {
+      dest = candidates[(seed + i * 17 + 9) % candidates.length];
+    }
+    usedDestIds.add(dest.id);
+
+    const demand = computePlanetMarketDemand(dest, state, catalog);
+    const marketMult = demand.venueMultipliers[tpl.venueSynergy] ?? demand.overallMultiplier;
+    const regionMultiplier =
+      dest.region === origin.region ? 1.0 : dest.region === 'Unknown Regions' ? 1.38 : 1.18;
+    const payout = Math.round(tpl.basePayout * marketMult * regionMultiplier);
+
+    contracts.push({
+      id: `ct_${origin.id}_${dest.id}_${tpl.id}_${state.currentYear}`,
+      templateId: tpl.id,
+      cargoName: tpl.cargoName,
+      isContraband: tpl.isContraband,
+      venueSynergy: tpl.venueSynergy,
+      originPlanetId: origin.id,
+      originPlanetName: origin.name,
+      destinationPlanetId: dest.id,
+      destinationPlanetName: dest.name,
+      payoutCredits: payout,
+      marketMultiplier: Number(marketMult.toFixed(2)),
+      heatOnComplete: tpl.heatOnComplete,
+      acceptedYear: state.currentYear,
+      expiresYear: state.currentYear + 4,
+    });
+  }
+
+  return contracts;
+}
+
+export function acceptSmugglingContract(
+  state: CharacterState,
+  contract: ActiveSmugglingContract,
+  catalog?: GameCatalog
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || state.prison) {
+    return { state, success: false, message: 'Cannot sign freight manifests while detained.' };
+  }
+  if (contract.isContraband && (state.ownedStarshipIds ?? []).length === 0) {
+    return {
+      state,
+      success: false,
+      message: 'Contraband smuggling runs require owning a personal starship.',
+    };
+  }
+  const frontier = ensureFrontierState(state);
+  const maxSlots = getMaxActiveContracts(state, catalog);
+  if (frontier.activeContracts.length >= maxSlots) {
+    return {
+      state,
+      success: false,
+      message: `Cargo manifest full (${maxSlots}/${maxSlots} active contracts). Deliver or abandon one first.`,
+    };
+  }
+  if (frontier.activeContracts.some((c) => c.id === contract.id)) {
+    return { state, success: false, message: 'Manifest already loaded into your hold.' };
+  }
+
+  const msg = `Loaded ${contract.cargoName} bound for ${contract.destinationPlanetName} (${contract.payoutCredits.toLocaleString()} cr payout).`;
+  return {
+    state: {
+      ...state,
+      frontier: {
+        ...frontier,
+        activeContracts: [...frontier.activeContracts, contract],
+      },
+      chronicle: [
+        makeChronicle(
+          state,
+          'contract_sign',
+          contract.isContraband ? 'warning' : 'life',
+          `${contract.isContraband ? 'Smuggling Run' : 'Freight Manifest'}: ${contract.destinationPlanetName}`,
+          msg
+        ),
+        ...state.chronicle,
+      ].slice(0, 120),
+    },
+    success: true,
+    message: msg,
+  };
+}
+
+export function abandonSmugglingContract(
+  state: CharacterState,
+  contractId: string
+): { state: CharacterState; success: boolean; message: string } {
+  const frontier = ensureFrontierState(state);
+  const found = frontier.activeContracts.find((c) => c.id === contractId);
+  if (!found) {
+    return { state, success: false, message: 'Contract not found.' };
+  }
+  return {
+    state: {
+      ...state,
+      frontier: {
+        ...frontier,
+        activeContracts: frontier.activeContracts.filter((c) => c.id !== contractId),
+      },
+    },
+    success: true,
+    message: `Jettisoned contract for ${found.cargoName} (${found.destinationPlanetName}).`,
+  };
+}
+
+export function settleArrivingSmugglingContracts(
+  state: CharacterState,
+  destinationPlanetId: string,
+  routeId: HyperlaneRouteId,
+  catalog?: GameCatalog
+): { state: CharacterState; deliveredCount: number; totalEarned: number; summaryNote: string } {
+  const frontier = ensureFrontierState(state);
+  const matching = frontier.activeContracts.filter(
+    (c) => c.destinationPlanetId === destinationPlanetId
+  );
+  if (matching.length === 0) {
+    return { state, deliveredCount: 0, totalEarned: 0, summaryNote: '' };
+  }
+
+  const route = getHyperlaneRoutes(catalog).find((r) => r.id === routeId);
+  const amenity = getActiveCabinAmenity(state, catalog);
+  const ownedVenues = state.ownedVenues ?? [];
+
+  let totalEarned = 0;
+  let totalHeat = 0;
+  const notes: string[] = [];
+
+  for (const c of matching) {
+    let mult = 1;
+    if (c.isContraband && route) {
+      mult += route.smugglingBonusPct / 100;
+    }
+    if (c.isContraband && amenity?.id === 'smuggler_hold') {
+      mult += 0.12;
+    }
+    const venueMatch = ownedVenues.some(
+      (v) =>
+        (v.planet === c.destinationPlanetName || v.planet === destinationPlanetId) &&
+        v.typeId === c.venueSynergy
+    );
+    if (venueMatch) {
+      mult += 0.2;
+    }
+    const earned = Math.round(c.payoutCredits * mult);
+    totalEarned += earned;
+    totalHeat += c.heatOnComplete;
+    notes.push(
+      `${c.cargoName} (+${earned.toLocaleString()} cr${venueMatch ? ' · Venue Synergy' : ''})`
+    );
+  }
+
+  const remaining = frontier.activeContracts.filter(
+    (c) => c.destinationPlanetId !== destinationPlanetId
+  );
+  const summaryNote = `Delivered ${notes.join('; ')}.`;
+
+  return {
+    state: {
+      ...state,
+      credits: state.credits + totalEarned,
+      peakCredits: Math.max(state.peakCredits, state.credits + totalEarned),
+      galactic_heat: clamp(state.galactic_heat + totalHeat, 0, 100),
+      frontier: {
+        ...frontier,
+        activeContracts: remaining,
+        completedContractsCount: frontier.completedContractsCount + matching.length,
+      },
+      chronicle: [
+        makeChronicle(
+          state,
+          'contract_deliver',
+          'milestone',
+          `Cargo Delivered on ${matching[0].destinationPlanetName}`,
+          summaryNote
+        ),
+        ...state.chronicle,
+      ].slice(0, 120),
+    },
+    deliveredCount: matching.length,
+    totalEarned,
+    summaryNote,
+  };
+}
+
+// ============================================================================
+// 3. INTERACTIVE HYPERSPACE VOYAGES & ENCOUNTERS
+// ============================================================================
+
+export function computeRouteAdjustedFare(
+  baseFare: number,
+  state: CharacterState,
+  routeId: HyperlaneRouteId,
+  catalog?: GameCatalog
+): number {
+  const route = getHyperlaneRoutes(catalog).find((r) => r.id === routeId);
+  const amenity = getActiveCabinAmenity(state, catalog);
+  const routeMult = route?.fareMultiplier ?? 1;
+  const tinkerDiscount = amenity?.id === 'tinker_bench' ? 0.85 : 1;
+  return Math.max(0, Math.round(baseFare * routeMult * tinkerDiscount));
+}
+
+export interface ResolvedHyperspaceEncounterView {
+  encounterId: string;
+  title: string;
+  category: HyperspaceEncounterDef['category'];
+  destinationPlanetId: string;
+  destinationPlanetName: string;
+  routeName: string;
+  prompt: string;
+  hasContraband: boolean;
+  choices: Array<
+    HyperspaceEncounterChoiceDef & {
+      checkChancePct: number | null;
+      canAfford: boolean;
+    }
+  >;
+}
+
+export function initiateHyperspaceVoyage(
+  state: CharacterState,
+  destinationPlanetId: string,
+  baseFare: number,
+  routeId: HyperlaneRouteId,
+  catalog: GameCatalog,
+  rng: () => number = Math.random
+): {
+  state: CharacterState;
+  success: boolean;
+  triggeredEncounter: boolean;
+  message: string;
+} {
+  if (!state.alive || state.prison) {
+    return { state, success: false, triggeredEncounter: false, message: 'Cannot enter hyperspace right now.' };
+  }
+  const dest = catalog.planets.find((p) => p.id === destinationPlanetId);
+  if (!dest) {
+    return { state, success: false, triggeredEncounter: false, message: 'Destination world not found.' };
+  }
+  if (state.currentPlanetId === dest.id) {
+    return { state, success: false, triggeredEncounter: false, message: `Already stationed on ${dest.name}.` };
+  }
+
+  const fare = computeRouteAdjustedFare(baseFare, state, routeId, catalog);
+  if (state.credits < fare) {
+    return {
+      state,
+      success: false,
+      triggeredEncounter: false,
+      message: `Need ${fare.toLocaleString()} credits for ${dest.name} passage.`,
+    };
+  }
+
+  const frontier = ensureFrontierState(state);
+  const route = getHyperlaneRoutes(catalog).find((r) => r.id === routeId);
+  const hasContraband = frontier.activeContracts.some((c) => c.isContraband);
+  const data = getFrontierData(catalog);
+  const eligibleEncounters = (data?.hyperspaceEncounters ?? []).filter((enc) =>
+    enc.routes.includes(routeId)
+  );
+
+  const chance = Math.min(
+    0.95,
+    (route?.encounterChance ?? 0.3) + (hasContraband ? 0.15 : 0)
+  );
+
+  if (eligibleEncounters.length > 0 && rng() < chance) {
+    const picked = eligibleEncounters[Math.floor(rng() * eligibleEncounters.length) % eligibleEncounters.length];
+    return {
+      state: {
+        ...state,
+        credits: state.credits - fare,
+        frontier: {
+          ...frontier,
+          selectedRouteId: routeId,
+          pendingTransit: {
+            destinationPlanetId: dest.id,
+            destinationPlanetName: dest.name,
+            routeId,
+            encounterId: picked.id,
+            fareCredits: fare,
+            hasContraband,
+          },
+        },
+      },
+      success: true,
+      triggeredEncounter: true,
+      message: `Hyperspace alert en route to ${dest.name}: ${picked.title}!`,
+    };
+  }
+
+  // Smooth jump -> arrive immediately & settle any contracts
+  let nextState: CharacterState = {
+    ...state,
+    currentPlanetId: dest.id,
+    credits: state.credits - fare,
+    galactic_heat: clamp(state.galactic_heat + (route?.heatDeltaOnRun ?? 0), 0, 100),
+    stats: { ...state.stats, morale: clamp(state.stats.morale + 3, 0, 100) },
+    frontier: {
+      ...frontier,
+      selectedRouteId: routeId,
+      pendingTransit: null,
+    },
+    chronicle: [
+      makeChronicle(
+        state,
+        'travel_route',
+        'life',
+        `Hyperspace Arrival: ${dest.name}`,
+        `Flew ${frontier.flagshipName} along the ${route?.name ?? 'hyperlanes'} to ${dest.name} (-${fare.toLocaleString()} cr).`
+      ),
+      ...state.chronicle,
+    ].slice(0, 120),
+  };
+
+  const settled = settleArrivingSmugglingContracts(nextState, dest.id, routeId, catalog);
+  nextState = settled.state;
+  const msg =
+    settled.deliveredCount > 0
+      ? `Arrived on ${dest.name} (-${fare.toLocaleString()} cr). ${settled.summaryNote}`
+      : `Smooth jump to ${dest.name} via ${route?.name ?? 'hyperlanes'} (-${fare.toLocaleString()} cr).`;
+
+  return {
+    state: nextState,
+    success: true,
+    triggeredEncounter: false,
+    message: msg,
+  };
+}
+
+export function getActiveHyperspaceEncounterView(
+  state: CharacterState,
+  catalog?: GameCatalog
+): ResolvedHyperspaceEncounterView | null {
+  const frontier = ensureFrontierState(state);
+  const pending = frontier.pendingTransit;
+  if (!pending) return null;
+  const data = getFrontierData(catalog);
+  const enc = data?.hyperspaceEncounters.find((e) => e.id === pending.encounterId);
+  if (!enc) return null;
+
+  const route = data?.routeProfiles.find((r) => r.id === pending.routeId);
+  const amenity = getActiveCabinAmenity(state, catalog);
+  const hasAstrolabe = frontier.ownedRelicIds.includes('relic_rakata_astrolabe');
+  const crewList = state.shipCrew ?? [];
+  const crewName = crewList[0]?.name ?? getActiveRoommate(state)?.name ?? 'your co-pilot';
+  const crewBonus = Math.min(12, crewList.length * 4);
+
+  const interp = (txt: string) =>
+    txt
+      .replace(/\{ship\}/g, frontier.flagshipName)
+      .replace(/\{planet\}/g, pending.destinationPlanetName)
+      .replace(/\{crew\}/g, crewName);
+
+  return {
+    encounterId: enc.id,
+    title: interp(enc.title),
+    category: enc.category,
+    destinationPlanetId: pending.destinationPlanetId,
+    destinationPlanetName: pending.destinationPlanetName,
+    routeName: route?.name ?? pending.routeId,
+    prompt: interp(enc.prompt),
+    hasContraband: pending.hasContraband,
+    choices: enc.choices.map((choice) => {
+      let checkChancePct: number | null = null;
+      if (choice.statCheck) {
+        const statVal = state.stats[choice.statCheck.stat] ?? 30;
+        let bonus = crewBonus;
+        if (choice.usesSmugglerHold) bonus += amenity?.smugglingEvadeBonus ?? 0;
+        if (choice.usesDiplomacy) bonus += amenity?.transitDiplomacyBonus ?? 0;
+        if (choice.statCheck.stat === 'intellect' && hasAstrolabe) bonus += 10;
+        if (choice.statCheck.stat === 'intellect' && amenity?.id === 'tinker_bench') bonus += 10;
+        checkChancePct = clamp(54 + (statVal - choice.statCheck.threshold) * 2 + bonus, 20, 96);
+      }
+      return {
+        ...choice,
+        label: interp(choice.label),
+        successText: interp(choice.successText),
+        failText: interp(choice.failText),
+        checkChancePct,
+        canAfford: !choice.costCredits || state.credits >= choice.costCredits,
+      };
+    }),
+  };
+}
+
+function applyFrontierEffects(
+  state: CharacterState,
+  effects: FrontierChoiceEffects,
+  npcId?: string
+): { state: CharacterState; deltaTags: string[] } {
+  const deltaTags: string[] = [];
+  const nextStats = { ...state.stats };
+  let credits = state.credits;
+  let factionRep = state.factionRep;
+  let heat = state.galactic_heat;
+  let relationships = state.relationships;
+  const amenity = getActiveCabinAmenity(state);
+
+  if (effects.credits) {
+    credits = Math.max(0, credits + effects.credits);
+    deltaTags.push(`${effects.credits > 0 ? '+' : ''}${effects.credits} cr`);
+  }
+  if (effects.health) {
+    const adjustedHealth =
+      effects.health < 0 && amenity?.id === 'bacta_bunk'
+        ? Math.ceil(effects.health * 0.5)
+        : effects.health;
+    nextStats.health = clamp(nextStats.health + adjustedHealth, 1, 100);
+    deltaTags.push(`${adjustedHealth > 0 ? '+' : ''}${adjustedHealth} Health`);
+  }
+  if (effects.morale) {
+    nextStats.morale = clamp(nextStats.morale + effects.morale, 0, 100);
+    deltaTags.push(`${effects.morale > 0 ? '+' : ''}${effects.morale} Morale`);
+  }
+  if (effects.intellect) {
+    nextStats.intellect = clamp(nextStats.intellect + effects.intellect, 0, 100);
+    deltaTags.push(`${effects.intellect > 0 ? '+' : ''}${effects.intellect} Intellect`);
+  }
+  if (effects.combat) {
+    nextStats.combat = clamp(nextStats.combat + effects.combat, 0, 100);
+    deltaTags.push(`${effects.combat > 0 ? '+' : ''}${effects.combat} Combat`);
+  }
+  if (effects.charisma) {
+    nextStats.charisma = clamp(nextStats.charisma + effects.charisma, 0, 100);
+    deltaTags.push(`${effects.charisma > 0 ? '+' : ''}${effects.charisma} Charisma`);
+  }
+  if (effects.reputation) {
+    factionRep = applyFactionRepDelta(factionRep, state.factionId, effects.reputation);
+    deltaTags.push(`${effects.reputation > 0 ? '+' : ''}${effects.reputation} Rep`);
+  }
+  if (effects.heat) {
+    heat = clamp(heat + effects.heat, 0, 100);
+    deltaTags.push(`${effects.heat > 0 ? '+' : ''}${effects.heat} Heat`);
+  }
+  if (effects.npcAffinity && npcId) {
+    relationships = relationships.map((r) =>
+      r.id === npcId ? { ...r, affinity: clamp(r.affinity + effects.npcAffinity!, 0, 100) } : r
+    );
+    deltaTags.push(`+${effects.npcAffinity} Bond`);
+  }
+
+  return {
+    state: {
+      ...state,
+      credits,
+      peakCredits: Math.max(state.peakCredits, credits),
+      factionRep,
+      galactic_heat: heat,
+      stats: nextStats,
+      relationships,
+    },
+    deltaTags,
+  };
+}
+
+export function resolveHyperspaceEncounter(
+  state: CharacterState,
+  choiceId: string,
+  catalog: GameCatalog,
+  rng: () => number = Math.random
+): { state: CharacterState; success: boolean; passed: boolean; message: string } {
+  const view = getActiveHyperspaceEncounterView(state, catalog);
+  const frontier = ensureFrontierState(state);
+  const pending = frontier.pendingTransit;
+  if (!view || !pending) {
+    return { state, success: false, passed: false, message: 'No active hyperspace encounter.' };
+  }
+  const choice = view.choices.find((c) => c.id === choiceId);
+  if (!choice) {
+    return { state, success: false, passed: false, message: 'Choice not found.' };
+  }
+  if (choice.costCredits && state.credits < choice.costCredits) {
+    return {
+      state,
+      success: false,
+      passed: false,
+      message: `Need ${choice.costCredits} credits for this choice.`,
+    };
+  }
+
+  let workingState: CharacterState = choice.costCredits
+    ? { ...state, credits: state.credits - choice.costCredits }
+    : state;
+
+  const passed =
+    choice.checkChancePct === null ? true : rng() * 100 < choice.checkChancePct;
+  const effects = passed ? choice.successEffects : choice.failEffects;
+  const applied = applyFrontierEffects(workingState, effects);
+  workingState = applied.state;
+
+  const narrative = passed ? choice.successText : choice.failText;
+  const deltaStr = applied.deltaTags.length > 0 ? ` (${applied.deltaTags.join(' · ')})` : '';
+  const encounterSummary = `${narrative}${deltaStr}`;
+
+  workingState = {
+    ...workingState,
+    currentPlanetId: pending.destinationPlanetId,
+    frontier: {
+      ...ensureFrontierState(workingState),
+      pendingTransit: null,
+    },
+    chronicle: [
+      makeChronicle(
+        workingState,
+        'hyperspace_enc',
+        passed ? 'life' : 'career',
+        `In Transit to ${pending.destinationPlanetName}: ${view.title}`,
+        encounterSummary
+      ),
+      ...workingState.chronicle,
+    ].slice(0, 120),
+  };
+
+  const settled = settleArrivingSmugglingContracts(
+    workingState,
+    pending.destinationPlanetId,
+    pending.routeId,
+    catalog
+  );
+  workingState = settled.state;
+
+  const fullMessage =
+    settled.deliveredCount > 0
+      ? `${encounterSummary} ${settled.summaryNote}`
+      : encounterSummary;
+
+  return {
+    state: workingState,
+    success: true,
+    passed,
+    message: fullMessage,
+  };
+}
+
+// ============================================================================
+// 4. SHADOW RELIC AUCTION HOUSE
+// ============================================================================
+
+export function getSeasonalAuctionLot(
+  state: CharacterState,
+  catalog?: GameCatalog
+): {
+  relic: ShadowRelicDef;
+  bidders: [AuctionBidderDef, AuctionBidderDef];
+  alreadyParticipatedThisYear: boolean;
+} | null {
+  const relics = getShadowRelics(catalog);
+  const bidders = getAuctionBidders(catalog);
+  if (relics.length === 0 || bidders.length < 2) return null;
+
+  const frontier = ensureFrontierState(state);
+  const unowned = relics.filter((r) => !frontier.ownedRelicIds.includes(r.id));
+  if (unowned.length === 0) return null;
+
+  const seed = hashSeed(`${state.id}:${state.currentYear}:shadow_auction`);
+  const relic = unowned[seed % unowned.length];
+  const b1 = bidders[seed % bidders.length];
+  const b2 = bidders[(seed + 1 + (seed % (bidders.length - 1))) % bidders.length];
+
+  return {
+    relic,
+    bidders: [b1, b2],
+    alreadyParticipatedThisYear: frontier.lastAuctionYear === state.currentYear,
+  };
+}
+
+export function commitShadowAuctionOutcome(
+  state: CharacterState,
+  relicId: string,
+  finalBid: number,
+  won: boolean,
+  catalog?: GameCatalog
+): { state: CharacterState; success: boolean; message: string } {
+  const frontier = ensureFrontierState(state);
+  const relic = getShadowRelics(catalog).find((r) => r.id === relicId);
+  if (!relic) {
+    return { state, success: false, message: 'Relic lot not found.' };
+  }
+
+  if (!won) {
+    const msg = `Stepped back from the Shadow Auction for ${relic.name} at ${finalBid.toLocaleString()} cr.`;
+    return {
+      state: {
+        ...state,
+        frontier: {
+          ...frontier,
+          lastAuctionYear: state.currentYear,
+        },
+        chronicle: [
+          makeChronicle(state, 'auction_pass', 'life', `Shadow Auction: ${relic.name}`, msg),
+          ...state.chronicle,
+        ].slice(0, 120),
+      },
+      success: true,
+      message: msg,
+    };
+  }
+
+  if (state.credits < finalBid) {
+    return { state, success: false, message: `Need ${finalBid.toLocaleString()} credits to settle your winning bid.` };
+  }
+
+  const nextStats = { ...state.stats };
+  if (relic.statBonus.combat) nextStats.combat = clamp(nextStats.combat + relic.statBonus.combat, 0, 100);
+  if (relic.statBonus.intellect) nextStats.intellect = clamp(nextStats.intellect + relic.statBonus.intellect, 0, 100);
+  if (relic.statBonus.charisma) nextStats.charisma = clamp(nextStats.charisma + relic.statBonus.charisma, 0, 100);
+  if (relic.statBonus.morale) nextStats.morale = clamp(nextStats.morale + relic.statBonus.morale, 0, 100);
+
+  let nextForceLevel = state.forceLevel;
+  if (relic.id === 'relic_ilum_kyber_shard' && state.forceSensitive) {
+    nextForceLevel = clamp(nextForceLevel + 6, 0, 100);
+  }
+
+  const body = `Won ${relic.name} at the Shadow Relic Auction for ${finalBid.toLocaleString()} cr! (${relic.bonusSummary})`;
+  return {
+    state: {
+      ...state,
+      credits: state.credits - finalBid,
+      stats: nextStats,
+      forceLevel: nextForceLevel,
+      factionRep: applyFactionRepDelta(state.factionRep, state.factionId, 4),
+      frontier: {
+        ...frontier,
+        ownedRelicIds: Array.from(new Set([...frontier.ownedRelicIds, relic.id])),
+        lastAuctionYear: state.currentYear,
+      },
+      chronicle: [
+        makeChronicle(state, 'auction_win', 'milestone', `Relic Acquired: ${relic.name}`, body),
+        ...state.chronicle,
+      ].slice(0, 120),
+    },
+    success: true,
+    message: body,
+  };
+}
+
+// ============================================================================
+// 5. MULTI-YEAR PERSONAL & FAMILY STORY ARCS (REAL-CAST NPCs)
+// ============================================================================
+
+function findCastNpcForSlot(
+  state: CharacterState,
+  slot: PersonalArcCastSlot
+): { id: string; name: string } | null {
+  if (slot === 'roommate') {
+    const rm = getActiveRoommate(state);
+    return rm ? { id: rm.id, name: rm.name } : null;
+  }
+  if (slot === 'parent') {
+    const parent = state.relationships.find(
+      (r) => (r.role === 'Parent' || r.role === 'Guardian') && r.alive !== false
+    );
+    return parent ? { id: parent.id, name: parent.name } : null;
+  }
+  if (slot === 'partner') {
+    const partner = state.relationships.find(
+      (r) => (r.role === 'Spouse' || r.role === 'Partner' || r.married) && r.alive !== false
+    );
+    return partner ? { id: partner.id, name: partner.name } : null;
+  }
+  if (slot === 'rival') {
+    const rival = (state.rivals ?? []).find((rv) => rv.status === 'active');
+    return rival ? { id: rival.id, name: rival.name } : null;
+  }
+  if (slot === 'crew') {
+    const crew = (state.shipCrew ?? [])[0];
+    return crew ? { id: crew.id, name: crew.name } : null;
+  }
+  return null;
+}
+
+export interface EligiblePersonalArcCandidate {
+  template: PersonalArcTemplateDef;
+  castNpcId: string;
+  castNpcName: string;
+  displayTitle: string;
+  displaySubtitle: string;
+}
+
+export function getEligiblePersonalArcs(
+  state: CharacterState,
+  catalog?: GameCatalog
+): EligiblePersonalArcCandidate[] {
+  const templates = getPersonalArcTemplates(catalog);
+  const frontier = ensureFrontierState(state);
+  const planetName = resolveCurrentPlanet(state, catalog)?.name ?? state.homeworld;
+  const activeIds = new Set(frontier.activePersonalArcs.map((a) => a.arcId));
+  const completedIds = new Set(frontier.completedPersonalArcIds);
+
+  const results: EligiblePersonalArcCandidate[] = [];
+  for (const tpl of templates) {
+    if (activeIds.has(tpl.id) || completedIds.has(tpl.id)) continue;
+    const cast = findCastNpcForSlot(state, tpl.castSlot);
+    if (!cast) continue;
+    results.push({
+      template: tpl,
+      castNpcId: cast.id,
+      castNpcName: cast.name,
+      displayTitle: tpl.title.replace(/\{npc\}/g, cast.name).replace(/\{planet\}/g, planetName),
+      displaySubtitle: tpl.subtitle
+        .replace(/\{npc\}/g, cast.name)
+        .replace(/\{planet\}/g, planetName),
+    });
+  }
+  return results;
+}
+
+export function startPersonalStoryArc(
+  state: CharacterState,
+  arcId: string,
+  catalog?: GameCatalog
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || state.prison) {
+    return { state, success: false, message: 'Cannot start a personal story right now.' };
+  }
+  const frontier = ensureFrontierState(state);
+  if (frontier.activePersonalArcs.length >= 2) {
+    return { state, success: false, message: 'Finish one of your 2 active personal stories first.' };
+  }
+  const candidate = getEligiblePersonalArcs(state, catalog).find(
+    (c) => c.template.id === arcId
+  );
+  if (!candidate) {
+    return { state, success: false, message: 'Story arc requirements are not currently met.' };
+  }
+  const planetName = resolveCurrentPlanet(state, catalog)?.name ?? state.homeworld;
+  const record: ActivePersonalArcRecord = {
+    arcId: candidate.template.id,
+    castSlot: candidate.template.castSlot,
+    castNpcId: candidate.castNpcId,
+    castNpcName: candidate.castNpcName,
+    planetName,
+    currentChapter: 1,
+    startedYear: state.currentYear,
+    lastPlayedYear: null,
+  };
+
+  return {
+    state: {
+      ...state,
+      frontier: {
+        ...frontier,
+        activePersonalArcs: [...frontier.activePersonalArcs, record],
+      },
+      chronicle: [
+        makeChronicle(
+          state,
+          'personal_arc_start',
+          'life',
+          `Story Begun: ${candidate.displayTitle}`,
+          candidate.displaySubtitle
+        ),
+        ...state.chronicle,
+      ].slice(0, 120),
+    },
+    success: true,
+    message: `Started "${candidate.displayTitle}" (Chapter 1 ready).`,
+  };
+}
+
+export interface ResolvedPersonalArcChapterView {
+  arcId: string;
+  displayTitle: string;
+  castNpcName: string;
+  chapterNumber: number;
+  totalChapters: number;
+  chapterTitle: string;
+  prompt: string;
+  playedThisYear: boolean;
+  choices: Array<
+    PersonalArcChoiceDef & {
+      checkChancePct: number | null;
+      canAfford: boolean;
+    }
+  >;
+}
+
+export function getActivePersonalArcView(
+  state: CharacterState,
+  arcId: string,
+  catalog?: GameCatalog
+): ResolvedPersonalArcChapterView | null {
+  const frontier = ensureFrontierState(state);
+  const active = frontier.activePersonalArcs.find((a) => a.arcId === arcId);
+  if (!active) return null;
+  const tpl = getPersonalArcTemplates(catalog).find((t) => t.id === arcId);
+  if (!tpl) return null;
+  const chapter = tpl.chapters.find((c) => c.chapterNumber === active.currentChapter);
+  if (!chapter) return null;
+
+  const interp = (txt: string) =>
+    txt.replace(/\{npc\}/g, active.castNpcName).replace(/\{planet\}/g, active.planetName);
+
+  return {
+    arcId: active.arcId,
+    displayTitle: interp(tpl.title),
+    castNpcName: active.castNpcName,
+    chapterNumber: active.currentChapter,
+    totalChapters: tpl.chapters.length,
+    chapterTitle: interp(chapter.title),
+    prompt: interp(chapter.prompt),
+    playedThisYear: active.lastPlayedYear === state.currentYear,
+    choices: chapter.choices.map((c) => ({
+      ...c,
+      label: interp(c.label),
+      successText: interp(c.successText),
+      failText: interp(c.failText),
+      checkChancePct: c.statCheck
+        ? clamp(55 + ((state.stats[c.statCheck.stat] ?? 30) - c.statCheck.threshold) * 2.2, 20, 96)
+        : null,
+      canAfford: !c.costCredits || state.credits >= c.costCredits,
+    })),
+  };
+}
+
+export function resolvePersonalArcChapter(
+  state: CharacterState,
+  arcId: string,
+  choiceId: string,
+  catalog?: GameCatalog,
+  rng: () => number = Math.random
+): { state: CharacterState; success: boolean; completed: boolean; message: string } {
+  const view = getActivePersonalArcView(state, arcId, catalog);
+  const frontier = ensureFrontierState(state);
+  const active = frontier.activePersonalArcs.find((a) => a.arcId === arcId);
+  if (!view || !active) {
+    return { state, success: false, completed: false, message: 'Active story arc not found.' };
+  }
+  if (view.playedThisYear) {
+    return {
+      state,
+      success: false,
+      completed: false,
+      message: 'Wait until next year to advance the next chapter of this story.',
+    };
+  }
+  const choice = view.choices.find((c) => c.id === choiceId);
+  if (!choice) {
+    return { state, success: false, completed: false, message: 'Choice not found.' };
+  }
+  if (choice.costCredits && state.credits < choice.costCredits) {
+    return {
+      state,
+      success: false,
+      completed: false,
+      message: `Need ${choice.costCredits.toLocaleString()} cr for this choice.`,
+    };
+  }
+
+  let working = choice.costCredits
+    ? { ...state, credits: state.credits - choice.costCredits }
+    : state;
+
+  const passed =
+    choice.checkChancePct === null ? true : rng() * 100 < choice.checkChancePct;
+  const effects = passed ? choice.successEffects : choice.failEffects;
+  const applied = applyFrontierEffects(working, effects, active.castNpcId);
+  working = applied.state;
+
+  const narrative = passed ? choice.successText : choice.failText;
+  const summary =
+    applied.deltaTags.length > 0 ? `${narrative} (${applied.deltaTags.join(' · ')})` : narrative;
+
+  const isFinal = active.currentChapter >= view.totalChapters;
+  const nextActiveArcs = isFinal
+    ? frontier.activePersonalArcs.filter((a) => a.arcId !== arcId)
+    : frontier.activePersonalArcs.map((a) =>
+        a.arcId === arcId
+          ? { ...a, currentChapter: a.currentChapter + 1, lastPlayedYear: state.currentYear }
+          : a
+      );
+  const nextCompletedIds = isFinal
+    ? Array.from(new Set([...frontier.completedPersonalArcIds, arcId]))
+    : frontier.completedPersonalArcIds;
+
+  return {
+    state: {
+      ...working,
+      frontier: {
+        ...ensureFrontierState(working),
+        activePersonalArcs: nextActiveArcs,
+        completedPersonalArcIds: nextCompletedIds,
+      },
+      chronicle: [
+        makeChronicle(
+          working,
+          'personal_arc_ch',
+          isFinal ? 'milestone' : 'life',
+          `${view.displayTitle} — ${view.chapterTitle}`,
+          summary
+        ),
+        ...working.chronicle,
+      ].slice(0, 120),
+    },
+    success: true,
+    completed: isFinal,
+    message: summary,
+  };
+}
+
+// ============================================================================
+// 6. PLAYABLE CORELLIAN SPIKE SABACC & SWOOP CANYON SPRINT COMMITTERS
+// ============================================================================
+
+export function commitPlayableSabaccResult(
+  state: CharacterState,
+  wager: number,
+  won: boolean,
+  pureSabacc: boolean,
+  opponentName: string,
+  catalog?: GameCatalog
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || state.prison) {
+    return { state, success: false, message: 'Cannot play Sabacc right now.' };
+  }
+  const daily = ensureDailyLifeState(state);
+  const frontier = ensureFrontierState(state);
+  const hasShiftDeck = frontier.ownedRelicIds.includes('relic_corellian_shift_deck');
+
+  const safeWager = Math.max(50, Math.min(wager, state.credits));
+  const multiplier = pureSabacc ? 2.4 : 1.0;
+  const relicMult = hasShiftDeck ? 1.15 : 1.0;
+  const winPayout = won ? Math.round(safeWager * multiplier * relicMult) : 0;
+  const nextCredits = won ? state.credits + winPayout : Math.max(0, state.credits - safeWager);
+
+  const prevXp = daily.hobbyMastery.sabacc_nights ?? 0;
+  const xpGain = won ? (pureSabacc ? 24 : 18) : 10;
+  const nextXp = clamp(prevXp + xpGain, 0, 100);
+  const prevRank = getHobbyMasteryRank(prevXp);
+  const nextRank = getHobbyMasteryRank(nextXp);
+
+  const planetName = resolveCurrentPlanet(state, catalog)?.name ?? state.homeworld;
+  const body = won
+    ? `Beat ${opponentName} at Corellian Spike Sabacc on ${planetName}${
+        pureSabacc ? ' with a Pure Sabacc (0)!' : '!'
+      } (+${winPayout.toLocaleString()} cr${hasShiftDeck ? ' · Shift-Deck Bonus' : ''}, +${xpGain} Sabacc XP, +2 Charisma, +7 Morale).`
+    : `Lost a tense Corellian Spike Sabacc pot to ${opponentName} on ${planetName} (-${safeWager.toLocaleString()} cr, +${xpGain} Sabacc XP, +1 Charisma).`;
+
+  return {
+    state: {
+      ...state,
+      credits: nextCredits,
+      peakCredits: Math.max(state.peakCredits, nextCredits),
+      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+      stats: {
+        ...state.stats,
+        charisma: clamp(state.stats.charisma + (won ? 2 : 1), 0, 100),
+        morale: clamp(state.stats.morale + (won ? 7 : 2), 0, 100),
+      },
+      factionRep: applyFactionRepDelta(
+        state.factionRep,
+        state.factionId,
+        nextRank.tier > prevRank.tier ? 3 : 1
+      ),
+      dailyLife: {
+        ...daily,
+        lastHobbyYear: state.currentYear,
+        hobbyMastery: {
+          ...daily.hobbyMastery,
+          sabacc_nights: nextXp,
+        },
+      },
+      frontier: {
+        ...frontier,
+        sabaccWins: frontier.sabaccWins + (won ? 1 : 0),
+      },
+      chronicle: [
+        makeChronicle(state, 'sabacc_table', 'life', `Corellian Spike Table on ${planetName}`, body),
+        ...state.chronicle,
+      ].slice(0, 120),
+    },
+    success: true,
+    message: body,
+  };
+}
+
+export function commitPlayableSwoopResult(
+  state: CharacterState,
+  entryFee: number,
+  won: boolean,
+  sectorsWon: number,
+  planetWeather: string,
+  catalog?: GameCatalog
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || state.prison) {
+    return { state, success: false, message: 'Cannot race right now.' };
+  }
+  const daily = ensureDailyLifeState(state);
+  const frontier = ensureFrontierState(state);
+  const safeFee = Math.max(50, Math.min(entryFee, state.credits));
+  const prizePot = won ? Math.round(safeFee * (2.1 + sectorsWon * 0.3)) : 0;
+  const nextCredits = Math.max(0, state.credits - safeFee + prizePot);
+
+  const prevXp = daily.hobbyMastery.swoop_racing ?? 0;
+  const xpGain = won ? 20 : 12;
+  const nextXp = clamp(prevXp + xpGain, 0, 100);
+  const planetName = resolveCurrentPlanet(state, catalog)?.name ?? state.homeworld;
+
+  const body = won
+    ? `Won the ${planetName} Swoop Canyon Sprint through ${planetWeather.toLowerCase()} (${sectorsWon}/3 sectors mastered, +${(prizePot - safeFee).toLocaleString()} net cr, +2 Combat, +8 Morale, +${xpGain} Swoop XP)!`
+    : `Finished off the podium in the ${planetName} Swoop Canyon Sprint through ${planetWeather.toLowerCase()} (${sectorsWon}/3 sectors, -${safeFee.toLocaleString()} cr entry, +1 Combat, +4 Morale, +${xpGain} Swoop XP).`;
+
+  return {
+    state: {
+      ...state,
+      credits: nextCredits,
+      peakCredits: Math.max(state.peakCredits, nextCredits),
+      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+      stats: {
+        ...state.stats,
+        combat: clamp(state.stats.combat + (won ? 2 : 1), 0, 100),
+        morale: clamp(state.stats.morale + (won ? 8 : 4), 0, 100),
+      },
+      dailyLife: {
+        ...daily,
+        lastHobbyYear: state.currentYear,
+        hobbyMastery: {
+          ...daily.hobbyMastery,
+          swoop_racing: nextXp,
+        },
+      },
+      frontier: {
+        ...frontier,
+        swoopWins: frontier.swoopWins + (won ? 1 : 0),
+      },
+      chronicle: [
+        makeChronicle(state, 'swoop_sprint', 'life', `Swoop Canyon Sprint: ${planetName}`, body),
+        ...state.chronicle,
+      ].slice(0, 120),
+    },
+    success: true,
+    message: body,
+  };
+}
+
+// ============================================================================
+// 7. ANNUAL FRONTIER TICK & HOLOCRON LEGACY SUMMARY POSTER
+// ============================================================================
+
+export function tickFrontierYear(
+  nextState: CharacterState,
+  netAnnualCredits: number,
+  catalog?: GameCatalog
+): CharacterState {
+  const frontier = ensureFrontierState(nextState);
+  const amenity = getActiveCabinAmenity(nextState, catalog);
+  const ownsShip = (nextState.ownedStarshipIds ?? []).length > 0;
+
+  const nextStats = { ...nextState.stats };
+  if (ownsShip && amenity && nextState.alive && !nextState.prison) {
+    if (amenity.annualMoraleDelta) {
+      nextStats.morale = clamp(nextStats.morale + amenity.annualMoraleDelta, 0, 100);
+    }
+    if (amenity.annualHealthDelta) {
+      nextStats.health = clamp(nextStats.health + amenity.annualHealthDelta, 1, 100);
+    }
+    if (amenity.id === 'tinker_bench') {
+      nextStats.intellect = clamp(nextStats.intellect + 2, 0, 100);
+    }
+  }
+
+  // Expire past-due contracts cleanly
+  const activeContracts = frontier.activeContracts.filter(
+    (c) => nextState.currentYear <= c.expiresYear
+  );
+
+  // Append economy snapshot (keep up to 80 years)
+  const historyPoint: EconomyHistoryPoint = {
+    year: nextState.currentYear,
+    age: nextState.age,
+    credits: nextState.credits,
+    netAnnual: Math.round(netAnnualCredits),
+  };
+  const nextHistory = [...frontier.economyHistory, historyPoint].slice(-80);
+
+  return {
+    ...nextState,
+    stats: nextStats,
+    frontier: {
+      ...frontier,
+      activeContracts,
+      economyHistory: nextHistory,
+    },
+  };
+}
+
+export interface LegacyPosterSummary {
+  characterName: string;
+  speciesName: string;
+  eraName: string;
+  factionName: string;
+  age: number;
+  alive: boolean;
+  flagshipName: string;
+  cabinAmenityName: string | null;
+  topCareerTitle: string;
+  peakCredits: number;
+  currentCredits: number;
+  relicNames: string[];
+  relicLegacyPoints: number;
+  weddingsCount: number;
+  childrenCount: number;
+  completedPersonalArcs: number;
+  completedContracts: number;
+  sabaccWins: number;
+  swoopWins: number;
+  topHobbySummary: string;
+  economyHistory: EconomyHistoryPoint[];
+  legacyRankTitle: string;
+}
+
+export function getLegacyPosterSummary(
+  state: CharacterState,
+  catalog: GameCatalog
+): LegacyPosterSummary {
+  const frontier = ensureFrontierState(state);
+  const daily = ensureDailyLifeState(state);
+  const era = catalog.eras.find((e) => e.id === state.eraId);
+  const faction = catalog.factions.find((f) => f.id === state.factionId);
+  const amenity = getActiveCabinAmenity(state, catalog);
+  const allRelics = getShadowRelics(catalog);
+  const ownedRelics = allRelics.filter((r) => frontier.ownedRelicIds.includes(r.id));
+  const relicLegacyPoints = ownedRelics.reduce((sum, r) => sum + r.legacyPoints, 0);
+
+  const highestJob = [...(state.careerHistory ?? [])].sort(
+    (a, b) => (b.rankTier ?? 1) - (a.rankTier ?? 1)
+  )[0];
+  const activeJob = catalog.jobs.find((j) => j.id === state.currentJobId);
+  const topCareerTitle = highestJob?.title ?? activeJob?.title ?? 'Free Citizen of the Galaxy';
+
+  const hobbyEntries = Object.entries(daily.hobbyMastery) as Array<[keyof typeof daily.hobbyMastery, number]>;
+  hobbyEntries.sort((a, b) => b[1] - a[1]);
+  const topHobby = hobbyEntries[0];
+  const topHobbyDef = catalog.dailyLife?.hobbies.find((h) => h.id === topHobby?.[0]);
+  const topHobbySummary =
+    topHobby && topHobby[1] > 0 && topHobbyDef
+      ? `${topHobbyDef.name} · ${getHobbyMasteryRank(topHobby[1]).title} (${topHobby[1]}/100)`
+      : 'Explorer of Local Cantinas';
+
+  const childrenCount = state.relationships.filter((r) => r.isChild).length;
+  const weddingsCount = daily.weddingHistory.length;
+
+  const scoreIndex =
+    Math.min(40, Math.floor(state.peakCredits / 2500)) +
+    relicLegacyPoints +
+    frontier.completedPersonalArcIds.length * 14 +
+    frontier.completedContractsCount * 4 +
+    (frontier.sabaccWins + frontier.swoopWins) * 3 +
+    weddingsCount * 10 +
+    (state.highestRankTier ?? 1) * 6;
+
+  const legacyRankTitle =
+    scoreIndex >= 130
+      ? 'Mythic Holocron Legend'
+      : scoreIndex >= 85
+        ? 'Galactic Trailblazer'
+        : scoreIndex >= 45
+          ? 'Renowned Sector Pioneer'
+          : 'Rising Frontier Citizen';
+
+  return {
+    characterName: state.name,
+    speciesName: state.speciesName,
+    eraName: era?.name ?? state.eraId,
+    factionName: faction?.shortName ?? state.factionId,
+    age: state.age,
+    alive: state.alive,
+    flagshipName:
+      (state.ownedStarshipIds ?? []).length > 0 ? frontier.flagshipName : 'Commercial Starliner Passenger',
+    cabinAmenityName: amenity?.name ?? null,
+    topCareerTitle,
+    peakCredits: state.peakCredits,
+    currentCredits: state.credits,
+    relicNames: ownedRelics.map((r) => r.name),
+    relicLegacyPoints,
+    weddingsCount,
+    childrenCount,
+    completedPersonalArcs: frontier.completedPersonalArcIds.length,
+    completedContracts: frontier.completedContractsCount,
+    sabaccWins: frontier.sabaccWins,
+    swoopWins: frontier.swoopWins,
+    topHobbySummary,
+    economyHistory: frontier.economyHistory,
+    legacyRankTitle,
+  };
+}

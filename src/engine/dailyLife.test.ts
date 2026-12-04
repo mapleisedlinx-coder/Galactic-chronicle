@@ -1,0 +1,387 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { BASE_CATALOG } from './catalog';
+import {
+  ROOMMATE_RENT_DISCOUNT_RATIO,
+  ageUpYear,
+  celebrateActiveFestival,
+  computePlanetMarketDemand,
+  createCharacter,
+  enjoyLocalPlanetaryMeal,
+  ensureDailyLifeState,
+  getActivePlanetFestival,
+  getAnnualEconomyBreakdown,
+  getAnnualSliceOfLifeScene,
+  getDailyRoutines,
+  getEffectiveAnnualHousingCost,
+  getEraCivicProfile,
+  getHobbyMasteryRank,
+  getHobbyTracks,
+  getHousingTierById,
+  getPlanetaryLivingAlmanac,
+  goOnPlanetaryDate,
+  hostCulturalWedding,
+  hydrateCatalogForEra,
+  meetLocalNeighbor,
+  migrateCharacterState,
+  practiceHobby,
+  resolveSliceOfLifeScene,
+  selectDailyRoutine,
+  selectHousingTier,
+  toggleRoommate,
+} from './engine';
+
+function fixedRng(val: number): () => number {
+  return () => val;
+}
+
+function createLocalFileFetcher() {
+  return async (url: string): Promise<unknown> => {
+    const cleanRel = url.replace(/^(?:\.\/|\/)+/, '');
+    const filePath = path.resolve(process.cwd(), 'public', cleanRel);
+    const data = await fs.readFile(filePath, 'utf-8');
+    return JSON.parse(data);
+  };
+}
+
+test('Planetary Living Almanac covers all charted worlds and all eras', async () => {
+  const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'reign_of_empire', {
+    fetcher: createLocalFileFetcher(),
+  });
+  const baseChar = createCharacter(
+    catalog,
+    {
+      name: 'Jora Kestis',
+      eraId: 'reign_of_empire',
+      speciesId: 'human',
+      factionId: 'independent_civilian',
+      startingAge: 22,
+    },
+    fixedRng(0.4)
+  );
+
+  assert.ok(catalog.planets.length >= 70, `Expected >= 70 charted worlds, got ${catalog.planets.length}`);
+  for (const planet of catalog.planets) {
+    const almanac = getPlanetaryLivingAlmanac(
+      { ...baseChar, currentPlanetId: planet.id, homeworld: planet.name },
+      catalog
+    );
+    assert.equal(almanac.planetId, planet.id);
+    assert.ok(almanac.weather.length > 0, `Missing weather for ${planet.id}`);
+    assert.ok(almanac.cantinaName.length > 0, `Missing cantina for ${planet.id}`);
+    assert.ok(almanac.localDish.name.length > 0, `Missing local dish for ${planet.id}`);
+    assert.ok(almanac.dateSpot.title.length > 0, `Missing date spot for ${planet.id}`);
+    assert.ok(almanac.weddingTradition.name.length > 0, `Missing wedding tradition for ${planet.id}`);
+    assert.ok(almanac.sensoryDispatch.length > 20);
+  }
+
+  for (const era of catalog.eras) {
+    const civic = getEraCivicProfile(era.id, catalog);
+    assert.ok(civic.curfewLabel.length > 0, `Missing curfew label for ${era.id}`);
+    assert.ok(civic.trendingHoloDrama.length > 0, `Missing holodrama for ${era.id}`);
+    assert.ok(civic.patrolPresence.length > 0, `Missing patrol presence for ${era.id}`);
+  }
+
+  const empireCivic = getEraCivicProfile('reign_of_empire', catalog);
+  const highRepCivic = getEraCivicProfile('high_republic', catalog);
+  assert.equal(empireCivic.curfewLevel, 'curfew');
+  assert.equal(highRepCivic.curfewLevel, 'open');
+});
+
+test('Active planetary festival fires, can be celebrated, and boosts Local Market Demand', async () => {
+  const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'high_republic', {
+    fetcher: createLocalFileFetcher(),
+  });
+  const coruscant = catalog.planets.find((p) => p.id === 'coruscant');
+  assert.ok(coruscant);
+
+  const baseChar = createCharacter(
+    catalog,
+    {
+      name: 'Talia Ordo',
+      eraId: 'high_republic',
+      speciesId: 'human',
+      factionId: 'independent_civilian',
+      startingAge: 24,
+    },
+    fixedRng(0.5)
+  );
+  const festivalChar = {
+    ...baseChar,
+    currentPlanetId: 'coruscant',
+    homeworld: 'Coruscant',
+    currentYear: -222, // abs(222) % 3 === 0 -> Life Day
+    credits: 1500,
+    stats: { ...baseChar.stats, morale: 55, charisma: 40 },
+  };
+  const quietChar = {
+    ...festivalChar,
+    currentYear: -221,
+  };
+
+  const activeFest = getActivePlanetFestival(coruscant, festivalChar, catalog);
+  assert.ok(activeFest, 'Expected an active planetary festival on Coruscant in year -222');
+
+  const festDemand = computePlanetMarketDemand(coruscant, festivalChar, catalog);
+  const hasFestivalDriver = festDemand.drivers.some((d) =>
+    d.includes(`Festival Surge: ${activeFest.name}`)
+  );
+  assert.ok(hasFestivalDriver, `Expected Festival Surge driver in ${festDemand.drivers.join(', ')}`);
+
+  const quietFest = getActivePlanetFestival(coruscant, quietChar, catalog);
+  if (!quietFest) {
+    const quietDemand = computePlanetMarketDemand(coruscant, quietChar, catalog);
+    assert.ok(
+      festDemand.venueMultipliers.spaceport_cantina >
+        quietDemand.venueMultipliers.spaceport_cantina,
+      'Festival should increase cantina market multiplier'
+    );
+  }
+
+  const res = celebrateActiveFestival(festivalChar, catalog);
+  assert.equal(res.success, true);
+  assert.equal(res.state.credits, festivalChar.credits - activeFest.cost);
+  assert.ok(res.state.stats.morale > festivalChar.stats.morale);
+  assert.equal(ensureDailyLifeState(res.state).lastFestivalYear, festivalChar.currentYear);
+
+  // Prevent celebrating twice in the same year
+  const repeat = celebrateActiveFestival(res.state, catalog);
+  assert.equal(repeat.success, false);
+});
+
+test('Annual Slice-of-Life scenes resolve cleanly, log to Chronicle, and refresh after ageUpYear', async () => {
+  const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'reign_of_empire', {
+    fetcher: createLocalFileFetcher(),
+  });
+  const char = createCharacter(
+    catalog,
+    {
+      name: 'Kaelen Wren',
+      eraId: 'reign_of_empire',
+      speciesId: 'human',
+      factionId: 'independent_civilian',
+      startingAge: 23,
+    },
+    fixedRng(0.25)
+  );
+  const prepared = {
+    ...char,
+    currentPlanetId: 'lothal',
+    homeworld: 'Lothal',
+    credits: 1200,
+  };
+
+  const scene = getAnnualSliceOfLifeScene(prepared, catalog);
+  assert.ok(scene, 'Expected an active annual slice-of-life scene');
+  assert.ok(scene.choices.length >= 2);
+  assert.ok(!scene.prompt.includes('{planet}'), 'Prompt tokens must be interpolated');
+
+  const resolved = resolveSliceOfLifeScene(
+    prepared,
+    scene.id,
+    scene.choices[0].id,
+    catalog,
+    fixedRng(0.05)
+  );
+  assert.equal(resolved.success, true);
+  assert.equal(ensureDailyLifeState(resolved.state).resolvedSceneYear, prepared.currentYear);
+  assert.equal(resolved.state.chronicle[0].title, scene.title);
+
+  // Already resolved this year -> returns null
+  assert.equal(getAnnualSliceOfLifeScene(resolved.state, catalog), null);
+
+  // Advance one year -> new scene unlocks
+  const nextYear = ageUpYear(resolved.state, catalog, fixedRng(0.5));
+  assert.notEqual(nextYear.currentYear, resolved.state.currentYear);
+  const nextScene = getAnnualSliceOfLifeScene(nextYear, catalog);
+  assert.ok(nextScene, 'A fresh slice-of-life scene should unlock in the next year');
+});
+
+test('Daily routines persist, affect ageUpYear stats/credits, and appear in economy breakdown', () => {
+  const routines = getDailyRoutines(BASE_CATALOG);
+  assert.equal(routines.length, 5);
+
+  const char = createCharacter(
+    BASE_CATALOG,
+    {
+      name: 'Renn Solis',
+      eraId: 'new_republic',
+      speciesId: 'human',
+      factionId: 'independent_civilian',
+      startingAge: 24,
+    },
+    fixedRng(0.5)
+  );
+  const start = {
+    ...char,
+    credits: 2000,
+    stats: { ...char.stats, intellect: 40, morale: 60 },
+  };
+
+  const baseBreakdown = getAnnualEconomyBreakdown(start, BASE_CATALOG);
+  const sel = selectDailyRoutine(start, 'garage_tinkerer', BASE_CATALOG);
+  assert.equal(sel.success, true);
+  assert.equal(ensureDailyLifeState(sel.state).routineId, 'garage_tinkerer');
+
+  const breakdown = getAnnualEconomyBreakdown(sel.state, BASE_CATALOG);
+  assert.ok(
+    breakdown.assetIncome > baseBreakdown.assetIncome,
+    'garage_tinkerer daily routine should add passive salvage income to annual economy breakdown'
+  );
+
+  const aged = ageUpYear(sel.state, BASE_CATALOG, fixedRng(0.5));
+  assert.ok(aged.stats.intellect >= start.stats.intellect + 2);
+});
+
+test('Local planetary meal and hobbies award mastery XP, rank tiers, and chronicle memories', async () => {
+  const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'age_of_rebellion', {
+    fetcher: createLocalFileFetcher(),
+  });
+  const tracks = getHobbyTracks(catalog);
+  assert.equal(tracks.length, 4);
+  const swoopTrack = tracks.find((t) => t.id === 'swoop_racing');
+  assert.ok(swoopTrack);
+
+  const char = createCharacter(
+    catalog,
+    {
+      name: 'Bex Tal',
+      eraId: 'age_of_rebellion',
+      speciesId: 'twilek',
+      factionId: 'independent_civilian',
+      startingAge: 21,
+    },
+    fixedRng(0.5)
+  );
+  let state = {
+    ...char,
+    currentPlanetId: 'tatooine',
+    homeworld: 'Tatooine',
+    credits: 2000,
+    actionsRemaining: 4,
+    stats: { ...char.stats, health: 75, morale: 60, combat: 50, charisma: 50 },
+  };
+
+  // Local meal
+  const mealRes = enjoyLocalPlanetaryMeal(state, catalog);
+  assert.equal(mealRes.success, true);
+  assert.ok(mealRes.state.credits < state.credits);
+  assert.ok(mealRes.state.stats.health > state.stats.health);
+  assert.ok(mealRes.state.stats.morale > state.stats.morale);
+  state = mealRes.state;
+
+  // Practice Swoop Racing twice to climb from Novice -> Regular
+  assert.equal(getHobbyMasteryRank(0).title, 'Novice');
+  const race1 = practiceHobby(state, 'swoop_racing', catalog, fixedRng(0.1));
+  assert.equal(race1.success, true);
+  assert.equal(race1.state.actionsRemaining, state.actionsRemaining - 1);
+  assert.equal(
+    ensureDailyLifeState(race1.state).hobbyMastery.swoop_racing,
+    swoopTrack.xpPerSession
+  );
+
+  const race2 = practiceHobby(race1.state, 'swoop_racing', catalog, fixedRng(0.1));
+  assert.equal(race2.success, true);
+  const xp2 = ensureDailyLifeState(race2.state).hobbyMastery.swoop_racing;
+  assert.equal(xp2, swoopTrack.xpPerSession * 2);
+  assert.equal(getHobbyMasteryRank(xp2).title, 'Regular');
+  assert.ok(race2.message.includes('Regular'));
+});
+
+test('Meet local neighbor, invite Roommate for 35% rent split, go on planetary date, and host Cultural Wedding', async () => {
+  const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'new_republic', {
+    fetcher: createLocalFileFetcher(),
+  });
+  const char = createCharacter(
+    catalog,
+    {
+      name: 'Sera Vane',
+      eraId: 'new_republic',
+      speciesId: 'human',
+      factionId: 'independent_civilian',
+      startingAge: 25,
+    },
+    fixedRng(0.5)
+  );
+  let state = {
+    ...char,
+    currentPlanetId: 'naboo',
+    homeworld: 'Naboo',
+    credits: 6000,
+    stats: { ...char.stats, morale: 60 },
+  };
+
+  // Lease sector_apartment (eligible for 35% roommate rent split)
+  const expectedBaseRent = getHousingTierById('sector_apartment').annualCost;
+  const housingRes = selectHousingTier(state, 'sector_apartment', catalog);
+  assert.equal(housingRes.success, true);
+  state = housingRes.state;
+
+  const baseRent = getEffectiveAnnualHousingCost(state);
+  assert.equal(baseRent.baseCost, expectedBaseRent);
+  assert.equal(baseRent.effectiveCost, expectedBaseRent);
+  assert.equal(baseRent.hasRoommateSplit, false);
+
+  // Meet a local Naboo neighbor
+  const neighborRes = meetLocalNeighbor(state, catalog, fixedRng(0.1));
+  assert.equal(neighborRes.success, true);
+  state = neighborRes.state;
+  const neighbor = state.relationships[state.relationships.length - 1];
+  assert.ok(neighbor.id.startsWith('neighbor_naboo_'));
+  assert.equal(neighbor.currentPlanetId, 'naboo');
+
+  // Invite neighbor as roommate -> saves 35% of base rent
+  const roomRes = toggleRoommate(state, neighbor.id, catalog);
+  assert.equal(roomRes.success, true);
+  state = roomRes.state;
+
+  const splitRent = getEffectiveAnnualHousingCost(state);
+  assert.equal(splitRent.hasRoommateSplit, true);
+  assert.equal(splitRent.rentSavings, Math.round(expectedBaseRent * ROOMMATE_RENT_DISCOUNT_RATIO));
+  assert.equal(splitRent.effectiveCost, expectedBaseRent - splitRent.rentSavings);
+
+  const baseEcon = getAnnualEconomyBreakdown(
+    { ...state, dailyLife: { ...ensureDailyLifeState(state), roommateRelationshipId: null } },
+    catalog
+  );
+  const splitEcon = getAnnualEconomyBreakdown(state, catalog);
+  assert.equal(
+    baseEcon.assetUpkeep - splitEcon.assetUpkeep,
+    splitRent.rentSavings,
+    'Roommate rent split should reduce annual assetUpkeep by exact rentSavings'
+  );
+
+  // Go on a signature planetary date on Naboo
+  const dateRes = goOnPlanetaryDate(state, neighbor.id, catalog);
+  assert.equal(dateRes.success, true);
+  state = dateRes.state;
+  const datedRel = state.relationships.find((r) => r.id === neighbor.id)!;
+  assert.ok(datedRel.affinity >= 70);
+
+  // Boost affinity to 82 and host Naboo Cultural Wedding
+  state = {
+    ...state,
+    relationships: state.relationships.map((r) =>
+      r.id === neighbor.id ? { ...r, affinity: 82 } : r
+    ),
+  };
+  const weddingRes = hostCulturalWedding(state, neighbor.id, 'cantina_banquet', catalog);
+  assert.equal(weddingRes.success, true);
+  state = weddingRes.state;
+
+  const spouse = state.relationships.find((r) => r.id === neighbor.id)!;
+  assert.equal(spouse.married, true);
+  assert.equal(spouse.role, 'Spouse');
+  assert.equal(ensureDailyLifeState(state).weddingHistory.length, 1);
+  assert.equal(ensureDailyLifeState(state).weddingHistory[0].planetName, 'Naboo');
+  assert.ok(state.chronicle[0].title.includes('Naboo'));
+
+  // Verify save/reload persistence via migrateCharacterState
+  const restored = migrateCharacterState(JSON.parse(JSON.stringify(state)));
+  assert.ok(restored);
+  assert.ok(restored.dailyLife);
+  assert.equal(restored.dailyLife.roommateRelationshipId, neighbor.id);
+  assert.equal(restored.dailyLife.weddingHistory.length, 1);
+});

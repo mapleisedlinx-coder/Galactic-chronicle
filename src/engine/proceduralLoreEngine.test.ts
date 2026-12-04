@@ -565,8 +565,9 @@ test('All Supreme and Track-Apex jobs across all 11 eras are Tier 12-15 and have
     const catalog = await loadFullEraCatalog(eraId);
     const byId = new Map(catalog.jobs.map((j) => [j.id, j]));
 
-    // Every terminal / track-apex job in this era must be Tier 12 to Tier 15
+    // Every ladder-apex job in this era must be Tier 12 to Tier 15 (excluding standalone proprietor jobs)
     const terminalJobs = catalog.jobs.filter((j) => {
+      if (/_civ_business_owner$/i.test(j.id)) return false;
       const nextIds = [
         ...(j.promotionPath.branchJobIds ?? []),
         ...(j.promotion_paths ?? []),

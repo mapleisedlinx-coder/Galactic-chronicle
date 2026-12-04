@@ -1,0 +1,1378 @@
+{
+  "planetProfiles": {
+    "coruscant": {
+      "weatherOptions": [
+        "Senate District Golden Skylane Haze",
+        "Level 1313 Neon Rain & Acid Drizzle",
+        "Artificial Climate Grid — Crisp 21°C"
+      ],
+      "localDish": {
+        "name": "Dex's Nuna-Leg Bowl & Corellian Spiced Ale",
+        "price": 45,
+        "description": "Piping hot roasted nuna over spiced tuber mash from a CoCo Town booth, washed down with amber ale.",
+        "healthDelta": 3,
+        "moraleDelta": 5
+      },
+      "streetSights": [
+        "Endless rivers of air-taxi tail-lights hum past gleaming durasteel spires while holo-ads reflect off wet transparisteel.",
+        "Vendor steam drifts up from the lower walkways carrying the scent of seared nerfbits, ozone, and roasted caf."
+      ],
+      "cantinaName": "Dex's Diner & CoCo Town Counter",
+      "dateSpot": {
+        "title": "Galaxies Opera House & Monument Plaza",
+        "description": "Watch Mon Calamari bubble-ballet beneath the vaulted dome, then stroll the glowing Uscru promenade.",
+        "cost": 260
+      },
+      "weddingTradition": {
+        "name": "Monument Spire Twilight Vows",
+        "vowSnippet": "Beneath ten thousand skylanes and one shared sky, we anchor our lives together.",
+        "description": "Exchanging etched durasteel rings overlooking the golden Senate plaza as airspeeders trace ribbons of light."
+      },
+      "localCustoms": "Keep right in fast skylanes and never ask a CoCo Town cook where the spice came from.",
+      "neighborNames": [
+        { "name": "Bram Korr", "occupation": "Air-Taxi Mechanic", "species": "Human" },
+        { "name": "Tala Vess", "occupation": "Senate Archive Clerk", "species": "Twi'lek" },
+        { "name": "Orrin Pex", "occupation": "Holo-Grid Technician", "species": "Rodian" }
+      ]
+    },
+    "tatooine": {
+      "weatherOptions": [
+        "Twin-Sun Scorcher & Heat Mirage",
+        "Dune Sea Dust-Storm Advisory",
+        "Cool Desert Twilight Under Twin Moons"
+      ],
+      "localDish": {
+        "name": "Chilled Blue Milk & Roasted Eopie Skewer",
+        "price": 30,
+        "description": "Sweet bantha milk poured frost-cold alongside smoky market-stall eopie and flatbread.",
+        "healthDelta": 4,
+        "moraleDelta": 4
+      },
+      "streetSights": [
+        "Vaporators hiss rhythmically along the mud-plaster alleyways while Jawas haggle over scorched power converters.",
+        "Warm sand drifts across the docking bay aprons as twin suns paint the sandstone domes burnt orange."
+      ],
+      "cantinaName": "Chalmun's Spaceport Cantina",
+      "dateSpot": {
+        "title": "Twin-Sunset Ridge Overlook",
+        "description": "Park a battered landspeeder on a quiet dune crest and share spiced tea as Tatoo I and II dip below the horizon.",
+        "cost": 95
+      },
+      "weddingTradition": {
+        "name": "Water-Bonding & Twin-Sun Toast",
+        "vowSnippet": "In a dry world, we share our water, our shade, and our shelter until the suns go dark.",
+        "description": "Pouring shared moisture-farm water into a single clay cup before an exuberant cantina toast."
+      },
+      "localCustoms": "Never waste a drop of water, check your boots for sand-scorpions, and keep droids near the door.",
+      "neighborNames": [
+        { "name": "Kess Harlo", "occupation": "Moisture Vaporator Tech", "species": "Human" },
+        { "name": "Dreeba Teel", "occupation": "Docking Bay Scavenger", "species": "Rodian" },
+        { "name": "Mako Fen", "occupation": "Swoop Parts Peddler", "species": "Twi'lek" }
+      ]
+    },
+    "naboo": {
+      "weatherOptions": [
+        "Theed Waterfall Morning Mist",
+        "Lake Country Sunlit Breeze",
+        "Gentle Rolling Plains Rainshower"
+      ],
+      "localDish": {
+        "name": "Theed Shaak Roast & Naboo Blossom Wine",
+        "price": 65,
+        "description": "Herb-crusted plains shaak served with glazed shuura fruit and crisp floral vintage on a marble terrace.",
+        "healthDelta": 4,
+        "moraleDelta": 6
+      },
+      "streetSights": [
+        "Crystalline waterfalls thunder beside sandstone colonnades while brass N-1 starfighters gleam overhead.",
+        "Street musicians play reed-flutes along the canal bridges as floral petals drift down from the palace gardens."
+      ],
+      "cantinaName": "Theed Canal-Side Terrace Lounge",
+      "dateSpot": {
+        "title": "Varykino Lake Country Gondola Dusk",
+        "description": "Glide across mirror-still mountain waters in a wooden gondola under lantern-lit balconies.",
+        "cost": 220
+      },
+      "weddingTradition": {
+        "name": "Lake Retreat Silk-Ribbon Vows",
+        "vowSnippet": "Like waters meeting the falls of Theed, two lives flow as one in grace and peace.",
+        "description": "A serene lakeside ceremony framed by blooming terraces and white silk ribbons tied around joined wrists."
+      },
+      "localCustoms": "Appreciating local artisan craft and polite diplomacy opens every door in Theed.",
+      "neighborNames": [
+        { "name": "Seren Lano", "occupation": "Sculptor & Mason", "species": "Human" },
+        { "name": "Rugo Binks", "occupation": "Gungan Canal Pilot", "species": "Gungan" },
+        { "name": "Nara Bellis", "occupation": "Royal Botanical Keeper", "species": "Human" }
+      ]
+    },
+    "nar_shaddaa": {
+      "weatherOptions": [
+        "Perpetual Neon Smog & Warm Drizzle",
+        "Promenade Holo-Glare Nightfall",
+        "Acidic Industrial Fog Over Lower Stacks"
+      ],
+      "localDish": {
+        "name": "Spotchka, Fried Gorg & Spiced Noodles",
+        "price": 40,
+        "description": "Bioluminescent blue spotchka paired with sizzling wok noodles from a hanging sky-bridge stall.",
+        "healthDelta": 2,
+        "moraleDelta": 6
+      },
+      "streetSights": [
+        "Towering Huttese neon signs flicker over crowded skywalks while swoop bikes scream between vertical tenements.",
+        "The hum of ten thousand Sabacc tables mingles with the hiss of repulsor lifts and sizzling street woks."
+      ],
+      "cantinaName": "The Slippery Slopes Promenade Bar",
+      "dateSpot": {
+        "title": "Vertical Promenade Sabacc & Sky-Tram Night",
+        "description": "Ride the neon glass tram over the Smuggler's Moon and split a lucky buy-in at a velvet corner booth.",
+        "cost": 160
+      },
+      "weddingTradition": {
+        "name": "Smuggler's Moon Pact & Neon Lantern Toast",
+        "vowSnippet": "In a galaxy of crooked odds, you are the one bet I will always make.",
+        "description": "A lively rooftop toast above the neon skyline sealed with etched credit-tokens and shared spotchka."
+      },
+      "localCustoms": "Watch your pockets in turbo-lifts, tip the bouncer first, and never ask a patron's real name.",
+      "neighborNames": [
+        { "name": "Vexi Rall", "occupation": "Slicer & Comlink Fixer", "species": "Twi'lek" },
+        { "name": "Grekko Nul", "occupation": "Cargo Hauler", "species": "Trandoshan" },
+        { "name": "Sola Dren", "occupation": "Cantina Bartender", "species": "Mirialan" }
+      ]
+    },
+    "corellia": {
+      "weatherOptions": [
+        "Coronet Harbor Salt Breeze",
+        "Orbital Shipyard Overcast & Industrial Glow",
+        "Crisp Golden Hills Afternoon"
+      ],
+      "localDish": {
+        "name": "Corellian Ryshcate & Whyren's Reserve",
+        "price": 55,
+        "description": "Rich spiced celebration cake and fiery amber Corellian whiskey shared at a dockworker tavern.",
+        "healthDelta": 3,
+        "moraleDelta": 6
+      },
+      "streetSights": [
+        "Arc-welders spark high on the shipyard gantries while freighters lift off through harbor mist.",
+        "Dockworkers debate hyperdrive ratios over steaming cups of caf as blue-and-gold tramcars rattle down Coronet Boulevard."
+      ],
+      "cantinaName": "Coronet Shipwright's Anchor Tavern",
+      "dateSpot": {
+        "title": "Treasure Ship Row Sunset Harbor Walk",
+        "description": "Watch freshly christened YT-series freighters launch over Coronet Bay while sharing warm spiced ryshcate.",
+        "cost": 175
+      },
+      "weddingTradition": {
+        "name": "Corellian Spacer Ring-Bonding",
+        "vowSnippet": "No matter how far the hyperlanes stretch, you are my home vector.",
+        "description": "A spirited dockside gathering where couples exchange forged starship-alloy bands and toast with Whyren's Reserve."
+      },
+      "localCustoms": "Corellians brag about their ship's parsecs before giving their surname—and they never tell each other the odds.",
+      "neighborNames": [
+        { "name": "Jace Halcyon", "occupation": "CEC Hull Welder", "species": "Human" },
+        { "name": "Rina Kest", "occupation": "Freighter Astrogator", "species": "Human" },
+        { "name": "Bodo Vint", "occupation": "Swoop Track Announcer", "species": "Duros" }
+      ]
+    },
+    "mandalore": {
+      "weatherOptions": [
+        "White-Sand Dust Squall Outside the Biodome",
+        "Filtered Sundari Dome Crisp Morning",
+        "Iron-Grey Dusk Over Glassed Plains"
+      ],
+      "localDish": {
+        "name": "Uj'alayi Spiced Cake & Tihaar Spirit",
+        "price": 50,
+        "description": "Dense nut-and-syrup uj cake paired with crisp fruit tihaar poured in brushed-steel tumblers.",
+        "healthDelta": 4,
+        "moraleDelta": 5
+      },
+      "streetSights": [
+        "The clang of armorer hammers rings from clan workshops while armored jetpack commuters arc across cubic plazas.",
+        "Banners of ancient houses ripple beneath the filtered Sundari dome light."
+      ],
+      "cantinaName": "Sundari Iron-Hearth Hall",
+      "dateSpot": {
+        "title": "Biodome Starlight Observation Deck",
+        "description": "Stand together under the sweeping transparisteel dome watching desert lightning flicker across the white sands.",
+        "cost": 150
+      },
+      "weddingTradition": {
+        "name": "Vows of Mhi Solus Tome",
+        "vowSnippet": "Mhi solus tome, mhi solus dar'tome, mhi me'dinui an, mhi ba'juri verde.",
+        "description": "The timeless Mandalorian marriage vow spoken face to face before kin and armor—uniting two warriors as one clan."
+      },
+      "localCustoms": "A spoken promise carries more weight than any signed contract; respect the forge and the helmet.",
+      "neighborNames": [
+        { "name": "Torin Wren", "occupation": "Beskar Alloysmith", "species": "Human" },
+        { "name": "Kael Ordo", "occupation": "Jetpack Tuner", "species": "Human" },
+        { "name": "Sari Vizsla", "occupation": "Dome Hydroponics Lead", "species": "Human" }
+      ]
+    },
+    "lothal": {
+      "weatherOptions": [
+        "Sweeping Prairie Wind & Amber Grasses",
+        "Capital City Crisp Morning Clear Skies",
+        "High-Plains Electrical Storm on the Horizon"
+      ],
+      "localDish": {
+        "name": "Jogans, Spiced Loth-Bread & Old Jho's Tea",
+        "price": 32,
+        "description": "Fresh purple jogan fruit, warm hearth flatbread, and spiced sweet tea from Capital City's market stalls.",
+        "healthDelta": 4,
+        "moraleDelta": 5
+      },
+      "streetSights": [
+        "Loth-cats dart between market crates while towering rock spires cast long shadows over golden grass plains.",
+        "Commuter speeders hum along the highway into Capital City as farmers unload crates of fresh jogans."
+      ],
+      "cantinaName": "Old Jho's Pit Stop",
+      "dateSpot": {
+        "title": "Lothal Spire-Field Stargazing",
+        "description": "Spread a woven blanket atop a limestone spire overlooking the silent prairie and watch freighters climb into orbit.",
+        "cost": 90
+      },
+      "weddingTradition": {
+        "name": "Prairie Lantern & Harvest Blessing",
+        "vowSnippet": "Rooted like the spires and free as the prairie wind, we walk every season side by side.",
+        "description": "A warm twilight gathering where neighbors release glowing paper lanterns over the waving grasslands."
+      },
+      "localCustoms": "Always leave a scrap of fruit for passing loth-cats—locals swear they bring good luck.",
+      "neighborNames": [
+        { "name": "Milo Bridger", "occupation": "Speeder Courier", "species": "Human" },
+        { "name": "Jho Rann", "occupation": "Market Fruit Vendor", "species": "Ithorian" },
+        { "name": "Dara Tane", "occupation": "Communications Tower Tech", "species": "Human" }
+      ]
+    },
+    "alderaan": {
+      "weatherOptions": [
+        "Snow-Capped Alpine Breeze",
+        "Aldera Mountain Valley Sunshine",
+        "Crisp Blossom-Season Evening"
+      ],
+      "localDish": {
+        "name": "Alderaanian Emerald Wine & Herb-Roast Nerf",
+        "price": 68,
+        "description": "Delicate mountain herbs, roasted nerf tenderloin, and chilled emerald vintage from hillside vineyards.",
+        "healthDelta": 4,
+        "moraleDelta": 6
+      },
+      "streetSights": [
+        "White organic towers curve gracefully over emerald valleys while university bells chime across Aldera.",
+        "Students, diplomats, and musicians gather in sunlit amphitheaters framed by snow-dusted peaks."
+      ],
+      "cantinaName": "Aldera Commons Tea & Vintage House",
+      "dateSpot": {
+        "title": "Apalis Coast Glacier Overlook",
+        "description": "Share warm spiced cider on an alpine terrace overlooking turquoise mountain lakes and gliding thrantas.",
+        "cost": 210
+      },
+      "weddingTradition": {
+        "name": "Alderaanian Mountain Meadow Blessing",
+        "vowSnippet": "In harmony with peak, valley, and sky, we pledge our voices and our peace to one another.",
+        "description": "An open-air ceremony amidst white mountain wildflowers accompanied by silver string quartets."
+      },
+      "localCustoms": "Artistic patronage, hospitality, and peaceful debate are the cornerstones of daily life in Aldera.",
+      "neighborNames": [
+        { "name": "Lira Organa-Vane", "occupation": "University Archivist", "species": "Human" },
+        { "name": "Caleb Toren", "occupation": "Thranta Saddle-Maker", "species": "Human" },
+        { "name": "Elin Pava", "occupation": "Botanical Painter", "species": "Human" }
+      ]
+    },
+    "bespin": {
+      "weatherOptions": [
+        "Rose-Gold Tibanna Cloudbank Sunset",
+        "High-Altitude Calm & Cirrus Drift",
+        "Floating Stratosphere Electrical Squall"
+      ],
+      "localDish": {
+        "name": "Cloud City Smoked Fowl & Bespin Port",
+        "price": 62,
+        "description": "Crisp roasted cloud-plaza cuisine paired with velvety amber Bespin Port overlooking endless orange skies.",
+        "healthDelta": 3,
+        "moraleDelta": 6
+      },
+      "streetSights": [
+        "Sunlight blushes across pristine white corridors while twin-pod cloud cars bank past floating plazas.",
+        "Deep below the promenade, tibanna gas refineries thrum softly beneath oceans of rose-and-gold clouds."
+      ],
+      "cantinaName": "Cloud City Sky-Plaza Lounge",
+      "dateSpot": {
+        "title": "Sunset Cloud-Walk Observatory",
+        "description": "Sip Bespin Port along the open-air sky balcony as golden twilight ignites the entire horizon.",
+        "cost": 210
+      },
+      "weddingTradition": {
+        "name": "Sky-Balcony Sunset Vows",
+        "vowSnippet": "Suspended between earth and stars, our promise rises above every storm.",
+        "description": "A luminous evening ceremony on an alabaster cloud balcony bathed in Bespin's legendary amber sunset."
+      },
+      "localCustoms": "Dress sharp on the upper plazas, tip Ugnaught engineers kindly, and check the barometer before flying.",
+      "neighborNames": [
+        { "name": "Korr Ugnor", "occupation": "Tibanna Valve Engineer", "species": "Ugnaught" },
+        { "name": "Sera Lando", "occupation": "Cloud Car Controller", "species": "Human" },
+        { "name": "Tavin Mire", "occupation": "Plaza Sommelier", "species": "Human" }
+      ]
+    },
+    "kashyyyk": {
+      "weatherOptions": [
+        "Warm Wroshyr Canopy Sunbeams",
+        "Midday Jungle Downpour & Steam",
+        "Lantern-Lit Canopy Evening Mist"
+      ],
+      "localDish": {
+        "name": "Wroshyr Sap-Glazed Roast & Ryyk Brew",
+        "price": 42,
+        "description": "Hearty wood-fired canopy meats glazed with sweet wroshyr sap and steaming spiced herbal brew.",
+        "healthDelta": 5,
+        "moraleDelta": 5
+      },
+      "streetSights": [
+        "Woven timber sky-bridges sway gently between mile-high wroshyr boughs while Shyriiwook laughter echoes across platforms.",
+        "Golden mist rises from the lower forest floor carrying the rich fragrance of damp moss and roasted bark-spice."
+      ],
+      "cantinaName": "Kachirho Canopy Hearth",
+      "dateSpot": {
+        "title": "Kachirho Lagoon Firefly Canopy Walk",
+        "description": "Walk the woven lantern bridges overlooking emerald coastal waters as bioluminescent canopy bugs drift past.",
+        "cost": 120
+      },
+      "weddingTradition": {
+        "name": "Wroshyr Branch-Binding Ceremony",
+        "vowSnippet": "Like wroshyr boughs grown together through centuries of storms, our roots are one.",
+        "description": "An ancient tree-city blessing honoring loyalty, shared hearth, and enduring kinship."
+      },
+      "localCustoms": "Loyalty is sacred on Kashyyyk—never break a promise, and let a Wookiee win at Dejarik.",
+      "neighborNames": [
+        { "name": "Rorworr", "occupation": "Catamaran Shipwright", "species": "Wookiee" },
+        { "name": "Malla-Krr", "occupation": "Canopy Herbalist", "species": "Wookiee" },
+        { "name": "Dax Orin", "occupation": "Offworld Timber Broker", "species": "Human" }
+      ]
+    },
+    "ferrix": {
+      "weatherOptions": [
+        "Dry Brick-Dust Wind & Pale Sun",
+        "Cool Foundry Dusk & Chimney Smoke",
+        "Crisp Salvage-Yard Morning"
+      ],
+      "localDish": {
+        "name": "Rix Road Hot Stew & Bitter Caf",
+        "price": 28,
+        "description": "Thick root-and-spiced-meat worker's stew served with dark steaming caf and crusty red-brick oven bread.",
+        "healthDelta": 4,
+        "moraleDelta": 4
+      },
+      "streetSights": [
+        "The Time Grappler's anvil tolls across red-brick rooftops as salvage crews haul starship hulls down Rix Road.",
+        "Neighbors share tools across courtyard stoops while welding torches flicker inside open mechanic bays."
+      ],
+      "cantinaName": "Rix Road Salvagers' Taproom",
+      "dateSpot": {
+        "title": "Bell-Tower Rooftop & Brickyard Stroll",
+        "description": "Listen to the evening anvil chime echo across Ferrix's terracotta roofs over warm mugs of spiced cider.",
+        "cost": 80
+      },
+      "weddingTradition": {
+        "name": "Rix Road Hearthstone & Brass Band Procession",
+        "vowSnippet": "Built brick by brick, hand in hand—nothing in this galaxy can shake our foundation.",
+        "description": "A whole-neighborhood procession down Rix Road led by local brass musicians, followed by a courtyard feast."
+      },
+      "localCustoms": "On Ferrix, neighbors look out for one another—and everyone knows the rhythm of the bell tower.",
+      "neighborNames": [
+        { "name": "Brasso Vorn", "occupation": "Hull-Breaking Foreman", "species": "Human" },
+        { "name": "Nurchi Krell", "occupation": "Salvage Parts Broker", "species": "Human" },
+        { "name": "Bix Cale", "occupation": "Starship Diagnostics Tech", "species": "Human" }
+      ]
+    },
+    "batuu": {
+      "weatherOptions": [
+        "Twin-Spire Dry Desert Breeze",
+        "Black Spire Outpost Warm Twilight",
+        "Clear Wild-Space Starfield Night"
+      ],
+      "localDish": {
+        "name": "Ronto Wrap & Black Spire Brew",
+        "price": 36,
+        "description": "Podracer-engine-roasted ronto sausage tucked into warm pita with peppercorn slaw and crisp iced caf.",
+        "healthDelta": 4,
+        "moraleDelta": 5
+      },
+      "streetSights": [
+        "Ancient petrified tree-spires tower above bustling market stalls where traders swap coaxium rumors and spare droid parts.",
+        "From Oga's doorway, pulsing cantina synth-beats spill into the lantern-lit bazaar."
+      ],
+      "cantinaName": "Oga's Cantina",
+      "dateSpot": {
+        "title": "Black Spire Market & Outpost Ridge",
+        "description": "Sample exotic Rim spices in the bazaar before watching freighters jump from the edge of Wild Space.",
+        "cost": 110
+      },
+      "weddingTradition": {
+        "name": "Spire-Light Frontier Vows",
+        "vowSnippet": "Bright suns and rising moons—wherever the rim winds blow, we travel together.",
+        "description": "A cozy dusk gathering beneath the ancient petrified spires with glowing lanterns and spiced cider."
+      },
+      "localCustoms": "Greet neighbors with 'Bright suns' by day and 'Rising moons' after dusk.",
+      "neighborNames": [
+        { "name": "Salju Vex", "occupation": "Outpost Droid Mechanic", "species": "Human" },
+        { "name": "Dok Ondar-Kett", "occupation": "Antiquities Runner", "species": "Ithorian" },
+        { "name": "Mubo Rell", "occupation": "Scrap Depot Tinkerer", "species": "Utai" }
+      ]
+    },
+    "canto_bight": {
+      "weatherOptions": [
+        "Warm Artificial Sea-Breeze Evening",
+        "Gilded Promenade Starlight Calm",
+        "Dry Cantonica Desert Gusts"
+      ],
+      "localDish": {
+        "name": "Canto Champagne & Truffle-Seared Fathier Filet",
+        "price": 95,
+        "description": "Lavish tasting plates served beside sparkling fountain courts to the hum of high-stakes casino wheels.",
+        "healthDelta": 3,
+        "moraleDelta": 7
+      },
+      "streetSights": [
+        "Chauffeured luxury speeders glide along white-stone boulevards while champagne glasses clink under gilded arches.",
+        "Beyond the dazzling casino lights, stable hands whisper in the cool Cantonica desert night."
+      ],
+      "cantinaName": "Canto Casino Velour Lounge",
+      "dateSpot": {
+        "title": "Artificial Sea-Terrace & Fathier Track Gala",
+        "description": "Toast under illuminated fountains and place a playful longshot wager at the moonlit track.",
+        "cost": 320
+      },
+      "weddingTradition": {
+        "name": "Canto Starlight Fountain Gala",
+        "vowSnippet": "Beyond the glitter and fortunes of the galaxy, you are my truest treasure.",
+        "description": "An opulent waterside reception lit by floating crystal globes and orchestral jazz."
+      },
+      "localCustoms": "Never park an unregistered shuttle on the beach, and keep your poker face immaculate.",
+      "neighborNames": [
+        { "name": "Rellio Vance", "occupation": "Casino Croupier", "species": "Human" },
+        { "name": "Temiri Blagg", "occupation": "Fathier Stable Hand", "species": "Human" },
+        { "name": "Yara Lux", "occupation": "Opera Costume Tailor", "species": "Twi'lek" }
+      ]
+    },
+    "mon_cala": {
+      "weatherOptions": [
+        "Ocean Surface Salt Spray & Bright Sun",
+        "Calm Bioluminescent Coral Reef Dusk",
+        "High-Seas Monsoon Swell Above the Domes"
+      ],
+      "localDish": {
+        "name": "Kelp-Steamed Shellfish & Sea-Salt Broth",
+        "price": 46,
+        "description": "Delicate reef delicacies served steaming in carved coral bowls inside a floating spire market.",
+        "healthDelta": 5,
+        "moraleDelta": 5
+      },
+      "streetSights": [
+        "Organic pearl-white spires rise from endless turquoise seas while submersibles glide past sunlit reef windows.",
+        "Mon Calamari and Quarren artisans trade woven sea-silk along the buoyant harbor promenades."
+      ],
+      "cantinaName": "Dac Coral-Spire Harbor Tap",
+      "dateSpot": {
+        "title": "Submersible Bioluminescent Reef Cruise",
+        "description": "Drift past glowing deep-sea coral gardens in a quiet glass-canopy sub-skiff.",
+        "cost": 185
+      },
+      "weddingTradition": {
+        "name": "Tide-Song Pearl Exchange",
+        "vowSnippet": "Deep as the ocean trenches and steady as the tide, our bond endures.",
+        "description": "A serene floating-platform ceremony exchanging luminous sea-pearls as ocean swells shimmer below."
+      },
+      "localCustoms": "Patience and careful craftsmanship are admired—rushing an artisan is considered bad form.",
+      "neighborNames": [
+        { "name": "Nossor Rill", "occupation": "Cruiser Hull Designer", "species": "Quarren" },
+        { "name": "Meena Tills-Vo", "occupation": "Reef Aquaculturist", "species": "Mon Calamari" },
+        { "name": "Korr Akba", "occupation": "Submersible Navigator", "species": "Mon Calamari" }
+      ]
+    },
+    "kuat": {
+      "weatherOptions": [
+        "Engineered Garden-World Mild Sun",
+        "Orbital Ring Shadow Twilight",
+        "Crisp Aristocratic Estate Breeze"
+      ],
+      "localDish": {
+        "name": "Kuat Estate Spiced Venison & Core Vintage",
+        "price": 70,
+        "description": "Refined orbital-ring dining prepared for shipwright executives and visiting fleet captains.",
+        "healthDelta": 3,
+        "moraleDelta": 6
+      },
+      "streetSights": [
+        "The colossal orbital drive-yards form a gleaming band across the sky while manicured estates stretch below.",
+        "Transport barges ferry blueprints and durasteel plates nonstop between surface depots and the ring."
+      ],
+      "cantinaName": "Drive-Yard Officers' Mess & Lounge",
+      "dateSpot": {
+        "title": "Orbital Ring Viewing Pavilion",
+        "description": "Dine in a glass terrace watching capital ship silhouettes take shape against the stars overhead.",
+        "cost": 240
+      },
+      "weddingTradition": {
+        "name": "Star-Ring Crest Signing & Toast",
+        "vowSnippet": "Forged with precision and sealed in honor, our house stands unbroken.",
+        "description": "A refined pavilion reception overlooking the gleaming orbital ring and terraced gardens."
+      },
+      "localCustoms": "Punctuality and crisp presentation earn instant respect among Kuati guilds.",
+      "neighborNames": [
+        { "name": "Vane Kuat-Lor", "occupation": "Drydock Draftsman", "species": "Human" },
+        { "name": "Sera Tane", "occupation": "Shuttle Traffic Officer", "species": "Human" },
+        { "name": "Garrick Pell", "occupation": "Reactor Calibration Tech", "species": "Duros" }
+      ]
+    },
+    "nevarro": {
+      "weatherOptions": [
+        "Volcanic Ash-Breeze & Warm Sun",
+        "Cool Basalt-Flats Evening",
+        "Sulphur-Haze Frontier Morning"
+      ],
+      "localDish": {
+        "name": "Charred Lava-Flat Skewers & Spiced Spotchka",
+        "price": 36,
+        "description": "Peppery grilled meat skewers and crisp frontier brew served in the bustling plaza cantina.",
+        "healthDelta": 4,
+        "moraleDelta": 5
+      },
+      "streetSights": [
+        "Black-basalt archways frame a lively frontier square where freighter pilots and guild scouts trade gossip.",
+        "Heat shimmers over the distant lava flats as merchants hang colorful awnings along the main boulevard."
+      ],
+      "cantinaName": "Nevarro Common House Cantina",
+      "dateSpot": {
+        "title": "Basalt Ridge Starlight Supper",
+        "description": "Share warm frontier skewers above the glowing orange horizon of the lava rivers.",
+        "cost": 115
+      },
+      "weddingTradition": {
+        "name": "Frontier Plaza Lantern Feast",
+        "vowSnippet": "Out on the edge of the Rim, we build a home stronger than volcanic stone.",
+        "description": "A lively plaza celebration with string lights, guild musicians, and generous cantina rounds."
+      },
+      "localCustoms": "Honor your contracts, buy the next round when you win at sabacc, and watch the sky.",
+      "neighborNames": [
+        { "name": "Greef Daro", "occupation": "Trade Magistrate Aide", "species": "Human" },
+        { "name": "Peli Rinn", "occupation": "Starport Repair Lead", "species": "Human" },
+        { "name": "Karg Vess", "occupation": "Supply Caravan Driver", "species": "Nikto" }
+      ]
+    }
+  },
+  "regionFallbacks": {
+    "Core Worlds": {
+      "weatherOptions": [
+        "Climate-Regulated Golden Afternoon",
+        "Crisp Spire-District Mist",
+        "High-Altitude Clear Starlight"
+      ],
+      "localDish": {
+        "name": "Corellian Spiced Stew & Alderaanian Tea",
+        "price": 55,
+        "description": "Hearty Core-world comfort fare served at a gleaming transit-plaza bistro.",
+        "healthDelta": 3,
+        "moraleDelta": 5
+      },
+      "streetSights": [
+        "Sleek speeder traffic glides past polished plazas while holo-news kiosks broadcast Senate briefings.",
+        "Commuters hurry between magnetic transit tubes carrying warm cups of sweet Core caf."
+      ],
+      "cantinaName": "Central Concourse Bistro & Bar",
+      "dateSpot": {
+        "title": "Sky-Plaza Concert & Evening Walk",
+        "description": "Enjoy chamber holo-music and city lights from a high concourse terrace.",
+        "cost": 200
+      },
+      "weddingTradition": {
+        "name": "Core Promenade Twilight Vows",
+        "vowSnippet": "In the heart of a vast galaxy, we choose one shared home.",
+        "description": "An elegant evening ceremony with silver lanterns and friends gathered from across the sector."
+      },
+      "localCustoms": "Formal greetings and spotless civic transit passes smooth every Core Worlds day.",
+      "neighborNames": [
+        { "name": "Darin Voss", "occupation": "Transit Dispatcher", "species": "Human" },
+        { "name": "Lina Marr", "occupation": "Holo-Press Editor", "species": "Mirialan" },
+        { "name": "Kevan Tols", "occupation": "Cargo Auditor", "species": "Duros" }
+      ]
+    },
+    "Inner Rim": {
+      "weatherOptions": [
+        "Clear Temperate Morning",
+        "Soft Dusk Breeze & High Clouds",
+        "Passing Autumn Rainshower"
+      ],
+      "localDish": {
+        "name": "Roast Nerf Flatbread & Spiced Cider",
+        "price": 42,
+        "description": "Savory regional flatbread sliced warm at a bustling Inner Rim crossroads tavern.",
+        "healthDelta": 4,
+        "moraleDelta": 4
+      },
+      "streetSights": [
+        "Merchant freighters dock steadily overhead as neighborhood markets open their canvas stalls.",
+        "Locals swap hyperlane news on stone benches while courier droids whirr past."
+      ],
+      "cantinaName": "Crossroads Wayfarer Tavern",
+      "dateSpot": {
+        "title": "Old Town Lantern Market Stroll",
+        "description": "Wander music-filled market alleys tasting spiced pastries beneath warm evening skies.",
+        "cost": 140
+      },
+      "weddingTradition": {
+        "name": "Crossroads Hearth Blessing",
+        "vowSnippet": "From every road we traveled, all paths led home to you.",
+        "description": "A heartfelt town-square gathering with music, spiced cider, and neighborly toasts."
+      },
+      "localCustoms": "Travelers are welcomed warmly as long as they share fresh news from the hyperlanes.",
+      "neighborNames": [
+        { "name": "Taro Kel", "occupation": "Warehouse Quartermaster", "species": "Human" },
+        { "name": "Senni Orla", "occupation": "Herb & Tea Merchant", "species": "Twi'lek" },
+        { "name": "Bennik Ro", "occupation": "Speeder Courier", "species": "Rodian" }
+      ]
+    },
+    "Mid Rim": {
+      "weatherOptions": [
+        "Sunlit Mid Rim Trade Winds",
+        "Rolling Storm Clouds & Cool Air",
+        "Amber Harvest Twilight"
+      ],
+      "localDish": {
+        "name": "Spiced Tip-Yip & Rimland Ale",
+        "price": 38,
+        "description": "Crisp roasted tip-yip drizzled with peppered gravy and served with locally brewed ale.",
+        "healthDelta": 4,
+        "moraleDelta": 5
+      },
+      "streetSights": [
+        "Banners flutter over cobbled starport avenues where farmers and offworld freighter crews trade side by side.",
+        "A faint scent of spiced roasting meat and warm engine coolant drifts through the bazaar."
+      ],
+      "cantinaName": "Mid Rim Starfarer Taproom",
+      "dateSpot": {
+        "title": "Hillside Overlook & Market Feast",
+        "description": "Watch cargo shuttles gleam in the sunset while sharing warm bazaar treats.",
+        "cost": 130
+      },
+      "weddingTradition": {
+        "name": "Rimland Lantern & Music Celebration",
+        "vowSnippet": "Through quiet seasons and galactic storms, our hearth stays lit together.",
+        "description": "An intimate evening ceremony followed by dancing and modal music under paper lanterns."
+      },
+      "localCustoms": "Fair haggling at the market is expected—paying the first asking price raises eyebrows.",
+      "neighborNames": [
+        { "name": "Kira Nalen", "occupation": "Spaceport Mechanic", "species": "Human" },
+        { "name": "Pello Zan", "occupation": "Produce Hauler", "species": "Togruta" },
+        { "name": "Rikkan Dolo", "occupation": "Local Teacher", "species": "Zabrak" }
+      ]
+    },
+    "Outer Rim": {
+      "weatherOptions": [
+        "Dry Frontier Gusts & Clear Horizon",
+        "Warm Dust-Haze Afternoon",
+        "Crisp Star-Filled Rim Night"
+      ],
+      "localDish": {
+        "name": "Roasted Bantha Strips & Rim Spotchka",
+        "price": 32,
+        "description": "Char-grilled frontier fare washed down with chilled glowing spotchka in a dim cantina booth.",
+        "healthDelta": 4,
+        "moraleDelta": 5
+      },
+      "streetSights": [
+        "Weathered freighters hiss on dusty landing pads while traders argue over hard credits and fuel cells.",
+        "Laughter, Sabacc chips, and a Bith band's horn line spill out from the corner cantina."
+      ],
+      "cantinaName": "Dusty Hyperlane Cantina",
+      "dateSpot": {
+        "title": "Frontier Ridge Stargazing Picnic",
+        "description": "Escape the spaceport noise for a quiet blanket under an ocean of unspoiled Outer Rim stars.",
+        "cost": 95
+      },
+      "weddingTradition": {
+        "name": "Outer Rim Starlight Toast",
+        "vowSnippet": "Out where the maps grow thin, you are my compass and my crew.",
+        "description": "A warm, unpretentious vows exchange beneath open stars followed by a raucous cantina feast."
+      },
+      "localCustoms": "Mind your own business at the bar, carry hard chits, and always know where the back exit is.",
+      "neighborNames": [
+        { "name": "Jaxo Ren", "occupation": "Vaporator & Generator Tech", "species": "Human" },
+        { "name": "Zira Kett", "occupation": "Swoop Mechanic", "species": "Twi'lek" },
+        { "name": "Dornak Vex", "occupation": "Scrap Trader", "species": "Nikto" }
+      ]
+    },
+    "Wild Space": {
+      "weatherOptions": [
+        "Unpredictable Frontier Gale",
+        "Pale Twin-Moon Chill",
+        "Electric Ion Aurora Overhead"
+      ],
+      "localDish": {
+        "name": "Hot Ration-Skillet & Spiced Synth-Caf",
+        "price": 30,
+        "description": "Savory skillet hash seasoned with traded Rim spices and strong spacer caf.",
+        "healthDelta": 4,
+        "moraleDelta": 4
+      },
+      "streetSights": [
+        "Outpost beacons sweep across rugged terrain while scout vessels warm up their sublight drives.",
+        "Settlers gather around glowing heat-braziers trading wild rumors from uncharted sectors."
+      ],
+      "cantinaName": "Last Beacon Outpost Mess",
+      "dateSpot": {
+        "title": "Aurora Lookout Over the Outpost",
+        "description": "Watch shimmering ion ribbons dance across the Wild Space sky over warm mugs of spiced caf.",
+        "cost": 85
+      },
+      "weddingTradition": {
+        "name": "Frontier Beacon Vow",
+        "vowSnippet": "At the edge of the known stars, we light a beacon that will never go out.",
+        "description": "A tight-knit outpost ceremony where every neighbor signs a shared star-chart keepsake."
+      },
+      "localCustoms": "Everyone pitches in when the weather turns—a good neighbor is worth more than aurodium.",
+      "neighborNames": [
+        { "name": "Tarn Solis", "occupation": "Beacon Relay Operator", "species": "Human" },
+        { "name": "Vela Korr", "occupation": "Scout Navigator", "species": "Mirialan" },
+        { "name": "Hesk Grin", "occupation": "Hydroponics Grower", "species": "Duros" }
+      ]
+    },
+    "Unknown Regions": {
+      "weatherOptions": [
+        "Crystalline Chill & Star-Laced Mist",
+        "Silent Hyperspace-Static Aurora",
+        "Crisp Low-Sun Twilight"
+      ],
+      "localDish": {
+        "name": "Spiced Broth & Frost-Berry Tea",
+        "price": 45,
+        "description": "Steaming aromatic broth and tart mountain tea prized by deep-space navigators.",
+        "healthDelta": 4,
+        "moraleDelta": 5
+      },
+      "streetSights": [
+        "Quiet geometric avenues hum with disciplined efficiency beneath strange constellations.",
+        "Navigators and locals converse in hushed tones near glowing astrogation plazas."
+      ],
+      "cantinaName": "Astrogator's Quiet Hearth",
+      "dateSpot": {
+        "title": "Unknown-Star Observatory Terrace",
+        "description": "Share warm spiced tea beneath unfamiliar nebula bands glowing softly in the night sky.",
+        "cost": 160
+      },
+      "weddingTradition": {
+        "name": "Star-Chart Binding Ceremony",
+        "vowSnippet": "Through uncharted nebulae and shifting stars, our course is plotted together.",
+        "description": "A solemn, intimate exchange of engraved star-compasses before close kin and trusted allies."
+      },
+      "localCustoms": "Discretion, preparedness, and calm speech are deeply respected in these uncharted sectors.",
+      "neighborNames": [
+        { "name": "Ar'alani Vex", "occupation": "Sky-Chart Cartographer", "species": "Chiss" },
+        { "name": "Kessir Thal", "occupation": "Thermal Grid Engineer", "species": "Chiss" },
+        { "name": "Orla Nym", "occupation": "Deep-Space Supply Clerk", "species": "Human" }
+      ]
+    }
+  },
+  "eraCivicProfiles": {
+    "dawn_of_jedi": {
+      "curfewLevel": "open",
+      "curfewLabel": "Frontier Settlement Watch",
+      "patrolPresence": "Local ranger militias & ancient Je'daii wayfarers",
+      "trendingHoloDrama": "Chronicles of the Tho Yor (Oral Holoscroll)",
+      "streetMood": "Settlers trade raw ore and star-charts in hopeful, rugged frontier plazas."
+    },
+    "mandalorian_wars": {
+      "curfewLevel": "cautious",
+      "curfewLabel": "Wartime Militia Alert",
+      "patrolPresence": "Republic recruitment patrols & planetary defense wardens",
+      "trendingHoloDrama": "Frontline Dispatches: Outer Rim Watch",
+      "streetMood": "Recruiting posters line every transit bay while neighbors scan the skies for Crusader raiders."
+    },
+    "old_republic": {
+      "curfewLevel": "cautious",
+      "curfewLabel": "Cold War Security Checks",
+      "patrolPresence": "Republic troopers, Jedi watchmen, or Sith Intelligence informants",
+      "trendingHoloDrama": "Shadows of the Treaty (Holo-Serial)",
+      "streetMood": "Whispered proxy-war rumors circulate in cantinas beneath gleaming civic banners."
+    },
+    "high_republic": {
+      "curfewLevel": "open",
+      "curfewLabel": "Starlight Open Frontier",
+      "patrolPresence": "Republic Defense Coalition & Jedi frontier marshals",
+      "trendingHoloDrama": "Tales of Starlight Beacon (Season 3)",
+      "streetMood": "Optimism fills the promenades as new hyperlanes bring exotic foods, art, and travelers."
+    },
+    "late_republic": {
+      "curfewLevel": "open",
+      "curfewLabel": "Senate Trade Tariff Charter",
+      "patrolPresence": "Coruscant Security Force & Trade Federation customs droids",
+      "trendingHoloDrama": "Skylane 9: Corellian Nights",
+      "streetMood": "Shopkeepers grumble about Senate shipping tariffs while holo-news debates Outer Rim taxation."
+    },
+    "clone_wars": {
+      "curfewLevel": "cautious",
+      "curfewLabel": "Wartime Rationing & Patrols",
+      "patrolPresence": "GAR Clone Trooper squads & Separatist spy alerts",
+      "trendingHoloDrama": "HoloNet Warfront Weekly & The Rim Runners",
+      "streetMood": "Wartime rationing stamps, clone patrols on street corners, and urgent HoloNet war updates shape daily talk."
+    },
+    "reign_of_empire": {
+      "curfewLevel": "curfew",
+      "curfewLabel": "Imperial Curfew (2200 Hours)",
+      "patrolPresence": "Stormtrooper squads, probe droids & ISB chain-code scanners",
+      "trendingHoloDrama": "COMPFORCE Heroic Newsreel (State Broadcast)",
+      "streetMood": "Citizens keep chain-codes ready at transit gates and lower their voices whenever Imperial boots echo past."
+    },
+    "age_of_rebellion": {
+      "curfewLevel": "martial",
+      "curfewLabel": "Imperial Martial Checkpoints",
+      "patrolPresence": "Imperial garrison sweeps, AT-ST walkers & rebel whisper networks",
+      "trendingHoloDrama": "Imperial Unity Broadcast (and pirated Rebel freq ballads)",
+      "streetMood": "Tense checkpoints slow every commute, yet quiet hope flickers in back-alley cantinas."
+    },
+    "new_republic": {
+      "curfewLevel": "open",
+      "curfewLabel": "New Republic Civic Charter",
+      "patrolPresence": "New Republic Sector Rangers & local planetary constables",
+      "trendingHoloDrama": "After Endor: Tales of the Free Rim",
+      "streetMood": "Rebuilt plazas buzz with free music, returning exiles, and spirited local town halls."
+    },
+    "rise_of_first_order": {
+      "curfewLevel": "cautious",
+      "curfewLabel": "Cold War Border Alerts",
+      "patrolPresence": "First Order enforcers or nervous local defense militias",
+      "trendingHoloDrama": "Canto High-Stakes & Rim Frontier Live",
+      "streetMood": "Rumors of First Order dreadnoughts chill the cantina chatter while locals stock spare supplies."
+    },
+    "new_jedi_order": {
+      "curfewLevel": "open",
+      "curfewLabel": "Galactic Rebuilding Accord",
+      "patrolPresence": "Local civic militias & wandering peacekeepers",
+      "trendingHoloDrama": "New Dawn Over the Hyperlanes",
+      "streetMood": "Communities rebuild trade routes and celebrate hard-won peace beneath open skies."
+    }
+  },
+  "housingViews": {
+    "spacer_berth": "From your compact rented hab-berth, you hear hallway footfalls and starport thrusters vibrating softly through the bulkhead.",
+    "sector_apartment": "Your mid-level apartment viewport frames passing airspeeders, neighborhood market lights, and the daily hum of local residents.",
+    "core_spire": "Floor-to-ceiling spire glass looks out over sweeping skylanes, cloud-kissed towers, and quiet private gardens.",
+    "planetary_estate": "From your sprawling estate terrace, private lawns and panoramic planetary horizons stretch untouched to the sky."
+  },
+  "routines": [
+    {
+      "id": "dawn_commuter",
+      "name": "Dawn Speeder Commuter",
+      "tagline": "Early caf, punctual shifts, and disciplined daily habits.",
+      "annualEffectSummary": "+2 Health · +120 cr savings on Age Up",
+      "annualDeltas": { "health": 2, "credits": 120 }
+    },
+    {
+      "id": "cantina_regular",
+      "name": "Cantina Regular",
+      "tagline": "Evening corner booth, Bith modal music, and neighborhood gossip.",
+      "annualEffectSummary": "+3 Charisma · +3 Morale · -80 cr bar tab",
+      "annualDeltas": { "charisma": 3, "morale": 3, "credits": -80 }
+    },
+    {
+      "id": "garage_tinkerer",
+      "name": "Garage & Droid Bench",
+      "tagline": "Evenings tuning repulsorlifts, hydrospanners, and salvaged motivators.",
+      "annualEffectSummary": "+3 Intellect · +150 cr refurbished parts",
+      "annualDeltas": { "intellect": 3, "credits": 150 }
+    },
+    {
+      "id": "holo_night_owl",
+      "name": "Holo-Net & Culture Buff",
+      "tagline": "Late-night holodramas, Rim jazz streams, and lively street debates.",
+      "annualEffectSummary": "+4 Morale · +2 Charisma · -1 Health",
+      "annualDeltas": { "morale": 4, "charisma": 2, "health": -1 }
+    },
+    {
+      "id": "quiet_contemplative",
+      "name": "Quiet Dawn Contemplative",
+      "tagline": "Warm tea, sunrise breathing, and unhurried walks before the crowds wake.",
+      "annualEffectSummary": "+4 Health · +3 Morale (+1 Force if sensitive)",
+      "annualDeltas": { "health": 4, "morale": 3, "forceIfSensitive": 1 }
+    }
+  ],
+  "festivals": [
+    {
+      "id": "life_day",
+      "name": "Life Day",
+      "subtitle": "Lantern-lit celebration of family, warmth, and remembrance across the galaxy.",
+      "yearMod": 4,
+      "yearOffset": 0,
+      "regions": ["Core Worlds", "Inner Rim", "Mid Rim", "Outer Rim", "Wild Space"],
+      "cost": 40,
+      "moraleDelta": 9,
+      "affinityDelta": 6,
+      "marketCantinaBoost": 0.14,
+      "marketCasinoBoost": 0.06,
+      "marketDrydockBoost": 0.0
+    },
+    {
+      "id": "boonta_eve",
+      "name": "Boonta Eve Classic",
+      "subtitle": "Roaring podracers, swoop heats, and packed desert cantinas from dawn to dusk.",
+      "yearMod": 3,
+      "yearOffset": 1,
+      "planetIds": ["tatooine", "nar_shaddaa", "nevarro", "ord_mantell", "batuu"],
+      "cost": 80,
+      "moraleDelta": 8,
+      "affinityDelta": 4,
+      "marketCantinaBoost": 0.16,
+      "marketCasinoBoost": 0.18,
+      "marketDrydockBoost": 0.05
+    },
+    {
+      "id": "festival_of_light",
+      "name": "Festival of Light",
+      "subtitle": "Floating lanterns, marble colonnade concerts, and grand Naboo & Mid Rim fireworks.",
+      "yearMod": 3,
+      "yearOffset": 2,
+      "planetIds": ["naboo", "alderaan", "chandrila", "lothal", "mon_cala"],
+      "cost": 65,
+      "moraleDelta": 10,
+      "affinityDelta": 5,
+      "marketCantinaBoost": 0.15,
+      "marketCasinoBoost": 0.08,
+      "marketDrydockBoost": 0.0
+    },
+    {
+      "id": "empire_day",
+      "name": "Empire Day Parade",
+      "subtitle": "TIE flyovers, Imperial banners, and mandatory civic rallies under watchful stormtroopers.",
+      "yearMod": 2,
+      "yearOffset": 1,
+      "eraIds": ["reign_of_empire", "age_of_rebellion"],
+      "cost": 25,
+      "moraleDelta": 4,
+      "affinityDelta": 2,
+      "marketCantinaBoost": 0.04,
+      "marketCasinoBoost": 0.05,
+      "marketDrydockBoost": 0.14
+    },
+    {
+      "id": "coruscant_night_market",
+      "name": "Monument Plaza Night Market",
+      "subtitle": "Thousands of offworld food stalls, holo-jugglers, and spice merchants under neon spires.",
+      "yearMod": 3,
+      "yearOffset": 0,
+      "regions": ["Core Worlds", "Inner Rim"],
+      "cost": 75,
+      "moraleDelta": 8,
+      "affinityDelta": 4,
+      "marketCantinaBoost": 0.15,
+      "marketCasinoBoost": 0.12,
+      "marketDrydockBoost": 0.04
+    },
+    {
+      "id": "mandalorian_forge_feast",
+      "name": "Clan Forge Feast",
+      "subtitle": "Hammer-songs, spiced tihaar, friendly sparring bouts, and clan storytelling.",
+      "yearMod": 3,
+      "yearOffset": 2,
+      "planetIds": ["mandalore", "ferrix", "corellia", "kuat"],
+      "cost": 60,
+      "moraleDelta": 8,
+      "affinityDelta": 5,
+      "marketCantinaBoost": 0.1,
+      "marketCasinoBoost": 0.04,
+      "marketDrydockBoost": 0.15
+    },
+    {
+      "id": "republic_fair",
+      "name": "Galactic Republic Fair",
+      "subtitle": "Starship pavilions, alien cuisine booths, and cultural showcases from every Rim.",
+      "yearMod": 4,
+      "yearOffset": 2,
+      "eraIds": ["high_republic", "old_republic", "late_republic", "new_republic"],
+      "cost": 70,
+      "moraleDelta": 9,
+      "affinityDelta": 5,
+      "marketCantinaBoost": 0.16,
+      "marketCasinoBoost": 0.1,
+      "marketDrydockBoost": 0.1
+    },
+    {
+      "id": "smugglers_moon_gala",
+      "name": "Promenade Sabacc Cup",
+      "subtitle": "High-rollers, fringe racers, and smugglers pack the lounges for a week of glittering tables.",
+      "yearMod": 3,
+      "yearOffset": 1,
+      "planetIds": ["nar_shaddaa", "canto_bight", "bespin", "ord_mantell", "corellia"],
+      "cost": 95,
+      "moraleDelta": 8,
+      "affinityDelta": 3,
+      "marketCantinaBoost": 0.12,
+      "marketCasinoBoost": 0.2,
+      "marketDrydockBoost": 0.04
+    }
+  ],
+  "hobbies": [
+    {
+      "id": "swoop_racing",
+      "name": "Swoop & Podracing Circuit",
+      "subtitle": "Tune repulsor vanes and run canyon or track heats with local flyers.",
+      "cost": 150,
+      "primaryStat": "combat",
+      "xpPerSession": 16,
+      "winCredits": 460,
+      "baseMorale": 6
+    },
+    {
+      "id": "sabacc_nights",
+      "name": "Cantina Sabacc & Pazaak Nights",
+      "subtitle": "Read tells across smoky corner booths and chase a Pure Sabacc.",
+      "cost": 120,
+      "primaryStat": "charisma",
+      "xpPerSession": 15,
+      "winCredits": 390,
+      "baseMorale": 5
+    },
+    {
+      "id": "holodramas",
+      "name": "Holo-Dramas, Music & Culture",
+      "subtitle": "Catch trending galactic holo-series, modal bands, and street theater.",
+      "cost": 40,
+      "primaryStat": "charisma",
+      "xpPerSession": 18,
+      "winCredits": 0,
+      "baseMorale": 9
+    },
+    {
+      "id": "tinkering",
+      "name": "Garage Tinkering & Salvage",
+      "subtitle": "Restore junked power couplings, droids, and battered landspeeders.",
+      "cost": 60,
+      "primaryStat": "intellect",
+      "xpPerSession": 16,
+      "winCredits": 260,
+      "baseMorale": 5
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene_imperial_checkpoint",
+      "category": "checkpoint_law",
+      "title": "Transit Gate Chain-Code Checkpoint",
+      "prompt": "Armored troopers have sealed the morning skybridge on {planet}, scanning commuter chain-codes and rifling through work satchels under {curfew}.",
+      "requiresCurfew": ["curfew", "martial"],
+      "choices": [
+        {
+          "id": "comply_calmly",
+          "label": "Present chain-code calmly and keep eyes down",
+          "statCheck": { "stat": "charisma", "threshold": 32 },
+          "successText": "The squad sergeant waves you through without delay; your steady nerves earn quiet nods from fellow commuters.",
+          "failText": "An officer detains you for twenty tense minutes checking your work permits, costing you a late fee.",
+          "successEffects": { "morale": 3, "reputation": 2, "heat": -2 },
+          "failEffects": { "morale": -4, "credits": -60 }
+        },
+        {
+          "id": "slip_service_alley",
+          "label": "Duck down a maintenance catwalk around the gate",
+          "statCheck": { "stat": "intellect", "threshold": 42 },
+          "successText": "You time the probe droid sweep cleanly and slip through the freight lift without showing papers.",
+          "failText": "A patrol droid spotlights you in the corridor; you talk your way out with a stiff fine and extra scrutiny.",
+          "successEffects": { "morale": 5, "intellect": 2, "credits": 40 },
+          "failEffects": { "credits": -140, "heat": 6, "morale": -3 }
+        },
+        {
+          "id": "cover_neighbor",
+          "label": "Vouch for a nervous young local who forgot their permit",
+          "statCheck": { "stat": "charisma", "threshold": 46 },
+          "successText": "You smoothly claim the kid is your apprentice courier. The trooper grunts and waves you both past; the neighborhood remembers.",
+          "failText": "The officer snaps at your interference and logs your ID on the sector watch list, though the kid escapes safely.",
+          "successEffects": { "morale": 8, "charisma": 3, "reputation": 6 },
+          "failEffects": { "morale": 4, "heat": 7, "reputation": 4 }
+        }
+      ]
+    },
+    {
+      "id": "scene_wartime_ration_line",
+      "category": "checkpoint_law",
+      "title": "Wartime Supply Ration Queue",
+      "prompt": "Beneath {weather} on {planet}, local patrols are distributing fresh food crates and caf rations while rumors of distant fleet battles rattle the line.",
+      "requiresCurfew": ["cautious", "curfew", "martial"],
+      "choices": [
+        {
+          "id": "barter_parts",
+          "label": "Trade spare power cells for extra fresh produce",
+          "statCheck": { "stat": "intellect", "threshold": 36 },
+          "successText": "The quartermaster gladly swaps surplus fruit and caf bricks for your calibrated cells.",
+          "failText": "The clerk rejects your cells as off-spec, leaving you with standard ration bars.",
+          "successEffects": { "health": 4, "morale": 4, "credits": 90 },
+          "failEffects": { "health": 1, "morale": -2 }
+        },
+        {
+          "id": "share_with_elder",
+          "label": "Split your warm caf and rations with an elderly neighbor",
+          "successText": "The two of you trade stories while waiting out the line; their family later drops off a home-cooked supper.",
+          "failText": "You share your rations warmly.",
+          "successEffects": { "morale": 7, "charisma": 2, "reputation": 4 },
+          "failEffects": { "morale": 5 }
+        }
+      ]
+    },
+    {
+      "id": "scene_customs_droid_audit",
+      "category": "checkpoint_law",
+      "title": "Overzealous Local Customs Droid",
+      "prompt": "A hovering tariff droid intercepts you near {cantina} on {planet}, insisting your satchel carries untaxed offworld components.",
+      "choices": [
+        {
+          "id": "cite_civic_code",
+          "label": "Cite municipal personal-gear exemptions calmly",
+          "statCheck": { "stat": "intellect", "threshold": 40 },
+          "successText": "Your exact tariff clause loops the droid's logic processor; it apologizes and glides away while bystanders chuckle.",
+          "failText": "The droid prints a stubborn 95 cr municipal surcharge you have to pay to keep moving.",
+          "successEffects": { "intellect": 2, "morale": 5, "reputation": 2 },
+          "failEffects": { "credits": -95, "morale": -3 }
+        },
+        {
+          "id": "pay_small_fee",
+          "label": "Pay the 50 cr quick-clearance stamp and move on",
+          "successText": "Not worth wasting an evening arguing with an automated bureaucrat—you keep your schedule intact.",
+          "failText": "You pay the stamp fee.",
+          "successEffects": { "credits": -50, "morale": 2, "heat": -2 },
+          "failEffects": { "credits": -50 }
+        }
+      ]
+    },
+    {
+      "id": "scene_cantina_bith_night",
+      "category": "cantina_life",
+      "title": "Late Evening at {cantina}",
+      "prompt": "Rain and street noise fade as you step into {cantina}. A Bith modal band kicks into a lively chorus, and an off-duty freighter pilot waves you toward a warm corner booth.",
+      "choices": [
+        {
+          "id": "buy_round",
+          "label": "Buy a round of local drinks (45 cr) and trade spacer stories",
+          "successText": "Hours vanish in laughter and tall tales; the pilot tips you off to a profitable local supply shortcut.",
+          "failText": "You enjoy an evening of good company.",
+          "successEffects": { "credits": 75, "morale": 7, "charisma": 2, "reputation": 3 },
+          "failEffects": { "credits": -45, "morale": 5 }
+        },
+        {
+          "id": "quiet_booth_listen",
+          "label": "Order a single caf and eavesdrop on sector gossip",
+          "statCheck": { "stat": "intellect", "threshold": 34 },
+          "successText": "Between horn solos, you pick up sharp rumors about local guild contracts and safe hyperlanes.",
+          "failText": "Mostly drunken bragging tonight, though the music leaves you relaxed.",
+          "successEffects": { "intellect": 2, "morale": 4, "credits": 110 },
+          "failEffects": { "morale": 3 }
+        },
+        {
+          "id": "join_sabacc_table",
+          "label": "Pull up a chair at the back-room Sabacc table",
+          "statCheck": { "stat": "charisma", "threshold": 42 },
+          "successText": "You keep a stone-cold poker face on the final shift and sweep a clean pot off the felt.",
+          "failText": "A sly Duros reads your bluff on the final draw and takes your buy-in with a grin.",
+          "successEffects": { "credits": 240, "morale": 6, "charisma": 2 },
+          "failEffects": { "credits": -90, "morale": -2 }
+        }
+      ]
+    },
+    {
+      "id": "scene_street_vendor_converters",
+      "category": "street_encounter",
+      "title": "Back-Alley Jawa & Salvage Peddler",
+      "prompt": "While walking home through {weather} on {planet}, a hooded scrap peddler slides open a dented crate full of gleaming vintage motivators and unmarked power converters.",
+      "choices": [
+        {
+          "id": "inspect_and_haggle",
+          "label": "Test the circuits and haggle for a genuine bargain (80 cr)",
+          "statCheck": { "stat": "intellect", "threshold": 38 },
+          "successText": "You spot a pristine Corellian hyper-capacitor buried under junk—easily worth triple what you paid!",
+          "failText": "The housing looked clean, but the coil burns out the moment you test it at home.",
+          "successEffects": { "credits": 220, "intellect": 2, "morale": 5 },
+          "failEffects": { "credits": -80, "morale": -3 }
+        },
+        {
+          "id": "walk_past",
+          "label": "Tip your hat and grab {dish} at the legitimate stall instead",
+          "successText": "Smart call—local enforcers sweep the alley ten minutes later while you finish a hot meal in peace.",
+          "failText": "You head home peacefully.",
+          "successEffects": { "credits": -30, "health": 3, "morale": 4 },
+          "failEffects": { "morale": 2 }
+        }
+      ]
+    },
+    {
+      "id": "scene_skylane_gridlock",
+      "category": "street_encounter",
+      "title": "Rush-Hour Speeder Breakdown",
+      "prompt": "A cargo repulsor-sled has sputtered out in the middle of the evening commute on {planet}, backing up airspeeders and irritable commuters for blocks.",
+      "choices": [
+        {
+          "id": "jump_in_and_fix",
+          "label": "Lend a hydrospanner to bypass the jammed stabilizer",
+          "statCheck": { "stat": "intellect", "threshold": 35 },
+          "successText": "Two crisp turns and the sled roars back to life! The grateful driver slips you a generous tip to roaring cheers.",
+          "failText": "A spark singes your sleeve before harbor mechanics arrive, though the driver still thanks you for trying.",
+          "successEffects": { "credits": 180, "intellect": 2, "reputation": 4, "morale": 6 },
+          "failEffects": { "health": -3, "reputation": 2, "morale": 1 }
+        },
+        {
+          "id": "detour_cantina",
+          "label": "Park the speeder and wait out traffic at {cantina}",
+          "successText": "By the time you finish a warm plate and catch an episode of {holodrama}, the avenue is clear.",
+          "failText": "You wait out the jam calmly.",
+          "successEffects": { "credits": -35, "morale": 6, "health": 2 },
+          "failEffects": { "morale": 3 }
+        }
+      ]
+    },
+    {
+      "id": "scene_roommate_dinner",
+      "category": "roommate_home",
+      "title": "Shared Hab-Unit Supper & Utility Split",
+      "prompt": "Back at your home on {planet}, your roommate {roommate} has cooked a huge pot of spiced noodles and queued up tonight's episode of {holodrama}.",
+      "requiresRoommate": true,
+      "choices": [
+        {
+          "id": "pitch_in_groceries",
+          "label": "Bring fresh drinks (30 cr) and swap stories till midnight",
+          "successText": "You and {roommate} laugh over old jobs and bad speeder repairs—making a huge galaxy feel like home.",
+          "failText": "You share a warm evening.",
+          "successEffects": { "credits": -30, "morale": 9, "health": 3, "roommateAffinity": 8 },
+          "failEffects": { "morale": 6 }
+        },
+        {
+          "id": "fix_heater_together",
+          "label": "Spend the evening fixing the rattling thermal unit together",
+          "statCheck": { "stat": "intellect", "threshold": 32 },
+          "successText": "With both of you working the conduits, the unit purrs silently and your landlord knocks 140 cr off next month's bill!",
+          "failText": "It still rattles occasionally, but you both bond over the grease and terrible jokes.",
+          "successEffects": { "credits": 140, "intellect": 2, "morale": 6, "roommateAffinity": 7 },
+          "failEffects": { "morale": 4, "roommateAffinity": 5 }
+        }
+      ]
+    },
+    {
+      "id": "scene_festival_celebration",
+      "category": "festival_moment",
+      "title": "Street Festivities: {festival}",
+      "prompt": "Lanterns and banners drape the avenues of {planet} for {festival}. Music echoes from every courtyard and street cooks hand out fresh {dish}.",
+      "requiresFestival": true,
+      "choices": [
+        {
+          "id": "join_parade_crowd",
+          "label": "Dive into the street music, games, and fireworks (50 cr)",
+          "successText": "Fireworks bloom above {planet} while you dance, feast, and swap toasts with neighbors old and new.",
+          "failText": "You enjoy the lively festival evening.",
+          "successEffects": { "credits": -50, "morale": 11, "charisma": 2, "reputation": 3 },
+          "failEffects": { "morale": 7 }
+        },
+        {
+          "id": "run_pop_up_booth",
+          "label": "Help a local friend run a busy festival food & trinket stall",
+          "statCheck": { "stat": "charisma", "threshold": 36 },
+          "successText": "Your banter pulls in waves of laughing festival-goers; you split a hefty profit at midnight!",
+          "failText": "Your feet ache by closing time, yet you still pocket a modest cut and plenty of leftover pastries.",
+          "successEffects": { "credits": 280, "charisma": 3, "morale": 7, "reputation": 4 },
+          "failEffects": { "credits": 95, "morale": 4 }
+        }
+      ]
+    },
+    {
+      "id": "scene_swoop_alley_challenge",
+      "category": "hobby_moment",
+      "title": "Twilight Swoop Run on the Outskirts",
+      "prompt": "Local riders are revving tuned swoop bikes outside {planet}'s outer gate under {weather}. A cocky spacer grins and gestures to the canyon markers.",
+      "choices": [
+        {
+          "id": "race_clean",
+          "label": "Accept a friendly 100 cr time-trial sprint",
+          "statCheck": { "stat": "combat", "threshold": 40 },
+          "successText": "You hug the final turn two meters off the deck and beat the clock—earning cheers and a clean purse!",
+          "failText": "A sudden crosswind nudges you wide at the last pylon, costing you the side-bet but sharpening your reflexes.",
+          "successEffects": { "credits": 260, "combat": 2, "morale": 7, "reputation": 3 },
+          "failEffects": { "credits": -100, "combat": 1, "morale": 2 }
+        },
+        {
+          "id": "spectate_and_tune",
+          "label": "Stay on the sidelines, grab a caf, and swap engine tuning tips",
+          "successText": "An old mechanic shows you a clever repulsor cooling trick while you cheer on the riders.",
+          "failText": "You enjoy watching the twilight race.",
+          "successEffects": { "intellect": 2, "morale": 5 },
+          "failEffects": { "morale": 4 }
+        }
+      ]
+    },
+    {
+      "id": "scene_neighborhood_blackout",
+      "category": "street_encounter",
+      "title": "Sector Power-Grid Brownout",
+      "prompt": "A transformer surge plunges your residential block on {planet} into quiet darkness. Neighbors step onto balconies with glow-rods while stars brighten overhead.",
+      "choices": [
+        {
+          "id": "host_rooftop_tea",
+          "label": "Brew a kettle on a camp cell and invite neighbors onto the roof",
+          "successText": "With the city glare gone, everyone swaps childhood star-stories until the grid hums back to life.",
+          "failText": "You share a peaceful evening on the roof.",
+          "successEffects": { "morale": 8, "charisma": 3, "reputation": 4 },
+          "failEffects": { "morale": 6 }
+        },
+        {
+          "id": "patch_junction_box",
+          "label": "Trace the tripped relay in the basement junction box",
+          "statCheck": { "stat": "intellect", "threshold": 38 },
+          "successText": "You isolate the fused coupling and restore power an hour ahead of municipal crews—earning grateful praise!",
+          "failText": "The civic breaker is locked behind an encrypted seal, so you end up relaxing by glow-rod light anyway.",
+          "successEffects": { "intellect": 3, "reputation": 5, "credits": 130, "morale": 6 },
+          "failEffects": { "morale": 3 }
+        }
+      ]
+    },
+    {
+      "id": "scene_bounty_hunter_booth",
+      "category": "cantina_life",
+      "title": "Quiet Tension in the Corner Booth",
+      "prompt": "While eating {dish} at {cantina}, a scarred bounty hunter in scuffed plastoid armor sets a glowing tracking fob on the bar—and it chimes toward a nervous patron two seats down.",
+      "choices": [
+        {
+          "id": "keep_head_down",
+          "label": "Finish your plate quietly and mind your own credits",
+          "successText": "The hunter escorts their quarry out the side door without blaster fire; the bartender slips you a free drink for staying cool.",
+          "failText": "You stay clear of trouble.",
+          "successEffects": { "morale": 3, "health": 2, "heat": -2 },
+          "failEffects": { "morale": 2 }
+        },
+        {
+          "id": "warn_patron",
+          "label": "Nudge a spilled glass to give the nervous spacer a two-second head start",
+          "statCheck": { "stat": "charisma", "threshold": 44 },
+          "successText": "The spacer bolts out the back alley clean, leaving a grateful 220 cr credit chip tucked under your saucer.",
+          "failText": "The hunter shoots you a chilling glare and remembers your face before giving chase.",
+          "successEffects": { "credits": 220, "morale": 6, "reputation": 3 },
+          "failEffects": { "heat": 5, "morale": -3 }
+        }
+      ]
+    },
+    {
+      "id": "scene_holodrama_watch_party",
+      "category": "hobby_moment",
+      "title": "Season Finale of {holodrama}",
+      "prompt": "Every cantina holoprojector on {planet} is tuned to tonight's cliffhanger finale of {holodrama}, and the whole street is debating how it will end.",
+      "choices": [
+        {
+          "id": "join_cantina_crowd",
+          "label": "Watch live with the roaring crowd at {cantina} (25 cr)",
+          "successText": "When the starfighter jumps through the blockade on screen, the whole room erupts in cheers—pure galactic escapism.",
+          "failText": "You enjoy the live broadcast.",
+          "successEffects": { "credits": -25, "morale": 9, "charisma": 2 },
+          "failEffects": { "credits": -25, "morale": 6 }
+        },
+        {
+          "id": "quiet_night_in",
+          "label": "Stream it from your own quarters with hot tea and an early night",
+          "successText": "Cozy, unhurried, and restorative—you wake up the next morning completely refreshed.",
+          "failText": "You get a restful night in.",
+          "successEffects": { "health": 5, "morale": 6 },
+          "failEffects": { "health": 4, "morale": 4 }
+        }
+      ]
+    }
+  ]
+}

@@ -103,6 +103,16 @@ import {
   toggleCommandPolicy,
 } from './commandHierarchy';
 import {
+  generateFamilyBackgroundSeed,
+  getFamilyStructureLabel,
+  rebuildFamilyPrologue,
+} from './familyLore';
+export {
+  generateFamilyBackgroundSeed,
+  getFamilyStructureLabel,
+  rebuildFamilyPrologue,
+};
+import {
   advanceAlternateEraCrisis,
   classifyCareerAuthorityTrack,
   createInitialGalacticTimelineState,
@@ -206,6 +216,65 @@ import {
   rollStatGrowthProfile,
 } from './statGrowth';
 import {
+  ROOMMATE_ELIGIBLE_HOUSING,
+  ROOMMATE_RENT_DISCOUNT_RATIO,
+  WEDDING_STYLE_OPTIONS,
+  applyAnnualDailyRoutineEffects,
+  celebrateActiveFestival,
+  enjoyLocalPlanetaryMeal,
+  ensureDailyLifeState,
+  getActivePlanetFestival,
+  getActiveRoommate,
+  getAnnualSliceOfLifeScene,
+  getDailyRoutines,
+  getEffectiveAnnualHousingCost,
+  getEraCivicProfile,
+  getHobbyMasteryRank,
+  getHobbyTracks,
+  getPlanetLivingProfile,
+  getPlanetaryLivingAlmanac,
+  goOnPlanetaryDate,
+  hostCulturalWedding,
+  meetLocalNeighbor,
+  practiceHobby,
+  resolveSliceOfLifeScene,
+  selectDailyRoutine,
+  toggleRoommate,
+} from './dailyLife';
+import {
+  abandonSmugglingContract,
+  acceptSmugglingContract,
+  commitPlayableSabaccResult,
+  commitPlayableSwoopResult,
+  commitShadowAuctionOutcome,
+  computeRouteAdjustedFare,
+  ensureFrontierState,
+  getActiveCabinAmenity,
+  getActiveHyperspaceEncounterView,
+  getActivePersonalArcView,
+  getAuctionBidders,
+  getAvailableSmugglingContracts,
+  getCabinAmenities,
+  getCrewBanterDispatch,
+  getEligiblePersonalArcs,
+  getHyperlaneRoutes,
+  getLegacyPosterSummary,
+  getMaxActiveContracts,
+  getPersonalArcTemplates,
+  getSeasonalAuctionLot,
+  getShadowRelics,
+  hostCrewLoungeEvening,
+  initiateHyperspaceVoyage,
+  installCabinAmenity,
+  renameFlagship,
+  resolveHyperspaceEncounter,
+  resolvePersonalArcChapter,
+  selectHyperlaneRoute,
+  settleArrivingSmugglingContracts,
+  startPersonalStoryArc,
+  tickFrontierYear,
+} from './frontier';
+import {
   LOADOUT_CATALOG,
   MASTER_CANDIDATES,
   STARSHIP_UPGRADES,
@@ -259,8 +328,12 @@ import {
   tickForcePathYear,
 } from './forceAndSenate';
 import {
+  BUSINESS_OWNER_DEED_DISCOUNT,
+  BUSINESS_OWNER_PROFIT_BONUS,
   DROID_WORKSHOP_CATALOG,
   EXOTIC_CREATURES_CATALOG,
+  UNDERWORLD_FRONT_BONUS,
+  UNDERWORLD_FRONT_FACTIONS,
   VENUE_EMPIRE_CATALOG,
   acquireVenueBusiness,
   bondWithExoticCreature,
@@ -271,10 +344,27 @@ import {
   executeCustomDroidTask,
   executeHolocronLegacyAction,
   getAnnualVenueAndDroidEconomy,
+  getBusinessOwnerPortfolioSummary,
+  getEffectiveVenuePurchaseCost,
+  isBusinessOwnerJob,
+  isUnderworldFrontOperator,
   manageVenueBusiness,
   tameExoticCreature,
   upgradeCustomDroid,
+  type BusinessOwnerPortfolioSummary,
 } from './droidsVenuesHolocrons';
+import {
+  VENUE_SHORT_LABELS,
+  classifyMarketDemandTier,
+  computeAllPlanetsMarketDemand,
+  computePlanetMarketDemand,
+  formatMarketMultiplierPct,
+  getMarketDemandVisuals,
+  getPlanetMarketDemandByIdOrName,
+  getVenueMarketDemandMultiplier,
+  type MarketDemandTier,
+  type PlanetMarketDemand,
+} from './localMarketDemand';
 import {
   ANCIENT_RELICS_CATALOG,
   CELEBRITY_SPONSORSHIPS_CATALOG,
@@ -318,6 +408,8 @@ import {
 export {
   ACTIVE_SAVE_SLOT_KEY,
   ANCIENT_RELICS_CATALOG,
+  BUSINESS_OWNER_DEED_DISCOUNT,
+  BUSINESS_OWNER_PROFIT_BONUS,
   CELEBRITY_SPONSORSHIPS_CATALOG,
   DROID_WORKSHOP_CATALOG,
   EXOTIC_CREATURES_CATALOG,
@@ -329,6 +421,8 @@ export {
   SAVE_SLOTS_STORAGE_KEY,
   SAVE_SLOT_IDS,
   SECRET_HANDLER_CATALOG,
+  UNDERWORLD_FRONT_BONUS,
+  UNDERWORLD_FRONT_FACTIONS,
   UNKNOWN_REGIONS_SECTORS_CATALOG,
   VENUE_EMPIRE_CATALOG,
   YOUTH_TRACKS,
@@ -344,6 +438,18 @@ export {
   computeFleetCombatPower,
   computeRacerRating,
   computeVenueAnnualNetProfit,
+  getBusinessOwnerPortfolioSummary,
+  getEffectiveVenuePurchaseCost,
+  isBusinessOwnerJob,
+  isUnderworldFrontOperator,
+  VENUE_SHORT_LABELS,
+  classifyMarketDemandTier,
+  computeAllPlanetsMarketDemand,
+  computePlanetMarketDemand,
+  formatMarketMultiplierPct,
+  getMarketDemandVisuals,
+  getPlanetMarketDemandByIdOrName,
+  getVenueMarketDemandMultiplier,
   createInjuryForCharacter,
   deleteSaveSlot,
   disposeExcavatedRelic,
@@ -369,6 +475,61 @@ export {
   getFactionDiplomacyOptions,
   getHousingTierById,
   getMedicalTreatmentOptions,
+  ROOMMATE_ELIGIBLE_HOUSING,
+  ROOMMATE_RENT_DISCOUNT_RATIO,
+  WEDDING_STYLE_OPTIONS,
+  applyAnnualDailyRoutineEffects,
+  celebrateActiveFestival,
+  enjoyLocalPlanetaryMeal,
+  ensureDailyLifeState,
+  getActivePlanetFestival,
+  getActiveRoommate,
+  getAnnualSliceOfLifeScene,
+  getDailyRoutines,
+  getEffectiveAnnualHousingCost,
+  getEraCivicProfile,
+  getHobbyMasteryRank,
+  getHobbyTracks,
+  getPlanetLivingProfile,
+  getPlanetaryLivingAlmanac,
+  goOnPlanetaryDate,
+  hostCulturalWedding,
+  meetLocalNeighbor,
+  practiceHobby,
+  resolveSliceOfLifeScene,
+  selectDailyRoutine,
+  toggleRoommate,
+  abandonSmugglingContract,
+  acceptSmugglingContract,
+  commitPlayableSabaccResult,
+  commitPlayableSwoopResult,
+  commitShadowAuctionOutcome,
+  computeRouteAdjustedFare,
+  ensureFrontierState,
+  getActiveCabinAmenity,
+  getActiveHyperspaceEncounterView,
+  getActivePersonalArcView,
+  getAuctionBidders,
+  getAvailableSmugglingContracts,
+  getCabinAmenities,
+  getCrewBanterDispatch,
+  getEligiblePersonalArcs,
+  getHyperlaneRoutes,
+  getLegacyPosterSummary,
+  getMaxActiveContracts,
+  getPersonalArcTemplates,
+  getSeasonalAuctionLot,
+  getShadowRelics,
+  hostCrewLoungeEvening,
+  initiateHyperspaceVoyage,
+  installCabinAmenity,
+  renameFlagship,
+  resolveHyperspaceEncounter,
+  resolvePersonalArcChapter,
+  selectHyperlaneRoute,
+  settleArrivingSmugglingContracts,
+  startPersonalStoryArc,
+  tickFrontierYear,
   getMythicSovereignActions,
   getSpouseCareerInfo,
   getSpouseHouseholdIncome,
@@ -526,6 +687,9 @@ export type {
   ConflictInstigationVectorId,
   ConflictInstigationDef,
   CommandHierarchyState,
+  BusinessOwnerPortfolioSummary,
+  MarketDemandTier,
+  PlanetMarketDemand,
 };
 
 export function getEffectivePlanets(
@@ -1632,7 +1796,7 @@ export function getJobArchetype(job: JobData): string {
     return 'medical_science';
   }
   if (
-    /merchant|trader|broker|guild|banker|magnate|baron|artisan|smith|forgemaster|armorer|cantina|chef|auction|mogul|executive|ceo|director|financier|entrepreneur|shipyard|drydock|shipbreaking|scrapper/.test(
+    /business owner|proprietor|merchant|trader|broker|guild|banker|magnate|baron|artisan|smith|forgemaster|armorer|cantina|chef|auction|mogul|executive|ceo|director|financier|entrepreneur|shipyard|drydock|shipbreaking|scrapper/.test(
       combined
     )
   ) {
@@ -2070,6 +2234,46 @@ export function createCharacter(
   const originClause = origin ? ` Background: ${origin.name} (${origin.summary}).` : '';
   const heirloomClause = heirloom ? ` Dynasty Heirloom: ${heirloom.name} (${heirloom.summary}).` : '';
 
+  const matchedHomePlanet = resolveHomeworldPlanet(catalog, homeworld);
+  const birthPlanetId = matchedHomePlanet?.id ?? catalog.planets[0]?.id ?? 'coruscant';
+  const currentPlanetId = birthPlanetId;
+
+  const familySeed =
+    options.familySeed ??
+    generateFamilyBackgroundSeed(
+      catalog,
+      {
+        characterName: charName,
+        eraId: era.id,
+        speciesId: species.id,
+        homeworld,
+        factionId: startingFaction.id,
+        originId: origin?.id,
+        startingAge,
+        forceSensitive,
+      },
+      rng
+    );
+
+  const initialParentRelationships: RelationshipRecord[] = familySeed.parents.map((p) => ({
+    id: p.id,
+    name: p.name,
+    role: p.relationshipRole,
+    relationTitle: p.roleLabel,
+    species: p.speciesName || species.name,
+    speciesId: p.speciesId || species.id,
+    affinity: clamp(p.startingAffinity, 0, 100),
+    age: p.age,
+    occupation: p.occupation,
+    careerTier: p.careerTier,
+    loreBio: p.loreBio,
+    alive: p.alive,
+    deceasedYear: p.alive ? undefined : startYear - 2,
+    causeOfDeath: p.causeOfDeath,
+    birthPlanetId,
+    birthHomeworld: homeworld,
+  }));
+
   const initialChronicle: ChronicleEntry[] = [
     {
       id: makeLogId('birth', startYear, startingAge, 1),
@@ -2078,12 +2282,12 @@ export function createCharacter(
       type: 'milestone',
       title: isChild ? `Born on ${homeworld}` : `Chronicle Opened — ${era.name}`,
       body: isChild
-        ? `${charName}, a newborn ${species.name}, enters the galaxy on ${homeworld} during ${era.name} (${formatGalacticYear(startYear)}) under the banner of ${startingFaction.name}.${originClause}${heirloomClause}${
+        ? `${familySeed.familyPrologue} ${charName}, a newborn ${species.name}, enters the galaxy on ${homeworld} during ${era.name} (${formatGalacticYear(startYear)}) under the banner of ${startingFaction.name}.${originClause}${heirloomClause}${
             forceSensitive
               ? ' Even in infancy, a quiet resonance in the Force lingers around your crib.'
               : ''
           }`
-        : `${charName}, a ${species.name} from ${homeworld}, steps into galactic history in ${formatGalacticYear(startYear)} aligned with ${startingFaction.name}.${originClause}${heirloomClause}${
+        : `${familySeed.familyPrologue} ${charName}, a ${species.name} from ${homeworld}, steps into galactic history in ${formatGalacticYear(startYear)} aligned with ${startingFaction.name}.${originClause}${heirloomClause}${
             forceSensitive
               ? ' An unmistakable resonance in the Force hums quietly beneath your instincts.'
               : ''
@@ -2120,9 +2324,6 @@ export function createCharacter(
         ? 15
         : 0;
 
-  const matchedHomePlanet = resolveHomeworldPlanet(catalog, homeworld);
-  const birthPlanetId = matchedHomePlanet?.id ?? catalog.planets[0]?.id ?? 'coruscant';
-  const currentPlanetId = birthPlanetId;
   const charId = `char_${Date.now()}_${Math.floor(rng() * 10000)}`;
   const initialForceLevel = forceSensitive
     ? clamp(
@@ -2211,7 +2412,7 @@ export function createCharacter(
     promotionMerit: heirloom?.startingMeritBonus ?? 0,
     unlockedMilestoneIds: [],
     ownedUniqueGear: [],
-    relationships: [],
+    relationships: initialParentRelationships,
     actionsRemaining: 3,
     maxActionsPerYear: 3,
     triggeredUniqueEvents: [],
@@ -2229,6 +2430,8 @@ export function createCharacter(
     generation: 1,
     dynastyName: extractDynastySurname(charName),
     parentSummary: null,
+    familyPrologue: familySeed.familyPrologue,
+    familyStructure: familySeed.structure,
     galacticState: createInitialGalacticTimelineState(era.id, catalog),
     rivals: [],
     shipCrew: [],
@@ -5022,16 +5225,23 @@ export function travelToPlanet(
     }`,
   };
 
+  const landedState: CharacterState = {
+    ...state,
+    currentPlanetId: planet.id,
+    credits: state.credits - cost,
+    stats: { ...state.stats, morale: clamp(state.stats.morale + 3, 0, 100) },
+    chronicle: [entry, ...state.chronicle].slice(0, 120),
+  };
+  const activeRouteId = state.frontier?.selectedRouteId ?? 'safe_core';
+  const settled = settleArrivingSmugglingContracts(landedState, planet.id, activeRouteId, catalog);
+
   return {
     success: true,
-    message: `Arrived on ${planet.name} (-${cost.toLocaleString()} cr).`,
-    state: {
-      ...state,
-      currentPlanetId: planet.id,
-      credits: state.credits - cost,
-      stats: { ...state.stats, morale: clamp(state.stats.morale + 3, 0, 100) },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
-    },
+    message:
+      settled.deliveredCount > 0
+        ? `Arrived on ${planet.name} (-${cost.toLocaleString()} cr). ${settled.summaryNote}`
+        : `Arrived on ${planet.name} (-${cost.toLocaleString()} cr).`,
+    state: settled.state,
   };
 }
 
@@ -5554,13 +5764,38 @@ export function ageUpYear(
     }
   }
 
-  // Everyday Life: Housing tier, spouse household income, and diplomatic trade income
+  // Everyday Life: Housing tier (with roommate rent split), daily routine, spouse income, and diplomatic trade
   const activeHousing = getHousingTierById(state.housingTierId);
+  const housingRent = getEffectiveAnnualHousingCost(state);
   if (isNowAdult && !nextPrison) {
-    assetUpkeep += activeHousing.annualCost;
+    assetUpkeep += housingRent.effectiveCost;
     assetMorale += activeHousing.annualMoraleDelta;
     if (activeHousing.annualCharismaDelta > 0) {
       applyYearScaled({ charisma: activeHousing.annualCharismaDelta }, 1);
+    }
+    if (state.dailyLife) {
+      const activeRoutine = getDailyRoutines(catalog).find(
+        (r) => r.id === state.dailyLife?.routineId
+      );
+      if (activeRoutine) {
+        const rd = activeRoutine.annualDeltas;
+        if (rd.credits && rd.credits > 0) assetIncome += rd.credits;
+        if (rd.credits && rd.credits < 0) assetUpkeep += Math.abs(rd.credits);
+        if (rd.morale) assetMorale += rd.morale;
+        if (rd.health || rd.intellect || rd.charisma) {
+          applyYearScaled(
+            {
+              health: rd.health,
+              intellect: rd.intellect,
+              charisma: rd.charisma,
+            },
+            1
+          );
+        }
+        if (rd.forceIfSensitive && state.forceSensitive) {
+          forceLevel = clamp(forceLevel + rd.forceIfSensitive, 0, 100);
+        }
+      }
     }
     const spouseIncome = getSpouseHouseholdIncome(state);
     if (spouseIncome > 0) {
@@ -5651,7 +5886,7 @@ export function ageUpYear(
     : getStrongholdAnnualEconomy(state);
   const venueDroidEco = nextPrison
     ? { venueIncome: 0, droidIncome: 0, creatureUpkeep: 0, venueHeatDelta: 0 }
-    : getAnnualVenueAndDroidEconomy(state);
+    : getAnnualVenueAndDroidEconomy(state, catalog);
   const systems27Eco = nextPrison
     ? { sponsorshipIncome: 0, hyperlaneRoyalties: 0, fleetUpkeep: 0 }
     : getAnnualSystems2To7Economy(state);
@@ -5956,10 +6191,60 @@ export function ageUpYear(
     }
   }
 
-  // Age up children and any relationship tracking an explicit age
+  // Age up living children, parents, and any relationship tracking an explicit age
   const agedRelationships: RelationshipRecord[] = state.relationships.map((rel) => {
+    if (rel.alive === false) {
+      return rel;
+    }
     if (typeof rel.age === 'number') {
-      return { ...rel, age: rel.age + 1 };
+      const nextRelAge = rel.age + 1;
+      const isParentOrGuardian = rel.role === 'Parent' || rel.role === 'Guardian';
+      if (isParentOrGuardian && alive) {
+        const parentSpeciesSpan =
+          era.speciesPool.find((s) => s.id === (rel.speciesId ?? state.speciesId))?.lifespanMax ??
+          state.lifespanMax ??
+          88;
+        const pastElderlyThreshold = nextRelAge >= Math.max(76, parentSpeciesSpan - 4);
+        const oldAgePassChance =
+          nextRelAge >= parentSpeciesSpan + 8 ? 1 : pastElderlyThreshold ? 0.24 : 0;
+        if (oldAgePassChance > 0 && rng() < oldAgePassChance) {
+          const keepsakeCredits =
+            rel.affinity >= 55
+              ? rel.careerTier === 'elite'
+                ? 1400
+                : rel.careerTier === 'established'
+                  ? 750
+                  : 350
+              : 0;
+          if (keepsakeCredits > 0) {
+            credits += keepsakeCredits;
+          }
+          chronicle.unshift({
+            id: makeLogId('parent_pass', nextYear, nextAge, chronicle.length + 1),
+            year: nextYear,
+            age: nextAge,
+            type: 'life',
+            title: `${rel.relationTitle ?? rel.role} ${rel.name} Passed Away`,
+            body: `${rel.name}${
+              rel.occupation ? ` (${rel.occupation})` : ''
+            } passed peacefully of old age at Age ${nextRelAge} in ${formatGalacticYear(
+              nextYear
+            )}.${
+              keepsakeCredits > 0
+                ? ` You inherited a family keepsake worth ${keepsakeCredits.toLocaleString()} credits.`
+                : ''
+            }`,
+          });
+          return {
+            ...rel,
+            age: nextRelAge,
+            alive: false,
+            deceasedYear: nextYear,
+            causeOfDeath: 'Passed peacefully of old age',
+          };
+        }
+      }
+      return { ...rel, age: nextRelAge };
     }
     if (isChildRelationship(rel)) {
       return { ...rel, isChild: true, age: 1 };
@@ -6082,6 +6367,7 @@ export function ageUpYear(
   }
   if (alive) {
     nextState = tickSystems2To7Year(nextState, catalog, rng);
+    nextState = tickFrontierYear(nextState, netCredits, catalog);
   }
 
   nextState.holoNetNews = stepTurnHoloNetNews(state, nextState, catalog, rng);
@@ -7156,6 +7442,8 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
         ? parsed.dynastyName
         : extractDynastySurname(parsed.name ?? 'Citizen'),
     parentSummary: parsed.parentSummary ?? null,
+    familyPrologue: parsed.familyPrologue,
+    familyStructure: parsed.familyStructure,
     careerHistory: upgradedCareerHistory,
     highestRankTier: Math.max(
       1,
@@ -7175,6 +7463,12 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     statProgress:
       parsed.statProgress && typeof parsed.statProgress === 'object' ? parsed.statProgress : {},
     housingTierId: parsed.housingTierId ?? 'spacer_berth',
+    dailyLife: parsed.dailyLife
+      ? ensureDailyLifeState(parsed as CharacterState)
+      : undefined,
+    frontier: parsed.frontier
+      ? ensureFrontierState(parsed as CharacterState)
+      : undefined,
     youthTrackId: parsed.youthTrackId ?? null,
     activeInjury: parsed.activeInjury ?? null,
     mythicActionsUsedThisYear: Array.isArray(parsed.mythicActionsUsedThisYear)
@@ -7763,10 +8057,12 @@ export function getPlayableChildren(state: CharacterState): RelationshipRecord[]
 export function canCourtRelationship(state: CharacterState, rel: RelationshipRecord): boolean {
   if (!state.alive || state.prison || state.age < MIN_PARENT_AGE) return false;
   if (isChildRelationship(rel)) return false;
+  if (rel.alive === false) return false;
   if (
     rel.role === 'Partner' ||
     rel.role === 'Spouse' ||
     rel.role === 'Parent' ||
+    rel.role === 'Guardian' ||
     rel.role === 'Sibling'
   ) {
     return false;
@@ -8685,7 +8981,24 @@ export function interactWithRelationship(
     return { state, success: false, message: 'Relationship not found.' };
   }
 
+  if (rel.alive === false) {
+    return {
+      state,
+      success: false,
+      message: `${rel.name} has passed away and remains in family remembrance.`,
+    };
+  }
+
+  const isParentRel = rel.role === 'Parent' || rel.role === 'Guardian';
+
   if (action === 'breakup') {
+    if (isParentRel) {
+      return {
+        state,
+        success: false,
+        message: 'Family parent bonds cannot be dissolved via Break Up.',
+      };
+    }
     const entry: ChronicleEntry = {
       id: makeLogId('breakup', state.currentYear, state.age, state.chronicle.length + 1),
       year: state.currentYear,
@@ -8712,8 +9025,10 @@ export function interactWithRelationship(
   let moraleDelta = 0;
   let charismaDelta = 0;
   let intellectDelta = 0;
+  let combatDelta = 0;
   let creditsGain = 0;
   let msg = '';
+  let extraEntry: ChronicleEntry | null = null;
 
   if (action === 'gift') {
     cost = 350;
@@ -8742,12 +9057,55 @@ export function interactWithRelationship(
     moraleDelta = 6;
     intellectDelta = 2;
     msg = `Mentored ${rel.name} in galactic skills (+14 Affinity, +6 Morale).`;
+  } else if (action === 'seek_advice') {
+    if (rel.lastAdvisedYear === state.currentYear) {
+      return {
+        state,
+        success: false,
+        message: `${rel.name} already counseled you this year.`,
+      };
+    }
+    affinityDelta = 9;
+    moraleDelta = 5;
+    if (rel.careerTier === 'elite') {
+      charismaDelta = 2;
+      intellectDelta = 2;
+      msg = `Sought counsel from ${rel.name} (${rel.occupation ?? rel.role}): +2 INT, +2 CHA, +5 Morale, +9 Affinity.`;
+    } else if (rel.careerTier === 'established') {
+      intellectDelta = 2;
+      charismaDelta = 1;
+      msg = `Sought counsel from ${rel.name} (${rel.occupation ?? rel.role}): +2 INT, +1 CHA, +5 Morale, +9 Affinity.`;
+    } else {
+      combatDelta = 2;
+      intellectDelta = 1;
+      msg = `Learned practical Rim survival lessons from ${rel.name}: +2 CMB, +1 INT, +5 Morale, +9 Affinity.`;
+    }
+    extraEntry = {
+      id: makeLogId('advice', state.currentYear, state.age, state.chronicle.length + 1),
+      year: state.currentYear,
+      age: state.age,
+      type: 'life',
+      title: `Counsel from ${rel.relationTitle ?? rel.role} ${rel.name}`,
+      body: msg,
+    };
   } else if (action === 'ask_loan') {
-    const chance = Math.min(0.88, Math.max(0.15, rel.affinity / 110));
-    if (rng() < chance) {
-      creditsGain = 400 + Math.floor(rng() * 1100);
-      affinityDelta = -6;
-      msg = `${rel.name} wired you ${creditsGain.toLocaleString()} credits! (-6 Affinity)`;
+    const baseChance = isParentRel
+      ? Math.min(0.94, Math.max(0.35, rel.affinity / 95))
+      : Math.min(0.88, Math.max(0.15, rel.affinity / 110));
+    if (rng() < baseChance) {
+      if (isParentRel) {
+        const tierMin =
+          rel.careerTier === 'elite' ? 900 : rel.careerTier === 'established' ? 500 : 250;
+        const tierSpan =
+          rel.careerTier === 'elite' ? 1300 : rel.careerTier === 'established' ? 700 : 400;
+        creditsGain = tierMin + Math.floor(rng() * tierSpan);
+        affinityDelta = -4;
+        msg = `${rel.name} sent a family stipend of ${creditsGain.toLocaleString()} credits! (-4 Affinity)`;
+      } else {
+        creditsGain = 400 + Math.floor(rng() * 1100);
+        affinityDelta = -6;
+        msg = `${rel.name} wired you ${creditsGain.toLocaleString()} credits! (-6 Affinity)`;
+      }
     } else {
       affinityDelta = -10;
       moraleDelta = -3;
@@ -8760,6 +9118,7 @@ export function interactWithRelationship(
     morale: moraleDelta,
     charisma: charismaDelta,
     intellect: intellectDelta,
+    combat: combatDelta,
   });
   return {
     success: true,
@@ -8771,11 +9130,12 @@ export function interactWithRelationship(
       actionsRemaining: state.actionsRemaining - 1,
       relationships: state.relationships.map((r) => {
         if (r.id !== relId) return r;
+        const nextAffinity = clamp(r.affinity + affinityDelta, 0, 100);
         if (action === 'mentor_child') {
           const prevBonuses = r.mentorStatBonuses ?? {};
           return {
             ...r,
-            affinity: clamp(r.affinity + affinityDelta, 0, 100),
+            affinity: nextAffinity,
             mentorshipPoints: (r.mentorshipPoints ?? 0) + 1,
             mentorStatBonuses: {
               ...prevBonuses,
@@ -8783,10 +9143,18 @@ export function interactWithRelationship(
             },
           };
         }
-        return { ...r, affinity: clamp(r.affinity + affinityDelta, 0, 100) };
+        if (action === 'seek_advice') {
+          return {
+            ...r,
+            affinity: nextAffinity,
+            lastAdvisedYear: state.currentYear,
+          };
+        }
+        return { ...r, affinity: nextAffinity };
       }),
       stats: relVitals.stats,
       statProgress: relVitals.statProgress,
+      chronicle: extraEntry ? [extraEntry, ...state.chronicle].slice(0, 120) : state.chronicle,
     },
   };
 }
@@ -9578,7 +9946,7 @@ export function getAnnualEconomyBreakdown(
   }
 
   const strongholdEco = getStrongholdAnnualEconomy(state);
-  const venueDroidEco = getAnnualVenueAndDroidEconomy(state);
+  const venueDroidEco = getAnnualVenueAndDroidEconomy(state, catalog);
   const systems27Eco = getAnnualSystems2To7Economy(state);
   assetUpkeep += strongholdEco.upkeep + venueDroidEco.creatureUpkeep + systems27Eco.fleetUpkeep;
   assetIncome +=
@@ -9603,9 +9971,21 @@ export function getAnnualEconomyBreakdown(
   assetUpkeep += crewBonus.annualUpkeep;
   const crewIncome = crewBonus.annualCargoIncome;
 
-  const activeHousing = getHousingTierById(state.housingTierId);
+  const housingRent = getEffectiveAnnualHousingCost(state);
   if (state.age >= ADULT_AGE && !state.prison) {
-    assetUpkeep += activeHousing.annualCost;
+    assetUpkeep += housingRent.effectiveCost;
+    if (state.dailyLife) {
+      const activeRoutine = getDailyRoutines(catalog).find(
+        (r) => r.id === state.dailyLife?.routineId
+      );
+      if (activeRoutine?.annualDeltas.credits) {
+        if (activeRoutine.annualDeltas.credits > 0) {
+          assetIncome += activeRoutine.annualDeltas.credits;
+        } else {
+          assetUpkeep += Math.abs(activeRoutine.annualDeltas.credits);
+        }
+      }
+    }
     assetIncome += getSpouseHouseholdIncome(state);
     assetIncome += state.galacticState?.diplomaticTradeIncome ?? 0;
   } else if (state.age < ADULT_AGE && !state.prison) {
@@ -10119,10 +10499,94 @@ export function getAvailableJobOperations(
 ): JobOperationDef[] {
   const job = getJobById(catalog, state.currentJobId);
   if (!job) return [];
-  const arch = getJobArchetype(job);
-  const templates = ARCHETYPE_OPERATIONS[arch] ?? ARCHETYPE_OPERATIONS.civilian_tech;
   const tier = clamp(job.rankTier, 1, 15);
   const salaryBase = Math.max(320, Math.round(job.salary * 0.12));
+
+  if (isBusinessOwnerJob(job.id)) {
+    const ownedVenues = state.ownedVenues ?? [];
+    const ownedCount = ownedVenues.length;
+    const venueBonus = Math.min(6, ownedCount) * 280;
+    const isFront = isUnderworldFrontOperator(state);
+    const localDemand = getPlanetMarketDemandByIdOrName(state.currentPlanetId, state, catalog);
+    const localLedgerMult = localDemand?.ledgerMultiplier ?? 1.0;
+    const portfolioAvgMult =
+      ownedCount > 0
+        ? ownedVenues.reduce(
+            (sum, v) => sum + getVenueMarketDemandMultiplier(v, state, catalog),
+            0
+          ) / ownedCount
+        : localLedgerMult;
+    const effectiveLedgerMult = Number(
+      (localLedgerMult * 0.6 + portfolioAvgMult * 0.4).toFixed(2)
+    );
+    const marketTag = localDemand
+      ? `×${effectiveLedgerMult.toFixed(2)} ${localDemand.tierLabel} (${localDemand.planetName})`
+      : `×${effectiveLedgerMult.toFixed(2)} Market`;
+    const routinePay = Math.round((salaryBase + venueBonus) * effectiveLedgerMult);
+    const tacticalPay = Math.round((salaryBase + venueBonus) * 1.85 * effectiveLedgerMult);
+    const highPay = Math.round((salaryBase + venueBonus) * 2.75 * effectiveLedgerMult);
+
+    const ops: JobOperationDef[] = [
+      {
+        id: `${job.id}__op_floor_audit`,
+        title: 'Inspect Floor & Optimize Venue Margins',
+        subtitle:
+          ownedCount > 0
+            ? `Review staff rosters, bar pours, and docking tabs across your ${ownedCount} owned venue${ownedCount === 1 ? '' : 's'} · Scaled by ${marketTag}.`
+            : `Tighten vendor contracts and local customer outreach while preparing to open your first cantina · Scaled by ${marketTag}.`,
+        riskTier: 'routine',
+        meritReward: 14,
+        creditReward: routinePay,
+        repReward: 3,
+        statDeltaSummary: '+3 Charisma, +4 Morale',
+        loreTag: `Proprietor Ledger · ${marketTag}`,
+      },
+      {
+        id: `${job.id}__op_supply_charter`,
+        title: 'Negotiate Bulk Ale, Fuel & Parts Charter',
+        subtitle:
+          `Lock in preferential Corellian supply routes aligned to current local demand (${marketTag}).`,
+        riskTier: 'tactical',
+        statCheck: { stat: 'intellect', threshold: 34 },
+        meritReward: 24,
+        creditReward: tacticalPay,
+        repReward: 7,
+        statDeltaSummary: '+4 Intellect, +6 Morale',
+        loreTag: `Merchant Charter · ${marketTag}`,
+      },
+      isFront
+        ? {
+            id: `${job.id}__op_front_ledger`,
+            title: 'Wash Syndicate Credits Through Front Ledgers',
+            subtitle:
+              `Route illicit cartel proceeds cleanly through cantina and casino receipts (${marketTag}) to earn big payouts and cool galactic heat (-6 Heat).`,
+            riskTier: 'high_stakes',
+            statCheck: { stat: 'intellect', threshold: 44 },
+            meritReward: 36,
+            creditReward: highPay,
+            repReward: 12,
+            statDeltaSummary: '+6 Intellect, +9 Morale, -6 Heat',
+            loreTag: `Underworld Front Ledger · ${marketTag}`,
+          }
+        : {
+            id: `${job.id}__op_sector_franchise`,
+            title: 'Host Sector Trade Showcase & VIP Buyout',
+            subtitle:
+              `Pitch flagship hospitality and docking rights to affluent spacers and planetary factors (${marketTag}).`,
+            riskTier: 'high_stakes',
+            statCheck: { stat: 'charisma', threshold: 44 },
+            meritReward: 36,
+            creditReward: highPay,
+            repReward: 12,
+            statDeltaSummary: '+6 Charisma, +9 Morale',
+            loreTag: `Sector Proprietor Gala · ${marketTag}`,
+          },
+    ];
+    return ops;
+  }
+
+  const arch = getJobArchetype(job);
+  const templates = ARCHETYPE_OPERATIONS[arch] ?? ARCHETYPE_OPERATIONS.civilian_tech;
 
   return templates.map((tpl) => {
     const isRoutine = tpl.riskTier === 'routine';
@@ -10220,19 +10684,26 @@ export function executeJobOperation(
       opStatKey === 'forceLevel' ? 'FRC' : opStatKey === 'combat' ? 'CBM' : opStatKey === 'charisma' ? 'CHR' : 'INT';
     const opStatNote = actualStatGain > 0 ? ` · +${actualStatGain} ${opStatLabel}` : '';
 
+    const isFrontLedgerOp = op.id.endsWith('__op_front_ledger');
+    const nextHeat = isFrontLedgerOp
+      ? clamp((state.galactic_heat ?? 0) - 6, 0, 100)
+      : state.galactic_heat;
+    const heatNote = isFrontLedgerOp ? ' · -6 Galactic Heat' : '';
+
     const entry: ChronicleEntry = {
       id: makeLogId('job_op', state.currentYear, state.age, state.chronicle.length + 1),
       year: state.currentYear,
       age: state.age,
       type: 'career',
       title: `Operation Complete: ${op.title}`,
-      body: `Executed ${op.title} as ${job.title} — earned +${op.creditReward.toLocaleString()} cr hazard payout, +${op.repReward} Standing, and +${op.meritReward} Duty Merit (${nextMerit}/100)${opStatNote}.`,
+      body: `Executed ${op.title} as ${job.title} — earned +${op.creditReward.toLocaleString()} cr hazard payout, +${op.repReward} Standing, and +${op.meritReward} Duty Merit (${nextMerit}/100)${opStatNote}${heatNote}.`,
     };
 
     const nextState: CharacterState = {
       ...state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
+      galactic_heat: nextHeat,
       promotionMerit: nextMerit,
       factionRep: nextRep,
       stats: updatedStats.stats,
@@ -10246,7 +10717,7 @@ export function executeJobOperation(
     return {
       success: true,
       passed: true,
-      message: `${op.title} succeeded! +${op.creditReward.toLocaleString()} cr · +${op.meritReward} Merit (${nextMerit}/100) · +${op.repReward} Rep${opStatNote}.`,
+      message: `${op.title} succeeded! +${op.creditReward.toLocaleString()} cr · +${op.meritReward} Merit (${nextMerit}/100) · +${op.repReward} Rep${opStatNote}${heatNote}.`,
       state: nextState,
     };
   }

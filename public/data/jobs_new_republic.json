@@ -8544,5 +8544,48 @@
       "factionRep": 5
     },
     "description": "Chairs the interstellar neutral trade, shipyard, medical, and reconstruction directorates across unaligned worlds."
+  },
+  {
+    "id": "nr_civ_business_owner",
+    "title": "Business Owner",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Independent Proprietor",
+    "salary": 3200,
+    "risk_level": 14,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": -30,
+      "reputation": -30,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": -30
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.04,
+      "annualFatalityChance": 0.005,
+      "notes": "Shakedowns, customs audits, and rowdy cantina brawls when margins run hot."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 3,
+      "factionRep": 3
+    },
+    "description": "Build a post-war cantina lounge, Corellian drydock, or discreet Rim syndicate front across recovering New Republic trade corridors. Links directly to your Life-tab Cantinas & Venues (+25% profit, 15% deed discount, and Underworld front support)."
   }
 ]

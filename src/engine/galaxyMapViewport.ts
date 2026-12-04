@@ -21,7 +21,7 @@ export interface MapRect {
   height: number;
 }
 
-export type GalaxyMapColorMode = 'reachability' | 'faction';
+export type GalaxyMapColorMode = 'reachability' | 'faction' | 'market';
 
 export type GalaxyMapFilter =
   | 'all'

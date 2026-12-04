@@ -8,6 +8,7 @@ import {
   Globe2,
   Heart,
   Menu,
+  Search,
   ShieldAlert,
   Volume2,
   VolumeX,
@@ -29,6 +30,7 @@ import {
   createCharacter,
   defectToFaction,
   endRetirement,
+  ensureFrontierState,
   executeGalacticDirective,
   executeJobOperation,
   fastForwardYears,
@@ -43,11 +45,13 @@ import {
   getLegacyScore,
   getLoreForEra,
   getLoreForEvent,
+  getQuickTravelSummary,
   getRelevantLoreEntries,
   getTransitionById,
   getWarAndDiplomacyEconomyModifiers,
   haveChildWithPartner,
   hydrateCatalogForEra,
+  initiateHyperspaceVoyage,
   loadGameState,
   loadHallOfFame,
   loadJobsForEra,
@@ -113,6 +117,12 @@ import { MusicPlayerControl } from './components/MusicPlayerControl';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstall';
 import { TitleScreen } from './components/TitleScreen';
 import { VitalsSidebar } from './components/VitalsSidebar';
+import {
+  DatapadQuickJumpModal,
+  type QuickJumpDestination,
+} from './components/DatapadQuickJumpModal';
+import { HolocronLegacyPosterModal } from './components/EconomySparklineAndLegacyModal';
+import { HyperspaceEncounterModal } from './components/StarshipQuartersAndTransitPanel';
 
 const CareerPanel = lazy(() =>
   import('./components/CareerPanel').then((m) => ({ default: m.CareerPanel }))
@@ -162,6 +172,8 @@ export default function App() {
   const [activeEventSignal, setActiveEventSignal] = useState<EventImpactSignal | null>(null);
   const [unreadEventNotice, setUnreadEventNotice] = useState<'galactic' | 'character' | null>(null);
   const [hallOfFameOpen, setHallOfFameOpen] = useState(false);
+  const [quickJumpOpen, setQuickJumpOpen] = useState(false);
+  const [legacyPosterOpen, setLegacyPosterOpen] = useState(false);
   const [hallOfFameEntries, setHallOfFameEntries] = useState<HallOfFameEntry[]>(() =>
     loadHallOfFame()
   );
@@ -1108,12 +1120,36 @@ export default function App() {
   const handleTravelPlanet = useCallback(
     (planetId: string) => {
       if (!state) return;
-      const res = travelToPlanet(state, planetId, catalog);
-      playDatapadTone(res.success ? 'hyperspace' : 'alert');
-      if (res.success) {
-        commitState(res.state);
+      const summary = getQuickTravelSummary(state, catalog);
+      const entry = summary.entries.find((e) => e.planet.id === planetId);
+      if (
+        !entry ||
+        entry.isHomeBase ||
+        !entry.reachableByFleet ||
+        !state.alive ||
+        Boolean(state.prison) ||
+        Boolean(state.pendingEventId) ||
+        Boolean(state.pendingTransitionId) ||
+        Boolean(state.pendingCareerMilestoneId)
+      ) {
+        const fallback = travelToPlanet(state, planetId, catalog);
+        playDatapadTone(fallback.success ? 'hyperspace' : 'alert');
+        if (fallback.success) {
+          commitState(fallback.state);
+        }
+        showFeedback(fallback.message);
+        return;
       }
-      showFeedback(res.message);
+
+      const routeId = ensureFrontierState(state).selectedRouteId;
+      const voyage = initiateHyperspaceVoyage(state, planetId, entry.fare, routeId, catalog);
+      playDatapadTone(
+        !voyage.success ? 'alert' : voyage.triggeredEncounter ? 'alert' : 'hyperspace'
+      );
+      if (voyage.success) {
+        commitState(voyage.state);
+      }
+      showFeedback(voyage.message);
     },
     [state, catalog, commitState, showFeedback]
   );
@@ -1334,6 +1370,128 @@ export default function App() {
     handleSwitchTab('life');
   }, [handleSwitchTab]);
 
+  const handleOpenVenues = useCallback(() => {
+    setLifeSubTabRequest({ tab: 'trade_market', nonce: Date.now() });
+    handleSwitchTab('life');
+  }, [handleSwitchTab]);
+
+  const handleJumpToLifeSection = useCallback(
+    (
+      subTab: 'family_daily' | 'travel_fleet' | 'trade_market' | 'gear_force_crime' | 'fame_legacy',
+      elementId?: string
+    ) => {
+      setLifeSubTabRequest({ tab: subTab, nonce: Date.now() });
+      handleSwitchTab('life');
+      if (elementId) {
+        window.setTimeout(() => {
+          document.getElementById(elementId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 140);
+      }
+    },
+    [handleSwitchTab]
+  );
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (phase !== 'playing') return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase() ?? '';
+      const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable;
+      if (e.key === '/' && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        setQuickJumpOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        if (quickJumpOpen) setQuickJumpOpen(false);
+        else if (legacyPosterOpen) setLegacyPosterOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [phase, quickJumpOpen, legacyPosterOpen]);
+
+  const quickJumpDestinations: QuickJumpDestination[] = useMemo(
+    () => [
+      {
+        id: 'jump-sabacc-swoop',
+        label: 'Corellian Spike Sabacc & Swoop Canyon Sprint',
+        category: 'Everyday Life · Hobbies',
+        keywords: 'sabacc swoop racing cantina cards minigame hobby festival dining',
+        action: () => handleJumpToLifeSection('family_daily', 'everyday-life-hub'),
+      },
+      {
+        id: 'jump-personal-arcs',
+        label: 'Personal & Family Story Arcs',
+        category: 'Everyday Life · Bonds',
+        keywords: 'family story arc roommate parent spouse rival crew chapters',
+        action: () => handleJumpToLifeSection('family_daily', 'frontier-personal-arcs'),
+      },
+      {
+        id: 'jump-starship-home',
+        label: 'Starship Quarters, Crew Lounge & Hyperlane Routes',
+        category: 'Travel & Fleet',
+        keywords: 'starship flagship cabin amenity dejarik bacta smuggler hold route crew banter',
+        action: () => handleJumpToLifeSection('travel_fleet', 'frontier-starship-quarters'),
+      },
+      {
+        id: 'jump-holomap',
+        label: 'Galactic Holomap & Local Market Demand',
+        category: 'Travel & Fleet',
+        keywords: 'travel planet map jump market demand hyperspace astrogation',
+        action: () => handleJumpToLifeSection('travel_fleet', 'life-travel'),
+      },
+      {
+        id: 'jump-smuggling',
+        label: 'Smuggling Contracts & Live Freight Manifests',
+        category: 'Trade & Market',
+        keywords: 'smuggling contraband freight cargo trade run credits spice coaxium',
+        action: () => handleJumpToLifeSection('trade_market', 'frontier-smuggling-board'),
+      },
+      {
+        id: 'jump-auction',
+        label: 'Shadow Relic Auction House',
+        category: 'Trade & Market',
+        keywords: 'auction relic holocron beskar syndicate bidding black market',
+        action: () => handleJumpToLifeSection('trade_market', 'frontier-shadow-auction'),
+      },
+      {
+        id: 'jump-legacy-poster',
+        label: 'Holocron Legacy Summary Poster',
+        category: 'Chronicle · Legacy',
+        keywords: 'legacy poster holocron summary biography career record stats',
+        action: () => setLegacyPosterOpen(true),
+      },
+      {
+        id: 'jump-chronicle',
+        label: 'Chronicle, Planetary Almanac & Net-Worth Chart',
+        category: 'Chronicle',
+        keywords: 'chronicle almanac weather sparkline economy history codex lore',
+        action: () => handleSwitchTab('chronicle'),
+      },
+      {
+        id: 'jump-career',
+        label: 'Careers, Business Owner & Senate Directives',
+        category: 'Careers',
+        keywords: 'job career business owner venue promotion salary politics senate',
+        action: () => handleSwitchTab('career'),
+      },
+      {
+        id: 'jump-activities',
+        label: 'Galactic Stories, Rivals & Missions',
+        category: 'Activities',
+        keywords: 'missions stories rivals bounties adventures galaxy',
+        action: () => handleSwitchTab('activities'),
+      },
+      {
+        id: 'jump-factions',
+        label: 'Factions, Reputation & Diplomacy',
+        category: 'Factions',
+        keywords: 'faction allegiance defect reputation jedi sith republic empire',
+        action: () => handleSwitchTab('factions'),
+      },
+    ],
+    [handleJumpToLifeSection, handleSwitchTab]
+  );
+
   const currentJob = useMemo(
     () => (state ? getJobById(catalog, state.currentJobId) : undefined),
     [catalog, state]
@@ -1526,6 +1684,17 @@ export default function App() {
 
             <button
               type="button"
+              data-testid="open-quick-jump-btn"
+              onClick={() => setQuickJumpOpen(true)}
+              aria-label="Quick jump search"
+              title="Quick Jump (/)"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#93D5FF] hover:bg-[#19222E] hover:text-white shrink-0"
+            >
+              <Search className="w-5 h-5" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
               onClick={() => setPhase('paused')}
               aria-label="Open datapad menu"
               className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#CBD5E1] hover:bg-[#19222E] hover:text-white shrink-0"
@@ -1642,9 +1811,11 @@ export default function App() {
                 onResolveOpportunity={handleResolveOpportunity}
                 onMedbayTreat={handleMedbayTreat}
                 onSelectTab={handleSwitchTab}
+                onCommitExpansionState={handleCommitExpansionState}
                 focusCodexSignal={focusCodexSignal}
                 focusedLoreId={focusedLoreId}
                 onOpenLoreInCodex={handleOpenLoreInCodex}
+                onOpenLegacyPoster={() => setLegacyPosterOpen(true)}
                 recentEventSignal={activeEventSignal}
               />
             )}
@@ -1670,6 +1841,7 @@ export default function App() {
                   onPoliticalAction={handlePoliticalAction}
                   onExecuteDirective={handleExecuteDirective}
                   onTravelPlanet={handleTravelPlanet}
+                  onOpenVenues={handleOpenVenues}
                   onCommitExpansionState={handleCommitExpansionState}
                 />
               )}
@@ -2073,6 +2245,35 @@ export default function App() {
           />
         )}
       </Suspense>
+
+      {/* Interactive In-Transit Hyperspace Encounter Modal */}
+      {state.frontier?.pendingTransit && phase === 'playing' && (
+        <HyperspaceEncounterModal
+          state={state}
+          catalog={catalog}
+          onResolve={(res) => {
+            playDatapadTone(res.passed ? 'victory' : 'hazard');
+            commitState(res.state);
+            showFeedback(res.message);
+          }}
+        />
+      )}
+
+      {/* Datapad Quick-Jump Search Palette */}
+      <DatapadQuickJumpModal
+        open={quickJumpOpen}
+        destinations={quickJumpDestinations}
+        onClose={() => setQuickJumpOpen(false)}
+      />
+
+      {/* Holocron Legacy Summary Poster Modal */}
+      {legacyPosterOpen && (
+        <HolocronLegacyPosterModal
+          state={state}
+          catalog={catalog}
+          onClose={() => setLegacyPosterOpen(false)}
+        />
+      )}
 
       {/* Pause / Menu Modal */}
       <PauseModal

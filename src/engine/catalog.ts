@@ -4,10 +4,14 @@ import lifeJson from '../data/life.json';
 import crimesJson from '../data/crimes.json';
 import minigamesJson from '../data/minigames.json';
 import loreJson from '../data/lore.json';
+import dailyLifeJson from '../data/daily_life.json';
+import frontierContentJson from '../data/frontier_content.json';
 import type {
   CrimeSidegig,
+  DailyLifeCatalogData,
   EraData,
   FactionData,
+  FrontierCatalogData,
   GameCatalog,
   LifeData,
   LoreEntry,
@@ -16,17 +20,17 @@ import type {
 } from './types';
 
 export const ERA_JOB_COUNTS: Record<string, number> = {
-  dawn_of_jedi: 67,
-  mandalorian_wars: 69,
-  old_republic: 189,
-  high_republic: 151,
-  late_republic: 93,
-  clone_wars: 192,
-  reign_of_empire: 185,
-  age_of_rebellion: 194,
-  new_republic: 161,
-  rise_of_first_order: 169,
-  new_jedi_order: 101,
+  dawn_of_jedi: 68,
+  mandalorian_wars: 70,
+  old_republic: 190,
+  high_republic: 152,
+  late_republic: 94,
+  clone_wars: 193,
+  reign_of_empire: 186,
+  age_of_rebellion: 195,
+  new_republic: 162,
+  rise_of_first_order: 170,
+  new_jedi_order: 102,
 };
 
 export const TOTAL_PLAYABLE_JOBS = Object.values(ERA_JOB_COUNTS).reduce(
@@ -86,6 +90,8 @@ export const BASE_CATALOG: GameCatalog = {
   minigames: minigamesJson as MinigameCatalogData,
   life: lifeJson as LifeData,
   lore: loreJson as LoreEntry[],
+  dailyLife: dailyLifeJson as DailyLifeCatalogData,
+  frontier: frontierContentJson as FrontierCatalogData,
 };
 
 export const GAME_CATALOG: GameCatalog = BASE_CATALOG;

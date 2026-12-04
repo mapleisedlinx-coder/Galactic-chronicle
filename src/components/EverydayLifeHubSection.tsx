@@ -1,0 +1,339 @@
+import React, { useMemo, useState } from 'react';
+import {
+  Calendar,
+  Coffee,
+  Gauge,
+  Sparkles,
+  Tv,
+  Utensils,
+  Wrench,
+} from 'lucide-react';
+import type { CharacterState, GameCatalog, HobbyId } from '../engine/types';
+import {
+  celebrateActiveFestival,
+  enjoyLocalPlanetaryMeal,
+  ensureDailyLifeState,
+  getDailyRoutines,
+  getHobbyMasteryRank,
+  getHobbyTracks,
+  getPlanetaryLivingAlmanac,
+  practiceHobby,
+  selectDailyRoutine,
+} from '../engine/engine';
+import type { DatapadToneKind } from '../engine/sound';
+import {
+  CorellianSabaccModal,
+  SwoopCanyonSprintModal,
+} from './FrontierPlayableModals';
+
+interface EverydayLifeHubSectionProps {
+  state: CharacterState;
+  catalog: GameCatalog;
+  onRunExpansion: (
+    res: { state: CharacterState; success: boolean; message: string },
+    winTone?: DatapadToneKind,
+    failTone?: DatapadToneKind
+  ) => void;
+}
+
+function getHobbyIcon(hobbyId: HobbyId) {
+  if (hobbyId === 'swoop_racing') {
+    return <Gauge className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />;
+  }
+  if (hobbyId === 'sabacc_nights') {
+    return <Sparkles className="w-4 h-4 text-[#C084FC] shrink-0" aria-hidden="true" />;
+  }
+  if (hobbyId === 'holodramas') {
+    return <Tv className="w-4 h-4 text-[#4EA8DE] shrink-0" aria-hidden="true" />;
+  }
+  return <Wrench className="w-4 h-4 text-[#4EBA87] shrink-0" aria-hidden="true" />;
+}
+
+export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
+  state,
+  catalog,
+  onRunExpansion,
+}) => {
+  const daily = useMemo(() => ensureDailyLifeState(state), [state]);
+  const almanac = useMemo(() => getPlanetaryLivingAlmanac(state, catalog), [state, catalog]);
+  const routines = useMemo(() => getDailyRoutines(catalog), [catalog]);
+  const hobbies = useMemo(() => getHobbyTracks(catalog), [catalog]);
+
+  const activeRoutine = routines.find((r) => r.id === daily.routineId) ?? routines[0];
+  const locked = !state.alive || Boolean(state.prison);
+  const mealDone = daily.lastMealYear === state.currentYear;
+  const festivalDone = daily.lastFestivalYear === state.currentYear;
+  const actionsLocked = locked || state.actionsRemaining <= 0;
+  const [activePlayModal, setActivePlayModal] = useState<'sabacc' | 'swoop' | null>(null);
+
+  return (
+    <section
+      id="everyday-life-hub"
+      data-testid="everyday-life-hub"
+      className="rounded-2xl border border-[#223042] bg-[#111720] overflow-hidden"
+    >
+      {/* Header */}
+      <div className="px-4 py-3.5 sm:px-5 border-b border-[#1E2937] flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <Coffee className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
+            <h3 className="text-sm sm:text-base font-bold text-white">
+              Everyday Rhythm &amp; Pastimes on {almanac.planetName}
+            </h3>
+          </div>
+          <p className="text-xs text-[#94A3B8] mt-0.5">
+            {almanac.weather} · {almanac.curfewLabel} · Trending: {almanac.trendingHoloDrama}
+          </p>
+        </div>
+        {activeRoutine && (
+          <div className="font-mono-tabular text-[11px] text-[#E0A43E] whitespace-nowrap">
+            Rhythm: {activeRoutine.name}
+          </div>
+        )}
+      </div>
+
+      <div className="p-4 sm:p-5 space-y-5">
+        {/* 1. Daily Routine Selector */}
+        <div data-testid="daily-routine-selector" className="space-y-2.5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
+              Daily Routine (Applied Each Year)
+            </span>
+            {activeRoutine && (
+              <span className="font-mono-tabular text-[11px] text-[#4EBA87]">
+                {activeRoutine.annualEffectSummary}
+              </span>
+            )}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            {routines.map((routine) => {
+              const isSelected = daily.routineId === routine.id;
+              return (
+                <button
+                  key={routine.id}
+                  type="button"
+                  data-testid={`select-routine-${routine.id}`}
+                  disabled={locked || isSelected}
+                  onClick={() =>
+                    onRunExpansion(selectDailyRoutine(state, routine.id, catalog), 'confirm')
+                  }
+                  className={`min-h-[44px] rounded-xl border p-3 text-left transition-colors ${
+                    isSelected
+                      ? 'border-[#E0A43E] bg-[#1D180F] text-white'
+                      : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:border-[#4EA8DE] disabled:opacity-50'
+                  }`}
+                >
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-xs font-semibold text-white truncate">
+                      {routine.name}
+                    </span>
+                    <span
+                      className={`font-mono-tabular text-[10px] whitespace-nowrap ${
+                        isSelected ? 'text-[#E0A43E] font-semibold' : 'text-[#64748B]'
+                      }`}
+                    >
+                      {isSelected ? 'Active' : 'Select'}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#94A3B8] mt-0.5 leading-snug">
+                    {routine.tagline}
+                  </p>
+                  <div className="font-mono-tabular text-[10px] text-[#7DD3FC] mt-1">
+                    {routine.annualEffectSummary}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 2. Local Table & Seasonal Planetary Festival */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 border-t border-[#1E2937]">
+          <button
+            type="button"
+            data-testid="hub-local-meal-btn"
+            disabled={locked || mealDone || state.credits < almanac.localDish.price}
+            onClick={() => onRunExpansion(enjoyLocalPlanetaryMeal(state, catalog), 'heal')}
+            className="min-h-[44px] rounded-xl border border-[#253142] bg-[#0D131B] p-3 text-left hover:border-[#E0A43E] disabled:opacity-45 transition-colors"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white min-w-0">
+                <Utensils className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                <span className="truncate">{almanac.localDish.name}</span>
+              </span>
+              <span className="font-mono-tabular text-[11px] text-[#E0A43E] whitespace-nowrap">
+                {mealDone ? 'Enjoyed' : `${almanac.localDish.price} cr`}
+              </span>
+            </div>
+            <p className="text-[11px] text-[#94A3B8] mt-1 leading-snug">
+              {almanac.cantinaName} · +{almanac.localDish.healthDelta} Health · +
+              {almanac.localDish.moraleDelta} Morale
+            </p>
+          </button>
+
+          {almanac.activeFestival ? (
+            <button
+              type="button"
+              data-testid="hub-festival-btn"
+              disabled={locked || festivalDone || state.credits < almanac.activeFestival.cost}
+              onClick={() => onRunExpansion(celebrateActiveFestival(state, catalog), 'victory')}
+              className="min-h-[44px] rounded-xl border border-[#4EBA87]/45 bg-[#10211B] p-3 text-left hover:border-[#4EBA87] disabled:opacity-45 transition-colors"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#86EFAC] min-w-0">
+                  <Calendar className="w-3.5 h-3.5 text-[#4EBA87] shrink-0" aria-hidden="true" />
+                  <span className="truncate">{almanac.activeFestival.name}</span>
+                </span>
+                <span className="font-mono-tabular text-[11px] text-[#E0A43E] whitespace-nowrap">
+                  {festivalDone ? 'Attended' : `${almanac.activeFestival.cost} cr`}
+                </span>
+              </div>
+              <p className="text-[11px] text-[#A7F3D0] mt-1 leading-snug">
+                +{almanac.activeFestival.moraleDelta} Morale · +
+                {almanac.activeFestival.affinityDelta} Local Bonds · Market Surge Active
+              </p>
+            </button>
+          ) : (
+            <div className="rounded-xl border border-[#1E2937] bg-[#0D131B]/60 p-3 flex flex-col justify-center">
+              <div className="text-xs font-semibold text-[#94A3B8]">
+                Local Custom on {almanac.planetName}
+              </div>
+              <p className="text-[11px] text-[#7B8BA0] mt-0.5 leading-snug">
+                {almanac.localCustoms}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* 3. Hobbies & Pastimes Grid */}
+        <div
+          data-testid="hobbies-pastimes-section"
+          className="space-y-2.5 pt-2 border-t border-[#1E2937]"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
+              Hobbies &amp; Local Pastimes
+            </span>
+            <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+              Costs 1 Action · Builds Mastery Rank
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            {hobbies.map((track) => {
+              const xp = daily.hobbyMastery[track.id] ?? 0;
+              const rank = getHobbyMasteryRank(xp);
+              const canAfford = state.credits >= track.cost;
+              const disabled = actionsLocked || !canAfford;
+
+              return (
+                <div
+                  key={track.id}
+                  className="rounded-xl border border-[#253142] bg-[#0D131B] p-3.5 flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        {getHobbyIcon(track.id)}
+                        <span className="text-xs font-bold text-white truncate">
+                          {track.name}
+                        </span>
+                      </div>
+                      <span className="font-mono-tabular text-[11px] font-semibold text-[#E0A43E] whitespace-nowrap">
+                        {rank.title}
+                      </span>
+                    </div>
+
+                    <p className="text-[11px] text-[#A5B4C6] leading-snug">
+                      {track.subtitle}
+                    </p>
+
+                    {/* Mastery Progress Bar */}
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between font-mono-tabular text-[10px] text-[#8FA0B5]">
+                        <span>
+                          Mastery {xp}/100
+                          {rank.nextThreshold ? ` · Next tier at ${rank.nextThreshold}` : ' · Max Tier'}
+                        </span>
+                        <span>
+                          {track.cost} cr · +{track.baseMorale} Morale
+                          {track.winCredits > 0 ? ` · Up to ${track.winCredits} cr pot` : ''}
+                        </span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-[#1B2636] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[#4EA8DE] transition-all"
+                          style={{ width: `${Math.min(100, xp)}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {track.id === 'sabacc_nights' || track.id === 'swoop_racing' ? (
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        data-testid={`play-interactive-${track.id}`}
+                        disabled={disabled}
+                        onClick={() =>
+                          setActivePlayModal(track.id === 'sabacc_nights' ? 'sabacc' : 'swoop')
+                        }
+                        className="min-h-[44px] rounded-lg bg-[#E0A43E] px-2.5 text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:opacity-40 transition-colors whitespace-nowrap"
+                      >
+                        {track.id === 'sabacc_nights' ? 'Play Sabacc' : 'Race Sprint'}
+                      </button>
+                      <button
+                        type="button"
+                        data-testid={`practice-hobby-${track.id}`}
+                        disabled={disabled}
+                        onClick={() =>
+                          onRunExpansion(practiceHobby(state, track.id, catalog), 'train')
+                        }
+                        className="min-h-[44px] rounded-lg border border-[#2E4159] bg-[#14202E] px-2.5 text-xs font-semibold text-[#E6EDF5] hover:border-[#4EA8DE] disabled:opacity-40 transition-colors whitespace-nowrap"
+                      >
+                        Quick Sim ({track.cost} cr)
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      data-testid={`practice-hobby-${track.id}`}
+                      disabled={disabled}
+                      onClick={() =>
+                        onRunExpansion(practiceHobby(state, track.id, catalog), 'train')
+                      }
+                      className="min-h-[44px] w-full rounded-lg border border-[#2E4159] bg-[#14202E] px-3 text-xs font-semibold text-[#E6EDF5] hover:border-[#E0A43E] hover:text-[#E0A43E] disabled:opacity-40 transition-colors whitespace-nowrap"
+                    >
+                      {!canAfford
+                        ? `Need ${track.cost} cr`
+                        : state.actionsRemaining <= 0
+                          ? 'No Actions Left'
+                          : `Spend Evening (${track.cost} cr)`}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {activePlayModal === 'sabacc' && (
+        <CorellianSabaccModal
+          state={state}
+          catalog={catalog}
+          onClose={() => setActivePlayModal(null)}
+          onCommit={onRunExpansion}
+        />
+      )}
+      {activePlayModal === 'swoop' && (
+        <SwoopCanyonSprintModal
+          state={state}
+          catalog={catalog}
+          onClose={() => setActivePlayModal(null)}
+          onCommit={onRunExpansion}
+        />
+      )}
+    </section>
+  );
+};
