@@ -24,6 +24,14 @@ import type {
 } from './types';
 import { ensureDailyLifeState, getActiveRoommate, getHobbyMasteryRank } from './dailyLife';
 import { computePlanetMarketDemand } from './localMarketDemand';
+import {
+  AGE_GATES,
+  checkPersonalArcAccess,
+  checkShadowAuctionAccess,
+  checkSmugglingContractAccess,
+  checkSoloTravelAccess,
+  checkStarshipHomeAccess,
+} from './ageAndRoleGates';
 
 const DEFAULT_FRONTIER_STATE: FrontierState = {
   flagshipName: 'Starlight Runner',
@@ -193,6 +201,10 @@ export function renameFlagship(
   state: CharacterState,
   rawName: string
 ): { state: CharacterState; success: boolean; message: string } {
+  const gate = checkStarshipHomeAccess(state);
+  if (!gate.allowed) {
+    return { state, success: false, message: gate.reason! };
+  }
   const cleaned = rawName.trim().slice(0, 36);
   if (cleaned.length < 2) {
     return { state, success: false, message: 'Enter a vessel name of at least 2 characters.' };
@@ -218,6 +230,10 @@ export function installCabinAmenity(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive || state.prison) {
     return { state, success: false, message: 'Cannot outfit ship quarters right now.' };
+  }
+  const gate = checkStarshipHomeAccess(state);
+  if (!gate.allowed) {
+    return { state, success: false, message: gate.reason! };
   }
   if ((state.ownedStarshipIds ?? []).length === 0) {
     return {
@@ -266,6 +282,10 @@ export function selectHyperlaneRoute(
   routeId: HyperlaneRouteId,
   catalog?: GameCatalog
 ): { state: CharacterState; success: boolean; message: string } {
+  const gate = checkStarshipHomeAccess(state);
+  if (!gate.allowed) {
+    return { state, success: false, message: gate.reason! };
+  }
   const route = getHyperlaneRoutes(catalog).find((r) => r.id === routeId);
   if (!route) {
     return { state, success: false, message: 'Route profile not found.' };
@@ -317,6 +337,10 @@ export function hostCrewLoungeEvening(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive || state.prison) {
     return { state, success: false, message: 'Unavailable while detained.' };
+  }
+  const gate = checkStarshipHomeAccess(state);
+  if (!gate.allowed) {
+    return { state, success: false, message: gate.reason! };
   }
   if ((state.ownedStarshipIds ?? []).length === 0) {
     return { state, success: false, message: 'Own a starship first to host an onboard crew evening.' };
@@ -425,6 +449,10 @@ export function acceptSmugglingContract(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive || state.prison) {
     return { state, success: false, message: 'Cannot sign freight manifests while detained.' };
+  }
+  const contractGate = checkSmugglingContractAccess(state, contract.isContraband);
+  if (!contractGate.allowed) {
+    return { state, success: false, message: contractGate.reason! };
   }
   if (contract.isContraband && (state.ownedStarshipIds ?? []).length === 0) {
     return {
@@ -620,6 +648,10 @@ export function initiateHyperspaceVoyage(
 } {
   if (!state.alive || state.prison) {
     return { state, success: false, triggeredEncounter: false, message: 'Cannot enter hyperspace right now.' };
+  }
+  const travelGate = checkSoloTravelAccess(state.age);
+  if (!travelGate.allowed) {
+    return { state, success: false, triggeredEncounter: false, message: travelGate.reason! };
   }
   const dest = catalog.planets.find((p) => p.id === destinationPlanetId);
   if (!dest) {
@@ -960,6 +992,10 @@ export function commitShadowAuctionOutcome(
   won: boolean,
   catalog?: GameCatalog
 ): { state: CharacterState; success: boolean; message: string } {
+  const auctionGate = checkShadowAuctionAccess(state.age);
+  if (!auctionGate.allowed) {
+    return { state, success: false, message: auctionGate.reason! };
+  }
   const frontier = ensureFrontierState(state);
   const relic = getShadowRelics(catalog).find((r) => r.id === relicId);
   if (!relic) {
@@ -1079,6 +1115,7 @@ export function getEligiblePersonalArcs(
   const results: EligiblePersonalArcCandidate[] = [];
   for (const tpl of templates) {
     if (activeIds.has(tpl.id) || completedIds.has(tpl.id)) continue;
+    if (!checkPersonalArcAccess(tpl, state.age).allowed) continue;
     const cast = findCastNpcForSlot(state, tpl.castSlot);
     if (!cast) continue;
     results.push({
@@ -1302,6 +1339,13 @@ export function commitPlayableSabaccResult(
   if (!state.alive || state.prison) {
     return { state, success: false, message: 'Cannot play Sabacc right now.' };
   }
+  if (state.age < AGE_GATES.SABACC_GAMBLING) {
+    return {
+      state,
+      success: false,
+      message: `Requires Age ${AGE_GATES.SABACC_GAMBLING}+ to gamble at Corellian Spike Sabacc tables.`,
+    };
+  }
   const daily = ensureDailyLifeState(state);
   const frontier = ensureFrontierState(state);
   const hasShiftDeck = frontier.ownedRelicIds.includes('relic_corellian_shift_deck');
@@ -1373,6 +1417,13 @@ export function commitPlayableSwoopResult(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive || state.prison) {
     return { state, success: false, message: 'Cannot race right now.' };
+  }
+  if (state.age < AGE_GATES.SWOOP_RACING) {
+    return {
+      state,
+      success: false,
+      message: `Requires Age ${AGE_GATES.SWOOP_RACING}+ to pilot a swoop bike in canyon sprints.`,
+    };
   }
   const daily = ensureDailyLifeState(state);
   const frontier = ensureFrontierState(state);

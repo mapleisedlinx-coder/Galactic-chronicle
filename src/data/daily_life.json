@@ -860,9 +860,37 @@
   },
   "routines": [
     {
+      "id": "family_homestead_care",
+      "name": "Family Homestead Care",
+      "tagline": "Warm meals, bedtime holo-fables, safe courtyard play, and watchful family care.",
+      "minAge": 0,
+      "maxAge": 5,
+      "annualEffectSummary": "+4 Health · +4 Morale · +2 Intellect on Age Up",
+      "annualDeltas": { "health": 4, "morale": 4, "intellect": 2 }
+    },
+    {
+      "id": "youngling_school_rhythm",
+      "name": "School & Holo-Book Rhythm",
+      "tagline": "Morning sector classes, illustrated star-charts, and afternoon astromech playtime.",
+      "minAge": 6,
+      "maxAge": 11,
+      "annualEffectSummary": "+4 Intellect · +3 Morale · +2 Health (+1 Force if sensitive)",
+      "annualDeltas": { "intellect": 4, "morale": 3, "health": 2, "forceIfSensitive": 1 }
+    },
+    {
+      "id": "youth_club_schedule",
+      "name": "Youth Club & Study Schedule",
+      "tagline": "After-school astromech club, neighborhood errands, and holo-atlas study groups.",
+      "minAge": 12,
+      "maxAge": 15,
+      "annualEffectSummary": "+3 Intellect · +3 Charisma · +3 Morale on Age Up",
+      "annualDeltas": { "intellect": 3, "charisma": 3, "morale": 3 }
+    },
+    {
       "id": "dawn_commuter",
       "name": "Dawn Speeder Commuter",
       "tagline": "Early caf, punctual shifts, and disciplined daily habits.",
+      "minAge": 16,
       "annualEffectSummary": "+2 Health · +120 cr savings on Age Up",
       "annualDeltas": { "health": 2, "credits": 120 }
     },
@@ -870,6 +898,7 @@
       "id": "cantina_regular",
       "name": "Cantina Regular",
       "tagline": "Evening corner booth, Bith modal music, and neighborhood gossip.",
+      "minAge": 18,
       "annualEffectSummary": "+3 Charisma · +3 Morale · -80 cr bar tab",
       "annualDeltas": { "charisma": 3, "morale": 3, "credits": -80 }
     },
@@ -877,6 +906,7 @@
       "id": "garage_tinkerer",
       "name": "Garage & Droid Bench",
       "tagline": "Evenings tuning repulsorlifts, hydrospanners, and salvaged motivators.",
+      "minAge": 12,
       "annualEffectSummary": "+3 Intellect · +150 cr refurbished parts",
       "annualDeltas": { "intellect": 3, "credits": 150 }
     },
@@ -884,6 +914,7 @@
       "id": "holo_night_owl",
       "name": "Holo-Net & Culture Buff",
       "tagline": "Late-night holodramas, Rim jazz streams, and lively street debates.",
+      "minAge": 14,
       "annualEffectSummary": "+4 Morale · +2 Charisma · -1 Health",
       "annualDeltas": { "morale": 4, "charisma": 2, "health": -1 }
     },
@@ -891,6 +922,7 @@
       "id": "quiet_contemplative",
       "name": "Quiet Dawn Contemplative",
       "tagline": "Warm tea, sunrise breathing, and unhurried walks before the crowds wake.",
+      "minAge": 10,
       "annualEffectSummary": "+4 Health · +3 Morale (+1 Force if sensitive)",
       "annualDeltas": { "health": 4, "morale": 3, "forceIfSensitive": 1 }
     }
@@ -1014,6 +1046,7 @@
       "id": "swoop_racing",
       "name": "Swoop & Podracing Circuit",
       "subtitle": "Tune repulsor vanes and run canyon or track heats with local flyers.",
+      "minAge": 16,
       "cost": 150,
       "primaryStat": "combat",
       "xpPerSession": 16,
@@ -1024,6 +1057,7 @@
       "id": "sabacc_nights",
       "name": "Cantina Sabacc & Pazaak Nights",
       "subtitle": "Read tells across smoky corner booths and chase a Pure Sabacc.",
+      "minAge": 18,
       "cost": 120,
       "primaryStat": "charisma",
       "xpPerSession": 15,
@@ -1033,7 +1067,8 @@
     {
       "id": "holodramas",
       "name": "Holo-Dramas, Music & Culture",
-      "subtitle": "Catch trending galactic holo-series, modal bands, and street theater.",
+      "subtitle": "Catch trending galactic holo-series, modal bands, and family holo-stories.",
+      "minAge": 6,
       "cost": 40,
       "primaryStat": "charisma",
       "xpPerSession": 18,
@@ -1043,7 +1078,8 @@
     {
       "id": "tinkering",
       "name": "Garage Tinkering & Salvage",
-      "subtitle": "Restore junked power couplings, droids, and battered landspeeders.",
+      "subtitle": "Restore junked power couplings, household droids, and toy repulsor kits.",
+      "minAge": 12,
       "cost": 60,
       "primaryStat": "intellect",
       "xpPerSession": 16,
@@ -1053,10 +1089,170 @@
   ],
   "scenes": [
     {
+      "id": "scene_child_bedtime_holofable",
+      "category": "family_childhood",
+      "title": "Bedtime Holo-Fables at Home",
+      "prompt": "While {weather} settles softly outside your home on {planet}, your family projects a glowing bedtime holo-book of tiny starships and singing moons across the ceiling.",
+      "minAge": 0,
+      "maxAge": 8,
+      "choices": [
+        {
+          "id": "point_at_stars",
+          "label": "Trace the glowing constellations and ask about faraway worlds",
+          "successText": "Your family smiles and names every constellation on the holo-projector, sparking an early love of the stars.",
+          "failText": "You drift off smiling beneath the glowing stars.",
+          "successEffects": { "intellect": 3, "morale": 7, "health": 2 },
+          "failEffects": { "morale": 5 }
+        },
+        {
+          "id": "cuddle_warm_blanket",
+          "label": "Curl up cozy with a plush tooka doll and listen quietly",
+          "successText": "Safe, warm, and unhurried—you sleep deeply through the peaceful night on {planet}.",
+          "failText": "You enjoy a restful night.",
+          "successEffects": { "health": 4, "morale": 8 },
+          "failEffects": { "health": 3, "morale": 5 }
+        }
+      ]
+    },
+    {
+      "id": "scene_child_astromech_playtime",
+      "category": "family_childhood",
+      "title": "Courtyard Hide-and-Seek With the Family Droid",
+      "prompt": "A cheerful household astromech rolls across your courtyard on {planet}, whistling playful melodies and flashing its holo-lamp to invite a game.",
+      "minAge": 0,
+      "maxAge": 11,
+      "choices": [
+        {
+          "id": "play_droid_tag",
+          "label": "Giggle and play gentle hide-and-seek around the garden crates",
+          "successText": "The droid spins its dome in celebratory beeps every time you pop out, leaving the whole courtyard laughing.",
+          "failText": "You share a happy afternoon with the droid.",
+          "successEffects": { "health": 3, "morale": 8, "charisma": 2 },
+          "failEffects": { "morale": 6 }
+        },
+        {
+          "id": "learn_binary_beeps",
+          "label": "Mimic the droid's binary whistles and learn simple commands",
+          "successText": "Before sunset, you can already understand half of its chirpy binary chatter!",
+          "failText": "You pick up a few funny droid sounds.",
+          "successEffects": { "intellect": 4, "morale": 6 },
+          "failEffects": { "intellect": 2, "morale": 4 }
+        }
+      ]
+    },
+    {
+      "id": "scene_child_family_market_outing",
+      "category": "family_childhood",
+      "title": "Family Outing to the {planet} Promenade",
+      "prompt": "Holding hands with your family on a bright day under {weather}, you stroll past colorful market awnings, fruit stalls, and a viewing window overlooking landing freighters.",
+      "minAge": 0,
+      "maxAge": 13,
+      "choices": [
+        {
+          "id": "watch_starships_land",
+          "label": "Press your nose to the observatory glass and count landing starships",
+          "successText": "A friendly dock mechanic waves up at you from the tarmac and flashes their shuttle landing lights!",
+          "failText": "You enjoy watching the glowing ships descend.",
+          "successEffects": { "morale": 8, "intellect": 3 },
+          "failEffects": { "morale": 5 }
+        },
+        {
+          "id": "share_sweet_treat",
+          "label": "Share a warm family snack and wave to friendly neighborhood vendors",
+          "successText": "A baker slips you an extra sweet pastry and praises your polite manners.",
+          "failText": "You enjoy a sweet afternoon outing.",
+          "successEffects": { "health": 3, "charisma": 3, "morale": 7 },
+          "failEffects": { "morale": 5 }
+        }
+      ]
+    },
+    {
+      "id": "scene_child_youth_club_fair",
+      "category": "family_childhood",
+      "title": "Neighborhood Youth Club & Model Starfighter Day",
+      "prompt": "Kids from across your district on {planet} gather in the community courtyard with painted wooden starfighters, holo-books, and friendly loth-cats.",
+      "minAge": 5,
+      "maxAge": 15,
+      "choices": [
+        {
+          "id": "enter_model_showcase",
+          "label": "Show off your hand-painted model starfighter to the club",
+          "statCheck": { "stat": "intellect", "threshold": 22 },
+          "successText": "Everyone crowds around your detailed wing markings—you win the club's shiny gold-foil ribbon!",
+          "failText": "One wing pops loose mid-display, but a friend helps you glue it back with lots of laughs.",
+          "successEffects": { "intellect": 3, "charisma": 3, "morale": 8, "reputation": 2 },
+          "failEffects": { "morale": 5, "charisma": 2 }
+        },
+        {
+          "id": "join_playground_relay",
+          "label": "Team up for the courtyard foot-race and obstacle relay",
+          "successText": "You sprint across the finish chalk line to cheers and high-fives from the whole youth club!",
+          "failText": "You finish tired and grinning ear to ear.",
+          "successEffects": { "health": 4, "combat": 2, "morale": 8 },
+          "failEffects": { "health": 2, "morale": 5 }
+        }
+      ]
+    },
+    {
+      "id": "scene_child_family_festival_walk",
+      "category": "family_childhood",
+      "title": "Family Daytime Parade: {festival}",
+      "prompt": "Bright paper banners and gentle street musicians fill the plaza of {planet} for {festival}, and your family takes you out for the daytime lantern walk.",
+      "minAge": 0,
+      "maxAge": 15,
+      "requiresFestival": true,
+      "choices": [
+        {
+          "id": "carry_paper_lantern",
+          "label": "Carry a glowing star-lantern beside your family in the parade",
+          "successText": "Music, confetti, and warm smiles surround you—a childhood memory of {planet} you will cherish forever.",
+          "failText": "You enjoy the festive daytime lights.",
+          "successEffects": { "morale": 10, "charisma": 2, "health": 2 },
+          "failEffects": { "morale": 7 }
+        },
+        {
+          "id": "listen_to_storyteller",
+          "label": "Sit cross-legged at the plaza storyteller's rug for ancient tales",
+          "successText": "The elder's voice brings heroes of the galaxy to life while sparks rise from the festival braziers.",
+          "failText": "You enjoy the warm festival tales.",
+          "successEffects": { "intellect": 4, "morale": 8 },
+          "failEffects": { "morale": 6 }
+        }
+      ]
+    },
+    {
+      "id": "scene_youth_science_holoproject",
+      "category": "family_childhood",
+      "title": "Sector School Holo-Science Fair",
+      "prompt": "Your neighborhood academy on {planet} is hosting its annual youth showcase, complete with miniature repulsor carts and basic droid logic puzzles.",
+      "minAge": 7,
+      "maxAge": 15,
+      "choices": [
+        {
+          "id": "build_mini_droid_demo",
+          "label": "Program a tiny desktop probe to sort colored cubes",
+          "statCheck": { "stat": "intellect", "threshold": 28 },
+          "successText": "Your little bot sorts every cube flawlessly! The teachers award you top honors and a small scholarship stipend.",
+          "failText": "Your bot wobbles into the snack table, earning big laughs and encouragement from the judges.",
+          "successEffects": { "intellect": 4, "credits": 120, "morale": 8, "reputation": 2 },
+          "failEffects": { "intellect": 2, "morale": 5 }
+        },
+        {
+          "id": "present_star_atlas",
+          "label": "Present a colorful trade-route map of {planet}'s sector",
+          "successText": "Parents and students alike admire your neat Aurebesh lettering and clear speaking voice.",
+          "failText": "You finish your presentation proudly.",
+          "successEffects": { "charisma": 4, "intellect": 2, "morale": 7 },
+          "failEffects": { "charisma": 2, "morale": 5 }
+        }
+      ]
+    },
+    {
       "id": "scene_imperial_checkpoint",
       "category": "checkpoint_law",
       "title": "Transit Gate Chain-Code Checkpoint",
       "prompt": "Armored troopers have sealed the morning skybridge on {planet}, scanning commuter chain-codes and rifling through work satchels under {curfew}.",
+      "minAge": 16,
       "requiresCurfew": ["curfew", "martial"],
       "choices": [
         {
@@ -1093,6 +1289,7 @@
       "category": "checkpoint_law",
       "title": "Wartime Supply Ration Queue",
       "prompt": "Beneath {weather} on {planet}, local patrols are distributing fresh food crates and caf rations while rumors of distant fleet battles rattle the line.",
+      "minAge": 14,
       "requiresCurfew": ["cautious", "curfew", "martial"],
       "choices": [
         {
@@ -1119,6 +1316,7 @@
       "category": "checkpoint_law",
       "title": "Overzealous Local Customs Droid",
       "prompt": "A hovering tariff droid intercepts you near {cantina} on {planet}, insisting your satchel carries untaxed offworld components.",
+      "minAge": 16,
       "choices": [
         {
           "id": "cite_civic_code",
@@ -1144,6 +1342,7 @@
       "category": "cantina_life",
       "title": "Late Evening at {cantina}",
       "prompt": "Rain and street noise fade as you step into {cantina}. A Bith modal band kicks into a lively chorus, and an off-duty freighter pilot waves you toward a warm corner booth.",
+      "minAge": 18,
       "choices": [
         {
           "id": "buy_round",
@@ -1178,6 +1377,7 @@
       "category": "street_encounter",
       "title": "Back-Alley Jawa & Salvage Peddler",
       "prompt": "While walking home through {weather} on {planet}, a hooded scrap peddler slides open a dented crate full of gleaming vintage motivators and unmarked power converters.",
+      "minAge": 14,
       "choices": [
         {
           "id": "inspect_and_haggle",
@@ -1203,6 +1403,7 @@
       "category": "street_encounter",
       "title": "Rush-Hour Speeder Breakdown",
       "prompt": "A cargo repulsor-sled has sputtered out in the middle of the evening commute on {planet}, backing up airspeeders and irritable commuters for blocks.",
+      "minAge": 16,
       "choices": [
         {
           "id": "jump_in_and_fix",
@@ -1228,6 +1429,7 @@
       "category": "roommate_home",
       "title": "Shared Hab-Unit Supper & Utility Split",
       "prompt": "Back at your home on {planet}, your roommate {roommate} has cooked a huge pot of spiced noodles and queued up tonight's episode of {holodrama}.",
+      "minAge": 18,
       "requiresRoommate": true,
       "choices": [
         {
@@ -1254,6 +1456,7 @@
       "category": "festival_moment",
       "title": "Street Festivities: {festival}",
       "prompt": "Lanterns and banners drape the avenues of {planet} for {festival}. Music echoes from every courtyard and street cooks hand out fresh {dish}.",
+      "minAge": 16,
       "requiresFestival": true,
       "choices": [
         {
@@ -1280,6 +1483,7 @@
       "category": "hobby_moment",
       "title": "Twilight Swoop Run on the Outskirts",
       "prompt": "Local riders are revving tuned swoop bikes outside {planet}'s outer gate under {weather}. A cocky spacer grins and gestures to the canyon markers.",
+      "minAge": 16,
       "choices": [
         {
           "id": "race_clean",
@@ -1305,20 +1509,21 @@
       "category": "street_encounter",
       "title": "Sector Power-Grid Brownout",
       "prompt": "A transformer surge plunges your residential block on {planet} into quiet darkness. Neighbors step onto balconies with glow-rods while stars brighten overhead.",
+      "minAge": 10,
       "choices": [
         {
           "id": "host_rooftop_tea",
-          "label": "Brew a kettle on a camp cell and invite neighbors onto the roof",
+          "label": "Share glow-rods and watch the clear starfield with neighbors",
           "successText": "With the city glare gone, everyone swaps childhood star-stories until the grid hums back to life.",
-          "failText": "You share a peaceful evening on the roof.",
+          "failText": "You share a peaceful evening watching the stars.",
           "successEffects": { "morale": 8, "charisma": 3, "reputation": 4 },
           "failEffects": { "morale": 6 }
         },
         {
           "id": "patch_junction_box",
-          "label": "Trace the tripped relay in the basement junction box",
+          "label": "Help trace the tripped relay in the building junction box",
           "statCheck": { "stat": "intellect", "threshold": 38 },
-          "successText": "You isolate the fused coupling and restore power an hour ahead of municipal crews—earning grateful praise!",
+          "successText": "You spot the fused coupling and help restore power an hour ahead of municipal crews—earning grateful praise!",
           "failText": "The civic breaker is locked behind an encrypted seal, so you end up relaxing by glow-rod light anyway.",
           "successEffects": { "intellect": 3, "reputation": 5, "credits": 130, "morale": 6 },
           "failEffects": { "morale": 3 }
@@ -1330,6 +1535,7 @@
       "category": "cantina_life",
       "title": "Quiet Tension in the Corner Booth",
       "prompt": "While eating {dish} at {cantina}, a scarred bounty hunter in scuffed plastoid armor sets a glowing tracking fob on the bar—and it chimes toward a nervous patron two seats down.",
+      "minAge": 18,
       "choices": [
         {
           "id": "keep_head_down",
@@ -1355,11 +1561,12 @@
       "category": "hobby_moment",
       "title": "Season Finale of {holodrama}",
       "prompt": "Every cantina holoprojector on {planet} is tuned to tonight's cliffhanger finale of {holodrama}, and the whole street is debating how it will end.",
+      "minAge": 14,
       "choices": [
         {
           "id": "join_cantina_crowd",
-          "label": "Watch live with the roaring crowd at {cantina} (25 cr)",
-          "successText": "When the starfighter jumps through the blockade on screen, the whole room erupts in cheers—pure galactic escapism.",
+          "label": "Watch live with the roaring crowd at the plaza holoscreen (25 cr)",
+          "successText": "When the starfighter jumps through the blockade on screen, the whole square erupts in cheers—pure galactic escapism.",
           "failText": "You enjoy the live broadcast.",
           "successEffects": { "credits": -25, "morale": 9, "charisma": 2 },
           "failEffects": { "credits": -25, "morale": 6 }

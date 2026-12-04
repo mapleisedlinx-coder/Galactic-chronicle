@@ -10,6 +10,10 @@ import type {
   SenateLobbyActionId,
   SithRuleRole,
 } from './types';
+import {
+  checkForcePathActionAccess,
+  checkSenateFloorDutyAccess,
+} from './ageAndRoleGates';
 
 function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val));
@@ -235,6 +239,10 @@ export function executeForcePathAction(
       success: false,
       message: 'Only Force-sensitive characters can walk the Jedi Trials or Sith Rule of Two.',
     };
+  }
+  const forceGate = checkForcePathActionAccess(state, actionId);
+  if (!forceGate.allowed) {
+    return { state, success: false, message: forceGate.reason! };
   }
 
   const fp = ensureForcePathState(state);
@@ -906,9 +914,12 @@ export function executeSenateLobbyAction(
   catalog: GameCatalog,
   rng: () => number = Math.random
 ): SenateLobbyActionResult {
-  void catalog;
   if (!state.alive) {
     return { state, success: false, message: 'Character is deceased.' };
+  }
+  const senateGate = checkSenateFloorDutyAccess(state, catalog);
+  if (!senateGate.allowed) {
+    return { state, success: false, message: senateGate.reason! };
   }
   const chamber = ensureSenateChamberState(state, catalog);
   const bill = chamber.activeBill!;

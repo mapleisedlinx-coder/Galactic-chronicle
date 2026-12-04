@@ -1275,6 +1275,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                     disabled={
                       !state.alive ||
                       Boolean(state.prison) ||
+                      state.age < 6 ||
                       dailyLifeState.lastNeighborYear === state.currentYear
                     }
                     onClick={() => runExpansion(meetLocalNeighbor(state, catalog), 'confirm')}
@@ -1282,9 +1283,13 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                   >
                     <Users className="w-3.5 h-3.5 text-[#4EA8DE] shrink-0" aria-hidden="true" />
                     <span>
-                      {dailyLifeState.lastNeighborYear === state.currentYear
-                        ? 'Met Neighbor This Year'
-                        : `Meet Local on ${livingAlmanac.planetName}`}
+                      {state.age < 6
+                        ? 'Meet Friends (Age 6+)'
+                        : dailyLifeState.lastNeighborYear === state.currentYear
+                          ? 'Met Neighbor This Year'
+                          : state.age < 16
+                            ? `Make Friend on ${livingAlmanac.planetName}`
+                            : `Meet Local on ${livingAlmanac.planetName}`}
                     </span>
                   </button>
                 )}
@@ -1707,8 +1712,8 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                               </button>
                             ))}
 
-                            {/* Roommate, Planetary Date & Cultural Wedding Actions */}
-                            {!isDeceased && !isChild && !isParent && (
+                            {/* Roommate, Planetary Date & Cultural Wedding Actions (Adult 18+) */}
+                            {state.age >= ADULT_AGE && !isDeceased && !isChild && !isParent && (
                               <>
                                 <button
                                   type="button"

@@ -12,6 +12,7 @@ import {
 import type { CharacterState, GameCatalog } from '../engine/types';
 import {
   abandonSmugglingContract,
+  checkStarshipHomeAccess,
   ensureFrontierState,
   getActiveCabinAmenity,
   getActiveHyperspaceEncounterView,
@@ -48,12 +49,13 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
   const activeAmenity = useMemo(() => getActiveCabinAmenity(state, catalog), [state, catalog]);
   const banterLine = useMemo(() => getCrewBanterDispatch(state, catalog), [state, catalog]);
   const maxContracts = useMemo(() => getMaxActiveContracts(state, catalog), [state, catalog]);
+  const starshipGate = useMemo(() => checkStarshipHomeAccess(state), [state]);
 
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(frontier.flagshipName);
 
   const ownsShip = (state.ownedStarshipIds ?? []).length > 0;
-  const locked = !state.alive || Boolean(state.prison);
+  const locked = !state.alive || Boolean(state.prison) || !starshipGate.allowed;
   const loungeDone = frontier.lastCrewBanterYear === state.currentYear;
 
   const handleSaveName = () => {

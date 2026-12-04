@@ -21,6 +21,11 @@ import {
   getPlanetMarketDemandByIdOrName,
   getVenueMarketDemandMultiplier,
 } from './localMarketDemand';
+import {
+  checkDroidWorkshopAccess,
+  checkExoticCreatureAccess,
+  checkVenueBusinessAccess,
+} from './ageAndRoleGates';
 
 // ============================================================================
 // 1. PERSONAL DROID WORKSHOP & EXOTIC STAR WARS CREATURES
@@ -220,6 +225,10 @@ export function buildOrPurchaseCustomDroid(
   modelId: CustomDroidModelId,
   customDesignation?: string
 ): { state: CharacterState; summary: string } {
+  const droidGate = checkDroidWorkshopAccess(state.age);
+  if (!droidGate.allowed) {
+    return { state, summary: droidGate.reason! };
+  }
   const model = DROID_WORKSHOP_CATALOG.find((m) => m.id === modelId);
   if (!model) {
     return { state, summary: 'Droid schematic not found in workshop database.' };
@@ -304,6 +313,10 @@ export function upgradeCustomDroid(
   state: CharacterState,
   droidId: string
 ): { state: CharacterState; summary: string } {
+  const droidGate = checkDroidWorkshopAccess(state.age);
+  if (!droidGate.allowed) {
+    return { state, summary: droidGate.reason! };
+  }
   const currentDroids = state.customDroids ?? [];
   const target = currentDroids.find((d) => d.id === droidId);
   if (!target) {
@@ -364,6 +377,10 @@ export function executeCustomDroidTask(
   droidId: string,
   taskId: DroidTaskId
 ): { state: CharacterState; summary: string } {
+  const droidGate = checkDroidWorkshopAccess(state.age);
+  if (!droidGate.allowed) {
+    return { state, summary: droidGate.reason! };
+  }
   if (state.actionsRemaining <= 0) {
     return { state, summary: 'No yearly actions remaining. Advance to next year first.' };
   }
@@ -442,6 +459,10 @@ export function tameExoticCreature(
   state: CharacterState,
   speciesId: ExoticCreatureSpeciesId
 ): { state: CharacterState; summary: string } {
+  const creatureGate = checkExoticCreatureAccess(state.age);
+  if (!creatureGate.allowed) {
+    return { state, summary: creatureGate.reason! };
+  }
   const def = EXOTIC_CREATURES_CATALOG.find((c) => c.id === speciesId);
   if (!def) {
     return { state, summary: 'Creature species not found.' };
@@ -514,6 +535,10 @@ export function bondWithExoticCreature(
   state: CharacterState,
   creatureId: string
 ): { state: CharacterState; summary: string } {
+  const creatureGate = checkExoticCreatureAccess(state.age);
+  if (!creatureGate.allowed) {
+    return { state, summary: creatureGate.reason! };
+  }
   if (state.actionsRemaining <= 0) {
     return { state, summary: 'No yearly actions remaining. Advance to next year first.' };
   }
@@ -749,6 +774,10 @@ export function acquireVenueBusiness(
   typeId: VenueTypeId,
   catalog?: GameCatalog
 ): { state: CharacterState; summary: string } {
+  const venueGate = checkVenueBusinessAccess(state.age);
+  if (!venueGate.allowed) {
+    return { state, summary: venueGate.reason! };
+  }
   const def = VENUE_EMPIRE_CATALOG.find((v) => v.id === typeId);
   if (!def) {
     return { state, summary: 'Venue deed not found.' };
@@ -817,6 +846,10 @@ export function manageVenueBusiness(
   actionId: VenueActionId,
   catalog?: GameCatalog
 ): { state: CharacterState; summary: string } {
+  const venueGate = checkVenueBusinessAccess(state.age);
+  if (!venueGate.allowed) {
+    return { state, summary: venueGate.reason! };
+  }
   const currentVenues = state.ownedVenues ?? [];
   const venue = currentVenues.find((v) => v.id === venueId);
   if (!venue) {

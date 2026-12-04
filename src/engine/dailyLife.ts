@@ -21,6 +21,38 @@ import type {
   WeddingStyleId,
 } from './types';
 import { getHousingTierById } from './everydayLife';
+import {
+  AGE_GATES,
+  checkHobbyAccess,
+  checkMeetNeighborAccess,
+  checkPlanetaryDateAccess,
+  checkRoommateAccess,
+  getDefaultRoutineIdForAge,
+  isRoutineAllowedForAge,
+} from './ageAndRoleGates';
+
+const ROUTINE_AGE_BOUNDS: Record<DailyRoutineId, { min: number; max: number }> = {
+  family_homestead_care: { min: 0, max: 5 },
+  youngling_school_rhythm: { min: 6, max: 11 },
+  youth_club_schedule: { min: 12, max: 15 },
+  quiet_contemplative: { min: 10, max: 999 },
+  garage_tinkerer: { min: 12, max: 999 },
+  holo_night_owl: { min: 14, max: 999 },
+  dawn_commuter: { min: 16, max: 999 },
+  cantina_regular: { min: 18, max: 999 },
+};
+
+function normalizeRoutineIdForAge(
+  routineId: DailyRoutineId | undefined,
+  age: number
+): DailyRoutineId {
+  if (!routineId) return getDefaultRoutineIdForAge(age);
+  const bounds = ROUTINE_AGE_BOUNDS[routineId];
+  if (!bounds || age < bounds.min || age > bounds.max) {
+    return getDefaultRoutineIdForAge(age);
+  }
+  return routineId;
+}
 
 export const ROOMMATE_RENT_DISCOUNT_RATIO = 0.35;
 export const ROOMMATE_ELIGIBLE_HOUSING: ReadonlySet<HousingTierId> = new Set([
@@ -172,17 +204,20 @@ function makeChronicle(
 }
 
 export function ensureDailyLifeState(state: CharacterState): DailyLifeState {
+  const age = state.age ?? 18;
   const existing = state.dailyLife;
   if (!existing) {
     return {
       ...DEFAULT_DAILY_LIFE_STATE,
+      routineId: getDefaultRoutineIdForAge(age),
       hobbyMastery: { ...DEFAULT_DAILY_LIFE_STATE.hobbyMastery },
       weddingHistory: [],
     };
   }
   return {
-    routineId: existing.routineId ?? 'dawn_commuter',
-    roommateRelationshipId: existing.roommateRelationshipId ?? null,
+    routineId: normalizeRoutineIdForAge(existing.routineId, age),
+    roommateRelationshipId:
+      age >= AGE_GATES.ROOMMATE_SHARING ? existing.roommateRelationshipId ?? null : null,
     hobbyMastery: {
       swoop_racing: existing.hobbyMastery?.swoop_racing ?? 0,
       sabacc_nights: existing.hobbyMastery?.sabacc_nights ?? 0,
@@ -416,6 +451,7 @@ const SCENE_CATEGORY_LABELS: Record<DailySceneDef['category'], string> = {
   hobby_moment: 'Local Pastime',
   roommate_home: 'Home & Roommate',
   festival_moment: 'Planetary Festival',
+  family_childhood: 'Family & Childhood',
 };
 
 function interpolateSceneText(text: string, almanac: PlanetaryLivingAlmanac): string {
@@ -452,6 +488,8 @@ export function getAnnualSliceOfLifeScene(
 
   const almanac = getPlanetaryLivingAlmanac(state, catalog);
   const eligible = data.scenes.filter((scene) => {
+    if (scene.minAge !== undefined && state.age < scene.minAge) return false;
+    if (scene.maxAge !== undefined && state.age > scene.maxAge) return false;
     if (scene.requiresFestival && !almanac.activeFestival) return false;
     if (scene.requiresRoommate && !almanac.roommate) return false;
     if (scene.requiresCurfew && !scene.requiresCurfew.includes(almanac.curfewLevel)) {
@@ -462,15 +500,20 @@ export function getAnnualSliceOfLifeScene(
 
   if (eligible.length === 0) return null;
 
-  // Give high contextual priority to Festival or Roommate or Curfew checkpoints on alternating years
+  // Give high contextual priority to childhood family scenes for minors, or Festival / Roommate / Curfew checkpoints for adults
   const seed = hashSeed(`${state.id}:${almanac.planetId}:${state.currentYear}:${state.age}:scene`);
   let chosen: DailySceneDef;
 
+  const childhoodScenes = eligible.filter((s) => s.category === 'family_childhood');
   const festivalScene = eligible.find((s) => s.requiresFestival);
   const roommateScene = eligible.find((s) => s.requiresRoommate);
   const checkpointScenes = eligible.filter((s) => s.requiresCurfew && s.requiresCurfew.length > 0);
 
-  if (festivalScene && seed % 3 === 0) {
+  if (state.age < 12 && childhoodScenes.length > 0) {
+    chosen = childhoodScenes[seed % childhoodScenes.length];
+  } else if (state.age < 16 && childhoodScenes.length > 0 && seed % 2 === 0) {
+    chosen = childhoodScenes[seed % childhoodScenes.length];
+  } else if (festivalScene && seed % 3 === 0) {
     chosen = festivalScene;
   } else if (roommateScene && seed % 4 === 1) {
     chosen = roommateScene;
@@ -631,6 +674,15 @@ export function selectDailyRoutine(
   if (!found) {
     return { state, success: false, message: 'Routine not found.' };
   }
+  if (!isRoutineAllowedForAge(found, state.age)) {
+    const min = found.minAge ?? 0;
+    const max = found.maxAge ?? 999;
+    const msg =
+      state.age < min
+        ? `${found.name} requires Age ${min}+.`
+        : `${found.name} is a childhood routine (Ages ${min}–${max}).`;
+    return { state, success: false, message: msg };
+  }
   const daily = ensureDailyLifeState(state);
   if (daily.routineId === routineId) {
     return { state, success: true, message: `Already living by the ${found.name} routine.` };
@@ -699,11 +751,14 @@ export function enjoyLocalPlanetaryMeal(
   }
   const almanac = getPlanetaryLivingAlmanac(state, catalog);
   const dish = almanac.localDish;
-  if (state.credits < dish.price) {
+  const isChildFamilyMeal = state.age < AGE_GATES.ADULT_ROUTINES;
+  const cost = isChildFamilyMeal ? 0 : dish.price;
+
+  if (state.credits < cost) {
     return {
       state,
       success: false,
-      message: `Need ${dish.price} cr for ${dish.name}.`,
+      message: `Need ${cost} cr for ${dish.name}.`,
     };
   }
 
@@ -712,19 +767,24 @@ export function enjoyLocalPlanetaryMeal(
     health: clamp(state.stats.health + dish.healthDelta, 1, 100),
     morale: clamp(state.stats.morale + dish.moraleDelta, 0, 100),
   };
-  const body = `Stopped by ${almanac.cantinaName} on ${almanac.planetName} for ${dish.name} (-${dish.price} cr, +${dish.healthDelta} Health, +${dish.moraleDelta} Morale).`;
+  const body = isChildFamilyMeal
+    ? `Shared a warm family meal of ${dish.name} at home on ${almanac.planetName} (Free Family Table, +${dish.healthDelta} Health, +${dish.moraleDelta} Morale).`
+    : `Stopped by ${almanac.cantinaName} on ${almanac.planetName} for ${dish.name} (-${dish.price} cr, +${dish.healthDelta} Health, +${dish.moraleDelta} Morale).`;
+  const title = isChildFamilyMeal
+    ? `Family Table: ${dish.name}`
+    : `Local Table: ${almanac.cantinaName}`;
 
   return {
     state: {
       ...state,
-      credits: state.credits - dish.price,
+      credits: state.credits - cost,
       stats: nextStats,
       dailyLife: {
         ...daily,
         lastMealYear: state.currentYear,
       },
       chronicle: [
-        makeChronicle(state, 'local_meal', 'life', `Local Table: ${almanac.cantinaName}`, body),
+        makeChronicle(state, 'local_meal', 'life', title, body),
         ...state.chronicle,
       ],
     },
@@ -749,8 +809,11 @@ export function celebrateActiveFestival(
   if (!festival) {
     return { state, success: false, message: 'No major planetary festival is active this cycle.' };
   }
-  if (state.credits < festival.cost) {
-    return { state, success: false, message: `Need ${festival.cost} cr to join ${festival.name}.` };
+  const isChildFamilyOuting = state.age < AGE_GATES.ADULT_ROUTINES;
+  const cost = isChildFamilyOuting ? 0 : festival.cost;
+
+  if (state.credits < cost) {
+    return { state, success: false, message: `Need ${cost} cr to join ${festival.name}.` };
   }
 
   const nextRelationships = state.relationships.map((rel) =>
@@ -765,12 +828,14 @@ export function celebrateActiveFestival(
     charisma: clamp(state.stats.charisma + 2, 0, 100),
   };
 
-  const body = `Celebrated ${festival.name} across ${almanac.planetName} with local music, food stalls, and loved ones (-${festival.cost} cr, +${festival.moraleDelta} Morale, +2 Charisma, +${festival.affinityDelta} local bonds).`;
+  const body = isChildFamilyOuting
+    ? `Attended the daytime ${festival.name} family parade on ${almanac.planetName} with loved ones (Free Family Outing, +${festival.moraleDelta} Morale, +2 Charisma, +${festival.affinityDelta} family bonds).`
+    : `Celebrated ${festival.name} across ${almanac.planetName} with local music, food stalls, and loved ones (-${festival.cost} cr, +${festival.moraleDelta} Morale, +2 Charisma, +${festival.affinityDelta} local bonds).`;
 
   return {
     state: {
       ...state,
-      credits: state.credits - festival.cost,
+      credits: state.credits - cost,
       stats: nextStats,
       relationships: nextRelationships,
       dailyLife: {
@@ -817,6 +882,14 @@ export function practiceHobby(
   const track = getHobbyTracks(catalog).find((h) => h.id === hobbyId);
   if (!track) {
     return { state, success: false, message: 'Hobby track not found.' };
+  }
+  const hobbyGate = checkHobbyAccess(track, state.age);
+  if (!hobbyGate.allowed) {
+    return {
+      state,
+      success: false,
+      message: `${track.name} ${hobbyGate.reason?.toLowerCase() ?? 'is locked at your current age.'}`,
+    };
   }
   if (state.credits < track.cost) {
     return { state, success: false, message: `Need ${track.cost} cr for ${track.name}.` };
@@ -906,6 +979,10 @@ export function meetLocalNeighbor(
   if (!state.alive || state.prison) {
     return { state, success: false, message: 'Cannot meet local neighbors right now.' };
   }
+  const neighborGate = checkMeetNeighborAccess(state.age);
+  if (!neighborGate.allowed) {
+    return { state, success: false, message: neighborGate.reason! };
+  }
   const daily = ensureDailyLifeState(state);
   if (daily.lastNeighborYear === state.currentYear) {
     return { state, success: false, message: 'You already made a new neighborhood acquaintance this year.' };
@@ -927,17 +1004,20 @@ export function meetLocalNeighbor(
           species: profile.neighborNames[0]?.species ?? 'Human',
         };
 
+  const isChildFriend = state.age < AGE_GATES.ADULT_ROUTINES;
   const newRel: RelationshipRecord = {
     id: `neighbor_${almanac.planetId}_${state.currentYear}_${state.relationships.length + 1}`,
     name: picked.name,
-    role: `Neighbor · ${picked.occupation}`,
+    role: isChildFriend ? 'Neighborhood Friend' : `Neighbor · ${picked.occupation}`,
     species: picked.species,
     affinity: 52,
     currentPlanetId: almanac.planetId,
     currentHomeworld: almanac.planetName,
   };
 
-  const body = `Met ${picked.name} (${picked.species} ${picked.occupation}) near ${almanac.cantinaName} on ${almanac.planetName}. You swapped comm-codes and neighborhood tips.`;
+  const body = isChildFriend
+    ? `Made friends with ${picked.name} (${picked.species} neighborhood peer) at the local courtyard plaza on ${almanac.planetName}.`
+    : `Met ${picked.name} (${picked.species} ${picked.occupation}) near ${almanac.cantinaName} on ${almanac.planetName}. You swapped comm-codes and neighborhood tips.`;
 
   return {
     state: {
@@ -968,6 +1048,10 @@ export function toggleRoommate(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive || state.prison) {
     return { state, success: false, message: 'Cannot change living arrangements right now.' };
+  }
+  const roommateGate = checkRoommateAccess(state.age);
+  if (!roommateGate.allowed) {
+    return { state, success: false, message: roommateGate.reason! };
   }
   const daily = ensureDailyLifeState(state);
   const rel = state.relationships.find((r) => r.id === relationshipId);
@@ -1054,6 +1138,10 @@ export function goOnPlanetaryDate(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive || state.prison) {
     return { state, success: false, message: 'Cannot go on a date right now.' };
+  }
+  const dateGate = checkPlanetaryDateAccess(state.age);
+  if (!dateGate.allowed) {
+    return { state, success: false, message: dateGate.reason! };
   }
   const rel = state.relationships.find((r) => r.id === relationshipId);
   if (!rel || rel.isChild || isParentRel(rel) || rel.alive === false) {

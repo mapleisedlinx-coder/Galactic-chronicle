@@ -345,7 +345,7 @@
       "cw_rep_arc_trooper",
       "cw_rep_clone_commander"
     ],
-    "min_age": 10,
+    "min_age": 16,
     "force_sensitive_only": false,
     "weight": 18,
     "prompt": "Bioluminescent fog engulfs your platoon on Umbara as heavy Umbaran hover-tanks open fire from the ridge above. Your squad's comm relay is jammed!",

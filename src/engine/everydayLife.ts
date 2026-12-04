@@ -10,6 +10,7 @@ import type {
   YouthTrackDefinition,
   YouthTrackId,
 } from './types';
+import { checkIndependentHousingAccess } from './ageAndRoleGates';
 
 function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, Math.round(val)));
@@ -156,6 +157,12 @@ export function selectHousingTier(
   }
   if (state.prison) {
     return { state, success: false, message: 'Cannot lease new housing while incarcerated.' };
+  }
+  if (tierId !== 'spacer_berth') {
+    const housingGate = checkIndependentHousingAccess(state.age);
+    if (!housingGate.allowed) {
+      return { state, success: false, message: housingGate.reason! };
+    }
   }
   const tier = getHousingTierById(tierId);
   if ((state.housingTierId ?? 'spacer_berth') === tier.id) {

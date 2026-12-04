@@ -720,6 +720,7 @@ export interface PetTemplate {
   id: string;
   name: string;
   species: string;
+  minAge?: number;
   price: number;
   annualUpkeep: number;
   moraleBonus: number;
@@ -781,6 +782,7 @@ export interface EndgameProject {
   id: string;
   name: string;
   category: string;
+  minAge?: number;
   cost: number;
   minRankTier: number;
   requiresForceSensitive?: boolean;
@@ -2549,6 +2551,9 @@ export interface EventChoiceOutcomePreview {
 }
 
 export type DailyRoutineId =
+  | 'family_homestead_care'
+  | 'youngling_school_rhythm'
+  | 'youth_club_schedule'
   | 'dawn_commuter'
   | 'cantina_regular'
   | 'garage_tinkerer'
@@ -2564,6 +2569,7 @@ export type HobbyId =
 export type CurfewLevel = 'open' | 'cautious' | 'curfew' | 'martial';
 
 export type DailySceneCategory =
+  | 'family_childhood'
   | 'checkpoint_law'
   | 'street_encounter'
   | 'cantina_life'
@@ -2622,6 +2628,8 @@ export interface DailyRoutineDef {
   id: DailyRoutineId;
   name: string;
   tagline: string;
+  minAge?: number;
+  maxAge?: number;
   annualEffectSummary: string;
   annualDeltas: {
     health?: number;
@@ -2654,6 +2662,7 @@ export interface HobbyTrackDef {
   id: HobbyId;
   name: string;
   subtitle: string;
+  minAge?: number;
   cost: number;
   primaryStat: 'combat' | 'charisma' | 'intellect';
   xpPerSession: number;
@@ -2691,6 +2700,8 @@ export interface DailySceneDef {
   category: DailySceneCategory;
   title: string;
   prompt: string;
+  minAge?: number;
+  maxAge?: number;
   requiresCurfew?: CurfewLevel[];
   requiresRoommate?: boolean;
   requiresFestival?: boolean;
@@ -2877,6 +2888,7 @@ export interface PersonalArcTemplateDef {
   id: string;
   title: string;
   castSlot: PersonalArcCastSlot;
+  minAge?: number;
   subtitle: string;
   chapters: PersonalArcChapterDef[];
 }

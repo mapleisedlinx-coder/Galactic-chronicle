@@ -1,0 +1,451 @@
+import type {
+  CharacterState,
+  DailyRoutineDef,
+  DailyRoutineId,
+  EndgameProject,
+  ForcePathActionId,
+  GameCatalog,
+  HobbyTrackDef,
+  PersonalArcTemplateDef,
+  PetTemplate,
+} from './types';
+
+// ============================================================================
+// CENTRAL LIFE-STAGE & JOB-DUTY GATEKEEPER
+// Single source of truth used by both engine validators and UI components.
+// ============================================================================
+
+export type LifeStageId = 'infant' | 'child' | 'teen' | 'adult';
+
+export interface LifeStageInfo {
+  id: LifeStageId;
+  label: string;
+  shortLabel: string;
+  description: string;
+}
+
+export interface GateCheckResult {
+  allowed: boolean;
+  minAge?: number;
+  reason: string | null;
+}
+
+export const AGE_GATES = {
+  GENTLE_PET: 4,
+  MEET_NEIGHBOR: 6,
+  HOLODRAMA_HOBBY: 6,
+  PARENT_STORY_ARC: 8,
+  YOUTH_SIDE_HUSTLE: 10,
+  TINKERING_HOBBY: 12,
+  CUSTOM_DROID_WORKSHOP: 14,
+  SOLO_TRAVEL: 16,
+  STARSHIP_COMMAND: 16,
+  INDEPENDENT_HOUSING: 16,
+  SWOOP_RACING: 16,
+  SURFACE_DISTRICTS: 16,
+  GALACTIC_EXCHANGE: 16,
+  LICENSED_FREIGHT_CONTRACT: 16,
+  ADULT_PERSONAL_ARC: 16,
+  ADULT_ROUTINES: 16,
+  CREW_LOUNGE: 16,
+  FORCE_ORDER_TRIAL: 16,
+  SITH_RULE_OF_TWO: 16,
+  HIDDEN_PATH_OPS: 16,
+  ROOMMATE_SHARING: 18,
+  PLANETARY_DATING: 18,
+  SABACC_GAMBLING: 18,
+  CONTRABAND_SMUGGLING: 18,
+  SHADOW_AUCTION: 18,
+  VENUE_EMPIRE: 18,
+  EXOTIC_CREATURE_TAMING: 18,
+  ENDGAME_MEGAPROJECT: 18,
+  CREDIT_LAUNDERING: 18,
+  CHARITY_ENDOWMENT: 18,
+  SENATE_FLOOR_POLITICS: 18,
+} as const;
+
+export function getLifeStage(age: number): LifeStageInfo {
+  if (age <= 4) {
+    return {
+      id: 'infant',
+      label: 'Infant & Toddler',
+      shortLabel: 'Early Childhood',
+      description: 'Safe home life with family care, bedtime holo-fables, and household droids.',
+    };
+  }
+  if (age <= 11) {
+    return {
+      id: 'child',
+      label: 'Childhood',
+      shortLabel: 'Childhood',
+      description: 'Family outings, holo-books, droid play, youth clubs, and early errands at Age 10+.',
+    };
+  }
+  if (age <= 15) {
+    return {
+      id: 'teen',
+      label: 'Youth & Early Teen',
+      shortLabel: 'Youth',
+      description: 'Academy prep, youth side hustles, garage tinkering, and neighborhood friends.',
+    };
+  }
+  return {
+    id: 'adult',
+    label: 'Adulthood',
+    shortLabel: 'Adult',
+    description: 'Independent galactic citizenship, full careers, hyperlane travel, and enterprises.',
+  };
+}
+
+export function getDefaultRoutineIdForAge(age: number): DailyRoutineId {
+  if (age <= 5) return 'family_homestead_care';
+  if (age <= 11) return 'youngling_school_rhythm';
+  if (age <= 15) return 'youth_club_schedule';
+  return 'dawn_commuter';
+}
+
+export function isRoutineAllowedForAge(routine: DailyRoutineDef, age: number): boolean {
+  const min = routine.minAge ?? 0;
+  const max = routine.maxAge ?? 999;
+  return age >= min && age <= max;
+}
+
+export function checkHobbyAccess(hobby: HobbyTrackDef, age: number): GateCheckResult {
+  const fallbackMin =
+    hobby.id === 'sabacc_nights'
+      ? AGE_GATES.SABACC_GAMBLING
+      : hobby.id === 'swoop_racing'
+        ? AGE_GATES.SWOOP_RACING
+        : hobby.id === 'tinkering'
+          ? AGE_GATES.TINKERING_HOBBY
+          : AGE_GATES.HOLODRAMA_HOBBY;
+  const minAge = hobby.minAge ?? fallbackMin;
+  if (age < minAge) {
+    return {
+      allowed: false,
+      minAge,
+      reason: `Unlocks at Age ${minAge}+.`,
+    };
+  }
+  return { allowed: true, minAge, reason: null };
+}
+
+export function checkSoloTravelAccess(age: number): GateCheckResult {
+  if (age < AGE_GATES.SOLO_TRAVEL) {
+    return {
+      allowed: false,
+      minAge: AGE_GATES.SOLO_TRAVEL,
+      reason: `Requires Age ${AGE_GATES.SOLO_TRAVEL}+ for solo off-world travel (staying with family on your homeworld).`,
+    };
+  }
+  return { allowed: true, minAge: AGE_GATES.SOLO_TRAVEL, reason: null };
+}
+
+export function checkStarshipHomeAccess(state: CharacterState): GateCheckResult {
+  if (state.age < AGE_GATES.STARSHIP_COMMAND) {
+    return {
+      allowed: false,
+      minAge: AGE_GATES.STARSHIP_COMMAND,
+      reason: `Requires Age ${AGE_GATES.STARSHIP_COMMAND}+ to command starship quarters and hyperlane routes.`,
+    };
+  }
+  return { allowed: true, minAge: AGE_GATES.STARSHIP_COMMAND, reason: null };
+}
+
+export function checkIndependentHousingAccess(age: number): GateCheckResult {
+  if (age < AGE_GATES.INDEPENDENT_HOUSING) {
+    return {
+      allowed: false,
+      minAge: AGE_GATES.INDEPENDENT_HOUSING,
+      reason: `Lives in family quarters until Age ${AGE_GATES.INDEPENDENT_HOUSING}+.`,
+    };
+  }
+  return { allowed: true, minAge: AGE_GATES.INDEPENDENT_HOUSING, reason: null };
+}
+
+export function checkMeetNeighborAccess(age: number): GateCheckResult {
+  if (age < AGE_GATES.MEET_NEIGHBOR) {
+    return {
+      allowed: false,
+      minAge: AGE_GATES.MEET_NEIGHBOR,
+      reason: `Unlocks at Age ${AGE_GATES.MEET_NEIGHBOR}+ to make neighborhood friends.`,
+    };
+  }
+  return { allowed: true, minAge: AGE_GATES.MEET_NEIGHBOR, reason: null };
+}
+
+export function checkRoommateAccess(age: number): GateCheckResult {
+  if (age < AGE_GATES.ROOMMATE_SHARING) {
+    return {
+      allowed: false,
+      minAge: AGE_GATES.ROOMMATE_SHARING,
+      reason: `Requires Age ${AGE_GATES.ROOMMATE_SHARING}+ to share an independent lease with a roommate.`,
+    };
+  }
+  return { allowed: true, minAge: AGE_GATES.ROOMMATE_SHARING, reason: null };
+}
+
+export function checkPlanetaryDateAccess(age: number): GateCheckResult {
+  if (age < AGE_GATES.PLANETARY_DATING) {
+    return {
+      allowed: false,
+      minAge: AGE_GATES.PLANETARY_DATING,
+      reason: `Requires Age ${AGE_GATES.PLANETARY_DATING}+ for romantic planetary dates.`,
+    };
+  }
+  return { allowed: true, minAge: AGE_GATES.PLANETARY_DATING, reason: null };
+}
+
+export function checkSmugglingContractAccess(
+  state: CharacterState,
+  isContraband: boolean
+): GateCheckResult {
+  const minAge = isContraband
+    ? AGE_GATES.CONTRABAND_SMUGGLING
+    : AGE_GATES.LICENSED_FREIGHT_CONTRACT;
+  if (state.age < minAge) {
+    return {
+      allowed: false,
+      minAge,
+      reason: isContraband
+        ? `Requires Age ${minAge}+ to take contraband smuggling runs.`
+        : `Requires Age ${minAge}+ to sign interstellar freight manifests.`,
+    };
+  }
+  return { allowed: true, minAge, reason: null };
+}
+
+export function checkShadowAuctionAccess(age: number): GateCheckResult {
+  if (age < AGE_GATES.SHADOW_AUCTION) {
+    return {
+      allowed: false,
+      minAge: AGE_GATES.SHADOW_AUCTION,
+      reason: `Requires Age ${AGE_GATES.SHADOW_AUCTION}+ to enter Shadow Relic Auctions.`,
+    };
+  }
+  return { allowed: true, minAge: AGE_GATES.SHADOW_AUCTION, reason: null };
+}
+
+export function checkPersonalArcAccess(
+  arc: PersonalArcTemplateDef,
+  age: number
+): GateCheckResult {
+  const defaultMin =
+    arc.castSlot === 'parent'
+      ? AGE_GATES.PARENT_STORY_ARC
+      : arc.castSlot === 'roommate' || arc.castSlot === 'partner'
+        ? AGE_GATES.ROOMMATE_SHARING
+        : AGE_GATES.ADULT_PERSONAL_ARC;
+  const minAge = arc.minAge ?? defaultMin;
+  if (age < minAge) {
+    return {
+      allowed: false,
+      minAge,
+      reason: `Unlocks at Age ${minAge}+.`,
+    };
+  }
+  return { allowed: true, minAge, reason: null };
+}
+
+export function checkVenueBusinessAccess(age: number): GateCheckResult {
+  if (age < AGE_GATES.VENUE_EMPIRE) {
+    return {
+      allowed: false,
+      minAge: AGE_GATES.VENUE_EMPIRE,
+      reason: `Requires Age ${AGE_GATES.VENUE_EMPIRE}+ to purchase and operate commercial venues.`,
+    };
+  }
+  return { allowed: true, minAge: AGE_GATES.VENUE_EMPIRE, reason: null };
+}
+
+export function checkDroidWorkshopAccess(age: number): GateCheckResult {
+  if (age < AGE_GATES.CUSTOM_DROID_WORKSHOP) {
+    return {
+      allowed: false,
+      minAge: AGE_GATES.CUSTOM_DROID_WORKSHOP,
+      reason: `Requires Age ${AGE_GATES.CUSTOM_DROID_WORKSHOP}+ to commission custom industrial droids.`,
+    };
+  }
+  return { allowed: true, minAge: AGE_GATES.CUSTOM_DROID_WORKSHOP, reason: null };
+}
+
+export function checkExoticCreatureAccess(age: number): GateCheckResult {
+  if (age < AGE_GATES.EXOTIC_CREATURE_TAMING) {
+    return {
+      allowed: false,
+      minAge: AGE_GATES.EXOTIC_CREATURE_TAMING,
+      reason: `Requires Age ${AGE_GATES.EXOTIC_CREATURE_TAMING}+ to tame apex galactic beasts.`,
+    };
+  }
+  return { allowed: true, minAge: AGE_GATES.EXOTIC_CREATURE_TAMING, reason: null };
+}
+
+export function checkGalacticExchangeAccess(age: number): GateCheckResult {
+  if (age < AGE_GATES.GALACTIC_EXCHANGE) {
+    return {
+      allowed: false,
+      minAge: AGE_GATES.GALACTIC_EXCHANGE,
+      reason: `Requires Age ${AGE_GATES.GALACTIC_EXCHANGE}+ to hold a Galactic Exchange brokerage account.`,
+    };
+  }
+  return { allowed: true, minAge: AGE_GATES.GALACTIC_EXCHANGE, reason: null };
+}
+
+export function checkSurfaceDistrictAccess(age: number): GateCheckResult {
+  if (age < AGE_GATES.SURFACE_DISTRICTS) {
+    return {
+      allowed: false,
+      minAge: AGE_GATES.SURFACE_DISTRICTS,
+      reason: `Requires Age ${AGE_GATES.SURFACE_DISTRICTS}+ for unsupervised planetary district expeditions.`,
+    };
+  }
+  return { allowed: true, minAge: AGE_GATES.SURFACE_DISTRICTS, reason: null };
+}
+
+export function checkPetAdoptionAccess(pet: PetTemplate, age: number): GateCheckResult {
+  const defaultMin =
+    pet.combatBonus >= 6
+      ? 18
+      : pet.combatBonus >= 3
+        ? 14
+        : pet.species.toLowerCase().includes('droid')
+          ? 10
+          : AGE_GATES.GENTLE_PET;
+  const minAge = pet.minAge ?? defaultMin;
+  if (age < minAge) {
+    return {
+      allowed: false,
+      minAge,
+      reason: `Requires Age ${minAge}+ to care for ${pet.name}.`,
+    };
+  }
+  return { allowed: true, minAge, reason: null };
+}
+
+export function checkEndgameProjectAccess(
+  project: EndgameProject,
+  age: number
+): GateCheckResult {
+  const minAge = project.minAge ?? AGE_GATES.ENDGAME_MEGAPROJECT;
+  if (age < minAge) {
+    return {
+      allowed: false,
+      minAge,
+      reason: `Requires Age ${minAge}+ to charter galactic megaprojects.`,
+    };
+  }
+  return { allowed: true, minAge, reason: null };
+}
+
+export function checkCreditLaunderingAccess(age: number): GateCheckResult {
+  if (age < AGE_GATES.CREDIT_LAUNDERING) {
+    return {
+      allowed: false,
+      minAge: AGE_GATES.CREDIT_LAUNDERING,
+      reason: `Requires Age ${AGE_GATES.CREDIT_LAUNDERING}+ to access shadow laundering channels.`,
+    };
+  }
+  return { allowed: true, minAge: AGE_GATES.CREDIT_LAUNDERING, reason: null };
+}
+
+export function checkCharityEndowmentAccess(age: number): GateCheckResult {
+  if (age < AGE_GATES.CHARITY_ENDOWMENT) {
+    return {
+      allowed: false,
+      minAge: AGE_GATES.CHARITY_ENDOWMENT,
+      reason: `Requires Age ${AGE_GATES.CHARITY_ENDOWMENT}+ to register public foundation endowments.`,
+    };
+  }
+  return { allowed: true, minAge: AGE_GATES.CHARITY_ENDOWMENT, reason: null };
+}
+
+/**
+ * Job-duty gate for Galactic Senate Floor Votes & Lobbying:
+ * Requires Age 18+ AND an active civic/political/diplomatic/leadership career,
+ * Senior Rank (Tier IV+), High Council / Dark Lord mantle, or Faction Delegate standing (60+ Rep).
+ * Side hustles remain open to all careers.
+ */
+export function checkSenateFloorDutyAccess(
+  state: CharacterState,
+  catalog?: GameCatalog
+): GateCheckResult {
+  if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) {
+    return {
+      allowed: false,
+      minAge: AGE_GATES.SENATE_FLOOR_POLITICS,
+      reason: `Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+ to participate in Galactic Senate floor proceedings.`,
+    };
+  }
+  const activeJob = catalog?.jobs.find((j) => j.id === state.currentJobId);
+  const titleLower = (activeJob?.title ?? '').toLowerCase();
+  const jobIdLower = (state.currentJobId ?? '').toLowerCase();
+  const factionStanding = state.factionRep?.[state.factionId] ?? 0;
+  const fp = state.forcePathState;
+  const hasHighOrderSeat =
+    fp?.jediOrderTitle === 'Jedi Master' ||
+    fp?.jediOrderTitle === 'Jedi Grand Master' ||
+    fp?.sithRuleRole === 'Dark Lord of the Sith';
+
+  const rankLabelLower = (activeJob?.rankLabel ?? '').toLowerCase();
+  const isCivicOrLeadershipRole = Boolean(
+    hasHighOrderSeat ||
+      (state.highestRankTier ?? 1) >= 4 ||
+      factionStanding >= 60 ||
+      (activeJob &&
+        (activeJob.rankTier >= 4 ||
+          /senat|chancellor|governor|moff|consul|diplomat|minister|emperor|grand|admiral|general|councilor|magistrate|delegate|ambassador|director|commander|polit|civic|govern/.test(
+            `${titleLower} ${rankLabelLower} ${jobIdLower}`
+          ))) ||
+      (!activeJob &&
+        /senat|chancellor|governor|moff|consul|diplomat|minister|emperor|grand|admiral|general|councilor|magistrate|delegate|ambassador|director|commander|polit|civic|govern/.test(
+          jobIdLower
+        ))
+  );
+
+  if (!isCivicOrLeadershipRole) {
+    return {
+      allowed: false,
+      reason:
+        'Requires an active Political, Diplomatic, Government, Senior Command (Tier IV+), or Faction Delegate (60+ Rep) role to lobby or vote on the Senate floor.',
+    };
+  }
+  return { allowed: true, reason: null };
+}
+
+/**
+ * Job/Order-duty gate for Jedi Trials, Sith Rule of Two, and Hidden Path Operations:
+ * Prevents infants/children from attempting Knight Trials, assassinating a Sith Master,
+ * or running covert Inquisitorius/Hidden Path evacuations.
+ */
+export function checkForcePathActionAccess(
+  state: CharacterState,
+  actionId: ForcePathActionId
+): GateCheckResult {
+  if (!state.forceSensitive) {
+    return {
+      allowed: false,
+      reason: 'Requires Force Sensitivity.',
+    };
+  }
+  if (actionId === 'toggle_conceal_force') {
+    return { allowed: true, reason: null };
+  }
+  const minAge =
+    actionId === 'attempt_jedi_trial'
+      ? AGE_GATES.FORCE_ORDER_TRIAL
+      : actionId === 'pledge_rule_of_two' ||
+          actionId === 'challenge_sith_master' ||
+          actionId === 'recruit_secret_apprentice'
+        ? AGE_GATES.SITH_RULE_OF_TWO
+        : AGE_GATES.HIDDEN_PATH_OPS;
+
+  if (state.age < minAge) {
+    return {
+      allowed: false,
+      minAge,
+      reason: `Requires Age ${minAge}+ for Order trials and covert Force operations (meditate as a Youngling first).`,
+    };
+  }
+  return { allowed: true, minAge, reason: null };
+}
+

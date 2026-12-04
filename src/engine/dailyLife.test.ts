@@ -201,7 +201,7 @@ test('Annual Slice-of-Life scenes resolve cleanly, log to Chronicle, and refresh
 
 test('Daily routines persist, affect ageUpYear stats/credits, and appear in economy breakdown', () => {
   const routines = getDailyRoutines(BASE_CATALOG);
-  assert.equal(routines.length, 5);
+  assert.equal(routines.length, 8);
 
   const char = createCharacter(
     BASE_CATALOG,

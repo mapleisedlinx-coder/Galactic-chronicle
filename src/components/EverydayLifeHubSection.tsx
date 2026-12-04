@@ -10,13 +10,17 @@ import {
 } from 'lucide-react';
 import type { CharacterState, GameCatalog, HobbyId } from '../engine/types';
 import {
+  AGE_GATES,
   celebrateActiveFestival,
+  checkHobbyAccess,
   enjoyLocalPlanetaryMeal,
   ensureDailyLifeState,
   getDailyRoutines,
   getHobbyMasteryRank,
   getHobbyTracks,
+  getLifeStage,
   getPlanetaryLivingAlmanac,
+  isRoutineAllowedForAge,
   practiceHobby,
   selectDailyRoutine,
 } from '../engine/engine';
@@ -56,11 +60,18 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
 }) => {
   const daily = useMemo(() => ensureDailyLifeState(state), [state]);
   const almanac = useMemo(() => getPlanetaryLivingAlmanac(state, catalog), [state, catalog]);
-  const routines = useMemo(() => getDailyRoutines(catalog), [catalog]);
+  const allRoutines = useMemo(() => getDailyRoutines(catalog), [catalog]);
+  const routines = useMemo(
+    () => allRoutines.filter((r) => isRoutineAllowedForAge(r, state.age)),
+    [allRoutines, state.age]
+  );
   const hobbies = useMemo(() => getHobbyTracks(catalog), [catalog]);
+  const lifeStage = useMemo(() => getLifeStage(state.age), [state.age]);
 
-  const activeRoutine = routines.find((r) => r.id === daily.routineId) ?? routines[0];
+  const activeRoutine =
+    allRoutines.find((r) => r.id === daily.routineId) ?? routines[0] ?? allRoutines[0];
   const locked = !state.alive || Boolean(state.prison);
+  const isChildFamilyAge = state.age < AGE_GATES.ADULT_ROUTINES;
   const mealDone = daily.lastMealYear === state.currentYear;
   const festivalDone = daily.lastFestivalYear === state.currentYear;
   const actionsLocked = locked || state.actionsRemaining <= 0;
@@ -82,7 +93,7 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
             </h3>
           </div>
           <p className="text-xs text-[#94A3B8] mt-0.5">
-            {almanac.weather} · {almanac.curfewLabel} · Trending: {almanac.trendingHoloDrama}
+            {lifeStage.label} (Age {state.age}) · {almanac.weather} · {almanac.curfewLabel}
           </p>
         </div>
         {activeRoutine && (
@@ -97,7 +108,9 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
         <div data-testid="daily-routine-selector" className="space-y-2.5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
-              Daily Routine (Applied Each Year)
+              {isChildFamilyAge
+                ? `Daily Childhood Rhythm (${lifeStage.shortLabel})`
+                : 'Daily Routine (Applied Each Year)'}
             </span>
             {activeRoutine && (
               <span className="font-mono-tabular text-[11px] text-[#4EBA87]">
@@ -152,22 +165,34 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
           <button
             type="button"
             data-testid="hub-local-meal-btn"
-            disabled={locked || mealDone || state.credits < almanac.localDish.price}
+            disabled={
+              locked ||
+              mealDone ||
+              (!isChildFamilyAge && state.credits < almanac.localDish.price)
+            }
             onClick={() => onRunExpansion(enjoyLocalPlanetaryMeal(state, catalog), 'heal')}
             className="min-h-[44px] rounded-xl border border-[#253142] bg-[#0D131B] p-3 text-left hover:border-[#E0A43E] disabled:opacity-45 transition-colors"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white min-w-0">
                 <Utensils className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
-                <span className="truncate">{almanac.localDish.name}</span>
+                <span className="truncate">
+                  {isChildFamilyAge
+                    ? `Family Table: ${almanac.localDish.name}`
+                    : almanac.localDish.name}
+                </span>
               </span>
               <span className="font-mono-tabular text-[11px] text-[#E0A43E] whitespace-nowrap">
-                {mealDone ? 'Enjoyed' : `${almanac.localDish.price} cr`}
+                {mealDone
+                  ? 'Enjoyed'
+                  : isChildFamilyAge
+                    ? 'Free'
+                    : `${almanac.localDish.price} cr`}
               </span>
             </div>
             <p className="text-[11px] text-[#94A3B8] mt-1 leading-snug">
-              {almanac.cantinaName} · +{almanac.localDish.healthDelta} Health · +
-              {almanac.localDish.moraleDelta} Morale
+              {isChildFamilyAge ? 'Home Family Table' : almanac.cantinaName} · +
+              {almanac.localDish.healthDelta} Health · +{almanac.localDish.moraleDelta} Morale
             </p>
           </button>
 
@@ -175,22 +200,35 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
             <button
               type="button"
               data-testid="hub-festival-btn"
-              disabled={locked || festivalDone || state.credits < almanac.activeFestival.cost}
+              disabled={
+                locked ||
+                festivalDone ||
+                (!isChildFamilyAge && state.credits < almanac.activeFestival.cost)
+              }
               onClick={() => onRunExpansion(celebrateActiveFestival(state, catalog), 'victory')}
               className="min-h-[44px] rounded-xl border border-[#4EBA87]/45 bg-[#10211B] p-3 text-left hover:border-[#4EBA87] disabled:opacity-45 transition-colors"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#86EFAC] min-w-0">
                   <Calendar className="w-3.5 h-3.5 text-[#4EBA87] shrink-0" aria-hidden="true" />
-                  <span className="truncate">{almanac.activeFestival.name}</span>
+                  <span className="truncate">
+                    {isChildFamilyAge
+                      ? `Family Outing: ${almanac.activeFestival.name}`
+                      : almanac.activeFestival.name}
+                  </span>
                 </span>
                 <span className="font-mono-tabular text-[11px] text-[#E0A43E] whitespace-nowrap">
-                  {festivalDone ? 'Attended' : `${almanac.activeFestival.cost} cr`}
+                  {festivalDone
+                    ? 'Attended'
+                    : isChildFamilyAge
+                      ? 'Free'
+                      : `${almanac.activeFestival.cost} cr`}
                 </span>
               </div>
               <p className="text-[11px] text-[#A7F3D0] mt-1 leading-snug">
                 +{almanac.activeFestival.moraleDelta} Morale · +
-                {almanac.activeFestival.affinityDelta} Local Bonds · Market Surge Active
+                {almanac.activeFestival.affinityDelta}{' '}
+                {isChildFamilyAge ? 'Family Bonds' : 'Local Bonds'}
               </p>
             </button>
           ) : (
@@ -223,8 +261,9 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
             {hobbies.map((track) => {
               const xp = daily.hobbyMastery[track.id] ?? 0;
               const rank = getHobbyMasteryRank(xp);
+              const hobbyGate = checkHobbyAccess(track, state.age);
               const canAfford = state.credits >= track.cost;
-              const disabled = actionsLocked || !canAfford;
+              const disabled = actionsLocked || !canAfford || !hobbyGate.allowed;
 
               return (
                 <div
@@ -240,7 +279,7 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
                         </span>
                       </div>
                       <span className="font-mono-tabular text-[11px] font-semibold text-[#E0A43E] whitespace-nowrap">
-                        {rank.title}
+                        {hobbyGate.allowed ? rank.title : `Age ${hobbyGate.minAge}+`}
                       </span>
                     </div>
 
@@ -269,7 +308,16 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
                     </div>
                   </div>
 
-                  {track.id === 'sabacc_nights' || track.id === 'swoop_racing' ? (
+                  {!hobbyGate.allowed ? (
+                    <button
+                      type="button"
+                      data-testid={`practice-hobby-${track.id}`}
+                      disabled
+                      className="min-h-[44px] w-full rounded-lg border border-[#253142] bg-[#0B0F15] px-3 text-xs font-mono-tabular text-[#64748B] opacity-70 whitespace-nowrap"
+                    >
+                      Unlocks at Age {hobbyGate.minAge}+
+                    </button>
+                  ) : track.id === 'sabacc_nights' || track.id === 'swoop_racing' ? (
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"

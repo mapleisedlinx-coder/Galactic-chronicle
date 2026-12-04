@@ -10,6 +10,8 @@ import type { CharacterState, GameCatalog } from '../engine/types';
 import {
   abandonSmugglingContract,
   acceptSmugglingContract,
+  checkShadowAuctionAccess,
+  checkSmugglingContractAccess,
   commitShadowAuctionOutcome,
   ensureFrontierState,
   getAvailableSmugglingContracts,
@@ -253,9 +255,11 @@ export const SmugglingAndAuctionSection: React.FC<SmugglingAndAuctionSectionProp
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             {contracts.map((c) => {
               const alreadyLoaded = frontier.activeContracts.some((a) => a.id === c.id);
+              const contractGate = checkSmugglingContractAccess(state, c.isContraband);
               const needsShip = c.isContraband && !ownsShip;
               const full = frontier.activeContracts.length >= maxContracts;
-              const disabled = locked || alreadyLoaded || needsShip || full;
+              const disabled =
+                locked || alreadyLoaded || !contractGate.allowed || needsShip || full;
 
               return (
                 <div
@@ -298,11 +302,13 @@ export const SmugglingAndAuctionSection: React.FC<SmugglingAndAuctionSectionProp
                   >
                     {alreadyLoaded
                       ? 'Loaded in Hold'
-                      : needsShip
-                        ? 'Requires Personal Starship'
-                        : full
-                          ? 'Hold Manifest Full'
-                          : 'Sign Manifest & Load'}
+                      : !contractGate.allowed
+                        ? `Unlocks Age ${contractGate.minAge}+`
+                        : needsShip
+                          ? 'Requires Personal Starship'
+                          : full
+                            ? 'Hold Manifest Full'
+                            : 'Sign Manifest & Load'}
                   </button>
                 </div>
               );
@@ -413,17 +419,20 @@ export const SmugglingAndAuctionSection: React.FC<SmugglingAndAuctionSectionProp
                   data-testid="enter-shadow-auction-btn"
                   disabled={
                     locked ||
+                    !checkShadowAuctionAccess(state.age).allowed ||
                     auctionLot.alreadyParticipatedThisYear ||
                     state.credits < auctionLot.relic.openingBid + 200
                   }
                   onClick={startAuction}
                   className="min-h-[44px] px-4 rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:opacity-40 whitespace-nowrap shrink-0"
                 >
-                  {auctionLot.alreadyParticipatedThisYear
-                    ? 'Auction Closed This Year'
-                    : state.credits < auctionLot.relic.openingBid + 200
-                      ? `Need ${(auctionLot.relic.openingBid + 200).toLocaleString()} cr`
-                      : 'Enter Auction Room'}
+                  {!checkShadowAuctionAccess(state.age).allowed
+                    ? `Unlocks Age ${checkShadowAuctionAccess(state.age).minAge}+`
+                    : auctionLot.alreadyParticipatedThisYear
+                      ? 'Auction Closed This Year'
+                      : state.credits < auctionLot.relic.openingBid + 200
+                        ? `Need ${(auctionLot.relic.openingBid + 200).toLocaleString()} cr`
+                        : 'Enter Auction Room'}
                 </button>
               </div>
             )

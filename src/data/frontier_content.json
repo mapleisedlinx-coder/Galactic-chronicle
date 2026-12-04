@@ -439,6 +439,7 @@
       "id": "arc_roommate_cantina",
       "title": "{npc}'s Corner Taproom Dream",
       "castSlot": "roommate",
+      "minAge": 18,
       "subtitle": "Your roommate wants to turn an abandoned dockside stall on {planet} into a neighborhood legend.",
       "chapters": [
         {
@@ -512,6 +513,7 @@
       "id": "arc_family_pyke_debt",
       "title": "The Old Ledger of {npc}",
       "castSlot": "parent",
+      "minAge": 8,
       "subtitle": "An old shipping debt from {npc}'s youth resurfaces, threatening family peace on {planet}.",
       "chapters": [
         {
@@ -584,6 +586,7 @@
       "id": "arc_partner_rim_secret",
       "title": "Echoes Across the Rim With {npc}",
       "castSlot": "partner",
+      "minAge": 18,
       "subtitle": "A coded holo-message from {npc}'s past pulls you both into an unforgettable off-world mystery.",
       "chapters": [
         {
@@ -656,6 +659,7 @@
       "id": "arc_rival_sabacc_grudge",
       "title": "High-Stakes Grudge With {npc}",
       "castSlot": "rival",
+      "minAge": 18,
       "subtitle": "{npc} challenges your reputation across the local cantina circuit on {planet}.",
       "chapters": [
         {
@@ -730,6 +734,7 @@
       "id": "arc_crew_conscience",
       "title": "Crossroads Aboard Ship With {npc}",
       "castSlot": "crew",
+      "minAge": 16,
       "subtitle": "Your recruited crewmate {npc} faces an era-defining moral dilemma that tests your ship's loyalty.",
       "chapters": [
         {

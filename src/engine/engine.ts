@@ -404,8 +404,66 @@ import {
   upgradeFleetHull,
   upgradeRacerPart,
 } from './galacticSystems2To7';
+import {
+  AGE_GATES,
+  checkCharityEndowmentAccess,
+  checkCreditLaunderingAccess,
+  checkDroidWorkshopAccess,
+  checkEndgameProjectAccess,
+  checkExoticCreatureAccess,
+  checkForcePathActionAccess,
+  checkGalacticExchangeAccess,
+  checkHobbyAccess,
+  checkIndependentHousingAccess,
+  checkMeetNeighborAccess,
+  checkPersonalArcAccess,
+  checkPetAdoptionAccess,
+  checkPlanetaryDateAccess,
+  checkRoommateAccess,
+  checkSenateFloorDutyAccess,
+  checkShadowAuctionAccess,
+  checkSmugglingContractAccess,
+  checkSoloTravelAccess,
+  checkStarshipHomeAccess,
+  checkSurfaceDistrictAccess,
+  checkVenueBusinessAccess,
+  getDefaultRoutineIdForAge,
+  getLifeStage,
+  isRoutineAllowedForAge,
+  type GateCheckResult,
+  type LifeStageId,
+  type LifeStageInfo,
+} from './ageAndRoleGates';
 
 export {
+  AGE_GATES,
+  checkCharityEndowmentAccess,
+  checkCreditLaunderingAccess,
+  checkDroidWorkshopAccess,
+  checkEndgameProjectAccess,
+  checkExoticCreatureAccess,
+  checkForcePathActionAccess,
+  checkGalacticExchangeAccess,
+  checkHobbyAccess,
+  checkIndependentHousingAccess,
+  checkMeetNeighborAccess,
+  checkPersonalArcAccess,
+  checkPetAdoptionAccess,
+  checkPlanetaryDateAccess,
+  checkRoommateAccess,
+  checkSenateFloorDutyAccess,
+  checkShadowAuctionAccess,
+  checkSmugglingContractAccess,
+  checkSoloTravelAccess,
+  checkStarshipHomeAccess,
+  checkSurfaceDistrictAccess,
+  checkVenueBusinessAccess,
+  getDefaultRoutineIdForAge,
+  getLifeStage,
+  isRoutineAllowedForAge,
+  type GateCheckResult,
+  type LifeStageId,
+  type LifeStageInfo,
   ACTIVE_SAVE_SLOT_KEY,
   ANCIENT_RELICS_CATALOG,
   BUSINESS_OWNER_DEED_DISCOUNT,
@@ -5094,9 +5152,17 @@ export function getQuickTravelSummary(
     let travelModeLabel = 'Home Base';
     let lockReason: string | null = null;
 
+    const soloTravelGate = checkSoloTravelAccess(state.age);
+
     if (isHomeBase) {
       status = 'home_base';
       travelModeLabel = 'Current Home Base';
+    } else if (!soloTravelGate.allowed) {
+      status = 'locked_ship';
+      reachableByFleet = false;
+      lockedCount += 1;
+      travelModeLabel = `Requires Age ${AGE_GATES.SOLO_TRAVEL}+`;
+      lockReason = soloTravelGate.reason;
     } else if (isUnknownRegion && !canReachUnknownRegions) {
       status = 'locked_ship';
       reachableByFleet = false;
@@ -5129,6 +5195,7 @@ export function getQuickTravelSummary(
     const canJumpNow =
       !isHomeBase &&
       !travelBlocked &&
+      soloTravelGate.allowed &&
       reachableByFleet &&
       state.credits >= fare;
 
@@ -5181,6 +5248,10 @@ export function travelToPlanet(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Cannot travel while incarcerated.' };
+  const soloTravelGate = checkSoloTravelAccess(state.age);
+  if (!soloTravelGate.allowed) {
+    return { state, success: false, message: soloTravelGate.reason! };
+  }
   if (state.pendingTransitionId || state.pendingEventId || state.pendingCareerMilestoneId) {
     return { state, success: false, message: 'Resolve active galactic alert first.' };
   }
@@ -5436,7 +5507,11 @@ export function selectWeightedEvent(
     if (reqJobs.length > 0 && (!state.currentJobId || !reqJobs.includes(state.currentJobId))) {
       return false;
     }
-    // Age-appropriateness guard: prevent unemployed minors from rolling adult career or underworld events
+    // Age-appropriateness guard: infants/toddlers (0-4) only roll early-childhood events (maxAge <= 12),
+    // and unemployed minors never roll adult career or underworld events.
+    if (state.age <= 4 && maxAge > 12) {
+      return false;
+    }
     if (isMinor) {
       if (ev.category === 'career' && (reqJobs.length === 0 || !state.currentJobId)) {
         return false;
@@ -8800,6 +8875,10 @@ export function adoptPet(
   if (!tpl) {
     return { state, success: false, message: 'Pet species not found.' };
   }
+  const petGate = checkPetAdoptionAccess(tpl, state.age);
+  if (!petGate.allowed) {
+    return { state, success: false, message: petGate.reason! };
+  }
   const currentPets = state.ownedPets ?? [];
   if (currentPets.length >= 6) {
     return { state, success: false, message: 'Maximum of 6 galactic pets/droids reached.' };
@@ -9172,6 +9251,10 @@ export function buyMarketAsset(
   if (!state.alive || state.prison || shares <= 0) {
     return { state, success: false, message: 'Trade unavailable.' };
   }
+  const marketGate = checkGalacticExchangeAccess(state.age);
+  if (!marketGate.allowed) {
+    return { state, success: false, message: marketGate.reason! };
+  }
   const sec = (catalog.life.galacticMarket ?? []).find((s) => s.id === securityId);
   if (!sec) return { state, success: false, message: 'Security not found.' };
   const price = getMarketPrice(state, sec);
@@ -9210,6 +9293,10 @@ export function sellMarketAsset(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive || state.prison || shares <= 0) {
     return { state, success: false, message: 'Trade unavailable.' };
+  }
+  const marketGate = checkGalacticExchangeAccess(state.age);
+  if (!marketGate.allowed) {
+    return { state, success: false, message: marketGate.reason! };
   }
   const sec = (catalog.life.galacticMarket ?? []).find((s) => s.id === securityId);
   if (!sec) return { state, success: false, message: 'Security not found.' };
@@ -9255,6 +9342,10 @@ export function launderCredits(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive || state.prison) {
     return { state, success: false, message: 'Unavailable right now.' };
+  }
+  const launderGate = checkCreditLaunderingAccess(state.age);
+  if (!launderGate.allowed) {
+    return { state, success: false, message: launderGate.reason! };
   }
   const cost = 2500;
   if (state.credits < cost) {
@@ -9443,6 +9534,10 @@ export function fundEndgameProject(
   }
   const proj = (catalog.life.endgameProjects ?? []).find((p) => p.id === projectId);
   if (!proj) return { state, success: false, message: 'Endgame project not found.' };
+  const projectGate = checkEndgameProjectAccess(proj, state.age);
+  if (!projectGate.allowed) {
+    return { state, success: false, message: projectGate.reason! };
+  }
   const owned = state.ownedEndgameProjectIds ?? [];
   if (owned.includes(proj.id)) {
     return { state, success: false, message: 'Already constructed.' };
@@ -9520,6 +9615,10 @@ export function donateGalacticCharity(
   amount: number
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive || state.prison || amount <= 0) return { state, success: false, message: 'Unavailable.' };
+  const charityGate = checkCharityEndowmentAccess(state.age);
+  if (!charityGate.allowed) {
+    return { state, success: false, message: charityGate.reason! };
+  }
   if (state.credits < amount) return { state, success: false, message: `Requires ${amount.toLocaleString()} cr.` };
   const repBoost = Math.min(25, Math.max(4, Math.floor(amount / 2500)));
   const nextRep = { ...state.factionRep };
@@ -11707,6 +11806,10 @@ export function explorePlanetDistrict(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
+  const districtGate = checkSurfaceDistrictAccess(state.age);
+  if (!districtGate.allowed) {
+    return { state, success: false, message: districtGate.reason! };
+  }
   if (state.actionsRemaining <= 0) {
     return { state, success: false, message: 'No annual actions remaining.' };
   }
