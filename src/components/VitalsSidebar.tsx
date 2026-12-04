@@ -5,12 +5,14 @@ import type { CharacterState, GameCatalog, TrainableStatKey } from '../engine/ty
 import {
   ADULT_AGE,
   formatGalacticYear,
+  formatTempEraEventEffectSummary,
   getAnnualEconomyBreakdown,
   getCurrentPlanet,
   getEffectiveStatProfile,
   getEraById,
   getFactionById,
   getForceAlignmentLabel,
+  getGenderLabel,
   getJobById,
   getStatGrowthEfficiency,
   MEDBAY_PATCH_COST,
@@ -203,6 +205,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
           <div className="holo-portrait-frame rounded-[14px] bg-[#0B111A]">
             <CharacterAvatar
               name={state.name}
+              gender={state.gender}
               speciesId={state.speciesId}
               factionId={state.factionId}
               age={state.age}
@@ -245,7 +248,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
             </span>
           </div>
           <p className="text-xs leading-snug text-[#9FB0C3]">
-            {state.speciesName} · {currentPlanet?.name ?? state.homeworld} · {faction?.shortName ?? state.factionId}
+            {state.speciesName} · {getGenderLabel(state.gender)} · {currentPlanet?.name ?? state.homeworld} · {faction?.shortName ?? state.factionId}
           </p>
           {state.originName && (
             <p className="text-[11px] text-[#7DD3FC] truncate">{state.originName}</p>
@@ -325,7 +328,13 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
             className="rounded-xl border border-white/[0.08] bg-[#080D15]/85 p-2.5 text-[11px] font-mono-tabular space-y-1 text-[#9FB0C3]"
           >
             <div className="flex justify-between">
-              <span>Salary (w/ Edu)</span>
+              <span>
+                Salary (w/ Edu
+                {state.activeTempEvent?.tempSalaryDeltaPct
+                  ? `, ${state.activeTempEvent.tempSalaryDeltaPct > 0 ? '+' : ''}${state.activeTempEvent.tempSalaryDeltaPct}% Era Event`
+                  : ''}
+                )
+              </span>
               <span className="text-[#4EBA87]">+{economy.salary.toLocaleString()} cr</span>
             </div>
             {passiveIncomeTotal > 0 && (
@@ -344,6 +353,29 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                 <span className="text-[#F07171]">-{economy.assetUpkeep.toLocaleString()} cr</span>
               </div>
             )}
+          </div>
+        )}
+
+        {state.activeTempEvent && (
+          <div
+            data-testid="active-temp-era-event"
+            className="rounded-lg border border-[#38BDF8]/40 bg-[#0A1724]/90 px-2.5 py-2 text-[11px] space-y-0.5"
+          >
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-semibold text-[#7DD3FC] truncate">
+                Era Cycle: {state.activeTempEvent.title}
+              </span>
+              <span className="font-mono-tabular text-[10px] text-[#9FB0C3] shrink-0">
+                {state.activeTempEvent.yearsRemaining} yr{state.activeTempEvent.yearsRemaining === 1 ? '' : 's'}
+              </span>
+            </div>
+            <div className="font-mono-tabular text-[10px] text-[#F4D18C]">
+              {formatTempEraEventEffectSummary(
+                state.activeTempEvent.appliedStatDeltas,
+                state.activeTempEvent.tempSalaryDeltaPct,
+                state.activeTempEvent.yearsRemaining
+              )}
+            </div>
           </div>
         )}
       </div>
@@ -686,6 +718,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                   <div className="holo-portrait-frame rounded-[17px] bg-[#0B111A]">
                     <CharacterAvatar
                       name={state.name}
+                      gender={state.gender}
                       speciesId={state.speciesId}
                       factionId={state.factionId}
                       age={state.age}
@@ -712,7 +745,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
 
                 <div className="space-y-1">
                   <p className="text-sm font-medium text-[#E6EDF5]">
-                    {state.speciesName} · Age {state.age} · {formatGalacticYear(state.currentYear)}
+                    {state.speciesName} · {getGenderLabel(state.gender)} · Age {state.age} · {formatGalacticYear(state.currentYear)}
                   </p>
                   <p className="text-xs text-[#9FB0C3]">
                     {faction?.name ?? state.factionId} · {era?.name ?? state.eraId}

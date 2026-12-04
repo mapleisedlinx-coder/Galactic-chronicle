@@ -58,6 +58,7 @@ import {
   getCareerStandingLabel,
   getCharacterCareerTier,
   getEffectiveEraData,
+  getEffectiveJobSalaryWithTempEvent,
   getEffectivePlanetController,
   getEraHorizonForecast,
   getFactionById,
@@ -1577,7 +1578,9 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
         }
         meta={
           currentJob
-            ? `${currentJob.salary.toLocaleString()} cr/yr`
+            ? state.activeTempEvent?.tempSalaryDeltaPct
+              ? `${getEffectiveJobSalaryWithTempEvent(state, currentJob.salary).toLocaleString()} cr/yr (${state.activeTempEvent.tempSalaryDeltaPct > 0 ? '+' : ''}${state.activeTempEvent.tempSalaryDeltaPct}% Era)`
+              : `${currentJob.salary.toLocaleString()} cr/yr`
             : state.retirement
               ? `+${state.retirement.annualPension.toLocaleString()} cr/yr`
               : undefined

@@ -29,7 +29,6 @@ import {
   CELEBRITY_SPONSORSHIPS_CATALOG,
   RACER_CHASSIS_CATALOG,
   RACING_CIRCUITS_CATALOG,
-  SECRET_HANDLER_CATALOG,
   UNKNOWN_REGIONS_SECTORS_CATALOG,
   acceptBountyContract,
   commissionFleetCommand,
@@ -45,6 +44,7 @@ import {
   executeEspionageOp,
   executeFleetOperation,
   getAvailableFleetHullsForEra,
+  getEraAccurateSecretHandlers,
   joinBountyGuild,
   launchUnknownRegionsExpedition,
   performCelebrityVenture,
@@ -180,6 +180,14 @@ export const CareerFleetAndEspionageSections: React.FC<CareerFleetAndEspionagePr
           <div className="p-4 sm:p-5 space-y-4">
             {fleet ? (
               <div className="space-y-4">
+                {state.age < 18 && (
+                  <div
+                    data-testid="fleet-family-trust-banner"
+                    className="rounded-xl border border-[#38BDF8]/40 bg-[#0F2030] px-3.5 py-2.5 text-xs text-[#93D5FF]"
+                  >
+                    Held in Orbital Family Trust until Age 18 · <strong>0 cr/yr Upkeep</strong> while in trust. Wingman recruitment, hull refits, and combat sorties unlock at Age 18.
+                  </div>
+                )}
                 <div className="rounded-xl border border-[#233447] bg-[#0D131B] p-4 space-y-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <div>
@@ -230,8 +238,14 @@ export const CareerFleetAndEspionageSections: React.FC<CareerFleetAndEspionagePr
                     </div>
                     <div className="rounded-lg border border-[#1E2937] bg-[#0A0F16] px-3 py-2">
                       <div className="text-[10px] uppercase text-[#7B8BA0]">Upkeep</div>
-                      <div className="text-[#D68989] font-semibold mt-0.5">
-                        -{fleet.annualUpkeep.toLocaleString()} cr/yr
+                      <div
+                        className={`font-semibold mt-0.5 ${
+                          state.age < 18 ? 'text-[#4EBA87]' : 'text-[#D68989]'
+                        }`}
+                      >
+                        {state.age < 18
+                          ? '0 cr/yr (In Trust)'
+                          : `-${fleet.annualUpkeep.toLocaleString()} cr/yr`}
                       </div>
                     </div>
                   </div>
@@ -241,6 +255,7 @@ export const CareerFleetAndEspionageSections: React.FC<CareerFleetAndEspionagePr
                       type="button"
                       disabled={
                         locked ||
+                        state.age < 18 ||
                         fleet.wingmenCount >= fleet.maxWingmen ||
                         state.credits < 2400
                       }
@@ -249,21 +264,25 @@ export const CareerFleetAndEspionageSections: React.FC<CareerFleetAndEspionagePr
                       }
                       className={`min-h-[44px] flex-1 sm:flex-none rounded-lg px-3.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                         locked ||
+                        state.age < 18 ||
                         fleet.wingmenCount >= fleet.maxWingmen ||
                         state.credits < 2400
                           ? 'border border-[#253142] bg-[#141C26] text-[#64748B] cursor-not-allowed'
                           : 'border border-[#4EA8DE]/60 bg-[#0F2233] text-[#7DD3FC] hover:bg-[#16314A]'
                       }`}
                     >
-                      {fleet.wingmenCount >= fleet.maxWingmen
-                        ? 'Full Wing Roster'
-                        : 'Recruit Wingman (2,400 cr)'}
+                      {state.age < 18
+                        ? 'Recruit Wingman (Age 18+)'
+                        : fleet.wingmenCount >= fleet.maxWingmen
+                          ? 'Full Wing Roster'
+                          : 'Recruit Wingman (2,400 cr)'}
                     </button>
 
                     <button
                       type="button"
                       disabled={
                         locked ||
+                        state.age < 18 ||
                         fleet.upgradeLevel >= 3 ||
                         state.credits < (fleet.upgradeLevel === 1 ? 12000 : 26000)
                       }
@@ -272,6 +291,7 @@ export const CareerFleetAndEspionageSections: React.FC<CareerFleetAndEspionagePr
                       }
                       className={`min-h-[44px] flex-1 sm:flex-none rounded-lg px-3.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                         locked ||
+                        state.age < 18 ||
                         fleet.upgradeLevel >= 3 ||
                         state.credits < (fleet.upgradeLevel === 1 ? 12000 : 26000)
                           ? 'border border-[#253142] bg-[#141C26] text-[#64748B] cursor-not-allowed'
@@ -280,9 +300,11 @@ export const CareerFleetAndEspionageSections: React.FC<CareerFleetAndEspionagePr
                     >
                       {fleet.upgradeLevel >= 3
                         ? 'Hull Maxed (Mk III)'
-                        : `Refit Mk ${fleet.upgradeLevel + 1} (${(
-                            fleet.upgradeLevel === 1 ? 12000 : 26000
-                          ).toLocaleString()} cr)`}
+                        : state.age < 18
+                          ? `Refit Mk ${fleet.upgradeLevel + 1} (Age 18+)`
+                          : `Refit Mk ${fleet.upgradeLevel + 1} (${(
+                              fleet.upgradeLevel === 1 ? 12000 : 26000
+                            ).toLocaleString()} cr)`}
                     </button>
                   </div>
                 </div>
@@ -301,7 +323,8 @@ export const CareerFleetAndEspionageSections: React.FC<CareerFleetAndEspionagePr
                     {fleetOps.map((op) => {
                       const usedThisYear = fleet.lastMissionYear === state.currentYear;
                       const lowReady = fleet.readiness < 35;
-                      const disabled = locked || noActions || usedThisYear || lowReady;
+                      const ageLocked = state.age < 18;
+                      const disabled = locked || ageLocked || noActions || usedThisYear || lowReady;
                       return (
                         <div
                           key={op.id}
@@ -330,11 +353,13 @@ export const CareerFleetAndEspionageSections: React.FC<CareerFleetAndEspionagePr
                                 : 'bg-[#4EA8DE] text-[#0B0F14] hover:bg-[#7DD3FC]'
                             }`}
                           >
-                            {usedThisYear
-                              ? 'Sortie Logged'
-                              : lowReady
-                                ? 'Needs Repairs'
-                                : 'Launch Sortie'}
+                            {ageLocked
+                              ? 'Requires Age 18+'
+                              : usedThisYear
+                                ? 'Sortie Logged'
+                                : lowReady
+                                  ? 'Needs Repairs'
+                                  : 'Launch Sortie'}
                           </button>
                         </div>
                       );
@@ -455,11 +480,11 @@ export const CareerFleetAndEspionageSections: React.FC<CareerFleetAndEspionagePr
                     </div>
                     <button
                       type="button"
-                      disabled={locked}
+                      disabled={locked || state.age < 18}
                       onClick={() =>
                         commitSystemAction(onCommitState, retireSecretIdentity(state), 'nav')
                       }
-                      className="min-h-[44px] rounded-lg border border-[#3D252A] bg-[#1D1216] px-3 text-xs font-semibold text-[#F07171] hover:bg-[#2A171C] whitespace-nowrap"
+                      className="min-h-[44px] rounded-lg border border-[#3D252A] bg-[#1D1216] px-3 text-xs font-semibold text-[#F07171] hover:bg-[#2A171C] disabled:opacity-45 whitespace-nowrap"
                     >
                       Burn Alias &amp; Retire
                     </button>
@@ -501,7 +526,8 @@ export const CareerFleetAndEspionageSections: React.FC<CareerFleetAndEspionagePr
                     const isReinforce = op.id === 'reinforce_cover';
                     const opUsed = !isReinforce && esp.lastOpYear === state.currentYear;
                     const cantAfford = isReinforce && state.credits < 1800;
-                    const disabled = locked || noActions || opUsed || cantAfford;
+                    const ageLocked = state.age < 18;
+                    const disabled = locked || ageLocked || noActions || opUsed || cantAfford;
                     return (
                       <div
                         key={op.id}
@@ -529,7 +555,13 @@ export const CareerFleetAndEspionageSections: React.FC<CareerFleetAndEspionagePr
                                 : 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
                           }`}
                         >
-                          {opUsed ? 'Covert Op Logged This Year' : isReinforce ? 'Scrub Logs' : 'Execute Op'}
+                          {ageLocked
+                            ? 'Requires Age 18+'
+                            : opUsed
+                              ? 'Covert Op Logged This Year'
+                              : isReinforce
+                                ? 'Scrub Logs'
+                                : 'Execute Op'}
                         </button>
                       </div>
                     );
@@ -543,7 +575,7 @@ export const CareerFleetAndEspionageSections: React.FC<CareerFleetAndEspionagePr
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {SECRET_HANDLER_CATALOG.map((handler) => {
+                  {getEraAccurateSecretHandlers(state.eraId).map((handler) => {
                     const selected = selectedHandlerId === handler.id;
                     return (
                       <button
@@ -672,6 +704,14 @@ export const ActivitiesRacingBountyExploreSections: React.FC<
         <div className="p-4 sm:p-5 space-y-4">
           {racing.ownedRacer ? (
             <div className="space-y-4">
+              {state.age < 16 && (
+                <div
+                  data-testid="racer-family-trust-banner"
+                  className="rounded-xl border border-[#E0A43E]/40 bg-[#1B160D] px-3.5 py-2.5 text-xs text-[#F4D18C]"
+                >
+                  Held in Family Garage Trust until Age 16 · Chassis tuning and sanctioned circuit races unlock at Age 16.
+                </div>
+              )}
               {/* Active Garage Card */}
               <div className="rounded-xl border border-[#2C3A4F] bg-[#0D131B] p-4 space-y-3">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -698,7 +738,8 @@ export const ActivitiesRacingBountyExploreSections: React.FC<
                   {upgradeDefs.map((upg) => {
                     const maxed = upg.level >= 4;
                     const cost = upg.level * 3200;
-                    const disabled = locked || maxed || state.credits < cost;
+                    const ageLocked = state.age < 16;
+                    const disabled = locked || ageLocked || maxed || state.credits < cost;
                     return (
                       <button
                         key={upg.part}
@@ -723,7 +764,11 @@ export const ActivitiesRacingBountyExploreSections: React.FC<
                           </span>
                         </div>
                         <div className="font-mono-tabular text-[11px] text-[#94A3B8] mt-0.5">
-                          {maxed ? 'Maximum Spec' : `Upgrade · ${cost.toLocaleString()} cr`}
+                          {maxed
+                            ? 'Maximum Spec'
+                            : ageLocked
+                              ? 'Requires Age 16+'
+                              : `Upgrade · ${cost.toLocaleString()} cr`}
                         </div>
                       </button>
                     );
@@ -807,9 +852,11 @@ export const ActivitiesRacingBountyExploreSections: React.FC<
                               : 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
                           }`}
                         >
-                          {racedThisYear
-                            ? 'Raced This Year'
-                            : `Enter Race (${totalUpfront.toLocaleString()} cr)`}
+                          {ageLocked
+                            ? 'Requires Age 16+'
+                            : racedThisYear
+                              ? 'Raced This Year'
+                              : `Enter Race (${totalUpfront.toLocaleString()} cr)`}
                         </button>
                       </div>
                     );
@@ -971,27 +1018,30 @@ export const ActivitiesRacingBountyExploreSections: React.FC<
                   {bounty.activeContract.trackingStage < 2 ? (
                     <button
                       type="button"
-                      disabled={locked || noActions}
+                      disabled={locked || noActions || state.age < 16}
                       onClick={() =>
                         commitSystemAction(onCommitState, trackBountyQuarry(state))
                       }
                       className={`min-h-[44px] w-full rounded-lg px-4 text-xs font-semibold inline-flex items-center justify-center gap-2 ${
-                        locked || noActions
+                        locked || noActions || state.age < 16
                           ? 'border border-[#253142] bg-[#141C26] text-[#64748B] cursor-not-allowed'
                           : 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
                       }`}
                     >
                       <Crosshair className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>
-                        Track Quarry Lead (Advance to Stage{' '}
-                        {bounty.activeContract.trackingStage + 1}/2)
+                        {state.age < 16
+                          ? 'Requires Age 16+'
+                          : `Track Quarry Lead (Advance to Stage ${
+                              bounty.activeContract.trackingStage + 1
+                            }/2)`}
                       </span>
                     </button>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <button
                         type="button"
-                        disabled={locked || noActions}
+                        disabled={locked || noActions || state.age < 16}
                         onClick={() =>
                           commitSystemAction(
                             onCommitState,
@@ -1000,7 +1050,7 @@ export const ActivitiesRacingBountyExploreSections: React.FC<
                           )
                         }
                         className={`min-h-[44px] rounded-lg px-3 text-xs font-semibold ${
-                          locked || noActions
+                          locked || noActions || state.age < 16
                             ? 'border border-[#253142] bg-[#141C26] text-[#64748B] cursor-not-allowed'
                             : 'bg-[#4EA8DE] text-[#0B0F14] hover:bg-[#7DD3FC]'
                         }`}
@@ -1009,7 +1059,7 @@ export const ActivitiesRacingBountyExploreSections: React.FC<
                       </button>
                       <button
                         type="button"
-                        disabled={locked || noActions}
+                        disabled={locked || noActions || state.age < 16}
                         onClick={() =>
                           commitSystemAction(
                             onCommitState,
@@ -1018,7 +1068,7 @@ export const ActivitiesRacingBountyExploreSections: React.FC<
                           )
                         }
                         className={`min-h-[44px] rounded-lg px-3 text-xs font-semibold ${
-                          locked || noActions
+                          locked || noActions || state.age < 16
                             ? 'border border-[#253142] bg-[#141C26] text-[#64748B] cursor-not-allowed'
                             : 'border border-[#F07171]/60 bg-[#2A1519] text-[#FCA5A5] hover:bg-[#3A1C22]'
                         }`}
@@ -1043,7 +1093,8 @@ export const ActivitiesRacingBountyExploreSections: React.FC<
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     {bounty.availableBoard.map((c) => {
                       const hasActive = Boolean(bounty.activeContract);
-                      const disabled = locked || hasActive;
+                      const ageLocked = state.age < 16;
+                      const disabled = locked || hasActive || ageLocked;
                       return (
                         <div
                           key={c.id}
@@ -1074,7 +1125,11 @@ export const ActivitiesRacingBountyExploreSections: React.FC<
                                 : 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
                             }`}
                           >
-                            {hasActive ? 'Finish Active Puck' : 'Accept Puck'}
+                            {ageLocked
+                              ? 'Requires Age 16+'
+                              : hasActive
+                                ? 'Finish Active Puck'
+                                : 'Accept Puck'}
                           </button>
                         </div>
                       );
@@ -1176,6 +1231,14 @@ export const ActivitiesRacingBountyExploreSections: React.FC<
               </span>
               <span className="text-[#7B8BA0]">Physical relics pass to heirs</span>
             </div>
+            {arch.ownedRelics.length > 0 && state.age < 16 && (
+              <div
+                data-testid="relic-family-trust-banner"
+                className="rounded-xl border border-[#E0A43E]/40 bg-[#1B160D] px-3.5 py-2 text-xs text-[#F4D18C]"
+              >
+                Inherited Relics Held in Family Vault Trust until Age 16 · Museum donations and private sales unlock at Age 16.
+              </div>
+            )}
             {arch.ownedRelics.length === 0 ? (
               <p className="text-xs text-[#7B8BA0]">
                 No excavated artifacts yet. Successful Unknown Regions expeditions can uncover ancient Zeffo, Rakatan, Chiss, or Kwa relics.
@@ -1197,7 +1260,7 @@ export const ActivitiesRacingBountyExploreSections: React.FC<
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
-                        disabled={locked}
+                        disabled={locked || state.age < 16}
                         onClick={() =>
                           commitSystemAction(
                             onCommitState,
@@ -1205,22 +1268,22 @@ export const ActivitiesRacingBountyExploreSections: React.FC<
                             'victory'
                           )
                         }
-                        className="min-h-[44px] rounded-lg border border-[#2E694D] bg-[#122920] px-2.5 text-xs font-semibold text-[#4EBA87] hover:bg-[#19392C]"
+                        className="min-h-[44px] rounded-lg border border-[#2E694D] bg-[#122920] px-2.5 text-xs font-semibold text-[#4EBA87] hover:bg-[#19392C] disabled:opacity-40 disabled:cursor-not-allowed"
                       >
-                        Donate Museum
+                        {state.age < 16 ? 'Donate (Age 16+)' : 'Donate Museum'}
                       </button>
                       <button
                         type="button"
-                        disabled={locked}
+                        disabled={locked || state.age < 16}
                         onClick={() =>
                           commitSystemAction(
                             onCommitState,
                             disposeExcavatedRelic(state, relic.id, 'private_sale')
                           )
                         }
-                        className="min-h-[44px] rounded-lg border border-[#3C3222] bg-[#211B11] px-2.5 text-xs font-semibold text-[#E0A43E] hover:bg-[#2E2516]"
+                        className="min-h-[44px] rounded-lg border border-[#3C3222] bg-[#211B11] px-2.5 text-xs font-semibold text-[#E0A43E] hover:bg-[#2E2516] disabled:opacity-40 disabled:cursor-not-allowed"
                       >
-                        Sell Privately
+                        {state.age < 16 ? 'Sell (Age 16+)' : 'Sell Privately'}
                       </button>
                     </div>
                   </div>
@@ -1401,7 +1464,8 @@ export const LifeCelebrityAndHeirloomSection: React.FC<LifeCelebrityAndHeirloomP
               {CELEBRITY_SPONSORSHIPS_CATALOG.map((sp) => {
                 const isActive = celeb.activeSponsorshipId === sp.id;
                 const fameLocked = celeb.fame < sp.minFame;
-                const disabled = locked || isActive || fameLocked;
+                const ageLocked = state.age < 16;
+                const disabled = locked || isActive || fameLocked || ageLocked;
                 return (
                   <div
                     key={sp.id}
@@ -1420,7 +1484,7 @@ export const LifeCelebrityAndHeirloomSection: React.FC<LifeCelebrityAndHeirloomP
                       </div>
                       <p className="text-xs text-[#8FA0B5] leading-snug">{sp.flavor}</p>
                       <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                        Requires Fame {sp.minFame}+
+                        Requires Age 16+ · Fame {sp.minFame}+
                       </div>
                     </div>
                     <button
@@ -1443,9 +1507,11 @@ export const LifeCelebrityAndHeirloomSection: React.FC<LifeCelebrityAndHeirloomP
                     >
                       {isActive
                         ? 'Active Contract'
-                        : fameLocked
-                          ? `Need Fame ${sp.minFame}+`
-                          : 'Sign Endorsement'}
+                        : ageLocked
+                          ? 'Requires Age 16+'
+                          : fameLocked
+                            ? `Need Fame ${sp.minFame}+`
+                            : 'Sign Endorsement'}
                     </button>
                   </div>
                 );

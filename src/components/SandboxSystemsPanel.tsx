@@ -27,6 +27,7 @@ import {
   equipLoadoutItem,
   establishStronghold,
   getEffectiveShipStats,
+  getEraAccurateMasterCandidates,
   getLoadoutCapModifiers,
   getLoadoutCheckBonuses,
   getMaxCargoCapacity,
@@ -35,7 +36,6 @@ import {
   getUsedCargoSpace,
   installStarshipUpgrade,
   LOADOUT_CATALOG,
-  MASTER_CANDIDATES,
   mentorApprentice,
   recruitApprentice,
   seekMaster,
@@ -115,6 +115,10 @@ export const SandboxSystemsPanel: React.FC<SandboxSystemsPanelProps> = React.mem
     const strongholdEcon = useMemo(() => getStrongholdAnnualEconomy(state), [state]);
     const checkBonuses = useMemo(() => getLoadoutCheckBonuses(state), [state]);
     const capModifiers = useMemo(() => getLoadoutCapModifiers(state), [state]);
+    const masterCandidates = useMemo(
+      () => getEraAccurateMasterCandidates(state.eraId),
+      [state.eraId]
+    );
 
     const ownedShips = useMemo(
       () =>
@@ -154,7 +158,7 @@ export const SandboxSystemsPanel: React.FC<SandboxSystemsPanelProps> = React.mem
                 ? `Master Bond ${mentorship.activeMaster.bond}/100`
                 : mentorship.apprentice?.status === 'training'
                   ? `Apprentice Skill ${mentorship.apprentice.skill}/100`
-                  : `${mentorship.completedMasterIds.length}/${MASTER_CANDIDATES.length} Breakthroughs`
+                  : `${mentorship.completedMasterIds.length}/${masterCandidates.length} Breakthroughs`
             }
             metaAccentClass="text-[#38BDF8]"
             icon={<GraduationCap className="w-5 h-5 text-[#38BDF8]" aria-hidden="true" />}
@@ -169,7 +173,7 @@ export const SandboxSystemsPanel: React.FC<SandboxSystemsPanelProps> = React.mem
                     Personal Master Mentorship
                   </h4>
                   <span className="font-mono-tabular text-xs text-[#94A3B8]">
-                    Breakthroughs Earned: {mentorship.completedMasterIds.length}/{MASTER_CANDIDATES.length}
+                    Breakthroughs Earned: {mentorship.completedMasterIds.length}/{masterCandidates.length}
                   </span>
                 </div>
 
@@ -237,7 +241,7 @@ export const SandboxSystemsPanel: React.FC<SandboxSystemsPanelProps> = React.mem
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                    {MASTER_CANDIDATES.map((cand) => {
+                    {masterCandidates.map((cand) => {
                       const completed = mentorship.completedMasterIds.includes(cand.id);
                       const forceLocked = Boolean(cand.requiresForceSensitive && !state.forceSensitive);
                       const ageLocked = state.age < cand.minAge;
@@ -489,6 +493,14 @@ export const SandboxSystemsPanel: React.FC<SandboxSystemsPanelProps> = React.mem
                     Expand hold capacity by buying starships, installing Smuggling Baffles (+12t), or upgrading your Stronghold Orbital Hangar (+10t/Lv).
                   </p>
                 )}
+                {state.age < 18 && (
+                  <div
+                    data-testid="trade-age-gate-banner"
+                    className="rounded-lg border border-[#3B2E1E] bg-[#18130C] px-3 py-2 text-xs text-[#F4D18C]"
+                  >
+                    Requires Age 18+ for Interstellar Commodity &amp; Contraband Trading.
+                  </div>
+                )}
               </div>
 
               {/* Commodity Quotes Table */}
@@ -500,9 +512,10 @@ export const SandboxSystemsPanel: React.FC<SandboxSystemsPanelProps> = React.mem
                   const trend = TREND_LABEL[quote?.trend ?? 'steady'];
                   const ownedQty = manifest.cargo[def.id] ?? 0;
                   const avgCost = manifest.avgCost[def.id] ?? price;
-                  const canBuy1 = !noSpendLock && state.credits >= price && usedCargo + def.unitMass <= maxCargo;
-                  const canBuy5 = !noSpendLock && state.credits >= price * 5 && usedCargo + def.unitMass * 5 <= maxCargo;
-                  const canSell = !noSpendLock && ownedQty > 0;
+                  const tradeAgeOk = state.age >= 18;
+                  const canBuy1 = tradeAgeOk && !noSpendLock && state.credits >= price && usedCargo + def.unitMass <= maxCargo;
+                  const canBuy5 = tradeAgeOk && !noSpendLock && state.credits >= price * 5 && usedCargo + def.unitMass * 5 <= maxCargo;
+                  const canSell = tradeAgeOk && !noSpendLock && ownedQty > 0;
 
                   return (
                     <div
@@ -753,15 +766,19 @@ export const SandboxSystemsPanel: React.FC<SandboxSystemsPanelProps> = React.mem
                               {ship.name}
                             </span>
                             <span className="font-mono-tabular text-xs text-[#7DD3FC]">
-                              Hyperdrive {eff.hyperdriveRating !== null ? `Class ${eff.hyperdriveRating}` : 'None'} · Cargo{' '}
-                              {eff.cargoCapacity}t · Combat {eff.combatRating}
+                              Hyperdrive{' '}
+                              {eff.hyperdriveRating !== null
+                                ? `Class ${eff.hyperdriveRating}${ship.hyperdrive_rating === null ? ' (Retrofit)' : ''}`
+                                : 'Sublight Only'}{' '}
+                              · Cargo {eff.cargoCapacity}t · Combat {eff.combatRating}
                             </span>
                           </div>
 
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {STARSHIP_UPGRADES.map((upg) => {
                               const installed = eff.installedUpgrades.includes(upg.id);
-                              const disabled = noSpendLock || installed || state.credits < upg.price;
+                              const ageLocked = state.age < 16;
+                              const disabled = noSpendLock || ageLocked || installed || state.credits < upg.price;
                               return (
                                 <button
                                   key={upg.id}
@@ -782,7 +799,11 @@ export const SandboxSystemsPanel: React.FC<SandboxSystemsPanelProps> = React.mem
                                   <div className="flex items-baseline justify-between gap-2 text-xs font-semibold">
                                     <span className="truncate">{upg.name}</span>
                                     <span className="font-mono-tabular shrink-0 text-[#E0A43E]">
-                                      {installed ? 'Installed' : `${upg.price.toLocaleString()} cr`}
+                                      {installed
+                                        ? 'Installed'
+                                        : ageLocked
+                                          ? 'Age 16+'
+                                          : `${upg.price.toLocaleString()} cr`}
                                     </span>
                                   </div>
                                   <div className="font-mono-tabular text-[11px] opacity-85 mt-0.5">

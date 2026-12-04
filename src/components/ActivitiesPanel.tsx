@@ -24,6 +24,7 @@ import type {
 } from '../engine/types';
 import {
   JEDI_TRIALS_CATALOG,
+  checkForcePathActionAccess,
   checkGalacticActivityEligibility,
   ensureForcePathState,
   ensureHolocronLegacyState,
@@ -464,35 +465,49 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                   </div>
                 </button>
 
-                <button
-                  type="button"
-                  data-testid="force-hidden-path-btn"
-                  disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
-                  onClick={() => handleForcePathAction('walk_hidden_path')}
-                  className="min-h-[38px] rounded-lg border border-[#2C3E55] bg-[#141E2B] px-3 py-1.5 text-left text-xs font-semibold text-[#E6EDF5] hover:border-[#4EBA87] disabled:opacity-45"
-                >
-                  <div className="text-[#86EFAC]">
-                    Walk the Hidden Path ({forcePath.hiddenPathSavedCount} saved)
-                  </div>
-                  <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
-                    -32 Scrutiny · +4,200 cr · +10 Light
-                  </div>
-                </button>
+                {(() => {
+                  const hiddenPathGate = checkForcePathActionAccess(state, 'walk_hidden_path');
+                  const inquisitorGate = checkForcePathActionAccess(state, 'confront_inquisitor');
+                  return (
+                    <>
+                      <button
+                        type="button"
+                        data-testid="force-hidden-path-btn"
+                        disabled={!hiddenPathGate.allowed || state.actionsRemaining <= 0 || Boolean(state.prison)}
+                        title={hiddenPathGate.reason ?? undefined}
+                        onClick={() => handleForcePathAction('walk_hidden_path')}
+                        className="min-h-[38px] rounded-lg border border-[#2C3E55] bg-[#141E2B] px-3 py-1.5 text-left text-xs font-semibold text-[#E6EDF5] hover:border-[#4EBA87] disabled:opacity-45"
+                      >
+                        <div className="text-[#86EFAC]">
+                          {!hiddenPathGate.allowed
+                            ? `Walk the Hidden Path (Age ${hiddenPathGate.minAge}+)`
+                            : `Walk the Hidden Path (${forcePath.hiddenPathSavedCount} saved)`}
+                        </div>
+                        <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
+                          -32 Scrutiny · +4,200 cr · +10 Light
+                        </div>
+                      </button>
 
-                <button
-                  type="button"
-                  data-testid="force-confront-inquisitor-btn"
-                  disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
-                  onClick={() => handleForcePathAction('confront_inquisitor')}
-                  className="min-h-[38px] rounded-lg border border-[#4D262A] bg-[#211317] px-3 py-1.5 text-left text-xs font-semibold text-[#F8B4B4] hover:border-[#F07171] disabled:opacity-45"
-                >
-                  <div>
-                    Duel Inquisitor ({forcePath.inquisitorsDefeated} defeated)
-                  </div>
-                  <div className="font-mono-tabular text-[10px] text-[#E29595]">
-                    +14,000 cr · +8 Force · Resets Scrutiny
-                  </div>
-                </button>
+                      <button
+                        type="button"
+                        data-testid="force-confront-inquisitor-btn"
+                        disabled={!inquisitorGate.allowed || state.actionsRemaining <= 0 || Boolean(state.prison)}
+                        title={inquisitorGate.reason ?? undefined}
+                        onClick={() => handleForcePathAction('confront_inquisitor')}
+                        className="min-h-[38px] rounded-lg border border-[#4D262A] bg-[#211317] px-3 py-1.5 text-left text-xs font-semibold text-[#F8B4B4] hover:border-[#F07171] disabled:opacity-45"
+                      >
+                        <div>
+                          {!inquisitorGate.allowed
+                            ? `Duel Inquisitor (Age ${inquisitorGate.minAge}+)`
+                            : `Duel Inquisitor (${forcePath.inquisitorsDefeated} defeated)`}
+                        </div>
+                        <div className="font-mono-tabular text-[10px] text-[#E29595]">
+                          +14,000 cr · +8 Force · Resets Scrutiny
+                        </div>
+                      </button>
+                    </>
+                  );
+                })()}
               </div>
             </div>
 
@@ -514,6 +529,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                 <div className="space-y-1.5">
                   {JEDI_TRIALS_CATALOG.map((trial) => {
                     const done = forcePath.completedJediTrialIds.includes(trial.id);
+                    const trialGate = checkForcePathActionAccess(state, 'attempt_jedi_trial');
                     return (
                       <div
                         key={trial.id}
@@ -529,18 +545,19 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                             <span className="truncate">{trial.name}</span>
                           </div>
                           <div className="font-mono-tabular text-[10px] text-[#8FA0B5]">
-                            Req: Force {trial.minForceLevel} · {trial.statKey.toUpperCase()} {trial.statThreshold} · {trial.rewardSummary}
+                            Req: Age 16+ · Force {trial.minForceLevel} · {trial.statKey.toUpperCase()} {trial.statThreshold} · {trial.rewardSummary}
                           </div>
                         </div>
                         {!done && (
                           <button
                             type="button"
                             data-testid={`attempt-jedi-trial-${trial.id}`}
-                            disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
+                            disabled={!trialGate.allowed || state.actionsRemaining <= 0 || Boolean(state.prison)}
+                            title={trialGate.reason ?? undefined}
                             onClick={() => handleForcePathAction('attempt_jedi_trial', trial.id)}
                             className="min-h-[32px] rounded-lg border border-[#2D4A68] bg-[#162738] px-2.5 text-[11px] font-bold text-[#7DD3FC] hover:border-[#38BDF8] hover:text-white shrink-0 disabled:opacity-45"
                           >
-                            Attempt
+                            {!trialGate.allowed ? `Age ${trialGate.minAge}+` : 'Attempt'}
                           </button>
                         )}
                       </div>
@@ -576,48 +593,64 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                   )}
                 </div>
 
-                <div className="space-y-1.5 pt-1">
-                  {forcePath.sithRuleRole !== 'Dark Lord of the Sith' && (
-                    <button
-                      type="button"
-                      data-testid="sith-pledge-btn"
-                      disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
-                      onClick={() => handleForcePathAction('pledge_rule_of_two')}
-                      className="w-full min-h-[36px] rounded-lg border border-[#4D262A] bg-[#1E1317] px-3 text-xs font-semibold text-[#F8B4B4] hover:border-[#F07171] disabled:opacity-45"
-                    >
-                      {forcePath.sithMasterName
-                        ? `Train Under ${forcePath.sithMasterName} (+7 Force, -18 Dark)`
-                        : 'Swear the Banite Rule of Two (+7 Force, +5 Combat)'}
-                    </button>
-                  )}
+                {(() => {
+                  const sithPledgeGate = checkForcePathActionAccess(state, 'pledge_rule_of_two');
+                  const sithChallengeGate = checkForcePathActionAccess(state, 'challenge_sith_master');
+                  const sithApprenticeGate = checkForcePathActionAccess(state, 'recruit_secret_apprentice');
+                  return (
+                    <div className="space-y-1.5 pt-1">
+                      {forcePath.sithRuleRole !== 'Dark Lord of the Sith' && (
+                        <button
+                          type="button"
+                          data-testid="sith-pledge-btn"
+                          disabled={!sithPledgeGate.allowed || state.actionsRemaining <= 0 || Boolean(state.prison)}
+                          title={sithPledgeGate.reason ?? undefined}
+                          onClick={() => handleForcePathAction('pledge_rule_of_two')}
+                          className="w-full min-h-[36px] rounded-lg border border-[#4D262A] bg-[#1E1317] px-3 text-xs font-semibold text-[#F8B4B4] hover:border-[#F07171] disabled:opacity-45"
+                        >
+                          {!sithPledgeGate.allowed
+                            ? `Swear the Banite Rule of Two (Requires Age ${sithPledgeGate.minAge}+)`
+                            : forcePath.sithMasterName
+                              ? `Train Under ${forcePath.sithMasterName} (+7 Force, -18 Dark)`
+                              : 'Swear the Banite Rule of Two (+7 Force, +5 Combat)'}
+                        </button>
+                      )}
 
-                  {(forcePath.sithRuleRole === 'Rule of Two Apprentice' ||
-                    forcePath.sithRuleRole === 'Sith Acolyte' ||
-                    state.forceAlignment <= -25) &&
-                    forcePath.sithRuleRole !== 'Dark Lord of the Sith' && (
+                      {(forcePath.sithRuleRole === 'Rule of Two Apprentice' ||
+                        forcePath.sithRuleRole === 'Sith Acolyte' ||
+                        state.forceAlignment <= -25) &&
+                        forcePath.sithRuleRole !== 'Dark Lord of the Sith' && (
+                          <button
+                            type="button"
+                            data-testid="sith-challenge-master-btn"
+                            disabled={!sithChallengeGate.allowed || state.actionsRemaining <= 0 || Boolean(state.prison)}
+                            title={sithChallengeGate.reason ?? undefined}
+                            onClick={() => handleForcePathAction('challenge_sith_master')}
+                            className="w-full min-h-[36px] rounded-lg border border-[#E0A43E]/60 bg-[#241914] px-3 text-xs font-bold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-45"
+                          >
+                            {!sithChallengeGate.allowed
+                              ? `Challenge Sith Master (Requires Age ${sithChallengeGate.minAge}+)`
+                              : 'Challenge Sith Master for Dark Lord Mantle (+25,000 cr · +10 Force)'}
+                          </button>
+                        )}
+
                       <button
                         type="button"
-                        data-testid="sith-challenge-master-btn"
-                        disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
-                        onClick={() => handleForcePathAction('challenge_sith_master')}
-                        className="w-full min-h-[36px] rounded-lg border border-[#E0A43E]/60 bg-[#241914] px-3 text-xs font-bold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-45"
+                        data-testid="sith-secret-apprentice-btn"
+                        disabled={!sithApprenticeGate.allowed || state.actionsRemaining <= 0 || Boolean(state.prison)}
+                        title={sithApprenticeGate.reason ?? undefined}
+                        onClick={() => handleForcePathAction('recruit_secret_apprentice')}
+                        className="w-full min-h-[36px] rounded-lg border border-[#2C3A4F] bg-[#151E29] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#38BDF8] disabled:opacity-45"
                       >
-                        Challenge Sith Master for Dark Lord Mantle (+25,000 cr · +10 Force)
+                        {!sithApprenticeGate.allowed
+                          ? `Recruit Secret Shadow Apprentice (Requires Age ${sithApprenticeGate.minAge}+)`
+                          : forcePath.secretApprenticeName
+                            ? `Dispatch ${forcePath.secretApprenticeName} on Covert Ops (+4 Force)`
+                            : 'Recruit Secret Shadow Apprentice (+5,500 cr/yr tribute)'}
                       </button>
-                    )}
-
-                  <button
-                    type="button"
-                    data-testid="sith-secret-apprentice-btn"
-                    disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
-                    onClick={() => handleForcePathAction('recruit_secret_apprentice')}
-                    className="w-full min-h-[36px] rounded-lg border border-[#2C3A4F] bg-[#151E29] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#38BDF8] disabled:opacity-45"
-                  >
-                    {forcePath.secretApprenticeName
-                      ? `Dispatch ${forcePath.secretApprenticeName} on Covert Ops (+4 Force)`
-                      : 'Recruit Secret Shadow Apprentice (+5,500 cr/yr tribute)'}
-                  </button>
-                </div>
+                    </div>
+                  );
+                })()}
               </div>
             </div>
 

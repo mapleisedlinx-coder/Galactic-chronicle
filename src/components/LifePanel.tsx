@@ -58,6 +58,7 @@ import {
   getCurrentPlanet,
   getEducationSalaryMultiplier,
   getFactionById,
+  getGenderLabel,
   getLegacyScore,
   getMarketPrice,
   getPlanetMarketDemandByIdOrName,
@@ -685,7 +686,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                       <button
                         type="button"
                         data-testid={`explore-district-${dist.districtType}`}
-                        disabled={actionsLocked}
+                        disabled={actionsLocked || state.age < 16}
                         onClick={() =>
                           runExpansion(
                             explorePlanetDistrict(state, dist.id, catalog),
@@ -694,7 +695,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                         }
                         className="w-full min-h-[44px] rounded-lg border border-[#38BDF8]/50 bg-[#0F2233] px-3 text-xs font-semibold text-[#93D5FF] hover:bg-[#17334D] disabled:opacity-40 transition-colors"
                       >
-                        Explore District
+                        {state.age < 16 ? 'Requires Age 16+' : 'Explore District'}
                       </button>
                     </div>
                   </div>
@@ -821,13 +822,18 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
           open={isSectionOpen('exchange')}
           onToggle={() => toggleSection('exchange')}
         >
-          <div className="px-4 sm:px-5 pt-4">
+          <div className="px-4 sm:px-5 pt-4 space-y-2">
             <div className="rounded-lg border border-[#1E2B3D] bg-[#0D131B] px-3 py-2 text-xs text-[#CBD5E1] flex flex-wrap items-center justify-between gap-2">
               <span className="font-medium text-[#7DD3FC]">Galactic Market Pulse</span>
               <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
                 {getWarAndDiplomacyEconomyModifiers(state).summaryLabel}
               </span>
             </div>
+            {state.age < 16 && (
+              <div className="rounded-lg border border-[#3B2E1E] bg-[#18130C] px-3 py-2 text-xs text-[#F4D18C]">
+                Requires Age 16+ to hold a Galactic Exchange brokerage account.
+              </div>
+            )}
           </div>
           <div className="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-2.5">
             {(catalog.life.galacticMarket ?? []).map((sec) => {
@@ -835,6 +841,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
               const diffPct = Math.round(((price - sec.basePrice) / sec.basePrice) * 100);
               const holding = state.portfolio?.[sec.id];
               const shares = holding?.shares ?? 0;
+              const exchangeLocked = state.age < 16 || !state.alive || Boolean(state.prison);
               return (
                 <div key={sec.id} className="rounded-xl border border-[#223042] bg-[#0D131B] p-3.5 space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
@@ -862,7 +869,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                   <div className="grid grid-cols-4 gap-1.5">
                     <button
                       type="button"
-                      disabled={state.credits < price || Boolean(state.prison)}
+                      disabled={exchangeLocked || state.credits < price}
                       onClick={() => runExpansion(buyMarketAsset(state, sec.id, 1, catalog), 'credits')}
                       className="min-h-[36px] rounded-lg bg-[#163129] border border-[#2B5D4A] text-[11px] font-bold text-[#7BE3B5] disabled:opacity-35"
                     >
@@ -870,7 +877,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                     </button>
                     <button
                       type="button"
-                      disabled={state.credits < price * 5 || Boolean(state.prison)}
+                      disabled={exchangeLocked || state.credits < price * 5}
                       onClick={() => runExpansion(buyMarketAsset(state, sec.id, 5, catalog), 'credits')}
                       className="min-h-[36px] rounded-lg bg-[#163129] border border-[#2B5D4A] text-[11px] font-bold text-[#7BE3B5] disabled:opacity-35"
                     >
@@ -878,7 +885,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                     </button>
                     <button
                       type="button"
-                      disabled={shares < 1 || Boolean(state.prison)}
+                      disabled={exchangeLocked || shares < 1}
                       onClick={() => runExpansion(sellMarketAsset(state, sec.id, 1, catalog), 'credits')}
                       className="min-h-[36px] rounded-lg bg-[#2D1A1E] border border-[#5A2D35] text-[11px] font-bold text-[#F4A6A6] disabled:opacity-35"
                     >
@@ -886,7 +893,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                     </button>
                     <button
                       type="button"
-                      disabled={shares < 1 || Boolean(state.prison)}
+                      disabled={exchangeLocked || shares < 1}
                       onClick={() => runExpansion(sellMarketAsset(state, sec.id, shares, catalog), 'credits')}
                       className="min-h-[36px] rounded-lg bg-[#2D1A1E] border border-[#5A2D35] text-[11px] font-bold text-[#F4A6A6] disabled:opacity-35"
                     >
@@ -967,7 +974,10 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               {(catalog.life.pets ?? []).map((p) => {
+                const minAge = p.minAge ?? 4;
+                const ageLocked = state.age < minAge;
                 const disabled =
+                  ageLocked ||
                   state.credits < p.price ||
                   (state.ownedPets ?? []).length >= 6 ||
                   Boolean(state.prison) ||
@@ -981,7 +991,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                       </div>
                       <p className="text-xs text-[#94A3B8] mt-1">{p.description}</p>
                       <div className="font-mono-tabular text-[11px] text-[#7B8BA0] mt-1">
-                        +{p.moraleBonus} Morale · +{p.combatBonus} Combat · {p.annualUpkeep} cr/yr
+                        Age {minAge}+ · +{p.moraleBonus} Morale · +{p.combatBonus} Combat · {p.annualUpkeep} cr/yr
                       </div>
                     </div>
                     <button
@@ -990,7 +1000,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                       onClick={() => runExpansion(adoptPet(state, p.id, catalog), 'promote')}
                       className="min-h-[38px] rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:bg-[#151D27] disabled:text-[#5B6B7F]"
                     >
-                      Adopt {p.name}
+                      {ageLocked ? `Requires Age ${minAge}+` : `Adopt ${p.name}`}
                     </button>
                   </div>
                 );
@@ -1050,6 +1060,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                               type="button"
                               data-testid={`droid-task-btn-${droid.id}`}
                               disabled={
+                                state.age < 14 ||
                                 taskDoneThisYear ||
                                 state.actionsRemaining <= 0 ||
                                 Boolean(state.prison) ||
@@ -1068,14 +1079,17 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                               }}
                               className="min-h-[36px] rounded-lg border border-[#2B4C66] bg-[#162736] px-2.5 text-[11px] font-semibold text-[#7DD3FC] hover:border-[#38BDF8] disabled:opacity-40"
                             >
-                              {taskDoneThisYear
-                                ? 'Task Complete This Year'
-                                : modelDef?.signatureTaskLabel ?? 'Run Field Protocol'}
+                              {state.age < 14
+                                ? 'Requires Age 14+'
+                                : taskDoneThisYear
+                                  ? 'Task Complete This Year'
+                                  : modelDef?.signatureTaskLabel ?? 'Run Field Protocol'}
                             </button>
                             <button
                               type="button"
                               data-testid={`droid-upgrade-btn-${droid.id}`}
                               disabled={
+                                state.age < 14 ||
                                 droid.markLevel >= 3 ||
                                 state.credits < nextUpgradeCost ||
                                 Boolean(state.prison) ||
@@ -1092,7 +1106,9 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                             >
                               {droid.markLevel >= 3
                                 ? 'Peak Mk III Core'
-                                : `Upgrade Mk ${droid.markLevel + 1 === 2 ? 'II' : 'III'} (${nextUpgradeCost.toLocaleString()} cr)`}
+                                : state.age < 14
+                                  ? 'Requires Age 14+'
+                                  : `Upgrade Mk ${droid.markLevel + 1 === 2 ? 'II' : 'III'} (${nextUpgradeCost.toLocaleString()} cr)`}
                             </button>
                           </div>
                         </div>
@@ -1105,6 +1121,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                   {DROID_WORKSHOP_CATALOG.map((model) => {
                     const bayFull = (state.customDroids ?? []).length >= 4;
                     const cantAfford = state.credits < model.cost;
+                    const ageLocked = state.age < 14;
                     return (
                       <div
                         key={model.id}
@@ -1125,7 +1142,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                         <button
                           type="button"
                           data-testid={`build-droid-${model.id}`}
-                          disabled={bayFull || cantAfford || Boolean(state.prison) || !state.alive}
+                          disabled={ageLocked || bayFull || cantAfford || Boolean(state.prison) || !state.alive}
                           onClick={() => {
                             const res = buildOrPurchaseCustomDroid(state, model.id);
                             runExpansion(
@@ -1135,7 +1152,11 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                           }}
                           className="min-h-[36px] rounded-lg bg-[#38BDF8] text-xs font-bold text-[#0B0F14] hover:bg-[#7DD3FC] disabled:bg-[#151D27] disabled:text-[#5B6B7F]"
                         >
-                          {bayFull ? 'Droid Bay Full (4/4)' : `Assemble ${model.defaultPrefix} Unit`}
+                          {ageLocked
+                            ? 'Requires Age 14+'
+                            : bayFull
+                              ? 'Droid Bay Full (4/4)'
+                              : `Assemble ${model.defaultPrefix} Unit`}
                         </button>
                       </div>
                     );
@@ -1177,7 +1198,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                         <button
                           type="button"
                           data-testid={`bond-creature-${creature.speciesId}`}
-                          disabled={state.actionsRemaining <= 0 || Boolean(state.prison) || !state.alive}
+                          disabled={state.age < 18 || state.actionsRemaining <= 0 || Boolean(state.prison) || !state.alive}
                           onClick={() => {
                             const res = bondWithExoticCreature(state, creature.id);
                             runExpansion(
@@ -1187,7 +1208,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                           }}
                           className="min-h-[36px] rounded-lg border border-[#2E5B4E] bg-[#142923] px-3 text-xs font-bold text-[#86EFAC] hover:border-[#4EBA87] disabled:opacity-40 shrink-0"
                         >
-                          Patrol &amp; Bond
+                          {state.age < 18 ? 'Age 18+' : 'Patrol & Bond'}
                         </button>
                       </div>
                     ))}
@@ -1199,7 +1220,9 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                     const alreadyTamed = (state.tamedCreatures ?? []).some(
                       (c) => c.speciesId === creatureDef.id
                     );
+                    const ageLocked = state.age < 18;
                     const disabled =
+                      ageLocked ||
                       alreadyTamed ||
                       state.credits < creatureDef.tameCost ||
                       Boolean(state.prison) ||
@@ -1234,7 +1257,11 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                           }}
                           className="min-h-[36px] rounded-lg bg-[#4EBA87] text-xs font-bold text-[#0B0F14] hover:bg-[#6EE7B7] disabled:bg-[#151D27] disabled:text-[#5B6B7F]"
                         >
-                          {alreadyTamed ? 'Tamed & Bonded' : `Tame ${creatureDef.name}`}
+                          {alreadyTamed
+                            ? 'Tamed & Bonded'
+                            : ageLocked
+                              ? 'Requires Age 18+'
+                              : `Tame ${creatureDef.name}`}
                         </button>
                       </div>
                     );
@@ -1511,6 +1538,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                           <div className="text-sm font-semibold text-white truncate">{rel.name}</div>
                           <div className="font-mono-tabular text-xs text-[#94A3B8]">
                             {rel.relationTitle ? `${rel.relationTitle} (${rel.role})` : rel.role} · {rel.species}
+                            {rel.gender ? ` · ${getGenderLabel(rel.gender)}` : ''}
                             {isDeceased
                               ? ` · Deceased${rel.deceasedYear ? ` (${formatGalacticYear(rel.deceasedYear)})` : ''}`
                               : typeof rel.age === 'number'
@@ -1713,7 +1741,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                             ))}
 
                             {/* Roommate, Planetary Date & Cultural Wedding Actions (Adult 18+) */}
-                            {state.age >= ADULT_AGE && !isDeceased && !isChild && !isParent && (
+                            {state.age >= 18 && !isDeceased && !isChild && !isParent && (
                               <>
                                 <button
                                   type="button"
@@ -1752,7 +1780,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                                     : `Date: ${livingAlmanac.dateSpot.title} (${livingAlmanac.dateSpot.cost} cr)`}
                                 </button>
 
-                                {state.age >= ADULT_AGE && (rel.married || rel.affinity >= 75) && (
+                                {state.age >= 18 && (rel.married || rel.affinity >= 75) && (
                                   <button
                                     type="button"
                                     data-testid={`open-wedding-planner-${rel.id}`}
@@ -1774,7 +1802,8 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                           </div>
 
                           {/* Expandable Planetary Cultural Wedding Planner */}
-                          {!isDeceased &&
+                          {state.age >= 18 &&
+                            !isDeceased &&
                             !isChild &&
                             !isParent &&
                             openWeddingRelId === rel.id && (
@@ -2692,6 +2721,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                               type="button"
                               data-testid={`venue-upgrade-sec-${venue.id}`}
                               disabled={
+                                state.age < 18 ||
                                 venue.securityTier >= 3 ||
                                 state.credits < secCost ||
                                 Boolean(state.prison) ||
@@ -2708,13 +2738,15 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                             >
                               {venue.securityTier >= 3
                                 ? 'Tier 3 Mando Grid'
-                                : `Sec Tier ${venue.securityTier + 1} (${secCost.toLocaleString()} cr)`}
+                                : state.age < 18
+                                  ? 'Age 18+'
+                                  : `Sec Tier ${venue.securityTier + 1} (${secCost.toLocaleString()} cr)`}
                             </button>
 
                             <button
                               type="button"
                               data-testid={`venue-cycle-policy-${venue.id}`}
-                              disabled={Boolean(state.prison) || !state.alive}
+                              disabled={state.age < 18 || Boolean(state.prison) || !state.alive}
                               onClick={() => {
                                 const res = manageVenueBusiness(state, venue.id, 'cycle_policy', catalog);
                                 runExpansion(
@@ -2724,13 +2756,14 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                               }}
                               className="min-h-[34px] rounded-lg border border-[#3C3222] bg-[#211B12] px-2 text-[11px] font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-40"
                             >
-                              Cycle Policy
+                              {state.age < 18 ? 'Age 18+' : 'Cycle Policy'}
                             </button>
 
                             <button
                               type="button"
                               data-testid={`venue-host-event-${venue.id}`}
                               disabled={
+                                state.age < 18 ||
                                 eventUsed ||
                                 state.actionsRemaining <= 0 ||
                                 Boolean(state.prison) ||
@@ -2745,7 +2778,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                               }}
                               className="min-h-[34px] rounded-lg border border-[#284D42] bg-[#122620] px-2 text-[11px] font-semibold text-[#86EFAC] hover:border-[#4EBA87] disabled:opacity-40"
                             >
-                              {eventUsed ? 'Gala Hosted' : 'Host Gala (+Cr)'}
+                              {state.age < 18 ? 'Age 18+' : eventUsed ? 'Gala Hosted' : 'Host Gala (+Cr)'}
                             </button>
                           </div>
                         </div>
@@ -2759,6 +2792,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                     const effectiveCost = getEffectiveVenuePurchaseCost(state, vDef.purchaseCost);
                     const isDiscounted = effectiveCost < vDef.purchaseCost;
                     const cantAfford = state.credits < effectiveCost;
+                    const ageLocked = state.age < 18;
                     const localVenueMult = currentPlanetDemand?.venueMultipliers[vDef.id] ?? 1.0;
                     const proprietorMult = businessSummary.isBusinessOwner
                       ? 1 + businessSummary.baseProfitBonusPct / 100
@@ -2803,7 +2837,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                         <button
                           type="button"
                           data-testid={`buy-venue-${vDef.id}`}
-                          disabled={cantAfford || Boolean(state.prison) || !state.alive}
+                          disabled={ageLocked || cantAfford || Boolean(state.prison) || !state.alive}
                           onClick={() => {
                             const res = acquireVenueBusiness(state, vDef.id, catalog);
                             runExpansion(
@@ -2813,7 +2847,9 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                           }}
                           className="min-h-[44px] rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:bg-[#151D27] disabled:text-[#5B6B7F]"
                         >
-                          Acquire on {currentPlanet?.name ?? 'Current Planet'} ({effectiveCost.toLocaleString()} cr)
+                          {ageLocked
+                            ? 'Requires Age 18+'
+                            : `Acquire on ${currentPlanet?.name ?? 'Current Planet'} (${effectiveCost.toLocaleString()} cr)`}
                         </button>
                       </div>
                     );
@@ -2953,11 +2989,13 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                 <div>
                   <button
                     type="button"
-                    disabled={state.credits < 2500 || Boolean(state.prison) || !state.alive}
+                    disabled={state.age < 18 || state.credits < 2500 || Boolean(state.prison) || !state.alive}
                     onClick={() => runExpansion(launderCredits(state), 'crime')}
                     className="min-h-[38px] rounded-lg border border-[#3C3222] bg-[#241D12] px-3 text-xs font-bold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-40"
                   >
-                    Launder Credits &amp; Scrub Heat (-35 Heat · 2,500 cr)
+                    {state.age < 18
+                      ? 'Launder Credits & Scrub Heat (Requires Age 18+)'
+                      : 'Launder Credits & Scrub Heat (-35 Heat · 2,500 cr)'}
                   </button>
                 </div>
               )}
@@ -3073,19 +3111,19 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
               </button>
               <button
                 type="button"
-                disabled={state.credits < 10000 || Boolean(state.prison) || !state.alive}
+                disabled={state.age < 18 || state.credits < 10000 || Boolean(state.prison) || !state.alive}
                 onClick={() => runExpansion(donateGalacticCharity(state, 10000), 'heal')}
                 className="min-h-[40px] rounded-xl border border-[#243B35] bg-[#10241E] px-3.5 text-xs font-bold text-[#7BE3B5] hover:border-[#4EBA87] disabled:opacity-40"
               >
-                Donate 10,000 cr to Galactic Relief
+                {state.age < 18 ? 'Donate 10,000 cr (Age 18+)' : 'Donate 10,000 cr to Galactic Relief'}
               </button>
               <button
                 type="button"
-                disabled={state.credits < 100000 || Boolean(state.prison) || !state.alive}
+                disabled={state.age < 18 || state.credits < 100000 || Boolean(state.prison) || !state.alive}
                 onClick={() => runExpansion(donateGalacticCharity(state, 100000), 'promote')}
                 className="min-h-[40px] rounded-xl border border-[#243B35] bg-[#10241E] px-3.5 text-xs font-bold text-[#7BE3B5] hover:border-[#4EBA87] disabled:opacity-40"
               >
-                Endow Sector Relief Fund (100,000 cr)
+                {state.age < 18 ? 'Endow Relief Fund (Age 18+)' : 'Endow Sector Relief Fund (100,000 cr)'}
               </button>
             </div>
 
@@ -3117,17 +3155,20 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                   .filter((proj) => endgameCatFilter === 'all' || proj.category === endgameCatFilter)
                   .map((proj) => {
                   const owned = (state.ownedEndgameProjectIds ?? []).includes(proj.id);
+                  const ageLocked = state.age < 18;
                   const tierLocked = playerTier < proj.minRankTier;
                   const forceLocked = Boolean(proj.requiresForceSensitive && !state.forceSensitive);
                   const creditsLocked = state.credits < proj.cost;
-                  const disabled = owned || tierLocked || forceLocked || creditsLocked || Boolean(state.prison) || !state.alive;
+                  const disabled = owned || ageLocked || tierLocked || forceLocked || creditsLocked || Boolean(state.prison) || !state.alive;
                   const lockLabel = owned
                     ? 'Constructed'
-                    : forceLocked
-                      ? 'Requires Force Sensitivity'
-                      : tierLocked
-                        ? `Requires Tier ${proj.minRankTier}+ (Current: ${playerTier})`
-                        : `Fund Project (${proj.cost.toLocaleString()} cr)`;
+                    : ageLocked
+                      ? 'Requires Age 18+'
+                      : forceLocked
+                        ? 'Requires Force Sensitivity'
+                        : tierLocked
+                          ? `Requires Tier ${proj.minRankTier}+ (Current: ${playerTier})`
+                          : `Fund Project (${proj.cost.toLocaleString()} cr)`;
                   return (
                     <div key={proj.id} className="rounded-xl border border-[#2C3A4F] bg-[#0D131B] p-3.5 flex flex-col justify-between gap-2.5">
                       <div>

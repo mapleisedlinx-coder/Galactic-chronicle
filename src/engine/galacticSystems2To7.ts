@@ -22,6 +22,14 @@ import type {
   SecretHandlerId,
   UnknownSectorId,
 } from './types';
+import {
+  AGE_GATES,
+  checkFleetCommandAccess,
+  checkRacingCircuitAccess,
+} from './ageAndRoleGates';
+import { getCrewPassiveBonuses } from './expandedSystems';
+import { getLoadoutCheckBonuses } from './sandboxFeatures';
+import { applyScaledStatMods } from './statGrowth';
 
 function clamp(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v));
@@ -185,11 +193,15 @@ export function computeRacerRating(state: CharacterState): number {
     (r.engineLevel - 1) * 7 +
     (r.coolingLevel - 1) * 4 +
     (r.steeringLevel - 1) * 5;
+  const bonuses = getLoadoutCheckBonuses(state);
+  const effCombat = state.stats.combat + bonuses.all + bonuses.combat;
+  const effIntellect = state.stats.intellect + bonuses.all + bonuses.intellect;
+  const effForce = state.forceLevel + bonuses.all + bonuses.forceLevel;
   const pilotSkill =
-    Math.round(state.stats.combat * 0.14) +
-    Math.round(state.stats.intellect * 0.08) +
-    (state.forceSensitive ? Math.round(state.forceLevel * 0.16) : 0);
-  return Math.min(130, mechanical + pilotSkill);
+    Math.round(effCombat * 0.14) +
+    Math.round(effIntellect * 0.08) +
+    (state.forceSensitive ? Math.round(effForce * 0.16) : 0);
+  return Math.min(135, mechanical + pilotSkill);
 }
 
 export function purchaseRacerChassis(
@@ -197,8 +209,12 @@ export function purchaseRacerChassis(
   chassisId: string,
   customName?: string
 ): SystemActionResult {
-  if (state.age < 16) {
-    return { state, success: false, message: 'Circuit racing licenses require Age 16+.' };
+  if (!state.alive) {
+    return { state, success: false, message: 'Character is deceased.' };
+  }
+  const raceGate = checkRacingCircuitAccess(state.age);
+  if (!raceGate.allowed) {
+    return { state, success: false, message: raceGate.reason ?? 'Circuit racing licenses require Age 16+.' };
   }
   if (state.prison) {
     return { state, success: false, message: 'Cannot acquire racing vehicles while incarcerated.' };
@@ -254,6 +270,20 @@ export function upgradeRacerPart(
   state: CharacterState,
   part: RacerUpgradePart
 ): SystemActionResult {
+  if (!state.alive) {
+    return { state, success: false, message: 'Character is deceased.' };
+  }
+  if (state.prison) {
+    return { state, success: false, message: 'Cannot upgrade racing vehicles while incarcerated.' };
+  }
+  const raceGate = checkRacingCircuitAccess(state.age);
+  if (!raceGate.allowed) {
+    return {
+      state,
+      success: false,
+      message: raceGate.reason ?? 'Racer tuning requires Age 16+.',
+    };
+  }
   const racing = ensureRacingState(state);
   if (!racing.ownedRacer) {
     return { state, success: false, message: 'Purchase a Podracer or Swoop Bike first.' };
@@ -313,8 +343,12 @@ export function enterCircuitRace(
   sideWager = 0,
   rng: () => number = Math.random
 ): SystemActionResult {
-  if (state.age < 16) {
-    return { state, success: false, message: 'Must be Age 16+ to enter sanctioned circuits.' };
+  if (!state.alive) {
+    return { state, success: false, message: 'Character is deceased.' };
+  }
+  const raceGate = checkRacingCircuitAccess(state.age);
+  if (!raceGate.allowed) {
+    return { state, success: false, message: raceGate.reason ?? 'Must be Age 16+ to enter sanctioned circuits.' };
   }
   if (state.prison) {
     return { state, success: false, message: 'Cannot race while in detention.' };
@@ -401,17 +435,21 @@ export function enterCircuitRace(
     : undefined;
 
   const nextCredits = Math.max(0, state.credits + creditsDelta);
+  const scaled = applyScaledStatMods(state, {
+    health: healthDelta,
+    morale: moraleDelta,
+    combat: wonFirst ? 2 : 1,
+  });
   const nextState: CharacterState = {
     ...state,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
     actionsRemaining: Math.max(0, state.actionsRemaining - 1),
     stats: {
-      ...state.stats,
-      health: clamp(state.stats.health + healthDelta, 1, 100),
-      morale: clamp(state.stats.morale + moraleDelta, 0, 100),
-      combat: clamp(state.stats.combat + (wonFirst ? 2 : 1), 0, 100),
+      ...scaled.stats,
+      health: Math.max(1, scaled.stats.health),
     },
+    statProgress: scaled.statProgress,
     racingState: {
       ...racing,
       racesEntered: racing.racesEntered + 1,
@@ -566,12 +604,23 @@ export function computeFleetCombatPower(state: CharacterState): number {
   if (!fc) return 0;
   const def = FLEET_HULLS_CATALOG.find((h) => h.id === fc.hullId);
   const base = def?.basePower ?? 65;
+  const bonuses = getLoadoutCheckBonuses(state);
+  const crew = getCrewPassiveBonuses(state);
+  const effCombat = state.stats.combat + bonuses.all + bonuses.combat + crew.allChecks + crew.combatChecks;
+  const effIntellect = state.stats.intellect + bonuses.all + bonuses.intellect + crew.allChecks + crew.intellectChecks;
+  let shipRefitBonus = 0;
+  for (const sid of state.ownedStarshipIds ?? []) {
+    const upgs = state.shipUpgradesByShipId?.[sid] ?? [];
+    if (upgs.includes('deflector_plating')) shipRefitBonus += 4;
+    if (upgs.includes('quad_turrets')) shipRefitBonus += 4;
+  }
   return Math.round(
     base +
       fc.wingmenCount * 4 +
       (fc.upgradeLevel - 1) * 14 +
-      state.stats.combat * 0.25 +
-      state.stats.intellect * 0.15
+      effCombat * 0.25 +
+      effIntellect * 0.15 +
+      Math.min(12, shipRefitBonus)
   );
 }
 
@@ -580,8 +629,12 @@ export function commissionFleetCommand(
   hullId: string,
   customCallsign?: string
 ): SystemActionResult {
-  if (state.age < 18) {
-    return { state, success: false, message: 'Fleet commissions require Age 18+.' };
+  if (!state.alive) {
+    return { state, success: false, message: 'Character is deceased.' };
+  }
+  const fleetGate = checkFleetCommandAccess(state.age);
+  if (!fleetGate.allowed) {
+    return { state, success: false, message: fleetGate.reason ?? 'Fleet commissions require Age 18+.' };
   }
   if (state.prison) {
     return { state, success: false, message: 'Cannot commission vessels while incarcerated.' };
@@ -635,6 +688,12 @@ export function commissionFleetCommand(
 }
 
 export function recruitSquadronWingman(state: CharacterState): SystemActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Cannot recruit wingmen while incarcerated.' };
+  const fleetGate = checkFleetCommandAccess(state.age);
+  if (!fleetGate.allowed) {
+    return { state, success: false, message: fleetGate.reason ?? 'Fleet command requires Age 18+.' };
+  }
   const fc = state.fleetCommand;
   if (!fc) return { state, success: false, message: 'Commission a squadron or flagship first.' };
   if (fc.wingmenCount >= fc.maxWingmen) {
@@ -661,6 +720,12 @@ export function recruitSquadronWingman(state: CharacterState): SystemActionResul
 }
 
 export function upgradeFleetHull(state: CharacterState): SystemActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Cannot refit vessels while incarcerated.' };
+  const fleetGate = checkFleetCommandAccess(state.age);
+  if (!fleetGate.allowed) {
+    return { state, success: false, message: fleetGate.reason ?? 'Fleet drydock refits require Age 18+.' };
+  }
   const fc = state.fleetCommand;
   if (!fc) return { state, success: false, message: 'Commission a squadron or flagship first.' };
   if (fc.upgradeLevel >= 3) {
@@ -702,9 +767,14 @@ export function executeFleetOperation(
   opId: FleetOperationId,
   rng: () => number = Math.random
 ): SystemActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   const fc = state.fleetCommand;
   if (!fc) return { state, success: false, message: 'Commission a squadron or flagship first.' };
   if (state.prison) return { state, success: false, message: 'Cannot command fleet operations from prison.' };
+  const fleetGate = checkFleetCommandAccess(state.age);
+  if (!fleetGate.allowed) {
+    return { state, success: false, message: fleetGate.reason ?? 'Fleet operations require Age 18+.' };
+  }
   if (state.actionsRemaining <= 0) return { state, success: false, message: 'No actions remaining this year.' };
   if (fc.lastMissionYear === state.currentYear) {
     return { state, success: false, message: 'Your fleet already executed a sector operation this year.' };
@@ -757,17 +827,19 @@ export function executeFleetOperation(
     ? `${fc.callsign} executed ${op.label} with precision (+${creditsGain.toLocaleString()} cr stipend, +${op.rep} faction standing).`
     : `${fc.callsign} met heavy turbolaser resistance during ${op.label} and withdrew for repairs (+${creditsGain.toLocaleString()} cr salvage).`;
 
+  const scaled = applyScaledStatMods(state, {
+    combat: won ? 2 : 1,
+    morale: won ? 5 : -4,
+  });
+
   const nextState: CharacterState = {
     ...state,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
     actionsRemaining: Math.max(0, state.actionsRemaining - 1),
     factionRep: nextRep,
-    stats: {
-      ...state.stats,
-      combat: clamp(state.stats.combat + (won ? 2 : 1), 0, 100),
-      morale: clamp(state.stats.morale + (won ? 5 : -4), 0, 100),
-    },
+    stats: scaled.stats,
+    statProgress: scaled.statProgress,
     fleetCommand: {
       ...fc,
       readiness: clamp(fc.readiness - (won ? op.readinessCost : op.readinessCost + 14), 10, 100),
@@ -802,13 +874,104 @@ const QUARRY_NAMES = [
 const QUARRY_SPECIES = ['Rodian', 'Trandoshan', 'Twi’lek', 'Weequay', 'Devaronian', 'Human', 'Duros', 'Nikto'];
 const QUARRY_ROLES = [
   'Spice Cartel Quartermaster',
-  'Rogue Imperial Paymaster',
+  'Rogue Sector Paymaster',
   'Black-Market Slicer',
   'Pirate Corvette Captain',
   'Syndicate Enforcer',
   'Defected Weapons Broker',
 ];
 const QUARRY_PLANETS = ['Tatooine', 'Nar Shaddaa', 'Corellia', 'Ord Mantell', 'Ryloth', 'Nevarro', 'Lothal'];
+
+export function getEraAccurateBountyPool(eraId?: string): {
+  roles: string[];
+  planets: string[];
+  issuers: [string, string, string];
+} {
+  const era = (eraId ?? '').toLowerCase();
+  if (era === 'dawn_of_jedi' || era === 'dawn_of_the_jedi') {
+    return {
+      roles: [
+        'Rogue Flesh Raider Warlord',
+        'Rakatan Hound-Master Defector',
+        'Bogan Alchemy Relic Thief',
+        'Shikaakwa Clan Embezzler',
+        'Skahtul Poacher Chieftain',
+        'Despot Army Mercenary Captain',
+      ],
+      planets: ['Tython', 'Shikaakwa', 'Kaleth', 'Kesh', 'Nox', 'Krev Coeur'],
+      issuers: ['Tythonian Temple Bailiff', 'Je’daii Ranger Enclave', 'Shikaakwa Coalition Magistrate'],
+    };
+  }
+  if (era === 'old_republic' || era === 'mandalorian_wars') {
+    return {
+      roles: [
+        'Czerka Corp Arms Embezzler',
+        'Exchange Spice Broker',
+        'Rogue Mandalorian Neo-Crusader',
+        'Sith Intelligence Defector',
+        'GenoHaradan Contract Target',
+        'Black-Market Rakatan Slicer',
+      ],
+      planets: ['Taris', 'Nar Shaddaa', 'Onderon', 'Corellia', 'Dantooine', 'Tatooine', 'Manaan'],
+      issuers: ['Old Republic Sector Bailiff', 'Bounty Brokers Association', 'Hutt & Exchange Magistrate'],
+    };
+  }
+  if (era === 'high_republic' || era === 'fall_of_jedi' || era === 'late_republic') {
+    return {
+      roles: [
+        'Nihil Tempest Runner Lieutenant',
+        'Trade Federation Blockade Paymaster',
+        'Bacta Cartel Hijacker',
+        'Outer Rim Pirate Corvette Captain',
+        'Black Sun Vigo Enforcer',
+        'Defected Baktoid Weapons Broker',
+      ],
+      planets: ['Corellia', 'Ord Mantell', 'Nar Shaddaa', 'Eiram', 'Tatooine', 'Ryloth', 'Naboo'],
+      issuers: ['Republic Judiciary Bailiff', 'Bounty Hunters’ Guild', 'Hutt & Sector Magistrate'],
+    };
+  }
+  if (era === 'clone_wars') {
+    return {
+      roles: [
+        'Separatist Munitions Paymaster',
+        'Death Watch Saboteur',
+        'Zygerrian Slaver Captain',
+        'Black Sun Vigo Enforcer',
+        'Techno Union Slicer Defector',
+        'Crimson Nova Pirate Captain',
+      ],
+      planets: ['Tatooine', 'Nar Shaddaa', 'Ord Mantell', 'Ryloth', 'Christophsis', 'Mandalore', 'Corellia'],
+      issuers: ['Republic Sector Provost', 'Bounty Hunters’ Guild', 'Hutt & Grand Army Contract Board'],
+    };
+  }
+  if (era === 'new_republic' || era === 'rise_of_first_order' || era === 'rise_of_the_first_order' || era === 'new_jedi_order') {
+    return {
+      roles: [
+        'Imperial Warlord Treasury Courier',
+        'First Order Collaborator Baron',
+        'Red Key Syndicate Enforcer',
+        'Guavian Death Gang Quartermaster',
+        'Remnant Moff Fugitive',
+        'Black-Market Coaxium Slicer',
+      ],
+      planets: ['Nevarro', 'Tatooine', 'Nar Shaddaa', 'Corellia', 'Cantonica', 'Kijimi', 'Ord Mantell'],
+      issuers: ['New Republic Marshal Bailiff', 'Bounty Hunters’ Guild', 'Hutt & Outer Rim Magistrate'],
+    };
+  }
+  // Default: Reign of the Empire / Galactic Civil War / Age of Rebellion
+  return {
+    roles: [
+      'Spice Cartel Quartermaster',
+      'Rogue Imperial Moff Paymaster',
+      'Black-Market HoloNet Slicer',
+      'Pirate Corvette Captain',
+      'Crimson Dawn Syndicate Enforcer',
+      'Defected Kuat Weapons Broker',
+    ],
+    planets: QUARRY_PLANETS,
+    issuers: ['Outer Rim Imperial Bailiff', 'Bounty Hunters’ Guild', 'Hutt & Sector Magistrate'],
+  };
+}
 
 export function resolveBountyGuildRank(standing: number): BountyGuildRank {
   if (standing >= 120) return 'Mythosaur Legend';
@@ -820,18 +983,20 @@ export function resolveBountyGuildRank(standing: number): BountyGuildRank {
 
 export function generateBountyBoard(
   year: number,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  eraId?: string
 ): BountyContractRecord[] {
+  const pool = getEraAccurateBountyPool(eraId);
   const tiers = [
-    { diff: 46, warm: 5500, cold: 6800, issuer: 'Outer Rim Bailiff' },
-    { diff: 68, warm: 11500, cold: 14500, issuer: 'Bounty Hunters’ Guild' },
-    { diff: 86, warm: 22000, cold: 27500, issuer: 'Hutt & Sector Magistrate' },
+    { diff: 46, warm: 5500, cold: 6800, issuer: pool.issuers[0] },
+    { diff: 68, warm: 11500, cold: 14500, issuer: pool.issuers[1] },
+    { diff: 86, warm: 22000, cold: 27500, issuer: pool.issuers[2] },
   ];
   return tiers.map((t, idx) => {
     const targetName = QUARRY_NAMES[Math.floor(rng() * QUARRY_NAMES.length)] ?? QUARRY_NAMES[idx];
     const targetSpecies = QUARRY_SPECIES[Math.floor(rng() * QUARRY_SPECIES.length)] ?? 'Rodian';
-    const targetRole = QUARRY_ROLES[Math.floor(rng() * QUARRY_ROLES.length)] ?? 'Syndicate Enforcer';
-    const planetName = QUARRY_PLANETS[Math.floor(rng() * QUARRY_PLANETS.length)] ?? 'Tatooine';
+    const targetRole = pool.roles[Math.floor(rng() * pool.roles.length)] ?? QUARRY_ROLES[0];
+    const planetName = pool.planets[Math.floor(rng() * pool.planets.length)] ?? 'Tatooine';
     return {
       id: `bty_${year}_${idx}_${Math.floor(rng() * 9999)}`,
       targetName,
@@ -859,7 +1024,7 @@ export function ensureBountyGuildState(
     completedWarm: 0,
     completedCold: 0,
     activeContract: null,
-    availableBoard: generateBountyBoard(state.currentYear, rng),
+    availableBoard: generateBountyBoard(state.currentYear, rng, state.eraId),
     lastBoardRefreshYear: state.currentYear,
   };
 }
@@ -868,7 +1033,9 @@ export function joinBountyGuild(
   state: CharacterState,
   rng: () => number = Math.random
 ): SystemActionResult {
-  if (state.age < 16) {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Cannot join the Guild while incarcerated.' };
+  if (state.age < AGE_GATES.BOUNTY_GUILD) {
     return { state, success: false, message: 'Guild puck licenses require Age 16+.' };
   }
   const bg = ensureBountyGuildState(state, rng);
@@ -882,7 +1049,10 @@ export function joinBountyGuild(
   const nextBg: BountyGuildState = {
     ...bg,
     isMember: true,
-    availableBoard: bg.availableBoard.length > 0 ? bg.availableBoard : generateBountyBoard(state.currentYear, rng),
+    availableBoard:
+      bg.availableBoard.length > 0
+        ? bg.availableBoard
+        : generateBountyBoard(state.currentYear, rng, state.eraId),
     lastBoardRefreshYear: state.currentYear,
   };
   const nextState: CharacterState = {
@@ -907,6 +1077,11 @@ export function acceptBountyContract(
   state: CharacterState,
   contractId: string
 ): SystemActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Cannot accept bounty contracts from prison.' };
+  if (state.age < AGE_GATES.BOUNTY_GUILD) {
+    return { state, success: false, message: 'Guild puck licenses require Age 16+.' };
+  }
   const bg = ensureBountyGuildState(state);
   if (!bg.isMember) {
     return { state, success: false, message: 'Join the Bounty Hunters’ Guild first.' };
@@ -937,7 +1112,11 @@ export function trackBountyQuarry(
   state: CharacterState,
   rng: () => number = Math.random
 ): SystemActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Cannot track bounties from prison.' };
+  if (state.age < AGE_GATES.BOUNTY_GUILD) {
+    return { state, success: false, message: 'Bounty hunting requires Age 16+.' };
+  }
   if (state.actionsRemaining <= 0) return { state, success: false, message: 'No actions remaining this year.' };
   const bg = ensureBountyGuildState(state);
   const active = bg.activeContract;
@@ -948,7 +1127,13 @@ export function trackBountyQuarry(
     return { state, success: false, message: 'Quarry is already cornered! Choose Warm or Cold delivery.' };
   }
 
-  const skill = state.stats.combat * 0.55 + state.stats.intellect * 0.45 + (state.forceSensitive ? state.forceLevel * 0.25 : 0);
+  const bonuses = getLoadoutCheckBonuses(state);
+  const crew = getCrewPassiveBonuses(state);
+  const effCombat = state.stats.combat + bonuses.all + bonuses.combat + crew.allChecks + crew.combatChecks;
+  const effIntellect = state.stats.intellect + bonuses.all + bonuses.intellect + crew.allChecks + crew.intellectChecks;
+  const effForce = state.forceLevel + bonuses.all + bonuses.forceLevel;
+
+  const skill = effCombat * 0.55 + effIntellect * 0.45 + (state.forceSensitive ? effForce * 0.25 : 0);
   const successRoll = skill + rng() * 40 >= active.difficulty * 0.72;
   const nextStage = successRoll ? active.trackingStage + 1 : active.trackingStage;
   const stageText =
@@ -958,14 +1143,19 @@ export function trackBountyQuarry(
         ? `Cornered ${active.targetName} inside a cantina safehouse on ${active.planetName}! Ready for Warm or Cold extraction (Stage 2/2).`
         : `${active.targetName} slipped your sensor sweep on ${active.planetName}; regroup and track again.`;
 
+  const scaled = applyScaledStatMods(state, {
+    combat: 1,
+    health: successRoll ? 0 : -5,
+  });
+
   const nextState: CharacterState = {
     ...state,
     actionsRemaining: Math.max(0, state.actionsRemaining - 1),
     stats: {
-      ...state.stats,
-      combat: clamp(state.stats.combat + 1, 0, 100),
-      health: clamp(state.stats.health - (successRoll ? 0 : 5), 1, 100),
+      ...scaled.stats,
+      health: Math.max(1, scaled.stats.health),
     },
+    statProgress: scaled.statProgress,
     bountyGuild: {
       ...bg,
       activeContract: { ...active, trackingStage: nextStage },
@@ -984,7 +1174,11 @@ export function resolveBountyContract(
   mode: BountyDeliveryMode,
   rng: () => number = Math.random
 ): SystemActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Cannot turn in bounties from prison.' };
+  if (state.age < AGE_GATES.BOUNTY_GUILD) {
+    return { state, success: false, message: 'Bounty hunting requires Age 16+.' };
+  }
   if (state.actionsRemaining <= 0) return { state, success: false, message: 'No actions remaining this year.' };
   const bg = ensureBountyGuildState(state);
   const active = bg.activeContract;
@@ -993,9 +1187,13 @@ export function resolveBountyContract(
   }
 
   const isWarm = mode === 'warm_carbonite';
+  const bonuses = getLoadoutCheckBonuses(state);
+  const crew = getCrewPassiveBonuses(state);
+  const effCombat = state.stats.combat + bonuses.all + bonuses.combat + crew.allChecks + crew.combatChecks;
+  const effForce = state.forceLevel + bonuses.all + bonuses.forceLevel;
   const combatPower =
-    state.stats.combat +
-    (state.forceSensitive ? state.forceLevel * 0.35 : 0) +
+    effCombat +
+    (state.forceSensitive ? effForce * 0.35 : 0) +
     (isWarm ? -4 : 6); // Bringing in alive is slightly harder
   const succeeded = combatPower + rng() * 38 >= active.difficulty;
 
@@ -1040,17 +1238,19 @@ export function resolveBountyContract(
     ? `Froze ${active.targetName} in carbonite and delivered them to ${active.issuerLabel}. Earned ${payout.toLocaleString()} cr and +${standingGain} Guild Standing (${nextRank}).`
     : `Neutralized ${active.targetName} cold for ${active.issuerLabel}. Collected ${payout.toLocaleString()} cr (+${heatGain} Galactic Heat).`;
 
+  const scaled = applyScaledStatMods(state, {
+    combat: 2,
+    morale: 5,
+  });
+
   const nextState: CharacterState = {
     ...state,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
     actionsRemaining: Math.max(0, state.actionsRemaining - 1),
     galactic_heat: clamp(state.galactic_heat + heatGain, 0, 100),
-    stats: {
-      ...state.stats,
-      combat: clamp(state.stats.combat + 2, 0, 100),
-      morale: clamp(state.stats.morale + 5, 0, 100),
-    },
+    stats: scaled.stats,
+    statProgress: scaled.statProgress,
     bountyGuild: {
       ...bg,
       guildStanding: nextStanding,
@@ -1061,7 +1261,7 @@ export function resolveBountyContract(
       availableBoard:
         bg.availableBoard.length > 0
           ? bg.availableBoard
-          : generateBountyBoard(state.currentYear, rng),
+          : generateBountyBoard(state.currentYear, rng, state.eraId),
     },
     chronicle: [
       makeChronicle(state, 'bounty_done', 'milestone', title, body),
@@ -1116,18 +1316,195 @@ export const SECRET_HANDLER_CATALOG: SecretHandlerDef[] = [
   },
 ];
 
+export function getEraAccurateSecretHandlers(eraId?: string): SecretHandlerDef[] {
+  const era = (eraId ?? '').toLowerCase();
+  if (era === 'dawn_of_jedi' || era === 'dawn_of_the_jedi') {
+    return [
+      {
+        id: 'rebel_fulcrum',
+        name: 'Tythonian Freedom Watch',
+        tagline: 'Covert resistance cells opposing the Despot Army across the Settled Worlds.',
+        defaultCodename: 'Tho-Yor-Nine',
+      },
+      {
+        id: 'isb_sleeper_cell',
+        name: 'Rakatan Infinite Empire Hounds',
+        tagline: 'Deep-cover Force-hound informants mapping Tythonian defenses from the shadows.',
+        defaultCodename: 'Byss-Cipher',
+      },
+      {
+        id: 'cis_shadow_intel',
+        name: 'Shikaakwa Syndicate Directorate',
+        tagline: 'Clan-funded espionage ring sabotaging rival strongholds and forge caravans.',
+        defaultCodename: 'Kesh-Relay',
+      },
+      {
+        id: 'hutt_informant_ring',
+        name: 'Underworld Artifact Broker Ring',
+        tagline: 'Smuggler brokers paying steep credits for temple relics and blackmail.',
+        defaultCodename: 'Kaleth-Whisper',
+      },
+      {
+        id: 'jedi_shadow_watch',
+        name: 'Je’daii Shadow Sentinels',
+        tagline: 'Covert Ashla-Bogan balance keepers hunting forbidden dark-side alchemists.',
+        defaultCodename: 'Ashla-Veil',
+      },
+    ];
+  }
+  if (era === 'old_republic' || era === 'mandalorian_wars') {
+    return [
+      {
+        id: 'rebel_fulcrum',
+        name: 'Republic Strategic Info Service (SIS)',
+        tagline: 'Encrypted Republic intelligence cells tracking Sith & Mandalorian fleet vectors.',
+        defaultCodename: 'Aurek-Nine',
+      },
+      {
+        id: 'isb_sleeper_cell',
+        name: 'Sith Imperial Intelligence Sleeper',
+        tagline: 'Deep-cover Dromund Kaas cipher agent filing blind-drop sector dossiers.',
+        defaultCodename: 'Cipher-Nine',
+      },
+      {
+        id: 'cis_shadow_intel',
+        name: 'GenoHaradan & Exchange Directorate',
+        tagline: 'Shadowy guild network manipulating planetary governors and Czerka shipyards.',
+        defaultCodename: 'Star-Forge-Relay',
+      },
+      {
+        id: 'hutt_informant_ring',
+        name: 'Hutt Kajidic Informant Ring',
+        tagline: 'Nar Shaddaa brokers paying steep credits for customs codes and blackmail.',
+        defaultCodename: 'Nal-Whisper',
+      },
+      {
+        id: 'jedi_shadow_watch',
+        name: 'Jedi Covenant Shadow Watch',
+        tagline: 'Covert consular sentinels hunting Sith holocrons and dark-side resurgence.',
+        defaultCodename: 'Ashla-Veil',
+      },
+    ];
+  }
+  if (era === 'high_republic' || era === 'fall_of_jedi' || era === 'late_republic') {
+    return [
+      {
+        id: 'rebel_fulcrum',
+        name: 'Republic Judiciary Intelligence',
+        tagline: 'Covert Republic marshals & sector envoys safeguarding Outer Rim beacons.',
+        defaultCodename: 'Starlight-Nine',
+      },
+      {
+        id: 'isb_sleeper_cell',
+        name: 'Sith Grand Plan Cabal Sleeper',
+        tagline: 'Deep-cover Banite operative subverting Senate committees from within.',
+        defaultCodename: 'Damask-Cipher',
+      },
+      {
+        id: 'cis_shadow_intel',
+        name: 'Nihil & Trade Directorate Shadow Net',
+        tagline: 'Raider & corporate espionage network sabotaging hyperspace lanes and tariffs.',
+        defaultCodename: 'Gaze-Relay',
+      },
+      {
+        id: 'hutt_informant_ring',
+        name: 'Hutt Kajidic Informant Ring',
+        tagline: 'Underworld brokers paying steep credits for customs codes and blackmail.',
+        defaultCodename: 'Nal-Whisper',
+      },
+      {
+        id: 'jedi_shadow_watch',
+        name: 'Jedi Shadow Watch',
+        tagline: 'Covert Force-aligned sentinels dismantling dark-side artifacts and cults.',
+        defaultCodename: 'Ashla-Veil',
+      },
+    ];
+  }
+  if (era === 'clone_wars') {
+    return [
+      {
+        id: 'rebel_fulcrum',
+        name: 'Republic Clone Intelligence & Fulcrum',
+        tagline: 'Encrypted GAR & resistance cells feeding Separatist fleet movements.',
+        defaultCodename: 'Fulcrum-Prime',
+      },
+      {
+        id: 'isb_sleeper_cell',
+        name: 'Chancellor’s Red-Guard Sleeper Cell',
+        tagline: 'Deep-cover Coruscant security asset filing classified Order directives.',
+        defaultCodename: 'Black-Cipher',
+      },
+      {
+        id: 'cis_shadow_intel',
+        name: 'Separatist Shadow Directorate',
+        tagline: 'Corporate-funded CIS espionage network sabotaging Republic shipyards.',
+        defaultCodename: 'Ghost-Relay',
+      },
+      {
+        id: 'hutt_informant_ring',
+        name: 'Hutt Kajidic Informant Ring',
+        tagline: 'Underworld brokers paying steep credits for warfront supply codes.',
+        defaultCodename: 'Nal-Whisper',
+      },
+      {
+        id: 'jedi_shadow_watch',
+        name: 'Jedi Temple Shadow Watch',
+        tagline: 'Covert Jedi sentinels investigating dark-side acolytes behind the war.',
+        defaultCodename: 'Ashla-Veil',
+      },
+    ];
+  }
+  if (era === 'new_republic' || era === 'rise_of_first_order' || era === 'rise_of_the_first_order' || era === 'new_jedi_order') {
+    return [
+      {
+        id: 'rebel_fulcrum',
+        name: 'New Republic Intelligence & Resistance Net',
+        tagline: 'Encrypted reconnaissance cells tracking Imperial Remnant & First Order buildups.',
+        defaultCodename: 'Fulcrum-Alpha',
+      },
+      {
+        id: 'isb_sleeper_cell',
+        name: 'First Order / Remnant Security Sleeper',
+        tagline: 'Deep-cover shadow council asset filing blind-drop sector dossiers.',
+        defaultCodename: 'Eclipse-Cipher',
+      },
+      {
+        id: 'cis_shadow_intel',
+        name: 'Crimson & Red Key Shadow Directorate',
+        tagline: 'Syndicate-funded espionage ring siphoning New Republic demilitarization depots.',
+        defaultCodename: 'Ghost-Relay',
+      },
+      {
+        id: 'hutt_informant_ring',
+        name: 'Hutt Kajidic Informant Ring',
+        tagline: 'Underworld brokers paying steep credits for customs codes and blackmail.',
+        defaultCodename: 'Nal-Whisper',
+      },
+      {
+        id: 'jedi_shadow_watch',
+        name: 'Praxeum Jedi Shadow Watch',
+        tagline: 'Covert New Jedi Order sentinels guarding against Sith and extra-galactic threats.',
+        defaultCodename: 'Ashla-Veil',
+      },
+    ];
+  }
+  return SECRET_HANDLER_CATALOG;
+}
+
 export function establishSecretIdentity(
   state: CharacterState,
   handlerId: SecretHandlerId,
   customCodename?: string
 ): SystemActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.age < 18) {
     return { state, success: false, message: 'Double-agent operations require Age 18+.' };
   }
   if (state.prison) {
     return { state, success: false, message: 'Cannot establish a covert identity while imprisoned.' };
   }
-  const def = SECRET_HANDLER_CATALOG.find((h) => h.id === handlerId);
+  const eraHandlers = getEraAccurateSecretHandlers(state.eraId);
+  const def = eraHandlers.find((h) => h.id === handlerId) ?? SECRET_HANDLER_CATALOG.find((h) => h.id === handlerId);
   if (!def) {
     return { state, success: false, message: 'Unknown covert handler network.' };
   }
@@ -1168,7 +1545,9 @@ export function executeEspionageOp(
   opId: EspionageOpId,
   rng: () => number = Math.random
 ): SystemActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Cannot run covert ops while incarcerated.' };
+  if (state.age < 18) return { state, success: false, message: 'Covert espionage operations require Age 18+.' };
   if (state.actionsRemaining <= 0) return { state, success: false, message: 'No actions remaining this year.' };
   const esp = state.espionage;
   if (!esp || !esp.active) {
@@ -1178,12 +1557,17 @@ export function executeEspionageOp(
     return { state, success: false, message: 'Already ran a covert mission this year (you may still Reinforce Cover).' };
   }
 
+  const bonuses = getLoadoutCheckBonuses(state);
+  const effIntellect = state.stats.intellect + bonuses.all + bonuses.intellect;
+  const effCharisma = state.stats.charisma + bonuses.all + bonuses.charisma;
+  const shadowRelayLv = state.stronghold?.wingLevels?.shadow_relay ?? 0;
+
   if (opId === 'reinforce_cover') {
     const cost = 1800;
     if (state.credits < cost) {
       return { state, success: false, message: `Cover scrub requires ${cost.toLocaleString()} credits.` };
     }
-    const gain = 26 + Math.floor(state.stats.intellect * 0.12);
+    const gain = 26 + Math.floor(effIntellect * 0.12) + shadowRelayLv * 3;
     const nextCover = clamp(esp.coverIntegrity + gain, 0, 100);
     const nextState: CharacterState = {
       ...state,
@@ -1232,8 +1616,8 @@ export function executeEspionageOp(
   };
 
   const op = opCfg[opId];
-  const mitigation = Math.floor(state.stats.intellect * 0.08 + state.stats.charisma * 0.06);
-  const actualCoverDrop = Math.max(8, op.coverCost - mitigation + Math.floor(rng() * 6));
+  const mitigation = Math.floor(effIntellect * 0.08 + effCharisma * 0.06) + shadowRelayLv * 2;
+  const actualCoverDrop = Math.max(6, op.coverCost - mitigation + Math.floor(rng() * 6));
   const nextCover = clamp(esp.coverIntegrity - actualCoverDrop, 0, 100);
 
   if (nextCover <= 0) {
@@ -1277,16 +1661,17 @@ export function executeEspionageOp(
   }
 
   const nextCredits = state.credits + op.payout;
+  const scaled = applyScaledStatMods(state, {
+    intellect: op.intellectBonus,
+    morale: 4,
+  });
   const nextState: CharacterState = {
     ...state,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
     actionsRemaining: Math.max(0, state.actionsRemaining - 1),
-    stats: {
-      ...state.stats,
-      intellect: clamp(state.stats.intellect + op.intellectBonus, 0, 100),
-      morale: clamp(state.stats.morale + 4, 0, 100),
-    },
+    stats: scaled.stats,
+    statProgress: scaled.statProgress,
     espionage: {
       ...esp,
       coverIntegrity: nextCover,
@@ -1399,7 +1784,8 @@ export function performCelebrityVenture(
   ventureId: CelebrityVentureId,
   rng: () => number = Math.random
 ): SystemActionResult {
-  if (state.age < 16) {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.age < AGE_GATES.CELEBRITY_STARDOM) {
     return { state, success: false, message: 'Public HoloNet stardom & pro leagues require Age 16+.' };
   }
   if (state.prison) {
@@ -1491,18 +1877,23 @@ export function performCelebrityVenture(
     ? `Your performance captivated the Core Worlds! Earned ${payout.toLocaleString()} cr, +${fameDelta} Fame (${nextFame}/100), and +${followersDelta.toLocaleString()} HoloNet followers.`
     : `Critics were divided on ${cfg.label}, though your name still trended across HoloNet feeds (+${fameDelta} Fame, +${payout.toLocaleString()} cr).`;
 
+  const scaled = applyScaledStatMods(state, {
+    health: -cfg.healthCost,
+    morale: hitSuccess ? 8 : 1,
+    charisma: cfg.stat === 'charisma' ? 2 : 1,
+    combat: cfg.stat === 'combat' ? 2 : 0,
+  });
+
   const nextState: CharacterState = {
     ...state,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
     actionsRemaining: Math.max(0, state.actionsRemaining - 1),
     stats: {
-      ...state.stats,
-      health: clamp(state.stats.health - cfg.healthCost, 1, 100),
-      morale: clamp(state.stats.morale + (hitSuccess ? 8 : 1), 0, 100),
-      charisma: clamp(state.stats.charisma + (cfg.stat === 'charisma' ? 2 : 1), 0, 100),
-      combat: clamp(state.stats.combat + (cfg.stat === 'combat' ? 2 : 0), 0, 100),
+      ...scaled.stats,
+      health: Math.max(1, scaled.stats.health),
     },
+    statProgress: scaled.statProgress,
     celebrity: {
       ...celeb,
       fame: nextFame,
@@ -1528,6 +1919,11 @@ export function signCelebritySponsorship(
   state: CharacterState,
   sponsorshipId: CelebritySponsorshipId
 ): SystemActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Cannot sign endorsement contracts while imprisoned.' };
+  if (state.age < AGE_GATES.CELEBRITY_STARDOM) {
+    return { state, success: false, message: 'HoloNet endorsement contracts require Age 16+.' };
+  }
   const celeb = ensureCelebrityState(state);
   const def = CELEBRITY_SPONSORSHIPS_CATALOG.find((s) => s.id === sponsorshipId);
   if (!def) return { state, success: false, message: 'Unknown sponsorship.' };
@@ -1689,7 +2085,8 @@ export function launchUnknownRegionsExpedition(
   sectorId: UnknownSectorId,
   rng: () => number = Math.random
 ): SystemActionResult {
-  if (state.age < 16) {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.age < AGE_GATES.ARCHAEOLOGY_EXPEDITION) {
     return { state, success: false, message: 'Deep-space Unknown Regions expeditions require Age 16+.' };
   }
   if (state.prison) {
@@ -1708,25 +2105,40 @@ export function launchUnknownRegionsExpedition(
     return { state, success: false, message: `Expedition fuel & probes require ${sector.cost.toLocaleString()} cr.` };
   }
 
+  const bonuses = getLoadoutCheckBonuses(state);
+  const crew = getCrewPassiveBonuses(state);
+  const effIntellect = state.stats.intellect + bonuses.all + bonuses.intellect + crew.allChecks + crew.intellectChecks;
+  const effCombat = state.stats.combat + bonuses.all + bonuses.combat + crew.allChecks + crew.combatChecks;
+  const effForce = state.forceLevel + bonuses.all + bonuses.forceLevel;
+  const hasCoaxiumCoils = (state.ownedStarshipIds ?? []).some((sid) =>
+    (state.shipUpgradesByShipId?.[sid] ?? []).includes('hyperdrive_coils')
+  );
+  const hasDeflectorPlating = (state.ownedStarshipIds ?? []).some((sid) =>
+    (state.shipUpgradesByShipId?.[sid] ?? []).includes('deflector_plating')
+  );
+
   const navScore =
-    state.stats.intellect * 0.65 +
-    state.stats.combat * 0.25 +
-    (state.forceSensitive ? state.forceLevel * 0.3 : 0) +
-    (state.ownedStarshipIds.length > 0 ? 12 : 0) +
+    effIntellect * 0.65 +
+    effCombat * 0.25 +
+    (state.forceSensitive ? effForce * 0.3 : 0) +
+    ((state.ownedStarshipIds?.length ?? 0) > 0 ? 12 : 0) +
+    (hasCoaxiumCoils ? 12 : 0) +
     (state.fleetCommand ? 10 : 0);
 
   const succeeded = navScore + rng() * 40 >= sector.difficulty;
 
   if (!succeeded) {
+    const anomalyDamage = hasDeflectorPlating ? -4 : -8;
+    const failScaled = applyScaledStatMods(state, { health: anomalyDamage, intellect: 1 });
     const nextState: CharacterState = {
       ...state,
       credits: state.credits - sector.cost,
       actionsRemaining: Math.max(0, state.actionsRemaining - 1),
       stats: {
-        ...state.stats,
-        health: clamp(state.stats.health - 8, 1, 100),
-        intellect: clamp(state.stats.intellect + 1, 0, 100),
+        ...failScaled.stats,
+        health: Math.max(1, failScaled.stats.health),
       },
+      statProgress: failScaled.statProgress,
       archaeology: {
         ...arch,
         lastExpeditionYear: state.currentYear,
@@ -1737,7 +2149,7 @@ export function launchUnknownRegionsExpedition(
           'arch_fail',
           'warning',
           `Hyperspace Anomaly in ${sector.name}`,
-          `Shifting gravity shadows forced an emergency reversion in ${sector.name} (-8 Health, +1 Intellect from nav-logs).`
+          `Shifting gravity shadows forced an emergency reversion in ${sector.name} (${anomalyDamage} Health, +1 Intellect from nav-logs).`
         ),
         ...state.chronicle,
       ].slice(0, 120),
@@ -1745,7 +2157,7 @@ export function launchUnknownRegionsExpedition(
     return {
       state: nextState,
       success: false,
-      message: `Gravity shadow forced retreat from ${sector.name} (-8 Health).`,
+      message: `Gravity shadow forced retreat from ${sector.name} (${anomalyDamage} Health).`,
     };
   }
 
@@ -1758,11 +2170,10 @@ export function launchUnknownRegionsExpedition(
       : null;
 
   const nextOwnedRelics: ExcavatedRelicRecord[] = [...arch.ownedRelics];
-  let statBoostPatch: Partial<CharacterState['stats']> = {
-    intellect: clamp(state.stats.intellect + 2, 0, 100),
-    morale: clamp(state.stats.morale + 6, 0, 100),
+  const statMods: Record<string, number> = {
+    intellect: 2,
+    morale: 6,
   };
-  let nextForceLevel = state.forceLevel;
 
   if (foundRelicDef) {
     const record: ExcavatedRelicRecord = {
@@ -1783,20 +2194,13 @@ export function launchUnknownRegionsExpedition(
     };
     nextOwnedRelics.push(record);
     if (foundRelicDef.statKey === 'forceLevel' && state.forceSensitive) {
-      nextForceLevel = clamp(state.forceLevel + foundRelicDef.statBonus, 0, 100);
+      statMods.forceLevel = (statMods.forceLevel ?? 0) + foundRelicDef.statBonus;
     } else if (foundRelicDef.statKey !== 'forceLevel') {
-      statBoostPatch = {
-        ...statBoostPatch,
-        [foundRelicDef.statKey]: clamp(
-          (statBoostPatch[foundRelicDef.statKey] ?? state.stats[foundRelicDef.statKey]) +
-            foundRelicDef.statBonus,
-          0,
-          100
-        ),
-      };
+      statMods[foundRelicDef.statKey] = (statMods[foundRelicDef.statKey] ?? 0) + foundRelicDef.statBonus;
     }
   }
 
+  const scaled = applyScaledStatMods(state, statMods);
   const instantChartGrant = Math.round(sector.royaltyBonus * 1.6);
   const nextCredits = state.credits - sector.cost + instantChartGrant;
   const title = foundRelicDef
@@ -1810,12 +2214,10 @@ export function launchUnknownRegionsExpedition(
     ...state,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
-    forceLevel: nextForceLevel,
+    forceLevel: scaled.forceLevel,
     actionsRemaining: Math.max(0, state.actionsRemaining - 1),
-    stats: {
-      ...state.stats,
-      ...statBoostPatch,
-    },
+    stats: scaled.stats,
+    statProgress: scaled.statProgress,
     archaeology: {
       ...arch,
       chartedHyperlanes: arch.chartedHyperlanes + 1,
@@ -1837,6 +2239,15 @@ export function disposeExcavatedRelic(
   relicId: string,
   mode: 'museum_donate' | 'private_sale'
 ): SystemActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Cannot access relic vaults while imprisoned.' };
+  if (state.age < AGE_GATES.ARCHAEOLOGY_EXPEDITION) {
+    return {
+      state,
+      success: false,
+      message: 'Relic curation and auctions require Age 16+. Inherited relics remain in family vault trust until Age 16.',
+    };
+  }
   const arch = ensureArchaeologyState(state);
   const relic = arch.ownedRelics.find((r) => r.id === relicId);
   if (!relic) return { state, success: false, message: 'Relic not found in your vault.' };
@@ -1844,17 +2255,15 @@ export function disposeExcavatedRelic(
   const remaining = arch.ownedRelics.filter((r) => r.id !== relicId);
   if (mode === 'museum_donate') {
     const celeb = ensureCelebrityState(state);
+    const scaled = applyScaledStatMods(state, { morale: 10, charisma: 2 });
     const nextState: CharacterState = {
       ...state,
       factionRep: {
         ...state.factionRep,
         [state.factionId]: clamp((state.factionRep[state.factionId] ?? 0) + 14, -100, 100),
       },
-      stats: {
-        ...state.stats,
-        morale: clamp(state.stats.morale + 10, 0, 100),
-        charisma: clamp(state.stats.charisma + 2, 0, 100),
-      },
+      stats: scaled.stats,
+      statProgress: scaled.statProgress,
       celebrity: {
         ...celeb,
         fame: clamp(celeb.fame + 8, 0, 100),
@@ -1923,12 +2332,20 @@ export function getAnnualSystems2To7Economy(state: CharacterState): {
     return { sponsorshipIncome: 0, hyperlaneRoyalties: 0, fleetUpkeep: 0 };
   }
   const sponId = state.celebrity?.activeSponsorshipId ?? null;
-  const sponDef = sponId
-    ? CELEBRITY_SPONSORSHIPS_CATALOG.find((s) => s.id === sponId)
-    : undefined;
+  const sponDef =
+    sponId && state.age >= AGE_GATES.CELEBRITY_STARDOM
+      ? CELEBRITY_SPONSORSHIPS_CATALOG.find((s) => s.id === sponId)
+      : undefined;
   const sponsorshipIncome = sponDef ? sponDef.annualPayout : 0;
-  const hyperlaneRoyalties = (state.archaeology?.chartedHyperlanes ?? 0) * 1800;
-  const fleetUpkeep = state.fleetCommand ? state.fleetCommand.annualUpkeep : 0;
+  const hyperlaneRoyalties =
+    state.age >= AGE_GATES.ARCHAEOLOGY_EXPEDITION
+      ? (state.archaeology?.chartedHyperlanes ?? 0) * 1800
+      : 0;
+  // Inherited flagships/squadrons are held in orbital family trust with 0 upkeep until Age 18+
+  const fleetUpkeep =
+    state.fleetCommand && state.age >= AGE_GATES.FLEET_COMMAND
+      ? state.fleetCommand.annualUpkeep
+      : 0;
   return { sponsorshipIncome, hyperlaneRoyalties, fleetUpkeep };
 }
 
@@ -1939,19 +2356,24 @@ export function tickSystems2To7Year(
 ): CharacterState {
   if (!state.alive) return state;
 
+  const hangarLv = state.stronghold?.wingLevels?.orbital_hangar ?? 0;
   let nextFleet = state.fleetCommand;
-  if (nextFleet && !state.prison) {
+  if (nextFleet && !state.prison && state.age >= AGE_GATES.FLEET_COMMAND) {
     nextFleet = {
       ...nextFleet,
-      readiness: clamp(nextFleet.readiness + 22, 0, 100),
+      readiness: clamp(nextFleet.readiness + 22 + hangarLv * 4, 0, 100),
     };
   }
 
   let nextBounty = state.bountyGuild;
-  if (nextBounty && nextBounty.lastBoardRefreshYear !== state.currentYear) {
+  if (
+    nextBounty &&
+    state.age >= AGE_GATES.BOUNTY_GUILD &&
+    nextBounty.lastBoardRefreshYear !== state.currentYear
+  ) {
     nextBounty = {
       ...nextBounty,
-      availableBoard: generateBountyBoard(state.currentYear, rng),
+      availableBoard: generateBountyBoard(state.currentYear, rng, state.eraId),
       lastBoardRefreshYear: state.currentYear,
     };
   }
@@ -1959,8 +2381,10 @@ export function tickSystems2To7Year(
   let nextEspionage = state.espionage;
   let nextHeat = state.galactic_heat;
   let nextChronicle = state.chronicle;
-  if (nextEspionage && nextEspionage.active && !state.prison) {
-    const decayed = clamp(nextEspionage.coverIntegrity - 6, 0, 100);
+  if (nextEspionage && nextEspionage.active && !state.prison && state.age >= 18) {
+    const shadowLv = state.stronghold?.wingLevels?.shadow_relay ?? 0;
+    const annualDecay = Math.max(2, 6 - shadowLv);
+    const decayed = clamp(nextEspionage.coverIntegrity - annualDecay, 0, 100);
     if (decayed <= 0) {
       nextEspionage = {
         ...nextEspionage,
@@ -1988,7 +2412,13 @@ export function tickSystems2To7Year(
   }
 
   let nextCelebrity = state.celebrity;
-  if (nextCelebrity && nextCelebrity.fame > 15 && nextCelebrity.lastVentureYear !== state.currentYear - 1) {
+  if (
+    nextCelebrity &&
+    state.age >= AGE_GATES.CELEBRITY_STARDOM &&
+    nextCelebrity.fame > 15 &&
+    (nextCelebrity.lastVentureYear === undefined ||
+      Math.abs(state.currentYear - nextCelebrity.lastVentureYear) > 1)
+  ) {
     nextCelebrity = {
       ...nextCelebrity,
       fame: clamp(nextCelebrity.fame - 2, 0, 100),

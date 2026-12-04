@@ -1478,6 +1478,7 @@ test('Character Creator randomizer produces lore-valid era, species, active fact
     eraId: BASE_CATALOG.eras[0].id,
     startingYear: BASE_CATALOG.eras[0].startYear,
     name: 'Kaelen Vey',
+    gender: 'male',
     speciesId: BASE_CATALOG.eras[0].speciesPool[0].id,
     factionId: BASE_CATALOG.eras[0].defaultFactionId,
     forceMode: 'random',

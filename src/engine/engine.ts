@@ -1,10 +1,12 @@
 import type {
+  ActiveTempEraEvent,
   ActivityData,
   ActivityEligibilityResult,
   AnnualEconomyBreakdown,
   BranchingEventOutcome,
   CareerHistoryEntry,
   CareerMilestoneData,
+  CharacterGender,
   CharacterOriginId,
   CharacterState,
   ChildInheritancePreview,
@@ -13,6 +15,7 @@ import type {
   CreateCharacterOptions,
   CrimeSidegig,
   EligibilityResult,
+  EraCycleTempEventDef,
   EraData,
   EraTransition,
   EventChoice,
@@ -113,6 +116,28 @@ export {
   rebuildFamilyPrologue,
 };
 import {
+  AGE_UP_ERA_EVENTS,
+  formatTempEraEventEffectSummary,
+  getActiveTempSalaryMultiplier,
+  getEffectiveJobSalaryWithTempEvent,
+  getEraCycleEventsForEra,
+  handleAgeUpEraEvent,
+  revertActiveTempEventStats,
+  selectRandomEraCycleEvent,
+  stepActiveTempEraEventAtCycleStart,
+} from '../engine.js';
+export {
+  AGE_UP_ERA_EVENTS,
+  formatTempEraEventEffectSummary,
+  getActiveTempSalaryMultiplier,
+  getEffectiveJobSalaryWithTempEvent,
+  getEraCycleEventsForEra,
+  handleAgeUpEraEvent,
+  revertActiveTempEventStats,
+  selectRandomEraCycleEvent,
+  stepActiveTempEraEventAtCycleStart,
+};
+import {
   advanceAlternateEraCrisis,
   classifyCareerAuthorityTrack,
   createInitialGalacticTimelineState,
@@ -194,6 +219,8 @@ import {
   clearHallOfFame,
   dismissShipCrew,
   getCrewPassiveBonuses,
+  getEffectiveStatForExpanded,
+  getEraAccurateRivalTemplates,
   getHeirloomById,
   getMaxCrewCapacity,
   getUnlockedHeirlooms,
@@ -290,6 +317,7 @@ import {
   equipLoadoutItem,
   establishStronghold,
   getEffectiveShipStats,
+  getEraAccurateMasterCandidates,
   getLoadoutCapModifiers,
   getLoadoutCheckBonuses,
   getMasterCapBreakthroughs,
@@ -324,6 +352,7 @@ import {
   executeForcePathAction,
   executeSenateLobbyAction,
   getChamberTitleForEra,
+  getEraAccurateSecretApprentices,
   isForcePurgeOrHostileContext,
   tickForcePathYear,
 } from './forceAndSenate';
@@ -390,6 +419,8 @@ import {
   generateBountyBoard,
   getAnnualSystems2To7Economy,
   getAvailableFleetHullsForEra,
+  getEraAccurateBountyPool,
+  getEraAccurateSecretHandlers,
   joinBountyGuild,
   launchUnknownRegionsExpedition,
   performCelebrityVenture,
@@ -411,6 +442,7 @@ import {
   checkDroidWorkshopAccess,
   checkEndgameProjectAccess,
   checkExoticCreatureAccess,
+  checkFleetCommandAccess,
   checkForcePathActionAccess,
   checkGalacticExchangeAccess,
   checkHobbyAccess,
@@ -419,6 +451,7 @@ import {
   checkPersonalArcAccess,
   checkPetAdoptionAccess,
   checkPlanetaryDateAccess,
+  checkRacingCircuitAccess,
   checkRoommateAccess,
   checkSenateFloorDutyAccess,
   checkShadowAuctionAccess,
@@ -426,6 +459,7 @@ import {
   checkSoloTravelAccess,
   checkStarshipHomeAccess,
   checkSurfaceDistrictAccess,
+  checkTradeCargoAccess,
   checkVenueBusinessAccess,
   getDefaultRoutineIdForAge,
   getLifeStage,
@@ -442,6 +476,7 @@ export {
   checkDroidWorkshopAccess,
   checkEndgameProjectAccess,
   checkExoticCreatureAccess,
+  checkFleetCommandAccess,
   checkForcePathActionAccess,
   checkGalacticExchangeAccess,
   checkHobbyAccess,
@@ -450,6 +485,7 @@ export {
   checkPersonalArcAccess,
   checkPetAdoptionAccess,
   checkPlanetaryDateAccess,
+  checkRacingCircuitAccess,
   checkRoommateAccess,
   checkSenateFloorDutyAccess,
   checkShadowAuctionAccess,
@@ -457,6 +493,7 @@ export {
   checkSoloTravelAccess,
   checkStarshipHomeAccess,
   checkSurfaceDistrictAccess,
+  checkTradeCargoAccess,
   checkVenueBusinessAccess,
   getDefaultRoutineIdForAge,
   getLifeStage,
@@ -530,6 +567,8 @@ export {
   getAnnualSystems2To7Economy,
   getAnnualVenueAndDroidEconomy,
   getAvailableFleetHullsForEra,
+  getEraAccurateBountyPool,
+  getEraAccurateSecretHandlers,
   getFactionDiplomacyOptions,
   getHousingTierById,
   getMedicalTreatmentOptions,
@@ -629,6 +668,7 @@ export {
   executeForcePathAction,
   executeSenateLobbyAction,
   getChamberTitleForEra,
+  getEraAccurateSecretApprentices,
   isForcePurgeOrHostileContext,
   tickForcePathYear,
   APTITUDE_ARCHETYPES,
@@ -677,7 +717,10 @@ export {
   getEffectiveEraData,
   getEffectivePlanetController,
   getEffectiveShipStats,
+  getEffectiveStatForExpanded,
   getEffectiveStatProfile,
+  getEraAccurateMasterCandidates,
+  getEraAccurateRivalTemplates,
   getGalacticDirectivesForCharacter,
   getHeirloomById,
   getHighTierTransitionChoices,
@@ -2123,6 +2166,69 @@ function makeLogId(prefix: string, year: number, age: number, seq: number): stri
   return `${prefix}_${year}_${age}_${seq}`;
 }
 
+export const CHARACTER_GENDERS: readonly CharacterGender[] = [
+  'male',
+  'female',
+  'non-binary',
+] as const;
+
+export function normalizeCharacterGender(raw?: CharacterGender | string | null): CharacterGender {
+  if (raw === 'male' || raw === 'female' || raw === 'non-binary') {
+    return raw;
+  }
+  return 'non-binary';
+}
+
+export function getGenderLabel(gender?: CharacterGender | string | null): string {
+  const g = normalizeCharacterGender(gender);
+  if (g === 'male') return 'Male';
+  if (g === 'female') return 'Female';
+  return 'Non-Binary';
+}
+
+export function getGenderPronouns(gender?: CharacterGender | string | null): {
+  subject: string;
+  object: string;
+  possessive: string;
+  reflexive: string;
+  childNoun: string;
+  parentNoun: string;
+  spouseNoun: string;
+} {
+  const g = normalizeCharacterGender(gender);
+  if (g === 'male') {
+    return {
+      subject: 'he',
+      object: 'him',
+      possessive: 'his',
+      reflexive: 'himself',
+      childNoun: 'son',
+      parentNoun: 'Father',
+      spouseNoun: 'Husband',
+    };
+  }
+  if (g === 'female') {
+    return {
+      subject: 'she',
+      object: 'her',
+      possessive: 'her',
+      reflexive: 'herself',
+      childNoun: 'daughter',
+      parentNoun: 'Mother',
+      spouseNoun: 'Wife',
+    };
+  }
+  return {
+    subject: 'they',
+    object: 'them',
+    possessive: 'their',
+    reflexive: 'themselves',
+    childNoun: 'child',
+    parentNoun: 'Parent',
+    spouseNoun: 'Spouse',
+  };
+}
+
 export const ORIGIN_TRAITS: readonly OriginTraitDef[] = [
   {
     id: 'core_aristocrat',
@@ -2287,6 +2393,8 @@ export function createCharacter(
     (heirloom?.startingCreditsBonus ?? 0);
   const starterAsset = catalog.life.assets.find((a) => a.price === 0);
   const charName = options.name.trim() || 'Kaelen Vey';
+  const charGender: CharacterGender = normalizeCharacterGender(options.gender ?? 'male');
+  const genderLabel = getGenderLabel(charGender);
   const startYear = clampStartYearForEra(era, options.startingYear);
 
   const originClause = origin ? ` Background: ${origin.name} (${origin.summary}).` : '';
@@ -2318,6 +2426,12 @@ export function createCharacter(
     name: p.name,
     role: p.relationshipRole,
     relationTitle: p.roleLabel,
+    gender:
+      p.roleLabel === 'Mother'
+        ? 'female'
+        : p.roleLabel === 'Father'
+          ? 'male'
+          : 'non-binary',
     species: p.speciesName || species.name,
     speciesId: p.speciesId || species.id,
     affinity: clamp(p.startingAffinity, 0, 100),
@@ -2340,12 +2454,12 @@ export function createCharacter(
       type: 'milestone',
       title: isChild ? `Born on ${homeworld}` : `Chronicle Opened — ${era.name}`,
       body: isChild
-        ? `${familySeed.familyPrologue} ${charName}, a newborn ${species.name}, enters the galaxy on ${homeworld} during ${era.name} (${formatGalacticYear(startYear)}) under the banner of ${startingFaction.name}.${originClause}${heirloomClause}${
+        ? `${familySeed.familyPrologue} ${charName}, a newborn ${genderLabel.toLowerCase()} ${species.name}, enters the galaxy on ${homeworld} during ${era.name} (${formatGalacticYear(startYear)}) under the banner of ${startingFaction.name}.${originClause}${heirloomClause}${
             forceSensitive
               ? ' Even in infancy, a quiet resonance in the Force lingers around your crib.'
               : ''
           }`
-        : `${familySeed.familyPrologue} ${charName}, a ${species.name} from ${homeworld}, steps into galactic history in ${formatGalacticYear(startYear)} aligned with ${startingFaction.name}.${originClause}${heirloomClause}${
+        : `${familySeed.familyPrologue} ${charName}, a ${genderLabel.toLowerCase()} ${species.name} from ${homeworld}, steps into galactic history in ${formatGalacticYear(startYear)} aligned with ${startingFaction.name}.${originClause}${heirloomClause}${
             forceSensitive
               ? ' An unmistakable resonance in the Force hums quietly beneath your instincts.'
               : ''
@@ -2424,6 +2538,7 @@ export function createCharacter(
     version: SAVE_SCHEMA_VERSION,
     id: charId,
     name: charName,
+    gender: charGender,
     speciesId: species.id,
     speciesName: species.name,
     homeworld,
@@ -2432,6 +2547,7 @@ export function createCharacter(
     eraId: era.id,
     currentYear: startYear,
     age: startingAge,
+    activeTempEvent: null,
     lifespanMin: species.lifespanMin,
     lifespanMax: species.lifespanMax,
     alive: true,
@@ -2705,7 +2821,10 @@ export function checkJobEligibility(
   };
   for (const [key, reqVal] of Object.entries(job.requirements.minStats)) {
     if (typeof reqVal === 'number') {
-      const statVal = state.stats[key as keyof typeof state.stats] ?? 0;
+      const statVal =
+        key === 'intellect' || key === 'combat' || key === 'charisma'
+          ? evaluateStatCheck(state, { stat: key, threshold: reqVal }, catalog).current
+          : (state.stats[key as keyof typeof state.stats] ?? 0);
       if (statVal < reqVal) {
         reasons.push(`Requires ${statLabels[key] ?? key} ${reqVal}+`);
       }
@@ -2717,7 +2836,12 @@ export function checkJobEligibility(
       reasons.push('Requires Force Sensitivity');
     } else {
       const minFL = job.requirements.force.minForceLevel ?? 0;
-      if (state.forceLevel < minFL) {
+      const effForce = evaluateStatCheck(
+        state,
+        { stat: 'forceLevel', threshold: minFL },
+        catalog
+      ).current;
+      if (effForce < minFL) {
         reasons.push(`Requires Force Attunement ${minFL}+`);
       }
       if (
@@ -3168,20 +3292,20 @@ function evaluateSinglePromotionTarget(
     reasons.push(`Requires ${reqRep}+ faction standing (Current: ${effectiveFactionRep})`);
   }
 
-  const crewBonus = getCrewPassiveBonuses(state);
-  const milestoneAllChecks = getMilestonePassiveBonusTotal(state, 'all_checks');
-  const forceAllChecks = catalog ? getForcePowerPassiveBonusTotal(state, catalog, 'all_checks') : 0;
-  const generalPromoCheckBonus = crewBonus.allChecks + milestoneAllChecks + forceAllChecks;
-
   const reqForce = Math.max(
     currentJob.promotionPath.minForceLevel ?? 0,
     targetJob.requirements.force.requiredSensitive
       ? (targetJob.requirements.force.minForceLevel ?? 1)
       : 0
   );
+  const effForceForPromo = evaluateStatCheck(
+    state,
+    { stat: 'forceLevel', threshold: reqForce },
+    catalog
+  ).current;
   if (targetJob.requirements.force.requiredSensitive && !state.forceSensitive) {
     reasons.push('Requires Force Sensitivity');
-  } else if (reqForce > 0 && state.forceLevel + generalPromoCheckBonus < reqForce) {
+  } else if (reqForce > 0 && effForceForPromo < reqForce) {
     reasons.push(`Requires Force Attunement ${reqForce}+`);
   }
 
@@ -3223,26 +3347,11 @@ function evaluateSinglePromotionTarget(
   const charismaBoost = Math.floor(promoBoost / 5);
   for (const [key, reqVal] of Object.entries(perfStats)) {
     if (typeof reqVal === 'number' && reqVal > 0) {
-      const baseVal = state.stats[key as keyof typeof state.stats] ?? 0;
-      let bonus = generalPromoCheckBonus;
-      if (key === 'charisma') {
-        bonus +=
-          charismaBoost +
-          crewBonus.charismaChecks +
-          getMilestonePassiveBonusTotal(state, 'diplomacy_check') +
-          (catalog ? getForcePowerPassiveBonusTotal(state, catalog, 'diplomacy_check') : 0);
-      } else if (key === 'combat') {
-        bonus +=
-          crewBonus.combatChecks +
-          getMilestonePassiveBonusTotal(state, 'combat_check') +
-          (catalog ? getForcePowerPassiveBonusTotal(state, catalog, 'combat_check') : 0);
-      } else if (key === 'intellect') {
-        bonus +=
-          crewBonus.intellectChecks +
-          getMilestonePassiveBonusTotal(state, 'intellect_check') +
-          (catalog ? getForcePowerPassiveBonusTotal(state, catalog, 'intellect_check') : 0);
-      }
-      const val = baseVal + bonus;
+      const effStat =
+        key === 'intellect' || key === 'combat' || key === 'charisma'
+          ? evaluateStatCheck(state, { stat: key, threshold: reqVal }, catalog).current
+          : (state.stats[key as keyof typeof state.stats] ?? 0);
+      const val = effStat + (key === 'charisma' ? charismaBoost : 0);
       if (val < reqVal) {
         reasons.push(`Requires ${key[0].toUpperCase() + key.slice(1)} ${reqVal}+`);
       }
@@ -3661,21 +3770,17 @@ export function getPoliticalMenuSummary(
   // Vote of No Confidence odds: high-risk political gambit boosted by Charisma, Intellect,
   // Faction Standing, Campaign Leverage, and Diplomacy Force/Milestone passives, penalized by Corruption.
   const facRep = state.factionRep[currentJob.faction] ?? 0;
-  const diplomacyBonus =
-    getMilestonePassiveBonusTotal(state, 'diplomacy_check') +
-    getMilestonePassiveBonusTotal(state, 'all_checks') +
-    getForcePowerPassiveBonusTotal(state, catalog, 'diplomacy_check') +
-    getForcePowerPassiveBonusTotal(state, catalog, 'all_checks');
+  const effCharisma = evaluateStatCheck(state, { stat: 'charisma', threshold: 0 }, catalog).current;
+  const effIntellect = evaluateStatCheck(state, { stat: 'intellect', threshold: 0 }, catalog).current;
   const tierProximityBonus = apexJob
     ? Math.max(0, 14 - Math.max(0, apexJob.rankTier - currentJob.rankTier) * 3)
     : 0;
   const rawVoteChance =
     14 +
-    Math.round((state.stats.charisma - 45) * 0.35) +
-    Math.round((state.stats.intellect - 45) * 0.2) +
+    Math.round((effCharisma - 45) * 0.35) +
+    Math.round((effIntellect - 45) * 0.2) +
     Math.round(Math.max(-20, facRep) * 0.22) +
     Math.round(promotionBoost * 0.45) +
-    Math.round(diplomacyBonus * 0.5) +
     tierProximityBonus -
     Math.round(corruptionRisk * 0.35);
 
@@ -4342,7 +4447,11 @@ export function commitCrimeSidegig(
     return { state, success: false, message: eligibility.reasons[0] ?? 'Crime unavailable.' };
   }
 
-  const statVal = state.stats[crime.stat] ?? 0;
+  const statVal = evaluateStatCheck(
+    state,
+    { stat: crime.stat, threshold: crime.threshold },
+    catalog
+  ).current;
   const effectiveScore = statVal + minigameBonus;
   const successProb = clamp(
     52 + (effectiveScore - crime.threshold) * 1.6,
@@ -4373,6 +4482,10 @@ export function commitCrimeSidegig(
       body: `You executed the job cleanly and vanished into the starport traffic with ${payout.toLocaleString()} untraceable credits!`,
     };
 
+    const scaledCrimeStats = applyScaledStatMods(baseState, {
+      [crime.stat]: 3,
+      morale: 5,
+    });
     const wonState: CharacterState = {
       ...baseState,
       credits: nextCredits,
@@ -4381,11 +4494,8 @@ export function commitCrimeSidegig(
       crimeNotoriety: clamp((baseState.crimeNotoriety ?? 0) + (crime.notorietyGain ?? 7), 0, 100),
       galactic_heat: clamp((baseState.galactic_heat ?? 0) + 14, 0, 100),
       factionRep: nextRep,
-      stats: {
-        ...baseState.stats,
-        [crime.stat]: clamp(baseState.stats[crime.stat] + 3, 0, 100),
-        morale: clamp(baseState.stats.morale + 5, 0, 100),
-      },
+      stats: scaledCrimeStats.stats,
+      statProgress: scaledCrimeStats.statProgress,
       chronicle: [entry, ...baseState.chronicle].slice(0, 120),
     };
     wonState.unlockedRibbonIds = evaluateLifeRibbons(wonState, catalog).unlockedRibbonIds;
@@ -4564,13 +4674,16 @@ export function attemptPrisonEscape(
 
   let escapeChance = 0.35;
   if (method === 'bribe') {
-    escapeChance = clamp(50 + (state.stats.charisma - 45) * 0.9, 25, 88) / 100;
+    const effCharisma = evaluateStatCheck(state, { stat: 'charisma', threshold: 0 }, catalog).current;
+    escapeChance = clamp(50 + (effCharisma - 45) * 0.9, 25, 88) / 100;
   } else if (method === 'slice') {
+    const effIntellect = evaluateStatCheck(state, { stat: 'intellect', threshold: 0 }, catalog).current;
     escapeChance = minigameWon
       ? 0.92
-      : clamp(40 + (state.stats.intellect - prison.securityLevel * 0.65) * 1.1, 20, 82) / 100;
+      : clamp(40 + (effIntellect - prison.securityLevel * 0.65) * 1.1, 20, 82) / 100;
   } else if (method === 'riot') {
-    escapeChance = clamp(38 + (state.stats.combat - prison.securityLevel * 0.6) * 1.1, 18, 80) / 100;
+    const effCombat = evaluateStatCheck(state, { stat: 'combat', threshold: 0 }, catalog).current;
+    escapeChance = clamp(38 + (effCombat - prison.securityLevel * 0.6) * 1.1, 18, 80) / 100;
   }
 
   if (rng() < escapeChance) {
@@ -5262,11 +5375,13 @@ export function travelToPlanet(
   }
 
   const bestShip = getBestHyperdriveShip(state, catalog);
+  const bestShipEff = bestShip ? getEffectiveShipStats(state, bestShip) : null;
   if (
     planet.region.toLowerCase().includes('unknown') &&
     (!bestShip ||
-      bestShip.hyperdrive_rating === null ||
-      bestShip.hyperdrive_rating > UNKNOWN_REGIONS_MAX_HYPERDRIVE)
+      !bestShipEff ||
+      bestShipEff.hyperdriveRating === null ||
+      bestShipEff.hyperdriveRating > UNKNOWN_REGIONS_MAX_HYPERDRIVE)
   ) {
     return {
       state,
@@ -5283,7 +5398,7 @@ export function travelToPlanet(
   const controllerId = getEffectivePlanetController(state, planet.id, catalog);
   const controller = getFactionById(catalog, controllerId);
   const transitMode = bestShip
-    ? `aboard your ${bestShip.name} (Class ${bestShip.hyperdrive_rating})`
+    ? `aboard your ${bestShip.name} (Class ${bestShipEff?.hyperdriveRating ?? bestShip.hyperdrive_rating})`
     : 'via commercial starliner';
   const entry: ChronicleEntry = {
     id: makeLogId('travel', state.currentYear, state.age, state.chronicle.length + 1),
@@ -5326,7 +5441,9 @@ export function checkStarshipEligibility(
   if (state.prison) reasons.push('Unavailable while incarcerated');
   if ((state.ownedStarshipIds ?? []).includes(ship.id)) reasons.push('Already in hangar');
   if (!ship.eras.includes(state.eraId)) reasons.push('Unavailable in current galactic era');
-  if (state.age < ADULT_AGE) reasons.push(`Requires Age ${ADULT_AGE}+ to register starships`);
+  if (state.age < AGE_GATES.STARSHIP_COMMAND) {
+    reasons.push(`Requires Age ${AGE_GATES.STARSHIP_COMMAND}+ to register starships`);
+  }
   if (ship.faction_restriction && state.factionId !== ship.faction_restriction) {
     const reqFac = getFactionById(catalog, ship.faction_restriction);
     reasons.push(`Restricted to ${reqFac?.shortName ?? ship.faction_restriction}`);
@@ -5521,7 +5638,10 @@ export function selectWeightedEvent(
       }
     }
     // Ensure at least one choice in the event is actually available to the character
-    if (ev.choices.length > 0 && !ev.choices.some((c) => checkEventChoiceAvailable(state, c).eligible)) {
+    if (
+      ev.choices.length > 0 &&
+      !ev.choices.some((c) => checkEventChoiceAvailable(state, c, catalog).eligible)
+    ) {
       return false;
     }
     return true;
@@ -5540,7 +5660,8 @@ export function selectWeightedEvent(
 
 export function checkEventChoiceAvailable(
   state: CharacterState,
-  choice: EventChoice
+  choice: EventChoice,
+  catalog?: GameCatalog
 ): EligibilityResult {
   const reasons: string[] = [];
 
@@ -5563,7 +5684,10 @@ export function checkEventChoiceAvailable(
     if (choice.requirements.minStats) {
       for (const [k, reqVal] of Object.entries(choice.requirements.minStats)) {
         if (typeof reqVal === 'number') {
-          const cur = state.stats[k as keyof typeof state.stats] ?? 0;
+          const cur =
+            k === 'intellect' || k === 'combat' || k === 'charisma'
+              ? evaluateStatCheck(state, { stat: k, threshold: reqVal }, catalog).current
+              : (state.stats[k as keyof typeof state.stats] ?? 0);
           if (cur < reqVal) {
             reasons.push(`${k[0].toUpperCase() + k.slice(1)} ${reqVal}+`);
           }
@@ -5611,28 +5735,34 @@ export function ageUpYear(
   let era = getEraById(catalog, state.eraId) ?? catalog.eras[0];
   const nextAge = state.age + 1;
   const nextYear = state.currentYear + 1;
-  let nextEraId = state.eraId;
-  let nextFactionId = state.factionId;
-  let nextJobId = state.currentJobId;
-  let nextYearsInJob = state.yearsInCurrentJob;
-  let careerHistory = [...state.careerHistory];
-  const nextRep = { ...state.factionRep };
-  const chronicle = [...state.chronicle];
-  const triggeredMilestones = [...state.triggeredMilestones];
-  let nextPrison = state.prison ? { ...state.prison } : null;
 
-  let health = state.stats.health;
-  let morale = state.stats.morale;
-  let intellect = state.stats.intellect;
-  let combat = state.stats.combat;
-  let charisma = state.stats.charisma;
-  let forceLevel = state.forceLevel;
-  let statProgress = { ...(state.statProgress ?? {}) };
-  let credits = state.credits;
-  let politicalCorruption = clamp(state.politicalCorruption ?? 0, 0, 100);
-  let politicalPromotionBoost = clamp(state.politicalPromotionBoost ?? 0, 0, 60);
-  let galacticHeat = clamp(state.galactic_heat ?? 0, 0, 100);
-  let criminalRecord = state.criminalRecord;
+  // Step or expire any active temporary era-cycle event from a previous turn
+  const tempCycleStep = stepActiveTempEraEventAtCycleStart(state, state.eraId);
+  const baseCycleState = tempCycleStep.state as CharacterState;
+
+  let nextEraId = baseCycleState.eraId;
+  let nextFactionId = baseCycleState.factionId;
+  let nextJobId = baseCycleState.currentJobId;
+  let nextYearsInJob = baseCycleState.yearsInCurrentJob;
+  let careerHistory = [...baseCycleState.careerHistory];
+  const nextRep = { ...baseCycleState.factionRep };
+  const chronicle = [...baseCycleState.chronicle];
+  const triggeredMilestones = [...baseCycleState.triggeredMilestones];
+  let nextPrison = baseCycleState.prison ? { ...baseCycleState.prison } : null;
+
+  let health = baseCycleState.stats.health;
+  let morale = baseCycleState.stats.morale;
+  let intellect = baseCycleState.stats.intellect;
+  let combat = baseCycleState.stats.combat;
+  let charisma = baseCycleState.stats.charisma;
+  let forceLevel = baseCycleState.forceLevel;
+  let statProgress = { ...(baseCycleState.statProgress ?? {}) };
+  let credits = baseCycleState.credits;
+  let politicalCorruption = clamp(baseCycleState.politicalCorruption ?? 0, 0, 100);
+  let politicalPromotionBoost = clamp(baseCycleState.politicalPromotionBoost ?? 0, 0, 60);
+  let galacticHeat = clamp(baseCycleState.galactic_heat ?? 0, 0, 100);
+  let criminalRecord = baseCycleState.criminalRecord;
+  let activeTempEvent: ActiveTempEraEvent | null = baseCycleState.activeTempEvent ?? null;
 
   const applyYearScaled = (mods: StatModifiers, minHealth = 1) => {
     const res = applyScaledStatMods(
@@ -5807,7 +5937,10 @@ export function ageUpYear(
   }
 
   const eduMultiplier = getEducationSalaryMultiplier(state, catalog);
-  const salaryEarned = activeJob ? Math.round(activeJob.salary * eduMultiplier) : 0;
+  const tempSalaryMultiplier = getActiveTempSalaryMultiplier(state);
+  const salaryEarned = activeJob
+    ? Math.max(0, Math.round(activeJob.salary * eduMultiplier * tempSalaryMultiplier))
+    : 0;
 
   // Endgame project annual income
   for (const pid of state.ownedEndgameProjectIds ?? []) {
@@ -5868,7 +6001,7 @@ export function ageUpYear(
           );
         }
         if (rd.forceIfSensitive && state.forceSensitive) {
-          forceLevel = clamp(forceLevel + rd.forceIfSensitive, 0, 100);
+          applyYearScaled({ forceLevel: rd.forceIfSensitive }, 1);
         }
       }
     }
@@ -6394,6 +6527,7 @@ export function ageUpYear(
     eraId: nextEraId,
     currentYear: nextYear,
     age: nextAge,
+    activeTempEvent,
     alive,
     causeOfDeath,
     factionId: nextFactionId,
@@ -6462,6 +6596,16 @@ export function ageUpYear(
       })),
       ...nextState.chronicle,
     ].slice(0, 120);
+  }
+
+  // Randomly select an era-matched event from events.json at the end of every age-up cycle
+  // to temporarily modify player stats or current job salary based on the active era.
+  if (alive) {
+    nextState = handleAgeUpEraEvent(nextState, {
+      rng,
+      eraId: nextEraId,
+      events: AGE_UP_ERA_EVENTS as unknown as EraCycleTempEventDef[],
+    }) as CharacterState;
   }
 
   // If a major galactic transition fired, pause the turn for the Red/Gold Galactic Alert modal
@@ -7483,6 +7627,8 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
   const restored: CharacterState = {
     ...(parsed as CharacterState),
     version: SAVE_SCHEMA_VERSION,
+    gender: normalizeCharacterGender(parsed.gender ?? 'male'),
+    activeTempEvent: parsed.activeTempEvent ?? null,
     birthPlanetId: inferredBirthPlanetId || 'coruscant',
     currentPlanetId: parsed.currentPlanetId ?? inferredBirthPlanetId ?? 'coruscant',
     ownedStarshipIds: Array.isArray(parsed.ownedStarshipIds) ? parsed.ownedStarshipIds : [],
@@ -8285,10 +8431,17 @@ export function haveChildWithPartner(
   const birthPlanetId = birthPlanet?.id ?? state.currentPlanetId ?? 'coruscant';
   const birthHomeworld = birthPlanet?.name ?? state.homeworld;
 
+  const childGender: CharacterGender =
+    CHARACTER_GENDERS[Math.floor(rng() * CHARACTER_GENDERS.length)] ?? 'non-binary';
+  const childPronouns = getGenderPronouns(childGender);
+
   const childRecord: RelationshipRecord = {
     id: `child_${state.currentYear}_${state.relationships.length}_${Math.floor(rng() * 10000)}`,
     name: childName,
     role: 'Child',
+    relationTitle:
+      childGender === 'male' ? 'Son' : childGender === 'female' ? 'Daughter' : 'Child',
+    gender: childGender,
     species: childSpecies?.name ?? state.speciesName,
     speciesId: childSpecies?.id ?? state.speciesId,
     affinity: 86,
@@ -8307,7 +8460,7 @@ export function haveChildWithPartner(
     age: state.age,
     type: 'milestone',
     title: `Child Born on ${birthHomeworld} — ${childName}`,
-    body: `You and ${partner.name} welcomed ${childName} (${childRecord.species}) on ${birthHomeworld} in ${formatGalacticYear(state.currentYear)}.${
+    body: `You and ${partner.name} welcomed your ${childPronouns.childNoun} ${childName} (${getGenderLabel(childGender)} ${childRecord.species}) on ${birthHomeworld} in ${formatGalacticYear(state.currentYear)}.${
       childForceSensitive
         ? ' A faint, unmistakable spark of the Force lingers around your newborn.'
         : ''
@@ -8379,10 +8532,20 @@ export function adoptFoundling(
   const birthPlanetId = birthPlanet?.id ?? state.currentPlanetId ?? 'coruscant';
   const birthHomeworld = birthPlanet?.name ?? state.homeworld;
 
+  const childGender: CharacterGender =
+    CHARACTER_GENDERS[Math.floor(rng() * CHARACTER_GENDERS.length)] ?? 'non-binary';
+
   const childRecord: RelationshipRecord = {
     id: `child_${state.currentYear}_${state.relationships.length}_${Math.floor(rng() * 10000)}`,
     name: childName,
     role: 'Adopted Child',
+    relationTitle:
+      childGender === 'male'
+        ? 'Adopted Son'
+        : childGender === 'female'
+          ? 'Adopted Daughter'
+          : 'Adopted Child',
+    gender: childGender,
     species: childSpecies?.name ?? state.speciesName,
     speciesId: childSpecies?.id ?? state.speciesId,
     affinity: 78,
@@ -8401,7 +8564,7 @@ export function adoptFoundling(
     age: state.age,
     type: 'milestone',
     title: `Adopted Foundling on ${birthHomeworld} — ${childName}`,
-    body: `You filed a ward charter (${ADOPTION_COST.toLocaleString()} cr) on ${birthHomeworld} and took in ${childName}, a ${childAge}-year-old ${childRecord.species} foundling, as your heir.${
+    body: `You filed a ward charter (${ADOPTION_COST.toLocaleString()} cr) on ${birthHomeworld} and took in ${childName}, a ${childAge}-year-old ${getGenderLabel(childGender).toLowerCase()} ${childRecord.species} foundling, as your heir.${
       childForceSensitive
         ? ' Quiet instincts hint that the Force moves strongly through this young ward.'
         : ''
@@ -8544,10 +8707,13 @@ export function continueAsChild(
   // Build child's starting family relationships (parents + siblings)
   const childRelationships: RelationshipRecord[] = [];
   if (parentState.alive) {
+    const parentPronouns = getGenderPronouns(parentState.gender);
     childRelationships.push({
       id: `parent_${parentState.id}`,
       name: parentState.name,
       role: 'Parent',
+      relationTitle: parentPronouns.parentNoun,
+      gender: parentState.gender,
       species: parentState.speciesName,
       speciesId: parentState.speciesId,
       affinity: clamp(Math.max(74, child.affinity), 0, 100),
@@ -8559,10 +8725,13 @@ export function continueAsChild(
     (r) => r.role === 'Spouse' || r.role === 'Partner'
   );
   if (coParent) {
+    const coParentPronouns = getGenderPronouns(coParent.gender);
     childRelationships.push({
       id: `coparent_${coParent.id}`,
       name: coParent.name,
       role: 'Parent',
+      relationTitle: coParentPronouns.parentNoun,
+      gender: coParent.gender,
       species: coParent.species,
       speciesId: coParent.speciesId,
       affinity: clamp(Math.max(70, Math.round(coParent.affinity * 0.9)), 0, 100),
@@ -8574,6 +8743,7 @@ export function continueAsChild(
       id: `sibling_${sib.id}`,
       name: sib.name,
       role: 'Sibling',
+      gender: sib.gender,
       species: sib.species,
       speciesId: sib.speciesId,
       affinity: clamp(68 + Math.floor(rng() * 16), 0, 100),
@@ -8682,10 +8852,15 @@ export function continueAsChild(
         }`) + ` Innate Aptitude: ${formatStatProfileSummary(childStatProfile, childForceSensitive)}.`,
   };
 
+  const inheritedChildGender: CharacterGender = normalizeCharacterGender(
+    child.gender ?? CHARACTER_GENDERS[Math.floor(rng() * CHARACTER_GENDERS.length)]
+  );
+
   const childState: CharacterState = {
     version: SAVE_SCHEMA_VERSION,
     id: `char_${Date.now()}_${Math.floor(rng() * 10000)}`,
     name: child.name,
+    gender: inheritedChildGender,
     speciesId: species.id,
     speciesName: species.name,
     homeworld: childHomeworld,
@@ -8694,6 +8869,7 @@ export function continueAsChild(
     eraId: era.id,
     currentYear: parentState.currentYear,
     age: childAge,
+    activeTempEvent: null,
     lifespanMin: species.lifespanMin,
     lifespanMax: species.lifespanMax,
     alive: true,
@@ -8718,8 +8894,9 @@ export function continueAsChild(
     ownedStarshipIds: inheritance.starshipIds,
     completedEducationIds: [],
     activeEducation: null,
-    ownedPets: [],
-    portfolio: {},
+    ownedPets: isPosthumous ? (parentState.ownedPets ?? []).map((p) => ({ ...p })) : [],
+    tamedCreatures: isPosthumous ? (parentState.tamedCreatures ?? []).map((c) => ({ ...c })) : [],
+    portfolio: isPosthumous ? { ...(parentState.portfolio ?? {}) } : {},
     marketPrices: { ...(parentState.marketPrices ?? {}) },
     ownedEndgameProjectIds: isPosthumous ? [...(parentState.ownedEndgameProjectIds ?? [])] : [],
     unlockedRibbonIds: [],
@@ -8727,8 +8904,10 @@ export function continueAsChild(
     prisonGang: null,
     memoirsPublished: false,
     minigameStats: emptyMinigameStats(),
-    unlockedMilestoneIds: [],
-    ownedUniqueGear: [],
+    unlockedMilestoneIds: isPosthumous ? [...(parentState.unlockedMilestoneIds ?? [])] : [],
+    ownedUniqueGear: isPosthumous
+      ? (parentState.ownedUniqueGear ?? []).map((g) => ({ ...g }))
+      : [],
     relationships: childRelationships,
     actionsRemaining: 3,
     maxActionsPerYear: 3,
@@ -8761,10 +8940,29 @@ export function continueAsChild(
       smugglingRunsCompleted: 0,
     },
     stronghold: isPosthumous ? parentState.stronghold ?? null : null,
-    loadout: {
-      ownedItemIds: [],
-      equippedBySlot: {},
-    },
+    loadout: (() => {
+      if (!isPosthumous || !parentState.loadout) {
+        return {
+          ownedItemIds: [],
+          equippedBySlot: {},
+        };
+      }
+      const ownedItemIds = [...(parentState.loadout.ownedItemIds ?? [])];
+      const equippedBySlot: NonNullable<CharacterState['loadout']>['equippedBySlot'] = {};
+      for (const [slot, itemId] of Object.entries(parentState.loadout.equippedBySlot ?? {})) {
+        if (!itemId) continue;
+        const item = LOADOUT_CATALOG.find((i) => i.id === itemId);
+        if (!item) continue;
+        const minAge = item.minAge ?? 16;
+        if (childAge < minAge) continue;
+        if (item.requiresForceSensitive && !childForceSensitive) continue;
+        equippedBySlot[slot as keyof typeof equippedBySlot] = itemId;
+      }
+      return {
+        ownedItemIds,
+        equippedBySlot,
+      };
+    })(),
     shipUpgradesByShipId: { ...(parentState.shipUpgradesByShipId ?? {}) },
     activeSieges: [...(parentState.activeSieges ?? [])],
     galacticState: parentState.galacticState
@@ -10005,8 +10203,11 @@ export function getAnnualEconomyBreakdown(
   const activeJob = state.prison ? undefined : getJobById(catalog, state.currentJobId);
   const currentPlanet = getCurrentPlanet(state, catalog);
   const eduMultiplier = getEducationSalaryMultiplier(state, catalog);
+  const tempSalaryMultiplier = getActiveTempSalaryMultiplier(state);
 
-  const salary = activeJob ? Math.round(activeJob.salary * eduMultiplier) : 0;
+  const salary = activeJob
+    ? Math.max(0, Math.round(activeJob.salary * eduMultiplier * tempSalaryMultiplier))
+    : 0;
   const pension = state.prison ? 0 : getAnnualPensionTotal(state);
   const decreeStipends = state.prison
     ? 0
@@ -11531,7 +11732,10 @@ export function getPromotionGapAnalysis(
     if (statMatch) {
       const statKey = statMatch[1].toLowerCase() as 'intellect' | 'combat' | 'charisma';
       const reqVal = Number(statMatch[2]);
-      const curVal = state.stats[statKey] ?? 0;
+      const charismaBoost = statKey === 'charisma' ? Math.floor((state.politicalPromotionBoost ?? 0) / 5) : 0;
+      const curVal =
+        evaluateStatCheck(state, { stat: statKey, threshold: reqVal }, catalog).current +
+        charismaBoost;
       gaps.push({
         kind: 'stat',
         label: `${statMatch[1]} (${curVal}/${reqVal}+)`,
@@ -11543,12 +11747,17 @@ export function getPromotionGapAnalysis(
       });
     } else if (/^Requires Force Attunement (\d+)\+/i.test(reason)) {
       const reqForce = Number(reason.match(/(\d+)\+/)?.[1] ?? 10);
+      const curForce = evaluateStatCheck(
+        state,
+        { stat: 'forceLevel', threshold: reqForce },
+        catalog
+      ).current;
       gaps.push({
         kind: 'force',
-        label: `Force Attunement (${state.forceLevel}/${reqForce}+)`,
-        currentText: `${state.forceLevel}`,
+        label: `Force Attunement (${curForce}/${reqForce}+)`,
+        currentText: `${curForce}`,
         requiredText: `${reqForce}+`,
-        missingAmount: Math.max(1, reqForce - state.forceLevel),
+        missingAmount: Math.max(1, reqForce - curForce),
         shortcut: 'force_train',
         shortcutLabel: 'Train Force Power in Life',
       });

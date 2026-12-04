@@ -1,4 +1,4 @@
-import type { CharacterOriginId, GameCatalog } from './types';
+import type { CharacterGender, CharacterOriginId, GameCatalog } from './types';
 import { getActiveFactionsForEra } from './engine';
 
 export type ForceSensitivityMode = 'random' | 'yes' | 'no';
@@ -13,6 +13,7 @@ export interface NameGeneratorOptions {
   speciesId?: string;
   factionId?: string;
   eraId?: string;
+  gender?: CharacterGender;
   style?: NameGenerationStyle;
   surnameOverride?: string;
 }
@@ -21,6 +22,7 @@ export interface CharacterCreatorSetup {
   eraId: string;
   startingYear: number;
   name: string;
+  gender: CharacterGender;
   speciesId: string;
   factionId: string;
   forceMode: ForceSensitivityMode;
@@ -367,6 +369,8 @@ export const FACTION_SURNAME_POOLS: Record<string, readonly string[]> = {
 
 const FORCE_MODES: readonly ForceSensitivityMode[] = ['random', 'yes', 'no'];
 
+const GENDER_POOL: readonly CharacterGender[] = ['male', 'female', 'non-binary'];
+
 const ORIGIN_IDS: readonly CharacterOriginId[] = [
   'core_aristocrat',
   'outer_rim_scrapper',
@@ -560,10 +564,12 @@ export function generateRandomCharacterSetup(
     activeFactions[pickIndex(activeFactions.length, rng)]?.id ?? chosenEra.defaultFactionId;
   const chosenForceMode = FORCE_MODES[pickIndex(FORCE_MODES.length, rng)];
   const chosenOrigin = ORIGIN_IDS[pickIndex(ORIGIN_IDS.length, rng)];
+  const chosenGender = GENDER_POOL[pickIndex(GENDER_POOL.length, rng)];
   const chosenName = generateRandomCitizenName(current?.name, rng, {
     speciesId: chosenSpecies,
     factionId: chosenFaction,
     eraId: chosenEra.id,
+    gender: chosenGender,
     style: 'species_era',
   });
 
@@ -571,6 +577,7 @@ export function generateRandomCharacterSetup(
     eraId: chosenEra.id,
     startingYear: chosenYear,
     name: chosenName,
+    gender: chosenGender,
     speciesId: chosenSpecies,
     factionId: chosenFaction,
     forceMode: chosenForceMode,

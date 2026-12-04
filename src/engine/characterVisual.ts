@@ -1,3 +1,5 @@
+import type { CharacterGender } from './types';
+
 export type CharacterAgeStage = 'infant' | 'child' | 'teen' | 'adult' | 'elder';
 
 export type SpeciesHeadFeature =
@@ -46,6 +48,7 @@ export interface AvatarStatusBadge {
 
 export interface CharacterVisualInput {
   name: string;
+  gender?: CharacterGender;
   speciesId: string;
   factionId: string;
   age: number;
@@ -76,6 +79,7 @@ export interface CharacterVisualInput {
 
 export interface CharacterVisualProfile {
   speciesId: string;
+  gender: CharacterGender;
   headFeature: SpeciesHeadFeature;
   ageStage: CharacterAgeStage;
   attireStyle: CharacterAttireStyle;
@@ -256,7 +260,11 @@ function deriveAttireStyle(
  * species, name, age, faction, Force attunement, and life status.
  */
 export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVisualProfile {
-  const seed = hashSeed(`${input.name.trim().toLowerCase()}|${input.speciesId}`);
+  const gender: CharacterGender =
+    input.gender === 'male' || input.gender === 'female' || input.gender === 'non-binary'
+      ? input.gender
+      : 'non-binary';
+  const seed = hashSeed(`${input.name.trim().toLowerCase()}|${input.speciesId}|${gender}`);
   const ageStage = deriveAgeStage(input.age);
   const showFaceInPreview = Boolean(input.showFaceInPreview);
   const attire = deriveAttireStyle(
@@ -424,6 +432,7 @@ export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVis
 
   return {
     speciesId: input.speciesId,
+    gender,
     headFeature,
     ageStage,
     attireStyle: attire.attireStyle,

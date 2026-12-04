@@ -14,6 +14,8 @@ import {
   checkForcePathActionAccess,
   checkSenateFloorDutyAccess,
 } from './ageAndRoleGates';
+import { getLoadoutCheckBonuses } from './sandboxFeatures';
+import { applyScaledStatMods } from './statGrowth';
 
 function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val));
@@ -108,6 +110,26 @@ const SECRET_APPRENTICE_POOL = [
   'Tahiri Veila',
   'Shin Hati',
 ];
+
+export function getEraAccurateSecretApprentices(eraId?: string): string[] {
+  const era = (eraId ?? '').toLowerCase();
+  if (era === 'dawn_of_jedi' || era === 'dawn_of_the_jedi') {
+    return ['Bogan Acolyte Daegen Lok', 'Hound-Apprentice Trill', 'Keshiri Shadow Kira Vane'];
+  }
+  if (era === 'old_republic' || era === 'mandalorian_wars') {
+    return ['Zannah of Somov Rit', 'Lord Scourge’s Acolyte', 'Visas Marr', 'Jaesa Willsaam'];
+  }
+  if (era === 'high_republic' || era === 'fall_of_jedi' || era === 'late_republic') {
+    return ['Qimir (The Stranger)', 'Venamis of Tenebrous', 'Asajj Ventress', 'Darth Maul’s Shadow'];
+  }
+  if (era === 'clone_wars') {
+    return ['Asajj Ventress', 'Savage Opress', 'Quinlan Vos (Dark Disciple)', 'Barriss Offee'];
+  }
+  if (era === 'new_republic' || era === 'rise_of_first_order' || era === 'rise_of_the_first_order' || era === 'new_jedi_order') {
+    return ['Shin Hati', 'Tahiri Veila', 'Vestara Khai', 'Alema Rar'];
+  }
+  return ['Galen Marek (Starkiller)', 'Mara Jade (Emperor’s Hand)', 'Lumiya (Shira Brie)'];
+}
 
 export function ensureForcePathState(state: CharacterState): ForcePathState {
   if (state.forcePathState) {
@@ -334,9 +356,12 @@ export function executeForcePathAction(
 
   if (actionId === 'confront_inquisitor') {
     const hunterCtx = isForcePurgeOrHostileContext(state);
+    const bonuses = getLoadoutCheckBonuses(state);
+    const effForce = state.forceLevel + bonuses.all + bonuses.forceLevel;
+    const effCombat = state.stats.combat + bonuses.all + bonuses.combat;
     const powerScore =
-      state.forceLevel * 0.55 +
-      state.stats.combat * 0.45 +
+      effForce * 0.55 +
+      effCombat * 0.45 +
       (rng() * 18 - 6);
     const won = powerScore >= 52;
 
@@ -348,19 +373,21 @@ export function executeForcePathAction(
         inquisitorScrutiny: 10,
         inquisitorsDefeated: defeated,
       };
+      const scaled = applyScaledStatMods(state, {
+        forceLevel: 8,
+        combat: 6,
+        morale: 8,
+      });
       const msg = `You dueled a hunting operative of the ${hunterCtx.hunterLabel} and shattered their spinning crimson blade! (+${bounty.toLocaleString()} cr salvage, +8 Force, +6 Combat, Scrutiny reset to 10/100).`;
       return {
         state: {
           ...state,
           credits: state.credits + bounty,
           peakCredits: Math.max(state.peakCredits, state.credits + bounty),
-          forceLevel: clamp(state.forceLevel + 8, 0, 100),
+          forceLevel: scaled.forceLevel,
           promotionMerit: clamp((state.promotionMerit ?? 0) + 14, 0, 100),
-          stats: {
-            ...state.stats,
-            combat: clamp(state.stats.combat + 6, 0, 100),
-            morale: clamp(state.stats.morale + 8, 0, 100),
-          },
+          stats: scaled.stats,
+          statProgress: scaled.statProgress,
           actionsRemaining: state.actionsRemaining - 1,
           forcePathState: nextFp,
           chronicle: [
@@ -384,16 +411,21 @@ export function executeForcePathAction(
         inquisitorScrutiny: clamp(fp.inquisitorScrutiny - 25, 0, 100),
         concealedSignature: true,
       };
+      const scaled = applyScaledStatMods(state, {
+        forceLevel: 3,
+        health: -20,
+        morale: -6,
+      });
       const msg = `An Inquisitorius strike team overwhelmed your defenses. You escaped into hyperspace with scorched armor (-20 Health, +3 Force experience, Scrutiny reduced by 25).`;
       return {
         state: {
           ...state,
-          forceLevel: clamp(state.forceLevel + 3, 0, 100),
+          forceLevel: scaled.forceLevel,
           stats: {
-            ...state.stats,
-            health: clamp(state.stats.health - 20, 5, 100),
-            morale: clamp(state.stats.morale - 6, 0, 100),
+            ...scaled.stats,
+            health: Math.max(5, scaled.stats.health),
           },
+          statProgress: scaled.statProgress,
           actionsRemaining: state.actionsRemaining - 1,
           forcePathState: nextFp,
           chronicle: [
@@ -427,10 +459,12 @@ export function executeForcePathAction(
         ...fp,
         jediOrderTitle: 'Jedi Grand Master',
       };
+      const scaled = applyScaledStatMods(state, { forceLevel: 4 });
       return {
         state: {
           ...state,
-          forceLevel: clamp(state.forceLevel + 4, 0, 100),
+          forceLevel: scaled.forceLevel,
+          statProgress: scaled.statProgress,
           actionsRemaining: state.actionsRemaining - 1,
           forcePathState: grandUpgrade,
         },
@@ -440,19 +474,29 @@ export function executeForcePathAction(
       };
     }
 
-    const statVal = state.stats[nextTrial.statKey];
-    const effectiveForce = state.forceLevel + (rng() * 12 - 3);
+    const bonuses = getLoadoutCheckBonuses(state);
+    const statBonus =
+      bonuses.all +
+      (nextTrial.statKey === 'combat'
+        ? bonuses.combat
+        : nextTrial.statKey === 'intellect'
+          ? bonuses.intellect
+          : 0);
+    const statVal = state.stats[nextTrial.statKey] + statBonus;
+    const effectiveForce = state.forceLevel + bonuses.all + bonuses.forceLevel + (rng() * 12 - 3);
     const effectiveStat = statVal + (rng() * 12 - 3);
     const passed =
       effectiveForce >= nextTrial.minForceLevel &&
       effectiveStat >= nextTrial.statThreshold;
 
     if (!passed) {
+      const scaled = applyScaledStatMods(state, { forceLevel: 4 });
       const msg = `You attempted the ${nextTrial.name}, but your focus wavered (Requires Force ${nextTrial.minForceLevel} & ${nextTrial.statKey.toUpperCase()} ${nextTrial.statThreshold}). Your meditation still deepened your attunement (+4 Force).`;
       return {
         state: {
           ...state,
-          forceLevel: clamp(state.forceLevel + 4, 0, 100),
+          forceLevel: scaled.forceLevel,
+          statProgress: scaled.statProgress,
           actionsRemaining: state.actionsRemaining - 1,
           forcePathState: fp,
           chronicle: [
@@ -473,10 +517,14 @@ export function executeForcePathAction(
     }
 
     const completed = [...fp.completedJediTrialIds, nextTrial.id];
-    const nextForceLevel = clamp(state.forceLevel + 8, 0, 100);
+    const scaled = applyScaledStatMods(state, {
+      forceLevel: 8,
+      [nextTrial.statKey]: 5,
+      morale: 6,
+    });
     const newTitle = computeJediTitleFromTrials(
       completed.length,
-      nextForceLevel,
+      scaled.forceLevel,
       fp.jediOrderTitle
     );
     const stipend = completed.length >= 4 ? 15000 : completed.length === 3 ? 7500 : 3000;
@@ -494,14 +542,11 @@ export function executeForcePathAction(
         ...state,
         credits: state.credits + stipend,
         peakCredits: Math.max(state.peakCredits, state.credits + stipend),
-        forceLevel: nextForceLevel,
+        forceLevel: scaled.forceLevel,
         forceAlignment: clamp(state.forceAlignment + 8, -100, 100),
         promotionMerit: clamp((state.promotionMerit ?? 0) + 12, 0, 100),
-        stats: {
-          ...state.stats,
-          [nextTrial.statKey]: clamp(state.stats[nextTrial.statKey] + 5, 0, 100),
-          morale: clamp(state.stats.morale + 6, 0, 100),
-        },
+        stats: scaled.stats,
+        statProgress: scaled.statProgress,
         actionsRemaining: state.actionsRemaining - 1,
         forcePathState: nextFp,
         chronicle: [
@@ -529,17 +574,19 @@ export function executeForcePathAction(
       sithRuleRole: 'Rule of Two Apprentice',
       sithMasterName: chosenMaster,
     };
+    const scaled = applyScaledStatMods(state, {
+      forceLevel: 7,
+      combat: 5,
+      intellect: 3,
+    });
     const msg = `You knelt before ${chosenMaster} and swore the Banite oath of the Rule of Two: "One to embody power, the other to crave it." (+7 Force, +5 Combat, -18 Dark Side alignment).`;
     return {
       state: {
         ...state,
-        forceLevel: clamp(state.forceLevel + 7, 0, 100),
+        forceLevel: scaled.forceLevel,
         forceAlignment: clamp(state.forceAlignment - 18, -100, 100),
-        stats: {
-          ...state.stats,
-          combat: clamp(state.stats.combat + 5, 0, 100),
-          intellect: clamp(state.stats.intellect + 3, 0, 100),
-        },
+        stats: scaled.stats,
+        statProgress: scaled.statProgress,
         actionsRemaining: state.actionsRemaining - 1,
         forcePathState: nextFp,
         chronicle: [
@@ -561,10 +608,14 @@ export function executeForcePathAction(
 
   if (actionId === 'challenge_sith_master') {
     const masterName = fp.sithMasterName ?? 'your Sith Master';
+    const bonuses = getLoadoutCheckBonuses(state);
+    const effForce = state.forceLevel + bonuses.all + bonuses.forceLevel;
+    const effCombat = state.stats.combat + bonuses.all + bonuses.combat;
+    const effIntellect = state.stats.intellect + bonuses.all + bonuses.intellect;
     const duelScore =
-      state.forceLevel * 0.5 +
-      state.stats.combat * 0.35 +
-      state.stats.intellect * 0.15 +
+      effForce * 0.5 +
+      effCombat * 0.35 +
+      effIntellect * 0.15 +
       (rng() * 14 - 4);
 
     if (duelScore >= 58) {
@@ -575,21 +626,23 @@ export function executeForcePathAction(
         sithMasterName: null,
         inquisitorScrutiny: 0,
       };
+      const scaled = applyScaledStatMods(state, {
+        forceLevel: 10,
+        combat: 6,
+        charisma: 6,
+        morale: 10,
+      });
       const msg = `In a storm of Force lightning and clashing crimson blades, you overthrew ${masterName} and claimed the mantle of Dark Lord of the Sith! (+${vaultCredits.toLocaleString()} cr Sith vault, +10 Force, +6 Combat, +6 Charisma).`;
       return {
         state: {
           ...state,
           credits: state.credits + vaultCredits,
           peakCredits: Math.max(state.peakCredits, state.credits + vaultCredits),
-          forceLevel: clamp(state.forceLevel + 10, 0, 100),
+          forceLevel: scaled.forceLevel,
           forceAlignment: clamp(state.forceAlignment - 20, -100, 100),
           promotionMerit: clamp((state.promotionMerit ?? 0) + 20, 0, 100),
-          stats: {
-            ...state.stats,
-            combat: clamp(state.stats.combat + 6, 0, 100),
-            charisma: clamp(state.stats.charisma + 6, 0, 100),
-            morale: clamp(state.stats.morale + 10, 0, 100),
-          },
+          stats: scaled.stats,
+          statProgress: scaled.statProgress,
           actionsRemaining: state.actionsRemaining - 1,
           forcePathState: nextFp,
           chronicle: [
@@ -608,15 +661,20 @@ export function executeForcePathAction(
         message: msg,
       };
     } else {
+      const scaled = applyScaledStatMods(state, {
+        forceLevel: 5,
+        health: -18,
+      });
       const msg = `You challenged ${masterName} for the Sith mantle, but their mastery of Force lightning forced you to retreat (-18 Health, +5 Force from the ordeal).`;
       return {
         state: {
           ...state,
-          forceLevel: clamp(state.forceLevel + 5, 0, 100),
+          forceLevel: scaled.forceLevel,
           stats: {
-            ...state.stats,
-            health: clamp(state.stats.health - 18, 5, 100),
+            ...scaled.stats,
+            health: Math.max(5, scaled.stats.health),
           },
+          statProgress: scaled.statProgress,
           actionsRemaining: state.actionsRemaining - 1,
           forcePathState: fp,
           chronicle: [
@@ -638,24 +696,27 @@ export function executeForcePathAction(
   }
 
   if (actionId === 'recruit_secret_apprentice') {
+    const eraPool = getEraAccurateSecretApprentices(state.eraId);
     const candidate =
-      SECRET_APPRENTICE_POOL[Math.floor(rng() * SECRET_APPRENTICE_POOL.length)] ??
-      'Galen Marek';
+      eraPool[Math.floor(rng() * eraPool.length)] ??
+      SECRET_APPRENTICE_POOL[0];
     const nextFp: ForcePathState = {
       ...fp,
       secretApprenticeName: candidate,
       sithRuleRole: fp.sithRuleRole ?? 'Rule of Two Apprentice',
     };
+    const scaled = applyScaledStatMods(state, {
+      forceLevel: 4,
+      combat: 4,
+    });
     const msg = `You took ${candidate} as your secret shadow apprentice, training them in covert assassinations and Force mastery (+4 Force, +4 Combat, +5,500 cr/yr covert tribute).`;
     return {
       state: {
         ...state,
-        forceLevel: clamp(state.forceLevel + 4, 0, 100),
+        forceLevel: scaled.forceLevel,
         forceAlignment: clamp(state.forceAlignment - 10, -100, 100),
-        stats: {
-          ...state.stats,
-          combat: clamp(state.stats.combat + 4, 0, 100),
-        },
+        stats: scaled.stats,
+        statProgress: scaled.statProgress,
         actionsRemaining: state.actionsRemaining - 1,
         forcePathState: nextFp,
         chronicle: [
@@ -838,6 +899,12 @@ const SENATE_BILLS_POOL: BillTemplate[] = [
 export function getChamberTitleForEra(state: CharacterState): string {
   if (state.galacticState?.timelineMode === 'divergent' && state.galacticState.activeAlternateEra) {
     return `${state.galacticState.activeAlternateEra.name} High Council`;
+  }
+  if (state.eraId === 'dawn_of_jedi' || state.eraId === 'dawn_of_the_jedi') {
+    return 'Je’daii Council of Masters & Tythonian Assembly';
+  }
+  if (state.eraId === 'old_republic' || state.eraId === 'mandalorian_wars') {
+    return 'Old Republic Senate Rotunda';
   }
   if (
     state.eraId === 'reign_of_empire' ||

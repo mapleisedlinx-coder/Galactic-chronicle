@@ -32,6 +32,8 @@ import {
   checkSoloTravelAccess,
   checkStarshipHomeAccess,
 } from './ageAndRoleGates';
+import { getLoadoutCheckBonuses } from './sandboxFeatures';
+import { applyScaledStatMods } from './statGrowth';
 
 const DEFAULT_FRONTIER_STATE: FrontierState = {
   flagshipName: 'Starlight Runner',
@@ -537,6 +539,9 @@ export function settleArrivingSmugglingContracts(
   const route = getHyperlaneRoutes(catalog).find((r) => r.id === routeId);
   const amenity = getActiveCabinAmenity(state, catalog);
   const ownedVenues = state.ownedVenues ?? [];
+  const hasSmugglingBaffles = (state.ownedStarshipIds ?? []).some((sid) =>
+    (state.shipUpgradesByShipId?.[sid] ?? []).includes('smuggling_baffles')
+  );
 
   let totalEarned = 0;
   let totalHeat = 0;
@@ -550,6 +555,9 @@ export function settleArrivingSmugglingContracts(
     if (c.isContraband && amenity?.id === 'smuggler_hold') {
       mult += 0.12;
     }
+    if (c.isContraband && hasSmugglingBaffles) {
+      mult += 0.1;
+    }
     const venueMatch = ownedVenues.some(
       (v) =>
         (v.planet === c.destinationPlanetName || v.planet === destinationPlanetId) &&
@@ -560,7 +568,11 @@ export function settleArrivingSmugglingContracts(
     }
     const earned = Math.round(c.payoutCredits * mult);
     totalEarned += earned;
-    totalHeat += c.heatOnComplete;
+    const contractHeat =
+      c.isContraband && hasSmugglingBaffles
+        ? Math.max(0, c.heatOnComplete - 2)
+        : c.heatOnComplete;
+    totalHeat += contractHeat;
     notes.push(
       `${c.cargoName} (+${earned.toLocaleString()} cr${venueMatch ? ' · Venue Synergy' : ''})`
     );
@@ -613,7 +625,11 @@ export function computeRouteAdjustedFare(
   const amenity = getActiveCabinAmenity(state, catalog);
   const routeMult = route?.fareMultiplier ?? 1;
   const tinkerDiscount = amenity?.id === 'tinker_bench' ? 0.85 : 1;
-  return Math.max(0, Math.round(baseFare * routeMult * tinkerDiscount));
+  const hasCoaxiumCoils = (state.ownedStarshipIds ?? []).some((sid) =>
+    (state.shipUpgradesByShipId?.[sid] ?? []).includes('hyperdrive_coils')
+  );
+  const coilsDiscount = hasCoaxiumCoils ? 0.85 : 1;
+  return Math.max(0, Math.round(baseFare * routeMult * tinkerDiscount * coilsDiscount));
 }
 
 export interface ResolvedHyperspaceEncounterView {
@@ -674,15 +690,23 @@ export function initiateHyperspaceVoyage(
   const frontier = ensureFrontierState(state);
   const route = getHyperlaneRoutes(catalog).find((r) => r.id === routeId);
   const hasContraband = frontier.activeContracts.some((c) => c.isContraband);
+  const hasSmugglingBaffles = (state.ownedStarshipIds ?? []).some((sid) =>
+    (state.shipUpgradesByShipId?.[sid] ?? []).includes('smuggling_baffles')
+  );
   const data = getFrontierData(catalog);
   const eligibleEncounters = (data?.hyperspaceEncounters ?? []).filter((enc) =>
     enc.routes.includes(routeId)
   );
 
-  const chance = Math.min(
-    0.95,
-    (route?.encounterChance ?? 0.3) + (hasContraband ? 0.15 : 0)
-  );
+  const chance = clamp(
+    Math.round(
+      ((route?.encounterChance ?? 0.3) +
+        (hasContraband ? (hasSmugglingBaffles ? 0.05 : 0.15) : 0)) *
+        100
+    ),
+    5,
+    95
+  ) / 100;
 
   if (eligibleEncounters.length > 0 && rng() < chance) {
     const picked = eligibleEncounters[Math.floor(rng() * eligibleEncounters.length) % eligibleEncounters.length];
@@ -765,6 +789,19 @@ export function getActiveHyperspaceEncounterView(
   const crewList = state.shipCrew ?? [];
   const crewName = crewList[0]?.name ?? getActiveRoommate(state)?.name ?? 'your co-pilot';
   const crewBonus = Math.min(12, crewList.length * 4);
+  const checkBonuses = getLoadoutCheckBonuses(state);
+  const hasSmugglingBaffles = (state.ownedStarshipIds ?? []).some((sid) =>
+    (state.shipUpgradesByShipId?.[sid] ?? []).includes('smuggling_baffles')
+  );
+  const hasDeflectorPlating = (state.ownedStarshipIds ?? []).some((sid) =>
+    (state.shipUpgradesByShipId?.[sid] ?? []).includes('deflector_plating')
+  );
+  const hasQuadTurrets = (state.ownedStarshipIds ?? []).some((sid) =>
+    (state.shipUpgradesByShipId?.[sid] ?? []).includes('quad_turrets')
+  );
+  const hasCoaxiumCoils = (state.ownedStarshipIds ?? []).some((sid) =>
+    (state.shipUpgradesByShipId?.[sid] ?? []).includes('hyperdrive_coils')
+  );
 
   const interp = (txt: string) =>
     txt
@@ -784,12 +821,27 @@ export function getActiveHyperspaceEncounterView(
     choices: enc.choices.map((choice) => {
       let checkChancePct: number | null = null;
       if (choice.statCheck) {
-        const statVal = state.stats[choice.statCheck.stat] ?? 30;
+        const statKey = choice.statCheck.stat;
+        const statVal =
+          (state.stats[statKey] ?? 30) +
+          checkBonuses.all +
+          (statKey === 'combat'
+            ? checkBonuses.combat
+            : statKey === 'intellect'
+              ? checkBonuses.intellect
+              : statKey === 'charisma'
+                ? checkBonuses.charisma
+                : 0);
         let bonus = crewBonus;
-        if (choice.usesSmugglerHold) bonus += amenity?.smugglingEvadeBonus ?? 0;
+        if (choice.usesSmugglerHold) {
+          bonus += (amenity?.smugglingEvadeBonus ?? 0) + (hasSmugglingBaffles ? 12 : 0);
+        }
         if (choice.usesDiplomacy) bonus += amenity?.transitDiplomacyBonus ?? 0;
-        if (choice.statCheck.stat === 'intellect' && hasAstrolabe) bonus += 10;
-        if (choice.statCheck.stat === 'intellect' && amenity?.id === 'tinker_bench') bonus += 10;
+        if (statKey === 'intellect' && hasAstrolabe) bonus += 10;
+        if (statKey === 'intellect' && amenity?.id === 'tinker_bench') bonus += 10;
+        if (statKey === 'intellect' && hasCoaxiumCoils) bonus += 10;
+        if (statKey === 'combat' && hasDeflectorPlating) bonus += 8;
+        if (statKey === 'combat' && hasQuadTurrets) bonus += 10;
         checkChancePct = clamp(54 + (statVal - choice.statCheck.threshold) * 2 + bonus, 20, 96);
       }
       return {
@@ -810,39 +862,45 @@ function applyFrontierEffects(
   npcId?: string
 ): { state: CharacterState; deltaTags: string[] } {
   const deltaTags: string[] = [];
-  const nextStats = { ...state.stats };
   let credits = state.credits;
   let factionRep = state.factionRep;
   let heat = state.galactic_heat;
   let relationships = state.relationships;
   const amenity = getActiveCabinAmenity(state);
+  const hasDeflectorPlating = (state.ownedStarshipIds ?? []).some((sid) =>
+    (state.shipUpgradesByShipId?.[sid] ?? []).includes('deflector_plating')
+  );
 
   if (effects.credits) {
     credits = Math.max(0, credits + effects.credits);
     deltaTags.push(`${effects.credits > 0 ? '+' : ''}${effects.credits} cr`);
   }
+  const statMods: Record<string, number> = {};
   if (effects.health) {
-    const adjustedHealth =
-      effects.health < 0 && amenity?.id === 'bacta_bunk'
-        ? Math.ceil(effects.health * 0.5)
-        : effects.health;
-    nextStats.health = clamp(nextStats.health + adjustedHealth, 1, 100);
+    let adjustedHealth = effects.health;
+    if (adjustedHealth < 0 && amenity?.id === 'bacta_bunk') {
+      adjustedHealth = Math.ceil(adjustedHealth * 0.5);
+    }
+    if (adjustedHealth < 0 && hasDeflectorPlating) {
+      adjustedHealth = Math.ceil(adjustedHealth * 0.6);
+    }
+    statMods.health = adjustedHealth;
     deltaTags.push(`${adjustedHealth > 0 ? '+' : ''}${adjustedHealth} Health`);
   }
   if (effects.morale) {
-    nextStats.morale = clamp(nextStats.morale + effects.morale, 0, 100);
+    statMods.morale = effects.morale;
     deltaTags.push(`${effects.morale > 0 ? '+' : ''}${effects.morale} Morale`);
   }
   if (effects.intellect) {
-    nextStats.intellect = clamp(nextStats.intellect + effects.intellect, 0, 100);
+    statMods.intellect = effects.intellect;
     deltaTags.push(`${effects.intellect > 0 ? '+' : ''}${effects.intellect} Intellect`);
   }
   if (effects.combat) {
-    nextStats.combat = clamp(nextStats.combat + effects.combat, 0, 100);
+    statMods.combat = effects.combat;
     deltaTags.push(`${effects.combat > 0 ? '+' : ''}${effects.combat} Combat`);
   }
   if (effects.charisma) {
-    nextStats.charisma = clamp(nextStats.charisma + effects.charisma, 0, 100);
+    statMods.charisma = effects.charisma;
     deltaTags.push(`${effects.charisma > 0 ? '+' : ''}${effects.charisma} Charisma`);
   }
   if (effects.reputation) {
@@ -860,6 +918,8 @@ function applyFrontierEffects(
     deltaTags.push(`+${effects.npcAffinity} Bond`);
   }
 
+  const scaled = applyScaledStatMods(state, statMods);
+
   return {
     state: {
       ...state,
@@ -867,7 +927,11 @@ function applyFrontierEffects(
       peakCredits: Math.max(state.peakCredits, credits),
       factionRep,
       galactic_heat: heat,
-      stats: nextStats,
+      stats: {
+        ...scaled.stats,
+        health: Math.max(1, scaled.stats.health),
+      },
+      statProgress: scaled.statProgress,
       relationships,
     },
     deltaTags,
@@ -1217,6 +1281,7 @@ export function getActivePersonalArcView(
   const interp = (txt: string) =>
     txt.replace(/\{npc\}/g, active.castNpcName).replace(/\{planet\}/g, active.planetName);
 
+  const checkBonuses = getLoadoutCheckBonuses(state);
   return {
     arcId: active.arcId,
     displayTitle: interp(tpl.title),
@@ -1226,16 +1291,31 @@ export function getActivePersonalArcView(
     chapterTitle: interp(chapter.title),
     prompt: interp(chapter.prompt),
     playedThisYear: active.lastPlayedYear === state.currentYear,
-    choices: chapter.choices.map((c) => ({
-      ...c,
-      label: interp(c.label),
-      successText: interp(c.successText),
-      failText: interp(c.failText),
-      checkChancePct: c.statCheck
-        ? clamp(55 + ((state.stats[c.statCheck.stat] ?? 30) - c.statCheck.threshold) * 2.2, 20, 96)
-        : null,
-      canAfford: !c.costCredits || state.credits >= c.costCredits,
-    })),
+    choices: chapter.choices.map((c) => {
+      let checkChancePct: number | null = null;
+      if (c.statCheck) {
+        const statKey = c.statCheck.stat;
+        const effStat =
+          (state.stats[statKey] ?? 30) +
+          checkBonuses.all +
+          (statKey === 'combat'
+            ? checkBonuses.combat
+            : statKey === 'intellect'
+              ? checkBonuses.intellect
+              : statKey === 'charisma'
+                ? checkBonuses.charisma
+                : 0);
+        checkChancePct = clamp(55 + (effStat - c.statCheck.threshold) * 2.2, 20, 96);
+      }
+      return {
+        ...c,
+        label: interp(c.label),
+        successText: interp(c.successText),
+        failText: interp(c.failText),
+        checkChancePct,
+        canAfford: !c.costCredits || state.credits >= c.costCredits,
+      };
+    }),
   };
 }
 

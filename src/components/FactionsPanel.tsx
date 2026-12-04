@@ -4,6 +4,7 @@ import type { CharacterState, GameCatalog } from '../engine/types';
 import {
   ADULT_AGE,
   canDefectToFaction,
+  checkSenateFloorDutyAccess,
   ensureGalacticTimelineState,
   ensureSenateChamberState,
   evaluateLifeRibbons,
@@ -81,6 +82,16 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
   const siegeLockTitle = isChild
     ? `Requires Age ${ADULT_AGE}+ to participate in sector conflicts (Current Age: ${state.age})`
     : undefined;
+  const senateGate = checkSenateFloorDutyAccess(state, catalog);
+  const senateBaseLocked =
+    !senateGate.allowed ||
+    !state.alive ||
+    Boolean(state.prison) ||
+    Boolean(state.pendingEventId) ||
+    Boolean(state.pendingTransitionId) ||
+    Boolean(state.pendingCareerMilestoneId);
+  const senateActionsLocked = senateBaseLocked || state.actionsRemaining <= 0;
+  const senateLockTitle = senateGate.reason ?? siegeLockTitle;
 
   const handleSiegeAction = (
     siegeId: string,
@@ -282,6 +293,15 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
         onToggle={() => setOpenSenate((v) => !v)}
       >
         <div className="p-4 sm:p-5 space-y-4">
+          {!senateGate.allowed && senateGate.reason && (
+            <div
+              data-testid="senate-duty-gate-banner"
+              className="rounded-xl border border-[#3B2E1E] bg-[#18130C] px-3.5 py-2.5 text-xs text-[#F4D18C] flex items-center gap-2"
+            >
+              <Lock className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
+              <span>{senateGate.reason}</span>
+            </div>
+          )}
           <div className="rounded-xl border border-[#2C3A4F] bg-[#0D131B] p-4 space-y-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="space-y-0.5">
@@ -295,8 +315,10 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
               <button
                 type="button"
                 data-testid="senate-toggle-stance-btn"
+                disabled={senateBaseLocked}
+                title={senateLockTitle}
                 onClick={() => handleSenateAction('toggle_stance')}
-                className={`min-h-[36px] rounded-lg border px-3 text-xs font-bold transition-colors shrink-0 ${
+                className={`min-h-[36px] rounded-lg border px-3 text-xs font-bold transition-colors shrink-0 disabled:opacity-45 disabled:cursor-not-allowed ${
                   activeBill.playerStance === 'aye'
                     ? 'border-[#4EBA87] bg-[#132920] text-[#86EFAC]'
                     : 'border-[#F07171] bg-[#291418] text-[#FCA5A5]'
@@ -360,8 +382,8 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
               <button
                 type="button"
                 data-testid="senate-persuade-btn"
-                disabled={siegeActionsLocked}
-                title={siegeLockTitle}
+                disabled={senateActionsLocked}
+                title={senateLockTitle}
                 onClick={() => handleSenateAction('persuade_delegation')}
                 className="min-h-[42px] rounded-lg border border-[#2C3E55] bg-[#141E2B] px-3 py-2 text-left text-xs font-semibold text-[#E6EDF5] hover:border-[#38BDF8] disabled:opacity-45"
               >
@@ -374,8 +396,8 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
               <button
                 type="button"
                 data-testid="senate-bribe-btn"
-                disabled={siegeActionsLocked || state.credits < 3500}
-                title={siegeLockTitle}
+                disabled={senateActionsLocked || state.credits < 3500}
+                title={senateLockTitle}
                 onClick={() => handleSenateAction('bribe_bloc')}
                 className="min-h-[42px] rounded-lg border border-[#3F3320] bg-[#1C1710] px-3 py-2 text-left text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-45"
               >
@@ -388,8 +410,8 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
               <button
                 type="button"
                 data-testid="senate-coerce-btn"
-                disabled={siegeActionsLocked}
-                title={siegeLockTitle}
+                disabled={senateActionsLocked}
+                title={senateLockTitle}
                 onClick={() => handleSenateAction('coerce_rivals')}
                 className="min-h-[42px] rounded-lg border border-[#4D262A] bg-[#211317] px-3 py-2 text-left text-xs font-semibold text-[#F8B4B4] hover:border-[#F07171] disabled:opacity-45"
               >
@@ -404,8 +426,8 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
               <button
                 type="button"
                 data-testid="senate-call-vote-btn"
-                disabled={siegeActionsLocked}
-                title={siegeLockTitle}
+                disabled={senateActionsLocked}
+                title={senateLockTitle}
                 onClick={() => handleSenateAction('call_roll_vote')}
                 className="min-h-[42px] rounded-lg bg-[#E0A43E] px-3 py-2 text-left text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:opacity-45"
               >

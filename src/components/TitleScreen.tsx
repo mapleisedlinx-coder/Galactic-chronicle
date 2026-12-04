@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Crown, Dice5, Download, Edit3, Minus, Plus, RotateCcw, Shuffle, Trash2, Trophy, Upload, Users } from 'lucide-react';
 import type {
+  CharacterGender,
   CharacterOriginId,
   CharacterState,
   CreateCharacterOptions,
@@ -18,6 +19,7 @@ import {
   TOTAL_PLAYABLE_JOBS,
 } from '../engine/catalog';
 import {
+  CHARACTER_GENDERS,
   clampStartYearForEra,
   deleteSaveSlot,
   exportCharacterSaveJson,
@@ -26,6 +28,7 @@ import {
   getActiveFactionsForEra,
   getActiveSaveSlotId,
   getFamilyStructureLabel,
+  getGenderLabel,
   getOriginTraits,
   getUnlockedHeirlooms,
   importGameStateFromJson,
@@ -92,6 +95,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     })
   );
   const [forceMode, setForceMode] = useState<ForceSensitivityMode>('random');
+  const [gender, setGender] = useState<CharacterGender>('male');
   const [originId, setOriginId] = useState<CharacterOriginId>('core_aristocrat');
   const [selectedHeirloomId, setSelectedHeirloomId] = useState<string>('');
   const [isFamilyCustomEdited, setIsFamilyCustomEdited] = useState<boolean>(false);
@@ -430,6 +434,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       eraId: selectedEraId,
       startingYear: clampedStartYear,
       name,
+      gender,
       speciesId,
       factionId,
       forceMode,
@@ -438,6 +443,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     setSelectedEraId(next.eraId);
     setStartingYear(next.startingYear);
     setName(next.name);
+    setGender(next.gender);
     setSpeciesId(next.speciesId);
     const nextEraObj = catalog.eras.find((e) => e.id === next.eraId) ?? selectedEra;
     const nextSpeciesObj = nextEraObj.speciesPool.find((s) => s.id === next.speciesId);
@@ -455,6 +461,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     e?.preventDefault();
     onStartNew({
       name: name.trim() || 'Kaelen Vey',
+      gender,
       eraId: selectedEra.id,
       startingYear: clampedStartYear,
       speciesId,
@@ -817,6 +824,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                       <div className="holo-portrait-frame rounded-[15px] bg-[#0B111A]">
                         <CharacterAvatar
                           name={name || 'Kaelen Vey'}
+                          gender={gender}
                           speciesId={speciesId}
                           factionId={factionId}
                           age={20}
@@ -848,7 +856,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     data-testid="creator-birth-summary"
                     className="font-mono-tabular text-xs text-[#9FB0C3] whitespace-nowrap"
                   >
-                    Born Age 0 · {formatGalacticYear(clampedStartYear)} · {homeworld || selectedSpecies?.homeworlds[0] || 'Coruscant'}
+                    Born Age 0 · {getGenderLabel(gender)} · {formatGalacticYear(clampedStartYear)} · {homeworld || selectedSpecies?.homeworlds[0] || 'Coruscant'}
                   </span>
                 </div>
               </div>
@@ -944,6 +952,48 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                       }`}
                     >
                       {suggestion}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Gender Identity Selector */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="block text-xs font-medium text-[#CBD5E1]">
+                  Gender Identity
+                </span>
+                <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
+                  {getGenderLabel(gender)}
+                </span>
+              </div>
+              <div
+                role="radiogroup"
+                aria-label="Character gender"
+                data-testid="gender-selector"
+                className="grid grid-cols-3 gap-2"
+              >
+                {CHARACTER_GENDERS.map((gOption) => {
+                  const selected = gender === gOption;
+                  return (
+                    <button
+                      key={gOption}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      data-testid={`gender-btn-${gOption}`}
+                      onClick={() => {
+                        playDatapadTone('nav');
+                        setGender(gOption);
+                      }}
+                      className={`min-h-[44px] rounded-lg border px-3 text-xs font-semibold transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] ${
+                        selected
+                          ? 'border-[#E0A43E] bg-[#192433] text-white shadow-[0_0_12px_rgba(224,164,62,0.18)]'
+                          : 'border-[#283548] bg-[#0B0F14] text-[#94A3B8] hover:border-[#3A4D66] hover:text-white'
+                      }`}
+                    >
+                      {getGenderLabel(gOption)}
                     </button>
                   );
                 })}

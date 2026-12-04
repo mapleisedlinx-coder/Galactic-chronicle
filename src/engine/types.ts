@@ -1,5 +1,7 @@
 export type StatKey = 'health' | 'intellect' | 'combat' | 'charisma';
 
+export type CharacterGender = 'male' | 'female' | 'non-binary';
+
 export interface StatModifiers {
   health?: number;
   morale?: number;
@@ -8,6 +10,28 @@ export interface StatModifiers {
   charisma?: number;
   forceLevel?: number;
   forceAlignment?: number;
+}
+
+export interface EraCycleTempEventDef {
+  id: string;
+  title: string;
+  description: string;
+  eras: string[];
+  durationYears: number;
+  tempStatModifiers?: StatModifiers;
+  tempSalaryDeltaPct?: number;
+}
+
+export interface ActiveTempEraEvent {
+  eventId: string;
+  title: string;
+  description: string;
+  eraId: string;
+  appliedYear: number;
+  yearsRemaining: number;
+  durationYears: number;
+  appliedStatDeltas: StatModifiers;
+  tempSalaryDeltaPct: number;
 }
 
 export interface SpeciesDefinition {
@@ -322,6 +346,7 @@ export interface RelationshipRecord {
   name: string;
   role: string;
   species: string;
+  gender?: CharacterGender;
   affinity: number;
   married?: boolean;
   isChild?: boolean;
@@ -1045,6 +1070,7 @@ export interface CharacterState {
   version: number;
   id: string;
   name: string;
+  gender?: CharacterGender;
   speciesId: string;
   speciesName: string;
   homeworld: string;
@@ -1053,6 +1079,8 @@ export interface CharacterState {
   eraId: string;
   currentYear: number;
   age: number;
+  /** Active temporary era-cycle event applied at the end of an age-up cycle (reverts on expiration) */
+  activeTempEvent?: ActiveTempEraEvent | null;
   lifespanMin: number;
   lifespanMax: number;
   alive: boolean;
@@ -1682,6 +1710,7 @@ export interface ActiveStoryArcState {
 export interface HallOfFameEntry {
   id: string;
   name: string;
+  gender?: CharacterGender;
   speciesName: string;
   eraId: string;
   eraName: string;
@@ -1719,6 +1748,7 @@ export interface LegacyHeirloomDef {
 
 export interface CreateCharacterOptions {
   name: string;
+  gender?: CharacterGender;
   eraId: string;
   speciesId?: string;
   homeworld?: string;

@@ -1,0 +1,424 @@
+[
+  {
+    "id": "cycle_doj_tho_yor_resonance",
+    "title": "Tho Yor Force Harmonic Pulse",
+    "description": "The great floating Tho Yor pyramids of Tython emit a resonant Force harmonic wave across the Deep Core, sharpening Je'daii focus while temporarily swelling temple stipends.",
+    "eras": ["dawn_of_jedi"],
+    "durationYears": 2,
+    "tempStatModifiers": {
+      "intellect": 5,
+      "morale": 6,
+      "forceLevel": 6
+    },
+    "tempSalaryDeltaPct": 15
+  },
+  {
+    "id": "cycle_doj_bogan_storm_squall",
+    "title": "Ashla-Bogan Orbital Tempest",
+    "description": "Imbalanced Force storms sweep across Tython's continents, forcing templars and scouts onto emergency survival footing while straining temple logistics.",
+    "eras": ["dawn_of_jedi"],
+    "durationYears": 1,
+    "tempStatModifiers": {
+      "combat": 6,
+      "morale": -5
+    },
+    "tempSalaryDeltaPct": -12
+  },
+  {
+    "id": "cycle_doj_kaleth_scroll_discovery",
+    "title": "Kaleth Temple Scroll Translation",
+    "description": "Scholars at the Temple of Knowledge unearth intact star-maps from the Deep Core, elevating tactical scholarship and scout bounties.",
+    "eras": ["dawn_of_jedi"],
+    "durationYears": 2,
+    "tempStatModifiers": {
+      "intellect": 7,
+      "charisma": 4
+    },
+    "tempSalaryDeltaPct": 12
+  },
+  {
+    "id": "cycle_or_korriban_hyperspace_surge",
+    "title": "Great Hyperspace Convoy Boom",
+    "description": "Republic exploratory beacons open lucrative Perlemian trade corridors while Sith war-drums drive up hazard pay across every sector registry.",
+    "eras": ["old_republic"],
+    "durationYears": 2,
+    "tempStatModifiers": {
+      "charisma": 5,
+      "intellect": 4
+    },
+    "tempSalaryDeltaPct": 20
+  },
+  {
+    "id": "cycle_or_ossus_library_conclave",
+    "title": "Great Jedi Library Conclave of Ossus",
+    "description": "Masters and archivists convene on Ossus to share ancient lightsaber forms and diplomatic treatises across the Old Republic.",
+    "eras": ["old_republic"],
+    "durationYears": 2,
+    "tempStatModifiers": {
+      "intellect": 6,
+      "combat": 4,
+      "forceLevel": 5
+    },
+    "tempSalaryDeltaPct": 10
+  },
+  {
+    "id": "cycle_or_sith_war_rationing",
+    "title": "Sith Armada War-Tax & Rationing",
+    "description": "Emergency war levies diverted to the Core fleets tighten civilian and military payrolls, though frontline combat readiness surges.",
+    "eras": ["old_republic"],
+    "durationYears": 1,
+    "tempStatModifiers": {
+      "combat": 7,
+      "morale": -4
+    },
+    "tempSalaryDeltaPct": -15
+  },
+  {
+    "id": "cycle_mw_neo_crusader_mobilization",
+    "title": "Neo-Crusader Frontline Mobilization",
+    "description": "Mandalore the Ultimate's Outer Rim offensive triggers massive wartime hazard bonuses and relentless live-fire combat conditioning.",
+    "eras": ["mandalorian_wars"],
+    "durationYears": 2,
+    "tempStatModifiers": {
+      "combat": 8,
+      "morale": 4
+    },
+    "tempSalaryDeltaPct": 22
+  },
+  {
+    "id": "cycle_mw_revanchist_rally",
+    "title": "Revanchist Fleet Tactical Surge",
+    "description": "Bold fleet commanders defy Council caution to reinforce the Outer Rim, inspiring fierce tactical ingenuity and charismatic leadership.",
+    "eras": ["mandalorian_wars"],
+    "durationYears": 2,
+    "tempStatModifiers": {
+      "combat": 5,
+      "charisma": 6,
+      "intellect": 4
+    },
+    "tempSalaryDeltaPct": 14
+  },
+  {
+    "id": "cycle_mw_cathar_refugee_strain",
+    "title": "Outer Rim Supply Line Disruption",
+    "description": "Basalisk war-droid raids sever mid-rim supply depots, depressing sector salaries while testing every survivor's grit.",
+    "eras": ["mandalorian_wars"],
+    "durationYears": 1,
+    "tempStatModifiers": {
+      "combat": 4,
+      "intellect": 3,
+      "morale": -5
+    },
+    "tempSalaryDeltaPct": -14
+  },
+  {
+    "id": "cycle_hr_starlight_beacon_dedication",
+    "title": "Starlight Beacon Golden Age Jubilee",
+    "description": "Chancellor Soh's Great Works and the illumination of Starlight Beacon usher in unprecedented frontier prosperity and Republic optimism.",
+    "eras": ["high_republic"],
+    "durationYears": 2,
+    "tempStatModifiers": {
+      "morale": 8,
+      "charisma": 6,
+      "intellect": 4
+    },
+    "tempSalaryDeltaPct": 24
+  },
+  {
+    "id": "cycle_hr_nihil_stormwall_alert",
+    "title": "Nihil Path-Drive Raider Alert",
+    "description": "Marauding Nihil Tempest Runners strike along the Occlusion Zone, disrupting hyperspace commerce while demanding heightened combat vigilance.",
+    "eras": ["high_republic"],
+    "durationYears": 1,
+    "tempStatModifiers": {
+      "combat": 6,
+      "morale": -4
+    },
+    "tempSalaryDeltaPct": -12
+  },
+  {
+    "id": "cycle_hr_bacta_miracle_harvest",
+    "title": "Hetzal Prime Bacta Boom",
+    "description": "Bountiful kolto-bacta synthesis across the Outer Rim boosts public vitality and funds generous guild and Republic stipends.",
+    "eras": ["high_republic"],
+    "durationYears": 2,
+    "tempStatModifiers": {
+      "health": 6,
+      "intellect": 5
+    },
+    "tempSalaryDeltaPct": 16
+  },
+  {
+    "id": "cycle_lr_trade_federation_tariff",
+    "title": "Free Trade Zone Tariff Dispute",
+    "description": "Trade Federation shipping monopolies and Senate taxation deadlocks squeeze regular payrolls while rewarding sharp political maneuvering.",
+    "eras": ["late_republic"],
+    "durationYears": 1,
+    "tempStatModifiers": {
+      "charisma": 6,
+      "intellect": 4,
+      "morale": -3
+    },
+    "tempSalaryDeltaPct": -10
+  },
+  {
+    "id": "cycle_lr_eriadu_summit_boom",
+    "title": "Corellian & Kuat Procurement Surge",
+    "description": "Quiet rearmament contracts and Judicial Department security charters inject new credit liquidity across Core and Mid Rim careers.",
+    "eras": ["late_republic"],
+    "durationYears": 2,
+    "tempStatModifiers": {
+      "intellect": 5,
+      "charisma": 5
+    },
+    "tempSalaryDeltaPct": 18
+  },
+  {
+    "id": "cycle_lr_secessionist_rhetoric",
+    "title": "Raxus Address Secessionist Wave",
+    "description": "Count Dooku's broadcasts ignite fiery debates across thousands of star systems, sharpening public rhetoric and combat preparedness.",
+    "eras": ["late_republic"],
+    "durationYears": 2,
+    "tempStatModifiers": {
+      "charisma": 6,
+      "combat": 4
+    },
+    "tempSalaryDeltaPct": 12
+  },
+  {
+    "id": "cycle_cw_gar_war_appropriations",
+    "title": "Grand Army Wartime Hazard Appropriations",
+    "description": "The InterGalactic Banking Clan approves emergency Clone Wars defense tranches, surging military, fleet, and contractor compensation.",
+    "eras": ["clone_wars"],
+    "durationYears": 2,
+    "tempStatModifiers": {
+      "combat": 7,
+      "intellect": 4
+    },
+    "tempSalaryDeltaPct": 25
+  },
+  {
+    "id": "cycle_cw_outer_rim_sieges",
+    "title": "Outer Rim Siege Exhaustion",
+    "description": "Grinding droid blockades from Ryloth to Saleucami strain sector treasuries, though veterans forge unmatched battlefield reflexes.",
+    "eras": ["clone_wars"],
+    "durationYears": 1,
+    "tempStatModifiers": {
+      "combat": 8,
+      "morale": -5
+    },
+    "tempSalaryDeltaPct": -12
+  },
+  {
+    "id": "cycle_cw_holonet_wartime_propaganda",
+    "title": "Chancellor's HoloNet Unity Campaign",
+    "description": "Galactic broadcasts celebrate frontline heroes and diplomatic envoys, boosting public standing and service bonuses.",
+    "eras": ["clone_wars"],
+    "durationYears": 2,
+    "tempStatModifiers": {
+      "charisma": 6,
+      "morale": 5
+    },
+    "tempSalaryDeltaPct": 15
+  },
+  {
+    "id": "cycle_roe_imperial_industrial_decree",
+    "title": "Imperial Navy Shipyard Expansion Quota",
+    "description": "COMPNOR and Kuat Drive Yards accelerate Star Destroyer production, rewarding compliant officers and syndicate smugglers alike.",
+    "eras": ["reign_of_empire"],
+    "durationYears": 2,
+    "tempStatModifiers": {
+      "intellect": 5,
+      "combat": 5
+    },
+    "tempSalaryDeltaPct": 18
+  },
+  {
+    "id": "cycle_roe_isb_martial_audit",
+    "title": "ISB Sector Tithe & Curfew Sweep",
+    "description": "Imperial Security Bureau auditors garnish planetary payrolls to fund Project Stardust, forcing citizens to rely on street cunning.",
+    "eras": ["reign_of_empire"],
+    "durationYears": 1,
+    "tempStatModifiers": {
+      "intellect": 5,
+      "charisma": 4,
+      "morale": -6
+    },
+    "tempSalaryDeltaPct": -16
+  },
+  {
+    "id": "cycle_roe_crimson_dawn_black_market",
+    "title": "Underworld Coaxium & Spice Surge",
+    "description": "Shadow syndicates exploit Imperial customs blind spots, pumping off-ledger bonuses into frontier ports and covert cells.",
+    "eras": ["reign_of_empire"],
+    "durationYears": 2,
+    "tempStatModifiers": {
+      "charisma": 6,
+      "combat": 4
+    },
+    "tempSalaryDeltaPct": 20
+  },
+  {
+    "id": "cycle_aor_yavin_liberation_fervor",
+    "title": "Galactic Civil War Mobilization Surge",
+    "description": "Aftermath of major fleet engagements triggers urgent recruitment bounties, smuggling premiums, and tactical command stipends.",
+    "eras": ["age_of_rebellion"],
+    "durationYears": 2,
+    "tempStatModifiers": {
+      "combat": 7,
+      "morale": 6,
+      "charisma": 4
+    },
+    "tempSalaryDeltaPct": 22
+  },
+  {
+    "id": "cycle_aor_imperial_blockade_tariff",
+    "title": "Mid Rim Blockade & Asset Freeze",
+    "description": "Imperial Star Destroyers lock down major hyperlanes, cutting into regular trade salaries while honing combat and evasion skills.",
+    "eras": ["age_of_rebellion"],
+    "durationYears": 1,
+    "tempStatModifiers": {
+      "combat": 6,
+      "intellect": 5,
+      "morale": -4
+    },
+    "tempSalaryDeltaPct": -14
+  },
+  {
+    "id": "cycle_aor_bothan_spy_net_windfall",
+    "title": "Bothan Spynet Intelligence Dividend",
+    "description": "High-value decrypted fleet manifests circulate through sector command hubs, rewarding sharp analysts and operatives.",
+    "eras": ["age_of_rebellion"],
+    "durationYears": 2,
+    "tempStatModifiers": {
+      "intellect": 7,
+      "charisma": 5
+    },
+    "tempSalaryDeltaPct": 16
+  },
+  {
+    "id": "cycle_nr_chandrila_reconstruction_boom",
+    "title": "New Republic Reconstruction Dividend",
+    "description": "Demilitarization peace dividends and liberated trade routes fuel a commercial renaissance across the Core and New Republic worlds.",
+    "eras": ["new_republic"],
+    "durationYears": 2,
+    "tempStatModifiers": {
+      "charisma": 6,
+      "intellect": 5,
+      "morale": 6
+    },
+    "tempSalaryDeltaPct": 22
+  },
+  {
+    "id": "cycle_nr_remnant_warlord_skirmish",
+    "title": "Imperial Remnant Border Raid Alert",
+    "description": "Holdout Moff warlords strike Outer Rim convoys, temporarily tightening civic budgets while sharpening defense readiness.",
+    "eras": ["new_republic"],
+    "durationYears": 1,
+    "tempStatModifiers": {
+      "combat": 6,
+      "morale": -3
+    },
+    "tempSalaryDeltaPct": -10
+  },
+  {
+    "id": "cycle_nr_ossus_praxeum_awakening",
+    "title": "Jedi Praxeum & Guild Renaissance",
+    "description": "Luke Skywalker's restored Jedi academy and independent bounty guilds thrive in the open frontier economy.",
+    "eras": ["new_republic"],
+    "durationYears": 2,
+    "tempStatModifiers": {
+      "forceLevel": 6,
+      "combat": 4,
+      "morale": 5
+    },
+    "tempSalaryDeltaPct": 15
+  },
+  {
+    "id": "cycle_rofo_hosnian_shockwave",
+    "title": "Starkiller Shockwave & Wartime Chaos",
+    "description": "The collapse of central Senate authority disrupts galactic banking clearings, forcing every faction into emergency wartime footing.",
+    "eras": ["rise_of_first_order"],
+    "durationYears": 1,
+    "tempStatModifiers": {
+      "combat": 8,
+      "morale": -6
+    },
+    "tempSalaryDeltaPct": -15
+  },
+  {
+    "id": "cycle_rofo_canto_bight_arms_boom",
+    "title": "Canto Bight War-Profiteer Surge",
+    "description": "BlastTech and Sonn-Blas munitions contracts flood the galaxy with high-yield hazard pay for pilots, troopers, and operatives.",
+    "eras": ["rise_of_first_order"],
+    "durationYears": 2,
+    "tempStatModifiers": {
+      "combat": 6,
+      "charisma": 5
+    },
+    "tempSalaryDeltaPct": 24
+  },
+  {
+    "id": "cycle_rofo_citizens_fleet_rally",
+    "title": "Galaxy-Wide Citizens' Fleet Rally",
+    "description": "Sixteen thousand free vessels answer the call across the stars, igniting morale and cooperative commerce.",
+    "eras": ["rise_of_first_order"],
+    "durationYears": 2,
+    "tempStatModifiers": {
+      "morale": 8,
+      "charisma": 6,
+      "combat": 4
+    },
+    "tempSalaryDeltaPct": 18
+  },
+  {
+    "id": "cycle_njo_corellian_reconstruction_surge",
+    "title": "Galactic Federation Concord Boom",
+    "description": "Unified reconstruction charters and New Jedi Order peacekeeping pacts propel career salaries and technical innovation.",
+    "eras": ["new_jedi_order"],
+    "durationYears": 2,
+    "tempStatModifiers": {
+      "intellect": 6,
+      "charisma": 5,
+      "forceLevel": 5
+    },
+    "tempSalaryDeltaPct": 20
+  },
+  {
+    "id": "cycle_njo_extragalactic_incursion_alert",
+    "title": "Outer Rim Bio-Fleet Incursion Alert",
+    "description": "Mysterious extragalactic raiders test frontier defenses, diverting civil funds into emergency combat readiness.",
+    "eras": ["new_jedi_order"],
+    "durationYears": 1,
+    "tempStatModifiers": {
+      "combat": 8,
+      "intellect": 4,
+      "morale": -4
+    },
+    "tempSalaryDeltaPct": -11
+  },
+  {
+    "id": "cycle_universal_perlemian_trade_windfall",
+    "title": "Perlemian Hyperlane Trade Windfall",
+    "description": "Clear astrogation beacons along the Perlemian Trade Route spark a year of booming sector payrolls and high spirits.",
+    "eras": [
+      "dawn_of_jedi",
+      "old_republic",
+      "mandalorian_wars",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order"
+    ],
+    "durationYears": 1,
+    "tempStatModifiers": {
+      "charisma": 4,
+      "morale": 5
+    },
+    "tempSalaryDeltaPct": 14
+  }
+]

@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Award, Crown, Rocket, Sparkles, TrendingUp, X } from 'lucide-react';
 import type { CharacterState, EconomyHistoryPoint, GameCatalog } from '../engine/types';
-import { ensureFrontierState, formatGalacticYear, getLegacyPosterSummary } from '../engine/engine';
+import { ensureFrontierState, formatGalacticYear, getGenderLabel, getLegacyPosterSummary } from '../engine/engine';
 import { CharacterAvatar } from './CharacterAvatar';
 
 function buildSparklinePoints(
@@ -157,6 +157,7 @@ export const HolocronLegacyPosterModal: React.FC<HolocronLegacyPosterModalProps>
           <div className="flex items-center gap-3 min-w-0">
             <CharacterAvatar
               name={state.name}
+              gender={state.gender}
               speciesId={state.speciesId}
               factionId={state.factionId}
               age={state.age}
@@ -175,7 +176,7 @@ export const HolocronLegacyPosterModal: React.FC<HolocronLegacyPosterModalProps>
                 {summary.characterName}
               </h2>
               <div className="font-mono-tabular text-xs text-[#94A3B8] truncate">
-                {summary.speciesName} · {summary.factionName} · {summary.eraName} · Age {summary.age}
+                {summary.speciesName} · {getGenderLabel(state.gender)} · {summary.factionName} · {summary.eraName} · Age {summary.age}
               </div>
             </div>
           </div>

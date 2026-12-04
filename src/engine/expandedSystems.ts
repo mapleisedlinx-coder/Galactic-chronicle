@@ -14,6 +14,7 @@ import type {
   StatCheck,
   StoryArcDef,
 } from './types';
+import { getLoadoutCheckBonuses } from './sandboxFeatures';
 import { applyScaledStatMods } from './statGrowth';
 
 export type RngFn = () => number;
@@ -409,28 +410,166 @@ const RIVAL_TEMPLATES: Array<{
   },
 ];
 
-function getEffectiveStatForExpanded(state: CharacterState, check: StatCheck): number {
-  const crew = getCrewPassiveBonuses(state);
-  let base = 0;
-  if (check.stat === 'forceLevel') base = state.forceLevel;
-  else if (check.stat === 'intelligence' || check.stat === 'intellect') base = state.stats.intellect;
-  else base = state.stats[check.stat];
+export function getEraAccurateRivalTemplates(eraId?: string): Array<{
+  name: string;
+  title: string;
+  species: string;
+  kind: RivalKind;
+  reason: string;
+}> {
+  const era = (eraId ?? '').toLowerCase();
+  if (era === 'dawn_of_jedi' || era === 'dawn_of_the_jedi') {
+    return [
+      {
+        name: 'Vornak Krell',
+        title: 'Tythonian Blood-Tracker',
+        species: 'Cathar',
+        kind: 'bounty_hunter',
+        reason: 'Picked up a temple bailiff writ issued against your caravan.',
+      },
+      {
+        name: 'Sera Vexx',
+        title: 'Shikaakwa Clan Enforcer',
+        species: 'Mirialan',
+        kind: 'syndicate_enforcer',
+        reason: 'Seeks to collect tribute after your operations cut across Despot clan lanes.',
+      },
+      {
+        name: 'Kallus Dran',
+        title: 'Ambitious Temple Rival',
+        species: 'Human',
+        kind: 'career_rival',
+        reason: 'Vying for your exact council seat through backroom whispers and sabotage.',
+      },
+      {
+        name: 'Zorik Kaleth',
+        title: 'Flesh Raider Mercenary Hunter',
+        species: 'Zabrak',
+        kind: 'bounty_hunter',
+        reason: 'Hired by off-world brokers to bring you in dead or alive.',
+      },
+      {
+        name: 'Mirella Solis',
+        title: 'Kesh Syndicate Assassin',
+        species: 'Sith Pureblood',
+        kind: 'syndicate_enforcer',
+        reason: 'Dispatched after underworld rumors linked your name to missing vault ledgers.',
+      },
+      {
+        name: 'Master Torin Vance',
+        title: 'Hardline Conclave Rival',
+        species: 'Human',
+        kind: 'career_rival',
+        reason: 'Blames your meteoric rise for sidelining his own inner-circle promotions.',
+      },
+    ];
+  }
+  if (era === 'old_republic' || era === 'mandalorian_wars') {
+    return [
+      {
+        name: 'Vornak Krell',
+        title: 'Bounty Brokers Tracker',
+        species: 'Trandoshan',
+        kind: 'bounty_hunter',
+        reason: 'Picked up an active Exchange bounty puck issued against your transponder.',
+      },
+      {
+        name: 'Sera Vexx',
+        title: 'Exchange Syndicate Enforcer',
+        species: 'Mirialan',
+        kind: 'syndicate_enforcer',
+        reason: 'Seeks to collect tribute after your operations cut across Exchange spice lanes.',
+      },
+      {
+        name: 'Kallus Dran',
+        title: 'Ambitious Sector Rival',
+        species: 'Human',
+        kind: 'career_rival',
+        reason: 'Vying for your exact command chair through backroom whispers and sabotage.',
+      },
+      {
+        name: 'Zorik Ordo',
+        title: 'Mandalorian Mercenary Hunter',
+        species: 'Zabrak',
+        kind: 'bounty_hunter',
+        reason: 'Hired by Czerka & off-world brokers to bring you in dead or alive.',
+      },
+      {
+        name: 'Mirella Solis',
+        title: 'GenoHaradan Audit Assassin',
+        species: 'Falleen',
+        kind: 'syndicate_enforcer',
+        reason: 'Dispatched after underworld rumors linked your name to missing vault ledgers.',
+      },
+      {
+        name: 'Commodore Torin Vance',
+        title: 'Hardline Flag Rival',
+        species: 'Human',
+        kind: 'career_rival',
+        reason: 'Blames your meteoric rise for sidelining his own inner-circle promotions.',
+      },
+      {
+        name: 'HK-49 Interceptor',
+        title: 'Autonomous Hunter-Killer Droid',
+        species: 'Assassin Droid',
+        kind: 'bounty_hunter',
+        reason: 'Locked onto your bio-signature after heightened Galactic Heat alerts.',
+      },
+    ];
+  }
+  if (era === 'high_republic') {
+    return RIVAL_TEMPLATES.map((t) =>
+      t.title === 'Crimson Dawn Enforcer'
+        ? { ...t, title: 'Nihil Tempest Enforcer' }
+        : t.name === 'Zorik Fett-Bane'
+          ? { ...t, name: 'Zorik San-Bane', title: 'Outer Rim Mercenary Hunter' }
+          : t
+    );
+  }
+  if (era === 'new_republic' || era === 'rise_of_first_order' || era === 'new_jedi_order') {
+    return RIVAL_TEMPLATES.map((t) =>
+      t.title === 'Crimson Dawn Enforcer'
+        ? { ...t, title: 'Imperial Remnant Warlord Enforcer' }
+        : t.title === 'Ambitious Sector Rival'
+          ? { ...t, title: 'New Republic Sector Rival' }
+          : t
+    );
+  }
+  return RIVAL_TEMPLATES;
+}
 
-  let bonus = crew.allChecks;
-  if (check.stat === 'combat') bonus += crew.combatChecks;
-  if (check.stat === 'charisma') bonus += crew.charismaChecks;
-  if (check.stat === 'intellect' || check.stat === 'intelligence') bonus += crew.intellectChecks;
+export function getEffectiveStatForExpanded(
+  state: CharacterState,
+  check: StatCheck | StatCheck['stat']
+): number {
+  const statKey = typeof check === 'string' ? check : check.stat;
+  const crew = getCrewPassiveBonuses(state);
+  const loadout = getLoadoutCheckBonuses(state);
+  let base = 0;
+  if (statKey === 'forceLevel') base = state.forceLevel;
+  else if (statKey === 'intelligence' || statKey === 'intellect') base = state.stats.intellect;
+  else base = state.stats[statKey];
+
+  let bonus = crew.allChecks + loadout.all;
+  if (statKey === 'combat') bonus += crew.combatChecks + loadout.combat;
+  if (statKey === 'charisma') bonus += crew.charismaChecks + loadout.charisma;
+  if (statKey === 'intellect' || statKey === 'intelligence') {
+    bonus += crew.intellectChecks + loadout.intellect;
+  }
+  if (statKey === 'forceLevel') {
+    bonus += loadout.forceLevel;
+  }
 
   for (const gear of state.ownedUniqueGear ?? []) {
     if (gear.passiveBonus.type === 'all_checks') bonus += gear.passiveBonus.value;
-    if (check.stat === 'combat' && gear.passiveBonus.type === 'combat_check') {
+    if (statKey === 'combat' && gear.passiveBonus.type === 'combat_check') {
       bonus += gear.passiveBonus.value;
     }
-    if (check.stat === 'charisma' && gear.passiveBonus.type === 'diplomacy_check') {
+    if (statKey === 'charisma' && gear.passiveBonus.type === 'diplomacy_check') {
       bonus += gear.passiveBonus.value;
     }
     if (
-      (check.stat === 'intellect' || check.stat === 'intelligence') &&
+      (statKey === 'intellect' || statKey === 'intelligence') &&
       gear.passiveBonus.type === 'intellect_check'
     ) {
       bonus += gear.passiveBonus.value;
@@ -475,9 +614,10 @@ export function maybeSpawnAnnualRival(
     return { newRival: null, logEntry: null };
   }
 
+  const templates = getEraAccurateRivalTemplates(state.eraId);
   const usedNames = new Set(existing.map((r) => r.name));
-  const pool = RIVAL_TEMPLATES.filter((t) => t.kind === candidateKind && !usedNames.has(t.name));
-  const fallbackPool = RIVAL_TEMPLATES.filter((t) => !usedNames.has(t.name));
+  const pool = templates.filter((t) => t.kind === candidateKind && !usedNames.has(t.name));
+  const fallbackPool = templates.filter((t) => !usedNames.has(t.name));
   const picked =
     pool[Math.floor(rng() * pool.length)] ??
     fallbackPool[Math.floor(rng() * fallbackPool.length)];
@@ -618,9 +758,10 @@ export function scanForRivalLead(
     };
   }
 
+  const templates = getEraAccurateRivalTemplates(state.eraId);
   const usedNames = new Set(existing.map((r) => r.name));
-  const pool = RIVAL_TEMPLATES.filter((t) => !usedNames.has(t.name));
-  const picked = pool[Math.floor(rng() * pool.length)] ?? RIVAL_TEMPLATES[0];
+  const pool = templates.filter((t) => !usedNames.has(t.name));
+  const picked = pool[Math.floor(rng() * pool.length)] ?? templates[0]!;
   const rankTier = state.highestRankTier ?? 1;
   const threatLevel = clamp(38 + rankTier * 4 + Math.floor(rng() * 14), 35, 90);
   const bountyAmount = Math.round((2600 + threatLevel * 85) / 100) * 100;
@@ -1519,6 +1660,7 @@ export function buildHallOfFameEntry(
   return {
     id: state.id,
     name: state.name,
+    gender: state.gender,
     speciesName: state.speciesName,
     eraId: state.eraId,
     eraName: state.galacticState?.activeAlternateEra?.name ?? era?.name ?? state.eraId,

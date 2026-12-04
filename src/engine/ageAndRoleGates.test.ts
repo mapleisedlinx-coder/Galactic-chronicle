@@ -33,7 +33,52 @@ import {
   executeSenateLobbyAction,
   getAvailableActivitiesForCharacter,
   getLifeStage,
+  getAnnualSystems2To7Economy,
+  executeFleetOperation,
+  upgradeFleetHull,
+  recruitSquadronWingman,
+  upgradeRacerPart,
+  enterCircuitRace,
+  disposeExcavatedRelic,
+  signCelebritySponsorship,
+  ensureCelebrityState,
+  CELEBRITY_SPONSORSHIPS_CATALOG,
+  generateBountyBoard,
+  getEraAccurateSecretHandlers,
+  getEraAccurateMasterCandidates,
+  getEraAccurateRivalTemplates,
+  getEraAccurateSecretApprentices,
+  getEffectiveStatForExpanded,
+  checkJobEligibility,
+  checkPromotionEligibility,
+  getPromotionGapAnalysis,
+  checkEventChoiceAvailable,
+  checkStarshipEligibility,
+  purchaseStarship,
+  continueAsChild,
+  ageUpYear,
+  getAnnualEconomyBreakdown,
+  getGenderLabel,
+  haveChildWithPartner,
+  adoptFoundling,
 } from './engine';
+import {
+  AGE_UP_ERA_EVENTS,
+  getEraCycleEventsForEra,
+  getEffectiveJobSalaryWithTempEvent,
+  handleAgeUpEraEvent,
+} from '../engine.js';
+import { deriveCharacterVisual } from './characterVisual';
+import {
+  buyTradeCargo,
+  sellTradeCargo,
+  ensureTradeManifest,
+  installStarshipUpgrade,
+  equipLoadoutItem,
+  getEffectiveShipStats,
+  getLoadoutCheckBonuses,
+  TRADE_COMMODITIES,
+} from './sandboxFeatures';
 
 function createLocalFileFetcher() {
   return async (url: string): Promise<unknown> => {
@@ -284,3 +329,712 @@ test('Galactic Senate floor duties are gated by political/leadership role or hig
   const allowedVote = executeSenateLobbyAction(delegateState, 'persuade_delegation', catalog);
   assert.equal(allowedVote.success, true);
 });
+
+test('inherited fleet flagships, podracers, and relics are held in childhood family trust with 0 upkeep until Age 16/18', async () => {
+  const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'age_of_rebellion', {
+    fetcher: createLocalFileFetcher(),
+  });
+  const baseChild = createCharacter(catalog, {
+    eraId: 'age_of_rebellion',
+    name: 'Young Heir',
+    speciesId: 'human',
+    startingAge: 8,
+  });
+
+  const childWithInheritedAssets = {
+    ...baseChild,
+    age: 8,
+    credits: 50000,
+    fleetCommand: {
+      hullId: 'rebel_xwing_squadron',
+      hullName: 'T-65B X-Wing Starfighter Squadron',
+      callsign: 'Rogue Squadron',
+      category: 'starfighter_squadron' as const,
+      wingmenCount: 4,
+      maxWingmen: 12,
+      upgradeLevel: 1 as const,
+      readiness: 100,
+      annualUpkeep: 2800,
+      missionsCompleted: 3,
+      eraCommissioned: 'age_of_rebellion',
+      inheritedFromGeneration: 1,
+    },
+    racingState: {
+      ownedRacer: {
+        chassisId: 'radon_ulzer_pod',
+        name: 'Twin-Sun Pod',
+        vehicleClass: 'podracer' as const,
+        baseSpeed: 64,
+        engineLevel: 2,
+        coolingLevel: 1,
+        steeringLevel: 1,
+        condition: 100,
+        inheritedFromGeneration: 1,
+      },
+      racesEntered: 2,
+      wins: 1,
+      podiums: 2,
+      championshipTrophies: [],
+      totalEarnings: 15000,
+    },
+    archaeology: {
+      chartedHyperlanes: 2,
+      expeditionsCompleted: 2,
+      relicsDonated: 0,
+      ownedRelics: [
+        {
+          id: 'relic_1',
+          relicDefId: 'zeffo_astrium',
+          name: 'Zeffo Astrium',
+          originCulture: 'Zeffo',
+          passiveBonusLabel: '+3 Intellect',
+          statKey: 'intellect' as const,
+          statBonus: 3,
+          museumValue: 14000,
+          discoveredYear: -10,
+          discoveredGeneration: 1,
+          inheritedFromGeneration: 1,
+        },
+      ],
+    },
+  };
+
+  // While under Age 18, inherited fleet flagship is held in family trust with 0 cr/yr upkeep
+  const childEcon = getAnnualSystems2To7Economy(childWithInheritedAssets);
+  assert.equal(childEcon.fleetUpkeep, 0);
+  assert.equal(childEcon.hyperlaneRoyalties, 0);
+
+  // Child cannot execute fleet sorties, recruit wingmen, or upgrade hull before Age 18
+  assert.equal(executeFleetOperation(childWithInheritedAssets, 'sector_patrol').success, false);
+  assert.equal(recruitSquadronWingman(childWithInheritedAssets).success, false);
+  assert.equal(upgradeFleetHull(childWithInheritedAssets).success, false);
+
+  // Child cannot upgrade podracer parts or enter circuit races before Age 16
+  assert.equal(upgradeRacerPart(childWithInheritedAssets, 'engine').success, false);
+  assert.equal(enterCircuitRace(childWithInheritedAssets, 'boonta_eve_classic', 0).success, false);
+
+  // Child cannot donate or sell inherited relics before Age 16
+  assert.equal(
+    disposeExcavatedRelic(childWithInheritedAssets, 'relic_1', 'museum_donate').success,
+    false
+  );
+
+  // At Age 16, racing, relic disposal, and hyperlane royalties unlock while fleet command remains in trust until 18
+  const teenAt16 = { ...childWithInheritedAssets, age: 16 };
+  assert.equal(getAnnualSystems2To7Economy(teenAt16).fleetUpkeep, 0);
+  assert.equal(getAnnualSystems2To7Economy(teenAt16).hyperlaneRoyalties, 3600);
+  assert.equal(upgradeRacerPart(teenAt16, 'engine').success, true);
+  assert.equal(executeFleetOperation(teenAt16, 'sector_patrol').success, false);
+
+  // At Age 18, fleet command comes out of trust and full operations unlock
+  const adultAt18 = { ...childWithInheritedAssets, age: 18 };
+  assert.equal(getAnnualSystems2To7Economy(adultAt18).fleetUpkeep, 2800);
+  assert.equal(recruitSquadronWingman(adultAt18).success, true);
+  assert.equal(executeFleetOperation(adultAt18, 'sector_patrol').success, true);
+});
+
+test('planetary commodity trading requires Age 18+ and selling all cargo cleans up avgCost', async () => {
+  const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'age_of_rebellion', {
+    fetcher: createLocalFileFetcher(),
+  });
+  const shipId = catalog.starships[0]!.id;
+  const commodityId = TRADE_COMMODITIES[0]!.id;
+  const sponsorshipId = CELEBRITY_SPONSORSHIPS_CATALOG[0]!.id;
+  const baseTeen = {
+    ...createCharacter(catalog, {
+      eraId: 'age_of_rebellion',
+      name: 'Young Trader',
+      speciesId: 'human',
+      startingAge: 16,
+    }),
+    age: 16,
+    credits: 30000,
+    ownedStarshipIds: [shipId],
+  };
+
+  // 16-year-old cannot buy or sell planetary trade cargo
+  const blockedBuy = buyTradeCargo(baseTeen, commodityId, 1, catalog);
+  assert.equal(blockedBuy.success, false);
+
+  // 16-year-old CAN install starship hardware refits and sign celebrity sponsorships at Age 16+, whereas a 12-year-old cannot
+  const child12 = {
+    ...baseTeen,
+    age: 12,
+    forceSensitive: true,
+    celebrity: { ...ensureCelebrityState(baseTeen), fame: 80 },
+    loadout: {
+      ownedItemIds: ['gear_beskar_cuirass', 'kyber_ilum_blue'],
+      equippedBySlot: {},
+    },
+  };
+  assert.equal(
+    installStarshipUpgrade(child12, shipId, 'smuggling_baffles', catalog).success,
+    false
+  );
+  assert.equal(signCelebritySponsorship(child12, sponsorshipId).success, false);
+  assert.equal(equipLoadoutItem(child12, 'armor_chassis', 'gear_beskar_cuirass').success, false);
+  assert.equal(equipLoadoutItem(child12, 'kyber_crystal', 'kyber_ilum_blue').success, true);
+
+  assert.equal(
+    installStarshipUpgrade(baseTeen, shipId, 'smuggling_baffles', catalog).success,
+    true
+  );
+
+  // At Age 18, buying and selling trade cargo succeeds and selling all units deletes avgCost[commodityId]
+  const adultTrader = { ...baseTeen, age: 18 };
+  const bought = buyTradeCargo(adultTrader, commodityId, 2, catalog);
+  assert.equal(bought.success, true);
+  assert.equal(ensureTradeManifest(bought.state).cargo[commodityId], 2);
+  assert.ok(typeof ensureTradeManifest(bought.state).avgCost[commodityId] === 'number');
+
+  const soldAll = sellTradeCargo(bought.state, commodityId, 2, catalog, () => 0.99);
+  assert.equal(soldAll.success, true);
+  assert.equal(ensureTradeManifest(soldAll.state).cargo[commodityId], undefined);
+  assert.equal(ensureTradeManifest(soldAll.state).avgCost[commodityId], undefined);
+});
+
+test('Class-0.75 Coaxium Hyperdrive Coils retrofits Class 1.5 hyperdrive onto sublight hulls and unified check bonuses combine gear, stronghold wings, ship refits, droids, and relics', async () => {
+  const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'age_of_rebellion', {
+    fetcher: createLocalFileFetcher(),
+  });
+  const sublightShip =
+    catalog.starships.find((s) => s.hyperdrive_rating === null) ?? {
+      id: 'tie_ln_sublight_test',
+      name: 'TIE/ln Space Superiority Starfighter',
+      class: 'Starfighter',
+      manufacturer: 'Sienar Fleet Systems',
+      eras: ['age_of_rebellion'],
+      price: 22000,
+      annual_upkeep: 450,
+      faction_restriction: null,
+      hyperdrive_rating: null,
+      cargo_capacity: 1,
+      combat_rating: 62,
+      description: 'Short-range Imperial sublight interceptor.',
+    };
+
+  const catalogWithSublight = catalog.starships.some((s) => s.id === sublightShip.id)
+    ? catalog
+    : { ...catalog, starships: [...catalog.starships, sublightShip] };
+
+  const baseAdult = {
+    ...createCharacter(catalogWithSublight, {
+      eraId: 'age_of_rebellion',
+      name: 'Ace Retrofitter',
+      speciesId: 'human',
+      startingAge: 22,
+    }),
+    age: 22,
+    credits: 80000,
+    ownedStarshipIds: [sublightShip.id],
+  };
+
+  assert.equal(getEffectiveShipStats(baseAdult, sublightShip).hyperdriveRating, null);
+  const installed = installStarshipUpgrade(
+    baseAdult,
+    sublightShip.id,
+    'hyperdrive_coils',
+    catalogWithSublight
+  );
+  assert.equal(installed.success, true);
+  assert.equal(getEffectiveShipStats(installed.state, sublightShip).hyperdriveRating, 1.5);
+
+  const upgradedAdult = {
+    ...installed.state,
+    shipUpgradesByShipId: {
+      [sublightShip.id]: ['hyperdrive_coils', 'quad_turrets', 'smuggling_baffles'] as (
+        | 'hyperdrive_coils'
+        | 'deflector_plating'
+        | 'smuggling_baffles'
+        | 'quad_turrets'
+      )[],
+    },
+    stronghold: {
+      strongholdId: 'outer_rim_bastion' as const,
+      name: 'Shadow Bastion',
+      planetId: installed.state.currentPlanetId,
+      foundedYear: installed.state.currentYear,
+      wingLevels: {
+        bacta_suite: 1,
+        holocron_archive: 2,
+        shadow_relay: 1,
+        orbital_hangar: 1,
+      },
+    },
+    archaeology: {
+      chartedHyperlanes: 1,
+      expeditionsCompleted: 1,
+      relicsDonated: 0,
+      ownedRelics: [
+        {
+          id: 'relic_rakata_1',
+          relicDefId: 'rakata_mind_box',
+          name: 'Rakatan Mind-Box',
+          originCulture: 'Rakata',
+          passiveBonusLabel: '+4 Intellect',
+          statKey: 'intellect' as const,
+          statBonus: 4,
+          museumValue: 18000,
+          discoveredYear: 0,
+          discoveredGeneration: 1,
+        },
+      ],
+    },
+  };
+
+  const bonuses = getLoadoutCheckBonuses(upgradedAdult);
+  // all: +1 (bacta_suite lv 1)
+  assert.equal(bonuses.all, 1);
+  // intellect: +4 (holocron_archive lv 2) + 1 (shadow_relay lv 1) + 2 (hyperdrive_coils) + 4 (relic) = 11
+  assert.equal(bonuses.intellect, 11);
+  // combat: +2 (orbital_hangar lv 1) + 3 (quad_turrets) = 5
+  assert.equal(bonuses.combat, 5);
+  // charisma: +2 (shadow_relay lv 1) + 2 (smuggling_baffles) = 4
+  assert.equal(bonuses.charisma, 4);
+
+  const expandedIntellect = getEffectiveStatForExpanded(upgradedAdult, 'intellect');
+  assert.equal(expandedIntellect, upgradedAdult.stats.intellect + 11 + 1);
+});
+
+test('era-accurate lore helpers adapt handlers, bounties, mentors, rivals, and secret apprentices across Star Wars eras', () => {
+  const dawnHandlers = getEraAccurateSecretHandlers('dawn_of_jedi');
+  const empireHandlers = getEraAccurateSecretHandlers('reign_of_empire');
+  const firstOrderHandlers = getEraAccurateSecretHandlers('rise_of_first_order');
+  assert.ok(dawnHandlers.some((h) => h.name.includes("Je'daii") || h.name.includes('Rakatan')));
+  assert.ok(empireHandlers.some((h) => h.name.includes('Fulcrum') || h.name.includes('ISB')));
+  assert.ok(firstOrderHandlers.some((h) => h.name.includes('Resistance') || h.name.includes('First Order')));
+
+  const dawnBounties = generateBountyBoard(-25790, () => 0.25, 'dawn_of_jedi');
+  const cloneWarsBounties = generateBountyBoard(-21, () => 0.25, 'clone_wars');
+  assert.ok(dawnBounties.some((b) => b.issuerLabel.includes("Je'daii") || b.issuerLabel.includes('Tython')));
+  assert.ok(
+    cloneWarsBounties.some(
+      (b) =>
+        b.issuerLabel.includes('Republic') ||
+        b.issuerLabel.includes('Mandalore') ||
+        b.issuerLabel.includes('Pyke')
+    )
+  );
+
+  const oldRepMasters = getEraAccurateMasterCandidates('old_republic');
+  const highRepMasters = getEraAccurateMasterCandidates('high_republic');
+  assert.ok(oldRepMasters.some((m) => m.title.includes('Revanchist') || m.title.includes('Mandalorian')));
+  assert.ok(highRepMasters.some((m) => m.title.includes('Starlight') || m.title.includes('Pathfinder')));
+
+  const dawnRivals = getEraAccurateRivalTemplates('dawn_of_jedi');
+  const newRepRivals = getEraAccurateRivalTemplates('new_republic');
+  assert.ok(dawnRivals.some((r) => r.title.includes('Flesh Raider') || r.title.includes('Force Hound')));
+  assert.ok(newRepRivals.some((r) => r.title.includes('Remnant') || r.title.includes('New Republic')));
+
+  const dawnApprentices = getEraAccurateSecretApprentices('dawn_of_jedi');
+  assert.ok(dawnApprentices.some((a) => a.includes('Bogan') || a.includes('Hound')));
+});
+
+test('playthrough integration: Age 16 starship registration, Unknown Regions refit jump, unified career/event stat bonuses, and posthumous dynasty inheritance', async () => {
+  const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'age_of_rebellion', {
+    fetcher: createLocalFileFetcher(),
+  });
+  const base = createCharacter(
+    catalog,
+    {
+      name: 'Kaelen Vance',
+      eraId: 'age_of_rebellion',
+      speciesId: 'human',
+    },
+    () => 0.42
+  );
+
+  // 1. Age 16 shipyard registration & Unknown Regions jump via hyperdrive_coils refit
+  const class2Ship =
+    catalog.starships.find(
+      (s) =>
+        s.eras.includes('age_of_rebellion') &&
+        !s.faction_restriction &&
+        s.hyperdrive_rating !== null &&
+        s.hyperdrive_rating > 1.8 &&
+        s.hyperdrive_rating <= 2.5
+    ) ?? {
+      id: 'test_freighter_c20',
+      name: 'Corellian Bulk Freighter',
+      class: 'Light Freighter',
+      price: 25000,
+      annual_upkeep: 800,
+      cargo_capacity: 40,
+      faction_restriction: null,
+      hyperdrive_rating: 2.0,
+      combat_rating: 45,
+      eras: ['age_of_rebellion'],
+      description: 'Dependable Class 2.0 hyperdrive freighter.',
+    };
+  const catalogWithShip = catalog.starships.some((s) => s.id === class2Ship.id)
+    ? catalog
+    : { ...catalog, starships: [...catalog.starships, class2Ship] };
+
+  const age15 = { ...base, age: 15, credits: 500000 };
+  assert.equal(checkStarshipEligibility(age15, class2Ship, catalogWithShip).eligible, false);
+
+  const age16 = { ...base, age: 16, credits: 500000 };
+  assert.equal(checkStarshipEligibility(age16, class2Ship, catalogWithShip).eligible, true);
+  const boughtShip = purchaseStarship(age16, class2Ship.id, catalogWithShip);
+  assert.equal(boughtShip.success, true);
+
+  const unknownPlanet =
+    catalogWithShip.planets.find((p) => p.region.toLowerCase().includes('unknown')) ?? {
+      id: 'csilla_test',
+      name: 'Csilla',
+      region: 'Unknown Regions',
+      controlling_faction: 'chiss_ascendancy',
+      controlling_faction_by_era: { age_of_rebellion: 'chiss_ascendancy' },
+      cost_of_living: 1000,
+      crime_rate: 15,
+      available_services: ['shipyard', 'medical'],
+      danger_level: 55,
+      force_nexus: false,
+      description: 'Frozen capital of the Chiss Ascendancy.',
+    };
+  const catalogWithUnknown = catalogWithShip.planets.some((p) => p.id === unknownPlanet.id)
+    ? catalogWithShip
+    : { ...catalogWithShip, planets: [...catalogWithShip.planets, unknownPlanet] };
+
+  // Class 1.5 factory hyperdrive cannot reach Unknown Regions before refit
+  const preRefitTravel = travelToPlanet(boughtShip.state, unknownPlanet.id, catalogWithUnknown);
+  assert.equal(preRefitTravel.success, false);
+
+  // Installing Class-0.75 Coaxium Hyperdrive Coils lowers 2.0 -> 1.25 (<= 1.8)
+  const refitted = installStarshipUpgrade(
+    boughtShip.state,
+    class2Ship.id,
+    'hyperdrive_coils',
+    catalogWithUnknown
+  );
+  assert.equal(refitted.success, true);
+  const postRefitTravel = travelToPlanet(refitted.state, unknownPlanet.id, catalogWithUnknown);
+  assert.equal(postRefitTravel.success, true);
+  assert.equal(postRefitTravel.state.currentPlanetId, unknownPlanet.id);
+
+  // 2. Unified effective stats across checkJobEligibility, checkPromotionEligibility, and checkEventChoiceAvailable
+  const adultLowStats = {
+    ...postRefitTravel.state,
+    age: 24,
+    stats: {
+      health: 80,
+      morale: 80,
+      intellect: 50,
+      combat: 50,
+      charisma: 50,
+    },
+    loadout: {
+      ownedItemIds: ['gear_beskar_cuirass', 'cyber_aj6_cognitive', 'gear_westar_pistols'],
+      equippedBySlot: {
+        armor_chassis: 'gear_beskar_cuirass',
+        cyber_implant: 'cyber_aj6_cognitive',
+        weapon_relic: 'gear_westar_pistols',
+      },
+    },
+    stronghold: {
+      strongholdId: 'outer_rim_bastion' as const,
+      name: 'Kaelen Citadel',
+      planetId: unknownPlanet.id,
+      foundedYear: postRefitTravel.state.currentYear,
+      wingLevels: {
+        bacta_suite: 2,
+        holocron_archive: 2,
+        orbital_hangar: 2,
+      },
+    },
+  };
+
+  const highIntellectJob = {
+    ...catalogWithUnknown.jobs[0]!,
+    id: 'test_chief_engineer',
+    title: 'Chief Hyperdrive Architect',
+    faction: adultLowStats.factionId,
+    rankTier: 1,
+    rankLabel: 'Tier I',
+    salary: 18000,
+    era: ['age_of_rebellion'],
+    requirements: {
+      minAge: 18,
+      minFactionRep: -100,
+      minStats: { intellect: 58 },
+      force: { requiredSensitive: false },
+    },
+    annualStatGrowth: { intellect: 2 },
+    promotion_paths: ['test_sector_director'],
+    promotionPath: {
+      nextJobId: 'test_sector_director',
+      branchJobIds: ['test_sector_director'],
+      yearsRequired: 1,
+      minFactionRep: -100,
+      minPerformanceStats: { intellect: 60 },
+    },
+    description: 'Lead architect of experimental hyperdrives.',
+  };
+  const highDirectorJob = {
+    ...highIntellectJob,
+    id: 'test_sector_director',
+    title: 'Sector Engineering Director',
+    rankTier: 2,
+    rankLabel: 'Tier II',
+    salary: 28000,
+    requirements: {
+      ...highIntellectJob.requirements,
+      minStats: { intellect: 60 },
+    },
+  };
+  const catalogWithTestJobs = {
+    ...catalogWithUnknown,
+    jobs: [...catalogWithUnknown.jobs, highIntellectJob, highDirectorJob],
+  };
+
+  // Base intellect is 50, but neural_implant_mk3 + holocron_archive + bacta_suite + hyperdrive_coils push effective intellect well above 60
+  const jobElig = checkJobEligibility(adultLowStats, highIntellectJob, catalogWithTestJobs);
+  assert.equal(jobElig.eligible, true);
+
+  const employedState = {
+    ...adultLowStats,
+    currentJobId: highIntellectJob.id,
+    yearsInCurrentJob: 3,
+  };
+  const promoCheck = checkPromotionEligibility(employedState, catalogWithTestJobs);
+  assert.equal(promoCheck.eligible, true);
+  const gapAnalysis = getPromotionGapAnalysis(employedState, catalogWithTestJobs);
+  assert.ok(gapAnalysis);
+  assert.equal(
+    gapAnalysis.gaps.some((g) => g.kind === 'stat'),
+    false
+  );
+
+  const choiceCheck = checkEventChoiceAvailable(
+    employedState,
+    {
+      id: 'test_choice',
+      label: 'Override the Rakatan nav-computer',
+      outcomeText: 'Nav-computer overridden!',
+      requirements: {
+        minStats: { intellect: 58 },
+      },
+      effects: {
+        morale: 5,
+      },
+    },
+    catalogWithTestJobs
+  );
+  assert.equal(choiceCheck.eligible, true);
+
+  // 3. Complete posthumous dynasty inheritance (loadout, unique gear, portfolio, pets, tamed creatures)
+  const childId = 'rel_child_heir_1';
+  const parentAtDeath = {
+    ...employedState,
+    alive: false,
+    ownedPets: [
+      {
+        id: 'pet_loth_1',
+        templateId: 'loth_cat',
+        name: 'Murley',
+        species: 'Loth-cat',
+        age: 2,
+        maxLifespan: 14,
+        happiness: 95,
+        health: 100,
+        annualUpkeep: 150,
+        moraleBonus: 4,
+        combatBonus: 1,
+      },
+    ],
+    tamedCreatures: [
+      {
+        id: 'creature_1',
+        name: 'Bramble',
+        speciesId: 'blurrg_mount' as const,
+        speciesName: 'Blurrg',
+        homeworld: 'Ryloth',
+        bondLevel: 95,
+        moraleBonus: 4,
+        combatBonus: 3,
+        charismaBonus: 2,
+        annualUpkeep: 400,
+      },
+    ],
+    portfolio: {
+      kuati_drive_yards: {
+        shares: 15,
+        avgCost: 900,
+      },
+    },
+    unlockedMilestoneIds: ['ms_imperial_1'],
+    ownedUniqueGear: [
+      {
+        milestoneId: 'ms_imperial_1',
+        path: 'military' as const,
+        rewardType: 'unique_gear' as const,
+        itemId: 'gear_1',
+        itemName: 'Grand Moff Command Cylinder',
+        itemDescription: 'Encrypted sector command cylinder.',
+        annualStipend: 1500,
+        unlockedYear: employedState.currentYear - 1,
+        unlockedJobTitle: 'Chief Hyperdrive Architect',
+        passiveBonus: {
+          type: 'all_checks' as const,
+          value: 4,
+          summary: '+4 All Checks',
+        },
+      },
+    ],
+    relationships: [
+      ...employedState.relationships,
+      {
+        id: childId,
+        name: 'Lyra Vance',
+        role: 'Child' as const,
+        species: 'Human',
+        age: 12,
+        affinity: 95,
+        status: 'Alive' as const,
+        forceSensitive: true,
+        Notes: 'Heir to the Vance dynasty.',
+      },
+    ],
+  };
+
+  const inherited = continueAsChild(parentAtDeath, childId, catalogWithTestJobs);
+  assert.equal(inherited.success, true);
+  // Child inherits all owned loadout items, while age 16+ items are unequipped at age 12
+  assert.equal(inherited.state.loadout?.ownedItemIds.length, 3);
+  assert.equal(Object.keys(inherited.state.loadout?.equippedBySlot ?? {}).length, 0);
+  // Child inherits milestone gear, stock portfolio, pets, and tamed creatures
+  assert.equal(inherited.state.ownedUniqueGear?.length, 1);
+  assert.equal(inherited.state.unlockedMilestoneIds?.includes('ms_imperial_1'), true);
+  assert.equal(inherited.state.portfolio?.kuati_drive_yards?.shares, 15);
+  assert.equal(inherited.state.ownedPets?.length, 1);
+  assert.equal(inherited.state.tamedCreatures?.length, 1);
+});
+
+test('End-of-age-up event handler in engine.js selects from events.json, temporarily modifies stats and job salary by active era, and reverts temporary deltas cleanly', async () => {
+  const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', {
+    fetcher: createLocalFileFetcher(),
+  });
+  assert.equal(AGE_UP_ERA_EVENTS.length >= 30, true);
+
+  const cloneWarsEvents = getEraCycleEventsForEra('clone_wars');
+  assert.equal(cloneWarsEvents.length >= 3, true);
+
+  const initial = createCharacter(catalog, {
+    name: 'Aayla Vane',
+    gender: 'female',
+    eraId: 'clone_wars',
+    startingAge: 22,
+    factionId: 'galactic_republic',
+  });
+  const testJob = catalog.jobs[0];
+  assert.ok(testJob);
+
+  const withJob = {
+    ...initial,
+    currentJobId: testJob.id,
+    stats: {
+      health: 70,
+      morale: 70,
+      intellect: 50,
+      combat: 50,
+      charisma: 50,
+    },
+  };
+
+  // Deterministically select the first Clone Wars temporary era event
+  const step1 = handleAgeUpEraEvent(withJob, () => 0.01);
+  assert.ok(step1.activeTempEvent);
+  assert.equal(step1.activeTempEvent?.eraId, 'clone_wars');
+  assert.notEqual(step1.activeTempEvent?.tempSalaryDeltaPct, 0);
+
+  // Verify temporary salary modifier alters effective job salary and annual economy breakdown
+  const modifiedSalary = getEffectiveJobSalaryWithTempEvent(step1, testJob.salary);
+  assert.notEqual(modifiedSalary, testJob.salary);
+  const baseBreakdown = getAnnualEconomyBreakdown(withJob, catalog);
+  const modifiedBreakdown = getAnnualEconomyBreakdown(step1, catalog);
+  assert.notEqual(modifiedBreakdown.salary, baseBreakdown.salary);
+
+  // When a new age-up cycle triggers handleAgeUpEraEvent, previous temporary stat deltas are reverted first
+  const step2 = handleAgeUpEraEvent(step1, () => 0.95);
+  assert.ok(step2.activeTempEvent);
+  const applied2 = step2.activeTempEvent!.appliedStatDeltas;
+  assert.equal(step2.stats.combat, 50 + (applied2.combat ?? 0));
+  assert.equal(step2.stats.intellect, 50 + (applied2.intellect ?? 0));
+  assert.equal(step2.stats.charisma, 50 + (applied2.charisma ?? 0));
+
+  // Verify ageUpYear automatically invokes handleAgeUpEraEvent at the end of every cycle
+  const aged = ageUpYear(withJob, catalog, () => 0.25);
+  assert.ok(aged.activeTempEvent);
+  assert.equal(aged.activeTempEvent?.eraId, aged.eraId);
+});
+
+test('Gender selection (male, female, non-binary) works across character creation, SVG visual profiles, children, and dynasty inheritance', () => {
+  for (const gender of ['male', 'female', 'non-binary'] as const) {
+    const char = createCharacter(BASE_CATALOG, {
+      name: `Test ${gender}`,
+      gender,
+      eraId: 'clone_wars',
+      startingAge: 24,
+    });
+    assert.equal(char.gender, gender);
+
+    const visual = deriveCharacterVisual({
+      name: char.name,
+      gender: char.gender,
+      speciesId: char.speciesId,
+      factionId: char.factionId,
+      age: char.age,
+    });
+    assert.equal(visual.gender, gender);
+  }
+
+  assert.equal(getGenderLabel('male'), 'Male');
+  assert.equal(getGenderLabel('female'), 'Female');
+  assert.equal(getGenderLabel('non-binary'), 'Non-Binary');
+
+  const parent = {
+    ...createCharacter(BASE_CATALOG, {
+      name: 'Kaelen Vey',
+      gender: 'non-binary',
+      eraId: 'clone_wars',
+      startingAge: 28,
+    }),
+    credits: 25000,
+    relationships: [
+      {
+        id: 'partner_1',
+        name: 'Lyra Sol',
+        role: 'Spouse' as const,
+        gender: 'female' as const,
+        species: 'Human',
+        speciesId: 'human',
+        affinity: 90,
+        married: true,
+        alive: true,
+      },
+    ],
+  };
+
+  const childRes = haveChildWithPartner(parent, 'partner_1', BASE_CATALOG, undefined, () => 0.75);
+  assert.equal(childRes.success, true);
+  const childRel = childRes.state.relationships.find((r) => r.id !== 'partner_1');
+  assert.ok(childRel);
+  assert.ok(
+    childRel.gender === 'male' || childRel.gender === 'female' || childRel.gender === 'non-binary'
+  );
+
+  const adoptedRes = adoptFoundling(childRes.state, BASE_CATALOG, undefined, () => 0.92);
+  assert.equal(adoptedRes.success, true);
+  const adoptedRel = adoptedRes.state.relationships.find(
+    (r) => r.id !== 'partner_1' && r.id !== childRel.id
+  );
+  assert.ok(adoptedRel);
+  assert.equal(adoptedRel.gender, 'non-binary');
+
+  const heirRes = continueAsChild(adoptedRes.state, adoptedRel.id, BASE_CATALOG);
+  assert.equal(heirRes.success, true);
+  assert.equal(heirRes.state.gender, 'non-binary');
+});
+
+
+

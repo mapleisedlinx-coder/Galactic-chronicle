@@ -1604,6 +1604,7 @@ export default function App() {
             >
               <CharacterAvatar
                 name={state.name}
+                gender={state.gender}
                 speciesId={state.speciesId}
                 factionId={state.factionId}
                 age={state.age}

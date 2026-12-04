@@ -4,6 +4,7 @@ import type { HallOfFameEntry } from '../engine/types';
 import {
   clearHallOfFame,
   formatGalacticYear,
+  getGenderLabel,
   getUnlockedHeirlooms,
 } from '../engine/engine';
 
@@ -328,7 +329,8 @@ export const HallOfFameModal: React.FC<HallOfFameModalProps> = ({
                         {entry.highestJobTitle} (Tier {entry.highestRankTier}) · {entry.factionName} · {entry.eraName}
                       </div>
                       <div className="font-mono-tabular text-[11px] text-[#7B8BA0]">
-                        {entry.speciesName} · Lived {entry.ageReached} yrs ({formatGalacticYear(entry.finalYear)}) · Peak{' '}
+                        {entry.speciesName}
+                        {entry.gender ? ` (${getGenderLabel(entry.gender)})` : ''} · Lived {entry.ageReached} yrs ({formatGalacticYear(entry.finalYear)}) · Peak{' '}
                         {entry.peakCredits.toLocaleString()} cr · {entry.ribbonsCount} Ribbons
                         {entry.completedArcsCount > 0 ? ` · ${entry.completedArcsCount} Story Arcs` : ''}
                         {entry.divergenceCount > 0 ? ` · ${entry.divergenceCount} Divergence` : ''}

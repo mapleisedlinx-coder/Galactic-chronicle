@@ -51,10 +51,16 @@ export const AGE_GATES = {
   FORCE_ORDER_TRIAL: 16,
   SITH_RULE_OF_TWO: 16,
   HIDDEN_PATH_OPS: 16,
+  RACING_CIRCUIT: 16,
+  BOUNTY_GUILD: 16,
+  CELEBRITY_STARDOM: 16,
+  ARCHAEOLOGY_EXPEDITION: 16,
   ROOMMATE_SHARING: 18,
   PLANETARY_DATING: 18,
   SABACC_GAMBLING: 18,
   CONTRABAND_SMUGGLING: 18,
+  TRADE_CARGO: 18,
+  FLEET_COMMAND: 18,
   SHADOW_AUCTION: 18,
   VENUE_EMPIRE: 18,
   EXOTIC_CREATURE_TAMING: 18,
@@ -448,4 +454,38 @@ export function checkForcePathActionAccess(
   }
   return { allowed: true, minAge, reason: null };
 }
+
+export function checkTradeCargoAccess(age: number): GateCheckResult {
+  if (age < AGE_GATES.TRADE_CARGO) {
+    return {
+      allowed: false,
+      minAge: AGE_GATES.TRADE_CARGO,
+      reason: `Interstellar commodity trading and cargo manifests require Age ${AGE_GATES.TRADE_CARGO}+.`,
+    };
+  }
+  return { allowed: true, minAge: AGE_GATES.TRADE_CARGO, reason: null };
+}
+
+export function checkFleetCommandAccess(age: number): GateCheckResult {
+  if (age < AGE_GATES.FLEET_COMMAND) {
+    return {
+      allowed: false,
+      minAge: AGE_GATES.FLEET_COMMAND,
+      reason: `Fleet command and drydock refits require Age ${AGE_GATES.FLEET_COMMAND}+. Inherited vessels remain in orbital trust (0 upkeep) until Age ${AGE_GATES.FLEET_COMMAND}.`,
+    };
+  }
+  return { allowed: true, minAge: AGE_GATES.FLEET_COMMAND, reason: null };
+}
+
+export function checkRacingCircuitAccess(age: number): GateCheckResult {
+  if (age < AGE_GATES.RACING_CIRCUIT) {
+    return {
+      allowed: false,
+      minAge: AGE_GATES.RACING_CIRCUIT,
+      reason: `Racer tuning and circuit licenses require Age ${AGE_GATES.RACING_CIRCUIT}+. Inherited racers remain in family storage until Age ${AGE_GATES.RACING_CIRCUIT}.`,
+    };
+  }
+  return { allowed: true, minAge: AGE_GATES.RACING_CIRCUIT, reason: null };
+}
+
 

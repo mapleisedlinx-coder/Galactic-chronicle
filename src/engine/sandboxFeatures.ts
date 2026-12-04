@@ -1,3 +1,4 @@
+import { AGE_GATES, checkTradeCargoAccess } from './ageAndRoleGates';
 import { applyScaledStatMods } from './statGrowth';
 import { getWarAndDiplomacyEconomyModifiers } from './proceduralLoreEngine';
 import type {
@@ -100,6 +101,139 @@ export const MASTER_CANDIDATES: readonly MasterCandidateDef[] = [
   },
 ];
 
+export function getEraAccurateMasterCandidates(eraId?: string): readonly MasterCandidateDef[] {
+  const era = (eraId ?? '').toLowerCase();
+  if (era === 'dawn_of_jedi' || era === 'dawn_of_the_jedi') {
+    return [
+      {
+        ...MASTER_CANDIDATES[0]!,
+        name: 'Je’daii Temple Master Ketu-Ra',
+        title: 'Keeper of Ashla & Bogan Balance',
+        species: 'Miraluka',
+        loreNote: 'Guides Tythonian Force alignment between Ashla and Bogan (+6 Force Cap).',
+      },
+      {
+        ...MASTER_CANDIDATES[1]!,
+        name: 'Stav Kesh Master Raelis Voss',
+        title: 'Martial Arts Grandmaster of Tython',
+        species: 'Echani',
+        loreNote: 'Drills ancient Force-imbued katana and unarmed Stav Kesh cadences (+6 Combat Cap).',
+      },
+      {
+        ...MASTER_CANDIDATES[2]!,
+        name: 'Qigong Kesh Savant Thul-Nuru',
+        title: 'Tho Yor Astrogation Sage',
+        species: 'Sith Pureblood',
+        loreNote: 'Decodes pre-hyperdrive Deep Core star currents and alchemical holocrons (+6 Intellect Cap).',
+      },
+      {
+        ...MASTER_CANDIDATES[3]!,
+        name: 'Envoy Emerita Sera Kaleth',
+        title: 'Shikaakwa Coalition Arbiter',
+        species: 'Human',
+        loreNote: 'Forges treaties across the nine worlds of the Tython system (+6 Charisma Cap).',
+      },
+    ];
+  }
+  if (era === 'old_republic' || era === 'mandalorian_wars') {
+    return [
+      {
+        ...MASTER_CANDIDATES[0]!,
+        name: 'Master Vaelen Qel-Droma',
+        title: 'Dantooine Enclave Sage',
+        species: 'Miraluka',
+        loreNote: 'Teaches Old Republic crystal harmonization and battle meditation (+6 Force Cap).',
+      },
+      {
+        ...MASTER_CANDIDATES[1]!,
+        name: 'Rally Master Kaelis Ordo',
+        title: 'Echani & Mandalorian Tactician',
+        species: 'Human',
+        loreNote: 'Drills Outer Rim warfront parries and beskar dueling forms (+6 Combat Cap).',
+      },
+      {
+        ...MASTER_CANDIDATES[2]!,
+        name: 'Directorate Strategist Thraw’nuru',
+        title: 'SIS & Fleet Intelligence Theorist',
+        species: 'Chiss',
+        loreNote: 'Decodes Sith Empire battle lines and multi-vector hyperlane math (+6 Intellect Cap).',
+      },
+      {
+        ...MASTER_CANDIDATES[3]!,
+        name: 'Supreme Envoy Sera Shan',
+        title: 'Coruscant Senate Stateswoman',
+        species: 'Human',
+        loreNote: 'Sharpens Old Republic Senate rhetoric and Core World coalition leverage (+6 Charisma Cap).',
+      },
+    ];
+  }
+  if (era === 'high_republic') {
+    return [
+      {
+        ...MASTER_CANDIDATES[0]!,
+        name: 'Wayseeker Master Vaelen Trennis',
+        title: 'Starlight Beacon Archivist',
+        species: 'Miraluka',
+        loreNote: 'Teaches High Republic resonance and symphonic Living Force communion (+6 Force Cap).',
+      },
+      {
+        ...MASTER_CANDIDATES[1]!,
+        name: 'Marshal Kaelis Kriss',
+        title: 'Frontier Vanguard Blademaster',
+        species: 'Human',
+        loreNote: 'Drills Nihil-breaker saber cadences and boarding defense (+6 Combat Cap).',
+      },
+      {
+        ...MASTER_CANDIDATES[2]!,
+        name: 'Pathfinder Syndic Thraw’nuru',
+        title: 'Hyperspace Prospecting Theorist',
+        species: 'Chiss',
+        loreNote: 'Charts Outer Rim san-tekka vectors and tactical fleet geometry (+6 Intellect Cap).',
+      },
+      {
+        ...MASTER_CANDIDATES[3]!,
+        name: 'Chancellor’s Envoy Sera Soh',
+        title: 'Republic Great Works Stateswoman',
+        species: 'Human',
+        loreNote: 'Commands Republic Senate pageantry and frontier diplomacy (+6 Charisma Cap).',
+      },
+    ];
+  }
+  if (era === 'new_republic' || era === 'rise_of_first_order' || era === 'rise_of_the_first_order' || era === 'new_jedi_order') {
+    return [
+      {
+        ...MASTER_CANDIDATES[0]!,
+        name: 'Praxeum Master Vaelen Solusar',
+        title: 'Yavin IV & Ossus Holocron Keeper',
+        species: 'Miraluka',
+        loreNote: 'Restores New Jedi Order kyber traditions and raises Force Attunement ceiling (+6 Cap).',
+      },
+      {
+        ...MASTER_CANDIDATES[1]!,
+        name: 'General Kaelis Antilles',
+        title: 'New Republic Special Forces Duelist',
+        species: 'Human',
+        loreNote: 'Drills shock-commando parries and remnant-hunting tactics (+6 Combat Cap).',
+      },
+      {
+        ...MASTER_CANDIDATES[2]!,
+        name: 'Syndic Thraw’nuru',
+        title: 'Ascendancy & Remnant Fleet Theorist',
+        species: 'Chiss',
+        loreNote: 'Decodes Unknown Regions tactical art and multi-vector hyperlane math (+6 Intellect Cap).',
+      },
+      {
+        ...MASTER_CANDIDATES[3]!,
+        name: 'Senator Emerita Sera Mothma-Organa',
+        title: 'Chandrila & New Republic Stateswoman',
+        species: 'Human',
+        loreNote: 'Sharpens New Republic Senate rhetoric and coalition diplomacy (+6 Charisma Cap).',
+      },
+    ];
+  }
+  return MASTER_CANDIDATES;
+}
+
 const APPRENTICE_NAMES = [
   'Kira Solari',
   'Dax Marek',
@@ -183,7 +317,7 @@ export function seekMaster(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
-  const candidate = MASTER_CANDIDATES.find((c) => c.id === candidateId);
+  const candidate = getEraAccurateMasterCandidates(state.eraId).find((c) => c.id === candidateId);
   if (!candidate) return { state, success: false, message: 'Master candidate not found.' };
 
   const mentorship = ensureMentorshipState(state);
@@ -262,7 +396,7 @@ export function trainWithMaster(
     return { state, success: false, message: 'No active Master to train under.' };
   }
 
-  const candidate = MASTER_CANDIDATES.find((c) => c.id === master.id);
+  const candidate = getEraAccurateMasterCandidates(state.eraId).find((c) => c.id === master.id);
   const breakthroughCap = candidate?.capBreakthrough ?? 6;
   const nextBond = clamp(master.bond + 22, 0, 100);
   const unlockedNow = !master.breakthroughUnlocked && nextBond >= 80;
@@ -716,6 +850,14 @@ export function buyTradeCargo(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
+  const tradeGate = checkTradeCargoAccess(state.age);
+  if (!tradeGate.allowed) {
+    return {
+      state,
+      success: false,
+      message: tradeGate.reason ?? 'Interstellar commodity trading requires Age 18+.',
+    };
+  }
   if (qty <= 0) return { state, success: false, message: 'Quantity must be positive.' };
 
   const def = TRADE_COMMODITIES.find((c) => c.id === commodityId);
@@ -780,6 +922,14 @@ export function sellTradeCargo(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
+  const tradeGate = checkTradeCargoAccess(state.age);
+  if (!tradeGate.allowed) {
+    return {
+      state,
+      success: false,
+      message: tradeGate.reason ?? 'Interstellar commodity trading requires Age 18+.',
+    };
+  }
   if (qty <= 0) return { state, success: false, message: 'Quantity must be positive.' };
 
   const def = TRADE_COMMODITIES.find((c) => c.id === commodityId);
@@ -818,8 +968,13 @@ export function sellTradeCargo(
   const nextCredits = state.credits + netGain;
   const remaining = owned - sellQty;
   const nextCargo = { ...manifest.cargo };
-  if (remaining <= 0) delete nextCargo[commodityId];
-  else nextCargo[commodityId] = remaining;
+  const nextAvgCost = { ...manifest.avgCost };
+  if (remaining <= 0) {
+    delete nextCargo[commodityId];
+    delete nextAvgCost[commodityId];
+  } else {
+    nextCargo[commodityId] = remaining;
+  }
 
   const entry: ChronicleEntry = {
     id: makeSandboxLogId('trade_sell', state.currentYear, state.age, state.chronicle.length + 1),
@@ -848,6 +1003,7 @@ export function sellTradeCargo(
       tradeManifest: {
         ...manifest,
         cargo: nextCargo,
+        avgCost: nextAvgCost,
         totalProfitEarned: manifest.totalProfitEarned + Math.max(0, profit - customsPenalty),
         smugglingRunsCompleted: manifest.smugglingRunsCompleted + (def.contraband ? 1 : 0),
       },
@@ -1255,6 +1411,8 @@ export function equipLoadoutItem(
   slot: LoadoutSlotType,
   itemId: string | null
 ): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
   const loadout = ensureLoadoutState(state);
   if (itemId !== null) {
     const item = LOADOUT_CATALOG.find((i) => i.id === itemId);
@@ -1263,6 +1421,9 @@ export function equipLoadoutItem(
     }
     if (!loadout.ownedItemIds.includes(itemId)) {
       return { state, success: false, message: 'You do not own this item yet.' };
+    }
+    if (state.age < item.minAge) {
+      return { state, success: false, message: `Requires Age ${item.minAge}+ to equip ${item.name}.` };
     }
     if (item.requiresForceSensitive && !state.forceSensitive) {
       return { state, success: false, message: 'Requires Force Sensitivity.' };
@@ -1325,17 +1486,74 @@ export function getLoadoutCheckBonuses(state: CharacterState): {
     res.charisma += item.checkBonuses.charisma ?? 0;
     res.forceLevel += item.checkBonuses.forceLevel ?? 0;
   }
+
+  // Stronghold Modular Wings (Age 18+ sovereign deed)
+  const bactaLv = state.stronghold?.wingLevels?.bacta_suite ?? 0;
   const archiveLv = state.stronghold?.wingLevels?.holocron_archive ?? 0;
+  const shadowLv = state.stronghold?.wingLevels?.shadow_relay ?? 0;
   const hangarLv = state.stronghold?.wingLevels?.orbital_hangar ?? 0;
-  res.intellect += archiveLv * 2;
+  res.all += bactaLv;
+  res.intellect += archiveLv * 2 + shadowLv;
   res.forceLevel += archiveLv * 2;
+  res.charisma += shadowLv * 2;
   res.combat += hangarLv * 2;
 
-  for (const sid of state.ownedStarshipIds ?? []) {
-    if ((state.shipUpgradesByShipId?.[sid] ?? []).includes('quad_turrets')) {
-      res.combat += 3;
+  // Starship Hardware Refits (Age 16+ pilot license)
+  if (state.age >= AGE_GATES.STARSHIP_COMMAND) {
+    for (const sid of state.ownedStarshipIds ?? []) {
+      const upgrades = state.shipUpgradesByShipId?.[sid] ?? [];
+      if (upgrades.includes('quad_turrets')) {
+        res.combat += 3;
+      }
+      if (upgrades.includes('deflector_plating')) {
+        res.combat += 2;
+      }
+      if (upgrades.includes('hyperdrive_coils')) {
+        res.intellect += 2;
+      }
+      if (upgrades.includes('smuggling_baffles')) {
+        res.charisma += 2;
+      }
     }
   }
+
+  // Excavated Ancient Relics in Private Vault (Age 16+ curation license)
+  if (state.age >= AGE_GATES.ARCHAEOLOGY_EXPEDITION) {
+    for (const relic of state.archaeology?.ownedRelics ?? []) {
+      if (relic.statKey === 'forceLevel') {
+        if (state.forceSensitive) {
+          res.forceLevel += relic.statBonus;
+        }
+      } else {
+        res[relic.statKey] += relic.statBonus;
+      }
+    }
+  }
+
+  // Custom Droids with Unwiped Heuristic Cores (Age 14+ workshop)
+  if (state.age >= AGE_GATES.CUSTOM_DROID_WORKSHOP) {
+    for (const droid of state.customDroids ?? []) {
+      const mk = droid.markLevel ?? 1;
+      if (droid.modelId === 'astromech_r_series') res.intellect += mk * 2;
+      else if (droid.modelId === 'protocol_3po') res.charisma += mk * 2;
+      else if (droid.modelId === 'assassin_hk_ig') res.combat += mk * 2;
+      else if (droid.modelId === 'explorer_bd_unit') {
+        res.intellect += mk;
+        res.all += mk;
+      } else if (droid.modelId === 'med_21b_surgical') {
+        res.all += mk;
+      }
+    }
+  }
+
+  // Tamed Exotic Star Wars Creatures (Age 18+ beastmaster handler)
+  if (state.age >= AGE_GATES.EXOTIC_CREATURE_TAMING) {
+    for (const creature of state.tamedCreatures ?? []) {
+      res.combat += Math.floor((creature.combatBonus ?? 0) / 3);
+      res.charisma += Math.floor((creature.charismaBonus ?? 0) / 2);
+    }
+  }
+
   return res;
 }
 
@@ -1348,21 +1566,21 @@ export const STARSHIP_UPGRADES: readonly StarshipUpgradeDef[] = [
     id: 'hyperdrive_coils',
     name: 'Class-0.75 Coaxium Hyperdrive Coils',
     price: 4200,
-    summary: 'Boosts hyperdrive speed (-0.7 rating) — unlocks Unknown Regions jumps',
-    description: 'Replaces standard motivator coils to cut travel times and chart deep-space chaos.',
+    summary: 'Boosts hyperdrive (-0.7 rating) or retrofits Class 1.5 hyperdrive onto sublight hulls — unlocks Unknown Regions jumps',
+    description: 'Replaces motivator coils or retrofits a compact Class 1.5 hyperdrive ring onto sublight hulls to chart deep-space chaos.',
   },
   {
     id: 'deflector_plating',
     name: 'Reinforced Durasteel & Deflector Array',
     price: 3800,
-    summary: '+12 Ship Combat · Reduces orbital hazard & ambush risk',
+    summary: '+12 Ship Combat · +2 Combat Checks · Reduces orbital hazard & ambush risk',
     description: 'Military-grade shield emitters and hull reinforcement plates.',
   },
   {
     id: 'smuggling_baffles',
     name: 'Lead-Lined Smuggling Cargo Baffles',
     price: 3400,
-    summary: '+12 Trade Cargo Tons · -10% Customs Inspection Risk',
+    summary: '+12 Trade Cargo Tons · +2 Charisma Checks · -10% Customs Inspection Risk',
     description: 'Sensor-baffled deck compartments concealed beneath standard deck plating.',
   },
   {
@@ -1382,6 +1600,13 @@ export function installStarshipUpgrade(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
+  if (state.age < AGE_GATES.STARSHIP_COMMAND) {
+    return {
+      state,
+      success: false,
+      message: `Starship engineering refits require a pilot license (Age ${AGE_GATES.STARSHIP_COMMAND}+).`,
+    };
+  }
   if (!(state.ownedStarshipIds ?? []).includes(shipId)) {
     return { state, success: false, message: 'You do not own this starship.' };
   }
@@ -1398,9 +1623,14 @@ export function installStarshipUpgrade(
     return { state, success: false, message: `Need ${upg.price.toLocaleString()} credits for ${upg.name}.` };
   }
 
+  const sublightRetrofitNote =
+    upgradeId === 'hyperdrive_coils' && ship.hyperdrive_rating === null
+      ? ' (Retrofitted functional Class 1.5 Hyperdrive onto sublight hull!)'
+      : '';
+
   return {
     success: true,
-    message: `Installed ${upg.name} on ${ship.name}!`,
+    message: `Installed ${upg.name} on ${ship.name}!${sublightRetrofitNote}`,
     state: {
       ...state,
       credits: state.credits - upg.price,
@@ -1423,8 +1653,13 @@ export function getEffectiveShipStats(
 } {
   const installed = state.shipUpgradesByShipId?.[ship.id] ?? [];
   let hyperdrive = ship.hyperdrive_rating;
-  if (hyperdrive !== null && installed.includes('hyperdrive_coils')) {
-    hyperdrive = Math.max(0.5, Math.round((hyperdrive - 0.7) * 100) / 100);
+  if (installed.includes('hyperdrive_coils')) {
+    if (hyperdrive === null) {
+      // Retrofit a functional Class 1.5 hyperdrive onto sublight hulls
+      hyperdrive = 1.5;
+    } else {
+      hyperdrive = Math.max(0.5, Math.round((hyperdrive - 0.7) * 100) / 100);
+    }
   }
   const cargoCapacity = ship.cargo_capacity + (installed.includes('smuggling_baffles') ? 12 : 0);
   const combatRating =
@@ -1592,21 +1827,36 @@ export function participateInSectorSiege(
   const overrides = { ...(state.galacticState?.planetControlOverrides ?? {}) };
   const nextRep = { ...state.factionRep };
 
+  const checkBonuses = getLoadoutCheckBonuses(state);
+  const hasDeflectorPlating = (state.ownedStarshipIds ?? []).some((sid) =>
+    (state.shipUpgradesByShipId?.[sid] ?? []).includes('deflector_plating')
+  );
+  const hasCoaxiumCoils = (state.ownedStarshipIds ?? []).some((sid) =>
+    (state.shipUpgradesByShipId?.[sid] ?? []).includes('hyperdrive_coils')
+  );
+
   if (action === 'run_blockade') {
     const hasShip = (state.ownedStarshipIds?.length ?? 0) > 0;
-    const bonus = (hasShip ? 15 : 0) + (state.stats.combat + state.stats.intellect) * 0.3;
-    const passed = rng() * 100 < clamp(48 + bonus, 35, 92);
+    const effCombat = state.stats.combat + checkBonuses.all + checkBonuses.combat;
+    const effIntellect = state.stats.intellect + checkBonuses.all + checkBonuses.intellect;
+    const bonus =
+      (hasShip ? 15 : 0) +
+      (hasDeflectorPlating ? 8 : 0) +
+      (hasCoaxiumCoils ? 8 : 0) +
+      (effCombat + effIntellect) * 0.3;
+    const passed = rng() * 100 < clamp(48 + bonus, 35, 95);
     if (!passed) {
+      const hullDamage = hasDeflectorPlating ? 4 : 8;
       return {
         success: true,
-        message: `Interceptor fire clipped your hull breaking the ${target.planetName} blockade! (-8 Health, +5 Heat)`,
+        message: `Interceptor fire clipped your hull breaking the ${target.planetName} blockade! (-${hullDamage} Health, +5 Heat)`,
         state: {
           ...state,
           actionsRemaining: Math.max(0, state.actionsRemaining - 1),
           galactic_heat: clamp((state.galactic_heat ?? 0) + 5, 0, 100),
           stats: {
             ...state.stats,
-            health: clamp(state.stats.health - 8, 5, 100),
+            health: clamp(state.stats.health - hullDamage, 5, 100),
           },
         },
       };

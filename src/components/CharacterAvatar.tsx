@@ -1,11 +1,10 @@
-import React, { useId, useMemo, useState } from 'react';
+import React, { useId, useMemo } from 'react';
 import {
   deriveCharacterVisual,
   type AvatarStatusBadge,
   type CharacterVisualInput,
   type CharacterVisualProfile,
 } from '../engine/characterVisual';
-import { resolvePainterlyPortrait } from './portraitArt';
 
 export interface CharacterAvatarProps extends CharacterVisualInput {
   size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
@@ -876,27 +875,72 @@ const HighDetailPortraitSvg: React.FC<{
           )}
 
           {profile.headFeature === 'twilek_lekku' && (
-            <path
-              d="M39 40 Q64 31 89 40 L88 45 Q64 37 40 45 Z"
-              fill={profile.outfitTrim}
-              opacity="0.86"
-            />
+            <g>
+              <path
+                d="M39 40 Q64 31 89 40 L88 45 Q64 37 40 45 Z"
+                fill={profile.outfitTrim}
+                opacity="0.86"
+              />
+              {profile.gender === 'female' && (
+                <circle cx="64" cy="38" r="2.3" fill="#F8FAFC" opacity="0.85" />
+              )}
+              {profile.gender === 'non-binary' && (
+                <polygon points="64,34 67,38 64,42 61,38" fill="#7DD3FC" opacity="0.85" />
+              )}
+            </g>
           )}
 
-          {/* Sculpted Hair for Human / Chiss / Mirialan / Miraluka */}
+          {/* Sculpted Hair for Human / Chiss / Mirialan / Miraluka (Gender-Responsive Silhouettes) */}
           {(profile.headFeature === 'human_hair' ||
             profile.headFeature === 'chiss_hair' ||
             profile.headFeature === 'mirialan_tattoos' ||
             profile.headFeature === 'miraluka_blindfold') && (
             <g>
-              <path
-                d={
-                  profile.variantIndex % 2 === 0
-                    ? 'M36 52 C35 24, 93 24, 92 52 C86 38, 76 34, 64 35 C52 34, 42 38, 36 52 Z'
-                    : 'M36 55 C34 22, 94 22, 92 55 C87 40, 74 37, 60 39 C48 41, 41 44, 36 55 Z'
-                }
-                fill={profile.hairColor}
-              />
+              {profile.gender === 'female' ? (
+                <>
+                  {/* Longer flowing side locks & sculpted crown */}
+                  <path
+                    d="M35 48 C31 64, 32 82, 39 92 L43 85 C39 74, 39 60, 41 49 Z"
+                    fill={profile.hairColor}
+                  />
+                  <path
+                    d="M93 48 C97 64, 96 82, 89 92 L85 85 C89 74, 89 60, 87 49 Z"
+                    fill={profile.hairColor}
+                  />
+                  <path
+                    d={
+                      profile.variantIndex % 2 === 0
+                        ? 'M35 53 C34 21, 94 21, 93 53 C86 37, 74 33, 64 35 C52 33, 41 38, 35 53 Z'
+                        : 'M35 55 C33 20, 95 20, 93 55 C86 38, 72 34, 58 37 C46 39, 40 44, 35 55 Z'
+                    }
+                    fill={profile.hairColor}
+                  />
+                </>
+              ) : profile.gender === 'non-binary' ? (
+                <>
+                  {/* Asymmetrical swept crest & temple braid/undercut */}
+                  <path
+                    d="M36 52 C35 20, 94 19, 92 50 C85 35, 70 31, 55 37 C44 41, 39 45, 36 52 Z"
+                    fill={profile.hairColor}
+                  />
+                  <path
+                    d="M86 46 C91 58, 91 72, 87 84"
+                    fill="none"
+                    stroke={profile.hairColor}
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                  />
+                </>
+              ) : (
+                <path
+                  d={
+                    profile.variantIndex % 2 === 0
+                      ? 'M36 52 C35 24, 93 24, 92 52 C86 38, 76 34, 64 35 C52 34, 42 38, 36 52 Z'
+                      : 'M36 55 C34 22, 94 22, 92 55 C87 40, 74 37, 60 39 C48 41, 41 44, 36 55 Z'
+                  }
+                  fill={profile.hairColor}
+                />
+              )}
               <path
                 d="M46 31 Q64 26 81 32"
                 fill="none"
@@ -939,12 +983,31 @@ const HighDetailPortraitSvg: React.FC<{
             </g>
           ) : profile.headFeature === 'mon_calamari_dome' ? null : (
             <g>
-              {/* Expressive sculpted eyebrows */}
+              {/* Expressive sculpted eyebrows (gender-contoured) */}
               {profile.headFeature !== 'rodian_antennae' &&
                 profile.headFeature !== 'nautolan_tresses' && (
-                  <g stroke={profile.hairColor} strokeWidth="2.4" strokeLinecap="round" opacity="0.88">
-                    <path d="M46 47 Q53 44 59 47" fill="none" />
-                    <path d="M69 47 Q75 44 82 47" fill="none" />
+                  <g
+                    stroke={profile.hairColor}
+                    strokeWidth={profile.gender === 'male' ? '2.7' : profile.gender === 'female' ? '2.0' : '2.3'}
+                    strokeLinecap="round"
+                    opacity="0.88"
+                  >
+                    <path
+                      d={
+                        profile.gender === 'female'
+                          ? 'M46 47 Q53 43 59 46.5'
+                          : 'M46 47 Q53 44 59 47'
+                      }
+                      fill="none"
+                    />
+                    <path
+                      d={
+                        profile.gender === 'female'
+                          ? 'M69 46.5 Q75 43 82 47'
+                          : 'M69 47 Q75 44 82 47'
+                      }
+                      fill="none"
+                    />
                   </g>
                 )}
 
@@ -970,6 +1033,12 @@ const HighDetailPortraitSvg: React.FC<{
                   <circle cx="73.6" cy={eyeY - 1.1} r="1.1" fill="#FFFFFF" opacity="0.92" />
                   <path d="M47.5 53 Q53 50 58.5 53" fill="none" stroke={profile.skinShadow} strokeWidth="1.2" opacity="0.85" />
                   <path d="M69.5 53 Q75 50 80.5 53" fill="none" stroke={profile.skinShadow} strokeWidth="1.2" opacity="0.85" />
+                  {profile.gender === 'female' && (
+                    <g stroke="#0F172A" strokeWidth="1.3" strokeLinecap="round" opacity="0.85">
+                      <path d={`M47.2 ${eyeY - 0.8} L45.2 ${eyeY - 2.3}`} />
+                      <path d={`M80.8 ${eyeY - 0.8} L82.8 ${eyeY - 2.3}`} />
+                    </g>
+                  )}
                 </g>
               )}
             </g>
@@ -1047,12 +1116,12 @@ const HighDetailPortraitSvg: React.FC<{
 export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
   ({ size = 'md', className = '', dataTestId, ...visualInput }) => {
     const uid = useId().replace(/:/g, '');
-    const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
     const profile = useMemo(
       () => deriveCharacterVisual(visualInput),
       [
         visualInput.name,
+        visualInput.gender,
         visualInput.speciesId,
         visualInput.factionId,
         visualInput.age,
@@ -1074,21 +1143,9 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
       ]
     );
 
-    const painterly = useMemo(
-      () => resolvePainterlyPortrait(profile, visualInput),
-      [
-        profile,
-        visualInput.factionId,
-        visualInput.forceSensitive,
-        visualInput.forceAlignment,
-        visualInput.showFaceInPreview,
-      ]
-    );
-
-    const usePainterlyImg = Boolean(painterly && failedSrc !== painterly.src);
     const badgeSummary = profile.statusBadges.map((b) => b.label).join('; ');
     const badgeKinds = profile.statusBadges.map((b) => b.kind).join(',');
-    const ariaLabel = `${visualInput.name || 'Citizen'} portrait (${profile.speciesId.replace(/_/g, ' ')}, ${profile.ageStage}${profile.wearsMandoHelmet ? ', Mandalorian helmet' : ''}${badgeSummary ? `, ${badgeSummary}` : ''})`;
+    const ariaLabel = `${visualInput.name || 'Citizen'} portrait (${profile.speciesId.replace(/_/g, ' ')}, ${profile.gender}, ${profile.ageStage}${profile.wearsMandoHelmet ? ', Mandalorian helmet' : ''}${badgeSummary ? `, ${badgeSummary}` : ''})`;
 
     return (
       <div
@@ -1096,8 +1153,9 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
         aria-label={ariaLabel}
         data-testid={dataTestId}
         data-species={profile.speciesId}
+        data-gender={profile.gender}
         data-attire={profile.attireStyle}
-        data-portrait-mode={usePainterlyImg ? 'painterly' : 'svg128'}
+        data-portrait-mode="svg128"
         data-status-badges={badgeKinds}
         className={`relative shrink-0 select-none ${SIZE_CLASSES[size]} ${className}`}
         style={{
@@ -1112,43 +1170,7 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
             profile.isDeceased ? 'grayscale opacity-75' : ''
           }`}
         >
-          {usePainterlyImg && painterly ? (
-            <>
-              <img
-                key={painterly.src}
-                src={painterly.src}
-                alt={ariaLabel}
-                referrerPolicy="no-referrer"
-                onError={() => setFailedSrc(painterly.src)}
-                className="h-full w-full object-cover object-top block"
-                style={painterly.filterStyle ? { filter: painterly.filterStyle } : undefined}
-              />
-              {/* Directional Force / Faction rim vignette */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  background: `radial-gradient(ellipse 85% 85% at 50% 40%, transparent 52%, rgba(4, 8, 14, 0.56) 100%)`,
-                  boxShadow: profile.forceAuraColor
-                    ? `inset 0 0 18px ${profile.forceAuraColor}55`
-                    : `inset 0 0 12px ${profile.frameRingColor}30`,
-                }}
-              />
-              {/* Detention energy-field bars when incarcerated */}
-              {profile.isIncarcerated && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    backgroundImage:
-                      'repeating-linear-gradient(90deg, transparent 0 18%, rgba(251, 146, 60, 0.52) 18% 21%, transparent 21% 25%)',
-                  }}
-                />
-              )}
-            </>
-          ) : (
-            <HighDetailPortraitSvg profile={profile} uid={uid} />
-          )}
+          <HighDetailPortraitSvg profile={profile} uid={uid} />
 
           {/* Subtle corner holo-reticles for medium and larger frames */}
           {size !== 'sm' && (

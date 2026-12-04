@@ -26,6 +26,7 @@ import {
   checkExoticCreatureAccess,
   checkVenueBusinessAccess,
 } from './ageAndRoleGates';
+import { applyScaledStatMods } from './statGrowth';
 
 // ============================================================================
 // 1. PERSONAL DROID WORKSHOP & EXOTIC STAR WARS CREATURES
@@ -278,15 +279,16 @@ export function buildOrPurchaseCustomDroid(
     lastTaskYear: undefined,
   };
 
-  const nextStats = { ...state.stats };
-  if (model.id === 'astromech_r_series') nextStats.intellect = clampStat(nextStats.intellect + 4);
-  if (model.id === 'protocol_3po') nextStats.charisma = clampStat(nextStats.charisma + 5);
-  if (model.id === 'assassin_hk_ig') nextStats.combat = clampStat(nextStats.combat + 6);
+  const statMods: Record<string, number> = {};
+  if (model.id === 'astromech_r_series') statMods.intellect = 4;
+  if (model.id === 'protocol_3po') statMods.charisma = 5;
+  if (model.id === 'assassin_hk_ig') statMods.combat = 6;
   if (model.id === 'explorer_bd_unit') {
-    nextStats.health = clampStat(nextStats.health + 4);
-    nextStats.morale = clampStat(nextStats.morale + 4);
+    statMods.health = 4;
+    statMods.morale = 4;
   }
-  if (model.id === 'med_21b_surgical') nextStats.health = clampStat(nextStats.health + 7);
+  if (model.id === 'med_21b_surgical') statMods.health = 7;
+  const scaled = applyScaledStatMods(state, statMods);
 
   const summary = `Assembled and activated ${designation} (${model.name} Mk I)! Its memory core is locked against factory wipes so it will serve your lineage across generations.`;
   const entry = makeChronicle(
@@ -301,7 +303,8 @@ export function buildOrPurchaseCustomDroid(
     state: {
       ...state,
       credits: state.credits - model.cost,
-      stats: nextStats,
+      stats: scaled.stats,
+      statProgress: scaled.statProgress,
       customDroids: [...currentDroids, newDroid],
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
@@ -346,10 +349,11 @@ export function upgradeCustomDroid(
     annualDividend: target.annualDividend + dividendBoost,
   };
 
-  const nextStats = { ...state.stats };
-  nextStats.intellect = clampStat(nextStats.intellect + 2);
-  nextStats.combat = clampStat(nextStats.combat + 2);
-  nextStats.morale = clampStat(nextStats.morale + 2);
+  const scaled = applyScaledStatMods(state, {
+    intellect: 2,
+    combat: 2,
+    morale: 2,
+  });
 
   const summary = `Upgraded ${target.designation} to Mk ${nextMark === 2 ? 'II' : 'III'} heuristic core! Annual utility yield increased to +${updatedDroid.annualDividend} cr/yr.`;
   const entry = makeChronicle(
@@ -364,7 +368,8 @@ export function upgradeCustomDroid(
     state: {
       ...state,
       credits: state.credits - upgradeCost,
-      stats: nextStats,
+      stats: scaled.stats,
+      statProgress: scaled.statProgress,
       customDroids: currentDroids.map((d) => (d.id === droidId ? updatedDroid : d)),
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
@@ -402,30 +407,31 @@ export function executeCustomDroidTask(
   const memoryBonus = Math.min(400, target.memoryYearsIntact * 25);
   let creditGain = 0;
   let heatDelta = 0;
-  const nextStats = { ...state.stats };
+  const statMods: Record<string, number> = {};
   let summary = '';
 
   if (taskId === 'slice_terminal') {
     creditGain = 450 * mkMult + memoryBonus;
-    nextStats.intellect = clampStat(nextStats.intellect + 2 + mkMult);
+    statMods.intellect = 2 + mkMult;
     summary = `${target.designation} sliced an encrypted sector terminal using ${target.memoryYearsIntact} yrs of unwiped heuristic memory, recovering +${creditGain.toLocaleString()} cr and valuable technical schematics!`;
   } else if (taskId === 'starship_overhaul') {
     creditGain = 350 * mkMult + memoryBonus;
-    nextStats.health = clampStat(nextStats.health + 6 + mkMult * 2);
-    nextStats.morale = clampStat(nextStats.morale + 5);
+    statMods.health = 6 + mkMult * 2;
+    statMods.morale = 5;
     summary = `${target.designation} overhauled your life-support, cybernetics, and equipment diagnostics (+${6 + mkMult * 2} Health, +5 Morale, +${creditGain.toLocaleString()} cr saved).`;
   } else if (taskId === 'tactical_sweep') {
     creditGain = 520 * mkMult + memoryBonus;
     heatDelta = -(6 + mkMult * 3);
-    nextStats.combat = clampStat(nextStats.combat + 3 + mkMult);
+    statMods.combat = 3 + mkMult;
     summary = `${target.designation} executed a tactical perimeter sweep, neutralizing syndicate trackers (+${3 + mkMult} Combat, ${heatDelta} Heat, +${creditGain.toLocaleString()} cr bounty salvage).`;
   } else {
     creditGain = 500 * mkMult + memoryBonus;
-    nextStats.charisma = clampStat(nextStats.charisma + 3 + mkMult);
-    nextStats.morale = clampStat(nextStats.morale + 4);
+    statMods.charisma = 3 + mkMult;
+    statMods.morale = 4;
     summary = `${target.designation} translated a high-stakes offworld trade negotiation in 6 million dialects (+${3 + mkMult} Charisma, +${creditGain.toLocaleString()} cr broker fee).`;
   }
 
+  const scaled = applyScaledStatMods(state, statMods);
   const updatedDroid: CustomDroidRecord = {
     ...target,
     memoryYearsIntact: target.memoryYearsIntact + 1,
@@ -447,7 +453,8 @@ export function executeCustomDroidTask(
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
       galactic_heat: clampStat((state.galactic_heat ?? 0) + heatDelta, 0, 100),
-      stats: nextStats,
+      stats: scaled.stats,
+      statProgress: scaled.statProgress,
       customDroids: currentDroids.map((d) => (d.id === droidId ? updatedDroid : d)),
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
@@ -503,12 +510,11 @@ export function tameExoticCreature(
     lastBondYear: state.currentYear,
   };
 
-  const nextStats = {
-    ...state.stats,
-    morale: clampStat(state.stats.morale + def.moraleBonus),
-    combat: clampStat(state.stats.combat + def.combatBonus),
-    charisma: clampStat(state.stats.charisma + def.charismaBonus),
-  };
+  const scaled = applyScaledStatMods(state, {
+    morale: def.moraleBonus,
+    combat: def.combatBonus,
+    charisma: def.charismaBonus,
+  });
 
   const summary = `Tamed and imprinted ${newCreature.name}, a ${def.name} from ${def.homeworld}! (+${def.moraleBonus} Morale, +${def.combatBonus} Combat, +${def.charismaBonus} Charisma).`;
   const entry = makeChronicle(
@@ -523,7 +529,8 @@ export function tameExoticCreature(
     state: {
       ...state,
       credits: state.credits - def.tameCost,
-      stats: nextStats,
+      stats: scaled.stats,
+      statProgress: scaled.statProgress,
       tamedCreatures: [...currentCreatures, newCreature],
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
@@ -556,12 +563,11 @@ export function bondWithExoticCreature(
     lastBondYear: state.currentYear,
   };
 
-  const nextStats = {
-    ...state.stats,
-    morale: clampStat(state.stats.morale + 6),
-    combat: clampStat(state.stats.combat + (target.combatBonus > 0 ? 3 : 1)),
-    health: clampStat(state.stats.health + 4),
-  };
+  const scaled = applyScaledStatMods(state, {
+    morale: 6,
+    combat: target.combatBonus > 0 ? 3 : 1,
+    health: 4,
+  });
 
   const summary = `Trained and patrolled the sector with ${target.name} (${target.speciesName}). Bond level reached ${nextBond}% (+6 Morale, +4 Health).`;
   const entry = makeChronicle(
@@ -576,7 +582,8 @@ export function bondWithExoticCreature(
     state: {
       ...state,
       actionsRemaining: Math.max(0, state.actionsRemaining - 1),
-      stats: nextStats,
+      stats: scaled.stats,
+      statProgress: scaled.statProgress,
       tamedCreatures: currentCreatures.map((c) => (c.id === creatureId ? updated : c)),
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
