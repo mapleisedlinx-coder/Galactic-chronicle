@@ -3,7 +3,10 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, master]
+
+permissions:
+  contents: read
 
 jobs:
   build-apk:
@@ -25,6 +28,12 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: true
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
       - name: Install dependencies
         run: npm install --legacy-peer-deps
 
@@ -33,21 +42,61 @@ jobs:
 
       - name: Set up Capacitor Android project
         run: |
-          npm install --no-save --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/status-bar@7
           if [ ! -d "android" ]; then
             npx cap add android
           fi
           npx cap sync android
 
+      - name: Configure Gradle & Android versioning
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ -n "$SDK_DIR" ]; then
+            printf 'sdk.dir=%s\n' "$SDK_DIR" > android/local.properties
+          fi
+          node -e '
+            const fs = require("fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const versionCode = Number(process.env.BUILD_NUMBER) || 1;
+            const versionName = pkg.version || "1.0.0";
+            const gradlePath = "android/app/build.gradle";
+            let gradle = fs.readFileSync(gradlePath, "utf8");
+            gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${versionCode}`);
+            gradle = gradle.replace(/versionName\s+"[^"]+"/, `versionName "${versionName}"`);
+            fs.writeFileSync(gradlePath, gradle, "utf8");
+
+            const propsPath = "android/gradle.properties";
+            let props = fs.readFileSync(propsPath, "utf8");
+            if (/^org\.gradle\.jvmargs=/m.test(props)) {
+              props = props.replace(/^org\.gradle\.jvmargs=.*$/m, "org.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=512m");
+            } else {
+              props += "\norg.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=512m\n";
+            }
+            fs.writeFileSync(propsPath, props, "utf8");
+          '
+
       - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Verify and stage APK
+        run: |
+          APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -s "$APK_PATH" ]; then
+            echo "Error: APK was not generated at $APK_PATH"
+            exit 1
+          fi
+          mkdir -p dist-apk
+          cp "$APK_PATH" dist-apk/galactic-chronicle-debug.apk
+          ls -lh dist-apk/galactic-chronicle-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
         with:
-          name: galactic-chronicle-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: dist-apk/galactic-chronicle-debug.apk
+          archive: false
           if-no-files-found: error
