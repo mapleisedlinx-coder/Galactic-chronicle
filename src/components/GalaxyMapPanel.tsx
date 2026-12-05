@@ -10,12 +10,18 @@ import {
   UNKNOWN_REGIONS_MAX_HYPERDRIVE,
 } from '../engine/engine';
 import type { GalaxyMapFilter } from '../engine/galaxyMapViewport';
+import { computeGalacticCartographySnapshot } from '../engine/galaxyTerritories';
 import { InteractiveGalaxyHolomap } from './InteractiveGalaxyHolomap';
 
 interface GalaxyMapPanelProps {
   state: CharacterState;
   catalog: GameCatalog;
   onTravelPlanet?: (planetId: string) => void;
+  onLaunchHyperlaneConvoy?: (hyperlaneId: string) => void;
+  onLaunchFrontLineOp?: (
+    action: 'blockade_run' | 'proxy_coup' | 'combat_clash',
+    planetId: string
+  ) => void;
 }
 
 const LORE_CATEGORY_LABELS: Record<LoreCategory, string> = {
@@ -33,6 +39,8 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
   state,
   catalog,
   onTravelPlanet,
+  onLaunchHyperlaneConvoy,
+  onLaunchFrontLineOp,
 }) => {
   const summary = useMemo(
     () => getQuickTravelSummary(state, catalog),
@@ -74,6 +82,10 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
   }, [activeSieges]);
 
   const flippedCount = Object.keys(flippedMap).length;
+  const cartography = useMemo(
+    () => computeGalacticCartographySnapshot(state, catalog, summary.entries),
+    [state, catalog, summary.entries]
+  );
 
   if (summary.entries.length === 0) return null;
 
@@ -89,6 +101,12 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
   const selectedSiege = activeEntry
     ? siegeByPlanetId.get(activeEntry.planet.id)
     : undefined;
+  const selectedEnclave = activeEntry
+    ? cartography.enclaveNameByPlanetId.get(activeEntry.planet.id)
+    : undefined;
+  const isSelectedFrontLine = activeEntry
+    ? cartography.frontLinePlanetIds.has(activeEntry.planet.id)
+    : false;
 
   return (
     <div
@@ -99,10 +117,11 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
       <div className="px-4 py-3 border-b border-[#1A2534] flex flex-wrap items-center justify-between gap-2 bg-[#0E1521]">
         <div className="inline-flex items-center gap-2 text-xs font-semibold text-white">
           <Globe2 className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
-          <span>Interactive Galactic Territory Map</span>
+          <span>Official Star Wars Galactic Territory Map</span>
         </div>
         <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
-          {summary.entries.length} Charted Worlds · {flippedCount} Annexed / Flipped
+          {summary.entries.length} Worlds · {cartography.contestedBordersCount} Front Lines ·{' '}
+          {flippedCount} Annexed
         </span>
       </div>
 
@@ -126,6 +145,8 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
           filterTestIdPrefix="galaxy-map-filter-"
           showRegionFilterBar={true}
           showFactionLegend={true}
+          onLaunchHyperlaneConvoy={onLaunchHyperlaneConvoy}
+          onLaunchFrontLineOp={onLaunchFrontLineOp}
         />
       </div>
 
@@ -141,12 +162,27 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
                 <h4 className="font-display text-xl font-bold tracking-wide text-white">
                   {activeEntry.planet.name}
                 </h4>
+                {activeEntry.planet.gridCoord && (
+                  <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E]">
+                    [{activeEntry.planet.gridCoord}]
+                  </span>
+                )}
                 <span
                   className="font-mono-tabular text-xs font-semibold"
                   style={{ color: selectedFaction?.accentColor ?? '#E0A43E' }}
                 >
                   {activeEntry.controllerName}
                 </span>
+                {selectedEnclave && (
+                  <span className="font-mono-tabular text-xs font-semibold text-[#99F6E4]">
+                    · {selectedEnclave}
+                  </span>
+                )}
+                {isSelectedFrontLine && (
+                  <span className="font-mono-tabular text-xs font-semibold text-[#FCA5A5]">
+                    · Active Front Line
+                  </span>
+                )}
                 {isSelectedFlipped && (
                   <span className="font-mono-tabular text-xs font-semibold text-[#38BDF8]">
                     · Annexed / Flipped

@@ -36,6 +36,11 @@ interface FactionsPanelProps {
   onDefect: (targetFactionId: string) => void;
   onTravelPlanet?: (planetId: string) => void;
   onCommitState?: ExpansionCommitFn;
+  onLaunchHyperlaneConvoy?: (hyperlaneId: string) => void;
+  onLaunchFrontLineOp?: (
+    action: 'blockade_run' | 'proxy_coup' | 'combat_clash',
+    planetId: string
+  ) => void;
 }
 
 const FORCE_POLICY_LABEL: Record<string, string> = {
@@ -46,7 +51,7 @@ const FORCE_POLICY_LABEL: Record<string, string> = {
   dark_preferred: 'Dark Side Advantageous',
 };
 
-export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, catalog, onDefect, onTravelPlanet, onCommitState }) => {
+export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, catalog, onDefect, onTravelPlanet, onCommitState, onLaunchHyperlaneConvoy, onLaunchFrontLineOp }) => {
   const [activeSubTab, setActiveSubTab] = useState<'galaxy_sieges' | 'senate_factions' | 'timeline'>('galaxy_sieges');
   const [openEraOverview, setOpenEraOverview] = useState(true);
   const [openSenate, setOpenSenate] = useState(true);
@@ -259,6 +264,8 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
                 state={state}
                 catalog={catalog}
                 onTravelPlanet={onTravelPlanet}
+                onLaunchHyperlaneConvoy={onLaunchHyperlaneConvoy}
+                onLaunchFrontLineOp={onLaunchFrontLineOp}
               />
 
               {eraLore[0] && (

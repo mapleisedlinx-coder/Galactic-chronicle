@@ -3,8 +3,8 @@
     "id": "coruscant",
     "name": "Coruscant",
     "region": "Core Worlds",
-    "mapX": 522,
-    "mapY": 255,
+    "mapX": 539,
+    "mapY": 241,
     "controlling_faction_by_era": {
       "old_republic": "galactic_republic",
       "high_republic": "galactic_republic",
@@ -29,14 +29,15 @@
       "medical_bay",
       "black_market"
     ],
-    "description": "The gleaming ecumenopolis capital of the galaxy—towering Senate spires above, neon Level 1313 underworld alleys below."
+    "description": "The gleaming ecumenopolis capital of the galaxy—towering Senate spires above, neon Level 1313 underworld alleys below.",
+    "gridCoord": "L-9"
   },
   {
     "id": "tatooine",
     "name": "Tatooine",
     "region": "Outer Rim",
-    "mapX": 748,
-    "mapY": 434,
+    "mapX": 795,
+    "mapY": 414,
     "controlling_faction_by_era": {
       "old_republic": "hutt_cartel",
       "high_republic": "hutt_cartel",
@@ -59,14 +60,15 @@
       "bounty_board",
       "scrapyard"
     ],
-    "description": "Twin-sunned desert world of moisture farms, Tusken canyons, Hutt palaces, and the wretched hive of Mos Eisley."
+    "description": "Twin-sunned desert world of moisture farms, Tusken canyons, Hutt palaces, and the wretched hive of Mos Eisley.",
+    "gridCoord": "R-16"
   },
   {
     "id": "naboo",
     "name": "Naboo",
     "region": "Mid Rim",
-    "mapX": 555,
-    "mapY": 408,
+    "mapX": 666,
+    "mapY": 443,
     "controlling_faction_by_era": {
       "old_republic": "galactic_republic",
       "high_republic": "galactic_republic",
@@ -89,14 +91,15 @@
       "senate_hall",
       "academy"
     ],
-    "description": "Pastoral Mid Rim jewel of waterfalls, plasma reserves, Naboo starfighter hangars, and Theed's classical plazas."
+    "description": "Pastoral Mid Rim jewel of waterfalls, plasma reserves, Naboo starfighter hangars, and Theed's classical plazas.",
+    "gridCoord": "O-17"
   },
   {
     "id": "nar_shaddaa",
     "name": "Nar Shaddaa",
     "region": "Outer Rim",
-    "mapX": 780,
-    "mapY": 326,
+    "mapX": 848,
+    "mapY": 317,
     "controlling_faction_by_era": {
       "old_republic": "hutt_cartel",
       "high_republic": "hutt_cartel",
@@ -119,14 +122,15 @@
       "bounty_board",
       "shipyard"
     ],
-    "description": "The Smuggler's Moon orbiting Nal Hutta—an endless vertical neon labyrinth where every syndicate, slicer, and bounty hunter cuts deals."
+    "description": "The Smuggler's Moon orbiting Nal Hutta—an endless vertical neon labyrinth where every syndicate, slicer, and bounty hunter cuts deals.",
+    "gridCoord": "S-12"
   },
   {
     "id": "mandalore",
     "name": "Mandalore",
     "region": "Outer Rim",
-    "mapX": 660,
-    "mapY": 128,
+    "mapX": 678,
+    "mapY": 195,
     "controlling_faction_by_era": {
       "old_republic": "mandalorians",
       "high_republic": "mandalorians",
@@ -149,14 +153,15 @@
       "bounty_board",
       "cantina"
     ],
-    "description": "White-sand warrior homeworld of Sundari's glass domes, beskar forges, and fiercely proud Mandalorian clans."
+    "description": "White-sand warrior homeworld of Sundari's glass domes, beskar forges, and fiercely proud Mandalorian clans.",
+    "gridCoord": "O-7"
   },
   {
     "id": "korriban",
     "name": "Korriban",
     "region": "Outer Rim",
-    "mapX": 778,
-    "mapY": 102,
+    "mapX": 793,
+    "mapY": 142,
     "controlling_faction_by_era": {
       "old_republic": "sith_empire",
       "high_republic": "independent_civilian",
@@ -178,14 +183,15 @@
       "black_market",
       "ancient_tombs"
     ],
-    "description": "Desolate crimson cradle of the Sith Order, where the Valley of the Dark Lords hums with ancient Dark Side resonance."
+    "description": "Desolate crimson cradle of the Sith Order, where the Valley of the Dark Lords hums with ancient Dark Side resonance.",
+    "gridCoord": "R-5"
   },
   {
     "id": "lothal",
     "name": "Lothal",
     "region": "Outer Rim",
-    "mapX": 725,
-    "mapY": 285,
+    "mapX": 926,
+    "mapY": 205,
     "controlling_faction_by_era": {
       "old_republic": "galactic_republic",
       "high_republic": "galactic_republic",
@@ -208,14 +214,15 @@
       "shipyard",
       "medical_bay"
     ],
-    "description": "Golden prairie world of ancient Jedi temples, Loth-wolves, Imperial TIE factories, and stubborn frontier rebellion."
+    "description": "Golden prairie world of ancient Jedi temples, Loth-wolves, Imperial TIE factories, and stubborn frontier rebellion.",
+    "gridCoord": "U-7"
   },
   {
     "id": "onderon",
     "name": "Onderon",
     "region": "Inner Rim",
-    "mapX": 628,
-    "mapY": 222,
+    "mapX": 666,
+    "mapY": 237,
     "controlling_faction_by_era": {
       "old_republic": "galactic_republic",
       "high_republic": "galactic_republic",
@@ -238,14 +245,15 @@
       "medical_bay",
       "black_market"
     ],
-    "description": "Jungle fortress world centered on walled Iziz, famed for ferocious beast riders and relentless anti-occupation insurgencies."
+    "description": "Jungle fortress world centered on walled Iziz, famed for ferocious beast riders and relentless anti-occupation insurgencies.",
+    "gridCoord": "O-9"
   },
   {
     "id": "christophsis",
     "name": "Christophsis",
     "region": "Outer Rim",
-    "mapX": 676,
-    "mapY": 376,
+    "mapX": 750,
+    "mapY": 410,
     "controlling_faction_by_era": {
       "old_republic": "independent_civilian",
       "high_republic": "galactic_republic",
@@ -268,14 +276,15 @@
       "cantina",
       "trade_exchange"
     ],
-    "description": "Emerald-green crystalline metropolis along the Corellian Run, contested fiercely for its rare mineral exports."
+    "description": "Emerald-green crystalline metropolis along the Corellian Run, contested fiercely for its rare mineral exports.",
+    "gridCoord": "Q-16"
   },
   {
     "id": "dantooine",
     "name": "Dantooine",
     "region": "Outer Rim",
-    "mapX": 520,
-    "mapY": 92,
+    "mapX": 547,
+    "mapY": 117,
     "controlling_faction_by_era": {
       "old_republic": "jedi_order",
       "high_republic": "jedi_order",
@@ -297,14 +306,15 @@
       "medical_bay",
       "academy"
     ],
-    "description": "Tranquil savanna world home to ancient Jedi Enclave ruins, crystal caves, and early Rebel Alliance hidden bases."
+    "description": "Tranquil savanna world home to ancient Jedi Enclave ruins, crystal caves, and early Rebel Alliance hidden bases.",
+    "gridCoord": "L-4"
   },
   {
     "id": "corellia",
     "name": "Corellia",
     "region": "Core Worlds",
-    "mapX": 535,
-    "mapY": 320,
+    "mapX": 582,
+    "mapY": 300,
     "controlling_faction_by_era": {
       "old_republic": "galactic_republic",
       "high_republic": "galactic_republic",
@@ -327,14 +337,15 @@
       "black_market",
       "trade_exchange"
     ],
-    "description": "Industrial powerhouse of orbital shipyards that birthed the galaxy's fastest freighters, boldest aces, and slickest smugglers."
+    "description": "Industrial powerhouse of orbital shipyards that birthed the galaxy's fastest freighters, boldest aces, and slickest smugglers.",
+    "gridCoord": "M-11"
   },
   {
     "id": "bespin",
     "name": "Bespin",
     "region": "Outer Rim",
-    "mapX": 375,
-    "mapY": 430,
+    "mapX": 502,
+    "mapY": 453,
     "controlling_faction_by_era": {
       "old_republic": "independent_civilian",
       "high_republic": "independent_civilian",
@@ -357,14 +368,15 @@
       "trade_exchange",
       "medical_bay"
     ],
-    "description": "Gas giant famous for floating Cloud City, lucrative tibanna gas refineries, and high-stakes sunset sabacc parlors."
+    "description": "Gas giant famous for floating Cloud City, lucrative tibanna gas refineries, and high-stakes sunset sabacc parlors.",
+    "gridCoord": "K-18"
   },
   {
     "id": "kashyyyk",
     "name": "Kashyyyk",
     "region": "Mid Rim",
-    "mapX": 672,
-    "mapY": 265,
+    "mapX": 719,
+    "mapY": 239,
     "controlling_faction_by_era": {
       "old_republic": "galactic_republic",
       "high_republic": "galactic_republic",
@@ -386,14 +398,15 @@
       "armory",
       "shipyard"
     ],
-    "description": "Towering wroshyr-forest homeworld of the Wookiees, rich in living-Force canopy ecosystems and strategic hyperlane junctions."
+    "description": "Towering wroshyr-forest homeworld of the Wookiees, rich in living-Force canopy ecosystems and strategic hyperlane junctions.",
+    "gridCoord": "P-9"
   },
   {
     "id": "mon_cala",
     "name": "Mon Cala",
     "region": "Outer Rim",
-    "mapX": 875,
-    "mapY": 228,
+    "mapX": 930,
+    "mapY": 166,
     "controlling_faction_by_era": {
       "old_republic": "galactic_republic",
       "high_republic": "galactic_republic",
@@ -416,14 +429,15 @@
       "senate_hall",
       "academy"
     ],
-    "description": "Ocean world of Mon Calamari and Quarren master shipbuilders who forged the legendary MC80 capital cruisers of the Rebellion."
+    "description": "Ocean world of Mon Calamari and Quarren master shipbuilders who forged the legendary MC80 capital cruisers of the Rebellion.",
+    "gridCoord": "U-6"
   },
   {
     "id": "csilla",
     "name": "Csilla",
     "region": "Unknown Regions",
-    "mapX": 165,
-    "mapY": 165,
+    "mapX": 281,
+    "mapY": 223,
     "controlling_faction_by_era": {
       "old_republic": "sith_empire",
       "high_republic": "independent_civilian",
@@ -446,14 +460,15 @@
       "armory",
       "medical_bay"
     ],
-    "description": "Glacial subterranean stronghold deep inside the uncharted Unknown Regions—bastion of Chiss Ascendancy tactics and secret navies."
+    "description": "Glacial subterranean stronghold deep inside the uncharted Unknown Regions—bastion of Chiss Ascendancy tactics and secret navies.",
+    "gridCoord": "F-8"
   },
   {
     "id": "kamino",
     "name": "Kamino",
     "region": "Wild Space",
-    "mapX": 912,
-    "mapY": 438,
+    "mapX": 930,
+    "mapY": 418,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "old_republic": "galactic_republic",
@@ -474,14 +489,15 @@
       "medical_bay",
       "shipyard"
     ],
-    "description": "Storm-lashed ocean world of sterile white stilt-cities, home to the galaxy's finest cloning and biotech labs."
+    "description": "Storm-lashed ocean world of sterile white stilt-cities, home to the galaxy's finest cloning and biotech labs.",
+    "gridCoord": "U-16"
   },
   {
     "id": "mustafar",
     "name": "Mustafar",
     "region": "Outer Rim",
-    "mapX": 456,
-    "mapY": 468,
+    "mapX": 535,
+    "mapY": 495,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "old_republic": "galactic_republic",
@@ -502,14 +518,15 @@
       "black_market",
       "shipyard"
     ],
-    "description": "Volcanic lava world steeped in Dark Side resonance, dotted with obsidian castles and ore-collection towers."
+    "description": "Volcanic lava world steeped in Dark Side resonance, dotted with obsidian castles and ore-collection towers.",
+    "gridCoord": "L-19"
   },
   {
     "id": "dathomir",
     "name": "Dathomir",
     "region": "Outer Rim",
-    "mapX": 610,
-    "mapY": 194,
+    "mapX": 668,
+    "mapY": 164,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "old_republic": "galactic_republic",
@@ -530,14 +547,15 @@
       "black_market",
       "jedi_temple"
     ],
-    "description": "Blood-red mist-shrouded world of Nightsister magick, Zabrak warriors, and untamed rancors."
+    "description": "Blood-red mist-shrouded world of Nightsister magick, Zabrak warriors, and untamed rancors.",
+    "gridCoord": "O-6"
   },
   {
     "id": "canto_bight",
     "name": "Cantonica (Canto Bight)",
     "region": "Outer Rim",
-    "mapX": 745,
-    "mapY": 198,
+    "mapX": 842,
+    "mapY": 93,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "old_republic": "galactic_republic",
@@ -560,14 +578,15 @@
       "senate_hall",
       "medical_bay"
     ],
-    "description": "Glittering desert-sea resort city where arms dealers and billionaires wager fortunes at the tables."
+    "description": "Glittering desert-sea resort city where arms dealers and billionaires wager fortunes at the tables.",
+    "gridCoord": "S-3"
   },
   {
     "id": "dagobah",
     "name": "Dagobah",
     "region": "Outer Rim",
-    "mapX": 602,
-    "mapY": 488,
+    "mapX": 592,
+    "mapY": 497,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "old_republic": "galactic_republic",
@@ -587,14 +606,15 @@
     "available_services": [
       "jedi_temple"
     ],
-    "description": "Uncharted swamp planet teeming with Living Force energy and whispering dark caves."
+    "description": "Uncharted swamp planet teeming with Living Force energy and whispering dark caves.",
+    "gridCoord": "M-19"
   },
   {
     "id": "exegol",
     "name": "Exegol",
     "region": "Unknown Regions",
-    "mapX": 128,
-    "mapY": 362,
+    "mapX": 269,
+    "mapY": 183,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "old_republic": "galactic_republic",
@@ -616,14 +636,15 @@
       "jedi_temple",
       "black_market"
     ],
-    "description": "Lightning-wracked hidden citadel world deep inside the Unknown Regions, reachable only by elite hyperdrives."
+    "description": "Lightning-wracked hidden citadel world deep inside the Unknown Regions, reachable only by elite hyperdrives.",
+    "gridCoord": "F-7"
   },
   {
     "id": "alderaan",
     "name": "Alderaan",
     "region": "Core Worlds",
-    "mapX": 568,
-    "mapY": 240,
+    "mapX": 582,
+    "mapY": 256,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "galactic_republic",
       "mandalorian_wars": "galactic_republic",
@@ -645,14 +666,15 @@
       "medical_bay",
       "academy"
     ],
-    "description": "Snow-peaked Core sanctuary of royal houses, universities, peace-loving diplomats, and early Rebel Alliance patrons."
+    "description": "Snow-peaked Core sanctuary of royal houses, universities, peace-loving diplomats, and early Rebel Alliance patrons.",
+    "gridCoord": "M-10"
   },
   {
     "id": "kuat",
     "name": "Kuat",
     "region": "Core Worlds",
-    "mapX": 575,
-    "mapY": 290,
+    "mapX": 600,
+    "mapY": 276,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "galactic_republic",
       "mandalorian_wars": "galactic_republic",
@@ -675,14 +697,15 @@
       "trade_exchange",
       "senate_hall"
     ],
-    "description": "Orbital ring-shipyard behemoth of Kuat Drive Yards, constructing Star Destroyers, Venators, and dreadnought hulls for galactic superpowers."
+    "description": "Orbital ring-shipyard behemoth of Kuat Drive Yards, constructing Star Destroyers, Venators, and dreadnought hulls for galactic superpowers.",
+    "gridCoord": "M-10"
   },
   {
     "id": "tython",
     "name": "Tython",
     "region": "Core Worlds",
-    "mapX": 475,
-    "mapY": 275,
+    "mapX": 525,
+    "mapY": 270,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "jedi_order",
       "mandalorian_wars": "jedi_order",
@@ -704,14 +727,15 @@
       "academy",
       "ancient_tombs"
     ],
-    "description": "Deep Core cradle of the ancient Je'daii and Jedi Orders, orbited by the twin moons Ashla and Bogan beneath shimmering Force storms."
+    "description": "Deep Core cradle of the ancient Je'daii and Jedi Orders, orbited by the twin moons Ashla and Bogan beneath shimmering Force storms.",
+    "gridCoord": "L-10"
   },
   {
     "id": "jakku",
     "name": "Jakku",
     "region": "Inner Rim",
-    "mapX": 370,
-    "mapY": 305,
+    "mapX": 414,
+    "mapY": 345,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -733,14 +757,15 @@
       "black_market",
       "cantina"
     ],
-    "description": "Sun-bleached Western Reaches desert scarred by the Starship Graveyard, where scavengers strip fallen Star Destroyers for portions."
+    "description": "Sun-bleached Western Reaches desert scarred by the Starship Graveyard, where scavengers strip fallen Star Destroyers for portions.",
+    "gridCoord": "I-13"
   },
   {
     "id": "ord_mantell",
     "name": "Ord Mantell",
     "region": "Mid Rim",
-    "mapX": 482,
-    "mapY": 165,
+    "mapX": 537,
+    "mapY": 195,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "galactic_republic",
@@ -764,14 +789,15 @@
       "shipyard",
       "black_market"
     ],
-    "description": "Junkyard Mid Rim crossroads bristling with mercenary hangars, Cid's parlor deals, and Black Sun smuggling docks."
+    "description": "Junkyard Mid Rim crossroads bristling with mercenary hangars, Cid's parlor deals, and Black Sun smuggling docks.",
+    "gridCoord": "L-7"
   },
   {
     "id": "ryloth",
     "name": "Ryloth",
     "region": "Outer Rim",
-    "mapX": 710,
-    "mapY": 492,
+    "mapX": 797,
+    "mapY": 453,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -793,14 +819,15 @@
       "black_market",
       "medical_bay"
     ],
-    "description": "Twi'lek mesa homeworld scarred by ryll spice cartels and fiercely defended by Cham Syndulla's freedom fighters."
+    "description": "Twi'lek mesa homeworld scarred by ryll spice cartels and fiercely defended by Cham Syndulla's freedom fighters.",
+    "gridCoord": "R-17"
   },
   {
     "id": "geonosis",
     "name": "Geonosis",
     "region": "Outer Rim",
-    "mapX": 828,
-    "mapY": 464,
+    "mapX": 817,
+    "mapY": 426,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -822,14 +849,15 @@
       "armory",
       "black_market"
     ],
-    "description": "Red-rock hive spires and subterranean droid foundries where the Clone Wars erupted and the first Death Star plans were drafted."
+    "description": "Red-rock hive spires and subterranean droid foundries where the Clone Wars erupted and the first Death Star plans were drafted.",
+    "gridCoord": "R-16"
   },
   {
     "id": "kessel",
     "name": "Kessel",
     "region": "Outer Rim",
-    "mapX": 855,
-    "mapY": 302,
+    "mapX": 891,
+    "mapY": 266,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "hutt_cartel",
@@ -851,14 +879,15 @@
       "cantina",
       "shipyard"
     ],
-    "description": "Guarded by the swirling Akkadese Maw, Kessel's volatile coaxium veins and Pyke spice shafts make every run a legend."
+    "description": "Guarded by the swirling Akkadese Maw, Kessel's volatile coaxium veins and Pyke spice shafts make every run a legend.",
+    "gridCoord": "T-10"
   },
   {
     "id": "hoth",
     "name": "Hoth",
     "region": "Outer Rim",
-    "mapX": 335,
-    "mapY": 486,
+    "mapX": 486,
+    "mapY": 473,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -880,14 +909,15 @@
       "armory",
       "scrapyard"
     ],
-    "description": "Sub-zero ice world of wampa caves and tauntaun plains, famed for Echo Base's desperate stand against AT-AT walkers."
+    "description": "Sub-zero ice world of wampa caves and tauntaun plains, famed for Echo Base's desperate stand against AT-AT walkers.",
+    "gridCoord": "K-18"
   },
   {
     "id": "endor",
     "name": "Endor (Forest Moon)",
     "region": "Outer Rim",
-    "mapX": 295,
-    "mapY": 392,
+    "mapX": 371,
+    "mapY": 414,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -909,14 +939,15 @@
       "armory",
       "cantina"
     ],
-    "description": "Ancient redwood sanctuary moon where Ewok tribes and Rebel strike teams shattered the second Death Star's shield generator."
+    "description": "Ancient redwood sanctuary moon where Ewok tribes and Rebel strike teams shattered the second Death Star's shield generator.",
+    "gridCoord": "H-16"
   },
   {
     "id": "scarif",
     "name": "Scarif",
     "region": "Outer Rim",
-    "mapX": 865,
-    "mapY": 392,
+    "mapX": 854,
+    "mapY": 382,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -938,14 +969,15 @@
       "armory",
       "trade_exchange"
     ],
-    "description": "Turquoise archipelago protected by a planetary shield gate, housing top-secret Imperial Citadel data vaults and orbital docks."
+    "description": "Turquoise archipelago protected by a planetary shield gate, housing top-secret Imperial Citadel data vaults and orbital docks.",
+    "gridCoord": "S-15"
   },
   {
     "id": "taris",
     "name": "Taris",
     "region": "Outer Rim",
-    "mapX": 592,
-    "mapY": 148,
+    "mapX": 625,
+    "mapY": 191,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "galactic_republic",
       "mandalorian_wars": "galactic_republic",
@@ -968,14 +1000,15 @@
       "bounty_board",
       "medical_bay"
     ],
-    "description": "Rebuilt ecumenopolis scarred by ancient orbital bombardment, teeming with swoop-gang tracks, cantinas, and lower-city ruins."
+    "description": "Rebuilt ecumenopolis scarred by ancient orbital bombardment, teeming with swoop-gang tracks, cantinas, and lower-city ruins.",
+    "gridCoord": "N-7"
   },
   {
     "id": "malachor",
     "name": "Malachor",
     "region": "Outer Rim",
-    "mapX": 848,
-    "mapY": 148,
+    "mapX": 895,
+    "mapY": 142,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "mandalorians",
@@ -997,14 +1030,15 @@
       "ancient_tombs",
       "black_market"
     ],
-    "description": "Petrified ash-world cradling a sunken Sith temple superweapon, haunted by Jedi-Mandalorian echoes and Dark Side holocrons."
+    "description": "Petrified ash-world cradling a sunken Sith temple superweapon, haunted by Jedi-Mandalorian echoes and Dark Side holocrons.",
+    "gridCoord": "T-5"
   },
   {
     "id": "odessen",
     "name": "Odessen",
     "region": "Wild Space",
-    "mapX": 285,
-    "mapY": 178,
+    "mapX": 238,
+    "mapY": 274,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "eternal_alliance",
       "mandalorian_wars": "eternal_alliance",
@@ -1027,14 +1061,15 @@
       "armory",
       "medical_bay"
     ],
-    "description": "Balanced Wild Space nexus fortress where Light and Dark converge and the Eternal Alliance marshaled fleets beyond Core politics."
+    "description": "Balanced Wild Space nexus fortress where Light and Dark converge and the Eternal Alliance marshaled fleets beyond Core politics.",
+    "gridCoord": "E-10"
   },
   {
     "id": "ilum",
     "name": "Ilum",
     "region": "Unknown Regions",
-    "mapX": 218,
-    "mapY": 255,
+    "mapX": 334,
+    "mapY": 195,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "jedi_order",
       "mandalorian_wars": "jedi_order",
@@ -1056,14 +1091,15 @@
       "shipyard",
       "armory"
     ],
-    "description": "Sacred Unknown Regions ice world of the Kyber Crystal Caves—later hollowed into Imperial mines and First Order Starkiller Base."
+    "description": "Sacred Unknown Regions ice world of the Kyber Crystal Caves—later hollowed into Imperial mines and First Order Starkiller Base.",
+    "gridCoord": "G-7"
   },
   {
     "id": "jedha",
     "name": "Jedha",
     "region": "Mid Rim",
-    "mapX": 428,
-    "mapY": 378,
+    "mapX": 367,
+    "mapY": 276,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "jedi_order",
       "mandalorian_wars": "jedi_order",
@@ -1086,14 +1122,15 @@
       "cantina",
       "black_market"
     ],
-    "description": "Frost-swept desert pilgrimage moon housing the Kyber Temple of the Whills, Guardian monasteries, and Saw Gerrera's Partisan cells."
+    "description": "Frost-swept desert pilgrimage moon housing the Kyber Temple of the Whills, Guardian monasteries, and Saw Gerrera's Partisan cells.",
+    "gridCoord": "H-10"
   },
   {
     "id": "nevarro",
     "name": "Nevarro",
     "region": "Outer Rim",
-    "mapX": 784,
-    "mapY": 404,
+    "mapX": 856,
+    "mapY": 408,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -1117,14 +1154,15 @@
       "trade_exchange",
       "black_market"
     ],
-    "description": "Volcanic black-sand trade hub reformed from a covert Bounty Hunters' Guild bastion and hidden Mandalorian covert into a prosperous Magistrate frontier port."
+    "description": "Volcanic black-sand trade hub reformed from a covert Bounty Hunters' Guild bastion and hidden Mandalorian covert into a prosperous Magistrate frontier port.",
+    "gridCoord": "S-16"
   },
   {
     "id": "yavin_4",
     "name": "Yavin 4",
     "region": "Outer Rim",
-    "mapX": 695,
-    "mapY": 172,
+    "mapX": 721,
+    "mapY": 166,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "sith_empire",
@@ -1147,14 +1185,15 @@
       "shipyard",
       "armory"
     ],
-    "description": "Lush jungle moon crowned by monumental Massassi Sith ziggurats that sheltered the Rebel Great Temple and Luke Skywalker's New Jedi Praxeum."
+    "description": "Lush jungle moon crowned by monumental Massassi Sith ziggurats that sheltered the Rebel Great Temple and Luke Skywalker's New Jedi Praxeum.",
+    "gridCoord": "P-6"
   },
   {
     "id": "felucia",
     "name": "Felucia",
     "region": "Outer Rim",
-    "mapX": 798,
-    "mapY": 218,
+    "mapX": 805,
+    "mapY": 178,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -1176,14 +1215,15 @@
       "armory",
       "black_market"
     ],
-    "description": "Bioluminescent fungal jungle world steeped in the Living Force—producing priceless nysillin healing herbs and haunted by endless Clone Wars sieges."
+    "description": "Bioluminescent fungal jungle world steeped in the Living Force—producing priceless nysillin healing herbs and haunted by endless Clone Wars sieges.",
+    "gridCoord": "R-6"
   },
   {
     "id": "mygeeto",
     "name": "Mygeeto",
     "region": "Outer Rim",
-    "mapX": 418,
-    "mapY": 122,
+    "mapX": 492,
+    "mapY": 121,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -1205,14 +1245,15 @@
       "armory",
       "shipyard"
     ],
-    "description": "Frigid crystalline fortress world of the InterGalactic Banking Clan, laced with sky-bridges, nova-crystal mines, and ash-choked battlefield spans."
+    "description": "Frigid crystalline fortress world of the InterGalactic Banking Clan, laced with sky-bridges, nova-crystal mines, and ash-choked battlefield spans.",
+    "gridCoord": "K-4"
   },
   {
     "id": "takodana",
     "name": "Takodana",
     "region": "Mid Rim",
-    "mapX": 412,
-    "mapY": 232,
+    "mapX": 457,
+    "mapY": 317,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -1235,14 +1276,15 @@
       "black_market",
       "trade_exchange"
     ],
-    "description": "Verdant neutral sanctuary along the Nymeve lake shore where Maz Kanata's millennia-old castle hosts smugglers, spies, and lost lightsaber relics."
+    "description": "Verdant neutral sanctuary along the Nymeve lake shore where Maz Kanata's millennia-old castle hosts smugglers, spies, and lost lightsaber relics.",
+    "gridCoord": "J-12"
   },
   {
     "id": "sullust",
     "name": "Sullust",
     "region": "Outer Rim",
-    "mapX": 514,
-    "mapY": 442,
+    "mapX": 582,
+    "mapY": 435,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -1265,14 +1307,15 @@
       "trade_exchange",
       "cantina"
     ],
-    "description": "Volcanic SoroSuub foundry world of subterranean magma cities and massive Rebel fleet muster yards ahead of the Battle of Endor."
+    "description": "Volcanic SoroSuub foundry world of subterranean magma cities and massive Rebel fleet muster yards ahead of the Battle of Endor.",
+    "gridCoord": "M-17"
   },
   {
     "id": "umbara",
     "name": "Umbara",
     "region": "Mid Rim",
-    "mapX": 642,
-    "mapY": 294,
+    "mapX": 715,
+    "mapY": 274,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -1294,14 +1337,15 @@
       "academy",
       "black_market"
     ],
-    "description": "Perpetually night-shrouded Shadow World inside the Ghost Nebula, prized for ultraviolet crawler weapons and treacherous political espionage."
+    "description": "Perpetually night-shrouded Shadow World inside the Ghost Nebula, prized for ultraviolet crawler weapons and treacherous political espionage.",
+    "gridCoord": "P-10"
   },
   {
     "id": "manaan",
     "name": "Manaan",
     "region": "Inner Rim",
-    "mapX": 614,
-    "mapY": 346,
+    "mapX": 672,
+    "mapY": 296,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -1324,14 +1368,15 @@
       "trade_exchange",
       "academy"
     ],
-    "description": "Gleaming white oceanic sanctuary of Ahto City where neutral Selkath diplomats guard the galaxy's original healing kolto abyss."
+    "description": "Gleaming white oceanic sanctuary of Ahto City where neutral Selkath diplomats guard the galaxy's original healing kolto abyss.",
+    "gridCoord": "O-11"
   },
   {
     "id": "thyferra",
     "name": "Thyferra",
     "region": "Inner Rim",
-    "mapX": 482,
-    "mapY": 356,
+    "mapX": 543,
+    "mapY": 365,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -1353,14 +1398,15 @@
       "trade_exchange",
       "shipyard"
     ],
-    "description": "Humid rainforest cartel world whose Vratix alazhi fields and Xucphra refineries monopolize nearly all galactic bacta production."
+    "description": "Humid rainforest cartel world whose Vratix alazhi fields and Xucphra refineries monopolize nearly all galactic bacta production.",
+    "gridCoord": "L-14"
   },
   {
     "id": "kaleth",
     "name": "Kaleth",
     "region": "Core Worlds",
-    "mapX": 462,
-    "mapY": 256,
+    "mapX": 513,
+    "mapY": 254,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "jedi_order",
       "mandalorian_wars": "jedi_order",
@@ -1382,14 +1428,15 @@
       "ancient_tombs",
       "academy"
     ],
-    "description": "Ancient Je'daii temple mountain-city on Tython where Pilgrims studied Ashla and Bogan beneath carved Force monoliths."
+    "description": "Ancient Je'daii temple mountain-city on Tython where Pilgrims studied Ashla and Bogan beneath carved Force monoliths.",
+    "gridCoord": "L-10"
   },
   {
     "id": "ziost",
     "name": "Ziost",
     "region": "Outer Rim",
-    "mapX": 794,
-    "mapY": 118,
+    "mapX": 813,
+    "mapY": 154,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -1411,14 +1458,15 @@
       "ancient_tombs",
       "armory"
     ],
-    "description": "Frozen dark-wooded Sith imperial seat near Korriban, crowned by the obsidian People's Tower and Dark Side citadels."
+    "description": "Frozen dark-wooded Sith imperial seat near Korriban, crowned by the obsidian People's Tower and Dark Side citadels.",
+    "gridCoord": "R-5"
   },
   {
     "id": "iridonia",
     "name": "Iridonia",
     "region": "Mid Rim",
-    "mapX": 454,
-    "mapY": 192,
+    "mapX": 443,
+    "mapY": 207,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "mandalorians",
@@ -1441,14 +1489,15 @@
       "bounty_board",
       "academy"
     ],
-    "description": "Storm-swept rocky Zabrak cradleworld of subterranean clan fortresses, martial gauntlets, and unyielding warriors."
+    "description": "Storm-swept rocky Zabrak cradleworld of subterranean clan fortresses, martial gauntlets, and unyielding warriors.",
+    "gridCoord": "J-7"
   },
   {
     "id": "alpheridies",
     "name": "Alpheridies",
     "region": "Mid Rim",
-    "mapX": 604,
-    "mapY": 174,
+    "mapX": 594,
+    "mapY": 191,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "jedi_order",
       "mandalorian_wars": "jedi_order",
@@ -1470,14 +1519,15 @@
       "academy",
       "medical_bay"
     ],
-    "description": "Dim-lit red-dwarf homeworld of the Force-sighted Miraluka and the ancient Luka Sene scholarly enclaves."
+    "description": "Dim-lit red-dwarf homeworld of the Force-sighted Miraluka and the ancient Luka Sene scholarly enclaves.",
+    "gridCoord": "M-7"
   },
   {
     "id": "dorin",
     "name": "Dorin",
     "region": "Mid Rim",
-    "mapX": 444,
-    "mapY": 222,
+    "mapX": 445,
+    "mapY": 233,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "galactic_republic",
@@ -1499,14 +1549,15 @@
       "medical_bay",
       "trade_exchange"
     ],
-    "description": "Helium-atmosphered Kel Dor homeworld wedged between twin black holes, revered for the Baran Do Force sages."
+    "description": "Helium-atmosphered Kel Dor homeworld wedged between twin black holes, revered for the Baran Do Force sages.",
+    "gridCoord": "J-8"
   },
   {
     "id": "dxun",
     "name": "Dxun",
     "region": "Inner Rim",
-    "mapX": 646,
-    "mapY": 236,
+    "mapX": 684,
+    "mapY": 253,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "mandalorians",
@@ -1528,14 +1579,15 @@
       "ancient_tombs",
       "bounty_board"
     ],
-    "description": "Savagely overgrown Demon Moon orbiting Onderon, sheltering Mandalorian jungle fortresses and Freedon Nadd's Sith tomb."
+    "description": "Savagely overgrown Demon Moon orbiting Onderon, sheltering Mandalorian jungle fortresses and Freedon Nadd's Sith tomb.",
+    "gridCoord": "O-9"
   },
   {
     "id": "mirial",
     "name": "Mirial",
     "region": "Outer Rim",
-    "mapX": 734,
-    "mapY": 142,
+    "mapX": 760,
+    "mapY": 164,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "galactic_republic",
@@ -1557,14 +1609,15 @@
       "academy",
       "medical_bay"
     ],
-    "description": "Cold desert homeworld of the spiritual Mirialan people, famed for geometric sacred tattoos and deep Force traditions."
+    "description": "Cold desert homeworld of the spiritual Mirialan people, famed for geometric sacred tattoos and deep Force traditions.",
+    "gridCoord": "Q-6"
   },
   {
     "id": "rodia",
     "name": "Rodia",
     "region": "Outer Rim",
-    "mapX": 694,
-    "mapY": 464,
+    "mapX": 793,
+    "mapY": 394,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -1587,14 +1640,15 @@
       "armory",
       "trade_exchange"
     ],
-    "description": "Steaming swamp-jungle Rodian homeworld of domed industrial cities, hunter guilds, and treacherous clan rivalries."
+    "description": "Steaming swamp-jungle Rodian homeworld of domed industrial cities, hunter guilds, and treacherous clan rivalries.",
+    "gridCoord": "R-15"
   },
   {
     "id": "dromund_kaas",
     "name": "Dromund Kaas",
     "region": "Outer Rim",
-    "mapX": 818,
-    "mapY": 108,
+    "mapX": 811,
+    "mapY": 130,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -1617,14 +1671,15 @@
       "shipyard",
       "ancient_tombs"
     ],
-    "description": "Perpetually lightning-lashed jungle capital of the Reconstituted Sith Empire, dominated by Kaas City and the Dark Citadel."
+    "description": "Perpetually lightning-lashed jungle capital of the Reconstituted Sith Empire, dominated by Kaas City and the Dark Citadel.",
+    "gridCoord": "R-5"
   },
   {
     "id": "hetzel",
     "name": "Hetzel",
     "region": "Outer Rim",
-    "mapX": 682,
-    "mapY": 332,
+    "mapX": 793,
+    "mapY": 341,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -1646,14 +1701,15 @@
       "medical_bay",
       "shipyard"
     ],
-    "description": "Bountiful Outer Rim agricultural hub saved during the Great Hyperspace Disaster by High Republic Jedi pathfinders."
+    "description": "Bountiful Outer Rim agricultural hub saved during the Great Hyperspace Disaster by High Republic Jedi pathfinders.",
+    "gridCoord": "R-13"
   },
   {
     "id": "valo",
     "name": "Valo",
     "region": "Outer Rim",
-    "mapX": 716,
-    "mapY": 318,
+    "mapX": 752,
+    "mapY": 321,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -1676,14 +1732,15 @@
       "cantina",
       "shipyard"
     ],
-    "description": "Lakeside frontier showcase world that hosted the great Republic Fair before enduring the Nihil Stormwall occupation."
+    "description": "Lakeside frontier showcase world that hosted the great Republic Fair before enduring the Nihil Stormwall occupation.",
+    "gridCoord": "Q-12"
   },
   {
     "id": "starlight_sector",
     "name": "Starlight Sector",
     "region": "Outer Rim",
-    "mapX": 760,
-    "mapY": 258,
+    "mapX": 793,
+    "mapY": 288,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -1706,14 +1763,15 @@
       "medical_bay",
       "trade_exchange"
     ],
-    "description": "Deep frontier hyperspace crossroads anchored by the towering Starlight Beacon orbital hub and Republic Relief convoys."
+    "description": "Deep frontier hyperspace crossroads anchored by the towering Starlight Beacon orbital hub and Republic Relief convoys.",
+    "gridCoord": "R-11"
   },
   {
     "id": "batuu",
     "name": "Batuu",
     "region": "Outer Rim",
-    "mapX": 258,
-    "mapY": 358,
+    "mapX": 324,
+    "mapY": 384,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -1736,14 +1794,15 @@
       "bounty_board",
       "scrapyard"
     ],
-    "description": "Petrified-tree edge world of Black Spire Outpost where smugglers, Resistance cells, and Chiss scouts cross paths on the rim of Wild Space."
+    "description": "Petrified-tree edge world of Black Spire Outpost where smugglers, Resistance cells, and Chiss scouts cross paths on the rim of Wild Space.",
+    "gridCoord": "G-15"
   },
   {
     "id": "shili",
     "name": "Shili",
     "region": "Mid Rim",
-    "mapX": 598,
-    "mapY": 266,
+    "mapX": 553,
+    "mapY": 217,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "galactic_republic",
@@ -1765,14 +1824,15 @@
       "medical_bay",
       "academy"
     ],
-    "description": "Scarlet turu-grass savannah world where Togruta tribes live in tree-root villages in deep harmony with predator and Force."
+    "description": "Scarlet turu-grass savannah world where Togruta tribes live in tree-root villages in deep harmony with predator and Force.",
+    "gridCoord": "L-8"
   },
   {
     "id": "eiram",
     "name": "Eiram",
     "region": "Outer Rim",
-    "mapX": 648,
-    "mapY": 456,
+    "mapX": 711,
+    "mapY": 451,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -1794,14 +1854,15 @@
       "senate_hall",
       "shipyard"
     ],
-    "description": "Emerald archipelagic twin-world paired with E'ronoh along frontier hyperlanes, renowned for deep-sea medicines and royal diplomacy."
+    "description": "Emerald archipelagic twin-world paired with E'ronoh along frontier hyperlanes, renowned for deep-sea medicines and royal diplomacy.",
+    "gridCoord": "P-17"
   },
   {
     "id": "eriadu",
     "name": "Eriadu",
     "region": "Outer Rim",
-    "mapX": 416,
-    "mapY": 448,
+    "mapX": 578,
+    "mapY": 465,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "galactic_republic",
@@ -1824,14 +1885,15 @@
       "senate_hall",
       "trade_exchange"
     ],
-    "description": "Smog-shrouded Rimma Trade Route industrial fortress—ancestral seat of House Tarkin and key Imperial shipyard bastion."
+    "description": "Smog-shrouded Rimma Trade Route industrial fortress—ancestral seat of House Tarkin and key Imperial shipyard bastion.",
+    "gridCoord": "M-18"
   },
   {
     "id": "kiros",
     "name": "Kiros",
     "region": "Mid Rim",
-    "mapX": 638,
-    "mapY": 318,
+    "mapX": 701,
+    "mapY": 290,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -1853,14 +1915,15 @@
       "medical_bay",
       "trade_exchange"
     ],
-    "description": "Peaceful golden-meadow Togruta artisan colony famed for pacifist philosophy, delicate sculptures, and Clone Wars survival."
+    "description": "Peaceful golden-meadow Togruta artisan colony famed for pacifist philosophy, delicate sculptures, and Clone Wars survival.",
+    "gridCoord": "P-10"
   },
   {
     "id": "ferrix",
     "name": "Ferrix",
     "region": "Outer Rim",
-    "mapX": 352,
-    "mapY": 138,
+    "mapX": 836,
+    "mapY": 129,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -1883,14 +1946,15 @@
       "black_market",
       "trade_exchange"
     ],
-    "description": "Red-brick Morlana salvage community united by the Daughters of Ferrix bell-tower and fierce defiance against Imperial occupation."
+    "description": "Red-brick Morlana salvage community united by the Daughters of Ferrix bell-tower and fierce defiance against Imperial occupation.",
+    "gridCoord": "S-4"
   },
   {
     "id": "lasan",
     "name": "Lasan",
     "region": "Outer Rim",
-    "mapX": 842,
-    "mapY": 204,
+    "mapX": 850,
+    "mapY": 174,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -1912,14 +1976,15 @@
       "academy",
       "medical_bay"
     ],
-    "description": "Wind-carved ancestral Lasat homeworld guarded by the Honor Guard's bo-rifles before Agent Kallus's Imperial devastation."
+    "description": "Wind-carved ancestral Lasat homeworld guarded by the Honor Guard's bo-rifles before Agent Kallus's Imperial devastation.",
+    "gridCoord": "S-6"
   },
   {
     "id": "chandrila",
     "name": "Chandrila",
     "region": "Core Worlds",
-    "mapX": 544,
-    "mapY": 232,
+    "mapX": 561,
+    "mapY": 231,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "galactic_republic",
       "mandalorian_wars": "galactic_republic",
@@ -1942,14 +2007,15 @@
       "medical_bay",
       "trade_exchange"
     ],
-    "description": "Emerald Core democracy of Hanna City coastal spires—homeworld of Mon Mothma and first postwar capital of the New Republic."
+    "description": "Emerald Core democracy of Hanna City coastal spires—homeworld of Mon Mothma and first postwar capital of the New Republic.",
+    "gridCoord": "L-9"
   },
   {
     "id": "bothawui",
     "name": "Bothawui",
     "region": "Mid Rim",
-    "mapX": 742,
-    "mapY": 358,
+    "mapX": 793,
+    "mapY": 359,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "galactic_republic",
@@ -1972,14 +2038,15 @@
       "black_market",
       "shipyard"
     ],
-    "description": "Cosmopolitan Bothan heartworld where diplomatic embassies mask the galaxy's most lethal espionage and information-brokering guild."
+    "description": "Cosmopolitan Bothan heartworld where diplomatic embassies mask the galaxy's most lethal espionage and information-brokering guild.",
+    "gridCoord": "R-14"
   },
   {
     "id": "kothlis",
     "name": "Kothlis",
     "region": "Mid Rim",
-    "mapX": 764,
-    "mapY": 374,
+    "mapX": 813,
+    "mapY": 375,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "galactic_republic",
@@ -2002,14 +2069,15 @@
       "cantina",
       "trade_exchange"
     ],
-    "description": "Lush coastal Bothan colony world famous for intelligence listening posts and smuggling the second Death Star plans."
+    "description": "Lush coastal Bothan colony world famous for intelligence listening posts and smuggling the second Death Star plans.",
+    "gridCoord": "R-14"
   },
   {
     "id": "hosnian_prime",
     "name": "Hosnian Prime",
     "region": "Core Worlds",
-    "mapX": 500,
-    "mapY": 292,
+    "mapX": 574,
+    "mapY": 329,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "galactic_republic",
       "mandalorian_wars": "galactic_republic",
@@ -2032,14 +2100,15 @@
       "medical_bay",
       "academy"
     ],
-    "description": "Cosmopolitan Core ecumenopolis serving as the rotating New Republic Senate capital prior to Starkiller Base's cataclysm."
+    "description": "Cosmopolitan Core ecumenopolis serving as the rotating New Republic Senate capital prior to Starkiller Base's cataclysm.",
+    "gridCoord": "M-12"
   },
   {
     "id": "d_qar",
     "name": "D'Qar",
     "region": "Outer Rim",
-    "mapX": 548,
-    "mapY": 472,
+    "mapX": 668,
+    "mapY": 408,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -2061,14 +2130,15 @@
       "armory",
       "medical_bay"
     ],
-    "description": "Verdant Ileenium system world concealing General Leia Organa's hidden Resistance X-wing hangars and strategic command bunker."
+    "description": "Verdant Ileenium system world concealing General Leia Organa's hidden Resistance X-wing hangars and strategic command bunker.",
+    "gridCoord": "O-16"
   },
   {
     "id": "ajan_kloss",
     "name": "Ajan Kloss",
     "region": "Outer Rim",
-    "mapX": 658,
-    "mapY": 422,
+    "mapX": 711,
+    "mapY": 386,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -2090,14 +2160,15 @@
       "armory",
       "medical_bay"
     ],
-    "description": "Uncharted jungle moon where Luke and Leia trained in secret and the Resistance staged the final strike against Exegol."
+    "description": "Uncharted jungle moon where Luke and Leia trained in secret and the Resistance staged the final strike against Exegol.",
+    "gridCoord": "P-15"
   },
   {
     "id": "kijimi",
     "name": "Kijimi",
     "region": "Mid Rim",
-    "mapX": 368,
-    "mapY": 204,
+    "mapX": 416,
+    "mapY": 268,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
@@ -2119,14 +2190,15 @@
       "black_market",
       "bounty_board"
     ],
-    "description": "Snow-swept mountain thieves' quarter of winding rooftops, droidsmith workshops, and Zorii Bliss's Spice Runners."
+    "description": "Snow-swept mountain thieves' quarter of winding rooftops, droidsmith workshops, and Zorii Bliss's Spice Runners.",
+    "gridCoord": "I-10"
   },
   {
     "id": "glee_anselm",
     "name": "Glee Anselm",
     "region": "Mid Rim",
-    "mapX": 452,
-    "mapY": 142,
+    "mapX": 457,
+    "mapY": 185,
     "controlling_faction_by_era": {
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "galactic_republic",
@@ -2148,6 +2220,7 @@
       "academy",
       "shipyard"
     ],
-    "description": "Azure ocean-world home of amphibious Nautolans and Anselmi—famous for floating Sabilon reefs and Jedi Master Kit Fisto's kin."
+    "description": "Azure ocean-world home of amphibious Nautolans and Anselmi—famous for floating Sabilon reefs and Jedi Master Kit Fisto's kin.",
+    "gridCoord": "J-7"
   }
 ]

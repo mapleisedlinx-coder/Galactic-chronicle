@@ -398,6 +398,150 @@ nav button[aria-current='page'] svg {
   cursor: pointer;
 }
 
+/* Military Combat Tactical Impact Animations (GPU-composited) */
+@keyframes combat-shake-crit {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  15% {
+    transform: translate3d(-6px, -2px, 0);
+  }
+  30% {
+    transform: translate3d(6px, 2px, 0);
+  }
+  45% {
+    transform: translate3d(-5px, 1px, 0);
+  }
+  65% {
+    transform: translate3d(4px, -1px, 0);
+  }
+  82% {
+    transform: translate3d(-2px, 0, 0);
+  }
+}
+
+@keyframes combat-shake-heavy {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  14% {
+    transform: translate3d(-8px, 2px, 0);
+  }
+  28% {
+    transform: translate3d(8px, -2px, 0);
+  }
+  44% {
+    transform: translate3d(-6px, -1px, 0);
+  }
+  62% {
+    transform: translate3d(5px, 2px, 0);
+  }
+  78% {
+    transform: translate3d(-3px, 0, 0);
+  }
+}
+
+@keyframes combat-flash-incoming {
+  0% {
+    box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.85), 0 0 18px rgba(239, 68, 68, 0.32);
+    border-color: rgba(248, 113, 113, 0.9);
+  }
+  100% {
+    box-shadow: inset 0 0 0 0 transparent, 0 0 0 transparent;
+  }
+}
+
+@keyframes combat-flash-outgoing {
+  0% {
+    box-shadow: inset 0 0 0 1px rgba(78, 186, 135, 0.85), 0 0 18px rgba(78, 186, 135, 0.28);
+    border-color: rgba(134, 239, 172, 0.9);
+  }
+  100% {
+    box-shadow: inset 0 0 0 0 transparent, 0 0 0 transparent;
+  }
+}
+
+@keyframes combat-flash-crit {
+  0% {
+    box-shadow: inset 0 0 0 1.5px rgba(224, 164, 62, 0.95), 0 0 24px rgba(224, 164, 62, 0.36);
+    border-color: rgba(251, 191, 36, 0.95);
+  }
+  100% {
+    box-shadow: inset 0 0 0 0 transparent, 0 0 0 transparent;
+  }
+}
+
+@keyframes combat-flash-restore {
+  0% {
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.85), 0 0 16px rgba(56, 189, 248, 0.28);
+    border-color: rgba(125, 211, 252, 0.9);
+  }
+  100% {
+    box-shadow: inset 0 0 0 0 transparent, 0 0 0 transparent;
+  }
+}
+
+@keyframes combat-popup-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.88);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(0, -4px, 0) scale(1.04);
+  }
+  75% {
+    opacity: 1;
+    transform: translate3d(0, -18px, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -28px, 0) scale(0.96);
+  }
+}
+
+.combat-shake-crit {
+  animation: combat-shake-crit 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.combat-shake-heavy {
+  animation: combat-shake-heavy 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.combat-flash-incoming {
+  animation: combat-flash-incoming 360ms ease-out both;
+}
+
+.combat-flash-outgoing {
+  animation: combat-flash-outgoing 360ms ease-out both;
+}
+
+.combat-flash-crit {
+  animation: combat-flash-crit 420ms ease-out both;
+}
+
+.combat-flash-restore {
+  animation: combat-flash-restore 380ms ease-out both;
+}
+
+.combat-popup-float {
+  animation: combat-popup-float 760ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Official Galaxy Holomap Animated Contested Front-Line March */
+@keyframes holomap-frontline-march {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.holomap-frontline-animated {
+  animation: holomap-frontline-march 2.4s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -412,7 +556,15 @@ nav button[aria-current='page'] svg {
   .starfield-layer-far,
   .starfield-layer-near,
   .modal-cinema-enter,
-  .holo-portrait-frame::after {
+  .holo-portrait-frame::after,
+  .combat-shake-crit,
+  .combat-shake-heavy,
+  .combat-flash-incoming,
+  .combat-flash-outgoing,
+  .combat-flash-crit,
+  .combat-flash-restore,
+  .combat-popup-float,
+  .holomap-frontline-animated {
     animation: none !important;
   }
 }

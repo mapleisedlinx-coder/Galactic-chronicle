@@ -1,0 +1,494 @@
+{
+  "companionRoster": [
+    {
+      "id": "astromech_r_series",
+      "name": "R7-K4 Astromech",
+      "role": "Ship Systems & Hyperspace Slicer",
+      "species": "Astromech Droid",
+      "alignment": "pragmatic",
+      "hireCost": 1800,
+      "annualUpkeep": 150,
+      "bonusType": "convoy_safety",
+      "bonusValue": 14,
+      "bonusLabel": "+14% Convoy Evasion & Nav Safety",
+      "bio": "An unwiped astromech with illicit hyperlane shortcuts and rapid deflector repair routines.",
+      "reactionLight": "R7 whistles an approving harmonic chime as you aid civilians.",
+      "reactionDark": "R7 emits a sharp binary warning over your ruthless tactics.",
+      "reactionNeutral": "R7 logs updated nav-charts and recalibrates the hyperdrive."
+    },
+    {
+      "id": "twilek_copilot",
+      "name": "Vexxa Syndulla-Korr",
+      "role": "Ace Co-Pilot & Smuggler Navigator",
+      "species": "Twi'lek",
+      "alignment": "light",
+      "hireCost": 2600,
+      "annualUpkeep": 320,
+      "bonusType": "combat_attack",
+      "bonusValue": 10,
+      "bonusLabel": "+10% Space & Convoy Firepower",
+      "bio": "Former Ryloth blockade runner who reads planetary gravity wells better than Imperial navicomputers.",
+      "reactionLight": "Vexxa grins across the cockpit: 'That's why I fly with you, captain.'",
+      "reactionDark": "Vexxa tightens her flight harness: 'Keep crossing lines and I'm taking an escape pod.'",
+      "reactionNeutral": "Vexxa plots an alternate vector along the Corellian Run."
+    },
+    {
+      "id": "mandalorian_bodyguard",
+      "name": "Torin Vizsla-Ordo",
+      "role": "Mandalorian Heavy Bodyguard",
+      "species": "Human (Mandalorian)",
+      "alignment": "pragmatic",
+      "hireCost": 3800,
+      "annualUpkeep": 480,
+      "bonusType": "bounty_power",
+      "bonusValue": 16,
+      "bonusLabel": "+16% Bounty & Ground Combat Grit",
+      "bio": "Battered beskar pauldrons, a whistling-bird vambrace, and iron loyalty to whoever honors the contract.",
+      "reactionLight": "Torin nods behind his T-visor: 'Honor in battle keeps the clan strong.'",
+      "reactionDark": "Torin checks his carbine: 'Brutal, efficient—just make sure we're paid.'",
+      "reactionNeutral": "Torin sharpens his vibroblade while scanning the cantina exits."
+    },
+    {
+      "id": "wookiee_enforcer",
+      "name": "Krrsantan-Varr",
+      "role": "Wookiee Vanguard & Mechanic",
+      "species": "Wookiee",
+      "alignment": "light",
+      "hireCost": 3200,
+      "annualUpkeep": 350,
+      "bonusType": "combat_defense",
+      "bonusValue": 14,
+      "bonusLabel": "+14% Hull & Squad Defense",
+      "bio": "Sworn life-debt protector armed with a custom Kashyyyk bowcaster and unshakable nerve under fire.",
+      "reactionLight": "A deep, rumbling roar of pride echoes through the ship corridor.",
+      "reactionDark": "Low growls warn you not to become what the slavers were.",
+      "reactionNeutral": "He welds a reinforced durasteel plate over the starboard bulkhead."
+    },
+    {
+      "id": "force_acolyte_ally",
+      "name": "Lyra Solis",
+      "role": "Force-Sensitive Apprentice & Scout",
+      "species": "Mirialan",
+      "alignment": "light",
+      "hireCost": 4200,
+      "annualUpkeep": 400,
+      "bonusType": "duel_focus",
+      "bonusValue": 15,
+      "bonusLabel": "+15% Force Duel Pool & Counter Precision",
+      "bio": "A nomadic Force-sensitive adept who senses ambushes seconds before blasters leave holsters.",
+      "reactionLight": "Lyra centers her breathing: 'The Force flows clearly around our path.'",
+      "reactionDark": "Lyra shivers as the cabin chills: 'Careful—the shadow clings to every choice.'",
+      "reactionNeutral": "Lyra meditates beside the holotable, tracing kyber resonances."
+    },
+    {
+      "id": "chiss_intelligence_broker",
+      "name": "Mitth'raka'nuru",
+      "role": "Tactical Analyst & Spymaster",
+      "species": "Chiss",
+      "alignment": "underworld",
+      "hireCost": 4600,
+      "annualUpkeep": 540,
+      "bonusType": "espionage_edge",
+      "bonusValue": 18,
+      "bonusLabel": "+18% Proxy Espionage & Trade Margin",
+      "bio": "Exiled Chiss tactician who tracks hyperspace toll tariffs and syndicate ledgers three moves ahead.",
+      "reactionLight": "Glowing crimson eyes narrow: 'Mercy is expensive, though occasionally politically useful.'",
+      "reactionDark": "A measured nod: 'Decisive leverage. Our rivals will scramble to respond.'",
+      "reactionNeutral": "She compiles encrypted dossiers on three rival sector governors."
+    },
+    {
+      "id": "hk_assassin_droid",
+      "name": "HK-88 Tactical Droid",
+      "role": "Marksman & Interrogation Specialist",
+      "species": "Assassin Droid",
+      "alignment": "underworld",
+      "hireCost": 4400,
+      "annualUpkeep": 420,
+      "bonusType": "bounty_power",
+      "bonusValue": 18,
+      "bonusLabel": "+18% Bounty Elimination & Sabacc Edge",
+      "bio": "Polite, sarcastic, and alarmingly enthusiastic about long-range disintegrator trajectories.",
+      "reactionLight": "Statement: Master's sudden charity is statistically baffling to my targeting subroutines.",
+      "reactionDark": "Exclamation: Magnificent brutality, Master! Shall I ready the carbonite rig?",
+      "reactionNeutral": "Query: When do we resume eliminating high-value targets, Master?"
+    }
+  ],
+  "crewActions": [
+    {
+      "id": "shore_leave",
+      "label": "Cantina Shore Leave",
+      "cost": 350,
+      "loyaltyGain": 12,
+      "moraleGain": 5,
+      "description": "Cover drinks and starport passes for the crew to restore cohesion and boost loyalty."
+    },
+    {
+      "id": "gear_gift",
+      "label": "Issue Custom Gear",
+      "cost": 900,
+      "loyaltyGain": 22,
+      "moraleGain": 4,
+      "description": "Upgrade a companion's sidearm, servos, or armor plating for lasting devotion."
+    },
+    {
+      "id": "tactical_briefing",
+      "label": "Joint Combat Drills",
+      "cost": 250,
+      "loyaltyGain": 9,
+      "moraleGain": 3,
+      "description": "Run holotable battle drills together, sharpening combat synergy and mutual trust."
+    }
+  ],
+  "sabaccStakes": [
+    { "id": "cantina_low", "label": "Backroom Ante", "wager": 150, "opponentTitle": "Outer Rim Freighter Pilot", "aiSkill": 1 },
+    { "id": "cantina_mid", "label": "High-Roller Table", "wager": 500, "opponentTitle": "Hutt Cartel Pit Boss", "aiSkill": 2 },
+    { "id": "cantina_vip", "label": "Canto Bight VIP", "wager": 1500, "opponentTitle": "Corellian Sabacc Shark", "aiSkill": 3 },
+    { "id": "cantina_syndicate", "label": "Crimson Syndicate Pot", "wager": 4000, "opponentTitle": "Pyke Syndicate Envoy", "aiSkill": 4 }
+  ],
+  "rumorLeads": [
+    {
+      "id": "rumor_kyber_ilum",
+      "title": "Hidden Kyber Cavern Resonance",
+      "cost": 450,
+      "category": "forge",
+      "summary": "A retired surveyor marks an untouched crystal fissure—cuts your next Lightsaber Kyber forging cost by 35%.",
+      "discountPct": 35,
+      "targetSector": "G-7"
+    },
+    {
+      "id": "rumor_hydian_boom",
+      "title": "Hydian Way Medical Shortage",
+      "cost": 400,
+      "category": "convoy",
+      "summary": "Verified manifest leak: Outer Rim garrisons are paying +35% bonus profit on your next Hyperlane Trade Convoy.",
+      "discountPct": 35,
+      "targetSector": "R-16"
+    },
+    {
+      "id": "rumor_bounty_ping",
+      "title": "Encrypted Bounty Transponder Ping",
+      "cost": 350,
+      "category": "bounty",
+      "summary": "An underworld slicer intercepted a target's dock code—instantly reveals 1 extra sector clue on your next Bounty Hunt.",
+      "discountPct": 25,
+      "targetSector": "S-12"
+    },
+    {
+      "id": "rumor_senate_dirt",
+      "title": "Sector Moff Bribery Ledger",
+      "cost": 600,
+      "category": "espionage",
+      "summary": "Compromising HoloNet transcripts—grants +20% success chance on your next Proxy Espionage operation.",
+      "discountPct": 20,
+      "targetSector": "L-9"
+    }
+  ],
+  "forgeCatalog": {
+    "kyberCrystals": [
+      { "id": "kyber_blue", "name": "Ilum Guardian Blue", "hex": "#38BDF8", "glowHex": "#7DD3FC", "originPlanet": "Ilum (G-7)", "cost": 1400, "duelBonus": 8, "combatBonus": 6, "alignmentTag": "light", "lore": "Classic Jedi Guardian crystal resonating with steady discipline." },
+      { "id": "kyber_green", "name": "Consular Emerald", "hex": "#4EBA87", "glowHex": "#86EFAC", "originPlanet": "Dantooine (L-4)", "cost": 1600, "duelBonus": 10, "combatBonus": 5, "alignmentTag": "light", "lore": "Attuned to Force harmony and extended Force Pool endurance." },
+      { "id": "kyber_yellow", "name": "Sentinel Gold", "hex": "#E0A43E", "glowHex": "#FDE68A", "originPlanet": "Lothal (U-7)", "cost": 1800, "duelBonus": 9, "combatBonus": 8, "alignmentTag": "balanced", "lore": "Favored by Temple Guards and pragmatic Force investigators." },
+      { "id": "kyber_purple", "name": "Hurrikaine Amethyst", "hex": "#A855F7", "glowHex": "#D8B4FE", "originPlanet": "Hurrikaine (T-4)", "cost": 2800, "duelBonus": 13, "combatBonus": 10, "alignmentTag": "balanced", "lore": "Rare violet crystal channeling controlled aggression and Vaapad mastery." },
+      { "id": "kyber_white", "name": "Purified Ahsoka White", "hex": "#E2E8F0", "glowHex": "#FFFFFF", "originPlanet": "Jedha (H-10)", "cost": 3200, "duelBonus": 14, "combatBonus": 9, "alignmentTag": "light", "lore": "Healed from a bled crimson crystal—radiates serene independence." },
+      { "id": "kyber_orange", "name": "Krayt Hearth Amber", "hex": "#FB923C", "glowHex": "#FED7AA", "originPlanet": "Tatooine (R-16)", "cost": 2200, "duelBonus": 11, "combatBonus": 9, "alignmentTag": "balanced", "lore": "High-heat frontier crystal prized by mercenary blades and gray adepts." },
+      { "id": "kyber_crimson", "name": "Bled Sith Crimson", "hex": "#EF4444", "glowHex": "#FCA5A5", "originPlanet": "Korriban (R-5)", "cost": 2400, "duelBonus": 14, "combatBonus": 11, "alignmentTag": "dark", "lore": "Bent to its wielder's will through dark passion; overwhelming strike output." },
+      { "id": "kyber_darksaber", "name": "Obsidian Darksaber Core", "hex": "#94A3B8", "glowHex": "#F8FAFC", "originPlanet": "Mandalore (O-7)", "cost": 5200, "duelBonus": 18, "combatBonus": 15, "alignmentTag": "balanced", "lore": "Flat black-core plasma edge crackling with Mandalorian leadership authority." }
+    ],
+    "hiltForms": [
+      { "id": "single", "name": "Standard Single Hilt", "cost": 600, "duelBonus": 4, "combatBonus": 4, "intimidation": 4, "summary": "Balanced grip ideal for every lightsaber form." },
+      { "id": "curved_hilt", "name": "Makashi Curved Hilt", "cost": 1200, "duelBonus": 9, "combatBonus": 5, "intimidation": 6, "summary": "Angled duelist grip increasing parry angles and blade-to-blade precision." },
+      { "id": "dual_blade", "name": "Double-Bladed Saberstaff", "cost": 1800, "duelBonus": 10, "combatBonus": 11, "intimidation": 12, "summary": "Twin emitters for relentless momentum against multiple foes." },
+      { "id": "crossguard", "name": "High Republic Crossguard", "cost": 2100, "duelBonus": 12, "combatBonus": 10, "intimidation": 13, "summary": "Side-vented plasma quillons delivering crushing heavy strikes." },
+      { "id": "shoto_pair", "name": "Twin Jar'Kai Shotos", "cost": 1600, "duelBonus": 11, "combatBonus": 8, "intimidation": 8, "summary": "Matched off-hand blades built for blistering counter-flurry speed." }
+    ],
+    "emitters": [
+      { "id": "shrouded_guard", "name": "Beskar-Shrouded Emitter", "cost": 550, "duelBonus": 4, "combatBonus": 5 },
+      { "id": "overcharged_lens", "name": "Overcharged Focusing Lens", "cost": 950, "duelBonus": 7, "combatBonus": 7 },
+      { "id": "ancient_filigree", "name": "High Republic Electrum Crown", "cost": 1350, "duelBonus": 9, "combatBonus": 6 },
+      { "id": "sith_barbed", "name": "Serrated Cortosis Shroud", "cost": 1500, "duelBonus": 10, "combatBonus": 9 }
+    ],
+    "powerCells": [
+      { "id": "diatium_cell", "name": "Diatium Standard Cell", "cost": 400, "duelBonus": 3, "combatBonus": 3 },
+      { "id": "bifurcating_ignition", "name": "Bifurcating Waterproof Pulse", "cost": 850, "duelBonus": 6, "combatBonus": 6 },
+      { "id": "solari_capacitor", "name": "Solari Harmonic Matrix", "cost": 1400, "duelBonus": 9, "combatBonus": 7 },
+      { "id": "unstable_vent", "name": "Unstable Crackle Matrix", "cost": 1650, "duelBonus": 11, "combatBonus": 10 }
+    ],
+    "nonForceBlueprints": [
+      {
+        "id": "beskar_cuirass",
+        "category": "beskar_armor",
+        "name": "Pure Beskar Forged Cuirass",
+        "cost": 4200,
+        "combatBonus": 16,
+        "duelBonus": 10,
+        "intimidation": 14,
+        "accentHex": "#94A3B8",
+        "summary": "Lightsaber-resistant Mandalorian iron armor with integrated wrist whistling birds."
+      },
+      {
+        "id": "custom_westar_blaster",
+        "category": "custom_blaster",
+        "name": "Mastercrafted Heavy Blaster Carbine",
+        "cost": 2600,
+        "combatBonus": 13,
+        "duelBonus": 7,
+        "intimidation": 10,
+        "accentHex": "#E0A43E",
+        "summary": "Tibanna-overclocked precision sidearm tuned for bounty takedowns and cantina standoffs."
+      },
+      {
+        "id": "turbolaser_hardpoint",
+        "category": "starship_hardpoint",
+        "name": "Quad Ion & Concussion Hardpoint",
+        "cost": 3600,
+        "combatBonus": 15,
+        "duelBonus": 4,
+        "intimidation": 11,
+        "accentHex": "#38BDF8",
+        "summary": "Retrofit starship turret module boosting orbital fleet engagements and convoy defense."
+      }
+    ]
+  },
+  "lightsaberForms": [
+    {
+      "id": "shii_cho",
+      "numeral": "Form I",
+      "name": "Shii-Cho",
+      "title": "Way of the Sarlacc",
+      "style": "balanced",
+      "countersStance": "reckless_flurry",
+      "baseDamage": 18,
+      "defenseMitigation": 22,
+      "forceDelta": 15,
+      "summary": "Wide sweeping arcs that disarm wild attacks and restore Force focus."
+    },
+    {
+      "id": "makashi",
+      "numeral": "Form II",
+      "name": "Makashi",
+      "title": "Way of the Ysalamiri",
+      "style": "precision",
+      "countersStance": "heavy_overhead",
+      "baseDamage": 22,
+      "defenseMitigation": 26,
+      "forceDelta": 10,
+      "summary": "Fluid one-handed blade fencing built to sidestep and punish heavy swings."
+    },
+    {
+      "id": "soresu",
+      "numeral": "Form III",
+      "name": "Soresu",
+      "title": "Way of the Mynock",
+      "style": "defensive",
+      "countersStance": "force_assault",
+      "baseDamage": 14,
+      "defenseMitigation": 52,
+      "forceDelta": 22,
+      "summary": "Impenetrable tight blade guard that absorbs barrages and rebuilds Force Pool."
+    },
+    {
+      "id": "ataru",
+      "numeral": "Form IV",
+      "name": "Ataru",
+      "title": "Way of the Hawk-Bat",
+      "style": "agile",
+      "countersStance": "guarded_stance",
+      "baseDamage": 27,
+      "defenseMitigation": 14,
+      "forceDelta": -8,
+      "summary": "Acrobatic Force-augmented leaps that shatter defensive guards."
+    },
+    {
+      "id": "djem_so",
+      "numeral": "Form V",
+      "name": "Djem So",
+      "title": "Way of the Krayt Dragon",
+      "style": "power",
+      "countersStance": "precision_fencing",
+      "baseDamage": 29,
+      "defenseMitigation": 28,
+      "forceDelta": -10,
+      "summary": "Overwhelming kinetic counter-strikes that crush finessed duelists."
+    },
+    {
+      "id": "niman",
+      "numeral": "Form VI",
+      "name": "Niman",
+      "title": "Way of the Rancor",
+      "style": "hybrid",
+      "countersStance": "meditative_trap",
+      "baseDamage": 21,
+      "defenseMitigation": 25,
+      "forceDelta": 16,
+      "summary": "Diplomatic hybrid blending blade work seamlessly with Force projection."
+    },
+    {
+      "id": "vaapad",
+      "numeral": "Form VII",
+      "name": "Vaapad / Juyo",
+      "title": "Way of the Vornskr",
+      "style": "ferocity",
+      "countersStance": "dark_surge",
+      "baseDamage": 34,
+      "defenseMitigation": 18,
+      "forceDelta": -16,
+      "summary": "Superconductive loop turning enemy dark fury into blistering critical strikes."
+    }
+  ],
+  "duelForcePowers": [
+    {
+      "id": "force_push",
+      "name": "Force Push",
+      "cost": 22,
+      "damage": 24,
+      "heal": 0,
+      "alignmentShift": 0,
+      "breaksGuard": true,
+      "summary": "Telekinetic shockwave staggering any opponent guard for crisp bonus damage."
+    },
+    {
+      "id": "force_lightning",
+      "name": "Force Lightning",
+      "cost": 30,
+      "damage": 38,
+      "heal": 0,
+      "alignmentShift": -8,
+      "breaksGuard": true,
+      "summary": "Unleashes Sith arcs for massive shock damage—pulls alignment toward the Dark Side."
+    },
+    {
+      "id": "mind_trick",
+      "name": "Force Mind Trick",
+      "cost": 20,
+      "damage": 14,
+      "heal": 10,
+      "alignmentShift": 2,
+      "breaksGuard": false,
+      "summary": "Clouds enemy perception, reducing incoming counterattack damage by half this round."
+    },
+    {
+      "id": "tutaminis",
+      "name": "Tutaminis Absorb",
+      "cost": 18,
+      "damage": 12,
+      "heal": 20,
+      "alignmentShift": 4,
+      "breaksGuard": false,
+      "summary": "Absorb incoming plasma and dark energy directly into vitality—shifts toward Light."
+    }
+  ],
+  "duelOpponents": [
+    { "id": "sith_acolyte", "name": "Sith Marauder Vael", "title": "Korriban Blade", "eras": ["dawn_of_jedi", "old_republic", "mandalorian_wars"], "maxHp": 95, "attack": 20, "rewardCredits": 2200, "alignmentFlavor": "dark" },
+    { "id": "nihil_raider_champ", "name": "Nihil Tempest Duelist", "title": "Path Zealot", "eras": ["high_republic", "late_republic"], "maxHp": 100, "attack": 21, "rewardCredits": 2400, "alignmentFlavor": "dark" },
+    { "id": "sep_assassin", "name": "Dark Acolyte Sev'rance", "title": "Separatist Shadow", "eras": ["clone_wars"], "maxHp": 115, "attack": 24, "rewardCredits": 3100, "alignmentFlavor": "dark" },
+    { "id": "imperial_inquisitor", "name": "Seventh Brother Inquisitor", "title": "Imperial Jedi Hunter", "eras": ["reign_of_empire", "age_of_rebellion"], "maxHp": 125, "attack": 26, "rewardCredits": 3600, "alignmentFlavor": "dark" },
+    { "id": "jedi_watchman", "name": "Jedi Sentinel Korr-En", "title": "Sector Watchman", "eras": ["old_republic", "high_republic", "clone_wars", "new_republic", "new_jedi_order"], "maxHp": 118, "attack": 23, "rewardCredits": 3000, "alignmentFlavor": "light" },
+    { "id": "knight_of_ren", "name": "Knight of Ren Vicrul", "title": "First Order Reaper", "eras": ["rise_of_first_order", "new_republic", "new_jedi_order"], "maxHp": 128, "attack": 27, "rewardCredits": 4000, "alignmentFlavor": "dark" }
+  ],
+  "bountyContracts": [
+    {
+      "id": "bounty_hutt_skimmer",
+      "targetName": "Dorga the Spice Skimmer",
+      "species": "Nikto",
+      "charge": "Embezzled 400,000 cr from a Hutt Kajidic vault",
+      "targetPlanetId": "nal_hutta",
+      "hyperlaneHint": "Last transponder ping spotted east of Corellia entering Hutt Space.",
+      "sectorHint": "Triangulated inside Grid S-12 (Swamp Moon Orbit).",
+      "localIntel": "Hiding behind armed Gamorrean guards in Bilbousa Starport.",
+      "basePayout": 2400,
+      "difficulty": 1,
+      "rivalHunterName": "Greedo-Karr"
+    },
+    {
+      "id": "bounty_csa_auditor",
+      "targetName": "Director Halen Vos",
+      "species": "Human",
+      "charge": "Sold classified Corporate Sector starship blueprints to pirates",
+      "targetPlanetId": "cantonica",
+      "hyperlaneHint": "Fled north-east along the Perlemian Trade Route toward the Corporate Sector.",
+      "sectorHint": "Casino credit chip redeemed in Grid S-4 (Outer Rim Resorts).",
+      "localIntel": "Booked a private sky-terrace overlooking the fathier tracks.",
+      "basePayout": 3400,
+      "difficulty": 2,
+      "rivalHunterName": "Dengar-Vex"
+    },
+    {
+      "id": "bounty_rimma_corsair",
+      "targetName": "Captain Raxus Vane",
+      "species": "Weequay",
+      "charge": "Raided six diplomatic medical convoys along the Rimma Trade Route",
+      "targetPlanetId": "eriadu",
+      "hyperlaneHint": "Intercepted fuel manifest along the southern Rimma Trade Route.",
+      "sectorHint": "Corvette docked inside Grid M-18 (Seswenna Sector).",
+      "localIntel": "Refueling under false Republic/Imperial registry in smog bay 9.",
+      "basePayout": 4200,
+      "difficulty": 3,
+      "rivalHunterName": "Bossk-Tral"
+    },
+    {
+      "id": "bounty_hydian_warlord",
+      "targetName": "Colonel Taron Mal",
+      "species": "Chiss",
+      "charge": "Rogue military officer auctioning orbital bombardment codes",
+      "targetPlanetId": "tatooine",
+      "hyperlaneHint": "Shuttle dropped out of hyperspace at the southern rim of the Hydian Way.",
+      "sectorHint": "Heat signature locked in Grid R-16 (Twin-Sun Desert Spaceport).",
+      "localIntel": "Holding court in Mos Eisley Docking Bay 94 with mercenaries.",
+      "basePayout": 5400,
+      "difficulty": 4,
+      "rivalHunterName": "Cad-Vorr"
+    },
+    {
+      "id": "bounty_core_assassin",
+      "targetName": "Sera-9 the Ghost Slicer",
+      "species": "Clawdite",
+      "charge": "Breached Core World banking vaults and erased Senate security ledgers",
+      "targetPlanetId": "nar_shaddaa",
+      "hyperlaneHint": "Vanished down the Corellian Run into the Smuggler's Moon.",
+      "sectorHint": "Biometric match near Grid S-12 (Vertical Undercity Towers).",
+      "localIntel": "Operating out of an encrypted neon penthouse in the Duros Sector.",
+      "basePayout": 6200,
+      "difficulty": 4,
+      "rivalHunterName": "IG-94"
+    }
+  ],
+  "proxyEspionageOps": [
+    {
+      "id": "plant_senate_mole",
+      "title": "Plant Intelligence Mole",
+      "cost": 1800,
+      "intelGain": 28,
+      "heatDelta": 6,
+      "successBasePct": 76,
+      "description": "Install an undercover informant inside a rival Senate office or Moff headquarters to generate Covert Intel."
+    },
+    {
+      "id": "bribe_hutt_kajidic",
+      "title": "Bribe Hutt Kajidic",
+      "cost": 2600,
+      "intelGain": 35,
+      "heatDelta": 9,
+      "successBasePct": 74,
+      "description": "Pay off Hutt Space cartel bosses to choke enemy supply lines and leak hyperlane patrol rosters."
+    },
+    {
+      "id": "bribe_corporate_exec",
+      "title": "Suborn Corporate Sector Board",
+      "cost": 3000,
+      "intelGain": 40,
+      "heatDelta": 8,
+      "successBasePct": 72,
+      "description": "Buy off Corporate Sector Authority shipyards to divert munitions and unlock proxy coup funding."
+    },
+    {
+      "id": "trigger_proxy_coup",
+      "title": "Trigger Border Proxy Coup",
+      "cost": 4500,
+      "intelCost": 45,
+      "intelGain": 0,
+      "heatDelta": 16,
+      "successBasePct": 68,
+      "description": "Spend Covert Intel and black-budget credits to flip a contested front-line world to your allied faction—shifting the Galaxy Holomap live!"
+    }
+  ]
+}

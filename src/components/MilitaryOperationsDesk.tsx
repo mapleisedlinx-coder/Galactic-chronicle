@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Award, Rocket, Swords } from 'lucide-react';
+import { Award, BarChart3, Rocket, Swords } from 'lucide-react';
 import {
   MAX_MILITARY_DEPLOYMENTS_PER_YEAR,
   ensureMilitaryCombatState,
@@ -57,6 +57,13 @@ export const MilitaryOperationsDesk: React.FC<MilitaryOperationsDeskProps> = ({
   );
   const isSpace = activeTheater === 'space';
 
+  const totalBattles = mc.battlesWon + mc.battlesLost + mc.battlesRetreated;
+  const winRatePct = totalBattles > 0 ? Math.round((mc.battlesWon / totalBattles) * 100) : 0;
+  const counterMasteryPct =
+    mc.totalRoundsFought > 0
+      ? Math.round((mc.totalCountersLanded / mc.totalRoundsFought) * 100)
+      : 0;
+
   return (
     <section
       data-testid="military-operations-desk"
@@ -82,7 +89,7 @@ export const MilitaryOperationsDesk: React.FC<MilitaryOperationsDeskProps> = ({
             </span>
             <span aria-hidden="true">·</span>
             <span>
-              {mc.battlesWon} Won / {mc.battlesLost} Lost
+              {mc.battlesWon}W / {mc.battlesLost}L{mc.battlesRetreated > 0 ? ` / ${mc.battlesRetreated}R` : ''}
             </span>
             <span aria-hidden="true">·</span>
             <span>{mc.medals.length} Medals</span>
@@ -131,6 +138,64 @@ export const MilitaryOperationsDesk: React.FC<MilitaryOperationsDeskProps> = ({
         )}
       </div>
 
+      {/* Persistent Career Military Statistics */}
+      <div
+        data-testid="military-career-stats"
+        className="rounded-xl border border-[#1B2738] bg-[#0F1622] p-3 space-y-2"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+            <BarChart3 className="h-3.5 w-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
+            <span>Career Combat Record</span>
+          </span>
+          <span className="font-mono-tabular text-[#8C9BAE]">
+            {totalBattles} Engagement{totalBattles === 1 ? '' : 's'} · Best Streak {mc.bestStreak}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono-tabular text-xs">
+          <div className="rounded-lg border border-[#192434] bg-[#0B111A] px-2.5 py-2">
+            <div className="text-[10px] text-[#64748B]">Win Rate</div>
+            <div className="text-sm font-semibold text-[#86EFAC] mt-0.5">
+              {totalBattles > 0 ? `${winRatePct}%` : '—'}
+            </div>
+            <div className="text-[10px] text-[#8C9BAE]">
+              {mc.battlesWon}W · {mc.battlesLost}L · {mc.battlesRetreated}R
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-[#192434] bg-[#0B111A] px-2.5 py-2">
+            <div className="text-[10px] text-[#64748B]">Theater Victories</div>
+            <div className="text-sm font-semibold text-[#7DD3FC] mt-0.5">
+              {mc.spaceWins} Space · {mc.groundWins} Ground
+            </div>
+            <div className="text-[10px] text-[#8C9BAE]">
+              Streak {mc.currentStreak} (Best {mc.bestStreak})
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-[#192434] bg-[#0B111A] px-2.5 py-2">
+            <div className="text-[10px] text-[#64748B]">Counter Mastery</div>
+            <div className="text-sm font-semibold text-[#E0A43E] mt-0.5">
+              {mc.totalRoundsFought > 0 ? `${counterMasteryPct}%` : '—'}
+            </div>
+            <div className="text-[10px] text-[#8C9BAE]">
+              {mc.totalCountersLanded} Counters · {mc.criticalHitsLanded} Crits
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-[#192434] bg-[#0B111A] px-2.5 py-2">
+            <div className="text-[10px] text-[#64748B]">Lifetime Firepower</div>
+            <div className="text-sm font-semibold text-white mt-0.5">
+              {mc.totalDamageDealt.toLocaleString()} dealt
+            </div>
+            <div className="text-[10px] text-[#8C9BAE]">
+              Peak {mc.highestSingleHit} · {mc.totalDamageTaken.toLocaleString()} taken
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Earned Campaign Medals Strip (Unboxed hairline row) */}
       {mc.medals.length > 0 && (
         <div
@@ -169,7 +234,15 @@ export const MilitaryOperationsDesk: React.FC<MilitaryOperationsDeskProps> = ({
             >
               <div className="space-y-2">
                 <div className="font-mono-tabular text-[11px] text-[#8C9BAE] flex flex-wrap items-center justify-between gap-1">
-                  <span className={dep.difficulty === 'elite' ? 'text-[#FCA5A5]' : dep.difficulty === 'veteran' ? 'text-[#E0A43E]' : 'text-[#86EFAC]'}>
+                  <span
+                    className={
+                      dep.difficulty === 'elite'
+                        ? 'text-[#FCA5A5]'
+                        : dep.difficulty === 'veteran'
+                          ? 'text-[#E0A43E]'
+                          : 'text-[#86EFAC]'
+                    }
+                  >
                     {dep.difficulty === 'elite'
                       ? 'Elite Op'
                       : dep.difficulty === 'veteran'

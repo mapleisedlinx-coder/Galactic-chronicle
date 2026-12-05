@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Award,
+  BarChart3,
   Crosshair,
   Flag,
   Rocket,
@@ -25,6 +26,16 @@ interface MilitaryCombatModalProps {
   initialSession: MilitaryBattleSession;
   onFinishBattle: (finalSession: MilitaryBattleSession) => MilitaryBattleCommitSummary;
   onClose: () => void;
+}
+
+interface CombatRoundFeedback {
+  seq: number;
+  damageDealt: number;
+  damageTaken: number;
+  restored: number;
+  countered: boolean;
+  playerCritical: boolean;
+  enemyCritical: boolean;
 }
 
 function getIntegrityStatus(current: number, max: number, theater: 'space' | 'ground'): string {
@@ -56,13 +67,26 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
   const [phase, setPhase] = useState<'briefing' | 'playing' | 'aar'>('briefing');
   const [session, setSession] = useState<MilitaryBattleSession>(initialSession);
   const [commitSummary, setCommitSummary] = useState<MilitaryBattleCommitSummary | null>(null);
-  const [pulseEffect, setPulseEffect] = useState<'counter' | 'hit' | null>(null);
+  const [feedback, setFeedback] = useState<CombatRoundFeedback | null>(null);
+  const [shakeMode, setShakeMode] = useState<'crit' | 'heavy' | null>(null);
+
+  const feedbackSeqRef = useRef(0);
+  const feedbackTimerRef = useRef<number | null>(null);
+  const shakeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current !== null) window.clearTimeout(feedbackTimerRef.current);
+      if (shakeTimerRef.current !== null) window.clearTimeout(shakeTimerRef.current);
+    };
+  }, []);
 
   const isSpace = session.theater === 'space';
   const scaleLabel = getCommandScaleLabel(session.scale, session.theater);
   const resourceName = isSpace ? 'Tactical Power' : 'Fire-Support';
   const playerBarLabel = isSpace ? 'Hull & Shields' : 'Unit Readiness';
   const enemyBarLabel = isSpace ? 'Enemy Fleet' : 'Enemy Garrison';
+  const restoreShortLabel = isSpace ? 'SHIELD' : 'READY';
 
   const playerPct = useMemo(
     () => Math.max(0, Math.min(100, Math.round((session.playerIntegrity / session.playerMaxIntegrity) * 100))),
@@ -72,6 +96,39 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
     () => Math.max(0, Math.min(100, Math.round((session.enemyIntegrity / session.enemyMaxIntegrity) * 100))),
     [session.enemyIntegrity, session.enemyMaxIntegrity]
   );
+
+  const triggerRoundAnimations = (entry: MilitaryBattleSession['log'][number]) => {
+    feedbackSeqRef.current += 1;
+    const seq = feedbackSeqRef.current;
+
+    setFeedback({
+      seq,
+      damageDealt: entry.damageDealt,
+      damageTaken: entry.damageTaken,
+      restored: entry.restored,
+      countered: entry.countered,
+      playerCritical: entry.playerCritical,
+      enemyCritical: entry.enemyCritical,
+    });
+
+    if (feedbackTimerRef.current !== null) window.clearTimeout(feedbackTimerRef.current);
+    feedbackTimerRef.current = window.setTimeout(() => {
+      setFeedback((prev) => (prev?.seq === seq ? null : prev));
+    }, 780);
+
+    if (entry.enemyCritical || entry.playerCritical) {
+      const nextShake: 'crit' | 'heavy' = entry.enemyCritical ? 'heavy' : 'crit';
+      // Clear first if already shaking so consecutive critical hits cleanly re-trigger the CSS keyframe
+      setShakeMode(null);
+      window.requestAnimationFrame(() => {
+        setShakeMode(nextShake);
+      });
+      if (shakeTimerRef.current !== null) window.clearTimeout(shakeTimerRef.current);
+      shakeTimerRef.current = window.setTimeout(() => {
+        setShakeMode(null);
+      }, 440);
+    }
+  };
 
   const finalizeSession = (completed: MilitaryBattleSession) => {
     const summary = onFinishBattle(completed);
@@ -91,14 +148,16 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
     setSession(next);
 
     const latest = next.log[0];
-    if (latest?.countered) {
-      playDatapadTone('victory');
-      setPulseEffect('counter');
-    } else {
-      playDatapadTone('confirm');
-      setPulseEffect('hit');
+    if (latest) {
+      triggerRoundAnimations(latest);
+      if (latest.playerCritical || latest.countered) {
+        playDatapadTone('victory');
+      } else if (latest.enemyCritical) {
+        playDatapadTone('alert');
+      } else {
+        playDatapadTone('confirm');
+      }
     }
-    window.setTimeout(() => setPulseEffect(null), 180);
 
     if (next.outcome !== 'ongoing') {
       finalizeSession(next);
@@ -115,8 +174,37 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
   // Schematic marker position (shifts right as allied momentum rises or enemy weakens)
   const frontLineX = Math.max(
     18,
-    Math.min(82, Math.round(50 + (session.momentum * 0.2) + ((playerPct - enemyPct) * 0.22)))
+    Math.min(82, Math.round(50 + session.momentum * 0.2 + (playerPct - enemyPct) * 0.22))
   );
+
+  const battleStats = commitSummary?.battleStats ?? session.stats;
+  const counterRatePct =
+    battleStats.countersAttempted > 0
+      ? Math.round((battleStats.countersLanded / battleStats.countersAttempted) * 100)
+      : 0;
+
+  const containerShakeClass =
+    shakeMode === 'heavy'
+      ? 'combat-shake-heavy'
+      : shakeMode === 'crit'
+        ? 'combat-shake-crit'
+        : '';
+
+  const playerCardFlashClass = feedback
+    ? feedback.restored > feedback.damageTaken
+      ? 'combat-flash-restore'
+      : feedback.damageTaken > 0
+        ? 'combat-flash-incoming'
+        : ''
+    : '';
+
+  const enemyCardFlashClass = feedback
+    ? feedback.playerCritical
+      ? 'combat-flash-crit'
+      : feedback.damageDealt > 0
+        ? 'combat-flash-outgoing'
+        : ''
+    : '';
 
   return (
     <div
@@ -124,9 +212,12 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
       aria-modal="true"
       aria-labelledby="military-combat-title"
       data-testid="military-combat-modal"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#04070C]/85 backdrop-blur-sm sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#04070C]/90 sm:p-4"
     >
-      <div className="w-full max-w-3xl max-h-[94dvh] flex flex-col rounded-t-2xl sm:rounded-2xl border border-[#243449] bg-[#0B111A] text-white overflow-hidden">
+      <div
+        data-testid="military-combat-container"
+        className={`w-full max-w-3xl max-h-[94dvh] flex flex-col rounded-t-2xl sm:rounded-2xl border border-[#243449] bg-[#0B111A] text-white overflow-hidden transition-transform duration-150 ${containerShakeClass}`}
+      >
         {/* Top Unobtrusive Battle Header */}
         <header className="shrink-0 border-b border-[#1C2736] bg-[#0F1622] px-4 py-3.5 sm:px-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -198,8 +289,9 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                 <p className="leading-relaxed">
                   Watch the enemy intent telegraph each round. Matching the counter order deals{' '}
                   <span className="text-[#86EFAC] font-semibold">+35% damage</span>, cuts incoming fire by{' '}
-                  <span className="text-[#86EFAC] font-semibold">32%</span>, and builds Momentum and{' '}
-                  {resourceName} for your high-impact tactical strike.
+                  <span className="text-[#86EFAC] font-semibold">32%</span>, elevates{' '}
+                  <span className="text-[#E0A43E] font-semibold">Critical Hit</span> odds (+25% damage),
+                  and builds Momentum and {resourceName} for your high-impact tactical strike.
                 </p>
               </div>
             </div>
@@ -207,13 +299,42 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
 
           {phase === 'playing' && (
             <div data-testid="military-combat-arena" className="space-y-3.5">
-              {/* Dual Force Telemetry HUD */}
+              {/* Dual Force Telemetry HUD with Keyed Impact Flashes & Floating Damage Popups */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* Player Force Card */}
                 <div
-                  className={`rounded-xl border border-[#243449] bg-[#101824] p-3.5 space-y-2 transition-transform duration-150 ${
-                    pulseEffect === 'hit' ? 'scale-[0.99]' : ''
-                  }`}
+                  data-testid="military-player-force-card"
+                  className={`relative rounded-xl border border-[#243449] bg-[#101824] p-3.5 space-y-2 transition-colors duration-200 ${playerCardFlashClass}`}
                 >
+                  {/* Floating Incoming Damage / Shield Restore Popups */}
+                  {feedback && (
+                    <div
+                      key={`player-fx-${feedback.seq}`}
+                      className="pointer-events-none absolute -top-2.5 right-3 z-10 flex items-center gap-1.5"
+                    >
+                      {feedback.damageTaken > 0 && (
+                        <span
+                          data-testid="player-damage-popup"
+                          className={`combat-popup-float font-mono-tabular text-xs font-bold px-2 py-0.5 rounded bg-[#2A1015]/95 border ${
+                            feedback.enemyCritical
+                              ? 'border-[#F87171] text-[#FCA5A5]'
+                              : 'border-[#7F2929] text-[#F87171]'
+                          }`}
+                        >
+                          {feedback.enemyCritical ? `CRIT -${feedback.damageTaken}` : `-${feedback.damageTaken}`}
+                        </span>
+                      )}
+                      {feedback.restored > 0 && (
+                        <span
+                          data-testid="player-restore-popup"
+                          className="combat-popup-float font-mono-tabular text-xs font-bold px-2 py-0.5 rounded bg-[#0D2131]/95 border border-[#38BDF8] text-[#7DD3FC]"
+                        >
+                          +{feedback.restored} {restoreShortLabel}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-semibold text-white">{playerBarLabel}</span>
                     <span className="font-mono-tabular text-[11px] text-[#7DD3FC]">
@@ -242,11 +363,36 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                   </div>
                 </div>
 
+                {/* Enemy Force Card */}
                 <div
-                  className={`rounded-xl border border-[#243449] bg-[#101824] p-3.5 space-y-2 transition-transform duration-150 ${
-                    pulseEffect === 'counter' ? 'scale-[1.01] border-[#4EBA87]' : ''
-                  }`}
+                  data-testid="military-enemy-force-card"
+                  className={`relative rounded-xl border border-[#243449] bg-[#101824] p-3.5 space-y-2 transition-colors duration-200 ${enemyCardFlashClass}`}
                 >
+                  {/* Floating Outgoing Attack / Critical Hit Popups */}
+                  {feedback && feedback.damageDealt > 0 && (
+                    <div
+                      key={`enemy-fx-${feedback.seq}`}
+                      className="pointer-events-none absolute -top-2.5 right-3 z-10 flex items-center gap-1.5"
+                    >
+                      <span
+                        data-testid="enemy-damage-popup"
+                        className={`combat-popup-float font-mono-tabular text-xs font-bold px-2 py-0.5 rounded border ${
+                          feedback.playerCritical
+                            ? 'bg-[#2A1F0A]/95 border-[#E0A43E] text-[#FDE68A]'
+                            : feedback.countered
+                              ? 'bg-[#0C261C]/95 border-[#4EBA87] text-[#86EFAC]'
+                              : 'bg-[#101E2E]/95 border-[#38BDF8]/60 text-[#BAE6FD]'
+                        }`}
+                      >
+                        {feedback.playerCritical
+                          ? `CRIT -${feedback.damageDealt}`
+                          : feedback.countered
+                            ? `COUNTER -${feedback.damageDealt}`
+                            : `-${feedback.damageDealt}`}
+                      </span>
+                    </div>
+                  )}
+
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-semibold text-[#FCA5A5]">{enemyBarLabel}</span>
                     <span className="font-mono-tabular text-[11px] text-[#FCA5A5]">
@@ -263,6 +409,37 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                   <div className="font-mono-tabular text-[11px] text-[#94A3B8] truncate">
                     {session.deployment.enemyForceName}
                   </div>
+                </div>
+              </div>
+
+              {/* Compact Live Battle Statistics Telemetry Strip */}
+              <div
+                data-testid="military-live-battle-stats"
+                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg border border-[#1A2636] bg-[#0D1420] px-3 py-2 font-mono-tabular text-[11px] text-[#94A3B8]"
+              >
+                <span className="inline-flex items-center gap-1.5 text-[#CBD5E1] font-semibold">
+                  <BarChart3 className="h-3.5 w-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                  <span>Battle Telemetry</span>
+                </span>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                  <span>
+                    Dealt <strong className="text-[#86EFAC]">{session.stats.damageDealt}</strong>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Taken <strong className="text-[#FCA5A5]">{session.stats.damageTaken}</strong>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Counters{' '}
+                    <strong className="text-[#7DD3FC]">
+                      {session.stats.countersLanded}/{session.stats.countersAttempted}
+                    </strong>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Crits <strong className="text-[#E0A43E]">{session.stats.criticalHitsLanded}</strong>
+                  </span>
                 </div>
               </div>
 
@@ -289,13 +466,11 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                   role="img"
                   aria-label={isSpace ? 'Orbital engagement vector display' : 'Ground battlefront line display'}
                 >
-                  {/* Grid hairlines */}
                   <line x1="0" y1="27" x2="400" y2="27" stroke="#1A2636" strokeWidth="1" strokeDasharray="4 4" />
                   <line x1="100" y1="0" x2="100" y2="54" stroke="#152030" strokeWidth="1" />
                   <line x1="200" y1="0" x2="200" y2="54" stroke="#152030" strokeWidth="1" />
                   <line x1="300" y1="0" x2="300" y2="54" stroke="#152030" strokeWidth="1" />
 
-                  {/* Allied control bar */}
                   <rect
                     x="10"
                     y="23"
@@ -305,7 +480,6 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                     fill={isSpace ? '#38BDF8' : '#4EBA87'}
                     fillOpacity="0.35"
                   />
-                  {/* Enemy control bar */}
                   <rect
                     x={10 + (frontLineX / 100) * 380}
                     y="23"
@@ -316,12 +490,10 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                     fillOpacity="0.35"
                   />
 
-                  {/* Allied icon marker */}
                   <polygon
                     points="26,27 16,20 16,34"
                     fill={isSpace ? '#38BDF8' : '#4EBA87'}
                   />
-                  {/* Frontline engagement clash marker */}
                   <circle
                     cx={10 + (frontLineX / 100) * 380}
                     cy="27"
@@ -330,7 +502,6 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                     stroke="#080D15"
                     strokeWidth="2"
                   />
-                  {/* Enemy icon marker */}
                   <polygon
                     points="374,27 384,20 384,34"
                     fill="#EF4444"
@@ -352,7 +523,17 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                       <span className="font-mono-tabular text-[11px] text-[#64748B] mr-1.5">
                         R{entry.round}
                       </span>
-                      <span className={entry.countered ? 'text-[#86EFAC]' : 'text-[#CBD5E1]'}>
+                      <span
+                        className={
+                          entry.playerCritical
+                            ? 'text-[#FDE68A]'
+                            : entry.countered
+                              ? 'text-[#86EFAC]'
+                              : entry.enemyCritical
+                                ? 'text-[#FCA5A5]'
+                                : 'text-[#CBD5E1]'
+                        }
+                      >
                         {entry.summary}
                       </span>
                     </div>
@@ -458,7 +639,7 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                 )}
               </div>
 
-              {/* After-Action Telemetry Breakdown */}
+              {/* Reward & Standing Summary */}
               <div className="grid grid-cols-3 gap-2.5 text-center font-mono-tabular">
                 <div className="rounded-xl border border-[#1E2C3E] bg-[#101824] p-3">
                   <div className="text-[11px] text-[#64748B]">Stipend</div>
@@ -486,6 +667,63 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                   >
                     {commitSummary.repDelta >= 0 ? '+' : ''}
                     {commitSummary.repDelta}
+                  </div>
+                </div>
+              </div>
+
+              {/* Full After-Action Battle Statistics */}
+              <div
+                data-testid="military-aar-battle-stats"
+                className="rounded-xl border border-[#1E2C3E] bg-[#0F1622] p-3.5 space-y-2.5"
+              >
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+                    <BarChart3 className="h-3.5 w-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                    <span>After-Action Battle Statistics</span>
+                  </span>
+                  <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                    {battleStats.roundsFought} Round{battleStats.roundsFought === 1 ? '' : 's'} Fought
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono-tabular text-xs">
+                  <div className="rounded-lg border border-[#1A2636] bg-[#101824] px-3 py-2">
+                    <div className="text-[10px] text-[#64748B]">Damage Dealt</div>
+                    <div className="text-sm font-semibold text-[#86EFAC] mt-0.5">
+                      {battleStats.damageDealt}
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-[#1A2636] bg-[#101824] px-3 py-2">
+                    <div className="text-[10px] text-[#64748B]">Damage Taken</div>
+                    <div className="text-sm font-semibold text-[#FCA5A5] mt-0.5">
+                      {battleStats.damageTaken}
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-[#1A2636] bg-[#101824] px-3 py-2">
+                    <div className="text-[10px] text-[#64748B]">Counter Accuracy</div>
+                    <div className="text-sm font-semibold text-[#7DD3FC] mt-0.5">
+                      {counterRatePct}% ({battleStats.countersLanded}/{battleStats.countersAttempted})
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-[#1A2636] bg-[#101824] px-3 py-2">
+                    <div className="text-[10px] text-[#64748B]">Critical Hits</div>
+                    <div className="text-sm font-semibold text-[#E0A43E] mt-0.5">
+                      {battleStats.criticalHitsLanded} Landed · {battleStats.criticalHitsTaken} Taken
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-[#1A2636] bg-[#101824] px-3 py-2">
+                    <div className="text-[10px] text-[#64748B]">Peak Single Hit</div>
+                    <div className="text-sm font-semibold text-white mt-0.5">
+                      {battleStats.highestSingleHit} dmg
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-[#1A2636] bg-[#101824] px-3 py-2">
+                    <div className="text-[10px] text-[#64748B]">
+                      {isSpace ? 'Shields Restored' : 'Readiness Restored'}
+                    </div>
+                    <div className="text-sm font-semibold text-[#7DD3FC] mt-0.5">
+                      +{battleStats.integrityRestored}
+                    </div>
                   </div>
                 </div>
               </div>

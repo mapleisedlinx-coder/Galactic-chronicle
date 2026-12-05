@@ -261,4 +261,48 @@ describe('Military Combat System (Space Navy & Ground Army)', () => {
       'Cooldown should lift after 3 years'
     );
   });
+
+  it('tracks critical hits, per-battle telemetry, and persistent career military statistics', async () => {
+    const { state, catalog } = await makeMilitaryCharacter({ jobId: 'cw_rep_naval_captain' });
+    const deps = getAvailableMilitaryDeployments(state, catalog, 'space');
+    let session = createMilitaryBattleSession(state, deps[0], catalog, () => 0.02);
+
+    assert.equal(session.stats.damageDealt, 0);
+    assert.equal(session.stats.roundsFought, 0);
+
+    // Force deterministic low rng (0.05) on a counter order so playerCritical fires cleanly
+    const counterOrder =
+      session.orders.find(
+        (o) =>
+          o.countersIntent === session.enemyIntent &&
+          session.tacticalResource >= o.resourceCost
+      ) ?? session.orders[0];
+    session = resolveBattleRound(session, counterOrder.id, () => 0.05);
+
+    assert.equal(session.log[0]?.countered, true);
+    assert.equal(session.log[0]?.playerCritical, true);
+    assert.ok(session.stats.damageDealt > 0);
+    assert.ok(session.stats.damageTaken > 0);
+    assert.equal(session.stats.countersLanded, 1);
+    assert.equal(session.stats.criticalHitsLanded, 1);
+    assert.equal(session.stats.highestSingleHit, session.log[0]?.damageDealt);
+    assert.equal(session.stats.roundsFought, 1);
+
+    // Resolve to completion and verify lifetime career stats persist onto CharacterState
+    let guard = 0;
+    while (session.outcome === 'ongoing' && guard < 8) {
+      session = resolveBattleRound(session, session.orders[0].id, () => 0.4);
+      guard += 1;
+    }
+
+    const committed = applyMilitaryBattleOutcome(state, session, catalog, () => 0.5);
+    assert.equal(committed.summary.battleStats.damageDealt, session.stats.damageDealt);
+    assert.equal(committed.state.militaryCombat?.totalDamageDealt, session.stats.damageDealt);
+    assert.equal(committed.state.militaryCombat?.totalDamageTaken, session.stats.damageTaken);
+    assert.equal(committed.state.militaryCombat?.totalCountersLanded, session.stats.countersLanded);
+    assert.equal(committed.state.militaryCombat?.totalRoundsFought, session.stats.roundsFought);
+    assert.equal(committed.state.militaryCombat?.criticalHitsLanded, session.stats.criticalHitsLanded);
+    assert.equal(committed.state.militaryCombat?.highestSingleHit, session.stats.highestSingleHit);
+  });
 });
+

@@ -7,6 +7,7 @@ import {
   FastForward,
   Globe2,
   Heart,
+  LayoutGrid,
   Menu,
   Search,
   ShieldAlert,
@@ -132,6 +133,18 @@ import {
 import { HolocronLegacyPosterModal } from './components/EconomySparklineAndLegacyModal';
 import { MilitaryCombatModal } from './components/MilitaryCombatModal';
 import { HyperspaceEncounterModal } from './components/StarshipQuartersAndTransitPanel';
+import { executeFrontLineBlockadeRun } from './engine/galacticExpansion';
+import {
+  GalacticHubDrawer,
+  type GalacticHubActionId,
+} from './components/GalacticHubDrawer';
+import { CrewAndStrongholdModal } from './components/CrewAndStrongholdModal';
+import { CantinaSabaccModal } from './components/CantinaSabaccModal';
+import { LightsaberForgeModal } from './components/LightsaberForgeModal';
+import { ForceDuelModal } from './components/ForceDuelModal';
+import { BountyHuntModal } from './components/BountyHuntModal';
+import { HyperlaneConvoyAndEspionageModal } from './components/HyperlaneConvoyAndEspionageModal';
+import { DynastyVaultAndBioModal } from './components/DynastyVaultAndBioModal';
 
 const CareerPanel = lazy(() =>
   import('./components/CareerPanel').then((m) => ({ default: m.CareerPanel }))
@@ -187,6 +200,22 @@ export default function App() {
   const [hallOfFameOpen, setHallOfFameOpen] = useState(false);
   const [quickJumpOpen, setQuickJumpOpen] = useState(false);
   const [legacyPosterOpen, setLegacyPosterOpen] = useState(false);
+  const [galacticHubOpen, setGalacticHubOpen] = useState(false);
+  const [crewModalOpen, setCrewModalOpen] = useState(false);
+  const [sabaccModalOpen, setSabaccModalOpen] = useState(false);
+  const [forgeModalOpen, setForgeModalOpen] = useState(false);
+  const [forceDuelModalOpen, setForceDuelModalOpen] = useState(false);
+  const [bountyHuntModalOpen, setBountyHuntModalOpen] = useState(false);
+  const [convoyOpsModal, setConvoyOpsModal] = useState<{
+    open: boolean;
+    mode: 'convoy' | 'espionage';
+    hyperlaneId: string | null;
+    targetPlanetId: string | null;
+  }>({ open: false, mode: 'convoy', hyperlaneId: null, targetPlanetId: null });
+  const [dynastyModal, setDynastyModal] = useState<{
+    open: boolean;
+    tab: 'vault' | 'biography';
+  }>({ open: false, tab: 'vault' });
   const [hallOfFameEntries, setHallOfFameEntries] = useState<HallOfFameEntry[]>(() =>
     loadHallOfFame()
   );
@@ -654,6 +683,7 @@ export default function App() {
           newMedal: null,
           injurySustained: null,
           headline: 'Battle Concluded',
+          battleStats: finalSession.stats,
         };
       }
       const res = applyMilitaryBattleOutcome(state, finalSession, catalog);
@@ -1484,14 +1514,129 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [phase, quickJumpOpen, legacyPosterOpen]);
 
+  const handleGalacticHubAction = useCallback(
+    (action: GalacticHubActionId) => {
+      switch (action) {
+        case 'crew_stronghold':
+          setCrewModalOpen(true);
+          break;
+        case 'cantina_sabacc':
+          setSabaccModalOpen(true);
+          break;
+        case 'lightsaber_forge':
+          setForgeModalOpen(true);
+          break;
+        case 'force_duel':
+          setForceDuelModalOpen(true);
+          break;
+        case 'bounty_hunt':
+          setBountyHuntModalOpen(true);
+          break;
+        case 'galaxy_map':
+          handleSwitchTab('factions');
+          break;
+        case 'hyperlane_convoy':
+          setConvoyOpsModal({ open: true, mode: 'convoy', hyperlaneId: null, targetPlanetId: null });
+          break;
+        case 'proxy_espionage':
+          setConvoyOpsModal({ open: true, mode: 'espionage', hyperlaneId: null, targetPlanetId: null });
+          break;
+        case 'dynasty_vault':
+          setDynastyModal({ open: true, tab: 'vault' });
+          break;
+        case 'holo_biography':
+          setDynastyModal({ open: true, tab: 'biography' });
+          break;
+      }
+    },
+    [handleSwitchTab]
+  );
+
+  const handleLaunchHyperlaneConvoy = useCallback((hyperlaneId: string) => {
+    setConvoyOpsModal({
+      open: true,
+      mode: 'convoy',
+      hyperlaneId,
+      targetPlanetId: null,
+    });
+  }, []);
+
+  const handleLaunchFrontLineOp = useCallback(
+    (action: 'blockade_run' | 'proxy_coup' | 'combat_clash', planetId: string) => {
+      if (!state) return;
+      if (action === 'blockade_run') {
+        const res = executeFrontLineBlockadeRun(state, catalog, planetId);
+        commitState(res.state);
+        showFeedback(res.message);
+        playDatapadTone(res.success ? 'victory' : 'alert');
+      } else if (action === 'proxy_coup') {
+        setConvoyOpsModal({
+          open: true,
+          mode: 'espionage',
+          hyperlaneId: null,
+          targetPlanetId: planetId,
+        });
+      } else {
+        setForceDuelModalOpen(true);
+      }
+    },
+    [state, catalog, commitState, showFeedback]
+  );
+
+  const handleStartDynastyHeir = useCallback(
+    (heirState: CharacterState, targetEraId: string) => {
+      commitState(heirState);
+      setActiveTab('chronicle');
+      setPhase('playing');
+      void ensureEraDataLoaded(targetEraId);
+      showFeedback(`Generation ${heirState.generation ?? 2} begins: ${heirState.name}!`);
+    },
+    [commitState, ensureEraDataLoaded, showFeedback]
+  );
+
   const quickJumpDestinations: QuickJumpDestination[] = useMemo(
     () => [
       {
+        id: 'jump-galactic-hub',
+        label: 'Central Galactic Hub (Crew, Forge, Duels, Convoys, Dynasty)',
+        category: '4-Pillar Command Hub',
+        keywords: 'hub crew lightsaber forge duel bounty sabacc convoy espionage dynasty biography',
+        action: () => setGalacticHubOpen(true),
+      },
+      {
         id: 'jump-sabacc-swoop',
-        label: 'Corellian Spike Sabacc & Swoop Canyon Sprint',
-        category: 'Everyday Life · Hobbies',
-        keywords: 'sabacc swoop racing cantina cards minigame hobby festival dining',
-        action: () => handleJumpToLifeSection('family_daily', 'everyday-life-hub'),
+        label: 'Corellian Spike Sabacc Table & Rumor Broker',
+        category: 'Everyday Life · Cantina',
+        keywords: 'sabacc cantina cards rumor broker wager cheat skifter',
+        action: () => setSabaccModalOpen(true),
+      },
+      {
+        id: 'jump-lightsaber-forge',
+        label: 'Lightsaber & Beskar Gear Forging Workbench',
+        category: 'Combat & Craft · Forge',
+        keywords: 'lightsaber kyber crystal forge beskar blaster crossguard hilt heirloom',
+        action: () => setForgeModalOpen(true),
+      },
+      {
+        id: 'jump-force-duel',
+        label: 'Lightsaber & Force Duel Arena (Forms I–VII)',
+        category: 'Combat & Craft · Duels',
+        keywords: 'force duel lightsaber forms shii-cho makashi soresu ataru djem so vaapad',
+        action: () => setForceDuelModalOpen(true),
+      },
+      {
+        id: 'jump-bounty-hunt',
+        label: 'Interactive Bounty Hunting & Carbonite Contracts',
+        category: 'Underworld · Guild',
+        keywords: 'bounty hunter carbonite track sector clues guild contract',
+        action: () => setBountyHuntModalOpen(true),
+      },
+      {
+        id: 'jump-dynasty-vault',
+        label: 'Dynasty Inheritance Vault & Holo-Biography Export',
+        category: 'Dynasty · Legacy',
+        keywords: 'dynasty vault heir heirloom biography export canon divergence',
+        action: () => setDynastyModal({ open: true, tab: 'vault' }),
       },
       {
         id: 'jump-personal-arcs',
@@ -1760,6 +1905,20 @@ export default function App() {
 
             <button
               type="button"
+              data-testid="open-galactic-hub-btn"
+              onClick={() => {
+                playDatapadTone('nav');
+                setGalacticHubOpen(true);
+              }}
+              aria-label="Open Central Galactic Hub"
+              className="min-h-[44px] px-2.5 sm:px-3 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E0A43E]/55 bg-[#20190D] text-[#FDE68A] hover:border-[#E0A43E] hover:bg-[#2A2010] text-xs font-bold whitespace-nowrap shrink-0 transition-colors"
+            >
+              <LayoutGrid className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Hub</span>
+            </button>
+
+            <button
+              type="button"
               data-testid="open-quick-jump-btn"
               onClick={() => setQuickJumpOpen(true)}
               aria-label="Quick jump search"
@@ -1938,6 +2097,8 @@ export default function App() {
                   onDefect={handleDefect}
                   onTravelPlanet={handleTravelPlanet}
                   onCommitState={handleCommitExpansionState}
+                  onLaunchHyperlaneConvoy={handleLaunchHyperlaneConvoy}
+                  onLaunchFrontLineOp={handleLaunchFrontLineOp}
                 />
               )}
               {activeTab === 'life' && (
@@ -2409,6 +2570,95 @@ export default function App() {
         open={quickJumpOpen}
         destinations={quickJumpDestinations}
         onClose={() => setQuickJumpOpen(false)}
+      />
+
+      {/* Central Galactic Hub Drawer & 4-Pillar Interactive Expansion Modals */}
+      <GalacticHubDrawer
+        open={galacticHubOpen}
+        state={state}
+        catalog={catalog}
+        onSelectAction={handleGalacticHubAction}
+        onClose={() => setGalacticHubOpen(false)}
+      />
+
+      <CrewAndStrongholdModal
+        open={crewModalOpen}
+        state={state}
+        onCommitState={(next, msg) => {
+          commitState(next);
+          if (msg) showFeedback(msg);
+        }}
+        onClose={() => setCrewModalOpen(false)}
+      />
+
+      <CantinaSabaccModal
+        open={sabaccModalOpen}
+        state={state}
+        onCommitState={(next, msg) => {
+          commitState(next);
+          if (msg) showFeedback(msg);
+        }}
+        onClose={() => setSabaccModalOpen(false)}
+      />
+
+      <LightsaberForgeModal
+        open={forgeModalOpen}
+        state={state}
+        onCommitState={(next, msg) => {
+          commitState(next);
+          if (msg) showFeedback(msg);
+        }}
+        onClose={() => setForgeModalOpen(false)}
+      />
+
+      <ForceDuelModal
+        open={forceDuelModalOpen}
+        state={state}
+        onCommitState={(next, msg) => {
+          commitState(next);
+          if (msg) showFeedback(msg);
+        }}
+        onClose={() => setForceDuelModalOpen(false)}
+      />
+
+      <BountyHuntModal
+        open={bountyHuntModalOpen}
+        state={state}
+        catalog={catalog}
+        onCommitState={(next, msg) => {
+          commitState(next);
+          if (msg) showFeedback(msg);
+        }}
+        onClose={() => setBountyHuntModalOpen(false)}
+      />
+
+      <HyperlaneConvoyAndEspionageModal
+        open={convoyOpsModal.open}
+        state={state}
+        catalog={catalog}
+        initialMode={convoyOpsModal.mode}
+        initialHyperlaneId={convoyOpsModal.hyperlaneId}
+        initialTargetPlanetId={convoyOpsModal.targetPlanetId}
+        onCommitState={(next, msg) => {
+          commitState(next);
+          if (msg) showFeedback(msg);
+        }}
+        onClose={() =>
+          setConvoyOpsModal((prev) => ({ ...prev, open: false }))
+        }
+      />
+
+      <DynastyVaultAndBioModal
+        open={dynastyModal.open}
+        state={state}
+        catalog={catalog}
+        initialTab={dynastyModal.tab}
+        onCommitState={(next, msg) => {
+          commitState(next);
+          if (msg) showFeedback(msg);
+        }}
+        onStartHeir={handleStartDynastyHeir}
+        onClose={() => setDynastyModal((prev) => ({ ...prev, open: false }))}
       />
 
       {/* Holocron Legacy Summary Poster Modal */}

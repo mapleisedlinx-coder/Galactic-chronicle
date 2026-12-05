@@ -12,6 +12,7 @@ import type {
   JobData,
   MilitaryBattleCommitResult,
   MilitaryBattleSession,
+  MilitaryBattleStats,
   MilitaryBranchClassification,
   MilitaryCombatState,
   MilitaryCommandScale,
@@ -126,6 +127,20 @@ function formatYear(year: number): string {
   return `${year} ABY`;
 }
 
+export function createDefaultBattleStats(): MilitaryBattleStats {
+  return {
+    damageDealt: 0,
+    damageTaken: 0,
+    integrityRestored: 0,
+    countersLanded: 0,
+    countersAttempted: 0,
+    criticalHitsLanded: 0,
+    criticalHitsTaken: 0,
+    highestSingleHit: 0,
+    roundsFought: 0,
+  };
+}
+
 export function createDefaultMilitaryCombatState(): MilitaryCombatState {
   return {
     battlesWon: 0,
@@ -138,6 +153,12 @@ export function createDefaultMilitaryCombatState(): MilitaryCombatState {
     medals: [],
     deploymentsUsedThisYear: 0,
     lastSurpriseYear: null,
+    totalDamageDealt: 0,
+    totalDamageTaken: 0,
+    totalCountersLanded: 0,
+    totalRoundsFought: 0,
+    criticalHitsLanded: 0,
+    highestSingleHit: 0,
   };
 }
 
@@ -158,6 +179,12 @@ export function ensureMilitaryCombatState(
     deploymentsUsedThisYear:
       typeof raw.deploymentsUsedThisYear === 'number' ? raw.deploymentsUsedThisYear : 0,
     lastSurpriseYear: typeof raw.lastSurpriseYear === 'number' ? raw.lastSurpriseYear : null,
+    totalDamageDealt: typeof raw.totalDamageDealt === 'number' ? raw.totalDamageDealt : 0,
+    totalDamageTaken: typeof raw.totalDamageTaken === 'number' ? raw.totalDamageTaken : 0,
+    totalCountersLanded: typeof raw.totalCountersLanded === 'number' ? raw.totalCountersLanded : 0,
+    totalRoundsFought: typeof raw.totalRoundsFought === 'number' ? raw.totalRoundsFought : 0,
+    criticalHitsLanded: typeof raw.criticalHitsLanded === 'number' ? raw.criticalHitsLanded : 0,
+    highestSingleHit: typeof raw.highestSingleHit === 'number' ? raw.highestSingleHit : 0,
   };
 }
 
@@ -468,6 +495,7 @@ export function createMilitaryBattleSession(
     enemyIntentWarning: firstIntent.warning,
     orders: buildScaledOrders(deployment.theater, scale),
     log: [],
+    stats: createDefaultBattleStats(),
     outcome: 'ongoing',
     statBonusesSummary: bonusParts.length > 0 ? bonusParts.join(' · ') : 'Standard Combat Readiness',
     playerAttackBonus,
@@ -494,10 +522,23 @@ export function resolveBattleRound(
     order.countersIntent === session.enemyIntent ||
     (order.role === 'special' && session.enemyIntent === 'vulnerable_opening');
 
+  // Critical hit determination (player crits reward tactical counters, momentum & decisive finishers)
+  const playerCritChance = countered
+    ? order.role === 'special'
+      ? 0.65
+      : session.momentum >= 25
+        ? 0.52
+        : 0.36
+    : order.role === 'special'
+      ? 0.3
+      : 0.08;
+  const playerCritical = rng() < playerCritChance;
+
   // Player damage calculation
   const variance = 0.9 + rng() * 0.22; // 0.90x to 1.12x
   const momentumMult = 1 + session.momentum / 200; // up to +50% at 100 momentum
   const counterDamageMult = countered ? 1.35 : 1.0;
+  const critDamageMult = playerCritical ? 1.25 : 1.0;
   const enemyMitigationMult = countered && session.enemyIntent === 'defensive_brace'
     ? 1.15
     : intentDef.incomingDamageMult;
@@ -507,8 +548,17 @@ export function resolveBattleRound(
     variance *
     momentumMult *
     counterDamageMult *
+    critDamageMult *
     enemyMitigationMult;
   const damageDealt = Math.max(4, Math.round(rawPlayerDamage));
+
+  // Enemy critical hit check (un-countered heavy assaults or flank surges can land heavy crits)
+  const enemyCritChance = countered
+    ? 0
+    : session.enemyIntent === 'heavy_assault' || session.enemyIntent === 'flank_surge'
+      ? 0.26
+      : 0.08;
+  const enemyCritical = rng() < enemyCritChance;
 
   // Enemy damage calculation
   const enemyVariance = 0.88 + rng() * 0.24;
@@ -518,7 +568,11 @@ export function resolveBattleRound(
     order.defensePct + session.playerDefenseBonus / 100 + counterDefenseBonus
   );
   const rawEnemyDamage =
-    session.deployment.enemyPower * intentDef.damageMult * enemyVariance * (1 - totalDefense);
+    session.deployment.enemyPower *
+    intentDef.damageMult *
+    (enemyCritical ? 1.22 : 1.0) *
+    enemyVariance *
+    (1 - totalDefense);
   const damageTaken = Math.max(2, Math.round(rawEnemyDamage));
 
   // Restore (shields / unit morale)
@@ -540,7 +594,7 @@ export function resolveBattleRound(
     session.maxTacticalResource
   );
   const nextMomentum = clamp(
-    session.momentum + order.momentumGain + (countered ? 12 : 0) - (order.role === 'special' ? 15 : 0),
+    session.momentum + order.momentumGain + (countered ? 12 : 0) + (playerCritical ? 6 : 0) - (order.role === 'special' ? 15 : 0),
     0,
     100
   );
@@ -556,18 +610,37 @@ export function resolveBattleRound(
     nextOutcome = playerPct >= enemyPct ? 'victory' : 'defeat';
   }
 
-  const counterText = countered ? 'TACTICAL COUNTER! ' : '';
+  const prevStats = session.stats ?? createDefaultBattleStats();
+  const nextStats: MilitaryBattleStats = {
+    damageDealt: prevStats.damageDealt + damageDealt,
+    damageTaken: prevStats.damageTaken + damageTaken,
+    integrityRestored: prevStats.integrityRestored + restored,
+    countersLanded: prevStats.countersLanded + (countered ? 1 : 0),
+    countersAttempted: prevStats.countersAttempted + 1,
+    criticalHitsLanded: prevStats.criticalHitsLanded + (playerCritical ? 1 : 0),
+    criticalHitsTaken: prevStats.criticalHitsTaken + (enemyCritical ? 1 : 0),
+    highestSingleHit: Math.max(prevStats.highestSingleHit, damageDealt),
+    roundsFought: prevStats.roundsFought + 1,
+  };
+
+  const prefixParts: string[] = [];
+  if (playerCritical) prefixParts.push('CRITICAL HIT!');
+  if (countered) prefixParts.push('TACTICAL COUNTER!');
+  const prefixText = prefixParts.length > 0 ? `${prefixParts.join(' ')} ` : '';
+  const enemyCritText = enemyCritical ? ' [Enemy Critical!]' : '';
   const restoreText =
     restored > 0
       ? ` Recovered +${restored} ${session.theater === 'space' ? 'Shields' : 'Readiness'}.`
       : '';
-  const summary = `${counterText}${order.title} dealt ${damageDealt} dmg against ${session.enemyIntentLabel} (took ${damageTaken} dmg).${restoreText}`;
+  const summary = `${prefixText}${order.title} dealt ${damageDealt} dmg against ${session.enemyIntentLabel} (took ${damageTaken} dmg${enemyCritText}).${restoreText}`;
 
   const logEntry: MilitaryRoundLogEntry = {
     round: session.round,
     orderTitle: order.title,
     enemyIntentLabel: session.enemyIntentLabel,
     countered,
+    playerCritical,
+    enemyCritical,
     damageDealt,
     damageTaken,
     restored,
@@ -595,6 +668,7 @@ export function resolveBattleRound(
     enemyIntentLabel: nextIntent.label,
     enemyIntentWarning: nextIntent.warning,
     log: [logEntry, ...session.log],
+    stats: nextStats,
     outcome: nextOutcome,
   };
 }
@@ -611,6 +685,8 @@ export function retreatFromMilitaryBattle(
     orderTitle: 'Emergency Tactical Retreat',
     enemyIntentLabel: session.enemyIntentLabel,
     countered: false,
+    playerCritical: false,
+    enemyCritical: false,
     damageDealt: 0,
     damageTaken: 0,
     restored: 0,
@@ -689,14 +765,22 @@ export function applyMilitaryBattleOutcome(
   let newMedal: MilitaryMedalRecord | null = null;
   let injurySustained: ActiveInjuryState | null = null;
 
+  const battleStats = session.stats ?? createDefaultBattleStats();
   let nextActiveSieges: SectorSiegeRecord[] | undefined = state.activeSieges;
   const nextPower = { ...gState.factionPowerBalance };
+  const nextPlanetOverrides = { ...(gState.planetControlOverrides ?? {}) };
   let nextStability = gState.galacticStability;
 
   let nextMilitary: MilitaryCombatState = {
     ...mc,
     deploymentsUsedThisYear: isSurprise ? mc.deploymentsUsedThisYear : mc.deploymentsUsedThisYear + 1,
     lastSurpriseYear: isSurprise ? state.currentYear : mc.lastSurpriseYear,
+    totalDamageDealt: mc.totalDamageDealt + battleStats.damageDealt,
+    totalDamageTaken: mc.totalDamageTaken + battleStats.damageTaken,
+    totalCountersLanded: mc.totalCountersLanded + battleStats.countersLanded,
+    totalRoundsFought: mc.totalRoundsFought + battleStats.roundsFought,
+    criticalHitsLanded: mc.criticalHitsLanded + battleStats.criticalHitsLanded,
+    highestSingleHit: Math.max(mc.highestSingleHit, battleStats.highestSingleHit),
   };
 
   if (outcome === 'victory') {
@@ -735,7 +819,7 @@ export function applyMilitaryBattleOutcome(
       medals: newMedal ? [newMedal, ...mc.medals] : mc.medals,
     };
 
-    // Galactic warfront shift: push active sieges and boost faction hegemony
+    // Galactic warfront shift: push active sieges, boost faction hegemony, and capture border worlds on Elite wins
     const hegemonyGain = session.deployment.hegemonyShift;
     nextPower[state.factionId] = clamp((nextPower[state.factionId] ?? 50) + hegemonyGain, 5, 100);
     nextStability = clamp(nextStability + 2, 0, 100);
@@ -765,6 +849,23 @@ export function applyMilitaryBattleOutcome(
         warfrontNote = `Shifted ${shiftedPlanet} warfront by ${session.deployment.warfrontShift}% and +${hegemonyGain}% Faction Hegemony.`;
       }
     }
+
+    // Elite victories on non-allied worlds flip sector control live on the Galaxy Holomap
+    if (
+      !warfrontNote &&
+      session.deployment.difficulty === 'elite' &&
+      session.deployment.targetPlanetId
+    ) {
+      const targetPlanet = catalog.planets.find((p) => p.id === session.deployment.targetPlanetId);
+      const currentOwner =
+        nextPlanetOverrides[session.deployment.targetPlanetId] ??
+        targetPlanet?.controlling_faction_by_era?.[state.eraId];
+      if (targetPlanet && currentOwner && currentOwner !== state.factionId) {
+        nextPlanetOverrides[targetPlanet.id] = state.factionId;
+        warfrontNote = `Secured ${targetPlanet.name} for your faction on the Galaxy Map (+${hegemonyGain}% Hegemony).`;
+      }
+    }
+
     if (!warfrontNote) {
       warfrontNote = `Boosted Faction Hegemony +${hegemonyGain}% and Galactic Stability +2.`;
     }
@@ -833,7 +934,7 @@ export function applyMilitaryBattleOutcome(
 
   const bodyParts = [
     `[${theaterTag} · ${session.deployment.locationName} · ${formatYear(state.currentYear)}]`,
-    `Engaged ${session.deployment.enemyForceName} (${session.deployment.enemyFactionName}) over ${session.round} round${session.round === 1 ? '' : 's'}.`,
+    `Engaged ${session.deployment.enemyForceName} (${session.deployment.enemyFactionName}) over ${session.round} round${session.round === 1 ? '' : 's'} (${battleStats.damageDealt} dmg dealt, ${battleStats.countersLanded} counters, ${battleStats.criticalHitsLanded} crits).`,
   ];
   if (creditsDelta > 0) bodyParts.push(`+${creditsDelta.toLocaleString()} cr combat stipend.`);
   if (meritDelta !== 0) bodyParts.push(`${meritDelta > 0 ? '+' : ''}${meritDelta} Duty Merit.`);
@@ -865,6 +966,7 @@ export function applyMilitaryBattleOutcome(
       ...gState,
       galacticStability: nextStability,
       factionPowerBalance: nextPower,
+      planetControlOverrides: nextPlanetOverrides,
     },
     militaryCombat: nextMilitary,
     chronicle: [entry, ...state.chronicle].slice(0, 120),
@@ -881,6 +983,7 @@ export function applyMilitaryBattleOutcome(
       newMedal,
       injurySustained,
       headline,
+      battleStats,
     },
   };
 }

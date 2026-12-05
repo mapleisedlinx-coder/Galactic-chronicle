@@ -2,7 +2,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Compass,
   Crosshair,
+  Grid,
   Home,
+  Layers,
   Lock,
   Maximize2,
   Minimize2,
@@ -10,6 +12,7 @@ import {
   RotateCcw,
   Route,
   Sparkles,
+  Swords,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -35,7 +38,6 @@ import {
   CORE_CENTER_Y,
   DEFAULT_MAP_VIEWPORT,
   focusViewportOnPoint,
-  HYPERLANE_LINKS,
   MAP_HEIGHT,
   MAP_WIDTH,
   matchesGalaxyMapFilter,
@@ -47,6 +49,11 @@ import {
   type GalaxyMapFilter,
   type MapViewportState,
 } from '../engine/galaxyMapViewport';
+import {
+  computeGalacticCartographySnapshot,
+  GALACTIC_CARTOGRAPHY,
+  svgPointToGridCoord,
+} from '../engine/galaxyTerritories';
 import { playDatapadTone } from '../engine/sound';
 
 export interface InteractiveGalaxyHolomapProps {
@@ -65,6 +72,11 @@ export interface InteractiveGalaxyHolomapProps {
   filterTestIdPrefix?: string;
   showRegionFilterBar?: boolean;
   showFactionLegend?: boolean;
+  onLaunchHyperlaneConvoy?: (hyperlaneId: string) => void;
+  onLaunchFrontLineOp?: (
+    action: 'blockade_run' | 'proxy_coup' | 'combat_clash',
+    planetId: string
+  ) => void;
 }
 
 export function getReachabilityColors(status: QuickTravelReachStatus): {
@@ -118,77 +130,158 @@ function getLabelPlacement(
   px: number,
   py: number
 ): { dx: number; dy: number; textAnchor: 'start' | 'middle' | 'end' } {
-  let dy = py > CORE_CENTER_Y ? 16 : -10;
+  let dy = py > CORE_CENTER_Y ? 14 : -9;
   let dx = 0;
   let textAnchor: 'start' | 'middle' | 'end' = 'middle';
 
   const offsetFromCoreX = px - CORE_CENTER_X;
-  if (offsetFromCoreX > 120) {
+  if (offsetFromCoreX > 140) {
     textAnchor = 'start';
     dx = 8;
-    dy = py > CORE_CENTER_Y ? 11 : -7;
-  } else if (offsetFromCoreX < -120) {
+    dy = py > CORE_CENTER_Y ? 10 : -6;
+  } else if (offsetFromCoreX < -140) {
     textAnchor = 'end';
     dx = -8;
-    dy = py > CORE_CENTER_Y ? 11 : -7;
+    dy = py > CORE_CENTER_Y ? 10 : -6;
   }
 
   switch (planetId) {
     case 'coruscant':
       dx = -9;
-      dy = -11;
+      dy = -8;
       textAnchor = 'end';
+      break;
+    case 'chandrila':
+      dx = 8;
+      dy = -9;
+      textAnchor = 'start';
       break;
     case 'alderaan':
       dx = 9;
-      dy = -10;
+      dy = -8;
       textAnchor = 'start';
       break;
     case 'kuat':
       dx = 10;
-      dy = 13;
+      dy = 10;
       textAnchor = 'start';
       break;
     case 'tython':
-      dx = -10;
-      dy = 14;
-      textAnchor = 'end';
-      break;
-    case 'corellia':
-      dx = 0;
-      dy = 18;
-      textAnchor = 'middle';
-      break;
-    case 'onderon':
-      dx = 9;
-      dy = -5;
-      textAnchor = 'start';
-      break;
-    case 'dathomir':
-      dx = 0;
-      dy = -11;
-      textAnchor = 'middle';
-      break;
-    case 'kashyyyk':
-      dx = 10;
-      dy = 4;
-      textAnchor = 'start';
-      break;
-    case 'christophsis':
       dx = -9;
-      dy = 4;
+      dy = 13;
       textAnchor = 'end';
       break;
-    case 'naboo':
+    case 'kaleth':
       dx = -9;
       dy = -6;
       textAnchor = 'end';
       break;
-    case 'cantonica':
-    case 'canto_bight':
-      dx = 9;
+    case 'corellia':
+      dx = -8;
+      dy = 12;
+      textAnchor = 'end';
+      break;
+    case 'hosnian_prime':
+      dx = -9;
+      dy = 12;
+      textAnchor = 'end';
+      break;
+    case 'onderon':
+      dx = 8;
       dy = -7;
       textAnchor = 'start';
+      break;
+    case 'dxun':
+      dx = 9;
+      dy = 11;
+      textAnchor = 'start';
+      break;
+    case 'dathomir':
+      dx = -8;
+      dy = -8;
+      textAnchor = 'end';
+      break;
+    case 'mandalore':
+      dx = 9;
+      dy = 11;
+      textAnchor = 'start';
+      break;
+    case 'kashyyyk':
+      dx = 9;
+      dy = -6;
+      textAnchor = 'start';
+      break;
+    case 'umbara':
+      dx = 9;
+      dy = 6;
+      textAnchor = 'start';
+      break;
+    case 'kiros':
+      dx = -8;
+      dy = 12;
+      textAnchor = 'end';
+      break;
+    case 'christophsis':
+      dx = -8;
+      dy = -7;
+      textAnchor = 'end';
+      break;
+    case 'tatooine':
+      dx = -8;
+      dy = 3;
+      textAnchor = 'end';
+      break;
+    case 'geonosis':
+      dx = 8;
+      dy = 11;
+      textAnchor = 'start';
+      break;
+    case 'naboo':
+      dx = -8;
+      dy = 10;
+      textAnchor = 'end';
+      break;
+    case 'canto_bight':
+      dx = 8;
+      dy = -6;
+      textAnchor = 'start';
+      break;
+    case 'ferrix':
+      dx = -8;
+      dy = 11;
+      textAnchor = 'end';
+      break;
+    case 'korriban':
+      dx = -8;
+      dy = -4;
+      textAnchor = 'end';
+      break;
+    case 'dromund_kaas':
+      dx = 8;
+      dy = -6;
+      textAnchor = 'start';
+      break;
+    case 'ziost':
+      dx = 8;
+      dy = 10;
+      textAnchor = 'start';
+      break;
+    case 'mon_cala':
+    case 'lothal':
+    case 'kamino':
+      dx = -8;
+      dy = 3;
+      textAnchor = 'end';
+      break;
+    case 'bespin':
+      dx = 9;
+      dy = -6;
+      textAnchor = 'start';
+      break;
+    case 'hoth':
+      dx = -9;
+      dy = 11;
+      textAnchor = 'end';
       break;
     default:
       break;
@@ -213,6 +306,8 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
   filterTestIdPrefix = 'holomap-filter-',
   showRegionFilterBar = true,
   showFactionLegend = false,
+  onLaunchHyperlaneConvoy,
+  onLaunchFrontLineOp,
 }) => {
   const [internalFilter, setInternalFilter] = useState<GalaxyMapFilter>('all');
   const activeFilter = controlledFilter ?? internalFilter;
@@ -225,10 +320,24 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
   );
 
   const [colorMode, setColorMode] = useState<GalaxyMapColorMode>(defaultColorMode);
+  const [showTerritories, setShowTerritories] = useState<boolean>(true);
+  const [showFrontLines, setShowFrontLines] = useState<boolean>(true);
+  const [showGrid, setShowGrid] = useState<boolean>(true);
   const [showHyperlanes, setShowHyperlanes] = useState<boolean>(true);
   const [viewport, setViewport] = useState<MapViewportState>(DEFAULT_MAP_VIEWPORT);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [focusedFrontLine, setFocusedFrontLine] = useState<{
+    id: string;
+    label: string;
+    planetId: string;
+    intensity: string;
+  } | null>(null);
+  const [focusedLane, setFocusedLane] = useState<{
+    id: string;
+    name: string;
+    color: string;
+  } | null>(null);
 
   const viewportContainerRef = useRef<HTMLDivElement | null>(null);
   const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
@@ -275,6 +384,12 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
   const besiegedIdSet = useMemo(
     () => new Set(activeSieges.map((s) => s.planetId)),
     [activeSieges]
+  );
+
+  // Live Official Star Wars Territory Polygons & Animated Front Lines
+  const cartography = useMemo(
+    () => computeGalacticCartographySnapshot(state, catalog, entries),
+    [state, catalog, entries]
   );
 
   const flippedCount = Object.keys(flippedMap).length;
@@ -386,7 +501,6 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
   );
 
   const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    // Allow zoom/overlay buttons inside container to work without stealing pointer capture
     if ((e.target as HTMLElement).closest('button')) return;
     activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (activePointersRef.current.size === 1) {
@@ -495,11 +609,39 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
     [onSelectPlanet]
   );
 
+  const gridCfg = GALACTIC_CARTOGRAPHY.grid;
+  const gridColW = (gridCfg.right - gridCfg.left) / gridCfg.columns.length;
+  const gridRowH = (gridCfg.bottom - gridCfg.top) / gridCfg.rows;
+
+  // Highlighted grid cell for currently selected world
+  const activeGridCoord = activeEntry
+    ? activeEntry.planet.gridCoord ??
+      svgPointToGridCoord(
+        activeEntry.planet.mapX ?? gridCfg.coreCenterX,
+        activeEntry.planet.mapY ?? gridCfg.coreCenterY
+      )
+    : null;
+
+  const activeGridCell = useMemo(() => {
+    if (!activeGridCoord) return null;
+    const match = /^([A-U])-(\d{1,2})$/i.exec(activeGridCoord);
+    if (!match) return null;
+    const colIdx = gridCfg.columns.indexOf(match[1].toUpperCase());
+    const rowIdx = Number(match[2]) - 1;
+    if (colIdx < 0 || rowIdx < 0 || rowIdx >= gridCfg.rows) return null;
+    return {
+      x: gridCfg.left + colIdx * gridColW,
+      y: gridCfg.top + rowIdx * gridRowH,
+      w: gridColW,
+      h: gridRowH,
+      coord: activeGridCoord,
+    };
+  }, [activeGridCoord, gridCfg, gridColW, gridRowH]);
+
   if (entries.length === 0) return null;
 
   const viewBoxStr = buildViewBoxString(viewport);
   const clampedScale = clampMapViewport(viewport).scale;
-  // Scale radii and fonts gently inverse to zoom so clustered Core labels clear cleanly at 2x-4x
   const invScale = 1 / Math.pow(clampedScale, 0.56);
 
   const filterButtons: Array<{ id: GalaxyMapFilter; label: string }> = [
@@ -519,7 +661,7 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
 
   const renderModeAndLayerControls = () => (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      {/* Color Mode Segmented Switcher: Travel Reachability vs Faction Control */}
+      {/* Color Mode Segmented Switcher: Travel Reachability vs Faction Control vs Market Demand */}
       <div
         data-testid="holomap-color-mode-toggle"
         role="group"
@@ -576,8 +718,62 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
         </button>
       </div>
 
-      {/* Hyperlane Toggle + Zoom & Fullscreen Controls */}
+      {/* Cartographic Layer Toggles + Fullscreen */}
       <div className="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          data-testid="holomap-toggle-territories"
+          aria-pressed={showTerritories}
+          onClick={() => {
+            playDatapadTone('nav');
+            setShowTerritories((v) => !v);
+          }}
+          className={`min-h-[36px] px-2.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+            showTerritories
+              ? 'border-[#2DD4BF]/55 bg-[#0D2527] text-[#99F6E4]'
+              : 'border-[#233246] bg-[#0D141F] text-[#7F92A8] hover:text-white'
+          }`}
+        >
+          <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          Territories
+        </button>
+
+        <button
+          type="button"
+          data-testid="holomap-toggle-frontlines"
+          aria-pressed={showFrontLines}
+          onClick={() => {
+            playDatapadTone('nav');
+            setShowFrontLines((v) => !v);
+          }}
+          className={`min-h-[36px] px-2.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+            showFrontLines
+              ? 'border-[#F87171]/60 bg-[#291318] text-[#FCA5A5]'
+              : 'border-[#233246] bg-[#0D141F] text-[#7F92A8] hover:text-white'
+          }`}
+        >
+          <Swords className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          Front Lines
+        </button>
+
+        <button
+          type="button"
+          data-testid="holomap-toggle-grid"
+          aria-pressed={showGrid}
+          onClick={() => {
+            playDatapadTone('nav');
+            setShowGrid((v) => !v);
+          }}
+          className={`min-h-[36px] px-2.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+            showGrid
+              ? 'border-[#E0A43E]/50 bg-[#201A0E] text-[#F4D18C]'
+              : 'border-[#233246] bg-[#0D141F] text-[#7F92A8] hover:text-white'
+          }`}
+        >
+          <Grid className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          Grid
+        </button>
+
         <button
           type="button"
           data-testid="holomap-toggle-hyperlanes"
@@ -757,12 +953,12 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
         preserveAspectRatio="xMidYMid meet"
         className="w-full h-full block select-none"
         role="img"
-        aria-label="Zoomable Interactive Galactic Astrogation Star Map"
+        aria-label="Official Star Wars Interactive Galactic Astrogation Map with Faction Territories and Front Lines"
       >
         <defs>
           <radialGradient id="holomap-core-bg" cx="52%" cy="49%" r="54%">
-            <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.16" />
-            <stop offset="45%" stopColor="#1E3A5F" stopOpacity="0.06" />
+            <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.18" />
+            <stop offset="32%" stopColor="#1E3A5F" stopOpacity="0.08" />
             <stop offset="100%" stopColor="#060A11" stopOpacity="0" />
           </radialGradient>
           <radialGradient id="holomap-home-halo" cx="50%" cy="50%" r="50%">
@@ -773,155 +969,406 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
 
         <rect x="-100" y="-80" width={MAP_WIDTH + 200} height={MAP_HEIGHT + 160} fill="#060A11" />
         <ellipse
-          cx={CORE_CENTER_X}
-          cy={CORE_CENTER_Y}
-          rx="460"
-          ry="255"
+          cx={gridCfg.coreCenterX}
+          cy={gridCfg.coreCenterY}
+          rx="455"
+          ry="250"
           fill="url(#holomap-core-bg)"
         />
 
-        {/* Galactic Sector Grid & Region Rings */}
-        <line
-          x1={CORE_CENTER_X}
-          y1="16"
-          x2={CORE_CENTER_X}
-          y2={MAP_HEIGHT - 16}
-          stroke="#111E2E"
-          strokeWidth={1 * invScale}
-          strokeDasharray="4 6"
-        />
-        <line
-          x1="20"
-          y1={CORE_CENTER_Y}
-          x2={MAP_WIDTH - 20}
-          y2={CORE_CENTER_Y}
-          stroke="#111E2E"
-          strokeWidth={1 * invScale}
-          strokeDasharray="4 6"
-        />
-        <ellipse
-          cx={CORE_CENTER_X}
-          cy={CORE_CENTER_Y}
-          rx="92"
-          ry="68"
-          fill="none"
-          stroke="#182B42"
-          strokeWidth={1 * invScale}
-          strokeDasharray="3 4"
-        />
-        <ellipse
-          cx={CORE_CENTER_X}
-          cy={CORE_CENTER_Y}
-          rx="210"
-          ry="152"
-          fill="none"
-          stroke="#16273C"
-          strokeWidth={1 * invScale}
-          strokeDasharray="3 5"
-        />
-        <ellipse
-          cx={CORE_CENTER_X}
-          cy={CORE_CENTER_Y}
-          rx="372"
-          ry="240"
-          fill="none"
-          stroke="#142336"
-          strokeWidth={1 * invScale}
-          strokeDasharray="4 6"
-        />
-        <path
-          d="M 275 24 Q 230 278 282 536"
-          fill="none"
-          stroke="#3B232B"
-          strokeWidth={1.2 * invScale}
-          strokeDasharray="6 6"
-        />
+        {/* Layer 1: Official Star Wars Galactic Grid Sectors (A–U × 1–20) */}
+        {showGrid && (
+          <g data-testid="holomap-grid-layer" opacity="0.88">
+            {gridCfg.columns.map((col, idx) => {
+              const x = Number((gridCfg.left + idx * gridColW).toFixed(1));
+              const labelX = Number((x + gridColW / 2).toFixed(1));
+              return (
+                <g key={`col-${col}`}>
+                  <line
+                    x1={x}
+                    y1={gridCfg.top}
+                    x2={x}
+                    y2={gridCfg.bottom}
+                    stroke="#0F1B2A"
+                    strokeWidth={0.8 * invScale}
+                  />
+                  <text
+                    x={labelX}
+                    y={gridCfg.top - 7}
+                    textAnchor="middle"
+                    fill="#3E5A78"
+                    fontSize={8.5 * invScale}
+                    fontFamily="ui-monospace, SFMono-Regular, monospace"
+                    fontWeight="600"
+                  >
+                    {col}
+                  </text>
+                </g>
+              );
+            })}
+            <line
+              x1={gridCfg.right}
+              y1={gridCfg.top}
+              x2={gridCfg.right}
+              y2={gridCfg.bottom}
+              stroke="#0F1B2A"
+              strokeWidth={0.8 * invScale}
+            />
 
-        {/* Sector Cartography Captions */}
-        <text
-          x="64"
-          y="34"
-          fill="#8C515D"
-          fontSize={11 * invScale}
-          fontFamily="monospace"
-          letterSpacing="1.6"
-        >
-          UNKNOWN REGIONS
-        </text>
-        <text
-          x={CORE_CENTER_X}
-          y="214"
-          textAnchor="middle"
-          fill="#3B5B7D"
-          fontSize={10 * invScale}
-          fontFamily="monospace"
-          letterSpacing="1.4"
-        >
-          CORE WORLDS
-        </text>
-        <text
-          x={CORE_CENTER_X}
-          y="130"
-          textAnchor="middle"
-          fill="#324F6D"
-          fontSize={10 * invScale}
-          fontFamily="monospace"
-          letterSpacing="1.4"
-        >
-          MID RIM
-        </text>
-        <text
-          x="860"
-          y="34"
-          textAnchor="middle"
-          fill="#2F4964"
-          fontSize={10 * invScale}
-          fontFamily="monospace"
-          letterSpacing="1.4"
-        >
-          OUTER RIM
-        </text>
+            {Array.from({ length: gridCfg.rows }).map((_, idx) => {
+              const y = Number((gridCfg.top + idx * gridRowH).toFixed(1));
+              const labelY = Number((y + gridRowH / 2 + 3 * invScale).toFixed(1));
+              const showNum = idx % 2 === 0 || clampedScale >= 1.5;
+              return (
+                <g key={`row-${idx + 1}`}>
+                  <line
+                    x1={gridCfg.left}
+                    y1={y}
+                    x2={gridCfg.right}
+                    y2={y}
+                    stroke="#0F1B2A"
+                    strokeWidth={0.8 * invScale}
+                  />
+                  {showNum && (
+                    <text
+                      x={gridCfg.left - 8}
+                      y={labelY}
+                      textAnchor="end"
+                      fill="#3E5A78"
+                      fontSize={8 * invScale}
+                      fontFamily="ui-monospace, SFMono-Regular, monospace"
+                    >
+                      {idx + 1}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+            <line
+              x1={gridCfg.left}
+              y1={gridCfg.bottom}
+              x2={gridCfg.right}
+              y2={gridCfg.bottom}
+              stroke="#0F1B2A"
+              strokeWidth={0.8 * invScale}
+            />
 
-        {/* Hyperlane Corridor Network */}
-        {showHyperlanes &&
-          HYPERLANE_LINKS.map(([aId, bId]) => {
-            const a = entryById.get(aId);
-            const b = entryById.get(bId);
-            if (
-              !a ||
-              !b ||
-              a.planet.mapX == null ||
-              a.planet.mapY == null ||
-              b.planet.mapX == null ||
-              b.planet.mapY == null
-            ) {
-              return null;
-            }
-            const connectedToSelected =
-              activeEntry && (activeEntry.planet.id === aId || activeEntry.planet.id === bId);
-            const connectedToHome =
-              homeEntry && (homeEntry.planet.id === aId || homeEntry.planet.id === bId);
-            return (
-              <line
-                key={`${aId}-${bId}`}
-                x1={a.planet.mapX}
-                y1={a.planet.mapY}
-                x2={b.planet.mapX}
-                y2={b.planet.mapY}
-                stroke={
-                  connectedToSelected
-                    ? '#4EA8DE'
-                    : connectedToHome
-                      ? '#8B6F35'
-                      : '#1E344D'
-                }
-                strokeWidth={(connectedToSelected ? 2.1 : connectedToHome ? 1.4 : 1) * invScale}
-                strokeOpacity={connectedToSelected ? 0.92 : connectedToHome ? 0.58 : 0.45}
+            {/* Active Selected World Grid Sector Highlight */}
+            {activeGridCell && (
+              <rect
+                x={activeGridCell.x}
+                y={activeGridCell.y}
+                width={activeGridCell.w}
+                height={activeGridCell.h}
+                fill="#E0A43E"
+                fillOpacity="0.08"
+                stroke="#E0A43E"
+                strokeOpacity="0.35"
+                strokeWidth={0.9 * invScale}
               />
-            );
-          })}
+            )}
+          </g>
+        )}
 
-        {/* Active Astrogation Jump Vector (Home Base -> Selected Target in Reachability Mode) */}
+        {/* Layer 2: Official Concentric Galactic Region Rings & Unknown Regions Barrier */}
+        <g data-testid="holomap-rings-layer">
+          {GALACTIC_CARTOGRAPHY.galacticRings.map((ring) => (
+            <g key={ring.id}>
+              <ellipse
+                cx={gridCfg.coreCenterX}
+                cy={gridCfg.coreCenterY}
+                rx={ring.rx}
+                ry={ring.ry}
+                fill="none"
+                stroke={ring.stroke}
+                strokeWidth={1 * invScale}
+                strokeDasharray={ring.id === 'deep_core' ? '2 3' : '4 5'}
+              />
+              {(clampedScale >= 1.35 ||
+                ring.id === 'core_worlds' ||
+                ring.id === 'inner_rim' ||
+                ring.id === 'mid_rim' ||
+                ring.id === 'outer_rim') && (
+                <text
+                  x={gridCfg.coreCenterX}
+                  y={gridCfg.coreCenterY + ring.labelOffsetY}
+                  textAnchor="middle"
+                  fill="#3B5B7D"
+                  fillOpacity="0.72"
+                  fontSize={(ring.id === 'outer_rim' ? 9.5 : 8.4) * invScale}
+                  fontFamily="ui-monospace, SFMono-Regular, monospace"
+                  letterSpacing="1.6"
+                >
+                  {ring.label}
+                </text>
+              )}
+            </g>
+          ))}
+
+          {/* Unknown Regions Galactic West Boundary */}
+          <path
+            d={GALACTIC_CARTOGRAPHY.unknownRegionsBarrier}
+            fill="none"
+            stroke="#5A303C"
+            strokeWidth={1.3 * invScale}
+            strokeDasharray="6 6"
+          />
+          <text
+            x="108"
+            y="62"
+            fill="#9A5B6B"
+            fontSize={10 * invScale}
+            fontFamily="ui-monospace, SFMono-Regular, monospace"
+            letterSpacing="1.8"
+          >
+            UNKNOWN REGIONS
+          </text>
+          <text
+            x="934"
+            y="508"
+            textAnchor="end"
+            fill="#3B5B7D"
+            fontSize={9 * invScale}
+            fontFamily="ui-monospace, SFMono-Regular, monospace"
+            letterSpacing="1.5"
+          >
+            WILD SPACE
+          </text>
+        </g>
+
+        {/* Layer 3: Dynamic Faction Territory Polygons (Governments + Hutt Space, Corporate Sector, Chiss, Mandalorian) */}
+        {showTerritories && (
+          <g data-testid="holomap-territories-layer">
+            {cartography.territories.map((territory) => {
+              const isEnclave = territory.kind === 'enclave';
+              return (
+                <g
+                  key={territory.id}
+                  data-testid={`holomap-territory-${territory.factionId}`}
+                >
+                  <path
+                    d={territory.pathD}
+                    fill={territory.fillColor}
+                    fillOpacity={isEnclave ? 0.16 : 0.1}
+                    stroke={territory.strokeColor}
+                    strokeOpacity={isEnclave ? 0.68 : 0.45}
+                    strokeWidth={(isEnclave ? 1.55 : 1.25) * invScale}
+                    strokeDasharray={isEnclave ? '5 3' : undefined}
+                    strokeLinejoin="round"
+                  />
+                  {territory.isPrimaryLabel && (
+                    <text
+                      x={territory.labelX}
+                      y={territory.labelY}
+                      textAnchor="middle"
+                      fill={territory.labelColor}
+                      fillOpacity={isEnclave ? 0.92 : 0.72}
+                      fontSize={(isEnclave ? 9.4 : 10) * invScale}
+                      fontWeight="700"
+                      fontFamily="ui-monospace, SFMono-Regular, monospace"
+                      letterSpacing="1.3"
+                      className="pointer-events-none"
+                    >
+                      {territory.shortName}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+          </g>
+        )}
+
+        {/* Layer 4: Canon Named Super-Hyperlanes & Regional Spur Corridors */}
+        {showHyperlanes && (
+          <g data-testid="holomap-hyperlanes-layer">
+            {/* Secondary Regional Spur Routes */}
+            {GALACTIC_CARTOGRAPHY.regionalSpurs.map(([aId, bId]) => {
+              const a = entryById.get(aId);
+              const b = entryById.get(bId);
+              if (
+                !a ||
+                !b ||
+                a.planet.mapX == null ||
+                a.planet.mapY == null ||
+                b.planet.mapX == null ||
+                b.planet.mapY == null
+              ) {
+                return null;
+              }
+              const connectedToSelected =
+                activeEntry && (activeEntry.planet.id === aId || activeEntry.planet.id === bId);
+              return (
+                <line
+                  key={`spur-${aId}-${bId}`}
+                  x1={a.planet.mapX}
+                  y1={a.planet.mapY}
+                  x2={b.planet.mapX}
+                  y2={b.planet.mapY}
+                  stroke={connectedToSelected ? '#4EA8DE' : '#1E344D'}
+                  strokeWidth={(connectedToSelected ? 1.6 : 0.85) * invScale}
+                  strokeOpacity={connectedToSelected ? 0.82 : 0.36}
+                />
+              );
+            })}
+
+            {/* Five Iconic Canon Super-Hyperlanes */}
+            {GALACTIC_CARTOGRAPHY.namedHyperlanes.map((lane) => {
+              const pts: Array<{ id: string; x: number; y: number }> = [];
+              for (const pid of lane.planets) {
+                const e = entryById.get(pid);
+                if (e && e.planet.mapX != null && e.planet.mapY != null) {
+                  pts.push({ id: pid, x: e.planet.mapX, y: e.planet.mapY });
+                }
+              }
+              if (pts.length < 2) return null;
+
+              const involvesSelected =
+                activeEntry != null && pts.some((p) => p.id === activeEntry.planet.id);
+              const d = pts
+                .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x} ${p.y}`)
+                .join(' ');
+
+              const midIdx = Math.floor((pts.length - 1) / 2);
+              const labelPtA = pts[midIdx];
+              const labelPtB = pts[Math.min(pts.length - 1, midIdx + 1)];
+              const labelX = (labelPtA.x + labelPtB.x) / 2;
+              const labelY = (labelPtA.y + labelPtB.y) / 2 - 5 * invScale;
+
+              return (
+                <g
+                  key={lane.id}
+                  data-testid={`holomap-hyperlane-${lane.id}`}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Plan trade convoy along ${lane.name}`}
+                  style={{ cursor: 'pointer' }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (didDragRef.current) return;
+                    playDatapadTone('nav');
+                    setFocusedFrontLine(null);
+                    setFocusedLane({ id: lane.id, name: lane.name, color: lane.color });
+                  }}
+                >
+                  {/* Generous transparent tap target for mobile hyperlane selection */}
+                  <path
+                    d={d}
+                    fill="none"
+                    stroke="transparent"
+                    strokeWidth={14 * invScale}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d={d}
+                    fill="none"
+                    stroke={lane.color}
+                    strokeWidth={(involvesSelected || focusedLane?.id === lane.id ? 2.4 : 1.35) * invScale}
+                    strokeOpacity={involvesSelected || focusedLane?.id === lane.id ? 0.92 : 0.48}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  {clampedScale >= 1.25 && (
+                    <text
+                      x={labelX}
+                      y={labelY}
+                      textAnchor="middle"
+                      fill={lane.color}
+                      fillOpacity="0.82"
+                      fontSize={7.8 * invScale}
+                      fontFamily="ui-monospace, SFMono-Regular, monospace"
+                      letterSpacing="1.1"
+                      className="pointer-events-none"
+                    >
+                      {lane.shortName}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+          </g>
+        )}
+
+        {/* Layer 5: Live Animated Contested Front-Line Borders (Directly Clickable) */}
+        {showFrontLines && cartography.frontLines.length > 0 && (
+          <g data-testid="holomap-frontlines-layer">
+            {cartography.frontLines.map((front) => {
+              const isSiege = front.intensity === 'siege';
+              const isWarfront = front.intensity === 'warfront';
+              const strokeColor = isSiege || isWarfront ? '#F87171' : '#FBBF24';
+              const pipSize = (isSiege ? 4.4 : 3.2) * invScale;
+              const isFocused = focusedFrontLine?.id === front.id;
+
+              return (
+                <g
+                  key={front.id}
+                  data-testid={`holomap-frontline-${front.intensity}`}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Launch front-line operation: ${front.label}`}
+                  style={{ cursor: 'pointer' }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (didDragRef.current) return;
+                    playDatapadTone('confirm');
+                    setFocusedLane(null);
+                    setFocusedFrontLine({
+                      id: front.id,
+                      label: front.label,
+                      planetId: front.planetAId,
+                      intensity: front.intensity,
+                    });
+                  }}
+                >
+                  <title>{front.label} — Tap to launch Front-Line Op</title>
+                  {/* Generous mobile touch hitbox */}
+                  <line
+                    x1={front.x1}
+                    y1={front.y1}
+                    x2={front.x2}
+                    y2={front.y2}
+                    stroke="transparent"
+                    strokeWidth={16 * invScale}
+                    strokeLinecap="round"
+                  />
+                  {/* Soft high-contrast tactical halo underlay */}
+                  <line
+                    x1={front.x1}
+                    y1={front.y1}
+                    x2={front.x2}
+                    y2={front.y2}
+                    stroke={strokeColor}
+                    strokeWidth={(isFocused ? 7.5 : isSiege ? 5.2 : 4) * invScale}
+                    strokeOpacity={isFocused ? 0.4 : 0.2}
+                    strokeLinecap="round"
+                  />
+                  {/* Animated marching front-line dash */}
+                  <line
+                    x1={front.x1}
+                    y1={front.y1}
+                    x2={front.x2}
+                    y2={front.y2}
+                    stroke={strokeColor}
+                    strokeWidth={(isSiege ? 2.2 : 1.7) * invScale}
+                    strokeOpacity={isSiege ? 0.96 : 0.86}
+                    strokeDasharray={`${5 * invScale} ${3.5 * invScale}`}
+                    strokeLinecap="round"
+                    className="holomap-frontline-animated"
+                  />
+                  {/* Non-hue-only clash diamond indicator at midpoint */}
+                  <polygon
+                    points={`${front.midX},${front.midY - pipSize} ${front.midX + pipSize},${front.midY} ${front.midX},${front.midY + pipSize} ${front.midX - pipSize},${front.midY}`}
+                    fill={strokeColor}
+                    stroke="#060A11"
+                    strokeWidth={0.9 * invScale}
+                  />
+                </g>
+              );
+            })}
+          </g>
+        )}
+
+        {/* Layer 6: Active Astrogation Jump Vector (Home Base -> Selected Target in Reachability Mode) */}
         {colorMode === 'reachability' &&
           homeEntry &&
           activeEntry &&
@@ -952,13 +1399,15 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
             />
           )}
 
-        {/* Planet Star Nodes */}
+        {/* Layer 7: Planet Star Nodes (All 73 Canon Worlds) */}
         {entries.map((entry) => {
-          const px = entry.planet.mapX ?? 500;
-          const py = entry.planet.mapY ?? 280;
+          const px = entry.planet.mapX ?? 521;
+          const py = entry.planet.mapY ?? 274;
           const isSelected = activeEntry?.planet.id === entry.planet.id;
           const isFlipped = Boolean(flippedMap[entry.planet.id]);
           const isBesieged = besiegedIdSet.has(entry.planet.id);
+          const isFrontLine = cartography.frontLinePlanetIds.has(entry.planet.id);
+          const gridSector = entry.planet.gridCoord ?? svgPointToGridCoord(px, py);
           const matches = matchesGalaxyMapFilter(entry, activeFilter, flippedMap, besiegedIdSet);
           const opacity = matches || isSelected || entry.isHomeBase ? 1 : 0.22;
 
@@ -983,9 +1432,9 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
                   : '#0B111A';
 
           const placement = getLabelPlacement(entry.planet.id, px, py);
-          const baseRadius = entry.isHomeBase ? 7.2 : isSelected ? 6.6 : 5.2;
+          const baseRadius = entry.isHomeBase ? 6.8 : isSelected ? 6.2 : 4.7;
           const baseFontSize =
-            entry.isHomeBase || isSelected ? 12.2 : clampedScale >= 1.5 ? 11.2 : 10.2;
+            entry.isHomeBase || isSelected ? 11.6 : clampedScale >= 1.5 ? 10.6 : 9.4;
 
           return (
             <g
@@ -993,7 +1442,9 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
               data-testid={`${nodeTestIdPrefix}${entry.planet.id}`}
               role="button"
               tabIndex={0}
-              aria-label={`${entry.planet.name} (${entry.planet.region}) · ${entry.controllerName} · ${reachColors.statusText}${
+              aria-label={`${entry.planet.name} [${gridSector}] (${entry.planet.region}) · ${entry.controllerName} · ${reachColors.statusText}${
+                isFrontLine ? ' · Active Front Line' : ''
+              }${
                 marketDemand
                   ? ` · Market ${marketDemand.tierLabel} (${formatMarketMultiplierPct(marketDemand.overallMultiplier)})`
                   : ''
@@ -1009,19 +1460,19 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
               className="focus:outline-none"
             >
               {/* Generous invisible hit circle for mobile thumb taps */}
-              <circle cx={px} cy={py} r={Math.max(12, 20 * invScale)} fill="transparent" />
+              <circle cx={px} cy={py} r={Math.max(12, 18 * invScale)} fill="transparent" />
 
               {/* Home Base warm beacon halo */}
               {entry.isHomeBase && (
                 <>
-                  <circle cx={px} cy={py} r={22 * invScale} fill="url(#holomap-home-halo)" />
+                  <circle cx={px} cy={py} r={20 * invScale} fill="url(#holomap-home-halo)" />
                   <circle
                     cx={px}
                     cy={py}
-                    r={12.5 * invScale}
+                    r={11.5 * invScale}
                     fill="none"
                     stroke="#E0A43E"
-                    strokeWidth={1.6 * invScale}
+                    strokeWidth={1.5 * invScale}
                     strokeDasharray="3 2.5"
                   />
                 </>
@@ -1033,41 +1484,41 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
                   <circle
                     cx={px}
                     cy={py}
-                    r={16.5 * invScale}
+                    r={15.5 * invScale}
                     fill="none"
                     stroke="#F87171"
                     strokeWidth={1.6 * invScale}
                     strokeDasharray="4 3"
                   />
                   <line
-                    x1={px - 20 * invScale}
+                    x1={px - 19 * invScale}
                     y1={py}
-                    x2={px - 12 * invScale}
+                    x2={px - 11 * invScale}
                     y2={py}
                     stroke="#F87171"
                     strokeWidth={1.4 * invScale}
                   />
                   <line
-                    x1={px + 12 * invScale}
+                    x1={px + 11 * invScale}
                     y1={py}
-                    x2={px + 20 * invScale}
+                    x2={px + 19 * invScale}
                     y2={py}
                     stroke="#F87171"
                     strokeWidth={1.4 * invScale}
                   />
                   <line
                     x1={px}
-                    y1={py - 20 * invScale}
+                    y1={py - 19 * invScale}
                     x2={px}
-                    y2={py - 12 * invScale}
+                    y2={py - 11 * invScale}
                     stroke="#F87171"
                     strokeWidth={1.4 * invScale}
                   />
                   <line
                     x1={px}
-                    y1={py + 12 * invScale}
+                    y1={py + 11 * invScale}
                     x2={px}
-                    y2={py + 20 * invScale}
+                    y2={py + 19 * invScale}
                     stroke="#F87171"
                     strokeWidth={1.4 * invScale}
                   />
@@ -1079,7 +1530,7 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
                 <circle
                   cx={px}
                   cy={py}
-                  r={11.2 * invScale}
+                  r={10.5 * invScale}
                   fill="none"
                   stroke="#38BDF8"
                   strokeWidth={1.5 * invScale}
@@ -1089,10 +1540,10 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
               {/* Force Nexus diamond marker */}
               {entry.planet.force_nexus && (
                 <polygon
-                  points={`${px},${py - 10 * invScale} ${px + 10 * invScale},${py} ${px},${py + 10 * invScale} ${px - 10 * invScale},${py}`}
+                  points={`${px},${py - 9.5 * invScale} ${px + 9.5 * invScale},${py} ${px},${py + 9.5 * invScale} ${px - 9.5 * invScale},${py}`}
                   fill="none"
                   stroke="#7DD3FC"
-                  strokeWidth={1.15 * invScale}
+                  strokeWidth={1.1 * invScale}
                   strokeOpacity="0.85"
                 />
               )}
@@ -1102,7 +1553,7 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
                 <circle
                   cx={px}
                   cy={py}
-                  r={11.8 * invScale}
+                  r={11.2 * invScale}
                   fill="none"
                   stroke="#4EBA87"
                   strokeWidth={1.5 * invScale}
@@ -1116,10 +1567,10 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
                 <circle
                   cx={px}
                   cy={py}
-                  r={14.5 * invScale}
+                  r={13.5 * invScale}
                   fill="none"
                   stroke="#FFFFFF"
-                  strokeWidth={1.7 * invScale}
+                  strokeWidth={1.6 * invScale}
                 />
               )}
 
@@ -1129,7 +1580,7 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
                 r={baseRadius * invScale}
                 fill={dotFill}
                 stroke={dotStroke}
-                strokeWidth={(isSelected || entry.isHomeBase ? 1.8 : 1.2) * invScale}
+                strokeWidth={(isSelected || entry.isHomeBase ? 1.8 : 1.15) * invScale}
               />
 
               <text
@@ -1143,7 +1594,7 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
                       ? '#FFFFFF'
                       : colorMode === 'reachability' && entry.status === 'locked_ship'
                         ? '#D98E99'
-                        : '#C7D3E3'
+                        : '#CBD5E1'
                 }
                 fontSize={baseFontSize * invScale}
                 fontWeight={isSelected || entry.isHomeBase ? '700' : '500'}
@@ -1157,10 +1608,10 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
                 (isSelected || marketDemand.tier === 'booming' || clampedScale >= 1.35) && (
                   <text
                     x={px + placement.dx * invScale}
-                    y={py + (placement.dy + (placement.dy >= 0 ? 10.5 : -9.5)) * invScale}
+                    y={py + (placement.dy + (placement.dy >= 0 ? 10 : -9)) * invScale}
                     textAnchor={placement.textAnchor}
                     fill={marketDemand.colorHex}
-                    fontSize={8.8 * invScale}
+                    fontSize={8.5 * invScale}
                     fontWeight="700"
                     fontFamily="ui-monospace, SFMono-Regular, monospace"
                   >
@@ -1172,6 +1623,20 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
         })}
       </svg>
 
+      {/* Live Selected Sector Readout Pill (top-left inside canvas) */}
+      {activeEntry && activeGridCoord && (
+        <div
+          data-testid="holomap-sector-readout"
+          className="pointer-events-none absolute top-2 left-2 rounded-md bg-[#0B111A]/90 border border-[#1E2937] px-2 py-0.5 text-[10px] font-mono-tabular text-[#CBD5E1]"
+        >
+          Sector <strong className="text-[#E0A43E]">{activeGridCoord}</strong> · {activeEntry.planet.name}
+          {cartography.enclaveNameByPlanetId.get(activeEntry.planet.id)
+            ? ` · ${cartography.enclaveNameByPlanetId.get(activeEntry.planet.id)}`
+            : ''}
+          {cartography.frontLinePlanetIds.has(activeEntry.planet.id) ? ' · Front Line' : ''}
+        </div>
+      )}
+
       {/* Subtle corner hint when at 1x overview */}
       {clampedScale <= 1.05 && (
         <div className="pointer-events-none absolute bottom-2 right-2 rounded-md bg-[#0B111A]/85 border border-[#1E2937] px-2 py-0.5 text-[10px] font-mono-tabular text-[#8FA0B5]">
@@ -1182,94 +1647,255 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
   );
 
   const renderLegend = () => (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-2.5 text-[11px] font-mono-tabular text-[#A5B4C6]">
-      {colorMode === 'reachability' ? (
-        <>
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#E0A43E] ring-2 ring-[#E0A43E]/35 shrink-0" />
-            Home Base
-          </span>
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#4EA8DE] shrink-0" />
-            Ship Jump (150 cr)
-          </span>
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#4EBA87] shrink-0" />
-            Commercial (650 cr)
-          </span>
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#A84252] shrink-0" />
-            Ship-Locked
-          </span>
-        </>
-      ) : colorMode === 'market' ? (
-        <>
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#7BE3B5]">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#4EBA87] ring-2 ring-[#4EBA87]/35 shrink-0" />
-            Booming (≥+24% · {boomingMarketCount})
-          </span>
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#7DD3FC]">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#38BDF8] shrink-0" />
-            High Demand (+10–23%)
-          </span>
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#F4D18C]">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#E0A43E] shrink-0" />
-            Steady
-          </span>
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#F4B38A]">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#E07A3E] shrink-0" />
-            Strained
-          </span>
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#FCA5A5]">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#D65A5A] shrink-0" />
-            Depressed
-          </span>
-        </>
-      ) : (
-        (showFactionLegend ? factionTerritories : factionTerritories.slice(0, 6)).map((item) => (
-          <span key={item.id} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+    <div className="space-y-1.5 pt-2.5 text-[11px] font-mono-tabular text-[#A5B4C6]">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        {colorMode === 'reachability' ? (
+          <>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#E0A43E] ring-2 ring-[#E0A43E]/35 shrink-0" />
+              Home Base
+            </span>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#4EA8DE] shrink-0" />
+              Ship Jump (150 cr)
+            </span>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#4EBA87] shrink-0" />
+              Commercial (650 cr)
+            </span>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#A84252] shrink-0" />
+              Ship-Locked
+            </span>
+          </>
+        ) : colorMode === 'market' ? (
+          <>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#7BE3B5]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#4EBA87] ring-2 ring-[#4EBA87]/35 shrink-0" />
+              Booming (≥+24% · {boomingMarketCount})
+            </span>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#7DD3FC]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#38BDF8] shrink-0" />
+              High Demand (+10–23%)
+            </span>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#F4D18C]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#E0A43E] shrink-0" />
+              Steady
+            </span>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#F4B38A]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#E07A3E] shrink-0" />
+              Strained
+            </span>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#FCA5A5]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#D65A5A] shrink-0" />
+              Depressed
+            </span>
+          </>
+        ) : (
+          (showFactionLegend ? factionTerritories : factionTerritories.slice(0, 6)).map((item) => (
+            <span key={item.id} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span
+                className="w-2.5 h-2.5 rounded-full shrink-0"
+                style={{ backgroundColor: item.color }}
+                aria-hidden="true"
+              />
+              <span>
+                {item.name} ({item.count})
+              </span>
+            </span>
+          ))
+        )}
+
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#7DD3FC]">
+          <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
+          Force Nexus ({nexusCount})
+        </span>
+        {activeSieges.length > 0 && (
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#F87171]">
             <span
-              className="w-2.5 h-2.5 rounded-full shrink-0"
-              style={{ backgroundColor: item.color }}
+              className="w-2.5 h-2.5 rounded-full border border-dashed border-[#F87171] shrink-0"
               aria-hidden="true"
             />
-            <span>
-              {item.name} ({item.count})
-            </span>
+            Active Siege ({activeSieges.length})
           </span>
-        ))
-      )}
+        )}
+        {flippedCount > 0 && (
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#38BDF8]">
+            <span
+              className="w-2.5 h-2.5 rounded-full border border-[#38BDF8] shrink-0"
+              aria-hidden="true"
+            />
+            Annexed ({flippedCount})
+          </span>
+        )}
+      </div>
 
-      <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#7DD3FC]">
-        <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
-        Force Nexus ({nexusCount})
-      </span>
-      {activeSieges.length > 0 && (
-        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#F87171]">
-          <span
-            className="w-2.5 h-2.5 rounded-full border border-dashed border-[#F87171] shrink-0"
-            aria-hidden="true"
-          />
-          Active Siege ({activeSieges.length})
-        </span>
-      )}
-      {flippedCount > 0 && (
-        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#38BDF8]">
-          <span
-            className="w-2.5 h-2.5 rounded-full border border-[#38BDF8] shrink-0"
-            aria-hidden="true"
-          />
-          Annexed ({flippedCount})
-        </span>
+      {/* Geopolitical Boundaries & Front-Lines Strip */}
+      {(showTerritories || showFrontLines) && (
+        <div
+          data-testid="holomap-territory-legend"
+          className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[#162130] pt-1.5 text-[10px] text-[#8FA0B5]"
+        >
+          {showTerritories && (
+            <>
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#D9F99D]">
+                <span className="w-3 h-2 rounded-xs border border-dashed border-[#A3E635] bg-[#84CC16]/25 shrink-0" />
+                Hutt Space
+              </span>
+              {cartography.activeEnclaveNames.includes('Corporate Sector') && (
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#99F6E4]">
+                  <span className="w-3 h-2 rounded-xs border border-dashed border-[#2DD4BF] bg-[#14B8A6]/25 shrink-0" />
+                  Corporate Sector
+                </span>
+              )}
+              {cartography.activeEnclaveNames.includes('Chiss Ascendancy') && (
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#BFDBFE]">
+                  <span className="w-3 h-2 rounded-xs border border-dashed border-[#60A5FA] bg-[#3B82F6]/25 shrink-0" />
+                  Chiss Ascendancy
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#E0E7FF]">
+                <span className="w-3 h-2 rounded-xs border border-dashed border-[#A5B4FC] bg-[#818CF8]/25 shrink-0" />
+                Mandalorian Space
+              </span>
+            </>
+          )}
+
+          {showFrontLines && (
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#FCA5A5]">
+              <span className="w-4 border-t-2 border-dashed border-[#F87171] shrink-0" />
+              Active Front Lines ({cartography.contestedBordersCount})
+            </span>
+          )}
+        </div>
       )}
     </div>
   );
+
+  const renderContextualTapBar = () => {
+    if (focusedFrontLine) {
+      return (
+        <div
+          data-testid="holomap-frontline-action-bar"
+          className="rounded-xl border border-[#7F2929] bg-[#1E1015] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5"
+        >
+          <div className="min-w-0">
+            <div className="font-mono-tabular text-[10px] font-bold text-[#FCA5A5]">
+              CONTESTED FRONT LINE SELECTED
+            </div>
+            <div className="text-xs font-semibold text-white truncate">
+              {focusedFrontLine.label}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {onLaunchFrontLineOp && (
+              <>
+                <button
+                  type="button"
+                  data-testid="frontline-op-blockade"
+                  onClick={() => {
+                    setIsFullscreen(false);
+                    onLaunchFrontLineOp('blockade_run', focusedFrontLine.planetId);
+                  }}
+                  className="min-h-[44px] px-3 rounded-lg bg-[#E0A43E] text-[#0B0F14] text-[11px] font-bold whitespace-nowrap"
+                >
+                  Run Blockade
+                </button>
+                <button
+                  type="button"
+                  data-testid="frontline-op-coup"
+                  onClick={() => {
+                    setIsFullscreen(false);
+                    onLaunchFrontLineOp('proxy_coup', focusedFrontLine.planetId);
+                  }}
+                  className="min-h-[44px] px-3 rounded-lg border border-[#F87171]/60 bg-[#2C141A] text-[11px] font-semibold text-[#FCA5A5] whitespace-nowrap"
+                >
+                  Proxy Coup
+                </button>
+                <button
+                  type="button"
+                  data-testid="frontline-op-clash"
+                  onClick={() => {
+                    setIsFullscreen(false);
+                    onLaunchFrontLineOp('combat_clash', focusedFrontLine.planetId);
+                  }}
+                  className="min-h-[44px] px-3 rounded-lg border border-[#38BDF8]/60 bg-[#102233] text-[11px] font-semibold text-[#9ED8FF] whitespace-nowrap"
+                >
+                  Engage Forces
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={() => setFocusedFrontLine(null)}
+              className="min-h-[44px] px-2.5 rounded-lg border border-[#334155] text-[11px] text-[#94A3B8] hover:text-white"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    if (focusedLane) {
+      return (
+        <div
+          data-testid="holomap-hyperlane-action-bar"
+          className="rounded-xl border border-[#284863] bg-[#0D1A28] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5"
+        >
+          <div className="min-w-0 flex items-center gap-2">
+            <span
+              className="w-3 h-1.5 rounded-xs shrink-0"
+              style={{ backgroundColor: focusedLane.color }}
+            />
+            <div>
+              <div className="font-mono-tabular text-[10px] font-bold text-[#7DD3FC]">
+                CANON SUPER-HYPERLANE SELECTED
+              </div>
+              <div className="text-xs font-semibold text-white">{focusedLane.name}</div>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5">
+            {onLaunchHyperlaneConvoy && (
+              <button
+                type="button"
+                data-testid="hyperlane-launch-convoy-btn"
+                onClick={() => {
+                  setIsFullscreen(false);
+                  onLaunchHyperlaneConvoy(focusedLane.id);
+                }}
+                className="min-h-[44px] px-3.5 rounded-lg bg-[#38BDF8] text-[#06121C] text-[11px] font-bold whitespace-nowrap"
+              >
+                Launch Trade Convoy
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setFocusedLane(null)}
+              className="min-h-[44px] px-2.5 rounded-lg border border-[#334155] text-[11px] text-[#94A3B8] hover:text-white"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return null;
+  };
 
   if (isFullscreen) {
     const activeSiege = activeEntry ? siegeByPlanetId.get(activeEntry.planet.id) : undefined;
     const activeMarketDemand = activeEntry
       ? marketDemandByPlanet.get(activeEntry.planet.id)
       : undefined;
+    const activeEnclave = activeEntry
+      ? cartography.enclaveNameByPlanetId.get(activeEntry.planet.id)
+      : undefined;
+    const isActiveOnFrontLine = activeEntry
+      ? cartography.frontLinePlanetIds.has(activeEntry.planet.id)
+      : false;
+
     return (
       <div
         data-testid="holomap-fullscreen-modal"
@@ -1283,10 +1909,11 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex items-center gap-2 text-sm font-bold text-white">
               <Compass className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
-              <span>Galactic Astrogation Chart</span>
+              <span>Official Galactic Astrogation Chart</span>
             </div>
             <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
-              {entries.length} Worlds · Zoom {clampedScale.toFixed(1)}×
+              {entries.length} Worlds · {cartography.contestedBordersCount} Front Lines · Zoom{' '}
+              {clampedScale.toFixed(1)}×
             </span>
           </div>
           {renderModeAndLayerControls()}
@@ -1297,6 +1924,7 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
         <div className="flex-1 min-h-0 flex flex-col">
           {renderSvgCanvas(true)}
           {renderZoomToolbar()}
+          {renderContextualTapBar()}
         </div>
 
         {/* Bottom Thumb-Zone Selected World Action Bar */}
@@ -1310,8 +1938,14 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
                 <span className="font-display text-lg font-bold text-white">
                   {activeEntry.planet.name}
                 </span>
+                {activeGridCoord && (
+                  <span className="font-mono-tabular text-[11px] font-semibold text-[#E0A43E]">
+                    [{activeGridCoord}]
+                  </span>
+                )}
                 <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
                   {activeEntry.planet.region} · {activeEntry.controllerName}
+                  {activeEnclave ? ` · ${activeEnclave}` : ''}
                 </span>
               </div>
               <div className="font-mono-tabular text-[11px] text-[#8FA0B5]">
@@ -1328,6 +1962,7 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
                   </>
                 )}
                 {activeEntry.planet.force_nexus ? ' · Force Nexus' : ''}
+                {isActiveOnFrontLine ? ' · Active Front Line' : ''}
                 {activeSiege ? ' · Orbital Siege Active' : ''}
               </div>
             </div>
@@ -1383,6 +2018,7 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
       {renderModeAndLayerControls()}
       {renderFilterStrip()}
       {renderSvgCanvas(false)}
+      {renderContextualTapBar()}
       {renderZoomToolbar()}
       {renderLegend()}
     </div>
