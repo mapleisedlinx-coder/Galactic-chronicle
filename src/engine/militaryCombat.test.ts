@@ -39,7 +39,6 @@ async function makeMilitaryCharacter(options: {
   jobId: string;
 }): Promise<{ state: CharacterState; catalog: GameCatalog }> {
   const eraId = options.eraId ?? 'clone_wars';
-  const factionId = options.factionId ?? 'galactic_republic';
   const catalog = await loadFullEraCatalog(eraId);
   const job = catalog.jobs.find((j) => j.id === options.jobId);
   assert.ok(job, `Expected job ${options.jobId} in era ${eraId}`);

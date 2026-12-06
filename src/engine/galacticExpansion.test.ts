@@ -221,7 +221,25 @@ test('Pillar 3 & 4: Hyperlane Convoys, Border Proxy Coup Map Flip, Dynasty Inher
   assert.equal(preview.inheritedFlagshipId, flagshipId);
   assert.equal(preview.inheritedItems.length, 1);
 
-  const heir = createHeirFromDynastyVault(state, TEST_CATALOG, 'Lyra', 'age_of_rebellion');
+  const heir = createHeirFromDynastyVault(
+    {
+      ...state,
+      pendingEventId: 'stale_parent_event',
+      actionsRemaining: 0,
+      retirement: {
+        retiredYear: state.currentYear,
+        retiredAge: state.age,
+        formerJobTitle: 'Admiral',
+        formerFactionId: 'galactic_republic',
+        formerRankTier: 8,
+        totalYearsServed: 20,
+        annualPension: 5000,
+      },
+    },
+    TEST_CATALOG,
+    'Lyra',
+    'age_of_rebellion'
+  );
   assert.equal(heir.name, 'Lyra Voss');
   assert.equal(heir.generation, 2);
   assert.equal(heir.credits, preview.inheritedCredits);
@@ -229,4 +247,12 @@ test('Pillar 3 & 4: Hyperlane Convoys, Border Proxy Coup Map Flip, Dynasty Inher
   assert.equal(heir.ownedStarshipIds[0], flagshipId);
   assert.equal(heir.expansionState?.forgedArsenal[0].customName, 'Voss Legacy Blade');
   assert.equal(heir.expansionState?.dynastyVault.ancestors.length, 1);
+  assert.equal(heir.pendingEventId, null);
+  assert.equal(heir.retirement, null);
+  assert.equal(heir.actionsRemaining, 3);
+  const rebellionEra = TEST_CATALOG.eras.find((e) => e.id === 'age_of_rebellion')!;
+  assert.ok(
+    rebellionEra.activeFactions.includes(heir.factionId),
+    `Heir faction ${heir.factionId} must be active in age_of_rebellion`
+  );
 });

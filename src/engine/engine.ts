@@ -55,7 +55,6 @@ import type {
   QuickTravelReachStatus,
   QuickTravelSummary,
   ActiveEducationState,
-  EndgameProject,
   GalacticMarketSecurity,
   OwnedPetRecord,
   PortfolioHolding,
@@ -89,7 +88,6 @@ import type {
   EventChoiceOutcomePreview,
   HeirMentorshipFocus,
   PlanetDistrictExpedition,
-  PlanetDistrictType,
   PromotionGapAnalysis,
   PromotionGapEntry,
   RegimeStabilitySummary,
@@ -5556,7 +5554,6 @@ export function trainForcePower(
   const effectiveRisk = currentPlanet?.force_nexus
     ? Math.max(2, Math.round(power.training_risk * 0.5))
     : power.training_risk;
-  const nextAlignment = clamp(state.forceAlignment + power.alignment_shift, -100, 100);
   const failed = rng() * 100 < effectiveRisk;
 
   if (failed) {
@@ -6657,6 +6654,24 @@ export function ageUpYear(
       eraId: nextEraId,
       events: AGE_UP_ERA_EVENTS as unknown as EraCycleTempEventDef[],
     }) as CharacterState;
+  }
+
+  // Yearly Galactic Expansion maintenance: cool down safe-house cover, prune consumed rumors, track visited planet
+  if (alive && nextState.expansionState) {
+    const exp = nextState.expansionState;
+    const nextVisited =
+      nextState.currentPlanetId && !exp.visitedPlanetIds.includes(nextState.currentPlanetId)
+        ? [...exp.visitedPlanetIds, nextState.currentPlanetId]
+        : exp.visitedPlanetIds;
+    nextState = {
+      ...nextState,
+      expansionState: {
+        ...exp,
+        strongholdSafeHouseActive: false,
+        activeRumors: exp.activeRumors.filter((r) => !r.consumed),
+        visitedPlanetIds: nextVisited,
+      },
+    };
   }
 
   // If a major galactic transition fired, pause the turn for the Red/Gold Galactic Alert modal

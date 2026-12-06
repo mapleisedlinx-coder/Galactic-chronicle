@@ -11,8 +11,6 @@ import type {
   HallOfFameEntry,
 } from '../engine/types';
 import {
-  ERA_EVENT_COUNTS,
-  ERA_JOB_COUNTS,
   TOTAL_CHARTED_WORLDS,
   TOTAL_MINIGAME_TYPES,
   TOTAL_PLAYABLE_EVENTS,

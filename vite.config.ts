@@ -112,9 +112,8 @@ export default defineConfig(() => {
           type: 'module',
         },
       }),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Copies unbundled runtime-referenced src/assets (era banners & title backdrop)
+      // into dist/ while skipping images already hashed by Vite or unused legacy portraits.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -126,7 +125,15 @@ export default defineConfig(() => {
           const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+            fs.cpSync(srcAssets, distAssets, {
+              recursive: true,
+              force: true,
+              filter: (srcPath: string) => {
+                if (fs.statSync(srcPath).isDirectory()) return true;
+                const fileName = path.basename(srcPath);
+                return /^(era_|title_bg_)/.test(fileName);
+              },
+            });
           }
         },
       },

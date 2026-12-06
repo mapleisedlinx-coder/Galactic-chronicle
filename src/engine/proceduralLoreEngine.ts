@@ -50,7 +50,6 @@ import type {
   SovereigntyEchelonNode,
   SovereigntyTierActionItem,
   SovereigntyVisualSummary,
-  StatModifiers,
   TierAuthorityProfile,
   TransitionChoice,
   UnlockedMilestoneItem,
@@ -156,9 +155,6 @@ const TIER_IMPACT_TABLE: Record<number, { pct: number; scope: string; desc: stri
     desc: 'Eternal Emperor, Transcendent Grand Master of the Whills, Mand’alor the Eternal, or Chiss Sovereign Architect.',
   },
 };
-
-const SUPREME_JOB_TITLE_PATTERN =
-  /\b(supreme chancellor|first supreme chancellor|chancellor of the|provisional chancellor|arch-chancellor|head of state|chief of state|grand vizier|grand minister|supreme council|supreme commander|supreme admiral|grand admiral|grand general|high general|fleet admiral|marshal commander|grand master|high sage|mand'alor|mandalore —|sovereign overlord|supreme megacorp director|sovereign architect|eternal emperor|immortal dark emperor|sith emperor|high chair of the sovereign|guild high magistrate|high magistrate of the guild|outer rim cartel daimyo|grand cartel patron|sovereign starship design magnate|sovereign galactic commerce tycoon|galactic medical institute laureate|galactic holonet media mogul|free sector governor|sovereign colony magistrate|free system magistrate)\b/i;
 
 export function isSupremeJobTitle(job: JobData | undefined): boolean {
   if (!job) return false;

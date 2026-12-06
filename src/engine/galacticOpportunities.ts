@@ -141,7 +141,7 @@ const OPPORTUNITY_TEMPLATES: readonly OpportunityTemplate[] = [
     title: 'Encrypted Subspace Dossier',
     category: 'intrigue',
     minAge: 18,
-    prompt: (planet, _era, faction) =>
+    prompt: (planet, _era, _faction) =>
       `An anonymous courier slips a ciphered datachip into your sleeve on ${planet} detailing kickbacks inside rival procurement committees.`,
     choices: () => [
       {

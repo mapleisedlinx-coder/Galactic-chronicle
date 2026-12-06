@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -143,14 +143,6 @@ const RISK_LABEL: Record<string, { text: string; colorClass: string }> = {
   moderate: { text: 'Moderate Risk', colorClass: 'text-[#E0A43E]' },
   high: { text: 'High Risk', colorClass: 'text-[#E07A3E]' },
   extreme: { text: 'Extreme Risk', colorClass: 'text-[#D65A5A]' },
-};
-
-const TRACK_BADGE_LABEL: Record<string, string> = {
-  political: 'Political & Chancellery Command',
-  military: 'Grand Military & Fleet Command',
-  force: 'Force Order Council & Conclave',
-  underworld: 'Underworld Syndicate Sovereignty',
-  corporate_science: 'Techno-Corporate & Guild Directorate',
 };
 
 export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({

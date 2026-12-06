@@ -1805,7 +1805,7 @@ export function participateInSectorSiege(
   state: CharacterState,
   siegeId: string,
   action: 'rally_defense' | 'spearhead_assault' | 'run_blockade',
-  catalog: GameCatalog,
+  _catalog: GameCatalog,
   rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };

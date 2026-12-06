@@ -1985,10 +1985,16 @@ export function createHeirFromDynastyVault(
   };
 
   const inheritedShips = preview.inheritedFlagshipId ? [preview.inheritedFlagshipId] : [];
-  const startYear =
-    nextEra.id === parentState.eraId
-      ? parentState.currentYear + 1
-      : nextEra.startYear;
+  const sameEra = nextEra.id === parentState.eraId;
+  const startYear = sameEra ? parentState.currentYear + 1 : nextEra.startYear;
+
+  const parentFactionStillActive = nextEra.activeFactions.includes(parentState.factionId);
+  const mappedEraFaction = currentEra?.factionTransitions?.[parentState.factionId];
+  const heirFactionId = parentFactionStillActive
+    ? parentState.factionId
+    : mappedEraFaction && nextEra.activeFactions.includes(mappedEraFaction)
+      ? mappedEraFaction
+      : nextEra.defaultFactionId;
 
   const heirState: CharacterState = {
     ...parentState,
@@ -1996,11 +2002,14 @@ export function createHeirFromDynastyVault(
     name: fullName,
     dynastyName: preview.dynastyName,
     generation: preview.nextGeneration,
+    parentEntryId: parentState.id,
     eraId: nextEra.id,
     currentYear: startYear,
     age: 18,
     alive: true,
     causeOfDeath: null,
+    factionId: heirFactionId,
+    activeTempEvent: null,
     credits: preview.inheritedCredits,
     peakCredits: preview.inheritedCredits,
     stats: {
@@ -2010,20 +2019,44 @@ export function createHeirFromDynastyVault(
       combat: clamp(Math.round(42 + parentState.stats.combat * 0.25), 38, 80),
       charisma: clamp(Math.round(45 + parentState.stats.charisma * 0.25), 40, 80),
     },
+    statProgress: {},
     forceLevel: parentState.forceSensitive
       ? clamp(Math.round(25 + parentState.forceLevel * 0.35), 20, 75)
       : parentState.forceLevel,
     forceAlignment: Math.round(parentState.forceAlignment * 0.35),
+    learnedForcePowerIds: [],
     currentJobId: null,
     yearsInCurrentJob: 0,
+    highestRankTier: Math.max(1, parentState.heirAppointedTier ?? 1),
+    retirement: null,
     careerHistory: [],
+    activeEducation: null,
+    completedEducationIds: [],
+    youthTrackId: null,
     factionRep: inheritedRep,
     ownedStarshipIds: inheritedShips,
+    ownedEndgameProjectIds: [],
+    unlockedRibbonIds: [],
+    crimeNotoriety: 0,
+    criminalRecord: 0,
+    politicalCorruption: 0,
+    politicalPromotionBoost: 0,
+    prisonGang: null,
+    memoirsPublished: false,
     galactic_heat: Math.round((parentState.galactic_heat ?? 0) * 0.25),
     activeInjury: null,
     prison: null,
+    pendingEventId: null,
+    pendingTransitionId: null,
+    pendingCareerMilestoneId: null,
+    triggeredUniqueEvents: [],
+    triggeredMilestones: sameEra ? [...parentState.triggeredMilestones] : [],
+    triggeredTransitions: sameEra ? [...parentState.triggeredTransitions] : [],
+    actionsRemaining: 3,
+    maxActionsPerYear: 3,
     activities_this_year: {},
     relationships: [],
+    militaryCombat: undefined,
     parentSummary: {
       name: parentState.name,
       eraId: parentState.eraId,
@@ -2069,12 +2102,12 @@ export function createHeirFromDynastyVault(
         ancestors: [ancestorEntry, ...parentExp.dynastyVault.ancestors],
       },
       visitedPlanetIds: [parentState.currentPlanetId || 'coruscant'],
-      factionsServed: parentState.factionId ? [parentState.factionId] : [],
+      factionsServed: heirFactionId ? [heirFactionId] : [],
       factionsBetrayed: [],
     },
     chronicle: [
       {
-        id: `heir_birth_${Date.now()}`,
+        id: makeUniqueChronicleId('heir_birth', startYear, [], 18),
         year: startYear,
         age: 18,
         type: 'milestone',

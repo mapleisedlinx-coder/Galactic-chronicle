@@ -20,7 +20,6 @@ import type {
   PersonalArcChoiceDef,
   PersonalArcTemplateDef,
   PlanetData,
-  RelationshipRecord,
   ShadowRelicDef,
 } from './types';
 import { ensureDailyLifeState, getActiveRoommate, getHobbyMasteryRank } from './dailyLife';

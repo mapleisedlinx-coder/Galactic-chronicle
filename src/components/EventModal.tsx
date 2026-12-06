@@ -15,7 +15,6 @@ import {
   Volume2,
   VolumeX,
   X,
-  Zap,
 } from 'lucide-react';
 import type { CharacterState, EventCategory, EventData, GameCatalog } from '../engine/types';
 import {

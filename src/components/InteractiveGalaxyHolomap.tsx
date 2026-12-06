@@ -290,7 +290,7 @@ function getLabelPlacement(
   return { dx, dy, textAnchor };
 }
 
-export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> = ({
+export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> = React.memo(({
   state,
   catalog,
   entries,
@@ -2023,4 +2023,4 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
       {renderLegend()}
     </div>
   );
-};
+});

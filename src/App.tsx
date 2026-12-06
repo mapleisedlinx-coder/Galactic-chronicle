@@ -39,7 +39,6 @@ import {
   formatGalacticYear,
   getCareerMilestoneById,
   getEffectiveEraData,
-  getEraById,
   getEventById,
   getFactionById,
   getHousingTierById,
@@ -120,32 +119,66 @@ import { ChroniclePanel } from './components/ChroniclePanel';
 import { DatapadEmblem, EraBackdropImage } from './components/DatapadEmblem';
 import { EventModal, GameOverModal, PauseModal } from './components/EventModal';
 import { EventSignalBanner } from './components/EventSignalBanner';
-import { HallOfFameModal } from './components/HallOfFameModal';
 import type { ActiveMinigameConfig } from './components/MinigameModal';
 import { MusicPlayerControl } from './components/MusicPlayerControl';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstall';
-import { TitleScreen } from './components/TitleScreen';
 import { VitalsSidebar } from './components/VitalsSidebar';
-import {
-  DatapadQuickJumpModal,
-  type QuickJumpDestination,
-} from './components/DatapadQuickJumpModal';
-import { HolocronLegacyPosterModal } from './components/EconomySparklineAndLegacyModal';
-import { MilitaryCombatModal } from './components/MilitaryCombatModal';
-import { HyperspaceEncounterModal } from './components/StarshipQuartersAndTransitPanel';
+import type { QuickJumpDestination } from './components/DatapadQuickJumpModal';
 import { executeFrontLineBlockadeRun } from './engine/galacticExpansion';
-import {
-  GalacticHubDrawer,
-  type GalacticHubActionId,
-} from './components/GalacticHubDrawer';
-import { CrewAndStrongholdModal } from './components/CrewAndStrongholdModal';
-import { CantinaSabaccModal } from './components/CantinaSabaccModal';
-import { LightsaberForgeModal } from './components/LightsaberForgeModal';
-import { ForceDuelModal } from './components/ForceDuelModal';
-import { BountyHuntModal } from './components/BountyHuntModal';
-import { HyperlaneConvoyAndEspionageModal } from './components/HyperlaneConvoyAndEspionageModal';
-import { DynastyVaultAndBioModal } from './components/DynastyVaultAndBioModal';
+import type { GalacticHubActionId } from './components/GalacticHubDrawer';
 
+const TitleScreen = lazy(() =>
+  import('./components/TitleScreen').then((m) => ({ default: m.TitleScreen }))
+);
+const HallOfFameModal = lazy(() =>
+  import('./components/HallOfFameModal').then((m) => ({ default: m.HallOfFameModal }))
+);
+const DatapadQuickJumpModal = lazy(() =>
+  import('./components/DatapadQuickJumpModal').then((m) => ({ default: m.DatapadQuickJumpModal }))
+);
+const HolocronLegacyPosterModal = lazy(() =>
+  import('./components/EconomySparklineAndLegacyModal').then((m) => ({
+    default: m.HolocronLegacyPosterModal,
+  }))
+);
+const MilitaryCombatModal = lazy(() =>
+  import('./components/MilitaryCombatModal').then((m) => ({ default: m.MilitaryCombatModal }))
+);
+const HyperspaceEncounterModal = lazy(() =>
+  import('./components/StarshipQuartersAndTransitPanel').then((m) => ({
+    default: m.HyperspaceEncounterModal,
+  }))
+);
+const GalacticHubDrawer = lazy(() =>
+  import('./components/GalacticHubDrawer').then((m) => ({ default: m.GalacticHubDrawer }))
+);
+const CrewAndStrongholdModal = lazy(() =>
+  import('./components/CrewAndStrongholdModal').then((m) => ({
+    default: m.CrewAndStrongholdModal,
+  }))
+);
+const CantinaSabaccModal = lazy(() =>
+  import('./components/CantinaSabaccModal').then((m) => ({ default: m.CantinaSabaccModal }))
+);
+const LightsaberForgeModal = lazy(() =>
+  import('./components/LightsaberForgeModal').then((m) => ({ default: m.LightsaberForgeModal }))
+);
+const ForceDuelModal = lazy(() =>
+  import('./components/ForceDuelModal').then((m) => ({ default: m.ForceDuelModal }))
+);
+const BountyHuntModal = lazy(() =>
+  import('./components/BountyHuntModal').then((m) => ({ default: m.BountyHuntModal }))
+);
+const HyperlaneConvoyAndEspionageModal = lazy(() =>
+  import('./components/HyperlaneConvoyAndEspionageModal').then((m) => ({
+    default: m.HyperlaneConvoyAndEspionageModal,
+  }))
+);
+const DynastyVaultAndBioModal = lazy(() =>
+  import('./components/DynastyVaultAndBioModal').then((m) => ({
+    default: m.DynastyVaultAndBioModal,
+  }))
+);
 const CareerPanel = lazy(() =>
   import('./components/CareerPanel').then((m) => ({ default: m.CareerPanel }))
 );
@@ -1508,11 +1541,31 @@ export default function App() {
       } else if (e.key === 'Escape') {
         if (quickJumpOpen) setQuickJumpOpen(false);
         else if (legacyPosterOpen) setLegacyPosterOpen(false);
+        else if (galacticHubOpen) setGalacticHubOpen(false);
+        else if (crewModalOpen) setCrewModalOpen(false);
+        else if (sabaccModalOpen) setSabaccModalOpen(false);
+        else if (forgeModalOpen) setForgeModalOpen(false);
+        else if (forceDuelModalOpen) setForceDuelModalOpen(false);
+        else if (bountyHuntModalOpen) setBountyHuntModalOpen(false);
+        else if (convoyOpsModal.open) setConvoyOpsModal((prev) => ({ ...prev, open: false }));
+        else if (dynastyModal.open) setDynastyModal((prev) => ({ ...prev, open: false }));
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [phase, quickJumpOpen, legacyPosterOpen]);
+  }, [
+    phase,
+    quickJumpOpen,
+    legacyPosterOpen,
+    galacticHubOpen,
+    crewModalOpen,
+    sabaccModalOpen,
+    forgeModalOpen,
+    forceDuelModalOpen,
+    bountyHuntModalOpen,
+    convoyOpsModal.open,
+    dynastyModal.open,
+  ]);
 
   const handleGalacticHubAction = useCallback(
     (action: GalacticHubActionId) => {
@@ -1583,15 +1636,49 @@ export default function App() {
     [state, catalog, commitState, showFeedback]
   );
 
+  const handleExpansionCommit = useCallback(
+    (next: CharacterState, msg?: string) => {
+      commitState(next);
+      if (msg) showFeedback(msg);
+    },
+    [commitState, showFeedback]
+  );
+
   const handleStartDynastyHeir = useCallback(
     (heirState: CharacterState, targetEraId: string) => {
+      if (state) {
+        try {
+          const updatedHall = saveHallOfFameEntry(
+            buildHallOfFameEntry(
+              state,
+              catalog,
+              getLegacyScore(state, catalog),
+              state.alive ? 'retired' : 'fallen'
+            )
+          );
+          setHallOfFameEntries(updatedHall);
+        } catch {
+          // Non-fatal if Hall of Fame storage is full
+        }
+      }
+      setDynastyModal((prev) => ({ ...prev, open: false }));
+      setGalacticHubOpen(false);
+      setCrewModalOpen(false);
+      setSabaccModalOpen(false);
+      setForgeModalOpen(false);
+      setForceDuelModalOpen(false);
+      setBountyHuntModalOpen(false);
+      setConvoyOpsModal((prev) => ({ ...prev, open: false }));
+      setActiveMilitaryBattle(null);
+      setPendingSurpriseBattle(null);
+      setActiveMinigame(null);
       commitState(heirState);
       setActiveTab('chronicle');
       setPhase('playing');
       void ensureEraDataLoaded(targetEraId);
       showFeedback(`Generation ${heirState.generation ?? 2} begins: ${heirState.name}!`);
     },
-    [commitState, ensureEraDataLoaded, showFeedback]
+    [state, catalog, commitState, ensureEraDataLoaded, showFeedback]
   );
 
   const quickJumpDestinations: QuickJumpDestination[] = useMemo(
@@ -1753,13 +1840,21 @@ export default function App() {
   if (phase === 'title' || !state || !atmosphere) {
     return (
       <>
-        <TitleScreen
-          catalog={catalog}
-          savedState={savedState}
-          onStartNew={handleStartNew}
-          onContinue={handleContinue}
-          onSaveSlotChanged={(next) => setSavedState(next)}
-        />
+        <Suspense
+          fallback={
+            <div className="min-h-screen bg-[#060A12] flex items-center justify-center text-xs font-mono text-[#94A3B8]">
+              Initializing Galactic Datapad...
+            </div>
+          }
+        >
+          <TitleScreen
+            catalog={catalog}
+            savedState={savedState}
+            onStartNew={handleStartNew}
+            onContinue={handleContinue}
+            onSaveSlotChanged={(next) => setSavedState(next)}
+          />
+        </Suspense>
         <OfflineIndicator />
       </>
     );
@@ -2484,18 +2579,127 @@ export default function App() {
         )}
       </Suspense>
 
-      {/* Interactive In-Transit Hyperspace Encounter Modal */}
-      {state.frontier?.pendingTransit && phase === 'playing' && (
-        <HyperspaceEncounterModal
-          state={state}
-          catalog={catalog}
-          onResolve={(res) => {
-            playDatapadTone(res.passed ? 'victory' : 'hazard');
-            commitState(res.state);
-            showFeedback(res.message);
-          }}
-        />
-      )}
+      {/* Lazy-Loaded Interactive Overlays, Combat, Transit & 4-Pillar Expansion Modals */}
+      <Suspense fallback={null}>
+        {state.frontier?.pendingTransit && phase === 'playing' && (
+          <HyperspaceEncounterModal
+            state={state}
+            catalog={catalog}
+            onResolve={(res) => {
+              playDatapadTone(res.passed ? 'victory' : 'hazard');
+              commitState(res.state);
+              showFeedback(res.message);
+            }}
+          />
+        )}
+
+        {activeMilitaryBattle && phase === 'playing' && (
+          <MilitaryCombatModal
+            initialSession={activeMilitaryBattle}
+            onFinishBattle={handleFinishMilitaryBattle}
+            onClose={() => setActiveMilitaryBattle(null)}
+          />
+        )}
+
+        {quickJumpOpen && (
+          <DatapadQuickJumpModal
+            open={quickJumpOpen}
+            destinations={quickJumpDestinations}
+            onClose={() => setQuickJumpOpen(false)}
+          />
+        )}
+
+        {galacticHubOpen && (
+          <GalacticHubDrawer
+            open={galacticHubOpen}
+            state={state}
+            catalog={catalog}
+            onSelectAction={handleGalacticHubAction}
+            onClose={() => setGalacticHubOpen(false)}
+          />
+        )}
+
+        {crewModalOpen && (
+          <CrewAndStrongholdModal
+            open={crewModalOpen}
+            state={state}
+            onCommitState={handleExpansionCommit}
+            onClose={() => setCrewModalOpen(false)}
+          />
+        )}
+
+        {sabaccModalOpen && (
+          <CantinaSabaccModal
+            open={sabaccModalOpen}
+            state={state}
+            onCommitState={handleExpansionCommit}
+            onClose={() => setSabaccModalOpen(false)}
+          />
+        )}
+
+        {forgeModalOpen && (
+          <LightsaberForgeModal
+            open={forgeModalOpen}
+            state={state}
+            onCommitState={handleExpansionCommit}
+            onClose={() => setForgeModalOpen(false)}
+          />
+        )}
+
+        {forceDuelModalOpen && (
+          <ForceDuelModal
+            open={forceDuelModalOpen}
+            state={state}
+            onCommitState={handleExpansionCommit}
+            onClose={() => setForceDuelModalOpen(false)}
+          />
+        )}
+
+        {bountyHuntModalOpen && (
+          <BountyHuntModal
+            open={bountyHuntModalOpen}
+            state={state}
+            catalog={catalog}
+            onCommitState={handleExpansionCommit}
+            onClose={() => setBountyHuntModalOpen(false)}
+          />
+        )}
+
+        {convoyOpsModal.open && (
+          <HyperlaneConvoyAndEspionageModal
+            open={convoyOpsModal.open}
+            state={state}
+            catalog={catalog}
+            initialMode={convoyOpsModal.mode}
+            initialHyperlaneId={convoyOpsModal.hyperlaneId}
+            initialTargetPlanetId={convoyOpsModal.targetPlanetId}
+            onCommitState={handleExpansionCommit}
+            onClose={() =>
+              setConvoyOpsModal((prev) => ({ ...prev, open: false }))
+            }
+          />
+        )}
+
+        {dynastyModal.open && (
+          <DynastyVaultAndBioModal
+            open={dynastyModal.open}
+            state={state}
+            catalog={catalog}
+            initialTab={dynastyModal.tab}
+            onCommitState={handleExpansionCommit}
+            onStartHeir={handleStartDynastyHeir}
+            onClose={() => setDynastyModal((prev) => ({ ...prev, open: false }))}
+          />
+        )}
+
+        {legacyPosterOpen && (
+          <HolocronLegacyPosterModal
+            state={state}
+            catalog={catalog}
+            onClose={() => setLegacyPosterOpen(false)}
+          />
+        )}
+      </Suspense>
 
       {/* Wartime Surprise Engagement Flashpoint Alert */}
       {pendingSurpriseBattle && !activeMilitaryBattle && phase === 'playing' && (
@@ -2554,120 +2758,6 @@ export default function App() {
             </div>
           </div>
         </div>
-      )}
-
-      {/* Multi-Round Military Space (Navy) & Ground (Army) Tactical Battle Modal */}
-      {activeMilitaryBattle && phase === 'playing' && (
-        <MilitaryCombatModal
-          initialSession={activeMilitaryBattle}
-          onFinishBattle={handleFinishMilitaryBattle}
-          onClose={() => setActiveMilitaryBattle(null)}
-        />
-      )}
-
-      {/* Datapad Quick-Jump Search Palette */}
-      <DatapadQuickJumpModal
-        open={quickJumpOpen}
-        destinations={quickJumpDestinations}
-        onClose={() => setQuickJumpOpen(false)}
-      />
-
-      {/* Central Galactic Hub Drawer & 4-Pillar Interactive Expansion Modals */}
-      <GalacticHubDrawer
-        open={galacticHubOpen}
-        state={state}
-        catalog={catalog}
-        onSelectAction={handleGalacticHubAction}
-        onClose={() => setGalacticHubOpen(false)}
-      />
-
-      <CrewAndStrongholdModal
-        open={crewModalOpen}
-        state={state}
-        onCommitState={(next, msg) => {
-          commitState(next);
-          if (msg) showFeedback(msg);
-        }}
-        onClose={() => setCrewModalOpen(false)}
-      />
-
-      <CantinaSabaccModal
-        open={sabaccModalOpen}
-        state={state}
-        onCommitState={(next, msg) => {
-          commitState(next);
-          if (msg) showFeedback(msg);
-        }}
-        onClose={() => setSabaccModalOpen(false)}
-      />
-
-      <LightsaberForgeModal
-        open={forgeModalOpen}
-        state={state}
-        onCommitState={(next, msg) => {
-          commitState(next);
-          if (msg) showFeedback(msg);
-        }}
-        onClose={() => setForgeModalOpen(false)}
-      />
-
-      <ForceDuelModal
-        open={forceDuelModalOpen}
-        state={state}
-        onCommitState={(next, msg) => {
-          commitState(next);
-          if (msg) showFeedback(msg);
-        }}
-        onClose={() => setForceDuelModalOpen(false)}
-      />
-
-      <BountyHuntModal
-        open={bountyHuntModalOpen}
-        state={state}
-        catalog={catalog}
-        onCommitState={(next, msg) => {
-          commitState(next);
-          if (msg) showFeedback(msg);
-        }}
-        onClose={() => setBountyHuntModalOpen(false)}
-      />
-
-      <HyperlaneConvoyAndEspionageModal
-        open={convoyOpsModal.open}
-        state={state}
-        catalog={catalog}
-        initialMode={convoyOpsModal.mode}
-        initialHyperlaneId={convoyOpsModal.hyperlaneId}
-        initialTargetPlanetId={convoyOpsModal.targetPlanetId}
-        onCommitState={(next, msg) => {
-          commitState(next);
-          if (msg) showFeedback(msg);
-        }}
-        onClose={() =>
-          setConvoyOpsModal((prev) => ({ ...prev, open: false }))
-        }
-      />
-
-      <DynastyVaultAndBioModal
-        open={dynastyModal.open}
-        state={state}
-        catalog={catalog}
-        initialTab={dynastyModal.tab}
-        onCommitState={(next, msg) => {
-          commitState(next);
-          if (msg) showFeedback(msg);
-        }}
-        onStartHeir={handleStartDynastyHeir}
-        onClose={() => setDynastyModal((prev) => ({ ...prev, open: false }))}
-      />
-
-      {/* Holocron Legacy Summary Poster Modal */}
-      {legacyPosterOpen && (
-        <HolocronLegacyPosterModal
-          state={state}
-          catalog={catalog}
-          onClose={() => setLegacyPosterOpen(false)}
-        />
       )}
 
       {/* Pause / Menu Modal */}
