@@ -177,7 +177,7 @@ export const MinigameModal: React.FC<MinigameModalProps> = ({
       aria-labelledby="minigame-modal-title"
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/85 sm:p-6"
     >
-      <div className="w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-[#2C3A4F] bg-[#111720] p-5 text-[#E6EDF5] shadow-2xl space-y-4">
+      <div className="w-full max-w-xl max-h-[92dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-t-2xl sm:rounded-2xl border border-[#2C3A4F] bg-[#111720] p-5 text-[#E6EDF5] shadow-2xl space-y-4">
         <div className="flex items-start justify-between gap-2 border-b border-[#1E2937] pb-3.5">
           <div className="flex items-start gap-2.5 min-w-0">
             <div className="mt-0.5 shrink-0">

@@ -38,6 +38,11 @@
   input {
     touch-action: manipulation;
   }
+
+  .overflow-y-auto,
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
 }
 
 /* Universal tactile animations for every interactive button across the app */

@@ -151,7 +151,7 @@ export const HolocronLegacyPosterModal: React.FC<HolocronLegacyPosterModalProps>
       aria-modal="true"
       aria-label="Holocron Legacy Poster"
     >
-      <div className="w-full sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-[#E0A43E]/50 bg-[#0D131C] shadow-2xl">
+      <div className="w-full sm:max-w-xl max-h-[92dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-t-3xl sm:rounded-2xl border border-[#E0A43E]/50 bg-[#0D131C] shadow-2xl">
         {/* Top Banner */}
         <div className="px-5 py-4 border-b border-[#253244] bg-gradient-to-r from-[#1A160D] via-[#121A26] to-[#0E1824] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">

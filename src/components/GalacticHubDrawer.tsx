@@ -142,7 +142,7 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
         </div>
 
         {/* Categorized Plain-English Action Buttons */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+        <div className="flex-1 min-h-0 max-h-[calc(92dvh-12rem)] overflow-y-auto overscroll-y-contain touch-pan-y p-4 sm:p-5 space-y-5">
           {visibleCategories.map((cat) => {
             const ids = ALL_GAME_ACTION_IDS.filter(
               (id) => GAME_ACTION_CATALOG[id].category === cat.id

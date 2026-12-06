@@ -62,9 +62,9 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
       aria-labelledby="galactic-alert-title"
       data-testid="galactic-alert-modal"
       data-event-kind="galactic"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#070406]/85 backdrop-blur-md p-3 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#070406]/85 backdrop-blur-md p-3 sm:p-6"
     >
-      <div className="modal-cinema-enter w-full max-w-2xl max-h-[94dvh] overflow-y-auto rounded-2xl border-2 border-[#D64545] bg-gradient-to-b from-[#200B10]/95 via-[#130C12]/95 to-[#0B1018]/98 text-[#F8FAFC] shadow-[0_0_55px_rgba(214,69,69,0.35)]">
+      <div className="modal-cinema-enter w-full max-w-2xl max-h-[94dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-2xl border-2 border-[#D64545] bg-gradient-to-b from-[#200B10]/95 via-[#130C12]/95 to-[#0B1018]/98 text-[#F8FAFC] shadow-[0_0_55px_rgba(214,69,69,0.35)]">
         {/* Cinematic Red / Gold Galactic Alert Header */}
         <div className="relative h-36 sm:h-44 overflow-hidden border-b border-[#E0A43E]/40 bg-gradient-to-r from-[#451014] via-[#2C1013] to-[#3B240C]">
           {!bannerFailed && (

@@ -507,7 +507,7 @@ export const ImperialCodeCylinderGame: React.FC<{
       </div>
 
       {/* Previous Probes History */}
-      <div className="max-h-36 overflow-y-auto space-y-1.5 rounded-xl border border-[#1E2937] bg-[#0B1017] p-2.5">
+      <div className="max-h-36 overflow-y-auto overscroll-y-contain touch-pan-y space-y-1.5 rounded-xl border border-[#1E2937] bg-[#0B1017] p-2.5">
         {st.attempts.length === 0 ? (
           <p className="text-xs text-[#7B8BA0] text-center py-2">
             No probes transmitted yet. Select 4 Aurebesh glyphs and Transmit Probe.

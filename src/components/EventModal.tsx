@@ -145,7 +145,7 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-md sm:p-6"
     >
       <div
-        className={`modal-cinema-enter w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border holo-glass text-[#E6EDF5] ${theme.border}`}
+        className={`modal-cinema-enter w-full max-w-xl max-h-[90dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-t-2xl sm:rounded-2xl border holo-glass text-[#E6EDF5] ${theme.border}`}
       >
         <div className={`relative h-36 sm:h-44 overflow-hidden border-b border-white/10 ${theme.headerBg}`}>
           {!sceneFailed && (
@@ -359,8 +359,8 @@ export const PauseModal: React.FC<PauseModalProps> = ({
       aria-labelledby="pause-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4"
     >
-      <div className="modal-cinema-enter w-full max-w-sm rounded-2xl border border-white/12 holo-glass p-5 text-[#E6EDF5] shadow-2xl space-y-4">
-        <div className="flex items-center justify-between gap-4 border-b border-[#1E2937] pb-3">
+      <div className="modal-cinema-enter w-full max-w-sm max-h-[90dvh] flex flex-col overflow-hidden rounded-2xl border border-white/12 holo-glass text-[#E6EDF5] shadow-2xl">
+        <div className="shrink-0 flex items-center justify-between gap-4 border-b border-[#1E2937] px-5 py-3.5">
           <h2 id="pause-modal-title" className="font-display text-2xl font-bold tracking-wide text-white">
             Datapad Menu
           </h2>
@@ -374,7 +374,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
           </button>
         </div>
 
-        <div className="space-y-2.5">
+        <div className="flex-1 min-h-0 max-h-[calc(90dvh-4.75rem)] overflow-y-auto overscroll-y-contain touch-pan-y p-5 pt-4 space-y-2.5">
           <button
             type="button"
             onClick={onResume}
@@ -464,7 +464,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
       aria-labelledby="epitaph-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
     >
-      <div className="modal-cinema-enter w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-white/15 holo-glass p-5 sm:p-6 text-[#E6EDF5] shadow-2xl space-y-5">
+      <div className="modal-cinema-enter w-full max-w-lg max-h-[90dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-2xl border border-white/15 holo-glass p-5 sm:p-6 text-[#E6EDF5] shadow-2xl space-y-5">
         <div className="space-y-1 border-b border-[#1E2937] pb-4">
           <div className="font-mono-tabular text-xs text-[#D65A5A]">
             Chronicle Concluded · {formatGalacticYear(state.currentYear)}

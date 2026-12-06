@@ -669,7 +669,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
             >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="modal-cinema-enter relative w-full max-w-md overflow-hidden rounded-2xl border border-white/15 holo-glass shadow-2xl"
+            className="modal-cinema-enter relative w-full max-w-md max-h-[90dvh] flex flex-col overflow-hidden rounded-2xl border border-white/15 holo-glass shadow-2xl"
           >
             {/* Atmospheric top light wash */}
             <div
@@ -680,7 +680,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
               }}
             />
 
-            <div className="relative flex items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-3.5">
+            <div className="relative shrink-0 flex items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-3.5">
               <div className="min-w-0">
                 <div
                   className="font-mono-tabular text-[11px] uppercase tracking-wider font-semibold"
@@ -706,7 +706,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
               </button>
             </div>
 
-            <div className="relative p-5 space-y-4">
+            <div className="relative flex-1 min-h-0 max-h-[calc(90dvh-5rem)] overflow-y-auto overscroll-y-contain touch-pan-y p-5 space-y-4">
               <div className="flex flex-col items-center text-center space-y-3">
                 <div
                   className="rounded-[20px] p-[3px]"

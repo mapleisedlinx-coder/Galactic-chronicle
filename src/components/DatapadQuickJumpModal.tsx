@@ -56,8 +56,8 @@ export const DatapadQuickJumpModal: React.FC<DatapadQuickJumpModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl border border-[#2C4059] bg-[#0F1622] overflow-hidden shadow-2xl">
-        <div className="px-4 py-3 border-b border-[#1E2C3E] flex items-center gap-2.5 bg-[#121C2A]">
+      <div className="w-full sm:max-w-lg max-h-[88dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#2C4059] bg-[#0F1622] overflow-hidden shadow-2xl">
+        <div className="shrink-0 px-4 py-3 border-b border-[#1E2C3E] flex items-center gap-2.5 bg-[#121C2A]">
           <Search className="w-4 h-4 text-[#4EA8DE] shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
@@ -78,7 +78,7 @@ export const DatapadQuickJumpModal: React.FC<DatapadQuickJumpModalProps> = ({
           </button>
         </div>
 
-        <div className="max-h-[60vh] overflow-y-auto divide-y divide-[#1C2736]">
+        <div className="flex-1 min-h-0 max-h-[calc(88dvh-4.5rem)] overflow-y-auto overscroll-y-contain touch-pan-y divide-y divide-[#1C2736]">
           {filtered.length === 0 ? (
             <div className="p-6 text-center text-xs text-[#94A3B8]">
               No matching feature for &ldquo;{query}&rdquo;.

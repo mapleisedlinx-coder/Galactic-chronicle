@@ -2724,7 +2724,7 @@ export default function App() {
           data-testid="wartime-surprise-modal"
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#04070C]/85 backdrop-blur-sm sm:p-4"
         >
-          <div className="w-full max-w-lg rounded-t-2xl sm:rounded-2xl border border-[#7F2929] bg-[#0B111A] p-5 text-white space-y-4">
+          <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-t-2xl sm:rounded-2xl border border-[#7F2929] bg-[#0B111A] p-5 text-white space-y-4">
             <div className="space-y-1.5">
               <div className="font-mono-tabular text-xs font-semibold text-[#F87171]">
                 Wartime Flashpoint ·{' '}

@@ -170,8 +170,8 @@ export const CorellianSabaccModal: React.FC<CorellianSabaccModalProps> = ({
       aria-modal="true"
       aria-label="Corellian Spike Sabacc"
     >
-      <div className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl border border-[#2C3E55] bg-[#0E1621] overflow-hidden shadow-2xl">
-        <div className="px-5 py-3.5 border-b border-[#1E2C3E] bg-[#121D2B] flex items-center justify-between gap-2">
+      <div className="w-full sm:max-w-lg max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#2C3E55] bg-[#0E1621] overflow-hidden shadow-2xl">
+        <div className="shrink-0 px-5 py-3.5 border-b border-[#1E2C3E] bg-[#121D2B] flex items-center justify-between gap-2">
           <div>
             <div className="font-mono-tabular text-[11px] text-[#E0A43E]">
               {almanac.cantinaName} · Corellian Spike Sabacc
@@ -188,7 +188,7 @@ export const CorellianSabaccModal: React.FC<CorellianSabaccModalProps> = ({
           </button>
         </div>
 
-        <div className="p-5 space-y-4">
+        <div className="flex-1 min-h-0 max-h-[calc(92dvh-5rem)] overflow-y-auto overscroll-y-contain touch-pan-y p-5 space-y-4">
           {phase === 'SETUP' && (
             <div className="space-y-4">
               <p className="text-xs sm:text-sm text-[#D5E0EC] leading-relaxed">
@@ -484,8 +484,8 @@ export const SwoopCanyonSprintModal: React.FC<SwoopCanyonSprintModalProps> = ({
       aria-modal="true"
       aria-label="Swoop Canyon Sprint"
     >
-      <div className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl border border-[#2C3E55] bg-[#0E1621] overflow-hidden shadow-2xl">
-        <div className="px-5 py-3.5 border-b border-[#1E2C3E] bg-[#121D2B] flex items-center justify-between gap-2">
+      <div className="w-full sm:max-w-lg max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#2C3E55] bg-[#0E1621] overflow-hidden shadow-2xl">
+        <div className="shrink-0 px-5 py-3.5 border-b border-[#1E2C3E] bg-[#121D2B] flex items-center justify-between gap-2">
           <div>
             <div className="font-mono-tabular text-[11px] text-[#E0A43E]">
               {almanac.planetName} Circuit · Weather: {almanac.weather}
@@ -505,7 +505,7 @@ export const SwoopCanyonSprintModal: React.FC<SwoopCanyonSprintModalProps> = ({
           </button>
         </div>
 
-        <div className="p-5 space-y-4">
+        <div className="flex-1 min-h-0 max-h-[calc(92dvh-5rem)] overflow-y-auto overscroll-y-contain touch-pan-y p-5 space-y-4">
           {/* Progress Bar */}
           <div className="flex items-center justify-between font-mono-tabular text-xs text-[#94A3B8]">
             <span>Sectors Won: {sectorsWon}/3 (Need 2+ to win pot)</span>

@@ -116,7 +116,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
           aria-labelledby="ios-install-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
         >
-          <div className="w-full max-w-sm rounded-xl border border-[#253142] bg-[#131A23] p-5 text-[#E6EDF5] shadow-2xl">
+          <div className="w-full max-w-sm max-h-[90dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-xl border border-[#253142] bg-[#131A23] p-5 text-[#E6EDF5] shadow-2xl">
             <div className="flex items-center justify-between gap-4">
               <h3 id="ios-install-title" className="font-display text-xl font-bold tracking-wide">
                 Install on iPhone or iPad
@@ -153,7 +153,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
           aria-labelledby="android-apk-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
         >
-          <div className="w-full max-w-md rounded-xl border border-[#253142] bg-[#131A23] p-6 text-[#E6EDF5] shadow-2xl space-y-4">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-xl border border-[#253142] bg-[#131A23] p-6 text-[#E6EDF5] shadow-2xl space-y-4">
             <div className="flex items-center justify-between gap-4">
               <h3 id="android-apk-title" className="font-display text-xl font-bold tracking-wide text-[#E0A43E]">
                 Android &amp; Offline Datapad

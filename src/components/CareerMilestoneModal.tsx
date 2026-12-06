@@ -64,9 +64,9 @@ export const CareerMilestoneModal: React.FC<CareerMilestoneModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="career-milestone-title"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md sm:p-6"
     >
-      <div className="modal-cinema-enter w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-[#E0A43E]/60 holo-glass text-[#E6EDF5] shadow-[0_0_52px_rgba(224,164,62,0.22)]">
+      <div className="modal-cinema-enter w-full max-w-xl max-h-[92dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-t-2xl sm:rounded-2xl border border-[#E0A43E]/60 holo-glass text-[#E6EDF5] shadow-[0_0_52px_rgba(224,164,62,0.22)]">
         {/* Cinematic Ceremonial Header */}
         <div className="relative h-36 sm:h-40 overflow-hidden border-b border-[#E0A43E]/30 bg-gradient-to-b from-[#1D2430] to-[#111720]">
           {!sceneFailed && (

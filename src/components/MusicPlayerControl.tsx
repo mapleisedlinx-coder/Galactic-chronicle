@@ -541,7 +541,7 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
       {popoverOpen && (
         <div
           data-testid="music-jukebox-popover"
-          className="absolute right-0 top-full mt-2 z-50 w-72 sm:w-80 rounded-xl border border-[#2C3C52] bg-[#0F151E] p-3.5 shadow-2xl space-y-3 text-[#E6EDF5]"
+          className="absolute right-0 top-full mt-2 z-50 w-72 sm:w-80 max-h-[80dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-xl border border-[#2C3C52] bg-[#0F151E] p-3.5 shadow-2xl space-y-3 text-[#E6EDF5]"
         >
           <div className="flex items-start justify-between gap-2 border-b border-[#1E2937] pb-2.5">
             <div className="min-w-0">
@@ -649,7 +649,7 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
             )}
           </div>
 
-          <div className="space-y-1 max-h-52 overflow-y-auto pr-0.5">
+          <div className="space-y-1 max-h-52 overflow-y-auto overscroll-y-contain touch-pan-y pr-0.5">
             <button
               type="button"
               data-testid="music-track-option-auto"

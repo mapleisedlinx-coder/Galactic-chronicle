@@ -341,8 +341,8 @@ export const HyperspaceEncounterModal: React.FC<HyperspaceEncounterModalProps> =
       aria-modal="true"
       aria-label={view.title}
     >
-      <div className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl border border-[#2D4561] bg-[#0F1622] overflow-hidden shadow-2xl">
-        <div className="px-5 py-4 border-b border-[#1E2C3E] bg-[#131D2D]">
+      <div className="w-full sm:max-w-lg max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#2D4561] bg-[#0F1622] overflow-hidden shadow-2xl">
+        <div className="shrink-0 px-5 py-4 border-b border-[#1E2C3E] bg-[#131D2D]">
           <div className="flex items-center justify-between gap-2 text-xs font-mono-tabular text-[#7DD3FC]">
             <span className="inline-flex items-center gap-1.5">
               <ShieldAlert className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
@@ -360,7 +360,7 @@ export const HyperspaceEncounterModal: React.FC<HyperspaceEncounterModalProps> =
           )}
         </div>
 
-        <div className="p-5 space-y-4">
+        <div className="flex-1 min-h-0 max-h-[calc(92dvh-6.5rem)] overflow-y-auto overscroll-y-contain touch-pan-y p-5 space-y-4">
           <p className="text-sm text-[#D5E0EC] leading-relaxed">{view.prompt}</p>
 
           <div className="space-y-2.5">

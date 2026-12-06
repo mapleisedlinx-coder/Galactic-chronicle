@@ -161,7 +161,7 @@ export const HyperlaneConvoyAndEspionageModal: React.FC<HyperlaneConvoyAndEspion
         </header>
 
         {/* Sub-Tabs */}
-        <div className="shrink-0 px-4 py-3 sm:px-5 border-b border-[#182230] flex items-center gap-2">
+        <div className="shrink-0 px-4 py-3 sm:px-5 border-b border-[#182230] flex items-center gap-2 overflow-x-auto">
           <button
             type="button"
             data-testid="ops-tab-convoy"
@@ -197,7 +197,7 @@ export const HyperlaneConvoyAndEspionageModal: React.FC<HyperlaneConvoyAndEspion
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-5 space-y-4">
+        <div className="flex-1 min-h-0 max-h-[calc(93dvh-8.5rem)] overflow-y-auto overscroll-y-contain touch-pan-y px-4 py-4 sm:px-5 space-y-4">
           {notice && (
             <div className="rounded-lg border border-[#2B435E] bg-[#101C2B] px-3.5 py-2.5 text-xs text-[#CBD5E1]">
               {notice}
@@ -450,7 +450,7 @@ export const HyperlaneConvoyAndEspionageModal: React.FC<HyperlaneConvoyAndEspion
               )}
 
               {/* Log */}
-              <div className="rounded-xl border border-[#1B2635] bg-[#0E1520] p-3 space-y-1 max-h-28 overflow-y-auto text-xs text-[#CBD5E1]">
+              <div className="rounded-xl border border-[#1B2635] bg-[#0E1520] p-3 space-y-1 max-h-28 overflow-y-auto overscroll-y-contain touch-pan-y text-xs text-[#CBD5E1]">
                 {convoy.log.map((line, i) => (
                   <div key={`convoy-log-${i}`} className="border-b last:border-b-0 border-[#182230] pb-1 last:pb-0">
                     {line}

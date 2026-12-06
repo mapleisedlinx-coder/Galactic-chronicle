@@ -87,7 +87,7 @@ export const HallOfFameModal: React.FC<HallOfFameModalProps> = ({
       data-testid="hall-of-fame-modal"
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/85 sm:p-6"
     >
-      <div className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-[#2C3A4F] bg-[#111720] text-[#E6EDF5] shadow-2xl">
+      <div className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-t-2xl sm:rounded-2xl border border-[#2C3A4F] bg-[#111720] text-[#E6EDF5] shadow-2xl">
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[#1E2937] bg-[#111720]/95 px-5 py-4 backdrop-blur-md">
           <div>
