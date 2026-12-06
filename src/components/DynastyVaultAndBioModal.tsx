@@ -11,13 +11,21 @@ import {
   getDynastyInheritancePreview,
   toggleVaultHeirloom,
 } from '../engine/galacticExpansion';
+import {
+  ensureSagaExpansionState,
+  forgeLivingHeirloom,
+  getHeirloomTierLabel,
+  SAGA_EXPANSION_CATALOG,
+  upgradeLivingHeirloom,
+} from '../engine/sagaExpansionEngine';
 import { playDatapadTone } from '../engine/sound';
+import { DynastyFamilyTreeSvg } from './DynastyFamilyTreeSvg';
 
 interface DynastyVaultAndBioModalProps {
   open: boolean;
   state: CharacterState;
   catalog: GameCatalog;
-  initialTab?: 'vault' | 'biography';
+  initialTab?: 'vault' | 'tree' | 'heirlooms' | 'biography';
   onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
   onStartHeir: (heirState: CharacterState, targetEraId: string) => void;
   onClose: () => void;
@@ -32,12 +40,14 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
   onStartHeir,
   onClose,
 }) => {
-  const [tab, setTab] = useState<'vault' | 'biography'>(initialTab);
+  const [tab, setTab] = useState<'vault' | 'tree' | 'heirlooms' | 'biography'>(initialTab);
   const [heirName, setHeirName] = useState('Kaelen');
   const [targetEraId, setTargetEraId] = useState<string>(state.eraId);
   const [copied, setCopied] = useState(false);
+  const [heirloomNotice, setHeirloomNotice] = useState<string | null>(null);
 
   const exp = useMemo(() => ensureGalacticExpansionState(state, catalog), [state, catalog]);
+  const saga = useMemo(() => ensureSagaExpansionState(state, catalog), [state, catalog]);
   const preview = useMemo(() => getDynastyInheritancePreview(state, catalog), [state, catalog]);
   const bio = useMemo(() => buildHoloBiographyReport(state, catalog), [state, catalog]);
   const markdown = useMemo(() => exportHoloBiographyMarkdown(bio), [bio]);
@@ -137,14 +147,46 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
               playDatapadTone('nav');
               setTab('vault');
             }}
-            className={`min-h-[40px] px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 ${
+            className={`min-h-[42px] px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap ${
               tab === 'vault'
                 ? 'bg-[#E0A43E] text-[#0B0F14]'
                 : 'border border-[#233246] bg-[#101824] text-[#9FB0C3]'
             }`}
           >
             <Vault className="w-3.5 h-3.5" aria-hidden="true" />
-            Dynasty Vault ({preview.inheritedItems.length} Heirlooms)
+            Vault &amp; Torch
+          </button>
+          <button
+            type="button"
+            data-testid="dynasty-tab-tree"
+            onClick={() => {
+              playDatapadTone('nav');
+              setTab('tree');
+            }}
+            className={`min-h-[42px] px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap ${
+              tab === 'tree'
+                ? 'bg-[#10B981] text-[#05140E]'
+                : 'border border-[#233246] bg-[#101824] text-[#9FB0C3]'
+            }`}
+          >
+            <Crown className="w-3.5 h-3.5" aria-hidden="true" />
+            Family Tree ({saga.dynastyTreeNodes.length})
+          </button>
+          <button
+            type="button"
+            data-testid="dynasty-tab-heirlooms"
+            onClick={() => {
+              playDatapadTone('nav');
+              setTab('heirlooms');
+            }}
+            className={`min-h-[42px] px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap ${
+              tab === 'heirlooms'
+                ? 'bg-[#A855F7] text-white'
+                : 'border border-[#233246] bg-[#101824] text-[#9FB0C3]'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+            Living Heirlooms ({saga.livingHeirlooms.length}/4)
           </button>
           <button
             type="button"
@@ -153,14 +195,14 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
               playDatapadTone('nav');
               setTab('biography');
             }}
-            className={`min-h-[40px] px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 ${
+            className={`min-h-[42px] px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap ${
               tab === 'biography'
                 ? 'bg-[#38BDF8] text-[#06121C]'
                 : 'border border-[#233246] bg-[#101824] text-[#9FB0C3]'
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-            Holo-Biography &amp; Export
+            Holo-Biography
           </button>
         </div>
 
@@ -481,6 +523,128 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
                   Download Chronicle (.md)
                 </button>
               </div>
+            </div>
+          )}
+
+          {tab === 'tree' && (
+            <DynastyFamilyTreeSvg
+              dynastyName={preview.dynastyName}
+              nodes={saga.dynastyTreeNodes}
+            />
+          )}
+
+          {tab === 'heirlooms' && (
+            <div data-testid="living-heirlooms-panel" className="space-y-4">
+              {heirloomNotice && (
+                <div className="rounded-xl border border-[#2B435E] bg-[#101C2B] px-3.5 py-2.5 text-xs text-[#E2E8F0]">
+                  {heirloomNotice}
+                </div>
+              )}
+
+              <div className="space-y-2.5">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#C4B5FD]">
+                  Active Living Dynasty Heirlooms (Inherit &amp; Level Across Generations)
+                </h3>
+                {saga.livingHeirlooms.length === 0 ? (
+                  <div className="rounded-xl border border-[#1E2C3E] bg-[#101824] p-4 text-xs text-[#94A3B8]">
+                    Commission a Living Heirloom below. It accumulates Renown XP from battles, planetary conquests, heists, and generational inheritance—ascending from Tier I (Forged) to Tier IV (Mythic Relic).
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {saga.livingHeirlooms.map((h) => {
+                      const nextXp = h.tier * 80;
+                      const upgradeCost = h.tier * 2500;
+                      const canUpgrade = h.tier < 4 && h.renownXp >= nextXp && state.credits >= upgradeCost;
+                      return (
+                        <div
+                          key={h.id}
+                          className="rounded-xl border border-[#2D2A4A] bg-[#101626] p-3.5 space-y-2.5"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="text-sm font-bold text-white truncate">{h.customName}</div>
+                              <div
+                                className="font-mono-tabular text-[11px] font-semibold"
+                                style={{ color: h.accentHex }}
+                              >
+                                {getHeirloomTierLabel(h.tier)} · Gen {h.generationsHeld}
+                              </div>
+                            </div>
+                            <span className="font-mono-tabular text-[11px] text-[#E0A43E] shrink-0">
+                              {h.renownXp} Renown
+                            </span>
+                          </div>
+                          <div className="space-y-0.5 text-[11px] text-[#CBD5E1]">
+                            {h.deeds.slice(0, 3).map((d, idx) => (
+                              <div key={idx} className="truncate">
+                                • {d}
+                              </div>
+                            ))}
+                          </div>
+                          {h.tier < 4 && (
+                            <button
+                              type="button"
+                              data-testid={`upgrade-heirloom-${h.id}`}
+                              onClick={() => {
+                                const res = upgradeLivingHeirloom(state, h.id);
+                                setHeirloomNotice(res.message);
+                                playDatapadTone(res.success ? 'victory' : 'alert');
+                                if (res.success) onCommitState(res.state, res.message);
+                              }}
+                              className={`w-full min-h-[42px] rounded-lg text-xs font-bold ${
+                                canUpgrade
+                                  ? 'bg-[#A855F7] text-white hover:bg-[#C084FC]'
+                                  : 'border border-[#2A3A4F] bg-[#0B121D] text-[#94A3B8]'
+                              }`}
+                            >
+                              Ascend to Tier {h.tier + 1} ({nextXp} Renown · {upgradeCost.toLocaleString()} cr)
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {saga.livingHeirlooms.length < 4 && (
+                <div className="space-y-2 pt-2 border-t border-[#1A2534]">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#E0A43E]">
+                    Commission a New Living Heirloom
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {SAGA_EXPANSION_CATALOG.livingHeirloomBlueprints.map((bp) => (
+                      <div
+                        key={bp.id}
+                        className="rounded-xl border border-[#1E2C3E] bg-[#0F1724] p-3 flex flex-col justify-between gap-2"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold text-white">{bp.defaultName}</span>
+                            <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
+                              {bp.forgeCost.toLocaleString()} cr
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-[#94A3B8] mt-0.5">{bp.lore}</p>
+                        </div>
+                        <button
+                          type="button"
+                          data-testid={`commission-heirloom-${bp.id}`}
+                          onClick={() => {
+                            const res = forgeLivingHeirloom(state, bp.id);
+                            setHeirloomNotice(res.message);
+                            playDatapadTone(res.success ? 'victory' : 'alert');
+                            if (res.success) onCommitState(res.state, res.message);
+                          }}
+                          className="min-h-[42px] w-full rounded-lg border border-[#E0A43E]/65 bg-[#231B0E] text-[#FDE68A] text-xs font-semibold hover:bg-[#332714]"
+                        >
+                          Forge Tier I Heirloom
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>

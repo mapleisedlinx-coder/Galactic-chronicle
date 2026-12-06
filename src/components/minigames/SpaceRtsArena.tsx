@@ -15,13 +15,16 @@ import type { EawHardpointId, EawPowerMode } from '../../engine/empireAtWarEngin
 import { getEraCombatLore, type ResolvedEraCombatLore } from '../../engine/eraLoreProfile';
 import { playDatapadTone } from '../../engine/sound';
 import {
+  activateShieldOvercharge,
   autoResolveSpaceRts,
   callRtsReinforcement,
   createSpaceRtsState,
   fireConcentratedFleetBarrage,
+  fireIonCannonOverload,
   getHardpointWorldPos,
   issueRtsAttackOrder,
   issueRtsMoveOrder,
+  launchProtonTorpedoRun,
   RTS_WORLD_H,
   RTS_WORLD_W,
   selectAllAlliedRtsUnits,
@@ -57,6 +60,7 @@ export interface SpaceRtsArenaProps {
   enemyForceName?: string;
   attackBonus?: number;
   defenseBonus?: number;
+  ionCooldownScale?: number;
   canvasTestId?: string;
   externalQuickPlaySignal?: number;
   onStateChange?: (state: SpaceRtsState) => void;
@@ -121,6 +125,7 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
   enemyForceName = 'Hostile Armada',
   attackBonus = 0,
   defenseBonus = 0,
+  ionCooldownScale = 1,
   canvasTestId = 'military-battlefield-canvas',
   externalQuickPlaySignal = 0,
   onStateChange,
@@ -135,8 +140,9 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
         attackBonus,
         defenseBonus,
         enemyForceName,
+        ionCooldownScale,
       }),
-    [lore, difficulty, attackBonus, defenseBonus, enemyForceName]
+    [lore, difficulty, attackBonus, defenseBonus, enemyForceName, ionCooldownScale]
   );
 
   // Live simulation runs in a ref at 60fps; HUD syncs cleanly at ~10Hz or immediately on commands
@@ -889,24 +895,101 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
             })}
           </div>
 
-          <button
-            type="button"
-            data-testid="space-rts-barrage-btn"
-            disabled={hudState.barrageCooldown > 0 || hudState.finished}
-            onClick={handleConcentrateFire}
-            className={`w-full min-h-[42px] px-3 rounded-lg border text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors ${
-              hudState.barrageCooldown <= 0
-                ? 'border-[#E0A43E] bg-[#2B1F0C] text-[#FDE68A] hover:bg-[#3A2A10]'
-                : 'border-[#1E2B3B] bg-[#0B121D] text-[#64748B]'
-            }`}
-          >
-            <Zap className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>
-              {hudState.barrageCooldown <= 0
-                ? 'CONCENTRATE ALL FIRE (Ion Barrage Ready!)'
-                : `Concentrate Fire Recharging (${Math.ceil(hudState.barrageCooldown)}s)`}
-            </span>
-          </button>
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              data-testid="space-rts-barrage-btn"
+              disabled={hudState.barrageCooldown > 0 || hudState.finished}
+              onClick={handleConcentrateFire}
+              className={`min-h-[44px] px-2.5 rounded-lg border text-[11px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors ${
+                hudState.barrageCooldown <= 0
+                  ? 'border-[#E0A43E] bg-[#2B1F0C] text-[#FDE68A] hover:bg-[#3A2A10]'
+                  : 'border-[#1E2B3B] bg-[#0B121D] text-[#64748B]'
+              }`}
+            >
+              <Zap className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                {hudState.barrageCooldown <= 0
+                  ? 'Concentrate Fire'
+                  : `Barrage (${Math.ceil(hudState.barrageCooldown)}s)`}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="space-rts-ion-btn"
+              disabled={hudState.ionCooldown > 0 || hudState.finished}
+              onClick={() => {
+                const res = fireIonCannonOverload(simRef.current, lore);
+                if (res.fired) {
+                  playDatapadTone('hyperspace');
+                  syncHudNow(res.state);
+                }
+              }}
+              className={`min-h-[44px] px-2.5 rounded-lg border text-[11px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors ${
+                hudState.ionCooldown <= 0
+                  ? 'border-[#38BDF8] bg-[#0F2438] text-[#7DD3FC] hover:bg-[#16334F]'
+                  : 'border-[#1E2B3B] bg-[#0B121D] text-[#64748B]'
+              }`}
+            >
+              <Radio className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                {hudState.ionCooldown <= 0
+                  ? 'Ion Overload'
+                  : `Ion (${Math.ceil(hudState.ionCooldown)}s)`}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="space-rts-torpedo-btn"
+              disabled={hudState.torpedoRunCooldown > 0 || hudState.finished}
+              onClick={() => {
+                const res = launchProtonTorpedoRun(simRef.current, lore);
+                if (res.fired) {
+                  playDatapadTone('confirm');
+                  syncHudNow(res.state);
+                }
+              }}
+              className={`min-h-[44px] px-2.5 rounded-lg border text-[11px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors ${
+                hudState.torpedoRunCooldown <= 0
+                  ? 'border-[#F59E0B] bg-[#291B0C] text-[#FCD34D] hover:bg-[#3A2711]'
+                  : 'border-[#1E2B3B] bg-[#0B121D] text-[#64748B]'
+              }`}
+            >
+              <Rocket className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                {hudState.torpedoRunCooldown <= 0
+                  ? 'Torpedo Run (4×)'
+                  : `Torps (${Math.ceil(hudState.torpedoRunCooldown)}s)`}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="space-rts-shield-boost-btn"
+              disabled={hudState.shieldOverchargeCooldown > 0 || hudState.finished}
+              onClick={() => {
+                const res = activateShieldOvercharge(simRef.current);
+                if (res.activated) {
+                  playDatapadTone('victory');
+                  syncHudNow(res.state);
+                }
+              }}
+              className={`min-h-[44px] px-2.5 rounded-lg border text-[11px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors ${
+                hudState.shieldOverchargeCooldown <= 0
+                  ? 'border-[#10B981] bg-[#0D251E] text-[#86EFAC] hover:bg-[#13362B]'
+                  : 'border-[#1E2B3B] bg-[#0B121D] text-[#64748B]'
+              }`}
+            >
+              <Shield className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                {hudState.shieldOverchargeCooldown <= 0
+                  ? 'Shield Overcharge'
+                  : `Shields (${Math.ceil(hudState.shieldOverchargeCooldown)}s)`}
+              </span>
+            </button>
+          </div>
         </div>
 
         {/* Right: Hyperspace Reinforcements Call-In */}

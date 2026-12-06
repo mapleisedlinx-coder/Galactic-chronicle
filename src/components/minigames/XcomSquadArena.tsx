@@ -31,6 +31,7 @@ import {
   useBactaMedkit,
   type SquadUnit,
   type TacticalActionEvent,
+  type VeteranDeploymentSpec,
   type XcomSquadState,
 } from '../../engine/xcomSquadEngine';
 import { drawGlowBolt, drawHoloScanlinesAndBrackets, prefersReducedMotion } from './shared';
@@ -56,6 +57,11 @@ export interface XcomSquadArenaProps {
   playerCombatStat?: number;
   attackBonus?: number;
   defenseBonus?: number;
+  orbitalStrikesBonus?: number;
+  extraGrenades?: number;
+  extraMedkits?: number;
+  veteranRoster?: VeteranDeploymentSpec[];
+  swornAllyHero?: { name: string; title: string } | null;
   canvasTestId?: string;
   hideInternalQuickPlay?: boolean;
   externalQuickPlaySignal?: number;
@@ -103,6 +109,11 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
   playerCombatStat = 65,
   attackBonus = 0,
   defenseBonus = 0,
+  orbitalStrikesBonus = 0,
+  extraGrenades = 0,
+  extraMedkits = 0,
+  veteranRoster,
+  swornAllyHero = null,
   canvasTestId = 'xcom-squad-canvas',
   hideInternalQuickPlay = false,
   externalQuickPlaySignal = 0,
@@ -122,6 +133,11 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
       playerCombatStat,
       attackBonus,
       defenseBonus,
+      orbitalStrikesBonus,
+      extraGrenades,
+      extraMedkits,
+      veteranRoster,
+      swornAllyHero,
     })
   );
   const [actionMode, setActionMode] = useState<'default' | 'grenade' | 'suppress' | 'air_strike'>('default');

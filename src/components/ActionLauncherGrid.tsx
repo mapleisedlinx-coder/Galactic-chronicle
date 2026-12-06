@@ -9,8 +9,10 @@ import {
   Dices,
   Eye,
   FileBadge2,
+  Flame,
   Gauge,
   Gavel,
+  GitBranch,
   Hammer,
   HeartHandshake,
   Lock,
@@ -18,6 +20,7 @@ import {
   Plane,
   Rocket,
   Route,
+  ShieldAlert,
   Swords,
   Users,
 } from 'lucide-react';
@@ -43,6 +46,7 @@ import {
   getForgedGearBonuses,
 } from '../engine/galacticExpansion';
 import { getCurrentPlanet, getLegacyScore } from '../engine/engine';
+import { ensureSagaExpansionState } from '../engine/sagaExpansionEngine';
 import { playDatapadTone } from '../engine/sound';
 
 export type GameActionId =
@@ -55,6 +59,7 @@ export type GameActionId =
   | 'hyperlane_convoy'
   | 'proxy_espionage'
   | 'dynasty_vault'
+  | 'dynasty_tree'
   | 'holo_biography'
   | 'smuggling_runs'
   | 'black_market_auction'
@@ -63,7 +68,10 @@ export type GameActionId =
   | 'personal_stories'
   | 'swoop_racing'
   | 'legacy_poster'
-  | 'hall_of_fame';
+  | 'hall_of_fame'
+  | 'planetary_conquest'
+  | 'underworld_heists'
+  | 'force_mando_paths';
 
 export type GameActionCategory = 'combat' | 'crew_life' | 'galaxy' | 'money' | 'legacy';
 
@@ -165,6 +173,62 @@ export const GAME_ACTION_CATALOG: Record<GameActionId, GameActionMeta> = {
       const exp = ensureGalacticExpansionState(state, catalog);
       if (state.bountyGuild?.activeContract) return 'Active hunt';
       return `${exp.bountyStats.huntsCompleted} caught`;
+    },
+  },
+  planetary_conquest: {
+    id: 'planetary_conquest',
+    category: 'galaxy',
+    title: 'Planetary Conquest & Squad',
+    hint: 'Lead Space RTS blockades & XCOM 2 veteran squad ground invasions',
+    keywords: 'planetary conquest war room veteran squad xcom space rts invasion capture planet fleet',
+    icon: ShieldAlert,
+    iconColorClass: 'text-[#38BDF8]',
+    hoverBorderClass: 'hover:border-[#38BDF8]',
+    drawerTestId: 'hub-card-conquest',
+    getLiveStat: (state, catalog) => {
+      const saga = ensureSagaExpansionState(state, catalog);
+      if (saga.activeConquest) {
+        return saga.activeConquest.stage === 'orbital_blockade' ? 'Stage 1: Space' : 'Stage 2: Ground';
+      }
+      return `${saga.conqueredPlanetIds.length} conquered · ${saga.veteranSquad.length} vets`;
+    },
+  },
+  underworld_heists: {
+    id: 'underworld_heists',
+    category: 'combat',
+    title: 'Underworld Heists & Turf',
+    hint: 'Plan multi-stage crew vault heists and claim syndicate districts',
+    keywords: 'underworld heist vault syndicate turf empire slicer getaway xcom breakout crime',
+    icon: Flame,
+    iconColorClass: 'text-[#F59E0B]',
+    hoverBorderClass: 'hover:border-[#F59E0B]',
+    drawerTestId: 'hub-card-heists',
+    getLiveStat: (state, catalog) => {
+      const saga = ensureSagaExpansionState(state, catalog);
+      if (saga.underworldEmpire.activeHeist) {
+        return `Phase ${Math.max(1, saga.underworldEmpire.activeHeist.currentPhase)}/3`;
+      }
+      return `${saga.underworldEmpire.controlledTurfIds.length} turf · ${saga.underworldEmpire.completedHeistIds.length} jobs`;
+    },
+  },
+  force_mando_paths: {
+    id: 'force_mando_paths',
+    category: 'combat',
+    title: 'Force & Mandalorian Paths',
+    hint: 'Unlock Jedi/Sith prestige, Grey Force balance, Beskar Forge & Darksaber',
+    keywords: 'force specialization grey jedi bendu mandalorian creed beskar forge darksaber clans',
+    icon: Swords,
+    iconColorClass: 'text-[#A78BFA]',
+    hoverBorderClass: 'hover:border-[#A78BFA]',
+    drawerTestId: 'hub-card-force-mando',
+    getLiveStat: (state, catalog) => {
+      const saga = ensureSagaExpansionState(state, catalog);
+      if (saga.mandalorianCreed.holdsDarksaber) return "Mand'alor";
+      if (saga.greyForcePath.awakened) return 'Grey Balance';
+      if (saga.forceSpecializationId) return 'Specialized';
+      return saga.mandalorianCreed.sworn
+        ? `${saga.mandalorianCreed.forgedPieceIds.length}/4 Beskar`
+        : 'Open paths';
     },
   },
   swoop_racing: {
@@ -349,6 +413,21 @@ export const GAME_ACTION_CATALOG: Record<GameActionId, GameActionMeta> = {
       return `Gen ${state.generation ?? exp.dynastyVault.generationNumber}`;
     },
   },
+  dynasty_tree: {
+    id: 'dynasty_tree',
+    category: 'legacy',
+    title: 'Family Tree & Heirlooms',
+    hint: 'Explore your multi-generation bloodline SVG tree and upgrade Living Heirlooms',
+    keywords: 'dynasty family tree bloodline ancestors force ghosts living heirlooms renown',
+    icon: GitBranch,
+    iconColorClass: 'text-[#F4D18C]',
+    hoverBorderClass: 'hover:border-[#E0A43E]',
+    drawerTestId: 'hub-card-dynasty-tree',
+    getLiveStat: (state, catalog) => {
+      const saga = ensureSagaExpansionState(state, catalog);
+      return `${saga.dynastyTreeNodes.length} kin · ${saga.livingHeirlooms.length} relics`;
+    },
+  },
   holo_biography: {
     id: 'holo_biography',
     category: 'legacy',
@@ -388,6 +467,9 @@ export const GAME_ACTION_CATALOG: Record<GameActionId, GameActionMeta> = {
 };
 
 export const ALL_GAME_ACTION_IDS: GameActionId[] = [
+  'planetary_conquest',
+  'underworld_heists',
+  'force_mando_paths',
   'lightsaber_forge',
   'force_duel',
   'bounty_hunt',
@@ -402,6 +484,7 @@ export const ALL_GAME_ACTION_IDS: GameActionId[] = [
   'ship_quarters',
   'smuggling_runs',
   'black_market_auction',
+  'dynasty_tree',
   'dynasty_vault',
   'holo_biography',
   'legacy_poster',
@@ -453,6 +536,19 @@ function getActionLockTag(actionId: GameActionId, state: CharacterState): string
           : null;
     case 'black_market_auction':
       return state.prison ? 'In Prison' : formatGate(checkShadowAuctionAccess(state.age));
+    case 'planetary_conquest':
+    case 'underworld_heists':
+      if (!state.alive) return 'Deceased';
+      if (state.prison) return 'In Prison';
+      if (state.age < 16) return 'Age 16+';
+      return null;
+    case 'force_mando_paths':
+      if (!state.alive) return 'Deceased';
+      if (state.prison) return 'In Prison';
+      if (state.age < 12) return 'Age 12+';
+      return null;
+    case 'dynasty_tree':
+      return null;
     case 'dynasty_vault': {
       const gate = checkDynastyHeirAccess(state);
       if (gate.allowed) return null;

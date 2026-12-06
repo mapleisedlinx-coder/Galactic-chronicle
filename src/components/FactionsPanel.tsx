@@ -43,6 +43,7 @@ interface FactionsPanelProps {
     action: 'blockade_run' | 'proxy_coup' | 'combat_clash',
     planetId: string
   ) => void;
+  onLaunchPlanetaryConquest?: (planetId: string) => void;
 }
 
 const FORCE_POLICY_LABEL: Record<string, string> = {
@@ -53,7 +54,7 @@ const FORCE_POLICY_LABEL: Record<string, string> = {
   dark_preferred: 'Dark Side Advantageous',
 };
 
-export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, catalog, onDefect, onTravelPlanet, onCommitState, onSelectAction, onLaunchHyperlaneConvoy, onLaunchFrontLineOp }) => {
+export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, catalog, onDefect, onTravelPlanet, onCommitState, onSelectAction, onLaunchHyperlaneConvoy, onLaunchFrontLineOp, onLaunchPlanetaryConquest }) => {
   const [activeSubTab, setActiveSubTab] = useState<'galaxy_sieges' | 'senate_factions' | 'timeline'>('galaxy_sieges');
   const [openEraOverview, setOpenEraOverview] = useState(true);
   const [openSenate, setOpenSenate] = useState(true);
@@ -207,9 +208,9 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
       {onSelectAction && (
         <ActionLauncherGrid
           testId="galaxy-quick-actions"
-          heading="Galactic Operations & Travel"
-          subtitle="Send escorted trade convoys, flip rival planets with spy coups, jump worlds, or hunt targets"
-          actionIds={['hyperlane_convoy', 'proxy_espionage', 'planet_travel', 'bounty_hunt']}
+          heading="Galactic Operations & Conquest"
+          subtitle="Launch Space→Ground planetary invasions, escort trade convoys, flip worlds with coups, or hunt targets"
+          actionIds={['planetary_conquest', 'hyperlane_convoy', 'proxy_espionage', 'planet_travel']}
           state={state}
           catalog={catalog}
           onSelectAction={onSelectAction}
@@ -280,6 +281,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
                 onTravelPlanet={onTravelPlanet}
                 onLaunchHyperlaneConvoy={onLaunchHyperlaneConvoy}
                 onLaunchFrontLineOp={onLaunchFrontLineOp}
+                onLaunchPlanetaryConquest={onLaunchPlanetaryConquest}
               />
 
               {eraLore[0] && (

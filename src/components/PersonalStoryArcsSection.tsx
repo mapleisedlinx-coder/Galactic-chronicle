@@ -8,6 +8,12 @@ import {
   resolvePersonalArcChapter,
   startPersonalStoryArc,
 } from '../engine/engine';
+import {
+  ensureSagaExpansionState,
+  resolveMultiYearSagaChapter,
+  SAGA_EXPANSION_CATALOG,
+  startMultiYearSaga,
+} from '../engine/sagaExpansionEngine';
 import type { DatapadToneKind } from '../engine/sound';
 
 interface PersonalStoryArcsSectionProps {
@@ -26,6 +32,7 @@ export const PersonalStoryArcsSection: React.FC<PersonalStoryArcsSectionProps> =
   onRunExpansion,
 }) => {
   const frontier = useMemo(() => ensureFrontierState(state), [state]);
+  const sagaState = useMemo(() => ensureSagaExpansionState(state, catalog), [state, catalog]);
   const eligible = useMemo(() => getEligiblePersonalArcs(state, catalog), [state, catalog]);
   const activeViews = useMemo(
     () =>
@@ -183,6 +190,101 @@ export const PersonalStoryArcsSection: React.FC<PersonalStoryArcsSectionProps> =
             </span>
           </div>
         )}
+
+        {/* Branching Multi-Year Galactic Sagas */}
+        <div className="pt-3 border-t border-[#1E2937] space-y-3" data-testid="galactic-multi-year-sagas">
+          <div className="flex items-center justify-between gap-2">
+            <div className="text-xs font-bold uppercase tracking-wider text-[#E0A43E]">
+              Branching Multi-Year Galactic Sagas
+            </div>
+            <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+              {sagaState.completedSagaIds.length}/{SAGA_EXPANSION_CATALOG.multiYearSagas.length} Completed
+            </span>
+          </div>
+
+          {sagaState.activeSagas.map((active) => {
+            const def = SAGA_EXPANSION_CATALOG.multiYearSagas.find((s) => s.id === active.sagaId);
+            const chap = def?.chapters.find((c) => c.chapter === active.currentChapter);
+            if (!def || !chap) return null;
+            const playedThisYear = active.lastPlayedYear === state.currentYear;
+            return (
+              <div
+                key={active.sagaId}
+                className="rounded-xl border border-[#E0A43E]/55 bg-[#15120D] p-4 space-y-2.5"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div>
+                    <div className="font-mono-tabular text-[11px] text-[#E0A43E]">
+                      Chapter {active.currentChapter}/{def.chapters.length} · {chap.title}
+                    </div>
+                    <div className="text-sm font-bold text-white">{def.title}</div>
+                  </div>
+                  {playedThisYear && (
+                    <span className="font-mono-tabular text-[11px] text-[#4EBA87]">
+                      Next chapter next year
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-[#CBD5E1] leading-relaxed">{chap.prompt}</p>
+                {!playedThisYear && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {chap.choices.map((ch) => (
+                      <button
+                        key={ch.id}
+                        type="button"
+                        disabled={locked}
+                        onClick={() =>
+                          onRunExpansion(
+                            resolveMultiYearSagaChapter(state, active.sagaId, ch.id),
+                            'victory'
+                          )
+                        }
+                        className="min-h-[44px] rounded-xl border border-[#2C4059] bg-[#141E2B] px-3 py-2 text-left hover:border-[#E0A43E] transition-colors"
+                      >
+                        <div className="text-xs font-semibold text-white">{ch.label}</div>
+                        <div className="font-mono-tabular text-[10px] text-[#7DD3FC] mt-0.5">
+                          Check: {ch.stat.toUpperCase()} {ch.threshold}+ · +{ch.creditsDelta.toLocaleString()} cr
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+            {SAGA_EXPANSION_CATALOG.multiYearSagas
+              .filter(
+                (s) =>
+                  !sagaState.completedSagaIds.includes(s.id) &&
+                  !sagaState.activeSagas.some((a) => a.sagaId === s.id)
+              )
+              .map((s) => (
+                <div
+                  key={s.id}
+                  className="rounded-xl border border-[#253142] bg-[#0D131B] p-3 flex flex-col justify-between gap-2.5"
+                >
+                  <div>
+                    <div className="font-mono-tabular text-[10px] uppercase text-[#7DD3FC]">
+                      {s.category} · 3 Chapters
+                    </div>
+                    <div className="text-xs font-bold text-white mt-0.5">{s.title}</div>
+                    <p className="text-[11px] text-[#94A3B8] mt-0.5 leading-snug">{s.summary}</p>
+                  </div>
+                  <button
+                    type="button"
+                    data-testid={`start-galactic-saga-${s.id}`}
+                    disabled={locked || state.age < s.minAge}
+                    onClick={() => onRunExpansion(startMultiYearSaga(state, s.id), 'confirm')}
+                    className="min-h-[42px] w-full rounded-lg border border-[#E0A43E]/60 bg-[#221A0E] text-[#FDE68A] text-xs font-semibold disabled:opacity-40"
+                  >
+                    {state.age < s.minAge ? `Age ${s.minAge}+ Required` : 'Launch Saga'}
+                  </button>
+                </div>
+              ))}
+          </div>
+        </div>
       </div>
     </section>
   );

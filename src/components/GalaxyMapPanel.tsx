@@ -22,6 +22,7 @@ interface GalaxyMapPanelProps {
     action: 'blockade_run' | 'proxy_coup' | 'combat_clash',
     planetId: string
   ) => void;
+  onLaunchPlanetaryConquest?: (planetId: string) => void;
 }
 
 const LORE_CATEGORY_LABELS: Record<LoreCategory, string> = {
@@ -41,6 +42,7 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
   onTravelPlanet,
   onLaunchHyperlaneConvoy,
   onLaunchFrontLineOp,
+  onLaunchPlanetaryConquest,
 }) => {
   const summary = useMemo(
     () => getQuickTravelSummary(state, catalog),
@@ -263,6 +265,20 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
               .map((svc) => formatPlanetServiceLabel(svc))
               .join(' · ')}
           </div>
+
+          {onLaunchPlanetaryConquest && activeEntry.controllerId !== state.factionId && (
+            <div className="pt-1">
+              <button
+                type="button"
+                data-testid="galaxy-map-conquest-btn"
+                onClick={() => onLaunchPlanetaryConquest(activeEntry.planet.id)}
+                className="min-h-[44px] w-full sm:w-auto px-4 rounded-xl border border-[#E0A43E]/70 bg-[#231B0E] text-[#FDE68A] hover:bg-[#322613] text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                <Globe2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Launch Planetary Conquest (Space RTS → XCOM 2)</span>
+              </button>
+            </div>
+          )}
 
           {selectedLore.length > 0 && (
             <div className="pt-1">

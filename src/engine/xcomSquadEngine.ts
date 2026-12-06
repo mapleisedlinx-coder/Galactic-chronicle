@@ -36,6 +36,22 @@ export interface SquadUnit {
   /** Optional tag for Bounty Hunt targets (Quarry / Rival Hunter) */
   isBountyQuarry?: boolean;
   isRivalHunter?: boolean;
+  /** Persistent Veteran Squad link for XP & Promotions */
+  veteranId?: string;
+  rankLabel?: string;
+  isSwornAllyHero?: boolean;
+}
+
+export interface VeteranDeploymentSpec {
+  id: string;
+  callsign: string;
+  role: 'commander' | 'heavy' | 'recon';
+  rankLabel: string;
+  hpBonus: number;
+  aimBonus: number;
+  dmgBonus: number;
+  extraGrenades: number;
+  extraMedkits: number;
 }
 
 export interface ShotTelemetry {
@@ -99,6 +115,11 @@ export function createXcomSquadState(
     playerCombatStat?: number;
     attackBonus?: number;
     defenseBonus?: number;
+    orbitalStrikesBonus?: number;
+    extraGrenades?: number;
+    extraMedkits?: number;
+    veteranRoster?: VeteranDeploymentSpec[];
+    swornAllyHero?: { name: string; title: string } | null;
     rng?: () => number;
   }
 ): XcomSquadState {
@@ -144,67 +165,105 @@ export function createXcomSquadState(
   const [r1, r2, r3] = lore.allied.squadRoles;
   const [e1, e2, e3] = lore.enemy.squadRoles;
 
+  const v0 = options?.veteranRoster?.[0];
+  const v1 = options?.veteranRoster?.[1];
+  const v2 = options?.veteranRoster?.[2];
+  const bonusNades = options?.extraGrenades ?? 0;
+  const bonusMeds = options?.extraMedkits ?? 0;
+
   const alliedUnits: SquadUnit[] = [
     {
       id: 'ally_1',
-      name: mode === 'bounty' ? 'Hunter Lead' : r1,
-      role: 'commander',
+      name: v0 ? v0.callsign : mode === 'bounty' ? 'Hunter Lead' : r1,
+      role: v0 ? v0.role : 'commander',
       side: 'allied',
       x: 1,
       y: 1,
-      hp: 10 + hpBonus,
-      maxHp: 10 + hpBonus,
+      hp: 10 + hpBonus + (v0?.hpBonus ?? 0),
+      maxHp: 10 + hpBonus + (v0?.hpBonus ?? 0),
       ap: 2,
       maxAp: 2,
-      aim: 74 + aimBonus,
-      damageMin: 4 + dmgBonus,
-      damageMax: 5 + dmgBonus,
-      grenades: 1,
-      medkits: 1,
+      aim: 74 + aimBonus + (v0?.aimBonus ?? 0),
+      damageMin: 4 + dmgBonus + (v0?.dmgBonus ?? 0),
+      damageMax: 5 + dmgBonus + (v0?.dmgBonus ?? 0),
+      grenades: 1 + (v0?.extraGrenades ?? 0) + bonusNades,
+      medkits: 1 + (v0?.extraMedkits ?? 0) + bonusMeds,
       overwatching: false,
       suppressed: false,
       alive: true,
+      veteranId: v0?.id,
+      rankLabel: v0?.rankLabel,
     },
     {
       id: 'ally_2',
-      name: mode === 'bounty' ? 'Crew Heavy' : r2,
-      role: 'heavy',
+      name: v1 ? v1.callsign : mode === 'bounty' ? 'Crew Heavy' : r2,
+      role: v1 ? v1.role : 'heavy',
       side: 'allied',
       x: 1,
       y: 3,
-      hp: 12 + hpBonus,
-      maxHp: 12 + hpBonus,
+      hp: 12 + hpBonus + (v1?.hpBonus ?? 0),
+      maxHp: 12 + hpBonus + (v1?.hpBonus ?? 0),
       ap: 2,
       maxAp: 2,
-      aim: 68 + aimBonus,
-      damageMin: 4 + dmgBonus,
-      damageMax: 6 + dmgBonus,
-      grenades: 2,
-      medkits: 0,
+      aim: 68 + aimBonus + (v1?.aimBonus ?? 0),
+      damageMin: 4 + dmgBonus + (v1?.dmgBonus ?? 0),
+      damageMax: 6 + dmgBonus + (v1?.dmgBonus ?? 0),
+      grenades: 2 + (v1?.extraGrenades ?? 0),
+      medkits: 0 + (v1?.extraMedkits ?? 0),
       overwatching: false,
       suppressed: false,
       alive: true,
+      veteranId: v1?.id,
+      rankLabel: v1?.rankLabel,
     },
     {
       id: 'ally_3',
-      name: mode === 'bounty' ? 'Scout Spotter' : r3,
-      role: 'recon',
+      name: v2 ? v2.callsign : mode === 'bounty' ? 'Scout Spotter' : r3,
+      role: v2 ? v2.role : 'recon',
       side: 'allied',
       x: 1,
       y: 4,
-      hp: 9 + hpBonus,
-      maxHp: 9 + hpBonus,
+      hp: 9 + hpBonus + (v2?.hpBonus ?? 0),
+      maxHp: 9 + hpBonus + (v2?.hpBonus ?? 0),
       ap: 2,
       maxAp: 2,
-      aim: 78 + aimBonus,
-      damageMin: 3 + dmgBonus,
-      damageMax: 5 + dmgBonus,
-      grenades: mode === 'ground_assault' ? 1 : 0,
-      medkits: 1,
+      aim: 78 + aimBonus + (v2?.aimBonus ?? 0),
+      damageMin: 3 + dmgBonus + (v2?.dmgBonus ?? 0),
+      damageMax: 5 + dmgBonus + (v2?.dmgBonus ?? 0),
+      grenades: (mode === 'ground_assault' ? 1 : 0) + (v2?.extraGrenades ?? 0),
+      medkits: 1 + (v2?.extraMedkits ?? 0),
       overwatching: false,
       suppressed: false,
       alive: true,
+      veteranId: v2?.id,
+      rankLabel: v2?.rankLabel,
     },
+    ...(options?.swornAllyHero
+      ? [
+          {
+            id: 'ally_hero',
+            name: options.swornAllyHero.name,
+            role: 'commander' as const,
+            side: 'allied' as const,
+            x: 1,
+            y: 2,
+            hp: 14 + hpBonus,
+            maxHp: 14 + hpBonus,
+            ap: 2,
+            maxAp: 2,
+            aim: 82 + aimBonus,
+            damageMin: 5 + dmgBonus,
+            damageMax: 7 + dmgBonus,
+            grenades: 1,
+            medkits: 1,
+            overwatching: false,
+            suppressed: false,
+            alive: true,
+            rankLabel: 'Sworn Hero',
+            isSwornAllyHero: true,
+          },
+        ]
+      : []),
   ];
 
   const enemyUnits: SquadUnit[] =
@@ -377,7 +436,8 @@ export function createXcomSquadState(
     coverDestroyed: 0,
     flanksLanded: 0,
     overwatchHits: 0,
-    airStrikesRemaining: mode === 'ground_assault' ? 1 : 0,
+    airStrikesRemaining:
+      (mode === 'ground_assault' ? 1 : 0) + Math.max(0, options?.orbitalStrikesBonus ?? 0),
     totalDamageDealt: 0,
     totalDamageTaken: 0,
     totalRestored: 0,

@@ -3,6 +3,10 @@ import {
   createDefaultMilitaryCombatState,
   ensureMilitaryCombatState,
 } from './militaryCombat';
+import {
+  inheritSagaExpansionForHeir,
+  tickSagaExpansionYear,
+} from './sagaExpansionEngine';
 import type {
   ActiveTempEraEvent,
   ActivityData,
@@ -6716,6 +6720,9 @@ export function ageUpYear(
     }
   }
 
+  // Major Saga Expansion annual tick (turf dividends, veteran med-bay healing, Grey Force balance, Year-End Digest)
+  nextState = tickSagaExpansionYear(state, nextState, catalog);
+
   return nextState;
 }
 
@@ -9324,8 +9331,10 @@ export function continueAsChild(
     chronicle: [openingEntry],
   };
 
+  const hydratedChildState = inheritSagaExpansionForHeir(parentState, childState, catalog);
+
   return {
-    state: childState,
+    state: hydratedChildState,
     success: true,
     inheritedCredits: inheritance.creditsShare,
     message: `Now playing as ${child.name} (Generation ${nextGeneration}, Age ${childAge})${
@@ -10724,6 +10733,37 @@ export function getTurnAdvisorHint(
       title: 'Unassigned Adult Citizen',
       detail: 'Apply for an entry career in Careers or enroll in a Galactic Academy in Life to grow your income.',
       targetTab: 'career',
+    };
+  }
+  if (state.sagaExpansion?.activeConquest && state.sagaExpansion.activeConquest.stage !== 'completed') {
+    const conq = state.sagaExpansion.activeConquest;
+    return {
+      tone: 'amber',
+      title: `Planetary Conquest: ${conq.planetName}`,
+      detail: conq.lastUpdateNote,
+      targetAction: 'planetary_conquest',
+    };
+  }
+  const activeHeist = state.sagaExpansion?.underworldEmpire?.activeHeist;
+  if (activeHeist && !activeHeist.completed) {
+    return {
+      tone: 'amber',
+      title: `Active Heist: ${activeHeist.title}`,
+      detail: activeHeist.requiresXcomEscape
+        ? 'Extraction alarms triggered! Open Underworld Empire to fight your XCOM 2 breakout.'
+        : `Phase ${Math.max(1, activeHeist.currentPhase)}/3 ready in the Underworld Heist Planner.`,
+      targetAction: 'underworld_heists',
+    };
+  }
+  const readySaga = state.sagaExpansion?.activeSagas?.find(
+    (s) => s.lastPlayedYear !== state.currentYear
+  );
+  if (readySaga) {
+    return {
+      tone: 'blue',
+      title: `Saga Chapter Ready: ${readySaga.title}`,
+      detail: `Chapter ${readySaga.currentChapter}/3 is ready to resolve in Personal & Family Stories.`,
+      targetAction: 'personal_stories',
     };
   }
   if (state.actionsRemaining > 0 && (state.minigameStats?.played ?? 0) === 0 && state.age >= 10) {

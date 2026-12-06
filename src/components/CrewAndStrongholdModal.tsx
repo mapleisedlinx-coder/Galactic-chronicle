@@ -11,6 +11,13 @@ import {
   performCrewAction,
   recruitCompanion,
 } from '../engine/galacticExpansion';
+import {
+  advanceCompanionLoyaltyMission,
+  ensureSagaExpansionState,
+  getLoyaltyArcForCompanion,
+  performEverydayLifeMilestone,
+  SAGA_EXPANSION_CATALOG,
+} from '../engine/sagaExpansionEngine';
 import { playDatapadTone } from '../engine/sound';
 
 interface CrewAndStrongholdModalProps {
@@ -26,10 +33,11 @@ export const CrewAndStrongholdModal: React.FC<CrewAndStrongholdModalProps> = ({
   onCommitState,
   onClose,
 }) => {
-  const [subTab, setSubTab] = useState<'roster' | 'recruit' | 'safehouse'>('roster');
+  const [subTab, setSubTab] = useState<'roster' | 'loyalty' | 'recruit' | 'safehouse'>('roster');
   const [notice, setNotice] = useState<string | null>(null);
 
   const exp = useMemo(() => ensureGalacticExpansionState(state), [state]);
+  const saga = useMemo(() => ensureSagaExpansionState(state), [state]);
   const passives = useMemo(() => getCrewPassiveBonuses(state), [state]);
   const crewGate = useMemo(() => checkCrewActionAccess(state), [state]);
 
@@ -128,6 +136,7 @@ export const CrewAndStrongholdModal: React.FC<CrewAndStrongholdModalProps> = ({
         <div className="shrink-0 px-4 pt-3 sm:px-5 flex items-center gap-1.5 border-b border-[#182230] pb-3 overflow-x-auto">
           {[
             { id: 'roster' as const, label: `Active Crew (${exp.crew.length})` },
+            { id: 'loyalty' as const, label: 'Loyalty Quests & Outings' },
             { id: 'recruit' as const, label: `Recruit (${availableRecruits.length})` },
             { id: 'safehouse' as const, label: 'Stronghold Cover' },
           ].map((tab) => (
@@ -393,6 +402,131 @@ export const CrewAndStrongholdModal: React.FC<CrewAndStrongholdModalProps> = ({
                     ? 'Safe-House Cover Already Active This Year'
                     : `Lay Low & Scrub Transponders (${safeHouseCost.toLocaleString()} cr · ${hasStronghold ? '-32' : '-18'} Heat)`}
               </button>
+            </div>
+          )}
+
+          {subTab === 'loyalty' && (
+            <div data-testid="crew-loyalty-quests-panel" className="space-y-4">
+              <div className="space-y-2.5">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#E0A43E]">
+                  3-Stage Companion Loyalty Arcs (Unlock Sworn Ally Combat &amp; Heist Perks)
+                </h3>
+                {exp.crew.length === 0 ? (
+                  <div className="rounded-xl border border-[#1E2C3E] bg-[#101824] p-4 text-xs text-[#94A3B8]">
+                    Recruit a companion first to begin their 3-stage Loyalty Quest and unlock Sworn Ally XCOM/Space RTS/Heist synergies.
+                  </div>
+                ) : (
+                  exp.crew.map((member) => {
+                    const arc = getLoyaltyArcForCompanion(member.id);
+                    const prog = saga.loyaltyProgress[member.id] ?? {
+                      companionId: member.id,
+                      stageCompleted: 0,
+                      swornAlly: false,
+                      swornPerkId: null,
+                      swornPerkLabel: null,
+                      lastMissionYear: null,
+                    };
+                    const nextStage = arc.stages[prog.stageCompleted];
+                    const playedThisYear = prog.lastMissionYear === state.currentYear;
+                    return (
+                      <div
+                        key={member.id}
+                        className={`rounded-xl border p-4 space-y-2.5 ${
+                          prog.swornAlly
+                            ? 'border-[#10B981]/60 bg-[#0D201A]'
+                            : 'border-[#243449] bg-[#101824]'
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div>
+                            <div className="font-mono-tabular text-[11px] text-[#7DD3FC]">
+                              {member.name} · {arc.arcTitle}
+                            </div>
+                            <div className="text-sm font-bold text-white">
+                              {prog.swornAlly
+                                ? 'SWORN ALLY — LOYALTY MAXED'
+                                : `Stage ${prog.stageCompleted + 1}/3: ${nextStage?.title ?? ''}`}
+                            </div>
+                          </div>
+                          <span className="font-mono-tabular text-xs font-bold text-[#E0A43E]">
+                            {prog.stageCompleted}/3 Complete
+                          </span>
+                        </div>
+
+                        {prog.swornAlly ? (
+                          <div className="text-xs text-[#86EFAC] font-medium">
+                            Active Synergy: {arc.swornPerkLabel}
+                          </div>
+                        ) : nextStage ? (
+                          <>
+                            <p className="text-xs text-[#CBD5E1] leading-relaxed">
+                              {nextStage.briefing}
+                            </p>
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                              <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                                Check: {nextStage.stat.toUpperCase()} {nextStage.threshold}+ · Reward +{nextStage.rewardCredits.toLocaleString()} cr
+                              </span>
+                              <button
+                                type="button"
+                                data-testid={`run-loyalty-${member.id}`}
+                                disabled={playedThisYear}
+                                onClick={() => {
+                                  const res = advanceCompanionLoyaltyMission(state, member.id);
+                                  setNotice(res.message);
+                                  playDatapadTone(res.success ? 'victory' : 'alert');
+                                  if (res.success) onCommitState(res.state, res.message);
+                                }}
+                                className="min-h-[44px] px-4 rounded-lg bg-[#E0A43E] text-[#090D12] text-xs font-bold disabled:opacity-45 hover:bg-[#EBBA61]"
+                              >
+                                {playedThisYear
+                                  ? 'Next Stage Unlocks Next Year'
+                                  : `Run Stage ${nextStage.stage}${nextStage.costCredits > 0 ? ` (${nextStage.costCredits} cr)` : ''}`}
+                              </button>
+                            </div>
+                          </>
+                        ) : null}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              <div className="space-y-2.5 pt-2 border-t border-[#1A2534]">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#86EFAC]">
+                    Everyday Life &amp; Relationship Outings (1 per year)
+                  </h3>
+                  {saga.lastLifeMilestoneYear === state.currentYear && (
+                    <span className="font-mono-tabular text-[11px] text-[#94A3B8]">Done this year</span>
+                  )}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {SAGA_EXPANSION_CATALOG.everydayLifeMilestones.map((m) => (
+                    <div
+                      key={m.id}
+                      className="rounded-xl border border-[#1E2C3E] bg-[#0F1724] p-3 flex flex-col justify-between gap-2"
+                    >
+                      <div>
+                        <div className="text-xs font-bold text-white">{m.title}</div>
+                        <p className="text-[11px] text-[#94A3B8] mt-0.5">{m.summary}</p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={saga.lastLifeMilestoneYear === state.currentYear}
+                        onClick={() => {
+                          const res = performEverydayLifeMilestone(state, m.id);
+                          setNotice(res.message);
+                          playDatapadTone(res.success ? 'confirm' : 'alert');
+                          if (res.success) onCommitState(res.state, res.message);
+                        }}
+                        className="min-h-[42px] w-full rounded-lg border border-[#4EBA87]/60 bg-[#0D211A] text-[#86EFAC] text-xs font-semibold disabled:opacity-40 hover:bg-[#133227]"
+                      >
+                        Host Outing ({m.costCredits.toLocaleString()} cr)
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
         </div>

@@ -15,31 +15,85 @@ import {
   retreatFromMilitaryBattle,
 } from '../engine/militaryCombat';
 import { playDatapadTone } from '../engine/sound';
+import {
+  ensureSagaExpansionState,
+  getSagaCombatBonuses,
+  SAGA_EXPANSION_CATALOG,
+} from '../engine/sagaExpansionEngine';
 import type { SpaceRtsState } from '../engine/spaceRtsEngine';
 import type {
+  CharacterState,
   MilitaryBattleCommitSummary,
   MilitaryBattleSession,
 } from '../engine/types';
-import type { XcomSquadState } from '../engine/xcomSquadEngine';
+import type { VeteranDeploymentSpec, XcomSquadState } from '../engine/xcomSquadEngine';
 import { SpaceRtsArena } from './minigames/SpaceRtsArena';
 import { XcomSquadArena } from './minigames/XcomSquadArena';
 
 interface MilitaryCombatModalProps {
   initialSession: MilitaryBattleSession;
+  characterState?: CharacterState;
   eraId?: string;
   factionId?: string;
+  conquestStage?: 'orbital_blockade' | 'ground_assault' | null;
+  conquestPlanetName?: string | null;
   onFinishBattle: (finalSession: MilitaryBattleSession) => MilitaryBattleCommitSummary;
+  onSquadBattleReport?: (report: {
+    won: boolean;
+    deployedVeteranIds: string[];
+    casualtyVeteranIds: string[];
+    totalEnemyKills: number;
+  }) => void;
+  onConquestOutcome?: (stage: 'orbital_blockade' | 'ground_assault', won: boolean) => void;
+  onProceedToConquestGround?: () => void;
   onClose: () => void;
 }
 
 export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
   initialSession,
+  characterState,
   eraId,
   factionId,
+  conquestStage = null,
+  conquestPlanetName = null,
   onFinishBattle,
+  onSquadBattleReport,
+  onConquestOutcome,
+  onProceedToConquestGround,
   onClose,
 }) => {
   const lore = useMemo(() => getEraCombatLore(eraId, factionId), [eraId, factionId]);
+
+  const sagaBonuses = useMemo(
+    () => (characterState ? getSagaCombatBonuses(characterState) : null),
+    [characterState]
+  );
+
+  const veteranDeployment = useMemo<VeteranDeploymentSpec[]>(() => {
+    if (!characterState) return [];
+    const saga = ensureSagaExpansionState(characterState);
+    const ready = saga.veteranSquad.filter((t) => t.activeInSquad && t.woundedYearsRemaining === 0);
+    return ready.slice(0, 3).map((t) => {
+      const cls = SAGA_EXPANSION_CATALOG.veteranClasses.find((c) => c.id === t.classId);
+      const rank = SAGA_EXPANSION_CATALOG.veteranRanks.find((r) => r.tier === t.rankTier);
+      return {
+        id: t.id,
+        callsign: t.callsign,
+        role: (cls?.role as 'commander' | 'heavy' | 'recon') ?? 'commander',
+        rankLabel: t.rankLabel,
+        hpBonus: (cls?.hpBonus ?? 0) + (rank?.hpBonus ?? 0) + (sagaBonuses?.xcomHpBonus ?? 0),
+        aimBonus: (cls?.aimBonus ?? 0) + (rank?.aimBonus ?? 0) + (sagaBonuses?.xcomAimBonus ?? 0),
+        dmgBonus: (cls?.damageBonus ?? 0) + (rank?.dmgBonus ?? 0) + (sagaBonuses?.xcomDamageBonus ?? 0),
+        extraGrenades: cls?.extraGrenades ?? 0,
+        extraMedkits: cls?.extraMedkits ?? 0,
+      };
+    });
+  }, [characterState, sagaBonuses]);
+
+  const conquestOrbitalBonus = useMemo(() => {
+    if (conquestStage !== 'ground_assault' || !characterState) return 0;
+    return ensureSagaExpansionState(characterState).activeConquest?.orbitalStrikesBonus ?? 0;
+  }, [characterState, conquestStage]);
 
   const [phase, setPhase] = useState<'briefing' | 'playing' | 'aar'>('briefing');
   const [session, setSession] = useState<MilitaryBattleSession>(initialSession);
@@ -56,6 +110,9 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
 
   const finalizeSession = (finalSession: MilitaryBattleSession) => {
     const summary = onFinishBattle(finalSession);
+    if (conquestStage) {
+      onConquestOutcome?.(conquestStage, finalSession.outcome === 'victory');
+    }
     setCommitSummary(summary);
     setPhase('aar');
     playDatapadTone(finalSession.outcome === 'victory' ? 'victory' : 'alert');
@@ -182,6 +239,24 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
         ...cur.log,
       ],
     };
+
+    if (onSquadBattleReport) {
+      const deployedVeteranIds = allies
+        .map((u) => u.veteranId)
+        .filter((id): id is string => Boolean(id));
+      const casualtyVeteranIds = allies
+        .filter((u) => !u.alive && u.veteranId)
+        .map((u) => u.veteranId as string);
+      const totalEnemyKills = enemies.filter((u) => !u.alive).length;
+      if (deployedVeteranIds.length > 0) {
+        onSquadBattleReport({
+          won: result.won,
+          deployedVeteranIds,
+          casualtyVeteranIds,
+          totalEnemyKills,
+        });
+      }
+    }
 
     setSession(finalSession);
     finalizeSession(finalSession);
@@ -334,8 +409,9 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                 difficulty={session.deployment.difficulty}
                 unitDesignation={session.unitDesignation}
                 enemyForceName={session.deployment.enemyForceName}
-                attackBonus={session.playerAttackBonus}
-                defenseBonus={session.playerDefenseBonus}
+                attackBonus={session.playerAttackBonus + (sagaBonuses?.rtsFleetAttackPct ?? 0)}
+                defenseBonus={session.playerDefenseBonus + (sagaBonuses?.rtsFleetDefensePct ?? 0)}
+                ionCooldownScale={sagaBonuses?.rtsIonCooldownScale ?? 1}
                 canvasTestId="military-battlefield-canvas"
                 externalQuickPlaySignal={quickPlaySignal}
                 onStateChange={setRtsLiveState}
@@ -383,6 +459,18 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                 enemyForceName={session.deployment.enemyForceName}
                 attackBonus={session.playerAttackBonus}
                 defenseBonus={session.playerDefenseBonus}
+                orbitalStrikesBonus={conquestOrbitalBonus}
+                extraGrenades={sagaBonuses?.xcomExtraGrenades ?? 0}
+                extraMedkits={sagaBonuses?.xcomExtraMedkits ?? 0}
+                veteranRoster={veteranDeployment.length > 0 ? veteranDeployment : undefined}
+                swornAllyHero={
+                  sagaBonuses?.swornAllyHeroName
+                    ? {
+                        name: sagaBonuses.swornAllyHeroName,
+                        title: sagaBonuses.swornAllyHeroTitle ?? 'Sworn Ally',
+                      }
+                    : null
+                }
                 canvasTestId="military-battlefield-canvas"
                 hideInternalQuickPlay
                 externalQuickPlaySignal={quickPlaySignal}
@@ -586,14 +674,37 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
           )}
 
           {phase === 'aar' && (
-            <button
-              type="button"
-              data-testid="military-aar-close-btn"
-              onClick={onClose}
-              className="w-full min-h-[44px] px-5 py-2.5 rounded-lg bg-[#E0A43E] text-[#090D12] text-sm font-semibold hover:bg-[#EBBA61] active:scale-[0.98] transition-all"
-            >
-              Return to Duty
-            </button>
+            <div className="w-full flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              {conquestStage === 'orbital_blockade' &&
+                session.outcome === 'victory' &&
+                onProceedToConquestGround && (
+                  <button
+                    type="button"
+                    data-testid="conquest-proceed-ground-btn"
+                    onClick={() => {
+                      playDatapadTone('hyperspace');
+                      onProceedToConquestGround();
+                    }}
+                    className="flex-1 min-h-[46px] px-5 py-2.5 rounded-lg bg-[#10B981] text-[#05140E] text-sm font-bold hover:bg-[#34D399] active:scale-[0.98] transition-all"
+                  >
+                    Launch Stage 2: XCOM 2 Invasion of {conquestPlanetName ?? 'Surface'} (+2 Orbital Strikes) →
+                  </button>
+                )}
+              <button
+                type="button"
+                data-testid="military-aar-close-btn"
+                onClick={onClose}
+                className={`${
+                  conquestStage === 'orbital_blockade' && session.outcome === 'victory'
+                    ? 'sm:w-auto px-4 border border-[#2A3A4F] bg-[#101824] text-[#CBD5E1] hover:text-white'
+                    : 'w-full bg-[#E0A43E] text-[#090D12] hover:bg-[#EBBA61]'
+                } min-h-[44px] py-2.5 rounded-lg text-sm font-semibold active:scale-[0.98] transition-all`}
+              >
+                {conquestStage === 'orbital_blockade' && session.outcome === 'victory'
+                  ? 'Hold Orbit & Return'
+                  : 'Return to Duty'}
+              </button>
+            </div>
           )}
         </footer>
       </div>

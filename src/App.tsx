@@ -125,6 +125,12 @@ import { OfflineIndicator, PWAInstallButton } from './components/PWAInstall';
 import { VitalsSidebar } from './components/VitalsSidebar';
 import type { QuickJumpDestination } from './components/DatapadQuickJumpModal';
 import { executeFrontLineBlockadeRun } from './engine/galacticExpansion';
+import {
+  applyXcomBattleOutcomeToSquad,
+  completeConquestGroundStage,
+  completeConquestOrbitalStage,
+  startPlanetaryConquest,
+} from './engine/sagaExpansionEngine';
 import type { GalacticHubActionId } from './components/GalacticHubDrawer';
 import {
   ALL_GAME_ACTION_IDS,
@@ -182,6 +188,21 @@ const HyperlaneConvoyAndEspionageModal = lazy(() =>
 const DynastyVaultAndBioModal = lazy(() =>
   import('./components/DynastyVaultAndBioModal').then((m) => ({
     default: m.DynastyVaultAndBioModal,
+  }))
+);
+const PlanetaryConquestAndSquadModal = lazy(() =>
+  import('./components/PlanetaryConquestAndSquadModal').then((m) => ({
+    default: m.PlanetaryConquestAndSquadModal,
+  }))
+);
+const UnderworldHeistModal = lazy(() =>
+  import('./components/UnderworldHeistModal').then((m) => ({
+    default: m.UnderworldHeistModal,
+  }))
+);
+const ForceMandalorianPathsModal = lazy(() =>
+  import('./components/ForceMandalorianPathsModal').then((m) => ({
+    default: m.ForceMandalorianPathsModal,
   }))
 );
 const CareerPanel = lazy(() =>
@@ -256,14 +277,30 @@ export default function App() {
   }>({ open: false, mode: 'convoy', hyperlaneId: null, targetPlanetId: null });
   const [dynastyModal, setDynastyModal] = useState<{
     open: boolean;
-    tab: 'vault' | 'biography';
+    tab: 'vault' | 'tree' | 'heirlooms' | 'biography';
   }>({ open: false, tab: 'vault' });
+  const [conquestModal, setConquestModal] = useState<{
+    open: boolean;
+    tab: 'conquest' | 'squad';
+  }>({ open: false, tab: 'conquest' });
+  const [underworldModalOpen, setUnderworldModalOpen] = useState(false);
+  const [forceMandoModal, setForceMandoModal] = useState<{
+    open: boolean;
+    tab: 'force_specs' | 'grey_force' | 'mandalorian';
+  }>({ open: false, tab: 'mandalorian' });
+  const [activeConquestBattle, setActiveConquestBattle] = useState<{
+    stage: 'orbital_blockade' | 'ground_assault';
+    planetId: string;
+    planetName: string;
+  } | null>(null);
   const [hallOfFameEntries, setHallOfFameEntries] = useState<HallOfFameEntry[]>(() =>
     loadHallOfFame()
   );
   const loadRequestRef = useRef(0);
   const saveTimerRef = useRef<number | null>(null);
   const pendingSaveStateRef = useRef<CharacterState | null>(null);
+  const latestStateRef = useRef<CharacterState | null>(null);
+  latestStateRef.current = state;
 
   const showFeedback = useCallback((msg: string) => {
     setFeedback(msg);
@@ -558,6 +595,7 @@ export default function App() {
       const dedupedChronicle = dedupeChronicleEntries(next.chronicle);
       const safeNext =
         dedupedChronicle === next.chronicle ? next : { ...next, chronicle: dedupedChronicle };
+      latestStateRef.current = safeNext;
       setState(safeNext);
       setSavedState(safeNext);
       if (!safeNext.alive) {
@@ -728,13 +766,125 @@ export default function App() {
           battleStats: finalSession.stats,
         };
       }
-      const res = applyMilitaryBattleOutcome(state, finalSession, catalog);
+      const res = applyMilitaryBattleOutcome(latestStateRef.current ?? state, finalSession, catalog);
       commitState(res.state);
       showFeedback(res.summary.headline);
       return res.summary;
     },
     [state, catalog, commitState, showFeedback]
   );
+
+  const handleLaunchConquestBattle = useCallback(
+    (stage: 'orbital_blockade' | 'ground_assault', planetId: string, overrideState?: CharacterState) => {
+      const current = overrideState ?? latestStateRef.current ?? state;
+      if (!current || !current.alive || current.prison) return;
+      const planet = catalog.planets.find((p) => p.id === planetId);
+      const planetName = planet?.name ?? planetId;
+      const defenderFactionId =
+        current.sagaExpansion?.activeConquest?.defenderFactionId ??
+        current.galacticState?.planetControlOverrides?.[planetId] ??
+        'hostile_garrison';
+      const defenderFaction = getFactionById(catalog, defenderFactionId);
+      const isOrbital = stage === 'orbital_blockade';
+      const deployment: MilitaryDeploymentOption = {
+        id: `conquest_${stage}_${planetId}`,
+        theater: isOrbital ? 'space' : 'ground',
+        difficulty: isOrbital ? 'veteran' : 'elite',
+        minScale: isOrbital ? 'high_command' : 'officer',
+        title: isOrbital
+          ? `Orbital Blockade Over ${planetName}`
+          : `Planetary Ground Invasion of ${planetName}`,
+        briefing: isOrbital
+          ? `Shatter ${defenderFaction?.name ?? 'hostile'} orbital picket fleets above ${planetName} to open planetary drop corridors.`
+          : `Lead your XCOM 2 veteran squad onto the surface of ${planetName} and seize the planetary citadel.`,
+        locationName: isOrbital ? `${planetName} High Orbit` : `${planetName} Surface`,
+        targetPlanetId: planetId,
+        enemyFactionName: defenderFaction?.name ?? 'Planetary Defense Command',
+        enemyForceName: isOrbital
+          ? `${defenderFaction?.shortName ?? 'Hostile'} Orbital Blockade Fleet`
+          : `${defenderFaction?.shortName ?? 'Hostile'} Citadel Garrison`,
+        maxRounds: 8,
+        enemyIntegrity: isOrbital ? 110 : 105,
+        enemyPower: isOrbital ? 58 : 62,
+        rewardCredits: isOrbital ? 7500 : 12000,
+        rewardMerit: isOrbital ? 45 : 70,
+        rewardRep: isOrbital ? 14 : 22,
+        warfrontShift: isOrbital ? 12 : 20,
+        hegemonyShift: isOrbital ? 6 : 12,
+        isSurpriseEngagement: false,
+      };
+      const session = createMilitaryBattleSession(current, deployment, catalog);
+      setConquestModal((prev) => ({ ...prev, open: false }));
+      setActiveConquestBattle({ stage, planetId, planetName });
+      playDatapadTone('confirm');
+      setActiveMilitaryBattle(session);
+    },
+    [state, catalog]
+  );
+
+  const handleLaunchPlanetaryConquestFromMap = useCallback(
+    (planetId: string) => {
+      const current = latestStateRef.current ?? state;
+      if (!current) return;
+      const activeConq = current.sagaExpansion?.activeConquest;
+      if (
+        activeConq &&
+        activeConq.planetId === planetId &&
+        (activeConq.stage === 'orbital_blockade' || activeConq.stage === 'ground_assault')
+      ) {
+        handleLaunchConquestBattle(activeConq.stage, planetId, current);
+        return;
+      }
+      const res = startPlanetaryConquest(current, catalog, planetId);
+      if (!res.success) {
+        showFeedback(res.message);
+        playDatapadTone('alert');
+        setConquestModal({ open: true, tab: 'conquest' });
+        return;
+      }
+      commitState(res.state);
+      showFeedback(res.message);
+      handleLaunchConquestBattle('orbital_blockade', planetId, res.state);
+    },
+    [state, catalog, commitState, showFeedback, handleLaunchConquestBattle]
+  );
+
+  const handleSquadBattleReport = useCallback(
+    (report: {
+      won: boolean;
+      deployedVeteranIds: string[];
+      casualtyVeteranIds: string[];
+      totalEnemyKills: number;
+    }) => {
+      const current = latestStateRef.current ?? state;
+      if (!current) return;
+      const res = applyXcomBattleOutcomeToSquad(current, report);
+      commitState(res.state);
+    },
+    [state, commitState]
+  );
+
+  const handleConquestOutcome = useCallback(
+    (stage: 'orbital_blockade' | 'ground_assault', won: boolean) => {
+      const current = latestStateRef.current ?? state;
+      if (!current) return;
+      const res =
+        stage === 'orbital_blockade'
+          ? completeConquestOrbitalStage(current, catalog, won)
+          : completeConquestGroundStage(current, catalog, won);
+      commitState(res.state);
+      showFeedback(res.message);
+    },
+    [state, catalog, commitState, showFeedback]
+  );
+
+  const handleProceedToConquestGround = useCallback(() => {
+    const current = latestStateRef.current ?? state;
+    const planetId =
+      activeConquestBattle?.planetId ?? current?.sagaExpansion?.activeConquest?.planetId;
+    if (!planetId) return;
+    handleLaunchConquestBattle('ground_assault', planetId, current ?? undefined);
+  }, [state, activeConquestBattle, handleLaunchConquestBattle]);
 
   const handleAcceptSurpriseBattle = useCallback(() => {
     if (!state || !pendingSurpriseBattle) return;
@@ -1559,6 +1709,9 @@ export default function App() {
         else if (convoyOpsModal.open) setConvoyOpsModal((prev) => ({ ...prev, open: false }));
         else if (hallOfFameOpen) setHallOfFameOpen(false);
         else if (dynastyModal.open) setDynastyModal((prev) => ({ ...prev, open: false }));
+        else if (conquestModal.open) setConquestModal((prev) => ({ ...prev, open: false }));
+        else if (underworldModalOpen) setUnderworldModalOpen(false);
+        else if (forceMandoModal.open) setForceMandoModal((prev) => ({ ...prev, open: false }));
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -1576,11 +1729,26 @@ export default function App() {
     convoyOpsModal.open,
     hallOfFameOpen,
     dynastyModal.open,
+    conquestModal.open,
+    underworldModalOpen,
+    forceMandoModal.open,
   ]);
 
   const handleGalacticHubAction = useCallback(
     (action: GalacticHubActionId) => {
       switch (action) {
+        case 'planetary_conquest':
+          setConquestModal({ open: true, tab: 'conquest' });
+          break;
+        case 'underworld_heists':
+          setUnderworldModalOpen(true);
+          break;
+        case 'force_mando_paths':
+          setForceMandoModal({ open: true, tab: 'mandalorian' });
+          break;
+        case 'dynasty_tree':
+          setDynastyModal({ open: true, tab: 'tree' });
+          break;
         case 'crew_stronghold':
           setCrewModalOpen(true);
           break;
@@ -1701,6 +1869,10 @@ export default function App() {
         }
       }
       setDynastyModal((prev) => ({ ...prev, open: false }));
+      setConquestModal((prev) => ({ ...prev, open: false }));
+      setUnderworldModalOpen(false);
+      setForceMandoModal((prev) => ({ ...prev, open: false }));
+      setActiveConquestBattle(null);
       setGalacticHubOpen(false);
       setCrewModalOpen(false);
       setSabaccModalOpen(false);
@@ -2205,6 +2377,7 @@ export default function App() {
                   onSelectAction={handleGalacticHubAction}
                   onLaunchHyperlaneConvoy={handleLaunchHyperlaneConvoy}
                   onLaunchFrontLineOp={handleLaunchFrontLineOp}
+                  onLaunchPlanetaryConquest={handleLaunchPlanetaryConquestFromMap}
                 />
               )}
               {activeTab === 'life' && (
@@ -2610,10 +2783,19 @@ export default function App() {
         {activeMilitaryBattle && phase === 'playing' && (
           <MilitaryCombatModal
             initialSession={activeMilitaryBattle}
+            characterState={state}
             eraId={state.eraId}
             factionId={state.factionId}
+            conquestStage={activeConquestBattle?.stage ?? null}
+            conquestPlanetName={activeConquestBattle?.planetName ?? null}
             onFinishBattle={handleFinishMilitaryBattle}
-            onClose={() => setActiveMilitaryBattle(null)}
+            onSquadBattleReport={handleSquadBattleReport}
+            onConquestOutcome={handleConquestOutcome}
+            onProceedToConquestGround={handleProceedToConquestGround}
+            onClose={() => {
+              setActiveMilitaryBattle(null);
+              setActiveConquestBattle(null);
+            }}
           />
         )}
 
@@ -2707,6 +2889,40 @@ export default function App() {
             onCommitState={handleExpansionCommit}
             onStartHeir={handleStartDynastyHeir}
             onClose={() => setDynastyModal((prev) => ({ ...prev, open: false }))}
+          />
+        )}
+
+        {conquestModal.open && (
+          <PlanetaryConquestAndSquadModal
+            open={conquestModal.open}
+            state={state}
+            catalog={catalog}
+            initialTab={conquestModal.tab}
+            onCommitState={handleExpansionCommit}
+            onLaunchConquestBattle={(stage, planetId) =>
+              handleLaunchConquestBattle(stage, planetId)
+            }
+            onClose={() => setConquestModal((prev) => ({ ...prev, open: false }))}
+          />
+        )}
+
+        {underworldModalOpen && (
+          <UnderworldHeistModal
+            open={underworldModalOpen}
+            state={state}
+            onCommitState={handleExpansionCommit}
+            onClose={() => setUnderworldModalOpen(false)}
+          />
+        )}
+
+        {forceMandoModal.open && (
+          <ForceMandalorianPathsModal
+            open={forceMandoModal.open}
+            state={state}
+            catalog={catalog}
+            initialTab={forceMandoModal.tab}
+            onCommitState={handleExpansionCommit}
+            onClose={() => setForceMandoModal((prev) => ({ ...prev, open: false }))}
           />
         )}
 

@@ -91,6 +91,12 @@ export interface SpaceRtsState {
   focusedHardpointId: EawHardpointId;
   barrageCooldown: number;
   barrageMaxCooldown: number;
+  ionCooldown: number;
+  ionMaxCooldown: number;
+  torpedoRunCooldown: number;
+  torpedoRunMaxCooldown: number;
+  shieldOverchargeCooldown: number;
+  shieldOverchargeMaxCooldown: number;
   enemyHangarTimer: number;
   enemyReinforceTimer: number;
   enemyReinforcementsLeft: number;
@@ -241,6 +247,7 @@ export function createSpaceRtsState(
     attackBonus?: number;
     defenseBonus?: number;
     enemyForceName?: string;
+    ionCooldownScale?: number;
   }
 ): SpaceRtsState {
   const difficulty = options?.difficulty ?? 'standard';
@@ -368,6 +375,12 @@ export function createSpaceRtsState(
     focusedHardpointId: 'shields',
     barrageCooldown: 0,
     barrageMaxCooldown: 14,
+    ionCooldown: 0,
+    ionMaxCooldown: Math.max(8, Math.round(18 * (options?.ionCooldownScale ?? 1))),
+    torpedoRunCooldown: 0,
+    torpedoRunMaxCooldown: 16,
+    shieldOverchargeCooldown: 0,
+    shieldOverchargeMaxCooldown: 20,
     enemyHangarTimer: 9,
     enemyReinforceTimer: 16,
     enemyReinforcementsLeft: difficulty === 'elite' ? 2 : difficulty === 'veteran' ? 1 : 0,
@@ -971,6 +984,9 @@ export function stepSpaceRtsTick(
     selectedUnitIds: liveSelected,
     focusedHardpointId,
     barrageCooldown: Math.max(0, state.barrageCooldown - dt),
+    ionCooldown: Math.max(0, state.ionCooldown - dt),
+    torpedoRunCooldown: Math.max(0, state.torpedoRunCooldown - dt),
+    shieldOverchargeCooldown: Math.max(0, state.shieldOverchargeCooldown - dt),
     enemyHangarTimer,
     enemyReinforceTimer,
     enemyReinforcementsLeft,
@@ -1022,3 +1038,163 @@ export function autoResolveSpaceRts(
   }
   return cur;
 }
+
+/**
+ * Active Fleet Ability 1: Ion Cannon Overload — strips 55% of enemy capital shields & stuns enemy fire briefly.
+ */
+export function fireIonCannonOverload(
+  state: SpaceRtsState,
+  _lore: ResolvedEraCombatLore
+): { state: SpaceRtsState; fired: boolean } {
+  if (state.finished || state.ionCooldown > 0) return { state, fired: false };
+  const allyCap = state.units.find((u) => u.side === 'allied' && u.unitClass === 'capital' && u.alive);
+  const enemyCap = state.units.find((u) => u.side === 'enemy' && u.unitClass === 'capital' && u.alive);
+  if (!allyCap || !enemyCap) return { state, fired: false };
+
+  const shieldBlast = Math.max(28, Math.round(enemyCap.shield * 0.55));
+  const units = state.units.map((u) =>
+    u.id === enemyCap.id
+      ? {
+          ...u,
+          shield: Math.max(0, u.shield - shieldBlast),
+          hp: Math.max(1, u.hp - (u.shield <= 0 ? 18 : 0)),
+          fireCooldown: u.fireCooldown + 3.0,
+        }
+      : u
+  );
+
+  const dx = enemyCap.x - allyCap.x;
+  const dy = enemyCap.y - allyCap.y;
+  const dist = Math.max(1, Math.hypot(dx, dy));
+  const ionBolt: SpaceRtsProjectile = {
+    id: nextId('ion_overload'),
+    side: 'allied',
+    kind: 'ion',
+    x: allyCap.x,
+    y: allyCap.y,
+    tx: enemyCap.x,
+    ty: enemyCap.y,
+    vx: (dx / dist) * 340,
+    vy: (dy / dist) * 340,
+    color: '#38BDF8',
+    damage: 14,
+    bypassesShield: false,
+    targetUnitId: enemyCap.id,
+    targetHardpointId: 'shields',
+    life: dist / 340,
+    maxLife: dist / 340,
+  };
+
+  return {
+    fired: true,
+    state: {
+      ...state,
+      units,
+      projectiles: [...state.projectiles, ionBolt],
+      ionCooldown: state.ionMaxCooldown,
+      totalDamageDealt: state.totalDamageDealt + shieldBlast,
+      lastCallout: `ION CANNON OVERLOAD! Stripped ${shieldBlast} hostile shields & disrupted enemy flagship batteries!`,
+      pendingEvents: [
+        ...state.pendingEvents,
+        { kind: 'barrage', x: enemyCap.x, y: enemyCap.y, color: '#38BDF8', text: 'ION OVERLOAD!' },
+      ],
+    },
+  };
+}
+
+/**
+ * Active Fleet Ability 2: All-Wings Proton Torpedo Run — fires 4 shield-piercing torpedoes at the focused hardpoint.
+ */
+export function launchProtonTorpedoRun(
+  state: SpaceRtsState,
+  _lore: ResolvedEraCombatLore
+): { state: SpaceRtsState; fired: boolean } {
+  if (state.finished || state.torpedoRunCooldown > 0) return { state, fired: false };
+  const enemyCap = state.units.find((u) => u.side === 'enemy' && u.unitClass === 'capital' && u.alive);
+  const shooters = state.units.filter((u) => u.side === 'allied' && u.alive);
+  if (!enemyCap || shooters.length === 0) return { state, fired: false };
+
+  const activeHp =
+    state.enemyHardpoints.find((h) => h.id === state.focusedHardpointId && !h.destroyed) ??
+    state.enemyHardpoints.find((h) => !h.destroyed) ??
+    null;
+  const targetPos = activeHp ? getHardpointWorldPos(enemyCap, activeHp) : { x: enemyCap.x, y: enemyCap.y };
+
+  const torps: SpaceRtsProjectile[] = Array.from({ length: 4 }, (_, idx) => {
+    const src = shooters[idx % shooters.length];
+    const spreadY = (idx - 1.5) * 16;
+    const dx = targetPos.x - src.x;
+    const dy = targetPos.y + spreadY - src.y;
+    const dist = Math.max(1, Math.hypot(dx, dy));
+    return {
+      id: nextId('torp_run'),
+      side: 'allied',
+      kind: 'torpedo',
+      x: src.x,
+      y: src.y,
+      tx: targetPos.x,
+      ty: targetPos.y,
+      vx: (dx / dist) * 260,
+      vy: (dy / dist) * 260,
+      color: '#F59E0B',
+      damage: 18,
+      bypassesShield: true,
+      targetUnitId: enemyCap.id,
+      targetHardpointId: activeHp?.id ?? null,
+      life: dist / 260,
+      maxLife: dist / 260,
+    };
+  });
+
+  return {
+    fired: true,
+    state: {
+      ...state,
+      projectiles: [...state.projectiles, ...torps],
+      torpedoRunCooldown: state.torpedoRunMaxCooldown,
+      lastCallout: `ALL-WINGS PROTON TORPEDO RUN! 4 shield-piercing warheads locked onto ${activeHp?.label ?? enemyCap.name}!`,
+      pendingEvents: [
+        ...state.pendingEvents,
+        { kind: 'barrage', x: targetPos.x, y: targetPos.y, color: '#F59E0B', text: 'TORPEDO VOLLEY!' },
+      ],
+    },
+  };
+}
+
+/**
+ * Active Fleet Ability 3: Emergency Shield Overcharge — restores 40% shields across all living allied vessels.
+ */
+export function activateShieldOvercharge(
+  state: SpaceRtsState
+): { state: SpaceRtsState; activated: boolean } {
+  if (state.finished || state.shieldOverchargeCooldown > 0) return { state, activated: false };
+  let restored = 0;
+  let anchorX = 120;
+  let anchorY = RTS_WORLD_H * 0.5;
+  const units = state.units.map((u) => {
+    if (u.side !== 'allied' || !u.alive) return u;
+    if (u.unitClass === 'capital') {
+      anchorX = u.x;
+      anchorY = u.y;
+    }
+    const gain = Math.min(u.maxShield - u.shield, Math.round(u.maxShield * 0.42));
+    restored += Math.max(0, gain);
+    return { ...u, shield: Math.min(u.maxShield, u.shield + Math.round(u.maxShield * 0.42)) };
+  });
+
+  return {
+    activated: true,
+    state: {
+      ...state,
+      units,
+      shieldOverchargeCooldown: state.shieldOverchargeMaxCooldown,
+      totalShieldsRestored: state.totalShieldsRestored + restored,
+      lastCallout: `EMERGENCY SHIELD OVERCHARGE! Allied fleet deflectors restored (+${restored} shield integrity)!`,
+      pendingEvents: [
+        ...state.pendingEvents,
+        { kind: 'hyperspace', x: anchorX, y: anchorY, color: '#10B981', text: 'SHIELDS BOOSTED!' },
+      ],
+    },
+  };
+}
+

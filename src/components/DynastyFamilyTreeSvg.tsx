@@ -1,0 +1,212 @@
+import React, { useMemo, useState } from 'react';
+import { Crown, Sparkles, ZoomIn, ZoomOut } from 'lucide-react';
+import type { DynastyTreeNode } from '../engine/types';
+
+interface DynastyFamilyTreeSvgProps {
+  dynastyName: string;
+  nodes: DynastyTreeNode[];
+}
+
+export const DynastyFamilyTreeSvg: React.FC<DynastyFamilyTreeSvgProps> = ({
+  dynastyName,
+  nodes,
+}) => {
+  const [selectedId, setSelectedId] = useState<string | null>(nodes[0]?.id ?? null);
+  const [zoom, setZoom] = useState<number>(1);
+
+  const layout = useMemo(() => {
+    const byGen = new Map<number, DynastyTreeNode[]>();
+    for (const n of nodes) {
+      const list = byGen.get(n.generation) ?? [];
+      list.push(n);
+      byGen.set(n.generation, list);
+    }
+    const gens = Array.from(byGen.keys()).sort((a, b) => a - b);
+    const cardW = 164;
+    const cardH = 66;
+    const gapX = 28;
+    const gapY = 46;
+
+    const maxCols = Math.max(1, ...Array.from(byGen.values()).map((l) => l.length));
+    const width = Math.max(540, maxCols * (cardW + gapX) + 60);
+    const height = Math.max(220, gens.length * (cardH + gapY) + 64);
+
+    const coords = new Map<string, { x: number; y: number; node: DynastyTreeNode }>();
+    gens.forEach((g, rowIdx) => {
+      const row = byGen.get(g) ?? [];
+      const rowWidth = row.length * cardW + Math.max(0, row.length - 1) * gapX;
+      const startX = (width - rowWidth) / 2;
+      const y = 32 + rowIdx * (cardH + gapY);
+      row.forEach((node, colIdx) => {
+        coords.set(node.id, {
+          x: startX + colIdx * (cardW + gapX),
+          y,
+          node,
+        });
+      });
+    });
+
+    const edges: Array<{ x1: number; y1: number; x2: number; y2: number; isSpouse: boolean }> = [];
+    for (const entry of coords.values()) {
+      if (!entry.node.parentId) continue;
+      const parent = coords.get(entry.node.parentId);
+      if (!parent) continue;
+      const isSpouse = entry.node.role === 'spouse';
+      edges.push({
+        x1: parent.x + cardW / 2,
+        y1: isSpouse ? parent.y + cardH / 2 : parent.y + cardH,
+        x2: entry.x + cardW / 2,
+        y2: isSpouse ? entry.y + cardH / 2 : entry.y,
+        isSpouse,
+      });
+    }
+
+    return { width, height, cardW, cardH, coords, edges };
+  }, [nodes]);
+
+  const selectedNode =
+    nodes.find((n) => n.id === selectedId) ?? nodes[nodes.length - 1] ?? null;
+
+  return (
+    <div data-testid="dynasty-family-tree" className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
+          <Crown className="w-4 h-4 text-[#E0A43E]" aria-hidden="true" />
+          <span>House {dynastyName} Visual Bloodline ({nodes.length} Members)</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            aria-label="Zoom out family tree"
+            onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.15).toFixed(2)))}
+            className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg border border-[#243449] bg-[#101824] text-[#CBD5E1]"
+          >
+            <ZoomOut className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+          <span className="font-mono-tabular text-[11px] text-[#94A3B8] w-11 text-center">
+            {Math.round(zoom * 100)}%
+          </span>
+          <button
+            type="button"
+            aria-label="Zoom in family tree"
+            onClick={() => setZoom((z) => Math.min(1.45, +(z + 0.15).toFixed(2)))}
+            className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg border border-[#243449] bg-[#101824] text-[#CBD5E1]"
+          >
+            <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-[#1E2C3E] bg-[#060A11] overflow-auto max-h-[340px]">
+        <svg
+          width={Math.round(layout.width * zoom)}
+          height={Math.round(layout.height * zoom)}
+          viewBox={`0 0 ${layout.width} ${layout.height}`}
+          className="block mx-auto"
+          role="img"
+          aria-label={`House ${dynastyName} Family Tree`}
+        >
+          {/* Lineage Connectors */}
+          {layout.edges.map((e, i) => (
+            <path
+              key={i}
+              d={
+                e.isSpouse
+                  ? `M ${e.x1} ${e.y1} L ${e.x2} ${e.y2}`
+                  : `M ${e.x1} ${e.y1} C ${e.x1} ${(e.y1 + e.y2) / 2}, ${e.x2} ${(e.y1 + e.y2) / 2}, ${e.x2} ${e.y2}`
+              }
+              fill="none"
+              stroke={e.isSpouse ? '#F472B6' : '#38BDF8'}
+              strokeWidth={e.isSpouse ? 1.5 : 2}
+              strokeDasharray={e.isSpouse ? '4 4' : undefined}
+              opacity={0.75}
+            />
+          ))}
+
+          {/* Bloodline Member Nodes */}
+          {Array.from(layout.coords.values()).map(({ x, y, node }) => {
+            const isSelected = selectedNode?.id === node.id;
+            const stroke = node.forceGhost
+              ? '#7DD3FC'
+              : isSelected
+                ? '#E0A43E'
+                : node.role === 'spouse'
+                  ? '#F472B6'
+                  : node.alive
+                    ? '#4EBA87'
+                    : '#475569';
+            return (
+              <g
+                key={node.id}
+                transform={`translate(${x}, ${y})`}
+                onClick={() => setSelectedId(node.id)}
+                className="cursor-pointer"
+              >
+                <rect
+                  width={layout.cardW}
+                  height={layout.cardH}
+                  rx={12}
+                  fill={node.forceGhost ? '#0B2033' : '#0F1724'}
+                  stroke={stroke}
+                  strokeWidth={isSelected ? 2.4 : 1.4}
+                />
+                <text
+                  x={10}
+                  y={18}
+                  fill={node.forceGhost ? '#7DD3FC' : '#E0A43E'}
+                  fontSize={9}
+                  fontFamily="monospace"
+                  fontWeight={700}
+                >
+                  GEN {node.generation} · {node.forceGhost ? 'FORCE GHOST' : node.role.toUpperCase()}
+                </text>
+                <text
+                  x={10}
+                  y={36}
+                  fill="#FFFFFF"
+                  fontSize={12}
+                  fontWeight={700}
+                >
+                  {node.name.length > 18 ? `${node.name.slice(0, 17)}…` : node.name}
+                </text>
+                <text
+                  x={10}
+                  y={52}
+                  fill="#94A3B8"
+                  fontSize={9.5}
+                  fontFamily="monospace"
+                >
+                  {node.careerTitle.length > 22
+                    ? `${node.careerTitle.slice(0, 21)}…`
+                    : node.careerTitle}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+
+      {/* Selected Ancestor / Bloodline Dossier */}
+      {selectedNode && (
+        <div className="rounded-xl border border-[#243449] bg-[#0F1724] p-3.5 space-y-1.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="font-bold text-white inline-flex items-center gap-1.5">
+              {selectedNode.forceGhost && (
+                <Sparkles className="w-3.5 h-3.5 text-[#7DD3FC]" aria-hidden="true" />
+              )}
+              <span>{selectedNode.name}</span>
+            </div>
+            <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
+              Gen {selectedNode.generation} · {selectedNode.eraName} · {selectedNode.alive ? 'Living' : selectedNode.forceGhost ? 'Force Spirit' : 'Deceased'}
+            </span>
+          </div>
+          <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
+            {selectedNode.careerTitle} · {selectedNode.alignmentLabel}
+            {selectedNode.creditsPeak > 0 ? ` · Peak ${selectedNode.creditsPeak.toLocaleString()} cr` : ''}
+          </div>
+          <p className="text-[#CBD5E1]">{selectedNode.notableDeed}</p>
+        </div>
+      )}
+    </div>
+  );
+};

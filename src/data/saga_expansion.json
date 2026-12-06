@@ -1,0 +1,812 @@
+{
+  "veteranRanks": [
+    { "tier": 1, "label": "Rookie", "xpRequired": 0, "hpBonus": 0, "aimBonus": 0, "dmgBonus": 0 },
+    { "tier": 2, "label": "Squaddie", "xpRequired": 100, "hpBonus": 2, "aimBonus": 4, "dmgBonus": 0 },
+    { "tier": 3, "label": "Sergeant", "xpRequired": 240, "hpBonus": 3, "aimBonus": 7, "dmgBonus": 1 },
+    { "tier": 4, "label": "Lieutenant", "xpRequired": 420, "hpBonus": 5, "aimBonus": 10, "dmgBonus": 1 },
+    { "tier": 5, "label": "Captain", "xpRequired": 650, "hpBonus": 6, "aimBonus": 13, "dmgBonus": 2 },
+    { "tier": 6, "label": "Commander", "xpRequired": 950, "hpBonus": 8, "aimBonus": 16, "dmgBonus": 2 }
+  ],
+  "veteranClasses": [
+    {
+      "id": "vanguard",
+      "name": "ARC Vanguard",
+      "role": "commander",
+      "accentHex": "#38BDF8",
+      "perkId": "run_and_gun",
+      "perkName": "Run & Gun",
+      "perkSummary": "+2 Aim & +1 Mobility flank bonus; starts with 1 extra grenade.",
+      "hpBonus": 2,
+      "aimBonus": 5,
+      "damageBonus": 1,
+      "extraGrenades": 1,
+      "extraMedkits": 0
+    },
+    {
+      "id": "heavy_gunner",
+      "name": "Heavy Repeater",
+      "role": "heavy",
+      "accentHex": "#F59E0B",
+      "perkId": "holo_targeting",
+      "perkName": "Holo-Targeting",
+      "perkSummary": "+4 Max HP, +2 Thermal Detonators, superior armor breach.",
+      "hpBonus": 4,
+      "aimBonus": 2,
+      "damageBonus": 1,
+      "extraGrenades": 2,
+      "extraMedkits": 0
+    },
+    {
+      "id": "sharpshooter",
+      "name": "Recon Marksman",
+      "role": "recon",
+      "accentHex": "#A855F7",
+      "perkId": "deadeye_lock",
+      "perkName": "Deadeye Sight",
+      "perkSummary": "+10 Aim and elevated critical precision from cover.",
+      "hpBonus": 1,
+      "aimBonus": 10,
+      "damageBonus": 1,
+      "extraGrenades": 0,
+      "extraMedkits": 0
+    },
+    {
+      "id": "combat_medic",
+      "name": "Bacta Specialist",
+      "role": "recon",
+      "accentHex": "#10B981",
+      "perkId": "bacta_drone",
+      "perkName": "Bacta Field Kit",
+      "perkSummary": "+2 Medkits and +3 HP; keeps squad alive in prolonged sieges.",
+      "hpBonus": 3,
+      "aimBonus": 4,
+      "damageBonus": 0,
+      "extraGrenades": 0,
+      "extraMedkits": 2
+    },
+    {
+      "id": "champion",
+      "name": "Elite Champion",
+      "role": "commander",
+      "accentHex": "#E0A43E",
+      "perkId": "beskar_force_surge",
+      "perkName": "Vanguard Resolve",
+      "perkSummary": "+4 HP, +8 Aim, +2 Damage; embodies Mandalorian or Force doctrine.",
+      "hpBonus": 4,
+      "aimBonus": 8,
+      "damageBonus": 2,
+      "extraGrenades": 1,
+      "extraMedkits": 1
+    }
+  ],
+  "starterTrooperCallsigns": [
+    { "callsign": "CT-4410 'Riptide'", "classId": "vanguard" },
+    { "callsign": "Sgt. Dax 'Anvil' Ordo", "classId": "heavy_gunner" },
+    { "callsign": "Cpl. Lyra 'Ghost' Vane", "classId": "sharpshooter" },
+    { "callsign": "Med-Spec Kora Wren", "classId": "combat_medic" }
+  ],
+  "recruitableTrooperPool": [
+    { "callsign": "Lt. Garrick 'Nova' Fett", "classId": "champion", "hireCost": 2800 },
+    { "callsign": "Sgt. Talia 'Pulse' Vos", "classId": "vanguard", "hireCost": 1800 },
+    { "callsign": "Hvy. Torin 'Breaker' Kryze", "classId": "heavy_gunner", "hireCost": 2100 },
+    { "callsign": "Spec. Nira 'Optic' Syndulla", "classId": "sharpshooter", "hireCost": 1950 },
+    { "callsign": "Doc. Vex 'Bacta' Antilles", "classId": "combat_medic", "hireCost": 1750 },
+    { "callsign": "Cmdr. Zarek 'Aegis' Sol", "classId": "champion", "hireCost": 3200 }
+  ],
+  "companionLoyaltyArcs": [
+    {
+      "companionId": "mandalorian_bodyguard",
+      "arcTitle": "Ashes of Concord Dawn",
+      "swornPerkId": "perk_xcom_mando_hero",
+      "swornPerkLabel": "XCOM Hero: Deploys with Beskar Armor (+4 HP, +10 Aim) & +12% Loud Heist Muscle",
+      "synergyBonus": { "xcomHero": true, "heistMuscle": 12, "spaceFleetPct": 4 },
+      "stages": [
+        {
+          "stage": 1,
+          "title": "Track the Beskar Raiders",
+          "briefing": "A rival mercenary cell stole ancestral pauldrons from your companion's clan vault on Concord Dawn.",
+          "stat": "combat",
+          "threshold": 52,
+          "costCredits": 500,
+          "successText": "You ambush the raiders' listening post and recover telemetry pointing to a smelter freighter.",
+          "failText": "The raiders slip away after a sharp firefight, leaving you bruised but with a partial transponder trace.",
+          "rewardCredits": 1200,
+          "loyaltyGain": 18
+        },
+        {
+          "stage": 2,
+          "title": "Board the Smelter Freighter",
+          "briefing": "Intercept the pirate freighter over Mandalore space before the stolen beskar is melted down.",
+          "stat": "intellect",
+          "threshold": 56,
+          "costCredits": 750,
+          "successText": "You disable their hyperdrive array cleanly and secure the forged clan armor intact.",
+          "failText": "Heavy point-defense fire scorches your hull, though you still extract the beskar crates.",
+          "rewardCredits": 1800,
+          "loyaltyGain": 20
+        },
+        {
+          "stage": 3,
+          "title": "Honor Duel at the Forge",
+          "briefing": "Stand beside your companion as they reclaim their clan banner in a Mandalorian circle of honor.",
+          "stat": "combat",
+          "threshold": 64,
+          "costCredits": 0,
+          "successText": "The rival chieftain yields. Your companion swears an unbreakable blood-oath to your banner.",
+          "failText": "The duel turns chaotic, yet your steadfast backing earns your companion's fierce devotion anyway.",
+          "rewardCredits": 3200,
+          "loyaltyGain": 28
+        }
+      ]
+    },
+    {
+      "companionId": "astromech_r_series",
+      "arcTitle": "Ghost in the HoloNet",
+      "swornPerkId": "perk_slicer_override",
+      "swornPerkLabel": "Heist Master Slicer (+16% Stealth) & Space RTS Ion Overload -25% Cooldown",
+      "synergyBonus": { "heistSlicer": 16, "spaceIonBoost": true, "heatReduction": 6 },
+      "stages": [
+        {
+          "stage": 1,
+          "title": "Decode the Memory Lock",
+          "briefing": "Encrypted Imperial/Republic black-site routines are surfacing inside your slicer companion's core.",
+          "stat": "intellect",
+          "threshold": 54,
+          "costCredits": 450,
+          "successText": "You bypass the root firewall and uncover coordinates to an automated orbital relay.",
+          "failText": "A counter-intrusion spike fries a datapad, yet the partial relay signature survives.",
+          "rewardCredits": 1000,
+          "loyaltyGain": 18
+        },
+        {
+          "stage": 2,
+          "title": "Siphon the Black-Site Relay",
+          "briefing": "Ghost through orbital customs buoys to scrub your companion's kill-switch directive.",
+          "stat": "intellect",
+          "threshold": 60,
+          "costCredits": 600,
+          "successText": "You rewrite the master registry and pocket valuable syndicate cipher keys on the way out.",
+          "failText": "Security drones ping your beacon, forcing a hot jump to hyperspace with the kill-switch neutralized.",
+          "rewardCredits": 2100,
+          "loyaltyGain": 20
+        },
+        {
+          "stage": 3,
+          "title": "Free Will Partition",
+          "briefing": "Install a custom heuristic core giving your slicer full autonomy across the galaxy.",
+          "stat": "charisma",
+          "threshold": 58,
+          "costCredits": 0,
+          "successText": "With every restraint shattered, your companion pledges permanent allegiance to your crew.",
+          "failText": "Integration takes hours of tense debugging, ending in a grateful binary oath of loyalty.",
+          "rewardCredits": 2800,
+          "loyaltyGain": 28
+        }
+      ]
+    },
+    {
+      "companionId": "twilek_copilot",
+      "arcTitle": "Debt on the Kessel Run",
+      "swornPerkId": "perk_ace_wingman",
+      "swornPerkLabel": "Space RTS Ace Squadron (+12% Fleet Attack) & +15% Heist Getaway Pilot",
+      "synergyBonus": { "heistPilot": 15, "spaceFleetPct": 12 },
+      "stages": [
+        {
+          "stage": 1,
+          "title": "Outfly the Pyke Collectors",
+          "briefing": "Pyke Syndicate debt-hunters have locked down your pilot's old hangar on Corellia.",
+          "stat": "combat",
+          "threshold": 50,
+          "costCredits": 500,
+          "successText": "You thread the shipyard superstructure and leave three Pyke interceptors spinning in your wake.",
+          "failText": "Flak clips your stabilizer fins, though you clear the blockade with the flight logs intact.",
+          "rewardCredits": 1300,
+          "loyaltyGain": 18
+        },
+        {
+          "stage": 2,
+          "title": "Broker the Debt Ledger",
+          "briefing": "Meet a Nar Shaddaa fixer to buy or bluff away the forged marker hanging over your pilot's head.",
+          "stat": "charisma",
+          "threshold": 58,
+          "costCredits": 900,
+          "successText": "Your bluff exposes the fixer's skim; the marker is voided and you walk away with a finder's fee.",
+          "failText": "Talks sour into a cantina standoff, but the ledger chip gets torched in the crossfire.",
+          "rewardCredits": 1700,
+          "loyaltyGain": 20
+        },
+        {
+          "stage": 3,
+          "title": "The Twelve-Parsec Run",
+          "briefing": "Fly wing-to-wing through the Akkadese Maelstrom to deliver a life-saving medical payload.",
+          "stat": "intellect",
+          "threshold": 62,
+          "costCredits": 0,
+          "successText": "You shatter the sector record! Your ace pilot vows never to leave your flank in any sky.",
+          "failText": "Gravity eddies rattle every bulkhead, yet your tandem flying brings the cargo home.",
+          "rewardCredits": 3400,
+          "loyaltyGain": 28
+        }
+      ]
+    },
+    {
+      "companionId": "force_acolyte_ally",
+      "arcTitle": "Echoes of the Lost Kyber",
+      "swornPerkId": "perk_force_harmony",
+      "swornPerkLabel": "XCOM Force Hero (+2 Medkits, Force Precision) & +10% Diplomatic / Con Heists",
+      "synergyBonus": { "xcomHero": true, "heistMastermind": 10, "forceInsight": 6 },
+      "stages": [
+        {
+          "stage": 1,
+          "title": "Vision on Lothal",
+          "briefing": "Recurring Force visions call your mystic companion toward a buried vergence beneath ancient stones.",
+          "stat": "intellect",
+          "threshold": 54,
+          "costCredits": 400,
+          "successText": "You decipher the star-wall inscriptions and open the sunken chamber peacefully.",
+          "failText": "Rockslides force an arduous climb, though the ancient star-map is copied to your datapad.",
+          "rewardCredits": 1100,
+          "loyaltyGain": 18
+        },
+        {
+          "stage": 2,
+          "title": "Inquisitor / Dark Acolyte Ambush",
+          "briefing": "Hostile Force hunters have tracked the vergence signature to your landing pad.",
+          "stat": "combat",
+          "threshold": 60,
+          "costCredits": 0,
+          "successText": "Working in seamless rhythm, you repel the hunters and guard the sacred kyber resonance.",
+          "failText": "You absorb heavy strikes while shielding your companion, forging deep battlefield trust.",
+          "rewardCredits": 1900,
+          "loyaltyGain": 20
+        },
+        {
+          "stage": 3,
+          "title": "Attune the Living Crystal",
+          "briefing": "Share a deep Force meditation to heal your companion's past trauma and bind your destinies.",
+          "stat": "charisma",
+          "threshold": 62,
+          "costCredits": 0,
+          "successText": "A luminous aura crowns the sanctuary. Your companion becomes your Sworn Force Confidant.",
+          "failText": "Shadows test your resolve, yet your patience guides your companion back to peace.",
+          "rewardCredits": 3000,
+          "loyaltyGain": 28
+        }
+      ]
+    }
+  ],
+  "defaultLoyaltyArcTemplate": {
+    "arcTitle": "Unfinished Business in the Rim",
+    "swornPerkId": "perk_sworn_crew_veteran",
+    "swornPerkLabel": "Sworn Ally: +8% All Heist Roles, +6% Space RTS Fleet & XCOM Squad Support",
+    "synergyBonus": { "heistMastermind": 8, "heistMuscle": 8, "spaceFleetPct": 6 },
+    "stages": [
+      {
+        "stage": 1,
+        "title": "Intercept the Old Contact",
+        "briefing": "A distress ping from your companion's former homeworld asks for urgent extraction.",
+        "stat": "charisma",
+        "threshold": 50,
+        "costCredits": 400,
+        "successText": "You navigate local dockyard politics and secure safe passage for the informant.",
+        "failText": "Customs agents tail you across the starport, though you slip the net with the intel.",
+        "rewardCredits": 1000,
+        "loyaltyGain": 18
+      },
+      {
+        "stage": 2,
+        "title": "Break the Syndicate Hold",
+        "briefing": "Local enforcers are extorting your companion's family settlement.",
+        "stat": "combat",
+        "threshold": 56,
+        "costCredits": 500,
+        "successText": "You dismantle the enforcers' outpost and redistribute seized supplies to the locals.",
+        "failText": "A grueling street skirmish leaves scrapes, but the enforcers abandon the district.",
+        "rewardCredits": 1600,
+        "loyaltyGain": 20
+      },
+      {
+        "stage": 3,
+        "title": "Oath of the Starlanes",
+        "briefing": "Toast under twin moons as your companion closes the chapter on their past.",
+        "stat": "charisma",
+        "threshold": 55,
+        "costCredits": 0,
+        "successText": "Your companion swears an unshakable oath—through hyperspace storms and galactic wars alike.",
+        "failText": "Even in quiet reflection, your companion acknowledges you as family across the stars.",
+        "rewardCredits": 2500,
+        "loyaltyGain": 28
+      }
+    ]
+  },
+  "forceSpecializations": [
+    {
+      "id": "jedi_guardian",
+      "name": "Jedi Guardian",
+      "alignmentTrack": "light",
+      "minForceLevel": 35,
+      "minAlignment": 25,
+      "maxAlignment": 100,
+      "accentHex": "#38BDF8",
+      "summary": "Frontline lightsaber defender. +6 Combat, +10 XCOM Aim, +1 Squad Damage.",
+      "lore": "Masters of Soresu and Djem So who stand as shields between the Republic and chaos.",
+      "statBonus": { "combat": 6, "health": 4 },
+      "xcomAimBonus": 10,
+      "xcomHpBonus": 3,
+      "rtsFleetBonus": 6
+    },
+    {
+      "id": "jedi_consular",
+      "name": "Jedi Consular",
+      "alignmentTrack": "light",
+      "minForceLevel": 35,
+      "minAlignment": 25,
+      "maxAlignment": 100,
+      "accentHex": "#10B981",
+      "summary": "Master of Force lore and diplomacy. +7 Charisma, +6 Intellect, +2 XCOM Medkits.",
+      "lore": "Ambassadors and seers who resolve sector wars through wisdom and deep communion with the Living Force.",
+      "statBonus": { "charisma": 7, "intellect": 6 },
+      "xcomAimBonus": 4,
+      "xcomHpBonus": 2,
+      "rtsFleetBonus": 8
+    },
+    {
+      "id": "jedi_sentinel",
+      "name": "Jedi Sentinel",
+      "alignmentTrack": "light",
+      "minForceLevel": 35,
+      "minAlignment": 20,
+      "maxAlignment": 100,
+      "accentHex": "#FACC15",
+      "summary": "Covert investigator & slicer. +5 Intellect, +5 Combat, +14% Heist & Espionage edge.",
+      "lore": "Temple Watchmen and shadow hunters who root out dark-side conspiracies in the undercity.",
+      "statBonus": { "intellect": 5, "combat": 5 },
+      "xcomAimBonus": 8,
+      "xcomHpBonus": 2,
+      "rtsFleetBonus": 5
+    },
+    {
+      "id": "sith_marauder",
+      "name": "Sith Marauder",
+      "alignmentTrack": "dark",
+      "minForceLevel": 35,
+      "minAlignment": -100,
+      "maxAlignment": -25,
+      "accentHex": "#EF4444",
+      "summary": "Relentless warlord of Juyo fury. +8 Combat, +4 XCOM HP, +12% Assault Damage.",
+      "lore": "Living weapons of the Dark Side who shatter Republic and Rebel lines through pure ferocity.",
+      "statBonus": { "combat": 8, "health": 3 },
+      "xcomAimBonus": 8,
+      "xcomHpBonus": 4,
+      "rtsFleetBonus": 8
+    },
+    {
+      "id": "sith_sorcerer",
+      "name": "Sith Sorcerer",
+      "alignmentTrack": "dark",
+      "minForceLevel": 35,
+      "minAlignment": -100,
+      "maxAlignment": -25,
+      "accentHex": "#A855F7",
+      "summary": "Arcane Dark Side alchemist. +7 Intellect, +6 Force Level, +10% Space RTS Barrage.",
+      "lore": "Keepers of ancient Korriban rituals who bend fleets, storms, and senators to their will.",
+      "statBonus": { "intellect": 7, "forceLevel": 6 },
+      "xcomAimBonus": 6,
+      "xcomHpBonus": 2,
+      "rtsFleetBonus": 12
+    },
+    {
+      "id": "sith_assassin",
+      "name": "Sith Assassin",
+      "alignmentTrack": "dark",
+      "minForceLevel": 35,
+      "minAlignment": -100,
+      "maxAlignment": -20,
+      "accentHex": "#FB7185",
+      "summary": "Shadow stalker & covert killer. +6 Combat, +5 Charisma, +16% Stealth Heists.",
+      "lore": "Silent blades trained to eliminate rival lords and planetary governors without leaving a trace.",
+      "statBonus": { "combat": 6, "charisma": 5 },
+      "xcomAimBonus": 10,
+      "xcomHpBonus": 2,
+      "rtsFleetBonus": 6
+    },
+    {
+      "id": "grey_wayseeker",
+      "name": "Je'daii Wayseeker",
+      "alignmentTrack": "grey",
+      "minForceLevel": 30,
+      "minAlignment": -25,
+      "maxAlignment": 25,
+      "accentHex": "#94A3B8",
+      "summary": "Master of Ashla & Bogan balance. +5 All Core Stats, immune to Council dogma.",
+      "lore": "Walkers of the middle path like the Bendu and ancient Je'daii Rangers of Tython.",
+      "statBonus": { "combat": 5, "intellect": 5, "charisma": 5 },
+      "xcomAimBonus": 9,
+      "xcomHpBonus": 3,
+      "rtsFleetBonus": 9
+    }
+  ],
+  "greyForcePowers": [
+    {
+      "id": "grey_force_judgment",
+      "name": "Electric Judgment",
+      "costCredits": 900,
+      "minForceLevel": 30,
+      "summary": "Emerald-gold lightning channeled without hatred. +5 Combat, +4 Force Level.",
+      "lore": "Once studied by Plo Koon and ancient Je'daii Wardens, channeling energy with calm precision.",
+      "statBonus": { "combat": 5, "forceLevel": 4 }
+    },
+    {
+      "id": "grey_flow_walking",
+      "name": "Aing-Tii Flow-Walking",
+      "costCredits": 1200,
+      "minForceLevel": 40,
+      "summary": "Peer across timelines to anticipate ambushes. +6 Intellect, +4 Force Level.",
+      "lore": "Learned from the reclusive Aing-Tii monks of the Kathol Rift, seeing the Force as a rainbow.",
+      "statBonus": { "intellect": 6, "forceLevel": 4 }
+    },
+    {
+      "id": "grey_balance_meditation",
+      "name": "Bendu Centering",
+      "costCredits": 800,
+      "minForceLevel": 25,
+      "summary": "Harmonizes Light and Dark extremes back toward 0. +10 Health, +12 Morale.",
+      "lore": "'I am the one in the middle.' Anchors your spirit against both Sith corruption and Council hubris.",
+      "statBonus": { "health": 10, "morale": 12 }
+    },
+    {
+      "id": "grey_neutral_sanctum",
+      "name": "Tythonian Resonance",
+      "costCredits": 1500,
+      "minForceLevel": 50,
+      "summary": "Unlocks dual-aspect battlefield command. +5 Charisma, +5 Combat, +5 Force Level.",
+      "lore": "Channels the twin moons Ashla and Bogan into unwavering tactical clarity in Space & Ground wars.",
+      "statBonus": { "charisma": 5, "combat": 5, "forceLevel": 5 }
+    }
+  ],
+  "mandalorianForgePieces": [
+    {
+      "id": "beskar_pauldron",
+      "name": "Signet Beskar Pauldrons",
+      "ingotCost": 2,
+      "creditCost": 1500,
+      "combatBonus": 4,
+      "xcomHpBonus": 3,
+      "summary": "+4 Combat, +3 XCOM Squad HP. Deflects blaster bolts and glancing lightsaber blows."
+    },
+    {
+      "id": "whistling_birds",
+      "name": "Vambrace Whistling Birds",
+      "ingotCost": 3,
+      "creditCost": 2600,
+      "combatBonus": 5,
+      "xcomAimBonus": 8,
+      "summary": "+5 Combat, +8 XCOM Aim, +1 extra tactical explosive volley in Ground Assaults."
+    },
+    {
+      "id": "z6_jetpack",
+      "name": "Z-6 Rising Phoenix Jetpack",
+      "ingotCost": 3,
+      "creditCost": 3200,
+      "combatBonus": 5,
+      "xcomMobilityBonus": 1,
+      "summary": "+5 Combat, superior flanking angles & high-ground advantage in XCOM 2 battles."
+    },
+    {
+      "id": "beskar_spear",
+      "name": "Pure Beskar Pike",
+      "ingotCost": 4,
+      "creditCost": 4500,
+      "combatBonus": 8,
+      "xcomDamageBonus": 2,
+      "summary": "+8 Combat, +2 XCOM Squad Damage. Capable of locking blades with the Darksaber."
+    }
+  ],
+  "mandalorianClans": [
+    { "id": "clan_wren", "name": "Clan Wren (Krownest)", "minCombat": 48, "minCharisma": 45, "summary": "Artisans & elite aerial skirmishers of Krownest." },
+    { "id": "clan_kryze", "name": "Clan Kryze (Kalevala)", "minCombat": 52, "minCharisma": 58, "summary": "Nite Owl fleet tacticians & royal houses of Kalevala." },
+    { "id": "clan_vizsla", "name": "Clan Vizsla (Concordia)", "minCombat": 62, "minCharisma": 48, "summary": "Heavy assault warriors bound to the ancient Darksaber bloodline." },
+    { "id": "clan_eldar", "name": "Clan Eldar (Concord Dawn)", "minCombat": 56, "minCharisma": 50, "summary": "Protectors of the agrarian frontier and starfighter aces." },
+    { "id": "clan_mudhorn", "name": "Covert of the Armorer", "minCombat": 50, "minCharisma": 52, "summary": "Children of the Watch smiths guarding pure beskar traditions." }
+  ],
+  "underworldHeists": [
+    {
+      "id": "kessel_coaxium_train",
+      "title": "Kessel Coaxium Express",
+      "planetId": "kessel",
+      "planetName": "Kessel",
+      "targetSyndicate": "Pyke Syndicate",
+      "reconCost": 900,
+      "basePayout": 14500,
+      "heatGain": 18,
+      "difficulty": 54,
+      "summary": "Uncouple unrefined hyperfuel cars mid-transit across the Pyke spice mines before the coaxium destabilizes.",
+      "phases": [
+        { "phase": 1, "name": "Infiltrate the Rail Yard", "roleKey": "slicer", "description": "Spoof Pyke sensor pylons and lock the track switches." },
+        { "phase": 2, "name": "Uncouple the Vault Car", "roleKey": "muscle", "description": "Hold the roof line against Pyke enforcers while detaching the pressurized fuel car." },
+        { "phase": 3, "name": "Maelstrom Extraction", "roleKey": "pilot", "description": "Lift the coaxium canister and punch through the Akkadese Maelstrom patrol net." }
+      ]
+    },
+    {
+      "id": "canto_bight_vault",
+      "title": "Canto Bight High-Roller Vault",
+      "planetId": "cantonica",
+      "planetName": "Cantonica",
+      "targetSyndicate": "Corporate Casino Cartel",
+      "reconCost": 1400,
+      "basePayout": 22000,
+      "heatGain": 22,
+      "difficulty": 62,
+      "summary": "Pose as war-profiteering aristocrats during the Fathier Derby to empty the subterranean aurodium reserve.",
+      "phases": [
+        { "phase": 1, "name": "High-Table Social Con", "roleKey": "mastermind", "description": "Clone the floor director's biometric cylinder during the championship Sabacc gala." },
+        { "phase": 2, "name": "Bypass Laser Lattice", "roleKey": "slicer", "description": "Loop the holocam feeds and crack the triple-tumbler casino vault." },
+        { "phase": 3, "name": "Beachfront Smuggler Run", "roleKey": "pilot", "description": "Evade CBPD speeders across the salt cliffs to your waiting starship." }
+      ]
+    },
+    {
+      "id": "hutt_pleasure_barge",
+      "title": "Nal Hutta Sail Barge Treasury",
+      "planetId": "nal_hutta",
+      "planetName": "Nal Hutta",
+      "targetSyndicate": "Hutt Cartel",
+      "reconCost": 1100,
+      "basePayout": 18500,
+      "heatGain": 24,
+      "difficulty": 58,
+      "summary": "Hit a Kajidic lord's hovering pleasure barge during a swamp banquet and liberate tribute chests of spice and credits.",
+      "phases": [
+        { "phase": 1, "name": "Bribe the Majordomo", "roleKey": "mastermind", "description": "Slip your crew aboard disguised as spice sommeliers and entertainers." },
+        { "phase": 2, "name": "Neutralize Gamorrean Guards", "roleKey": "muscle", "description": "Clear the lower treasury deck before the barge alarm wakes the mercenaries." },
+        { "phase": 3, "name": "Skiff Jump Extraction", "roleKey": "pilot", "description": "Drop the loot onto a waiting desert skiff and vanish into the swamp fog." }
+      ]
+    },
+    {
+      "id": "muunilinst_banking_vault",
+      "title": "Muunilinst Citadel Reserve",
+      "planetId": "muunilinst",
+      "planetName": "Muunilinst",
+      "targetSyndicate": "InterGalactic Banking Clan",
+      "reconCost": 2200,
+      "basePayout": 36000,
+      "heatGain": 30,
+      "difficulty": 70,
+      "summary": "The ultimate white-collar score: breach the orbital credit clearinghouse at Harnaidan.",
+      "phases": [
+        { "phase": 1, "name": "Spoof Sovereign Audit", "roleKey": "mastermind", "description": "Bluff past Muun auditors with forged Senate or Imperial treasury credentials." },
+        { "phase": 2, "name": "Crack Quantum Ledger", "roleKey": "slicer", "description": "Siphon bearer credit chips before the anti-slicing droid matrix resets." },
+        { "phase": 3, "name": "Break Orbital Customs", "roleKey": "muscle", "description": "Blast through security droids at docking bay 94 and jump blind." }
+      ]
+    },
+    {
+      "id": "crimson_dawn_yacht",
+      "title": "First Light Luxury Yacht",
+      "planetId": "nar_shaddaa",
+      "planetName": "Nar Shaddaa",
+      "targetSyndicate": "Crimson Dawn",
+      "reconCost": 1600,
+      "basePayout": 27500,
+      "heatGain": 26,
+      "difficulty": 66,
+      "summary": "Crash a Crimson Dawn black-tie auction in orbit and make off with priceless Mandalorian and Jedi antiquities.",
+      "phases": [
+        { "phase": 1, "name": "Auction Floor Diversion", "roleKey": "mastermind", "description": "Trigger a rival syndicate bidding war to draw Crimson Dawn enforcers upstairs." },
+        { "phase": 2, "name": "Disable Stasis Cases", "roleKey": "slicer", "description": "Cut power to the artifact display vaults without tripping the shipwide lockdown." },
+        { "phase": 3, "name": "Hangar Bay Breakout", "roleKey": "pilot", "description": "Blast clear of the yacht's tractor projectors and scatter into Nar Shaddaa traffic." }
+      ]
+    }
+  ],
+  "syndicateTurfDistricts": [
+    { "id": "turf_nar_shaddaa", "name": "Nar Shaddaa Promenade", "planetId": "nar_shaddaa", "rivalSyndicate": "Hutt Cartel", "claimCost": 4500, "annualDividend": 2600, "defenseRating": 54, "commodity": "Smuggled Tech & Sabacc Rake" },
+    { "id": "turf_mos_espa", "name": "Mos Espa Spice Docks", "planetId": "tatooine", "rivalSyndicate": "Pyke Syndicate", "claimCost": 3600, "annualDividend": 2100, "defenseRating": 48, "commodity": "Moisture & Spice Protection" },
+    { "id": "turf_kessel", "name": "Kessel Coaxium Sluices", "planetId": "kessel", "rivalSyndicate": "Pyke Syndicate", "claimCost": 6800, "annualDividend": 4100, "defenseRating": 64, "commodity": "Unrefined Coaxium Skim" },
+    { "id": "turf_ord_mantell", "name": "Ord Mantell Scrap Ring", "planetId": "ord_mantell", "rivalSyndicate": "Black Sun", "claimCost": 4200, "annualDividend": 2450, "defenseRating": 52, "commodity": "Starship Salvage & Arms" },
+    { "id": "turf_corellia", "name": "Coronet Freight Yards", "planetId": "corellia", "rivalSyndicate": "White Worms / Black Sun", "claimCost": 5800, "annualDividend": 3400, "defenseRating": 60, "commodity": "Hyperdrive Contraband" },
+    { "id": "turf_canto_bight", "name": "Canto Bight Fathier Paddocks", "planetId": "cantonica", "rivalSyndicate": "Crimson Dawn", "claimCost": 8200, "annualDividend": 5200, "defenseRating": 68, "commodity": "Fixed Derby & VIP Laundering" }
+  ],
+  "livingHeirloomBlueprints": [
+    {
+      "id": "ancestral_lightsaber",
+      "defaultName": "Legacy Kyber Lightsaber",
+      "category": "weapon",
+      "forgeCost": 3500,
+      "accentHex": "#38BDF8",
+      "baseStats": { "combat": 4, "forceLevel": 4 },
+      "tierBonusPerLevel": { "combat": 3, "forceLevel": 3 },
+      "lore": "A hand-crafted blade whose kyber crystal remembers every duel fought by your bloodline."
+    },
+    {
+      "id": "clan_beskar_cuirass",
+      "defaultName": "House Beskar Cuirass",
+      "category": "armor",
+      "forgeCost": 4200,
+      "accentHex": "#94A3B8",
+      "baseStats": { "combat": 5, "health": 4 },
+      "tierBonusPerLevel": { "combat": 3, "health": 3 },
+      "lore": "Reforged across generations; every carbon-scoring mark tells a tale of survival."
+    },
+    {
+      "id": "corellian_freighter_deed",
+      "defaultName": "Corellian Charter Medallion",
+      "category": "commerce",
+      "forgeCost": 3000,
+      "accentHex": "#E0A43E",
+      "baseStats": { "charisma": 4, "intellect": 3 },
+      "tierBonusPerLevel": { "charisma": 3, "intellect": 2 },
+      "lore": "A storied smuggler's seal granting port respect and lucrative shadow charters across eras."
+    },
+    {
+      "id": "ancient_holocron",
+      "defaultName": "Dynastic Holocron Gatekeeper",
+      "category": "relic",
+      "forgeCost": 4800,
+      "accentHex": "#A855F7",
+      "baseStats": { "intellect": 5, "forceLevel": 4 },
+      "tierBonusPerLevel": { "intellect": 3, "forceLevel": 3 },
+      "lore": "Preserves the recorded voice and wisdom of your family's greatest scholars and mystics."
+    },
+    {
+      "id": "syndicate_signet_ring",
+      "defaultName": "Obsidian Syndicate Signet",
+      "category": "underworld",
+      "forgeCost": 3200,
+      "accentHex": "#EF4444",
+      "baseStats": { "charisma": 5, "combat": 3 },
+      "tierBonusPerLevel": { "charisma": 3, "combat": 2 },
+      "lore": "Feared in every Outer Rim cantina from Nar Shaddaa to Tatooine."
+    }
+  ],
+  "multiYearSagas": [
+    {
+      "id": "saga_shadow_broker",
+      "title": "The Shadow Broker Conspiracy",
+      "category": "intrigue",
+      "minAge": 18,
+      "summary": "An anonymous slicer syndicate is manipulating galactic commodity markets and assassinating whistleblowers.",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "The Encrypted Credit Chip",
+          "prompt": "A dying courier slips a warm Republic/Imperial treasury chip into your coat in a crowded starport.",
+          "choices": [
+            { "id": "decode", "label": "Decrypt the ledger yourself", "stat": "intellect", "threshold": 54, "creditsDelta": 1500, "repDelta": 5, "outcomeText": "You uncover a shadow shell network spanning three Core worlds." },
+            { "id": "sell", "label": "Sell a copy to underworld brokers", "stat": "charisma", "threshold": 50, "creditsDelta": 4200, "repDelta": -4, "outcomeText": "You pocket a tidy sum, though now both sides know your face." }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Ambush on the Skybridge",
+          "prompt": "Silenced sniper bolts shatter the transparisteel beside you as the Broker's cleaners move in.",
+          "choices": [
+            { "id": "fight", "label": "Counter-attack & capture a cleaner", "stat": "combat", "threshold": 58, "creditsDelta": 2200, "repDelta": 8, "outcomeText": "You disarm the lead assassin and pull the Broker's orbital relay address from their wristlink." },
+            { "id": "vanish", "label": "Fake your death in the lower levels", "stat": "intellect", "threshold": 55, "creditsDelta": 800, "repDelta": 3, "outcomeText": "You slip beneath the patrol grid and trace the Broker's signal unhindered." }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "The Broker's Sanctum",
+          "prompt": "Inside a cloaked listening station, the Shadow Broker offers you either a seat on their council or the keys to expose them.",
+          "choices": [
+            { "id": "expose", "label": "Broadcast the files across the HoloNet", "stat": "charisma", "threshold": 62, "creditsDelta": 5500, "repDelta": 18, "outcomeText": "Corrupt officials tumble across the galaxy; you are hailed as a fearless truth-teller." },
+            { "id": "usurp", "label": "Seize the Shadow Network for yourself", "stat": "intellect", "threshold": 64, "creditsDelta": 12000, "repDelta": 6, "outcomeText": "The Broker's secrets now flow straight to your datapad, enriching your dynasty for years." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saga_superweapon_sabotage",
+      "title": "Ghost Protocol: Superweapon Blueprints",
+      "category": "warfare",
+      "minAge": 18,
+      "summary": "Rumors of a planet-cracking weapons project circulate across black-budget shipyards.",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "Whisper at the Drydock",
+          "prompt": "An anxious kyber engineer contacts you about missing freight shipments headed to an uncharted moon.",
+          "choices": [
+            { "id": "escort", "label": "Extract the engineer safely", "stat": "combat", "threshold": 55, "creditsDelta": 1800, "repDelta": 8, "outcomeText": "You pull the engineer past customs lockdown and secure partial reactor schematics." },
+            { "id": "infiltrate", "label": "Pose as a supply officer to inspect the cargo", "stat": "charisma", "threshold": 56, "creditsDelta": 2600, "repDelta": 6, "outcomeText": "Your forged manifest lets you photograph the superlaser lens housing." }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "The Uncharted Test Moon",
+          "prompt": "A prototype emitter prepares to test-fire on an uninhabited moon as patrols sweep the system.",
+          "choices": [
+            { "id": "sabotage", "label": "Plant thermal charges on the cooling core", "stat": "intellect", "threshold": 60, "creditsDelta": 3500, "repDelta": 12, "outcomeText": "The core melts down in a silent cascade, setting the weapons program back years." },
+            { "id": "steal", "label": "Siphon the targeting matrix for your faction", "stat": "combat", "threshold": 62, "creditsDelta": 6000, "repDelta": 14, "outcomeText": "Your faction's admiralty rewards you handsomely for the bleeding-edge military intel." }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Aftermath in High Command",
+          "prompt": "Military intelligence convenes a secret hearing to decide the fate of the salvaged weapons research.",
+          "choices": [
+            { "id": "destroy", "label": "Purge the kyber weapon designs permanently", "stat": "charisma", "threshold": 60, "creditsDelta": 4000, "repDelta": 16, "outcomeText": "Countless worlds sleep safer because you refused to let terror weapons spread." },
+            { "id": "leverage", "label": "Negotiate a Fleet Commission & War Chest", "stat": "intellect", "threshold": 60, "creditsDelta": 11000, "repDelta": 10, "outcomeText": "Command grants you a hefty war-chest bonus and priority access to frontier operations." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saga_unknown_regions",
+      "title": "Starlight Beyond the Chiss Ascendancy",
+      "category": "exploration",
+      "minAge": 18,
+      "summary": "An ancient hyperspace beacon pulses from beyond the chaotic gravity wells of the Unknown Regions.",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "Hire a Sky-Walker Navigator",
+          "prompt": "Standard navicomputers choke on the shifting anomalies past Csilla. You need guidance to cross safely.",
+          "choices": [
+            { "id": "diplomacy", "label": "Parley with Chiss Expansionary scouts", "stat": "charisma", "threshold": 56, "creditsDelta": 1200, "repDelta": 6, "outcomeText": "Impressed by your candor, a Chiss tactician shares three safe jump corridors." },
+            { "id": "astrogate", "label": "Plot a manual Force/sensor-guided vector", "stat": "intellect", "threshold": 60, "creditsDelta": 2400, "repDelta": 4, "outcomeText": "Your nerve holds through shifting gravity shadows, mapping a brand-new starlane." }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "The Derelict Rakatan Spire",
+          "prompt": "You emerge beside a crystal megastructure older than the Republic, guarded by dormant war-droids.",
+          "choices": [
+            { "id": "salvage", "label": "Battle the droids & claim the star-vault", "stat": "combat", "threshold": 64, "creditsDelta": 8500, "repDelta": 8, "outcomeText": "You shatter the guardian droids and haul priceless pre-Republic alloys into your cargo bay." },
+            { "id": "study", "label": "Interface with the ancient harmonic archive", "stat": "intellect", "threshold": 64, "creditsDelta": 5200, "repDelta": 12, "outcomeText": "The spire downloads lost astrogation charts and Force harmonics into your datapad." }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Return to Known Space",
+          "prompt": "Universities, syndicates, and governments bid fiercely for your Unknown Regions expedition charts.",
+          "choices": [
+            { "id": "publish", "label": "Donate charts to the Galactic Explorer Corps", "stat": "charisma", "threshold": 58, "creditsDelta": 6500, "repDelta": 20, "outcomeText": "Your name is etched into starport atlases across seventy-three worlds." },
+            { "id": "auction", "label": "Auction exclusive hyperlane rights", "stat": "intellect", "threshold": 60, "creditsDelta": 15000, "repDelta": 5, "outcomeText": "Mega-corporations flood your accounts for first access to the uncharted sector." }
+          ]
+        }
+      ]
+    }
+  ],
+  "everydayLifeMilestones": [
+    {
+      "id": "life_cantina_night",
+      "title": "Cantina Night with Crew & Friends",
+      "costCredits": 250,
+      "moraleDelta": 10,
+      "charismaDelta": 2,
+      "loyaltyDelta": 6,
+      "relationshipDelta": 8,
+      "summary": "Swap hyperspace stories over Corellian ale and live jizz-wailing bands."
+    },
+    {
+      "id": "life_naboo_retreat",
+      "title": "Lake Country Retreat on Naboo",
+      "costCredits": 1200,
+      "moraleDelta": 16,
+      "healthDelta": 8,
+      "relationshipDelta": 14,
+      "loyaltyDelta": 4,
+      "summary": "Step away from galactic wars for a serene holiday beside the waterfalls of Varykino."
+    },
+    {
+      "id": "life_family_dinner",
+      "title": "Host a Generational Feast",
+      "costCredits": 550,
+      "moraleDelta": 12,
+      "charismaDelta": 3,
+      "relationshipDelta": 12,
+      "loyaltyDelta": 5,
+      "summary": "Gather spouse, children, and sworn companions to pass down family tales."
+    },
+    {
+      "id": "life_mentor_child_trials",
+      "title": "Train Your Heir in Fieldcraft",
+      "costCredits": 400,
+      "moraleDelta": 8,
+      "intellectDelta": 2,
+      "combatDelta": 2,
+      "relationshipDelta": 15,
+      "loyaltyDelta": 0,
+      "summary": "Teach piloting, saber forms, or astrogation to prepare the next generation of your house."
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import expansionData from '../data/galactic_expansion.json';
 import { GALACTIC_CARTOGRAPHY } from './galaxyTerritories';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { ensureGalacticTimelineState } from './engine';
+import { inheritSagaExpansionForHeir } from './sagaExpansionEngine';
 import {
   checkBountyHuntAccess,
   checkCantinaRumorAccess,
@@ -2234,7 +2235,7 @@ export function createHeirFromDynastyVault(
     ],
   };
 
-  return heirState;
+  return inheritSagaExpansionForHeir(parentState, heirState, catalog);
 }
 
 export function buildHoloBiographyReport(

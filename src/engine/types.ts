@@ -633,6 +633,7 @@ export interface TurnAdvisorHint {
   title: string;
   detail: string;
   targetTab?: 'chronicle' | 'career' | 'activities' | 'factions' | 'life';
+  targetAction?: string;
 }
 
 export interface FunMinigameDef {
@@ -1247,6 +1248,8 @@ export interface CharacterState {
   familyStructure?: FamilyStructureType;
   /** Unified 4-Pillar Galactic Life Expansion state (Crew Loyalty, Sabacc/Rumors, Forge, Force Duels, Bounties, Convoys, Proxy Espionage, Dynasty Vault) */
   expansionState?: GalacticExpansionState;
+  /** Major Saga Expansion state (Veteran XCOM Squad, Multi-Stage Planetary Conquest, Loyalty Quests, Grey Force & Mandalorian Creed, Syndicate Heists & Turf, Living Heirlooms & Visual Dynasty Tree) */
+  sagaExpansion?: SagaExpansionState;
   chronicle: ChronicleEntry[];
 }
 
@@ -3592,10 +3595,170 @@ export interface HyperlaneConvoySession {
   survivedAmbush: boolean;
 }
 
+// ============================================================================
+// MAJOR SAGA EXPANSION TYPES
+// ============================================================================
 
+export type VeteranClassId =
+  | 'vanguard'
+  | 'heavy_gunner'
+  | 'sharpshooter'
+  | 'combat_medic'
+  | 'champion';
 
+export interface VeteranTrooperRecord {
+  id: string;
+  callsign: string;
+  classId: VeteranClassId;
+  rankTier: number; // 1..6
+  rankLabel: string;
+  xp: number;
+  kills: number;
+  missionsCompleted: number;
+  woundedYearsRemaining: number;
+  activeInSquad: boolean;
+  scarNote?: string;
+}
 
+export interface PlanetaryConquestCampaign {
+  id: string;
+  planetId: string;
+  planetName: string;
+  defenderFactionId: string;
+  defenderFactionName: string;
+  attackerFactionId: string;
+  stage: 'orbital_blockade' | 'ground_assault' | 'completed';
+  orbitalSupremacy: boolean;
+  orbitalStrikesBonus: number;
+  startedYear: number;
+  lastUpdateNote: string;
+}
 
+export interface CompanionLoyaltyProgress {
+  companionId: string;
+  stageCompleted: number; // 0..3
+  swornAlly: boolean;
+  swornPerkId: string | null;
+  swornPerkLabel: string | null;
+  lastMissionYear: number | null;
+}
 
+export interface GreyForcePathState {
+  awakened: boolean;
+  balanceYears: number;
+  unlockedPowerIds: string[];
+  sanctuaryPlanetId: string | null;
+}
 
+export type MandalorianSectId = 'children_of_watch' | 'nite_owls' | 'traditionalist';
 
+export interface MandalorianCreedState {
+  sworn: boolean;
+  sect: MandalorianSectId | null;
+  livingWatersRedeemed: boolean;
+  beskarIngots: number;
+  forgedPieceIds: string[];
+  ralliedClanIds: string[];
+  holdsDarksaber: boolean;
+  isMandalore: boolean;
+}
+
+export type HeistRoleKey = 'mastermind' | 'slicer' | 'muscle' | 'pilot';
+export type HeistApproachId = 'stealth' | 'con' | 'loud';
+
+export interface ActiveHeistPlan {
+  heistId: string;
+  title: string;
+  planetId: string;
+  planetName: string;
+  targetSyndicate: string;
+  reconDone: boolean;
+  approach: HeistApproachId;
+  assignedRoles: Record<HeistRoleKey, string | null>;
+  currentPhase: number; // 0 (planning), 1, 2, 3, 4 (done)
+  alarmRaised: boolean;
+  requiresXcomEscape: boolean;
+  phaseLog: string[];
+  potentialPayout: number;
+  completed: boolean;
+  succeeded: boolean;
+}
+
+export interface UnderworldEmpireState {
+  activeHeist: ActiveHeistPlan | null;
+  completedHeistIds: string[];
+  totalHeistPayout: number;
+  controlledTurfIds: string[];
+  turfWarsWon: number;
+  rivalSyndicateHeat: Record<string, number>;
+  lastTurfWarYear: number | null;
+}
+
+export interface LivingHeirloomRecord {
+  id: string;
+  blueprintId: string;
+  customName: string;
+  category: 'weapon' | 'armor' | 'commerce' | 'relic' | 'underworld';
+  accentHex: string;
+  tier: number; // 1 (Forged) -> 4 (Mythic Relic)
+  renownXp: number;
+  deeds: string[];
+  createdByName: string;
+  createdYear: number;
+  generationsHeld: number;
+}
+
+export interface DynastyTreeNode {
+  id: string;
+  parentId: string | null;
+  generation: number;
+  name: string;
+  role: 'founder' | 'heir' | 'spouse' | 'child' | 'apprentice';
+  eraName: string;
+  birthYear: number;
+  deathYear: number | null;
+  alive: boolean;
+  forceGhost: boolean;
+  careerTitle: string;
+  alignmentLabel: string;
+  creditsPeak: number;
+  notableDeed: string;
+}
+
+export interface ActiveMultiYearSaga {
+  sagaId: string;
+  title: string;
+  currentChapter: number; // 1..3
+  startedYear: number;
+  lastPlayedYear: number | null;
+  choiceHistory: string[];
+}
+
+export interface YearEndDigestSummary {
+  year: number;
+  age: number;
+  creditDelta: number;
+  turfDividends: number;
+  healedTroopers: number;
+  conquestNote: string | null;
+  sagaNote: string | null;
+  greyForceNote: string | null;
+  headline: string;
+}
+
+export interface SagaExpansionState {
+  veteranSquad: VeteranTrooperRecord[];
+  activeConquest: PlanetaryConquestCampaign | null;
+  conqueredPlanetIds: string[];
+  loyaltyProgress: Record<string, CompanionLoyaltyProgress>;
+  forceSpecializationId: string | null;
+  greyForcePath: GreyForcePathState;
+  mandalorianCreed: MandalorianCreedState;
+  underworldEmpire: UnderworldEmpireState;
+  livingHeirlooms: LivingHeirloomRecord[];
+  dynastyTreeNodes: DynastyTreeNode[];
+  activeSagas: ActiveMultiYearSaga[];
+  completedSagaIds: string[];
+  lastLifeMilestoneYear: number | null;
+  lastYearDigest: YearEndDigestSummary | null;
+}

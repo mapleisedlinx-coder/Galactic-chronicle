@@ -43,6 +43,7 @@ import { NetWorthSparklineCard } from './EconomySparklineAndLegacyModal';
 import { VitalsSidebar } from './VitalsSidebar';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { ActionLauncherGrid, type GameActionId } from './ActionLauncherGrid';
+import { SAGA_EXPANSION_CATALOG } from '../engine/sagaExpansionEngine';
 
 interface ChroniclePanelProps {
   state: CharacterState;
@@ -297,13 +298,136 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
         </section>
       )}
 
+      {/* Smart Year-End Digest Strip */}
+      {state.alive && state.sagaExpansion?.lastYearDigest && (
+        <section
+          data-testid="year-end-digest-strip"
+          aria-label="Previous year digest"
+          className="rounded-xl border border-[#243449] bg-[#0B121C]/95 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-tabular"
+        >
+          <span className="font-semibold text-[#E0A43E] whitespace-nowrap">
+            Year {formatGalacticYear(state.sagaExpansion.lastYearDigest.year)} Digest
+          </span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[#CBD5E1]">
+            <span
+              className={
+                state.sagaExpansion.lastYearDigest.creditDelta >= 0
+                  ? 'text-[#67D69F]'
+                  : 'text-[#FCA5A5]'
+              }
+            >
+              {state.sagaExpansion.lastYearDigest.creditDelta >= 0 ? '+' : ''}
+              {state.sagaExpansion.lastYearDigest.creditDelta.toLocaleString()} cr
+            </span>
+            {state.sagaExpansion.lastYearDigest.turfDividends > 0 && (
+              <span className="text-[#FDE68A]">
+                Turf +{state.sagaExpansion.lastYearDigest.turfDividends.toLocaleString()} cr
+              </span>
+            )}
+            {state.sagaExpansion.lastYearDigest.healedTroopers > 0 && (
+              <span className="text-[#7DD3FC]">
+                Med-Bay Cleared: {state.sagaExpansion.lastYearDigest.healedTroopers} trooper
+                {state.sagaExpansion.lastYearDigest.healedTroopers === 1 ? '' : 's'}
+              </span>
+            )}
+            <span className="text-[#94A3B8]">
+              {state.sagaExpansion.lastYearDigest.headline}
+            </span>
+          </div>
+        </section>
+      )}
+
+      {/* Active Conquest, Heist & Multi-Year Saga Tracker */}
+      {state.alive &&
+        onSelectAction &&
+        (state.sagaExpansion?.activeConquest ||
+          state.sagaExpansion?.underworldEmpire?.activeHeist ||
+          (state.sagaExpansion?.activeSagas?.length ?? 0) > 0) && (
+          <section
+            data-testid="active-operations-tracker"
+            className="rounded-xl border border-[#38BDF8]/35 bg-gradient-to-r from-[#0E1B2B]/95 to-[#121626]/95 p-3.5 space-y-2"
+          >
+            <div className="text-[10px] font-mono-tabular uppercase tracking-wider text-[#7DD3FC]">
+              Active Operations &amp; Sagas
+            </div>
+            <div className="flex flex-col sm:flex-row flex-wrap gap-2">
+              {state.sagaExpansion?.activeConquest && (
+                <button
+                  type="button"
+                  onClick={() => onSelectAction('planetary_conquest')}
+                  className="min-h-[44px] flex-1 rounded-lg border border-[#38BDF8]/45 bg-[#0A1420] hover:border-[#38BDF8] px-3 py-2 text-left flex items-center justify-between gap-2 transition-colors"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-[11px] font-bold text-white truncate">
+                      Conquest: {state.sagaExpansion.activeConquest.planetName}
+                    </span>
+                    <span className="block font-mono-tabular text-[10px] text-[#7DD3FC]">
+                      {state.sagaExpansion.activeConquest.stage === 'orbital_blockade'
+                        ? 'Stage 1: Space RTS Blockade'
+                        : 'Stage 2: XCOM 2 Ground Assault'}
+                    </span>
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 text-[#7DD3FC] shrink-0" aria-hidden="true" />
+                </button>
+              )}
+              {state.sagaExpansion?.underworldEmpire?.activeHeist && (
+                <button
+                  type="button"
+                  onClick={() => onSelectAction('underworld_heists')}
+                  className="min-h-[44px] flex-1 rounded-lg border border-[#F59E0B]/45 bg-[#19120A] hover:border-[#F59E0B] px-3 py-2 text-left flex items-center justify-between gap-2 transition-colors"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-[11px] font-bold text-white truncate">
+                      Heist: {state.sagaExpansion.underworldEmpire.activeHeist.title}
+                    </span>
+                    <span className="block font-mono-tabular text-[10px] text-[#FDE68A]">
+                      Phase {Math.max(1, state.sagaExpansion.underworldEmpire.activeHeist.currentPhase)}/3 ·{' '}
+                      {state.sagaExpansion.underworldEmpire.activeHeist.alarmRaised
+                        ? 'Alarm Tripped!'
+                        : state.sagaExpansion.underworldEmpire.activeHeist.approach.toUpperCase()}
+                    </span>
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 text-[#FDE68A] shrink-0" aria-hidden="true" />
+                </button>
+              )}
+              {state.sagaExpansion?.activeSagas?.[0] && (
+                <button
+                  type="button"
+                  onClick={() => onSelectAction('personal_stories')}
+                  className="min-h-[44px] flex-1 rounded-lg border border-[#A78BFA]/45 bg-[#141024] hover:border-[#A78BFA] px-3 py-2 text-left flex items-center justify-between gap-2 transition-colors"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-[11px] font-bold text-white truncate">
+                      Saga:{' '}
+                      {SAGA_EXPANSION_CATALOG.multiYearSagas.find(
+                        (s) => s.id === state.sagaExpansion?.activeSagas?.[0]?.sagaId
+                      )?.title ?? state.sagaExpansion.activeSagas[0].title}
+                    </span>
+                    <span className="block font-mono-tabular text-[10px] text-[#C4B5FD]">
+                      Chapter {state.sagaExpansion.activeSagas[0].currentChapter}/3
+                    </span>
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 text-[#C4B5FD] shrink-0" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </section>
+        )}
+
       {/* Embedded Plain-English Story & Legacy Actions */}
       {onSelectAction && (
         <ActionLauncherGrid
           testId="story-quick-actions"
-          heading="Story, Records & Legacy"
-          subtitle="Export your biography, view your career poster, browse past lives, or pass the torch to an heir"
-          actionIds={['holo_biography', 'legacy_poster', 'hall_of_fame', 'dynasty_vault']}
+          heading="Story, Operations & Legacy"
+          subtitle="Command planetary conquests, run syndicate heists, walk Force/Mandalorian paths, or view your Family Tree"
+          actionIds={[
+            'planetary_conquest',
+            'underworld_heists',
+            'force_mando_paths',
+            'dynasty_tree',
+            'holo_biography',
+            'dynasty_vault',
+          ]}
           state={state}
           catalog={catalog}
           onSelectAction={onSelectAction}
@@ -395,27 +519,42 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
             </div>
             <p className="text-xs opacity-90 leading-snug">{advisor.detail}</p>
           </div>
-          {onSelectTab && advisor.targetTab && (
+          {(advisor.targetAction && onSelectAction) || (onSelectTab && advisor.targetTab) ? (
             <button
               type="button"
-              onClick={() => onSelectTab(advisor.targetTab!)}
+              onClick={() => {
+                if (advisor.targetAction && onSelectAction) {
+                  onSelectAction(advisor.targetAction as GameActionId);
+                } else if (onSelectTab && advisor.targetTab) {
+                  onSelectTab(advisor.targetTab);
+                }
+              }}
               className="min-h-[44px] inline-flex items-center justify-center gap-1 rounded-lg border border-current/30 bg-black/25 px-3 text-xs font-semibold hover:bg-black/40 whitespace-nowrap shrink-0"
             >
               <span>
-                Go to{' '}
-                {advisor.targetTab === 'chronicle'
-                  ? 'Story'
-                  : advisor.targetTab === 'career'
-                    ? 'Jobs'
-                    : advisor.targetTab === 'activities'
-                      ? 'Actions'
-                      : advisor.targetTab === 'factions'
-                        ? 'Galaxy'
-                        : 'Life'}
+                {advisor.targetAction === 'planetary_conquest'
+                  ? 'Open War Room'
+                  : advisor.targetAction === 'underworld_heists'
+                    ? 'Open Heist Board'
+                    : advisor.targetAction === 'personal_stories'
+                      ? 'Continue Saga'
+                      : advisor.targetAction === 'force_mando_paths'
+                        ? 'Open Path'
+                        : `Go to ${
+                            advisor.targetTab === 'chronicle'
+                              ? 'Story'
+                              : advisor.targetTab === 'career'
+                                ? 'Jobs'
+                                : advisor.targetTab === 'activities'
+                                  ? 'Actions'
+                                  : advisor.targetTab === 'factions'
+                                    ? 'Galaxy'
+                                    : 'Life'
+                          }`}
               </span>
               <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             </button>
-          )}
+          ) : null}
         </div>
       )}
 
