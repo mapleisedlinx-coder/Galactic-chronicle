@@ -269,7 +269,10 @@
       },
       "branchJobIds": [
         "gcw_reb_xwing_pilot",
-        "gcw_reb_navy_lt"
+        "gcw_reb_navy_lt",
+        "aor_reb_hidden_path_initiate",
+        "aor_reb_sullust_broker",
+        "aor_reb_alliance_diplomat"
       ]
     },
     "riskLevel": {
@@ -287,7 +290,10 @@
     "description": "Carry encrypted astrogation buoys and medical supplies between hidden Rebel outposts across the Rim.",
     "promotion_paths": [
       "gcw_reb_xwing_pilot",
-      "gcw_reb_navy_lt"
+      "gcw_reb_navy_lt",
+      "aor_reb_hidden_path_initiate",
+      "aor_reb_sullust_broker",
+      "aor_reb_alliance_diplomat"
     ]
   },
   {
@@ -599,7 +605,8 @@
         "combat": 48
       },
       "branchJobIds": [
-        "gcw_hutt_kajidic_underboss"
+        "gcw_hutt_kajidic_underboss",
+        "aor_hutt_jabba_smuggler"
       ]
     },
     "riskLevel": {
@@ -616,7 +623,8 @@
     },
     "description": "Pilot souped-up light freighters carrying illicit arms and spice out of Tatooine and Nar Shaddaa.",
     "promotion_paths": [
-      "gcw_hutt_kajidic_underboss"
+      "gcw_hutt_kajidic_underboss",
+      "aor_hutt_jabba_smuggler"
     ]
   },
   {
@@ -1104,7 +1112,8 @@
     "promotion_path": "gcw_imp_corporal",
     "promotion_paths": [
       "gcw_imp_corporal",
-      "gcw_imp_death_trooper"
+      "gcw_imp_death_trooper",
+      "aor_imp_shadow_inquisitor"
     ],
     "requirements": {
       "minAge": 16,
@@ -1125,7 +1134,8 @@
       "nextJobId": "gcw_imp_corporal",
       "branchJobIds": [
         "gcw_imp_corporal",
-        "gcw_imp_death_trooper"
+        "gcw_imp_death_trooper",
+        "aor_imp_shadow_inquisitor"
       ],
       "yearsRequired": 1,
       "minFactionRep": 12,
@@ -1206,8 +1216,7 @@
     "risk_level": 32,
     "promotion_path": "gcw_imp_grand_general",
     "promotion_paths": [
-      "gcw_imp_grand_general",
-      "gcw_imp_grand_moff"
+      "gcw_imp_grand_general"
     ],
     "requirements": {
       "minAge": 16,
@@ -1229,8 +1238,7 @@
     "promotionPath": {
       "nextJobId": "gcw_imp_grand_general",
       "branchJobIds": [
-        "gcw_imp_grand_general",
-        "gcw_imp_grand_moff"
+        "gcw_imp_grand_general"
       ],
       "yearsRequired": 2,
       "minFactionRep": 86,
@@ -1266,8 +1274,7 @@
     "risk_level": 36,
     "promotion_path": "gcw_imp_navy_lt_cmdr",
     "promotion_paths": [
-      "gcw_imp_navy_lt_cmdr",
-      "gcw_imp_tie_wing_cmdr"
+      "gcw_imp_navy_lt_cmdr"
     ],
     "requirements": {
       "minAge": 16,
@@ -1288,8 +1295,7 @@
     "promotionPath": {
       "nextJobId": "gcw_imp_navy_lt_cmdr",
       "branchJobIds": [
-        "gcw_imp_navy_lt_cmdr",
-        "gcw_imp_tie_wing_cmdr"
+        "gcw_imp_navy_lt_cmdr"
       ],
       "yearsRequired": 1,
       "minFactionRep": 36,
@@ -1374,8 +1380,7 @@
     "risk_level": 34,
     "promotion_path": "gcw_imp_grand_admiral",
     "promotion_paths": [
-      "gcw_imp_grand_admiral",
-      "gcw_imp_grand_moff"
+      "gcw_imp_grand_admiral"
     ],
     "requirements": {
       "minAge": 16,
@@ -1396,8 +1401,7 @@
     "promotionPath": {
       "nextJobId": "gcw_imp_grand_admiral",
       "branchJobIds": [
-        "gcw_imp_grand_admiral",
-        "gcw_imp_grand_moff"
+        "gcw_imp_grand_admiral"
       ],
       "yearsRequired": 2,
       "minFactionRep": 90,
@@ -1433,7 +1437,8 @@
     "promotion_path": "gcw_reb_corporal",
     "promotion_paths": [
       "gcw_reb_corporal",
-      "gcw_reb_pathfinder_cmdr"
+      "gcw_reb_pathfinder_cmdr",
+      "aor_reb_endor_pathfinder"
     ],
     "requirements": {
       "minAge": 16,
@@ -1454,7 +1459,8 @@
       "nextJobId": "gcw_reb_corporal",
       "branchJobIds": [
         "gcw_reb_corporal",
-        "gcw_reb_pathfinder_cmdr"
+        "gcw_reb_pathfinder_cmdr",
+        "aor_reb_endor_pathfinder"
       ],
       "yearsRequired": 1,
       "minFactionRep": 12,
@@ -2342,7 +2348,11 @@
       "minFactionRep": 12,
       "minPerformanceStats": {
         "intellect": 34
-      }
+      },
+      "branchJobIds": [
+        "gcw_imp_navy_midshipman",
+        "aor_imp_shadow_inquisitor"
+      ]
     },
     "riskLevel": {
       "level": "moderate",
@@ -2355,7 +2365,11 @@
       "combat": 2,
       "factionRep": 3
     },
-    "description": "Wartime officer trainee mastering Star Destroyer gunnery, hyperspace tracking, and Imperial fleet formation."
+    "description": "Wartime officer trainee mastering Star Destroyer gunnery, hyperspace tracking, and Imperial fleet formation.",
+    "promotion_paths": [
+      "gcw_imp_navy_midshipman",
+      "aor_imp_shadow_inquisitor"
+    ]
   },
   {
     "id": "gcw_imp_navy_midshipman",

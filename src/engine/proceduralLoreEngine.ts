@@ -634,6 +634,9 @@ export function registerProceduralJobsAndEvents(
 }
 
 export function registerProceduralStateContent(state: CharacterState | null | undefined): void {
+  if (state?.pendingProceduralEvent) {
+    PROCEDURAL_EVENT_REGISTRY.set(state.pendingProceduralEvent.id, state.pendingProceduralEvent);
+  }
   if (!state?.galacticState?.activeAlternateEra) return;
   const alt = state.galacticState.activeAlternateEra;
   registerProceduralJobsAndEvents(alt.proceduralJobs, alt.proceduralEvents);

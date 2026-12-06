@@ -1900,7 +1900,11 @@
       "minFactionRep": 18,
       "minPerformanceStats": {
         "intellect": 38
-      }
+      },
+      "branchJobIds": [
+        "hr_rdc_navy_lt",
+        "hr_rep_great_works_envoy"
+      ]
     },
     "riskLevel": {
       "level": "moderate",
@@ -1912,7 +1916,11 @@
       "intellect": 4,
       "factionRep": 3
     },
-    "description": "Serve aboard Republic Longbeam cruisers patrolling uncharted Outer Rim hyperlanes."
+    "description": "Serve aboard Republic Longbeam cruisers patrolling uncharted Outer Rim hyperlanes.",
+    "promotion_paths": [
+      "hr_rdc_navy_lt",
+      "hr_rep_great_works_envoy"
+    ]
   },
   {
     "id": "hr_rdc_navy_cmdr",
@@ -5791,7 +5799,8 @@
     "risk_level": 38,
     "promotion_path": "high_republic_csa_audit_clerk",
     "promotion_paths": [
-      "high_republic_csa_audit_clerk"
+      "high_republic_csa_audit_clerk",
+      "hr_csa_byne_trader"
     ],
     "requirements": {
       "minAge": 17,
@@ -5815,7 +5824,8 @@
         "charisma": 24
       },
       "branchJobIds": [
-        "high_republic_csa_audit_clerk"
+        "high_republic_csa_audit_clerk",
+        "hr_csa_byne_trader"
       ]
     },
     "riskLevel": {

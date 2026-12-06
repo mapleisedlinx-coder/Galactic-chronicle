@@ -42,6 +42,7 @@ import { PlanetaryLivingAlmanacCard } from './PlanetaryLivingAlmanacCard';
 import { NetWorthSparklineCard } from './EconomySparklineAndLegacyModal';
 import { VitalsSidebar } from './VitalsSidebar';
 import type { ExpansionCommitFn } from './ExpansionPanels';
+import { ActionLauncherGrid, type GameActionId } from './ActionLauncherGrid';
 
 interface ChroniclePanelProps {
   state: CharacterState;
@@ -51,6 +52,7 @@ interface ChroniclePanelProps {
   onResolveOpportunity?: (opportunityId: string, choiceId: string) => void;
   onMedbayTreat?: () => void;
   onSelectTab?: (tab: 'chronicle' | 'career' | 'activities' | 'factions' | 'life') => void;
+  onSelectAction?: (actionId: GameActionId) => void;
   onCommitExpansionState?: ExpansionCommitFn;
   focusCodexSignal?: number;
   focusedLoreId?: string | null;
@@ -105,6 +107,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
   onResolveOpportunity,
   onMedbayTreat,
   onSelectTab,
+  onSelectAction,
   onCommitExpansionState,
   focusCodexSignal = 0,
   focusedLoreId = null,
@@ -278,7 +281,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
                     : 'border-[#2B3B4E] bg-[#131B26] text-[#E2E8F0] hover:border-[#4EA8DE]'
                 }`}
               >
-                {promoEligible ? 'Review Promotion' : activeJob ? 'Duty Operations' : 'Explore & Train'}
+                {promoEligible ? 'Check Promotion' : activeJob ? 'Open Jobs' : 'Open Life'}
               </button>
             )}
             <button
@@ -288,10 +291,23 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
               data-testid="command-strip-age-up-btn"
               className="min-h-[44px] flex-1 sm:flex-none px-4 rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:opacity-45 whitespace-nowrap"
             >
-              Advance Year
+              Advance 1 Year
             </button>
           </div>
         </section>
+      )}
+
+      {/* Embedded Plain-English Story & Legacy Actions */}
+      {onSelectAction && (
+        <ActionLauncherGrid
+          testId="story-quick-actions"
+          heading="Story, Records & Legacy"
+          subtitle="Export your biography, view your career poster, browse past lives, or pass the torch to an heir"
+          actionIds={['holo_biography', 'legacy_poster', 'hall_of_fame', 'dynasty_vault']}
+          state={state}
+          catalog={catalog}
+          onSelectAction={onSelectAction}
+        />
       )}
 
       {/* Living in the Galaxy: Planetary Almanac & Interactive Annual Slice-of-Life Scene */}
@@ -339,7 +355,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
                 onClick={() => onSelectTab('career')}
                 className="min-h-[44px] px-3 rounded-lg border border-[#38BDF8]/50 bg-[#0F2233] text-xs font-semibold text-[#7DD3FC] hover:bg-[#16314A] whitespace-nowrap shrink-0"
               >
-                Open Career Command
+                Open Jobs
               </button>
             )}
           </div>
@@ -375,7 +391,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
           <div className="min-w-0 space-y-0.5">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold">
               <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Advisor: {advisor.title}</span>
+              <span>Tip: {advisor.title}</span>
             </div>
             <p className="text-xs opacity-90 leading-snug">{advisor.detail}</p>
           </div>
@@ -385,7 +401,18 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
               onClick={() => onSelectTab(advisor.targetTab!)}
               className="min-h-[44px] inline-flex items-center justify-center gap-1 rounded-lg border border-current/30 bg-black/25 px-3 text-xs font-semibold hover:bg-black/40 whitespace-nowrap shrink-0"
             >
-              <span>Open {advisor.targetTab[0].toUpperCase() + advisor.targetTab.slice(1)}</span>
+              <span>
+                Go to{' '}
+                {advisor.targetTab === 'chronicle'
+                  ? 'Story'
+                  : advisor.targetTab === 'career'
+                    ? 'Jobs'
+                    : advisor.targetTab === 'activities'
+                      ? 'Actions'
+                      : advisor.targetTab === 'factions'
+                        ? 'Galaxy'
+                        : 'Life'}
+              </span>
               <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             </button>
           )}
@@ -410,12 +437,12 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
             <div className="flex items-center justify-between gap-1 text-[10px] uppercase tracking-wider text-[#8A9BB0]">
               <span className="inline-flex items-center gap-1">
                 <Briefcase className="w-3 h-3 text-[#56CCF2]" aria-hidden="true" />
-                Career
+                Job
               </span>
               {promoEligible && <span className="font-bold text-[#6EE7B7]">PROMO</span>}
             </div>
             <div className="mt-1 text-xs font-semibold text-white truncate">
-              {activeJob ? activeJob.title : state.retirement ? 'Retired' : state.age < ADULT_AGE ? 'Youth' : 'Unassigned'}
+              {activeJob ? activeJob.title : state.retirement ? 'Retired' : state.age < ADULT_AGE ? 'Youth' : 'No Job'}
             </div>
           </button>
 
@@ -427,7 +454,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
             <div className="flex items-center justify-between gap-1 text-[10px] uppercase tracking-wider text-[#8A9BB0]">
               <span className="inline-flex items-center gap-1">
                 <Compass className="w-3 h-3 text-[#E0A43E]" aria-hidden="true" />
-                Location
+                Planet
               </span>
               <span className="font-mono-tabular text-[#9FB0C3]">{planet?.region?.split(' ')[0] ?? 'Rim'}</span>
             </div>
@@ -444,7 +471,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
             <div className="flex items-center justify-between gap-1 text-[10px] uppercase tracking-wider text-[#8A9BB0]">
               <span className="inline-flex items-center gap-1">
                 <Shield className="w-3 h-3 text-[#E07A3E]" aria-hidden="true" />
-                Allegiance
+                Faction
               </span>
               <span className="font-mono-tabular text-[#E0A43E]">
                 {state.factionRep[state.factionId] ?? 0}
@@ -467,7 +494,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
             <div className="flex items-center justify-between gap-1 text-[10px] uppercase tracking-wider text-[#8A9BB0]">
               <span className="inline-flex items-center gap-1">
                 <Home className="w-3 h-3 text-[#4EBA87]" aria-hidden="true" />
-                {state.activeInjury ? 'Med-Bay' : state.age < ADULT_AGE ? 'Youth Track' : 'Quarters'}
+                {state.activeInjury ? 'Health' : state.age < ADULT_AGE ? 'School' : 'Home'}
               </span>
               {state.activeInjury && <span className="font-bold text-[#F07171]">INJURED</span>}
             </div>

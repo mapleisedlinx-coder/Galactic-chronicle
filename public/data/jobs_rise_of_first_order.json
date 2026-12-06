@@ -38,7 +38,8 @@
       },
       "branchJobIds": [
         "fo_corporal",
-        "fo_executioner_specops"
+        "fo_executioner_specops",
+        "rfo_fo_ren_acolyte"
       ]
     },
     "riskLevel": {
@@ -55,7 +56,8 @@
     "description": "Deploy from atmospheric assault landers with F-11D blasters to enforce First Order martial law.",
     "promotion_paths": [
       "fo_corporal",
-      "fo_executioner_specops"
+      "fo_executioner_specops",
+      "rfo_fo_ren_acolyte"
     ]
   },
   {
@@ -259,7 +261,9 @@
       },
       "branchJobIds": [
         "res_t70_xwing_pilot",
-        "res_navy_lt"
+        "res_navy_lt",
+        "rfo_res_force_seeker",
+        "rfo_res_relief_envoy"
       ]
     },
     "riskLevel": {
@@ -277,7 +281,9 @@
     "description": "Scout First Order fleet movements and relay distress beacons to sympathetic worlds across the Outer Rim.",
     "promotion_paths": [
       "res_t70_xwing_pilot",
-      "res_navy_lt"
+      "res_navy_lt",
+      "rfo_res_force_seeker",
+      "rfo_res_relief_envoy"
     ]
   },
   {
@@ -791,7 +797,8 @@
         "intellect": 52
       },
       "branchJobIds": [
-        "fo_bhg_guild_magistrate"
+        "fo_bhg_guild_magistrate",
+        "rfo_bhg_fo_contractor"
       ]
     },
     "riskLevel": {
@@ -807,7 +814,8 @@
     },
     "description": "Work snowy Outer Rim cantinas on Kijimi and Pasaana chasing high-value First Order and syndicate pucks.",
     "promotion_paths": [
-      "fo_bhg_guild_magistrate"
+      "fo_bhg_guild_magistrate",
+      "rfo_bhg_fo_contractor"
     ]
   },
   {
@@ -1276,7 +1284,8 @@
     "promotion_path": "res_corporal",
     "promotion_paths": [
       "res_corporal",
-      "res_specops_commando"
+      "res_specops_commando",
+      "rfo_res_crait_commando"
     ],
     "requirements": {
       "minAge": 16,
@@ -1297,7 +1306,8 @@
       "nextJobId": "res_corporal",
       "branchJobIds": [
         "res_corporal",
-        "res_specops_commando"
+        "res_specops_commando",
+        "rfo_res_crait_commando"
       ],
       "yearsRequired": 1,
       "minFactionRep": 12,
@@ -1900,7 +1910,8 @@
     "promotion_path": "fo_navy_lt",
     "promotion_paths": [
       "fo_navy_lt",
-      "fo_tie_sf_pilot"
+      "fo_tie_sf_pilot",
+      "rfo_fo_ren_acolyte"
     ],
     "requirements": {
       "minAge": 18,
@@ -1921,7 +1932,8 @@
       "nextJobId": "fo_navy_lt",
       "branchJobIds": [
         "fo_navy_lt",
-        "fo_tie_sf_pilot"
+        "fo_tie_sf_pilot",
+        "rfo_fo_ren_acolyte"
       ],
       "yearsRequired": 1,
       "minFactionRep": 18,
@@ -6117,7 +6129,8 @@
     "risk_level": 38,
     "promotion_path": "rise_of_first_order_csa_audit_clerk",
     "promotion_paths": [
-      "rise_of_first_order_csa_audit_clerk"
+      "rise_of_first_order_csa_audit_clerk",
+      "rfo_csa_kijimi_broker"
     ],
     "requirements": {
       "minAge": 17,
@@ -6141,7 +6154,8 @@
         "charisma": 24
       },
       "branchJobIds": [
-        "rise_of_first_order_csa_audit_clerk"
+        "rise_of_first_order_csa_audit_clerk",
+        "rfo_csa_kijimi_broker"
       ]
     },
     "riskLevel": {

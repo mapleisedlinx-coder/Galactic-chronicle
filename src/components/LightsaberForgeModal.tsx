@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
-import { Check, Hammer, Shield, Sparkles, Vault, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Check, Hammer, Lock, Shield, Sparkles, Vault, X } from 'lucide-react';
 import type { CharacterState } from '../engine/types';
+import { checkGearForgeAccess } from '../engine/ageAndRoleGates';
 import {
   ensureGalacticExpansionState,
   equipForgedGear,
@@ -129,6 +130,13 @@ export const LightsaberForgeModal: React.FC<LightsaberForgeModalProps> = ({
   const [notice, setNotice] = useState<string | null>(null);
 
   const exp = useMemo(() => ensureGalacticExpansionState(state), [state]);
+  const forgeGate = useMemo(() => checkGearForgeAccess(state), [state]);
+
+  useEffect(() => {
+    if (!open) {
+      setNotice(null);
+    }
+  }, [open, state.id]);
 
   if (!open) return null;
 
@@ -248,6 +256,16 @@ export const LightsaberForgeModal: React.FC<LightsaberForgeModalProps> = ({
           {notice && (
             <div className="rounded-lg border border-[#2B435E] bg-[#101C2B] px-3.5 py-2.5 text-xs text-[#CBD5E1]">
               {notice}
+            </div>
+          )}
+
+          {!forgeGate.allowed && tab !== 'arsenal' && (
+            <div
+              data-testid="forge-locked-banner"
+              className="rounded-lg border border-[#7F2929] bg-[#211116] px-3.5 py-2.5 text-xs text-[#FCA5A5] flex items-start gap-2"
+            >
+              <Lock className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{forgeGate.reason}</span>
             </div>
           )}
 
@@ -392,12 +410,18 @@ export const LightsaberForgeModal: React.FC<LightsaberForgeModalProps> = ({
                 <button
                   type="button"
                   data-testid="forge-lightsaber-submit"
-                  disabled={state.credits < finalCost}
+                  disabled={!forgeGate.allowed || state.credits < finalCost}
                   onClick={handleForgeLightsaber}
-                  className="min-h-[46px] px-5 rounded-xl bg-[#E0A43E] text-[#0B0F14] text-xs sm:text-sm font-bold hover:bg-[#EBBA61] disabled:opacity-45 inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                  className="min-h-[46px] px-5 rounded-xl bg-[#E0A43E] text-[#0B0F14] text-xs sm:text-sm font-bold hover:bg-[#EBBA61] disabled:bg-[#192330] disabled:text-[#64748B] disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 whitespace-nowrap"
                 >
-                  <Hammer className="w-4 h-4" aria-hidden="true" />
-                  Forge &amp; Equip ({finalCost.toLocaleString()} cr)
+                  {forgeGate.allowed ? (
+                    <Hammer className="w-4 h-4" aria-hidden="true" />
+                  ) : (
+                    <Lock className="w-4 h-4" aria-hidden="true" />
+                  )}
+                  {forgeGate.allowed
+                    ? `Forge & Equip (${finalCost.toLocaleString()} cr)`
+                    : `Requires Age ${forgeGate.minAge ?? 14}+`}
                 </button>
               </div>
             </div>
@@ -430,11 +454,13 @@ export const LightsaberForgeModal: React.FC<LightsaberForgeModalProps> = ({
                       <button
                         type="button"
                         data-testid={`forge-gear-${bp.id}`}
-                        disabled={!canAfford}
+                        disabled={!forgeGate.allowed || !canAfford}
                         onClick={() => handleForgeGear(bp.id)}
-                        className="min-h-[44px] px-4 rounded-xl bg-[#E0A43E] text-[#0B0F14] text-xs font-bold hover:bg-[#EBBA61] disabled:opacity-45 whitespace-nowrap shrink-0"
+                        className="min-h-[44px] px-4 rounded-xl bg-[#E0A43E] text-[#0B0F14] text-xs font-bold hover:bg-[#EBBA61] disabled:bg-[#192330] disabled:text-[#64748B] disabled:cursor-not-allowed whitespace-nowrap shrink-0"
                       >
-                        Commission ({bp.cost.toLocaleString()} cr)
+                        {forgeGate.allowed
+                          ? `Commission (${bp.cost.toLocaleString()} cr)`
+                          : `Requires Age ${forgeGate.minAge ?? 14}+`}
                       </button>
                     </div>
                   );

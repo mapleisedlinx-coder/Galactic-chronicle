@@ -115,6 +115,7 @@ import type { ExpansionCommitFn } from './ExpansionPanels';
 import { CareerFleetAndEspionageSections } from './GalacticSystems2To7Panels';
 import { MilitaryOperationsDesk } from './MilitaryOperationsDesk';
 import { SovereigntyStatecraftDeck } from './SovereigntyStatecraftDeck';
+import { ActionLauncherGrid, type GameActionId } from './ActionLauncherGrid';
 
 interface CareerPanelProps {
   state: CharacterState;
@@ -134,6 +135,7 @@ interface CareerPanelProps {
   ) => void;
   onTravelPlanet?: (planetId: string) => void;
   onOpenVenues?: () => void;
+  onSelectAction?: (actionId: GameActionId) => void;
   onCommitExpansionState?: ExpansionCommitFn;
   onLaunchMilitaryDeployment?: (deployment: MilitaryDeploymentOption) => void;
 }
@@ -160,6 +162,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   onExecuteDirective,
   onTravelPlanet,
   onOpenVenues,
+  onSelectAction,
   onCommitExpansionState,
   onLaunchMilitaryDeployment,
 }) => {
@@ -455,22 +458,22 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   const careerSubTabs: SubTabItem<'duty' | 'sovereignty' | 'fleet_covert' | 'jobs'>[] = [
     {
       id: 'duty',
-      label: 'Active Duty',
+      label: 'Current Job',
       icon: Briefcase,
-      badge: currentJob ? `T${currentJob.rankTier}` : undefined,
+      badge: currentJob ? `Tier ${currentJob.rankTier}` : undefined,
     },
     {
       id: 'sovereignty',
-      label: 'Sovereignty',
+      label: 'Leadership',
       icon: Crown,
       badge:
         sovereigntySummary.sovereigntyLevel > 0
-          ? `Ech ${sovereigntySummary.sovereigntyRoman}`
+          ? `Lvl ${sovereigntySummary.sovereigntyRoman}`
           : undefined,
     },
     {
       id: 'fleet_covert',
-      label: 'Fleet & Covert',
+      label: 'Fleet & Spies',
       icon: Rocket,
       badge:
         (state.fleetCommand ? 1 : 0) + (state.espionage?.active ? 1 : 0) > 0
@@ -496,29 +499,29 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
       <CinematicHubBanner
         imageSrc={CINEMATIC_SCENES.careersBridge}
         imageAlt="Starship command bridge overlooking a deep starfield"
-        kicker={currentFaction?.name ?? 'Galactic Career Command'}
+        kicker={currentFaction?.name ?? 'Jobs & Leadership'}
         title={
           currentJob
             ? currentJob.title
             : state.retirement
               ? 'Retired Veteran'
-              : 'Career Command'
+              : 'Jobs & Career'
         }
         accentHex={atmosphere.accentHex}
         meta={
           <>
             <div className="font-semibold text-white">
-              Echelon {sovereigntySummary.sovereigntyRoman}
+              Leadership {sovereigntySummary.sovereigntyRoman}
             </div>
             <div className="text-[10px] text-[#9FB0C3]">
-              Tier {sovereigntySummary.rankTierRoman} · {sovereigntySummary.impactPct}% Impact
+              Rank Tier {sovereigntySummary.rankTierRoman} · {sovereigntySummary.impactPct}% Impact
             </div>
           </>
         }
       />
 
       <SubTabBar
-        ariaLabel="Career sections"
+        ariaLabel="Job sections"
         testIdPrefix="career-subtab"
         items={careerSubTabs}
         activeId={activeSubTab}
@@ -526,13 +529,24 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
         summary={
           <>
             <span className="text-[#E0A43E] font-semibold">
-              Echelon {sovereigntySummary.sovereigntyRoman}
+              {sovereigntySummary.sovereigntyTitle}
             </span>{' '}
-            ({sovereigntySummary.sovereigntyTitle}) · Tier {sovereigntySummary.rankTierRoman} ·{' '}
-            Impact {sovereigntySummary.impactPct}% · Merit {currentMerit}/100
+            · Rank Tier {sovereigntySummary.rankTierRoman} · Merit {currentMerit}/100
           </>
         }
       />
+
+      {onSelectAction && (
+        <ActionLauncherGrid
+          testId="jobs-quick-actions"
+          heading="Side Income, Trade & Spy Ops"
+          subtitle="Earn extra credits with trade convoys, smuggling runs, auctions, or covert espionage"
+          actionIds={['hyperlane_convoy', 'proxy_espionage', 'smuggling_runs', 'black_market_auction']}
+          state={state}
+          catalog={catalog}
+          onSelectAction={onSelectAction}
+        />
+      )}
 
       {/* Visual Sovereignty Level & Tier-Scaled Command Matrix Summary */}
       {activeSubTab === 'sovereignty' && (

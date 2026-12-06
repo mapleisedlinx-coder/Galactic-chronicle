@@ -37,7 +37,8 @@
       },
       "branchJobIds": [
         "nr_outer_rim_ranger",
-        "nr_defense_sergeant"
+        "nr_defense_sergeant",
+        "nr_nr_constitutional_envoy"
       ]
     },
     "riskLevel": {
@@ -55,7 +56,8 @@
     "description": "Help restore democratic law and trade security to frontier settlements recovering after the Battle of Jakku.",
     "promotion_paths": [
       "nr_outer_rim_ranger",
-      "nr_defense_sergeant"
+      "nr_defense_sergeant",
+      "nr_nr_constitutional_envoy"
     ]
   },
   {
@@ -598,7 +600,8 @@
         "charisma": 52
       },
       "branchJobIds": [
-        "nr_mando_fleet_commander"
+        "nr_mando_fleet_commander",
+        "nr_mando_salvage_smith"
       ]
     },
     "riskLevel": {
@@ -614,7 +617,8 @@
     },
     "description": "Take bounties to fund your covert's foundlings while preparing for the day Mandalore can be reclaimed.",
     "promotion_paths": [
-      "nr_mando_fleet_commander"
+      "nr_mando_fleet_commander",
+      "nr_mando_salvage_smith"
     ]
   },
   {
@@ -810,7 +814,8 @@
         "charisma": 52
       },
       "branchJobIds": [
-        "nr_pyke_sector_overseer"
+        "nr_pyke_sector_overseer",
+        "nr_pyke_rim_smuggler"
       ]
     },
     "riskLevel": {
@@ -826,7 +831,8 @@
     },
     "description": "Move spice trains across Tatooine's Dune Sea and expand Pyke smuggling ports after the Empire's collapse.",
     "promotion_paths": [
-      "nr_pyke_sector_overseer"
+      "nr_pyke_sector_overseer",
+      "nr_pyke_rim_smuggler"
     ]
   },
   {
@@ -1100,7 +1106,8 @@
     "promotion_path": "nr_defense_corporal",
     "promotion_paths": [
       "nr_defense_corporal",
-      "nr_outer_rim_ranger"
+      "nr_outer_rim_ranger",
+      "nr_nr_sector_ranger"
     ],
     "requirements": {
       "minAge": 16,
@@ -1121,7 +1128,8 @@
       "nextJobId": "nr_defense_corporal",
       "branchJobIds": [
         "nr_defense_corporal",
-        "nr_outer_rim_ranger"
+        "nr_outer_rim_ranger",
+        "nr_nr_sector_ranger"
       ],
       "yearsRequired": 1,
       "minFactionRep": 12,
@@ -2048,8 +2056,8 @@
       "new_republic"
     ],
     "faction": "first_order",
-    "rankTier": 6,
-    "rankLabel": "Tier VI · First Order Fleet",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · First Order Fleet",
     "salary": 24500,
     "risk_level": 42,
     "promotion_path": "nr_fo_starkiller_commander",

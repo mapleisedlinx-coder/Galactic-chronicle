@@ -68,6 +68,15 @@ export const AGE_GATES = {
   CREDIT_LAUNDERING: 18,
   CHARITY_ENDOWMENT: 18,
   SENATE_FLOOR_POLITICS: 18,
+  DYNASTY_HEIR: 18,
+  GEAR_FORGE: 14,
+  CREW_RECRUIT: 16,
+  BOUNTY_HUNT: 16,
+  FORCE_DUEL: 16,
+  CANTINA_RUMOR: 16,
+  HYPERLANE_CONVOY: 16,
+  FRONT_LINE_OP: 16,
+  PROXY_ESPIONAGE: 18,
 } as const;
 
 export function getLifeStage(age: number): LifeStageInfo {
@@ -487,5 +496,99 @@ export function checkRacingCircuitAccess(age: number): GateCheckResult {
   }
   return { allowed: true, minAge: AGE_GATES.RACING_CIRCUIT, reason: null };
 }
+
+function checkActiveExpansionStatus(
+  state: CharacterState,
+  minAge: number,
+  actionLabel: string
+): GateCheckResult {
+  if (!state.alive) {
+    return {
+      allowed: false,
+      minAge,
+      reason: `Cannot ${actionLabel} after your character has passed away.`,
+    };
+  }
+  if (state.prison) {
+    return {
+      allowed: false,
+      minAge,
+      reason: `Cannot ${actionLabel} while imprisoned at ${state.prison.facilityName || 'a detention facility'}.`,
+    };
+  }
+  if (state.age < minAge) {
+    return {
+      allowed: false,
+      minAge,
+      reason: `Requires Age ${minAge}+ to ${actionLabel} (currently Age ${state.age}).`,
+    };
+  }
+  return { allowed: true, minAge, reason: null };
+}
+
+export function checkDynastyHeirAccess(state: CharacterState): GateCheckResult {
+  if (state.age < AGE_GATES.DYNASTY_HEIR) {
+    return {
+      allowed: false,
+      minAge: AGE_GATES.DYNASTY_HEIR,
+      reason: `Cannot pass the torch to an heir at Age ${state.age}. You must reach Age ${AGE_GATES.DYNASTY_HEIR}+ first.`,
+    };
+  }
+  if (state.alive && state.prison) {
+    return {
+      allowed: false,
+      minAge: AGE_GATES.DYNASTY_HEIR,
+      reason: `Cannot pass the torch to an heir while imprisoned at ${state.prison.facilityName || 'a detention facility'}.`,
+    };
+  }
+  const hasLivingChild = (state.relationships ?? []).some(
+    (r) => (r.role === 'child' || r.role === 'foundling') && r.alive !== false
+  );
+  if (state.alive && !hasLivingChild && state.age < 25 && !state.retirement) {
+    return {
+      allowed: false,
+      minAge: 25,
+      reason: `Have or adopt a child first (Life → Family), or reach Age 25+ to name a House successor.`,
+    };
+  }
+  return { allowed: true, minAge: AGE_GATES.DYNASTY_HEIR, reason: null };
+}
+
+export function checkGearForgeAccess(state: CharacterState): GateCheckResult {
+  return checkActiveExpansionStatus(state, AGE_GATES.GEAR_FORGE, 'forge custom weapons and armor');
+}
+
+export function checkForceDuelAccess(state: CharacterState): GateCheckResult {
+  return checkActiveExpansionStatus(state, AGE_GATES.FORCE_DUEL, 'fight tactical duels');
+}
+
+export function checkBountyHuntAccess(state: CharacterState): GateCheckResult {
+  return checkActiveExpansionStatus(state, AGE_GATES.BOUNTY_HUNT, 'accept Bounty Guild contracts');
+}
+
+export function checkCrewActionAccess(state: CharacterState): GateCheckResult {
+  return checkActiveExpansionStatus(state, AGE_GATES.CREW_RECRUIT, 'manage a ship crew or safe-house');
+}
+
+export function checkSabaccAccess(state: CharacterState): GateCheckResult {
+  return checkActiveExpansionStatus(state, AGE_GATES.SABACC_GAMBLING, 'gamble at Cantina Sabacc tables');
+}
+
+export function checkCantinaRumorAccess(state: CharacterState): GateCheckResult {
+  return checkActiveExpansionStatus(state, AGE_GATES.CANTINA_RUMOR, 'buy underworld leads from rumor brokers');
+}
+
+export function checkHyperlaneConvoyAccess(state: CharacterState): GateCheckResult {
+  return checkActiveExpansionStatus(state, AGE_GATES.HYPERLANE_CONVOY, 'launch interstellar trade convoys');
+}
+
+export function checkFrontLineOpAccess(state: CharacterState): GateCheckResult {
+  return checkActiveExpansionStatus(state, AGE_GATES.FRONT_LINE_OP, 'run front-line blockade operations');
+}
+
+export function checkProxyEspionageAccess(state: CharacterState): GateCheckResult {
+  return checkActiveExpansionStatus(state, AGE_GATES.PROXY_ESPIONAGE, 'direct covert espionage and proxy coups');
+}
+
 
 

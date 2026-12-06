@@ -1,42 +1,26 @@
-import React, { useMemo } from 'react';
-import {
-  BookOpen,
-  Compass,
-  Crosshair,
-  Crown,
-  Dices,
-  Eye,
-  Hammer,
-  Route,
-  Swords,
-  Users,
-  X,
-} from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Search, SlidersHorizontal, X } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
-import {
-  ensureGalacticExpansionState,
-  getCrewPassiveBonuses,
-  getForgedGearBonuses,
-} from '../engine/galacticExpansion';
+import { ensureGalacticExpansionState } from '../engine/galacticExpansion';
 import { playDatapadTone } from '../engine/sound';
+import {
+  ALL_GAME_ACTION_IDS,
+  ActionLauncherButton,
+  GAME_ACTION_CATALOG,
+  GAME_ACTION_CATEGORIES,
+  type GameActionCategory,
+  type GameActionId,
+} from './ActionLauncherGrid';
 
-export type GalacticHubActionId =
-  | 'crew_stronghold'
-  | 'cantina_sabacc'
-  | 'lightsaber_forge'
-  | 'force_duel'
-  | 'bounty_hunt'
-  | 'galaxy_map'
-  | 'hyperlane_convoy'
-  | 'proxy_espionage'
-  | 'dynasty_vault'
-  | 'holo_biography';
+export type GalacticHubActionId = GameActionId;
 
 interface GalacticHubDrawerProps {
   open: boolean;
   state: CharacterState;
   catalog: GameCatalog;
   onSelectAction: (action: GalacticHubActionId) => void;
+  onOpenSearch?: () => void;
+  onOpenMenu?: () => void;
   onClose: () => void;
 }
 
@@ -45,30 +29,30 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
   state,
   catalog,
   onSelectAction,
+  onOpenSearch,
+  onOpenMenu,
   onClose,
 }) => {
+  const [selectedCategory, setSelectedCategory] = useState<'all' | GameActionCategory>('all');
   const exp = useMemo(() => ensureGalacticExpansionState(state, catalog), [state, catalog]);
-  const crewPassives = useMemo(() => getCrewPassiveBonuses(state), [state]);
-  const forged = useMemo(() => getForgedGearBonuses(state), [state]);
 
   if (!open) return null;
 
-  const flippedCount = Object.keys(
-    state.galacticState?.planetControlOverrides ?? {}
-  ).length;
-  const activeRumorsCount = exp.activeRumors.filter((r) => !r.consumed).length;
-
   const trigger = (action: GalacticHubActionId) => {
-    playDatapadTone('confirm');
     onClose();
     onSelectAction(action);
   };
+
+  const visibleCategories =
+    selectedCategory === 'all'
+      ? GAME_ACTION_CATEGORIES
+      : GAME_ACTION_CATEGORIES.filter((cat) => cat.id === selectedCategory);
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Central Galactic Hub Drawer"
+      aria-label="All Actions Quick Menu"
       data-testid="galactic-hub-drawer"
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#04070C]/85 sm:p-4"
       onClick={(e) => {
@@ -84,185 +68,145 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
         {/* Header */}
         <header className="shrink-0 border-b border-[#1C2736] bg-[#0F1622] px-4 py-3 sm:px-5 flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
+            <div className="font-mono-tabular text-[11px] text-[#94A3B8] truncate">
               {state.name} · Gen {state.generation ?? exp.dynastyVault.generationNumber} ·{' '}
               {state.credits.toLocaleString()} cr
             </div>
             <h2 className="text-base sm:text-lg font-bold text-white truncate">
-              Central Galactic Hub
+              All Actions Quick Menu
             </h2>
+            <p className="text-xs text-[#8FA0B5] truncate">
+              Every major activity, battle, ship tool, and legacy option in plain English
+            </p>
           </div>
           <button
             type="button"
             data-testid="close-galactic-hub-btn"
             onClick={onClose}
-            aria-label="Close Galactic Hub"
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-[#243449] bg-[#101824] text-[#94A3B8] hover:text-white"
+            aria-label="Close All Actions Menu"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-[#243449] bg-[#101824] text-[#94A3B8] hover:text-white shrink-0"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </header>
 
-        {/* Four-Pillar Quick-Jump Cards */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Pillar 1: Everyday Galactic Life */}
-          <section className="rounded-xl border border-[#1E2C3E] bg-[#101824] p-4 flex flex-col justify-between gap-3">
-            <div className="space-y-1">
-              <div className="font-mono-tabular text-[11px] text-[#86EFAC]">
-                01. Everyday Life · {exp.crew.length}/4 Crew · Avg Loyalty {crewPassives.avgLoyalty}%
-              </div>
-              <h3 className="text-sm font-bold text-white">
-                Companions, Cantina Sabacc &amp; Safe-House
-              </h3>
-              <p className="text-xs text-[#9FB0C3] leading-relaxed">
-                Manage crew loyalty &amp; moral banter, play Corellian Spike Sabacc ({exp.sabaccHandsWon} wins), buy cantina leads ({activeRumorsCount} active), or lay low in your stronghold.
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
+        {/* Category Filter Strip */}
+        <div
+          role="tablist"
+          aria-label="Filter actions by category"
+          className="shrink-0 border-b border-[#1C2736] bg-[#0D141F] px-3 sm:px-5 py-2 flex items-center gap-1.5 overflow-x-auto"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={selectedCategory === 'all'}
+            data-testid="hub-filter-all"
+            onClick={() => {
+              playDatapadTone('nav');
+              setSelectedCategory('all');
+            }}
+            className={`min-h-[40px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+              selectedCategory === 'all'
+                ? 'bg-[#E0A43E] text-[#0B0F14] font-bold'
+                : 'border border-[#243449] bg-[#101824] text-[#CBD5E1] hover:text-white'
+            }`}
+          >
+            All ({ALL_GAME_ACTION_IDS.length})
+          </button>
+          {GAME_ACTION_CATEGORIES.map((cat) => {
+            const count = ALL_GAME_ACTION_IDS.filter(
+              (id) => GAME_ACTION_CATALOG[id].category === cat.id
+            ).length;
+            const active = selectedCategory === cat.id;
+            return (
               <button
+                key={cat.id}
                 type="button"
-                data-testid="hub-card-crew"
-                onClick={() => trigger('crew_stronghold')}
-                className="min-h-[44px] px-3 rounded-lg border border-[#284863] bg-[#0D1A28] hover:border-[#4EBA87] text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5"
+                role="tab"
+                aria-selected={active}
+                data-testid={`hub-filter-${cat.id}`}
+                onClick={() => {
+                  playDatapadTone('nav');
+                  setSelectedCategory(cat.id);
+                }}
+                className={`min-h-[40px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                  active
+                    ? 'bg-[#E0A43E] text-[#0B0F14] font-bold'
+                    : 'border border-[#243449] bg-[#101824] text-[#CBD5E1] hover:text-white'
+                }`}
               >
-                <Users className="w-3.5 h-3.5 text-[#4EBA87] shrink-0" aria-hidden="true" />
-                Crew &amp; Cover
+                {cat.shortLabel} ({count})
               </button>
-              <button
-                type="button"
-                data-testid="hub-card-sabacc"
-                onClick={() => trigger('cantina_sabacc')}
-                className="min-h-[44px] px-3 rounded-lg border border-[#284863] bg-[#0D1A28] hover:border-[#E0A43E] text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5"
-              >
-                <Dices className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
-                Sabacc &amp; Rumors
-              </button>
-            </div>
-          </section>
-
-          {/* Pillar 2: Combat, Force & Underworld */}
-          <section className="rounded-xl border border-[#1E2C3E] bg-[#101824] p-4 flex flex-col justify-between gap-3">
-            <div className="space-y-1">
-              <div className="font-mono-tabular text-[11px] text-[#C4B5FD]">
-                02. Combat &amp; Craft · {forged.activeLightsaber?.customName ?? `${exp.forgedArsenal.length} Forged`} · {exp.duelStats.duelsWon} Duels Won
-              </div>
-              <h3 className="text-sm font-bold text-white">
-                Lightsaber Forge, Force Duels &amp; Bounties
-              </h3>
-              <p className="text-xs text-[#9FB0C3] leading-relaxed">
-                Craft custom Kyber lightsabers &amp; Beskar gear, master Forms I–VII in stance-based Force Duels, or track Bounty Guild pucks across canonical map sectors.
-              </p>
-            </div>
-            <div className="grid grid-cols-3 gap-1.5">
-              <button
-                type="button"
-                data-testid="hub-card-forge"
-                onClick={() => trigger('lightsaber_forge')}
-                className="min-h-[44px] px-2 rounded-lg border border-[#284863] bg-[#0D1A28] hover:border-[#E0A43E] text-[11px] font-semibold text-white inline-flex items-center justify-center gap-1"
-              >
-                <Hammer className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
-                Forge
-              </button>
-              <button
-                type="button"
-                data-testid="hub-card-duel"
-                onClick={() => trigger('force_duel')}
-                className="min-h-[44px] px-2 rounded-lg border border-[#4C3A72] bg-[#161228] hover:border-[#A855F7] text-[11px] font-semibold text-white inline-flex items-center justify-center gap-1"
-              >
-                <Swords className="w-3.5 h-3.5 text-[#C4B5FD] shrink-0" aria-hidden="true" />
-                Force Duel
-              </button>
-              <button
-                type="button"
-                data-testid="hub-card-bounty"
-                onClick={() => trigger('bounty_hunt')}
-                className="min-h-[44px] px-2 rounded-lg border border-[#7F2929] bg-[#211116] hover:border-[#F87171] text-[11px] font-semibold text-white inline-flex items-center justify-center gap-1"
-              >
-                <Crosshair className="w-3.5 h-3.5 text-[#FCA5A5] shrink-0" aria-hidden="true" />
-                Bounties
-              </button>
-            </div>
-          </section>
-
-          {/* Pillar 3: Dynamic Galaxy Map & Warfare */}
-          <section className="rounded-xl border border-[#1E2C3E] bg-[#101824] p-4 flex flex-col justify-between gap-3">
-            <div className="space-y-1">
-              <div className="font-mono-tabular text-[11px] text-[#7DD3FC]">
-                03. Galaxy Map &amp; Ops · {exp.convoyHistory.length} Convoys · Covert Intel {exp.proxyEspionage.covertIntel}/100
-              </div>
-              <h3 className="text-sm font-bold text-white">
-                Front Lines, Hyperlane Convoys &amp; Espionage
-              </h3>
-              <p className="text-xs text-[#9FB0C3] leading-relaxed">
-                Tap pulsing front lines or the 5 canon hyperlanes directly on the Holomap, run escorted trade convoys, or trigger proxy coups to flip planetary borders live.
-              </p>
-            </div>
-            <div className="grid grid-cols-3 gap-1.5">
-              <button
-                type="button"
-                data-testid="hub-card-holomap"
-                onClick={() => trigger('galaxy_map')}
-                className="min-h-[44px] px-2 rounded-lg border border-[#284863] bg-[#0D1A28] hover:border-[#38BDF8] text-[11px] font-semibold text-white inline-flex items-center justify-center gap-1"
-              >
-                <Compass className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" aria-hidden="true" />
-                Holomap
-              </button>
-              <button
-                type="button"
-                data-testid="hub-card-convoy"
-                onClick={() => trigger('hyperlane_convoy')}
-                className="min-h-[44px] px-2 rounded-lg border border-[#284863] bg-[#0D1A28] hover:border-[#4EBA87] text-[11px] font-semibold text-white inline-flex items-center justify-center gap-1"
-              >
-                <Route className="w-3.5 h-3.5 text-[#4EBA87] shrink-0" aria-hidden="true" />
-                Convoys
-              </button>
-              <button
-                type="button"
-                data-testid="hub-card-espionage"
-                onClick={() => trigger('proxy_espionage')}
-                className="min-h-[44px] px-2 rounded-lg border border-[#284863] bg-[#0D1A28] hover:border-[#E0A43E] text-[11px] font-semibold text-white inline-flex items-center justify-center gap-1"
-              >
-                <Eye className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
-                Espionage
-              </button>
-            </div>
-          </section>
-
-          {/* Pillar 4: Multi-Generational Dynasty */}
-          <section className="rounded-xl border border-[#1E2C3E] bg-[#101824] p-4 flex flex-col justify-between gap-3">
-            <div className="space-y-1">
-              <div className="font-mono-tabular text-[11px] text-[#FDE68A]">
-                04. Dynasty Legacy · House {exp.dynastyVault.dynastyName} · {flippedCount} Worlds Reshaped
-              </div>
-              <h3 className="text-sm font-bold text-white">
-                Dynasty Inheritance Vault &amp; Holo-Biography
-              </h3>
-              <p className="text-xs text-[#9FB0C3] leading-relaxed">
-                Lock lightsabers &amp; flagship into your heirloom vault to launch a next-gen heir across eras, or export your visual Holo-Biography &amp; Canon Divergence chronicle.
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                data-testid="hub-card-dynasty"
-                onClick={() => trigger('dynasty_vault')}
-                className="min-h-[44px] px-3 rounded-lg bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61] text-xs font-bold inline-flex items-center justify-center gap-1.5"
-              >
-                <Crown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                Dynasty Vault
-              </button>
-              <button
-                type="button"
-                data-testid="hub-card-biography"
-                onClick={() => trigger('holo_biography')}
-                className="min-h-[44px] px-3 rounded-lg border border-[#284863] bg-[#0D1A28] hover:border-[#38BDF8] text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5"
-              >
-                <BookOpen className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" aria-hidden="true" />
-                Holo-Biography
-              </button>
-            </div>
-          </section>
+            );
+          })}
         </div>
+
+        {/* Categorized Plain-English Action Buttons */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+          {visibleCategories.map((cat) => {
+            const ids = ALL_GAME_ACTION_IDS.filter(
+              (id) => GAME_ACTION_CATALOG[id].category === cat.id
+            );
+            return (
+              <section key={cat.id} className="space-y-2.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h3 className={`text-xs font-bold uppercase tracking-wider ${cat.accentClass}`}>
+                    {cat.label}
+                  </h3>
+                  <span className="font-mono-tabular text-[11px] text-[#64748B]">
+                    {ids.length} actions
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                  {ids.map((actionId) => (
+                    <ActionLauncherButton
+                      key={actionId}
+                      actionId={actionId}
+                      state={state}
+                      catalog={catalog}
+                      onSelect={trigger}
+                      testId={GAME_ACTION_CATALOG[actionId].drawerTestId}
+                    />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+
+        {/* Footer Utility Buttons */}
+        {(onOpenSearch || onOpenMenu) && (
+          <footer className="shrink-0 border-t border-[#1C2736] bg-[#0F1622] px-4 py-2.5 sm:px-5 flex items-center gap-2">
+            {onOpenSearch && (
+              <button
+                type="button"
+                onClick={() => {
+                  playDatapadTone('nav');
+                  onClose();
+                  onOpenSearch();
+                }}
+                className="min-h-[44px] flex-1 rounded-lg border border-[#243449] bg-[#101824] hover:border-[#38BDF8] px-3 text-xs font-semibold text-[#CBD5E1] hover:text-white inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+              >
+                <Search className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" aria-hidden="true" />
+                <span>Search Everything</span>
+              </button>
+            )}
+            {onOpenMenu && (
+              <button
+                type="button"
+                onClick={() => {
+                  playDatapadTone('nav');
+                  onClose();
+                  onOpenMenu();
+                }}
+                className="min-h-[44px] flex-1 rounded-lg border border-[#243449] bg-[#101824] hover:border-[#E0A43E] px-3 text-xs font-semibold text-[#CBD5E1] hover:text-white inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                <span>Save &amp; Settings</span>
+              </button>
+            )}
+          </footer>
+        )}
       </div>
     </div>
   );

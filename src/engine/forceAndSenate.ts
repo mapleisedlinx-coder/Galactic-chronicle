@@ -255,6 +255,13 @@ export function executeForcePathAction(
   if (!state.alive) {
     return { state, success: false, message: 'Character is deceased.' };
   }
+  if (state.prison) {
+    return {
+      state,
+      success: false,
+      message: 'Cannot undertake Jedi Trials or Sith Rule of Two rites while imprisoned.',
+    };
+  }
   if (!state.forceSensitive) {
     return {
       state,
@@ -983,6 +990,13 @@ export function executeSenateLobbyAction(
 ): SenateLobbyActionResult {
   if (!state.alive) {
     return { state, success: false, message: 'Character is deceased.' };
+  }
+  if (state.prison) {
+    return {
+      state,
+      success: false,
+      message: 'Cannot lobby or vote on the Senate floor while imprisoned.',
+    };
   }
   const senateGate = checkSenateFloorDutyAccess(state, catalog);
   if (!senateGate.allowed) {

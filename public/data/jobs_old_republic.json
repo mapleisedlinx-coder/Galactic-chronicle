@@ -36,7 +36,8 @@
       },
       "branchJobIds": [
         "or_rep_corporal",
-        "or_rep_havoc_commando"
+        "or_rep_havoc_commando",
+        "or_rep_havoc_scout"
       ]
     },
     "riskLevel": {
@@ -53,7 +54,8 @@
     "description": "Stand the line with blaster cannon and durasteel armor against Sith Imperial war droids and Mandalorian shock troops.",
     "promotion_paths": [
       "or_rep_corporal",
-      "or_rep_havoc_commando"
+      "or_rep_havoc_commando",
+      "or_rep_havoc_scout"
     ]
   },
   {
@@ -205,7 +207,8 @@
         "intellect": 38
       },
       "branchJobIds": [
-        "or_jedi_padawan"
+        "or_jedi_padawan",
+        "or_jedi_consular_scholar"
       ]
     },
     "riskLevel": {
@@ -222,7 +225,8 @@
     },
     "description": "Study ancient Jedi holocrons and construct your first lightsaber in the mountain valleys of Tython.",
     "promotion_paths": [
-      "or_jedi_padawan"
+      "or_jedi_padawan",
+      "or_jedi_consular_scholar"
     ]
   },
   {
@@ -984,7 +988,8 @@
       },
       "branchJobIds": [
         "or_civ_kolto_medic",
-        "or_civ_freighter_cpt"
+        "or_civ_freighter_cpt",
+        "or_ind_nar_shaddaa_trader"
       ]
     },
     "riskLevel": {
@@ -1001,7 +1006,8 @@
     "description": "Recover salvageable power cores and ancient star-maps from the ruined lower cities of Taris.",
     "promotion_paths": [
       "or_civ_kolto_medic",
-      "or_civ_freighter_cpt"
+      "or_civ_freighter_cpt",
+      "or_ind_nar_shaddaa_trader"
     ]
   },
   {
@@ -3304,7 +3310,11 @@
       "minFactionRep": 18,
       "minPerformanceStats": {
         "intellect": 38
-      }
+      },
+      "branchJobIds": [
+        "or_sith_navy_lt",
+        "or_sith_diplomatic_attache"
+      ]
     },
     "riskLevel": {
       "level": "moderate",
@@ -3316,7 +3326,11 @@
       "intellect": 4,
       "factionRep": 3
     },
-    "description": "Junior bridge officer managing weapon batteries aboard Terminus-class destroyers."
+    "description": "Junior bridge officer managing weapon batteries aboard Terminus-class destroyers.",
+    "promotion_paths": [
+      "or_sith_navy_lt",
+      "or_sith_diplomatic_attache"
+    ]
   },
   {
     "id": "or_sith_navy_cmdr",
@@ -7560,7 +7574,8 @@
     "risk_level": 28,
     "promotion_path": "old_republic_eternal_knight_zakuul",
     "promotion_paths": [
-      "old_republic_eternal_knight_zakuul"
+      "old_republic_eternal_knight_zakuul",
+      "old_republic_eternal_star_fortress_warden"
     ],
     "requirements": {
       "minAge": 18,
@@ -7583,7 +7598,8 @@
         "combat": 38
       },
       "branchJobIds": [
-        "old_republic_eternal_knight_zakuul"
+        "old_republic_eternal_knight_zakuul",
+        "old_republic_eternal_star_fortress_warden"
       ]
     },
     "riskLevel": {
@@ -7778,7 +7794,8 @@
     "risk_level": 40,
     "promotion_path": "old_republic_eternal_high_exarch",
     "promotion_paths": [
-      "old_republic_eternal_high_exarch"
+      "old_republic_eternal_high_exarch",
+      "old_republic_eternal_eternal_fleet_commodore"
     ],
     "requirements": {
       "minAge": 22,
@@ -7804,7 +7821,8 @@
         "charisma": 54
       },
       "branchJobIds": [
-        "old_republic_eternal_high_exarch"
+        "old_republic_eternal_high_exarch",
+        "old_republic_eternal_eternal_fleet_commodore"
       ]
     },
     "riskLevel": {
@@ -7892,7 +7910,8 @@
     "risk_level": 36,
     "promotion_path": "old_republic_eternal_horizon_guard_cmdr",
     "promotion_paths": [
-      "old_republic_eternal_horizon_guard_cmdr"
+      "old_republic_eternal_horizon_guard_cmdr",
+      "old_republic_eternal_alliance_commander"
     ],
     "requirements": {
       "minAge": 24,
@@ -7919,7 +7938,8 @@
         "intellect": 66
       },
       "branchJobIds": [
-        "old_republic_eternal_horizon_guard_cmdr"
+        "old_republic_eternal_horizon_guard_cmdr",
+        "old_republic_eternal_alliance_commander"
       ]
     },
     "riskLevel": {
@@ -8121,7 +8141,8 @@
     "risk_level": 32,
     "promotion_path": "old_republic_eternal_transcendent_scion",
     "promotion_paths": [
-      "old_republic_eternal_transcendent_scion"
+      "old_republic_eternal_transcendent_scion",
+      "old_republic_eternal_supreme_sovereign_ea"
     ],
     "requirements": {
       "minAge": 29,
@@ -8148,7 +8169,8 @@
         "charisma": 82
       },
       "branchJobIds": [
-        "old_republic_eternal_transcendent_scion"
+        "old_republic_eternal_transcendent_scion",
+        "old_republic_eternal_supreme_sovereign_ea"
       ]
     },
     "riskLevel": {

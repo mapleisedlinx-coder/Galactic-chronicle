@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { Crosshair, MapPin, Radar, ShieldAlert, Skull, Snowflake, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Crosshair, Lock, MapPin, Radar, ShieldAlert, Skull, Snowflake, X } from 'lucide-react';
 import type { BountyHuntSession, CharacterState, GameCatalog } from '../engine/types';
+import { checkBountyHuntAccess } from '../engine/ageAndRoleGates';
 import {
   commitBountyHuntOutcome,
   createBountyHuntSession,
@@ -30,11 +31,24 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
   const [session, setSession] = useState<BountyHuntSession | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!open) {
+      setSession(null);
+      setNotice(null);
+    }
+  }, [open, state.id]);
+
   if (!open) return null;
 
   const exp = ensureGalacticExpansionState(state, catalog);
+  const bountyGate = checkBountyHuntAccess(state);
 
   const handleAccept = (contractId: string) => {
+    if (!bountyGate.allowed) {
+      playDatapadTone('alert');
+      setNotice(bountyGate.reason);
+      return;
+    }
     playDatapadTone('confirm');
     setNotice(null);
     setSession(createBountyHuntSession(state, catalog, contractId));
@@ -114,6 +128,16 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
 
           {!session && (
             <div className="space-y-3">
+              {!bountyGate.allowed && (
+                <div
+                  data-testid="bounty-locked-banner"
+                  className="rounded-lg border border-[#7F2929] bg-[#211116] px-3.5 py-2.5 text-xs text-[#FCA5A5] flex items-start gap-2"
+                >
+                  <Lock className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{bountyGate.reason}</span>
+                </div>
+              )}
+
               <p className="text-xs text-[#9FB0C3]">
                 Accept a holopuck, triangulate the quarry across canonical Star Wars grid sectors and hyperlanes, fend off rival hunters, and choose <strong>Carbonite Freeze (Alive · +40% Payout)</strong> or <strong>Eliminate</strong>.
               </p>
@@ -139,11 +163,16 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
                   <button
                     type="button"
                     data-testid={`accept-bounty-${contract.id}`}
+                    disabled={!bountyGate.allowed}
                     onClick={() => handleAccept(contract.id)}
-                    className="min-h-[44px] px-4 rounded-xl bg-[#E0A43E] text-[#0B0F14] text-xs font-bold hover:bg-[#EBBA61] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+                    className="min-h-[44px] px-4 rounded-xl bg-[#E0A43E] text-[#0B0F14] text-xs font-bold hover:bg-[#EBBA61] disabled:bg-[#192330] disabled:text-[#64748B] disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
                   >
-                    <Crosshair className="w-4 h-4" aria-hidden="true" />
-                    Take Puck
+                    {bountyGate.allowed ? (
+                      <Crosshair className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <Lock className="w-4 h-4" aria-hidden="true" />
+                    )}
+                    {bountyGate.allowed ? 'Take Puck' : `Age ${bountyGate.minAge ?? 16}+`}
                   </button>
                 </div>
               ))}

@@ -12,7 +12,8 @@
     "risk_level": 25,
     "promotion_path": "njo_jedi_knight",
     "promotion_paths": [
-      "njo_jedi_knight"
+      "njo_jedi_knight",
+      "njo_jedi_ossus_seeker"
     ],
     "requirements": {
       "minAge": 12,
@@ -40,7 +41,8 @@
         "intellect": 42
       },
       "branchJobIds": [
-        "njo_jedi_knight"
+        "njo_jedi_knight",
+        "njo_jedi_ossus_seeker"
       ]
     },
     "riskLevel": {
@@ -247,7 +249,8 @@
     "risk_level": 42,
     "promotion_path": "njo_nr_reconstruction_envoy",
     "promotion_paths": [
-      "njo_nr_reconstruction_envoy"
+      "njo_nr_reconstruction_envoy",
+      "njo_nr_civic_envoy"
     ],
     "requirements": {
       "minAge": 16,
@@ -274,7 +277,8 @@
         "intellect": 44
       },
       "branchJobIds": [
-        "njo_nr_reconstruction_envoy"
+        "njo_nr_reconstruction_envoy",
+        "njo_nr_civic_envoy"
       ]
     },
     "riskLevel": {
@@ -463,7 +467,8 @@
     "risk_level": 45,
     "promotion_path": "njo_res_wing_commander",
     "promotion_paths": [
-      "njo_res_wing_commander"
+      "njo_res_wing_commander",
+      "njo_res_peacekeeper_ranger"
     ],
     "requirements": {
       "minAge": 16,
@@ -490,7 +495,8 @@
         "charisma": 44
       },
       "branchJobIds": [
-        "njo_res_wing_commander"
+        "njo_res_wing_commander",
+        "njo_res_peacekeeper_ranger"
       ]
     },
     "riskLevel": {
@@ -946,7 +952,8 @@
     "risk_level": 48,
     "promotion_path": "njo_bhg_master_contractor",
     "promotion_paths": [
-      "njo_bhg_master_contractor"
+      "njo_bhg_master_contractor",
+      "njo_bhg_remnant_bounty_scout"
     ],
     "requirements": {
       "minAge": 16,
@@ -972,7 +979,8 @@
         "intellect": 44
       },
       "branchJobIds": [
-        "njo_bhg_master_contractor"
+        "njo_bhg_master_contractor",
+        "njo_bhg_remnant_bounty_scout"
       ]
     },
     "riskLevel": {
@@ -2149,7 +2157,8 @@
     "risk_level": 38,
     "promotion_path": "new_jedi_order_csa_audit_clerk",
     "promotion_paths": [
-      "new_jedi_order_csa_audit_clerk"
+      "new_jedi_order_csa_audit_clerk",
+      "njo_csa_hyperlane_merchant"
     ],
     "requirements": {
       "minAge": 17,
@@ -2173,7 +2182,8 @@
         "charisma": 24
       },
       "branchJobIds": [
-        "new_jedi_order_csa_audit_clerk"
+        "new_jedi_order_csa_audit_clerk",
+        "njo_csa_hyperlane_merchant"
       ]
     },
     "riskLevel": {
@@ -2850,7 +2860,8 @@
     "risk_level": 28,
     "promotion_path": "new_jedi_order_eternal_knight_zakuul",
     "promotion_paths": [
-      "new_jedi_order_eternal_knight_zakuul"
+      "new_jedi_order_eternal_knight_zakuul",
+      "new_jedi_order_eternal_star_fortress_warden"
     ],
     "requirements": {
       "minAge": 18,
@@ -2873,7 +2884,8 @@
         "combat": 38
       },
       "branchJobIds": [
-        "new_jedi_order_eternal_knight_zakuul"
+        "new_jedi_order_eternal_knight_zakuul",
+        "new_jedi_order_eternal_star_fortress_warden"
       ]
     },
     "riskLevel": {
@@ -3068,7 +3080,8 @@
     "risk_level": 40,
     "promotion_path": "new_jedi_order_eternal_high_exarch",
     "promotion_paths": [
-      "new_jedi_order_eternal_high_exarch"
+      "new_jedi_order_eternal_high_exarch",
+      "new_jedi_order_eternal_eternal_fleet_commodore"
     ],
     "requirements": {
       "minAge": 22,
@@ -3094,7 +3107,8 @@
         "charisma": 54
       },
       "branchJobIds": [
-        "new_jedi_order_eternal_high_exarch"
+        "new_jedi_order_eternal_high_exarch",
+        "new_jedi_order_eternal_eternal_fleet_commodore"
       ]
     },
     "riskLevel": {
@@ -3182,7 +3196,8 @@
     "risk_level": 36,
     "promotion_path": "new_jedi_order_eternal_horizon_guard_cmdr",
     "promotion_paths": [
-      "new_jedi_order_eternal_horizon_guard_cmdr"
+      "new_jedi_order_eternal_horizon_guard_cmdr",
+      "new_jedi_order_eternal_alliance_commander"
     ],
     "requirements": {
       "minAge": 24,
@@ -3209,7 +3224,8 @@
         "intellect": 66
       },
       "branchJobIds": [
-        "new_jedi_order_eternal_horizon_guard_cmdr"
+        "new_jedi_order_eternal_horizon_guard_cmdr",
+        "new_jedi_order_eternal_alliance_commander"
       ]
     },
     "riskLevel": {
@@ -3411,7 +3427,8 @@
     "risk_level": 32,
     "promotion_path": "new_jedi_order_eternal_transcendent_scion",
     "promotion_paths": [
-      "new_jedi_order_eternal_transcendent_scion"
+      "new_jedi_order_eternal_transcendent_scion",
+      "new_jedi_order_eternal_supreme_sovereign_ea"
     ],
     "requirements": {
       "minAge": 29,
@@ -3438,7 +3455,8 @@
         "charisma": 82
       },
       "branchJobIds": [
-        "new_jedi_order_eternal_transcendent_scion"
+        "new_jedi_order_eternal_transcendent_scion",
+        "new_jedi_order_eternal_supreme_sovereign_ea"
       ]
     },
     "riskLevel": {

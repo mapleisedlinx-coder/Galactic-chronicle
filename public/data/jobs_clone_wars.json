@@ -486,7 +486,8 @@
         "combat": 26
       },
       "branchJobIds": [
-        "cw_jedi_padawan"
+        "cw_jedi_padawan",
+        "cw_jedi_temple_warden"
       ]
     },
     "riskLevel": {
@@ -503,7 +504,8 @@
     },
     "description": "Train inside the Coruscant Jedi Temple under Master Yoda, preparing for the Gathering on Ilum and Padawan selection.",
     "promotion_paths": [
-      "cw_jedi_padawan"
+      "cw_jedi_padawan",
+      "cw_jedi_temple_warden"
     ]
   },
   {
@@ -1495,7 +1497,8 @@
         "charisma": 44
       },
       "branchJobIds": [
-        "cw_cd_syndicate_enforcer"
+        "cw_cd_syndicate_enforcer",
+        "cw_cd_shadow_smuggler"
       ]
     },
     "riskLevel": {
@@ -1512,7 +1515,8 @@
     },
     "description": "Move black-market artifacts and blackmail ledgers through Coruscant's upper spires without leaving a trace.",
     "promotion_paths": [
-      "cw_cd_syndicate_enforcer"
+      "cw_cd_syndicate_enforcer",
+      "cw_cd_shadow_smuggler"
     ]
   },
   {
@@ -2040,7 +2044,8 @@
       },
       "branchJobIds": [
         "cw_civ_starport_mechanic",
-        "cw_civ_freight_captain"
+        "cw_civ_freight_captain",
+        "cw_ind_techno_broker"
       ]
     },
     "riskLevel": {
@@ -2057,7 +2062,8 @@
     "description": "Strip power couplings, hyperdrive coils, and droid motivators from downed gunships and scrap dunes to make ends meet.",
     "promotion_paths": [
       "cw_civ_starport_mechanic",
-      "cw_civ_freight_captain"
+      "cw_civ_freight_captain",
+      "cw_ind_techno_broker"
     ]
   },
   {
@@ -2351,8 +2357,7 @@
     "risk_level": 36,
     "promotion_path": "cw_rep_navy_lt_cmdr",
     "promotion_paths": [
-      "cw_rep_navy_lt_cmdr",
-      "cw_rep_starfighter_pilot"
+      "cw_rep_navy_lt_cmdr"
     ],
     "requirements": {
       "minAge": 16,
@@ -2373,8 +2378,7 @@
     "promotionPath": {
       "nextJobId": "cw_rep_navy_lt_cmdr",
       "branchJobIds": [
-        "cw_rep_navy_lt_cmdr",
-        "cw_rep_starfighter_pilot"
+        "cw_rep_navy_lt_cmdr"
       ],
       "yearsRequired": 1,
       "minFactionRep": 34,
@@ -3518,7 +3522,8 @@
     "promotion_path": "cw_cis_commando_officer",
     "promotion_paths": [
       "cw_cis_commando_officer",
-      "cw_cis_tactical_analyst"
+      "cw_cis_tactical_analyst",
+      "cw_cis_tactical_sergeant"
     ],
     "requirements": {
       "minAge": 18,
@@ -3539,7 +3544,8 @@
       "nextJobId": "cw_cis_commando_officer",
       "branchJobIds": [
         "cw_cis_commando_officer",
-        "cw_cis_tactical_analyst"
+        "cw_cis_tactical_analyst",
+        "cw_cis_tactical_sergeant"
       ],
       "yearsRequired": 1,
       "minFactionRep": 18,
@@ -5972,7 +5978,8 @@
         "charisma": 42
       },
       "branchJobIds": [
-        "cw_cis_pol_envoy"
+        "cw_cis_pol_envoy",
+        "cw_cis_parliament_delegate"
       ]
     },
     "riskLevel": {
@@ -5986,7 +5993,11 @@
       "charisma": 5,
       "factionRep": 5
     },
-    "description": "Draft independence charters and Rim tariff repeal bills inside the verdant parliament halls of Raxus Secundus."
+    "description": "Draft independence charters and Rim tariff repeal bills inside the verdant parliament halls of Raxus Secundus.",
+    "promotion_paths": [
+      "cw_cis_pol_envoy",
+      "cw_cis_parliament_delegate"
+    ]
   },
   {
     "id": "cw_cis_pol_envoy",

@@ -424,7 +424,8 @@
         "charisma": 48
       },
       "branchJobIds": [
-        "lr_rep_junior_rep"
+        "lr_rep_junior_rep",
+        "lr_rep_committee_aide"
       ]
     },
     "riskLevel": {
@@ -440,7 +441,8 @@
     },
     "description": "Draft trade-route tariff amendments, negotiate committee votes, and navigate the lavish receptions of Coruscant's Senate District.",
     "promotion_paths": [
-      "lr_rep_junior_rep"
+      "lr_rep_junior_rep",
+      "lr_rep_committee_aide"
     ]
   },
   {
@@ -639,7 +641,8 @@
         "combat": 32
       },
       "branchJobIds": [
-        "lr_jedi_padawan"
+        "lr_jedi_padawan",
+        "lr_jedi_temple_guard"
       ]
     },
     "riskLevel": {
@@ -655,7 +658,8 @@
     },
     "description": "Study Shii-Cho forms under Master Yoda, meditate in the Room of a Thousand Fountains, and journey to Ilum to bond with your kyber crystal.",
     "promotion_paths": [
-      "lr_jedi_padawan"
+      "lr_jedi_padawan",
+      "lr_jedi_temple_guard"
     ]
   },
   {
@@ -2292,7 +2296,8 @@
         "combat": 38
       },
       "branchJobIds": [
-        "lr_pyke_spice_courier"
+        "lr_pyke_spice_courier",
+        "lr_pyke_kessel_smuggler"
       ]
     },
     "riskLevel": {
@@ -2308,7 +2313,8 @@
     },
     "description": "Weigh raw glitterstim canisters at Kessel's rim ports and guard Oba Diah shipments before they enter the Akkadese Maw.",
     "promotion_paths": [
-      "lr_pyke_spice_courier"
+      "lr_pyke_spice_courier",
+      "lr_pyke_kessel_smuggler"
     ]
   },
   {

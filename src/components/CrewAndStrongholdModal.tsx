@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
-import { Home, ShieldCheck, UserMinus, UserPlus, Users, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Home, Lock, ShieldCheck, UserMinus, UserPlus, Users, X } from 'lucide-react';
 import type { CharacterState } from '../engine/types';
+import { checkCrewActionAccess } from '../engine/ageAndRoleGates';
 import {
   activateStrongholdSafeHouse,
   dismissCompanion,
@@ -30,6 +31,13 @@ export const CrewAndStrongholdModal: React.FC<CrewAndStrongholdModalProps> = ({
 
   const exp = useMemo(() => ensureGalacticExpansionState(state), [state]);
   const passives = useMemo(() => getCrewPassiveBonuses(state), [state]);
+  const crewGate = useMemo(() => checkCrewActionAccess(state), [state]);
+
+  useEffect(() => {
+    if (!open) {
+      setNotice(null);
+    }
+  }, [open, state.id]);
 
   if (!open) return null;
 
@@ -150,6 +158,16 @@ export const CrewAndStrongholdModal: React.FC<CrewAndStrongholdModalProps> = ({
             </div>
           )}
 
+          {!crewGate.allowed && (
+            <div
+              data-testid="crew-locked-banner"
+              className="rounded-lg border border-[#7F2929] bg-[#211116] px-3.5 py-2.5 text-xs text-[#FCA5A5] flex items-start gap-2"
+            >
+              <Lock className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{crewGate.reason}</span>
+            </div>
+          )}
+
           {/* Live Passive Crew Bonus Strip */}
           <div className="rounded-xl border border-[#1E2C3E] bg-[#0F1622] px-3.5 py-2.5 font-mono-tabular text-[11px] text-[#94A3B8] flex flex-wrap items-center gap-x-4 gap-y-1">
             <span className="font-semibold text-white">Active Crew Synergy:</span>
@@ -240,17 +258,24 @@ export const CrewAndStrongholdModal: React.FC<CrewAndStrongholdModalProps> = ({
 
                     {/* Crew interaction buttons */}
                     <div className="flex flex-wrap gap-2 pt-1 border-t border-[#1A2534]">
-                      {EXPANSION_CATALOG.crewActions.map((act) => (
-                        <button
-                          key={act.id}
-                          type="button"
-                          data-testid={`crew-action-${member.id}-${act.id}`}
-                          onClick={() => handleCrewAction(member.id, act.id)}
-                          className="min-h-[40px] px-3 rounded-lg border border-[#243449] bg-[#0D1420] hover:border-[#E0A43E] text-xs font-medium text-[#CBD5E1] hover:text-white transition-colors"
-                        >
-                          {act.label} ({act.cost} cr · +{act.loyaltyGain}% Loyalty)
-                        </button>
-                      ))}
+                      {member.interactedThisYear ? (
+                        <div className="font-mono-tabular text-[11px] text-[#86EFAC] py-1">
+                          Already bonded with {member.name} this year — advance a year to bond again.
+                        </div>
+                      ) : (
+                        EXPANSION_CATALOG.crewActions.map((act) => (
+                          <button
+                            key={act.id}
+                            type="button"
+                            data-testid={`crew-action-${member.id}-${act.id}`}
+                            disabled={!crewGate.allowed || state.credits < act.cost}
+                            onClick={() => handleCrewAction(member.id, act.id)}
+                            className="min-h-[40px] px-3 rounded-lg border border-[#243449] bg-[#0D1420] hover:border-[#E0A43E] text-xs font-medium text-[#CBD5E1] hover:text-white disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+                          >
+                            {act.label} ({act.cost} cr · +{act.loyaltyGain}% Loyalty)
+                          </button>
+                        ))
+                      )}
                     </div>
                   </div>
                 ))
@@ -261,7 +286,8 @@ export const CrewAndStrongholdModal: React.FC<CrewAndStrongholdModalProps> = ({
           {subTab === 'recruit' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {availableRecruits.map((cand) => {
-                const canAfford = state.credits >= cand.hireCost && exp.crew.length < 4;
+                const canAfford =
+                  crewGate.allowed && state.credits >= cand.hireCost && exp.crew.length < 4;
                 return (
                   <div
                     key={cand.id}
@@ -294,12 +320,18 @@ export const CrewAndStrongholdModal: React.FC<CrewAndStrongholdModalProps> = ({
                           : 'bg-[#192330] text-[#64748B] cursor-not-allowed'
                       }`}
                     >
-                      <UserPlus className="w-4 h-4" aria-hidden="true" />
-                      {exp.crew.length >= 4
-                        ? 'Crew Full (4/4)'
-                        : state.credits < cand.hireCost
-                          ? `Need ${cand.hireCost.toLocaleString()} cr`
-                          : `Recruit ${cand.name.split(' ')[0]}`}
+                      {crewGate.allowed ? (
+                        <UserPlus className="w-4 h-4" aria-hidden="true" />
+                      ) : (
+                        <Lock className="w-4 h-4" aria-hidden="true" />
+                      )}
+                      {!crewGate.allowed
+                        ? `Requires Age ${crewGate.minAge ?? 16}+`
+                        : exp.crew.length >= 4
+                          ? 'Crew Full (4/4)'
+                          : state.credits < cand.hireCost
+                            ? `Need ${cand.hireCost.toLocaleString()} cr`
+                            : `Recruit ${cand.name.split(' ')[0]}`}
                     </button>
                   </div>
                 );
@@ -340,17 +372,26 @@ export const CrewAndStrongholdModal: React.FC<CrewAndStrongholdModalProps> = ({
               <button
                 type="button"
                 data-testid="activate-safehouse-btn"
-                disabled={state.credits < safeHouseCost}
+                disabled={
+                  !crewGate.allowed ||
+                  exp.strongholdSafeHouseActive ||
+                  state.credits < safeHouseCost
+                }
                 onClick={handleSafeHouse}
                 className={`min-h-[46px] w-full rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors ${
+                  crewGate.allowed &&
+                  !exp.strongholdSafeHouseActive &&
                   state.credits >= safeHouseCost
                     ? 'bg-[#4EBA87] text-[#07150F] hover:bg-[#5FD09B]'
                     : 'bg-[#192330] text-[#64748B] cursor-not-allowed'
                 }`}
               >
                 <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-                Lay Low &amp; Scrub Transponders ({safeHouseCost.toLocaleString()} cr ·{' '}
-                {hasStronghold ? '-32' : '-18'} Heat)
+                {!crewGate.allowed
+                  ? `Locked · Requires Age ${crewGate.minAge ?? 16}+`
+                  : exp.strongholdSafeHouseActive
+                    ? 'Safe-House Cover Already Active This Year'
+                    : `Lay Low & Scrub Transponders (${safeHouseCost.toLocaleString()} cr · ${hasStronghold ? '-32' : '-18'} Heat)`}
               </button>
             </div>
           )}

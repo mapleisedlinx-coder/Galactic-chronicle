@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Check, Copy, Crown, Download, Globe2, Sparkles, Vault, X } from 'lucide-react';
+import { BookOpen, Check, Copy, Crown, Download, Globe2, Lock, Sparkles, Vault, X } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
+import { checkDynastyHeirAccess } from '../engine/ageAndRoleGates';
+import { getPlayableChildren } from '../engine/engine';
 import {
   buildHoloBiographyReport,
   createHeirFromDynastyVault,
@@ -35,16 +37,25 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
   const [targetEraId, setTargetEraId] = useState<string>(state.eraId);
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    if (!open) return;
-    setTab(initialTab);
-    setTargetEraId(state.eraId);
-  }, [open, initialTab, state.eraId]);
-
   const exp = useMemo(() => ensureGalacticExpansionState(state, catalog), [state, catalog]);
   const preview = useMemo(() => getDynastyInheritancePreview(state, catalog), [state, catalog]);
   const bio = useMemo(() => buildHoloBiographyReport(state, catalog), [state, catalog]);
   const markdown = useMemo(() => exportHoloBiographyMarkdown(bio), [bio]);
+  const heirGate = useMemo(() => checkDynastyHeirAccess(state), [state]);
+  const livingChildren = useMemo(() => getPlayableChildren(state), [state]);
+
+  useEffect(() => {
+    if (!open) return;
+    setTab(initialTab);
+    setTargetEraId(state.eraId);
+    setCopied(false);
+    if (livingChildren.length > 0) {
+      const firstWord = livingChildren[0].name.trim().split(/\s+/)[0];
+      if (firstWord) setHeirName(firstWord);
+    } else {
+      setHeirName('Kaelen');
+    }
+  }, [open, initialTab, state.id, state.eraId, livingChildren]);
 
   if (!open) return null;
 
@@ -74,6 +85,10 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
   };
 
   const handlePassTorch = () => {
+    if (!heirGate.allowed) {
+      playDatapadTone('alert');
+      return;
+    }
     playDatapadTone('victory');
     const heir = createHeirFromDynastyVault(state, catalog, heirName, targetEraId);
     onStartHeir(heir, targetEraId);
@@ -241,6 +256,48 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
                   Retire {state.name} into the Dynasty Bloodline and launch their heir in the current era or leap forward into a new Star Wars era carrying your signature lightsaber, flagship, heirlooms, 50% faction reputation, and 60% credits.
                 </p>
 
+                {!heirGate.allowed && (
+                  <div
+                    data-testid="dynasty-heir-locked-banner"
+                    className="rounded-lg border border-[#7F2929] bg-[#211116] px-3.5 py-2.5 text-xs text-[#FCA5A5] flex items-start gap-2"
+                  >
+                    <Lock className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{heirGate.reason}</span>
+                  </div>
+                )}
+
+                {livingChildren.length > 0 && (
+                  <div className="space-y-1.5">
+                    <div className="text-[11px] font-semibold text-[#94A3B8]">
+                      Designate One of Your Living Children
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {livingChildren.map((child) => {
+                        const firstWord = child.name.trim().split(/\s+/)[0] || child.name;
+                        const active = heirName.trim().toLowerCase() === firstWord.toLowerCase();
+                        return (
+                          <button
+                            key={child.id}
+                            type="button"
+                            disabled={!heirGate.allowed}
+                            onClick={() => {
+                              playDatapadTone('nav');
+                              setHeirName(firstWord);
+                            }}
+                            className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold border transition-colors ${
+                              active
+                                ? 'border-[#E0A43E] bg-[#241C0F] text-[#FDE68A]'
+                                : 'border-[#243449] bg-[#0B111A] text-[#CBD5E1] hover:border-[#E0A43E]/60'
+                            } disabled:opacity-45`}
+                          >
+                            {child.name} (Age {child.age ?? 0})
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
                     <label htmlFor="heir-name-input" className="text-[11px] text-[#94A3B8] block mb-1">
@@ -250,9 +307,10 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
                       id="heir-name-input"
                       data-testid="dynasty-heir-name-input"
                       type="text"
+                      disabled={!heirGate.allowed}
                       value={heirName}
                       onChange={(e) => setHeirName(e.target.value)}
-                      className="w-full min-h-[44px] rounded-lg border border-[#243449] bg-[#0B111A] px-3 text-xs text-white"
+                      className="w-full min-h-[44px] rounded-lg border border-[#243449] bg-[#0B111A] px-3 text-xs text-white disabled:opacity-45"
                     />
                   </div>
                   <div>
@@ -262,9 +320,10 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
                     <select
                       id="heir-era-select"
                       data-testid="dynasty-heir-era-select"
+                      disabled={!heirGate.allowed}
                       value={targetEraId}
                       onChange={(e) => setTargetEraId(e.target.value)}
-                      className="w-full min-h-[44px] rounded-lg border border-[#243449] bg-[#0B111A] px-3 text-xs text-white"
+                      className="w-full min-h-[44px] rounded-lg border border-[#243449] bg-[#0B111A] px-3 text-xs text-white disabled:opacity-45"
                     >
                       {catalog.eras.map((era) => (
                         <option key={era.id} value={era.id}>
@@ -278,11 +337,18 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
                 <button
                   type="button"
                   data-testid="dynasty-pass-torch-btn"
+                  disabled={!heirGate.allowed}
                   onClick={handlePassTorch}
-                  className="min-h-[46px] w-full rounded-xl bg-[#E0A43E] text-[#0B0F14] text-xs sm:text-sm font-bold hover:bg-[#EBBA61] inline-flex items-center justify-center gap-2"
+                  className="min-h-[46px] w-full rounded-xl bg-[#E0A43E] text-[#0B0F14] text-xs sm:text-sm font-bold hover:bg-[#EBBA61] disabled:bg-[#1E293B] disabled:text-[#64748B] disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
                 >
-                  <Sparkles className="w-4 h-4" aria-hidden="true" />
-                  Launch Heir {heirName.trim() || 'Kaelen'} {preview.dynastyName} (Gen {preview.nextGeneration})
+                  {heirGate.allowed ? (
+                    <Sparkles className="w-4 h-4" aria-hidden="true" />
+                  ) : (
+                    <Lock className="w-4 h-4" aria-hidden="true" />
+                  )}
+                  {heirGate.allowed
+                    ? `Launch Heir ${heirName.trim() || 'Kaelen'} ${preview.dynastyName} (Gen ${preview.nextGeneration})`
+                    : `Locked · Requires Age ${heirGate.minAge ?? 18}+`}
                 </button>
               </div>
 

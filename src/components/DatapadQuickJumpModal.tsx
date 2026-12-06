@@ -4,6 +4,7 @@ import { ArrowRight, Search, X } from 'lucide-react';
 export interface QuickJumpDestination {
   id: string;
   label: string;
+  hint?: string;
   category: string;
   keywords: string;
   action: () => void;
@@ -36,6 +37,7 @@ export const DatapadQuickJumpModal: React.FC<DatapadQuickJumpModalProps> = ({
     return destinations.filter(
       (d) =>
         d.label.toLowerCase().includes(q) ||
+        (d.hint?.toLowerCase().includes(q) ?? false) ||
         d.category.toLowerCase().includes(q) ||
         d.keywords.toLowerCase().includes(q)
     );
@@ -49,7 +51,7 @@ export const DatapadQuickJumpModal: React.FC<DatapadQuickJumpModalProps> = ({
       className="fixed inset-0 z-50 flex items-end sm:items-start sm:pt-16 justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Datapad Quick Jump Search"
+      aria-label="Search All Game Features"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -63,13 +65,13 @@ export const DatapadQuickJumpModal: React.FC<DatapadQuickJumpModalProps> = ({
             data-testid="quick-jump-input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Jump to Sabacc, Smuggling, Ship Home, Auction, Legacy..."
+            placeholder="Search Sabacc, Forge, Bounties, Convoys, Heirs, Travel..."
             className="flex-1 min-h-[40px] bg-transparent text-sm text-white placeholder-[#64748B] outline-none"
           />
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close Quick Jump"
+            aria-label="Close Search"
             className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg border border-[#253142] text-[#94A3B8] hover:text-white"
           >
             <X className="w-4 h-4" aria-hidden="true" />
@@ -79,7 +81,7 @@ export const DatapadQuickJumpModal: React.FC<DatapadQuickJumpModalProps> = ({
         <div className="max-h-[60vh] overflow-y-auto divide-y divide-[#1C2736]">
           {filtered.length === 0 ? (
             <div className="p-6 text-center text-xs text-[#94A3B8]">
-              No matching datapad module for &ldquo;{query}&rdquo;.
+              No matching feature for &ldquo;{query}&rdquo;.
             </div>
           ) : (
             filtered.map((dest) => (
@@ -91,13 +93,20 @@ export const DatapadQuickJumpModal: React.FC<DatapadQuickJumpModalProps> = ({
                   onClose();
                   dest.action();
                 }}
-                className="w-full min-h-[52px] px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-[#152030] transition-colors"
+                className="w-full min-h-[56px] px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-[#152030] transition-colors"
               >
-                <div className="min-w-0">
-                  <div className="text-sm font-semibold text-white truncate">{dest.label}</div>
-                  <div className="font-mono-tabular text-[11px] text-[#8FA0B5] truncate">
-                    {dest.category}
+                <div className="min-w-0 space-y-0.5">
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-sm font-semibold text-white truncate">{dest.label}</span>
+                    <span className="font-mono-tabular text-[10px] text-[#7DD3FC] shrink-0">
+                      {dest.category}
+                    </span>
                   </div>
+                  {dest.hint && (
+                    <div className="text-[11px] text-[#8FA0B5] truncate">
+                      {dest.hint}
+                    </div>
+                  )}
                 </div>
                 <ArrowRight className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
               </button>

@@ -409,10 +409,10 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
             disabled={state.credits < MEDBAY_PATCH_COST}
             onClick={onMedbayTreat}
             data-testid="emergency-medbay-btn"
-            className="w-full min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#4EBA87]/50 bg-[#10261F] px-3 text-xs font-semibold text-[#7CE0B0] hover:border-[#4EBA87] disabled:opacity-40"
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#4EBA87]/50 bg-[#10261F] px-3 text-xs font-semibold text-[#7CE0B0] hover:border-[#4EBA87] disabled:opacity-40"
           >
             <HeartPulse className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>Emergency Med-Bay (+24 HP · {MEDBAY_PATCH_COST} cr)</span>
+            <span>Heal at Med-Bay (+24 Health · {MEDBAY_PATCH_COST} cr)</span>
           </button>
         )}
         <StatBarRow
@@ -631,7 +631,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                     canAgeUp ? 'btn-age-breathe' : ''
                   }`}
                 >
-                  <span className="relative z-10">Age Up (+1 Yr)</span>
+                  <span className="relative z-10">Advance 1 Year</span>
                   <ChevronRight className="w-4 h-4 relative z-10" aria-hidden="true" />
                 </button>
                 {onFastForward && (
@@ -640,11 +640,11 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                     disabled={!canAgeUp}
                     onClick={() => onFastForward(5)}
                     data-testid="fast-forward-5-btn"
-                    title="Fast-forward up to 5 years (auto-pauses on events, transitions, promotions, adulthood, or injuries)"
+                    title="Skip ahead up to 5 years (pauses automatically on events, promotions, or injuries)"
                     className="min-h-[48px] px-3 inline-flex items-center justify-center gap-1 rounded-xl border border-white/15 bg-[#121B28]/80 text-xs font-bold text-[#E6EDF5] hover:border-[#E0A43E] hover:text-[#F4D18C] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
                   >
                     <FastForward className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>+5</span>
+                    <span>+5 Yrs</span>
                   </button>
                 )}
               </div>

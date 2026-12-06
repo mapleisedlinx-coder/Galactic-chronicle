@@ -2,6 +2,18 @@ import expansionData from '../data/galactic_expansion.json';
 import { GALACTIC_CARTOGRAPHY } from './galaxyTerritories';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { ensureGalacticTimelineState } from './engine';
+import {
+  checkBountyHuntAccess,
+  checkCantinaRumorAccess,
+  checkCrewActionAccess,
+  checkDynastyHeirAccess,
+  checkForceDuelAccess,
+  checkFrontLineOpAccess,
+  checkGearForgeAccess,
+  checkHyperlaneConvoyAccess,
+  checkProxyEspionageAccess,
+  checkSabaccAccess,
+} from './ageAndRoleGates';
 import type {
   ActiveRumorLead,
   BountyHuntSession,
@@ -249,6 +261,10 @@ export function recruitCompanion(
   state: CharacterState,
   companionId: string
 ): ExpansionActionResult {
+  const gate = checkCrewActionAccess(state);
+  if (!gate.allowed) {
+    return { state, success: false, message: gate.reason ?? 'Cannot recruit crew right now.' };
+  }
   const exp = ensureGalacticExpansionState(state);
   if (exp.crew.length >= 4) {
     return { state, success: false, message: 'Your active crew roster is at full capacity (4 companions).' };
@@ -305,10 +321,21 @@ export function performCrewAction(
   companionId: string,
   actionId: string
 ): ExpansionActionResult {
+  const gate = checkCrewActionAccess(state);
+  if (!gate.allowed) {
+    return { state, success: false, message: gate.reason ?? 'Cannot interact with crew right now.' };
+  }
   const exp = ensureGalacticExpansionState(state);
   const member = exp.crew.find((c) => c.id === companionId);
   if (!member) {
     return { state, success: false, message: 'Companion not found in active roster.' };
+  }
+  if (member.interactedThisYear) {
+    return {
+      state,
+      success: false,
+      message: `Already bonded with ${member.name} this year. Advance a year before bonding again.`,
+    };
   }
   const action = EXPANSION_CATALOG.crewActions.find((a) => a.id === actionId);
   if (!action) {
@@ -420,7 +447,18 @@ export function applyCrewMoralReactions(
 }
 
 export function activateStrongholdSafeHouse(state: CharacterState): ExpansionActionResult {
+  const gate = checkCrewActionAccess(state);
+  if (!gate.allowed) {
+    return { state, success: false, message: gate.reason ?? 'Cannot use safe-house right now.' };
+  }
   const exp = ensureGalacticExpansionState(state);
+  if (exp.strongholdSafeHouseActive) {
+    return {
+      state,
+      success: false,
+      message: 'Safe-house cover is already active this year. Advance a year before laying low again.',
+    };
+  }
   const hasStronghold = Boolean(state.stronghold);
   const cost = hasStronghold ? 400 : 1100;
   if (state.credits < cost) {
@@ -666,6 +704,10 @@ export function commitSabaccOutcome(
   state: CharacterState,
   session: SabaccTableSession
 ): ExpansionActionResult {
+  const gate = checkSabaccAccess(state);
+  if (!gate.allowed) {
+    return { state, success: false, message: gate.reason ?? 'Cannot play Sabacc right now.' };
+  }
   const exp = ensureGalacticExpansionState(state);
   const nextCredits = Math.max(0, state.credits + session.payoutDelta);
   const heatDelta = session.outcome === 'caught' ? 14 : session.cheated ? 4 : 0;
@@ -705,6 +747,10 @@ export function buyCantinaRumor(
   state: CharacterState,
   rumorId: string
 ): ExpansionActionResult {
+  const gate = checkCantinaRumorAccess(state);
+  if (!gate.allowed) {
+    return { state, success: false, message: gate.reason ?? 'Cannot buy underworld leads right now.' };
+  }
   const exp = ensureGalacticExpansionState(state);
   const rumor = EXPANSION_CATALOG.rumorLeads.find((r) => r.id === rumorId);
   if (!rumor) return { state, success: false, message: 'Rumor dossier not available.' };
@@ -776,6 +822,10 @@ export function forgeLightsaber(
     powerCellId: string;
   }
 ): ExpansionActionResult {
+  const gate = checkGearForgeAccess(state);
+  if (!gate.allowed) {
+    return { state, success: false, message: gate.reason ?? 'Cannot forge weapons right now.' };
+  }
   const exp = ensureGalacticExpansionState(state);
   const kyber = EXPANSION_CATALOG.forgeCatalog.kyberCrystals.find((k) => k.id === params.kyberId);
   const hilt = EXPANSION_CATALOG.forgeCatalog.hiltForms.find((h) => h.id === params.hiltFormId);
@@ -873,6 +923,10 @@ export function forgeNonForceGear(
   blueprintId: string,
   customName: string
 ): ExpansionActionResult {
+  const gate = checkGearForgeAccess(state);
+  if (!gate.allowed) {
+    return { state, success: false, message: gate.reason ?? 'Cannot forge gear right now.' };
+  }
   const exp = ensureGalacticExpansionState(state);
   const bp = EXPANSION_CATALOG.forgeCatalog.nonForceBlueprints.find((b) => b.id === blueprintId);
   if (!bp) return { state, success: false, message: 'Gear blueprint not found.' };
@@ -1158,10 +1212,14 @@ export function commitForceDuelOutcome(
   state: CharacterState,
   session: ForceDuelSession
 ): ExpansionActionResult {
+  const gate = checkForceDuelAccess(state);
+  if (!gate.allowed) {
+    return { state, success: false, message: gate.reason ?? 'Cannot fight duels right now.' };
+  }
   const exp = ensureGalacticExpansionState(state);
   const won = session.outcome === 'victory';
   const creditsDelta = won ? session.rewardCredits : 0;
-  const forceGain = won ? 3 : 1;
+  const forceGain = state.forceSensitive ? (won ? 3 : 1) : 0;
   const combatGain = won ? 2 : 1;
   const healthDelta = won ? -4 : -14;
 
@@ -1179,8 +1237,10 @@ export function commitForceDuelOutcome(
     ...state,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
-    forceLevel: clamp(state.forceLevel + forceGain, 0, 100),
-    forceAlignment: clamp(state.forceAlignment + session.alignmentShiftTotal, -100, 100),
+    forceLevel: state.forceSensitive ? clamp(state.forceLevel + forceGain, 0, 100) : state.forceLevel,
+    forceAlignment: state.forceSensitive
+      ? clamp(state.forceAlignment + session.alignmentShiftTotal, -100, 100)
+      : state.forceAlignment,
     stats: {
       ...state.stats,
       combat: clamp(state.stats.combat + combatGain, 0, 100),
@@ -1383,6 +1443,10 @@ export function commitBountyHuntOutcome(
   state: CharacterState,
   session: BountyHuntSession
 ): ExpansionActionResult {
+  const gate = checkBountyHuntAccess(state);
+  if (!gate.allowed) {
+    return { state, success: false, message: gate.reason ?? 'Cannot complete bounty contracts right now.' };
+  }
   const exp = ensureGalacticExpansionState(state);
   const succeeded = session.outcome === 'captured_alive' || session.outcome === 'eliminated';
   const nextRumors = exp.activeRumors.map((r) =>
@@ -1636,6 +1700,10 @@ export function commitConvoyOutcome(
   state: CharacterState,
   session: HyperlaneConvoySession
 ): ExpansionActionResult {
+  const gate = checkHyperlaneConvoyAccess(state);
+  if (!gate.allowed) {
+    return { state, success: false, message: gate.reason ?? 'Cannot run hyperlane convoys right now.' };
+  }
   const exp = ensureGalacticExpansionState(state);
   const visitedSet = new Set([...exp.visitedPlanetIds, ...session.routePlanetIds]);
   const nextRumors = exp.activeRumors.map((r) =>
@@ -1690,6 +1758,10 @@ export function executeFrontLineBlockadeRun(
   catalog: GameCatalog,
   planetId: string
 ): ExpansionActionResult {
+  const gate = checkFrontLineOpAccess(state);
+  if (!gate.allowed) {
+    return { state, success: false, message: gate.reason ?? 'Cannot run front-line blockade operations right now.' };
+  }
   const planet = catalog.planets.find((p) => p.id === planetId);
   const planetName = planet?.name ?? planetId;
   const crew = getCrewPassiveBonuses(state);
@@ -1760,6 +1832,10 @@ export function executeProxyEspionageOp(
   opId: string,
   targetPlanetId?: string
 ): ExpansionActionResult {
+  const gate = checkProxyEspionageAccess(state);
+  if (!gate.allowed) {
+    return { state, success: false, message: gate.reason ?? 'Cannot execute covert espionage right now.' };
+  }
   const exp = ensureGalacticExpansionState(state);
   const op = EXPANSION_CATALOG.proxyEspionageOps.find((o) => o.id === opId);
   if (!op) return { state, success: false, message: 'Espionage directive not found.' };
@@ -1910,7 +1986,9 @@ export function getDynastyInheritancePreview(
   const exp = ensureGalacticExpansionState(state);
   const inheritedCreditPct = 60;
   const inheritedRepPct = 50;
-  const inheritedCredits = Math.max(500, Math.round(state.credits * (inheritedCreditPct / 100)));
+  const rawInheritedCredits = Math.round(Math.max(0, state.credits) * (inheritedCreditPct / 100));
+  const inheritedCredits =
+    state.credits >= 500 ? Math.max(500, rawInheritedCredits) : rawInheritedCredits;
 
   const inheritedItems = exp.forgedArsenal.filter((item) => item.vaultedAsHeirloom);
   const flagshipId =
@@ -1941,6 +2019,10 @@ export function createHeirFromDynastyVault(
   heirFirstName: string,
   targetEraId?: string
 ): CharacterState {
+  const heirGate = checkDynastyHeirAccess(parentState);
+  if (!heirGate.allowed) {
+    throw new Error(heirGate.reason ?? 'Character is not yet eligible to pass the torch to an heir.');
+  }
   const parentExp = ensureGalacticExpansionState(parentState, catalog);
   const preview = getDynastyInheritancePreview(parentState, catalog);
   const currentEraIdx = catalog.eras.findIndex((e) => e.id === parentState.eraId);
@@ -2034,9 +2116,40 @@ export function createHeirFromDynastyVault(
     completedEducationIds: [],
     youthTrackId: null,
     factionRep: inheritedRep,
+    ownedAssetIds: [],
     ownedStarshipIds: inheritedShips,
     ownedEndgameProjectIds: [],
     unlockedRibbonIds: [],
+    stronghold: null,
+    ownedPets: [],
+    customDroids: [],
+    tamedCreatures: [],
+    ownedVenues: [],
+    portfolio: undefined,
+    rivals: [],
+    shipCrew: [],
+    activeStoryArcs: [],
+    completedStoryArcIds: [],
+    dailyLife: undefined,
+    frontier: undefined,
+    bountyGuild: undefined,
+    fleetCommand: undefined,
+    espionage: undefined,
+    archaeology: undefined,
+    racingState: undefined,
+    celebrity: undefined,
+    senateChamberState: undefined,
+    forcePathState: undefined,
+    commandState: undefined,
+    mentorship: undefined,
+    tradeManifest: undefined,
+    loadout: undefined,
+    spouseCareer: null,
+    activeSieges: [],
+    mythicActionsUsedThisYear: [],
+    sovereigntyActionsUsedThisYear: [],
+    sovereigntyActionCooldowns: {},
+    heirAppointedTier: undefined,
     crimeNotoriety: 0,
     criminalRecord: 0,
     politicalCorruption: 0,

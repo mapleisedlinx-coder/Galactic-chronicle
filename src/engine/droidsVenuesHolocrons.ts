@@ -227,6 +227,12 @@ export function buildOrPurchaseCustomDroid(
   modelId: CustomDroidModelId,
   customDesignation?: string
 ): { state: CharacterState; summary: string } {
+  if (!state.alive) {
+    return { state, summary: 'Character is deceased.' };
+  }
+  if (state.prison) {
+    return { state, summary: 'Cannot access the Droid Workshop while imprisoned.' };
+  }
   const droidGate = checkDroidWorkshopAccess(state.age);
   if (!droidGate.allowed) {
     return { state, summary: droidGate.reason! };
@@ -317,6 +323,12 @@ export function upgradeCustomDroid(
   state: CharacterState,
   droidId: string
 ): { state: CharacterState; summary: string } {
+  if (!state.alive) {
+    return { state, summary: 'Character is deceased.' };
+  }
+  if (state.prison) {
+    return { state, summary: 'Cannot upgrade droids while imprisoned.' };
+  }
   const droidGate = checkDroidWorkshopAccess(state.age);
   if (!droidGate.allowed) {
     return { state, summary: droidGate.reason! };
@@ -383,6 +395,12 @@ export function executeCustomDroidTask(
   droidId: string,
   taskId: DroidTaskId
 ): { state: CharacterState; summary: string } {
+  if (!state.alive) {
+    return { state, summary: 'Character is deceased.' };
+  }
+  if (state.prison) {
+    return { state, summary: 'Cannot dispatch droid operations while imprisoned.' };
+  }
   const droidGate = checkDroidWorkshopAccess(state.age);
   if (!droidGate.allowed) {
     return { state, summary: droidGate.reason! };
@@ -467,6 +485,12 @@ export function tameExoticCreature(
   state: CharacterState,
   speciesId: ExoticCreatureSpeciesId
 ): { state: CharacterState; summary: string } {
+  if (!state.alive) {
+    return { state, summary: 'Character is deceased.' };
+  }
+  if (state.prison) {
+    return { state, summary: 'Cannot tame exotic creatures while imprisoned.' };
+  }
   const creatureGate = checkExoticCreatureAccess(state.age);
   if (!creatureGate.allowed) {
     return { state, summary: creatureGate.reason! };
@@ -543,6 +567,12 @@ export function bondWithExoticCreature(
   state: CharacterState,
   creatureId: string
 ): { state: CharacterState; summary: string } {
+  if (!state.alive) {
+    return { state, summary: 'Character is deceased.' };
+  }
+  if (state.prison) {
+    return { state, summary: 'Cannot bond with exotic beasts while imprisoned.' };
+  }
   const creatureGate = checkExoticCreatureAccess(state.age);
   if (!creatureGate.allowed) {
     return { state, summary: creatureGate.reason! };
@@ -782,6 +812,12 @@ export function acquireVenueBusiness(
   typeId: VenueTypeId,
   catalog?: GameCatalog
 ): { state: CharacterState; summary: string } {
+  if (!state.alive) {
+    return { state, summary: 'Character is deceased.' };
+  }
+  if (state.prison) {
+    return { state, summary: 'Cannot acquire business venues while imprisoned.' };
+  }
   const venueGate = checkVenueBusinessAccess(state.age);
   if (!venueGate.allowed) {
     return { state, summary: venueGate.reason! };
@@ -854,6 +890,12 @@ export function manageVenueBusiness(
   actionId: VenueActionId,
   catalog?: GameCatalog
 ): { state: CharacterState; summary: string } {
+  if (!state.alive) {
+    return { state, summary: 'Character is deceased.' };
+  }
+  if (state.prison) {
+    return { state, summary: 'Cannot manage business venues while imprisoned.' };
+  }
   const venueGate = checkVenueBusinessAccess(state.age);
   if (!venueGate.allowed) {
     return { state, summary: venueGate.reason! };
@@ -1032,6 +1074,20 @@ export function executeHolocronLegacyAction(
   actionId: HolocronActionId,
   catalog?: GameCatalog
 ): { state: CharacterState; summary: string } {
+  if (!state.alive) {
+    return { state, summary: 'Character is deceased.' };
+  }
+  if (state.prison) {
+    return { state, summary: 'Cannot perform Holocron legacy rituals while imprisoned.' };
+  }
+  const minHolocronAge =
+    actionId === 'record_personal_holocron' || actionId === 'attune_force_ghost' ? 14 : 6;
+  if (state.age < minHolocronAge) {
+    return {
+      state,
+      summary: `Requires Age ${minHolocronAge}+ for this Holocron legacy action.`,
+    };
+  }
   if (state.actionsRemaining <= 0) {
     return { state, summary: 'No yearly actions remaining. Advance to next year first.' };
   }

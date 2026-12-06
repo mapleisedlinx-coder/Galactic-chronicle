@@ -1483,11 +1483,26 @@ export function getTransitionOutcomeForCharacter(
   catalog: GameCatalog
 ): TransitionFactionOutcome {
   const base = getTransitionOutcomeForFaction(transition, state.factionId);
+  const filteredBaseChoices = state.forceSensitive
+    ? base.choices
+    : (() => {
+        const nonForceChoices = base.choices.filter((c) => {
+          if (c.new_faction_id === 'jedi_order') return false;
+          if (c.new_job_id) {
+            const targetJob = getJobById(catalog, c.new_job_id);
+            if (targetJob?.requirements?.force?.requiredSensitive) return false;
+          }
+          return true;
+        });
+        return nonForceChoices.length > 0 ? nonForceChoices : base.choices;
+      })();
   const highTierChoices = getHighTierTransitionChoices(transition, state, catalog);
-  if (highTierChoices.length === 0) return base;
+  if (highTierChoices.length === 0) {
+    return { briefing: base.briefing, choices: filteredBaseChoices };
+  }
   return {
     briefing: base.briefing,
-    choices: [...highTierChoices, ...base.choices],
+    choices: [...highTierChoices, ...filteredBaseChoices],
   };
 }
 
@@ -6586,6 +6601,7 @@ export function ageUpYear(
     triggeredMilestones,
     pendingTransitionId: matchedTransition && alive ? matchedTransition.id : null,
     pendingEventId: null,
+    pendingProceduralEvent: null,
     prison: nextPrison,
     criminalRecord,
     politicalCorruption,
@@ -6667,6 +6683,9 @@ export function ageUpYear(
       ...nextState,
       expansionState: {
         ...exp,
+        crew: exp.crew.map((member) =>
+          member.interactedThisYear ? { ...member, interactedThisYear: false } : member
+        ),
         strongholdSafeHouseActive: false,
         activeRumors: exp.activeRumors.filter((r) => !r.consumed),
         visitedPlanetIds: nextVisited,
@@ -6683,12 +6702,15 @@ export function ageUpYear(
   if (alive && !nextPrison) {
     if (procStep.triggeredAnnualCrisisEventId) {
       nextState.pendingEventId = procStep.triggeredAnnualCrisisEventId;
+      nextState.pendingProceduralEvent =
+        getRegisteredProceduralEvent(procStep.triggeredAnnualCrisisEventId) ?? null;
     } else {
       const eventChance = nextAge < 4 ? 0.3 : RANDOM_EVENT_CHANCE;
       if (rng() < eventChance) {
         const picked = selectWeightedEvent(nextState, catalog, rng);
         if (picked) {
           nextState.pendingEventId = picked.id;
+          nextState.pendingProceduralEvent = getRegisteredProceduralEvent(picked.id) ?? null;
         }
       }
     }
@@ -7298,11 +7320,23 @@ export function resolveEraTransition(
     }
   }
 
+  const isYouthDependentTransition =
+    state.age < 16 || Boolean(choice.new_job_id && state.age < continuation.minAge);
+
   let alive = state.alive;
   let causeOfDeath = state.causeOfDeath;
   let health = updatedVitals.stats.health;
 
-  if (choice.death_chance > 0 && rng() * 100 < choice.death_chance) {
+  if (isYouthDependentTransition) {
+    // Young children / youth dependents transition safely with their families rather than
+    // rolling adult frontline combat fatality or lethal wound penalties.
+    const rawHealthDelta = choice.stat_changes?.health ?? 0;
+    if (rawHealthDelta < -4) {
+      health = clamp(state.stats.health - 4, 25, 100);
+    } else if (health < 25) {
+      health = 25;
+    }
+  } else if (choice.death_chance > 0 && rng() * 100 < choice.death_chance) {
     alive = false;
     health = 0;
     causeOfDeath = `Perished during ${transition.title} (${formatGalacticYear(state.currentYear)}).`;
@@ -7378,7 +7412,11 @@ export function resolveEventChoice(
   catalog: GameCatalog,
   rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string; checkPassed?: boolean } {
-  const event = getEventById(catalog, state.pendingEventId);
+  const event =
+    getEventById(catalog, state.pendingEventId) ??
+    (state.pendingProceduralEvent && state.pendingProceduralEvent.id === state.pendingEventId
+      ? state.pendingProceduralEvent
+      : undefined);
   if (!event) return { state, success: false, message: 'No active event.' };
 
   const choice = event.choices.find((c) => c.id === choiceId);
@@ -7643,6 +7681,7 @@ export function resolveEventChoice(
       galacticState: nextGalacticState,
       triggeredUniqueEvents,
       pendingEventId: null,
+      pendingProceduralEvent: null,
       chronicle: [...extraCrisisLogs, entry, ...state.chronicle].slice(0, 120),
     };
 
@@ -7771,6 +7810,7 @@ export function resolveEventChoice(
       relationships,
       triggeredUniqueEvents,
       pendingEventId: null,
+      pendingProceduralEvent: null,
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
   };
@@ -7898,6 +7938,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
       : [],
     pendingTransitionId: parsed.pendingTransitionId ?? null,
     pendingCareerMilestoneId: parsed.pendingCareerMilestoneId ?? null,
+    pendingProceduralEvent: parsed.pendingProceduralEvent ?? null,
     prison: parsed.prison ?? null,
     criminalRecord: typeof parsed.criminalRecord === 'number' ? parsed.criminalRecord : 0,
     politicalCorruption:
@@ -7968,6 +8009,17 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
   };
   restored.spouseCareer = getSpouseCareerInfo(restored);
   registerProceduralStateContent(restored);
+  // Defensive recovery: if a legacy save has a pending procedural event ID that no longer exists
+  // in the in-memory registry (e.g. saved before pendingProceduralEvent persistence), clear it so
+  // the player is never permanently soft-locked behind an unresolvable alert.
+  if (
+    restored.pendingEventId &&
+    restored.pendingEventId.startsWith('proc_') &&
+    !getRegisteredProceduralEvent(restored.pendingEventId)
+  ) {
+    restored.pendingEventId = null;
+    restored.pendingProceduralEvent = null;
+  }
   return restored;
 }
 

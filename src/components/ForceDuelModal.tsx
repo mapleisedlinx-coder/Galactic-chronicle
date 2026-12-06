@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Flame, Shield, Sparkles, Swords, X } from 'lucide-react';
+import { AlertTriangle, Flame, Lock, Shield, Sparkles, Swords, X } from 'lucide-react';
 import type { CharacterState, ForceDuelSession } from '../engine/types';
+import { checkForceDuelAccess } from '../engine/ageAndRoleGates';
 import {
   commitForceDuelOutcome,
   createForceDuelSession,
@@ -49,12 +50,26 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
     };
   }, []);
 
+  useEffect(() => {
+    if (!open) {
+      setSession(null);
+      setCommittedResultMsg(null);
+      setFx(null);
+      setShakeMode(null);
+    }
+  }, [open, state.id]);
+
   if (!open) return null;
 
   const exp = ensureGalacticExpansionState(state);
   const eraOpponents = getEraDuelOpponents(state.eraId);
+  const duelGate = checkForceDuelAccess(state);
 
   const startDuel = (opponentId: string) => {
+    if (!duelGate.allowed) {
+      playDatapadTone('alert');
+      return;
+    }
     playDatapadTone('confirm');
     setCommittedResultMsg(null);
     setSession(createForceDuelSession(state, opponentId));
@@ -158,6 +173,16 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
         <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-5 space-y-4">
           {!session && (
             <div className="space-y-4">
+              {!duelGate.allowed && (
+                <div
+                  data-testid="force-duel-locked-banner"
+                  className="rounded-lg border border-[#7F2929] bg-[#211116] px-3.5 py-2.5 text-xs text-[#FCA5A5] flex items-start gap-2"
+                >
+                  <Lock className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{duelGate.reason}</span>
+                </div>
+              )}
+
               <div className="rounded-xl border border-[#1E2C3E] bg-[#101824] p-4 space-y-1.5">
                 <div className="text-sm font-semibold text-white">Choose Your Era Duelist</div>
                 <p className="text-xs text-[#CBD5E1] leading-relaxed">
@@ -185,11 +210,16 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
                     <button
                       type="button"
                       data-testid={`start-duel-${opp.id}`}
+                      disabled={!duelGate.allowed}
                       onClick={() => startDuel(opp.id)}
-                      className="min-h-[44px] w-full rounded-lg bg-[#E0A43E] text-[#0B0F14] text-xs font-bold hover:bg-[#EBBA61] inline-flex items-center justify-center gap-1.5"
+                      className="min-h-[44px] w-full rounded-lg bg-[#E0A43E] text-[#0B0F14] text-xs font-bold hover:bg-[#EBBA61] disabled:bg-[#192330] disabled:text-[#64748B] disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
                     >
-                      <Swords className="w-4 h-4" aria-hidden="true" />
-                      Ignite Blade &amp; Challenge
+                      {duelGate.allowed ? (
+                        <Swords className="w-4 h-4" aria-hidden="true" />
+                      ) : (
+                        <Lock className="w-4 h-4" aria-hidden="true" />
+                      )}
+                      {duelGate.allowed ? 'Ignite Blade & Challenge' : `Requires Age ${duelGate.minAge ?? 16}+`}
                     </button>
                   </div>
                 ))}

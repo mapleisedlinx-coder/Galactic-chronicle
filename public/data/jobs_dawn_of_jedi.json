@@ -12,7 +12,8 @@
     "risk_level": 25,
     "promotion_path": "doj_jedaii_ranger",
     "promotion_paths": [
-      "doj_jedaii_ranger"
+      "doj_jedaii_ranger",
+      "doj_jedaii_stav_kesh_adept"
     ],
     "requirements": {
       "minAge": 12,
@@ -40,7 +41,8 @@
         "intellect": 32
       },
       "branchJobIds": [
-        "doj_jedaii_ranger"
+        "doj_jedaii_ranger",
+        "doj_jedaii_stav_kesh_adept"
       ]
     },
     "riskLevel": {
@@ -239,7 +241,8 @@
     "risk_level": 40,
     "promotion_path": "doj_rep_unification_envoy",
     "promotion_paths": [
-      "doj_rep_unification_envoy"
+      "doj_rep_unification_envoy",
+      "doj_rep_charter_diplomat"
     ],
     "requirements": {
       "minAge": 16,
@@ -265,7 +268,8 @@
         "intellect": 40
       },
       "branchJobIds": [
-        "doj_rep_unification_envoy"
+        "doj_rep_unification_envoy",
+        "doj_rep_charter_diplomat"
       ]
     },
     "riskLevel": {
@@ -1199,7 +1203,8 @@
     "risk_level": 28,
     "promotion_path": "dawn_of_jedi_eternal_knight_zakuul",
     "promotion_paths": [
-      "dawn_of_jedi_eternal_knight_zakuul"
+      "dawn_of_jedi_eternal_knight_zakuul",
+      "dawn_of_jedi_eternal_star_fortress_warden"
     ],
     "requirements": {
       "minAge": 18,
@@ -1222,7 +1227,8 @@
         "combat": 38
       },
       "branchJobIds": [
-        "dawn_of_jedi_eternal_knight_zakuul"
+        "dawn_of_jedi_eternal_knight_zakuul",
+        "dawn_of_jedi_eternal_star_fortress_warden"
       ]
     },
     "riskLevel": {
@@ -1417,7 +1423,8 @@
     "risk_level": 40,
     "promotion_path": "dawn_of_jedi_eternal_high_exarch",
     "promotion_paths": [
-      "dawn_of_jedi_eternal_high_exarch"
+      "dawn_of_jedi_eternal_high_exarch",
+      "dawn_of_jedi_eternal_eternal_fleet_commodore"
     ],
     "requirements": {
       "minAge": 22,
@@ -1443,7 +1450,8 @@
         "charisma": 54
       },
       "branchJobIds": [
-        "dawn_of_jedi_eternal_high_exarch"
+        "dawn_of_jedi_eternal_high_exarch",
+        "dawn_of_jedi_eternal_eternal_fleet_commodore"
       ]
     },
     "riskLevel": {
@@ -1531,7 +1539,8 @@
     "risk_level": 36,
     "promotion_path": "dawn_of_jedi_eternal_horizon_guard_cmdr",
     "promotion_paths": [
-      "dawn_of_jedi_eternal_horizon_guard_cmdr"
+      "dawn_of_jedi_eternal_horizon_guard_cmdr",
+      "dawn_of_jedi_eternal_alliance_commander"
     ],
     "requirements": {
       "minAge": 24,
@@ -1558,7 +1567,8 @@
         "intellect": 66
       },
       "branchJobIds": [
-        "dawn_of_jedi_eternal_horizon_guard_cmdr"
+        "dawn_of_jedi_eternal_horizon_guard_cmdr",
+        "dawn_of_jedi_eternal_alliance_commander"
       ]
     },
     "riskLevel": {
@@ -1760,7 +1770,8 @@
     "risk_level": 32,
     "promotion_path": "dawn_of_jedi_eternal_transcendent_scion",
     "promotion_paths": [
-      "dawn_of_jedi_eternal_transcendent_scion"
+      "dawn_of_jedi_eternal_transcendent_scion",
+      "dawn_of_jedi_eternal_supreme_sovereign_ea"
     ],
     "requirements": {
       "minAge": 29,
@@ -1787,7 +1798,8 @@
         "charisma": 82
       },
       "branchJobIds": [
-        "dawn_of_jedi_eternal_transcendent_scion"
+        "dawn_of_jedi_eternal_transcendent_scion",
+        "dawn_of_jedi_eternal_supreme_sovereign_ea"
       ]
     },
     "riskLevel": {

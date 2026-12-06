@@ -29,6 +29,7 @@ import { GalaxyMapPanel } from './GalaxyMapPanel';
 import { SubTabBar, type SubTabItem } from './SubTabBar';
 import { CinematicHubBanner } from './AtmosphereBackdrop';
 import { CINEMATIC_SCENES, resolveGalacticAtmosphere } from '../engine/visualAtmosphere';
+import { ActionLauncherGrid, type GameActionId } from './ActionLauncherGrid';
 
 interface FactionsPanelProps {
   state: CharacterState;
@@ -36,6 +37,7 @@ interface FactionsPanelProps {
   onDefect: (targetFactionId: string) => void;
   onTravelPlanet?: (planetId: string) => void;
   onCommitState?: ExpansionCommitFn;
+  onSelectAction?: (actionId: GameActionId) => void;
   onLaunchHyperlaneConvoy?: (hyperlaneId: string) => void;
   onLaunchFrontLineOp?: (
     action: 'blockade_run' | 'proxy_coup' | 'combat_clash',
@@ -51,7 +53,7 @@ const FORCE_POLICY_LABEL: Record<string, string> = {
   dark_preferred: 'Dark Side Advantageous',
 };
 
-export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, catalog, onDefect, onTravelPlanet, onCommitState, onLaunchHyperlaneConvoy, onLaunchFrontLineOp }) => {
+export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, catalog, onDefect, onTravelPlanet, onCommitState, onSelectAction, onLaunchHyperlaneConvoy, onLaunchFrontLineOp }) => {
   const [activeSubTab, setActiveSubTab] = useState<'galaxy_sieges' | 'senate_factions' | 'timeline'>('galaxy_sieges');
   const [openEraOverview, setOpenEraOverview] = useState(true);
   const [openSenate, setOpenSenate] = useState(true);
@@ -132,20 +134,20 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
   const factionSubTabs: SubTabItem<'galaxy_sieges' | 'senate_factions' | 'timeline'>[] = [
     {
       id: 'galaxy_sieges',
-      label: 'Galaxy & Sieges',
+      label: 'Galaxy Map & Wars',
       icon: Compass,
       badge: activeSieges.length > 0 ? activeSieges.length : undefined,
       alert: activeSieges.length > 0,
     },
     {
       id: 'senate_factions',
-      label: 'Senate & Factions',
+      label: 'Factions & Senate',
       icon: Shield,
       badge: activeFactions.length,
     },
     {
       id: 'timeline',
-      label: 'Timeline',
+      label: 'Galactic Timeline',
       icon: History,
       badge: era ? `${reachedMilestones}/${era.galacticMilestones.length}` : undefined,
     },
@@ -159,29 +161,29 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
         imageSrc={CINEMATIC_SCENES.eventGalactic}
         imageAlt="Orbital starships arrayed above a twilight planetary horizon"
         kicker={`${era?.name ?? state.eraId} · ${formatGalacticYear(state.currentYear)}`}
-        title={currentFaction?.name ?? 'Galactic Factions'}
+        title={currentFaction?.name ?? 'Galaxy & Factions'}
         accentHex={atmosphere.accentHex}
         meta={
           <>
             <div className="font-semibold text-white">
-              {activeFactions.length} Powers
+              {activeFactions.length} Factions
             </div>
             <div className="text-[10px] text-[#9FB0C3]">
-              {activeSieges.length > 0 ? `${activeSieges.length} Active Siege${activeSieges.length === 1 ? '' : 's'}` : warEconomy.summaryLabel}
+              {activeSieges.length > 0 ? `${activeSieges.length} Active War${activeSieges.length === 1 ? '' : 's'}` : warEconomy.summaryLabel}
             </div>
           </>
         }
       />
 
       <SubTabBar
-        ariaLabel="Factions sections"
+        ariaLabel="Galaxy sections"
         testIdPrefix="factions-subtab"
         items={factionSubTabs}
         activeId={activeSubTab}
         onChange={setActiveSubTab}
         summary={
           <>
-            Allegiance:{' '}
+            Faction:{' '}
             <span className="text-[#E6EDF5] font-semibold">
               {currentFaction?.shortName ?? state.factionId}
             </span>{' '}
@@ -194,13 +196,25 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
               }
             >
               {galacticState.timelineMode === 'divergent'
-                ? 'Divergent Timeline'
-                : 'Canonical Timeline'}
+                ? 'Alternate Timeline'
+                : 'Canon Timeline'}
             </span>{' '}
             · {warEconomy.summaryLabel}
           </>
         }
       />
+
+      {onSelectAction && (
+        <ActionLauncherGrid
+          testId="galaxy-quick-actions"
+          heading="Galactic Operations & Travel"
+          subtitle="Send escorted trade convoys, flip rival planets with spy coups, jump worlds, or hunt targets"
+          actionIds={['hyperlane_convoy', 'proxy_espionage', 'planet_travel', 'bounty_hunt']}
+          state={state}
+          catalog={catalog}
+          onSelectAction={onSelectAction}
+        />
+      )}
 
       {/* 1. Current Era Overview & Lore Briefing */}
       {activeSubTab === 'galaxy_sieges' && era && (

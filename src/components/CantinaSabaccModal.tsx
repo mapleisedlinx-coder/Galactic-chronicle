@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
-import { Dices, Ear, EyeOff, RotateCcw, Sparkles, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Dices, Ear, EyeOff, Lock, RotateCcw, Sparkles, X } from 'lucide-react';
 import type { CharacterState, SabaccCard, SabaccTableSession } from '../engine/types';
+import { checkCantinaRumorAccess, checkSabaccAccess } from '../engine/ageAndRoleGates';
 import {
   buyCantinaRumor,
   commitSabaccOutcome,
@@ -65,6 +66,15 @@ export const CantinaSabaccModal: React.FC<CantinaSabaccModalProps> = ({
   const [notice, setNotice] = useState<string | null>(null);
 
   const exp = useMemo(() => ensureGalacticExpansionState(state), [state]);
+  const sabaccGate = useMemo(() => checkSabaccAccess(state), [state]);
+  const rumorGate = useMemo(() => checkCantinaRumorAccess(state), [state]);
+
+  useEffect(() => {
+    if (!open) {
+      setSession(null);
+      setNotice(null);
+    }
+  }, [open, state.id]);
 
   if (!open) return null;
 
@@ -73,6 +83,11 @@ export const CantinaSabaccModal: React.FC<CantinaSabaccModalProps> = ({
     EXPANSION_CATALOG.sabaccStakes[0];
 
   const handleDeal = () => {
+    if (!sabaccGate.allowed) {
+      playDatapadTone('alert');
+      setNotice(sabaccGate.reason);
+      return;
+    }
     if (state.credits < selectedStake.wager) {
       playDatapadTone('alert');
       setNotice(`Need at least ${selectedStake.wager.toLocaleString()} cr to sit at this table.`);
@@ -189,6 +204,16 @@ export const CantinaSabaccModal: React.FC<CantinaSabaccModalProps> = ({
 
           {tab === 'sabacc' && !session && (
             <div className="space-y-4">
+              {!sabaccGate.allowed && (
+                <div
+                  data-testid="sabacc-locked-banner"
+                  className="rounded-lg border border-[#7F2929] bg-[#211116] px-3.5 py-2.5 text-xs text-[#FCA5A5] flex items-start gap-2"
+                >
+                  <Lock className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{sabaccGate.reason}</span>
+                </div>
+              )}
+
               <div className="rounded-xl border border-[#1E2C3E] bg-[#101824] p-4 space-y-2">
                 <div className="text-sm font-semibold text-white">House Rules — Corellian Spike</div>
                 <p className="text-xs text-[#CBD5E1] leading-relaxed">
@@ -234,11 +259,13 @@ export const CantinaSabaccModal: React.FC<CantinaSabaccModalProps> = ({
               <button
                 type="button"
                 data-testid="sabacc-deal-btn"
-                disabled={state.credits < selectedStake.wager}
+                disabled={!sabaccGate.allowed || state.credits < selectedStake.wager}
                 onClick={handleDeal}
-                className="min-h-[48px] w-full rounded-xl bg-[#E0A43E] text-[#0B0F14] text-sm font-bold hover:bg-[#EBBA61] disabled:opacity-45"
+                className="min-h-[48px] w-full rounded-xl bg-[#E0A43E] text-[#0B0F14] text-sm font-bold hover:bg-[#EBBA61] disabled:bg-[#192330] disabled:text-[#64748B] disabled:cursor-not-allowed"
               >
-                Ante {selectedStake.wager.toLocaleString()} cr &amp; Deal Cards
+                {!sabaccGate.allowed
+                  ? `Locked · Requires Age ${sabaccGate.minAge ?? 18}+`
+                  : `Ante ${selectedStake.wager.toLocaleString()} cr & Deal Cards`}
               </button>
             </div>
           )}
@@ -374,12 +401,21 @@ export const CantinaSabaccModal: React.FC<CantinaSabaccModalProps> = ({
 
           {tab === 'rumors' && (
             <div className="space-y-3">
+              {!rumorGate.allowed && (
+                <div
+                  data-testid="rumor-locked-banner"
+                  className="rounded-lg border border-[#7F2929] bg-[#211116] px-3.5 py-2.5 text-xs text-[#FCA5A5] flex items-start gap-2"
+                >
+                  <Lock className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{rumorGate.reason}</span>
+                </div>
+              )}
               <p className="text-xs text-[#9FB0C3]">
                 Purchase verified cantina leads from local information brokers. Active leads automatically trigger discounts and bonuses on your next Forge, Hyperlane Convoy, Bounty Hunt, or Proxy Espionage op.
               </p>
               {EXPANSION_CATALOG.rumorLeads.map((rumor) => {
                 const owned = exp.activeRumors.some((r) => r.id === rumor.id && !r.consumed);
-                const canAfford = state.credits >= rumor.cost;
+                const canAfford = rumorGate.allowed && state.credits >= rumor.cost;
                 return (
                   <div
                     key={rumor.id}
@@ -406,7 +442,11 @@ export const CantinaSabaccModal: React.FC<CantinaSabaccModalProps> = ({
                       }`}
                     >
                       <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                      {owned ? 'Lead Active in Datapad' : `Buy Intel (${rumor.cost.toLocaleString()} cr)`}
+                      {owned
+                        ? 'Lead Active in Datapad'
+                        : !rumorGate.allowed
+                          ? `Requires Age ${rumorGate.minAge ?? 16}+`
+                          : `Buy Intel (${rumor.cost.toLocaleString()} cr)`}
                     </button>
                   </div>
                 );

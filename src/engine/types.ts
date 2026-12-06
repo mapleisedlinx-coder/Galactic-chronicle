@@ -1126,6 +1126,8 @@ export interface CharacterState {
   pendingTransitionId: string | null;
   pendingCareerMilestoneId: string | null;
   pendingEventId: string | null;
+  /** Persisted payload for dynamically generated procedural events so page reloads never soft-lock */
+  pendingProceduralEvent?: EventData | null;
   prison: PrisonState | null;
   criminalRecord: number;
   /** 0-100: Scandal & ethics exposure risk accumulated from bribes and schemes */

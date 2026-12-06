@@ -154,8 +154,7 @@
         "charisma": 42
       },
       "branchJobIds": [
-        "imp_navy_lt_cmdr",
-        "imp_tie_wing_cmdr"
+        "imp_navy_lt_cmdr"
       ]
     },
     "riskLevel": {
@@ -172,8 +171,7 @@
     },
     "description": "Direct orbital blockades, tractor-beam inspections, and sector compliance sweeps aboard an Imperial-I Star Destroyer.",
     "promotion_paths": [
-      "imp_navy_lt_cmdr",
-      "imp_tie_wing_cmdr"
+      "imp_navy_lt_cmdr"
     ]
   },
   {
@@ -436,7 +434,9 @@
       },
       "branchJobIds": [
         "re_reb_sergeant",
-        "re_reb_saboteur"
+        "re_reb_saboteur",
+        "re_reb_hidden_path_seeker",
+        "re_reb_partisan_saboteur"
       ]
     },
     "riskLevel": {
@@ -454,7 +454,9 @@
     "description": "Connect isolated insurgent cells across Lothal, Ferrix, and Coruscant without exposing Fulcrum's network.",
     "promotion_paths": [
       "re_reb_sergeant",
-      "re_reb_saboteur"
+      "re_reb_saboteur",
+      "re_reb_hidden_path_seeker",
+      "re_reb_partisan_saboteur"
     ]
   },
   {
@@ -468,7 +470,7 @@
     "rankLabel": "Tier V · Rebel SpecOps",
     "salary": 14800,
     "risk_level": 84,
-    "promotion_path": "re_reb_cell_lt",
+    "promotion_path": "re_reb_fulcrum",
     "requirements": {
       "minAge": 18,
       "min_age": 18,
@@ -486,7 +488,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "re_reb_cell_lt",
+      "nextJobId": "re_reb_fulcrum",
       "yearsRequired": 1,
       "minFactionRep": 40,
       "minPerformanceStats": {
@@ -494,8 +496,8 @@
         "charisma": 58
       },
       "branchJobIds": [
-        "re_reb_cell_lt",
-        "re_reb_fulcrum"
+        "re_reb_fulcrum",
+        "re_reb_cell_commander"
       ]
     },
     "riskLevel": {
@@ -511,8 +513,8 @@
     },
     "description": "Hit Imperial garrisons, liberate political prisoners, and steal starfighter fuel to fund the coming rebellion.",
     "promotion_paths": [
-      "re_reb_cell_lt",
-      "re_reb_fulcrum"
+      "re_reb_fulcrum",
+      "re_reb_cell_commander"
     ]
   },
   {
@@ -810,7 +812,8 @@
       },
       "branchJobIds": [
         "re_cd_enforcer",
-        "re_cd_vanguard_boss"
+        "re_cd_vanguard_boss",
+        "re_cd_kessel_smuggler"
       ]
     },
     "riskLevel": {
@@ -828,7 +831,8 @@
     "description": "Recruit desperate pilots and thieves aboard Dryden Vos's First Light to pull off impossible coaxium heists.",
     "promotion_paths": [
       "re_cd_enforcer",
-      "re_cd_vanguard_boss"
+      "re_cd_vanguard_boss",
+      "re_cd_kessel_smuggler"
     ]
   },
   {
@@ -1125,7 +1129,8 @@
         "intellect": 38
       },
       "branchJobIds": [
-        "re_civ_ferrix_mechanic"
+        "re_civ_ferrix_mechanic",
+        "re_ind_procurement_broker"
       ]
     },
     "riskLevel": {
@@ -1141,7 +1146,8 @@
     },
     "description": "Cut up decommissioned Republic warships on Bracca to feed the Empire's hungry new Star Destroyer yards.",
     "promotion_paths": [
-      "re_civ_ferrix_mechanic"
+      "re_civ_ferrix_mechanic",
+      "re_ind_procurement_broker"
     ]
   },
   {
@@ -1321,8 +1327,7 @@
     "risk_level": 42,
     "promotion_path": "imp_army_major",
     "promotion_paths": [
-      "imp_army_major",
-      "imp_isb_supervisor"
+      "imp_army_major"
     ],
     "requirements": {
       "minAge": 16,
@@ -1344,8 +1349,7 @@
     "promotionPath": {
       "nextJobId": "imp_army_major",
       "branchJobIds": [
-        "imp_army_major",
-        "imp_isb_supervisor"
+        "imp_army_major"
       ],
       "yearsRequired": 2,
       "minFactionRep": 48,
@@ -1439,8 +1443,7 @@
     "risk_level": 30,
     "promotion_path": "imp_grand_general",
     "promotion_paths": [
-      "imp_grand_general",
-      "imp_sector_moff"
+      "imp_grand_general"
     ],
     "requirements": {
       "minAge": 16,
@@ -1462,8 +1465,7 @@
     "promotionPath": {
       "nextJobId": "imp_grand_general",
       "branchJobIds": [
-        "imp_grand_general",
-        "imp_sector_moff"
+        "imp_grand_general"
       ],
       "yearsRequired": 2,
       "minFactionRep": 86,
@@ -1556,8 +1558,7 @@
     "risk_level": 32,
     "promotion_path": "imp_star_destroyer_cpt",
     "promotion_paths": [
-      "imp_star_destroyer_cpt",
-      "imp_isb_supervisor"
+      "imp_star_destroyer_cpt"
     ],
     "requirements": {
       "minAge": 16,
@@ -1578,8 +1579,7 @@
     "promotionPath": {
       "nextJobId": "imp_star_destroyer_cpt",
       "branchJobIds": [
-        "imp_star_destroyer_cpt",
-        "imp_isb_supervisor"
+        "imp_star_destroyer_cpt"
       ],
       "yearsRequired": 2,
       "minFactionRep": 50,
@@ -2733,7 +2733,9 @@
     "promotion_path": "imp_navy_midshipman",
     "promotion_paths": [
       "imp_navy_midshipman",
-      "imp_tie_pilot"
+      "imp_tie_pilot",
+      "re_imp_inquisitor_initiate",
+      "re_imp_compnor_envoy"
     ],
     "requirements": {
       "minAge": 18,
@@ -2756,7 +2758,9 @@
       "nextJobId": "imp_navy_midshipman",
       "branchJobIds": [
         "imp_navy_midshipman",
-        "imp_tie_pilot"
+        "imp_tie_pilot",
+        "re_imp_inquisitor_initiate",
+        "re_imp_compnor_envoy"
       ],
       "yearsRequired": 1,
       "minFactionRep": 10,
@@ -3261,8 +3265,7 @@
     "risk_level": 24,
     "promotion_path": "imp_fleet_admiral",
     "promotion_paths": [
-      "imp_fleet_admiral",
-      "imp_sector_moff"
+      "imp_fleet_admiral"
     ],
     "requirements": {
       "minAge": 36,
@@ -3285,8 +3288,7 @@
     "promotionPath": {
       "nextJobId": "imp_fleet_admiral",
       "branchJobIds": [
-        "imp_fleet_admiral",
-        "imp_sector_moff"
+        "imp_fleet_admiral"
       ],
       "yearsRequired": 2,
       "minFactionRep": 88,
@@ -5613,7 +5615,8 @@
         "intellect": 40
       },
       "branchJobIds": [
-        "re_reb_pol_liaison"
+        "re_reb_pol_liaison",
+        "re_reb_hidden_path_seeker"
       ]
     },
     "riskLevel": {
@@ -5627,7 +5630,11 @@
       "intellect": 5,
       "factionRep": 6
     },
-    "description": "Print illegal freedom pamphlets, organize dockworker slowdowns, and shelter citizens hunted by Imperial stormtroopers."
+    "description": "Print illegal freedom pamphlets, organize dockworker slowdowns, and shelter citizens hunted by Imperial stormtroopers.",
+    "promotion_paths": [
+      "re_reb_pol_liaison",
+      "re_reb_hidden_path_seeker"
+    ]
   },
   {
     "id": "re_reb_pol_liaison",
@@ -8082,7 +8089,8 @@
     "risk_level": 62,
     "promotion_path": "re_imp_purge_inquisitor",
     "promotion_paths": [
-      "re_imp_purge_inquisitor"
+      "re_imp_purge_inquisitor",
+      "imp_inquisitor_acolyte"
     ],
     "requirements": {
       "minAge": 20,
@@ -8114,7 +8122,8 @@
         "combat": 44
       },
       "branchJobIds": [
-        "re_imp_purge_inquisitor"
+        "re_imp_purge_inquisitor",
+        "imp_inquisitor_acolyte"
       ]
     },
     "riskLevel": {

@@ -1,6 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Eye, Navigation, Route, Shield, Swords, X } from 'lucide-react';
+import { Eye, Lock, Navigation, Route, Shield, Swords, X } from 'lucide-react';
 import type { CharacterState, GameCatalog, HyperlaneConvoySession } from '../engine/types';
+import {
+  checkHyperlaneConvoyAccess,
+  checkProxyEspionageAccess,
+} from '../engine/ageAndRoleGates';
 import { GALACTIC_CARTOGRAPHY } from '../engine/galaxyTerritories';
 import {
   advanceConvoyHop,
@@ -46,14 +50,20 @@ export const HyperlaneConvoyAndEspionageModal: React.FC<HyperlaneConvoyAndEspion
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setConvoy(null);
+      setNotice(null);
+      return;
+    }
     setMode(initialMode);
     if (initialHyperlaneId) setSelectedLaneId(initialHyperlaneId);
     if (initialTargetPlanetId) setTargetPlanetId(initialTargetPlanetId);
     setNotice(null);
-  }, [open, initialMode, initialHyperlaneId, initialTargetPlanetId]);
+  }, [open, state.id, initialMode, initialHyperlaneId, initialTargetPlanetId]);
 
   const exp = useMemo(() => ensureGalacticExpansionState(state, catalog), [state, catalog]);
+  const convoyGate = useMemo(() => checkHyperlaneConvoyAccess(state), [state]);
+  const espionageGate = useMemo(() => checkProxyEspionageAccess(state), [state]);
 
   if (!open) return null;
 
@@ -65,6 +75,11 @@ export const HyperlaneConvoyAndEspionageModal: React.FC<HyperlaneConvoyAndEspion
   const totalOutlay = cargoCost + escortCost;
 
   const handleLaunchConvoy = () => {
+    if (!convoyGate.allowed) {
+      playDatapadTone('alert');
+      setNotice(convoyGate.reason);
+      return;
+    }
     if (state.credits < totalOutlay) {
       playDatapadTone('alert');
       setNotice(`Need ${totalOutlay.toLocaleString()} cr to load cargo and escort.`);
@@ -191,6 +206,16 @@ export const HyperlaneConvoyAndEspionageModal: React.FC<HyperlaneConvoyAndEspion
 
           {mode === 'convoy' && !convoy && (
             <div className="space-y-4">
+              {!convoyGate.allowed && (
+                <div
+                  data-testid="convoy-locked-banner"
+                  className="rounded-lg border border-[#7F2929] bg-[#211116] px-3.5 py-2.5 text-xs text-[#FCA5A5] flex items-start gap-2"
+                >
+                  <Lock className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{convoyGate.reason}</span>
+                </div>
+              )}
+
               {/* 5 Canon Super-Hyperlane Selector */}
               <div className="space-y-2">
                 <div className="text-xs font-semibold text-white">
@@ -283,12 +308,18 @@ export const HyperlaneConvoyAndEspionageModal: React.FC<HyperlaneConvoyAndEspion
               <button
                 type="button"
                 data-testid="launch-convoy-btn"
-                disabled={state.credits < totalOutlay}
+                disabled={!convoyGate.allowed || state.credits < totalOutlay}
                 onClick={handleLaunchConvoy}
-                className="min-h-[48px] w-full rounded-xl bg-[#38BDF8] text-[#06121C] text-sm font-bold hover:bg-[#5CC8FA] disabled:opacity-45 inline-flex items-center justify-center gap-2"
+                className="min-h-[48px] w-full rounded-xl bg-[#38BDF8] text-[#06121C] text-sm font-bold hover:bg-[#5CC8FA] disabled:bg-[#192330] disabled:text-[#64748B] disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
               >
-                <Navigation className="w-4 h-4" aria-hidden="true" />
-                Launch {selectedLane.name} Convoy ({totalOutlay.toLocaleString()} cr Outlay)
+                {convoyGate.allowed ? (
+                  <Navigation className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <Lock className="w-4 h-4" aria-hidden="true" />
+                )}
+                {convoyGate.allowed
+                  ? `Launch ${selectedLane.name} Convoy (${totalOutlay.toLocaleString()} cr Outlay)`
+                  : `Locked · Requires Age ${convoyGate.minAge ?? 16}+`}
               </button>
             </div>
           )}
@@ -431,6 +462,16 @@ export const HyperlaneConvoyAndEspionageModal: React.FC<HyperlaneConvoyAndEspion
 
           {mode === 'espionage' && (
             <div className="space-y-4">
+              {!espionageGate.allowed && (
+                <div
+                  data-testid="espionage-locked-banner"
+                  className="rounded-lg border border-[#7F2929] bg-[#211116] px-3.5 py-2.5 text-xs text-[#FCA5A5] flex items-start gap-2"
+                >
+                  <Lock className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{espionageGate.reason}</span>
+                </div>
+              )}
+
               {/* Covert Network Summary */}
               <div className="rounded-xl border border-[#1E2C3E] bg-[#0F1622] p-3.5 flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
                 <div>
@@ -474,7 +515,9 @@ export const HyperlaneConvoyAndEspionageModal: React.FC<HyperlaneConvoyAndEspion
                 {EXPANSION_CATALOG.proxyEspionageOps.map((op) => {
                   const intelReq = (op as { intelCost?: number }).intelCost ?? 0;
                   const canRun =
-                    state.credits >= op.cost && exp.proxyEspionage.covertIntel >= intelReq;
+                    espionageGate.allowed &&
+                    state.credits >= op.cost &&
+                    exp.proxyEspionage.covertIntel >= intelReq;
                   return (
                     <div
                       key={op.id}
@@ -501,8 +544,12 @@ export const HyperlaneConvoyAndEspionageModal: React.FC<HyperlaneConvoyAndEspion
                             : 'bg-[#192330] text-[#64748B] cursor-not-allowed'
                         }`}
                       >
-                        <Shield className="w-3.5 h-3.5" aria-hidden="true" />
-                        Execute
+                        {espionageGate.allowed ? (
+                          <Shield className="w-3.5 h-3.5" aria-hidden="true" />
+                        ) : (
+                          <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                        )}
+                        {espionageGate.allowed ? 'Execute' : `Age ${espionageGate.minAge ?? 18}+`}
                       </button>
                     </div>
                   );

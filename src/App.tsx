@@ -126,6 +126,11 @@ import { VitalsSidebar } from './components/VitalsSidebar';
 import type { QuickJumpDestination } from './components/DatapadQuickJumpModal';
 import { executeFrontLineBlockadeRun } from './engine/galacticExpansion';
 import type { GalacticHubActionId } from './components/GalacticHubDrawer';
+import {
+  ALL_GAME_ACTION_IDS,
+  GAME_ACTION_CATALOG,
+  GAME_ACTION_CATEGORIES,
+} from './components/ActionLauncherGrid';
 
 const TitleScreen = lazy(() =>
   import('./components/TitleScreen').then((m) => ({ default: m.TitleScreen }))
@@ -221,6 +226,10 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('chronicle');
   const [lifeSubTabRequest, setLifeSubTabRequest] = useState<{
     tab: 'family_daily' | 'travel_fleet' | 'trade_market' | 'gear_force_crime' | 'fame_legacy';
+    nonce: number;
+  } | null>(null);
+  const [activitiesSubTabRequest, setActivitiesSubTabRequest] = useState<{
+    tab: 'planet' | 'racing_guild' | 'force_stories' | 'unknown_regions';
     nonce: number;
   } | null>(null);
   const [focusCodexSignal, setFocusCodexSignal] = useState(0);
@@ -1548,6 +1557,7 @@ export default function App() {
         else if (forceDuelModalOpen) setForceDuelModalOpen(false);
         else if (bountyHuntModalOpen) setBountyHuntModalOpen(false);
         else if (convoyOpsModal.open) setConvoyOpsModal((prev) => ({ ...prev, open: false }));
+        else if (hallOfFameOpen) setHallOfFameOpen(false);
         else if (dynastyModal.open) setDynastyModal((prev) => ({ ...prev, open: false }));
       }
     };
@@ -1564,6 +1574,7 @@ export default function App() {
     forceDuelModalOpen,
     bountyHuntModalOpen,
     convoyOpsModal.open,
+    hallOfFameOpen,
     dynastyModal.open,
   ]);
 
@@ -1600,9 +1611,35 @@ export default function App() {
         case 'holo_biography':
           setDynastyModal({ open: true, tab: 'biography' });
           break;
+        case 'smuggling_runs':
+          handleJumpToLifeSection('trade_market', 'frontier-smuggling-board');
+          break;
+        case 'black_market_auction':
+          handleJumpToLifeSection('trade_market', 'frontier-shadow-auction');
+          break;
+        case 'planet_travel':
+          handleJumpToLifeSection('travel_fleet', 'life-travel');
+          break;
+        case 'ship_quarters':
+          handleJumpToLifeSection('travel_fleet', 'frontier-starship-quarters');
+          break;
+        case 'personal_stories':
+          handleJumpToLifeSection('family_daily', 'frontier-personal-arcs');
+          break;
+        case 'swoop_racing':
+          handleSwitchTab('activities');
+          setActivitiesSubTabRequest({ tab: 'racing_guild', nonce: Date.now() });
+          break;
+        case 'legacy_poster':
+          setLegacyPosterOpen(true);
+          break;
+        case 'hall_of_fame':
+          setHallOfFameEntries(loadHallOfFame());
+          setHallOfFameOpen(true);
+          break;
       }
     },
-    [handleSwitchTab]
+    [handleSwitchTab, handleJumpToLifeSection]
   );
 
   const handleLaunchHyperlaneConvoy = useCallback((hyperlaneId: string) => {
@@ -1619,7 +1656,9 @@ export default function App() {
       if (!state) return;
       if (action === 'blockade_run') {
         const res = executeFrontLineBlockadeRun(state, catalog, planetId);
-        commitState(res.state);
+        if (res.state !== state) {
+          commitState(res.state);
+        }
         showFeedback(res.message);
         playDatapadTone(res.success ? 'victory' : 'alert');
       } else if (action === 'proxy_coup') {
@@ -1681,123 +1720,83 @@ export default function App() {
     [state, catalog, commitState, ensureEraDataLoaded, showFeedback]
   );
 
-  const quickJumpDestinations: QuickJumpDestination[] = useMemo(
-    () => [
+  const quickJumpDestinations: QuickJumpDestination[] = useMemo(() => {
+    const categoryLabelById = Object.fromEntries(
+      GAME_ACTION_CATEGORIES.map((c) => [c.id, c.label])
+    ) as Record<string, string>;
+
+    const actionEntries: QuickJumpDestination[] = ALL_GAME_ACTION_IDS.map((actionId) => {
+      const meta = GAME_ACTION_CATALOG[actionId];
+      return {
+        id: `jump-${actionId}`,
+        label: meta.title,
+        hint: meta.hint,
+        category: categoryLabelById[meta.category] ?? 'All Actions',
+        keywords: `${meta.title} ${meta.hint} ${meta.keywords}`,
+        action: () => handleGalacticHubAction(actionId),
+      };
+    });
+
+    return [
       {
         id: 'jump-galactic-hub',
-        label: 'Central Galactic Hub (Crew, Forge, Duels, Convoys, Dynasty)',
-        category: '4-Pillar Command Hub',
-        keywords: 'hub crew lightsaber forge duel bounty sabacc convoy espionage dynasty biography',
+        label: 'All Actions Quick Menu',
+        hint: 'Browse all 18 major activities, battles, ships, and legacy options',
+        category: 'Quick Menu',
+        keywords: 'all actions menu hub crew lightsaber forge duel bounty sabacc convoy spy dynasty',
         action: () => setGalacticHubOpen(true),
       },
-      {
-        id: 'jump-sabacc-swoop',
-        label: 'Corellian Spike Sabacc Table & Rumor Broker',
-        category: 'Everyday Life · Cantina',
-        keywords: 'sabacc cantina cards rumor broker wager cheat skifter',
-        action: () => setSabaccModalOpen(true),
-      },
-      {
-        id: 'jump-lightsaber-forge',
-        label: 'Lightsaber & Beskar Gear Forging Workbench',
-        category: 'Combat & Craft · Forge',
-        keywords: 'lightsaber kyber crystal forge beskar blaster crossguard hilt heirloom',
-        action: () => setForgeModalOpen(true),
-      },
-      {
-        id: 'jump-force-duel',
-        label: 'Lightsaber & Force Duel Arena (Forms I–VII)',
-        category: 'Combat & Craft · Duels',
-        keywords: 'force duel lightsaber forms shii-cho makashi soresu ataru djem so vaapad',
-        action: () => setForceDuelModalOpen(true),
-      },
-      {
-        id: 'jump-bounty-hunt',
-        label: 'Interactive Bounty Hunting & Carbonite Contracts',
-        category: 'Underworld · Guild',
-        keywords: 'bounty hunter carbonite track sector clues guild contract',
-        action: () => setBountyHuntModalOpen(true),
-      },
-      {
-        id: 'jump-dynasty-vault',
-        label: 'Dynasty Inheritance Vault & Holo-Biography Export',
-        category: 'Dynasty · Legacy',
-        keywords: 'dynasty vault heir heirloom biography export canon divergence',
-        action: () => setDynastyModal({ open: true, tab: 'vault' }),
-      },
-      {
-        id: 'jump-personal-arcs',
-        label: 'Personal & Family Story Arcs',
-        category: 'Everyday Life · Bonds',
-        keywords: 'family story arc roommate parent spouse rival crew chapters',
-        action: () => handleJumpToLifeSection('family_daily', 'frontier-personal-arcs'),
-      },
-      {
-        id: 'jump-starship-home',
-        label: 'Starship Quarters, Crew Lounge & Hyperlane Routes',
-        category: 'Travel & Fleet',
-        keywords: 'starship flagship cabin amenity dejarik bacta smuggler hold route crew banter',
-        action: () => handleJumpToLifeSection('travel_fleet', 'frontier-starship-quarters'),
-      },
-      {
-        id: 'jump-holomap',
-        label: 'Galactic Holomap & Local Market Demand',
-        category: 'Travel & Fleet',
-        keywords: 'travel planet map jump market demand hyperspace astrogation',
-        action: () => handleJumpToLifeSection('travel_fleet', 'life-travel'),
-      },
-      {
-        id: 'jump-smuggling',
-        label: 'Smuggling Contracts & Live Freight Manifests',
-        category: 'Trade & Market',
-        keywords: 'smuggling contraband freight cargo trade run credits spice coaxium',
-        action: () => handleJumpToLifeSection('trade_market', 'frontier-smuggling-board'),
-      },
-      {
-        id: 'jump-auction',
-        label: 'Shadow Relic Auction House',
-        category: 'Trade & Market',
-        keywords: 'auction relic holocron beskar syndicate bidding black market',
-        action: () => handleJumpToLifeSection('trade_market', 'frontier-shadow-auction'),
-      },
-      {
-        id: 'jump-legacy-poster',
-        label: 'Holocron Legacy Summary Poster',
-        category: 'Chronicle · Legacy',
-        keywords: 'legacy poster holocron summary biography career record stats',
-        action: () => setLegacyPosterOpen(true),
-      },
+      ...actionEntries,
       {
         id: 'jump-chronicle',
-        label: 'Chronicle, Planetary Almanac & Net-Worth Chart',
-        category: 'Chronicle',
-        keywords: 'chronicle almanac weather sparkline economy history codex lore',
+        label: 'Story & Life Log',
+        hint: 'Read your life history, era guide, lore codex, and net-worth chart',
+        category: 'Main Tabs',
+        keywords: 'story log chronicle almanac weather economy history codex lore',
         action: () => handleSwitchTab('chronicle'),
       },
       {
         id: 'jump-career',
-        label: 'Careers, Business Owner & Senate Directives',
-        category: 'Careers',
-        keywords: 'job career business owner venue promotion salary politics senate',
+        label: 'Jobs, Business & Leadership',
+        hint: 'Apply for jobs, earn promotions, run businesses, and command fleets',
+        category: 'Main Tabs',
+        keywords: 'jobs career business owner venue promotion salary politics senate leadership',
         action: () => handleSwitchTab('career'),
       },
       {
         id: 'jump-activities',
-        label: 'Galactic Stories, Rivals & Missions',
-        category: 'Activities',
-        keywords: 'missions stories rivals bounties adventures galaxy',
+        label: 'Daily Actions, Combat & Force',
+        hint: 'Do local planet activities, training, Force paths, and deep space runs',
+        category: 'Main Tabs',
+        keywords: 'actions activities missions stories rivals bounties adventures force training',
         action: () => handleSwitchTab('activities'),
       },
       {
         id: 'jump-factions',
-        label: 'Factions, Reputation & Diplomacy',
-        category: 'Factions',
-        keywords: 'faction allegiance defect reputation jedi sith republic empire',
+        label: 'Galaxy Map, Wars & Factions',
+        hint: 'Check faction standing, defect, vote in the Senate, and track timeline eras',
+        category: 'Main Tabs',
+        keywords: 'galaxy faction allegiance defect reputation jedi sith republic empire senate',
         action: () => handleSwitchTab('factions'),
       },
-    ],
-    [handleJumpToLifeSection, handleSwitchTab]
-  );
+      {
+        id: 'jump-life',
+        label: 'Life, Family, Ships & Market',
+        hint: 'Manage relationships, housing, starships, trading, gear, and heirs',
+        category: 'Main Tabs',
+        keywords: 'life family ships travel trade market shop gear crime heirs',
+        action: () => handleSwitchTab('life'),
+      },
+      {
+        id: 'jump-menu-settings',
+        label: 'Save, Load & Settings Menu',
+        hint: 'Manage save slots, audio controls, or start a new character',
+        category: 'System',
+        keywords: 'save load settings pause menu audio mute sound new life',
+        action: () => setPhase('paused'),
+      },
+    ];
+  }, [handleGalacticHubAction, handleSwitchTab]);
 
   const currentJob = useMemo(
     () => (state ? getJobById(catalog, state.currentJobId) : undefined),
@@ -1907,8 +1906,8 @@ export default function App() {
 
       {/* Compact Sticky Top Datapad Bar (Android status-banner & cutout safe) */}
       <header className={`sticky top-0 z-30 android-top-bar border-b ${headerBorderClass} holo-glass-bar transition-colors`}>
-        <div className="mx-auto flex h-12 lg:h-14 w-full max-w-7xl items-center justify-between gap-2.5 sm:gap-3 px-3 sm:px-6">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="mx-auto flex h-13 lg:h-14 w-full max-w-7xl items-center justify-between gap-2 sm:gap-3 px-2.5 sm:px-6">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
             <DatapadEmblem className="w-7 h-7 shrink-0 hidden sm:block" />
             <div
               className="shrink-0 rounded-[10px] p-[1.5px]"
@@ -1942,9 +1941,14 @@ export default function App() {
                 dataTestId="header-character-avatar"
               />
             </div>
-            <div className="min-w-0 flex items-baseline gap-2">
-              <span className="font-display text-lg font-bold tracking-wider text-white truncate">
+            <div className="min-w-0 flex flex-col sm:flex-row sm:items-baseline sm:gap-2">
+              <span className="font-display text-sm sm:text-lg font-bold tracking-wider text-white truncate leading-tight">
                 {state.name}
+              </span>
+              <span className="sm:hidden font-mono-tabular text-[10px] text-[#CBD5E1] truncate leading-tight">
+                <span className="text-[#E0A43E] font-semibold">{formatGalacticYear(state.currentYear)}</span>
+                {' · '}
+                {state.credits.toLocaleString()} cr
               </span>
               <span className="hidden sm:inline text-xs text-[#94A3B8] whitespace-nowrap">
                 {currentEra?.name}
@@ -1976,12 +1980,12 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <span className="font-mono-tabular text-xs sm:text-sm font-semibold text-[#E0A43E] whitespace-nowrap">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <span className="hidden sm:inline font-mono-tabular text-xs sm:text-sm font-semibold text-[#E0A43E] whitespace-nowrap">
               {formatGalacticYear(state.currentYear)}
             </span>
-            <span className="text-[#334155]" aria-hidden="true">·</span>
-            <span className="font-mono-tabular text-xs sm:text-sm font-semibold text-[#E6EDF5] whitespace-nowrap">
+            <span className="hidden sm:inline text-[#334155]" aria-hidden="true">·</span>
+            <span className="hidden sm:inline font-mono-tabular text-xs sm:text-sm font-semibold text-[#E6EDF5] whitespace-nowrap">
               {state.credits.toLocaleString()} cr
             </span>
 
@@ -2005,31 +2009,33 @@ export default function App() {
                 playDatapadTone('nav');
                 setGalacticHubOpen(true);
               }}
-              aria-label="Open Central Galactic Hub"
-              className="min-h-[44px] px-2.5 sm:px-3 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E0A43E]/55 bg-[#20190D] text-[#FDE68A] hover:border-[#E0A43E] hover:bg-[#2A2010] text-xs font-bold whitespace-nowrap shrink-0 transition-colors"
+              aria-label="Open All Actions Quick Menu"
+              className="min-h-[44px] px-2 sm:px-3 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E0A43E]/55 bg-[#20190D] text-[#FDE68A] hover:border-[#E0A43E] hover:bg-[#2A2010] text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-colors"
             >
-              <LayoutGrid className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Hub</span>
+              <LayoutGrid className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
+              <span>All Actions</span>
             </button>
 
             <button
               type="button"
               data-testid="open-quick-jump-btn"
               onClick={() => setQuickJumpOpen(true)}
-              aria-label="Quick jump search"
-              title="Quick Jump (/)"
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#93D5FF] hover:bg-[#19222E] hover:text-white shrink-0"
+              aria-label="Search all features"
+              title="Search everything (/)"
+              className="min-h-[44px] px-2 sm:px-2.5 inline-flex items-center justify-center gap-1 rounded-lg border border-[#253142] bg-[#131A23] text-[#93D5FF] hover:border-[#4EA8DE] hover:text-white text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
             >
-              <Search className="w-5 h-5" aria-hidden="true" />
+              <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
+              <span>Search</span>
             </button>
 
             <button
               type="button"
               onClick={() => setPhase('paused')}
-              aria-label="Open datapad menu"
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#CBD5E1] hover:bg-[#19222E] hover:text-white shrink-0"
+              aria-label="Open Save and Settings Menu"
+              className="min-h-[44px] px-2 sm:px-2.5 inline-flex items-center justify-center gap-1 rounded-lg border border-[#253142] bg-[#131A23] text-[#CBD5E1] hover:border-[#E0A43E]/60 hover:text-white text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
             >
-              <Menu className="w-5 h-5" />
+              <Menu className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
+              <span>Menu</span>
             </button>
           </div>
         </div>
@@ -2058,10 +2064,10 @@ export default function App() {
               className="hidden lg:grid grid-cols-5 gap-1 rounded-xl border border-white/10 holo-glass-bar p-1"
             >
               {[
-                { id: 'chronicle', label: 'Chronicle', icon: BookOpen },
-                { id: 'career', label: 'Careers', icon: Briefcase },
-                { id: 'activities', label: 'Activities', icon: Activity },
-                { id: 'factions', label: 'Factions', icon: Compass },
+                { id: 'chronicle', label: 'Story', icon: BookOpen },
+                { id: 'career', label: 'Jobs', icon: Briefcase },
+                { id: 'activities', label: 'Actions', icon: Activity },
+                { id: 'factions', label: 'Galaxy', icon: Compass },
                 { id: 'life', label: 'Life', icon: Heart },
               ].map((tab) => {
                 const Icon = tab.icon;
@@ -2141,6 +2147,7 @@ export default function App() {
                 onResolveOpportunity={handleResolveOpportunity}
                 onMedbayTreat={handleMedbayTreat}
                 onSelectTab={handleSwitchTab}
+                onSelectAction={handleGalacticHubAction}
                 onCommitExpansionState={handleCommitExpansionState}
                 focusCodexSignal={focusCodexSignal}
                 focusedLoreId={focusedLoreId}
@@ -2152,7 +2159,7 @@ export default function App() {
             <Suspense
               fallback={
                 <div className="rounded-2xl border border-[#253142] bg-[#111720] p-6 text-xs font-mono-tabular text-[#94A3B8]">
-                  Synchronizing datapad module...
+                  Loading section...
                 </div>
               }
             >
@@ -2172,6 +2179,7 @@ export default function App() {
                   onExecuteDirective={handleExecuteDirective}
                   onTravelPlanet={handleTravelPlanet}
                   onOpenVenues={handleOpenVenues}
+                  onSelectAction={handleGalacticHubAction}
                   onCommitExpansionState={handleCommitExpansionState}
                   onLaunchMilitaryDeployment={handleLaunchMilitaryDeployment}
                 />
@@ -2180,8 +2188,10 @@ export default function App() {
                 <ActivitiesPanel
                   state={state}
                   catalog={catalog}
+                  requestedSubTab={activitiesSubTabRequest}
                   onPerformGalacticActivity={handlePerformGalacticActivity}
                   onOpenTravel={handleOpenTravel}
+                  onSelectAction={handleGalacticHubAction}
                   onCommitState={handleCommitExpansionState}
                 />
               )}
@@ -2192,6 +2202,7 @@ export default function App() {
                   onDefect={handleDefect}
                   onTravelPlanet={handleTravelPlanet}
                   onCommitState={handleCommitExpansionState}
+                  onSelectAction={handleGalacticHubAction}
                   onLaunchHyperlaneConvoy={handleLaunchHyperlaneConvoy}
                   onLaunchFrontLineOp={handleLaunchFrontLineOp}
                 />
@@ -2217,6 +2228,7 @@ export default function App() {
                   onServePrisonLabor={handleServePrisonLabor}
                   onAttemptEscape={handleAttemptEscape}
                   onLaunchEscapeSlice={handleLaunchEscapeSlice}
+                  onSelectAction={handleGalacticHubAction}
                   onCommitExpansionState={handleCommitExpansionState}
                 />
               )}
@@ -2456,7 +2468,7 @@ export default function App() {
             }`}
           >
             <BookOpen className="w-4 h-4" aria-hidden="true" />
-            <span>{unreadEventNotice ? 'New Log' : 'Chronicle'}</span>
+            <span className="whitespace-nowrap">{unreadEventNotice ? 'New Story' : 'Story'}</span>
           </button>
 
           <button
@@ -2468,7 +2480,7 @@ export default function App() {
             }`}
           >
             <Briefcase className="w-4 h-4" aria-hidden="true" />
-            <span>Careers</span>
+            <span className="whitespace-nowrap">Jobs</span>
           </button>
 
           <div className="flex items-center justify-center px-0.5">
@@ -2476,14 +2488,14 @@ export default function App() {
               type="button"
               disabled={!state.alive || turnBlocked}
               onClick={handleAgeUp}
-              aria-label="Age Up 1 Year"
+              aria-label="Advance 1 Year"
               data-eligible-ageup={state.alive && !turnBlocked ? 'true' : 'false'}
               className={`w-full min-h-[46px] flex flex-col items-center justify-center rounded-xl bg-[#E0A43E] text-[#0B0F14] font-bold disabled:opacity-45 ${
                 state.alive && !turnBlocked ? 'btn-age-breathe' : ''
               }`}
             >
               <FastForward className="w-4 h-4 relative z-10" aria-hidden="true" />
-              <span className="text-[10px] leading-tight whitespace-nowrap relative z-10">+1 Yr</span>
+              <span className="text-[10px] leading-tight whitespace-nowrap relative z-10">+1 Year</span>
             </button>
           </div>
 
@@ -2496,7 +2508,7 @@ export default function App() {
             }`}
           >
             <Activity className="w-4 h-4" aria-hidden="true" />
-            <span>Activities</span>
+            <span className="whitespace-nowrap">Actions</span>
           </button>
 
           <button
@@ -2508,7 +2520,7 @@ export default function App() {
             }`}
           >
             <Compass className="w-4 h-4" aria-hidden="true" />
-            <span>Factions</span>
+            <span className="whitespace-nowrap">Galaxy</span>
           </button>
 
           <button
@@ -2520,7 +2532,7 @@ export default function App() {
             }`}
           >
             <Heart className="w-4 h-4" aria-hidden="true" />
-            <span>Life</span>
+            <span className="whitespace-nowrap">Life</span>
           </button>
         </div>
       </nav>
@@ -2615,6 +2627,8 @@ export default function App() {
             state={state}
             catalog={catalog}
             onSelectAction={handleGalacticHubAction}
+            onOpenSearch={() => setQuickJumpOpen(true)}
+            onOpenMenu={() => setPhase('paused')}
             onClose={() => setGalacticHubOpen(false)}
           />
         )}

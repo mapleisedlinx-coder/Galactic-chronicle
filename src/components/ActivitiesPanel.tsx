@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   BookOpen,
@@ -43,12 +43,17 @@ import { ActivitiesRacingBountyExploreSections } from './GalacticSystems2To7Pane
 import { SubTabBar, type SubTabItem } from './SubTabBar';
 import { CinematicHubBanner } from './AtmosphereBackdrop';
 import { CINEMATIC_SCENES, resolveGalacticAtmosphere } from '../engine/visualAtmosphere';
+import { ActionLauncherGrid, type GameActionId } from './ActionLauncherGrid';
+
+export type ActivitiesSubTabId = 'planet' | 'racing_guild' | 'force_stories' | 'unknown_regions';
 
 interface ActivitiesPanelProps {
   state: CharacterState;
   catalog: GameCatalog;
+  requestedSubTab?: { tab: ActivitiesSubTabId; nonce: number } | null;
   onPerformGalacticActivity: (activityId: string) => void;
   onOpenTravel: () => void;
+  onSelectAction?: (actionId: GameActionId) => void;
   onCommitState?: RivalsStoriesCommitFn;
 }
 
@@ -122,15 +127,21 @@ function summarizeEffects(act: ActivityData, isForceSensitive: boolean): string 
 export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
   state,
   catalog,
+  requestedSubTab,
   onPerformGalacticActivity,
   onOpenTravel,
+  onSelectAction,
   onCommitState,
 }) => {
-  const [activeSubTab, setActiveSubTab] = useState<
-    'planet' | 'racing_guild' | 'force_stories' | 'unknown_regions'
-  >('planet');
+  const [activeSubTab, setActiveSubTab] = useState<ActivitiesSubTabId>('planet');
   const [openOverview, setOpenOverview] = useState(true);
   const [openForcePath, setOpenForcePath] = useState(true);
+
+  useEffect(() => {
+    if (requestedSubTab?.tab) {
+      setActiveSubTab(requestedSubTab.tab);
+    }
+  }, [requestedSubTab]);
   const [openCategories, setOpenCategories] = useState<Record<ActivityCategory, boolean>>({
     mind_body: true,
     cantina_gambling: false,
@@ -189,32 +200,30 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
   const forceStoryBadge = activeRivalsCount + activeStoriesCount;
   const relicCount = state.archaeology?.ownedRelics?.length ?? 0;
 
-  const activitySubTabs: SubTabItem<
-    'planet' | 'racing_guild' | 'force_stories' | 'unknown_regions'
-  >[] = [
+  const activitySubTabs: SubTabItem<ActivitiesSubTabId>[] = [
     {
       id: 'planet',
-      label: 'Planet & Daily',
+      label: 'Daily & Planet',
       icon: Activity,
       badge: `${completedTotal}/${activities.length}`,
     },
     {
       id: 'racing_guild',
-      label: 'Racing & Guild',
+      label: 'Racing & Bounties',
       icon: Gauge,
-      badge: state.bountyGuild?.activeContract ? 'Fob' : undefined,
+      badge: state.bountyGuild?.activeContract ? 'Active' : undefined,
       alert: Boolean(state.bountyGuild?.activeContract),
     },
     {
       id: 'force_stories',
-      label: 'Force & Stories',
+      label: 'Combat & Force',
       icon: Sparkles,
       badge: forceStoryBadge > 0 ? forceStoryBadge : undefined,
       alert: Boolean(state.forceSensitive && forcePath.inquisitorScrutiny >= 60),
     },
     {
       id: 'unknown_regions',
-      label: 'Unknown Regions',
+      label: 'Deep Space',
       icon: Compass,
       badge: relicCount > 0 ? relicCount : undefined,
     },
@@ -254,14 +263,14 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
       />
 
       <SubTabBar
-        ariaLabel="Activity sections"
+        ariaLabel="Action sections"
         testIdPrefix="activities-subtab"
         items={activitySubTabs}
         activeId={activeSubTab}
         onChange={setActiveSubTab}
         summary={
           <>
-            Stationed:{' '}
+            Planet:{' '}
             <span className="text-[#E6EDF5] font-semibold">
               {currentPlanet?.name ?? state.homeworld}
             </span>{' '}
@@ -281,12 +290,31 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
         }
       />
 
+      {onSelectAction && (
+        <ActionLauncherGrid
+          testId="actions-hub-grid"
+          heading="Interactive Combat, Crafting & Cantina"
+          subtitle="Forge custom gear, duel rivals, hunt bounties, play Sabacc, or continue personal stories"
+          actionIds={[
+            'lightsaber_forge',
+            'force_duel',
+            'bounty_hunt',
+            'cantina_sabacc',
+            'swoop_racing',
+            'personal_stories',
+          ]}
+          state={state}
+          catalog={catalog}
+          onSelectAction={onSelectAction}
+        />
+      )}
+
       {/* Collapsible Header: Planetary Services, Sector Lore & Galactic Heat */}
       {activeSubTab === 'planet' && (
       <CollapsibleSection
         testId="activities-overview-section"
-        title="Galactic Activities & Sector Status"
-        subtitle={`Stationed on ${currentPlanet?.name ?? state.homeworld} · Yearly actions reset on Age Up`}
+        title="Planet Services & Local Heat"
+        subtitle={`On ${currentPlanet?.name ?? state.homeworld} · Daily activities reset each year`}
         meta={`${completedTotal}/${activities.length} Done`}
         icon={<Activity className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
         open={openOverview}
@@ -312,10 +340,10 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
               <button
                 type="button"
                 onClick={onOpenTravel}
-                className="inline-flex items-center gap-1.5 min-h-[36px] rounded-lg border border-[#2C3A4F] bg-[#151F2C] px-2.5 text-[11px] font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 min-h-[44px] rounded-lg border border-[#2C3A4F] bg-[#151F2C] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white whitespace-nowrap"
               >
                 <Compass className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
-                Quick Travel
+                Travel to Another Planet
               </button>
             </div>
 

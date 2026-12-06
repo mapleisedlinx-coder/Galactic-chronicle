@@ -135,6 +135,7 @@ import { PersonalStoryArcsSection } from './PersonalStoryArcsSection';
 import { SubTabBar, type SubTabItem } from './SubTabBar';
 import { CinematicHubBanner } from './AtmosphereBackdrop';
 import { CINEMATIC_SCENES, resolveGalacticAtmosphere } from '../engine/visualAtmosphere';
+import { ActionLauncherGrid, type GameActionId } from './ActionLauncherGrid';
 
 export type LifeSubTabId =
   | 'family_daily'
@@ -163,6 +164,7 @@ interface LifePanelProps {
   onServePrisonLabor: () => void;
   onAttemptEscape: (method: 'bribe' | 'riot') => void;
   onLaunchEscapeSlice: () => void;
+  onSelectAction?: (actionId: GameActionId) => void;
   onCommitExpansionState?: ExpansionCommitFn;
 }
 
@@ -222,6 +224,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   onServePrisonLabor,
   onAttemptEscape,
   onLaunchEscapeSlice,
+  onSelectAction,
   onCommitExpansionState,
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<LifeSubTabId>(() =>
@@ -401,13 +404,13 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   const lifeSubTabs: SubTabItem<LifeSubTabId>[] = [
     {
       id: 'family_daily',
-      label: 'Family & Daily',
+      label: 'Family & Crew',
       icon: Users,
       badge: state.relationships.length > 0 ? state.relationships.length : undefined,
     },
     {
       id: 'travel_fleet',
-      label: 'Travel & Fleet',
+      label: 'Ships & Travel',
       icon: Rocket,
       badge: state.ownedStarshipIds.length > 0 ? state.ownedStarshipIds.length : undefined,
     },
@@ -426,11 +429,42 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
     },
     {
       id: 'fame_legacy',
-      label: 'Fame & Legacy',
+      label: 'Legacy & Heirs',
       icon: Crown,
       badge: `${unlockedRibbons.size}/${ribbons.length}`,
     },
   ];
+
+  const lifeSubTabActionConfig: Record<
+    LifeSubTabId,
+    { heading: string; subtitle: string; actionIds: GameActionId[] }
+  > = {
+    family_daily: {
+      heading: 'Crew, Safe-House & Cantina',
+      subtitle: 'Manage crewmates, cool bounty heat at your safe-house, play Sabacc, or continue family stories',
+      actionIds: ['crew_stronghold', 'cantina_sabacc', 'personal_stories', 'dynasty_vault'],
+    },
+    travel_fleet: {
+      heading: 'Starship & Hyperlane Shortcuts',
+      subtitle: 'Customize ship quarters, jump planets, send escorted trade convoys, or open the live galaxy map',
+      actionIds: ['ship_quarters', 'planet_travel', 'hyperlane_convoy', 'galaxy_map'],
+    },
+    trade_market: {
+      heading: 'Credits, Convoys & Underworld Trade',
+      subtitle: 'Take smuggling contracts, bid in black-market auctions, run convoys, or gamble at Sabacc',
+      actionIds: ['smuggling_runs', 'black_market_auction', 'hyperlane_convoy', 'cantina_sabacc'],
+    },
+    gear_force_crime: {
+      heading: 'Crafting, Duels & Bounties',
+      subtitle: 'Forge custom lightsabers and Beskar armor, duel rivals, hunt bounties, or lay low at your safe-house',
+      actionIds: ['lightsaber_forge', 'force_duel', 'bounty_hunt', 'crew_stronghold'],
+    },
+    fame_legacy: {
+      heading: 'Dynasty, Biography & Records',
+      subtitle: 'Pass your gear to a next-generation heir, export your life story, view your stat poster, or check the Hall of Fame',
+      actionIds: ['dynasty_vault', 'holo_biography', 'legacy_poster', 'hall_of_fame'],
+    },
+  };
 
   const atmosphere = useMemo(
     () => resolveGalacticAtmosphere(state, catalog),
@@ -447,7 +481,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
         imageSrc={CINEMATIC_SCENES.lifeHangar}
         imageAlt="Private starship hangar overlooking a twilight skyline"
         kicker={`${housingTier.name} · Gen ${state.generation ?? 1}`}
-        title="Holdings & Legacy"
+        title="Life, Ships & Legacy"
         accentHex={atmosphere.accentHex}
         meta={
           <>
@@ -455,7 +489,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
               {legacyScore.toLocaleString()} Legacy
             </div>
             <div className="text-[10px] text-[#9FB0C3]">
-              {state.ownedStarshipIds.length} Ship{state.ownedStarshipIds.length === 1 ? '' : 's'} · {unlockedRibbons.size}/{ribbons.length} Ribbons
+              {state.ownedStarshipIds.length} Ship{state.ownedStarshipIds.length === 1 ? '' : 's'} · {unlockedRibbons.size}/{ribbons.length} Honors
             </div>
           </>
         }
@@ -471,11 +505,23 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
           <>
             Legacy{' '}
             <span className="text-[#E0A43E] font-semibold">{legacyScore.toLocaleString()}</span> ·
-            Ribbons {unlockedRibbons.size}/{ribbons.length} · Notoriety {notoriety}/100 · Edu +
+            Honors {unlockedRibbons.size}/{ribbons.length} · Crime Heat {notoriety}/100 · Edu +
             {Math.round((eduMult - 1) * 100)}%
           </>
         }
       />
+
+      {onSelectAction && (
+        <ActionLauncherGrid
+          testId={`life-quick-actions-${activeSubTab}`}
+          heading={lifeSubTabActionConfig[activeSubTab].heading}
+          subtitle={lifeSubTabActionConfig[activeSubTab].subtitle}
+          actionIds={lifeSubTabActionConfig[activeSubTab].actionIds}
+          state={state}
+          catalog={catalog}
+          onSelectAction={onSelectAction}
+        />
+      )}
 
       {/* 1. Detention Lockdown & Prison Operations (Auto-shown when Incarcerated) */}
       {state.prison && isSectionVisible('prison') && (

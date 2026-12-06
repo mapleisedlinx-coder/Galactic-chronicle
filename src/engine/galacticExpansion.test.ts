@@ -3,9 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { BASE_CATALOG } from './catalog';
-import { createCharacter } from './engine';
+import { ageUpYear, createCharacter } from './engine';
+import { checkDynastyHeirAccess } from './ageAndRoleGates';
 import type { CharacterState, GameCatalog, PlanetData, StarshipData } from './types';
 import {
+  EXPANSION_CATALOG,
   activateStrongholdSafeHouse,
   advanceConvoyHop,
   buildHoloBiographyReport,
@@ -20,6 +22,7 @@ import {
   createHyperlaneConvoySession,
   createSabaccSession,
   ensureGalacticExpansionState,
+  executeFrontLineBlockadeRun,
   executeProxyEspionageOp,
   exportHoloBiographyMarkdown,
   forgeLightsaber,
@@ -256,3 +259,172 @@ test('Pillar 3 & 4: Hyperlane Convoys, Border Proxy Coup Map Flip, Dynasty Inher
     `Heir faction ${heir.factionId} must be active in age_of_rebellion`
   );
 });
+
+test('Regression: Age 0 infant and prisoners are gated out of Dynasty Heir and expansion ops', () => {
+  const baby = createCharacter(TEST_CATALOG, {
+    name: 'Infant Voss',
+    speciesId: 'human',
+    eraId: 'clone_wars',
+    startingAge: 0,
+    forceSensitive: false,
+  });
+  const richBaby: CharacterState = { ...baby, credits: 50000, peakCredits: 50000 };
+  const firstCompanionId = EXPANSION_CATALOG.companionRoster[0].id;
+  const firstRumorId = EXPANSION_CATALOG.rumorLeads[0].id;
+
+  // Cannot pass torch to an heir at Age 0
+  const babyHeirGate = checkDynastyHeirAccess(richBaby);
+  assert.equal(babyHeirGate.allowed, false);
+  assert.throws(() => createHeirFromDynastyVault(richBaby, TEST_CATALOG, 'Illegal Heir'));
+
+  // Age 20 without child cannot pass torch yet, but Age 20 WITH a living child can
+  const youngAdult: CharacterState = { ...richBaby, age: 20, relationships: [] };
+  assert.equal(checkDynastyHeirAccess(youngAdult).allowed, false);
+  const youngParent: CharacterState = {
+    ...youngAdult,
+    relationships: [
+      {
+        id: 'child_1',
+        name: 'Jaina Voss',
+        role: 'child',
+        species: 'Human',
+        speciesId: 'human',
+        affinity: 85,
+        age: 1,
+        alive: true,
+      },
+    ],
+  };
+  assert.equal(checkDynastyHeirAccess(youngParent).allowed, true);
+
+  // Age 0 cannot recruit crew, lay low, buy rumors, forge, run blockades, or run spy ops
+  assert.equal(recruitCompanion(richBaby, firstCompanionId).success, false);
+  assert.equal(activateStrongholdSafeHouse(richBaby).success, false);
+  assert.equal(buyCantinaRumor(richBaby, firstRumorId).success, false);
+  assert.equal(
+    forgeLightsaber(richBaby, {
+      customName: 'Baby Blade',
+      kyberId: EXPANSION_CATALOG.forgeCatalog.kyberCrystals[0].id,
+      hiltFormId: EXPANSION_CATALOG.forgeCatalog.hiltForms[0].id,
+      emitterId: EXPANSION_CATALOG.forgeCatalog.emitters[0].id,
+      powerCellId: EXPANSION_CATALOG.forgeCatalog.powerCells[0].id,
+    }).success,
+    false
+  );
+  assert.equal(executeFrontLineBlockadeRun(richBaby, TEST_CATALOG, 'tatooine').success, false);
+  assert.equal(
+    executeProxyEspionageOp(richBaby, TEST_CATALOG, 'plant_senate_mole', 'tatooine').success,
+    false
+  );
+
+  // Imprisoned adult cannot pass torch or run expansion ops
+  const jailedAdult: CharacterState = {
+    ...makeBaseCharacter(),
+    prison: {
+      facilityName: 'Kessel Detention Block',
+      rulingFactionId: 'galactic_empire',
+      yearsRemaining: 4,
+      totalSentence: 5,
+      securityLevel: 80,
+      crimeReason: 'Smuggling',
+      escapeAttempts: 0,
+    },
+  };
+  assert.equal(checkDynastyHeirAccess(jailedAdult).allowed, false);
+  assert.equal(recruitCompanion(jailedAdult, firstCompanionId).success, false);
+  assert.equal(executeFrontLineBlockadeRun(jailedAdult, TEST_CATALOG, 'tatooine').success, false);
+});
+
+test('Regression: Crew bonding & safe-house once-per-year cooldown, non-Force duel guard, and clean heir state', () => {
+  let state: CharacterState = {
+    ...makeBaseCharacter(),
+    forceSensitive: false,
+    forceLevel: 0,
+    forceAlignment: 0,
+  };
+  const firstCompanionId = EXPANSION_CATALOG.companionRoster[0].id;
+  const firstCrewActionId = EXPANSION_CATALOG.crewActions[0].id;
+
+  // Crew bonding once per year, resets on ageUpYear
+  const rec = recruitCompanion(state, firstCompanionId);
+  assert.equal(rec.success, true);
+  state = rec.state;
+  const bond1 = performCrewAction(state, firstCompanionId, firstCrewActionId);
+  assert.equal(bond1.success, true);
+  const bond2 = performCrewAction(bond1.state, firstCompanionId, firstCrewActionId);
+  assert.equal(bond2.success, false);
+
+  // Safe-house once per year
+  const sh1 = activateStrongholdSafeHouse({ ...bond1.state, galactic_heat: 60 });
+  assert.equal(sh1.success, true);
+  const sh2 = activateStrongholdSafeHouse(sh1.state);
+  assert.equal(sh2.success, false);
+
+  // Advancing a year resets crew interactedThisYear and safe-house cover
+  const aged = ageUpYear(sh1.state, TEST_CATALOG);
+  assert.equal(aged.expansionState?.crew[0].interactedThisYear, false);
+  assert.equal(aged.expansionState?.strongholdSafeHouseActive, false);
+
+  // Non-Force-sensitive character does not gain Force level from dueling
+  const duel = createForceDuelSession(state);
+  const wonDuel = { ...duel, outcome: 'victory' as const };
+  const duelRes = commitForceDuelOutcome(state, wonDuel);
+  assert.equal(duelRes.success, true);
+  assert.equal(duelRes.state.forceLevel, 0);
+
+  // Penniless eligible parent does not conjure 500 free credits for heir, and parent-only state resets cleanly
+  const dirtyBrokeParent: CharacterState = {
+    ...state,
+    credits: 0,
+    ownedAssetIds: ['asset_coruscant_penthouse'],
+    rivals: [
+      {
+        id: 'rival_1',
+        name: 'Darth Grudge',
+        title: 'Sith Marauder',
+        species: 'Human',
+        factionId: 'cis',
+        kind: 'bounty_hunter',
+        threatLevel: 75,
+        bountyAmount: 5000,
+        status: 'active',
+        spawnYear: state.currentYear,
+        lastEncounterYear: state.currentYear,
+        reason: 'Old vendetta',
+      },
+    ],
+    ownedVenues: [
+      {
+        id: 'venue_1',
+        name: 'Mos Eisley Cantina',
+        typeId: 'spaceport_cantina',
+        planet: 'Tatooine',
+        securityTier: 1,
+        operatingPolicy: 'legitimate',
+        baseAnnualProfit: 500,
+      },
+    ],
+    ownedPets: [
+      {
+        id: 'pet_1',
+        templateId: 'loth_cat',
+        name: 'Milo',
+        species: 'Loth-cat',
+        age: 3,
+        maxLifespan: 14,
+        happiness: 80,
+        health: 85,
+        annualUpkeep: 100,
+        moraleBonus: 3,
+        combatBonus: 1,
+      },
+    ],
+  };
+  const cleanHeir = createHeirFromDynastyVault(dirtyBrokeParent, TEST_CATALOG, 'Sora');
+  assert.equal(cleanHeir.credits, 0);
+  assert.equal(cleanHeir.ownedAssetIds.length, 0);
+  assert.equal(cleanHeir.rivals?.length ?? 0, 0);
+  assert.equal(cleanHeir.ownedVenues?.length ?? 0, 0);
+  assert.equal(cleanHeir.ownedPets?.length ?? 0, 0);
+});
+

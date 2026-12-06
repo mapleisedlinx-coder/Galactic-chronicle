@@ -12,7 +12,8 @@
     "risk_level": 50,
     "promotion_path": "mw_rep_fleet_captain",
     "promotion_paths": [
-      "mw_rep_fleet_captain"
+      "mw_rep_fleet_captain",
+      "mw_rep_defense_aide"
     ],
     "requirements": {
       "minAge": 16,
@@ -39,7 +40,8 @@
         "intellect": 48
       },
       "branchJobIds": [
-        "mw_rep_fleet_captain"
+        "mw_rep_fleet_captain",
+        "mw_rep_defense_aide"
       ]
     },
     "riskLevel": {
@@ -231,7 +233,8 @@
     "risk_level": 25,
     "promotion_path": "mw_jedi_revanchist_knight",
     "promotion_paths": [
-      "mw_jedi_revanchist_knight"
+      "mw_jedi_revanchist_knight",
+      "mw_jedi_revanchist_sentinel"
     ],
     "requirements": {
       "minAge": 12,
@@ -259,7 +262,8 @@
         "intellect": 38
       },
       "branchJobIds": [
-        "mw_jedi_revanchist_knight"
+        "mw_jedi_revanchist_knight",
+        "mw_jedi_revanchist_sentinel"
       ]
     },
     "riskLevel": {
@@ -460,7 +464,8 @@
     "risk_level": 58,
     "promotion_path": "mw_mando_rally_master",
     "promotion_paths": [
-      "mw_mando_rally_master"
+      "mw_mando_rally_master",
+      "mw_mando_basilisk_trooper"
     ],
     "requirements": {
       "minAge": 16,
@@ -486,7 +491,8 @@
         "charisma": 38
       },
       "branchJobIds": [
-        "mw_mando_rally_master"
+        "mw_mando_rally_master",
+        "mw_mando_basilisk_trooper"
       ]
     },
     "riskLevel": {
@@ -1218,7 +1224,8 @@
     "risk_level": 28,
     "promotion_path": "mandalorian_wars_eternal_knight_zakuul",
     "promotion_paths": [
-      "mandalorian_wars_eternal_knight_zakuul"
+      "mandalorian_wars_eternal_knight_zakuul",
+      "mandalorian_wars_eternal_star_fortress_warden"
     ],
     "requirements": {
       "minAge": 18,
@@ -1241,7 +1248,8 @@
         "combat": 38
       },
       "branchJobIds": [
-        "mandalorian_wars_eternal_knight_zakuul"
+        "mandalorian_wars_eternal_knight_zakuul",
+        "mandalorian_wars_eternal_star_fortress_warden"
       ]
     },
     "riskLevel": {
@@ -1436,7 +1444,8 @@
     "risk_level": 40,
     "promotion_path": "mandalorian_wars_eternal_high_exarch",
     "promotion_paths": [
-      "mandalorian_wars_eternal_high_exarch"
+      "mandalorian_wars_eternal_high_exarch",
+      "mandalorian_wars_eternal_eternal_fleet_commodore"
     ],
     "requirements": {
       "minAge": 22,
@@ -1462,7 +1471,8 @@
         "charisma": 54
       },
       "branchJobIds": [
-        "mandalorian_wars_eternal_high_exarch"
+        "mandalorian_wars_eternal_high_exarch",
+        "mandalorian_wars_eternal_eternal_fleet_commodore"
       ]
     },
     "riskLevel": {
@@ -1550,7 +1560,8 @@
     "risk_level": 36,
     "promotion_path": "mandalorian_wars_eternal_horizon_guard_cmdr",
     "promotion_paths": [
-      "mandalorian_wars_eternal_horizon_guard_cmdr"
+      "mandalorian_wars_eternal_horizon_guard_cmdr",
+      "mandalorian_wars_eternal_alliance_commander"
     ],
     "requirements": {
       "minAge": 24,
@@ -1577,7 +1588,8 @@
         "intellect": 66
       },
       "branchJobIds": [
-        "mandalorian_wars_eternal_horizon_guard_cmdr"
+        "mandalorian_wars_eternal_horizon_guard_cmdr",
+        "mandalorian_wars_eternal_alliance_commander"
       ]
     },
     "riskLevel": {
@@ -1779,7 +1791,8 @@
     "risk_level": 32,
     "promotion_path": "mandalorian_wars_eternal_transcendent_scion",
     "promotion_paths": [
-      "mandalorian_wars_eternal_transcendent_scion"
+      "mandalorian_wars_eternal_transcendent_scion",
+      "mandalorian_wars_eternal_supreme_sovereign_ea"
     ],
     "requirements": {
       "minAge": 29,
@@ -1806,7 +1819,8 @@
         "charisma": 82
       },
       "branchJobIds": [
-        "mandalorian_wars_eternal_transcendent_scion"
+        "mandalorian_wars_eternal_transcendent_scion",
+        "mandalorian_wars_eternal_supreme_sovereign_ea"
       ]
     },
     "riskLevel": {

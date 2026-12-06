@@ -1,0 +1,624 @@
+import React, { useMemo } from 'react';
+import {
+  Award,
+  BookOpen,
+  ChevronRight,
+  Compass,
+  Crosshair,
+  Crown,
+  Dices,
+  Eye,
+  FileBadge2,
+  Gauge,
+  Gavel,
+  Hammer,
+  HeartHandshake,
+  Lock,
+  PackageCheck,
+  Plane,
+  Rocket,
+  Route,
+  Swords,
+  Users,
+} from 'lucide-react';
+import type { CharacterState, GameCatalog } from '../engine/types';
+import {
+  AGE_GATES,
+  checkBountyHuntAccess,
+  checkCrewActionAccess,
+  checkDynastyHeirAccess,
+  checkForceDuelAccess,
+  checkGearForgeAccess,
+  checkHyperlaneConvoyAccess,
+  checkProxyEspionageAccess,
+  checkRacingCircuitAccess,
+  checkSabaccAccess,
+  checkShadowAuctionAccess,
+  checkSoloTravelAccess,
+  checkStarshipHomeAccess,
+} from '../engine/ageAndRoleGates';
+import {
+  ensureGalacticExpansionState,
+  getCrewPassiveBonuses,
+  getForgedGearBonuses,
+} from '../engine/galacticExpansion';
+import { getCurrentPlanet, getLegacyScore } from '../engine/engine';
+import { playDatapadTone } from '../engine/sound';
+
+export type GameActionId =
+  | 'crew_stronghold'
+  | 'cantina_sabacc'
+  | 'lightsaber_forge'
+  | 'force_duel'
+  | 'bounty_hunt'
+  | 'galaxy_map'
+  | 'hyperlane_convoy'
+  | 'proxy_espionage'
+  | 'dynasty_vault'
+  | 'holo_biography'
+  | 'smuggling_runs'
+  | 'black_market_auction'
+  | 'planet_travel'
+  | 'ship_quarters'
+  | 'personal_stories'
+  | 'swoop_racing'
+  | 'legacy_poster'
+  | 'hall_of_fame';
+
+export type GameActionCategory = 'combat' | 'crew_life' | 'galaxy' | 'money' | 'legacy';
+
+export interface GameActionMeta {
+  id: GameActionId;
+  category: GameActionCategory;
+  title: string;
+  hint: string;
+  keywords: string;
+  icon: React.ComponentType<{ className?: string }>;
+  iconColorClass: string;
+  hoverBorderClass: string;
+  highlight?: boolean;
+  drawerTestId: string;
+  getLiveStat: (state: CharacterState, catalog: GameCatalog) => string | null;
+}
+
+export const GAME_ACTION_CATEGORIES: Array<{
+  id: GameActionCategory;
+  label: string;
+  shortLabel: string;
+  accentClass: string;
+}> = [
+  {
+    id: 'combat',
+    label: 'Combat & Underworld',
+    shortLabel: 'Combat',
+    accentClass: 'text-[#FCA5A5]',
+  },
+  {
+    id: 'crew_life',
+    label: 'Crew & Daily Life',
+    shortLabel: 'Crew & Life',
+    accentClass: 'text-[#86EFAC]',
+  },
+  {
+    id: 'galaxy',
+    label: 'Galaxy & Warfare',
+    shortLabel: 'Galaxy',
+    accentClass: 'text-[#7DD3FC]',
+  },
+  {
+    id: 'money',
+    label: 'Ships, Travel & Money',
+    shortLabel: 'Money',
+    accentClass: 'text-[#FDE68A]',
+  },
+  {
+    id: 'legacy',
+    label: 'Legacy, Story & Records',
+    shortLabel: 'Legacy',
+    accentClass: 'text-[#C4B5FD]',
+  },
+];
+
+export const GAME_ACTION_CATALOG: Record<GameActionId, GameActionMeta> = {
+  lightsaber_forge: {
+    id: 'lightsaber_forge',
+    category: 'combat',
+    title: 'Craft Weapons & Gear',
+    hint: 'Build custom Kyber lightsabers, Beskar armor, and blasters',
+    keywords: 'forge lightsaber kyber crystal beskar armor blaster craft weapon gear workbench',
+    icon: Hammer,
+    iconColorClass: 'text-[#E0A43E]',
+    hoverBorderClass: 'hover:border-[#E0A43E]',
+    drawerTestId: 'hub-card-forge',
+    getLiveStat: (state, catalog) => {
+      const exp = ensureGalacticExpansionState(state, catalog);
+      const forged = getForgedGearBonuses(state);
+      return forged.activeLightsaber?.customName ?? `${exp.forgedArsenal.length} crafted`;
+    },
+  },
+  force_duel: {
+    id: 'force_duel',
+    category: 'combat',
+    title: 'Fight a Force Duel',
+    hint: 'Battle rivals using Lightsaber Forms I–VII and Force powers',
+    keywords: 'force duel fight combat lightsaber forms shii-cho makashi soresu ataru djem so vaapad',
+    icon: Swords,
+    iconColorClass: 'text-[#C4B5FD]',
+    hoverBorderClass: 'hover:border-[#A855F7]',
+    drawerTestId: 'hub-card-duel',
+    getLiveStat: (state, catalog) => {
+      const exp = ensureGalacticExpansionState(state, catalog);
+      return `${exp.duelStats.duelsWon} wins`;
+    },
+  },
+  bounty_hunt: {
+    id: 'bounty_hunt',
+    category: 'combat',
+    title: 'Hunt Bounties',
+    hint: 'Track targets by map sector and capture them alive or dead',
+    keywords: 'bounty hunt hunter guild contract track target carbonite sector clues',
+    icon: Crosshair,
+    iconColorClass: 'text-[#FCA5A5]',
+    hoverBorderClass: 'hover:border-[#F87171]',
+    drawerTestId: 'hub-card-bounty',
+    getLiveStat: (state, catalog) => {
+      const exp = ensureGalacticExpansionState(state, catalog);
+      if (state.bountyGuild?.activeContract) return 'Active hunt';
+      return `${exp.bountyStats.huntsCompleted} caught`;
+    },
+  },
+  swoop_racing: {
+    id: 'swoop_racing',
+    category: 'combat',
+    title: 'Swoop Racing & Guild Jobs',
+    hint: 'Race high-speed tracks and take bounty guild contracts',
+    keywords: 'swoop race racing pod guild contracts credits speed track',
+    icon: Gauge,
+    iconColorClass: 'text-[#FDBA74]',
+    hoverBorderClass: 'hover:border-[#FB923C]',
+    drawerTestId: 'hub-card-swoop',
+    getLiveStat: (state) => {
+      if (state.bountyGuild?.activeContract) return 'Active fob';
+      const wins = state.minigameStats?.won ?? 0;
+      return `${wins} wins`;
+    },
+  },
+  crew_stronghold: {
+    id: 'crew_stronghold',
+    category: 'crew_life',
+    title: 'Manage Crew & Safe-House',
+    hint: 'Recruit crewmates, build loyalty, or lay low to cool bounty heat',
+    keywords: 'crew companion loyalty banter stronghold safehouse hide heat cover',
+    icon: Users,
+    iconColorClass: 'text-[#4EBA87]',
+    hoverBorderClass: 'hover:border-[#4EBA87]',
+    drawerTestId: 'hub-card-crew',
+    getLiveStat: (state, catalog) => {
+      const exp = ensureGalacticExpansionState(state, catalog);
+      const passives = getCrewPassiveBonuses(state);
+      return `${exp.crew.length}/4 crew · ${passives.avgLoyalty}%`;
+    },
+  },
+  cantina_sabacc: {
+    id: 'cantina_sabacc',
+    category: 'crew_life',
+    title: 'Play Sabacc & Buy Tips',
+    hint: 'Wager at cantina card tables or buy secret leads from brokers',
+    keywords: 'sabacc cantina cards gamble wager rumor broker tips leads skifter',
+    icon: Dices,
+    iconColorClass: 'text-[#E0A43E]',
+    hoverBorderClass: 'hover:border-[#E0A43E]',
+    drawerTestId: 'hub-card-sabacc',
+    getLiveStat: (state, catalog) => {
+      const exp = ensureGalacticExpansionState(state, catalog);
+      const activeRumors = exp.activeRumors.filter((r) => !r.consumed).length;
+      return activeRumors > 0
+        ? `${activeRumors} lead${activeRumors === 1 ? '' : 's'}`
+        : `${exp.sabaccHandsWon} wins`;
+    },
+  },
+  personal_stories: {
+    id: 'personal_stories',
+    category: 'crew_life',
+    title: 'Personal & Family Stories',
+    hint: 'Play unfolding story chapters with family, rivals, and crew',
+    keywords: 'personal story arc family spouse rival crew chapters relationships drama',
+    icon: HeartHandshake,
+    iconColorClass: 'text-[#F472B6]',
+    hoverBorderClass: 'hover:border-[#F472B6]',
+    drawerTestId: 'hub-card-personal-stories',
+    getLiveStat: (state) => {
+      const count = state.relationships.length;
+      return `${count} bond${count === 1 ? '' : 's'}`;
+    },
+  },
+  galaxy_map: {
+    id: 'galaxy_map',
+    category: 'galaxy',
+    title: 'Open Galaxy Map',
+    hint: 'Tap star systems, active front lines, or hyperlanes directly',
+    keywords: 'galaxy map holomap front lines siege war star systems borders sectors',
+    icon: Compass,
+    iconColorClass: 'text-[#38BDF8]',
+    hoverBorderClass: 'hover:border-[#38BDF8]',
+    drawerTestId: 'hub-card-holomap',
+    getLiveStat: (state) => {
+      const sieges = (state.activeSieges ?? []).length;
+      const flipped = Object.keys(state.galacticState?.planetControlOverrides ?? {}).length;
+      if (sieges > 0) return `${sieges} active war${sieges === 1 ? '' : 's'}`;
+      return flipped > 0 ? `${flipped} flipped` : 'Live map';
+    },
+  },
+  hyperlane_convoy: {
+    id: 'hyperlane_convoy',
+    category: 'galaxy',
+    title: 'Run Trade Convoys',
+    hint: 'Send escorted cargo ships along the 5 major hyperlanes',
+    keywords: 'trade convoy hyperlane cargo route profit escort credits shipping',
+    icon: Route,
+    iconColorClass: 'text-[#4EBA87]',
+    hoverBorderClass: 'hover:border-[#4EBA87]',
+    drawerTestId: 'hub-card-convoy',
+    getLiveStat: (state, catalog) => {
+      const exp = ensureGalacticExpansionState(state, catalog);
+      return `${exp.convoyHistory.length} run${exp.convoyHistory.length === 1 ? '' : 's'}`;
+    },
+  },
+  proxy_espionage: {
+    id: 'proxy_espionage',
+    category: 'galaxy',
+    title: 'Spy & Flip Worlds',
+    hint: 'Plant moles, fund proxies, or trigger border-flipping coups',
+    keywords: 'spy espionage covert intel mole proxy coup flip planet borders',
+    icon: Eye,
+    iconColorClass: 'text-[#E0A43E]',
+    hoverBorderClass: 'hover:border-[#E0A43E]',
+    drawerTestId: 'hub-card-espionage',
+    getLiveStat: (state, catalog) => {
+      const exp = ensureGalacticExpansionState(state, catalog);
+      return `${exp.proxyEspionage.covertIntel}/100 intel`;
+    },
+  },
+  planet_travel: {
+    id: 'planet_travel',
+    category: 'money',
+    title: 'Travel to Another Planet',
+    hint: 'Jump to a new world for better jobs, safety, or market prices',
+    keywords: 'travel planet jump hyperspace move relocate market prices world',
+    icon: Plane,
+    iconColorClass: 'text-[#38BDF8]',
+    hoverBorderClass: 'hover:border-[#38BDF8]',
+    drawerTestId: 'hub-card-travel',
+    getLiveStat: (state, catalog) => {
+      const planet = getCurrentPlanet(state, catalog);
+      return planet?.name ?? state.homeworld;
+    },
+  },
+  ship_quarters: {
+    id: 'ship_quarters',
+    category: 'money',
+    title: 'Ship Quarters & Lounge',
+    hint: 'Upgrade cabins, bacta tanks, and hang out with crew aboard ship',
+    keywords: 'starship ship quarters cabin lounge upgrade dejarik bacta flagship home',
+    icon: Rocket,
+    iconColorClass: 'text-[#7DD3FC]',
+    hoverBorderClass: 'hover:border-[#38BDF8]',
+    drawerTestId: 'hub-card-ship-quarters',
+    getLiveStat: (state) => {
+      const count = (state.ownedStarshipIds ?? []).length;
+      return `${count} ship${count === 1 ? '' : 's'}`;
+    },
+  },
+  smuggling_runs: {
+    id: 'smuggling_runs',
+    category: 'money',
+    title: 'Smuggling & Freight Runs',
+    hint: 'Take high-pay legal cargo or risky contraband delivery contracts',
+    keywords: 'smuggling contraband freight cargo delivery run spice coaxium money credits',
+    icon: PackageCheck,
+    iconColorClass: 'text-[#E0A43E]',
+    hoverBorderClass: 'hover:border-[#E0A43E]',
+    drawerTestId: 'hub-card-smuggling',
+    getLiveStat: (state) => `${state.credits.toLocaleString()} cr`,
+  },
+  black_market_auction: {
+    id: 'black_market_auction',
+    category: 'money',
+    title: 'Black Market Auctions',
+    hint: 'Bid on rare relics, holocrons, and underground syndicate gear',
+    keywords: 'auction black market shadow relic holocron beskar bid rare collectibles',
+    icon: Gavel,
+    iconColorClass: 'text-[#FDBA74]',
+    hoverBorderClass: 'hover:border-[#FB923C]',
+    drawerTestId: 'hub-card-auction',
+    getLiveStat: (state) => `${state.ownedAssetIds.length} owned`,
+  },
+  dynasty_vault: {
+    id: 'dynasty_vault',
+    category: 'legacy',
+    title: 'Pass Torch to Heir',
+    hint: 'Store heirlooms and start a next-generation heir with your gear',
+    keywords: 'dynasty vault heir heirloom legacy inheritance next generation family',
+    icon: Crown,
+    iconColorClass: 'text-[#0B0F14]',
+    hoverBorderClass: 'hover:border-[#FDE68A]',
+    highlight: true,
+    drawerTestId: 'hub-card-dynasty',
+    getLiveStat: (state, catalog) => {
+      const exp = ensureGalacticExpansionState(state, catalog);
+      return `Gen ${state.generation ?? exp.dynastyVault.generationNumber}`;
+    },
+  },
+  holo_biography: {
+    id: 'holo_biography',
+    category: 'legacy',
+    title: 'Export Life Story',
+    hint: 'Read and download your visual biography and timeline changes',
+    keywords: 'biography holo bio export life story history canon divergence chronicle',
+    icon: BookOpen,
+    iconColorClass: 'text-[#38BDF8]',
+    hoverBorderClass: 'hover:border-[#38BDF8]',
+    drawerTestId: 'hub-card-biography',
+    getLiveStat: (state) => `${state.chronicle.length} entries`,
+  },
+  legacy_poster: {
+    id: 'legacy_poster',
+    category: 'legacy',
+    title: 'View Stat Poster',
+    hint: 'Open a shareable summary card of your life, career, and honors',
+    keywords: 'stat poster legacy summary card holocron career record stats',
+    icon: FileBadge2,
+    iconColorClass: 'text-[#E0A43E]',
+    hoverBorderClass: 'hover:border-[#E0A43E]',
+    drawerTestId: 'hub-card-poster',
+    getLiveStat: (state, catalog) => `${getLegacyScore(state, catalog).toLocaleString()} pts`,
+  },
+  hall_of_fame: {
+    id: 'hall_of_fame',
+    category: 'legacy',
+    title: 'Hall of Fame',
+    hint: 'Browse past lives, high scores, and completed dynasty records',
+    keywords: 'hall of fame past lives high scores records ancestors history',
+    icon: Award,
+    iconColorClass: 'text-[#C4B5FD]',
+    hoverBorderClass: 'hover:border-[#A855F7]',
+    drawerTestId: 'hub-card-hall-of-fame',
+    getLiveStat: () => 'Past lives',
+  },
+};
+
+export const ALL_GAME_ACTION_IDS: GameActionId[] = [
+  'lightsaber_forge',
+  'force_duel',
+  'bounty_hunt',
+  'swoop_racing',
+  'crew_stronghold',
+  'cantina_sabacc',
+  'personal_stories',
+  'galaxy_map',
+  'hyperlane_convoy',
+  'proxy_espionage',
+  'planet_travel',
+  'ship_quarters',
+  'smuggling_runs',
+  'black_market_auction',
+  'dynasty_vault',
+  'holo_biography',
+  'legacy_poster',
+  'hall_of_fame',
+];
+
+interface ActionLauncherButtonProps {
+  actionId: GameActionId;
+  state: CharacterState;
+  catalog: GameCatalog;
+  onSelect: (actionId: GameActionId) => void;
+  testId?: string;
+}
+
+function getActionLockTag(actionId: GameActionId, state: CharacterState): string | null {
+  const formatGate = (gate: { allowed: boolean; minAge?: number }) => {
+    if (gate.allowed) return null;
+    if (!state.alive) return 'Deceased';
+    if (state.prison) return 'In Prison';
+    return gate.minAge ? `Age ${gate.minAge}+` : 'Locked';
+  };
+
+  switch (actionId) {
+    case 'lightsaber_forge':
+      return formatGate(checkGearForgeAccess(state));
+    case 'force_duel':
+      return formatGate(checkForceDuelAccess(state));
+    case 'bounty_hunt':
+      return formatGate(checkBountyHuntAccess(state));
+    case 'swoop_racing':
+      return formatGate(checkRacingCircuitAccess(state.age));
+    case 'crew_stronghold':
+      return formatGate(checkCrewActionAccess(state));
+    case 'cantina_sabacc':
+      return formatGate(checkSabaccAccess(state));
+    case 'hyperlane_convoy':
+      return formatGate(checkHyperlaneConvoyAccess(state));
+    case 'proxy_espionage':
+      return formatGate(checkProxyEspionageAccess(state));
+    case 'planet_travel':
+      return state.prison ? 'In Prison' : formatGate(checkSoloTravelAccess(state.age));
+    case 'ship_quarters':
+      return formatGate(checkStarshipHomeAccess(state));
+    case 'smuggling_runs':
+      return state.prison
+        ? 'In Prison'
+        : state.age < AGE_GATES.LICENSED_FREIGHT_CONTRACT
+          ? `Age ${AGE_GATES.LICENSED_FREIGHT_CONTRACT}+`
+          : null;
+    case 'black_market_auction':
+      return state.prison ? 'In Prison' : formatGate(checkShadowAuctionAccess(state.age));
+    case 'dynasty_vault': {
+      const gate = checkDynastyHeirAccess(state);
+      if (gate.allowed) return null;
+      if (state.prison && state.alive) return 'In Prison';
+      if (state.age < AGE_GATES.DYNASTY_HEIR) return `Age ${AGE_GATES.DYNASTY_HEIR}+`;
+      return 'Need Heir / 25+';
+    }
+    default:
+      return null;
+  }
+}
+
+export const ActionLauncherButton: React.FC<ActionLauncherButtonProps> = ({
+  actionId,
+  state,
+  catalog,
+  onSelect,
+  testId,
+}) => {
+  const meta = GAME_ACTION_CATALOG[actionId];
+  const Icon = meta.icon;
+  const liveStat = useMemo(() => meta.getLiveStat(state, catalog), [meta, state, catalog]);
+  const lockTag = useMemo(() => getActionLockTag(actionId, state), [actionId, state]);
+
+  const handleClick = () => {
+    playDatapadTone(lockTag ? 'nav' : 'confirm');
+    onSelect(actionId);
+  };
+
+  if (meta.highlight && !lockTag) {
+    return (
+      <button
+        type="button"
+        data-testid={testId ?? `action-btn-${actionId}`}
+        onClick={handleClick}
+        className="w-full min-h-[60px] rounded-xl border border-[#F5C563]/65 bg-gradient-to-r from-[#E0A43E] to-[#D4942E] hover:from-[#EBBA61] hover:to-[#E0A43E] px-3.5 py-2.5 text-left flex items-center gap-3 transition-colors"
+      >
+        <span className="w-9 h-9 rounded-lg bg-[#0B0F14]/15 flex items-center justify-center shrink-0">
+          <Icon className="w-4.5 h-4.5 text-[#0B0F14]" aria-hidden="true" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-baseline justify-between gap-2">
+            <span className="text-xs sm:text-sm font-bold text-[#0B0F14] leading-snug truncate">
+              {meta.title}
+            </span>
+            {liveStat && (
+              <span className="font-mono-tabular text-[11px] font-semibold text-[#1E1608]/85 whitespace-nowrap shrink-0">
+                {liveStat}
+              </span>
+            )}
+          </span>
+          <span className="block text-[11px] text-[#1E1608]/85 leading-snug mt-0.5 line-clamp-1">
+            {meta.hint}
+          </span>
+        </span>
+        <ChevronRight className="w-4 h-4 text-[#0B0F14]/75 shrink-0" aria-hidden="true" />
+      </button>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      data-testid={testId ?? `action-btn-${actionId}`}
+      onClick={handleClick}
+      className={`w-full min-h-[60px] rounded-xl border px-3.5 py-2.5 text-left flex items-center gap-3 transition-colors ${
+        lockTag
+          ? 'border-[#1C2736] bg-[#0B111A] hover:border-[#2C3C52] opacity-75'
+          : `border-[#243449] bg-[#0F1723] ${meta.hoverBorderClass} hover:bg-[#142031]`
+      }`}
+    >
+      <span className="w-9 h-9 rounded-lg border border-white/10 bg-[#0A1018] flex items-center justify-center shrink-0">
+        {lockTag ? (
+          <Lock className="w-4 h-4 text-[#64748B]" aria-hidden="true" />
+        ) : (
+          <Icon className={`w-4.5 h-4.5 ${meta.iconColorClass}`} aria-hidden="true" />
+        )}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-baseline justify-between gap-2">
+          <span
+            className={`text-xs sm:text-sm font-semibold leading-snug truncate ${
+              lockTag ? 'text-[#9FB0C3]' : 'text-white'
+            }`}
+          >
+            {meta.title}
+          </span>
+          {(lockTag || liveStat) && (
+            <span
+              className={`font-mono-tabular text-[11px] whitespace-nowrap shrink-0 ${
+                lockTag ? 'text-[#F5C563]' : 'text-[#9FB0C3]'
+              }`}
+            >
+              {lockTag ?? liveStat}
+            </span>
+          )}
+        </span>
+        <span className="block text-[11px] text-[#8FA0B5] leading-snug mt-0.5 line-clamp-1">
+          {meta.hint}
+        </span>
+      </span>
+      <ChevronRight className="w-4 h-4 text-[#64748B] shrink-0" aria-hidden="true" />
+    </button>
+  );
+};
+
+interface ActionLauncherGridProps {
+  heading?: string;
+  subtitle?: string;
+  actionIds: GameActionId[];
+  state: CharacterState;
+  catalog: GameCatalog;
+  onSelectAction: (actionId: GameActionId) => void;
+  columns?: 1 | 2;
+  testId?: string;
+  useDrawerTestIds?: boolean;
+}
+
+export const ActionLauncherGrid: React.FC<ActionLauncherGridProps> = ({
+  heading,
+  subtitle,
+  actionIds,
+  state,
+  catalog,
+  onSelectAction,
+  columns = 2,
+  testId,
+  useDrawerTestIds = false,
+}) => {
+  if (actionIds.length === 0) return null;
+
+  return (
+    <section
+      data-testid={testId}
+      className="rounded-xl border border-[#223042] bg-[#0C121B]/95 p-3.5 sm:p-4 space-y-2.5"
+    >
+      {(heading || subtitle) && (
+        <div className="space-y-0.5">
+          {heading && (
+            <h3 className="text-xs sm:text-sm font-bold text-white leading-snug">
+              {heading}
+            </h3>
+          )}
+          {subtitle && (
+            <p className="text-[11px] text-[#8FA0B5] leading-snug">
+              {subtitle}
+            </p>
+          )}
+        </div>
+      )}
+      <div
+        className={`grid gap-2 ${
+          columns === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
+        }`}
+      >
+        {actionIds.map((id) => (
+          <ActionLauncherButton
+            key={id}
+            actionId={id}
+            state={state}
+            catalog={catalog}
+            onSelect={onSelectAction}
+            testId={useDrawerTestIds ? GAME_ACTION_CATALOG[id].drawerTestId : undefined}
+          />
+        ))}
+      </div>
+    </section>
+  );
+};
