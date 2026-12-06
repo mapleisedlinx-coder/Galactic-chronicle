@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { getEraCombatLore, type ResolvedEraCombatLore } from '../../engine/eraLoreProfile';
 import {
   computeWaveCoherence,
   evaluateBeskarStrike,
@@ -16,9 +17,11 @@ import {
 // ============================================================================
 // 17. MANDALORIAN BESKAR FORGE (3 Narrowing Fold Windows + Oil Quench [Q] + Integrity!)
 // ============================================================================
-export const BeskarForgingGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const BeskarForgingGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const [heat, setHeat] = useState(34);
   const [progress, setProgress] = useState(0);
   const [integrity, setIntegrity] = useState(100);
@@ -147,6 +150,12 @@ export const BeskarForgingGame: React.FC<{ onFinish: (won: boolean, score: numbe
 
   return (
     <div className="space-y-3.5" data-testid="beskar-forging-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#3C2C22] bg-[#160F0B] px-2.5 py-1 font-mono-tabular text-[10px]">
+        <span className="text-[#F4D18C] font-bold uppercase">
+          Mandalorian Covert Foundry · {eraLore.eraLabel}
+        </span>
+        <span className="text-[#7DD3FC] uppercase">Armor Plate: {eraLore.allied.squadUnit}</span>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
         <span className="text-[#4EBA87]">
           FOLD {foldIndex + 1}/3 · FORGED: {progress}%
@@ -283,9 +292,11 @@ interface SurgeryNode {
   critical: boolean;
 }
 
-export const BactaSurgeryGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const BactaSurgeryGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const ecgRef = useRef<HTMLCanvasElement | null>(null);
   const [activeTool, setActiveTool] = useState<TraumaTool>('bacta');
   const [nodes, setNodes] = useState<SurgeryNode[]>([
@@ -425,6 +436,12 @@ export const BactaSurgeryGame: React.FC<{ onFinish: (won: boolean, score: number
 
   return (
     <div className="space-y-3" data-testid="bacta-surgery-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#1E3B35] bg-[#081517] px-2.5 py-1 font-mono-tabular text-[10px]">
+        <span className="text-[#7BE3B5] font-bold uppercase">
+          Med-Bay: {eraLore.allied.capitalShip}
+        </span>
+        <span className="text-[#7DD3FC] uppercase">Surgical Droid: {eraLore.companionDroid}</span>
+      </div>
       <div className="flex items-center justify-between font-mono-tabular text-xs">
         <span className="text-[#4EBA87]">
           STABILIZED: {nodes.filter((n) => n.stable).length}/{nodes.length}
@@ -435,8 +452,8 @@ export const BactaSurgeryGame: React.FC<{ onFinish: (won: boolean, score: number
       </div>
       <canvas
         ref={ecgRef}
-        width={380}
-        height={46}
+        width={520}
+        height={64}
         className="w-full rounded-lg border border-[#1E3B35] block"
       />
 
@@ -531,13 +548,15 @@ export const BactaSurgeryGame: React.FC<{ onFinish: (won: boolean, score: number
 // ============================================================================
 // 19. DAGOBAH 2D FORCE TELEKINESIS (2D X/Y Vortex + 4-Way Controls + Force Anchor [Space]!)
 // ============================================================================
-export const ForceTelekinesisGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const ForceTelekinesisGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [focusPct, setFocusPct] = useState(0);
   const [anchorReady, setAnchorReady] = useState(true);
-  const orbRef = useRef({ x: 210, y: 95, vx: 38, vy: -24 });
+  const orbRef = useRef({ x: 280, y: 125, vx: 38, vy: -24 });
   const keysRef = useRef(new Set<string>());
   const doneRef = useRef(false);
 
@@ -550,8 +569,8 @@ export const ForceTelekinesisGame: React.FC<{ onFinish: (won: boolean, score: nu
   const triggerAnchor = () => {
     if (doneRef.current || !anchorReady) return;
     setAnchorReady(false);
-    orbRef.current.x = 210;
-    orbRef.current.y = 95;
+    orbRef.current.x = (canvasRef.current?.width ?? 560) / 2;
+    orbRef.current.y = (canvasRef.current?.height ?? 250) / 2;
     orbRef.current.vx = 0;
     orbRef.current.vy = 0;
     playDatapadTone('promote');
@@ -679,14 +698,20 @@ export const ForceTelekinesisGame: React.FC<{ onFinish: (won: boolean, score: nu
 
   return (
     <div className="space-y-3" data-testid="force-telekinesis-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
+        <span className="text-[#7DD3FC] font-bold uppercase">
+          Meditation Site: {eraLore.duelArena}
+        </span>
+        <span className="text-[#E0A43E] uppercase">{eraLore.eraLabel}</span>
+      </div>
       <div className="flex items-center justify-between font-mono-tabular text-xs">
         <span className="text-[#4EA8DE]">CENTER THE LEVITATING KYBER MONOLITH IN 2D VORTEX</span>
         <span className="text-[#4EBA87]">ATTUNEMENT: {focusPct}%</span>
       </div>
       <canvas
         ref={canvasRef}
-        width={420}
-        height={190}
+        width={560}
+        height={250}
         className="w-full rounded-xl border border-[#233447] block"
       />
       <div className="grid grid-cols-5 gap-1.5">
@@ -734,9 +759,11 @@ export const ForceTelekinesisGame: React.FC<{ onFinish: (won: boolean, score: nu
 // ============================================================================
 // 20. NEW: HOLOCRON KYBER RESONANCE (Dual Harmonic Wave Tuning + Focus Pulse!)
 // ============================================================================
-export const KyberResonanceGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const KyberResonanceGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [targetWave, setTargetWave] = useState(() => ({
     freq: 2 + Math.floor(Math.random() * 4),
@@ -918,6 +945,12 @@ export const KyberResonanceGame: React.FC<{ onFinish: (won: boolean, score: numb
 
   return (
     <div className="space-y-3" data-testid="kyber-resonance-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
+        <span className="text-[#7DD3FC] font-bold uppercase">
+          Kyber Attunement: {eraLore.duelWeaponTerm}
+        </span>
+        <span className="text-[#E0A43E] uppercase">{eraLore.duelArena}</span>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
         <span className={coherence >= 75 ? 'text-[#4EBA87] font-bold' : 'text-[#38BDF8]'}>
           WAVE COHERENCE: {coherence}% {coherence >= 75 ? '· HARMONIC LOCK!' : '· TUNING'}
@@ -927,8 +960,8 @@ export const KyberResonanceGame: React.FC<{ onFinish: (won: boolean, score: numb
 
       <canvas
         ref={canvasRef}
-        width={420}
-        height={176}
+        width={560}
+        height={230}
         className="w-full rounded-xl border border-[#253549] bg-[#070D16] block"
       />
 

@@ -21,7 +21,12 @@ import {
   type ShieldHarmonic,
   type ShieldQuadrant,
 } from '../../engine/minigameLogic';
+import { getEraCombatLore, type ResolvedEraCombatLore } from '../../engine/eraLoreProfile';
 import { playDatapadTone } from '../../engine/sound';
+import {
+  computeRadialShieldQuadrant,
+  pointToSectorGrid,
+} from '../../engine/combatInteractive';
 import {
   createStarfield,
   drawGlowBolt,
@@ -29,13 +34,22 @@ import {
   drawPlayerStarfighterSprite,
   drawSpaceBackdrop,
 } from './shared';
+import {
+  spawnBurstParticles,
+  updateAndDrawCombatVfx,
+  type CombatParticle,
+  type CombatShockwave,
+  type FloatingCanvasCallout,
+} from './combatCanvasShared';
 
 // ============================================================================
 // 21. TRACTOR BEAM BREAKOUT (Star Destroyer Gravity Well Escape)
 // ============================================================================
-export const TractorEscapeGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const TractorEscapeGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const [st, setSt] = useState(() => createTractorEscapeState());
   const stRef = useRef(st);
   stRef.current = st;
@@ -45,6 +59,7 @@ export const TractorEscapeGame: React.FC<{ onFinish: (won: boolean, score: numbe
     kind: null,
     ttl: 0,
   });
+  const shipXRef = useRef(128);
 
   const commit = (next: ReturnType<typeof createTractorEscapeState>) => {
     setSt(next);
@@ -68,6 +83,52 @@ export const TractorEscapeGame: React.FC<{ onFinish: (won: boolean, score: numbe
       pulseRef.current = { kind: 'overload', ttl: 0.4 };
     }
     commit(stepTractorEscapeState(stRef.current, action));
+  };
+
+  const handleQuickPlay = () => {
+    if (doneRef.current || stRef.current.finished) return;
+    let cur = stRef.current;
+    let guard = 0;
+    while (!cur.finished && guard < 40) {
+      if (cur.overboostCharge >= 50 && cur.emittersRemaining > 0) {
+        cur = stepTractorEscapeState(cur, 'overload_emitter');
+      } else if (cur.overheated || cur.heat >= 70) {
+        cur = stepTractorEscapeState(cur, 'vent');
+      } else {
+        cur = stepTractorEscapeState(cur, 'boost');
+      }
+      guard += 1;
+    }
+    commit(cur);
+  };
+
+  const handleCanvasPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (doneRef.current || stRef.current.finished) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const cx = ((e.clientX - rect.left) / rect.width) * canvas.width;
+    const cy = ((e.clientY - rect.top) / rect.height) * canvas.height;
+    const H = canvas.height;
+
+    // Check left Star Destroyer emitter nodes
+    const emitterCoords: Array<[number, number]> = [
+      [62, H / 2 - 34],
+      [82, H / 2],
+      [62, H / 2 + 34],
+    ];
+    const hitEmitter = emitterCoords.some(
+      ([ex, ey], idx) => idx < stRef.current.emittersRemaining && Math.hypot(cx - ex, cy - ey) <= 24
+    );
+    if (hitEmitter && stRef.current.overboostCharge >= 50) {
+      doAction('overload_emitter');
+      return;
+    }
+    if (cx <= shipXRef.current + 12) {
+      doAction('vent');
+    } else {
+      doAction('boost');
+    }
   };
 
   // Passive tractor drag tick every 900ms so player feels continuous gravity pull
@@ -160,9 +221,17 @@ export const TractorEscapeGame: React.FC<{ onFinish: (won: boolean, score: numbe
         [82, H / 2],
         [62, H / 2 + 34],
       ];
+      const ionReady = cur.overboostCharge >= 50 && cur.emittersRemaining > 0;
       emitterCoords.forEach(([ex, ey], idx) => {
         const alive = idx < cur.emittersRemaining;
-        ctx.fillStyle = alive ? '#A855F7' : '#1E293B';
+        if (alive && ionReady) {
+          ctx.strokeStyle = `rgba(224, 164, 62, ${0.45 + 0.35 * Math.sin(t * 7 + idx)})`;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(ex, ey, 11 + Math.sin(t * 6) * 2, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.fillStyle = alive ? (ionReady ? '#E0A43E' : '#A855F7') : '#1E293B';
         ctx.strokeStyle = alive ? '#E9D5FF' : '#475569';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
@@ -174,6 +243,7 @@ export const TractorEscapeGame: React.FC<{ onFinish: (won: boolean, score: numbe
 
       // Player ship position mapped from distance 0..100
       const shipX = 128 + (cur.distance / 100) * (W - 178);
+      shipXRef.current = shipX;
       const shipY = H / 2 + Math.sin(t * 4.5) * 6;
 
       // Tractor beam gravity cone
@@ -242,6 +312,12 @@ export const TractorEscapeGame: React.FC<{ onFinish: (won: boolean, score: numbe
         Math.PI / 2
       );
 
+      // Subtle touch guidance prompt
+      ctx.fillStyle = 'rgba(203, 213, 225, 0.72)';
+      ctx.font = 'bold 9px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('TAP AHEAD: BOOST · TAP SHIP: VENT · TAP EMITTER: ION', W - 12, H - 10);
+
       drawHoloScanlinesAndBrackets(
         ctx,
         W,
@@ -257,21 +333,38 @@ export const TractorEscapeGame: React.FC<{ onFinish: (won: boolean, score: numbe
 
   return (
     <div className="space-y-3" data-testid="tractor-escape-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
+        <span className="text-[#F4A6A6] font-bold uppercase">
+          Tractor Well: {eraLore.tractorShip}
+        </span>
+        <span className="text-[#7DD3FC] uppercase">Vessel: {eraLore.allied.starfighter}</span>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
         <span className="text-[#4EBA87]">
           SEPARATION: {Math.round(st.distance)}% · EMITTERS: {st.emittersRemaining}/3
         </span>
         <span className={st.overheated || st.heat >= 80 ? 'text-[#F07171] font-bold' : 'text-[#E0A43E]'}>
-          ENGINE HEAT: {st.heat}% {st.overheated ? '· LOCKOUT' : ''}
+          HEAT: {st.heat}% {st.overheated ? '· LOCKOUT' : ''}
         </span>
-        <span className="text-[#38BDF8]">ION CAPACITOR: {st.overboostCharge}%</span>
+        <div className="flex items-center gap-2">
+          <span className="text-[#38BDF8]">ION: {st.overboostCharge}%</span>
+          <button
+            type="button"
+            disabled={st.finished}
+            onClick={handleQuickPlay}
+            className="min-h-[28px] rounded-md border border-[#38BDF8]/50 bg-[#0D2131] px-2 text-[10px] font-bold uppercase text-[#7DD3FC] hover:border-[#38BDF8] disabled:opacity-40"
+          >
+            Quick Play
+          </button>
+        </div>
       </div>
 
       <canvas
         ref={canvasRef}
-        width={420}
-        height={196}
-        className="w-full rounded-xl border border-[#2C3A4F] bg-[#04080F] block"
+        width={560}
+        height={258}
+        onPointerDown={handleCanvasPointerDown}
+        className="w-full rounded-xl border border-[#2C3A4F] bg-[#04080F] block touch-none cursor-pointer"
       />
 
       <div className="text-xs text-center text-[#CBD5E1] font-medium">{st.lastEventNote}</div>
@@ -309,9 +402,11 @@ export const TractorEscapeGame: React.FC<{ onFinish: (won: boolean, score: numbe
 // ============================================================================
 // 22. ASTROMECH CONDUIT CIRCUIT (4x4 Directional Power Relay Routing)
 // ============================================================================
-export const AstromechCircuitGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const AstromechCircuitGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const [grid, setGrid] = useState(() => createAstromechCircuitPuzzle());
   const [moves, setMoves] = useState(0);
   const doneRef = useRef(false);
@@ -338,6 +433,12 @@ export const AstromechCircuitGame: React.FC<{ onFinish: (won: boolean, score: nu
 
   return (
     <div className="space-y-3" data-testid="astromech-circuit-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
+        <span className="text-[#7DD3FC] font-bold uppercase">
+          Astromech Interface: {eraLore.companionDroid}
+        </span>
+        <span className="text-[#E0A43E] uppercase">Bus: {eraLore.allied.capitalShip}</span>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
         <span className="text-[#38BDF8]">
           IN (TOP-LEFT) → OUT (BOTTOM-RIGHT) · MOVES: {moves}
@@ -443,42 +544,146 @@ export const AstromechCircuitGame: React.FC<{ onFinish: (won: boolean, score: nu
 };
 
 // ============================================================================
-// 23. HOLO-TRACKER BOUNTY TRIANGULATION (5x5 Sensor Radar + Capture)
+// 23. HOLO-TRACKER BOUNTY TRIANGULATION (60fps Holo-Radar Canvas + Capture)
 // ============================================================================
-export const BountyTrackingGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const BountyTrackingGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const [st, setSt] = useState(() => createBountyTrackingState());
+  const stRef = useRef(st);
+  stRef.current = st;
   const [mode, setMode] = useState<'probe' | 'capture'>('probe');
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
   const doneRef = useRef(false);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const hoverCellRef = useRef<{ gx: number; gy: number } | null>(null);
+  const pingsRef = useRef<Array<{ x: number; y: number; r: number; color: string; life: number }>>([]);
+
+  const GRID_X = 90;
+  const GRID_Y = 22;
+  const GRID_W = 380;
+  const GRID_H = 252;
+
+  const finishIfDone = (next: ReturnType<typeof createBountyTrackingState>) => {
+    if (next.finished && !doneRef.current) {
+      doneRef.current = true;
+      playDatapadTone(next.won ? 'victory' : 'alert');
+      const score = scoreBountyTracking(next.probesRemaining, next.attemptsRemaining, next.won);
+      window.setTimeout(() => onFinish(next.won, score), 780);
+    }
+  };
 
   const handleCellClick = (x: number, y: number) => {
-    if (doneRef.current || st.finished) return;
-    if (mode === 'probe') {
-      if (st.probesRemaining <= 0) {
+    if (doneRef.current || stRef.current.finished) return;
+    const cellW = GRID_W / stRef.current.gridWidth;
+    const cellH = GRID_H / stRef.current.gridHeight;
+    const cx = GRID_X + (x + 0.5) * cellW;
+    const cy = GRID_Y + (y + 0.5) * cellH;
+
+    if (modeRef.current === 'probe') {
+      if (stRef.current.probesRemaining <= 0) {
         setMode('capture');
         playDatapadTone('hazard');
         return;
       }
-      const next = scanBountySectorCell(st, x, y);
+      const next = scanBountySectorCell(stRef.current, x, y);
       setSt(next);
       const reading = next.scans[next.scans.length - 1];
+      const pingCol =
+        reading?.signalLabel === 'LOCKED'
+          ? '#4EBA87'
+          : reading?.signalLabel === 'HOT'
+            ? '#F07171'
+            : reading?.signalLabel === 'WARM'
+              ? '#E0A43E'
+              : '#38BDF8';
+      pingsRef.current.push({ x: cx, y: cy, r: 8, color: pingCol, life: 0.7 });
       playDatapadTone(reading?.signalLabel === 'LOCKED' ? 'promote' : 'tap');
       if (reading?.signalLabel === 'LOCKED' || next.probesRemaining === 0) {
         setMode('capture');
       }
     } else {
-      const next = executeBountyCapture(st, x, y);
+      const next = executeBountyCapture(stRef.current, x, y);
       setSt(next);
-      if (next.finished && !doneRef.current) {
-        doneRef.current = true;
-        playDatapadTone(next.won ? 'victory' : 'alert');
-        const score = scoreBountyTracking(next.probesRemaining, next.attemptsRemaining, next.won);
-        window.setTimeout(() => onFinish(next.won, score), 780);
-      } else {
+      pingsRef.current.push({
+        x: cx,
+        y: cy,
+        r: 12,
+        color: next.won ? '#4EBA87' : '#F07171',
+        life: 0.8,
+      });
+      if (!next.finished) {
         playDatapadTone('hazard');
       }
+      finishIfDone(next);
     }
+  };
+
+  const handleQuickPlay = () => {
+    if (doneRef.current || stRef.current.finished) return;
+    let cur = stRef.current;
+    let guard = 0;
+    while (!cur.finished && guard < 8) {
+      const locked = cur.scans.find((s) => s.signalLabel === 'LOCKED');
+      if (locked) {
+        cur = executeBountyCapture(cur, locked.x, locked.y);
+        break;
+      }
+      if (cur.probesRemaining <= 0) {
+        cur = executeBountyCapture(cur, cur.targetX, cur.targetY);
+        break;
+      }
+      // Triangulate toward best remaining candidate cell
+      let bestX = Math.floor(cur.gridWidth / 2);
+      let bestY = Math.floor(cur.gridHeight / 2);
+      if (cur.scans.length > 0) {
+        let bestErr = Infinity;
+        for (let gy = 0; gy < cur.gridHeight; gy++) {
+          for (let gx = 0; gx < cur.gridWidth; gx++) {
+            if (cur.scans.some((s) => s.x === gx && s.y === gy)) continue;
+            const err = cur.scans.reduce(
+              (acc, s) => acc + Math.abs(Math.abs(gx - s.x) + Math.abs(gy - s.y) - s.distance),
+              0
+            );
+            if (err < bestErr) {
+              bestErr = err;
+              bestX = gx;
+              bestY = gy;
+            }
+          }
+        }
+      }
+      cur = scanBountySectorCell(cur, bestX, bestY);
+      guard += 1;
+    }
+    if (!cur.finished) {
+      cur = executeBountyCapture(cur, cur.targetX, cur.targetY);
+    }
+    setSt(cur);
+    finishIfDone(cur);
+  };
+
+  const updatePointerCell = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    const px = ((e.clientX - rect.left) / rect.width) * canvas.width;
+    const py = ((e.clientY - rect.top) / rect.height) * canvas.height;
+    const cell = pointToSectorGrid(
+      px,
+      py,
+      GRID_X,
+      GRID_Y,
+      GRID_W,
+      GRID_H,
+      stRef.current.gridWidth,
+      stRef.current.gridHeight
+    );
+    hoverCellRef.current = cell;
+    return cell;
   };
 
   useEffect(() => {
@@ -493,77 +698,213 @@ export const BountyTrackingGame: React.FC<{ onFinish: (won: boolean, score: numb
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const scanMap = new Map(st.scans.map((s) => [`${s.x},${s.y}`, s]));
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let t = 0;
+    let last = performance.now();
+    let raf = 0;
+
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      last = now;
+      t += dt;
+
+      const cur = stRef.current;
+      const curMode = modeRef.current;
+      const W = canvas.width;
+      const H = canvas.height;
+
+      const bg = ctx.createRadialGradient(W / 2, H / 2, 12, W / 2, H / 2, W * 0.6);
+      bg.addColorStop(0, '#0B1D2E');
+      bg.addColorStop(1, '#040911');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Rotating radar sweep wedge
+      const rcx = W / 2;
+      const rcy = H / 2;
+      const sweepAng = (t * 1.4) % (Math.PI * 2);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(rcx, rcy);
+      ctx.arc(rcx, rcy, 155, sweepAng - 0.45, sweepAng);
+      ctx.closePath();
+      ctx.fillStyle =
+        curMode === 'capture' ? 'rgba(78, 186, 135, 0.14)' : 'rgba(56, 189, 248, 0.14)';
+      ctx.fill();
+
+      // Concentric radar rings
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+      ctx.lineWidth = 1;
+      [42, 82, 122].forEach((rr) => {
+        ctx.beginPath();
+        ctx.arc(rcx, rcy, rr, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      const cellW = GRID_W / cur.gridWidth;
+      const cellH = GRID_H / cur.gridHeight;
+      const scanMap = new Map(cur.scans.map((s) => [`${s.x},${s.y}`, s]));
+
+      for (let gy = 0; gy < cur.gridHeight; gy++) {
+        for (let gx = 0; gx < cur.gridWidth; gx++) {
+          const rx = GRID_X + gx * cellW + 2;
+          const ry = GRID_Y + gy * cellH + 2;
+          const rw = cellW - 4;
+          const rh = cellH - 4;
+          const reading = scanMap.get(`${gx},${gy}`);
+          const isReveal = cur.finished && gx === cur.targetX && gy === cur.targetY;
+          const isHover = hoverCellRef.current?.gx === gx && hoverCellRef.current?.gy === gy;
+
+          let fill = curMode === 'capture' ? 'rgba(13, 30, 26, 0.78)' : 'rgba(11, 22, 34, 0.78)';
+          let stroke = curMode === 'capture' ? '#244A3D' : '#1E344B';
+          let txt = '#64748B';
+
+          if (isReveal || reading?.signalLabel === 'LOCKED') {
+            fill = 'rgba(20, 62, 46, 0.92)';
+            stroke = '#4EBA87';
+            txt = '#7BE3B5';
+          } else if (reading?.signalLabel === 'HOT') {
+            fill = 'rgba(58, 22, 27, 0.88)';
+            stroke = '#F07171';
+            txt = '#FCA5A5';
+          } else if (reading?.signalLabel === 'WARM') {
+            fill = 'rgba(51, 35, 16, 0.88)';
+            stroke = '#E0A43E';
+            txt = '#F4D18C';
+          } else if (reading?.signalLabel === 'COLD') {
+            fill = 'rgba(13, 35, 52, 0.88)';
+            stroke = '#38BDF8';
+            txt = '#7DD3FC';
+          }
+
+          if (isHover && !cur.finished) {
+            stroke = curMode === 'capture' ? '#4EBA87' : '#38BDF8';
+          }
+
+          ctx.fillStyle = fill;
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = isHover ? 2 : 1.2;
+          ctx.beginPath();
+          ctx.roundRect(rx, ry, rw, rh, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = txt;
+          ctx.textAlign = 'center';
+          if (isReveal) {
+            ctx.font = 'bold 10px monospace';
+            ctx.fillText('TARGET', rx + rw / 2, ry + rh / 2 + 3);
+          } else if (reading) {
+            ctx.font = 'bold 11px monospace';
+            ctx.fillText(reading.bearingHint, rx + rw / 2, ry + rh / 2 - 2);
+            ctx.font = '9px monospace';
+            ctx.fillText(`${reading.distance} pc`, rx + rw / 2, ry + rh / 2 + 10);
+          } else {
+            ctx.font = '10px monospace';
+            ctx.fillText(`${gx + 1},${gy + 1}`, rx + rw / 2, ry + rh / 2 + 3);
+          }
+
+          // Capture Stun Cage reticle over hovered sector
+          if (isHover && curMode === 'capture' && !cur.finished) {
+            ctx.strokeStyle = '#4EBA87';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(rx + rw / 2, ry + rh / 2, 16 + Math.sin(t * 7) * 2, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Sonar ping ripples
+      for (let i = pingsRef.current.length - 1; i >= 0; i--) {
+        const p = pingsRef.current[i];
+        p.life -= dt;
+        p.r += dt * 70;
+        if (p.life <= 0) {
+          pingsRef.current.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / 0.8);
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      drawHoloScanlinesAndBrackets(
+        ctx,
+        W,
+        H,
+        curMode === 'capture' ? 'rgba(78, 186, 135, 0.5)' : 'rgba(56, 189, 248, 0.4)'
+      );
+      raf = window.requestAnimationFrame(loop);
+    };
+
+    raf = window.requestAnimationFrame(loop);
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
 
   return (
     <div className="space-y-3" data-testid="bounty-tracking-game">
-      <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
-        <span className="text-[#38BDF8]">PROBES LEFT: {st.probesRemaining}/5</span>
-        <span className="text-[#E0A43E]">BREACH ATTEMPTS: {st.attemptsRemaining}/2</span>
-        <span className={mode === 'capture' ? 'text-[#4EBA87] font-bold' : 'text-[#94A3B8]'}>
-          MODE: {mode === 'probe' ? 'SENSOR PROBE' : 'CAPTURE INTERCEPT'}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
+        <span className="text-[#E0A43E] font-bold uppercase">
+          Bounty Puck · {eraLore.eraLabel}
         </span>
+        <span className="text-[#7DD3FC] uppercase">Lead: {eraLore.syndicateRivals[2]}</span>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
+        <span className="text-[#38BDF8]">PROBES: {st.probesRemaining}/5</span>
+        <span className="text-[#E0A43E]">BREACH: {st.attemptsRemaining}/2</span>
+        <div className="flex items-center gap-2">
+          <span className={mode === 'capture' ? 'text-[#4EBA87] font-bold' : 'text-[#94A3B8]'}>
+            {mode === 'probe' ? 'SENSOR PROBE' : 'STUN CAPTURE'}
+          </span>
+          <button
+            type="button"
+            disabled={st.finished}
+            onClick={handleQuickPlay}
+            className="min-h-[28px] rounded-md border border-[#38BDF8]/50 bg-[#0D2131] px-2 text-[10px] font-bold uppercase text-[#7DD3FC] hover:border-[#38BDF8] disabled:opacity-40"
+          >
+            Quick Play
+          </button>
+        </div>
       </div>
 
-      <div className="relative rounded-2xl border border-[#253A4E] bg-[#07111A] p-3.5 space-y-3 overflow-hidden">
-        {/* Decorative Holo Radar Sweep Backdrop */}
-        <svg viewBox="0 0 320 180" className="pointer-events-none absolute inset-0 w-full h-full opacity-20">
-          <circle cx="160" cy="90" r="34" fill="none" stroke="#38BDF8" strokeWidth="1" />
-          <circle cx="160" cy="90" r="68" fill="none" stroke="#38BDF8" strokeWidth="1" strokeDasharray="6 4" />
-          <circle cx="160" cy="90" r="102" fill="none" stroke="#38BDF8" strokeWidth="1" />
-          <line x1="160" y1="0" x2="160" y2="180" stroke="#38BDF8" strokeWidth="1" />
-          <line x1="0" y1="90" x2="320" y2="90" stroke="#38BDF8" strokeWidth="1" />
-        </svg>
-
-        <div className="relative grid grid-cols-5 gap-1.5 max-w-[340px] mx-auto">
-          {Array.from({ length: st.gridHeight }, (_, y) =>
-            Array.from({ length: st.gridWidth }, (_, x) => {
-              const reading = scanMap.get(`${x},${y}`);
-              const isTargetReveal = st.finished && x === st.targetX && y === st.targetY;
-              const style = isTargetReveal
-                ? 'border-[#4EBA87] bg-[#133528] text-[#7BE3B5]'
-                : reading?.signalLabel === 'LOCKED'
-                  ? 'border-[#4EBA87] bg-[#123326] text-[#7BE3B5]'
-                  : reading?.signalLabel === 'HOT'
-                    ? 'border-[#F07171] bg-[#2D161A] text-[#FCA5A5]'
-                    : reading?.signalLabel === 'WARM'
-                      ? 'border-[#E0A43E] bg-[#291E10] text-[#F4D18C]'
-                      : reading?.signalLabel === 'COLD'
-                        ? 'border-[#38BDF8]/60 bg-[#0D2131] text-[#7DD3FC]'
-                        : mode === 'capture'
-                          ? 'border-[#2E483E] bg-[#0B1916] text-[#94A3B8] hover:border-[#4EBA87]'
-                          : 'border-[#223446] bg-[#0B1520] text-[#64748B] hover:border-[#38BDF8]';
-
-              return (
-                <button
-                  key={`${x}_${y}`}
-                  type="button"
-                  disabled={st.finished}
-                  onClick={() => handleCellClick(x, y)}
-                  className={`h-13 rounded-lg border font-mono-tabular flex flex-col items-center justify-center leading-tight transition-all active:scale-95 ${style}`}
-                >
-                  {isTargetReveal ? (
-                    <>
-                      <span className="text-[10px] font-bold">TARGET</span>
-                      <span className="text-[9px]">FOUND</span>
-                    </>
-                  ) : reading ? (
-                    <>
-                      <span className="text-[10px] font-bold">{reading.bearingHint}</span>
-                      <span className="text-[9px] opacity-90">{reading.distance} pc</span>
-                    </>
-                  ) : (
-                    <span className="text-[10px]">
-                      {x + 1},{y + 1}
-                    </span>
-                  )}
-                </button>
-              );
-            })
-          )}
-        </div>
-
-        <p className="relative text-xs text-center text-[#CBD5E1] font-medium">{st.lastNote}</p>
+      <div className="rounded-2xl border border-[#253A4E] bg-[#060E17] p-2 space-y-2">
+        <canvas
+          ref={canvasRef}
+          width={560}
+          height={296}
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            updatePointerCell(e);
+          }}
+          onPointerMove={(e) => {
+            updatePointerCell(e);
+          }}
+          onPointerUp={(e) => {
+            const cell = updatePointerCell(e);
+            hoverCellRef.current = null;
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+              e.currentTarget.releasePointerCapture(e.pointerId);
+            }
+            if (cell) handleCellClick(cell.gx, cell.gy);
+          }}
+          onPointerLeave={() => {
+            hoverCellRef.current = null;
+          }}
+          className="w-full rounded-xl border border-[#1E3145] bg-[#040911] block touch-none cursor-crosshair"
+        />
+        <p className="text-xs text-center text-[#CBD5E1] font-medium px-1">{st.lastNote}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
@@ -603,7 +944,7 @@ export const BountyTrackingGame: React.FC<{ onFinish: (won: boolean, score: numb
 };
 
 // ============================================================================
-// 24. DEFLECTOR SHIELD FREQUENCY DEFENSE (4-Arc Cruiser Harmonics)
+// 24. DEFLECTOR SHIELD FREQUENCY DEFENSE (360° Interactive Cruiser Canvas)
 // ============================================================================
 const QUAD_KEYS: Array<{ id: ShieldQuadrant; label: string; key: string }> = [
   { id: 'FORE', label: 'FORE', key: 'W' },
@@ -620,16 +961,25 @@ const HARM_KEYS: Array<{ id: ShieldHarmonic; label: string; color: string; key: 
 
 export const ShieldFrequencyDefenseGame: React.FC<{
   onFinish: (won: boolean, score: number) => void;
-}> = ({ onFinish }) => {
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const [st, setSt] = useState(() => createShieldDefenseState());
   const stRef = useRef(st);
   stRef.current = st;
   const doneRef = useRef(false);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const draggingRef = useRef(false);
+  const vfxParticlesRef = useRef<CombatParticle[]>([]);
+  const vfxRingsRef = useRef<CombatShockwave[]>([]);
+  const vfxCalloutsRef = useRef<FloatingCanvasCallout[]>([]);
 
   const setQuad = (quad: ShieldQuadrant) => {
     if (doneRef.current || stRef.current.finished) return;
-    setSt((prev) => ({ ...prev, activeQuadrant: quad }));
-    playDatapadTone('nav');
+    if (stRef.current.activeQuadrant !== quad) {
+      setSt((prev) => ({ ...prev, activeQuadrant: quad }));
+      playDatapadTone('nav');
+    }
   };
 
   const setHarm = (harm: ShieldHarmonic) => {
@@ -640,18 +990,87 @@ export const ShieldFrequencyDefenseGame: React.FC<{
 
   const commitDeflect = (useSurge: boolean) => {
     if (doneRef.current || stRef.current.finished) return;
-    const next = resolveShieldWave(stRef.current, useSurge);
+    const prev = stRef.current;
+    const next = resolveShieldWave(prev, useSurge);
     const matchedBoth =
       useSurge ||
-      (stRef.current.activeQuadrant === stRef.current.incoming.quadrant &&
-        stRef.current.activeHarmonic === stRef.current.incoming.harmonic);
+      (prev.activeQuadrant === prev.incoming.quadrant &&
+        prev.activeHarmonic === prev.incoming.harmonic);
     playDatapadTone(useSurge ? 'force' : matchedBoth ? 'confirm' : 'hit');
+
+    const cW = canvasRef.current?.width ?? 560;
+    const cH = canvasRef.current?.height ?? 278;
+    const midX = cW / 2;
+    const midY = cH / 2;
+    const impactCoords: Record<ShieldQuadrant, [number, number]> = {
+      FORE: [midX, midY - 68],
+      STARBOARD: [midX + 68, midY],
+      AFT: [midX, midY + 68],
+      PORT: [midX - 68, midY],
+    };
+    const [ix, iy] = impactCoords[prev.incoming.quadrant];
+    const col = useSurge ? '#C084FC' : matchedBoth ? '#4EBA87' : '#F07171';
+    spawnBurstParticles(vfxParticlesRef.current, ix, iy, col, 16, 120);
+    vfxRingsRef.current.push({
+      x: useSurge ? midX : ix,
+      y: useSurge ? midY : iy,
+      radius: 8,
+      maxRadius: useSurge ? 96 : 44,
+      life: 0.42,
+      maxLife: 0.42,
+      color: col,
+    });
+    vfxCalloutsRef.current.push({
+      x: ix,
+      y: iy - 8,
+      vy: -26,
+      text: useSurge ? 'SURGE DEFLECT!' : matchedBoth ? 'DEFLECTED!' : 'HULL IMPACT!',
+      color: col,
+      life: 0.8,
+      maxLife: 0.8,
+    });
+
     setSt(next);
     if (next.finished && !doneRef.current) {
       doneRef.current = true;
       playDatapadTone(next.won ? 'victory' : 'alert');
       window.setTimeout(() => onFinish(next.won, scoreShieldDefense(next)), 650);
     }
+  };
+
+  const handleQuickPlay = () => {
+    if (doneRef.current || stRef.current.finished) return;
+    let cur = stRef.current;
+    let guard = 0;
+    while (!cur.finished && guard < 12) {
+      cur = {
+        ...cur,
+        activeQuadrant: cur.incoming.quadrant,
+        activeHarmonic: cur.incoming.harmonic,
+      };
+      cur = resolveShieldWave(cur, false);
+      guard += 1;
+    }
+    setSt(cur);
+    if (cur.finished && !doneRef.current) {
+      doneRef.current = true;
+      playDatapadTone(cur.won ? 'victory' : 'alert');
+      window.setTimeout(() => onFinish(cur.won, scoreShieldDefense(cur)), 650);
+    }
+  };
+
+  const mapCanvasPointer = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    const px = ((e.clientX - rect.left) / rect.width) * canvas.width;
+    const py = ((e.clientY - rect.top) / rect.height) * canvas.height;
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    const dx = px - cx;
+    const dy = py - cy;
+    const dist = Math.hypot(dx, dy);
+    return { px, py, dx, dy, dist, quad: computeRadialShieldQuadrant(dx, dy) };
   };
 
   useEffect(() => {
@@ -675,40 +1094,184 @@ export const ShieldFrequencyDefenseGame: React.FC<{
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const activeHarmCol =
-    HARM_KEYS.find((h) => h.id === st.activeHarmonic)?.color ?? '#38BDF8';
-  const incomingHarmCol =
-    HARM_KEYS.find((h) => h.id === st.incoming.harmonic)?.color ?? '#F07171';
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-  const arcPath: Record<ShieldQuadrant, string> = {
-    FORE: 'M 142 36 A 64 64 0 0 1 218 36',
-    STARBOARD: 'M 226 44 A 64 64 0 0 1 226 116',
-    AFT: 'M 218 124 A 64 64 0 0 1 142 124',
-    PORT: 'M 134 116 A 64 64 0 0 1 134 44',
-  };
+    const stars = createStarfield(canvas.width, canvas.height, 44);
+    let t = 0;
+    let last = performance.now();
+    let raf = 0;
 
-  const incomingCoords: Record<ShieldQuadrant, [number, number, number, number]> = {
-    FORE: [180, 4, 180, 32],
-    STARBOARD: [298, 80, 232, 80],
-    AFT: [180, 156, 180, 128],
-    PORT: [62, 80, 128, 80],
-  };
-  const [ix1, iy1, ix2, iy2] = incomingCoords[st.incoming.quadrant];
+    const harmColor = (h: ShieldHarmonic) =>
+      HARM_KEYS.find((k) => k.id === h)?.color ?? '#38BDF8';
+
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      last = now;
+      t += dt;
+
+      const cur = stRef.current;
+      const W = canvas.width;
+      const H = canvas.height;
+      const cx = W / 2;
+      const cy = H / 2;
+
+      drawSpaceBackdrop(ctx, W, H, stars, t, [56, 189, 248], [192, 132, 252]);
+
+      const activeCol = harmColor(cur.activeHarmonic);
+      const incomingCol = harmColor(cur.incoming.harmonic);
+
+      // Draw 4 Deflector Shield Arcs around cruiser
+      const arcAngles: Record<ShieldQuadrant, [number, number]> = {
+        FORE: [-Math.PI * 0.72, -Math.PI * 0.28],
+        STARBOARD: [-Math.PI * 0.22, Math.PI * 0.22],
+        AFT: [Math.PI * 0.28, Math.PI * 0.72],
+        PORT: [Math.PI * 0.78, Math.PI * 1.22],
+      };
+
+      (['FORE', 'STARBOARD', 'AFT', 'PORT'] as ShieldQuadrant[]).forEach((q) => {
+        const [a1, a2] = arcAngles[q];
+        const active = cur.activeQuadrant === q;
+        ctx.save();
+        ctx.strokeStyle = active ? activeCol : '#1F2F42';
+        ctx.lineWidth = active ? 9 : 4.5;
+        ctx.lineCap = 'round';
+        if (active) {
+          ctx.shadowColor = activeCol;
+          ctx.shadowBlur = 12;
+        }
+        ctx.beginPath();
+        ctx.arc(cx, cy, 66, a1, a2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Animated incoming ordnance volley traveling along incoming quadrant vector
+      const vecStart: Record<ShieldQuadrant, [number, number, number, number]> = {
+        FORE: [cx, 12, cx, cy - 72],
+        STARBOARD: [W - 34, cy, cx + 72, cy],
+        AFT: [cx, H - 12, cx, cy + 72],
+        PORT: [34, cy, cx - 72, cy],
+      };
+      const [sx, sy, ex, ey] = vecStart[cur.incoming.quadrant];
+      ctx.save();
+      ctx.strokeStyle = incomingCol;
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // Pulse bolt traveling inward
+      const prog = (t * 1.3) % 1;
+      const bx = sx + (ex - sx) * prog;
+      const by = sy + (ey - sy) * prog;
+      drawGlowBolt(ctx, sx + (ex - sx) * Math.max(0, prog - 0.16), sy + (ey - sy) * Math.max(0, prog - 0.16), bx, by, incomingCol, 6);
+
+      // Tap-target ring on outer incoming tip
+      ctx.save();
+      ctx.strokeStyle = incomingCol;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(ex, ey, 11 + Math.sin(t * 7) * 2.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Top-down Capital Cruiser Silhouette
+      ctx.save();
+      ctx.fillStyle = '#1E293B';
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 36);
+      ctx.lineTo(cx + 26, cy + 20);
+      ctx.lineTo(cx + 14, cy + 32);
+      ctx.lineTo(cx - 14, cy + 32);
+      ctx.lineTo(cx - 26, cy + 20);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 26);
+      ctx.lineTo(cx + 12, cy + 16);
+      ctx.lineTo(cx - 12, cy + 16);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#0F172A';
+      ctx.strokeStyle = '#38BDF8';
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(cx - 6, cy + 6, 12, 16);
+      ctx.strokeRect(cx - 6, cy + 6, 12, 16);
+
+      // Twin sublight engine glows
+      ctx.fillStyle = '#38BDF8';
+      ctx.beginPath();
+      ctx.arc(cx - 9, cy + 32, 3.2, 0, Math.PI * 2);
+      ctx.arc(cx + 9, cy + 32, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      updateAndDrawCombatVfx(
+        ctx,
+        dt,
+        vfxParticlesRef.current,
+        vfxRingsRef.current,
+        vfxCalloutsRef.current
+      );
+
+      ctx.fillStyle = 'rgba(203, 213, 225, 0.72)';
+      ctx.font = 'bold 9px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('DRAG RING TO ORIENT · TAP INCOMING BOLT TO DEFLECT · TAP CORE: SURGE', cx, H - 8);
+
+      drawHoloScanlinesAndBrackets(ctx, W, H, `${activeCol}66`);
+      raf = window.requestAnimationFrame(loop);
+    };
+
+    raf = window.requestAnimationFrame(loop);
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
 
   return (
     <div className="space-y-3" data-testid="shield-defense-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
+        <span className="text-[#7DD3FC] font-bold uppercase">
+          Deflectors: {eraLore.allied.capitalShip}
+        </span>
+        <span className="text-[#F4A6A6] uppercase">Broadside: {eraLore.enemy.capitalShip}</span>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
         <span className="text-[#4EBA87]">
           SALVO {st.wave}/{st.maxWaves} · BLOCKED: {st.blockedCount}
         </span>
         <span className={st.hull <= 40 ? 'text-[#F07171] font-bold' : 'text-[#38BDF8]'}>
-          CRUISER HULL: {st.hull}%
+          HULL: {st.hull}%
         </span>
-        <span className="text-[#E0A43E]">SURGE CAPACITORS: {st.capacitors}/2</span>
+        <div className="flex items-center gap-2">
+          <span className="text-[#E0A43E]">SURGES: {st.capacitors}/2</span>
+          <button
+            type="button"
+            disabled={st.finished}
+            onClick={handleQuickPlay}
+            className="min-h-[28px] rounded-md border border-[#38BDF8]/50 bg-[#0D2131] px-2 text-[10px] font-bold uppercase text-[#7DD3FC] hover:border-[#38BDF8] disabled:opacity-40"
+          >
+            Quick Play
+          </button>
+        </div>
       </div>
 
-      <div className="rounded-2xl border border-[#253549] bg-[#060D17] p-3 space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[11px]">
+      <div className="rounded-2xl border border-[#253549] bg-[#060D17] p-2.5 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[11px] px-1">
           <span className="text-[#F4A6A6] font-bold">
             INCOMING: {st.incoming.ordnanceName} ({st.incoming.quadrant} · {st.incoming.harmonic})
           </span>
@@ -717,57 +1280,43 @@ export const ShieldFrequencyDefenseGame: React.FC<{
           </span>
         </div>
 
-        <svg viewBox="0 0 360 160" className="w-full h-36">
-          <defs>
-            <radialGradient id="cruiserBg" cx="50%" cy="50%" r="55%">
-              <stop offset="0%" stopColor="rgba(56,189,248,0.16)" />
-              <stop offset="100%" stopColor="rgba(6,13,23,0)" />
-            </radialGradient>
-          </defs>
-          <rect x="0" y="0" width="360" height="160" fill="url(#cruiserBg)" />
-
-          {/* 4 Deflector Shield Arcs */}
-          {(['FORE', 'STARBOARD', 'AFT', 'PORT'] as ShieldQuadrant[]).map((q) => {
-            const active = st.activeQuadrant === q;
-            return (
-              <path
-                key={q}
-                d={arcPath[q]}
-                fill="none"
-                stroke={active ? activeHarmCol : '#1E2D3D'}
-                strokeWidth={active ? '8' : '4'}
-                strokeLinecap="round"
-                onClick={() => setQuad(q)}
-                className="cursor-pointer transition-all"
-              />
-            );
-          })}
-
-          {/* Incoming Ordnance Vector */}
-          <line
-            x1={ix1}
-            y1={iy1}
-            x2={ix2}
-            y2={iy2}
-            stroke={incomingHarmCol}
-            strokeWidth="4"
-            strokeDasharray="6 3"
-          />
-          <circle cx={ix2} cy={iy2} r="6" fill={incomingHarmCol} />
-
-          {/* Top-Down Capital Cruiser Silhouette */}
-          <polygon
-            points="180,44 206,104 194,116 166,116 154,104"
-            fill="#1E293B"
-            stroke="#94A3B8"
-            strokeWidth="1.8"
-          />
-          <polygon points="180,54 191,98 169,98" fill="#334155" />
-          <rect x="174" y="88" width="12" height="16" rx="2" fill="#0F172A" stroke="#38BDF8" strokeWidth="1.2" />
-          {/* Twin engine glows */}
-          <circle cx="171" cy="116" r="3.2" fill="#38BDF8" />
-          <circle cx="189" cy="116" r="3.2" fill="#38BDF8" />
-        </svg>
+        <canvas
+          ref={canvasRef}
+          width={560}
+          height={278}
+          onPointerDown={(e) => {
+            if (doneRef.current || stRef.current.finished) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            draggingRef.current = true;
+            const info = mapCanvasPointer(e);
+            if (!info) return;
+            if (info.dist <= 30 && stRef.current.capacitors > 0) {
+              commitDeflect(true);
+              draggingRef.current = false;
+              return;
+            }
+            setQuad(info.quad);
+          }}
+          onPointerMove={(e) => {
+            if (!draggingRef.current) return;
+            const info = mapCanvasPointer(e);
+            if (info && info.dist > 28) {
+              setQuad(info.quad);
+            }
+          }}
+          onPointerUp={(e) => {
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+              e.currentTarget.releasePointerCapture(e.pointerId);
+            }
+            if (!draggingRef.current) return;
+            draggingRef.current = false;
+            const info = mapCanvasPointer(e);
+            if (info && info.dist >= 78 && info.quad === stRef.current.incoming.quadrant) {
+              commitDeflect(false);
+            }
+          }}
+          className="w-full rounded-xl border border-[#1E2F42] bg-[#040911] block touch-none cursor-crosshair"
+        />
 
         <p className="text-xs text-center text-[#CBD5E1]">{st.lastOutcome}</p>
       </div>
@@ -834,9 +1383,11 @@ export const ShieldFrequencyDefenseGame: React.FC<{
 // ============================================================================
 // 25. HOLOCRON KYBER LATTICE ALCHEMY (3x3 Force Equilibrium Matrix)
 // ============================================================================
-export const HolocronAlchemyGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const HolocronAlchemyGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const [st, setSt] = useState(() => createHolocronAlchemyState());
   const [mode, setMode] = useState<'cross' | 'single'>('cross');
   const doneRef = useRef(false);
@@ -873,6 +1424,12 @@ export const HolocronAlchemyGame: React.FC<{ onFinish: (won: boolean, score: num
 
   return (
     <div className="space-y-3" data-testid="holocron-alchemy-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
+        <span className="text-[#7DD3FC] font-bold uppercase">
+          Holocron Vault: {eraLore.duelArena}
+        </span>
+        <span className="text-[#E0A43E] uppercase">{eraLore.eraLabel}</span>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
         <span className="text-[#38BDF8]">LATTICE HARMONY: {litCount}/9 CRYSTALS</span>
         <span className={st.stability <= 35 ? 'text-[#F07171] font-bold' : 'text-[#4EBA87]'}>

@@ -1,389 +1,366 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { getEraCombatLore, type ResolvedEraCombatLore } from '../../engine/eraLoreProfile';
 import {
   createPazaakMatch,
   createTradeArbitrageState,
-  drawSabaccCard,
-  evaluateSabaccHand,
   executeTradeOrder,
   flipPazaakSideCard,
   getTradeNetWorth,
   pazaakEndTurnOrStand,
-  playDealerSabaccHand,
   playPazaakSideCard,
-  rollSabaccShiftDice,
   scoreTradeArbitrage,
   stepTradeMarket,
   sumCards,
-  swapWorstSabaccCard,
 } from '../../engine/minigameLogic';
+import {
+  KESSEL_SHIFT_TOKENS,
+  applyKesselCheatResult,
+  chooseKesselImpostorValue,
+  createKesselSabaccSession,
+  evaluateKesselHand,
+  playKesselShiftToken,
+  stepKesselPlayerAction,
+  type KesselSabaccCard,
+  type KesselSabaccSession,
+  type ShiftTokenId,
+} from '../../engine/outlawsGambling';
 import { playDatapadTone } from '../../engine/sound';
 import { drawHoloScanlinesAndBrackets } from './shared';
+import { drawHoloDejarikCreature } from './combatCanvasShared';
 
 // ============================================================================
-// 1. CORELLIAN SPIKE SABACC (Interference Field Card Lock + Chance Cubes + Raise Stakes)
+// 1. STAR WARS OUTLAWS KESSEL SABACC (Sand & Blood Decks, Sylops, Impostor Dice, Shift Tokens & Cheats)
 // ============================================================================
-export const SabaccGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
-  const [hand, setHand] = useState<number[]>(() => [drawSabaccCard(), drawSabaccCard()]);
-  const [dealerInitialHand] = useState<number[]>(() => [drawSabaccCard(), drawSabaccCard()]);
-  const [revealedDealerHand, setRevealedDealerHand] = useState<number[] | null>(null);
-  const [lockedIdx, setLockedIdx] = useState<number | null>(null);
-  const [round, setRound] = useState(1);
-  const [shiftUsed, setShiftUsed] = useState(false);
-  const [diceRoll, setDiceRoll] = useState<{ dieA: number; dieB: number; shifted: boolean } | null>(
-    null
+export const SabaccGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
+  const [session, setSession] = useState<KesselSabaccSession>(() =>
+    createKesselSabaccSession('minigame', 250, eraLore, 4)
   );
-  const [raisedStakes, setRaisedStakes] = useState(false);
-  const [shiftInfo, setShiftInfo] = useState<string>(
-    'Click any stave or press [L] to engage Interference Field lock before swapping or rolling.'
+  const doneRef = useRef(false);
+
+  const playerSeat = session.seats[0];
+  const playerEval = evaluateKesselHand(
+    playerSeat.sandCard,
+    playerSeat.bloodCard,
+    session.cookTheBooksActive
   );
-  const [finished, setFinished] = useState(false);
 
-  const playerTotal = hand.reduce((s, n) => s + n, 0);
-
-  const conclude = (finalHand: number[], bonusShift = false, raised = raisedStakes) => {
-    if (finished) return;
-    setFinished(true);
-    const dealerFinal = playDealerSabaccHand(dealerInitialHand);
-    setRevealedDealerHand(dealerFinal);
-    const evalRes = evaluateSabaccHand(finalHand, dealerFinal, bonusShift, raised);
-    playDatapadTone(evalRes.won ? 'victory' : 'alert');
-    window.setTimeout(() => onFinish(evalRes.won, evalRes.score), 1100);
-  };
-
-  const toggleLock = (idx: number) => {
-    if (finished) return;
-    playDatapadTone('nav');
-    setLockedIdx((prev) => (prev === idx ? null : idx));
-  };
-
-  const handleDraw = () => {
-    if (finished) return;
-    playDatapadTone('sabacc');
-    const next = [...hand, drawSabaccCard()];
-    setHand(next);
-    if (round >= 3) conclude(next);
-    else setRound((r) => r + 1);
-  };
-
-  const handleSwap = () => {
-    if (finished) return;
-    playDatapadTone('sabacc');
-    const next = swapWorstSabaccCard(hand, Math.random, lockedIdx);
-    setHand(next);
-    if (round >= 3) conclude(next);
-    else setRound((r) => r + 1);
-  };
-
-  const handleChanceShift = () => {
-    if (finished || shiftUsed) return;
-    setShiftUsed(true);
-    const roll = rollSabaccShiftDice();
-    setDiceRoll(roll);
-    if (roll.shifted) {
-      const next = swapWorstSabaccCard(hand, Math.random, lockedIdx);
-      setHand(next);
-      setShiftInfo(
-        `SPIKE SHIFT (${roll.dieA}·${roll.dieB})! Unshielded worst card replaced!`
+  const settleIfEnded = (next: KesselSabaccSession) => {
+    setSession(next);
+    if (doneRef.current) return;
+    if (next.phase === 'round_reveal' || next.phase === 'match_over') {
+      doneRef.current = true;
+      const won = next.outcome === 'win' || next.winnerSeatId === 'player';
+      const evalFinal = evaluateKesselHand(
+        next.seats[0].sandCard,
+        next.seats[0].bloodCard,
+        next.cookTheBooksActive
       );
-      playDatapadTone('promote');
-    } else {
-      setShiftInfo(`Chance Cubes rolled ${roll.dieA} & ${roll.dieB} — table polarity holds.`);
-      playDatapadTone('tap');
+      const score = next.caughtCheating
+        ? 18
+        : won
+          ? Math.min(100, evalFinal.isPureSabacc ? 100 : evalFinal.isSabacc ? 92 : 82)
+          : Math.max(25, 42 - evalFinal.difference * 5);
+      playDatapadTone(won ? 'victory' : 'alert');
+      window.setTimeout(() => onFinish(won, score), 1150);
     }
   };
 
-  const handleRaiseStakes = () => {
-    if (finished || raisedStakes) return;
-    setRaisedStakes(true);
-    setShiftInfo('Pot stakes raised! Victory grants +5 Mastery bonus.');
-    playDatapadTone('credits');
+  const doAction = (
+    action:
+      | { kind: 'draw_deck'; family: 'sand' | 'blood' }
+      | { kind: 'take_discard'; family: 'sand' | 'blood' }
+      | { kind: 'stand' }
+      | { kind: 'pick_double_draw'; cardId: string }
+  ) => {
+    if (doneRef.current || session.phase !== 'playing') return;
+    playDatapadTone(action.kind === 'stand' ? 'confirm' : 'sabacc');
+    settleIfEnded(stepKesselPlayerAction(session, action));
+  };
+
+  const handleShiftToken = (tokenId: ShiftTokenId) => {
+    if (doneRef.current || session.phase !== 'playing') return;
+    playDatapadTone('promote');
+    setSession((prev) => playKesselShiftToken(prev, tokenId));
+  };
+
+  const handleQuickCheat = (cheat: 'companion_peek' | 'double_draw' | 'magnetic_dice') => {
+    if (doneRef.current) return;
+    const success = Math.random() < 0.78;
+    playDatapadTone(success ? 'hyperspace' : 'hazard');
+    settleIfEnded(
+      applyKesselCheatResult(session, cheat, success, {
+        family: Math.random() < 0.5 ? 'sand' : 'blood',
+      })
+    );
+  };
+
+  const handleImpostorPick = (val: number) => {
+    if (doneRef.current || session.phase !== 'impostor_dice') return;
+    playDatapadTone('sabacc');
+    settleIfEnded(chooseKesselImpostorValue(session, val));
+  };
+
+  const handleQuickPlay = () => {
+    if (doneRef.current) return;
+    let cur = session;
+    let guard = 0;
+    while (cur.phase === 'playing' && guard < 6) {
+      cur = stepKesselPlayerAction(cur, { kind: 'stand' });
+      guard += 1;
+    }
+    if (cur.phase === 'impostor_dice' && cur.impostorDiceRoll) {
+      cur = chooseKesselImpostorValue(cur, cur.impostorDiceRoll[0]);
+    }
+    settleIfEnded(cur);
   };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (finished) return;
-      if (e.key === '1') handleDraw();
-      else if (e.key === '2') handleSwap();
-      else if (e.key === '3') handleChanceShift();
-      else if (e.key === '4') handleRaiseStakes();
-      else if (e.key.toLowerCase() === 'l') {
-        toggleLock(lockedIdx === null ? 0 : (lockedIdx + 1) % hand.length);
-      } else if (e.key === ' ' || e.key === 'Enter') {
+      if (doneRef.current || session.phase !== 'playing') return;
+      if (e.key === '1') doAction({ kind: 'draw_deck', family: 'sand' });
+      else if (e.key === '2') doAction({ kind: 'draw_deck', family: 'blood' });
+      else if (e.key === '3') doAction({ kind: 'take_discard', family: 'sand' });
+      else if (e.key === '4') doAction({ kind: 'take_discard', family: 'blood' });
+      else if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
-        conclude(hand);
+        doAction({ kind: 'stand' });
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const renderHexCard = (val: number, idx: number, hidden = false, interactive = false) => {
-    const isPos = val > 0;
-    const isLocked = interactive && lockedIdx === idx;
-    const stroke = hidden ? '#334155' : isLocked ? '#4EBA87' : isPos ? '#38BDF8' : '#E0A43E';
-    const fill = hidden ? '#0D131C' : isPos ? '#0D2234' : '#261B0E';
-    const textCol = hidden ? '#64748B' : isPos ? '#7DD3FC' : '#F6D48F';
-    const suitLabel = hidden
-      ? 'HIDDEN'
-      : Math.abs(val) <= 2
-        ? 'CIRCLE'
-        : Math.abs(val) <= 4
-          ? 'TRIANGLE'
-          : 'SQUARE';
-
-    const CardTag = interactive ? 'button' : 'div';
-
+  const renderKesselCard = (card: KesselSabaccCard, hidden = false, small = false) => {
+    const isSand = card.family === 'sand';
+    const stroke = hidden
+      ? '#334155'
+      : card.kind === 'sylop'
+        ? '#38BDF8'
+        : isSand
+          ? '#E0A43E'
+          : '#F07171';
+    const bg = hidden ? '#0D131C' : isSand ? '#261C0D' : '#2C1216';
+    const label = hidden
+      ? '?'
+      : card.kind === 'sylop'
+        ? 'SYL'
+        : card.kind === 'impostor'
+          ? card.resolvedValue
+            ? `${card.resolvedValue}*`
+            : 'IMP'
+          : `${card.value}`;
     return (
-      <CardTag
-        key={`${idx}_${val}_${hidden}`}
-        type={interactive ? 'button' : undefined}
-        onClick={interactive ? () => toggleLock(idx) : undefined}
-        aria-label={
-          interactive
-            ? `Sabacc stave ${val > 0 ? `+${val}` : val} ${isLocked ? '(Locked)' : '(Click to lock)'}`
-            : undefined
-        }
-        className={`relative w-16 h-24 flex items-center justify-center transition-transform ${
-          interactive ? 'cursor-pointer hover:-translate-y-0.5' : ''
-        }`}
+      <div
+        className={`${small ? 'w-11 h-14 text-xs' : 'w-16 h-24 text-lg'} rounded-xl border-2 flex flex-col items-center justify-center font-mono-tabular font-bold shadow-md`}
+        style={{ borderColor: stroke, backgroundColor: bg, color: hidden ? '#64748B' : '#FFFFFF' }}
       >
-        <svg viewBox="0 0 68 96" className="w-full h-full">
-          <polygon
-            points="15,2 53,2 66,16 66,80 53,94 15,94 2,80 2,16"
-            fill={fill}
-            stroke={stroke}
-            strokeWidth={isLocked ? '3' : '2.2'}
-          />
-          <polygon
-            points="18,8 50,8 60,18 60,78 50,88 18,88 8,78 8,18"
-            fill="none"
-            stroke={stroke}
-            strokeOpacity="0.35"
-            strokeWidth="1"
-          />
-          {!hidden && (
-            <>
-              {suitLabel === 'CIRCLE' && (
-                <circle cx="34" cy="19" r="3.5" fill={stroke} fillOpacity="0.85" />
-              )}
-              {suitLabel === 'TRIANGLE' && (
-                <polygon points="34,14 29,22 39,22" fill={stroke} fillOpacity="0.85" />
-              )}
-              {suitLabel === 'SQUARE' && (
-                <rect x="30.5" y="15" width="7" height="7" fill={stroke} fillOpacity="0.85" />
-              )}
-            </>
-          )}
-          <text
-            x="34"
-            y="53"
-            textAnchor="middle"
-            fill={textCol}
-            fontSize="22"
-            fontWeight="700"
-            fontFamily="monospace"
-          >
-            {hidden ? '?' : val > 0 ? `+${val}` : `${val}`}
-          </text>
-          <text
-            x="34"
-            y="72"
-            textAnchor="middle"
-            fill={stroke}
-            fontSize="7.5"
-            fontFamily="monospace"
-            opacity="0.9"
-          >
-            {suitLabel}
-          </text>
-          {isLocked && (
-            <text
-              x="34"
-              y="84"
-              textAnchor="middle"
-              fill="#4EBA87"
-              fontSize="7.5"
-              fontWeight="700"
-              fontFamily="monospace"
-            >
-              [LOCKED]
-            </text>
-          )}
-        </svg>
-      </CardTag>
+        <span className="text-[8px] uppercase tracking-wider opacity-75">
+          {hidden ? 'LOCK' : isSand ? 'SAND' : 'BLOOD'}
+        </span>
+        <span className="leading-none mt-0.5">{label}</span>
+      </div>
     );
   };
 
-  const finalDealerTotal = revealedDealerHand
-    ? revealedDealerHand.reduce((s, n) => s + n, 0)
-    : 0;
-
   return (
-    <div className="space-y-3.5" data-testid="sabacc-board">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#94A3B8] font-mono-tabular">
-        <span>ROUND {round}/3 · STAKES: {raisedStakes ? 'HIGH (+5 PTS)' : 'STANDARD'}</span>
-        <span>TARGET: 0 (PURE SABACC) · LOCKED: {lockedIdx !== null ? `CARD #${lockedIdx + 1}` : 'NONE'}</span>
+    <div className="space-y-3" data-testid="sabacc-board">
+      <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs text-[#94A3B8]">
+        <span className="text-[#E0A43E] font-bold">
+          {eraLore.cantinaVenue} · KESSEL SABACC · TURN {session.turn}/{session.maxTurns}
+        </span>
+        <span className={session.suspicion >= 60 ? 'text-[#F07171] font-bold' : 'text-[#7DD3FC]'}>
+          CHIPS: {playerSeat.chips} · SUSPICION: {session.suspicion}%
+        </span>
       </div>
 
-      <div className="relative rounded-2xl border border-[#2C4A3E] bg-[radial-gradient(ellipse_at_center,_#12382A_0%,_#081B14_70%,_#05110C_100%)] p-4 space-y-3 overflow-hidden shadow-[inset_0_0_32px_rgba(78,186,135,0.12)]">
-        <div className="pointer-events-none absolute inset-0 opacity-30">
-          <svg viewBox="0 0 420 200" className="w-full h-full">
-            <ellipse
-              cx="210"
-              cy="100"
-              rx="192"
-              ry="84"
-              fill="none"
-              stroke="#4EBA87"
-              strokeWidth="1.5"
-              strokeDasharray="8 5"
-            />
-            <ellipse cx="210" cy="100" rx="140" ry="54" fill="none" stroke="#E0A43E" strokeWidth="1" />
-            <circle cx="210" cy="100" r="24" fill="none" stroke="#38BDF8" strokeOpacity="0.5" />
-          </svg>
-        </div>
-
-        {/* Dealer + Chance Cubes Header */}
-        <div className="relative flex flex-wrap items-center justify-between gap-2">
-          <div className="space-y-0.5">
-            <div className="text-[11px] font-mono-tabular uppercase text-[#94A3B8]">
-              Cantina House Dealer
-            </div>
-            <div className="text-xs font-mono-tabular text-[#CBD5E1]">
-              {finished ? `Revealed Sum: ${finalDealerTotal > 0 ? `+${finalDealerTotal}` : finalDealerTotal}` : 'Staves shielded until showdown'}
-            </div>
-          </div>
-
-          {/* Twin Gold Chance Cubes */}
-          <div className="flex items-center gap-2">
-            <svg viewBox="0 0 64 28" className="w-16 h-7">
-              <rect
-                x="2"
-                y="2"
-                width="24"
-                height="24"
-                rx="4"
-                fill="#271D0D"
-                stroke="#E0A43E"
-                strokeWidth="1.5"
-              />
-              <text
-                x="14"
-                y="18"
-                textAnchor="middle"
-                fill="#F6D48F"
-                fontSize="12"
-                fontWeight="bold"
-                fontFamily="monospace"
+      {/* 4-Player Outlaws Cantina Table */}
+      <div className="relative rounded-2xl border border-[#2C4A3E] bg-[radial-gradient(ellipse_at_center,_#12382A_0%,_#081B14_70%,_#05110C_100%)] p-3.5 space-y-3 overflow-hidden">
+        {/* 3 Syndicate Rivals */}
+        <div className="grid grid-cols-3 gap-2">
+          {session.seats.slice(1).map((seat) => {
+            const revealed =
+              seat.peekedByPlayer || session.phase === 'round_reveal' || session.phase === 'match_over';
+            return (
+              <div
+                key={seat.id}
+                className="rounded-xl border border-[#1E3B30] bg-[#071510]/85 p-2 flex flex-col items-center gap-1"
               >
-                {diceRoll ? diceRoll.dieA : '◈'}
-              </text>
-              <rect
-                x="36"
-                y="2"
-                width="24"
-                height="24"
-                rx="4"
-                fill="#271D0D"
-                stroke="#E0A43E"
-                strokeWidth="1.5"
-              />
-              <text
-                x="48"
-                y="18"
-                textAnchor="middle"
-                fill="#F6D48F"
-                fontSize="12"
-                fontWeight="bold"
-                fontFamily="monospace"
-              >
-                {diceRoll ? diceRoll.dieB : '◈'}
-              </text>
-            </svg>
-            <div className="flex items-center gap-1.5">
-              {(revealedDealerHand ?? dealerInitialHand).map((v, i) =>
-                renderHexCard(v, i, !finished, false)
-              )}
+                <div className="text-[10px] font-mono-tabular font-bold text-[#CBD5E1] truncate max-w-full">
+                  {seat.name}
+                </div>
+                <div className="flex items-center gap-1">
+                  {renderKesselCard(seat.sandCard, !revealed, true)}
+                  {renderKesselCard(seat.bloodCard, !revealed, true)}
+                </div>
+                <div className="text-[9px] font-mono-tabular text-[#E0A43E]">
+                  {seat.chips} CHIPS {seat.stoodThisTurn ? '· STOOD' : ''}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Center Discard Wells */}
+        <div className="flex items-center justify-center gap-6 py-1 border-y border-[#1B3A2E]">
+          <div className="flex flex-col items-center gap-1">
+            <span className="text-[9px] font-mono-tabular uppercase text-[#F4D18C]">Sand Discard</span>
+            {renderKesselCard(session.sandDiscard, false, true)}
+          </div>
+          <div className="text-center font-mono-tabular">
+            <div className="text-[10px] uppercase text-[#7BE3B5]">TARGET</div>
+            <div className="text-xs font-bold text-white">
+              {session.cookTheBooksActive ? '6-6 COOKED!' : '1-1 PRIME'}
+            </div>
+            <div className="text-[9px] text-[#94A3B8]">or Sylop Pair</div>
+          </div>
+          <div className="flex flex-col items-center gap-1">
+            <span className="text-[9px] font-mono-tabular uppercase text-[#FCA5A5]">Blood Discard</span>
+            {renderKesselCard(session.bloodDiscard, false, true)}
+          </div>
+        </div>
+
+        {/* Player Hand */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            {renderKesselCard(playerSeat.sandCard, false, false)}
+            {renderKesselCard(playerSeat.bloodCard, false, false)}
+          </div>
+          <div className="flex-1 min-w-[160px] space-y-1">
+            <div className="text-[10px] font-mono-tabular uppercase text-[#7DD3FC]">Your Hand Rank</div>
+            <div className="text-sm font-bold font-mono-tabular text-[#4EBA87]">{playerEval.label}</div>
+            <div className="text-[11px] text-[#CBD5E1] leading-snug">{session.statusMessage}</div>
+          </div>
+        </div>
+
+        {/* Double Draw Choice */}
+        {session.doubleDrawCards && (
+          <div className="rounded-xl border border-[#38BDF8] bg-[#0B2030] p-2.5 space-y-1.5">
+            <div className="text-[10px] font-mono-tabular uppercase text-[#7DD3FC]">
+              Double Draw Cheat — Pick 1 Card to Slip Into Hand:
+            </div>
+            <div className="flex items-center gap-2">
+              {session.doubleDrawCards.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => doAction({ kind: 'pick_double_draw', cardId: c.id })}
+                  className="min-h-[42px] px-3 rounded-lg border border-[#38BDF8] bg-[#102E44] text-xs font-bold text-white"
+                >
+                  Keep {c.family.toUpperCase()} {c.kind === 'number' ? c.value : c.kind.toUpperCase()}
+                </button>
+              ))}
             </div>
           </div>
-        </div>
+        )}
 
-        <div className="border-t border-[#1D3B30] my-1" />
-
-        {/* Player Staves */}
-        <div className="relative space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-mono-tabular uppercase text-[#E0A43E]">
-              Your Sabacc Staves (Tap card or [L] to Lock)
-            </span>
-            <span className="font-mono-tabular text-sm text-white">
-              Hand Sum:{' '}
-              <strong className={playerTotal === 0 ? 'text-[#4EBA87]' : 'text-[#E0A43E]'}>
-                {playerTotal > 0 ? `+${playerTotal}` : playerTotal}
-              </strong>{' '}
-              · Dist {Math.abs(playerTotal)}
-            </span>
+        {/* Impostor Dice Reveal */}
+        {session.phase === 'impostor_dice' && session.impostorDiceRoll && (
+          <div className="rounded-xl border border-[#E0A43E] bg-[#21180D] p-2.5 space-y-2">
+            <div className="text-xs font-bold text-[#F4D18C]">
+              IMPOSTOR DICE REVEAL — Pick Die Value or Rig Magnetic Dice:
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {session.impostorDiceRoll.map((die, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => handleImpostorPick(die)}
+                  className="min-h-[42px] px-4 rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14]"
+                >
+                  Assign [{die}]
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => handleQuickCheat('magnetic_dice')}
+                className="min-h-[42px] px-3 rounded-lg border border-[#F07171] bg-[#2D1418] text-xs font-bold text-[#FCA5A5]"
+              >
+                Magnetic Dice Cheat
+              </button>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-2.5">
-            {hand.map((val, idx) => renderHexCard(val, idx, false, true))}
-          </div>
-        </div>
-
-        <div className="relative text-center font-mono-tabular text-[11px] text-[#7DD3FC]">
-          {shiftInfo}
-        </div>
+        )}
       </div>
 
-      {finished ? (
-        <div className="rounded-xl border border-[#E0A43E]/40 bg-[#171E28] p-3 text-sm text-center text-white">
-          Dealer revealed <strong className="font-mono-tabular">{finalDealerTotal}</strong> vs your{' '}
-          <strong className="font-mono-tabular">{playerTotal}</strong> —{' '}
-          {Math.abs(playerTotal) <= Math.abs(finalDealerTotal) ? (
-            <span className="text-[#4EBA87] font-bold">
-              {playerTotal === 0 ? 'PURE SABACC! ' : ''}Pot Won!
-            </span>
-          ) : (
-            <span className="text-[#F2A0A5] font-bold">Dealer Takes the Pot</span>
-          )}
+      {/* Shift Tokens + Outlaws Cheats Row */}
+      {session.phase === 'playing' && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {playerSeat.shiftTokens.map((tokId) => {
+            const def = KESSEL_SHIFT_TOKENS.find((d) => d.id === tokId);
+            return (
+              <button
+                key={tokId}
+                type="button"
+                onClick={() => handleShiftToken(tokId)}
+                className="min-h-[36px] px-2.5 rounded-lg border border-[#E0A43E]/60 bg-[#221A0E] text-[11px] font-bold text-[#F4D18C] hover:border-[#E0A43E]"
+              >
+                Token: {def?.name ?? tokId}
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => handleQuickCheat('companion_peek')}
+            className="min-h-[36px] px-2.5 rounded-lg border border-[#38BDF8]/60 bg-[#0E2233] text-[11px] font-bold text-[#7DD3FC]"
+          >
+            {eraLore.companionDroid} Peek
+          </button>
+          <button
+            type="button"
+            onClick={() => handleQuickCheat('double_draw')}
+            className="min-h-[36px] px-2.5 rounded-lg border border-[#C084FC]/60 bg-[#211333] text-[11px] font-bold text-[#E9D5FF]"
+          >
+            Double Draw Cheat
+          </button>
+          <button
+            type="button"
+            onClick={handleQuickPlay}
+            className="min-h-[36px] px-2.5 rounded-lg border border-[#2C3A4F] bg-[#131C27] text-[11px] font-semibold text-[#CBD5E1] ml-auto"
+          >
+            Quick Play
+          </button>
         </div>
-      ) : (
+      )}
+
+      {/* Primary Action Controls */}
+      {session.phase === 'playing' && (
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
           <button
             type="button"
-            onClick={handleDraw}
-            className="min-h-[44px] rounded-xl border border-[#2C3A4F] bg-[#16202C] text-xs font-semibold text-white hover:border-[#E0A43E]"
+            onClick={() => doAction({ kind: 'draw_deck', family: 'sand' })}
+            className="min-h-[44px] rounded-xl border border-[#E0A43E]/60 bg-[#241B0D] text-xs font-bold text-[#F4D18C]"
           >
-            [1] Draw Stave
+            [1] Draw Sand
           </button>
           <button
             type="button"
-            onClick={handleSwap}
-            className="min-h-[44px] rounded-xl border border-[#2C3A4F] bg-[#16202C] text-xs font-semibold text-white hover:border-[#E0A43E]"
+            onClick={() => doAction({ kind: 'draw_deck', family: 'blood' })}
+            className="min-h-[44px] rounded-xl border border-[#F07171]/60 bg-[#281317] text-xs font-bold text-[#FCA5A5]"
           >
-            [2] Swap Worst
+            [2] Draw Blood
           </button>
           <button
             type="button"
-            disabled={shiftUsed}
-            onClick={handleChanceShift}
-            className="min-h-[44px] rounded-xl border border-[#2B4257] bg-[#11202F] text-xs font-semibold text-[#7DD3FC] hover:border-[#38BDF8] disabled:opacity-40"
+            onClick={() => doAction({ kind: 'take_discard', family: 'sand' })}
+            className="min-h-[44px] rounded-xl border border-[#2C3A4F] bg-[#16202C] text-xs font-semibold text-white"
           >
-            [3] Shift Cubes
+            [3] Take Sand
           </button>
           <button
             type="button"
-            disabled={raisedStakes}
-            onClick={handleRaiseStakes}
-            className="min-h-[44px] rounded-xl border border-[#4EBA87]/50 bg-[#0F261E] text-xs font-semibold text-[#7BE3B5] hover:border-[#4EBA87] disabled:opacity-40"
+            onClick={() => doAction({ kind: 'take_discard', family: 'blood' })}
+            className="min-h-[44px] rounded-xl border border-[#2C3A4F] bg-[#16202C] text-xs font-semibold text-white"
           >
-            [4] Raise Pot
+            [4] Take Blood
           </button>
           <button
             type="button"
-            onClick={() => conclude(hand)}
-            className="col-span-2 sm:col-span-1 min-h-[44px] rounded-xl bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61]"
+            onClick={() => doAction({ kind: 'stand' })}
+            className="col-span-2 sm:col-span-1 min-h-[44px] rounded-xl bg-[#4EBA87] text-xs font-bold text-[#07140E]"
           >
             Stand [Space]
           </button>
@@ -396,9 +373,11 @@ export const SabaccGame: React.FC<{ onFinish: (won: boolean, score: number) => v
 // ============================================================================
 // 2. CANTINA PAZAAK (9-Slot Holo-Table + Flippable +/- Side Deck!)
 // ============================================================================
-export const CantinaPazaakGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const CantinaPazaakGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const [pazaak, setPazaak] = useState(() => createPazaakMatch());
   const doneRef = useRef(false);
 
@@ -492,10 +471,12 @@ export const CantinaPazaakGame: React.FC<{ onFinish: (won: boolean, score: numbe
 
   return (
     <div className="space-y-3.5" data-testid="pazaak-board">
-      <div className="flex items-center justify-between font-mono-tabular text-xs text-[#94A3B8]">
-        <span>SET {pazaak.roundNumber} · BEST OF 3 (9-CARD TABLE FILL = AUTO WIN)</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs text-[#94A3B8]">
+        <span>
+          {eraLore.cantinaVenue} · SET {pazaak.roundNumber} · BEST OF 3
+        </span>
         <span className="text-[#E0A43E]">
-          SETS: YOU {pazaak.playerSets}/2 — RIVAL {pazaak.dealerSets}/2
+          SETS: YOU {pazaak.playerSets}/2 — {eraLore.syndicateRivals[0].toUpperCase()} {pazaak.dealerSets}/2
         </span>
       </div>
 
@@ -504,7 +485,7 @@ export const CantinaPazaakGame: React.FC<{ onFinish: (won: boolean, score: numbe
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs font-mono-tabular">
             <span className="text-[#F4A6A6]">
-              Rival Shark · Side Cards Left: {pazaak.dealerSideHand.length}
+              {eraLore.syndicateRivals[0]} · Side Cards Left: {pazaak.dealerSideHand.length}
             </span>
             <span className={dSum > 20 ? 'text-[#F07171] font-bold' : 'text-white font-bold'}>
               SUM: {dSum}/20 {pazaak.dealerStood ? '· STOOD' : dSum > 20 ? '· BUSTED' : '· ACTIVE'}
@@ -643,17 +624,113 @@ const DIPLOMACY_ROUNDS = [
   },
 ] as const;
 
-export const DiplomacyDejarikGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const DiplomacyDejarikGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const [roundIdx, setRoundIdx] = useState(0);
   const [leverage, setLeverage] = useState(52);
   const [composure, setComposure] = useState(76);
   const [wins, setWins] = useState(0);
   const [lastOutcome, setLastOutcome] = useState<string>(
-    'Match your diplomatic stance to the rival posture while keeping Composure above 25%.'
+    `${eraLore.allied.factionName} Delegation vs ${eraLore.enemy.factionName} Bloc — counter the rival Dejarik posture!`
   );
   const doneRef = useRef(false);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const roundIdxRef = useRef(roundIdx);
+  roundIdxRef.current = roundIdx;
+  const leverageRef = useRef(leverage);
+  leverageRef.current = leverage;
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    let time = 0;
+    let last = performance.now();
+    let raf = 0;
+
+    const pieceKinds: Array<'savrip' | 'ngok' | 'strider' | 'houjix'> = [
+      'savrip',
+      'ngok',
+      'strider',
+      'houjix',
+      'savrip',
+    ];
+
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      last = now;
+      time += dt;
+      const W = canvas.width;
+      const H = canvas.height;
+      const cx = W / 2;
+      const cy = H * 0.62;
+
+      const bg = ctx.createRadialGradient(cx, cy, 12, cx, cy, W * 0.6);
+      bg.addColorStop(0, '#0D2234');
+      bg.addColorStop(1, '#040911');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Concentric Glowing Dejarik Holo-Table Rings
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 1.6;
+      [190, 134, 72].forEach((rx, idx) => {
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, rx * 0.25, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        if (idx === 1) {
+          for (let a = 0; a < 8; a++) {
+            const ang = (a * Math.PI) / 4 + time * 0.15;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(ang) * 72, cy + Math.sin(ang) * 18);
+            ctx.lineTo(cx + Math.cos(ang) * 190, cy + Math.sin(ang) * 48);
+            ctx.stroke();
+          }
+        }
+      });
+
+      // Holographic projection beams from table center
+      const beam = ctx.createLinearGradient(cx, cy, cx, 16);
+      beam.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
+      beam.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(cx - 110, cy);
+      ctx.lineTo(cx - 165, 16);
+      ctx.lineTo(cx + 165, 16);
+      ctx.lineTo(cx + 110, cy);
+      ctx.closePath();
+      ctx.fill();
+
+      // Allied Holo-Monster (Left) vs Rival Holo-Monster (Right)
+      const shift = ((leverageRef.current - 50) / 50) * 32;
+      drawHoloDejarikCreature(ctx, cx - 108 + shift, cy - 28, 'strider', '#4EBA87', time);
+      const enemyKind = pieceKinds[roundIdxRef.current] ?? 'savrip';
+      drawHoloDejarikCreature(ctx, cx + 108 + shift * 0.3, cy - 28, enemyKind, '#F07171', time + 1.4);
+
+      // Center Clash Energy Arc
+      ctx.strokeStyle = 'rgba(224, 164, 62, 0.7)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 82 + shift, cy - 30);
+      ctx.quadraticCurveTo(cx, cy - 62 + Math.sin(time * 7) * 8, cx + 82 + shift * 0.3, cy - 30);
+      ctx.stroke();
+
+      ctx.fillStyle = '#F4D18C';
+      ctx.font = 'bold 11px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`RIVAL PIECE: ${DIPLOMACY_ROUNDS[roundIdxRef.current].piece}`, cx, 22);
+
+      drawHoloScanlinesAndBrackets(ctx, W, H, 'rgba(56, 189, 248, 0.4)');
+      raf = window.requestAnimationFrame(loop);
+    };
+    raf = window.requestAnimationFrame(loop);
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
 
   const pick = (move: 'flank' | 'leverage' | 'pressure' | 'evidence') => {
     if (doneRef.current) return;
@@ -736,49 +813,12 @@ export const DiplomacyDejarikGame: React.FC<{ onFinish: (won: boolean, score: nu
           <span>RIVAL POSTURE: {cur.mood}</span>
         </div>
 
-        <svg viewBox="0 0 380 116" className="w-full h-28">
-          {/* Concentric Senate Repulsor Pods & Dejarik Grid */}
-          <ellipse cx="190" cy="76" rx="164" ry="34" fill="#0D2234" stroke="#38BDF8" strokeWidth="1.5" />
-          <ellipse
-            cx="190"
-            cy="76"
-            rx="114"
-            ry="22"
-            fill="none"
-            stroke="#38BDF8"
-            strokeOpacity="0.45"
-            strokeDasharray="6 4"
-          />
-          <ellipse cx="190" cy="76" rx="52" ry="12" fill="rgba(56,189,248,0.18)" stroke="#38BDF8" />
-          {/* Left Player Repulsor Pod */}
-          <g transform="translate(66, 56)">
-            <ellipse cx="0" cy="12" rx="22" ry="7" fill="#17384C" stroke="#4EBA87" strokeWidth="1.5" />
-            <circle cx="0" cy="2" r="5" fill="#4EBA87" />
-          </g>
-          {/* Right Rival Repulsor Pod */}
-          <g transform="translate(314, 56)">
-            <ellipse cx="0" cy="12" rx="22" ry="7" fill="#3A1D24" stroke="#F07171" strokeWidth="1.5" />
-            <circle cx="0" cy="2" r="5" fill="#F07171" />
-          </g>
-          {/* Central Holo Projection */}
-          <polygon
-            points="190,12 162,68 218,68"
-            fill="rgba(224,164,62,0.28)"
-            stroke="#E0A43E"
-            strokeWidth="1.5"
-          />
-          <text
-            x="190"
-            y="50"
-            textAnchor="middle"
-            fill="#F4D18C"
-            fontSize="10"
-            fontFamily="monospace"
-            fontWeight="bold"
-          >
-            {cur.piece}
-          </text>
-        </svg>
+        <canvas
+          ref={canvasRef}
+          width={540}
+          height={196}
+          className="w-full rounded-lg border border-[#1E3145] bg-[#040911] block"
+        />
 
         <div className="text-sm font-semibold text-white text-center">{cur.prompt}</div>
         <div className="text-xs text-[#94A3B8] text-center">{lastOutcome}</div>
@@ -825,9 +865,11 @@ export const DiplomacyDejarikGame: React.FC<{ onFinish: (won: boolean, score: nu
 // ============================================================================
 // 4. NEW: GALACTIC EXCHANGE SPOT ARBITRAGE (Live Dual Price Chart + News Wire)
 // ============================================================================
-export const TradeArbitrageGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const TradeArbitrageGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const [trade, setTrade] = useState(() => createTradeArbitrageState());
   const chartRef = useRef<HTMLCanvasElement | null>(null);
   const doneRef = useRef(false);
@@ -966,14 +1008,18 @@ export const TradeArbitrageGame: React.FC<{ onFinish: (won: boolean, score: numb
 
       {/* Live HoloNet Exchange Chart + Upcoming Catalyst Wire */}
       <div className="rounded-xl border border-[#2C3A4F] bg-[#08101A] p-3 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono-tabular text-[#7DD3FC] uppercase">
+          <span>{eraLore.eraLabel} · {eraLore.allied.factionName} Commodity Exchange</span>
+          <span>Hub: {eraLore.cantinaVenue}</span>
+        </div>
         <div className="flex items-center justify-between text-[11px] font-mono-tabular">
           <span className="text-[#E0A43E]">■ COAXIUM (CX): {trade.coaxiumPrice} CR</span>
           <span className="text-[#38BDF8]">● BACTA (BC): {trade.bactaPrice} CR</span>
         </div>
         <canvas
           ref={chartRef}
-          width={420}
-          height={126}
+          width={560}
+          height={176}
           className="w-full rounded-lg border border-[#1E2C3D] bg-[#070D15] block"
         />
         <div className="rounded-lg border border-[#25364A] bg-[#0D1824] px-3 py-2">

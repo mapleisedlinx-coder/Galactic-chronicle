@@ -2574,6 +2574,8 @@ export default function App() {
         {activeMinigame && phase === 'playing' && (
           <MinigameModal
             config={activeMinigame}
+            eraId={state.eraId}
+            factionId={state.factionId}
             bestScore={state.minigameStats?.bestScoreByType?.[activeMinigame.type]}
             onComplete={handleCompleteMinigame}
             onCancel={() => setActiveMinigame(null)}
@@ -2608,6 +2610,8 @@ export default function App() {
         {activeMilitaryBattle && phase === 'playing' && (
           <MilitaryCombatModal
             initialSession={activeMilitaryBattle}
+            eraId={state.eraId}
+            factionId={state.factionId}
             onFinishBattle={handleFinishMilitaryBattle}
             onClose={() => setActiveMilitaryBattle(null)}
           />

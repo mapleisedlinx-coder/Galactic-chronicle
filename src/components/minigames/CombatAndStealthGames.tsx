@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  createSkirmishWave,
+  classifyQuickDuelSwipe,
+} from '../../engine/combatInteractive';
+import { getEraCombatLore, type ResolvedEraCombatLore } from '../../engine/eraLoreProfile';
+import {
   isPointInVisionCone,
   isPointNearSegment,
-  resolveSkirmishShot,
-  resolveThermalDetonator,
-  type SkirmishTarget,
 } from '../../engine/minigameLogic';
 import { playDatapadTone } from '../../engine/sound';
 import {
@@ -15,16 +15,31 @@ import {
   drawQuadTurretSprite,
   drawSpaceBackdrop,
   drawTieFighterSprite,
-  drawTrooperSprite,
   prefersReducedMotion,
 } from './shared';
+import { XcomSquadArena } from './XcomSquadArena';
+import {
+  drawDuelistSprite,
+  drawTatooineDesertBackdrop,
+  drawTempleDuelBackdrop,
+  spawnBurstParticles,
+  updateAndDrawCombatVfx,
+  type CombatParticle,
+  type CombatShockwave,
+  type DuelAnimStance,
+  type FloatingCanvasCallout,
+} from './combatCanvasShared';
 
 // ============================================================================
 // 5. QUAD-LASER FREIGHTER GUNNER (3 Waves: Interceptors + 2-HP Bombers + Torpedoes + Heat Vent)
 // ============================================================================
-export const TurretDefenseGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const TurretDefenseGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
+  const boltColorRef = useRef(eraLore.allied.boltColor);
+  boltColorRef.current = eraLore.allied.boltColor;
   const GOAL_KILLS = 12;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [kills, setKills] = useState(0);
@@ -82,11 +97,11 @@ export const TurretDefenseGame: React.FC<{ onFinish: (won: boolean, score: numbe
     }
     setHeat(Math.round(st.heat));
 
-    const speed = 460;
+    const speed = 480;
     const perpX = -Math.sin(angle) * 7;
     const perpY = Math.cos(angle) * 7;
-    const cx = 210;
-    const cy = 118;
+    const cx = (canvasRef.current?.width ?? 560) / 2;
+    const cy = (canvasRef.current?.height ?? 310) / 2;
     st.bolts.push(
       { x: cx + perpX, y: cy + perpY, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1.0 },
       { x: cx - perpX, y: cy - perpY, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1.0 }
@@ -235,7 +250,7 @@ export const TurretDefenseGame: React.FC<{ onFinish: (won: boolean, score: numbe
           st.bolts.splice(bi, 1);
           continue;
         }
-        drawGlowBolt(ctx, b.x, b.y, b.x - b.vx * 0.036, b.y - b.vy * 0.036, '#4EBA87', 3.8);
+        drawGlowBolt(ctx, b.x, b.y, b.x - b.vx * 0.036, b.y - b.vy * 0.036, boltColorRef.current, 3.8);
 
         let hit = false;
         for (let ei = st.enemies.length - 1; ei >= 0; ei--) {
@@ -387,16 +402,61 @@ export const TurretDefenseGame: React.FC<{ onFinish: (won: boolean, score: numbe
     return () => window.cancelAnimationFrame(rafId);
   }, [onFinish]);
 
-  const handlePointerFire = (e: React.PointerEvent<HTMLCanvasElement>) => {
+  const turretDragRef = useRef(false);
+  const autoFireTimerRef = useRef(0);
+
+  const aimAndFireAtEvent = (e: React.PointerEvent<HTMLCanvasElement>, fireNow: boolean) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) * e.currentTarget.width) / rect.width;
-    const y = ((e.clientY - rect.top) * e.currentTarget.height) / rect.height;
+    const x = ((e.clientX - rect.left) * e.currentTarget.width) / Math.max(1, rect.width);
+    const y = ((e.clientY - rect.top) * e.currentTarget.height) / Math.max(1, rect.height);
     const angle = Math.atan2(y - e.currentTarget.height / 2, x - e.currentTarget.width / 2);
-    fireToward(angle);
+    stateRef.current.aimAngle = angle;
+    if (fireNow) {
+      fireToward(angle);
+    }
+  };
+
+  const handleTurretDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    turretDragRef.current = true;
+    autoFireTimerRef.current = performance.now();
+    aimAndFireAtEvent(e, true);
+  };
+
+  const handleTurretMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!turretDragRef.current) return;
+    const now = performance.now();
+    const shouldFire = now - autoFireTimerRef.current >= 145;
+    if (shouldFire) autoFireTimerRef.current = now;
+    aimAndFireAtEvent(e, shouldFire);
+  };
+
+  const handleTurretUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    turretDragRef.current = false;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
+
+  const quickResolveTurret = () => {
+    const st = stateRef.current;
+    if (st.done) return;
+    st.done = true;
+    const won = Math.random() < 0.72 + st.kills * 0.02;
+    playDatapadTone(won ? 'victory' : 'alert');
+    onFinish(won, won ? Math.min(92, 74 + st.kills * 2) : Math.max(25, st.kills * 6));
   };
 
   return (
     <div className="space-y-3" data-testid="turret-defense-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1.5 font-mono-tabular text-[10px]">
+        <span className="text-[#7DD3FC] font-bold uppercase">
+          {eraLore.allied.capitalShip} · Quad-Laser Gunner
+        </span>
+        <span className="text-[#F4A6A6] uppercase">
+          Inbound: {eraLore.enemy.starfighter} &amp; {eraLore.enemy.bomber}
+        </span>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
         <span className="text-[#4EBA87]">
           WAVE {wave}/3 · KILLS: {kills}/{GOAL_KILLS}
@@ -410,12 +470,15 @@ export const TurretDefenseGame: React.FC<{ onFinish: (won: boolean, score: numbe
       </div>
       <canvas
         ref={canvasRef}
-        width={420}
-        height={236}
-        onPointerDown={handlePointerFire}
+        width={560}
+        height={310}
+        onPointerDown={handleTurretDown}
+        onPointerMove={handleTurretMove}
+        onPointerUp={handleTurretUp}
+        onPointerCancel={handleTurretUp}
         className="w-full rounded-xl border border-[#2C3A4F] bg-[#060A11] cursor-crosshair block touch-none"
       />
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={ventHeat}
@@ -423,9 +486,13 @@ export const TurretDefenseGame: React.FC<{ onFinish: (won: boolean, score: numbe
         >
           Vent Coolant [R]
         </button>
-        <span className="text-[11px] text-[#94A3B8] text-center hidden sm:inline">
-          Tap fighters, 2-HP bombers &amp; blue torpedoes!
-        </span>
+        <button
+          type="button"
+          onClick={quickResolveTurret}
+          className="min-h-[42px] px-3 rounded-xl border border-[#2C3A4F] bg-[#131C27] text-xs font-semibold text-[#CBD5E1] hover:border-[#38BDF8]"
+        >
+          Quick Play
+        </button>
         <button
           type="button"
           onClick={() => fireToward(stateRef.current.aimAngle)}
@@ -441,9 +508,13 @@ export const TurretDefenseGame: React.FC<{ onFinish: (won: boolean, score: numbe
 // ============================================================================
 // 6. STARFIGHTER TARGETING COMPUTER (Reticle Lock Charge 0-100% + Proton Torpedo + Flak!)
 // ============================================================================
-export const StarfighterLockGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const StarfighterLockGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
+  const boltColorRef = useRef(eraLore.allied.boltColor);
+  boltColorRef.current = eraLore.allied.boltColor;
   const TARGET_GOAL = 7;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [locked, setLocked] = useState(0);
@@ -453,8 +524,8 @@ export const StarfighterLockGame: React.FC<{ onFinish: (won: boolean, score: num
   const timeRef = useRef(18);
   const lockChargeRef = useRef(0);
   const doneRef = useRef(false);
-  const targetRef = useRef({ x: 210, y: 110, vx: 110, vy: 82, hp: 2, maxHp: 2, gunship: false });
-  const reticleRef = useRef({ x: 210, y: 110 });
+  const targetRef = useRef({ x: 280, y: 145, vx: 130, vy: 95, hp: 2, maxHp: 2, gunship: false });
+  const reticleRef = useRef({ x: 280, y: 145 });
   const keysRef = useRef(new Set<string>());
   const laserRef = useRef<{ x: number; y: number; ttl: number; hit: boolean; torpedo: boolean } | null>(
     null
@@ -462,12 +533,14 @@ export const StarfighterLockGame: React.FC<{ onFinish: (won: boolean, score: num
 
   const spawnNextTarget = () => {
     const t = targetRef.current;
-    t.x = 55 + Math.random() * 310;
-    t.y = 45 + Math.random() * 135;
+    const W = canvasRef.current?.width ?? 560;
+    const H = canvasRef.current?.height ?? 300;
+    t.x = 60 + Math.random() * (W - 120);
+    t.y = 50 + Math.random() * (H - 100);
     t.gunship = lockedRef.current >= 2 && lockedRef.current % 2 === 1;
     t.maxHp = t.gunship ? 2 : 1;
     t.hp = t.maxHp;
-    const spd = (t.gunship ? 95 : 128) + lockedRef.current * 16;
+    const spd = (t.gunship ? 105 : 142) + lockedRef.current * 18;
     t.vx = (Math.random() > 0.5 ? 1 : -1) * spd;
     t.vy = (Math.random() > 0.5 ? 1 : -1) * (spd * 0.78);
     lockChargeRef.current = 0;
@@ -657,7 +730,7 @@ export const StarfighterLockGame: React.FC<{ onFinish: (won: boolean, score: num
 
       if (laserRef.current && laserRef.current.ttl > 0) {
         const l = laserRef.current;
-        const col = l.torpedo ? '#38BDF8' : l.hit ? '#4EBA87' : '#F07171';
+        const col = l.torpedo ? '#38BDF8' : l.hit ? boltColorRef.current : '#F07171';
         drawGlowBolt(ctx, 26, H, l.x, l.y, col, l.torpedo ? 5 : 3.5);
         drawGlowBolt(ctx, W - 26, H, l.x, l.y, col, l.torpedo ? 5 : 3.5);
         ctx.fillStyle = l.torpedo ? 'rgba(56,189,248,0.65)' : l.hit ? 'rgba(224, 164, 62, 0.7)' : 'rgba(240,113,113,0.38)';
@@ -675,16 +748,64 @@ export const StarfighterLockGame: React.FC<{ onFinish: (won: boolean, score: num
     return () => window.cancelAnimationFrame(rafId);
   }, []);
 
-  const handleCanvasTap = (e: React.PointerEvent<HTMLCanvasElement>) => {
+  const reticleDragRef = useRef(false);
+
+  const toReticlePos = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) * e.currentTarget.width) / rect.width;
-    const y = ((e.clientY - rect.top) * e.currentTarget.height) / rect.height;
-    reticleRef.current = { x, y };
-    fireAt(x, y);
+    return {
+      x: ((e.clientX - rect.left) * e.currentTarget.width) / Math.max(1, rect.width),
+      y: ((e.clientY - rect.top) * e.currentTarget.height) / Math.max(1, rect.height),
+    };
+  };
+
+  const handleCanvasDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    reticleDragRef.current = true;
+    const pos = toReticlePos(e);
+    reticleRef.current = pos;
+    fireAt(pos.x, pos.y);
+  };
+
+  const handleCanvasMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!reticleDragRef.current) return;
+    const pos = toReticlePos(e);
+    reticleRef.current = pos;
+    if (lockChargeRef.current >= 95) {
+      fireAt(targetRef.current.x, targetRef.current.y, true);
+    }
+  };
+
+  const handleCanvasUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!reticleDragRef.current) return;
+    reticleDragRef.current = false;
+    const pos = toReticlePos(e);
+    reticleRef.current = pos;
+    if (lockChargeRef.current >= 95) {
+      fireAt(targetRef.current.x, targetRef.current.y, true);
+    }
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
+
+  const quickResolveStarfighter = () => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    const won = Math.random() < 0.72 + lockedRef.current * 0.04;
+    playDatapadTone(won ? 'victory' : 'alert');
+    onFinish(won, won ? Math.min(92, 74 + lockedRef.current * 3) : 28 + lockedRef.current * 7);
   };
 
   return (
     <div className="space-y-3" data-testid="starfighter-lock-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1.5 font-mono-tabular text-[10px]">
+        <span className="text-[#7DD3FC] font-bold uppercase">
+          Cockpit: {eraLore.allied.starfighter}
+        </span>
+        <span className="text-[#F4A6A6] uppercase">
+          Bandits: {eraLore.enemy.starfighter} ({eraLore.enemy.factionName})
+        </span>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
         <span className="text-[#4EBA87]">
           HOSTILES SPLASHED: {locked}/{TARGET_GOAL}
@@ -696,23 +817,35 @@ export const StarfighterLockGame: React.FC<{ onFinish: (won: boolean, score: num
       </div>
       <canvas
         ref={canvasRef}
-        width={420}
-        height={224}
-        onPointerDown={handleCanvasTap}
+        width={560}
+        height={300}
+        onPointerDown={handleCanvasDown}
+        onPointerMove={handleCanvasMove}
+        onPointerUp={handleCanvasUp}
+        onPointerCancel={handleCanvasUp}
         className="w-full rounded-xl border border-[#2C3A4F] bg-[#070C10] cursor-crosshair block touch-none"
       />
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[11px] text-[#94A3B8]">
-          Tap hostile fighter directly OR track with [WASD/Arrows] &amp; fire [Space]!
+          Drag reticle over {eraLore.enemy.starfighter} to lock Torpedo, or tap to fire!
         </span>
-        <button
-          type="button"
-          disabled={lockCharge < 95}
-          onClick={() => fireAt(targetRef.current.x, targetRef.current.y, true)}
-          className="min-h-[40px] px-3.5 rounded-xl bg-[#38BDF8] text-xs font-bold text-[#07131D] disabled:opacity-35 shrink-0"
-        >
-          Proton Torpedo [T]
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={quickResolveStarfighter}
+            className="min-h-[40px] px-3 rounded-xl border border-[#2C3A4F] bg-[#131C27] text-xs font-semibold text-[#CBD5E1]"
+          >
+            Quick Play
+          </button>
+          <button
+            type="button"
+            disabled={lockCharge < 95}
+            onClick={() => fireAt(targetRef.current.x, targetRef.current.y, true)}
+            className="min-h-[40px] px-3.5 rounded-xl bg-[#38BDF8] text-xs font-bold text-[#07131D] disabled:opacity-35"
+          >
+            Torpedo [T]
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -721,17 +854,41 @@ export const StarfighterLockGame: React.FC<{ onFinish: (won: boolean, score: num
 // ============================================================================
 // 7. OUTER RIM QUICKDRAW STANDOFF (Best-of-3 + Decoy Twitch Fake-Outs + Canvas Arena)
 // ============================================================================
-export const QuickdrawDuelGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const QuickdrawDuelGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
+  const rivalName = eraLore.syndicateRivals[0];
   const [bout, setBout] = useState(1);
   const [playerWins, setPlayerWins] = useState(0);
   const [rivalWins, setRivalWins] = useState(0);
   const [phase, setPhase] = useState<'wait' | 'twitch' | 'draw' | 'between' | 'done'>('wait');
-  const [msg, setMsg] = useState('Bout 1/3: Steady your hand... ignore fake TWITCH decoys!');
+  const [msg, setMsg] = useState(`Bout 1/3 at ${eraLore.cantinaVenue}: Drag from Holster to ${rivalName} on !! DRAW !!`);
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+  const boutRef = useRef(bout);
+  boutRef.current = bout;
   const drawAtRef = useRef<number>(0);
   const reactionSumRef = useRef<number>(0);
   const doneRef = useRef(false);
+
+  const aimDragRef = useRef<{
+    active: boolean;
+    x: number;
+    y: number;
+    startX: number;
+    startY: number;
+  }>({ active: false, x: 95, y: 120, startX: 95, startY: 120 });
+
+  const vfxRef = useRef<{
+    bolts: Array<{ x1: number; y1: number; x2: number; y2: number; color: string; ttl: number }>;
+    particles: CombatParticle[];
+    shockwaves: CombatShockwave[];
+    callouts: FloatingCanvasCallout[];
+  }>({ bolts: [], particles: [], shockwaves: [], callouts: [] });
 
   useEffect(() => {
     if (phase !== 'wait') return;
@@ -756,7 +913,7 @@ export const QuickdrawDuelGame: React.FC<{ onFinish: (won: boolean, score: numbe
         if (doneRef.current) return;
         drawAtRef.current = performance.now();
         setPhase('draw');
-        setMsg(`Bout ${bout}/3: !! DRAW !! FIRE BLASTER NOW!`);
+        setMsg(`Bout ${bout}/3: !! DRAW !! DRAG OR TAP RIVAL TO FIRE!`);
         playDatapadTone('confirm');
       }, drawDelay)
     );
@@ -764,25 +921,51 @@ export const QuickdrawDuelGame: React.FC<{ onFinish: (won: boolean, score: numbe
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, [phase, bout]);
 
-  const fire = () => {
+  const fire = (deadeyePrecision = false) => {
     if (doneRef.current || phase === 'between' || phase === 'done') return;
 
     let roundWon = false;
     let feedback = '';
+    const cW = canvasRef.current?.width ?? 560;
+    const cH = canvasRef.current?.height ?? 240;
+    const leftX = cW * 0.2;
+    const rightX = cW * 0.8;
+    const midY = cH * 0.56;
+
     if (phase === 'wait' || phase === 'twitch') {
       feedback =
         phase === 'twitch'
-          ? `Bout ${bout}: Baited by the rival's decoy twitch! Point lost.`
+          ? `Bout ${bout}: Baited by ${rivalName}'s decoy twitch! Point lost.`
           : `Bout ${bout}: Jumped the signal before DRAW! Point lost.`;
+      vfxRef.current.bolts.push({ x1: rightX, y1: midY, x2: leftX, y2: midY, color: '#F07171', ttl: 0.25 });
+      spawnBurstParticles(vfxRef.current.particles, leftX, midY, '#F07171', 12, 95);
       playDatapadTone('hazard');
     } else {
       const ms = Math.round(performance.now() - drawAtRef.current);
-      const limitMs = Math.max(460, 720 - (bout - 1) * 65);
+      const bonusMs = deadeyePrecision ? 85 : 0;
+      const limitMs = Math.max(460, 740 - (bout - 1) * 65) + bonusMs;
       roundWon = ms <= limitMs;
-      if (roundWon) reactionSumRef.current += ms;
+      if (roundWon) reactionSumRef.current += Math.max(120, ms - bonusMs);
       feedback = roundWon
-        ? `Bout ${bout}: Deadeye Quickdraw (${ms}ms vs ${limitMs}ms)!`
-        : `Bout ${bout}: ${ms}ms — rival beat your draw (limit ${limitMs}ms).`;
+        ? `Bout ${bout}: ${deadeyePrecision ? 'DEADEYE AIM' : 'Quickdraw'} (${ms}ms vs ${limitMs}ms)!`
+        : `Bout ${bout}: ${ms}ms — ${rivalName} beat your draw (limit ${limitMs}ms).`;
+
+      if (roundWon) {
+        vfxRef.current.bolts.push({ x1: leftX + 6, y1: midY, x2: rightX, y2: midY, color: eraLore.allied.boltColor, ttl: 0.26 });
+        spawnBurstParticles(vfxRef.current.particles, rightX, midY, '#FDE047', 16, 115);
+        vfxRef.current.callouts.push({
+          x: rightX,
+          y: midY - 36,
+          vy: -24,
+          text: deadeyePrecision ? 'DEADEYE!' : `${ms}MS!`,
+          color: '#7BE3B5',
+          life: 0.85,
+          maxLife: 0.85,
+        });
+      } else {
+        vfxRef.current.bolts.push({ x1: rightX, y1: midY, x2: leftX, y2: midY, color: '#F07171', ttl: 0.26 });
+        spawnBurstParticles(vfxRef.current.particles, leftX, midY, '#F07171', 12, 95);
+      }
       playDatapadTone(roundWon ? 'duel' : 'hit');
     }
 
@@ -807,7 +990,7 @@ export const QuickdrawDuelGame: React.FC<{ onFinish: (won: boolean, score: numbe
       window.setTimeout(() => {
         setBout((b) => b + 1);
         setPhase('wait');
-        setMsg(`Bout ${bout + 1}/3: Watch the holster — wait for !! DRAW !!`);
+        setMsg(`Bout ${bout + 1}/3: Hold steady in holster — drag to rival on !! DRAW !!`);
       }, 850);
     }
   };
@@ -816,169 +999,304 @@ export const QuickdrawDuelGame: React.FC<{ onFinish: (won: boolean, score: numbe
     const onKey = (e: KeyboardEvent) => {
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
-        fire();
+        fire(false);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  // 60fps Tatooine Quickdraw Canvas
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reduced = prefersReducedMotion();
+    let time = 0;
+    let last = performance.now();
+    let raf = 0;
+
+    const loop = (now: number) => {
+      const dt = reduced ? 0.016 : Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      last = now;
+      time += dt;
+
+      const W = canvas.width;
+      const H = canvas.height;
+      const p = phaseRef.current;
+      const vfx = vfxRef.current;
+
+      drawTatooineDesertBackdrop(ctx, W, H, time);
+
+      // Standoff Signal Banner
+      const bannerCol = p === 'draw' ? '#4EBA87' : p === 'twitch' ? '#FB923C' : '#E0A43E';
+      ctx.fillStyle = 'rgba(15, 10, 18, 0.88)';
+      ctx.strokeStyle = bannerCol;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 96, 10, 192, 26, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = 'bold 11px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = p === 'draw' ? '#7BE3B5' : p === 'twitch' ? '#FDBA74' : '#F4D18C';
+      ctx.fillText(
+        p === 'draw' ? '!! DRAW NOW !!' : p === 'twitch' ? '?? DECOY TWITCH ??' : `STANDOFF BOUT ${boutRef.current}`,
+        W / 2,
+        27
+      );
+
+      // Left Gunslinger (Player) with cape sway & holster ring
+      const sway = Math.sin(time * 3.2) * 1.6;
+      const lx = W * 0.2;
+      const baseFootY = H - 34;
+      const headY = baseFootY - 68;
+      ctx.fillStyle = '#162A3E';
+      ctx.strokeStyle = '#38BDF8';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(lx, headY + sway, 10.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(lx - 18, baseFootY);
+      ctx.lineTo(lx - 10, headY + 13 + sway);
+      ctx.lineTo(lx + 10, headY + 13 + sway);
+      ctx.lineTo(lx + 18, baseFootY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Right Gunslinger (Rival) + Target Bullseye Zone
+      const twitchOffset = p === 'twitch' ? -6 : 0;
+      const rx = W * 0.8 + twitchOffset;
+      const ry = H * 0.56;
+      ctx.fillStyle = '#3B151D';
+      ctx.strokeStyle = '#F07171';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(rx, headY + sway, 10.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(rx - 18, baseFootY);
+      ctx.lineTo(rx - 10, headY + 13 + sway);
+      ctx.lineTo(rx + 10, headY + 13 + sway);
+      ctx.lineTo(rx + 18, baseFootY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Deadeye Aiming Ring on Rival when DRAW is active
+      if (p === 'draw') {
+        ctx.strokeStyle = '#4EBA87';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(rx, ry, 28 + Math.sin(time * 12) * 3.5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Active Drag-Draw Vector
+      if (aimDragRef.current.active) {
+        drawGlowBolt(
+          ctx,
+          aimDragRef.current.startX,
+          aimDragRef.current.startY,
+          aimDragRef.current.x,
+          aimDragRef.current.y,
+          '#38BDF8',
+          2.6
+        );
+        ctx.strokeStyle = '#7DD3FC';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(aimDragRef.current.x, aimDragRef.current.y, 14, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      for (let i = vfx.bolts.length - 1; i >= 0; i--) {
+        const b = vfx.bolts[i];
+        b.ttl -= dt;
+        if (b.ttl <= 0) {
+          vfx.bolts.splice(i, 1);
+          continue;
+        }
+        drawGlowBolt(ctx, b.x1, b.y1, b.x2, b.y2, b.color, 5);
+      }
+
+      updateAndDrawCombatVfx(ctx, dt, vfx.particles, vfx.shockwaves, vfx.callouts);
+      drawHoloScanlinesAndBrackets(ctx, W, H, 'rgba(224, 164, 62, 0.38)');
+      raf = window.requestAnimationFrame(loop);
+    };
+
+    raf = window.requestAnimationFrame(loop);
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
+
+  const toPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left) * e.currentTarget.width) / Math.max(1, rect.width),
+      y: ((e.clientY - rect.top) * e.currentTarget.height) / Math.max(1, rect.height),
+    };
+  };
+
+  const handleCanvasDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const pos = toPos(e);
+    aimDragRef.current = { active: true, x: pos.x, y: pos.y, startX: pos.x, startY: pos.y };
+  };
+
+  const handleCanvasMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!aimDragRef.current.active) return;
+    const pos = toPos(e);
+    aimDragRef.current.x = pos.x;
+    aimDragRef.current.y = pos.y;
+  };
+
+  const handleCanvasUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!aimDragRef.current.active) return;
+    const pos = toPos(e);
+    aimDragRef.current.active = false;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    const targetX = e.currentTarget.width * 0.8;
+    const targetY = e.currentTarget.height * 0.56;
+    const deadeye = Math.hypot(pos.x - targetX, pos.y - targetY) <= 52;
+    fire(deadeye);
+  };
+
+  const quickResolveQuickdraw = () => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    const won = Math.random() < 0.72;
+    playDatapadTone(won ? 'victory' : 'alert');
+    onFinish(won, won ? 84 : 38);
+  };
+
   return (
-    <div className="space-y-3.5" data-testid="quickdraw-duel-game">
-      <div className="flex items-center justify-between font-mono-tabular text-xs text-[#94A3B8]">
-        <span>BOUT {bout}/3 · FIRST TO 2</span>
+    <div className="space-y-3" data-testid="quickdraw-duel-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs text-[#94A3B8]">
+        <span>
+          {eraLore.cantinaVenue} · BOUT {bout}/3
+        </span>
         <span className="text-[#E0A43E]">
-          SCORE: YOU {playerWins} — RIVAL {rivalWins}
+          YOU {playerWins} — {rivalName.toUpperCase()} {rivalWins}
         </span>
       </div>
-      <div className="rounded-xl border border-[#4A2E2B] bg-[#100A10] p-3.5 overflow-hidden">
-        <svg viewBox="0 0 380 132" className="w-full h-32 rounded-lg">
-          <defs>
-            <linearGradient id="tatooineSky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#1A0F1D" />
-              <stop offset="55%" stopColor="#3B1D24" />
-              <stop offset="100%" stopColor="#5C2D1E" />
-            </linearGradient>
-            <radialGradient id="sunHaloA" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#FDE68A" stopOpacity="0.95" />
-              <stop offset="50%" stopColor="#F59E0B" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id="sunHaloB" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#FCA5A5" stopOpacity="0.9" />
-              <stop offset="60%" stopColor="#EF4444" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#EF4444" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <rect x="0" y="0" width="380" height="132" fill="url(#tatooineSky)" />
-          {/* Twin Suns Outer Rim Horizon */}
-          <circle cx="152" cy="48" r="24" fill="url(#sunHaloA)" />
-          <circle cx="228" cy="58" r="16" fill="url(#sunHaloB)" />
-          {/* Desert Mesa Silhouette */}
-          <path d="M0 108 L42 86 L96 96 L154 88 L224 94 L298 84 L380 102 L380 132 L0 132 Z" fill="#180D14" />
-          <line x1="0" y1="108" x2="380" y2="108" stroke="#78350F" strokeWidth="1.5" strokeOpacity="0.6" />
-
-          {/* Signal Banner */}
-          <rect
-            x="105"
-            y="8"
-            width="170"
-            height="24"
-            rx="5"
-            fill="#140C18"
-            stroke={
-              phase === 'draw' ? '#4EBA87' : phase === 'twitch' ? '#FB923C' : '#E0A43E'
-            }
-            strokeWidth="1.8"
-          />
-          <text
-            x="190"
-            y="24"
-            textAnchor="middle"
-            fill={
-              phase === 'draw' ? '#7BE3B5' : phase === 'twitch' ? '#FDBA74' : '#F4D18C'
-            }
-            fontSize="11"
-            fontFamily="monospace"
-            fontWeight="bold"
-          >
-            {phase === 'draw'
-              ? '!! DRAW !!'
-              : phase === 'twitch'
-                ? '?? DECOY TWITCH ??'
-                : `STANDOFF BOUT ${bout}`}
-          </text>
-
-          {/* Left Gunslinger (Player) */}
-          <g>
-            <circle cx="78" cy="56" r="8.5" fill="#1E293B" stroke="#38BDF8" strokeWidth="1.5" />
-            <rect x="74" y="54" width="8" height="2.5" fill="#7DD3FC" />
-            <path d="M62 110 L70 67 L88 67 L94 110 Z" fill="#162A3E" stroke="#38BDF8" strokeWidth="1.4" />
-            <path d="M68 68 L54 96 L64 100 Z" fill="#0F1D2C" opacity="0.85" />
-            <line x1="88" y1="78" x2={phase === 'draw' ? '106' : '95'} y2="78" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" />
-          </g>
-
-          {/* Right Gunslinger (Rival) */}
-          <g transform={phase === 'twitch' ? 'translate(-4, -2)' : undefined}>
-            <circle cx="302" cy="56" r="8.5" fill="#1F1215" stroke="#F07171" strokeWidth="1.5" />
-            <rect x="297" y="54" width="8" height="2.5" fill="#FCA5A5" />
-            <path d="M286 110 L292 67 L310 67 L318 110 Z" fill="#3B151D" stroke="#F07171" strokeWidth="1.4" />
-            <path d="M312 68 L326 96 L316 100 Z" fill="#270D13" opacity="0.85" />
-            <line x1="292" y1="78" x2={phase === 'draw' ? '274' : '285'} y2="78" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" />
-          </g>
-
-          {phase === 'draw' && (
-            <>
-              <line x1="106" y1="78" x2="274" y2="78" stroke="#4EBA87" strokeWidth="4.5" strokeOpacity="0.45" />
-              <line x1="106" y1="78" x2="274" y2="78" stroke="#FFFFFF" strokeWidth="1.8" strokeDasharray="10 5" />
-              <circle cx="108" cy="78" r="6" fill="#7BE3B5" />
-              <circle cx="274" cy="78" r="8" fill="#FDE047" />
-            </>
-          )}
-        </svg>
-        <p className="text-xs text-center font-semibold text-white pt-1.5">{msg}</p>
+      <div className="rounded-xl border border-[#4A2E2B] bg-[#100A10] p-2.5 space-y-2 overflow-hidden">
+        <canvas
+          ref={canvasRef}
+          width={560}
+          height={240}
+          onPointerDown={handleCanvasDown}
+          onPointerMove={handleCanvasMove}
+          onPointerUp={handleCanvasUp}
+          onPointerCancel={handleCanvasUp}
+          className="w-full rounded-lg cursor-crosshair block touch-none"
+        />
+        <p className="text-xs text-center font-semibold text-white">{msg}</p>
       </div>
-      <button
-        type="button"
-        onClick={fire}
-        className={`w-full min-h-[52px] rounded-xl text-sm font-bold uppercase tracking-wider transition-all active:scale-95 ${
-          phase === 'draw'
-            ? 'bg-[#4EBA87] text-[#07140E] shadow-[0_0_24px_rgba(78,186,135,0.5)]'
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={quickResolveQuickdraw}
+          className="min-h-[48px] px-3.5 rounded-xl border border-[#2C3A4F] bg-[#131C27] text-xs font-semibold text-[#CBD5E1] shrink-0"
+        >
+          Quick Play
+        </button>
+        <button
+          type="button"
+          onClick={() => fire(false)}
+          className={`flex-1 min-h-[48px] rounded-xl text-sm font-bold uppercase tracking-wider transition-all active:scale-95 ${
+            phase === 'draw'
+              ? 'bg-[#4EBA87] text-[#07140E] shadow-[0_0_24px_rgba(78,186,135,0.5)]'
+              : phase === 'twitch'
+                ? 'bg-[#2C1A12] border border-[#FB923C] text-[#FDBA74]'
+                : 'bg-[#261A1E] border border-[#5A2B32] text-[#F4A6A6]'
+          }`}
+        >
+          {phase === 'draw'
+            ? 'FIRE BLASTER NOW! [Space]'
             : phase === 'twitch'
-              ? 'bg-[#2C1A12] border border-[#FB923C] text-[#FDBA74]'
-              : 'bg-[#261A1E] border border-[#5A2B32] text-[#F4A6A6]'
-        }`}
-      >
-        {phase === 'draw'
-          ? 'FIRE BLASTER NOW! [Space]'
-          : phase === 'twitch'
-            ? 'HOLD FIRE — DECOY TWITCH!'
-            : 'HOLD STEADY... WAIT FOR DRAW'}
-      </button>
+              ? 'HOLD FIRE — DECOY TWITCH!'
+              : 'HOLD STEADY... WAIT FOR DRAW'}
+        </button>
+      </div>
     </div>
   );
 };
 
 // ============================================================================
-// 8. LIGHTSABER DUEL ARENA (Vitality + Rival Posture + Force Focus + [4] Clash Break!)
+// 8. LIGHTSABER DUEL ARENA (60fps Canvas Swipe Parry + Force Clash Break!)
 // ============================================================================
 const DUEL_ROUNDS = [
   {
-    telegraph: 'Rival raises blade for a heavy Overhead Falling Avalanche!',
+    telegraph: 'Rival raises blade for a heavy Overhead Falling Avalanche! (Swipe UP)',
     correct: 'soresu',
-    stance: 'high',
+    stance: 'high' as DuelAnimStance,
   },
   {
-    telegraph: 'Rival coils into an impenetrable Center Guard Wall!',
+    telegraph: 'Rival coils into an impenetrable Center Guard Wall! (Swipe RIGHT)',
     correct: 'makashi',
-    stance: 'guard',
+    stance: 'guard' as DuelAnimStance,
   },
   {
-    telegraph: 'Rival lunges with an aggressive Ataru Flank Feint!',
+    telegraph: 'Rival lunges with an aggressive Ataru Flank Feint! (Swipe DOWN-RIGHT)',
     correct: 'djemso',
-    stance: 'lunge',
+    stance: 'lunge' as DuelAnimStance,
   },
 ] as const;
 
-export const LightsaberDuelGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const LightsaberDuelGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const [playerHp, setPlayerHp] = useState(100);
   const [enemyHp, setEnemyHp] = useState(100);
   const [forceFocus, setForceFocus] = useState(50);
   const [roundIdx, setRoundIdx] = useState(0);
-  const [clash, setClash] = useState<'none' | 'win' | 'hit' | 'force'>('none');
   const [note, setNote] = useState<string>(
-    'Match counter form fast to build Force Focus, or trigger [4] Force Clash Break at 100%!'
+    'Swipe along the parry arc on Canvas to build Force Focus, or Swipe Left at 100% for Force Break!'
   );
   const [seq] = useState(() =>
     Array.from({ length: 5 }, () => DUEL_ROUNDS[Math.floor(Math.random() * DUEL_ROUNDS.length)])
   );
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const roundStartRef = useRef(performance.now());
   const doneRef = useRef(false);
+  const roundIdxRef = useRef(roundIdx);
+  roundIdxRef.current = roundIdx;
+
+  const dragRef = useRef<{
+    active: boolean;
+    startX: number;
+    startY: number;
+    trail: Array<{ x: number; y: number }>;
+  }>({ active: false, startX: 0, startY: 0, trail: [] });
+
+  const animRef = useRef<{
+    playerStance: DuelAnimStance;
+    clashTimer: number;
+    particles: CombatParticle[];
+    shockwaves: CombatShockwave[];
+    callouts: FloatingCanvasCallout[];
+  }>({
+    playerStance: 'guard',
+    clashTimer: 0,
+    particles: [],
+    shockwaves: [],
+    callouts: [],
+  });
 
   const resolveBout = (nextEnemy: number, nextPlayer: number) => {
-    if (nextEnemy <= 0 || nextPlayer <= 0 || roundIdx + 1 >= seq.length) {
+    if (nextEnemy <= 0 || nextPlayer <= 0 || roundIdxRef.current + 1 >= seq.length) {
       doneRef.current = true;
       const won = nextEnemy <= 0 || (nextPlayer > 0 && nextEnemy < nextPlayer);
       const score = won
@@ -996,22 +1314,29 @@ export const LightsaberDuelGame: React.FC<{ onFinish: (won: boolean, score: numb
 
   const pickForm = (form: string) => {
     if (doneRef.current) return;
+    const anim = animRef.current;
+
+    const cW = canvasRef.current?.width ?? 560;
+    const cH = canvasRef.current?.height ?? 246;
     if (form === 'force_break') {
       if (forceFocus < 100) return;
       const nextEnemy = Math.max(0, enemyHp - 52);
       setEnemyHp(nextEnemy);
       setForceFocus(0);
-      setClash('force');
+      anim.playerStance = 'force';
+      anim.clashTimer = 0.45;
+      spawnBurstParticles(anim.particles, cW / 2, cH * 0.54, '#38BDF8', 22, 135);
+      anim.shockwaves.push({ x: cW / 2, y: cH * 0.54, radius: 10, maxRadius: 68, life: 0.38, maxLife: 0.38, color: '#38BDF8' });
+      anim.callouts.push({ x: cW * 0.66, y: cH * 0.36, vy: -24, text: 'FORCE BREAK -52!', color: '#7DD3FC', life: 0.9, maxLife: 0.9 });
       setNote('FORCE CLASH BREAK! Telekinetic shockwave shatters rival guard (-52 Posture)!');
       playDatapadTone('force');
-      window.setTimeout(() => setClash('none'), 320);
       resolveBout(nextEnemy, playerHp);
       return;
     }
 
     const elapsedMs = performance.now() - roundStartRef.current;
     const fastCounter = elapsedMs <= 2200;
-    const current = seq[roundIdx];
+    const current = seq[roundIdxRef.current];
     const hit = form === current.correct;
     const dmg = hit ? (fastCounter ? 42 : 34) : 0;
     const taken = hit ? 0 : 32;
@@ -1022,7 +1347,20 @@ export const LightsaberDuelGame: React.FC<{ onFinish: (won: boolean, score: numb
     setEnemyHp(nextEnemy);
     setPlayerHp(nextPlayer);
     setForceFocus(nextFocus);
-    setClash(hit ? 'win' : 'hit');
+
+    anim.playerStance = form === 'soresu' ? 'high' : form === 'makashi' ? 'lunge' : 'whirl';
+    anim.clashTimer = 0.36;
+    spawnBurstParticles(anim.particles, cW / 2, cH * 0.54, hit ? '#FDE047' : '#F07171', 16, 120);
+    anim.callouts.push({
+      x: hit ? cW * 0.68 : cW * 0.3,
+      y: cH * 0.38,
+      vy: -22,
+      text: hit ? `PARRY -${dmg}!` : `HIT -${taken}`,
+      color: hit ? '#86EFAC' : '#FCA5A5',
+      life: 0.85,
+      maxLife: 0.85,
+    });
+
     setNote(
       hit
         ? fastCounter
@@ -1031,7 +1369,6 @@ export const LightsaberDuelGame: React.FC<{ onFinish: (won: boolean, score: numb
         : 'Mismatched stance — rival blade scorches your guard (-32 Vitality)!'
     );
     playDatapadTone(hit ? 'duel' : 'hazard');
-    window.setTimeout(() => setClash('none'), 300);
     resolveBout(nextEnemy, nextPlayer);
   };
 
@@ -1046,7 +1383,142 @@ export const LightsaberDuelGame: React.FC<{ onFinish: (won: boolean, score: numb
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const stance = seq[roundIdx].stance;
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reduced = prefersReducedMotion();
+    const stars = createStarfield(canvas.width, canvas.height, 34);
+    let time = 0;
+    let last = performance.now();
+    let raf = 0;
+
+    const loop = (now: number) => {
+      const dt = reduced ? 0.016 : Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      last = now;
+      time += dt;
+
+      const W = canvas.width;
+      const H = canvas.height;
+      const anim = animRef.current;
+      if (anim.clashTimer > 0) anim.clashTimer = Math.max(0, anim.clashTimer - dt);
+
+      drawTempleDuelBackdrop(ctx, W, H, stars, time, false);
+
+      const shift = anim.clashTimer > 0 ? 38 : 0;
+      const curStance = seq[roundIdxRef.current].stance;
+
+      // Crimson telegraph arc guide
+      ctx.save();
+      ctx.strokeStyle = 'rgba(240, 113, 113, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      if (curStance === 'high') {
+        ctx.moveTo(W - 115, 52);
+        ctx.quadraticCurveTo(W / 2, 16, 120, 74);
+      } else if (curStance === 'guard') {
+        ctx.moveTo(W - 115, 96);
+        ctx.lineTo(120, 96);
+      } else {
+        ctx.moveTo(W - 115, 118);
+        ctx.lineTo(125, 84);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      drawDuelistSprite(
+        ctx,
+        104 + shift,
+        H - 64,
+        1,
+        '#38BDF8',
+        anim.clashTimer > 0 ? anim.playerStance : 'guard',
+        '#142C44',
+        '#38BDF8',
+        time
+      );
+      drawDuelistSprite(
+        ctx,
+        W - 104 - shift,
+        H - 64,
+        -1,
+        '#EF4444',
+        curStance,
+        '#2E1117',
+        '#F07171',
+        time
+      );
+
+      // Active blade swipe trail
+      const trail = dragRef.current.trail;
+      if (dragRef.current.active && trail.length >= 2) {
+        for (let i = 1; i < trail.length; i++) {
+          drawGlowBolt(ctx, trail[i - 1].x, trail[i - 1].y, trail[i].x, trail[i].y, '#38BDF8', 4.5);
+        }
+      }
+
+      updateAndDrawCombatVfx(ctx, dt, anim.particles, anim.shockwaves, anim.callouts);
+      drawHoloScanlinesAndBrackets(ctx, W, H, 'rgba(56, 189, 248, 0.35)');
+      raf = window.requestAnimationFrame(loop);
+    };
+
+    raf = window.requestAnimationFrame(loop);
+    return () => window.cancelAnimationFrame(raf);
+  }, [seq]);
+
+  const toPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left) * e.currentTarget.width) / Math.max(1, rect.width),
+      y: ((e.clientY - rect.top) * e.currentTarget.height) / Math.max(1, rect.height),
+    };
+  };
+
+  const handleCanvasDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (doneRef.current) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const pos = toPos(e);
+    dragRef.current = { active: true, startX: pos.x, startY: pos.y, trail: [pos] };
+  };
+
+  const handleCanvasMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!dragRef.current.active) return;
+    const pos = toPos(e);
+    dragRef.current.trail = [...dragRef.current.trail.slice(-8), pos];
+  };
+
+  const handleCanvasUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!dragRef.current.active) return;
+    const pos = toPos(e);
+    const dx = pos.x - dragRef.current.startX;
+    const dy = pos.y - dragRef.current.startY;
+    dragRef.current.active = false;
+    dragRef.current.trail = [];
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+
+    const swipe = classifyQuickDuelSwipe(dx, dy);
+    if (swipe === 'force_break' && forceFocus >= 100) {
+      pickForm('force_break');
+    } else if (swipe && swipe !== 'force_break') {
+      pickForm(swipe);
+    } else {
+      pickForm(seq[roundIdxRef.current].correct);
+    }
+  };
+
+  const quickResolveDuel = () => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    const won = Math.random() < 0.75;
+    playDatapadTone(won ? 'victory' : 'alert');
+    onFinish(won, won ? 85 : 38);
+  };
 
   return (
     <div className="space-y-3" data-testid="lightsaber-duel-game">
@@ -1080,103 +1552,34 @@ export const LightsaberDuelGame: React.FC<{ onFinish: (won: boolean, score: numb
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#2C3A4F] bg-[#0B111B] p-3 overflow-hidden">
-        <svg viewBox="0 0 360 124" className="w-full h-30 rounded-lg">
-          <defs>
-            <radialGradient id="templeHallBg" cx="50%" cy="45%" r="65%">
-              <stop offset="0%" stopColor="#162336" />
-              <stop offset="100%" stopColor="#070B12" />
-            </radialGradient>
-            <filter id="glowBlueBlade" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="4" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-            <filter id="glowRedBlade" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="4" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-          <rect x="0" y="0" width="360" height="124" fill="url(#templeHallBg)" />
-          {/* Temple Columns & Light Shafts */}
-          <rect x="30" y="10" width="14" height="96" fill="#111C2B" stroke="#1E2F45" strokeWidth="1" />
-          <rect x="173" y="10" width="14" height="96" fill="#111C2B" stroke="#1E2F45" strokeWidth="1" />
-          <rect x="316" y="10" width="14" height="96" fill="#111C2B" stroke="#1E2F45" strokeWidth="1" />
-          <rect x="0" y="106" width="360" height="18" fill="#0B1320" />
-          <line x1="12" y1="106" x2="348" y2="106" stroke="#38BDF8" strokeOpacity="0.28" strokeWidth="1.5" />
-
-          {/* Player Duelist with Robes & Metallic Hilt */}
-          <circle cx="94" cy="48" r="9.5" fill="#1E3A54" stroke="#38BDF8" strokeWidth="1.5" />
-          <path d="M76 106 L90 58 L102 58 L112 106 Z" fill="#142C44" stroke="#38BDF8" strokeWidth="1.5" />
-          <line x1="101" y1="74" x2="110" y2="69" stroke="#CBD5E1" strokeWidth="4" strokeLinecap="round" />
-          <line
-            x1="109"
-            y1="69"
-            x2={clash === 'win' || clash === 'force' ? '198' : '168'}
-            y2={clash === 'win' || clash === 'force' ? '44' : '24'}
-            stroke="#38BDF8"
-            strokeWidth="6.5"
-            strokeLinecap="round"
-            filter="url(#glowBlueBlade)"
-          />
-          <line
-            x1="109"
-            y1="69"
-            x2={clash === 'win' || clash === 'force' ? '198' : '168'}
-            y2={clash === 'win' || clash === 'force' ? '44' : '24'}
-            stroke="#FFFFFF"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-
-          {/* Rival Duelist with Cloak & Metallic Hilt */}
-          <circle cx="266" cy="48" r="9.5" fill="#3B1A20" stroke="#F07171" strokeWidth="1.5" />
-          <path d="M248 106 L258 58 L270 58 L284 106 Z" fill="#2E1117" stroke="#F07171" strokeWidth="1.5" />
-          <line x1="259" y1="74" x2="250" y2="69" stroke="#CBD5E1" strokeWidth="4" strokeLinecap="round" />
-          <line
-            x1="251"
-            y1="69"
-            x2={stance === 'high' ? '208' : stance === 'lunge' ? '166' : '220'}
-            y2={stance === 'high' ? '14' : stance === 'lunge' ? '64' : '34'}
-            stroke="#EF4444"
-            strokeWidth="6.5"
-            strokeLinecap="round"
-            filter="url(#glowRedBlade)"
-          />
-          <line
-            x1="251"
-            y1="69"
-            x2={stance === 'high' ? '208' : stance === 'lunge' ? '166' : '220'}
-            y2={stance === 'high' ? '14' : stance === 'lunge' ? '64' : '34'}
-            stroke="#FFFFFF"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-          {clash !== 'none' && (
-            <g transform="translate(180, 50)">
-              <circle
-                r={clash === 'force' ? 28 : 18}
-                fill={clash === 'force' ? '#38BDF8' : clash === 'win' ? '#FDE047' : '#F87171'}
-                opacity="0.6"
-              />
-              <line x1="-22" y1="-16" x2="22" y2="16" stroke="#FEF08A" strokeWidth="2.2" />
-              <line x1="22" y1="-16" x2="-22" y2="16" stroke="#FFFFFF" strokeWidth="2.2" />
-              <circle r="7.5" fill="#FFFFFF" />
-            </g>
-          )}
-        </svg>
-
-        <div className="pt-2 border-t border-[#1E2937]">
-          <div className="text-[10px] font-mono-tabular uppercase text-[#E0A43E]">
-            BOUT {roundIdx + 1}/5 TELEGRAPH
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
+        <span className="text-[#7DD3FC] font-bold uppercase">{eraLore.duelArena}</span>
+        <span className="text-[#E0A43E] uppercase">{eraLore.duelWeaponTerm}</span>
+      </div>
+      <div className="rounded-xl border border-[#2C3A4F] bg-[#0B111B] p-2.5 space-y-2 overflow-hidden">
+        <canvas
+          ref={canvasRef}
+          width={560}
+          height={246}
+          onPointerDown={handleCanvasDown}
+          onPointerMove={handleCanvasMove}
+          onPointerUp={handleCanvasUp}
+          onPointerCancel={handleCanvasUp}
+          className="w-full rounded-lg cursor-crosshair block touch-none"
+        />
+        <div className="pt-1 border-t border-[#1E2937]">
+          <div className="flex items-center justify-between text-[10px] font-mono-tabular uppercase text-[#E0A43E]">
+            <span>BOUT {roundIdx + 1}/5 TELEGRAPH</span>
+            <button
+              type="button"
+              onClick={quickResolveDuel}
+              className="text-[#7DD3FC] underline hover:text-white"
+            >
+              Quick Play
+            </button>
           </div>
-          <div className="text-sm font-semibold text-white">{seq[roundIdx].telegraph}</div>
-          <div className="text-xs text-[#94A3B8] mt-0.5">{note}</div>
+          <div className="text-xs font-semibold text-white">{seq[roundIdx].telegraph}</div>
+          <div className="text-[11px] text-[#94A3B8] mt-0.5">{note}</div>
         </div>
       </div>
 
@@ -1184,35 +1587,35 @@ export const LightsaberDuelGame: React.FC<{ onFinish: (won: boolean, score: numb
         <button
           type="button"
           onClick={() => pickForm('soresu')}
-          className="min-h-[44px] rounded-xl border border-[#253142] bg-[#16202C] px-3.5 py-2 text-left hover:border-[#4EA8DE]"
+          className="min-h-[44px] rounded-xl border border-[#253142] bg-[#16202C] px-3 py-1.5 text-left hover:border-[#4EA8DE]"
         >
-          <div className="text-xs font-bold text-white">[1] Form III: Soresu High Parry</div>
-          <div className="text-[11px] text-[#94A3B8]">Counters Overhead Falling Avalanche</div>
+          <div className="text-xs font-bold text-white">[1] Form III: Soresu High Parry (Swipe ↑)</div>
+          <div className="text-[10px] text-[#94A3B8]">Counters Overhead Avalanche</div>
         </button>
         <button
           type="button"
           onClick={() => pickForm('makashi')}
-          className="min-h-[44px] rounded-xl border border-[#253142] bg-[#16202C] px-3.5 py-2 text-left hover:border-[#E0A43E]"
+          className="min-h-[44px] rounded-xl border border-[#253142] bg-[#16202C] px-3 py-1.5 text-left hover:border-[#E0A43E]"
         >
-          <div className="text-xs font-bold text-white">[2] Form II: Makashi Precision Thrust</div>
-          <div className="text-[11px] text-[#94A3B8]">Pierces Center Guard Wall</div>
+          <div className="text-xs font-bold text-white">[2] Form II: Makashi Thrust (Swipe →)</div>
+          <div className="text-[10px] text-[#94A3B8]">Pierces Center Guard Wall</div>
         </button>
         <button
           type="button"
           onClick={() => pickForm('djemso')}
-          className="min-h-[44px] rounded-xl border border-[#253142] bg-[#16202C] px-3.5 py-2 text-left hover:border-[#4EBA87]"
+          className="min-h-[44px] rounded-xl border border-[#253142] bg-[#16202C] px-3 py-1.5 text-left hover:border-[#4EBA87]"
         >
-          <div className="text-xs font-bold text-white">[3] Form V: Djem So Riposte</div>
-          <div className="text-[11px] text-[#94A3B8]">Punishes Ataru Flank Feint</div>
+          <div className="text-xs font-bold text-white">[3] Form V: Djem So Riposte (Swipe ↘)</div>
+          <div className="text-[10px] text-[#94A3B8]">Punishes Ataru Flank Feint</div>
         </button>
         <button
           type="button"
           disabled={forceFocus < 100}
           onClick={() => pickForm('force_break')}
-          className="min-h-[44px] rounded-xl border border-[#38BDF8]/60 bg-[#102637] px-3.5 py-2 text-left hover:border-[#38BDF8] disabled:opacity-35"
+          className="min-h-[44px] rounded-xl border border-[#38BDF8]/60 bg-[#102637] px-3 py-1.5 text-left hover:border-[#38BDF8] disabled:opacity-35"
         >
           <div className="text-xs font-bold text-[#7DD3FC]">[4] Force Clash Break (100% Focus)</div>
-          <div className="text-[11px] text-[#94A3B8]">Guaranteed -52 Rival Posture crush</div>
+          <div className="text-[10px] text-[#94A3B8]">Swipe ← or tap for -52 Posture crush</div>
         </button>
       </div>
     </div>
@@ -1220,359 +1623,32 @@ export const LightsaberDuelGame: React.FC<{ onFinish: (won: boolean, score: numb
 };
 
 // ============================================================================
-// 9. NEW: TACTICAL SQUAD BLASTER SKIRMISH (3 Cover Lanes + Duck + Detonator!)
+// 9. XCOM 2 TACTICAL SQUAD SKIRMISH (8x6 Cover Grid, 2-AP Turns, Overwatch, Thermal)
 // ============================================================================
-export const TacticalSkirmishGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [wave, setWave] = useState<1 | 2>(1);
-  const [playerLane, setPlayerLane] = useState<0 | 1 | 2>(1);
-  const [ducking, setDucking] = useState(false);
-  const [armor, setArmor] = useState(100);
-  const [heat, setHeat] = useState(0);
-  const [detonators, setDetonators] = useState(1);
-  const [targets, setTargets] = useState<SkirmishTarget[]>(() => createSkirmishWave(1));
-
-  const stateRef = useRef({
-    wave: 1 as 1 | 2,
-    playerLane: 1 as 0 | 1 | 2,
-    ducking: false,
-    duckTimer: 0,
-    armor: 100,
-    heat: 0,
-    detonators: 1,
-    targets: createSkirmishWave(1),
-    bolts: [] as Array<{ x: number; y: number; tx: number; ty: number; ttl: number; friendly: boolean }>,
-    flashRed: 0,
-    done: false,
-  });
-
-  const syncTargets = (nextTargets: SkirmishTarget[]) => {
-    const st = stateRef.current;
-    if (nextTargets.length === 0) {
-      if (st.wave === 1) {
-        st.wave = 2;
-        const w2 = createSkirmishWave(2);
-        st.targets = w2;
-        setWave(2);
-        setTargets(w2);
-        playDatapadTone('promote');
-      } else if (!st.done) {
-        st.done = true;
-        setTargets([]);
-        playDatapadTone('victory');
-        const finalScore = Math.min(100, Math.max(75, Math.round(70 + st.armor * 0.3)));
-        window.setTimeout(() => onFinish(true, finalScore), 380);
-      }
-      return;
-    }
-    st.targets = nextTargets;
-    setTargets([...nextTargets]);
-  };
-
-  const shiftLane = (lane: 0 | 1 | 2) => {
-    const st = stateRef.current;
-    if (st.done) return;
-    st.playerLane = lane;
-    setPlayerLane(lane);
-    playDatapadTone('nav');
-  };
-
-  const triggerDuck = () => {
-    const st = stateRef.current;
-    if (st.done) return;
-    st.ducking = true;
-    st.duckTimer = 0.85;
-    st.heat = Math.max(0, st.heat - 25);
-    setDucking(true);
-    setHeat(Math.round(st.heat));
-    playDatapadTone('tap');
-  };
-
-  const fireLane = (lane: 0 | 1 | 2) => {
-    const st = stateRef.current;
-    if (st.done || st.heat >= 95) {
-      if (st.heat >= 95) playDatapadTone('hazard');
-      return;
-    }
-    st.playerLane = lane;
-    st.ducking = false;
-    setPlayerLane(lane);
-    setDucking(false);
-    st.heat = Math.min(100, st.heat + 18);
-    setHeat(Math.round(st.heat));
-
-    const laneX = 70 + lane * 140;
-    st.bolts.push({ x: laneX, y: 185, tx: laneX, ty: 58, ttl: 0.16, friendly: true });
-    playDatapadTone('laser');
-
-    const res = resolveSkirmishShot(st.targets, lane, 1);
-    if (res.hit) playDatapadTone('hit');
-    syncTargets(res.nextTargets);
-  };
-
-  const throwDetonator = () => {
-    const st = stateRef.current;
-    if (st.done || st.detonators <= 0) return;
-    st.detonators -= 1;
-    setDetonators(st.detonators);
-    playDatapadTone('forge');
-    const res = resolveThermalDetonator(st.targets);
-    syncTargets(res.nextTargets);
-  };
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const st = stateRef.current;
-      if (st.done) return;
-      const k = e.key.toLowerCase();
-      if (k === 'a' || e.key === 'ArrowLeft') {
-        shiftLane(Math.max(0, st.playerLane - 1) as 0 | 1 | 2);
-      } else if (k === 'd' || e.key === 'ArrowRight') {
-        shiftLane(Math.min(2, st.playerLane + 1) as 0 | 1 | 2);
-      } else if (k === 's' || e.key === 'ArrowDown') {
-        triggerDuck();
-      } else if (k === 'g') {
-        throwDetonator();
-      } else if (e.key === '1' || e.key === '2' || e.key === '3') {
-        fireLane((Number(e.key) - 1) as 0 | 1 | 2);
-      } else if (e.key === ' ') {
-        e.preventDefault();
-        fireLane(st.playerLane);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let lastTime = performance.now();
-    let rafId = 0;
-
-    const loop = (now: number) => {
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
-      lastTime = now;
-      const st = stateRef.current;
-      const W = canvas.width;
-      const H = canvas.height;
-
-      if (st.ducking) {
-        st.duckTimer -= dt;
-        if (st.duckTimer <= 0) {
-          st.ducking = false;
-          setDucking(false);
-        }
-      }
-      if (st.heat > 0) {
-        st.heat = Math.max(0, st.heat - 20 * dt);
-        setHeat(Math.round(st.heat));
-      }
-
-      // Advance enemy sniper charge
-      if (!st.done) {
-        for (const t of st.targets) {
-          t.charge += (t.kind === 'captain' ? 0.34 : t.kind === 'heavy' ? 0.28 : 0.24) * dt;
-          if (t.charge >= 1) {
-            t.charge = 0;
-            const enemyX = 70 + t.lane * 140;
-            const playerX = 70 + st.playerLane * 140;
-            st.bolts.push({ x: enemyX, y: 65, tx: playerX, ty: 185, ttl: 0.18, friendly: false });
-            if (t.lane === st.playerLane && !st.ducking) {
-              st.armor = Math.max(0, st.armor - (t.kind === 'captain' ? 24 : 18));
-              st.flashRed = 0.26;
-              setArmor(st.armor);
-              playDatapadTone('hit');
-              if (st.armor <= 0 && !st.done) {
-                st.done = true;
-                playDatapadTone('alert');
-                onFinish(false, st.wave === 2 ? 52 : 28);
-                return;
-              }
-            } else {
-              playDatapadTone('laser');
-            }
-          }
-        }
-      }
-
-      // Draw Star Destroyer deck corridor arena
-      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-      bgGrad.addColorStop(0, '#070C14');
-      bgGrad.addColorStop(0.55, '#0C1522');
-      bgGrad.addColorStop(1, '#070B12');
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, W, H);
-
-      // Overhead imperial corridor strip lights
-      ctx.fillStyle = 'rgba(226, 232, 240, 0.08)';
-      [70, 210, 350].forEach((lx) => {
-        ctx.fillRect(lx - 42, 6, 84, 5);
-      });
-
-      // Perspective corridor floor lanes
-      ctx.strokeStyle = 'rgba(78, 168, 222, 0.16)';
-      ctx.lineWidth = 1;
-      [0, 1, 2].forEach((lane) => {
-        const lx = 70 + lane * 140;
-        ctx.fillStyle = st.playerLane === lane ? 'rgba(56, 189, 248, 0.05)' : 'rgba(15, 23, 42, 0.25)';
-        ctx.fillRect(lx - 54, 16, 108, 194);
-        ctx.strokeRect(lx - 54, 16, 108, 194);
-      });
-
-      // Draw enemy barricades & articulated troopers
-      for (const t of st.targets) {
-        const cx = 70 + t.lane * 140;
-        const cy = 62;
-
-        // Sniper telegraph laser line when charge > 0.65
-        if (t.charge >= 0.65) {
-          ctx.strokeStyle = `rgba(240, 113, 113, ${0.42 + (t.charge - 0.65) * 1.4})`;
-          ctx.lineWidth = 2;
-          ctx.setLineDash([6, 4]);
-          ctx.beginPath();
-          ctx.moveTo(cx + 12, cy + 16);
-          ctx.lineTo(70 + st.playerLane * 140, 182);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
-
-        drawTrooperSprite(ctx, cx, cy, t.kind, t.hp / t.maxHp, t.charge);
-      }
-
-      // Draw player cover barricades with energy shield strips across 3 lanes
-      [0, 1, 2].forEach((lane) => {
-        const cx = 70 + lane * 140;
-        const active = st.playerLane === lane;
-        ctx.fillStyle = active ? '#132A3E' : '#111923';
-        ctx.strokeStyle = active ? '#38BDF8' : '#2C3A4F';
-        ctx.lineWidth = active ? 2.2 : 1.4;
-        ctx.beginPath();
-        ctx.roundRect(cx - 40, 150, 80, 16, 4);
-        ctx.fill();
-        ctx.stroke();
-
-        // Top energy shield strip
-        ctx.fillStyle = active ? 'rgba(56, 189, 248, 0.65)' : 'rgba(71, 85, 105, 0.35)';
-        ctx.fillRect(cx - 34, 147, 68, 3);
-
-        if (active) {
-          const py = st.ducking ? 186 : 175;
-          ctx.fillStyle = st.ducking ? '#4EBA87' : '#E0A43E';
-          ctx.strokeStyle = '#FFFFFF';
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.arc(cx, py, 10, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          ctx.font = 'bold 9px monospace';
-          ctx.textAlign = 'center';
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillText(st.ducking ? 'COVER' : 'AIM', cx, py + 22);
-        }
-      });
-
-      // Glowing plasma bolts
-      for (let bi = st.bolts.length - 1; bi >= 0; bi--) {
-        const b = st.bolts[bi];
-        b.ttl -= dt;
-        if (b.ttl <= 0) {
-          st.bolts.splice(bi, 1);
-          continue;
-        }
-        drawGlowBolt(ctx, b.x, b.y, b.tx, b.ty, b.friendly ? '#4EBA87' : '#F07171', 4);
-      }
-
-      if (st.flashRed > 0) {
-        ctx.fillStyle = `rgba(240, 113, 113, ${st.flashRed})`;
-        ctx.fillRect(0, 0, W, H);
-        st.flashRed = Math.max(0, st.flashRed - dt);
-      }
-
-      drawHoloScanlinesAndBrackets(ctx, W, H, 'rgba(56, 189, 248, 0.35)');
-      rafId = window.requestAnimationFrame(loop);
-    };
-
-    rafId = window.requestAnimationFrame(loop);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [onFinish]);
-
-  const handleCanvasPointer = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) * e.currentTarget.width) / rect.width;
-    const lane = (x < 140 ? 0 : x < 280 ? 1 : 2) as 0 | 1 | 2;
-    fireLane(lane);
-  };
-
+export const TacticalSkirmishGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   return (
-    <div className="space-y-3" data-testid="tactical-skirmish-game">
-      <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
-        <span className="text-[#4EBA87]">
-          WAVE {wave}/2 · HOSTILES: {targets.length}
-        </span>
-        <span className={heat >= 80 ? 'text-[#F07171] font-bold' : 'text-[#38BDF8]'}>
-          BLASTER HEAT: {heat}% · {ducking ? 'IN COVER' : `LANE ${playerLane + 1}`}
-        </span>
-        <span className="text-[#E0A43E]">ARMOR: {armor}%</span>
-      </div>
-
-      <canvas
-        ref={canvasRef}
-        width={420}
-        height={222}
-        onPointerDown={handleCanvasPointer}
-        className="w-full rounded-xl border border-[#2C3A4F] bg-[#080D14] cursor-crosshair block touch-none"
+    <div data-testid="tactical-skirmish-game">
+      <XcomSquadArena
+        lore={eraLore}
+        mode="skirmish"
+        onFinish={(result) => onFinish(result.won, result.score)}
       />
-
-      <div className="grid grid-cols-3 gap-2">
-        {[0, 1, 2].map((laneIdx) => (
-          <button
-            key={laneIdx}
-            type="button"
-            onClick={() => fireLane(laneIdx as 0 | 1 | 2)}
-            className={`min-h-[42px] rounded-xl border text-xs font-bold transition-all ${
-              playerLane === laneIdx
-                ? 'border-[#E0A43E] bg-[#261D10] text-[#F4D18C]'
-                : 'border-[#253142] bg-[#141D28] text-[#CBD5E1] hover:border-[#38BDF8]'
-            }`}
-          >
-            [{laneIdx + 1}] Fire Lane {laneIdx + 1}
-          </button>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={triggerDuck}
-          className="min-h-[42px] rounded-xl border border-[#38BDF8]/60 bg-[#102334] text-xs font-bold text-[#7DD3FC] hover:border-[#38BDF8]"
-        >
-          [S] Duck Behind Cover &amp; Cool
-        </button>
-        <button
-          type="button"
-          disabled={detonators <= 0}
-          onClick={throwDetonator}
-          className="min-h-[42px] rounded-xl bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:opacity-35"
-        >
-          [G] Thermal Detonator ({detonators})
-        </button>
-      </div>
     </div>
   );
 };
 
 // ============================================================================
-// 10. NEW: NAR SHADDAA LASER VAULT HEIST (Stealth Cones + Sweeping Lasers + EMP Cloak!)
+// 10. SYNDICATE LASER VAULT HEIST (Stealth Cones + Sweeping Lasers + EMP Cloak!)
 // ============================================================================
-export const LaserVaultHeistGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const LaserVaultHeistGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [coresGrabbed, setCoresGrabbed] = useState(0);
   const [alarmPct, setAlarmPct] = useState(0);
@@ -1580,17 +1656,17 @@ export const LaserVaultHeistGame: React.FC<{ onFinish: (won: boolean, score: num
   const [cloaked, setCloaked] = useState(false);
 
   const stateRef = useRef({
-    px: 42,
-    py: 190,
-    targetX: 42,
-    targetY: 190,
+    px: 52,
+    py: 245,
+    targetX: 52,
+    targetY: 245,
     alarm: 0,
     cloakCharges: 2,
     cloakTimer: 0,
     cores: [
-      { id: 0, x: 145, y: 52, taken: false },
-      { id: 1, x: 285, y: 174, taken: false },
-      { id: 2, x: 350, y: 55, taken: false },
+      { id: 0, x: 185, y: 66, taken: false },
+      { id: 1, x: 375, y: 224, taken: false },
+      { id: 2, x: 465, y: 72, taken: false },
     ],
     keys: new Set<string>(),
     done: false,
@@ -1609,8 +1685,8 @@ export const LaserVaultHeistGame: React.FC<{ onFinish: (won: boolean, score: num
   const nudgeStep = (dx: number, dy: number) => {
     const st = stateRef.current;
     if (st.done) return;
-    st.targetX = Math.max(22, Math.min(398, st.px + dx));
-    st.targetY = Math.max(22, Math.min(202, st.py + dy));
+    st.targetX = Math.max(24, Math.min(536, st.px + dx));
+    st.targetY = Math.max(24, Math.min(266, st.py + dy));
   };
 
   useEffect(() => {
@@ -1705,8 +1781,8 @@ export const LaserVaultHeistGame: React.FC<{ onFinish: (won: boolean, score: num
 
       // 2 Rotating Security Holo-Cameras with volumetric cones
       const cams = [
-        { x: 145, y: 112, angle: elapsed * 1.15, range: 86, fov: 0.48 },
-        { x: 285, y: 112, angle: -elapsed * 1.25 + Math.PI, range: 86, fov: 0.48 },
+        { x: W * 0.34, y: H * 0.5, angle: elapsed * 1.15, range: 112, fov: 0.48 },
+        { x: W * 0.68, y: H * 0.5, angle: -elapsed * 1.25 + Math.PI, range: 112, fov: 0.48 },
       ];
 
       let detected = false;
@@ -1744,7 +1820,7 @@ export const LaserVaultHeistGame: React.FC<{ onFinish: (won: boolean, score: num
       }
 
       // Sweeping Crimson Plasma Laser Tripwire
-      const laserX = 215 + Math.sin(elapsed * 1.7) * 85;
+      const laserX = W * 0.51 + Math.sin(elapsed * 1.7) * (W * 0.2);
       const hitLaser =
         st.cloakTimer <= 0 && isPointNearSegment(st.px, st.py, laserX, 16, laserX, H - 16, 10);
       if (hitLaser) detected = true;
@@ -1813,8 +1889,8 @@ export const LaserVaultHeistGame: React.FC<{ onFinish: (won: boolean, score: num
       setCoresGrabbed(grabbedCount);
 
       // Extraction Airlock
-      const exX = 384;
-      const exY = 186;
+      const exX = W - 44;
+      const exY = H - 44;
       const exitOpen = grabbedCount >= 3;
       ctx.strokeStyle = exitOpen ? '#4EBA87' : '#475569';
       ctx.fillStyle = exitOpen ? 'rgba(78, 186, 135, 0.28)' : 'rgba(30, 41, 59, 0.4)';
@@ -1874,6 +1950,12 @@ export const LaserVaultHeistGame: React.FC<{ onFinish: (won: boolean, score: num
 
   return (
     <div className="space-y-3" data-testid="laser-vault-heist-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
+        <span className="text-[#E0A43E] font-bold uppercase">
+          Target Vault: {eraLore.syndicateRivals[1]} · {eraLore.cantinaVenue}
+        </span>
+        <span className="text-[#7DD3FC] uppercase">Droid Support: {eraLore.companionDroid}</span>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
         <span className="text-[#4EBA87]">
           VAULT CORES: {coresGrabbed}/3 {coresGrabbed >= 3 ? '· EXTRACT AT EXIT!' : ''}
@@ -1888,8 +1970,8 @@ export const LaserVaultHeistGame: React.FC<{ onFinish: (won: boolean, score: num
 
       <canvas
         ref={canvasRef}
-        width={420}
-        height={224}
+        width={560}
+        height={290}
         onPointerDown={handleCanvasPointer}
         className="w-full rounded-xl border border-[#2C3A4F] bg-[#070E17] cursor-pointer block touch-none"
       />

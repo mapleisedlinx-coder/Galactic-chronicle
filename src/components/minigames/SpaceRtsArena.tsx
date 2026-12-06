@@ -1,0 +1,971 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Crosshair,
+  FastForward,
+  Pause,
+  Play,
+  PlusCircle,
+  Radio,
+  Rocket,
+  Shield,
+  Users,
+  Zap,
+} from 'lucide-react';
+import type { EawHardpointId, EawPowerMode } from '../../engine/empireAtWarEngine';
+import { getEraCombatLore, type ResolvedEraCombatLore } from '../../engine/eraLoreProfile';
+import { playDatapadTone } from '../../engine/sound';
+import {
+  autoResolveSpaceRts,
+  callRtsReinforcement,
+  createSpaceRtsState,
+  fireConcentratedFleetBarrage,
+  getHardpointWorldPos,
+  issueRtsAttackOrder,
+  issueRtsMoveOrder,
+  RTS_WORLD_H,
+  RTS_WORLD_W,
+  selectAllAlliedRtsUnits,
+  selectRtsUnits,
+  setRtsPowerMode,
+  stepSpaceRtsTick,
+  type SpaceRtsState,
+  type SpaceRtsUnit,
+  type SpaceRtsUnitClass,
+} from '../../engine/spaceRtsEngine';
+import {
+  createStarfield,
+  drawGlowBolt,
+  drawHoloScanlinesAndBrackets,
+  drawPlayerStarfighterSprite,
+  drawSpaceBackdrop,
+  drawTieFighterSprite,
+  prefersReducedMotion,
+} from './shared';
+import {
+  drawEraCapitalShip,
+  spawnBurstParticles,
+  updateAndDrawCombatVfx,
+  type CombatParticle,
+  type CombatShockwave,
+  type FloatingCanvasCallout,
+} from './combatCanvasShared';
+
+export interface SpaceRtsArenaProps {
+  lore?: ResolvedEraCombatLore;
+  difficulty?: 'standard' | 'veteran' | 'elite';
+  unitDesignation?: string;
+  enemyForceName?: string;
+  attackBonus?: number;
+  defenseBonus?: number;
+  canvasTestId?: string;
+  externalQuickPlaySignal?: number;
+  onStateChange?: (state: SpaceRtsState) => void;
+  onFinish: (result: { won: boolean; summary: string; state: SpaceRtsState }) => void;
+}
+
+function drawRtsEscortShip(
+  ctx: CanvasRenderingContext2D,
+  u: SpaceRtsUnit,
+  accentColor: string,
+  time: number
+): void {
+  ctx.save();
+  ctx.translate(u.x, u.y);
+  ctx.rotate(u.angle);
+
+  const isFrigate = u.unitClass === 'frigate';
+  const len = isFrigate ? 24 : 17;
+  const halfW = isFrigate ? 9 : 6.5;
+
+  // Ion thruster glow
+  const flicker = 4 + Math.sin(time * 18 + u.x) * 1.4;
+  ctx.fillStyle = u.side === 'allied' ? '#7DD3FC' : '#FCA5A5';
+  ctx.beginPath();
+  ctx.arc(-len - 2, -halfW * 0.4, flicker * 0.65, 0, Math.PI * 2);
+  ctx.arc(-len - 2, halfW * 0.4, flicker * 0.65, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Hull wedge / cruiser silhouette
+  ctx.fillStyle = u.side === 'allied' ? '#1E293B' : '#2A181D';
+  ctx.strokeStyle = u.side === 'allied' ? '#94A3B8' : '#F87171';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(len, 0);
+  ctx.lineTo(len * 0.2, -halfW);
+  ctx.lineTo(-len, -halfW * 0.8);
+  ctx.lineTo(-len * 0.85, 0);
+  ctx.lineTo(-len, halfW * 0.8);
+  ctx.lineTo(len * 0.2, halfW);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Bridge accent stripe
+  ctx.fillStyle = accentColor;
+  ctx.fillRect(-len * 0.35, -2, len * 0.75, 4);
+
+  if (u.shield > 0) {
+    ctx.strokeStyle = u.side === 'allied' ? 'rgba(56, 189, 248, 0.36)' : 'rgba(248, 113, 113, 0.32)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, len + 5, halfW + 5, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
+  lore: providedLore,
+  difficulty = 'standard',
+  unitDesignation = 'Allied Task Force',
+  enemyForceName = 'Hostile Armada',
+  attackBonus = 0,
+  defenseBonus = 0,
+  canvasTestId = 'military-battlefield-canvas',
+  externalQuickPlaySignal = 0,
+  onStateChange,
+  onFinish,
+}) => {
+  const lore = useMemo(() => providedLore ?? getEraCombatLore(), [providedLore]);
+
+  const initialState = useMemo(
+    () =>
+      createSpaceRtsState(lore, {
+        difficulty,
+        attackBonus,
+        defenseBonus,
+        enemyForceName,
+      }),
+    [lore, difficulty, attackBonus, defenseBonus, enemyForceName]
+  );
+
+  // Live simulation runs in a ref at 60fps; HUD syncs cleanly at ~10Hz or immediately on commands
+  const simRef = useRef<SpaceRtsState>(initialState);
+  const [hudState, setHudState] = useState<SpaceRtsState>(initialState);
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const finishedReportedRef = useRef(false);
+  const lastQuickSignalRef = useRef(externalQuickPlaySignal);
+
+  const vfxRef = useRef<{
+    particles: CombatParticle[];
+    shockwaves: CombatShockwave[];
+    callouts: FloatingCanvasCallout[];
+  }>({
+    particles: [],
+    shockwaves: [],
+    callouts: [],
+  });
+
+  const syncHudNow = (next: SpaceRtsState) => {
+    simRef.current = next;
+    setHudState(next);
+    onStateChange?.(next);
+  };
+
+  const triggerFinishIfNeeded = (next: SpaceRtsState) => {
+    if (next.finished && !finishedReportedRef.current) {
+      finishedReportedRef.current = true;
+      playDatapadTone(next.won ? 'victory' : 'alert');
+      window.setTimeout(() => {
+        onFinish({
+          won: next.won,
+          summary: next.lastCallout,
+          state: next,
+        });
+      }, 420);
+    }
+  };
+
+  // External Quick Play support (from modal header)
+  useEffect(() => {
+    if (
+      externalQuickPlaySignal > 0 &&
+      externalQuickPlaySignal !== lastQuickSignalRef.current &&
+      !simRef.current.finished
+    ) {
+      lastQuickSignalRef.current = externalQuickPlaySignal;
+      const resolved = autoResolveSpaceRts(simRef.current, lore);
+      syncHudNow(resolved);
+      triggerFinishIfNeeded(resolved);
+    }
+  }, [externalQuickPlaySignal, lore]);
+
+  // Main 60fps Real-Time Simulation & Star Wars Space Canvas Loop
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reduced = prefersReducedMotion();
+    const stars = createStarfield(RTS_WORLD_W, RTS_WORLD_H, 105);
+    let lastNow = performance.now();
+    let hudSyncAccum = 0;
+    let time = 0;
+    let rafId = 0;
+
+    const loop = (now: number) => {
+      const dt = reduced ? 0.016 : Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
+      lastNow = now;
+      time += dt;
+
+      // Advance Real-Time Simulation
+      const prev = simRef.current;
+      const next = stepSpaceRtsTick(prev, dt, lore);
+      simRef.current = next;
+
+      // Consume pending simulation VFX events
+      const vfx = vfxRef.current;
+      if (next.pendingEvents.length > 0) {
+        for (const ev of next.pendingEvents) {
+          if (ev.kind === 'hit') {
+            spawnBurstParticles(vfx.particles, ev.x, ev.y, ev.color, 5, 75);
+          } else if (ev.kind === 'explosion' || ev.kind === 'hardpoint_destroyed') {
+            spawnBurstParticles(
+              vfx.particles,
+              ev.x,
+              ev.y,
+              ev.color,
+              ev.kind === 'hardpoint_destroyed' ? 30 : 22,
+              165
+            );
+            vfx.shockwaves.push({
+              x: ev.x,
+              y: ev.y,
+              radius: 8,
+              maxRadius: ev.kind === 'hardpoint_destroyed' ? 54 : 38,
+              life: 0.45,
+              maxLife: 0.45,
+              color: ev.color,
+            });
+            if (ev.text) {
+              vfx.callouts.push({
+                x: ev.x,
+                y: ev.y - 16,
+                vy: -24,
+                text: ev.text,
+                color: ev.kind === 'hardpoint_destroyed' ? '#FDE047' : '#FCA5A5',
+                life: 1.2,
+                maxLife: 1.2,
+              });
+            }
+            if (ev.kind === 'hardpoint_destroyed') {
+              playDatapadTone('victory');
+            }
+          } else if (ev.kind === 'hyperspace' || ev.kind === 'barrage') {
+            spawnBurstParticles(vfx.particles, ev.x, ev.y, ev.color, 18, 125);
+            vfx.shockwaves.push({
+              x: ev.x,
+              y: ev.y,
+              radius: 10,
+              maxRadius: 48,
+              life: 0.42,
+              maxLife: 0.42,
+              color: ev.color,
+            });
+            if (ev.text) {
+              vfx.callouts.push({
+                x: ev.x,
+                y: ev.y - 18,
+                vy: -22,
+                text: ev.text,
+                color: ev.color,
+                life: 1.15,
+                maxLife: 1.15,
+              });
+            }
+          }
+        }
+        simRef.current = { ...next, pendingEvents: [] };
+      }
+
+      // Sync React HUD cleanly at ~10Hz or immediately on finish
+      hudSyncAccum += dt;
+      if (hudSyncAccum >= 0.1 || next.finished) {
+        hudSyncAccum = 0;
+        setHudState(simRef.current);
+        onStateChange?.(simRef.current);
+      }
+      if (next.finished) {
+        triggerFinishIfNeeded(next);
+      }
+
+      // 1. Space Nebula & Drifting Starfield
+      if (!next.paused) {
+        for (const s of stars) {
+          s.x -= s.speed * 0.35 * next.speedMultiplier * dt;
+          if (s.x < 0) {
+            s.x = RTS_WORLD_W;
+            s.y = Math.random() * RTS_WORLD_H;
+          }
+        }
+      }
+      drawSpaceBackdrop(ctx, RTS_WORLD_W, RTS_WORLD_H, stars, time, [56, 189, 248], [240, 113, 113]);
+
+      // Subtle RTS Tactical Sector Grid
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = 90; gx < RTS_WORLD_W; gx += 90) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, RTS_WORLD_H);
+        ctx.stroke();
+      }
+      for (let gy = 80; gy < RTS_WORLD_H; gy += 80) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(RTS_WORLD_W, gy);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      const selSet = new Set(next.selectedUnitIds);
+      const enemyCap = next.units.find((u) => u.side === 'enemy' && u.unitClass === 'capital' && u.alive);
+
+      // 2. Draw RTS Move Waypoints & Attack Lock Vectors for Selected Allied Ships
+      for (const u of next.units) {
+        if (!u.alive || u.side !== 'allied' || !selSet.has(u.id)) continue;
+
+        if (u.moveTarget) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(u.x, u.y);
+          ctx.lineTo(u.moveTarget.x, u.moveTarget.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const pulseR = 6 + Math.sin(time * 8) * 2;
+          ctx.strokeStyle = '#7DD3FC';
+          ctx.beginPath();
+          ctx.arc(u.moveTarget.x, u.moveTarget.y, pulseR, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        } else if (u.targetUnitId) {
+          const tgt = next.units.find((t) => t.id === u.targetUnitId && t.alive);
+          if (tgt) {
+            let tx = tgt.x;
+            let ty = tgt.y;
+            if (tgt.unitClass === 'capital' && u.targetHardpointId) {
+              const hp = next.enemyHardpoints.find((h) => h.id === u.targetHardpointId && !h.destroyed);
+              if (hp) {
+                const pos = getHardpointWorldPos(tgt, hp);
+                tx = pos.x;
+                ty = pos.y;
+              }
+            }
+            ctx.save();
+            ctx.strokeStyle = 'rgba(248, 113, 113, 0.35)';
+            ctx.lineWidth = 1.1;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(u.x, u.y);
+            ctx.lineTo(tx, ty);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      // 3. Draw All Living Fleet Units
+      for (const u of next.units) {
+        if (!u.alive) continue;
+
+        // Hyperspace Drop-in Streak Trail
+        if (u.hyperspaceTimer > 0) {
+          ctx.save();
+          const a = Math.min(1, u.hyperspaceTimer / 0.75);
+          ctx.strokeStyle = u.side === 'allied' ? `rgba(125, 211, 252, ${a})` : `rgba(248, 113, 113, ${a})`;
+          ctx.lineWidth = 5 * a + 1;
+          ctx.beginPath();
+          ctx.moveTo(u.side === 'allied' ? 0 : RTS_WORLD_W, u.y);
+          ctx.lineTo(u.x, u.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Selection Ring for Allied Units
+        if (u.side === 'allied' && selSet.has(u.id)) {
+          ctx.save();
+          ctx.strokeStyle = '#38BDF8';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(u.x, u.y, u.radius + 7 + Math.sin(time * 6) * 1.5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (u.unitClass === 'capital') {
+          drawEraCapitalShip(
+            ctx,
+            u.x,
+            u.y,
+            1.14,
+            u.side === 'allied',
+            u.side === 'allied' ? lore.allied.capitalArchetype : lore.enemy.capitalArchetype,
+            u.side === 'allied' ? lore.allied.boltColor : lore.enemy.boltColor,
+            u.shield > 0,
+            time
+          );
+        } else if (u.unitClass === 'frigate' || u.unitClass === 'corvette') {
+          drawRtsEscortShip(
+            ctx,
+            u,
+            u.side === 'allied' ? lore.allied.boltColor : lore.enemy.boltColor,
+            time
+          );
+        } else if (u.side === 'allied') {
+          drawPlayerStarfighterSprite(
+            ctx,
+            u.x,
+            u.y,
+            u.unitClass === 'bomber' ? 0.68 : 0.56,
+            true,
+            u.angle + Math.PI / 2
+          );
+        } else {
+          drawTieFighterSprite(
+            ctx,
+            u.x,
+            u.y,
+            u.unitClass === 'bomber' ? 0.72 : 0.6,
+            u.unitClass === 'bomber' ? 'bomber' : 'interceptor'
+          );
+        }
+
+        // Unit Hull + Shield Micro Bars (non-capital units)
+        if (u.unitClass !== 'capital') {
+          const bw = u.unitClass === 'frigate' ? 36 : u.unitClass === 'corvette' ? 30 : 22;
+          const by = u.y - u.radius - 10;
+          ctx.fillStyle = 'rgba(11, 17, 26, 0.85)';
+          ctx.fillRect(u.x - bw / 2, by, bw, 5.5);
+          ctx.fillStyle = u.side === 'allied' ? '#4EBA87' : '#EF4444';
+          ctx.fillRect(u.x - bw / 2, by, bw * Math.max(0, u.hp / u.maxHp), 3);
+          if (u.maxShield > 0) {
+            ctx.fillStyle = '#38BDF8';
+            ctx.fillRect(u.x - bw / 2, by + 3.2, bw * Math.max(0, u.shield / u.maxShield), 2.2);
+          }
+        }
+      }
+
+      // 4. Draw Targetable Empire at War Hardpoints on Enemy Capital Ship
+      if (enemyCap) {
+        for (const hp of next.enemyHardpoints) {
+          const pos = getHardpointWorldPos(enemyCap, hp);
+          const ratio = hp.maxHp > 0 ? hp.hp / hp.maxHp : 0;
+          const focused = next.focusedHardpointId === hp.id && !hp.destroyed;
+
+          ctx.save();
+          ctx.fillStyle = hp.destroyed ? 'rgba(15, 23, 42, 0.7)' : focused ? '#2E1A0C' : '#1E1117';
+          ctx.strokeStyle = hp.destroyed ? '#334155' : focused ? '#FDE047' : '#F07171';
+          ctx.lineWidth = focused ? 2.4 : 1.5;
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, 15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          if (!hp.destroyed) {
+            ctx.strokeStyle = focused ? '#4EBA87' : '#F87171';
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, 19, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+            ctx.stroke();
+
+            if (focused) {
+              const pulse = 23 + Math.sin(time * 8) * 2.4;
+              ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.arc(pos.x, pos.y, pulse, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          }
+
+          ctx.font = 'bold 7.5px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = hp.destroyed ? '#64748B' : '#FFFFFF';
+          const tag =
+            hp.id === 'shields'
+              ? 'SHLD'
+              : hp.id === 'turbolasers'
+                ? 'TURBO'
+                : hp.id === 'hangar'
+                  ? 'HNGR'
+                  : 'ENGN';
+          ctx.fillText(hp.destroyed ? 'DEAD' : tag, pos.x, pos.y + 3);
+          ctx.restore();
+        }
+      }
+
+      // 5. Draw Active Laser Bolts, Turbolasers & Proton Torpedoes
+      for (const p of next.projectiles) {
+        const tailLen = p.kind === 'turbolaser' || p.kind === 'ion' ? 18 : p.kind === 'torpedo' ? 12 : 10;
+        const speed = Math.max(1, Math.hypot(p.vx, p.vy));
+        const tx = p.x - (p.vx / speed) * tailLen;
+        const ty = p.y - (p.vy / speed) * tailLen;
+        drawGlowBolt(
+          ctx,
+          tx,
+          ty,
+          p.x,
+          p.y,
+          p.color,
+          p.kind === 'ion' ? 5.2 : p.kind === 'turbolaser' ? 4.2 : p.kind === 'torpedo' ? 4.8 : 2.6
+        );
+      }
+
+      updateAndDrawCombatVfx(ctx, dt, vfx.particles, vfx.shockwaves, vfx.callouts);
+      drawHoloScanlinesAndBrackets(ctx, RTS_WORLD_W, RTS_WORLD_H, 'rgba(56, 189, 248, 0.4)');
+
+      // Tactical Pause Watermark Banner
+      if (next.paused && !next.finished) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(8, 13, 22, 0.62)';
+        ctx.fillRect(RTS_WORLD_W / 2 - 138, 12, 276, 26);
+        ctx.strokeStyle = '#E0A43E';
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(RTS_WORLD_W / 2 - 138, 12, 276, 26);
+        ctx.fillStyle = '#FDE68A';
+        ctx.font = 'bold 11px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('TACTICAL PAUSE — ISSUE ORDERS', RTS_WORLD_W / 2, 29);
+        ctx.restore();
+      }
+
+      rafId = window.requestAnimationFrame(loop);
+    };
+
+    rafId = window.requestAnimationFrame(loop);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [lore]);
+
+  // Direct Canvas Touch / Click RTS Command Handler
+  const handleCanvasPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const cur = simRef.current;
+    if (cur.finished) return;
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) * RTS_WORLD_W) / Math.max(1, rect.width);
+    const y = ((e.clientY - rect.top) * RTS_WORLD_H) / Math.max(1, rect.height);
+
+    // 1. Check if player tapped a glowing Enemy Capital Hardpoint
+    const enemyCap = cur.units.find((u) => u.side === 'enemy' && u.unitClass === 'capital' && u.alive);
+    if (enemyCap) {
+      for (const hp of cur.enemyHardpoints) {
+        if (hp.destroyed) continue;
+        const pos = getHardpointWorldPos(enemyCap, hp);
+        if (Math.hypot(x - pos.x, y - pos.y) <= 26) {
+          playDatapadTone('laser');
+          syncHudNow(issueRtsAttackOrder(cur, enemyCap.id, hp.id));
+          return;
+        }
+      }
+    }
+
+    // 2. Check if player tapped an Enemy Ship -> Attack / Focus Fire
+    const tappedEnemy = cur.units.find(
+      (u) => u.side === 'enemy' && u.alive && Math.hypot(x - u.x, y - u.y) <= Math.max(24, u.radius + 10)
+    );
+    if (tappedEnemy) {
+      playDatapadTone('laser');
+      syncHudNow(issueRtsAttackOrder(cur, tappedEnemy.id));
+      return;
+    }
+
+    // 3. Check if player tapped an Allied Ship -> Select it
+    const tappedAlly = cur.units.find(
+      (u) => u.side === 'allied' && u.alive && Math.hypot(x - u.x, y - u.y) <= Math.max(24, u.radius + 8)
+    );
+    if (tappedAlly) {
+      playDatapadTone('nav');
+      syncHudNow(selectRtsUnits(cur, [tappedAlly.id]));
+      return;
+    }
+
+    // 4. Otherwise tap open space -> Plot Move Waypoint for Selected Ships!
+    playDatapadTone('nav');
+    syncHudNow(issueRtsMoveOrder(cur, x, y));
+  };
+
+  const handleTogglePause = () => {
+    const cur = simRef.current;
+    playDatapadTone('nav');
+    syncHudNow({ ...cur, paused: !cur.paused });
+  };
+
+  const handleToggleSpeed = () => {
+    const cur = simRef.current;
+    playDatapadTone('nav');
+    syncHudNow({ ...cur, speedMultiplier: cur.speedMultiplier === 1 ? 2 : 1 });
+  };
+
+  const handleSelectHardpoint = (hpId: EawHardpointId) => {
+    const cur = simRef.current;
+    const enemyCap = cur.units.find((u) => u.side === 'enemy' && u.unitClass === 'capital' && u.alive);
+    if (!enemyCap) return;
+    playDatapadTone('laser');
+    syncHudNow(issueRtsAttackOrder(cur, enemyCap.id, hpId));
+  };
+
+  const handlePowerMode = (mode: EawPowerMode) => {
+    playDatapadTone('nav');
+    syncHudNow(setRtsPowerMode(simRef.current, mode));
+  };
+
+  const handleCallReinforcement = (unitClass: Exclude<SpaceRtsUnitClass, 'capital'>) => {
+    const res = callRtsReinforcement(simRef.current, unitClass, lore);
+    if (!res.deployed) {
+      playDatapadTone('alert');
+      syncHudNow({ ...simRef.current, lastCallout: res.message });
+      return;
+    }
+    playDatapadTone('hyperspace');
+    syncHudNow(res.state);
+  };
+
+  const handleConcentrateFire = () => {
+    const res = fireConcentratedFleetBarrage(simRef.current, lore);
+    if (!res.fired) {
+      playDatapadTone('alert');
+      return;
+    }
+    playDatapadTone('victory');
+    syncHudNow(res.state);
+  };
+
+  const alliedCap = hudState.units.find((u) => u.side === 'allied' && u.unitClass === 'capital');
+  const enemyCap = hudState.units.find((u) => u.side === 'enemy' && u.unitClass === 'capital');
+  const alliedFleet = hudState.units.filter((u) => u.side === 'allied' && u.alive);
+  const enemyCount = hudState.units.filter((u) => u.side === 'enemy' && u.alive).length;
+
+  const allyHullPct = alliedCap ? Math.max(0, Math.round((alliedCap.hp / alliedCap.maxHp) * 100)) : 0;
+  const allyShieldPct = alliedCap && alliedCap.maxShield > 0
+    ? Math.max(0, Math.round((alliedCap.shield / alliedCap.maxShield) * 100))
+    : 0;
+  const enemyHullPct = enemyCap ? Math.max(0, Math.round((enemyCap.hp / enemyCap.maxHp) * 100)) : 0;
+  const enemyShieldPct = enemyCap && enemyCap.maxShield > 0
+    ? Math.max(0, Math.round((enemyCap.shield / enemyCap.maxShield) * 100))
+    : 0;
+
+  return (
+    <div className="space-y-2.5 w-full">
+      {/* Live Dual Flagship Hull/Shield Telemetry */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div
+          data-testid="military-player-force-card"
+          className="rounded-xl border border-[#243449] bg-[#101824] p-2.5 space-y-1.5"
+        >
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-white truncate">
+              {lore.allied.capitalShip} · {unitDesignation}
+            </span>
+            <span className="font-mono-tabular text-[11px] text-[#7DD3FC] shrink-0">
+              Hull {Math.ceil(alliedCap?.hp ?? 0)}/{alliedCap?.maxHp ?? 0}
+            </span>
+          </div>
+          <div className="space-y-1">
+            <div className="h-2 w-full rounded-full bg-[#1B2534] overflow-hidden">
+              <div
+                className={`h-full transition-all duration-150 ${allyHullPct < 30 ? 'bg-[#F87171]' : 'bg-[#4EBA87]'}`}
+                style={{ width: `${allyHullPct}%` }}
+              />
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-[#131C29] overflow-hidden">
+              <div
+                className="h-full bg-[#38BDF8] transition-all duration-150"
+                style={{ width: `${allyShieldPct}%` }}
+              />
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[11px] text-[#94A3B8]">
+            <span>
+              CP: <strong className="text-[#E0A43E]">{Math.floor(hudState.commandPoints)}/{hudState.maxCommandPoints}</strong>
+            </span>
+            <span>
+              Pop: <strong className="text-[#7DD3FC]">{hudState.popUsed}/{hudState.popCap}</strong>
+            </span>
+            <span>
+              Fleet: <strong className="text-[#86EFAC]">{alliedFleet.length} Active</strong>
+            </span>
+          </div>
+        </div>
+
+        <div
+          data-testid="military-enemy-force-card"
+          className="rounded-xl border border-[#47222A] bg-[#161016] p-2.5 space-y-1.5"
+        >
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-[#FCA5A5] truncate">
+              {lore.enemy.capitalShip} · {enemyForceName}
+            </span>
+            <span className="font-mono-tabular text-[11px] text-[#FCA5A5] shrink-0">
+              Hull {Math.ceil(enemyCap?.hp ?? 0)}/{enemyCap?.maxHp ?? 0}
+            </span>
+          </div>
+          <div className="space-y-1">
+            <div className="h-2 w-full rounded-full bg-[#24141A] overflow-hidden">
+              <div
+                className="h-full bg-[#EF4444] transition-all duration-150"
+                style={{ width: `${enemyHullPct}%` }}
+              />
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-[#1B1117] overflow-hidden">
+              <div
+                className="h-full bg-[#7DD3FC] transition-all duration-150"
+                style={{ width: `${enemyShieldPct}%` }}
+              />
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[11px] text-[#94A3B8]">
+            <span>
+              Hardpoints:{' '}
+              <strong className="text-[#FDE68A]">
+                {hudState.enemyHardpoints.filter((h) => !h.destroyed).length}/4
+              </strong>
+            </span>
+            <span>
+              Hostiles: <strong className="text-[#FCA5A5]">{enemyCount}</strong>
+            </span>
+            <span>
+              Time: <strong className="text-[#CBD5E1]">{Math.floor(hudState.elapsed)}s</strong>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Main 60fps Star Wars: Empire at War RTS Space Sector Canvas */}
+      <div className="rounded-xl border border-[#28394E] bg-[#070C14] p-2 space-y-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs px-0.5">
+          <div className="flex items-center gap-1.5 min-w-0 text-[11px] text-[#CBD5E1]">
+            <Radio className="h-3.5 w-3.5 text-[#38BDF8] shrink-0" aria-hidden="true" />
+            <span className="truncate">{hudState.lastCallout}</span>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              data-testid="space-rts-pause-btn"
+              onClick={handleTogglePause}
+              className={`min-h-[32px] px-2.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1 ${
+                hudState.paused
+                  ? 'border-[#E0A43E] bg-[#291F0C] text-[#FDE68A]'
+                  : 'border-[#2B3D54] bg-[#101926] text-[#CBD5E1]'
+              }`}
+            >
+              {hudState.paused ? (
+                <>
+                  <Play className="w-3 h-3" aria-hidden="true" />
+                  <span>Resume</span>
+                </>
+              ) : (
+                <>
+                  <Pause className="w-3 h-3" aria-hidden="true" />
+                  <span>Pause</span>
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              data-testid="space-rts-speed-btn"
+              onClick={handleToggleSpeed}
+              className={`min-h-[32px] px-2.5 rounded-lg border font-mono-tabular text-[11px] font-bold inline-flex items-center gap-1 ${
+                hudState.speedMultiplier === 2
+                  ? 'border-[#38BDF8] bg-[#0F2436] text-[#7DD3FC]'
+                  : 'border-[#2B3D54] bg-[#101926] text-[#CBD5E1]'
+              }`}
+            >
+              <FastForward className="w-3 h-3" aria-hidden="true" />
+              <span>{hudState.speedMultiplier}×</span>
+            </button>
+          </div>
+        </div>
+
+        <canvas
+          ref={canvasRef}
+          width={RTS_WORLD_W}
+          height={RTS_WORLD_H}
+          data-testid={canvasTestId}
+          onPointerDown={handleCanvasPointerDown}
+          className="w-full rounded-lg border border-[#233246] bg-[#050911] cursor-crosshair block touch-none"
+        />
+
+        {/* Quick Fleet Selection Roster Strip */}
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+          <button
+            type="button"
+            data-testid="space-rts-select-all-btn"
+            onClick={() => {
+              playDatapadTone('nav');
+              syncHudNow(selectAllAlliedRtsUnits(simRef.current));
+            }}
+            className={`min-h-[34px] px-2.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1 ${
+              hudState.selectedUnitIds.length === alliedFleet.length
+                ? 'border-[#38BDF8] bg-[#10253A] text-white'
+                : 'border-[#233246] bg-[#0D1522] text-[#94A3B8]'
+            }`}
+          >
+            <Users className="w-3 h-3 text-[#38BDF8]" aria-hidden="true" />
+            <span>All Fleet ({alliedFleet.length})</span>
+          </button>
+
+          {alliedFleet.map((ship) => {
+            const isSel = hudState.selectedUnitIds.includes(ship.id);
+            const pct = Math.max(0, Math.round((ship.hp / ship.maxHp) * 100));
+            return (
+              <button
+                key={ship.id}
+                type="button"
+                onClick={() => {
+                  playDatapadTone('nav');
+                  syncHudNow(selectRtsUnits(simRef.current, [ship.id]));
+                }}
+                className={`min-h-[34px] px-2 py-1 rounded-lg border text-[10px] font-mono-tabular inline-flex items-center gap-1.5 ${
+                  isSel
+                    ? 'border-[#38BDF8] bg-[#102438] text-white'
+                    : 'border-[#1E2C3E] bg-[#0D1522] text-[#94A3B8]'
+                }`}
+              >
+                <span className="font-semibold truncate max-w-[92px]">
+                  {ship.unitClass === 'capital' ? 'Flagship' : ship.name.split(' ')[0]}
+                </span>
+                <span className={pct < 35 ? 'text-[#FCA5A5]' : 'text-[#86EFAC]'}>{pct}%</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* RTS Tactical Command Deck: Hardpoints + Power + Barrage | Hyperspace Reinforcements */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+        {/* Left: Target Hardpoints, Reactor Power & Concentrate Fire */}
+        <div className="rounded-xl border border-[#1E2C3E] bg-[#0D1522] p-2.5 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] font-mono-tabular">
+            <span className="font-semibold text-[#7DD3FC] inline-flex items-center gap-1">
+              <Crosshair className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Focus Hardpoint</span>
+            </span>
+            <div className="flex items-center gap-1">
+              {(['balanced', 'weapons', 'shields', 'engines'] as EawPowerMode[]).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => handlePowerMode(m)}
+                  className={`min-h-[28px] px-2 rounded text-[10px] font-bold uppercase border ${
+                    hudState.powerMode === m
+                      ? 'border-[#E0A43E] bg-[#261D0E] text-[#FDE68A]'
+                      : 'border-[#233246] bg-[#101824] text-[#94A3B8]'
+                  }`}
+                >
+                  {m.slice(0, 3)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            {hudState.enemyHardpoints.map((hp) => {
+              const active = hudState.focusedHardpointId === hp.id && !hp.destroyed;
+              return (
+                <button
+                  key={hp.id}
+                  type="button"
+                  disabled={hp.destroyed}
+                  onClick={() => handleSelectHardpoint(hp.id)}
+                  className={`min-h-[42px] px-2 py-1 rounded-lg border text-left font-mono-tabular text-[10px] ${
+                    hp.destroyed
+                      ? 'border-[#1B2534] bg-[#0A0F18] text-[#475569] line-through'
+                      : active
+                        ? 'border-[#FDE047] bg-[#241D0C] text-[#FDE68A]'
+                        : 'border-[#253549] bg-[#101824] text-[#CBD5E1]'
+                  }`}
+                >
+                  <div className="font-bold truncate">{hp.label}</div>
+                  <div>{hp.destroyed ? 'DESTROYED' : `${Math.ceil(hp.hp)}/${hp.maxHp}`}</div>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            data-testid="space-rts-barrage-btn"
+            disabled={hudState.barrageCooldown > 0 || hudState.finished}
+            onClick={handleConcentrateFire}
+            className={`w-full min-h-[42px] px-3 rounded-lg border text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors ${
+              hudState.barrageCooldown <= 0
+                ? 'border-[#E0A43E] bg-[#2B1F0C] text-[#FDE68A] hover:bg-[#3A2A10]'
+                : 'border-[#1E2B3B] bg-[#0B121D] text-[#64748B]'
+            }`}
+          >
+            <Zap className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>
+              {hudState.barrageCooldown <= 0
+                ? 'CONCENTRATE ALL FIRE (Ion Barrage Ready!)'
+                : `Concentrate Fire Recharging (${Math.ceil(hudState.barrageCooldown)}s)`}
+            </span>
+          </button>
+        </div>
+
+        {/* Right: Hyperspace Reinforcements Call-In */}
+        <div className="rounded-xl border border-[#1E2C3E] bg-[#0D1522] p-2.5 space-y-2">
+          <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#94A3B8]">
+            <span className="font-semibold text-[#E0A43E] inline-flex items-center gap-1">
+              <Rocket className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Hyperspace Reinforcements</span>
+            </span>
+            <span>
+              CP {Math.floor(hudState.commandPoints)} · Pop {hudState.popUsed}/{hudState.popCap}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-1.5">
+            {hudState.reinforcementCatalog.map((opt) => {
+              const affordable =
+                hudState.commandPoints >= opt.cpCost &&
+                hudState.popUsed + opt.popCost <= hudState.popCap &&
+                !hudState.finished;
+              return (
+                <button
+                  key={opt.unitClass}
+                  type="button"
+                  data-testid={`space-rts-reinforce-${opt.unitClass}`}
+                  disabled={!affordable}
+                  onClick={() => handleCallReinforcement(opt.unitClass)}
+                  className={`min-h-[46px] px-2.5 py-1.5 rounded-lg border text-left transition-colors ${
+                    affordable
+                      ? 'border-[#38BDF8]/65 bg-[#0F2235] text-white hover:bg-[#15314B]'
+                      : 'border-[#1B2534] bg-[#0A0F18] text-[#64748B]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1 text-[11px] font-semibold">
+                    <span className="truncate inline-flex items-center gap-1">
+                      <PlusCircle className="w-3 h-3 text-[#38BDF8] shrink-0" aria-hidden="true" />
+                      {opt.name}
+                    </span>
+                    <span className="font-mono-tabular text-[10px] text-[#E0A43E] shrink-0">
+                      {opt.cpCost} CP
+                    </span>
+                  </div>
+                  <div className="font-mono-tabular text-[10px] opacity-80 flex items-center justify-between gap-1 mt-0.5">
+                    <span className="truncate">{opt.role}</span>
+                    <span className="shrink-0">{opt.popCost} Pop</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex items-center justify-between text-[10px] font-mono-tabular text-[#64748B]">
+            <span className="inline-flex items-center gap-1">
+              <Shield className="w-3 h-3 text-[#38BDF8]" aria-hidden="true" />
+              Bombers pierce Shields (2× Hardpoints)
+            </span>
+            <span>Corvettes shred Fighters</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { RotateCw } from 'lucide-react';
+import { getEraCombatLore, type ResolvedEraCombatLore } from '../../engine/eraLoreProfile';
 import {
   createHoloDecryptRings,
   isHoloDecryptSolved,
@@ -18,9 +19,11 @@ import {
 // ============================================================================
 // 11. SMUGGLER 4-LANE BLOCKADE RUN (4 Lanes + Tractor Sweeps + Shield & Coaxium Cells!)
 // ============================================================================
-export const SmugglerRunGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const SmugglerRunGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const TOTAL_GATES = 9;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [shipLane, setShipLane] = useState(1);
@@ -58,13 +61,13 @@ export const SmugglerRunGame: React.FC<{ onFinish: (won: boolean, score: number)
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const stars = createStarfield(420, 220, 62);
+    const stars = createStarfield(canvas.width, canvas.height, 74);
     let safeLaneA = Math.floor(Math.random() * 4);
     let safeLaneB = (safeLaneA + 2) % 4;
     let bonusLane = safeLaneA;
     let tractorLane = (safeLaneA + 1) % 4;
     let obstacleY = -28;
-    let shipX = 160;
+    let shipX = (canvas.width / 4) * 1 + canvas.width / 8;
     let flashRed = 0;
     let flashGreen = 0;
     let time = 0;
@@ -230,6 +233,12 @@ export const SmugglerRunGame: React.FC<{ onFinish: (won: boolean, score: number)
 
   return (
     <div className="space-y-3" data-testid="smuggler-run-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
+        <span className="text-[#7DD3FC] font-bold uppercase">
+          Blockade Runner: {eraLore.allied.starfighter}
+        </span>
+        <span className="text-[#F4A6A6] uppercase">Evading: {eraLore.tractorShip}</span>
+      </div>
       <div className="flex items-center justify-between font-mono-tabular text-xs text-[#94A3B8]">
         <span>
           SECTOR GATE {gate}/{TOTAL_GATES} · COAXIUM CELLS: +{bonusCells}
@@ -241,8 +250,8 @@ export const SmugglerRunGame: React.FC<{ onFinish: (won: boolean, score: number)
 
       <canvas
         ref={canvasRef}
-        width={420}
-        height={216}
+        width={560}
+        height={280}
         className="w-full rounded-xl border border-[#253142] bg-[#070B12] block"
       />
 
@@ -269,9 +278,11 @@ export const SmugglerRunGame: React.FC<{ onFinish: (won: boolean, score: number)
 // ============================================================================
 // 12. BOONTA EVE PODRACE CIRCUIT (2 Laps + Rival Podracer + Coolant Gates + Overheat Guard!)
 // ============================================================================
-export const PodraceBoostGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const PodraceBoostGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [progress, setProgress] = useState(0);
   const [rivalProgress, setRivalProgress] = useState(0);
@@ -327,7 +338,7 @@ export const PodraceBoostGame: React.FC<{ onFinish: (won: boolean, score: number
     let rockLane = Math.floor(Math.random() * 3);
     let gateLane = (rockLane + 1) % 3;
     let rockY = -20;
-    let podX = 210;
+    let podX = canvas.width / 2;
     let flashRed = 0;
     let scrollOffset = 0;
     let time = 0;
@@ -495,6 +506,10 @@ export const PodraceBoostGame: React.FC<{ onFinish: (won: boolean, score: number
 
   return (
     <div className="space-y-3" data-testid="podrace-boost-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#3C2B22] bg-[#160F0B] px-2.5 py-1 font-mono-tabular text-[10px]">
+        <span className="text-[#F4D18C] font-bold uppercase">{eraLore.fathierTrack} · Pod Circuit</span>
+        <span className="text-[#FCA5A5] uppercase">Pace Rival: {eraLore.syndicateRivals[0]}</span>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
         <span className="text-[#4EBA87]">
           LAP {progress >= 50 ? 2 : 1}/2 ({progress}%) · RIVAL: {rivalProgress}%
@@ -508,8 +523,8 @@ export const PodraceBoostGame: React.FC<{ onFinish: (won: boolean, score: number
       </div>
       <canvas
         ref={canvasRef}
-        width={420}
-        height={210}
+        width={560}
+        height={275}
         className="w-full rounded-xl border border-[#3C2B22] block"
       />
       <div className="grid grid-cols-4 gap-2">
@@ -554,9 +569,11 @@ const HYPER_BANDS: Array<{ min: number; max: number; speed: number }> = [
   { min: 41, max: 59, speed: 154 },
 ];
 
-export const HyperdriveCalibGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const HyperdriveCalibGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const [stage, setStage] = useState(0);
   const [pos, setPos] = useState(15);
   const [hits, setHits] = useState(0);
@@ -638,6 +655,12 @@ export const HyperdriveCalibGame: React.FC<{ onFinish: (won: boolean, score: num
 
   return (
     <div className="space-y-4" data-testid="hyperdrive-calib-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
+        <span className="text-[#7DD3FC] font-bold uppercase">
+          Motivator Core: {eraLore.allied.capitalShip}
+        </span>
+        <span className="text-[#E0A43E] uppercase">{eraLore.eraLabel}</span>
+      </div>
       <div className="flex items-center justify-between font-mono-tabular text-xs text-[#94A3B8]">
         <span>COUPLING STAGE {stage + 1}/4</span>
         <span className="text-[#4EBA87]">
@@ -735,9 +758,11 @@ export const HyperdriveCalibGame: React.FC<{ onFinish: (won: boolean, score: num
 // ============================================================================
 // 14. SLICER SECURITY OVERRIDE (6 Hex Nodes + 2 Stages + Icebreaker Peek Token!)
 // ============================================================================
-export const SlicerOverrideGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const SlicerOverrideGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const NODES = ['A7', 'C4', 'F9', 'X2', 'B5', 'E8'];
   const [stage, setStage] = useState<1 | 2>(1);
   const [sequence, setSequence] = useState<number[]>(() =>
@@ -825,6 +850,12 @@ export const SlicerOverrideGame: React.FC<{ onFinish: (won: boolean, score: numb
 
   return (
     <div className="space-y-3.5" data-testid="slicer-override-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
+        <span className="text-[#7DD3FC] font-bold uppercase">
+          Breaching: {eraLore.codeAgency} Firewall
+        </span>
+        <span className="text-[#E0A43E] uppercase">Spike Relay: {eraLore.companionDroid}</span>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
         <span className="text-[#4EA8DE]">
           BUS STAGE {stage}/2 ·{' '}
@@ -913,9 +944,11 @@ export const SlicerOverrideGame: React.FC<{ onFinish: (won: boolean, score: numb
 // ============================================================================
 // 15. HOLO-CIPHER CONCENTRIC RING LOCK (Coupled Rings + Keyboard [1/2/3] & [←/→]!)
 // ============================================================================
-export const HoloDecryptGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const HoloDecryptGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const [rings, setRings] = useState<[number, number, number]>(() => createHoloDecryptRings());
   const [selectedRing, setSelectedRing] = useState<0 | 1 | 2>(2);
   const [moves, setMoves] = useState(0);
@@ -977,6 +1010,12 @@ export const HoloDecryptGame: React.FC<{ onFinish: (won: boolean, score: number)
 
   return (
     <div className="space-y-3" data-testid="holo-decrypt-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
+        <span className="text-[#7DD3FC] font-bold uppercase">
+          Encrypted Cylinder: {eraLore.codeAgency}
+        </span>
+        <span className="text-[#E0A43E] uppercase">{eraLore.eraLabel}</span>
+      </div>
       <div className="flex items-center justify-between font-mono-tabular text-xs">
         <span className="text-[#4EA8DE]">
           ALIGN ALL 3 RINGS TO 0° (12 O&apos;CLOCK) · MOVES: {moves}
@@ -1103,9 +1142,11 @@ function randomCrateShape(): CrateShapeId {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-export const CargoSmuggleGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const CargoSmuggleGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const COLS = 5;
   const ROWS = 4;
   const TARGET_CELLS = 14;
@@ -1185,6 +1226,12 @@ export const CargoSmuggleGame: React.FC<{ onFinish: (won: boolean, score: number
 
   return (
     <div className="space-y-3" data-testid="cargo-smuggle-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
+        <span className="text-[#7DD3FC] font-bold uppercase">
+          Docking Bay: {eraLore.cantinaVenue}
+        </span>
+        <span className="text-[#E0A43E] uppercase">Broker: {eraLore.syndicateRivals[1]}</span>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
         <span className="text-[#4EBA87]">
           HOLD PACKED: {filledCount}/{TARGET_CELLS} CELLS · SHIELDED BAYS: +{shieldBonus}

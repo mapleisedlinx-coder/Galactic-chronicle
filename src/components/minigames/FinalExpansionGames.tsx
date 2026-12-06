@@ -16,7 +16,9 @@ import {
   type AurebeshGlyph,
   type SignalBand,
 } from '../../engine/minigameLogic';
+import { getEraCombatLore, type ResolvedEraCombatLore } from '../../engine/eraLoreProfile';
 import { playDatapadTone } from '../../engine/sound';
+import { snapCanvasXToLane } from '../../engine/combatInteractive';
 import {
   createStarfield,
   drawGlowBolt,
@@ -28,14 +30,18 @@ import {
 // ============================================================================
 // 26. PROTON TORPEDO TRENCH RUN (3-Lane Exhaust Port Alignment)
 // ============================================================================
-export const TrenchTorpedoRunGame: React.FC<{ onFinish: (won: boolean, score: number) => void }> = ({
-  onFinish,
-}) => {
+export const TrenchTorpedoRunGame: React.FC<{
+  onFinish: (won: boolean, score: number) => void;
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const [st, setSt] = useState(() => createTrenchTorpedoState());
   const stRef = useRef(st);
   stRef.current = st;
   const doneRef = useRef(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const dragStartRef = useRef<{ x: number; y: number } | null>(null);
+  const torpedoFlashRef = useRef(0);
 
   const commit = (next: ReturnType<typeof createTrenchTorpedoState>) => {
     setSt(next);
@@ -50,12 +56,41 @@ export const TrenchTorpedoRunGame: React.FC<{ onFinish: (won: boolean, score: nu
     if (doneRef.current || stRef.current.finished) return;
     if (action === 'fire_torpedo') {
       playDatapadTone('laser');
+      torpedoFlashRef.current = 0.45;
     } else if (action === 'advance') {
       playDatapadTone('hyperspace');
     } else {
       playDatapadTone('nav');
     }
     commit(stepTrenchTorpedoState(stRef.current, action));
+  };
+
+  const steerToLane = (targetLane: number) => {
+    if (doneRef.current || stRef.current.finished) return;
+    const curLane = stRef.current.lane;
+    if (targetLane < curLane) act('left');
+    else if (targetLane > curLane) act('right');
+  };
+
+  const handleQuickPlay = () => {
+    if (doneRef.current || stRef.current.finished) return;
+    let cur = stRef.current;
+    let guard = 0;
+    while (!cur.finished && guard < 24) {
+      const ready = cur.progress >= 75 && cur.lockCharge >= 60 && cur.lane === cur.targetLane;
+      if (ready && cur.torpedoes > 0) {
+        cur = stepTrenchTorpedoState(cur, 'fire_torpedo');
+      } else if (cur.progress >= 75 && cur.lockCharge >= 60 && cur.lane !== cur.targetLane) {
+        cur = stepTrenchTorpedoState(cur, cur.lane < cur.targetLane ? 'right' : 'left');
+      } else if (cur.lane === cur.turretLane) {
+        const safe = cur.lane === 0 ? 'right' : 'left';
+        cur = stepTrenchTorpedoState(cur, safe);
+      } else {
+        cur = stepTrenchTorpedoState(cur, 'advance');
+      }
+      guard += 1;
+    }
+    commit(cur);
   };
 
   useEffect(() => {
@@ -160,9 +195,22 @@ export const TrenchTorpedoRunGame: React.FC<{ onFinish: (won: boolean, score: nu
       const hazardX = laneCenters[cur.turretLane];
       drawGlowBolt(ctx, hazardX, 18, hazardX, H - 18, '#F07171', 5);
 
+      // Proton Torpedo Launch Glow
+      if (torpedoFlashRef.current > 0) {
+        torpedoFlashRef.current = Math.max(0, torpedoFlashRef.current - dt);
+        const pxCur = laneCenters[cur.lane];
+        drawGlowBolt(ctx, pxCur - 6, H - 46, tx, 38, '#4EBA87', 4.5);
+        drawGlowBolt(ctx, pxCur + 6, H - 46, tx, 38, '#4EBA87', 4.5);
+      }
+
       // Player Starfighter
       const px = laneCenters[cur.lane];
       drawPlayerStarfighterSprite(ctx, px, H - 36, 0.92, true, 0);
+
+      ctx.fillStyle = 'rgba(203, 213, 225, 0.72)';
+      ctx.font = 'bold 9px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('DRAG/TAP LANES · SWIPE ↑ BOOST OR FIRE TORPEDO', W / 2, H - 8);
 
       drawHoloScanlinesAndBrackets(ctx, W, H, lockReady ? 'rgba(78, 186, 135, 0.55)' : 'rgba(56, 189, 248, 0.4)');
       raf = window.requestAnimationFrame(loop);
@@ -175,35 +223,99 @@ export const TrenchTorpedoRunGame: React.FC<{ onFinish: (won: boolean, score: nu
   const lockReady = st.progress >= 75 && st.lockCharge >= 60 && st.lane === st.targetLane;
 
   return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-4 gap-2 text-center font-mono-tabular text-xs">
-        <div className="rounded-lg border border-[#1E2937] bg-[#0D131B] p-2">
-          <div className="text-[10px] text-[#7B8BA0]">TRENCH</div>
-          <div className="font-bold text-[#38BDF8]">{st.progress}%</div>
-        </div>
-        <div className="rounded-lg border border-[#1E2937] bg-[#0D131B] p-2">
-          <div className="text-[10px] text-[#7B8BA0]">LOCK</div>
-          <div className={`font-bold ${st.lockCharge >= 60 ? 'text-[#4EBA87]' : 'text-[#E0A43E]'}`}>
-            {st.lockCharge}%
+    <div className="space-y-3" data-testid="trench-torpedo-game">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1.5 font-mono-tabular text-[10px]">
+        <span className="text-[#7DD3FC] font-bold uppercase">
+          Craft: {eraLore.allied.starfighter}
+        </span>
+        <span className="text-[#E0A43E] uppercase">Target: {eraLore.trenchTarget}</span>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
+        <div className="grid grid-cols-4 gap-1.5 flex-1 text-center">
+          <div className="rounded-lg border border-[#1E2937] bg-[#0D131B] px-2 py-1.5">
+            <div className="text-[9px] text-[#7B8BA0]">TRENCH</div>
+            <div className="font-bold text-[#38BDF8]">{st.progress}%</div>
+          </div>
+          <div className="rounded-lg border border-[#1E2937] bg-[#0D131B] px-2 py-1.5">
+            <div className="text-[9px] text-[#7B8BA0]">LOCK</div>
+            <div className={`font-bold ${st.lockCharge >= 60 ? 'text-[#4EBA87]' : 'text-[#E0A43E]'}`}>
+              {st.lockCharge}%
+            </div>
+          </div>
+          <div className="rounded-lg border border-[#1E2937] bg-[#0D131B] px-2 py-1.5">
+            <div className="text-[9px] text-[#7B8BA0]">SHIELDS</div>
+            <div className={`font-bold ${st.shields <= 35 ? 'text-[#F07171]' : 'text-[#E6EDF5]'}`}>
+              {st.shields}%
+            </div>
+          </div>
+          <div className="rounded-lg border border-[#1E2937] bg-[#0D131B] px-2 py-1.5">
+            <div className="text-[9px] text-[#7B8BA0]">PROTONS</div>
+            <div className="font-bold text-[#E0A43E]">{st.torpedoes}</div>
           </div>
         </div>
-        <div className="rounded-lg border border-[#1E2937] bg-[#0D131B] p-2">
-          <div className="text-[10px] text-[#7B8BA0]">SHIELDS</div>
-          <div className={`font-bold ${st.shields <= 35 ? 'text-[#F07171]' : 'text-[#E6EDF5]'}`}>
-            {st.shields}%
-          </div>
-        </div>
-        <div className="rounded-lg border border-[#1E2937] bg-[#0D131B] p-2">
-          <div className="text-[10px] text-[#7B8BA0]">PROTONS</div>
-          <div className="font-bold text-[#E0A43E]">{st.torpedoes}</div>
-        </div>
+        <button
+          type="button"
+          disabled={st.finished}
+          onClick={handleQuickPlay}
+          className="min-h-[34px] rounded-lg border border-[#38BDF8]/50 bg-[#0D2131] px-2.5 text-[10px] font-bold uppercase text-[#7DD3FC] hover:border-[#38BDF8] disabled:opacity-40"
+        >
+          Quick Play
+        </button>
       </div>
 
       <canvas
         ref={canvasRef}
-        width={420}
-        height={210}
-        className="w-full rounded-xl border border-[#253142] bg-[#060B12] block"
+        width={560}
+        height={280}
+        onPointerDown={(e) => {
+          if (doneRef.current || stRef.current.finished) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          const rect = e.currentTarget.getBoundingClientRect();
+          const cx = ((e.clientX - rect.left) / rect.width) * e.currentTarget.width;
+          const cy = ((e.clientY - rect.top) / rect.height) * e.currentTarget.height;
+          dragStartRef.current = { x: cx, y: cy };
+          const tappedLane = snapCanvasXToLane(cx, 52, e.currentTarget.width, 3);
+          if (
+            cy <= 68 &&
+            stRef.current.progress >= 75 &&
+            stRef.current.lockCharge >= 60 &&
+            stRef.current.lane === stRef.current.targetLane
+          ) {
+            act('fire_torpedo');
+            dragStartRef.current = null;
+            return;
+          }
+          if (tappedLane !== stRef.current.lane) {
+            steerToLane(tappedLane);
+          }
+        }}
+        onPointerMove={(e) => {
+          if (!dragStartRef.current) return;
+          const rect = e.currentTarget.getBoundingClientRect();
+          const cx = ((e.clientX - rect.left) / rect.width) * e.currentTarget.width;
+          const lane = snapCanvasXToLane(cx, 52, e.currentTarget.width, 3);
+          if (lane !== stRef.current.lane) {
+            steerToLane(lane);
+          }
+        }}
+        onPointerUp={(e) => {
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+          }
+          if (!dragStartRef.current) return;
+          const rect = e.currentTarget.getBoundingClientRect();
+          const cy = ((e.clientY - rect.top) / rect.height) * e.currentTarget.height;
+          const dy = cy - dragStartRef.current.y;
+          dragStartRef.current = null;
+          if (dy < -32) {
+            const ready =
+              stRef.current.progress >= 75 &&
+              stRef.current.lockCharge >= 60 &&
+              stRef.current.lane === stRef.current.targetLane;
+            act(ready ? 'fire_torpedo' : 'advance');
+          }
+        }}
+        className="w-full rounded-xl border border-[#253142] bg-[#060B12] block touch-none cursor-crosshair"
       />
 
       <p className="rounded-lg border border-[#1E2937] bg-[#0D131B] px-3 py-2 text-xs text-[#CBD5E1] leading-snug">
@@ -257,11 +369,63 @@ export const TrenchTorpedoRunGame: React.FC<{ onFinish: (won: boolean, score: nu
 // ============================================================================
 export const HyperwaveInterceptGame: React.FC<{
   onFinish: (won: boolean, score: number) => void;
-}> = ({ onFinish }) => {
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const [st, setSt] = useState(() => createHyperwaveInterceptState());
   const stRef = useRef(st);
   stRef.current = st;
   const doneRef = useRef(false);
+  const specCanvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = specCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    let phase = 0;
+    let last = performance.now();
+    let raf = 0;
+
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      last = now;
+      phase += dt * 6;
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.fillStyle = '#060D16';
+      ctx.fillRect(0, 0, W, H);
+
+      const cur = stRef.current;
+      ([0, 1, 2] as SignalBand[]).forEach((band) => {
+        const pkt = cur.bandPackets[band];
+        const yMid = (H / 3) * band + H / 6;
+        const col =
+          pkt === 'cipher_burst'
+            ? '#E0A43E'
+            : pkt === 'allied_intel'
+              ? '#38BDF8'
+              : pkt === 'hunter_trace'
+                ? '#F07171'
+                : '#475569';
+        const amp = pkt === 'hunter_trace' ? 12 : pkt === 'cipher_burst' ? 11 : pkt === 'allied_intel' ? 9 : 3;
+        const freq = pkt === 'hunter_trace' ? 0.085 : 0.04 + band * 0.014;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = pkt ? 2.2 : 1;
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 6) {
+          const y = yMid + Math.sin(x * freq + phase + band * 2) * amp;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+      drawHoloScanlinesAndBrackets(ctx, W, H, 'rgba(56, 189, 248, 0.35)');
+      raf = window.requestAnimationFrame(loop);
+    };
+    raf = window.requestAnimationFrame(loop);
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
 
   const commit = (next: ReturnType<typeof createHyperwaveInterceptState>) => {
     setSt(next);
@@ -312,6 +476,18 @@ export const HyperwaveInterceptGame: React.FC<{
 
   return (
     <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
+        <span className="text-[#7DD3FC] font-bold uppercase">
+          Intercepting: {eraLore.enemy.factionName} HoloNet Relay
+        </span>
+        <span className="text-[#E0A43E] uppercase">{eraLore.codeAgency}</span>
+      </div>
+      <canvas
+        ref={specCanvasRef}
+        width={540}
+        height={104}
+        className="w-full rounded-xl border border-[#1E2E3F] bg-[#060D16] block"
+      />
       <div className="grid grid-cols-3 gap-2 text-center font-mono-tabular text-xs">
         <div className="rounded-lg border border-[#1E2937] bg-[#0D131B] p-2">
           <div className="text-[10px] text-[#7B8BA0]">INTEL CAPTURED</div>
@@ -407,7 +583,9 @@ export const HyperwaveInterceptGame: React.FC<{
 // ============================================================================
 export const ImperialCodeCylinderGame: React.FC<{
   onFinish: (won: boolean, score: number) => void;
-}> = ({ onFinish }) => {
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const [st, setSt] = useState(() => createCodeCylinderState());
   const stRef = useRef(st);
   stRef.current = st;
@@ -463,11 +641,11 @@ export const ImperialCodeCylinderGame: React.FC<{
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between text-xs font-mono-tabular">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tabular">
         <span className="text-[#94A3B8]">
           Probes Used: <strong className="text-[#38BDF8]">{st.attempts.length} / {st.maxAttempts}</strong>
         </span>
-        <span className="text-[#E0A43E]">4-Slot Chain Cipher</span>
+        <span className="text-[#E0A43E] font-bold uppercase">{eraLore.codeAgency} · Chain Cipher</span>
       </div>
 
       {/* Active 4-Slot Probe Entry */}
@@ -551,11 +729,80 @@ export const ImperialCodeCylinderGame: React.FC<{
 // ============================================================================
 export const CarboniteCalibrationGame: React.FC<{
   onFinish: (won: boolean, score: number) => void;
-}> = ({ onFinish }) => {
+  lore?: ResolvedEraCombatLore;
+}> = ({ onFinish, lore }) => {
+  const eraLore = lore ?? getEraCombatLore();
   const [st, setSt] = useState(() => createCarboniteCalibrationState());
   const stRef = useRef(st);
   stRef.current = st;
   const doneRef = useRef(false);
+  const cryoCanvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = cryoCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    let t = 0;
+    let last = performance.now();
+    let raf = 0;
+
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      last = now;
+      t += dt;
+      const cur = stRef.current;
+      const W = canvas.width;
+      const H = canvas.height;
+      const ok = cur.temperature >= 38 && cur.temperature <= 62 && cur.pressure >= 38 && cur.pressure <= 62;
+
+      const bg = ctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W * 0.6);
+      bg.addColorStop(0, ok ? '#0D2926' : cur.temperature > 65 ? '#2D1412' : '#0B1D2E');
+      bg.addColorStop(1, '#050A12');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Animated Carbonite Freezing Pit + Pistons
+      const pistonInset = 32 + (cur.pressure / 100) * 60;
+      ctx.fillStyle = '#1E293B';
+      ctx.strokeStyle = '#64748B';
+      ctx.lineWidth = 2;
+      ctx.fillRect(0, H / 2 - 18, pistonInset, 36);
+      ctx.strokeRect(0, H / 2 - 18, pistonInset, 36);
+      ctx.fillRect(W - pistonInset, H / 2 - 18, pistonInset, 36);
+      ctx.strokeRect(W - pistonInset, H / 2 - 18, pistonInset, 36);
+
+      // Central Carbonite Chamber Cylinder
+      const glow = ok ? '#4EBA87' : cur.temperature > 65 ? '#F07171' : '#38BDF8';
+      ctx.strokeStyle = glow;
+      ctx.fillStyle = `${glow}22`;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 58, 18, 116, H - 36, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // Rising cryo vapor particles
+      for (let i = 0; i < 14; i++) {
+        const px = W / 2 - 44 + ((i * 23 + Math.sin(t * 2 + i) * 14) % 88);
+        const py = H - 20 - (((t * 34 + i * 19) % (H - 40)));
+        ctx.fillStyle = ok ? 'rgba(123, 227, 181, 0.5)' : 'rgba(125, 211, 252, 0.45)';
+        ctx.beginPath();
+        ctx.arc(px, py, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(ok ? 'STASIS LOCK NOMINAL' : 'CALIBRATING TIBANNA VAPOR', W / 2, H / 2 + 4);
+
+      drawHoloScanlinesAndBrackets(ctx, W, H, `${glow}66`);
+      raf = window.requestAnimationFrame(loop);
+    };
+    raf = window.requestAnimationFrame(loop);
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
 
   const act = (action: 'cool_pressurize' | 'heat_bleed' | 'cool_bleed' | 'heat_pressurize') => {
     if (doneRef.current || stRef.current.finished) return;
@@ -588,6 +835,18 @@ export const CarboniteCalibrationGame: React.FC<{
 
   return (
     <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
+        <span className="text-[#7DD3FC] font-bold uppercase">
+          Cryo-Freeze Facility · {eraLore.eraLabel}
+        </span>
+        <span className="text-[#E0A43E] uppercase">Contractor: {eraLore.syndicateRivals[2]}</span>
+      </div>
+      <canvas
+        ref={cryoCanvasRef}
+        width={540}
+        height={118}
+        className="w-full rounded-xl border border-[#253142] bg-[#060B12] block"
+      />
       <div className="grid grid-cols-3 gap-2 text-center font-mono-tabular text-xs">
         <div className="rounded-lg border border-[#1E2937] bg-[#0D131B] p-2">
           <div className="text-[10px] text-[#7B8BA0]">STABILITY LOCKS</div>

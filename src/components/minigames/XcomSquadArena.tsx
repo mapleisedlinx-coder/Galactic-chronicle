@@ -1,0 +1,818 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Crosshair,
+  Eye,
+  FastForward,
+  Flame,
+  HeartPulse,
+  ShieldAlert,
+  SkipForward,
+  Users,
+  Zap,
+} from 'lucide-react';
+import { getEraCombatLore, type ResolvedEraCombatLore } from '../../engine/eraLoreProfile';
+import { playDatapadTone } from '../../engine/sound';
+import {
+  autoResolveXcomSquad,
+  callGroundAssaultAirStrike,
+  computeShotTelemetry,
+  createXcomSquadState,
+  endAlliedTurnAndRunEnemyPhase,
+  fireSquadWeapon,
+  getBestAdjacentCover,
+  getReachableTiles,
+  GRID_H,
+  GRID_W,
+  moveSquadUnit,
+  scoreXcomSquadOutcome,
+  setSquadOverwatch,
+  suppressTargetUnit,
+  throwThermalDetonator,
+  useBactaMedkit,
+  type SquadUnit,
+  type TacticalActionEvent,
+  type XcomSquadState,
+} from '../../engine/xcomSquadEngine';
+import { drawGlowBolt, drawHoloScanlinesAndBrackets, prefersReducedMotion } from './shared';
+import {
+  drawOrbitalBeamStrike,
+  drawXcomCoverObstacle,
+  drawXcomSquadSoldier,
+  spawnBurstParticles,
+  updateAndDrawCombatVfx,
+  type CombatParticle,
+  type CombatShockwave,
+  type FloatingCanvasCallout,
+} from './combatCanvasShared';
+
+export interface XcomSquadArenaProps {
+  lore?: ResolvedEraCombatLore;
+  mode?: 'skirmish' | 'bounty' | 'ground_assault';
+  difficulty?: 'standard' | 'veteran' | 'elite';
+  quarryName?: string;
+  rivalName?: string;
+  enemyForceName?: string;
+  includeRival?: boolean;
+  playerCombatStat?: number;
+  attackBonus?: number;
+  defenseBonus?: number;
+  canvasTestId?: string;
+  hideInternalQuickPlay?: boolean;
+  externalQuickPlaySignal?: number;
+  onStateChange?: (state: XcomSquadState) => void;
+  onFinish: (result: {
+    won: boolean;
+    score: number;
+    summary: string;
+    state: XcomSquadState;
+  }) => void;
+}
+
+interface TracerBolt {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  color: string;
+  life: number;
+  maxLife: number;
+}
+
+const CANVAS_W = 640;
+const CANVAS_H = 420;
+const MARGIN_X = 32;
+const MARGIN_Y = 24;
+const TILE_W = (CANVAS_W - MARGIN_X * 2) / GRID_W;
+const TILE_H = (CANVAS_H - MARGIN_Y * 2) / GRID_H;
+
+function tileCenter(gx: number, gy: number) {
+  return {
+    x: MARGIN_X + (gx + 0.5) * TILE_W,
+    y: MARGIN_Y + (gy + 0.5) * TILE_H,
+  };
+}
+
+export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
+  lore: providedLore,
+  mode = 'skirmish',
+  difficulty = 'standard',
+  quarryName,
+  rivalName,
+  enemyForceName,
+  includeRival,
+  playerCombatStat = 65,
+  attackBonus = 0,
+  defenseBonus = 0,
+  canvasTestId = 'xcom-squad-canvas',
+  hideInternalQuickPlay = false,
+  externalQuickPlaySignal = 0,
+  onStateChange,
+  onFinish,
+}) => {
+  const lore = useMemo(() => providedLore ?? getEraCombatLore(), [providedLore]);
+
+  const [state, setState] = useState<XcomSquadState>(() =>
+    createXcomSquadState(lore, {
+      mode,
+      difficulty,
+      quarryName,
+      rivalName,
+      enemyForceName,
+      includeRival,
+      playerCombatStat,
+      attackBonus,
+      defenseBonus,
+    })
+  );
+  const [actionMode, setActionMode] = useState<'default' | 'grenade' | 'suppress' | 'air_strike'>('default');
+  const [hoverTile, setHoverTile] = useState<{ x: number; y: number } | null>(null);
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const actionModeRef = useRef(actionMode);
+  actionModeRef.current = actionMode;
+  const hoverTileRef = useRef(hoverTile);
+  hoverTileRef.current = hoverTile;
+  const finishedReportedRef = useRef(false);
+  const lastExternalQuickSignalRef = useRef(externalQuickPlaySignal);
+
+  const vfxRef = useRef<{
+    tracers: TracerBolt[];
+    particles: CombatParticle[];
+    shockwaves: CombatShockwave[];
+    callouts: FloatingCanvasCallout[];
+    orbitalBeam: { x: number; y: number; timer: number };
+  }>({
+    tracers: [],
+    particles: [],
+    shockwaves: [],
+    callouts: [],
+    orbitalBeam: { x: 0, y: 0, timer: 0 },
+  });
+
+  const selectedUnit = useMemo<SquadUnit | null>(
+    () => state.units.find((u) => u.id === state.selectedUnitId && u.alive) ?? null,
+    [state.units, state.selectedUnitId]
+  );
+
+  const reachableTiles = useMemo(
+    () => (selectedUnit && selectedUnit.side === 'allied' ? getReachableTiles(state, selectedUnit) : []),
+    [state, selectedUnit]
+  );
+
+  const reachableRef = useRef(reachableTiles);
+  reachableRef.current = reachableTiles;
+
+  const pushEventsVfx = (prevCount: number, nextState: XcomSquadState) => {
+    const newEvents: TacticalActionEvent[] = nextState.recentEvents.slice(
+      Math.max(0, nextState.recentEvents.length - Math.max(1, nextState.recentEvents.length - prevCount))
+    );
+    const vfx = vfxRef.current;
+
+    for (const ev of newEvents) {
+      const p1 = tileCenter(ev.fromX, ev.fromY);
+      const p2 = tileCenter(ev.toX, ev.toY);
+      const actor = nextState.units.find((u) => u.id === ev.actorId);
+      const boltCol =
+        actor?.side === 'enemy' ? lore.enemy.boltColor : lore.allied.boltColor;
+
+      if (ev.kind === 'fire' || ev.kind === 'overwatch_fire' || ev.kind === 'suppress') {
+        vfx.tracers.push({
+          x1: p1.x,
+          y1: p1.y,
+          x2: p2.x,
+          y2: p2.y,
+          color: ev.kind === 'suppress' ? '#FBBF24' : boltCol,
+          life: 0.34,
+          maxLife: 0.34,
+        });
+        if (ev.hit) {
+          spawnBurstParticles(vfx.particles, p2.x, p2.y, ev.crit ? '#FDE047' : boltCol, ev.crit ? 22 : 12, 125);
+          vfx.callouts.push({
+            x: p2.x,
+            y: p2.y - 18,
+            vy: -26,
+            text: ev.crit ? `FLANK CRIT -${ev.damage}!` : `-${ev.damage}`,
+            color: ev.crit ? '#FDE68A' : '#FCA5A5',
+            life: 0.95,
+            maxLife: 0.95,
+          });
+        } else if (ev.kind !== 'suppress') {
+          vfx.callouts.push({
+            x: p2.x,
+            y: p2.y - 16,
+            vy: -20,
+            text: 'MISS',
+            color: '#94A3B8',
+            life: 0.8,
+            maxLife: 0.8,
+          });
+        } else {
+          vfx.callouts.push({
+            x: p2.x,
+            y: p2.y - 18,
+            vy: -20,
+            text: 'SUPPRESSED!',
+            color: '#FBBF24',
+            life: 0.9,
+            maxLife: 0.9,
+          });
+        }
+      } else if (ev.kind === 'grenade') {
+        spawnBurstParticles(vfx.particles, p2.x, p2.y, '#FB923C', 32, 180);
+        vfx.shockwaves.push({
+          x: p2.x,
+          y: p2.y,
+          radius: 10,
+          maxRadius: TILE_W * 1.45,
+          life: 0.45,
+          maxLife: 0.45,
+          color: '#FB923C',
+        });
+        vfx.callouts.push({
+          x: p2.x,
+          y: p2.y - 20,
+          vy: -24,
+          text: 'THERMAL -4 AoE!',
+          color: '#FDE68A',
+          life: 1.05,
+          maxLife: 1.05,
+        });
+      } else if (ev.kind === 'air_strike') {
+        vfx.orbitalBeam = { x: p2.x, y: p2.y, timer: 1.0 };
+        spawnBurstParticles(vfx.particles, p2.x, p2.y, '#38BDF8', 38, 210);
+        vfx.shockwaves.push({
+          x: p2.x,
+          y: p2.y,
+          radius: 12,
+          maxRadius: TILE_W * 1.75,
+          life: 0.55,
+          maxLife: 0.55,
+          color: '#38BDF8',
+        });
+        vfx.callouts.push({
+          x: p2.x,
+          y: p2.y - 24,
+          vy: -26,
+          text: 'ORBITAL STRIKE -6 AoE!',
+          color: '#7DD3FC',
+          life: 1.15,
+          maxLife: 1.15,
+        });
+      } else if (ev.kind === 'medkit') {
+        spawnBurstParticles(vfx.particles, p1.x, p1.y, '#4EBA87', 16, 85);
+        vfx.callouts.push({
+          x: p1.x,
+          y: p1.y - 20,
+          vy: -20,
+          text: '+5 BACTA',
+          color: '#86EFAC',
+          life: 0.9,
+          maxLife: 0.9,
+        });
+      }
+    }
+  };
+
+  const applyAndCheckFinish = (updater: (cur: XcomSquadState) => XcomSquadState, sound: 'laser' | 'nav' | 'victory' | 'alert' = 'laser') => {
+    const prev = stateRef.current;
+    const prevLen = prev.recentEvents.length;
+    let next = updater(prev);
+    if (next === prev) return;
+
+    pushEventsVfx(prevLen, next);
+
+    // Auto-select next allied trooper with AP left if current trooper has 0 AP
+    if (!next.finished) {
+      const curSel = next.units.find((u) => u.id === next.selectedUnitId && u.alive);
+      if (!curSel || curSel.ap <= 0) {
+        const nextReady = next.units.find((u) => u.side === 'allied' && u.alive && u.ap > 0);
+        if (nextReady) {
+          next = { ...next, selectedUnitId: nextReady.id };
+        }
+      }
+    }
+
+    setState(next);
+    onStateChange?.(next);
+    setActionMode('default');
+    playDatapadTone(next.finished ? (next.won ? 'victory' : 'alert') : sound);
+
+    if (next.finished && !finishedReportedRef.current) {
+      finishedReportedRef.current = true;
+      const score = scoreXcomSquadOutcome(next);
+      window.setTimeout(() => {
+        onFinish({
+          won: next.won,
+          score,
+          summary: next.lastNote,
+          state: next,
+        });
+      }, 360);
+    }
+  };
+
+  useEffect(() => {
+    onStateChange?.(stateRef.current);
+  }, [onStateChange]);
+
+  useEffect(() => {
+    if (
+      externalQuickPlaySignal > 0 &&
+      externalQuickPlaySignal !== lastExternalQuickSignalRef.current &&
+      !stateRef.current.finished
+    ) {
+      lastExternalQuickSignalRef.current = externalQuickPlaySignal;
+      applyAndCheckFinish((cur) => autoResolveXcomSquad(cur), 'victory');
+    }
+  }, [externalQuickPlaySignal]);
+
+  const handleEndTurn = () => {
+    applyAndCheckFinish((cur) => endAlliedTurnAndRunEnemyPhase(cur), 'nav');
+  };
+
+  const handleQuickPlay = () => {
+    applyAndCheckFinish((cur) => autoResolveXcomSquad(cur), 'victory');
+  };
+
+  const handleOverwatch = () => {
+    if (!selectedUnit || selectedUnit.ap <= 0) return;
+    applyAndCheckFinish((cur) => setSquadOverwatch(cur, selectedUnit.id), 'nav');
+  };
+
+  const handleMedkit = () => {
+    if (!selectedUnit || selectedUnit.ap <= 0 || selectedUnit.medkits <= 0) return;
+    applyAndCheckFinish((cur) => useBactaMedkit(cur, selectedUnit.id), 'victory');
+  };
+
+  // 60fps XCOM 2 Tactical Grid Canvas Renderer
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reduced = prefersReducedMotion();
+    let time = 0;
+    let lastNow = performance.now();
+    let rafId = 0;
+
+    const loop = (now: number) => {
+      const dt = reduced ? 0.016 : Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
+      lastNow = now;
+      time += dt;
+
+      const cur = stateRef.current;
+      const modeNow = actionModeRef.current;
+      const hover = hoverTileRef.current;
+      const reach = reachableRef.current;
+      const vfx = vfxRef.current;
+
+      // Era Ground Biome Background
+      const bg = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
+      bg.addColorStop(0, lore.biomeGround.sky);
+      bg.addColorStop(0.45, lore.biomeGround.grid);
+      bg.addColorStop(1, lore.biomeGround.ground);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+      // Draw 8x6 Grid Cells
+      for (let gy = 0; gy < GRID_H; gy++) {
+        for (let gx = 0; gx < GRID_W; gx++) {
+          const rx = MARGIN_X + gx * TILE_W;
+          const ry = MARGIN_Y + gy * TILE_H;
+          const tile = cur.tiles[gy][gx];
+
+          ctx.fillStyle = (gx + gy) % 2 === 0 ? 'rgba(15, 23, 42, 0.34)' : 'rgba(15, 23, 42, 0.22)';
+          ctx.fillRect(rx, ry, TILE_W, TILE_H);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(rx, ry, TILE_W, TILE_H);
+
+          // Highlight Blue (1 AP) / Yellow (2 AP) movement tiles
+          if (modeNow === 'default') {
+            const moveSlot = reach.find((r) => r.x === gx && r.y === gy);
+            if (moveSlot) {
+              ctx.fillStyle =
+                moveSlot.apCost === 1 ? 'rgba(56, 189, 248, 0.18)' : 'rgba(224, 164, 62, 0.16)';
+              ctx.strokeStyle =
+                moveSlot.apCost === 1 ? 'rgba(56, 189, 248, 0.55)' : 'rgba(224, 164, 62, 0.55)';
+              ctx.lineWidth = 1.4;
+              ctx.fillRect(rx + 2, ry + 2, TILE_W - 4, TILE_H - 4);
+              ctx.strokeRect(rx + 2, ry + 2, TILE_W - 4, TILE_H - 4);
+
+              // Show cover pip preview on reachable tiles adjacent to cover
+              const cov = getBestAdjacentCover(cur.tiles, gx, gy);
+              if (cov !== 'none') {
+                ctx.font = 'bold 9px monospace';
+                ctx.textAlign = 'right';
+                ctx.fillStyle = cov === 'full' ? '#7DD3FC' : '#FDE68A';
+                ctx.fillText(cov === 'full' ? '◼' : '◩', rx + TILE_W - 5, ry + 13);
+              }
+            }
+          }
+
+          // Thermal Detonator or Orbital Air Strike 3x3 blast radius preview
+          if (
+            (modeNow === 'grenade' || modeNow === 'air_strike') &&
+            hover &&
+            Math.abs(gx - hover.x) <= 1 &&
+            Math.abs(gy - hover.y) <= 1
+          ) {
+            ctx.fillStyle =
+              modeNow === 'air_strike' ? 'rgba(56, 189, 248, 0.28)' : 'rgba(251, 146, 60, 0.28)';
+            ctx.strokeStyle = modeNow === 'air_strike' ? '#38BDF8' : '#FB923C';
+            ctx.lineWidth = 1.6;
+            ctx.fillRect(rx + 1, ry + 1, TILE_W - 2, TILE_H - 2);
+            ctx.strokeRect(rx + 1, ry + 1, TILE_W - 2, TILE_H - 2);
+          }
+
+          // Destructible Cover Obstacles
+          if (tile.obstacle !== 'none') {
+            drawXcomCoverObstacle(ctx, rx, ry, TILE_W, TILE_H, tile.obstacle, tile.label);
+          }
+        }
+      }
+
+      const activeAlly = cur.units.find((u) => u.id === cur.selectedUnitId && u.alive) ?? null;
+
+      // Draw All Alive Units + Live Shot Telemetry Badges over Enemies
+      for (const u of cur.units) {
+        if (!u.alive) continue;
+        const c = tileCenter(u.x, u.y);
+        const cov = getBestAdjacentCover(cur.tiles, u.x, u.y);
+        const armor = u.side === 'allied' ? lore.allied.armorColor : lore.enemy.armorColor;
+        const visor = u.side === 'allied' ? lore.allied.visorColor : lore.enemy.visorColor;
+
+        drawXcomSquadSoldier(
+          ctx,
+          c.x,
+          c.y,
+          u,
+          u.id === cur.selectedUnitId,
+          armor,
+          visor,
+          cov,
+          time
+        );
+
+        // Role / Name tag below tile
+        ctx.font = 'bold 8.5px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = u.isBountyQuarry ? '#FDE047' : u.side === 'allied' ? '#BAE6FD' : '#FCA5A5';
+        ctx.fillText(u.name.slice(0, 12), c.x, c.y + TILE_H * 0.42);
+
+        // Live XCOM 2 Hit% / Flanked telemetry tag above enemy when ally has AP
+        if (u.side === 'enemy' && activeAlly && activeAlly.ap > 0) {
+          const tel = computeShotTelemetry(cur, activeAlly, u);
+          ctx.save();
+          ctx.fillStyle = tel.flanked ? 'rgba(224, 164, 62, 0.92)' : 'rgba(15, 23, 42, 0.92)';
+          ctx.strokeStyle = tel.flanked ? '#FDE047' : '#38BDF8';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(c.x - 30, c.y - TILE_H * 0.56, 60, 15, 4);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = 'bold 8.5px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = tel.flanked ? '#0B0F14' : '#E2E8F0';
+          ctx.fillText(
+            tel.flanked ? `FLANK ${tel.hitChance}%` : `HIT ${tel.hitChance}%`,
+            c.x,
+            c.y - TILE_H * 0.56 + 10.5
+          );
+          ctx.restore();
+        }
+      }
+
+      // Draw Blaster Tracer Bolts
+      for (let i = vfx.tracers.length - 1; i >= 0; i--) {
+        const tr = vfx.tracers[i];
+        tr.life -= dt;
+        if (tr.life <= 0) {
+          vfx.tracers.splice(i, 1);
+          continue;
+        }
+        const prog = 1 - tr.life / tr.maxLife;
+        const bx = tr.x1 + (tr.x2 - tr.x1) * prog;
+        const by = tr.y1 + (tr.y2 - tr.y1) * prog;
+        const tailP = Math.max(0, prog - 0.35);
+        const tx = tr.x1 + (tr.x2 - tr.x1) * tailP;
+        const ty = tr.y1 + (tr.y2 - tr.y1) * tailP;
+        drawGlowBolt(ctx, tx, ty, bx, by, tr.color, 4.2);
+      }
+
+      if (vfx.orbitalBeam.timer > 0) {
+        vfx.orbitalBeam.timer = Math.max(0, vfx.orbitalBeam.timer - dt);
+        drawOrbitalBeamStrike(
+          ctx,
+          vfx.orbitalBeam.x,
+          vfx.orbitalBeam.y,
+          vfx.orbitalBeam.timer,
+          lore.allied.boltColor
+        );
+      }
+
+      updateAndDrawCombatVfx(ctx, dt, vfx.particles, vfx.shockwaves, vfx.callouts);
+      drawHoloScanlinesAndBrackets(ctx, CANVAS_W, CANVAS_H, 'rgba(56, 189, 248, 0.36)');
+      rafId = window.requestAnimationFrame(loop);
+    };
+
+    rafId = window.requestAnimationFrame(loop);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [lore]);
+
+  const toGridCoords = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) * CANVAS_W) / Math.max(1, rect.width);
+    const y = ((e.clientY - rect.top) * CANVAS_H) / Math.max(1, rect.height);
+    const gx = Math.floor((x - MARGIN_X) / TILE_W);
+    const gy = Math.floor((y - MARGIN_Y) / TILE_H);
+    if (gx < 0 || gx >= GRID_W || gy < 0 || gy >= GRID_H) return null;
+    return { x: gx, y: gy };
+  };
+
+  const handleCanvasPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    setHoverTile(toGridCoords(e));
+  };
+
+  const handleCanvasPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const cur = stateRef.current;
+    if (cur.finished) return;
+    const cell = toGridCoords(e);
+    if (!cell) return;
+
+    const activeAlly = cur.units.find((u) => u.id === cur.selectedUnitId && u.alive);
+
+    // Orbital Air Strike Call-In Mode
+    if (
+      actionModeRef.current === 'air_strike' &&
+      activeAlly &&
+      cur.airStrikesRemaining > 0 &&
+      activeAlly.ap > 0
+    ) {
+      applyAndCheckFinish(
+        (s) => callGroundAssaultAirStrike(s, activeAlly.id, cell.x, cell.y, `${lore.allied.starfighter} Wing`),
+        'victory'
+      );
+      return;
+    }
+
+    // Thermal Detonator Throw Mode
+    if (actionModeRef.current === 'grenade' && activeAlly && activeAlly.grenades > 0 && activeAlly.ap > 0) {
+      applyAndCheckFinish((s) => throwThermalDetonator(s, activeAlly.id, cell.x, cell.y), 'victory');
+      return;
+    }
+
+    // Check if tapped a unit
+    const tappedUnit = cur.units.find((u) => u.alive && u.x === cell.x && u.y === cell.y);
+    if (tappedUnit) {
+      if (tappedUnit.side === 'allied') {
+        setState((s) => ({ ...s, selectedUnitId: tappedUnit.id }));
+        setActionMode('default');
+        playDatapadTone('nav');
+        return;
+      }
+      // Enemy tapped -> Suppress or Fire!
+      if (activeAlly && activeAlly.ap > 0) {
+        if (actionModeRef.current === 'suppress') {
+          applyAndCheckFinish((s) => suppressTargetUnit(s, activeAlly.id, tappedUnit.id), 'laser');
+        } else {
+          applyAndCheckFinish((s) => fireSquadWeapon(s, activeAlly.id, tappedUnit.id), 'laser');
+        }
+      }
+      return;
+    }
+
+    // Otherwise check if tapped a reachable movement tile
+    if (activeAlly && activeAlly.ap > 0) {
+      const slot = reachableRef.current.find((r) => r.x === cell.x && r.y === cell.y);
+      if (slot) {
+        applyAndCheckFinish((s) => moveSquadUnit(s, activeAlly.id, cell.x, cell.y), 'nav');
+      }
+    }
+  };
+
+  const alliedRoster = state.units.filter((u) => u.side === 'allied');
+  const enemyAlive = state.units.filter((u) => u.side === 'enemy' && u.alive);
+  const anyAllyApLeft = alliedRoster.some((u) => u.alive && u.ap > 0);
+
+  return (
+    <div className="space-y-2.5 w-full">
+      {/* Compact Turn & Lore Status Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#1F2F42] bg-[#0D1522] px-3 py-1.5 text-xs">
+        <div className="font-mono-tabular text-[11px] text-[#E0A43E] font-semibold">
+          TURN {state.turnNumber} · {lore.allied.squadUnit} vs {lore.enemy.squadUnit}
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+            Hostiles: <strong className="text-[#FCA5A5]">{enemyAlive.length}</strong>
+          </span>
+          {!hideInternalQuickPlay && (
+            <button
+              type="button"
+              data-testid="xcom-quick-play-btn"
+              disabled={state.finished}
+              onClick={handleQuickPlay}
+              className="min-h-[34px] px-2.5 rounded-lg border border-[#38BDF8]/50 bg-[#102233] text-[#7DD3FC] text-[11px] font-semibold hover:bg-[#173047] inline-flex items-center gap-1 disabled:opacity-40"
+            >
+              <FastForward className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Quick Play</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Main 60fps 8x6 Tactical Grid Canvas */}
+      <div className="rounded-xl border border-[#28394E] bg-[#070C14] p-2 space-y-1.5">
+        <canvas
+          ref={canvasRef}
+          width={CANVAS_W}
+          height={CANVAS_H}
+          data-testid={canvasTestId}
+          onPointerMove={handleCanvasPointerMove}
+          onPointerDown={handleCanvasPointerDown}
+          onPointerLeave={() => setHoverTile(null)}
+          className="w-full rounded-lg border border-[#233246] bg-[#060B12] cursor-crosshair block touch-none"
+        />
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#CBD5E1] px-1">
+          <span>{state.lastNote}</span>
+          <span className="font-mono-tabular text-[10px] text-[#94A3B8]">
+            Blue = 1 AP · Gold = 2 AP Dash · ◼ Full (+40%) · ◩ Half (+20%)
+          </span>
+        </div>
+
+        {/* Touch-Friendly Hostile Target Strip (Tap to Fire or Suppress) */}
+        {selectedUnit && selectedUnit.ap > 0 && enemyAlive.length > 0 && !state.finished && (
+          <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#182334]">
+            <span className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#94A3B8] mr-1">
+              {actionMode === 'suppress' ? 'Suppress Target:' : 'Engage Target:'}
+            </span>
+            {enemyAlive.map((enemy) => {
+              const tel = computeShotTelemetry(state, selectedUnit, enemy);
+              return (
+                <button
+                  key={enemy.id}
+                  type="button"
+                  onClick={() => {
+                    if (actionMode === 'suppress') {
+                      applyAndCheckFinish((s) => suppressTargetUnit(s, selectedUnit.id, enemy.id), 'laser');
+                    } else if (actionMode === 'grenade' && selectedUnit.grenades > 0) {
+                      applyAndCheckFinish((s) => throwThermalDetonator(s, selectedUnit.id, enemy.x, enemy.y), 'victory');
+                    } else if (actionMode === 'air_strike' && state.airStrikesRemaining > 0) {
+                      applyAndCheckFinish(
+                        (s) => callGroundAssaultAirStrike(s, selectedUnit.id, enemy.x, enemy.y, `${lore.allied.starfighter} Wing`),
+                        'victory'
+                      );
+                    } else {
+                      applyAndCheckFinish((s) => fireSquadWeapon(s, selectedUnit.id, enemy.id), 'laser');
+                    }
+                  }}
+                  className={`min-h-[34px] px-2.5 py-1 rounded-lg border text-[11px] font-mono-tabular font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                    tel.flanked
+                      ? 'border-[#E0A43E] bg-[#281E0C] text-[#FDE68A] hover:bg-[#362810]'
+                      : 'border-[#7F2929] bg-[#1F1014] text-[#FCA5A5] hover:bg-[#2E161C]'
+                  }`}
+                >
+                  <Crosshair className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  <span>{enemy.name}</span>
+                  <span className="text-[10px] opacity-90">
+                    {tel.flanked ? `FLANK ${tel.hitChance}%` : `${tel.hitChance}%`}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Allied Squad Selector Strip */}
+      <div className="grid grid-cols-3 gap-1.5">
+        {alliedRoster.map((u) => {
+          const isSel = u.id === state.selectedUnitId;
+          return (
+            <button
+              key={u.id}
+              type="button"
+              disabled={!u.alive}
+              onClick={() => {
+                setState((s) => ({ ...s, selectedUnitId: u.id }));
+                setActionMode('default');
+                playDatapadTone('nav');
+              }}
+              className={`min-h-[46px] px-2.5 py-1.5 rounded-xl border text-left transition-colors ${
+                !u.alive
+                  ? 'border-[#1E293B] bg-[#0A0F18] opacity-40'
+                  : isSel
+                    ? 'border-[#38BDF8] bg-[#102438] text-white'
+                    : 'border-[#233246] bg-[#101824] text-[#CBD5E1] hover:border-[#3A5270]'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-1 text-[11px] font-semibold">
+                <span className="truncate inline-flex items-center gap-1">
+                  <Users className="w-3 h-3 text-[#38BDF8] shrink-0" aria-hidden="true" />
+                  {u.name}
+                </span>
+                <span className="font-mono-tabular text-[#E0A43E] shrink-0">{u.ap} AP</span>
+              </div>
+              <div className="font-mono-tabular text-[10px] text-[#94A3B8] mt-0.5">
+                HP {u.hp}/{u.maxHp} · {u.overwatching ? 'OW' : `Aim ${u.aim}%`}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Thumb-Zone XCOM Tactical Ability Bar */}
+      <div
+        className={`grid grid-cols-2 ${mode === 'ground_assault' ? 'sm:grid-cols-6' : 'sm:grid-cols-5'} gap-2`}
+      >
+        <button
+          type="button"
+          disabled={!selectedUnit || selectedUnit.ap <= 0 || state.finished}
+          onClick={handleOverwatch}
+          className="min-h-[44px] px-2.5 rounded-xl border border-[#38BDF8]/60 bg-[#0F2133] hover:bg-[#16304A] text-xs font-semibold text-[#7DD3FC] disabled:opacity-40 inline-flex items-center justify-center gap-1.5"
+        >
+          <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>Overwatch</span>
+        </button>
+
+        <button
+          type="button"
+          disabled={!selectedUnit || selectedUnit.ap <= 0 || selectedUnit.grenades <= 0 || state.finished}
+          onClick={() => setActionMode((m) => (m === 'grenade' ? 'default' : 'grenade'))}
+          className={`min-h-[44px] px-2.5 rounded-xl border text-xs font-semibold disabled:opacity-40 inline-flex items-center justify-center gap-1.5 ${
+            actionMode === 'grenade'
+              ? 'border-[#FB923C] bg-[#381C0E] text-[#FDE68A]'
+              : 'border-[#E0A43E]/60 bg-[#211A0E] text-[#FDE68A]'
+          }`}
+        >
+          <Flame className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>Thermal ({selectedUnit?.grenades ?? 0})</span>
+        </button>
+
+        {mode === 'ground_assault' && (
+          <button
+            type="button"
+            data-testid="xcom-air-strike-btn"
+            disabled={!selectedUnit || selectedUnit.ap <= 0 || state.airStrikesRemaining <= 0 || state.finished}
+            onClick={() => setActionMode((m) => (m === 'air_strike' ? 'default' : 'air_strike'))}
+            className={`min-h-[44px] px-2.5 rounded-xl border text-xs font-semibold disabled:opacity-40 inline-flex items-center justify-center gap-1.5 ${
+              actionMode === 'air_strike'
+                ? 'border-[#38BDF8] bg-[#102B42] text-white'
+                : 'border-[#38BDF8]/60 bg-[#0C1E2E] text-[#7DD3FC]'
+            }`}
+          >
+            <Zap className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Air Strike ({state.airStrikesRemaining})</span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          disabled={!selectedUnit || selectedUnit.ap <= 0 || state.finished}
+          onClick={() => setActionMode((m) => (m === 'suppress' ? 'default' : 'suppress'))}
+          className={`min-h-[44px] px-2.5 rounded-xl border text-xs font-semibold disabled:opacity-40 inline-flex items-center justify-center gap-1.5 ${
+            actionMode === 'suppress'
+              ? 'border-[#FBBF24] bg-[#2D220B] text-white'
+              : 'border-[#334155] bg-[#101824] text-[#CBD5E1]'
+          }`}
+        >
+          <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>Suppress</span>
+        </button>
+
+        <button
+          type="button"
+          disabled={!selectedUnit || selectedUnit.ap <= 0 || selectedUnit.medkits <= 0 || state.finished}
+          onClick={handleMedkit}
+          className="min-h-[44px] px-2.5 rounded-xl border border-[#4EBA87]/60 bg-[#0E241C] text-xs font-semibold text-[#86EFAC] disabled:opacity-40 inline-flex items-center justify-center gap-1.5"
+        >
+          <HeartPulse className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>Bacta ({selectedUnit?.medkits ?? 0})</span>
+        </button>
+
+        <button
+          type="button"
+          data-testid="xcom-end-turn-btn"
+          disabled={state.finished}
+          onClick={handleEndTurn}
+          className={`min-h-[44px] px-3 rounded-xl text-xs font-bold ${mode === 'ground_assault' ? '' : 'col-span-2 sm:col-span-1'} inline-flex items-center justify-center gap-1.5 ${
+            !anyAllyApLeft
+              ? 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
+              : 'border border-[#E0A43E]/70 bg-[#1F180D] text-[#FDE68A] hover:bg-[#2C2211]'
+          }`}
+        >
+          {!anyAllyApLeft ? (
+            <SkipForward className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          ) : (
+            <Crosshair className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          )}
+          <span>End Turn</span>
+        </button>
+      </div>
+    </div>
+  );
+};
