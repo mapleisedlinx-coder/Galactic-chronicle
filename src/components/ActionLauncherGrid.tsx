@@ -45,7 +45,12 @@ import {
   getCrewPassiveBonuses,
   getForgedGearBonuses,
 } from '../engine/galacticExpansion';
-import { getCurrentPlanet, getLegacyScore } from '../engine/engine';
+import {
+  ensureStoryEngineState,
+  getCurrentPlanet,
+  getLegacyScore,
+  getStorytellerDirector,
+} from '../engine/engine';
 import { ensureSagaExpansionState } from '../engine/sagaExpansionEngine';
 import { playDatapadTone } from '../engine/sound';
 
@@ -71,7 +76,8 @@ export type GameActionId =
   | 'hall_of_fame'
   | 'planetary_conquest'
   | 'underworld_heists'
-  | 'force_mando_paths';
+  | 'force_mando_paths'
+  | 'story_engine';
 
 export type GameActionCategory = 'combat' | 'crew_life' | 'galaxy' | 'money' | 'legacy';
 
@@ -464,9 +470,27 @@ export const GAME_ACTION_CATALOG: Record<GameActionId, GameActionMeta> = {
     drawerTestId: 'hub-card-hall-of-fame',
     getLiveStat: () => 'Past lives',
   },
+  story_engine: {
+    id: 'story_engine',
+    category: 'legacy',
+    title: 'Living Story Engine',
+    hint: 'Storyteller AI, Countdown Clocks, Traits, Secrets, NPC Schemes & Hall of Legends',
+    keywords: 'story engine storyteller director clocks stress traits scars secrets hooks schemes memories legends',
+    icon: BookOpen,
+    iconColorClass: 'text-[#E0A43E]',
+    hoverBorderClass: 'hover:border-[#E0A43E]',
+    drawerTestId: 'hub-card-story-engine',
+    getLiveStat: (state) => {
+      const se = ensureStoryEngineState(state);
+      const activeClocks = se.clocks.filter((c) => c.status === 'active').length;
+      if (activeClocks > 0) return `${activeClocks} clock${activeClocks === 1 ? '' : 's'} · ${se.stress} stress`;
+      return getStorytellerDirector(se.directorId).shortLabel;
+    },
+  },
 };
 
 export const ALL_GAME_ACTION_IDS: GameActionId[] = [
+  'story_engine',
   'planetary_conquest',
   'underworld_heists',
   'force_mando_paths',
@@ -590,8 +614,8 @@ export const ActionLauncherButton: React.FC<ActionLauncherButtonProps> = ({
           <Icon className="w-4.5 h-4.5 text-[#0B0F14]" aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="flex items-baseline justify-between gap-2">
-            <span className="text-xs sm:text-sm font-bold text-[#0B0F14] leading-snug truncate">
+          <span className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+            <span className="text-xs sm:text-sm font-bold text-[#0B0F14] leading-snug">
               {meta.title}
             </span>
             {liveStat && (
@@ -628,9 +652,9 @@ export const ActionLauncherButton: React.FC<ActionLauncherButtonProps> = ({
         )}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="flex items-baseline justify-between gap-2">
+        <span className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
           <span
-            className={`text-xs sm:text-sm font-semibold leading-snug truncate ${
+            className={`text-xs sm:text-sm font-semibold leading-snug ${
               lockTag ? 'text-[#9FB0C3]' : 'text-white'
             }`}
           >

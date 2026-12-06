@@ -169,19 +169,19 @@
   },
   {
     "id": "or_jedi_tython_initiate",
-    "title": "Tython Jedi Initiate",
+    "title": "Tython Jedi Youngling",
     "era": [
       "old_republic"
     ],
     "faction": "jedi_order",
     "rankTier": 1,
-    "rankLabel": "Tier I · Temple Student",
+    "rankLabel": "Tier I · Tython Clan Youngling",
     "salary": 2400,
     "risk_level": 24,
     "promotion_path": "or_jedi_padawan",
     "requirements": {
-      "minAge": 8,
-      "min_age": 8,
+      "minAge": 4,
+      "min_age": 4,
       "species": null,
       "minFactionRep": 0,
       "reputation": 0,
@@ -190,7 +190,7 @@
       "minStats": {},
       "force": {
         "requiredSensitive": true,
-        "minForceLevel": 14,
+        "minForceLevel": 8,
         "allowedAlignment": [
           "light",
           "neutral"
@@ -199,12 +199,12 @@
     },
     "promotionPath": {
       "nextJobId": "or_jedi_padawan",
-      "yearsRequired": 1,
-      "minFactionRep": 15,
+      "yearsRequired": 3,
+      "minFactionRep": 10,
       "minForceLevel": 24,
       "minPerformanceStats": {
-        "combat": 36,
-        "intellect": 38
+        "intellect": 24,
+        "combat": 22
       },
       "branchJobIds": [
         "or_jedi_padawan",
@@ -223,7 +223,7 @@
       "forceLevel": 8,
       "factionRep": 6
     },
-    "description": "Study ancient Jedi holocrons and construct your first lightsaber in the mountain valleys of Tython.",
+    "description": "Begin your clan training at age four in the mountain temple of Tython, learning Shii-Cho stances and Force attunement before advancing to Padawan at twelve.",
     "promotion_paths": [
       "or_jedi_padawan",
       "or_jedi_consular_scholar"
@@ -1549,9 +1549,9 @@
       "old_republic"
     ],
     "faction": "jedi_order",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Apprentice",
-    "salary": 7200,
+    "rankTier": 2,
+    "rankLabel": "Tier II · Tython Padawan",
+    "salary": 4800,
     "risk_level": 48,
     "promotion_path": "or_jedi_guardian",
     "promotion_paths": [
@@ -1559,20 +1559,20 @@
       "or_jedi_shadow"
     ],
     "requirements": {
-      "minAge": 14,
-      "min_age": 14,
+      "minAge": 12,
+      "min_age": 12,
       "species": null,
-      "minFactionRep": 0,
-      "reputation": 0,
+      "minFactionRep": 10,
+      "reputation": 10,
       "education": "Tython Temple Apprenticeship",
       "force_sensitivity": true,
       "minStats": {
-        "combat": 30,
-        "intellect": 30
+        "intellect": 24,
+        "combat": 22
       },
       "force": {
         "requiredSensitive": true,
-        "minForceLevel": 26,
+        "minForceLevel": 24,
         "allowedAlignment": [
           "light",
           "neutral"

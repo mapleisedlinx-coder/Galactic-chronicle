@@ -32,10 +32,12 @@ export interface GateCheckResult {
 
 export const AGE_GATES = {
   GENTLE_PET: 4,
+  JEDI_YOUNGLING: 4,
   MEET_NEIGHBOR: 6,
   HOLODRAMA_HOBBY: 6,
   PARENT_STORY_ARC: 8,
   YOUTH_SIDE_HUSTLE: 10,
+  JEDI_PADAWAN: 12,
   TINKERING_HOBBY: 12,
   CUSTOM_DROID_WORKSHOP: 14,
   SOLO_TRAVEL: 16,
@@ -445,9 +447,16 @@ export function checkForcePathActionAccess(
   if (actionId === 'toggle_conceal_force') {
     return { allowed: true, reason: null };
   }
+  const isActiveJediPadawan =
+    state.forceSensitive &&
+    (state.factionId === 'jedi_order' ||
+      state.forcePathState?.jediOrderTitle === 'Padawan' ||
+      /padawan|journeyer/i.test(state.currentJobId ?? ''));
   const minAge =
     actionId === 'attempt_jedi_trial'
-      ? AGE_GATES.FORCE_ORDER_TRIAL
+      ? isActiveJediPadawan
+        ? AGE_GATES.JEDI_PADAWAN
+        : AGE_GATES.FORCE_ORDER_TRIAL
       : actionId === 'pledge_rule_of_two' ||
           actionId === 'challenge_sith_master' ||
           actionId === 'recruit_secret_apprentice'
@@ -458,7 +467,10 @@ export function checkForcePathActionAccess(
     return {
       allowed: false,
       minAge,
-      reason: `Requires Age ${minAge}+ for Order trials and covert Force operations (meditate as a Youngling first).`,
+      reason:
+        actionId === 'attempt_jedi_trial' && isActiveJediPadawan
+          ? `Requires Age ${minAge}+ (Padawan rank) to attempt Jedi Trials (train as a Temple Youngling from Age ${AGE_GATES.JEDI_YOUNGLING} first).`
+          : `Requires Age ${minAge}+ for Order trials and covert Force operations (train as a Youngling from Age ${AGE_GATES.JEDI_YOUNGLING} first).`,
     };
   }
   return { allowed: true, minAge, reason: null };
@@ -555,7 +567,18 @@ export function checkDynastyHeirAccess(state: CharacterState): GateCheckResult {
 }
 
 export function checkGearForgeAccess(state: CharacterState): GateCheckResult {
-  return checkActiveExpansionStatus(state, AGE_GATES.GEAR_FORGE, 'forge custom weapons and armor');
+  const isJediGatheringEligible =
+    state.forceSensitive &&
+    (state.factionId === 'jedi_order' ||
+      /padawan|youngling|journeyer/i.test(state.currentJobId ?? ''));
+  const minAge = isJediGatheringEligible ? AGE_GATES.JEDI_PADAWAN : AGE_GATES.GEAR_FORGE;
+  return checkActiveExpansionStatus(
+    state,
+    minAge,
+    isJediGatheringEligible
+      ? 'assemble a Padawan lightsaber (The Gathering)'
+      : 'forge custom weapons and armor'
+  );
 }
 
 export function checkForceDuelAccess(state: CharacterState): GateCheckResult {

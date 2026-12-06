@@ -3262,7 +3262,9 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
           </div>
         ) : state.age < ADULT_AGE ? (
           <p className="text-sm text-[#94A3B8] leading-relaxed">
-            Youth Years (Age {state.age}): Focus on growing up and playing holo-minigames in the Life tab. Adult careers open at Age {ADULT_AGE}, though select Force Orders and Mandalorian clans accept initiates earlier.
+            Youth Years (Age {state.age}): Focus on growing up and playing holo-minigames in the Life tab. Force-sensitive children can enter the Jedi Order as a{' '}
+            <strong className="text-[#E6EDF5]">Temple Youngling at Age 4</strong> and advance to{' '}
+            <strong className="text-[#E6EDF5]">Jedi Padawan at Age 12</strong> (open the Era Career Registry below). Standard adult careers unlock at Age {ADULT_AGE}.
           </p>
         ) : (
           <div className="space-y-3">

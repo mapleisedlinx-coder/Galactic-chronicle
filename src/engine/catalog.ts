@@ -22,8 +22,8 @@ import type {
 } from './types';
 
 export const ERA_JOB_COUNTS: Record<string, number> = {
-  dawn_of_jedi: 68,
-  mandalorian_wars: 70,
+  dawn_of_jedi: 69,
+  mandalorian_wars: 71,
   old_republic: 190,
   high_republic: 152,
   late_republic: 94,
@@ -32,7 +32,7 @@ export const ERA_JOB_COUNTS: Record<string, number> = {
   age_of_rebellion: 195,
   new_republic: 162,
   rise_of_first_order: 170,
-  new_jedi_order: 102,
+  new_jedi_order: 103,
 };
 
 export const TOTAL_PLAYABLE_JOBS = Object.values(ERA_JOB_COUNTS).reduce(

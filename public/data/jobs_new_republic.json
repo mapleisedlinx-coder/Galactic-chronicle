@@ -228,30 +228,28 @@
   },
   {
     "id": "nr_jedi_ossus_initiate",
-    "title": "Ossus Academy Jedi Initiate",
+    "title": "Ossus Academy Jedi Youngling",
     "era": [
       "new_republic"
     ],
     "faction": "jedi_order",
     "rankTier": 1,
-    "rankLabel": "Tier I · New Order Student",
+    "rankLabel": "Tier I · Ossus Youngling",
     "salary": 2400,
     "risk_level": 24,
     "promotion_path": "nr_jedi_padawan",
     "requirements": {
-      "minAge": 8,
-      "min_age": 8,
+      "minAge": 4,
+      "min_age": 4,
       "species": null,
       "minFactionRep": 0,
       "reputation": 0,
-      "education": "Luke Skywalker's Ossus Praxeum",
+      "education": "Ossus & Yavin Praxeum Clan",
       "force_sensitivity": true,
-      "minStats": {
-        "intellect": 22
-      },
+      "minStats": {},
       "force": {
         "requiredSensitive": true,
-        "minForceLevel": 18,
+        "minForceLevel": 8,
         "allowedAlignment": [
           "light",
           "neutral"
@@ -260,12 +258,12 @@
     },
     "promotionPath": {
       "nextJobId": "nr_jedi_padawan",
-      "yearsRequired": 1,
-      "minFactionRep": 15,
-      "minForceLevel": 25,
+      "yearsRequired": 3,
+      "minFactionRep": 10,
+      "minForceLevel": 24,
       "minPerformanceStats": {
-        "combat": 46,
-        "intellect": 44
+        "intellect": 24,
+        "combat": 22
       },
       "branchJobIds": [
         "nr_jedi_padawan"
@@ -279,11 +277,11 @@
     },
     "annualStatGrowth": {
       "intellect": 5,
-      "combat": 5,
-      "forceLevel": 9,
-      "factionRep": 7
+      "combat": 4,
+      "forceLevel": 8,
+      "factionRep": 6
     },
-    "description": "Study ancient Jedi texts and rebuild the monastic Order on the tranquil world of Ossus.",
+    "description": "Enter Luke Skywalker's restored Academy at age four as a Temple Youngling, learning Force balance and lightsaber discipline before becoming a Padawan at twelve.",
     "promotion_paths": [
       "nr_jedi_padawan"
     ]
@@ -1348,29 +1346,29 @@
       "new_republic"
     ],
     "faction": "jedi_order",
-    "rankTier": 3,
-    "rankLabel": "Tier III · Apprentice",
-    "salary": 7200,
+    "rankTier": 2,
+    "rankLabel": "Tier II · Ossus Padawan",
+    "salary": 4800,
     "risk_level": 40,
     "promotion_path": "nr_jedi_new_knight",
     "promotion_paths": [
       "nr_jedi_new_knight"
     ],
     "requirements": {
-      "minAge": 14,
-      "min_age": 14,
+      "minAge": 12,
+      "min_age": 12,
       "species": null,
-      "minFactionRep": 0,
-      "reputation": 0,
-      "education": "Field Certification",
+      "minFactionRep": 10,
+      "reputation": 10,
+      "education": "Ossus Academy Padawan Apprenticeship",
       "force_sensitivity": true,
       "minStats": {
-        "intellect": 30,
-        "combat": 30
+        "intellect": 24,
+        "combat": 22
       },
       "force": {
         "requiredSensitive": true,
-        "minForceLevel": 28,
+        "minForceLevel": 24,
         "allowedAlignment": [
           "light",
           "neutral"
@@ -7218,8 +7216,8 @@
       "nr_jedi_praxeum_knight"
     ],
     "requirements": {
-      "minAge": 16,
-      "min_age": 16,
+      "minAge": 12,
+      "min_age": 12,
       "species": null,
       "minFactionRep": 0,
       "reputation": 0,

@@ -20,6 +20,7 @@ import type { CharacterState, EventCategory, EventData, GameCatalog } from '../e
 import {
   calculateChildInheritance,
   checkEventChoiceAvailable,
+  evaluateChoiceStressPreview,
   evaluateStatCheck,
   formatGalacticYear,
   formatStatCheckLabel,
@@ -182,6 +183,19 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
+        {event.narrativeMeta && (
+          <div
+            data-testid="event-narrative-meta"
+            className="rounded-xl border border-[#2A3B52] bg-[#0C1420] px-3.5 py-2.5 space-y-0.5"
+          >
+            <div className="font-mono-tabular text-[11px] font-semibold text-[#E0A43E]">
+              {event.narrativeMeta.kickerLabel}
+            </div>
+            <div className="text-xs text-[#A8B7C9] leading-snug">
+              {event.narrativeMeta.originNote}
+            </div>
+          </div>
+        )}
         <p className="text-sm sm:text-base leading-relaxed text-[#CBD5E1]">{event.prompt}</p>
 
         {matchedLore && (
@@ -231,9 +245,16 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
               ? evaluateStatCheck(state, choice.stat_check, catalog)
               : null;
             const preview = getEventChoiceOutcomePreview(state, choice, catalog);
+            const stressPreview = evaluateChoiceStressPreview(state, event, choice);
             const hint = choice.risk_hint ?? choice.riskHint ?? '';
 
             const previewTokens: Array<{ text: string; tone: string }> = [];
+            if (stressPreview.stressDelta !== 0 && stressPreview.label) {
+              previewTokens.push({
+                text: stressPreview.label,
+                tone: stressPreview.stressDelta > 0 ? 'text-[#FCA5A5]' : 'text-[#86EFAC]',
+              });
+            }
             if (preview.creditsDelta !== null) {
               previewTokens.push({
                 text: `${preview.creditsDelta > 0 ? '+' : ''}${preview.creditsDelta.toLocaleString()} cr`,

@@ -19,7 +19,9 @@ import { dedupeChronicleEntries } from '../engine/chronicleIds';
 import type { EventImpactSignal } from '../engine/eventSignals';
 import {
   ADULT_AGE,
+  actOnCountdownClock,
   checkPromotionEligibility,
+  ensureStoryEngineState,
   formatGalacticYear,
   getCurrentPlanet,
   getEraById,
@@ -31,6 +33,9 @@ import {
   getLoreForEra,
   getLoreForPlanet,
   getLoreForSpecies,
+  getPersonalityTrait,
+  getStorytellerDirector,
+  getStressStatusInfo,
   getTurnAdvisorHint,
   getYearlyGalacticOpportunity,
   getYouthTrackById,
@@ -177,6 +182,23 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
   const housing = useMemo(() => getHousingTierById(state.housingTierId), [state.housingTierId]);
   const youthTrack = useMemo(() => getYouthTrackById(state.youthTrackId), [state.youthTrackId]);
   const eraForecast = useMemo(() => getEraHorizonForecast(state, catalog), [state, catalog]);
+  const storyEngine = useMemo(() => ensureStoryEngineState(state), [state]);
+  const storyDirector = useMemo(
+    () => getStorytellerDirector(storyEngine.directorId),
+    [storyEngine.directorId]
+  );
+  const stressInfo = useMemo(
+    () => getStressStatusInfo(storyEngine.stress),
+    [storyEngine.stress]
+  );
+  const activeClocks = useMemo(
+    () => storyEngine.clocks.filter((c) => c.status === 'active').slice(0, 3),
+    [storyEngine.clocks]
+  );
+  const activeSchemeCount = useMemo(
+    () => storyEngine.npcSchemes.filter((s) => s.status === 'active').length,
+    [storyEngine.npcSchemes]
+  );
   const canFastForward =
     state.alive &&
     !state.pendingEventId &&
@@ -414,18 +436,150 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
           </section>
         )}
 
+      {/* Living Story Engine: Storyteller Director, Stress & Active Clocks Strip */}
+      {state.alive && (
+        <section
+          data-testid="story-director-clocks-strip"
+          aria-label="Storyteller director, stress, and active clocks"
+          className="rounded-xl border border-[#26364B] bg-[#0C131E]/95 p-3.5 space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0 space-y-0.5">
+              <div className="font-mono-tabular text-[11px] font-semibold text-[#E0A43E] truncate">
+                {storyDirector.name} · {storyEngine.pacingPhase.toUpperCase()} · Tension {storyEngine.dramaticTension}/100
+              </div>
+              <div className="font-mono-tabular text-[11px] text-[#94A3B8] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span>
+                  Traits:{' '}
+                  <strong className="text-[#E6EDF5]">
+                    {storyEngine.traits
+                      .map((id) => getPersonalityTrait(id)?.name ?? id)
+                      .join(' · ')}
+                  </strong>
+                </span>
+                {activeSchemeCount > 0 && (
+                  <>
+                    <span className="text-[#475569]" aria-hidden="true">·</span>
+                    <span className="text-[#7DD3FC]">
+                      {activeSchemeCount} NPC Scheme{activeSchemeCount === 1 ? '' : 's'}
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+            {onSelectAction && (
+              <button
+                type="button"
+                data-testid="open-story-engine-strip-btn"
+                onClick={() => onSelectAction('story_engine')}
+                className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg border border-[#354962] bg-[#131F2E] px-3 text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] hover:text-white whitespace-nowrap shrink-0"
+              >
+                <span>Open Story Engine</span>
+                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          {/* Stress Meter */}
+          <div className="space-y-1">
+            <div className="flex items-baseline justify-between gap-2 font-mono-tabular text-[11px]">
+              <span className="text-[#94A3B8]">Psychological Stress</span>
+              <span
+                className={
+                  stressInfo.level === 'critical'
+                    ? 'text-[#FCA5A5] font-semibold'
+                    : stressInfo.level === 'strained'
+                      ? 'text-[#FDE68A] font-semibold'
+                      : 'text-[#CBD5E1]'
+                }
+              >
+                {storyEngine.stress}/100 · {stressInfo.label}
+              </span>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-[#192434] overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all"
+                style={{
+                  width: `${Math.min(100, Math.max(3, storyEngine.stress))}%`,
+                  background:
+                    storyEngine.stress >= 80
+                      ? '#F87171'
+                      : storyEngine.stress >= 55
+                        ? '#E0A43E'
+                        : '#4EBA87',
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Up to 3 Active Countdown Clocks with 1-tap Act/Defuse */}
+          {activeClocks.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+              {activeClocks.map((clock) => {
+                const isThreat = clock.kind === 'threat';
+                const pct = Math.min(100, Math.round((clock.segments / Math.max(1, clock.maxSegments)) * 100));
+                return (
+                  <div
+                    key={clock.id}
+                    className="rounded-lg border border-[#223144] bg-[#0A1018] p-2.5 flex flex-col justify-between gap-2"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-baseline justify-between gap-1 font-mono-tabular text-[10px]">
+                        <span className={isThreat ? 'text-[#FCA5A5] font-semibold' : 'text-[#7DD3FC] font-semibold'}>
+                          {isThreat ? 'Threat' : 'Opportunity'}
+                        </span>
+                        <span className="text-white font-bold">
+                          {clock.segments}/{clock.maxSegments}
+                        </span>
+                      </div>
+                      <div className="text-xs font-semibold text-white leading-tight line-clamp-1">
+                        {clock.title}
+                      </div>
+                      <div className="h-1 w-full rounded-full bg-[#192434] overflow-hidden">
+                        <div
+                          className="h-full rounded-full"
+                          style={{
+                            width: `${pct}%`,
+                            background: isThreat ? '#F87171' : '#38BDF8',
+                          }}
+                        />
+                      </div>
+                    </div>
+                    {onCommitExpansionState && (
+                      <button
+                        type="button"
+                        disabled={Boolean(state.prison) || state.actionsRemaining <= 0}
+                        onClick={() => {
+                          const res = actOnCountdownClock(state, clock.id);
+                          if (res.success) {
+                            onCommitExpansionState(res.state, res.message, 'confirm');
+                          }
+                        }}
+                        className="min-h-[36px] w-full rounded-md border border-[#2C3F57] bg-[#132030] px-2 text-[11px] font-semibold text-[#E6EDF5] hover:border-[#E0A43E] hover:text-[#F4D18C] disabled:opacity-40 whitespace-nowrap"
+                      >
+                        {isThreat ? 'Defuse (-1)' : 'Advance (+1)'}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
       {/* Embedded Plain-English Story & Legacy Actions */}
       {onSelectAction && (
         <ActionLauncherGrid
           testId="story-quick-actions"
           heading="Story, Operations & Legacy"
-          subtitle="Command planetary conquests, run syndicate heists, walk Force/Mandalorian paths, or view your Family Tree"
+          subtitle="Open the Living Story Engine, command conquests, run heists, walk Force/Mandalorian paths, or view your Family Tree"
           actionIds={[
+            'story_engine',
             'planetary_conquest',
             'underworld_heists',
             'force_mando_paths',
             'dynasty_tree',
-            'holo_biography',
             'dynasty_vault',
           ]}
           state={state}
@@ -532,15 +686,17 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
               className="min-h-[44px] inline-flex items-center justify-center gap-1 rounded-lg border border-current/30 bg-black/25 px-3 text-xs font-semibold hover:bg-black/40 whitespace-nowrap shrink-0"
             >
               <span>
-                {advisor.targetAction === 'planetary_conquest'
-                  ? 'Open War Room'
-                  : advisor.targetAction === 'underworld_heists'
-                    ? 'Open Heist Board'
-                    : advisor.targetAction === 'personal_stories'
-                      ? 'Continue Saga'
-                      : advisor.targetAction === 'force_mando_paths'
-                        ? 'Open Path'
-                        : `Go to ${
+                {advisor.targetAction === 'story_engine'
+                  ? 'Open Story Engine'
+                  : advisor.targetAction === 'planetary_conquest'
+                    ? 'Open War Room'
+                    : advisor.targetAction === 'underworld_heists'
+                      ? 'Open Heist Board'
+                      : advisor.targetAction === 'personal_stories'
+                        ? 'Continue Saga'
+                        : advisor.targetAction === 'force_mando_paths'
+                          ? 'Open Path'
+                          : `Go to ${
                             advisor.targetTab === 'chronicle'
                               ? 'Story'
                               : advisor.targetTab === 'career'

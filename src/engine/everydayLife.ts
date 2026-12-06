@@ -60,11 +60,11 @@ export const YOUTH_TRACKS: readonly YouthTrackDefinition[] = [
   {
     id: 'force_initiate_study',
     name: 'Temple & Force Meditations',
-    subtitle: 'Force Focus · Light & Discipline',
+    subtitle: 'Force Focus · Youngling to Padawan',
     annualStatBonus: { forceLevel: 5, intellect: 2, morale: 3 },
     annualCreditsDelta: 0,
     requiresForceSensitive: true,
-    description: 'Study holocron fundamentals, saber stances, and Living Force awareness during your youth.',
+    description: 'Study holocron fundamentals, Shii-Cho stances, and Living Force awareness from Youngling clan (Age 4) through Padawan apprenticeship (Age 12).',
   },
   {
     id: 'cadet_academy',
@@ -209,7 +209,7 @@ export function selectYouthTrack(
     return { state, success: false, message: 'Character is deceased.' };
   }
   if (state.age >= 18) {
-    return { state, success: false, message: 'Youth study tracks apply during ages 6–17.' };
+    return { state, success: false, message: 'Youth study tracks apply during ages 4–17.' };
   }
   const track = getYouthTrackById(trackId);
   if (!track) {

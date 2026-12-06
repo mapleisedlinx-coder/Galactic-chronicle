@@ -7,6 +7,14 @@ import {
   inheritSagaExpansionForHeir,
   tickSagaExpansionYear,
 } from './sagaExpansionEngine';
+import {
+  applyStoryEnginePostChoice,
+  createInitialStoryEngineState,
+  ensureStoryEngineState,
+  recordCharacterToHallOfLegends,
+  recordLivingMemory,
+  tickStoryEngineYear,
+} from './storyEngine';
 import type {
   ActiveTempEraEvent,
   ActivityData,
@@ -366,6 +374,7 @@ import {
   getChamberTitleForEra,
   getEraAccurateSecretApprentices,
   isForcePurgeOrHostileContext,
+  syncJediOrderTitleForJob,
   tickForcePathYear,
 } from './forceAndSenate';
 import {
@@ -2585,7 +2594,7 @@ export function createCharacter(
     };
   }
 
-  return {
+  const baseCharacter: CharacterState = {
     version: SAVE_SCHEMA_VERSION,
     id: charId,
     name: charName,
@@ -2696,6 +2705,16 @@ export function createCharacter(
     holoNetNews: seedInitialHoloNetNews(era.id, startYear, catalog, rng),
     chronicle: initialChronicle,
   };
+
+  const createdCharacter: CharacterState = {
+    ...baseCharacter,
+    storyEngine: createInitialStoryEngineState(
+      baseCharacter,
+      options.storytellerId ?? 'archivist_classic'
+    ),
+  };
+
+  return createdCharacter;
 }
 
 /**
@@ -2816,8 +2835,13 @@ export function checkJobEligibility(
   if (!job.era.includes(state.eraId)) reasons.push('Unavailable in the current galactic era');
   if (state.currentJobId === job.id) reasons.push('Current active assignment');
 
+  const isJediYouthInduction =
+    job.faction === 'jedi_order' &&
+    job.rankTier <= 2 &&
+    /youngling|padawan|journeyer/i.test(job.title);
   const requiredPlanets = getRequiredPlanetsForJob(job, catalog);
   if (
+    !isJediYouthInduction &&
     requiredPlanets.length > 0 &&
     !requiredPlanets.some((p) => p.id === state.currentPlanetId)
   ) {
@@ -2829,7 +2853,13 @@ export function checkJobEligibility(
   }
 
   const playerTier = getCharacterCareerTier(state, catalog);
-  if (job.rankTier > playerTier) {
+  const isDirectJediPadawanEntry =
+    job.faction === 'jedi_order' &&
+    job.rankTier === 2 &&
+    /padawan|journeyer/i.test(job.title) &&
+    state.forceSensitive &&
+    state.age >= 12;
+  if (job.rankTier > playerTier && !isDirectJediPadawanEntry) {
     reasons.push(
       `Requires Tier ${job.rankTier} (Current Tier: ${playerTier}) — earn higher tiers through promotion`
     );
@@ -2968,18 +2998,41 @@ export function applyForJob(
   const nextFactionId =
     job.faction !== 'independent_civilian' ? job.faction : state.factionId;
 
+  const isJediYouthInduction =
+    job.faction === 'jedi_order' &&
+    job.rankTier <= 2 &&
+    /youngling|padawan|journeyer/i.test(job.title);
+  const requiredTemplePlanets = isJediYouthInduction
+    ? getRequiredPlanetsForJob(job, catalog)
+    : [];
+  const escortedPlanet =
+    requiredTemplePlanets.length > 0 &&
+    !requiredTemplePlanets.some((p) => p.id === state.currentPlanetId)
+      ? requiredTemplePlanets[0]
+      : null;
+
   const unlockedTier = getCharacterCareerTier(state, catalog);
+  const syncedForcePath = syncJediOrderTitleForJob(state, job);
+
+  const finalEntry: ChronicleEntry = escortedPlanet
+    ? {
+        ...newEntry,
+        body: `${newEntry.body} Jedi Seekers escorted you to the Temple enclave on ${escortedPlanet.name}.`,
+      }
+    : newEntry;
 
   const nextState: CharacterState = {
     ...state,
     factionId: nextFactionId,
+    currentPlanetId: escortedPlanet ? escortedPlanet.id : state.currentPlanetId,
     currentJobId: job.id,
     yearsInCurrentJob: 0,
-    highestRankTier: unlockedTier,
+    highestRankTier: Math.max(unlockedTier, job.rankTier),
     retirement: null,
     politicalPromotionBoost: 0,
+    forcePathState: syncedForcePath ?? state.forcePathState,
     careerHistory: updatedHistory,
-    chronicle: [newEntry, ...state.chronicle].slice(0, 120),
+    chronicle: [finalEntry, ...state.chronicle].slice(0, 120),
   };
 
   const triggeredMilestone = findTriggeredCareerMilestone(nextState, job, catalog, false);
@@ -3226,7 +3279,13 @@ function evaluateSinglePromotionTarget(
     reasons.push(`Restricted to ${targetJob.requirements.species.join('/')} species`);
   }
 
-  if (catalog) {
+  const isJediYounglingToPadawanEarly =
+    currentJob.faction === 'jedi_order' &&
+    currentJob.rankTier === 1 &&
+    targetJob.rankTier === 2 &&
+    /padawan|journeyer/i.test(targetJob.title);
+
+  if (catalog && !isJediYounglingToPadawanEarly) {
     const requiredPlanets = getRequiredPlanetsForJob(targetJob, catalog);
     if (
       requiredPlanets.length > 0 &&
@@ -3241,9 +3300,15 @@ function evaluateSinglePromotionTarget(
   }
 
   const targetTier = clamp(targetJob.rankTier, 1, 15);
+  const isJediYounglingToPadawan =
+    currentJob.faction === 'jedi_order' &&
+    currentJob.rankTier === 1 &&
+    targetTier === 2 &&
+    /padawan|journeyer/i.test(targetJob.title);
   // Tier-scaled base tenure: climbing high galactic hierarchies demands years of sustained service
-  const tierTenureFloor =
-    targetTier >= 13
+  const tierTenureFloor = isJediYounglingToPadawan
+    ? 1
+    : targetTier >= 13
       ? 12
       : targetTier >= 11
         ? 10
@@ -3256,10 +3321,9 @@ function evaluateSinglePromotionTarget(
               : targetTier >= 3
                 ? 4
                 : 3;
-  const baseYearsRequired = Math.max(
-    currentJob.promotionPath.yearsRequired,
-    tierTenureFloor
-  );
+  const baseYearsRequired = isJediYounglingToPadawan
+    ? 1
+    : Math.max(currentJob.promotionPath.yearsRequired, tierTenureFloor);
 
   const promoBoost = isPoliticalJob(currentJob)
     ? clamp(state.politicalPromotionBoost ?? 0, 0, 60)
@@ -3283,7 +3347,9 @@ function evaluateSinglePromotionTarget(
   const minFloorYears =
     promoBoost >= 40
       ? 0
-      : Math.max(2, currentJob.promotionPath.yearsRequired, Math.ceil(baseYearsRequired * 0.5));
+      : isJediYounglingToPadawan
+        ? 1
+        : Math.max(2, currentJob.promotionPath.yearsRequired, Math.ceil(baseYearsRequired * 0.5));
   const effectiveYearsRequired = Math.max(
     minFloorYears,
     baseYearsRequired - totalDiscount
@@ -3615,6 +3681,11 @@ export function promoteCharacter(
     body: `Command recognized your service record with elevation to ${nextJob.rankLabel} (${nextJob.salary.toLocaleString()} cr/yr). Received +${signingBonus.toLocaleString()} cr Signing Bonus, ${promoStatNote}, +${repBump} Standing, and +${hegemonyBump}% Faction Hegemony. Galactic Impact rose from ${oldImpact}% → ${newImpact}%${unlockedDirs > 0 ? ` (${unlockedDirs} new Galactic Command Directive${unlockedDirs === 1 ? '' : 's'} unlocked!)` : ''}.${commendationGrantedLabel}`,
   };
 
+  const syncedPromoForcePath = syncJediOrderTitleForJob(
+    { ...state, currentJobId: nextJob.id, forceLevel: promoVitals.forceLevel },
+    nextJob
+  );
+
   const nextState: CharacterState = {
     ...state,
     currentJobId: nextJob.id,
@@ -3632,6 +3703,7 @@ export function promoteCharacter(
     factionRep: nextRep,
     ownedUniqueGear: nextOwnedGear,
     forceLevel: promoVitals.forceLevel,
+    forcePathState: syncedPromoForcePath ?? state.forcePathState,
     stats: promoVitals.stats,
     statProgress: promoVitals.statProgress,
     galacticState: {
@@ -6723,6 +6795,30 @@ export function ageUpYear(
   // Major Saga Expansion annual tick (turf dividends, veteran med-bay healing, Grey Force balance, Year-End Digest)
   nextState = tickSagaExpansionYear(state, nextState, catalog);
 
+  // 5-Pillar Emergent Story Engine annual tick (Storyteller pacing, Countdown Clocks, Delayed Ripples, NPC Schemes, QBN Storylets)
+  if (alive && !nextPrison) {
+    const seStep = tickStoryEngineYear(nextState, catalog, rng);
+    nextState = seStep.state;
+    if (
+      seStep.emergentEvent &&
+      !nextState.pendingEventId &&
+      !nextState.pendingTransitionId &&
+      nextAge >= 4
+    ) {
+      registerProceduralJobsAndEvents([], [seStep.emergentEvent]);
+      nextState = {
+        ...nextState,
+        pendingEventId: seStep.emergentEvent.id,
+        pendingProceduralEvent: seStep.emergentEvent,
+      };
+    }
+  }
+
+  // Archive completed lives into the cross-run Galactic Hall of Legends
+  if (state.alive && !nextState.alive) {
+    recordCharacterToHallOfLegends(nextState, catalog, getLegacyScore(nextState, catalog));
+  }
+
   return nextState;
 }
 
@@ -7716,6 +7812,19 @@ export function resolveEventChoice(
       }
     }
 
+    nextState = applyStoryEnginePostChoice(
+      nextState,
+      event,
+      choice,
+      statEval.passed,
+      catalog,
+      rng
+    );
+
+    if (state.alive && !nextState.alive) {
+      recordCharacterToHallOfLegends(nextState, catalog, getLegacyScore(nextState, catalog));
+    }
+
     return {
       success: true,
       checkPassed: statEval.passed,
@@ -7796,30 +7905,49 @@ export function resolveEventChoice(
     body: alive ? outcomeText : `${outcomeText} ${causeOfDeath}`,
   };
 
+  let legacyNextState: CharacterState = {
+    ...state,
+    alive,
+    causeOfDeath,
+    factionId,
+    factionRep,
+    stats: { ...legacyVitals.stats, health },
+    statProgress: legacyVitals.statProgress,
+    credits,
+    peakCredits: Math.max(state.peakCredits, credits),
+    forceLevel: legacyVitals.forceLevel,
+    forceAlignment: legacyVitals.forceAlignment,
+    currentJobId,
+    yearsInCurrentJob,
+    careerHistory,
+    relationships,
+    triggeredUniqueEvents,
+    pendingEventId: null,
+    pendingProceduralEvent: null,
+    chronicle: [entry, ...state.chronicle].slice(0, 120),
+  };
+
+  legacyNextState = applyStoryEnginePostChoice(
+    legacyNextState,
+    event,
+    choice,
+    true,
+    catalog,
+    rng
+  );
+
+  if (state.alive && !legacyNextState.alive) {
+    recordCharacterToHallOfLegends(
+      legacyNextState,
+      catalog,
+      getLegacyScore(legacyNextState, catalog)
+    );
+  }
+
   return {
     success: true,
     message: outcomeText,
-    state: {
-      ...state,
-      alive,
-      causeOfDeath,
-      factionId,
-      factionRep,
-      stats: { ...legacyVitals.stats, health },
-      statProgress: legacyVitals.statProgress,
-      credits,
-      peakCredits: Math.max(state.peakCredits, credits),
-      forceLevel: legacyVitals.forceLevel,
-      forceAlignment: legacyVitals.forceAlignment,
-      currentJobId,
-      yearsInCurrentJob,
-      careerHistory,
-      relationships,
-      triggeredUniqueEvents,
-      pendingEventId: null,
-      pendingProceduralEvent: null,
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
-    },
+    state: legacyNextState,
   };
 }
 
@@ -8021,7 +8149,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
   // the player is never permanently soft-locked behind an unresolvable alert.
   if (
     restored.pendingEventId &&
-    restored.pendingEventId.startsWith('proc_') &&
+    (restored.pendingEventId.startsWith('proc_') || restored.pendingEventId.startsWith('story_')) &&
     !getRegisteredProceduralEvent(restored.pendingEventId)
   ) {
     restored.pendingEventId = null;
@@ -9331,7 +9459,24 @@ export function continueAsChild(
     chronicle: [openingEntry],
   };
 
-  const hydratedChildState = inheritSagaExpansionForHeir(parentState, childState, catalog);
+  // Archive parent into the cross-run Galactic Hall of Legends
+  recordCharacterToHallOfLegends(parentState, catalog, getLegacyScore(parentState, catalog));
+
+  let hydratedChildState = inheritSagaExpansionForHeir(parentState, childState, catalog);
+  const inheritedDirector = parentState.storyEngine?.directorId ?? 'archivist_classic';
+  hydratedChildState = {
+    ...hydratedChildState,
+    storyEngine: createInitialStoryEngineState(hydratedChildState, inheritedDirector),
+  };
+  hydratedChildState = recordLivingMemory(hydratedChildState, {
+    kind: 'bond',
+    title: `Heir of ${parentState.name}`,
+    summary: `Carried forward the legacy of ${parentState.name} (${highestRank.title}) from ${parentState.homeworld}.`,
+    npcName: parentState.name,
+    planetId: hydratedChildState.currentPlanetId,
+    planetName: hydratedChildState.homeworld,
+    emotionalWeight: 9,
+  });
 
   return {
     state: hydratedChildState,
@@ -10686,6 +10831,28 @@ export function getTurnAdvisorHint(
       targetTab: 'life',
     };
   }
+  const eligibleYounglingJob =
+    state.forceSensitive &&
+    state.age >= 4 &&
+    state.age < 12 &&
+    !state.currentJobId &&
+    state.forceAlignment >= 0
+      ? catalog.jobs.find(
+          (j) =>
+            j.faction === 'jedi_order' &&
+            j.rankTier === 1 &&
+            j.era.includes(state.eraId) &&
+            checkJobEligibility(state, j, catalog).eligible
+        )
+      : undefined;
+  if (eligibleYounglingJob) {
+    return {
+      tone: 'blue',
+      title: `Jedi Temple Induction Open (Age ${state.age})`,
+      detail: `Your Force sensitivity qualifies you to join as a ${eligibleYounglingJob.title} now, then advance to Jedi Padawan at Age 12.`,
+      targetTab: 'career',
+    };
+  }
   if (state.age >= 6 && state.age < ADULT_AGE && !state.youthTrackId) {
     return {
       tone: 'blue',
@@ -10764,6 +10931,26 @@ export function getTurnAdvisorHint(
       title: `Saga Chapter Ready: ${readySaga.title}`,
       detail: `Chapter ${readySaga.currentChapter}/3 is ready to resolve in Personal & Family Stories.`,
       targetAction: 'personal_stories',
+    };
+  }
+  const storyEngine = state.storyEngine ? ensureStoryEngineState(state) : null;
+  const urgentClock = storyEngine?.clocks.find(
+    (c) => c.status === 'active' && c.kind === 'threat' && c.segments >= c.maxSegments - 1
+  );
+  if (urgentClock) {
+    return {
+      tone: 'red',
+      title: `Urgent Clock: ${urgentClock.title} (${urgentClock.segments}/${urgentClock.maxSegments})`,
+      detail: 'One segment away from triggering! Open Story Engine to defuse it or spend a Leverage Hook.',
+      targetAction: 'story_engine',
+    };
+  }
+  if (storyEngine && storyEngine.stress >= 75) {
+    return {
+      tone: 'amber',
+      title: `High Stress (${storyEngine.stress}/100)`,
+      detail: 'Approaching a Stress Break. Open Story Engine → Psyche & Scars to use a Coping Mechanism.',
+      targetAction: 'story_engine',
     };
   }
   if (state.actionsRemaining > 0 && (state.minigameStats?.played ?? 0) === 0 && state.age >= 10) {
@@ -12753,6 +12940,44 @@ export function getEventChoiceOutcomePreview(
   };
 }
 
-
-
-
+export {
+  STORYTELLER_DIRECTORS,
+  PERSONALITY_TRAITS,
+  COPING_MECHANISMS,
+  BATTLE_SCARS_CATALOG,
+  SECRET_TEMPLATES,
+  CLOCK_TEMPLATES,
+  NPC_SCHEME_TEMPLATES,
+  QBN_STORYLETS,
+  HALL_OF_LEGENDS_STORAGE_KEY,
+  getStorytellerDirector,
+  getPersonalityTrait,
+  getStressStatusInfo,
+  loadHallOfLegends,
+  saveHallOfLegends,
+  clearHallOfLegendsForTests,
+  recordCharacterToHallOfLegends,
+  toggleHallOfLegendsCameo,
+  removeHallOfLegendsEntry,
+  createInitialStoryEngineState,
+  ensureStoryEngineState,
+  getStoryEngineStatBonuses,
+  setStorytellerDirector,
+  awardBattleScarOrMark,
+  inferChoiceTags,
+  evaluateChoiceStressPreview,
+  grantPersonalityTrait,
+  executeCopingMechanism,
+  addSecretAndHook,
+  investigateNpcSecret,
+  executeSecretOrHookAction,
+  recordLivingMemory,
+  tryGenerateEmergentStorylet,
+  spawnCountdownClock,
+  actOnCountdownClock,
+  queueDelayedRipple,
+  spawnAutonomousNpcScheme,
+  interveneInNpcScheme,
+  tickStoryEngineYear,
+  applyStoryEnginePostChoice,
+} from './storyEngine';

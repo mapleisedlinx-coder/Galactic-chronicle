@@ -221,15 +221,75 @@
     "description": "Steer wartime mobilization budgets and emergency defense mandates on Coruscant."
   },
   {
+    "id": "mw_jedi_youngling",
+    "title": "Dantooine Enclave Youngling",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Enclave Clan Youngling",
+    "salary": 1800,
+    "risk_level": 14,
+    "promotion_path": "mw_jedi_padawan",
+    "promotion_paths": [
+      "mw_jedi_padawan"
+    ],
+    "requirements": {
+      "minAge": 4,
+      "min_age": 4,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Dantooine Jedi Enclave",
+      "force_sensitivity": true,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 8,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_jedi_padawan",
+      "yearsRequired": 3,
+      "minFactionRep": 10,
+      "minForceLevel": 24,
+      "minPerformanceStats": {
+        "intellect": 24,
+        "combat": 22
+      },
+      "branchJobIds": [
+        "mw_jedi_padawan"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.03,
+      "annualFatalityChance": 0.002,
+      "notes": "Training-remote deflections and Enclave courtyard drills."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "combat": 4,
+      "forceLevel": 8,
+      "factionRep": 6
+    },
+    "description": "Brought to the Dantooine Enclave at age four to study the Jedi Code, deflect training remotes, and await selection as a Master's Padawan at twelve."
+  },
+  {
     "id": "mw_jedi_padawan",
     "title": "Jedi Padawan",
     "era": [
       "mandalorian_wars"
     ],
     "faction": "jedi_order",
-    "rankTier": 1,
-    "rankLabel": "Tier I · Dantooine Enclave",
-    "salary": 2400,
+    "rankTier": 2,
+    "rankLabel": "Tier II · Dantooine Padawan",
+    "salary": 4200,
     "risk_level": 25,
     "promotion_path": "mw_jedi_revanchist_knight",
     "promotion_paths": [
@@ -240,16 +300,21 @@
       "minAge": 12,
       "min_age": 12,
       "species": null,
-      "minFactionRep": 0,
-      "reputation": 0,
-      "education": "Sector Guild Training",
+      "minFactionRep": 10,
+      "reputation": 10,
+      "education": "Dantooine Enclave Apprenticeship",
       "force_sensitivity": true,
       "minStats": {
-        "intellect": 22
+        "intellect": 24,
+        "combat": 22
       },
       "force": {
         "requiredSensitive": true,
-        "minForceLevel": 14
+        "minForceLevel": 24,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
       }
     },
     "promotionPath": {
@@ -3298,8 +3363,8 @@
       "mandalorian_wars"
     ],
     "faction": "jedi_order",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Defiant Order",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Defiant Order",
     "salary": 4600,
     "risk_level": 34,
     "promotion_path": "mw_jedi_crusader_master",

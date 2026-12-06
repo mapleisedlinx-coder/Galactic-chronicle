@@ -1,0 +1,1023 @@
+{
+  "directors": [
+    {
+      "id": "archivist_classic",
+      "name": "Holocron Archivist",
+      "shortLabel": "Classic Arc",
+      "tagline": "Balanced three-act Star Wars drama — quiet years build into decisive turning points, followed by room to recover.",
+      "storyletChance": 0.44,
+      "crisisBias": 0.5,
+      "stressMultiplier": 1.0,
+      "clockTickRate": 1.0,
+      "schemePace": 1.0,
+      "recoveryYearsAfterClimax": 2
+    },
+    {
+      "id": "outer_rim_chaos",
+      "name": "Outer Rim Wildcard",
+      "shortLabel": "Chaos",
+      "tagline": "Unpredictable RimWorld-style volatility — overlapping bounties, rival schemes, sudden windfalls, and sharper stress breaks.",
+      "storyletChance": 0.65,
+      "crisisBias": 0.72,
+      "stressMultiplier": 1.3,
+      "clockTickRate": 1.35,
+      "schemePace": 1.35,
+      "recoveryYearsAfterClimax": 0
+    },
+    {
+      "id": "core_relaxed",
+      "name": "Core Worlds Chronicler",
+      "shortLabel": "Relaxed",
+      "tagline": "Gentle pacing focused on relationships, careers, and legends — softer stress build-up and slower threat clocks.",
+      "storyletChance": 0.34,
+      "crisisBias": 0.25,
+      "stressMultiplier": 0.7,
+      "clockTickRate": 0.75,
+      "schemePace": 0.7,
+      "recoveryYearsAfterClimax": 3
+    }
+  ],
+  "personalityTraits": [
+    {
+      "id": "honorable",
+      "name": "Honorable",
+      "oppositeId": "ruthless",
+      "summary": "Keeps oaths and despises treachery. Betrayal, blackmail, and cruelty spike your Stress.",
+      "honoredTags": ["mercy", "honor", "protect", "honest", "loyal"],
+      "clashedTags": ["betray", "blackmail", "ruthless", "crime", "deceive"],
+      "statBonuses": { "charisma": 3, "morale": 2 }
+    },
+    {
+      "id": "ruthless",
+      "name": "Ruthless",
+      "oppositeId": "honorable",
+      "summary": "Results over scruples. Showing naive mercy stresses you; seizing leverage energizes you.",
+      "honoredTags": ["ruthless", "blackmail", "betray", "dominate", "crime"],
+      "clashedTags": ["mercy", "charity", "yield", "forgive"],
+      "statBonuses": { "combat": 3, "intellect": 2 }
+    },
+    {
+      "id": "compassionate",
+      "name": "Compassionate",
+      "oppositeId": "paranoid",
+      "summary": "Feels the suffering of innocents across the galaxy. Protecting allies calms your spirit.",
+      "honoredTags": ["mercy", "protect", "charity", "heal", "forgive"],
+      "clashedTags": ["ruthless", "extort", "abandon", "cruel"],
+      "statBonuses": { "morale": 4, "charisma": 2 }
+    },
+    {
+      "id": "ambitious",
+      "name": "Ambitious",
+      "oppositeId": "stoic",
+      "summary": "Hungers for rank, influence, and a lasting name. Walking away from power builds Stress.",
+      "honoredTags": ["ambition", "power", "dominate", "prestige", "bold"],
+      "clashedTags": ["yield", "retreat", "humble", "pass"],
+      "statBonuses": { "intellect": 2, "charisma": 3 }
+    },
+    {
+      "id": "stoic",
+      "name": "Stoic",
+      "oppositeId": "ambitious",
+      "summary": "Centered under fire and slow to panic. Dampens incoming Stress from misfortune.",
+      "honoredTags": ["discipline", "calm", "meditate", "endure", "humble"],
+      "clashedTags": ["reckless", "indulge", "rage"],
+      "statBonuses": { "health": 3, "morale": 3 }
+    },
+    {
+      "id": "paranoid",
+      "name": "Paranoid",
+      "oppositeId": "compassionate",
+      "summary": "Expects knives in the dark. Uncovering secrets soothes you; blind trust raises Stress.",
+      "honoredTags": ["investigate", "caution", "blackmail", "deceive", "scheme"],
+      "clashedTags": ["trust", "forgive", "charity"],
+      "statBonuses": { "intellect": 4, "combat": 1 }
+    },
+    {
+      "id": "reckless",
+      "name": "Reckless",
+      "oppositeId": "scholarly",
+      "summary": "Lives for daring gambits and close escapes. Playing it overly safe makes you restless.",
+      "honoredTags": ["bold", "reckless", "combat", "gamble", "defy"],
+      "clashedTags": ["caution", "retreat", "study", "bureaucracy"],
+      "statBonuses": { "combat": 4, "morale": 1 }
+    },
+    {
+      "id": "scholarly",
+      "name": "Scholarly",
+      "oppositeId": "reckless",
+      "summary": "Values holocrons, archives, and careful strategy over brute force.",
+      "honoredTags": ["study", "investigate", "diplomacy", "discipline", "craft"],
+      "clashedTags": ["reckless", "rage", "destroy"],
+      "statBonuses": { "intellect": 4, "morale": 1 }
+    },
+    {
+      "id": "charismatic",
+      "name": "Silver-Tongued",
+      "oppositeId": "defiant",
+      "summary": "Reads rooms effortlessly and turns rivals into contacts through wit and poise.",
+      "honoredTags": ["diplomacy", "charm", "deceive", "trust", "prestige"],
+      "clashedTags": ["rage", "blunt", "isolate"],
+      "statBonuses": { "charisma": 4, "intellect": 1 }
+    },
+    {
+      "id": "defiant",
+      "name": "Defiant",
+      "oppositeId": "charismatic",
+      "summary": "Refuses to kneel to tyrants, councils, or cartels. Bowing to authority spikes your Stress.",
+      "honoredTags": ["defy", "bold", "honor", "combat", "protect"],
+      "clashedTags": ["yield", "comply", "bribe"],
+      "statBonuses": { "combat": 3, "health": 2 }
+    }
+  ],
+  "copingMechanisms": [
+    {
+      "id": "meditation_retreat",
+      "name": "Quiet Sanctuary Retreat",
+      "minStress": 35,
+      "stressRelief": 32,
+      "costCredits": 400,
+      "requiresForce": false,
+      "summary": "Step away from galactic noise for deep breathing, holocron reflection, and steady discipline.",
+      "effects": { "morale": 6, "health": 3, "forceAlignment": 4 },
+      "grantTraitId": "stoic"
+    },
+    {
+      "id": "sworn_ally_confidant",
+      "name": "Confide in a Trusted Ally",
+      "minStress": 35,
+      "stressRelief": 36,
+      "costCredits": 0,
+      "requiresForce": false,
+      "summary": "Share the burden with a companion, spouse, or mentor over hot caf in a quiet docking bay.",
+      "effects": { "morale": 8, "charisma": 2 },
+      "grantTraitId": "compassionate"
+    },
+    {
+      "id": "obsessive_tinkering",
+      "name": "All-Night Workshop Tinkering",
+      "minStress": 40,
+      "stressRelief": 28,
+      "costCredits": 600,
+      "requiresForce": false,
+      "summary": "Channel restless nerves into calibrating hyperdrive coils, droids, and custom blade emitters.",
+      "effects": { "intellect": 4, "health": -3, "morale": 4 },
+      "grantTraitId": "scholarly"
+    },
+    {
+      "id": "cantina_spice_binge",
+      "name": "Lower-Level Cantina Binge",
+      "minStress": 50,
+      "stressRelief": 42,
+      "costCredits": 900,
+      "requiresForce": false,
+      "summary": "Drown the week's crises in Corellian reserve and neon haze—fast relief with a rough morning after.",
+      "effects": { "health": -7, "morale": 5, "charisma": -2 },
+      "grantTraitId": "reckless"
+    },
+    {
+      "id": "dark_side_catharsis",
+      "name": "Channel Rage into Power",
+      "minStress": 55,
+      "stressRelief": 45,
+      "costCredits": 0,
+      "requiresForce": true,
+      "summary": "Stop fighting the tension and feed it directly into the Dark Side—shattering your fatigue at a moral cost.",
+      "effects": { "combat": 4, "forceLevel": 4, "forceAlignment": -14, "morale": 3 },
+      "grantTraitId": "ruthless"
+    },
+    {
+      "id": "high_stakes_sabacc",
+      "name": "Midnight High-Stakes Sabacc",
+      "minStress": 45,
+      "stressRelief": 30,
+      "costCredits": 1200,
+      "requiresForce": false,
+      "summary": "Chase pure adrenaline across backroom Corellian Spike tables to forget looming threats.",
+      "effects": { "charisma": 3, "morale": 6 },
+      "grantTraitId": "reckless"
+    }
+  ],
+  "scarsAndMarks": [
+    {
+      "id": "scar_plasma_cheek",
+      "name": "Plasma-Burned Cheek",
+      "kind": "physical_scar",
+      "summary": "A pale blaster graze across your cheekbone that commands instant respect in Outer Rim cantinas.",
+      "statBonuses": { "combat": 3, "charisma": 1 }
+    },
+    {
+      "id": "scar_cybernetic_hand",
+      "name": "Mechno-Synth Replacement Hand",
+      "kind": "physical_scar",
+      "summary": "Lost in a brutal clash and rebuilt with precision servos; your grip never wavers.",
+      "statBonuses": { "combat": 4, "intellect": 2, "health": -2 }
+    },
+    {
+      "id": "scar_kyber_burn",
+      "name": "Lightsaber Singe Across Shoulder",
+      "kind": "physical_scar",
+      "summary": "Proof you survived crossing blades with a Force warrior and lived to tell the tale.",
+      "statBonuses": { "combat": 4, "morale": 2 }
+    },
+    {
+      "id": "scar_vibroblade_brow",
+      "name": "Vibroblade Brow Scar",
+      "kind": "physical_scar",
+      "summary": "A jagged line through one eyebrow earned in close-quarters boarding combat.",
+      "statBonuses": { "combat": 3, "health": 1 }
+    },
+    {
+      "id": "mark_oathbreaker",
+      "name": "Whispered Oathbreaker",
+      "kind": "reputation_mark",
+      "summary": "Brokers and commanders remember you broke a sworn compact when it mattered most.",
+      "statBonuses": { "charisma": -3, "intellect": 3 }
+    },
+    {
+      "id": "mark_savior_of_sector",
+      "name": "Savior of the Sector",
+      "kind": "reputation_mark",
+      "summary": "Dockworkers and planetary envoys greet you by name after your selfless defense of civilians.",
+      "statBonuses": { "charisma": 5, "morale": 4 }
+    },
+    {
+      "id": "mark_syndicate_branded",
+      "name": "Syndicate Blood-Mark",
+      "kind": "reputation_mark",
+      "summary": "Underworld enforcers recognize your dossier on sight—opening black markets while drawing hunters.",
+      "statBonuses": { "combat": 2, "charisma": 2 }
+    },
+    {
+      "id": "mark_holonet_icon",
+      "name": "HoloNet Folk Legend",
+      "kind": "reputation_mark",
+      "summary": "Cantina bards and newsfeeds embellish your exploits across three hyperlanes.",
+      "statBonuses": { "charisma": 4, "morale": 3 }
+    }
+  ],
+  "secretTemplates": [
+    {
+      "id": "secret_syndicate_payroll",
+      "title": "Secret Syndicate Payroll",
+      "severity": "major",
+      "hookStrength": "strong",
+      "summary": "Encrypted ledgers prove {subjectName} pockets monthly spice kickbacks from Outer Rim cartels."
+    },
+    {
+      "id": "secret_hidden_force",
+      "title": "Concealed Force Lineage",
+      "severity": "major",
+      "hookStrength": "strong",
+      "summary": "{subjectName} hides a midichlorian record and an unregistered kyber relic inside a private vault."
+    },
+    {
+      "id": "secret_forbidden_liaison",
+      "title": "Forbidden Cross-Faction Liaison",
+      "severity": "moderate",
+      "hookStrength": "weak",
+      "summary": "Holo-intercepts reveal {subjectName} meets an enemy intelligence attaché in neutral orbital lounges."
+    },
+    {
+      "id": "secret_falsified_manifest",
+      "title": "Falsified Military Supply Manifest",
+      "severity": "moderate",
+      "hookStrength": "weak",
+      "summary": "{subjectName} skimmed replacement starfighter parts and sold them on the Nar Shaddaa grey market."
+    },
+    {
+      "id": "secret_deserted_garrison",
+      "title": "Abandoned Garrison Order",
+      "severity": "major",
+      "hookStrength": "strong",
+      "summary": "A buried tactical log shows {subjectName} left an allied platoon behind during a sector evacuation."
+    },
+    {
+      "id": "secret_rigged_senate_bid",
+      "title": "Rigged Sector Charter Vote",
+      "severity": "moderate",
+      "hookStrength": "weak",
+      "summary": "{subjectName} funneled shell-guild credits to buy swing votes on a planetary trade bill."
+    },
+    {
+      "id": "secret_covert_informant",
+      "title": "Double-Agent Dead Drop",
+      "severity": "major",
+      "hookStrength": "strong",
+      "summary": "{subjectName} transmits encrypted fleet departure times to a rival faction handler."
+    },
+    {
+      "id": "secret_kyber_cache",
+      "title": "Unreported Ancient Artifact Vault",
+      "severity": "minor",
+      "hookStrength": "weak",
+      "summary": "{subjectName} quietly looted a pre-Republic temple dig instead of turning the relics over."
+    }
+  ],
+  "clockTemplates": [
+    {
+      "id": "clock_bounty_tracker",
+      "title": "Guild Hunter Closing In",
+      "kind": "threat",
+      "maxSegments": 5,
+      "tickPerYear": 1,
+      "minAge": 14,
+      "actionLabel": "Cover Tracks & Misdirect",
+      "summary": "A tracked Guild hunter is triangulating your transponder pings across local starports.",
+      "completionSummary": "The bounty hunter ambushed you in a docking corridor—forcing a costly escape (-2,800 cr, -10 Health, +16 Stress).",
+      "defuseSummary": "You planted a falsified beacon on an outbound ore barge, sending the hunter two sectors off course (+6 Intellect/Morale, -10 Stress)."
+    },
+    {
+      "id": "clock_faction_audit",
+      "title": "Internal Allegiance Audit",
+      "kind": "threat",
+      "maxSegments": 4,
+      "tickPerYear": 1,
+      "minAge": 16,
+      "actionLabel": "Lobby & Clear Dossier",
+      "summary": "Senior auditors are combing through your mission records and financial transfers.",
+      "completionSummary": "The audit board issued a formal censure, freezing allowances and docking faction standing (-12 Standing, -2,200 cr, +14 Stress).",
+      "defuseSummary": "Your clean counter-briefing satisfied the oversight committee and even earned quiet admiration (+8 Faction Standing, -8 Stress)."
+    },
+    {
+      "id": "clock_syndicate_reprisal",
+      "title": "Syndicate Reprisal Contract",
+      "kind": "threat",
+      "maxSegments": 5,
+      "tickPerYear": 1,
+      "minAge": 16,
+      "actionLabel": "Broker Truce / Strike Enforcers",
+      "summary": "Cartel enforcers are staging a hit against your safehouse and local contacts.",
+      "completionSummary": "Syndicate slicers drained your local accounts and torched a contact's shop (-3,500 cr, -8 Morale, +18 Stress).",
+      "defuseSummary": "You intercepted the enforcer captain first and forced the cartel to cancel the contract (+1,500 cr salvage, +4 Combat, -10 Stress)."
+    },
+    {
+      "id": "clock_rival_smear",
+      "title": "HoloNet Smear Campaign",
+      "kind": "threat",
+      "maxSegments": 4,
+      "tickPerYear": 1,
+      "minAge": 14,
+      "actionLabel": "Counter-Broadcast Truth",
+      "summary": "Rival pundits are feeding doctored holo-footage about your past to sector newsfeeds.",
+      "completionSummary": "The viral smear piece tarnished your public standing across the sector (-10 Standing, -6 Charisma, +14 Stress).",
+      "defuseSummary": "Your live rebuttal exposed the forged metadata, turning public sympathy decisively in your favor (+8 Charisma/Morale, +8 Standing)."
+    },
+    {
+      "id": "clock_secret_exposure",
+      "title": "Buried Secret Surfacing",
+      "kind": "threat",
+      "maxSegments": 4,
+      "tickPerYear": 1,
+      "minAge": 14,
+      "actionLabel": "Silence Leak & Scrub Logs",
+      "summary": "A former witness is shopping damning holo-logs from your past to the highest bidder.",
+      "completionSummary": "Your secret exploded across sector channels—shaking allies and spiking Stress (-12 Standing, +22 Stress).",
+      "defuseSummary": "You bought out and encrypted the witness's archive before a single frame went live (-12 Stress, +4 Intellect)."
+    },
+    {
+      "id": "clock_kyber_pilgrimage",
+      "title": "Echoes of a Force Vergence",
+      "kind": "opportunity",
+      "maxSegments": 4,
+      "tickPerYear": 0,
+      "minAge": 10,
+      "requiresForce": true,
+      "actionLabel": "Follow the Resonance",
+      "summary": "Recurring visions point toward an uncharted Force nexus pulsing beyond the local hyperlane.",
+      "completionSummary": "You reached the hidden vergence and meditated at its heart (+10 Force Attunement, +8 Morale, -18 Stress, +3,000 cr relic discovery).",
+      "defuseSummary": "You attuned to the vergence completely."
+    },
+    {
+      "id": "clock_trade_windfall",
+      "title": "Hyperlane Monopoly Charter",
+      "kind": "opportunity",
+      "maxSegments": 4,
+      "tickPerYear": 0,
+      "minAge": 16,
+      "actionLabel": "Secure Charter Signatures",
+      "summary": "A newly charted shortcut could unlock a lucrative multi-system shipping consortium.",
+      "completionSummary": "Your charter ratified across three starports, delivering a massive dividend (+9,500 cr, +8 Faction Standing, +6 Morale)!",
+      "defuseSummary": "Charter ratified."
+    },
+    {
+      "id": "clock_ancient_holocron",
+      "title": "Deciphering a Lost Holocron",
+      "kind": "opportunity",
+      "maxSegments": 4,
+      "tickPerYear": 0,
+      "minAge": 10,
+      "actionLabel": "Decode Ancient Gatekeepers",
+      "summary": "Encrypted shards from an earlier galactic era promise forgotten techniques and star-charts.",
+      "completionSummary": "The holocron unlocked in golden light—imparting rare strategic wisdom (+8 Intellect, +6 Force/Charisma, +4,500 cr archive grant)!",
+      "defuseSummary": "Holocron unlocked."
+    },
+    {
+      "id": "clock_alliance_coalition",
+      "title": "Secret Reform Coalition",
+      "kind": "opportunity",
+      "maxSegments": 5,
+      "tickPerYear": 0,
+      "minAge": 16,
+      "actionLabel": "Recruit Key Delegates",
+      "summary": "Sympathetic officers and civic leaders are quietly uniting behind your growing reputation.",
+      "completionSummary": "The coalition formally endorsed your leadership (+16 Faction Standing, +18 Promotion Merit, +8 Charisma, -12 Stress)!",
+      "defuseSummary": "Coalition formed."
+    },
+    {
+      "id": "clock_legend_trail",
+      "title": "Trail of a Galactic Legend",
+      "kind": "opportunity",
+      "maxSegments": 3,
+      "tickPerYear": 0,
+      "minAge": 12,
+      "actionLabel": "Trace the Legend's Cache",
+      "summary": "Rumors in the cantina point to an unmarked starfighter vault left behind by a legend of an earlier era.",
+      "completionSummary": "You unsealed the legend's hidden vault, recovering historic logs and credits (+6,500 cr, +6 Intellect, +6 Combat, -10 Stress)!",
+      "defuseSummary": "Legend's cache recovered."
+    }
+  ],
+  "npcSchemeTemplates": [
+    {
+      "id": "scheme_spice_monopoly",
+      "agendaTitle": "Seizing the Local Hyperlane Cartel",
+      "roleLabel": "Syndicate Broker",
+      "stance": "hostile",
+      "maxProgress": 5,
+      "summary": "{actorName} is buying out docking chiefs on {planetName} to choke independent trade.",
+      "completionEffect": "Hostile trade squeeze drove up local prices and strained your contacts (-1,800 cr, +10 Stress)."
+    },
+    {
+      "id": "scheme_political_coup",
+      "agendaTitle": "Staging a Sector Council Power Grab",
+      "roleLabel": "Ambitious Councilor",
+      "stance": "rival",
+      "maxProgress": 5,
+      "summary": "{actorName} is lining up backroom votes on {planetName} to oust moderate officers.",
+      "completionEffect": "{actorName} seized a key committee chair, tightening political scrutiny (-8 Standing, +8 Stress)."
+    },
+    {
+      "id": "scheme_bounty_ring",
+      "agendaTitle": "Assembling a Hunter Kill-Team",
+      "roleLabel": "Rival Enforcer",
+      "stance": "hostile",
+      "maxProgress": 4,
+      "summary": "{actorName} is pooling underworld bounties to corner high-profile targets near {planetName}.",
+      "completionEffect": "{actorName}'s kill-team hit the sector, spawning a new Guild Hunter threat clock!"
+    },
+    {
+      "id": "scheme_blackmail_network",
+      "agendaTitle": "Building a Holo-Blackmail Web",
+      "roleLabel": "Shadow Information Broker",
+      "stance": "rival",
+      "maxProgress": 4,
+      "summary": "{actorName} is planting spy droids across cantinas and embassies on {planetName}.",
+      "completionEffect": "{actorName}'s dossier network exposed regional officials and raised tensions (+10 Stress)."
+    },
+    {
+      "id": "scheme_reform_charter",
+      "agendaTitle": "Championing a Frontier Relief Charter",
+      "roleLabel": "Allied Envoy",
+      "stance": "friendly",
+      "maxProgress": 4,
+      "summary": "{actorName} is rallying medical convoys and starport unions around {planetName}.",
+      "completionEffect": "{actorName}'s relief charter passed—lifting sector morale and honoring your shared alliance (+10 Standing, +2,400 cr dividend, -8 Stress)!"
+    },
+    {
+      "id": "scheme_shadow_academy",
+      "agendaTitle": "Gathering Force Artifacts in Secret",
+      "roleLabel": "Mysterious Seeker",
+      "stance": "rival",
+      "maxProgress": 5,
+      "summary": "{actorName} is funding private digs near {planetName} to claim ancient Force relics.",
+      "completionEffect": "{actorName} vanished with a priceless relic before anyone could intervene (+6 Stress)."
+    },
+    {
+      "id": "scheme_defense_pact",
+      "agendaTitle": "Forging a Sector Defense Pact",
+      "roleLabel": "Veteran Commander",
+      "stance": "friendly",
+      "maxProgress": 4,
+      "summary": "{actorName} is coordinating patrol frigates around {planetName} against pirate raids.",
+      "completionEffect": "{actorName}'s defense pact stabilized the sector and boosted your standing (+8 Standing, +4 Combat, -6 Stress)!"
+    },
+    {
+      "id": "scheme_smuggler_armada",
+      "agendaTitle": "Organizing a Blockade-Runner Guild",
+      "roleLabel": "Corellian Captain",
+      "stance": "friendly",
+      "maxProgress": 4,
+      "summary": "{actorName} is recruiting fast freighters on {planetName} to break cartel tariffs.",
+      "completionEffect": "{actorName}'s blockade runners opened fresh markets and cut you in on the profits (+3,600 cr, +6 Morale)!"
+    }
+  ],
+  "qbnStorylets": [
+    {
+      "id": "qbn_memory_betrayal_echo",
+      "sourceKind": "memory_callback",
+      "category": "personal",
+      "minAge": 14,
+      "requiresMemoryKind": "betrayal",
+      "title": "An Unsettled Debt from {originYear}",
+      "prompt": "Years after {npcName} crossed you on {planetName} ({originYear}), a battered courier droid rolls into your quarters bearing a coded holo-message. {npcName} is cornered by creditors and desperate enough to beg for your terms.",
+      "choices": [
+        {
+          "id": "exact_vengeance",
+          "label": "Sell their location and claim every credit they owe",
+          "tags": ["ruthless", "blackmail"],
+          "effects": { "credits": 4200, "morale": 4, "forceAlignment": -8 },
+          "outcomeText": "You transmitted {npcName}'s transponder coordinates without hesitation. By nightfall the debt was paid in full.",
+          "spawnRipple": {
+            "delayYears": 3,
+            "title": "Echoes of {npcName}'s Downfall",
+            "narrative": "An ally of {npcName} surfaced on {planetName} swearing vengeance for your ruthless payback in {currentYear}.",
+            "spawnClockTemplateId": "clock_syndicate_reprisal",
+            "stressDelta": 8
+          }
+        },
+        {
+          "id": "forgive_and_recruit",
+          "label": "Pull them out of the fire—and hold their sworn favor",
+          "tags": ["mercy", "honor", "protect"],
+          "effects": { "credits": -1000, "charisma": 4, "morale": 6, "forceAlignment": 10 },
+          "outcomeText": "{npcName} stared at you in stunned silence as your shuttle cleared the blockade. An old wound turned into an unbreakable Hook.",
+          "grantHookTarget": "{npcName}",
+          "grantHookStrength": "strong"
+        },
+        {
+          "id": "walk_away_cold",
+          "label": "Delete the holo and let the galaxy decide their fate",
+          "tags": ["stoic", "calm"],
+          "effects": { "morale": 3, "intellect": 2 },
+          "outcomeText": "You erased the transmission. The past on {planetName} no longer owns your future."
+        }
+      ]
+    },
+    {
+      "id": "qbn_memory_bond_reunion",
+      "sourceKind": "memory_callback",
+      "category": "personal",
+      "minAge": 12,
+      "requiresMemoryKind": "bond",
+      "title": "Lanterns Over {planetName}",
+      "prompt": "A familiar comm-frequency pings your datapad—it is {npcName}, reminiscing about the bond you forged back in {originYear}. They invite you to meet on the observation promenade before hyperlane duties pull you apart again.",
+      "choices": [
+        {
+          "id": "share_evening",
+          "label": "Clear your schedule and spend the night trading stories",
+          "tags": ["compassionate", "loyal", "trust"],
+          "effects": { "morale": 10, "charisma": 3, "forceAlignment": 4 },
+          "outcomeText": "Laughter echoed beneath the orbital traffic lanes. Remembering who stood beside you in {originYear} steadied your whole spirit.",
+          "stressDelta": -18
+        },
+        {
+          "id": "ask_for_intel",
+          "label": "Use the reunion to trade sector secrets and faction leads",
+          "tags": ["ambition", "investigate"],
+          "effects": { "intellect": 4, "factionRep": 6, "credits": 1200 },
+          "outcomeText": "{npcName} slipped you an encrypted manifest from {planetName}'s customs spire before departing.",
+          "grantSecretSubject": "{npcName}"
+        }
+      ]
+    },
+    {
+      "id": "qbn_memory_triumph_encore",
+      "sourceKind": "memory_callback",
+      "category": "career",
+      "minAge": 14,
+      "requiresMemoryKind": "triumph",
+      "title": "The Legend of {originYear} Still Travels",
+      "prompt": "At a packed docking lounge on {planetName}, a junior officer recognizes your name from your famed triumph in {originYear}. Word spreads fast, drawing both admiring sponsors and an envious rival.",
+      "choices": [
+        {
+          "id": "inspire_crowd",
+          "label": "Buy a round and rally the rising generation",
+          "tags": ["charm", "prestige", "honor"],
+          "effects": { "credits": -600, "charisma": 5, "factionRep": 8, "morale": 6 },
+          "outcomeText": "Your toast turned strangers into ardent supporters across {planetName}.",
+          "stressDelta": -10
+        },
+        {
+          "id": "leverage_reputation",
+          "label": "Parlay your fame into a high-margin private contract",
+          "tags": ["ambition", "bold"],
+          "effects": { "credits": 3800, "intellect": 3 },
+          "outcomeText": "Two guild brokers tripped over each other to secure your signature on a lucrative charter.",
+          "spawnClockTemplateId": "clock_trade_windfall"
+        }
+      ]
+    },
+    {
+      "id": "qbn_memory_loss_vigil",
+      "sourceKind": "memory_callback",
+      "category": "personal",
+      "minAge": 12,
+      "requiresMemoryKind": "loss",
+      "title": "Anniversary of a Quiet Grief",
+      "prompt": "The calendar turns past the anniversary of your painful loss in {originYear}. Standing near a viewport overlooking {planetName}, the weight of what it cost to get here rises sharply.",
+      "choices": [
+        {
+          "id": "honor_memory",
+          "label": "Light a remembrance lamp and vow to protect the living",
+          "tags": ["compassionate", "honor", "meditate"],
+          "effects": { "morale": 7, "forceAlignment": 8, "forceLevel": 3 },
+          "outcomeText": "Grief softened into quiet resolve. You walked back into the corridor calmer and stronger.",
+          "stressDelta": -16
+        },
+        {
+          "id": "harden_heart",
+          "label": "Swear never to be caught vulnerable again",
+          "tags": ["ruthless", "defy", "combat"],
+          "effects": { "combat": 5, "health": 3, "forceAlignment": -6 },
+          "outcomeText": "You locked the sorrow behind durasteel discipline and trained until dawn.",
+          "grantTraitId": "stoic"
+        }
+      ]
+    },
+    {
+      "id": "qbn_scar_recognition",
+      "sourceKind": "scar_callback",
+      "category": "underworld",
+      "minAge": 14,
+      "requiresAnyScar": true,
+      "title": "They Know the Mark: {scarName}",
+      "prompt": "A scarred mercenary captain pauses beside your table on {planetName}, eyes lingering on your {scarName}. 'Only survivors of real hell carry a mark like that,' they murmur, sliding a sealed data-chit across the booth.",
+      "choices": [
+        {
+          "id": "accept_veteran_job",
+          "label": "Take the veteran's off-the-books tip",
+          "tags": ["bold", "combat", "reckless"],
+          "effects": { "credits": 3400, "combat": 4 },
+          "outcomeText": "Respect between survivors paid off—the coordinates led straight to an unclaimed salvage cache.",
+          "spawnRipple": {
+            "delayYears": 2,
+            "title": "The Veteran Captain's Return Favor",
+            "narrative": "The mercenary who respected your {scarName} sent emergency backup when local thugs tried to corner you.",
+            "creditsDelta": 2000,
+            "repDelta": 6,
+            "stressDelta": -10
+          }
+        },
+        {
+          "id": "decline_with_poise",
+          "label": "Raise your glass, keep your independence, and pass",
+          "tags": ["stoic", "caution"],
+          "effects": { "morale": 5, "charisma": 3 },
+          "outcomeText": "The captain nodded slowly and departed—leaving behind an aura of quiet respect.",
+          "stressDelta": -8
+        }
+      ]
+    },
+    {
+      "id": "qbn_stress_breaking_point",
+      "sourceKind": "stress_break",
+      "category": "personal",
+      "minAge": 14,
+      "minStress": 68,
+      "title": "Fracture Point: The Weight of the Galaxy",
+      "prompt": "Months of compounding pressure finally boil over inside your quarters on {planetName}. Your hands shake over your datapad as every obligation, rival, and secret screams at once.",
+      "choices": [
+        {
+          "id": "breathe_and_release",
+          "label": "Step onto the balcony, silence every comm, and recenter",
+          "tags": ["stoic", "meditate", "calm"],
+          "effects": { "morale": 8, "health": 4, "forceAlignment": 5 },
+          "outcomeText": "For one clear hour you let the galaxy spin without you. The storm inside broke.",
+          "stressDelta": -34
+        },
+        {
+          "id": "snap_at_rivals",
+          "label": "Unleash a blistering tirade that puts every rival on notice",
+          "tags": ["ruthless", "defy", "rage"],
+          "effects": { "combat": 4, "charisma": -3, "factionRep": -4, "forceAlignment": -8 },
+          "outcomeText": "Your outburst shook the entire sector wing—clearing your chest at the price of fresh enemies.",
+          "stressDelta": -28,
+          "spawnClockTemplateId": "clock_rival_smear"
+        },
+        {
+          "id": "immerse_in_work",
+          "label": "Pour the panic into relentless preparation until sunrise",
+          "tags": ["ambition", "study"],
+          "effects": { "intellect": 5, "health": -6 },
+          "outcomeText": "Exhaustion finally dulled the anxiety, leaving three brilliant contingency plans on your desk.",
+          "stressDelta": -24
+        }
+      ]
+    },
+    {
+      "id": "qbn_secret_blackmail_offer",
+      "sourceKind": "secret_callback",
+      "category": "faction",
+      "minAge": 16,
+      "requiresAnySecret": true,
+      "title": "Whispered Leverage: {secretTitle}",
+      "prompt": "A hooded broker corners you in an orbital transit lift on {planetName}, mentioning '{secretTitle}' by name. They know you possess the encrypted proof—and offer an immediate deal.",
+      "choices": [
+        {
+          "id": "sell_secret_copy",
+          "label": "Sell a scrubbed copy for a mountain of untraceable credits",
+          "tags": ["ruthless", "blackmail", "deceive"],
+          "effects": { "credits": 5500, "forceAlignment": -10 },
+          "outcomeText": "Credits hit your covert account before the lift doors opened. The broker vanished into the crowd.",
+          "spawnRipple": {
+            "delayYears": 3,
+            "title": "Fallout From Your Leaked Dossier",
+            "narrative": "The broker you sold '{secretTitle}' to toppled a regional official—and whispered your name as the source.",
+            "repDelta": -8,
+            "stressDelta": 12
+          }
+        },
+        {
+          "id": "protect_confidentiality",
+          "label": "Refuse the broker and lock the proof inside your own vault",
+          "tags": ["honor", "caution", "discipline"],
+          "effects": { "intellect": 3, "factionRep": 6, "forceAlignment": 6 },
+          "outcomeText": "The broker smiled thinly and stepped out. Your leverage remains yours alone.",
+          "grantHookTarget": "Sector Information Broker",
+          "grantHookStrength": "weak"
+        }
+      ]
+    },
+    {
+      "id": "qbn_hall_of_legends_holocron",
+      "sourceKind": "legend_cameo",
+      "category": "force",
+      "minAge": 8,
+      "requiresLegend": true,
+      "title": "Echo of a Legend: {legendName}",
+      "prompt": "Inside a dusty archive vault on {planetName}, a flickering holo-projector springs to life. The translucent figure of {legendName}—remembered from the {legendEra} as {legendTitle}—speaks across the decades about their famous deed: {legendDeed}.",
+      "choices": [
+        {
+          "id": "study_legend_wisdom",
+          "label": "Absorb {legendName}'s hard-won lessons and star-charts",
+          "tags": ["study", "honor", "meditate"],
+          "effects": { "intellect": 5, "morale": 8, "forceLevel": 5 },
+          "outcomeText": "The recording faded with a salute from {legendName}. Their legacy now sharpens your own path.",
+          "stressDelta": -14,
+          "spawnClockTemplateId": "clock_legend_trail"
+        },
+        {
+          "id": "vow_to_surpass",
+          "label": "Swear to build a legend even greater than {legendName}'s",
+          "tags": ["ambition", "bold", "defy"],
+          "effects": { "combat": 4, "charisma": 4, "morale": 6 },
+          "outcomeText": "History is watching—and you refuse to live in anyone's shadow, even {legendName}'s.",
+          "grantTraitId": "ambitious"
+        }
+      ]
+    },
+    {
+      "id": "qbn_hall_of_legends_cantina",
+      "sourceKind": "legend_cameo",
+      "category": "personal",
+      "minAge": 14,
+      "requiresLegend": true,
+      "title": "A Ballad for {legendName}",
+      "prompt": "A Bith balladeer in a crowded {planetName} cantina sings of {legendName} ({legendTitle}), whose exploits in the {legendEra} still spark arguments over juri juice. An old spacer insists they know where {legendName} hid a spare supply crate.",
+      "choices": [
+        {
+          "id": "buy_spacer_chart",
+          "label": "Buy the spacer's faded nav-chart (800 cr)",
+          "tags": ["bold", "investigate"],
+          "effects": { "credits": -800, "intellect": 3, "morale": 4 },
+          "outcomeText": "The chart checked out against real hyperlane drift! A fresh trail to {legendName}'s vault is now open.",
+          "spawnClockTemplateId": "clock_legend_trail"
+        },
+        {
+          "id": "toast_the_past",
+          "label": "Raise a glass to {legendName} and enjoy the music",
+          "tags": ["compassionate", "calm", "charm"],
+          "effects": { "morale": 8, "charisma": 3 },
+          "outcomeText": "For one warm evening on {planetName}, the galaxy felt connected across generations.",
+          "stressDelta": -14
+        }
+      ]
+    },
+    {
+      "id": "qbn_scheme_collision",
+      "sourceKind": "npc_scheme",
+      "category": "faction",
+      "minAge": 16,
+      "requiresActiveScheme": true,
+      "title": "Crossed Agendas: {schemeActor}'s Gambit",
+      "prompt": "Your intelligence contacts on {planetName} confirm that {schemeActor} is accelerating their scheme—'{schemeTitle}'. Their couriers just crossed directly through your jurisdiction.",
+      "choices": [
+        {
+          "id": "intercept_couriers",
+          "label": "Intercept their couriers and seize their leverage",
+          "tags": ["bold", "investigate", "combat"],
+          "effects": { "combat": 3, "intellect": 3, "credits": 1800 },
+          "outcomeText": "Your ambush threw {schemeActor}'s timetable off by months and yielded encrypted proof!",
+          "grantSecretSubject": "{schemeActor}"
+        },
+        {
+          "id": "cut_backroom_deal",
+          "label": "Offer quiet passage in exchange for a future favor",
+          "tags": ["deceive", "charm", "ambition"],
+          "effects": { "credits": 2400, "charisma": 3 },
+          "outcomeText": "{schemeActor}'s lieutenant grinned and signed a private voucher. You now hold a Hook over them.",
+          "grantHookTarget": "{schemeActor}",
+          "grantHookStrength": "weak"
+        },
+        {
+          "id": "report_to_authorities",
+          "label": "Hand the intel straight to {factionName} command",
+          "tags": ["honor", "loyal", "discipline"],
+          "effects": { "factionRep": 9, "morale": 4, "forceAlignment": 5 },
+          "outcomeText": "{factionName} commanders commended your vigilance and fortified local checkpoints."
+        }
+      ]
+    },
+    {
+      "id": "qbn_youngling_temple_vision",
+      "sourceKind": "qbn_storylet",
+      "category": "force",
+      "minAge": 4,
+      "maxAge": 13,
+      "requiresForce": true,
+      "title": "Whispers in the Training Courtyard",
+      "prompt": "Between Shii-Cho saber drills on {planetName}, the training remote freezes in mid-air before you even raise your hilt. A quiet voice in the Living Force tests how you respond to early talent.",
+      "choices": [
+        {
+          "id": "help_struggling_clanmate",
+          "label": "Pause your kata to help a younger initiate find their balance",
+          "tags": ["compassionate", "honor", "protect"],
+          "effects": { "forceLevel": 5, "charisma": 3, "morale": 6, "forceAlignment": 8 },
+          "outcomeText": "Your instructor watched quietly from the archway and nodded—true mastery begins in service.",
+          "grantTraitId": "compassionate",
+          "stressDelta": -10
+        },
+        {
+          "id": "push_solo_mastery",
+          "label": "Dial the remote to maximum speed to prove you are ready early",
+          "tags": ["ambition", "bold", "reckless"],
+          "effects": { "combat": 5, "forceLevel": 6, "health": -3 },
+          "outcomeText": "Sparks stung your knuckles twice before you deflected every bolt cleanly. Everyone remembered your intensity.",
+          "grantTraitId": "ambitious"
+        }
+      ]
+    },
+    {
+      "id": "qbn_border_refugee_convoy",
+      "sourceKind": "qbn_storylet",
+      "category": "galactic",
+      "minAge": 14,
+      "title": "Stranded Convoy on {planetName}'s Rim",
+      "prompt": "A battered refugee transport limps into {planetName}'s orbital ring with failing life support and unpaid docking tariffs. Port security is preparing to impound the vessel and detain the passengers.",
+      "choices": [
+        {
+          "id": "pay_tariffs_and_shield",
+          "label": "Cover the docking fees and escort the families ashore (1,200 cr)",
+          "tags": ["compassionate", "mercy", "protect"],
+          "effects": { "credits": -1200, "morale": 9, "charisma": 4, "forceAlignment": 12 },
+          "outcomeText": "Grateful families pressed a woven star-charm into your palm. Dockworkers whispered your name with pride.",
+          "grantScarId": "mark_savior_of_sector",
+          "spawnRipple": {
+            "delayYears": 4,
+            "title": "A Refugee's Grateful Return",
+            "narrative": "A child from the {currentYear} convoy you rescued on {planetName} grew into a brilliant freight broker and wired you a heartfelt share of their first venture.",
+            "creditsDelta": 5200,
+            "repDelta": 8,
+            "stressDelta": -12
+          }
+        },
+        {
+          "id": "extort_salvage_rights",
+          "label": "Quietly buy the impounded cargo manifests for pennies",
+          "tags": ["ruthless", "crime", "ambition"],
+          "effects": { "credits": 4200, "intellect": 2, "forceAlignment": -12 },
+          "outcomeText": "You walked away thousands of credits richer while port droids towed the stripped hull away.",
+          "grantTraitId": "ruthless"
+        },
+        {
+          "id": "mediate_charter",
+          "label": "Negotiate a temporary civic asylum waiver with port control",
+          "tags": ["diplomacy", "charm", "study"],
+          "effects": { "charisma": 4, "intellect": 3, "factionRep": 6, "morale": 4 },
+          "outcomeText": "Three hours of sharp legal citations secured safe berth without spending a single credit."
+        }
+      ]
+    },
+    {
+      "id": "qbn_trait_crossroads_ambition",
+      "sourceKind": "qbn_storylet",
+      "category": "career",
+      "minAge": 16,
+      "title": "The Empty Chair in Command",
+      "prompt": "A senior supervisor in {factionName} collapses from exhaustion right before a crucial sector briefing on {planetName}. You hold the updated tactical datapad—and the choice of who gets the credit.",
+      "choices": [
+        {
+          "id": "seize_spotlight",
+          "label": "Step up, deliver the briefing brilliantly, and claim full authorship",
+          "tags": ["ambition", "bold", "prestige"],
+          "effects": { "factionRep": 10, "charisma": 4, "credits": 2200 },
+          "outcomeText": "Command praised your razor-sharp presentation—though your supervisor's eyes turned ice-cold.",
+          "grantTraitId": "ambitious",
+          "spawnRipple": {
+            "delayYears": 2,
+            "title": "A Sidelined Superior's Grudge",
+            "narrative": "The supervisor whose spotlight you took in {currentYear} quietly flagged your files for review.",
+            "spawnClockTemplateId": "clock_faction_audit",
+            "stressDelta": 10
+          }
+        },
+        {
+          "id": "credit_mentor",
+          "label": "Deliver the briefing smoothly while honoring your supervisor's work",
+          "tags": ["honor", "loyal", "humble"],
+          "effects": { "factionRep": 7, "morale": 6, "forceAlignment": 6 },
+          "outcomeText": "Your loyalty didn't go unnoticed—once recovered, your supervisor swore a lasting favor to you.",
+          "grantHookTarget": "Senior Sector Supervisor",
+          "grantHookStrength": "strong"
+        }
+      ]
+    },
+    {
+      "id": "qbn_holonet_whistleblower",
+      "sourceKind": "qbn_storylet",
+      "category": "faction",
+      "minAge": 16,
+      "title": "Midnight Drop at the Relay Tower",
+      "prompt": "A trembling junior slicer flags you down behind {planetName}'s HoloNet relay tower. They hold proof of a massive weapons-diversion ring inside {factionName}—and assassins are already sweeping the block.",
+      "choices": [
+        {
+          "id": "broadcast_expose",
+          "label": "Override the tower uplink and broadcast the truth sector-wide",
+          "tags": ["defy", "honor", "bold"],
+          "effects": { "charisma": 5, "morale": 8, "forceAlignment": 10, "factionRep": -4 },
+          "outcomeText": "Screens lit up from orbital docks to cantina booths. Corrupt officials scrambled for shuttles as crowds cheered.",
+          "grantScarId": "mark_holonet_icon",
+          "spawnClockTemplateId": "clock_alliance_coalition"
+        },
+        {
+          "id": "pocket_blackmail",
+          "label": "Hide the slicer and keep the files as private blackmail",
+          "tags": ["paranoid", "blackmail", "scheme"],
+          "effects": { "intellect": 4, "credits": 2800 },
+          "outcomeText": "Information is sharper than any vibroblade. You now hold a major secret over {factionName}'s quartermaster.",
+          "grantSecretSubject": "Sector Quartermaster"
+        }
+      ]
+    },
+    {
+      "id": "qbn_force_kyber_dream",
+      "sourceKind": "qbn_storylet",
+      "category": "force",
+      "minAge": 12,
+      "requiresForce": true,
+      "title": "A Cracked Kyber Resonance",
+      "prompt": "During deep meditation on {planetName}, a fractured harmonic pulls your awareness toward a forgotten subterranean cavern. Both light and shadow coil around the vision.",
+      "choices": [
+        {
+          "id": "purify_crystal_song",
+          "label": "Listen with patience and mend the resonance in peace",
+          "tags": ["meditate", "calm", "honor"],
+          "effects": { "forceLevel": 6, "morale": 7, "forceAlignment": 10 },
+          "outcomeText": "A crystalline chime answered your calm focus, opening a vision of a deeper Force vergence.",
+          "spawnClockTemplateId": "clock_kyber_pilgrimage",
+          "stressDelta": -12
+        },
+        {
+          "id": "bend_resonance_to_will",
+          "label": "Force the resonance to obey your command",
+          "tags": ["ruthless", "power", "dominate"],
+          "effects": { "forceLevel": 8, "combat": 4, "forceAlignment": -12 },
+          "outcomeText": "Crimson static flared across your fingertips as raw power surged through your veins—leaving a faint burn.",
+          "stressDelta": 10
+        }
+      ]
+    },
+    {
+      "id": "qbn_cantina_stranger_wager",
+      "sourceKind": "qbn_storylet",
+      "category": "underworld",
+      "minAge": 18,
+      "title": "The Beskar Chip on the Table",
+      "prompt": "In a dimly lit {planetName} tapcafe, a soft-spoken smuggler slides a rare Beskar trade token across the table and proposes an audacious one-year partnership running medical supplies past cartel blockades.",
+      "choices": [
+        {
+          "id": "join_daring_run",
+          "label": "Shake hands and back the blockade run (1,500 cr stake)",
+          "tags": ["reckless", "bold", "gamble"],
+          "effects": { "credits": -1500, "morale": 5, "combat": 2 },
+          "outcomeText": "Engines roared before dawn. If the run holds, the payoff will shake up the whole sector.",
+          "spawnRipple": {
+            "delayYears": 2,
+            "title": "Beskar Chip Dividend Arrives",
+            "narrative": "Your daring blockade-runner partner from {currentYear} slipped past two dreadnought patrols and wired your triple share!",
+            "creditsDelta": 6800,
+            "repDelta": 5,
+            "stressDelta": -8
+          }
+        },
+        {
+          "id": "tip_off_patrols",
+          "label": "Decline politely—then sell the launch window to customs",
+          "tags": ["deceive", "ruthless", "caution"],
+          "effects": { "credits": 2400, "factionRep": 6, "forceAlignment": -7 },
+          "outcomeText": "Customs awarded you a quiet finder's fee, though the smuggler's syndicate will not forget.",
+          "spawnClockTemplateId": "clock_bounty_tracker"
+        }
+      ]
+    }
+  ]
+}

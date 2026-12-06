@@ -612,33 +612,36 @@
     ],
     "faction": "jedi_order",
     "rankTier": 1,
-    "rankLabel": "Tier I · Jedi Initiate",
+    "rankLabel": "Tier I · Bear Clan Youngling",
     "salary": 2400,
     "risk_level": 8,
     "promotion_path": "lr_jedi_padawan",
     "requirements": {
-      "minAge": 6,
-      "min_age": 6,
+      "minAge": 4,
+      "min_age": 4,
       "species": null,
       "minFactionRep": 0,
       "reputation": 0,
-      "education": "Coruscant Jedi Temple Crèche",
+      "education": "Coruscant Jedi Temple Clan",
       "force_sensitivity": true,
-      "minStats": {
-        "intellect": 22
-      },
+      "minStats": {},
       "force": {
         "requiredSensitive": true,
-        "minAlignment": 0
+        "minForceLevel": 8,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
       }
     },
     "promotionPath": {
       "nextJobId": "lr_jedi_padawan",
-      "yearsRequired": 1,
-      "minFactionRep": 15,
+      "yearsRequired": 3,
+      "minFactionRep": 10,
+      "minForceLevel": 24,
       "minPerformanceStats": {
-        "intellect": 36,
-        "combat": 32
+        "intellect": 24,
+        "combat": 22
       },
       "branchJobIds": [
         "lr_jedi_padawan",
@@ -652,11 +655,12 @@
       "notes": "Training-saber bruises and the icy Gathering pilgrimage on Ilum."
     },
     "annualStatGrowth": {
-      "intellect": 6,
+      "intellect": 5,
       "combat": 4,
-      "factionRep": 7
+      "forceLevel": 8,
+      "factionRep": 6
     },
-    "description": "Study Shii-Cho forms under Master Yoda, meditate in the Room of a Thousand Fountains, and journey to Ilum to bond with your kyber crystal.",
+    "description": "Train inside the Coruscant Jedi Temple from age four under Grand Master Yoda's clan instructors until a Jedi Master takes you as a Padawan at twelve.",
     "promotion_paths": [
       "lr_jedi_padawan",
       "lr_jedi_temple_guard"
@@ -675,20 +679,24 @@
     "risk_level": 36,
     "promotion_path": "lr_jedi_knight",
     "requirements": {
-      "minAge": 13,
-      "min_age": 13,
+      "minAge": 12,
+      "min_age": 12,
       "species": null,
-      "minFactionRep": 15,
-      "reputation": 15,
-      "education": "Jedi Master Apprenticeship",
+      "minFactionRep": 10,
+      "reputation": 10,
+      "education": "Coruscant Temple Padawan Apprenticeship",
       "force_sensitivity": true,
       "minStats": {
-        "intellect": 36,
-        "combat": 32
+        "intellect": 24,
+        "combat": 22
       },
       "force": {
         "requiredSensitive": true,
-        "minAlignment": 5
+        "minForceLevel": 24,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
       }
     },
     "promotionPath": {

@@ -1,14 +1,74 @@
 [
   {
-    "id": "doj_jedaii_journeyer",
-    "title": "Je'daii Journeyer",
+    "id": "doj_jedaii_youngling",
+    "title": "Je'daii Temple Youngling",
     "era": [
       "dawn_of_jedi"
     ],
     "faction": "jedi_order",
     "rankTier": 1,
-    "rankLabel": "Tier I · Tython Pilgrim",
-    "salary": 2400,
+    "rankLabel": "Tier I · Tython Clan Youngling",
+    "salary": 1800,
+    "risk_level": 14,
+    "promotion_path": "doj_jedaii_journeyer",
+    "promotion_paths": [
+      "doj_jedaii_journeyer"
+    ],
+    "requirements": {
+      "minAge": 4,
+      "min_age": 4,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Tython Great Temple Nursery",
+      "force_sensitivity": true,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 8,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "doj_jedaii_journeyer",
+      "yearsRequired": 3,
+      "minFactionRep": 10,
+      "minForceLevel": 24,
+      "minPerformanceStats": {
+        "intellect": 24,
+        "combat": 22
+      },
+      "branchJobIds": [
+        "doj_jedaii_journeyer"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.03,
+      "annualFatalityChance": 0.002,
+      "notes": "Supervised meditation and balance drills across the Tython temple courtyards."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "combat": 4,
+      "forceLevel": 8,
+      "factionRep": 6
+    },
+    "description": "Inducted at age four into Tython's Great Temples to sense Ashla and Bogan, practice wooden blade forms, and prepare for your Great Journey at twelve."
+  },
+  {
+    "id": "doj_jedaii_journeyer",
+    "title": "Je'daii Padawan Journeyer",
+    "era": [
+      "dawn_of_jedi"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Tython Padawan",
+    "salary": 4200,
     "risk_level": 25,
     "promotion_path": "doj_jedaii_ranger",
     "promotion_paths": [
@@ -19,16 +79,21 @@
       "minAge": 12,
       "min_age": 12,
       "species": null,
-      "minFactionRep": 0,
-      "reputation": 0,
-      "education": "Sector Guild Training",
+      "minFactionRep": 10,
+      "reputation": 10,
+      "education": "Je'daii Temple Apprenticeship",
       "force_sensitivity": true,
       "minStats": {
-        "intellect": 20
+        "intellect": 24,
+        "combat": 22
       },
       "force": {
         "requiredSensitive": true,
-        "minForceLevel": 12
+        "minForceLevel": 24,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
       }
     },
     "promotionPath": {
@@ -3175,8 +3240,8 @@
       "dawn_of_jedi"
     ],
     "faction": "jedi_order",
-    "rankTier": 2,
-    "rankLabel": "Tier II · Tython Temple Discipline",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Tython Temple Discipline",
     "salary": 4600,
     "risk_level": 34,
     "promotion_path": "doj_jedaii_anil_kesh_mystic",

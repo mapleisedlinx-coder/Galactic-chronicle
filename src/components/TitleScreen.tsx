@@ -9,6 +9,7 @@ import type {
   FamilyStructureType,
   GameCatalog,
   HallOfFameEntry,
+  StorytellerDirectorId,
 } from '../engine/types';
 import {
   TOTAL_CHARTED_WORLDS,
@@ -33,6 +34,7 @@ import {
   listSaveSlots,
   loadGameState,
   loadHallOfFame,
+  STORYTELLER_DIRECTORS,
   rebuildFamilyPrologue,
   setActiveSaveSlotId,
 } from '../engine/engine';
@@ -95,6 +97,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const [forceMode, setForceMode] = useState<ForceSensitivityMode>('random');
   const [gender, setGender] = useState<CharacterGender>('male');
   const [originId, setOriginId] = useState<CharacterOriginId>('core_aristocrat');
+  const [storytellerId, setStorytellerId] = useState<StorytellerDirectorId>('archivist_classic');
   const [selectedHeirloomId, setSelectedHeirloomId] = useState<string>('');
   const [isFamilyCustomEdited, setIsFamilyCustomEdited] = useState<boolean>(false);
   const [editFamilyOpen, setEditFamilyOpen] = useState<boolean>(false);
@@ -469,6 +472,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       heirloomId: selectedHeirloomId || undefined,
       forceSensitive: forceMode === 'random' ? undefined : forceMode === 'yes',
       familySeed,
+      storytellerId,
     });
   };
 
@@ -1395,6 +1399,51 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   </div>
                 </div>
               )}
+            </div>
+
+            {/* Storyteller AI Director Selector */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="block text-xs font-medium text-[#CBD5E1]">
+                  Storyteller AI Director
+                </span>
+                <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
+                  Switchable mid-run
+                </span>
+              </div>
+              <div
+                role="radiogroup"
+                aria-label="Storyteller AI Director"
+                data-testid="storyteller-selector"
+                className="grid grid-cols-1 sm:grid-cols-3 gap-2"
+              >
+                {STORYTELLER_DIRECTORS.map((dir) => {
+                  const selected = storytellerId === dir.id;
+                  return (
+                    <button
+                      key={dir.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      data-testid={`storyteller-btn-${dir.id}`}
+                      onClick={() => {
+                        playDatapadTone('nav');
+                        setStorytellerId(dir.id);
+                      }}
+                      className={`min-h-[52px] rounded-lg border px-3 py-2 text-left transition-colors ${
+                        selected
+                          ? 'border-[#E0A43E] bg-[#192433] text-white'
+                          : 'border-[#283548] bg-[#0B0F14] text-[#94A3B8] hover:border-[#3A4D66] hover:text-white'
+                      }`}
+                    >
+                      <div className="text-xs font-semibold leading-tight">{dir.shortLabel}</div>
+                      <div className="text-[10px] text-[#8FA0B5] leading-snug mt-0.5 line-clamp-1">
+                        {dir.name}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <p data-testid="creator-aptitude-note" className="text-[11px] leading-snug text-[#8FA0B5]">

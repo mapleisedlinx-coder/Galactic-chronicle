@@ -454,22 +454,22 @@
     ],
     "faction": "jedi_order",
     "rankTier": 1,
-    "rankLabel": "Tier I · Bear Clan Initiate",
+    "rankLabel": "Tier I · Bear Clan Youngling",
     "salary": 2400,
     "risk_level": 12,
     "promotion_path": "cw_jedi_padawan",
     "requirements": {
-      "minAge": 6,
-      "min_age": 6,
+      "minAge": 4,
+      "min_age": 4,
       "species": null,
       "minFactionRep": 0,
       "reputation": 0,
-      "education": "Jedi Temple Creche",
+      "education": "Coruscant Jedi Temple Clan",
       "force_sensitivity": true,
       "minStats": {},
       "force": {
         "requiredSensitive": true,
-        "minForceLevel": 10,
+        "minForceLevel": 8,
         "allowedAlignment": [
           "light",
           "neutral"
@@ -479,11 +479,11 @@
     "promotionPath": {
       "nextJobId": "cw_jedi_padawan",
       "yearsRequired": 3,
-      "minFactionRep": 20,
-      "minForceLevel": 28,
+      "minFactionRep": 10,
+      "minForceLevel": 24,
       "minPerformanceStats": {
-        "intellect": 28,
-        "combat": 26
+        "intellect": 24,
+        "combat": 22
       },
       "branchJobIds": [
         "cw_jedi_padawan",
@@ -502,7 +502,7 @@
       "forceLevel": 8,
       "factionRep": 6
     },
-    "description": "Train inside the Coruscant Jedi Temple under Master Yoda, preparing for the Gathering on Ilum and Padawan selection.",
+    "description": "Enter the Coruscant Jedi Temple Bear Clan at age four, mastering Shii-Cho saber drills and Force meditation until you earn your Padawan braid at twelve.",
     "promotion_paths": [
       "cw_jedi_padawan",
       "cw_jedi_temple_warden"
@@ -516,7 +516,7 @@
     ],
     "faction": "jedi_order",
     "rankTier": 2,
-    "rankLabel": "Tier II · Wartime Apprentice",
+    "rankLabel": "Tier II · Wartime Padawan",
     "salary": 4500,
     "risk_level": 76,
     "promotion_path": "cw_jedi_knight",
@@ -524,17 +524,17 @@
       "minAge": 12,
       "min_age": 12,
       "species": null,
-      "minFactionRep": 20,
-      "reputation": 20,
-      "education": "Jedi Initiate Trials",
+      "minFactionRep": 10,
+      "reputation": 10,
+      "education": "Jedi Order Padawan Apprenticeship",
       "force_sensitivity": true,
       "minStats": {
-        "combat": 26,
-        "intellect": 28
+        "intellect": 24,
+        "combat": 22
       },
       "force": {
         "requiredSensitive": true,
-        "minForceLevel": 28,
+        "minForceLevel": 24,
         "allowedAlignment": [
           "light",
           "neutral"

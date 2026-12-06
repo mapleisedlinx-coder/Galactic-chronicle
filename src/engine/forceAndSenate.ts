@@ -5,6 +5,7 @@ import type {
   GameCatalog,
   JediOrderTitle,
   JediTrialId,
+  JobData,
   SenateBillRecord,
   SenateChamberState,
   SenateLobbyActionId,
@@ -135,15 +136,19 @@ export function ensureForcePathState(state: CharacterState): ForcePathState {
   if (state.forcePathState) {
     return state.forcePathState;
   }
+  const jobIdLower = (state.currentJobId ?? '').toLowerCase();
   const initialTitle: JediOrderTitle | null = !state.forceSensitive
     ? null
-    : state.forceAlignment >= 15 && state.forceLevel >= 65
+    : state.forceAlignment >= 15 && state.forceLevel >= 65 && state.age >= 18
       ? 'Jedi Knight'
-      : state.forceAlignment >= 0 && state.forceLevel >= 25
-        ? 'Padawan'
-        : state.forceAlignment >= 0
-          ? 'Initiate'
-          : null;
+      : /youngling/.test(jobIdLower) || (state.forceAlignment >= 0 && state.age >= 4 && state.age < 12)
+        ? 'Youngling'
+        : /padawan|journeyer/.test(jobIdLower) ||
+            (state.forceAlignment >= 0 && state.age >= 12 && state.forceLevel >= 24)
+          ? 'Padawan'
+          : state.forceAlignment >= 0
+            ? 'Initiate'
+            : null;
 
   const initialSith: SithRuleRole | null = !state.forceSensitive
     ? null
@@ -168,6 +173,56 @@ export function ensureForcePathState(state: CharacterState): ForcePathState {
     secretApprenticeName: null,
     inquisitorsDefeated: 0,
     hiddenPathSavedCount: 0,
+  };
+}
+
+const JEDI_TITLE_RANK_ORDER: Record<JediOrderTitle, number> = {
+  Initiate: 0,
+  Youngling: 1,
+  Padawan: 2,
+  'Jedi Knight': 3,
+  'Jedi Master': 4,
+  'Jedi Grand Master': 5,
+};
+
+export function deriveJediOrderTitleFromJob(job: JobData): JediOrderTitle | null {
+  if (job.faction !== 'jedi_order') return null;
+  const text = `${job.id} ${job.title} ${job.rankLabel ?? ''}`.toLowerCase();
+  if (/grand\s*master/.test(text) || job.rankTier >= 10) return 'Jedi Grand Master';
+  if (/master|council/.test(text) || job.rankTier >= 7) return 'Jedi Master';
+  if (/youngling/.test(text) || (job.rankTier === 1 && /initiate/.test(text))) return 'Youngling';
+  if (/padawan|journeyer|apprentice/.test(text) || job.rankTier === 2) return 'Padawan';
+  if (/knight|guardian|sentinel|consular|shadow|wayseeker|ranger|adept|seeker|warden|guard/.test(text) || job.rankTier >= 3) {
+    return 'Jedi Knight';
+  }
+  return 'Youngling';
+}
+
+export function syncJediOrderTitleForJob(
+  state: CharacterState,
+  job: JobData
+): ForcePathState | undefined {
+  if (!state.forceSensitive || job.faction !== 'jedi_order') {
+    return state.forcePathState;
+  }
+  const jobTitle = deriveJediOrderTitleFromJob(job);
+  if (!jobTitle) return state.forcePathState;
+
+  const fp = ensureForcePathState(state);
+  const currentRank = fp.jediOrderTitle ? JEDI_TITLE_RANK_ORDER[fp.jediOrderTitle] : -1;
+  const nextRank = JEDI_TITLE_RANK_ORDER[jobTitle];
+
+  // Always reflect explicit Youngling (Age 4-11) or upward Order rank elevation
+  const resolvedTitle: JediOrderTitle =
+    jobTitle === 'Youngling' && state.age < 12
+      ? 'Youngling'
+      : nextRank >= currentRank
+        ? jobTitle
+        : (fp.jediOrderTitle ?? jobTitle);
+
+  return {
+    ...fp,
+    jediOrderTitle: resolvedTitle,
   };
 }
 

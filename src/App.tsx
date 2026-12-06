@@ -205,6 +205,11 @@ const ForceMandalorianPathsModal = lazy(() =>
     default: m.ForceMandalorianPathsModal,
   }))
 );
+const StoryEngineModal = lazy(() =>
+  import('./components/StoryEngineModal').then((m) => ({
+    default: m.StoryEngineModal,
+  }))
+);
 const CareerPanel = lazy(() =>
   import('./components/CareerPanel').then((m) => ({ default: m.CareerPanel }))
 );
@@ -288,6 +293,7 @@ export default function App() {
     open: boolean;
     tab: 'force_specs' | 'grey_force' | 'mandalorian';
   }>({ open: false, tab: 'mandalorian' });
+  const [storyEngineModalOpen, setStoryEngineModalOpen] = useState(false);
   const [activeConquestBattle, setActiveConquestBattle] = useState<{
     stage: 'orbital_blockade' | 'ground_assault';
     planetId: string;
@@ -1732,11 +1738,15 @@ export default function App() {
     conquestModal.open,
     underworldModalOpen,
     forceMandoModal.open,
+    storyEngineModalOpen,
   ]);
 
   const handleGalacticHubAction = useCallback(
     (action: GalacticHubActionId) => {
       switch (action) {
+        case 'story_engine':
+          setStoryEngineModalOpen(true);
+          break;
         case 'planetary_conquest':
           setConquestModal({ open: true, tab: 'conquest' });
           break;
@@ -2923,6 +2933,16 @@ export default function App() {
             initialTab={forceMandoModal.tab}
             onCommitState={handleExpansionCommit}
             onClose={() => setForceMandoModal((prev) => ({ ...prev, open: false }))}
+          />
+        )}
+
+        {storyEngineModalOpen && (
+          <StoryEngineModal
+            open={storyEngineModalOpen}
+            state={state}
+            catalog={catalog}
+            onCommitState={handleExpansionCommit}
+            onClose={() => setStoryEngineModalOpen(false)}
           />
         )}
 
