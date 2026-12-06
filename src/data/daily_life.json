@@ -850,6 +850,34 @@
       "patrolPresence": "Local civic militias & wandering peacekeepers",
       "trendingHoloDrama": "New Dawn Over the Hyperlanes",
       "streetMood": "Communities rebuild trade routes and celebrate hard-won peace beneath open skies."
+    },
+    "great_hyperspace_war": {
+      "curfewLevel": "cautious",
+      "curfewLabel": "Unification Beacon Watch",
+      "patrolPresence": "Empress Teta Krath-guard, Jedi watchmen & hyperspace guild scouts",
+      "trendingHoloDrama": "Ballad of the Daragon Explorers (Holoscroll)",
+      "streetMood": "Citizens watch the skies in awe and dread as uncharted hyperlanes bring both exotic riches and Naga Sadow's golden armadas."
+    },
+    "jedi_civil_war": {
+      "curfewLevel": "martial",
+      "curfewLabel": "Star Forge Wartime Alert",
+      "patrolPresence": "Silver-armored Sith troopers, Republic patrols & Manaan Selkath arbiters",
+      "trendingHoloDrama": "Pazaak Nights & Frontline Dantooine",
+      "streetMood": "Pazaak tables and swoop tracks buzz with nervous energy as neighbors whisper about Revan, Malak, and kolto rations."
+    },
+    "new_sith_wars": {
+      "curfewLevel": "martial",
+      "curfewLabel": "Army of Light Mobilization",
+      "patrolPresence": "Jedi Lord levies, Republic scouts & Brotherhood corsair lookouts",
+      "trendingHoloDrama": "Banners of Ruusan (HoloNet Ballad)",
+      "streetMood": "With the Core HoloNet fragmented by centuries of war, frontier towns rely on Jedi Lords and local militias to hold the line."
+    },
+    "legacy_era": {
+      "curfewLevel": "curfew",
+      "curfewLabel": "One Sith & Fel Imperial Alert",
+      "patrolPresence": "One Sith inquisitors, Fel Imperial Knights & Alliance remnants",
+      "trendingHoloDrama": "Echoes of Ossus & Bastion Resistance Frequency",
+      "streetMood": "A century after the Galactic Civil War, silver-caped Imperial Knights, fugitive Jedi, and daring fringers clash beneath a fractured three-way war."
     }
   },
   "housingViews": {

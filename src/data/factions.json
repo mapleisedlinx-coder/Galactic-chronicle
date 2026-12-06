@@ -9,7 +9,10 @@
       "late_republic",
       "clone_wars",
       "dawn_of_jedi",
-      "mandalorian_wars"
+      "great_hyperspace_war",
+      "mandalorian_wars",
+      "jedi_civil_war",
+      "new_sith_wars"
     ],
     "alignment": "light",
     "rivals": [
@@ -69,8 +72,12 @@
       "clone_wars",
       "new_republic",
       "dawn_of_jedi",
+      "great_hyperspace_war",
       "mandalorian_wars",
-      "new_jedi_order"
+      "jedi_civil_war",
+      "new_sith_wars",
+      "new_jedi_order",
+      "legacy_era"
     ],
     "alignment": "light",
     "rivals": [
@@ -124,7 +131,11 @@
     "name": "Sith Empire",
     "shortName": "Sith Empire",
     "eras": [
-      "old_republic"
+      "great_hyperspace_war",
+      "jedi_civil_war",
+      "old_republic",
+      "new_sith_wars",
+      "legacy_era"
     ],
     "alignment": "dark",
     "rivals": [
@@ -227,7 +238,8 @@
     "shortName": "Empire",
     "eras": [
       "reign_of_empire",
-      "age_of_rebellion"
+      "age_of_rebellion",
+      "legacy_era"
     ],
     "alignment": "dark",
     "rivals": [
@@ -329,7 +341,8 @@
     "eras": [
       "new_republic",
       "rise_of_first_order",
-      "new_jedi_order"
+      "new_jedi_order",
+      "legacy_era"
     ],
     "alignment": "light",
     "rivals": [
@@ -490,8 +503,12 @@
       "new_republic",
       "rise_of_first_order",
       "dawn_of_jedi",
+      "great_hyperspace_war",
       "mandalorian_wars",
-      "new_jedi_order"
+      "jedi_civil_war",
+      "new_sith_wars",
+      "new_jedi_order",
+      "legacy_era"
     ],
     "alignment": "neutral",
     "rivals": [
@@ -552,8 +569,12 @@
       "new_republic",
       "rise_of_first_order",
       "dawn_of_jedi",
+      "great_hyperspace_war",
       "mandalorian_wars",
-      "new_jedi_order"
+      "jedi_civil_war",
+      "new_sith_wars",
+      "new_jedi_order",
+      "legacy_era"
     ],
     "alignment": "underworld",
     "rivals": [
@@ -714,8 +735,12 @@
       "new_republic",
       "rise_of_first_order",
       "dawn_of_jedi",
+      "great_hyperspace_war",
       "mandalorian_wars",
-      "new_jedi_order"
+      "jedi_civil_war",
+      "new_sith_wars",
+      "new_jedi_order",
+      "legacy_era"
     ],
     "alignment": "underworld",
     "rivals": [],
@@ -780,8 +805,12 @@
       "new_republic",
       "rise_of_first_order",
       "dawn_of_jedi",
+      "great_hyperspace_war",
       "mandalorian_wars",
-      "new_jedi_order"
+      "jedi_civil_war",
+      "new_sith_wars",
+      "new_jedi_order",
+      "legacy_era"
     ],
     "alignment": "neutral",
     "rivals": [],
@@ -848,7 +877,8 @@
       "age_of_rebellion",
       "new_republic",
       "rise_of_first_order",
-      "new_jedi_order"
+      "new_jedi_order",
+      "legacy_era"
     ],
     "alignment": "order",
     "rivals": [

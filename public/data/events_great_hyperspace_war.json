@@ -1,0 +1,576 @@
+[
+  {
+    "id": "ghw_ev_01_daragon_jump",
+    "title": "The Daragon Trail Discovery",
+    "category": "galactic",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Hyperspace trailblazers Gav and Jori Daragon broadcast coordinates from an unmapped jump corridor leading straight toward the legendary Stygian Caldera.",
+    "choices": [
+      {
+        "id": "ghw_ev_01_daragon_jump_c1",
+        "label": "Sponsor the Explorer Guild Beacon Relay",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 40
+        },
+        "success_outcome": {
+          "text": "Your astrogation data helps chart the Daragon Trail, earning handsome Cinnagar trade dividends!",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 10
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "independent_civilian": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ghw_ev_01_daragon_jump_c2",
+        "label": "Warn the Senate That Uncharted Lanes May Wake Ancient Foes",
+        "risk_hint": "Cautious or alternative approach",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 38
+        },
+        "success_outcome": {
+          "text": "Jedi Master Odan-Urr commends your foresight and invites you to consult with the defense watch.",
+          "stat_changes": {
+            "charisma": 5,
+            "morale": 8
+          },
+          "credits_delta": 600,
+          "reputation_delta": {
+            "jedi_order": 16,
+            "galactic_republic": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ghw_ev_02_ragnos_funeral",
+    "title": "Funeral of Marka Ragnos on Korriban",
+    "category": "force",
+    "min_age": 14,
+    "force_sensitive_only": true,
+    "weight": 16,
+    "prompt": "Across the Force, a dark thunderhead gathers over Korriban as Naga Sadow and Ludo Kressh clash with Sith swords above the tomb of Marka Ragnos.",
+    "choices": [
+      {
+        "id": "ghw_ev_02_ragnos_funeral_c1",
+        "label": "Meditate with Odan-Urr to Fortify the Light",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 36
+        },
+        "success_outcome": {
+          "text": "Your calm resonance strengthens the Jedi watch across the Core Worlds.",
+          "stat_changes": {
+            "intellect": 5,
+            "forceLevel": 7,
+            "morale": 8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 18
+          },
+          "force_alignment_delta": 12,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ghw_ev_02_ragnos_funeral_c2",
+        "label": "Tap Into the Ancient Sith Sorcery Echo",
+        "risk_hint": "Cautious or alternative approach",
+        "success_outcome": {
+          "text": "Whispered incantations from Korriban surge through your veins, sharpening your ambition.",
+          "stat_changes": {
+            "combat": 6,
+            "forceLevel": 8,
+            "morale": -4
+          },
+          "credits_delta": 500,
+          "reputation_delta": {
+            "sith_empire": 20,
+            "jedi_order": -15
+          },
+          "force_alignment_delta": -18,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ghw_ev_03_sadow_illusions",
+    "title": "Naga Sadows Phantom Armada",
+    "category": "galactic",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "From his golden meditation sphere near Primus Goluud, Naga Sadow projects terrifying Force illusions of ten thousand Derriphan battleships over Coruscant and Koros Major!",
+    "choices": [
+      {
+        "id": "ghw_ev_03_sadow_illusions_c1",
+        "label": "Rally the Defense Line & See Through the Phantoms",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "You identify the real Massassi drop-ships hidden among the illusions and break their spearhead!",
+          "stat_changes": {
+            "combat": 7,
+            "morale": 12
+          },
+          "credits_delta": 1400,
+          "reputation_delta": {
+            "galactic_republic": 20,
+            "jedi_order": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ghw_ev_03_sadow_illusions_c2",
+        "label": "Exploit the Panic to Secure Sith War Spoils",
+        "risk_hint": "Cautious or alternative approach",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "While garrisons scatter, you secure a cache of golden Sith artifacts and war chests.",
+          "stat_changes": {
+            "charisma": 6,
+            "intellect": 4
+          },
+          "credits_delta": 1800,
+          "reputation_delta": {
+            "sith_empire": 16,
+            "hutt_cartel": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ghw_ev_04_empress_teta_carbonite",
+    "title": "Cinnagar Carbonite Guild Mobilization",
+    "category": "career",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Empress Teta orders every carbonite foundry and Koros mining barge converted into armored troop transports to relieve the Core.",
+    "choices": [
+      {
+        "id": "ghw_ev_04_empress_teta_carbonite_c1",
+        "label": "Lead the Foundry Refit Shift Around the Clock",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "Your engineering team launches three Koros battlecruisers ahead of schedule!",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 10
+          },
+          "credits_delta": 1500,
+          "reputation_delta": {
+            "galactic_republic": 18,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ghw_ev_04_empress_teta_carbonite_c2",
+        "label": "Broker Raw Carbonite Blocks on the Black Market",
+        "risk_hint": "Cautious or alternative approach",
+        "success_outcome": {
+          "text": "Private shipyards pay top credit for unrationed Cinnagar carbonite.",
+          "stat_changes": {
+            "charisma": 5
+          },
+          "credits_delta": 2100,
+          "reputation_delta": {
+            "hutt_cartel": 16,
+            "galactic_republic": -10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ghw_ev_05_massassi_boarding",
+    "title": "Massassi Lanvarok Boarding Action",
+    "category": "galactic",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Red-skinned Massassi warriors breach the orbital station airlock, hurling whirling lanvarok battle-discs down the corridor!",
+    "choices": [
+      {
+        "id": "ghw_ev_05_massassi_boarding_c1",
+        "label": "Hold the Bulkhead in Close-Quarters Combat",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "You defeat the Massassi champion and claim his alchemical lanvarok as a trophy!",
+          "stat_changes": {
+            "combat": 8,
+            "morale": 12
+          },
+          "credits_delta": 1300,
+          "reputation_delta": {
+            "galactic_republic": 18,
+            "mandalorians": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "health": -22,
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 8
+        }
+      },
+      {
+        "id": "ghw_ev_05_massassi_boarding_c2",
+        "label": "Vent the Corridor Section & Seal Blast Doors",
+        "risk_hint": "Cautious or alternative approach",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 40
+        },
+        "success_outcome": {
+          "text": "Quick slicing seals the breach and saves the entire station crew without a scratch.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 8
+          },
+          "credits_delta": 800,
+          "reputation_delta": {
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ghw_ev_06_ossus_library",
+    "title": "Founding of the Great Library of Ossus",
+    "category": "force",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Jedi Master Odan-Urr brings captured Sith holocrons to the peaceful world of Ossus to establish a great repository of galactic knowledge.",
+    "choices": [
+      {
+        "id": "ghw_ev_06_ossus_library_c1",
+        "label": "Donate Scrolls & Study Under Master Odan-Urr",
+        "risk_hint": "Skill check · High reward",
+        "success_outcome": {
+          "text": "Days among the serene gardens of Ossus sharpen your wisdom and inner peace.",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 10
+          },
+          "credits_delta": -200,
+          "reputation_delta": {
+            "jedi_order": 20
+          },
+          "force_alignment_delta": 10,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ghw_ev_06_ossus_library_c2",
+        "label": "Secretly Copy a Captured Korriban Scroll",
+        "risk_hint": "Cautious or alternative approach",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 45
+        },
+        "success_outcome": {
+          "text": "You transcribe forbidden alchemical diagrams before the vault doors seal.",
+          "stat_changes": {
+            "intellect": 8,
+            "morale": -2
+          },
+          "credits_delta": 1400,
+          "reputation_delta": {
+            "sith_empire": 18,
+            "jedi_order": -12
+          },
+          "force_alignment_delta": -12,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ghw_ev_07_primus_goluud",
+    "title": "Supernova at Primus Goluud",
+    "category": "galactic",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Sith traitors and Republic warships converge on Naga Sadows meditation sphere beside the unstable red giant star Primus Goluud—and its solar core is destabilizing!",
+    "choices": [
+      {
+        "id": "ghw_ev_07_primus_goluud_c1",
+        "label": "Dive In to Recover the Meditation Sphere Telemetry",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "You pull clear seconds before the red giant flares, securing priceless astrogation logs!",
+          "stat_changes": {
+            "combat": 7,
+            "intellect": 6
+          },
+          "credits_delta": 2200,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "sith_empire": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ghw_ev_07_primus_goluud_c2",
+        "label": "Escort Damaged Cruisers to Safe Jump Range",
+        "risk_hint": "Cautious or alternative approach",
+        "success_outcome": {
+          "text": "Your steady astrogation guides three disabled transports clear of the solar shockwave.",
+          "stat_changes": {
+            "charisma": 5,
+            "morale": 10
+          },
+          "credits_delta": 900,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ghw_ev_08_yavin_exile",
+    "title": "Whispers from the Jungles of Yavin 4",
+    "category": "underworld",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Rumors spread through explorer taverns that Naga Sadow escaped the fall of Korriban with a single Derriphan battleship and hid massive temples beneath Yavin 4s jungle canopy.",
+    "choices": [
+      {
+        "id": "ghw_ev_08_yavin_exile_c1",
+        "label": "Mount a Salvage Expedition to Yavins Moon",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "You brave Massassi guardians at the temple perimeter and return with ancient golden relics!",
+          "stat_changes": {
+            "combat": 6,
+            "intellect": 5
+          },
+          "credits_delta": 2400,
+          "reputation_delta": {
+            "bounty_hunters_guild": 18,
+            "sith_empire": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ghw_ev_08_yavin_exile_c2",
+        "label": "Sell the Yavin Coordinates to Republic Archivists",
+        "risk_hint": "Cautious or alternative approach",
+        "success_outcome": {
+          "text": "Senate cartographers pay generously for verified telemetry of the Yavin system.",
+          "stat_changes": {
+            "intellect": 4,
+            "morale": 6
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  }
+]

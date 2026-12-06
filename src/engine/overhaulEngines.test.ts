@@ -124,10 +124,10 @@ function makeMockBattleSession(
   };
 }
 
-describe('Era Combat Lore Catalog (11 Eras)', () => {
-  it('exposes all 11 canonical Star Wars eras with complete profiles', () => {
+describe('Era Combat Lore Catalog (15 Eras)', () => {
+  it('exposes all 15 canonical Star Wars eras with complete profiles', () => {
     const ids = getAllEraLoreIds();
-    assert.equal(ids.length, 11, 'Expected all 11 Star Wars eras in era_combat_lore.json');
+    assert.equal(ids.length, 15, 'Expected all 15 Star Wars eras in era_combat_lore.json');
 
     for (const eraId of ids) {
       const lore = getEraCombatLore(eraId, 'independent_civilian');

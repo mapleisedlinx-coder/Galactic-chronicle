@@ -1,0 +1,452 @@
+[
+  {
+    "id": "leg_ev_01_ossus_massacre_echo",
+    "title": "Survivors of the Ossus Praxeum",
+    "category": "galactic",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "After Darth Krayts One Sith betray the Galactic Alliance and storm the Jedi Praxeum on Ossus, Master Wolf Sazen sends a distress beacon to scatter surviving students across the galaxy.",
+    "choices": [
+      {
+        "id": "leg_ev_01_ossus_massacre_echo_c1",
+        "label": "Guide the Young Jedi to the Hidden Temple on Taivas",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "You fight off two One Sith pursuers and deliver the survivors safely to the Hidden Temple!",
+          "stat_changes": {
+            "combat": 7,
+            "morale": 14
+          },
+          "credits_delta": 1300,
+          "reputation_delta": {
+            "jedi_order": 26,
+            "new_republic": 18,
+            "sith_empire": -25
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "leg_ev_01_ossus_massacre_echo_c2",
+        "label": "Deliver Ossus Relics to Darth Wyyrlok on Coruscant",
+        "risk_hint": "Cautious or alternative approach",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "The One Sith reward your loyalty with access to the Coruscant Temple vaults and generous stipends.",
+          "stat_changes": {
+            "intellect": 6,
+            "combat": 5
+          },
+          "credits_delta": 2100,
+          "reputation_delta": {
+            "sith_empire": 26,
+            "jedi_order": -30
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "leg_ev_02_imperial_knight_oath",
+    "title": "The Crimson Knights of Bastion",
+    "category": "force",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "On the fortress world of Bastion, Princess Marasiah Fel and Antares Draco rally the Imperial Knights—igniting silver lightsabers in defiance of Darth Krayts usurpers.",
+    "choices": [
+      {
+        "id": "leg_ev_02_imperial_knight_oath_c1",
+        "label": "Stand Beside the Imperial Knights Against Sith Assassins",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Side by side with silver blades and cortosis gauntlets, you rout a One Sith strike team!",
+          "stat_changes": {
+            "combat": 8,
+            "charisma": 5,
+            "morale": 12
+          },
+          "credits_delta": 1600,
+          "reputation_delta": {
+            "galactic_empire": 24,
+            "jedi_order": 14,
+            "sith_empire": -25
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "leg_ev_02_imperial_knight_oath_c2",
+        "label": "Broker a Joint Fleet Pact with Admiral Gar Stazi",
+        "risk_hint": "Cautious or alternative approach",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 45
+        },
+        "success_outcome": {
+          "text": "Your diplomacy bridges Bastions Pellaeon-class Star Destroyers and Stazis Scythe cruisers!",
+          "stat_changes": {
+            "charisma": 8,
+            "intellect": 5,
+            "morale": 12
+          },
+          "credits_delta": 1800,
+          "reputation_delta": {
+            "new_republic": 22,
+            "galactic_empire": 20
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "leg_ev_03_mynock_contraband",
+    "title": "Aboard the Mynock at Socorro",
+    "category": "underworld",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "At the Crimson Axe cantina on Socorro, Cade Skywalker, Jariah Syn, and Deliah Blue offer you a cut on a high-payout bounty and salvage run aboard the Mynock.",
+    "choices": [
+      {
+        "id": "leg_ev_03_mynock_contraband_c1",
+        "label": "Fly Wingman on the Bounty Extraction",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Blasters blazing, you haul in the bounty puck and split a massive pile of credits with the Mynock crew!",
+          "stat_changes": {
+            "combat": 7,
+            "morale": 10
+          },
+          "credits_delta": 2300,
+          "reputation_delta": {
+            "bounty_hunters_guild": 22,
+            "hutt_cartel": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "leg_ev_03_mynock_contraband_c2",
+        "label": "Remind Cade of His Jedi Heritage & Skywalker Legacy",
+        "risk_hint": "Cautious or alternative approach",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Though he grumbles over his drink, Cade channels his dark-transfer healing to save a wounded ally.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 12
+          },
+          "credits_delta": 1000,
+          "reputation_delta": {
+            "jedi_order": 20,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "leg_ev_04_mon_cal_shipyard_heist",
+    "title": "The Imperious-Class Star Destroyer Heist",
+    "category": "galactic",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Above Mon Calamari, Admiral Gar Stazi plans an audacious operation to steal the brand-new advanced Star Destroyer Imperious straight out of the One Sith orbital slipways!",
+    "choices": [
+      {
+        "id": "leg_ev_04_mon_cal_shipyard_heist_c1",
+        "label": "Lead the Boarding Team & Override the Dock Clamps",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "The massive warship jumps to hyperspace under Alliance colors—renamed the Alliance!",
+          "stat_changes": {
+            "intellect": 8,
+            "combat": 6,
+            "morale": 16
+          },
+          "credits_delta": 2600,
+          "reputation_delta": {
+            "new_republic": 28,
+            "galactic_empire": 14,
+            "sith_empire": -30
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "leg_ev_04_mon_cal_shipyard_heist_c2",
+        "label": "Sabotage the Shipyard Defenses for Salvage Rights",
+        "risk_hint": "Cautious or alternative approach",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "In the chaos of the fleet battle, you haul away three barges of military-grade hyperdrive cores.",
+          "stat_changes": {
+            "combat": 6,
+            "charisma": 4
+          },
+          "credits_delta": 2800,
+          "reputation_delta": {
+            "hutt_cartel": 18,
+            "bounty_hunters_guild": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "leg_ev_05_triumvirate_dawn",
+    "title": "Proclamation of the Galactic Federation Triumvirate",
+    "category": "career",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "With Darth Krayts One Sith broken on Coruscant, Empress Marasiah Fel, Admiral Gar Stazi, and Jedi Master K Kruhk form the historic Galactic Federation Triumvirate!",
+    "choices": [
+      {
+        "id": "leg_ev_05_triumvirate_dawn_c1",
+        "label": "Accept a High Commission in the Triumvirate Council",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "You help unite Jedi, Imperial Knights, and Alliance Rangers under one peaceful galactic charter!",
+          "stat_changes": {
+            "charisma": 8,
+            "intellect": 6,
+            "morale": 16
+          },
+          "credits_delta": 3200,
+          "reputation_delta": {
+            "new_republic": 24,
+            "galactic_empire": 24,
+            "jedi_order": 24
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "leg_ev_05_triumvirate_dawn_c2",
+        "label": "Hunt Down Escaping One Sith Inquisitors in the Rim",
+        "risk_hint": "Cautious or alternative approach",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "You track down a fugitive One Sith cell and claim the Triumvirates highest bounty reward!",
+          "stat_changes": {
+            "combat": 9,
+            "morale": 12
+          },
+          "credits_delta": 3400,
+          "reputation_delta": {
+            "bounty_hunters_guild": 24,
+            "mandalorians": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "leg_ev_06_dark_transfer_healing",
+    "title": "The Edge of Shatterpoint & Dark Transfer",
+    "category": "force",
+    "min_age": 14,
+    "force_sensitive_only": true,
+    "weight": 16,
+    "prompt": "During a fierce duel, a close companion suffers a mortal wound. You feel the rare, dangerous fracture-lines of Shatterpoint healing pulsing through the Force.",
+    "choices": [
+      {
+        "id": "leg_ev_06_dark_transfer_healing_c1",
+        "label": "Channel Pure Light-Side Healing Through Calm Focus",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intelligence",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Golden warmth knits the wound closed without a trace of Dark Side corruption!",
+          "stat_changes": {
+            "intellect": 6,
+            "forceLevel": 8,
+            "morale": 14
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 22
+          },
+          "force_alignment_delta": 18,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "leg_ev_06_dark_transfer_healing_c2",
+        "label": "Force the Soul Back with Raw Dark-Transfer Power",
+        "risk_hint": "Cautious or alternative approach",
+        "success_outcome": {
+          "text": "Crimson lightning crackles across your hands—pulling your ally back from death at a heavy spiritual cost.",
+          "stat_changes": {
+            "combat": 7,
+            "forceLevel": 9,
+            "morale": -4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "sith_empire": 18
+          },
+          "force_alignment_delta": -20,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  }
+]

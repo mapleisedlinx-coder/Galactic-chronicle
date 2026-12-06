@@ -1585,6 +1585,15 @@ const HOMEWORLD_ALIASES: Record<string, string> = {
   'ajan kloss': 'ajan_kloss',
   'hosnian prime': 'hosnian_prime',
   'glee anselm': 'glee_anselm',
+  'koros major': 'corellia',
+  ossus: 'tython',
+  'khar delba': 'ziost',
+  telos: 'dantooine',
+  ruusan: 'onderon',
+  apatros: 'kessel',
+  bastion: 'eriadu',
+  socorro: 'nar_shaddaa',
+  zeltros: 'chandrila',
 };
 
 function normalizeHomeworldSlug(raw: string): string {
@@ -10381,6 +10390,52 @@ export function evaluateLifeRibbons(
     rib_crew_captain: (state.shipCrew?.length ?? 0) >= 3,
     rib_rival_bane:
       (state.rivals ?? []).filter((r) => r.status === 'defeated' || r.status === 'allied').length >= 2,
+    rib_hyperspace_pioneer:
+      state.eraId === 'great_hyperspace_war' ||
+      (state.ownedStarshipIds?.length ?? 0) >= 3,
+    rib_star_forge_veteran:
+      (state.eraId === 'jedi_civil_war' && tier >= 6) ||
+      (state.ownedStarshipIds?.length ?? 0) >= 6 ||
+      (state.ownedEndgameProjectIds ?? []).includes('end_sovereign_star_forge'),
+    rib_ruusan_reformer:
+      state.eraId === 'new_sith_wars' ||
+      (state.stats.charisma >= 85 && (state.completedEducationIds?.length ?? 0) >= 2),
+    rib_triumvirate_champion:
+      state.eraId === 'legacy_era' ||
+      (state.careerHistory ?? []).filter((h) => h.rankTier >= 6).length >= 2,
+    rib_pazaak_master:
+      state.peakCredits >= 100000 && state.stats.charisma >= 75 && state.stats.intellect >= 75,
+    rib_droid_overlord:
+      (state.ownedAssetIds ?? []).filter((id) => id.startsWith('droid_')).length +
+        (state.customDroids?.length ?? 0) >=
+      3,
+    rib_galactic_wayfarer:
+      (state.ownedStarshipIds ?? []).some((sid) => {
+        const ship = (catalog.starships ?? []).find((s) => s.id === sid);
+        return Boolean(ship && ship.hyperdrive_rating !== null && ship.hyperdrive_rating <= 1.0);
+      }) && (state.shipCrew?.length ?? 0) >= 2,
+    rib_storyteller_conqueror:
+      (state.storyEngine?.clocks ?? []).filter((c) => c.status === 'defused' || c.status === 'completed')
+        .length +
+        (state.storyEngine?.npcSchemes ?? []).filter((s) => s.status === 'completed' || s.status === 'foiled')
+          .length >=
+        2 ||
+      (state.storyEngine?.memories?.length ?? 0) >= 4,
+    rib_cyber_transcendent:
+      (state.ownedAssetIds ?? []).filter((id) => id.startsWith('cyber_') || id.startsWith('gear_')).length >= 3,
+    rib_syndicate_don:
+      (state.ownedVenues?.length ?? 0) >= 2 ||
+      (state.factionRep?.hutt_cartel ?? 0) >= 80 ||
+      (state.factionRep?.black_sun ?? 0) >= 80 ||
+      (state.factionRep?.crimson_dawn ?? 0) >= 80,
+    rib_youngling_prodigy:
+      (state.forceSensitive && state.forceLevel >= 95) ||
+      (state.careerHistory ?? []).some(
+        (h) => h.jobId.includes('youngling') || h.jobId.includes('padawan')
+      ),
+    rib_holocron_sage:
+      Boolean(state.holocronLegacy?.personalHolocron) ||
+      (state.ownedAssetIds ?? []).filter((id) => id.startsWith('collect_')).length >= 3,
   };
 
   const newlyUnlocked: Array<{ id: string; name: string; description: string }> = [];

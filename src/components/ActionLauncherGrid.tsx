@@ -15,6 +15,7 @@ import {
   GitBranch,
   Hammer,
   HeartHandshake,
+  HelpCircle,
   Lock,
   PackageCheck,
   Plane,
@@ -77,7 +78,8 @@ export type GameActionId =
   | 'planetary_conquest'
   | 'underworld_heists'
   | 'force_mando_paths'
-  | 'story_engine';
+  | 'story_engine'
+  | 'holocron_guide';
 
 export type GameActionCategory = 'combat' | 'crew_life' | 'galaxy' | 'money' | 'legacy';
 
@@ -487,10 +489,23 @@ export const GAME_ACTION_CATALOG: Record<GameActionId, GameActionMeta> = {
       return getStorytellerDirector(se.directorId).shortLabel;
     },
   },
+  holocron_guide: {
+    id: 'holocron_guide',
+    category: 'legacy',
+    title: 'Holocron Field Guide & Tutorial',
+    hint: 'Search game mechanics, 15 eras, career tips, or replay the 6-step coach',
+    keywords: 'tutorial guide help how to play manual holocron field guide tips walkthrough',
+    icon: HelpCircle,
+    iconColorClass: 'text-[#38BDF8]',
+    hoverBorderClass: 'hover:border-[#38BDF8]',
+    drawerTestId: 'hub-card-holocron-guide',
+    getLiveStat: () => '6-step coach',
+  },
 };
 
 export const ALL_GAME_ACTION_IDS: GameActionId[] = [
   'story_engine',
+  'holocron_guide',
   'planetary_conquest',
   'underworld_heists',
   'force_mando_paths',

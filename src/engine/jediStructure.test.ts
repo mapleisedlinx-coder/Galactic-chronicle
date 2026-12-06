@@ -34,16 +34,20 @@ const JEDI_ERA_PROGRESSION_EXPECTATIONS: Array<{
   padawanId: string;
 }> = [
   { eraId: 'dawn_of_jedi', younglingId: 'doj_jedaii_youngling', padawanId: 'doj_jedaii_journeyer' },
+  { eraId: 'great_hyperspace_war', younglingId: 'ghw_jedi_youngling', padawanId: 'ghw_jedi_padawan' },
   { eraId: 'mandalorian_wars', younglingId: 'mw_jedi_youngling', padawanId: 'mw_jedi_padawan' },
+  { eraId: 'jedi_civil_war', younglingId: 'jcw_jedi_youngling', padawanId: 'jcw_jedi_padawan' },
   { eraId: 'old_republic', younglingId: 'or_jedi_tython_initiate', padawanId: 'or_jedi_padawan' },
+  { eraId: 'new_sith_wars', younglingId: 'nsw_jedi_youngling', padawanId: 'nsw_jedi_padawan' },
   { eraId: 'high_republic', younglingId: 'hr_jedi_youngling', padawanId: 'hr_jedi_padawan' },
   { eraId: 'late_republic', younglingId: 'lr_jedi_youngling', padawanId: 'lr_jedi_padawan' },
   { eraId: 'clone_wars', younglingId: 'cw_jedi_youngling', padawanId: 'cw_jedi_padawan' },
   { eraId: 'new_republic', younglingId: 'nr_jedi_ossus_initiate', padawanId: 'nr_jedi_padawan' },
   { eraId: 'new_jedi_order', younglingId: 'njo_jedi_youngling', padawanId: 'njo_jedi_padawan' },
+  { eraId: 'legacy_era', younglingId: 'leg_jedi_youngling', padawanId: 'leg_jedi_padawan' },
 ];
 
-test('All 8 Jedi eras support Youngling induction at Age 4 and Padawan promotion at Age 12', async () => {
+test('All 12 Jedi eras support Youngling induction at Age 4 and Padawan promotion at Age 12', async () => {
   const fetcher = createLocalFileFetcher();
 
   for (const { eraId, younglingId, padawanId } of JEDI_ERA_PROGRESSION_EXPECTATIONS) {

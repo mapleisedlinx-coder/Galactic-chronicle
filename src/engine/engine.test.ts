@@ -154,7 +154,7 @@ test('all 11 per-era job & event files and transitions.json pass full cross-refe
   const jobsByEra = new Map<string, Set<string>>();
   let totalJobs = 0;
 
-  assert.equal(BASE_CATALOG.eras.length, 11);
+  assert.equal(BASE_CATALOG.eras.length, 15);
   assert.equal(BASE_CATALOG.factions.length, 19);
   assert.equal(BASE_CATALOG.jobs.length, 0, 'BASE_CATALOG must not bundle giant jobs.json');
   assert.equal(BASE_CATALOG.events.length, 0, 'BASE_CATALOG must not bundle giant events.json');
@@ -208,12 +208,12 @@ test('all 11 per-era job & event files and transitions.json pass full cross-refe
   }
 
   assert.equal(totalJobs, TOTAL_PLAYABLE_JOBS);
-  assert.equal(totalJobs, 1585);
+  assert.equal(totalJobs, 1825);
 
-  // Verify transitions.json covers all 6 fixed trigger years and valid target job IDs
+  // Verify transitions.json covers all 7 fixed trigger years and valid target job IDs
   const cwHydrated = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
   const years = cwHydrated.transitions.map((t) => t.trigger_year).sort((a, b) => a - b);
-  assert.deepEqual(years, [-22, -19, 0, 4, 34, 36]);
+  assert.deepEqual(years, [-3959, -22, -19, 0, 4, 34, 36]);
 
   for (const tr of cwHydrated.transitions) {
     const targetJobs = jobsByEra.get(tr.to_era);
@@ -240,9 +240,9 @@ test('hydrateCatalogForEra fetches ONLY the requested era jobs & events plus sha
   const cw = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
   assert.equal(cw.jobs.length, ERA_JOB_COUNTS.clone_wars);
   assert.equal(cw.events.length, 43);
-  assert.equal(cw.transitions.length, 6);
+  assert.equal(cw.transitions.length, 7);
   assert.equal(cw.planets.length, 73);
-  assert.equal(cw.starships.length, 28);
+  assert.equal(cw.starships.length, 40);
   assert.equal(cw.forcePowers.length, 24);
   assert.equal(cw.careerMilestones.length, 24);
   assert.equal(cw.activities.length, 32);
@@ -698,7 +698,7 @@ test('Expansion Part A: planets travel, starship hangar & hyperdrive discount, a
   const gcwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'age_of_rebellion', { fetcher });
 
   assert.equal(gcwCatalog.planets.length, 73);
-  assert.equal(gcwCatalog.starships.length, 28);
+  assert.equal(gcwCatalog.starships.length, 40);
   assert.equal(gcwCatalog.forcePowers.length, 24);
   assert.equal(gcwCatalog.forcePowers.filter((p) => p.alignment === 'light').length, 8);
   assert.equal(gcwCatalog.forcePowers.filter((p) => p.alignment === 'dark').length, 9);
@@ -972,7 +972,16 @@ test('Expanded Independent careers and full-stack Political ladders work end-to-
 
   // 1) Verify the 7 core expanded eras have >= 32 independent_civilian jobs and >= 18 political/gov jobs,
   //    and the 3 new eras each have dedicated independent & political/diplomatic ladders
-  const newCuratedEras = new Set(['dawn_of_jedi', 'mandalorian_wars', 'late_republic', 'new_jedi_order']);
+  const newCuratedEras = new Set([
+    'dawn_of_jedi',
+    'great_hyperspace_war',
+    'mandalorian_wars',
+    'jedi_civil_war',
+    'new_sith_wars',
+    'late_republic',
+    'new_jedi_order',
+    'legacy_era',
+  ]);
   for (const era of BASE_CATALOG.eras) {
     const hydrated = await hydrateCatalogForEra(BASE_CATALOG, era.id, { fetcher });
     const indJobs = hydrated.jobs.filter((j) => j.faction === 'independent_civilian');
@@ -2650,12 +2659,12 @@ test('Active Career Operations, harder Duty Merit/Tenure gates, expanded Life ca
   } = await import('./engine');
 
   // 1. Expanded Life & Crime catalog counts
-  assert.equal(cwCatalog.life.assets.length, 80);
+  assert.equal(cwCatalog.life.assets.length, 105);
   assert.equal(cwCatalog.crimes.length, 28);
   assert.equal(cwCatalog.life.pets?.length, 18);
   assert.equal(cwCatalog.life.galacticMarket?.length, 16);
-  assert.equal(cwCatalog.life.endgameProjects?.length, 20);
-  assert.equal(cwCatalog.life.ribbons?.length, 31);
+  assert.equal(cwCatalog.life.endgameProjects?.length, 26);
+  assert.equal(cwCatalog.life.ribbons?.length, 43);
 
   // 2. Promotion blocks when Duty Merit or Tenure is insufficient for Tier 3
   let officer = createCharacter(

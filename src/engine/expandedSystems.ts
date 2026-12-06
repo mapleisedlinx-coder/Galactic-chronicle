@@ -1586,6 +1586,50 @@ export const LEGACY_HEIRLOOMS: LegacyHeirloomDef[] = [
     startingMeritBonus: 8,
     statBonuses: { intellect: 6, combat: 6, charisma: 6 },
   },
+  {
+    id: 'heirloom_odan_urr_codex',
+    name: 'Odan-Urr’s Ossus Codex',
+    tagline: 'Great Library Illumination',
+    summary: '+10 Intellect · +8 Force (if sensitive) · +6 Merit',
+    unlockRequirementLabel: 'Reach 600+ Legacy Score in any archived life',
+    startingCreditsBonus: 2000,
+    startingRepBonus: 5,
+    startingMeritBonus: 6,
+    statBonuses: { intellect: 10, forceLevel: 8 },
+  },
+  {
+    id: 'heirloom_star_forge_core',
+    name: 'Star Forge Rakatan Core',
+    tagline: 'Infinite Empire Alloy',
+    summary: '+12,000 cr · +8 Combat · +6 Intellect',
+    unlockRequirementLabel: 'Reach 75,000+ Peak Credits or Rank Tier 6+ in an archived life',
+    startingCreditsBonus: 12000,
+    startingRepBonus: 5,
+    startingMeritBonus: 5,
+    statBonuses: { combat: 8, intellect: 6 },
+  },
+  {
+    id: 'heirloom_bane_rule_scroll',
+    name: 'Scroll of the Rule of Two',
+    tagline: 'Whispered Supremacy',
+    summary: '+9 Combat · +9 Charisma · +12 Force (if sensitive)',
+    unlockRequirementLabel: 'Reach Rank Tier 7+ or 1,500+ Legacy Score in an archived life',
+    startingCreditsBonus: 3500,
+    startingRepBonus: 10,
+    startingMeritBonus: 8,
+    statBonuses: { combat: 9, charisma: 9, forceLevel: 12 },
+  },
+  {
+    id: 'heirloom_imperial_knight_blade',
+    name: 'Bastion Silver Kyber Hilt',
+    tagline: 'Triumvirate Vanguard',
+    summary: '+8 Combat/Charisma/Health · +12 Starting Rep · +6,000 cr',
+    unlockRequirementLabel: 'Reach 2,000+ Legacy Score or complete a Galactic Story Arc',
+    startingCreditsBonus: 6000,
+    startingRepBonus: 12,
+    startingMeritBonus: 8,
+    statBonuses: { combat: 8, charisma: 8, health: 8, forceLevel: 10 },
+  },
 ];
 
 export function getHeirloomById(heirloomId: string | null | undefined): LegacyHeirloomDef | undefined {
@@ -1624,6 +1668,18 @@ export function getUnlockedHeirlooms(
         break;
       case 'heirloom_grand_sovereign':
         unlocked = maxLegacy >= 2500;
+        break;
+      case 'heirloom_odan_urr_codex':
+        unlocked = maxLegacy >= 600;
+        break;
+      case 'heirloom_star_forge_core':
+        unlocked = maxPeak >= 75000 || maxRank >= 6;
+        break;
+      case 'heirloom_bane_rule_scroll':
+        unlocked = maxRank >= 7 || maxLegacy >= 1500;
+        break;
+      case 'heirloom_imperial_knight_blade':
+        unlocked = maxLegacy >= 2000 || hasDivergenceOrArc;
         break;
     }
     return { heirloom, unlocked };

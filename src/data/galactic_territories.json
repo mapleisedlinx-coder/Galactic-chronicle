@@ -165,7 +165,7 @@
       "labelColor": "#D9F99D",
       "anchorGrid": "S-12",
       "seedPlanetIds": ["nar_shaddaa", "tatooine", "rodia"],
-      "activeEras": ["dawn_of_jedi", "mandalorian_wars", "old_republic", "high_republic", "late_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order", "new_jedi_order"],
+      "activeEras": ["dawn_of_jedi", "great_hyperspace_war", "mandalorian_wars", "jedi_civil_war", "old_republic", "new_sith_wars", "high_republic", "late_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order", "new_jedi_order", "legacy_era"],
       "minRadius": 36
     },
     {
@@ -191,7 +191,7 @@
       "labelColor": "#BFDBFE",
       "anchorGrid": "F-8",
       "seedPlanetIds": ["csilla"],
-      "activeEras": ["old_republic", "high_republic", "late_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order", "new_jedi_order"],
+      "activeEras": ["old_republic", "high_republic", "late_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order", "new_jedi_order", "legacy_era"],
       "minRadius": 34
     },
     {
@@ -204,7 +204,7 @@
       "labelColor": "#E0E7FF",
       "anchorGrid": "O-7",
       "seedPlanetIds": ["mandalore"],
-      "activeEras": ["dawn_of_jedi", "mandalorian_wars", "old_republic", "high_republic", "late_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order", "new_jedi_order"],
+      "activeEras": ["dawn_of_jedi", "great_hyperspace_war", "mandalorian_wars", "jedi_civil_war", "old_republic", "new_sith_wars", "high_republic", "late_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order", "new_jedi_order", "legacy_era"],
       "minRadius": 28
     }
   ],

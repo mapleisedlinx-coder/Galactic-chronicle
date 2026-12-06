@@ -61,7 +61,7 @@ test('73 charted worlds have unique galactic coordinates, 11-era controllers, an
   assert.deepEqual(validationErrors, []);
 
   const eraIds = catalog.eras.map((e) => e.id);
-  assert.equal(eraIds.length, 11);
+  assert.equal(eraIds.length, 15);
 
   const coordSet = new Set<string>();
   for (const planet of catalog.planets) {
@@ -355,9 +355,9 @@ test('Hall of Fame archives runs cleanly, unlocks Heirlooms, and createCharacter
     assert.ok(store.get(HALL_OF_FAME_STORAGE_KEY));
     assert.equal(loadHallOfFame().length, 1);
 
-    // All 6 heirlooms should unlock for a 2600 legacy / 95k credits / Tier 8 / completed arc run
+    // All 10 heirlooms should unlock for a 2600 legacy / 95k credits / Tier 8 / completed arc run
     const unlocked = getUnlockedHeirlooms(saved).filter((h) => h.unlocked);
-    assert.equal(unlocked.length, 6);
+    assert.equal(unlocked.length, 10);
 
     // Starting a new character with heirloom_grand_sovereign grants bonus credits, stats, rep & merit
     const baseChar = createCharacter(

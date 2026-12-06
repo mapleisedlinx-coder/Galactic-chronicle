@@ -515,6 +515,30 @@
       "rulingFactionId": "new_republic",
       "securityLevel": 70,
       "flavorText": "A modern Free Worlds detention ring overseeing starship-salvage restitution for post-war offenders."
+    },
+    "great_hyperspace_war": {
+      "facilityName": "Ronika Citadel & Ziost Ice Dungeons",
+      "rulingFactionId": "galactic_republic",
+      "securityLevel": 76,
+      "flavorText": "Ancient Republic penal bastions and frozen Sith stockades where hyperspace corsairs and war profiteers serve hard labor."
+    },
+    "jedi_civil_war": {
+      "facilityName": "Leviathan Flagship Brigs & Citadel Station Stockade",
+      "rulingFactionId": "galactic_republic",
+      "securityLevel": 82,
+      "flavorText": "Force-caged detention decks and orbital military brigs holding smugglers, defectors, and wartime saboteurs."
+    },
+    "new_sith_wars": {
+      "facilityName": "Ruusan Military Stockade & Dark Underlord Mines",
+      "rulingFactionId": "galactic_republic",
+      "securityLevel": 80,
+      "flavorText": "Mud-walled frontline stockades and deep cortosis mines where Republic deserters and Brotherhood captives toil."
+    },
+    "legacy_era": {
+      "facilityName": "Bastion Imperial Citadel & Coruscant Temple Dungeons",
+      "rulingFactionId": "galactic_empire",
+      "securityLevel": 88,
+      "flavorText": "Heavily shielded Fel Empire military brigs and One Sith interrogation vaults locking down the Legacy galaxy."
     }
   }
 }

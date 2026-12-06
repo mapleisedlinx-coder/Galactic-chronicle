@@ -16,7 +16,11 @@
       "rise_of_first_order": "new_republic",
       "dawn_of_jedi": "galactic_republic",
       "mandalorian_wars": "galactic_republic",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "sith_empire"
     },
     "cost_of_living": 2200,
     "crime_rate": 58,
@@ -49,7 +53,11 @@
       "rise_of_first_order": "independent_civilian",
       "dawn_of_jedi": "hutt_cartel",
       "mandalorian_wars": "hutt_cartel",
-      "new_jedi_order": "hutt_cartel"
+      "new_jedi_order": "hutt_cartel",
+      "great_hyperspace_war": "hutt_cartel",
+      "jedi_civil_war": "hutt_cartel",
+      "new_sith_wars": "hutt_cartel",
+      "legacy_era": "hutt_cartel"
     },
     "cost_of_living": 750,
     "crime_rate": 84,
@@ -80,7 +88,11 @@
       "rise_of_first_order": "resistance",
       "dawn_of_jedi": "galactic_republic",
       "mandalorian_wars": "galactic_republic",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 1600,
     "crime_rate": 18,
@@ -111,7 +123,11 @@
       "rise_of_first_order": "hutt_cartel",
       "dawn_of_jedi": "hutt_cartel",
       "mandalorian_wars": "hutt_cartel",
-      "new_jedi_order": "hutt_cartel"
+      "new_jedi_order": "hutt_cartel",
+      "great_hyperspace_war": "hutt_cartel",
+      "jedi_civil_war": "hutt_cartel",
+      "new_sith_wars": "hutt_cartel",
+      "legacy_era": "hutt_cartel"
     },
     "cost_of_living": 1150,
     "crime_rate": 96,
@@ -142,7 +158,11 @@
       "rise_of_first_order": "mandalorians",
       "dawn_of_jedi": "mandalorians",
       "mandalorian_wars": "mandalorians",
-      "new_jedi_order": "mandalorians"
+      "new_jedi_order": "mandalorians",
+      "great_hyperspace_war": "mandalorians",
+      "jedi_civil_war": "mandalorians",
+      "new_sith_wars": "mandalorians",
+      "legacy_era": "mandalorians"
     },
     "cost_of_living": 1350,
     "crime_rate": 46,
@@ -173,7 +193,11 @@
       "rise_of_first_order": "first_order",
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
-      "new_jedi_order": "independent_civilian"
+      "new_jedi_order": "independent_civilian",
+      "great_hyperspace_war": "sith_empire",
+      "jedi_civil_war": "sith_empire",
+      "new_sith_wars": "sith_empire",
+      "legacy_era": "sith_empire"
     },
     "cost_of_living": 850,
     "crime_rate": 74,
@@ -203,7 +227,11 @@
       "rise_of_first_order": "resistance",
       "dawn_of_jedi": "galactic_republic",
       "mandalorian_wars": "galactic_republic",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 950,
     "crime_rate": 38,
@@ -234,7 +262,11 @@
       "rise_of_first_order": "resistance",
       "dawn_of_jedi": "galactic_republic",
       "mandalorian_wars": "mandalorians",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "jedi_order",
+      "legacy_era": "galactic_empire"
     },
     "cost_of_living": 1250,
     "crime_rate": 42,
@@ -265,7 +297,11 @@
       "rise_of_first_order": "first_order",
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "independent_civilian",
+      "jedi_civil_war": "independent_civilian",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "galactic_empire"
     },
     "cost_of_living": 1400,
     "crime_rate": 34,
@@ -296,7 +332,11 @@
       "rise_of_first_order": "resistance",
       "dawn_of_jedi": "jedi_order",
       "mandalorian_wars": "jedi_order",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "jedi_order",
+      "jedi_civil_war": "jedi_order",
+      "new_sith_wars": "jedi_order",
+      "legacy_era": "jedi_order"
     },
     "cost_of_living": 880,
     "crime_rate": 20,
@@ -326,7 +366,11 @@
       "rise_of_first_order": "first_order",
       "dawn_of_jedi": "galactic_republic",
       "mandalorian_wars": "galactic_republic",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 1750,
     "crime_rate": 64,
@@ -357,7 +401,11 @@
       "rise_of_first_order": "independent_civilian",
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "independent_civilian",
+      "jedi_civil_war": "independent_civilian",
+      "new_sith_wars": "independent_civilian",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 1550,
     "crime_rate": 40,
@@ -388,7 +436,11 @@
       "rise_of_first_order": "resistance",
       "dawn_of_jedi": "galactic_republic",
       "mandalorian_wars": "galactic_republic",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "jedi_order",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 1000,
     "crime_rate": 29,
@@ -418,7 +470,11 @@
       "rise_of_first_order": "resistance",
       "dawn_of_jedi": "galactic_republic",
       "mandalorian_wars": "galactic_republic",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 1450,
     "crime_rate": 22,
@@ -449,7 +505,11 @@
       "rise_of_first_order": "first_order",
       "dawn_of_jedi": "independent_civilian",
       "mandalorian_wars": "independent_civilian",
-      "new_jedi_order": "independent_civilian"
+      "new_jedi_order": "independent_civilian",
+      "great_hyperspace_war": "independent_civilian",
+      "jedi_civil_war": "independent_civilian",
+      "new_sith_wars": "independent_civilian",
+      "legacy_era": "chiss_ascendancy"
     },
     "cost_of_living": 1500,
     "crime_rate": 16,
@@ -480,7 +540,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "new_republic",
       "rise_of_first_order": "first_order",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "galactic_empire"
     },
     "cost_of_living": 1800,
     "crime_rate": 24,
@@ -509,7 +573,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "new_republic",
       "rise_of_first_order": "first_order",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "sith_empire",
+      "new_sith_wars": "sith_empire",
+      "legacy_era": "sith_empire"
     },
     "cost_of_living": 1300,
     "crime_rate": 64,
@@ -538,7 +606,11 @@
       "age_of_rebellion": "independent_civilian",
       "new_republic": "independent_civilian",
       "rise_of_first_order": "first_order",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "sith_empire",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 900,
     "crime_rate": 72,
@@ -567,7 +639,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "independent_civilian",
       "rise_of_first_order": "independent_civilian",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 3200,
     "crime_rate": 62,
@@ -598,7 +674,11 @@
       "age_of_rebellion": "independent_civilian",
       "new_republic": "independent_civilian",
       "rise_of_first_order": "first_order",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 400,
     "crime_rate": 10,
@@ -626,7 +706,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "new_republic",
       "rise_of_first_order": "first_order",
-      "new_jedi_order": "independent_civilian"
+      "new_jedi_order": "independent_civilian",
+      "great_hyperspace_war": "sith_empire",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "sith_empire"
     },
     "cost_of_living": 1400,
     "crime_rate": 85,
@@ -656,7 +740,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 1900,
     "crime_rate": 12,
@@ -686,7 +774,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "new_republic",
       "rise_of_first_order": "first_order",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "sith_empire"
     },
     "cost_of_living": 1850,
     "crime_rate": 32,
@@ -717,7 +809,11 @@
       "age_of_rebellion": "independent_civilian",
       "new_republic": "jedi_order",
       "rise_of_first_order": "jedi_order",
-      "new_jedi_order": "jedi_order"
+      "new_jedi_order": "jedi_order",
+      "great_hyperspace_war": "jedi_order",
+      "jedi_civil_war": "jedi_order",
+      "new_sith_wars": "jedi_order",
+      "legacy_era": "jedi_order"
     },
     "cost_of_living": 720,
     "crime_rate": 14,
@@ -747,7 +843,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "new_republic",
       "rise_of_first_order": "independent_civilian",
-      "new_jedi_order": "independent_civilian"
+      "new_jedi_order": "independent_civilian",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "independent_civilian"
     },
     "cost_of_living": 580,
     "crime_rate": 68,
@@ -777,7 +877,11 @@
       "age_of_rebellion": "black_sun",
       "new_republic": "bounty_hunters_guild",
       "rise_of_first_order": "independent_civilian",
-      "new_jedi_order": "independent_civilian"
+      "new_jedi_order": "independent_civilian",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "galactic_empire"
     },
     "cost_of_living": 1050,
     "crime_rate": 79,
@@ -809,7 +913,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "sith_empire",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 820,
     "crime_rate": 63,
@@ -839,7 +947,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "independent_civilian",
       "rise_of_first_order": "independent_civilian",
-      "new_jedi_order": "independent_civilian"
+      "new_jedi_order": "independent_civilian",
+      "great_hyperspace_war": "independent_civilian",
+      "jedi_civil_war": "sith_empire",
+      "new_sith_wars": "independent_civilian",
+      "legacy_era": "sith_empire"
     },
     "cost_of_living": 920,
     "crime_rate": 58,
@@ -869,7 +981,11 @@
       "age_of_rebellion": "pyke_syndicate",
       "new_republic": "pyke_syndicate",
       "rise_of_first_order": "independent_civilian",
-      "new_jedi_order": "independent_civilian"
+      "new_jedi_order": "independent_civilian",
+      "great_hyperspace_war": "hutt_cartel",
+      "jedi_civil_war": "hutt_cartel",
+      "new_sith_wars": "hutt_cartel",
+      "legacy_era": "independent_civilian"
     },
     "cost_of_living": 980,
     "crime_rate": 94,
@@ -899,7 +1015,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
       "rise_of_first_order": "independent_civilian",
-      "new_jedi_order": "independent_civilian"
+      "new_jedi_order": "independent_civilian",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "independent_civilian"
     },
     "cost_of_living": 640,
     "crime_rate": 16,
@@ -929,7 +1049,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "independent_civilian",
+      "jedi_civil_war": "independent_civilian",
+      "new_sith_wars": "independent_civilian",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 680,
     "crime_rate": 14,
@@ -959,7 +1083,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "new_republic",
       "rise_of_first_order": "first_order",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "galactic_empire"
     },
     "cost_of_living": 1420,
     "crime_rate": 26,
@@ -989,7 +1117,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "new_republic",
       "rise_of_first_order": "first_order",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "sith_empire",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "sith_empire"
     },
     "cost_of_living": 1220,
     "crime_rate": 77,
@@ -1020,7 +1152,11 @@
       "age_of_rebellion": "independent_civilian",
       "new_republic": "independent_civilian",
       "rise_of_first_order": "first_order",
-      "new_jedi_order": "independent_civilian"
+      "new_jedi_order": "independent_civilian",
+      "great_hyperspace_war": "sith_empire",
+      "jedi_civil_war": "sith_empire",
+      "new_sith_wars": "sith_empire",
+      "legacy_era": "sith_empire"
     },
     "cost_of_living": 610,
     "crime_rate": 66,
@@ -1050,7 +1186,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "eternal_alliance"
+      "new_jedi_order": "eternal_alliance",
+      "great_hyperspace_war": "independent_civilian",
+      "jedi_civil_war": "independent_civilian",
+      "new_sith_wars": "independent_civilian",
+      "legacy_era": "independent_civilian"
     },
     "cost_of_living": 1120,
     "crime_rate": 18,
@@ -1081,7 +1221,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "first_order",
       "rise_of_first_order": "first_order",
-      "new_jedi_order": "chiss_ascendancy"
+      "new_jedi_order": "chiss_ascendancy",
+      "great_hyperspace_war": "jedi_order",
+      "jedi_civil_war": "jedi_order",
+      "new_sith_wars": "jedi_order",
+      "legacy_era": "independent_civilian"
     },
     "cost_of_living": 940,
     "crime_rate": 15,
@@ -1111,7 +1255,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "independent_civilian",
       "rise_of_first_order": "independent_civilian",
-      "new_jedi_order": "jedi_order"
+      "new_jedi_order": "jedi_order",
+      "great_hyperspace_war": "jedi_order",
+      "jedi_civil_war": "jedi_order",
+      "new_sith_wars": "jedi_order",
+      "legacy_era": "jedi_order"
     },
     "cost_of_living": 790,
     "crime_rate": 54,
@@ -1142,7 +1290,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "bounty_hunters_guild",
       "rise_of_first_order": "independent_civilian",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "hutt_cartel",
+      "jedi_civil_war": "hutt_cartel",
+      "new_sith_wars": "hutt_cartel",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 960,
     "crime_rate": 72,
@@ -1174,7 +1326,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "jedi_order",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "jedi_order"
+      "new_jedi_order": "jedi_order",
+      "great_hyperspace_war": "independent_civilian",
+      "jedi_civil_war": "independent_civilian",
+      "new_sith_wars": "independent_civilian",
+      "legacy_era": "jedi_order"
     },
     "cost_of_living": 760,
     "crime_rate": 18,
@@ -1205,7 +1361,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "new_republic",
       "rise_of_first_order": "independent_civilian",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 710,
     "crime_rate": 39,
@@ -1235,7 +1395,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "new_republic",
       "rise_of_first_order": "first_order",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "sith_empire",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "sith_empire"
     },
     "cost_of_living": 1340,
     "crime_rate": 41,
@@ -1265,7 +1429,11 @@
       "age_of_rebellion": "independent_civilian",
       "new_republic": "new_republic",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "independent_civilian",
+      "jedi_civil_war": "independent_civilian",
+      "new_sith_wars": "independent_civilian",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 940,
     "crime_rate": 64,
@@ -1296,7 +1464,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "sith_empire",
+      "legacy_era": "galactic_empire"
     },
     "cost_of_living": 1160,
     "crime_rate": 38,
@@ -1327,7 +1499,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "new_republic",
       "rise_of_first_order": "first_order",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "independent_civilian",
+      "jedi_civil_war": "sith_empire",
+      "new_sith_wars": "sith_empire",
+      "legacy_era": "sith_empire"
     },
     "cost_of_living": 1240,
     "crime_rate": 52,
@@ -1357,7 +1533,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "new_republic",
       "rise_of_first_order": "independent_civilian",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "independent_civilian",
+      "jedi_civil_war": "independent_civilian",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 1480,
     "crime_rate": 24,
@@ -1388,7 +1568,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "new_republic",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 1390,
     "crime_rate": 34,
@@ -1418,7 +1602,11 @@
       "age_of_rebellion": "independent_civilian",
       "new_republic": "jedi_order",
       "rise_of_first_order": "jedi_order",
-      "new_jedi_order": "jedi_order"
+      "new_jedi_order": "jedi_order",
+      "great_hyperspace_war": "jedi_order",
+      "jedi_civil_war": "jedi_order",
+      "new_sith_wars": "jedi_order",
+      "legacy_era": "jedi_order"
     },
     "cost_of_living": 780,
     "crime_rate": 12,
@@ -1448,7 +1636,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "independent_civilian",
       "rise_of_first_order": "first_order",
-      "new_jedi_order": "independent_civilian"
+      "new_jedi_order": "independent_civilian",
+      "great_hyperspace_war": "sith_empire",
+      "jedi_civil_war": "sith_empire",
+      "new_sith_wars": "sith_empire",
+      "legacy_era": "sith_empire"
     },
     "cost_of_living": 840,
     "crime_rate": 62,
@@ -1478,7 +1670,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "new_republic",
       "rise_of_first_order": "first_order",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "sith_empire",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 980,
     "crime_rate": 48,
@@ -1509,7 +1705,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "jedi_order"
+      "new_jedi_order": "jedi_order",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "jedi_order"
     },
     "cost_of_living": 890,
     "crime_rate": 16,
@@ -1539,7 +1739,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "new_republic",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 1120,
     "crime_rate": 19,
@@ -1569,7 +1773,11 @@
       "age_of_rebellion": "independent_civilian",
       "new_republic": "mandalorians",
       "rise_of_first_order": "mandalorians",
-      "new_jedi_order": "mandalorians"
+      "new_jedi_order": "mandalorians",
+      "great_hyperspace_war": "mandalorians",
+      "jedi_civil_war": "mandalorians",
+      "new_sith_wars": "mandalorians",
+      "legacy_era": "mandalorians"
     },
     "cost_of_living": 860,
     "crime_rate": 55,
@@ -1599,7 +1807,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 920,
     "crime_rate": 21,
@@ -1629,7 +1841,11 @@
       "age_of_rebellion": "hutt_cartel",
       "new_republic": "new_republic",
       "rise_of_first_order": "independent_civilian",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "hutt_cartel",
+      "jedi_civil_war": "hutt_cartel",
+      "new_sith_wars": "hutt_cartel",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 1020,
     "crime_rate": 69,
@@ -1660,7 +1876,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "independent_civilian",
       "rise_of_first_order": "first_order",
-      "new_jedi_order": "independent_civilian"
+      "new_jedi_order": "independent_civilian",
+      "great_hyperspace_war": "sith_empire",
+      "jedi_civil_war": "sith_empire",
+      "new_sith_wars": "sith_empire",
+      "legacy_era": "sith_empire"
     },
     "cost_of_living": 1280,
     "crime_rate": 54,
@@ -1691,7 +1911,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 880,
     "crime_rate": 25,
@@ -1721,7 +1945,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 1090,
     "crime_rate": 31,
@@ -1752,7 +1980,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 1180,
     "crime_rate": 28,
@@ -1783,7 +2015,11 @@
       "age_of_rebellion": "independent_civilian",
       "new_republic": "independent_civilian",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "independent_civilian"
+      "new_jedi_order": "independent_civilian",
+      "great_hyperspace_war": "independent_civilian",
+      "jedi_civil_war": "independent_civilian",
+      "new_sith_wars": "independent_civilian",
+      "legacy_era": "independent_civilian"
     },
     "cost_of_living": 790,
     "crime_rate": 67,
@@ -1814,7 +2050,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 870,
     "crime_rate": 22,
@@ -1844,7 +2084,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
       "rise_of_first_order": "independent_civilian",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 930,
     "crime_rate": 29,
@@ -1874,7 +2118,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "new_republic",
       "rise_of_first_order": "first_order",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "sith_empire"
     },
     "cost_of_living": 1580,
     "crime_rate": 44,
@@ -1905,7 +2153,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 960,
     "crime_rate": 24,
@@ -1935,7 +2187,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
       "rise_of_first_order": "independent_civilian",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "independent_civilian",
+      "jedi_civil_war": "independent_civilian",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "galactic_empire"
     },
     "cost_of_living": 850,
     "crime_rate": 51,
@@ -1966,7 +2222,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 890,
     "crime_rate": 27,
@@ -1996,7 +2256,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 1950,
     "crime_rate": 14,
@@ -2027,7 +2291,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 1380,
     "crime_rate": 43,
@@ -2058,7 +2326,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 1210,
     "crime_rate": 39,
@@ -2089,7 +2361,11 @@
       "age_of_rebellion": "galactic_empire",
       "new_republic": "new_republic",
       "rise_of_first_order": "independent_civilian",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 2050,
     "crime_rate": 24,
@@ -2120,7 +2396,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "independent_civilian",
+      "jedi_civil_war": "independent_civilian",
+      "new_sith_wars": "independent_civilian",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 740,
     "crime_rate": 15,
@@ -2150,7 +2430,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "jedi_order",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "jedi_order"
+      "new_jedi_order": "jedi_order",
+      "great_hyperspace_war": "independent_civilian",
+      "jedi_civil_war": "independent_civilian",
+      "new_sith_wars": "independent_civilian",
+      "legacy_era": "jedi_order"
     },
     "cost_of_living": 710,
     "crime_rate": 12,
@@ -2180,7 +2464,11 @@
       "age_of_rebellion": "independent_civilian",
       "new_republic": "independent_civilian",
       "rise_of_first_order": "first_order",
-      "new_jedi_order": "independent_civilian"
+      "new_jedi_order": "independent_civilian",
+      "great_hyperspace_war": "independent_civilian",
+      "jedi_civil_war": "independent_civilian",
+      "new_sith_wars": "independent_civilian",
+      "legacy_era": "independent_civilian"
     },
     "cost_of_living": 910,
     "crime_rate": 79,
@@ -2210,7 +2498,11 @@
       "age_of_rebellion": "rebel_alliance",
       "new_republic": "new_republic",
       "rise_of_first_order": "resistance",
-      "new_jedi_order": "new_republic"
+      "new_jedi_order": "new_republic",
+      "great_hyperspace_war": "galactic_republic",
+      "jedi_civil_war": "galactic_republic",
+      "new_sith_wars": "galactic_republic",
+      "legacy_era": "new_republic"
     },
     "cost_of_living": 940,
     "crime_rate": 23,

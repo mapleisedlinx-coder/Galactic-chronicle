@@ -387,6 +387,124 @@
     ]
   },
   {
+    "id": "lore_era_great_hyperspace_war",
+    "title": "The Great Hyperspace War & Naga Sadow's Invasion",
+    "category": "eras",
+    "subtitle": "5000 BBY – 4980 BBY · Korriban, Coruscant & Empress Teta",
+    "eraIds": [
+      "great_hyperspace_war"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "jedi_order",
+      "sith_empire"
+    ],
+    "planetIds": [
+      "korriban",
+      "coruscant",
+      "ziost"
+    ],
+    "summary": "Hyperspace explorers Gav and Jori Daragon bridge the Galactic Republic and the hidden Sith Empire, igniting Naga Sadow's golden armada invasion.",
+    "body": "For two millennia after the Hundred-Year Darkness, the exiled Dark Jedi built a rich alchemical empire over the red-skinned Sith species on Korriban and Ziost. When young Republic trailblazers Gav and Jori Daragon accidentally jumped into Sith space following Marka Ragnos's funeral, Dark Lord Naga Sadow seized the moment to launch an all-out invasion of Coruscant and the carbonite foundries of Empress Teta, opposed by Jedi scholar Odan-Urr and Empress Teta's legions.",
+    "keyFigures": [
+      "Naga Sadow",
+      "Ludo Kressh",
+      "Odan-Urr",
+      "Empress Teta",
+      "Gav & Jori Daragon"
+    ]
+  },
+  {
+    "id": "lore_era_jedi_civil_war",
+    "title": "The Jedi Civil War & The Star Forge",
+    "category": "eras",
+    "subtitle": "3959 BBY – 3950 BBY · Dantooine, Taris, Manaan & Korriban",
+    "eraIds": [
+      "jedi_civil_war"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "jedi_order",
+      "sith_empire",
+      "mandalorians"
+    ],
+    "planetIds": [
+      "dantooine",
+      "taris",
+      "manaan",
+      "korriban"
+    ],
+    "summary": "Darth Revan and Darth Malak return from the Unknown Regions with an infinite Rakatan Star Forge fleet, splitting the Jedi Order in two.",
+    "body": "Heroes of the Mandalorian Wars turned Dark Lords of the Sith, Darth Revan and Darth Malak unleashed an endless armada manufactured by the ancient Rakatan Star Forge above Lehon. When Malak betrayed his master by firing on Revan's bridge and glassed the ecumenopolis of Taris to hunt Bastila Shan, an amnesiac hero and the crew of the Ebon Hawk retraced the Star Maps across Dantooine, Tatooine, Kashyyyk, Manaan, and Korriban to decide the fate of the galaxy.",
+    "keyFigures": [
+      "Darth Revan",
+      "Darth Malak",
+      "Bastila Shan",
+      "Carth Onasi",
+      "Canderous Ordo",
+      "HK-47"
+    ]
+  },
+  {
+    "id": "lore_era_new_sith_wars",
+    "title": "The New Sith Wars, Ruusan & The Rule of Two",
+    "category": "eras",
+    "subtitle": "1000 BBY – 980 BBY · Ruusan & The Seventh Battle",
+    "eraIds": [
+      "new_sith_wars"
+    ],
+    "factionIds": [
+      "jedi_order",
+      "sith_empire",
+      "galactic_republic"
+    ],
+    "planetIds": [
+      "coruscant",
+      "korriban",
+      "onderon"
+    ],
+    "summary": "Lord Hoth's Army of Light and Skere Kaan's Brotherhood of Darkness clash on Ruusan until Darth Bane's thought bomb and Rule of Two.",
+    "body": "After centuries of galactic dark age where HoloNet relays failed and Jedi Lords ruled feudal sectors to hold back Sith warlords, the war converged on Ruusan. Skere Kaan united twenty thousand Sith into the Brotherhood of Darkness against Lord Hoth's Army of Light. Despising the Brotherhood's dilution of Dark Side power, Darth Bane tricked Kaan into unleashing a devastating Thought Bomb—eradicating both armies and forging the secret Rule of Two while the Ruusan Reformation rebuilt the Republic.",
+    "keyFigures": [
+      "Darth Bane",
+      "Darth Zannah",
+      "Lord Hoth",
+      "Skere Kaan",
+      "Valenthyne Farfalla"
+    ]
+  },
+  {
+    "id": "lore_era_legacy_era",
+    "title": "The Legacy Era: One Sith, Imperial Knights & Cade Skywalker",
+    "category": "eras",
+    "subtitle": "130 ABY – 145 ABY · Coruscant, Bastion & Ossus",
+    "eraIds": [
+      "legacy_era"
+    ],
+    "factionIds": [
+      "jedi_order",
+      "sith_empire",
+      "galactic_empire",
+      "new_republic"
+    ],
+    "planetIds": [
+      "coruscant",
+      "korriban",
+      "mon_cala",
+      "mandalore"
+    ],
+    "summary": "A century after Yavin, Darth Krayt's One Sith seize Coruscant while Emperor Roan Fel's Imperial Knights, Admiral Gar Stazi's fleet, and Cade Skywalker fight back.",
+    "body": "Following the Sith-Imperial War and the Massacre at Ossus, Darth Krayt overthrew Emperor Roan Fel on Coruscant, replacing the Rule of Two with the Rule of One. Loyalist Imperial Knights in crimson armor rallied around Bastion, Admiral Gar Stazi led the Galactic Alliance Core Fleet in guerrilla strikes, and bounty hunter Cade Skywalker—haunted by the ghost of Luke Skywalker—confronted his Jedi birthright aboard the Mynock.",
+    "keyFigures": [
+      "Cade Skywalker",
+      "Darth Krayt",
+      "Darth Talon",
+      "Emperor Roan Fel",
+      "Admiral Gar Stazi",
+      "Marasiah Fel"
+    ]
+  },
+  {
     "id": "lore_fac_republic",
     "title": "Charter of the Galactic Republic",
     "category": "factions",
@@ -4743,5 +4861,115 @@
       "Local Planetary Charter",
       "Sector Pathfinder Guild"
     ]
+  },
+  {
+    "id": "lore_battle_coruscant_hyperspace_war",
+    "title": "Siege of Coruscant & The Denarii Nova (5000 BBY)",
+    "category": "battles_legends",
+    "subtitle": "Naga Sadow's Force Illusions vs. Empress Teta's Armada",
+    "eraIds": [
+      "great_hyperspace_war"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "jedi_order",
+      "sith_empire"
+    ],
+    "planetIds": [
+      "coruscant",
+      "korriban",
+      "yavin_4"
+    ],
+    "summary": "From inside his golden meditation sphere, Dark Lord Naga Sadow projected phantom Sith armadas across the Core until Gav Daragon shattered his concentration over Primus Goluud.",
+    "body": "When Naga Sadow's Sith invasion fleet jumped out of the Stygian Caldera in 5000 BBY, half of the dreadnoughts darkening Coruscant's skies were manifestations of pure Sith sorcery amplified by Sadow's solar meditation sphere. When disillusioned explorer Gav Daragon turned his ship's weapons on the meditation sphere and Republic forces triggered the Denarii Nova, the illusions collapsed. Empress Teta's Koros armada and Jedi Master Odan-Urr routed the Sith all the way back to Korriban, forcing Naga Sadow into eternal exile among the Massassi temples of Yavin 4.",
+    "keyFigures": [
+      "Naga Sadow",
+      "Empress Teta",
+      "Odan-Urr",
+      "Gav Daragon"
+    ]
+  },
+  {
+    "id": "lore_battle_rakata_prime_star_forge",
+    "title": "Battle of Rakata Prime & Fall of the Star Forge (3956 BBY)",
+    "category": "battles_legends",
+    "subtitle": "Admiral Dodonna's Republic Fleet & Bastila Shan's Battle Meditation",
+    "eraIds": [
+      "jedi_civil_war"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "jedi_order",
+      "sith_empire"
+    ],
+    "planetIds": [
+      "rakata_prime",
+      "dantooine",
+      "korriban"
+    ],
+    "summary": "Above the tropical oceans of Lehon, Republic Hammerhead cruisers and Jedi strike teams boarded the ancient Rakatan Star Forge and ended Darth Malak's infinite armada.",
+    "body": "Powered by the dark side and the molten gravity well of Lehon's star, the Rakatan Star Forge churned out an endless tide of Interdictor cruisers and Sith battle droids for Darth Malak. In 3956 BBY, the crew of the Ebon Hawk disabled the planetary disruptor field on Rakata Prime while Admiral Forn Dodonna and Master Vandar Tokare committed the entire Republic fleet. A redeemed Revan confronted Darth Malak inside the foundry's command spire and turned Bastila Shan's Battle Meditation back toward the Light, sending the Star Forge plunging into Lehon's sun.",
+    "keyFigures": [
+      "Revan",
+      "Bastila Shan",
+      "Darth Malak",
+      "Admiral Forn Dodonna"
+    ]
+  },
+  {
+    "id": "lore_battle_ruusan_thought_bomb",
+    "title": "Seventh Battle of Ruusan & The Valley of the Jedi (1000 BBY)",
+    "category": "battles_legends",
+    "subtitle": "Lord Hoth's Army of Light vs. Kaan's Brotherhood of Darkness",
+    "eraIds": [
+      "new_sith_wars"
+    ],
+    "factionIds": [
+      "jedi_order",
+      "galactic_republic",
+      "sith_empire"
+    ],
+    "planetIds": [
+      "onderon",
+      "korriban",
+      "coruscant"
+    ],
+    "summary": "Trapped in the subterranean caverns of Ruusan, Skere Kaan detonated the ancient Thought Bomb—sealing a thousand Jedi and Sith souls inside a crystalline vortex.",
+    "body": "After months of brutal trench warfare across Ruusan's scorched plains, Lord Hoth led one hundred Jedi knights of the Army of Light into the caves where Skere Kaan's Brotherhood of Darkness prepared their final ritual. Believing the Thought Bomb would annihilate the Jedi while sparing the Sith, Kaan clapped his hands and unleashed a psychic singularity that stripped the flesh from every Force-user within miles and trapped their spirits in torment. Only Darth Bane and his young apprentice Zannah walked away from Ruusan's ashes to inaugurate the Rule of Two.",
+    "keyFigures": [
+      "Darth Bane",
+      "Darth Zannah",
+      "Lord Hoth",
+      "Skere Kaan"
+    ]
+  },
+  {
+    "id": "lore_battle_taivas_and_coruscant_138_aby",
+    "title": "Battle of the Hidden Temple & Liberation of Coruscant (138 ABY)",
+    "category": "battles_legends",
+    "subtitle": "Cade Skywalker, Imperial Knights & Gar Stazi's Alliance Armada",
+    "eraIds": [
+      "legacy_era"
+    ],
+    "factionIds": [
+      "jedi_order",
+      "new_republic",
+      "galactic_empire",
+      "sith_empire"
+    ],
+    "planetIds": [
+      "coruscant",
+      "eriadu",
+      "korriban"
+    ],
+    "summary": "A three-way coalition of Jedi, Admiral Gar Stazi's Galactic Alliance Remnant, and Roan Fel's Imperial Knights shattered Darth Krayt's One Sith Empire over Coruscant.",
+    "body": "When Darth Krayt unveiled his resurrected army of cybernetic Sith troopers and struck the Hidden Jedi Temple on Taivas, the three surviving bastions of galactic freedom—Master K'Kruhk's Jedi Council, Admiral Gar Stazi's Scythe-class battlecruisers, and Emperor Roan Fel's silver-bladed Imperial Knights—launched an all-out counteroffensive on Coruscant. While allied fleets broke the One Sith orbital defense grid, Cade Skywalker dueled Darth Krayt in the Sith Temple and cast the Dark Lord's body into Coruscant's sun, paving the way for the Galactic Federation Triumvirate.",
+    "keyFigures": [
+      "Cade Skywalker",
+      "Darth Krayt",
+      "Admiral Gar Stazi",
+      "Antares Draco"
+    ]
   }
 ]
+

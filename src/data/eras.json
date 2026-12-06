@@ -152,12 +152,165 @@
     ]
   },
   {
+    "id": "great_hyperspace_war",
+    "name": "The Great Hyperspace War",
+    "shortName": "Hyperspace War",
+    "startYear": -5000,
+    "endYear": -4980,
+    "nextEraId": null,
+    "currencyName": "Republic Dataries",
+    "bannerImage": "./src/assets/images/era_great_hyperspace_war_1796596823115.jpg",
+    "summary": "Hyperspace explorers Gav and Jori Daragon stumble into the hidden Sith Empire of Korriban. Dark Lord Naga Sadow launches a massive golden invasion armada across the Core as Empress Teta and Jedi scholar Odan-Urr rally the Republic.",
+    "defaultFactionId": "galactic_republic",
+    "activeFactions": [
+      "galactic_republic",
+      "jedi_order",
+      "sith_empire",
+      "mandalorians",
+      "hutt_cartel",
+      "bounty_hunters_guild",
+      "independent_civilian"
+    ],
+    "factionTransitions": {},
+    "costOfLivingBase": 1020,
+    "speciesPool": [
+      {
+        "id": "human",
+        "name": "Human",
+        "lifespanMin": 72,
+        "lifespanMax": 92,
+        "forceAffinityBonus": 0.16,
+        "statModifiers": {
+          "charisma": 4,
+          "intellect": 3
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Koros Major",
+          "Corellia",
+          "Ossus"
+        ]
+      },
+      {
+        "id": "sith_pureblood",
+        "name": "Sith Pureblood",
+        "lifespanMin": 76,
+        "lifespanMax": 96,
+        "forceAffinityBonus": 0.34,
+        "statModifiers": {
+          "combat": 7,
+          "charisma": -2
+        },
+        "homeworlds": [
+          "Korriban",
+          "Ziost",
+          "Khar Delba"
+        ]
+      },
+      {
+        "id": "twilek",
+        "name": "Twi'lek",
+        "lifespanMin": 70,
+        "lifespanMax": 88,
+        "forceAffinityBonus": 0.15,
+        "statModifiers": {
+          "charisma": 7,
+          "intellect": 2
+        },
+        "homeworlds": [
+          "Ryloth",
+          "Coruscant",
+          "Ossus"
+        ]
+      },
+      {
+        "id": "zabrak",
+        "name": "Zabrak",
+        "lifespanMin": 74,
+        "lifespanMax": 90,
+        "forceAffinityBonus": 0.18,
+        "statModifiers": {
+          "combat": 8,
+          "health": 4,
+          "charisma": -2
+        },
+        "homeworlds": [
+          "Iridonia",
+          "Corellia"
+        ]
+      },
+      {
+        "id": "miraluka",
+        "name": "Miraluka",
+        "lifespanMin": 74,
+        "lifespanMax": 92,
+        "forceAffinityBonus": 0.35,
+        "statModifiers": {
+          "intellect": 6,
+          "combat": 2
+        },
+        "homeworlds": [
+          "Alpheridies",
+          "Ossus"
+        ]
+      },
+      {
+        "id": "kel_dor",
+        "name": "Kel Dor",
+        "lifespanMin": 74,
+        "lifespanMax": 92,
+        "forceAffinityBonus": 0.24,
+        "statModifiers": {
+          "intellect": 6,
+          "charisma": 2
+        },
+        "homeworlds": [
+          "Dorin",
+          "Ossus",
+          "Coruscant"
+        ]
+      }
+    ],
+    "galacticMilestones": [
+      {
+        "year": -5000,
+        "title": "Naga Sadow's Invasion of the Core",
+        "description": "Guided by the Daragon trailblazers' hyperlane beacon, ancient Sith meditation spheres and Derriphan battleships strike Coruscant, Koros Major, and Kirrek.",
+        "moraleDelta": -8,
+        "factionRepShift": {
+          "sith_empire": 10,
+          "galactic_republic": -4
+        }
+      },
+      {
+        "year": -4999,
+        "title": "Counter-Invasion of Korriban & Flight to Yavin 4",
+        "description": "Empress Teta's fleets pursue Naga Sadow past the Denarii Nova, forcing the Dark Lord into exile among the jungles and Massassi temples of Yavin 4.",
+        "moraleDelta": 8,
+        "factionRepShift": {
+          "galactic_republic": 12,
+          "jedi_order": 10,
+          "sith_empire": -15
+        }
+      },
+      {
+        "year": -4985,
+        "title": "Founding of the Great Jedi Library of Ossus",
+        "description": "Jedi Master Odan-Urr establishes the Great Library on Ossus to safeguard Sith holocrons and train generations of Knights in Battle Meditation.",
+        "moraleDelta": 6,
+        "factionRepShift": {
+          "jedi_order": 12
+        }
+      }
+    ]
+  },
+  {
     "id": "mandalorian_wars",
     "name": "The Mandalorian Wars",
     "shortName": "Mando Wars",
     "startYear": -3976,
     "endYear": -3960,
-    "nextEraId": null,
+    "nextEraId": "jedi_civil_war",
     "currencyName": "Republic Dataries",
     "bannerImage": "./src/assets/images/era_mandalorian_wars_1795973913514.jpg",
     "summary": "Mandalore the Ultimate launches a ruthless Neo-Crusader blitz across the Outer Rim. As Republic fleets reel and the Jedi Council urges caution, Revan and Malak rally Jedi Crusaders to fight back.",
@@ -303,6 +456,161 @@
         "factionRepShift": {
           "mandalorians": -18,
           "galactic_republic": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "jedi_civil_war",
+    "name": "The Jedi Civil War",
+    "shortName": "Jedi Civil War",
+    "startYear": -3959,
+    "endYear": -3950,
+    "nextEraId": null,
+    "currencyName": "Republic Dataries",
+    "bannerImage": "./src/assets/images/era_jedi_civil_war_1796596824316.jpg",
+    "summary": "Darth Revan and Darth Malak return from the Unknown Regions at the helm of an infinite Star Forge armada. Fallen Jedi Crusaders clash with Bastila Shan's strike teams from Taris and Dantooine to the solar spires of Rakata Prime.",
+    "defaultFactionId": "galactic_republic",
+    "activeFactions": [
+      "galactic_republic",
+      "jedi_order",
+      "sith_empire",
+      "mandalorians",
+      "hutt_cartel",
+      "bounty_hunters_guild",
+      "independent_civilian"
+    ],
+    "factionTransitions": {},
+    "costOfLivingBase": 1160,
+    "speciesPool": [
+      {
+        "id": "human",
+        "name": "Human",
+        "lifespanMin": 72,
+        "lifespanMax": 92,
+        "forceAffinityBonus": 0.16,
+        "statModifiers": {
+          "charisma": 4,
+          "intellect": 3
+        },
+        "homeworlds": [
+          "Dantooine",
+          "Taris",
+          "Coruscant",
+          "Corellia",
+          "Telos"
+        ]
+      },
+      {
+        "id": "twilek",
+        "name": "Twi'lek",
+        "lifespanMin": 70,
+        "lifespanMax": 88,
+        "forceAffinityBonus": 0.15,
+        "statModifiers": {
+          "charisma": 7,
+          "intellect": 2
+        },
+        "homeworlds": [
+          "Ryloth",
+          "Taris",
+          "Nar Shaddaa"
+        ]
+      },
+      {
+        "id": "zabrak",
+        "name": "Zabrak",
+        "lifespanMin": 74,
+        "lifespanMax": 90,
+        "forceAffinityBonus": 0.18,
+        "statModifiers": {
+          "combat": 8,
+          "health": 4,
+          "charisma": -2
+        },
+        "homeworlds": [
+          "Iridonia",
+          "Dxun",
+          "Korriban"
+        ]
+      },
+      {
+        "id": "miraluka",
+        "name": "Miraluka",
+        "lifespanMin": 74,
+        "lifespanMax": 92,
+        "forceAffinityBonus": 0.36,
+        "statModifiers": {
+          "intellect": 6,
+          "combat": 2
+        },
+        "homeworlds": [
+          "Alpheridies",
+          "Dantooine"
+        ]
+      },
+      {
+        "id": "sith_pureblood",
+        "name": "Sith Pureblood",
+        "lifespanMin": 76,
+        "lifespanMax": 96,
+        "forceAffinityBonus": 0.3,
+        "statModifiers": {
+          "combat": 6,
+          "charisma": -2
+        },
+        "homeworlds": [
+          "Korriban",
+          "Ziost"
+        ]
+      },
+      {
+        "id": "rodian",
+        "name": "Rodian",
+        "lifespanMin": 65,
+        "lifespanMax": 82,
+        "forceAffinityBonus": 0.08,
+        "statModifiers": {
+          "combat": 6,
+          "intellect": 2,
+          "charisma": -2
+        },
+        "homeworlds": [
+          "Rodia",
+          "Nar Shaddaa",
+          "Tatooine"
+        ]
+      }
+    ],
+    "galacticMilestones": [
+      {
+        "year": -3959,
+        "title": "Return of Darth Revan & The Star Forge Armada",
+        "description": "Veterans of Malachor V return under the banner of a new Sith Empire, unleashing endless fleets forged by an ancient Rakatan super-foundry.",
+        "moraleDelta": -8,
+        "factionRepShift": {
+          "sith_empire": 10,
+          "galactic_republic": -6
+        }
+      },
+      {
+        "year": -3956,
+        "title": "Destruction of Taris & Battle of Rakata Prime",
+        "description": "Darth Malak bombards Taris and the Dantooine Enclave before a redeemed hero and Admiral Dodonna's Republic fleet shatter the Star Forge over Lehon.",
+        "moraleDelta": 10,
+        "factionRepShift": {
+          "galactic_republic": 14,
+          "jedi_order": 12,
+          "sith_empire": -20
+        }
+      },
+      {
+        "year": -3951,
+        "title": "The Sith Triumvirate & Restoration of the Jedi",
+        "description": "From the shadows of Peragus and Telos, the Jedi Exile defeats Darth Nihilus, Sion, and Traya, rekindling the lost Jedi Order.",
+        "moraleDelta": 8,
+        "factionRepShift": {
+          "jedi_order": 14
         }
       }
     ]
@@ -469,6 +777,159 @@
         "title": "Collapse of the Cold War",
         "description": "Proxy skirmishes across Balmorra, Corellia, and Ilum erupt back into open galactic warfare between Republic and Empire.",
         "moraleDelta": -5
+      }
+    ]
+  },
+  {
+    "id": "new_sith_wars",
+    "name": "The New Sith Wars",
+    "shortName": "New Sith Wars",
+    "startYear": -1000,
+    "endYear": -980,
+    "nextEraId": null,
+    "currencyName": "Republic Credits",
+    "bannerImage": "./src/assets/images/scene_event_force_1796242964058.jpg",
+    "summary": "After centuries of dark-age warfare, Lord Hoth's Jedi Army of Light clashes with Skere Kaan's Sith Brotherhood of Darkness across the plains of Ruusan. From the ashes of the Thought Bomb, Darth Bane forges the Rule of Two and Supreme Chancellor Tarsus Valorum ratifies the Ruusan Reformation.",
+    "defaultFactionId": "jedi_order",
+    "activeFactions": [
+      "jedi_order",
+      "galactic_republic",
+      "sith_empire",
+      "mandalorians",
+      "hutt_cartel",
+      "bounty_hunters_guild",
+      "independent_civilian"
+    ],
+    "factionTransitions": {},
+    "costOfLivingBase": 1080,
+    "speciesPool": [
+      {
+        "id": "human",
+        "name": "Human",
+        "lifespanMin": 72,
+        "lifespanMax": 92,
+        "forceAffinityBonus": 0.16,
+        "statModifiers": {
+          "charisma": 4,
+          "intellect": 3
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Ruusan",
+          "Apatros",
+          "Corellia",
+          "Onderon"
+        ]
+      },
+      {
+        "id": "zabrak",
+        "name": "Zabrak",
+        "lifespanMin": 74,
+        "lifespanMax": 90,
+        "forceAffinityBonus": 0.2,
+        "statModifiers": {
+          "combat": 8,
+          "health": 4,
+          "charisma": -2
+        },
+        "homeworlds": [
+          "Iridonia",
+          "Korriban",
+          "Ruusan"
+        ]
+      },
+      {
+        "id": "twilek",
+        "name": "Twi'lek",
+        "lifespanMin": 70,
+        "lifespanMax": 88,
+        "forceAffinityBonus": 0.16,
+        "statModifiers": {
+          "charisma": 7,
+          "intellect": 2
+        },
+        "homeworlds": [
+          "Ryloth",
+          "Ruusan",
+          "Nar Shaddaa"
+        ]
+      },
+      {
+        "id": "mirialan",
+        "name": "Mirialan",
+        "lifespanMin": 76,
+        "lifespanMax": 94,
+        "forceAffinityBonus": 0.22,
+        "statModifiers": {
+          "intellect": 6,
+          "combat": 3
+        },
+        "homeworlds": [
+          "Mirial",
+          "Coruscant"
+        ]
+      },
+      {
+        "id": "togruta",
+        "name": "Togruta",
+        "lifespanMin": 76,
+        "lifespanMax": 94,
+        "forceAffinityBonus": 0.22,
+        "statModifiers": {
+          "combat": 5,
+          "charisma": 3
+        },
+        "homeworlds": [
+          "Shili",
+          "Coruscant"
+        ]
+      },
+      {
+        "id": "kel_dor",
+        "name": "Kel Dor",
+        "lifespanMin": 74,
+        "lifespanMax": 92,
+        "forceAffinityBonus": 0.24,
+        "statModifiers": {
+          "intellect": 6,
+          "charisma": 2
+        },
+        "homeworlds": [
+          "Dorin",
+          "Coruscant"
+        ]
+      }
+    ],
+    "galacticMilestones": [
+      {
+        "year": -1000,
+        "title": "Seventh Battle of Ruusan & The Thought Bomb",
+        "description": "Lord Kaan's Brotherhood of Darkness unleashes the ritual Thought Bomb inside Ruusan's caverns, consuming both Sith Lords and Lord Hoth's Jedi vanguard while Darth Bane escapes with apprentice Darth Zannah.",
+        "moraleDelta": -6,
+        "factionRepShift": {
+          "jedi_order": 10,
+          "galactic_republic": 12,
+          "sith_empire": -25
+        }
+      },
+      {
+        "year": -998,
+        "title": "The Ruusan Reformation & Rule of Two",
+        "description": "The Jedi renounce feudal military titles and armor to serve under the Republic Judicial Department, unaware that Darth Bane's Rule of Two endures in secret.",
+        "moraleDelta": 10,
+        "factionRepShift": {
+          "galactic_republic": 14,
+          "jedi_order": 10
+        }
+      },
+      {
+        "year": -990,
+        "title": "Duel inside Tython's Deep Core Citadel",
+        "description": "Jedi Masters track rumors of a surviving Sith Lord to Tython, testing the fragile peace of the reformed Republic.",
+        "moraleDelta": 4,
+        "factionRepShift": {
+          "jedi_order": 8
+        }
       }
     ]
   },
@@ -1715,6 +2176,167 @@
         "factionRepShift": {
           "jedi_order": 12,
           "new_republic": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "legacy_era",
+    "name": "Star Wars: Legacy",
+    "shortName": "Legacy Era",
+    "startYear": 130,
+    "endYear": 145,
+    "nextEraId": null,
+    "currencyName": "Imperial & Alliance Credits",
+    "bannerImage": "./src/assets/images/scene_event_galactic_1796242962270.jpg",
+    "summary": "One hundred thirty years after Yavin, Darth Krayt's One Sith overthrow Emperor Roan Fel and fracture the galaxy. In a three-sided war between the One Sith Empire, Fel's Imperial Knights on Bastion, and Admiral Gar Stazi's Galactic Alliance Remnant, scattered Jedi and bounty hunters fight for the fate of the Force.",
+    "defaultFactionId": "jedi_order",
+    "activeFactions": [
+      "jedi_order",
+      "new_republic",
+      "galactic_empire",
+      "sith_empire",
+      "mandalorians",
+      "chiss_ascendancy",
+      "hutt_cartel",
+      "bounty_hunters_guild",
+      "independent_civilian"
+    ],
+    "factionTransitions": {},
+    "costOfLivingBase": 1450,
+    "speciesPool": [
+      {
+        "id": "human",
+        "name": "Human",
+        "lifespanMin": 74,
+        "lifespanMax": 94,
+        "forceAffinityBonus": 0.16,
+        "statModifiers": {
+          "charisma": 4,
+          "intellect": 3
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Bastion",
+          "Ossus",
+          "Corellia",
+          "Socorro"
+        ]
+      },
+      {
+        "id": "twilek",
+        "name": "Twi'lek",
+        "lifespanMin": 72,
+        "lifespanMax": 90,
+        "forceAffinityBonus": 0.18,
+        "statModifiers": {
+          "charisma": 7,
+          "intellect": 2
+        },
+        "homeworlds": [
+          "Ryloth",
+          "Korriban",
+          "Ossus"
+        ]
+      },
+      {
+        "id": "chiss",
+        "name": "Chiss",
+        "lifespanMin": 76,
+        "lifespanMax": 94,
+        "forceAffinityBonus": 0.1,
+        "statModifiers": {
+          "intellect": 8,
+          "combat": 4,
+          "charisma": -3
+        },
+        "homeworlds": [
+          "Csilla",
+          "Bastion"
+        ]
+      },
+      {
+        "id": "mon_calamari",
+        "name": "Mon Calamari",
+        "lifespanMin": 78,
+        "lifespanMax": 96,
+        "forceAffinityBonus": 0.12,
+        "statModifiers": {
+          "intellect": 8,
+          "charisma": 3
+        },
+        "homeworlds": [
+          "Mon Cala",
+          "Corellia"
+        ]
+      },
+      {
+        "id": "zabrak",
+        "name": "Zabrak",
+        "lifespanMin": 74,
+        "lifespanMax": 90,
+        "forceAffinityBonus": 0.2,
+        "statModifiers": {
+          "combat": 8,
+          "health": 4,
+          "charisma": -2
+        },
+        "homeworlds": [
+          "Iridonia",
+          "Korriban",
+          "Bastion"
+        ]
+      },
+      {
+        "id": "togruta",
+        "name": "Togruta",
+        "lifespanMin": 76,
+        "lifespanMax": 94,
+        "forceAffinityBonus": 0.22,
+        "statModifiers": {
+          "combat": 5,
+          "charisma": 4
+        },
+        "homeworlds": [
+          "Shili",
+          "Ossus",
+          "Coruscant"
+        ]
+      }
+    ],
+    "galacticMilestones": [
+      {
+        "year": 130,
+        "title": "Massacre at Ossus & Darth Krayt's Usurpation",
+        "description": "After the Sith-Imperial War, Darth Krayt's One Sith seize the throne on Coruscant while Emperor Roan Fel escapes with his silver-bladed Imperial Knights to fortify Bastion.",
+        "moraleDelta": -10,
+        "factionRepShift": {
+          "sith_empire": 12,
+          "jedi_order": -12,
+          "galactic_empire": 8
+        }
+      },
+      {
+        "year": 137,
+        "title": "Pact of Bastion & The Hidden Temple Alliance",
+        "description": "Cade Skywalker, Admiral Gar Stazi's Galactic Alliance Core Fleet, the Hidden Jedi Temple on Taivas, and Roan Fel's Imperial Knights forge an unprecedented coalition against the One Sith.",
+        "moraleDelta": 8,
+        "factionRepShift": {
+          "jedi_order": 12,
+          "new_republic": 12,
+          "galactic_empire": 10
+        }
+      },
+      {
+        "year": 138,
+        "title": "Liberation of Coruscant & The Galactic Federation Triumvirate",
+        "description": "Darth Krayt falls in final combat and a historic Triumvirate of the Jedi Order, Galactic Alliance, and Fel Empire unites the galaxy.",
+        "moraleDelta": 14,
+        "factionRepShift": {
+          "jedi_order": 14,
+          "new_republic": 14,
+          "galactic_empire": 12,
+          "sith_empire": -28
         }
       }
     ]

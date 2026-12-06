@@ -49,6 +49,7 @@ import { VitalsSidebar } from './VitalsSidebar';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { ActionLauncherGrid, type GameActionId } from './ActionLauncherGrid';
 import { SAGA_EXPANSION_CATALOG } from '../engine/sagaExpansionEngine';
+import { TutorialCoachStrip } from './HolocronGuideModal';
 
 interface ChroniclePanelProps {
   state: CharacterState;
@@ -64,6 +65,7 @@ interface ChroniclePanelProps {
   focusedLoreId?: string | null;
   onOpenLoreInCodex?: (loreId: string) => void;
   onOpenLegacyPoster?: () => void;
+  onOpenGuideModal?: () => void;
   recentEventSignal?: EventImpactSignal | null;
 }
 
@@ -119,6 +121,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
   focusedLoreId = null,
   onOpenLoreInCodex,
   onOpenLegacyPoster,
+  onOpenGuideModal,
   recentEventSignal = null,
 }) => {
   const [openLog, setOpenLog] = useState(true);
@@ -318,6 +321,17 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
             </button>
           </div>
         </section>
+      )}
+
+      {/* Interactive 6-Step Holocron Tutorial Coach (docked when active) */}
+      {state.alive && onOpenGuideModal && (
+        <TutorialCoachStrip
+          state={state}
+          onSelectTab={onSelectTab}
+          onAgeUp={onAgeUp}
+          onOpenStoryEngine={onSelectAction ? () => onSelectAction('story_engine') : undefined}
+          onOpenGuideModal={onOpenGuideModal}
+        />
       )}
 
       {/* Smart Year-End Digest Strip */}

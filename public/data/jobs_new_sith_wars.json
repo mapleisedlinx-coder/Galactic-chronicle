@@ -1,0 +1,3162 @@
+[
+  {
+    "id": "nsw_jedi_youngling",
+    "title": "Army of Light Sanctum Youngling",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Army of Light Sanctum Initiate",
+    "salary": 1800,
+    "risk_level": 14,
+    "promotion_path": "nsw_jedi_padawan",
+    "promotion_paths": [
+      "nsw_jedi_padawan"
+    ],
+    "requirements": {
+      "minAge": 4,
+      "min_age": 4,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Army of Light Sanctum",
+      "force_sensitivity": true,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 8,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_jedi_padawan",
+      "yearsRequired": 3,
+      "minFactionRep": 10,
+      "minForceLevel": 24,
+      "minPerformanceStats": {
+        "intellect": 24,
+        "combat": 22
+      },
+      "branchJobIds": [
+        "nsw_jedi_padawan"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.03,
+      "annualFatalityChance": 0.002,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "combat": 4,
+      "forceLevel": 8,
+      "factionRep": 6
+    },
+    "description": "Inducted into the Army of Light Sanctum at age four to study the Living Force, form meditation, and lightsaber fundamentals before becoming a Padawan at twelve."
+  },
+  {
+    "id": "nsw_jedi_padawan",
+    "title": "Jedi Padawan (New Sith Wars)",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Padawan Learner",
+    "salary": 4200,
+    "risk_level": 26,
+    "promotion_path": "nsw_jedi_guardian",
+    "promotion_paths": [
+      "nsw_jedi_guardian",
+      "nsw_jedi_consular"
+    ],
+    "requirements": {
+      "minAge": 12,
+      "min_age": 12,
+      "species": null,
+      "minFactionRep": 10,
+      "reputation": 10,
+      "education": "Army of Light Sanctum",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 24,
+        "combat": 22
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 24,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_jedi_guardian",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minForceLevel": 36,
+      "minPerformanceStats": {
+        "combat": 42,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "nsw_jedi_guardian",
+        "nsw_jedi_consular"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 5,
+      "forceLevel": 7,
+      "factionRep": 6
+    },
+    "description": "Accompany a Jedi Master across the galaxy during New Sith Wars, facing frontline trials and building your personal lightsaber."
+  },
+  {
+    "id": "nsw_jedi_guardian",
+    "title": "Jedi Guardian Knight",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Lightsaber Vanguard",
+    "salary": 11200,
+    "risk_level": 54,
+    "promotion_path": "nsw_jedi_battle_master",
+    "promotion_paths": [
+      "nsw_jedi_battle_master"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Army of Light Sanctum",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 42,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 36,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_jedi_battle_master",
+      "yearsRequired": 2,
+      "minFactionRep": 46,
+      "minForceLevel": 58,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 52
+      },
+      "branchJobIds": [
+        "nsw_jedi_battle_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 4,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Stand at the forefront of New Sith Wars with mastered lightsaber forms and decisive Force defense."
+  },
+  {
+    "id": "nsw_jedi_consular",
+    "title": "Jedi Consular & Lore Seeker",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Consular Diplomat",
+    "salary": 10800,
+    "risk_level": 36,
+    "promotion_path": "nsw_jedi_sage_master",
+    "promotion_paths": [
+      "nsw_jedi_sage_master"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Army of Light Sanctum",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 36,
+        "intellect": 42
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 36,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_jedi_sage_master",
+      "yearsRequired": 2,
+      "minFactionRep": 46,
+      "minForceLevel": 58,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "charisma": 56
+      },
+      "branchJobIds": [
+        "nsw_jedi_sage_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Preserve ancient holocrons, mediate sector disputes, and channel Battle Meditation for the Jedi Order."
+  },
+  {
+    "id": "nsw_jedi_battle_master",
+    "title": "Jedi Battle Master",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Martial Master",
+    "salary": 28000,
+    "risk_level": 58,
+    "promotion_path": "nsw_jedi_high_council",
+    "promotion_paths": [
+      "nsw_jedi_high_council"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 46,
+      "reputation": 46,
+      "education": "Army of Light Sanctum",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 62,
+        "intellect": 52
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 58,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_jedi_high_council",
+      "yearsRequired": 2,
+      "minFactionRep": 68,
+      "minForceLevel": 74,
+      "minPerformanceStats": {
+        "combat": 74,
+        "intellect": 68,
+        "charisma": 60
+      },
+      "branchJobIds": [
+        "nsw_jedi_high_council"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "charisma": 4,
+      "forceLevel": 8,
+      "factionRep": 9
+    },
+    "description": "Train generations of Knights in duel mastery and lead Jedi task forces against Dark Side threats."
+  },
+  {
+    "id": "nsw_jedi_sage_master",
+    "title": "Jedi Master of the Archives",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Consular Master",
+    "salary": 27500,
+    "risk_level": 34,
+    "promotion_path": "nsw_jedi_high_council",
+    "promotion_paths": [
+      "nsw_jedi_high_council"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 46,
+      "reputation": 46,
+      "education": "Army of Light Sanctum",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 64,
+        "charisma": 56
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 58,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_jedi_high_council",
+      "yearsRequired": 2,
+      "minFactionRep": 68,
+      "minForceLevel": 74,
+      "minPerformanceStats": {
+        "intellect": 76,
+        "charisma": 68
+      },
+      "branchJobIds": [
+        "nsw_jedi_high_council"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.07,
+      "annualFatalityChance": 0.012,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "combat": 4,
+      "forceLevel": 8,
+      "factionRep": 9
+    },
+    "description": "Guard the deepest mysteries of the Force and counsel Republic leaders through galactic crises."
+  },
+  {
+    "id": "nsw_jedi_high_council",
+    "title": "Jedi High Council Member",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 10,
+    "rankLabel": "Tier X · High Council Seat",
+    "salary": 54000,
+    "risk_level": 40,
+    "promotion_path": "nsw_jedi_grand_master",
+    "promotion_paths": [
+      "nsw_jedi_grand_master"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 68,
+      "reputation": 68,
+      "education": "Army of Light Sanctum",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 68,
+        "charisma": 60
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 74,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_jedi_grand_master",
+      "yearsRequired": 2,
+      "minFactionRep": 84,
+      "minForceLevel": 88,
+      "minPerformanceStats": {
+        "intellect": 82,
+        "charisma": 76,
+        "combat": 72
+      },
+      "branchJobIds": [
+        "nsw_jedi_grand_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.015,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 6,
+      "combat": 5,
+      "forceLevel": 8,
+      "factionRep": 10
+    },
+    "description": "Sit upon the High Council of the Jedi Order, shaping galactic peace and guiding the destiny of all Force-sensitives."
+  },
+  {
+    "id": "nsw_jedi_grand_master",
+    "title": "Grand Master of the Order (New Sith Wars)",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Supreme Luminary of the Force",
+    "salary": 92000,
+    "risk_level": 35,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "species": null,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Army of Light Sanctum",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 82,
+        "charisma": 76,
+        "combat": 72
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 88,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.01,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "forceLevel": 9,
+      "factionRep": 12
+    },
+    "description": "Lead the entire Jedi Order as its wisest living conduit of the Light Side."
+  },
+  {
+    "id": "nsw_rep_scout_levy",
+    "title": "Ruusan Frontier Scout Levy",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Republic Militia",
+    "salary": 3200,
+    "risk_level": 54,
+    "promotion_path": "nsw_rep_lancet_captain",
+    "promotion_paths": [
+      "nsw_rep_lancet_captain"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_rep_lancet_captain",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "nsw_rep_lancet_captain"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Carry supply dispatches through dark-age hyperlanes where the HoloNet no longer reaches."
+  },
+  {
+    "id": "nsw_rep_lancet_captain",
+    "title": "Corellian Lancet Frigate Captain",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Mid Rim Defense",
+    "salary": 11800,
+    "risk_level": 58,
+    "promotion_path": "nsw_rep_ruusan_general",
+    "promotion_paths": [
+      "nsw_rep_ruusan_general"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_rep_ruusan_general",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "combat": 64,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "nsw_rep_ruusan_general"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Escort refugee and supply convoys to Lord Hoths besieged forces on Ruusan."
+  },
+  {
+    "id": "nsw_rep_ruusan_general",
+    "title": "General of the Ruusan Expedition",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Seventh Battle Command",
+    "salary": 36000,
+    "risk_level": 60,
+    "promotion_path": "nsw_rep_reformation_chancellor",
+    "promotion_paths": [
+      "nsw_rep_reformation_chancellor"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 64,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_rep_reformation_chancellor",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "nsw_rep_reformation_chancellor"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Command Republic artillery and starfighter wings alongside the Army of Light."
+  },
+  {
+    "id": "nsw_rep_reformation_chancellor",
+    "title": "Supreme Chancellor of the Ruusan Reformation",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Restored Republic Apex",
+    "salary": 86000,
+    "risk_level": 24,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 78,
+        "intellect": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Enact the historic Ruusan Reformation that ushers in a thousand years of Republic peace."
+  },
+  {
+    "id": "nsw_sith_force_qordis_acolyte",
+    "title": "Korriban Brotherhood Acolyte",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Qordis Academy",
+    "salary": 3200,
+    "risk_level": 54,
+    "promotion_path": "nsw_sith_force_blademaster",
+    "promotion_paths": [
+      "nsw_sith_force_blademaster"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 22
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 12,
+        "allowedAlignment": [
+          "dark",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_sith_force_blademaster",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minForceLevel": 34,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "nsw_sith_force_blademaster"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Train under Blademaster Kasim and study ancient holocrons in the Korriban archive."
+  },
+  {
+    "id": "nsw_sith_force_blademaster",
+    "title": "Brotherhood of Darkness Sith Lord",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Skere Kaans Equal",
+    "salary": 11800,
+    "risk_level": 62,
+    "promotion_path": "nsw_sith_force_shadow_architect",
+    "promotion_paths": [
+      "nsw_sith_force_shadow_architect"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 34,
+        "allowedAlignment": [
+          "dark"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_sith_force_shadow_architect",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minForceLevel": 60,
+      "minPerformanceStats": {
+        "combat": 64,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "nsw_sith_force_shadow_architect"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Wield a double-bladed lightsaber in the trenches and forests of Ruusan against the Army of Light."
+  },
+  {
+    "id": "nsw_sith_force_shadow_architect",
+    "title": "Arch-Sorcerer of Ambria & Lehon",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Forbidden Holocron Keeper",
+    "salary": 36000,
+    "risk_level": 58,
+    "promotion_path": "nsw_sith_force_baneite_master",
+    "promotion_paths": [
+      "nsw_sith_force_baneite_master"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 64,
+        "combat": 58
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 60,
+        "allowedAlignment": [
+          "dark"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_sith_force_baneite_master",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minForceLevel": 82,
+      "minPerformanceStats": {
+        "intellect": 78,
+        "combat": 72
+      },
+      "branchJobIds": [
+        "nsw_sith_force_baneite_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "combat": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Reject the Brotherhoods weakness and uncover the ancient secrets of Darth Revans holocron."
+  },
+  {
+    "id": "nsw_sith_force_baneite_master",
+    "title": "Dark Lord of the Rule of Two",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · One Master · One Apprentice",
+    "salary": 86000,
+    "risk_level": 48,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 78,
+        "combat": 72
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 82,
+        "allowedAlignment": [
+          "dark"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "combat": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Survive the Thought Bomb on Ruusan and guide the Grand Plan of the Sith from absolute shadow."
+  },
+  {
+    "id": "nsw_sith_mil_gloom_walker",
+    "title": "Gloom Walkers Marksman",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Phaseera Veteran Unit",
+    "salary": 3200,
+    "risk_level": 56,
+    "promotion_path": "nsw_sith_mil_corsair_captain",
+    "promotion_paths": [
+      "nsw_sith_mil_corsair_captain"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_sith_mil_corsair_captain",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "nsw_sith_mil_corsair_captain"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Fight in the elite Sith infantry regiment once led by Dessel before he became Darth Bane."
+  },
+  {
+    "id": "nsw_sith_mil_corsair_captain",
+    "title": "Brotherhood Corsair Captain",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Sith Blockade Fleet",
+    "salary": 11800,
+    "risk_level": 58,
+    "promotion_path": "nsw_sith_mil_war_marshal",
+    "promotion_paths": [
+      "nsw_sith_mil_war_marshal"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_sith_mil_war_marshal",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "combat": 64,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "nsw_sith_mil_war_marshal"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Command a Brotherhood warship ambushing Republic reinforcements bound for Ruusan."
+  },
+  {
+    "id": "nsw_sith_mil_war_marshal",
+    "title": "High Marshal of the Brotherhood Army",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Ruusan Siege Line",
+    "salary": 36000,
+    "risk_level": 60,
+    "promotion_path": "nsw_sith_mil_dark_underlord",
+    "promotion_paths": [
+      "nsw_sith_mil_dark_underlord"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 64,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_sith_mil_dark_underlord",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "nsw_sith_mil_dark_underlord"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Direct tens of thousands of Sith troopers and mercenary legions across the Mid Rim."
+  },
+  {
+    "id": "nsw_sith_mil_dark_underlord",
+    "title": "Supreme Warlord of the Outer Rim",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Sith Military Apex",
+    "salary": 86000,
+    "risk_level": 50,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Rule an autonomous Sith military sector with iron discipline and dreadnought firepower."
+  },
+  {
+    "id": "nsw_mando_outlander",
+    "title": "Mandalorian Frontier Raider",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Mandalore Sector",
+    "salary": 3200,
+    "risk_level": 52,
+    "promotion_path": "nsw_mando_beskar_vanguard",
+    "promotion_paths": [
+      "nsw_mando_beskar_vanguard"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_mando_beskar_vanguard",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "nsw_mando_beskar_vanguard"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Guard Mandalorian borders during the chaotic centuries of the New Sith Wars."
+  },
+  {
+    "id": "nsw_mando_beskar_vanguard",
+    "title": "Beskar Shock Commando",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Rim Mercenary Corps",
+    "salary": 11800,
+    "risk_level": 58,
+    "promotion_path": "nsw_mando_sector_warden",
+    "promotion_paths": [
+      "nsw_mando_sector_warden"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 44,
+        "charisma": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_mando_sector_warden",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "combat": 64,
+        "charisma": 58
+      },
+      "branchJobIds": [
+        "nsw_mando_sector_warden"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Lead high-risk planetary strikes against both Jedi baronies and Sith warlords."
+  },
+  {
+    "id": "nsw_mando_sector_warden",
+    "title": "Mandalorian Clan Warden",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Concordia Bastion",
+    "salary": 36000,
+    "risk_level": 54,
+    "promotion_path": "nsw_mando_mandalor_nsw",
+    "promotion_paths": [
+      "nsw_mando_mandalor_nsw"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 64,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_mando_mandalor_nsw",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "nsw_mando_mandalor_nsw"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Fortify the Mandalore sector and command a fleet of clan gunships."
+  },
+  {
+    "id": "nsw_mando_mandalor_nsw",
+    "title": "Mand alor the Unbroken",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Supreme Clan Leader",
+    "salary": 86000,
+    "risk_level": 48,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Unite every Mandalorian house as an unconquered power through the end of the Dark Age."
+  },
+  {
+    "id": "nsw_hutt_cortosis_runner",
+    "title": "Apatros Cortosis Smuggler",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Outer Rim Mines",
+    "salary": 3200,
+    "risk_level": 42,
+    "promotion_path": "nsw_hutt_blockade_fixer",
+    "promotion_paths": [
+      "nsw_hutt_blockade_fixer"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_hutt_blockade_fixer",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "charisma": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "nsw_hutt_blockade_fixer"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Smuggle lightsaber-resistant cortosis ore from Apatros to wealthy wartime buyers."
+  },
+  {
+    "id": "nsw_hutt_blockade_fixer",
+    "title": "Ruusan Supply & Spice Broker",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Mid Rim Black Market",
+    "salary": 11800,
+    "risk_level": 44,
+    "promotion_path": "nsw_hutt_kajidic_factor",
+    "promotion_paths": [
+      "nsw_hutt_kajidic_factor"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 44,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_hutt_kajidic_factor",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "charisma": 64,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "nsw_hutt_kajidic_factor"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Profit off wartime shortages by running medical supplies and luxury goods past fleet lines."
+  },
+  {
+    "id": "nsw_hutt_kajidic_factor",
+    "title": "Nal Hutta Syndicate Envoy",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Cartel Council",
+    "salary": 36000,
+    "risk_level": 36,
+    "promotion_path": "nsw_hutt_cartel_monarch",
+    "promotion_paths": [
+      "nsw_hutt_cartel_monarch"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 64,
+        "intellect": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_hutt_cartel_monarch",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "charisma": 78,
+        "intellect": 72
+      },
+      "branchJobIds": [
+        "nsw_hutt_cartel_monarch"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Secure Hutt control over abandoned Republic trade corridors across the Rim."
+  },
+  {
+    "id": "nsw_hutt_cartel_monarch",
+    "title": "Sovereign Daimyo of the Dark Age",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Hutt Space Apex",
+    "salary": 86000,
+    "risk_level": 28,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 78,
+        "intellect": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Rule a vast syndicate empire untouched by the devastation of Ruusan."
+  },
+  {
+    "id": "nsw_bhg_frontier_hunter",
+    "title": "Dark-Age Warrant Tracker",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Rim Bounties",
+    "salary": 3200,
+    "risk_level": 52,
+    "promotion_path": "nsw_bhg_relic_hunter",
+    "promotion_paths": [
+      "nsw_bhg_relic_hunter"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_bhg_relic_hunter",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "nsw_bhg_relic_hunter"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Track deserters, war criminals, and fugitive nobles across lawless sectors."
+  },
+  {
+    "id": "nsw_bhg_relic_hunter",
+    "title": "Sith Relic & VIP Extractor",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · High-Risk Contracts",
+    "salary": 11800,
+    "risk_level": 58,
+    "promotion_path": "nsw_bhg_guild_captain",
+    "promotion_paths": [
+      "nsw_bhg_guild_captain"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_bhg_guild_captain",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "combat": 64,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "nsw_bhg_guild_captain"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Recover stolen holocrons and extract high-ranking hostages from warzones."
+  },
+  {
+    "id": "nsw_bhg_guild_captain",
+    "title": "Sector Guild Marshal",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Hunter Enclave",
+    "salary": 36000,
+    "risk_level": 50,
+    "promotion_path": "nsw_bhg_grand_marshal",
+    "promotion_paths": [
+      "nsw_bhg_grand_marshal"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 64,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_bhg_grand_marshal",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "nsw_bhg_grand_marshal"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Enforce the Guild Creed when Republic courts have vanished from the Rim."
+  },
+  {
+    "id": "nsw_bhg_grand_marshal",
+    "title": "High Magistrate of the Guild",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Bounty Apex",
+    "salary": 86000,
+    "risk_level": 42,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Command the most feared bounty trackers across the entire post-Ruusan galaxy."
+  },
+  {
+    "id": "nsw_civ_cortosis_miner",
+    "title": "Apatros Deep-Vein Cortosis Miner",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Outer Rim Dig",
+    "salary": 3200,
+    "risk_level": 44,
+    "promotion_path": "nsw_civ_holonet_engineer",
+    "promotion_paths": [
+      "nsw_civ_holonet_engineer"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_civ_holonet_engineer",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "nsw_civ_holonet_engineer"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Work the grueling cortosis veins of Apatros and master vibroblade survival."
+  },
+  {
+    "id": "nsw_civ_holonet_engineer",
+    "title": "Subspace Beacon Restoration Engineer",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Corellian Relay Guild",
+    "salary": 11800,
+    "risk_level": 30,
+    "promotion_path": "nsw_civ_healer_director",
+    "promotion_paths": [
+      "nsw_civ_healer_director"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 44,
+        "charisma": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_civ_healer_director",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "charisma": 58
+      },
+      "branchJobIds": [
+        "nsw_civ_healer_director"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Rebuild severed HoloNet transceivers to reconnect isolated star systems."
+  },
+  {
+    "id": "nsw_civ_healer_director",
+    "title": "Bacta & Medcenter Relief Director",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Neutral Sanctuary",
+    "salary": 36000,
+    "risk_level": 26,
+    "promotion_path": "nsw_civ_ruusan_architect",
+    "promotion_paths": [
+      "nsw_civ_ruusan_architect"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 64,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_civ_ruusan_architect",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 78,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "nsw_civ_ruusan_architect"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Run neutral medical sanctuaries treating wounded soldiers and refugees from Ruusan."
+  },
+  {
+    "id": "nsw_civ_ruusan_architect",
+    "title": "Grand Architect of the Reformation",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Civic Apex",
+    "salary": 86000,
+    "risk_level": 18,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 78,
+        "intellect": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Lead the economic and hyperlane renaissance of the thousand-year Republic peace."
+  },
+  {
+    "id": "nsw_spec_med_orderly",
+    "title": "Sector Med-Bay Orderly & Medic",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier 1 · Clinical Orderly",
+    "salary": 3000,
+    "risk_level": 16,
+    "promotion_path": "nsw_spec_med_surgeon",
+    "promotion_paths": [
+      "nsw_spec_med_surgeon"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_spec_med_surgeon",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 42
+      },
+      "branchJobIds": [
+        "nsw_spec_med_surgeon"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.048,
+      "annualFatalityChance": 0.006,
+      "notes": "Triage wounded crews and administer emergency kolto and bacta treatments."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Triage wounded crews and administer emergency kolto and bacta treatments."
+  },
+  {
+    "id": "nsw_spec_med_surgeon",
+    "title": "Kolto & Bacta Trauma Surgeon",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier 4 · Chief Surgeon",
+    "salary": 20800,
+    "risk_level": 22,
+    "promotion_path": "nsw_spec_med_biologist",
+    "promotion_paths": [
+      "nsw_spec_med_biologist"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_spec_med_biologist",
+      "yearsRequired": 2,
+      "minFactionRep": 42,
+      "minPerformanceStats": {
+        "intellect": 62,
+        "charisma": 45
+      },
+      "branchJobIds": [
+        "nsw_spec_med_biologist"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.07200000000000001,
+      "annualFatalityChance": 0.012,
+      "notes": "Lead front-line surgical theatres and cybernetic trauma reconstruction."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Lead front-line surgical theatres and cybernetic trauma reconstruction."
+  },
+  {
+    "id": "nsw_spec_med_biologist",
+    "title": "Galactic Xenobiologist & Scientist",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier 7 · Senior Scientist",
+    "salary": 36400,
+    "risk_level": 28,
+    "promotion_path": "nsw_spec_med_surgeon_general",
+    "promotion_paths": [
+      "nsw_spec_med_surgeon_general"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 62,
+        "charisma": 45
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_spec_med_surgeon_general",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "intellect": 78,
+        "charisma": 62
+      },
+      "branchJobIds": [
+        "nsw_spec_med_surgeon_general"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.096,
+      "annualFatalityChance": 0.018000000000000002,
+      "notes": "Direct planetary medical research laboratories and pandemic countermeasures."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Direct planetary medical research laboratories and pandemic countermeasures."
+  },
+  {
+    "id": "nsw_spec_med_surgeon_general",
+    "title": "Supreme Medical Corps Physician",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 12,
+    "rankLabel": "Tier 12 · Surgeon Laureate",
+    "salary": 52000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 60,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Oversee galaxy-wide medical relief fleets and hospital stations."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Oversee galaxy-wide medical relief fleets and hospital stations."
+  },
+  {
+    "id": "nsw_spec_art_trader",
+    "title": "Free Hyperlane Merchant Trader",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier 1 · Rim Merchant",
+    "salary": 3000,
+    "risk_level": 16,
+    "promotion_path": "nsw_spec_art_shipwright",
+    "promotion_paths": [
+      "nsw_spec_art_shipwright"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_spec_art_shipwright",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 42,
+        "charisma": 38
+      },
+      "branchJobIds": [
+        "nsw_spec_art_shipwright"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.048,
+      "annualFatalityChance": 0.006,
+      "notes": "Buy and sell bulk hyperfuel, ore, and provisions across frontier starports."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Buy and sell bulk hyperfuel, ore, and provisions across frontier starports."
+  },
+  {
+    "id": "nsw_spec_art_shipwright",
+    "title": "Orbital Drydock Artisan & Shipwright",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 4,
+    "rankLabel": "Tier 4 · Master Shipwright",
+    "salary": 20800,
+    "risk_level": 22,
+    "promotion_path": "nsw_spec_art_financier",
+    "promotion_paths": [
+      "nsw_spec_art_financier"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 42,
+        "charisma": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_spec_art_financier",
+      "yearsRequired": 2,
+      "minFactionRep": 42,
+      "minPerformanceStats": {
+        "intellect": 60,
+        "charisma": 60
+      },
+      "branchJobIds": [
+        "nsw_spec_art_financier"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.07200000000000001,
+      "annualFatalityChance": 0.012,
+      "notes": "Design and refit starship hulls and hyperdrive cores in orbital drydocks."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Design and refit starship hulls and hyperdrive cores in orbital drydocks."
+  },
+  {
+    "id": "nsw_spec_art_financier",
+    "title": "Core Worlds Trade Guild Financier",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 7,
+    "rankLabel": "Tier 7 · Guild Director",
+    "salary": 36400,
+    "risk_level": 28,
+    "promotion_path": "nsw_spec_art_magnate",
+    "promotion_paths": [
+      "nsw_spec_art_magnate"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 60,
+        "charisma": 60
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_spec_art_magnate",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "intellect": 76,
+        "charisma": 76
+      },
+      "branchJobIds": [
+        "nsw_spec_art_magnate"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.096,
+      "annualFatalityChance": 0.018000000000000002,
+      "notes": "Underwrite interstellar shipping cartels and planetary foundry networks."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Underwrite interstellar shipping cartels and planetary foundry networks."
+  },
+  {
+    "id": "nsw_spec_art_magnate",
+    "title": "Sovereign Shipyard & Trade Baron Magnate",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 12,
+    "rankLabel": "Tier 12 · Trade Magnate",
+    "salary": 52000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 76,
+        "charisma": 76
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 60,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Command a galactic commercial conglomerate spanning dozens of shipyards."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Command a galactic commercial conglomerate spanning dozens of shipyards."
+  },
+  {
+    "id": "nsw_spec_pol_senate_aide",
+    "title": "Galactic Senate Legislative Aide",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier 1 · Diplomatic Aide",
+    "salary": 3000,
+    "risk_level": 16,
+    "promotion_path": "nsw_spec_pol_magistrate",
+    "promotion_paths": [
+      "nsw_spec_pol_magistrate"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_spec_pol_magistrate",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "charisma": 44,
+        "intellect": 40
+      },
+      "branchJobIds": [
+        "nsw_spec_pol_magistrate"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.048,
+      "annualFatalityChance": 0.006,
+      "notes": "Draft sector treaties, briefing holos, and floor motions for senior delegates."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Draft sector treaties, briefing holos, and floor motions for senior delegates."
+  },
+  {
+    "id": "nsw_spec_pol_magistrate",
+    "title": "Sector Judiciary Magistrate & Envoy",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier 4 · Sector Magistrate",
+    "salary": 20800,
+    "risk_level": 22,
+    "promotion_path": "nsw_spec_pol_senator",
+    "promotion_paths": [
+      "nsw_spec_pol_senator"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 44,
+        "intellect": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_spec_pol_senator",
+      "yearsRequired": 2,
+      "minFactionRep": 42,
+      "minPerformanceStats": {
+        "charisma": 64,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "nsw_spec_pol_senator"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.07200000000000001,
+      "annualFatalityChance": 0.012,
+      "notes": "Arbitrate interplanetary trade disputes and lead diplomatic legations."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Arbitrate interplanetary trade disputes and lead diplomatic legations."
+  },
+  {
+    "id": "nsw_spec_pol_senator",
+    "title": "Galactic Senator & Committee Chair",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier 7 · Senior Senator",
+    "salary": 36400,
+    "risk_level": 28,
+    "promotion_path": "nsw_spec_pol_minister",
+    "promotion_paths": [
+      "nsw_spec_pol_minister"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 64,
+        "intellect": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_spec_pol_minister",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "charisma": 80,
+        "intellect": 75
+      },
+      "branchJobIds": [
+        "nsw_spec_pol_minister"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.096,
+      "annualFatalityChance": 0.018000000000000002,
+      "notes": "Represent an entire sector bloc in the galactic parliamentary rotunda."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Represent an entire sector bloc in the galactic parliamentary rotunda."
+  },
+  {
+    "id": "nsw_spec_pol_minister",
+    "title": "Grand Minister of State & Intelligence",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 12,
+    "rankLabel": "Tier 12 · State Minister",
+    "salary": 52000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 80,
+        "intellect": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 60,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Direct galactic statecraft, diplomatic coalitions, and covert intelligence."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Direct galactic statecraft, diplomatic coalitions, and covert intelligence."
+  },
+  {
+    "id": "nsw_spec_tech_droid_tech",
+    "title": "Starport Astromech & Reactor Technician",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier 1 · Junior Tech",
+    "salary": 3000,
+    "risk_level": 16,
+    "promotion_path": "nsw_spec_tech_holonet_eng",
+    "promotion_paths": [
+      "nsw_spec_tech_holonet_eng"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_spec_tech_holonet_eng",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 44
+      },
+      "branchJobIds": [
+        "nsw_spec_tech_holonet_eng"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.048,
+      "annualFatalityChance": 0.006,
+      "notes": "Calibrate hyperdrive motivators, droid logic matrices, and fusion relays."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Calibrate hyperdrive motivators, droid logic matrices, and fusion relays."
+  },
+  {
+    "id": "nsw_spec_tech_holonet_eng",
+    "title": "HoloNet Relay & Slicer Systems Engineer",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 4,
+    "rankLabel": "Tier 4 · Systems Engineer",
+    "salary": 20800,
+    "risk_level": 22,
+    "promotion_path": "nsw_spec_tech_foundry_chief",
+    "promotion_paths": [
+      "nsw_spec_tech_foundry_chief"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_spec_tech_foundry_chief",
+      "yearsRequired": 2,
+      "minFactionRep": 42,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "charisma": 45
+      },
+      "branchJobIds": [
+        "nsw_spec_tech_foundry_chief"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.07200000000000001,
+      "annualFatalityChance": 0.012,
+      "notes": "Maintain deep-space hyperwave transceivers and cryptographic firewalls."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Maintain deep-space hyperwave transceivers and cryptographic firewalls."
+  },
+  {
+    "id": "nsw_spec_tech_foundry_chief",
+    "title": "Planetary Automation & Cybernetics Chief",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 7,
+    "rankLabel": "Tier 7 · Automation Chief",
+    "salary": 36400,
+    "risk_level": 28,
+    "promotion_path": "nsw_spec_tech_arch_engineer",
+    "promotion_paths": [
+      "nsw_spec_tech_arch_engineer"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 64,
+        "charisma": 45
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_spec_tech_arch_engineer",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 60
+      },
+      "branchJobIds": [
+        "nsw_spec_tech_arch_engineer"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.096,
+      "annualFatalityChance": 0.018000000000000002,
+      "notes": "Supervise automated Tibanna and carbonite refineries across the sector."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Supervise automated Tibanna and carbonite refineries across the sector."
+  },
+  {
+    "id": "nsw_spec_tech_arch_engineer",
+    "title": "Grand Orbital Infrastructure Architect",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 12,
+    "rankLabel": "Tier 12 · Chief Architect",
+    "salary": 52000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 80,
+        "charisma": 60
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 60,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Engineer planetary shield grids and orbital ring habitats."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Engineer planetary shield grids and orbital ring habitats."
+  },
+  {
+    "id": "nsw_spec_nav_starfighter_ensign",
+    "title": "Naval Starfighter Wing Ensign Pilot",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier 1 · Flight Ensign",
+    "salary": 3000,
+    "risk_level": 16,
+    "promotion_path": "nsw_spec_nav_flight_captain",
+    "promotion_paths": [
+      "nsw_spec_nav_flight_captain"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_spec_nav_flight_captain",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "nsw_spec_nav_flight_captain"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.048,
+      "annualFatalityChance": 0.006,
+      "notes": "Fly superiority starfighters on patrol and convoy escort missions."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Fly superiority starfighters on patrol and convoy escort missions."
+  },
+  {
+    "id": "nsw_spec_nav_flight_captain",
+    "title": "Strike Wing Commander & Helmsman",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier 4 · Wing Commander",
+    "salary": 20800,
+    "risk_level": 22,
+    "promotion_path": "nsw_spec_nav_cruiser_commodore",
+    "promotion_paths": [
+      "nsw_spec_nav_cruiser_commodore"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_spec_nav_cruiser_commodore",
+      "yearsRequired": 2,
+      "minFactionRep": 42,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "nsw_spec_nav_cruiser_commodore"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.07200000000000001,
+      "annualFatalityChance": 0.012,
+      "notes": "Lead carrier starfighter squadrons in orbital blockade engagements."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Lead carrier starfighter squadrons in orbital blockade engagements."
+  },
+  {
+    "id": "nsw_spec_nav_cruiser_commodore",
+    "title": "Heavy Cruiser Taskforce Commodore",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier 7 · Fleet Commodore",
+    "salary": 36400,
+    "risk_level": 28,
+    "promotion_path": "nsw_spec_nav_sector_admiral",
+    "promotion_paths": [
+      "nsw_spec_nav_sector_admiral"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 62,
+        "intellect": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nsw_spec_nav_sector_admiral",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "combat": 78,
+        "intellect": 74,
+        "charisma": 65
+      },
+      "branchJobIds": [
+        "nsw_spec_nav_sector_admiral"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.096,
+      "annualFatalityChance": 0.018000000000000002,
+      "notes": "Command a battle group of capital ships along contested hyperlanes."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Command a battle group of capital ships along contested hyperlanes."
+  },
+  {
+    "id": "nsw_spec_nav_sector_admiral",
+    "title": "High Fleet Armada Admiral",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 12,
+    "rankLabel": "Tier 12 · Armada Admiral",
+    "salary": 52000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "intellect": 74,
+        "charisma": 65
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 60,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Coordinate multi-sector naval armadas and orbital siege campaigns."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Coordinate multi-sector naval armadas and orbital siege campaigns."
+  },
+  {
+    "id": "nsw_civ_business_owner",
+    "title": "Business Owner",
+    "era": [
+      "new_sith_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Independent Proprietor",
+    "salary": 3200,
+    "risk_level": 14,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": -30,
+      "reputation": -30,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": -30
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.04,
+      "annualFatalityChance": 0.005,
+      "notes": "Shakedowns, customs audits, and rowdy cantina brawls when margins run hot."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 3,
+      "factionRep": 3
+    },
+    "description": "Operate an independent starport cantina, repair berth, or trade supply house across the sector. Links directly to your Life-tab Cantinas & Venues (+25% profit, 15% deed discount, and Underworld front support)."
+  }
+]

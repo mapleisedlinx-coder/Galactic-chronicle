@@ -1,0 +1,3162 @@
+[
+  {
+    "id": "jcw_jedi_youngling",
+    "title": "Dantooine Jedi Enclave Youngling",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Dantooine Jedi Enclave Initiate",
+    "salary": 1800,
+    "risk_level": 14,
+    "promotion_path": "jcw_jedi_padawan",
+    "promotion_paths": [
+      "jcw_jedi_padawan"
+    ],
+    "requirements": {
+      "minAge": 4,
+      "min_age": 4,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Dantooine Jedi Enclave",
+      "force_sensitivity": true,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 8,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_jedi_padawan",
+      "yearsRequired": 3,
+      "minFactionRep": 10,
+      "minForceLevel": 24,
+      "minPerformanceStats": {
+        "intellect": 24,
+        "combat": 22
+      },
+      "branchJobIds": [
+        "jcw_jedi_padawan"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.03,
+      "annualFatalityChance": 0.002,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "combat": 4,
+      "forceLevel": 8,
+      "factionRep": 6
+    },
+    "description": "Inducted into the Dantooine Jedi Enclave at age four to study the Living Force, form meditation, and lightsaber fundamentals before becoming a Padawan at twelve."
+  },
+  {
+    "id": "jcw_jedi_padawan",
+    "title": "Jedi Padawan (Jedi Civil War)",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Padawan Learner",
+    "salary": 4200,
+    "risk_level": 26,
+    "promotion_path": "jcw_jedi_guardian",
+    "promotion_paths": [
+      "jcw_jedi_guardian",
+      "jcw_jedi_consular"
+    ],
+    "requirements": {
+      "minAge": 12,
+      "min_age": 12,
+      "species": null,
+      "minFactionRep": 10,
+      "reputation": 10,
+      "education": "Dantooine Jedi Enclave",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 24,
+        "combat": 22
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 24,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_jedi_guardian",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minForceLevel": 36,
+      "minPerformanceStats": {
+        "combat": 42,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "jcw_jedi_guardian",
+        "jcw_jedi_consular"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 5,
+      "forceLevel": 7,
+      "factionRep": 6
+    },
+    "description": "Accompany a Jedi Master across the galaxy during Jedi Civil War, facing frontline trials and building your personal lightsaber."
+  },
+  {
+    "id": "jcw_jedi_guardian",
+    "title": "Jedi Guardian Knight",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Lightsaber Vanguard",
+    "salary": 11200,
+    "risk_level": 54,
+    "promotion_path": "jcw_jedi_battle_master",
+    "promotion_paths": [
+      "jcw_jedi_battle_master"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Dantooine Jedi Enclave",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 42,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 36,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_jedi_battle_master",
+      "yearsRequired": 2,
+      "minFactionRep": 46,
+      "minForceLevel": 58,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 52
+      },
+      "branchJobIds": [
+        "jcw_jedi_battle_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 4,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Stand at the forefront of Jedi Civil War with mastered lightsaber forms and decisive Force defense."
+  },
+  {
+    "id": "jcw_jedi_consular",
+    "title": "Jedi Consular & Lore Seeker",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Consular Diplomat",
+    "salary": 10800,
+    "risk_level": 36,
+    "promotion_path": "jcw_jedi_sage_master",
+    "promotion_paths": [
+      "jcw_jedi_sage_master"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Dantooine Jedi Enclave",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 36,
+        "intellect": 42
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 36,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_jedi_sage_master",
+      "yearsRequired": 2,
+      "minFactionRep": 46,
+      "minForceLevel": 58,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "charisma": 56
+      },
+      "branchJobIds": [
+        "jcw_jedi_sage_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Preserve ancient holocrons, mediate sector disputes, and channel Battle Meditation for the Jedi Order."
+  },
+  {
+    "id": "jcw_jedi_battle_master",
+    "title": "Jedi Battle Master",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Martial Master",
+    "salary": 28000,
+    "risk_level": 58,
+    "promotion_path": "jcw_jedi_high_council",
+    "promotion_paths": [
+      "jcw_jedi_high_council"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 46,
+      "reputation": 46,
+      "education": "Dantooine Jedi Enclave",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 62,
+        "intellect": 52
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 58,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_jedi_high_council",
+      "yearsRequired": 2,
+      "minFactionRep": 68,
+      "minForceLevel": 74,
+      "minPerformanceStats": {
+        "combat": 74,
+        "intellect": 68,
+        "charisma": 60
+      },
+      "branchJobIds": [
+        "jcw_jedi_high_council"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "charisma": 4,
+      "forceLevel": 8,
+      "factionRep": 9
+    },
+    "description": "Train generations of Knights in duel mastery and lead Jedi task forces against Dark Side threats."
+  },
+  {
+    "id": "jcw_jedi_sage_master",
+    "title": "Jedi Master of the Archives",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Consular Master",
+    "salary": 27500,
+    "risk_level": 34,
+    "promotion_path": "jcw_jedi_high_council",
+    "promotion_paths": [
+      "jcw_jedi_high_council"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 46,
+      "reputation": 46,
+      "education": "Dantooine Jedi Enclave",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 64,
+        "charisma": 56
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 58,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_jedi_high_council",
+      "yearsRequired": 2,
+      "minFactionRep": 68,
+      "minForceLevel": 74,
+      "minPerformanceStats": {
+        "intellect": 76,
+        "charisma": 68
+      },
+      "branchJobIds": [
+        "jcw_jedi_high_council"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.07,
+      "annualFatalityChance": 0.012,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "combat": 4,
+      "forceLevel": 8,
+      "factionRep": 9
+    },
+    "description": "Guard the deepest mysteries of the Force and counsel Republic leaders through galactic crises."
+  },
+  {
+    "id": "jcw_jedi_high_council",
+    "title": "Jedi High Council Member",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 10,
+    "rankLabel": "Tier X · High Council Seat",
+    "salary": 54000,
+    "risk_level": 40,
+    "promotion_path": "jcw_jedi_grand_master",
+    "promotion_paths": [
+      "jcw_jedi_grand_master"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 68,
+      "reputation": 68,
+      "education": "Dantooine Jedi Enclave",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 68,
+        "charisma": 60
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 74,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_jedi_grand_master",
+      "yearsRequired": 2,
+      "minFactionRep": 84,
+      "minForceLevel": 88,
+      "minPerformanceStats": {
+        "intellect": 82,
+        "charisma": 76,
+        "combat": 72
+      },
+      "branchJobIds": [
+        "jcw_jedi_grand_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.015,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 6,
+      "combat": 5,
+      "forceLevel": 8,
+      "factionRep": 10
+    },
+    "description": "Sit upon the High Council of the Jedi Order, shaping galactic peace and guiding the destiny of all Force-sensitives."
+  },
+  {
+    "id": "jcw_jedi_grand_master",
+    "title": "Grand Master of the Order (Jedi Civil War)",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Supreme Luminary of the Force",
+    "salary": 92000,
+    "risk_level": 35,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "species": null,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Dantooine Jedi Enclave",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 82,
+        "charisma": 76,
+        "combat": 72
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 88,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.01,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "forceLevel": 9,
+      "factionRep": 12
+    },
+    "description": "Lead the entire Jedi Order as its wisest living conduit of the Light Side."
+  },
+  {
+    "id": "jcw_rep_ensign",
+    "title": "Endar Spire Fleet Ensign",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Republic Navy",
+    "salary": 3200,
+    "risk_level": 52,
+    "promotion_path": "jcw_rep_hammerhead_captain",
+    "promotion_paths": [
+      "jcw_rep_hammerhead_captain"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_rep_hammerhead_captain",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "jcw_rep_hammerhead_captain"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Serve aboard Hammerhead-class cruisers defending the Republic against Darth Revan and Malaks Star Forge fleet."
+  },
+  {
+    "id": "jcw_rep_hammerhead_captain",
+    "title": "Hammerhead Cruiser Captain",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Republic Battle Line",
+    "salary": 11800,
+    "risk_level": 58,
+    "promotion_path": "jcw_rep_fleet_admiral",
+    "promotion_paths": [
+      "jcw_rep_fleet_admiral"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_rep_fleet_admiral",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "combat": 64,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "jcw_rep_fleet_admiral"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Command a frontline Republic warship breaking Sith Interdictor blockades from Taris to Corellia."
+  },
+  {
+    "id": "jcw_rep_fleet_admiral",
+    "title": "Republic Starfleet Admiral",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Dodonna Task Force",
+    "salary": 36000,
+    "risk_level": 56,
+    "promotion_path": "jcw_rep_supreme_commander",
+    "promotion_paths": [
+      "jcw_rep_supreme_commander"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 64,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_rep_supreme_commander",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 78,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "jcw_rep_supreme_commander"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Lead the Republic assault fleet into the Lehon system against the Rakatan Star Forge."
+  },
+  {
+    "id": "jcw_rep_supreme_commander",
+    "title": "Supreme Commander of the Republic",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Coruscant High Command",
+    "salary": 86000,
+    "risk_level": 30,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 78,
+        "intellect": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Direct the entire galactic war effort and postwar reconstruction of the Republic."
+  },
+  {
+    "id": "jcw_sith_acolyte",
+    "title": "Korriban Sith Academy Acolyte",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Valley of the Dark Lords",
+    "salary": 3200,
+    "risk_level": 56,
+    "promotion_path": "jcw_sith_dark_jedi",
+    "promotion_paths": [
+      "jcw_sith_dark_jedi"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 22
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 12,
+        "allowedAlignment": [
+          "dark",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_sith_dark_jedi",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minForceLevel": 34,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "jcw_sith_dark_jedi"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Compete for prestige under Master Uthar Wynn in the ruthless tombs of Korriban."
+  },
+  {
+    "id": "jcw_sith_dark_jedi",
+    "title": "Revanite Dark Jedi Marauder",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Star Forge Vanguard",
+    "salary": 11800,
+    "risk_level": 62,
+    "promotion_path": "jcw_sith_korriban_master",
+    "promotion_paths": [
+      "jcw_sith_korriban_master"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 34,
+        "allowedAlignment": [
+          "dark"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_sith_korriban_master",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minForceLevel": 60,
+      "minPerformanceStats": {
+        "combat": 64,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "jcw_sith_korriban_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Hunt loyalist Jedi across the Rim at the head of silver-armored Sith boarding squads."
+  },
+  {
+    "id": "jcw_sith_korriban_master",
+    "title": "Master of the Korriban Academy",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Dark Council Inner Circle",
+    "salary": 36000,
+    "risk_level": 60,
+    "promotion_path": "jcw_sith_dark_lord_star_forge",
+    "promotion_paths": [
+      "jcw_sith_dark_lord_star_forge"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 64,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 60,
+        "allowedAlignment": [
+          "dark"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_sith_dark_lord_star_forge",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minForceLevel": 82,
+      "minPerformanceStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "jcw_sith_dark_lord_star_forge"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Rule the Sith Academy on Korriban and command the ancient Rakatan Star Maps."
+  },
+  {
+    "id": "jcw_sith_dark_lord_star_forge",
+    "title": "Dark Lord of the Star Forge",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Throne of the Infinite Fleet",
+    "salary": 86000,
+    "risk_level": 55,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 78,
+        "intellect": 72
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 82,
+        "allowedAlignment": [
+          "dark"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Claim the mantle of Dark Lord of the Sith atop the Star Forge command deck."
+  },
+  {
+    "id": "jcw_sith_navy_silver_trooper",
+    "title": "Sith Silver-Armored Trooper",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Occupation Garrison",
+    "salary": 3200,
+    "risk_level": 52,
+    "promotion_path": "jcw_sith_navy_leviathan_officer",
+    "promotion_paths": [
+      "jcw_sith_navy_leviathan_officer"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_sith_navy_leviathan_officer",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "jcw_sith_navy_leviathan_officer"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Enforce Sith martial law across Taris and occupied Outer Rim sectors."
+  },
+  {
+    "id": "jcw_sith_navy_leviathan_officer",
+    "title": "Interdictor Cruiser Bridge Officer",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Leviathan Fleet",
+    "salary": 11800,
+    "risk_level": 56,
+    "promotion_path": "jcw_sith_navy_star_forge_admiral",
+    "promotion_paths": [
+      "jcw_sith_navy_star_forge_admiral"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 44,
+        "combat": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_sith_navy_star_forge_admiral",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "combat": 58
+      },
+      "branchJobIds": [
+        "jcw_sith_navy_star_forge_admiral"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "combat": 5,
+      "factionRep": 8
+    },
+    "description": "Operate gravity-well projectors aboard Admiral Saul Karaths flagship armada."
+  },
+  {
+    "id": "jcw_sith_navy_star_forge_admiral",
+    "title": "Star Forge Armada Admiral",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Lehon Fleet Command",
+    "salary": 36000,
+    "risk_level": 58,
+    "promotion_path": "jcw_sith_navy_grand_admiral_sith",
+    "promotion_paths": [
+      "jcw_sith_navy_grand_admiral_sith"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 64,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_sith_navy_grand_admiral_sith",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 78,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "jcw_sith_navy_grand_admiral_sith"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Command endless waves of Rakatan-forged Sith warships across the Core."
+  },
+  {
+    "id": "jcw_sith_navy_grand_admiral_sith",
+    "title": "Supreme Admiral of the Sith Armada",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Sith Naval Apex",
+    "salary": 86000,
+    "risk_level": 45,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 78,
+        "intellect": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Wield supreme naval command over every Interdictor cruiser in the Sith Empire."
+  },
+  {
+    "id": "jcw_mando_mercenary",
+    "title": "Mandalorian Frontline Mercenary",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Post-Malachor Veteran",
+    "salary": 3200,
+    "risk_level": 56,
+    "promotion_path": "jcw_mando_dxun_shock_leader",
+    "promotion_paths": [
+      "jcw_mando_dxun_shock_leader"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_mando_dxun_shock_leader",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "combat": 44,
+        "charisma": 38
+      },
+      "branchJobIds": [
+        "jcw_mando_dxun_shock_leader"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Fight alongside Canderous Ordo as an elite beskar-clad mercenary in the Taris and Rim underworlds."
+  },
+  {
+    "id": "jcw_mando_dxun_shock_leader",
+    "title": "Dxun Jungle Outpost Captain",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Onderon Moon Encampment",
+    "salary": 11800,
+    "risk_level": 60,
+    "promotion_path": "jcw_mando_rally_master",
+    "promotion_paths": [
+      "jcw_mando_rally_master"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_mando_rally_master",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "combat": 64,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "jcw_mando_rally_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Fortify hidden Mandalorian camps in the beast-ridden jungles of Dxun."
+  },
+  {
+    "id": "jcw_mando_rally_master",
+    "title": "Clan Ordo Rally Master",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Reunited Clans",
+    "salary": 36000,
+    "risk_level": 58,
+    "promotion_path": "jcw_mando_mandalor_preserver",
+    "promotion_paths": [
+      "jcw_mando_mandalor_preserver"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 64,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_mando_mandalor_preserver",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "jcw_mando_mandalor_preserver"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Gather scattered Mandalorian warriors from across the Rim to restore the honor of the clans."
+  },
+  {
+    "id": "jcw_mando_mandalor_preserver",
+    "title": "Mandalore the Preserver",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Supreme Clan Leader",
+    "salary": 86000,
+    "risk_level": 50,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Reclaim the Mask of Mandalore and lead the reborn Mandalorian people into a new age."
+  },
+  {
+    "id": "jcw_hutt_pazaak_shark",
+    "title": "Taris Cantina Pazaak Shark",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Lower City Den",
+    "salary": 3200,
+    "risk_level": 38,
+    "promotion_path": "jcw_hutt_swoop_promoter",
+    "promotion_paths": [
+      "jcw_hutt_swoop_promoter"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_hutt_swoop_promoter",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "charisma": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "jcw_hutt_swoop_promoter"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Hustle pure-sabacc and +/- pazaak decks while running errands for local syndicate bosses."
+  },
+  {
+    "id": "jcw_hutt_swoop_promoter",
+    "title": "Swoop Circuit & Spice Fixer",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Tatooine & Taris Tracks",
+    "salary": 11800,
+    "risk_level": 44,
+    "promotion_path": "jcw_hutt_exchange_boss",
+    "promotion_paths": [
+      "jcw_hutt_exchange_boss"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 44,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_hutt_exchange_boss",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "charisma": 64,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "jcw_hutt_exchange_boss"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Sponsor high-speed swoop racers and smuggle Manaan kolto past Sith blockades."
+  },
+  {
+    "id": "jcw_hutt_exchange_boss",
+    "title": "Exchange Sector Underboss",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Davik Kang Estate",
+    "salary": 36000,
+    "risk_level": 50,
+    "promotion_path": "jcw_hutt_cartel_overlord",
+    "promotion_paths": [
+      "jcw_hutt_cartel_overlord"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 64,
+        "combat": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_hutt_cartel_overlord",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "charisma": 78,
+        "combat": 72
+      },
+      "branchJobIds": [
+        "jcw_hutt_cartel_overlord"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "combat": 5,
+      "factionRep": 8
+    },
+    "description": "Run an armored underworld estate complete with bounty enforcers and private hangar bays."
+  },
+  {
+    "id": "jcw_hutt_cartel_overlord",
+    "title": "Grand Overlord of the Exchange & Kajidics",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Underworld Apex",
+    "salary": 86000,
+    "risk_level": 35,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 78,
+        "intellect": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Control the black-market lifelines of the entire galaxy during the Jedi Civil War."
+  },
+  {
+    "id": "jcw_bhg_taris_hunter",
+    "title": "Taris Lower City Bounty Hunter",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Zax Bounty Office",
+    "salary": 3200,
+    "risk_level": 52,
+    "promotion_path": "jcw_bhg_krayt_tracker",
+    "promotion_paths": [
+      "jcw_bhg_krayt_tracker"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_bhg_krayt_tracker",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "jcw_bhg_krayt_tracker"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Collect live and dead warrants posted in the lawless lower levels of besieged worlds."
+  },
+  {
+    "id": "jcw_bhg_krayt_tracker",
+    "title": "Tatooine Krayt & Fugitive Tracker",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Anchorhead Lodge",
+    "salary": 11800,
+    "risk_level": 58,
+    "promotion_path": "jcw_bhg_genoharadan_agent",
+    "promotion_paths": [
+      "jcw_bhg_genoharadan_agent"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_bhg_genoharadan_agent",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "combat": 64,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "jcw_bhg_genoharadan_agent"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Hunt desert beasts, Sand People raiders, and high-value wartime fugitives."
+  },
+  {
+    "id": "jcw_bhg_genoharadan_agent",
+    "title": "GenoHaradan Shadow Operative",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Hulas Inner Circle",
+    "salary": 36000,
+    "risk_level": 62,
+    "promotion_path": "jcw_bhg_guild_overseer",
+    "promotion_paths": [
+      "jcw_bhg_guild_overseer"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 64,
+        "intellect": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_bhg_guild_overseer",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "combat": 78,
+        "intellect": 72
+      },
+      "branchJobIds": [
+        "jcw_bhg_guild_overseer"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Execute ultra-secretive eliminations for the galaxy-spanning GenoHaradan shadow guild."
+  },
+  {
+    "id": "jcw_bhg_guild_overseer",
+    "title": "Grand Overseer of the GenoHaradan",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Shadow Guild Apex",
+    "salary": 86000,
+    "risk_level": 45,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Steer galactic politics from the shadows as master of the premier hunter syndicate."
+  },
+  {
+    "id": "jcw_civ_kolto_diver",
+    "title": "Manaan Hrakert Station Kolto Technician",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Ahto City Harvester",
+    "salary": 3200,
+    "risk_level": 36,
+    "promotion_path": "jcw_civ_ahto_arbiter",
+    "promotion_paths": [
+      "jcw_civ_ahto_arbiter"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_civ_ahto_arbiter",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "intellect": 44,
+        "charisma": 38
+      },
+      "branchJobIds": [
+        "jcw_civ_ahto_arbiter"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Harvest priceless medical kolto from the ocean floor of neutral Manaan."
+  },
+  {
+    "id": "jcw_civ_ahto_arbiter",
+    "title": "Selkath Neutrality Trade Arbiter",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Ahto High Court",
+    "salary": 11800,
+    "risk_level": 28,
+    "promotion_path": "jcw_civ_citadel_director",
+    "promotion_paths": [
+      "jcw_civ_citadel_director"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 44,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_civ_citadel_director",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "charisma": 64,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "jcw_civ_citadel_director"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Enforce strict wartime neutrality laws between Republic and Sith delegations on Manaan."
+  },
+  {
+    "id": "jcw_civ_citadel_director",
+    "title": "Telos & Manaan Restoration Director",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Reclamation Project",
+    "salary": 36000,
+    "risk_level": 24,
+    "promotion_path": "jcw_civ_kolto_magnate",
+    "promotion_paths": [
+      "jcw_civ_kolto_magnate"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 64,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_civ_kolto_magnate",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 78,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "jcw_civ_kolto_magnate"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Coordinate massive planetary ecological and kolto-refinery restoration across war-scarred worlds."
+  },
+  {
+    "id": "jcw_civ_kolto_magnate",
+    "title": "Sovereign Kolto & Trade Magnate",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Galactic Medical Apex",
+    "salary": 86000,
+    "risk_level": 18,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 78,
+        "intellect": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Hold the exclusive galactic monopoly on Manaan kolto exports and neutral starliner routes."
+  },
+  {
+    "id": "jcw_spec_med_orderly",
+    "title": "Sector Med-Bay Orderly & Medic",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier 1 · Clinical Orderly",
+    "salary": 3000,
+    "risk_level": 16,
+    "promotion_path": "jcw_spec_med_surgeon",
+    "promotion_paths": [
+      "jcw_spec_med_surgeon"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_spec_med_surgeon",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 42
+      },
+      "branchJobIds": [
+        "jcw_spec_med_surgeon"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.048,
+      "annualFatalityChance": 0.006,
+      "notes": "Triage wounded crews and administer emergency kolto and bacta treatments."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Triage wounded crews and administer emergency kolto and bacta treatments."
+  },
+  {
+    "id": "jcw_spec_med_surgeon",
+    "title": "Kolto & Bacta Trauma Surgeon",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier 4 · Chief Surgeon",
+    "salary": 20800,
+    "risk_level": 22,
+    "promotion_path": "jcw_spec_med_biologist",
+    "promotion_paths": [
+      "jcw_spec_med_biologist"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_spec_med_biologist",
+      "yearsRequired": 2,
+      "minFactionRep": 42,
+      "minPerformanceStats": {
+        "intellect": 62,
+        "charisma": 45
+      },
+      "branchJobIds": [
+        "jcw_spec_med_biologist"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.07200000000000001,
+      "annualFatalityChance": 0.012,
+      "notes": "Lead front-line surgical theatres and cybernetic trauma reconstruction."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Lead front-line surgical theatres and cybernetic trauma reconstruction."
+  },
+  {
+    "id": "jcw_spec_med_biologist",
+    "title": "Galactic Xenobiologist & Scientist",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier 7 · Senior Scientist",
+    "salary": 36400,
+    "risk_level": 28,
+    "promotion_path": "jcw_spec_med_surgeon_general",
+    "promotion_paths": [
+      "jcw_spec_med_surgeon_general"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 62,
+        "charisma": 45
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_spec_med_surgeon_general",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "intellect": 78,
+        "charisma": 62
+      },
+      "branchJobIds": [
+        "jcw_spec_med_surgeon_general"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.096,
+      "annualFatalityChance": 0.018000000000000002,
+      "notes": "Direct planetary medical research laboratories and pandemic countermeasures."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Direct planetary medical research laboratories and pandemic countermeasures."
+  },
+  {
+    "id": "jcw_spec_med_surgeon_general",
+    "title": "Supreme Medical Corps Physician",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 12,
+    "rankLabel": "Tier 12 · Surgeon Laureate",
+    "salary": 52000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 60,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Oversee galaxy-wide medical relief fleets and hospital stations."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Oversee galaxy-wide medical relief fleets and hospital stations."
+  },
+  {
+    "id": "jcw_spec_art_trader",
+    "title": "Free Hyperlane Merchant Trader",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier 1 · Rim Merchant",
+    "salary": 3000,
+    "risk_level": 16,
+    "promotion_path": "jcw_spec_art_shipwright",
+    "promotion_paths": [
+      "jcw_spec_art_shipwright"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_spec_art_shipwright",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 42,
+        "charisma": 38
+      },
+      "branchJobIds": [
+        "jcw_spec_art_shipwright"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.048,
+      "annualFatalityChance": 0.006,
+      "notes": "Buy and sell bulk hyperfuel, ore, and provisions across frontier starports."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Buy and sell bulk hyperfuel, ore, and provisions across frontier starports."
+  },
+  {
+    "id": "jcw_spec_art_shipwright",
+    "title": "Orbital Drydock Artisan & Shipwright",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 4,
+    "rankLabel": "Tier 4 · Master Shipwright",
+    "salary": 20800,
+    "risk_level": 22,
+    "promotion_path": "jcw_spec_art_financier",
+    "promotion_paths": [
+      "jcw_spec_art_financier"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 42,
+        "charisma": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_spec_art_financier",
+      "yearsRequired": 2,
+      "minFactionRep": 42,
+      "minPerformanceStats": {
+        "intellect": 60,
+        "charisma": 60
+      },
+      "branchJobIds": [
+        "jcw_spec_art_financier"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.07200000000000001,
+      "annualFatalityChance": 0.012,
+      "notes": "Design and refit starship hulls and hyperdrive cores in orbital drydocks."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Design and refit starship hulls and hyperdrive cores in orbital drydocks."
+  },
+  {
+    "id": "jcw_spec_art_financier",
+    "title": "Core Worlds Trade Guild Financier",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 7,
+    "rankLabel": "Tier 7 · Guild Director",
+    "salary": 36400,
+    "risk_level": 28,
+    "promotion_path": "jcw_spec_art_magnate",
+    "promotion_paths": [
+      "jcw_spec_art_magnate"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 60,
+        "charisma": 60
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_spec_art_magnate",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "intellect": 76,
+        "charisma": 76
+      },
+      "branchJobIds": [
+        "jcw_spec_art_magnate"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.096,
+      "annualFatalityChance": 0.018000000000000002,
+      "notes": "Underwrite interstellar shipping cartels and planetary foundry networks."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Underwrite interstellar shipping cartels and planetary foundry networks."
+  },
+  {
+    "id": "jcw_spec_art_magnate",
+    "title": "Sovereign Shipyard & Trade Baron Magnate",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 12,
+    "rankLabel": "Tier 12 · Trade Magnate",
+    "salary": 52000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 76,
+        "charisma": 76
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 60,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Command a galactic commercial conglomerate spanning dozens of shipyards."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Command a galactic commercial conglomerate spanning dozens of shipyards."
+  },
+  {
+    "id": "jcw_spec_pol_senate_aide",
+    "title": "Galactic Senate Legislative Aide",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier 1 · Diplomatic Aide",
+    "salary": 3000,
+    "risk_level": 16,
+    "promotion_path": "jcw_spec_pol_magistrate",
+    "promotion_paths": [
+      "jcw_spec_pol_magistrate"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_spec_pol_magistrate",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "charisma": 44,
+        "intellect": 40
+      },
+      "branchJobIds": [
+        "jcw_spec_pol_magistrate"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.048,
+      "annualFatalityChance": 0.006,
+      "notes": "Draft sector treaties, briefing holos, and floor motions for senior delegates."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Draft sector treaties, briefing holos, and floor motions for senior delegates."
+  },
+  {
+    "id": "jcw_spec_pol_magistrate",
+    "title": "Sector Judiciary Magistrate & Envoy",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier 4 · Sector Magistrate",
+    "salary": 20800,
+    "risk_level": 22,
+    "promotion_path": "jcw_spec_pol_senator",
+    "promotion_paths": [
+      "jcw_spec_pol_senator"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 44,
+        "intellect": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_spec_pol_senator",
+      "yearsRequired": 2,
+      "minFactionRep": 42,
+      "minPerformanceStats": {
+        "charisma": 64,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "jcw_spec_pol_senator"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.07200000000000001,
+      "annualFatalityChance": 0.012,
+      "notes": "Arbitrate interplanetary trade disputes and lead diplomatic legations."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Arbitrate interplanetary trade disputes and lead diplomatic legations."
+  },
+  {
+    "id": "jcw_spec_pol_senator",
+    "title": "Galactic Senator & Committee Chair",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier 7 · Senior Senator",
+    "salary": 36400,
+    "risk_level": 28,
+    "promotion_path": "jcw_spec_pol_minister",
+    "promotion_paths": [
+      "jcw_spec_pol_minister"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 64,
+        "intellect": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_spec_pol_minister",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "charisma": 80,
+        "intellect": 75
+      },
+      "branchJobIds": [
+        "jcw_spec_pol_minister"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.096,
+      "annualFatalityChance": 0.018000000000000002,
+      "notes": "Represent an entire sector bloc in the galactic parliamentary rotunda."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Represent an entire sector bloc in the galactic parliamentary rotunda."
+  },
+  {
+    "id": "jcw_spec_pol_minister",
+    "title": "Grand Minister of State & Intelligence",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 12,
+    "rankLabel": "Tier 12 · State Minister",
+    "salary": 52000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 80,
+        "intellect": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 60,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Direct galactic statecraft, diplomatic coalitions, and covert intelligence."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Direct galactic statecraft, diplomatic coalitions, and covert intelligence."
+  },
+  {
+    "id": "jcw_spec_tech_droid_tech",
+    "title": "Starport Astromech & Reactor Technician",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier 1 · Junior Tech",
+    "salary": 3000,
+    "risk_level": 16,
+    "promotion_path": "jcw_spec_tech_holonet_eng",
+    "promotion_paths": [
+      "jcw_spec_tech_holonet_eng"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_spec_tech_holonet_eng",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 44
+      },
+      "branchJobIds": [
+        "jcw_spec_tech_holonet_eng"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.048,
+      "annualFatalityChance": 0.006,
+      "notes": "Calibrate hyperdrive motivators, droid logic matrices, and fusion relays."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Calibrate hyperdrive motivators, droid logic matrices, and fusion relays."
+  },
+  {
+    "id": "jcw_spec_tech_holonet_eng",
+    "title": "HoloNet Relay & Slicer Systems Engineer",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 4,
+    "rankLabel": "Tier 4 · Systems Engineer",
+    "salary": 20800,
+    "risk_level": 22,
+    "promotion_path": "jcw_spec_tech_foundry_chief",
+    "promotion_paths": [
+      "jcw_spec_tech_foundry_chief"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_spec_tech_foundry_chief",
+      "yearsRequired": 2,
+      "minFactionRep": 42,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "charisma": 45
+      },
+      "branchJobIds": [
+        "jcw_spec_tech_foundry_chief"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.07200000000000001,
+      "annualFatalityChance": 0.012,
+      "notes": "Maintain deep-space hyperwave transceivers and cryptographic firewalls."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Maintain deep-space hyperwave transceivers and cryptographic firewalls."
+  },
+  {
+    "id": "jcw_spec_tech_foundry_chief",
+    "title": "Planetary Automation & Cybernetics Chief",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 7,
+    "rankLabel": "Tier 7 · Automation Chief",
+    "salary": 36400,
+    "risk_level": 28,
+    "promotion_path": "jcw_spec_tech_arch_engineer",
+    "promotion_paths": [
+      "jcw_spec_tech_arch_engineer"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 64,
+        "charisma": 45
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_spec_tech_arch_engineer",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 60
+      },
+      "branchJobIds": [
+        "jcw_spec_tech_arch_engineer"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.096,
+      "annualFatalityChance": 0.018000000000000002,
+      "notes": "Supervise automated Tibanna and carbonite refineries across the sector."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Supervise automated Tibanna and carbonite refineries across the sector."
+  },
+  {
+    "id": "jcw_spec_tech_arch_engineer",
+    "title": "Grand Orbital Infrastructure Architect",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 12,
+    "rankLabel": "Tier 12 · Chief Architect",
+    "salary": 52000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 80,
+        "charisma": 60
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 60,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Engineer planetary shield grids and orbital ring habitats."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Engineer planetary shield grids and orbital ring habitats."
+  },
+  {
+    "id": "jcw_spec_nav_starfighter_ensign",
+    "title": "Naval Starfighter Wing Ensign Pilot",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier 1 · Flight Ensign",
+    "salary": 3000,
+    "risk_level": 16,
+    "promotion_path": "jcw_spec_nav_flight_captain",
+    "promotion_paths": [
+      "jcw_spec_nav_flight_captain"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_spec_nav_flight_captain",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "jcw_spec_nav_flight_captain"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.048,
+      "annualFatalityChance": 0.006,
+      "notes": "Fly superiority starfighters on patrol and convoy escort missions."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Fly superiority starfighters on patrol and convoy escort missions."
+  },
+  {
+    "id": "jcw_spec_nav_flight_captain",
+    "title": "Strike Wing Commander & Helmsman",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier 4 · Wing Commander",
+    "salary": 20800,
+    "risk_level": 22,
+    "promotion_path": "jcw_spec_nav_cruiser_commodore",
+    "promotion_paths": [
+      "jcw_spec_nav_cruiser_commodore"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_spec_nav_cruiser_commodore",
+      "yearsRequired": 2,
+      "minFactionRep": 42,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "jcw_spec_nav_cruiser_commodore"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.07200000000000001,
+      "annualFatalityChance": 0.012,
+      "notes": "Lead carrier starfighter squadrons in orbital blockade engagements."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Lead carrier starfighter squadrons in orbital blockade engagements."
+  },
+  {
+    "id": "jcw_spec_nav_cruiser_commodore",
+    "title": "Heavy Cruiser Taskforce Commodore",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier 7 · Fleet Commodore",
+    "salary": 36400,
+    "risk_level": 28,
+    "promotion_path": "jcw_spec_nav_sector_admiral",
+    "promotion_paths": [
+      "jcw_spec_nav_sector_admiral"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 62,
+        "intellect": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "jcw_spec_nav_sector_admiral",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "combat": 78,
+        "intellect": 74,
+        "charisma": 65
+      },
+      "branchJobIds": [
+        "jcw_spec_nav_sector_admiral"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.096,
+      "annualFatalityChance": 0.018000000000000002,
+      "notes": "Command a battle group of capital ships along contested hyperlanes."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Command a battle group of capital ships along contested hyperlanes."
+  },
+  {
+    "id": "jcw_spec_nav_sector_admiral",
+    "title": "High Fleet Armada Admiral",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 12,
+    "rankLabel": "Tier 12 · Armada Admiral",
+    "salary": 52000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "intellect": 74,
+        "charisma": 65
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 60,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Coordinate multi-sector naval armadas and orbital siege campaigns."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Coordinate multi-sector naval armadas and orbital siege campaigns."
+  },
+  {
+    "id": "jcw_civ_business_owner",
+    "title": "Business Owner",
+    "era": [
+      "jedi_civil_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Independent Proprietor",
+    "salary": 3200,
+    "risk_level": 14,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": -30,
+      "reputation": -30,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": -30
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.04,
+      "annualFatalityChance": 0.005,
+      "notes": "Shakedowns, customs audits, and rowdy cantina brawls when margins run hot."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 3,
+      "factionRep": 3
+    },
+    "description": "Operate an independent starport cantina, repair berth, or trade supply house across the sector. Links directly to your Life-tab Cantinas & Venues (+25% profit, 15% deed discount, and Underworld front support)."
+  }
+]

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Crown, Dice5, Download, Edit3, Minus, Plus, RotateCcw, Shuffle, Trash2, Trophy, Upload, Users } from 'lucide-react';
+import { ArrowRight, Crown, Dice5, Download, Edit3, HelpCircle, Minus, Plus, RotateCcw, Shuffle, Trash2, Trophy, Upload, Users } from 'lucide-react';
 import type {
   CharacterGender,
   CharacterOriginId,
@@ -50,6 +50,7 @@ import { playDatapadTone } from '../engine/sound';
 import { CharacterAvatar } from './CharacterAvatar';
 import { DatapadEmblem, EraBackdropImage } from './DatapadEmblem';
 import { HallOfFameModal } from './HallOfFameModal';
+import { HolocronGuideModal } from './HolocronGuideModal';
 import { MusicPlayerControl } from './MusicPlayerControl';
 import { PWAInstallButton } from './PWAInstall';
 
@@ -117,6 +118,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     loadHallOfFame()
   );
   const [hallOfFameOpen, setHallOfFameOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [bgFailed, setBgFailed] = useState(false);
   const [activeSlotId, setActiveSlotId] = useState<SaveSlotId>(() => getActiveSaveSlotId());
   const [slotTick, setSlotTick] = useState(0);
@@ -535,6 +537,18 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <MusicPlayerControl variant="compact" />
+            <button
+              type="button"
+              data-testid="open-how-to-play-btn"
+              onClick={() => {
+                playDatapadTone('nav');
+                setGuideOpen(true);
+              }}
+              className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg border border-[#2C3F57] bg-[#111C2B]/90 px-3 text-xs font-semibold text-[#93D5FF] hover:border-[#38BDF8] hover:text-white whitespace-nowrap shrink-0"
+            >
+              <HelpCircle className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" aria-hidden="true" />
+              <span>How to Play</span>
+            </button>
             <button
               type="button"
               data-testid="open-hall-of-fame-btn"
@@ -1495,6 +1509,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           }
         }}
         onClose={() => setHallOfFameOpen(false)}
+      />
+
+      <HolocronGuideModal
+        open={guideOpen}
+        catalog={catalog}
+        onClose={() => setGuideOpen(false)}
       />
     </div>
   );

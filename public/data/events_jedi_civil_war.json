@@ -1,0 +1,596 @@
+[
+  {
+    "id": "jcw_ev_01_taris_quarantine",
+    "title": "Sith Quarantine of Taris",
+    "category": "galactic",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Darth Malaks silver-hulled Interdictor fleet locks down the entire planet of Taris as Sith patrols sweep the Upper and Lower Cities searching for Bastila Shan!",
+    "choices": [
+      {
+        "id": "jcw_ev_01_taris_quarantine_c1",
+        "label": "Help Smuggle Republic Survivors Past the Patrols",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "Using forged Sith transit papers, you slip a crew of Republic veterans into a hidden hangar!",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 12
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "galactic_republic": 20,
+            "jedi_order": 16,
+            "sith_empire": -20
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "jcw_ev_01_taris_quarantine_c2",
+        "label": "Collect Sith Bounties in the Lower City Swoop Dens",
+        "risk_hint": "Cautious or alternative approach",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Sith garrison commanders and Exchange brokers pay handsomely for your ruthless efficiency.",
+          "stat_changes": {
+            "combat": 7,
+            "morale": -2
+          },
+          "credits_delta": 1700,
+          "reputation_delta": {
+            "sith_empire": 18,
+            "bounty_hunters_guild": 16,
+            "galactic_republic": -15
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "jcw_ev_02_dantooine_star_map",
+    "title": "The Rakatan Ruins of Dantooine",
+    "category": "force",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Out on the golden grasslands of Dantooine, ancient Rakatan droids awaken inside a sealed mound guarding a holographic Star Map that points toward the Star Forge.",
+    "choices": [
+      {
+        "id": "jcw_ev_02_dantooine_star_map_c1",
+        "label": "Decode the Rakatan Trial of Wisdom",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "The ancient guardian accepts your answer and reveals the coordinates of the Builders!",
+          "stat_changes": {
+            "intellect": 8,
+            "morale": 10
+          },
+          "credits_delta": 1400,
+          "reputation_delta": {
+            "jedi_order": 18,
+            "galactic_republic": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "jcw_ev_02_dantooine_star_map_c2",
+        "label": "Harvest the Rakatan Droid Cores for Combat Upgrades",
+        "risk_hint": "Cautious or alternative approach",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "You dismantle the ancient war-sentinels and salvage priceless Rakatan power cells.",
+          "stat_changes": {
+            "combat": 7,
+            "intellect": 4
+          },
+          "credits_delta": 1800,
+          "reputation_delta": {
+            "sith_empire": 14,
+            "mandalorians": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "jcw_ev_03_manaan_kolto_trial",
+    "title": "Neutrality Crisis in Ahto City",
+    "category": "galactic",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "On the ocean world of Manaan, Republic and Sith soldiers clash near the kolto docking bays—and the Selkath High Court threatens to cut off kolto exports to the offender!",
+    "choices": [
+      {
+        "id": "jcw_ev_03_manaan_kolto_trial_c1",
+        "label": "Argue the Case Before the Selkath Judges",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 45
+        },
+        "success_outcome": {
+          "text": "Your eloquent defense wins over the Selkath arbiters and secures priority kolto canisters!",
+          "stat_changes": {
+            "charisma": 8,
+            "intellect": 5,
+            "morale": 10
+          },
+          "credits_delta": 1600,
+          "reputation_delta": {
+            "galactic_republic": 18,
+            "independent_civilian": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "jcw_ev_03_manaan_kolto_trial_c2",
+        "label": "Slice the Hrakert Rift Submersible Logs for Leverage",
+        "risk_hint": "Cautious or alternative approach",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Classified deep-sea Progenitor data gives you total leverage over both embassies!",
+          "stat_changes": {
+            "intellect": 7,
+            "charisma": 4
+          },
+          "credits_delta": 2200,
+          "reputation_delta": {
+            "sith_empire": 16,
+            "hutt_cartel": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "jcw_ev_04_korriban_prestige",
+    "title": "Trials of Master Uthar Wynn on Korriban",
+    "category": "force",
+    "min_age": 14,
+    "force_sensitive_only": true,
+    "weight": 16,
+    "prompt": "Inside the Sith Academy on Korriban, Master Uthar Wynn and his deputy Yuthura Ban each whisper offers of secret alliance before the final trial in the Tomb of Naga Sadow.",
+    "choices": [
+      {
+        "id": "jcw_ev_04_korriban_prestige_c1",
+        "label": "Redeem Yuthura Ban & Reject the Dark Side Trap",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Moved by your conviction, Yuthura breaks her chains and returns to the Light at Dantooine!",
+          "stat_changes": {
+            "charisma": 7,
+            "forceLevel": 7,
+            "morale": 14
+          },
+          "credits_delta": 800,
+          "reputation_delta": {
+            "jedi_order": 24,
+            "sith_empire": -20
+          },
+          "force_alignment_delta": 20,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "jcw_ev_04_korriban_prestige_c2",
+        "label": "Outplay Both Masters & Claim Supreme Academy Prestige",
+        "risk_hint": "Cautious or alternative approach",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "You emerge from the tomb holding the Star Map logs as undisputed champion of Korriban!",
+          "stat_changes": {
+            "combat": 8,
+            "forceLevel": 8
+          },
+          "credits_delta": 2000,
+          "reputation_delta": {
+            "sith_empire": 26,
+            "jedi_order": -20
+          },
+          "force_alignment_delta": -22,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "jcw_ev_05_hk47_protocol",
+    "title": "Statement: An Unusual Assassin Droid in Anchorhead",
+    "category": "underworld",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "A rust-redHK-series protocol droid in a Tatooine droid shop leans close: \"Query: Master, would you care to purchase an assassination-ready unit fluent in six thousand forms of target liquidation?\"",
+    "choices": [
+      {
+        "id": "jcw_ev_05_hk47_protocol_c1",
+        "label": "Purchase & Restore His Combat Memory Core",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 40
+        },
+        "success_outcome": {
+          "text": "\"Exclamation: Systems optimal, Master!\" Your new mechanical ally clears out an entire ambush squad.",
+          "stat_changes": {
+            "combat": 7,
+            "intellect": 5,
+            "morale": 10
+          },
+          "credits_delta": 1500,
+          "reputation_delta": {
+            "bounty_hunters_guild": 18,
+            "sith_empire": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "jcw_ev_05_hk47_protocol_c2",
+        "label": "Reprogram Him for High-Stakes Trade Translation",
+        "risk_hint": "Cautious or alternative approach",
+        "success_outcome": {
+          "text": "His intimidating negotiation style extracts double payouts from local Sand People and Hutt brokers.",
+          "stat_changes": {
+            "charisma": 6,
+            "intellect": 4
+          },
+          "credits_delta": 1900,
+          "reputation_delta": {
+            "hutt_cartel": 16,
+            "independent_civilian": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "jcw_ev_06_pazaak_championship",
+    "title": "High-Stakes Pure Pazaak Tournament",
+    "category": "personal",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "A crowd gathers around the velvet tables of the cantina as a champion Pazaak shark challenges you with a deck full of golden +/- tiebreaker cards.",
+    "choices": [
+      {
+        "id": "jcw_ev_06_pazaak_championship_c1",
+        "label": "Hold at 20 with a +/- Flip Card",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 38
+        },
+        "success_outcome": {
+          "text": "Pure Pazaak! The whole cantina cheers as you sweep a mountain of Republic and Sith credits!",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 12
+          },
+          "credits_delta": 2100,
+          "reputation_delta": {
+            "hutt_cartel": 14,
+            "independent_civilian": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "jcw_ev_06_pazaak_championship_c2",
+        "label": "Charm the Crowd & Split the Sponsorship Pot",
+        "risk_hint": "Cautious or alternative approach",
+        "success_outcome": {
+          "text": "Even without risking your stack, your banter wins free rounds and valuable sector contacts.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 8
+          },
+          "credits_delta": 850,
+          "reputation_delta": {
+            "independent_civilian": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "jcw_ev_07_leviathan_interception",
+    "title": "Captured by the Flagship Leviathan!",
+    "category": "galactic",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Admiral Saul Karaths Interdictor cruiser Leviathan yanks your transport out of hyperspace with gravity-well projectors and locks tractor beams onto your hull!",
+    "choices": [
+      {
+        "id": "jcw_ev_07_leviathan_interception_c1",
+        "label": "Stage a Detention-Block Breakout & Disable the Bridge",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "You fight your way onto the Leviathans bridge, drop the tractor grid, and jump to safety!",
+          "stat_changes": {
+            "combat": 9,
+            "morale": 14
+          },
+          "credits_delta": 1800,
+          "reputation_delta": {
+            "galactic_republic": 24,
+            "jedi_order": 16,
+            "sith_empire": -25
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "jcw_ev_07_leviathan_interception_c2",
+        "label": "Present Sith Clearance Codes & Negotiate Passage",
+        "risk_hint": "Cautious or alternative approach",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Admiral Karaths deck officer waves your shuttle through with a replenishment stipend.",
+          "stat_changes": {
+            "charisma": 6,
+            "intellect": 5
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {
+            "sith_empire": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "jcw_ev_08_star_forge_battle",
+    "title": "Battle of the Rakatan Star Forge",
+    "category": "galactic",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Above the tropical world of Lehon, Admiral Dodonnas Hammerhead cruisers and Bastila Shans Battle Meditation clash against the endless droids and warships of the Star Forge!",
+    "choices": [
+      {
+        "id": "jcw_ev_08_star_forge_battle_c1",
+        "label": "Spearhead the Strike Team to Destroy the Star Forge",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 54
+        },
+        "success_outcome": {
+          "text": "The colossal Rakatan station plunges into Lehons sun as the Republic cheers your heroic victory!",
+          "stat_changes": {
+            "combat": 9,
+            "charisma": 6,
+            "morale": 16
+          },
+          "credits_delta": 3200,
+          "reputation_delta": {
+            "galactic_republic": 28,
+            "jedi_order": 26,
+            "sith_empire": -35
+          },
+          "force_alignment_delta": 18,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "jcw_ev_08_star_forge_battle_c2",
+        "label": "Seize the Star Forges Automated Slipways for the Sith",
+        "risk_hint": "Cautious or alternative approach",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "Under your command, the Star Forges solar collectors pour out an unstoppable armada!",
+          "stat_changes": {
+            "intellect": 8,
+            "combat": 7
+          },
+          "credits_delta": 3500,
+          "reputation_delta": {
+            "sith_empire": 32,
+            "galactic_republic": -35
+          },
+          "force_alignment_delta": -24,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  }
+]

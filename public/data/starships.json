@@ -509,5 +509,205 @@
     "combat_rating": 97,
     "faction_restriction": null,
     "description": "Matte-black sensor-absorbing Jedi starfighter engineered for deep-space Unknown Regions strikes."
+  },
+  {
+    "id": "ship_derriphan_battleship",
+    "name": "Derriphan-Class Sith Battleship",
+    "class": "Capital Ship",
+    "eras": [
+      "great_hyperspace_war",
+      "old_republic",
+      "mandalorian_wars"
+    ],
+    "price": 395000,
+    "annual_upkeep": 16500,
+    "hyperdrive_rating": 1.3,
+    "cargo_capacity": 480,
+    "combat_rating": 97,
+    "faction_restriction": null,
+    "description": "Dagger-shaped Golden Age Sith Empire flagship armed with alchemical concussion mortars and command meditation spires."
+  },
+  {
+    "id": "ship_tetan_koros_cruiser",
+    "name": "Tetan Koros-Pattern Battlecruiser",
+    "class": "Capital Ship",
+    "eras": [
+      "great_hyperspace_war",
+      "old_republic"
+    ],
+    "price": 340000,
+    "annual_upkeep": 14000,
+    "hyperdrive_rating": 1.2,
+    "cargo_capacity": 420,
+    "combat_rating": 94,
+    "faction_restriction": null,
+    "description": "Empress Teta's royal Cinnagar defense cruiser plated in dense Deep Core carbonite-alloy armor."
+  },
+  {
+    "id": "ship_cx133_chaos_fighter",
+    "name": "CX-133 Chaos Starfighter",
+    "class": "Starfighter",
+    "eras": [
+      "great_hyperspace_war",
+      "dawn_of_jedi",
+      "old_republic"
+    ],
+    "price": 24000,
+    "annual_upkeep": 950,
+    "hyperdrive_rating": 1.6,
+    "cargo_capacity": 6,
+    "combat_rating": 78,
+    "faction_restriction": null,
+    "description": "Early Republic & Sith dogfighter featuring twin forward pulse cannons and rugged hyperspace jump-rings."
+  },
+  {
+    "id": "ship_star_gale_explorer",
+    "name": "Starbreaker-Pattern Hyperspace Scout",
+    "class": "Explorer",
+    "eras": [
+      "great_hyperspace_war",
+      "old_republic",
+      "mandalorian_wars"
+    ],
+    "price": 46000,
+    "annual_upkeep": 1700,
+    "hyperdrive_rating": 0.9,
+    "cargo_capacity": 85,
+    "combat_rating": 72,
+    "faction_restriction": null,
+    "description": "Modified Daragon-style deep-space pathfinder built for blind hyperlane jumps and high-value artifact runs."
+  },
+  {
+    "id": "ship_aurek_strikefighter",
+    "name": "Aurek-Class Tactical Strikefighter",
+    "class": "Starfighter",
+    "eras": [
+      "mandalorian_wars",
+      "jedi_civil_war",
+      "old_republic"
+    ],
+    "price": 32000,
+    "annual_upkeep": 1200,
+    "hyperdrive_rating": 1.1,
+    "cargo_capacity": 8,
+    "combat_rating": 86,
+    "faction_restriction": null,
+    "description": "Variable-geometry Republic delta interceptor that fought above Malachor V, Lehon, and the Star Forge."
+  },
+  {
+    "id": "ship_sith_interdictor_leviathan",
+    "name": "Interdictor-Class Sith Command Cruiser",
+    "class": "Capital Ship",
+    "eras": [
+      "mandalorian_wars",
+      "jedi_civil_war",
+      "old_republic"
+    ],
+    "price": 450000,
+    "annual_upkeep": 19000,
+    "hyperdrive_rating": 1.0,
+    "cargo_capacity": 520,
+    "combat_rating": 99,
+    "faction_restriction": null,
+    "description": "Four-well gravity-projector dreadnought forged in the Lehon yards—sibling to Admiral Karath's Leviathan."
+  },
+  {
+    "id": "ship_dynamic_ebon_freighter",
+    "name": "Dynamic-Class Smuggler Freighter",
+    "class": "Light Freighter",
+    "eras": [
+      "mandalorian_wars",
+      "jedi_civil_war",
+      "old_republic",
+      "new_sith_wars"
+    ],
+    "price": 62000,
+    "annual_upkeep": 2300,
+    "hyperdrive_rating": 0.8,
+    "cargo_capacity": 140,
+    "combat_rating": 84,
+    "faction_restriction": null,
+    "description": "Heavily modified asymmetrical freighter in the legendary Ebon Hawk lineage with hidden smuggling holds."
+  },
+  {
+    "id": "ship_fairwind_jedi_gunship",
+    "name": "Fairwind-Class Army of Light Gunship",
+    "class": "Frigate",
+    "eras": [
+      "new_sith_wars",
+      "old_republic",
+      "high_republic"
+    ],
+    "price": 175000,
+    "annual_upkeep": 6800,
+    "hyperdrive_rating": 1.0,
+    "cargo_capacity": 210,
+    "combat_rating": 91,
+    "faction_restriction": null,
+    "description": "Golden-sailed Crusader warship of Lord Hoth and Valentin Farfalla's banners above Ruusan."
+  },
+  {
+    "id": "ship_brotherhood_corsair",
+    "name": "Brotherhood of Darkness Corsair Cruiser",
+    "class": "Capital Ship",
+    "eras": [
+      "new_sith_wars"
+    ],
+    "price": 360000,
+    "annual_upkeep": 15200,
+    "hyperdrive_rating": 1.1,
+    "cargo_capacity": 440,
+    "combat_rating": 96,
+    "faction_restriction": null,
+    "description": "Kaan's heavy siege battleship outfitted with orbital bombardment batteries and Sith Lord command decks."
+  },
+  {
+    "id": "ship_cf9_crossfire",
+    "name": "CF9 Crossfire Alliance Starfighter",
+    "class": "Starfighter",
+    "eras": [
+      "legacy_era",
+      "new_jedi_order"
+    ],
+    "price": 54000,
+    "annual_upkeep": 1900,
+    "hyperdrive_rating": 0.9,
+    "cargo_capacity": 6,
+    "combat_rating": 91,
+    "faction_restriction": null,
+    "description": "Incom four-foil Galactic Alliance superiority fighter flown by Rogue Squadron during the Sith-Imperial War."
+  },
+  {
+    "id": "ship_mynock_assault_boat",
+    "name": "Helot-Class Custom Assault Transport (Mynock)",
+    "class": "Gunship",
+    "eras": [
+      "legacy_era",
+      "new_jedi_order",
+      "new_republic"
+    ],
+    "price": 94000,
+    "annual_upkeep": 3500,
+    "hyperdrive_rating": 0.75,
+    "cargo_capacity": 125,
+    "combat_rating": 92,
+    "faction_restriction": null,
+    "description": "Outlaw bounty-hunting transport modelled on Cade Skywalker's Mynock with twin turrets and sublight boosters."
+  },
+  {
+    "id": "ship_pellaeon_star_destroyer",
+    "name": "Pellaeon-Class Star Destroyer",
+    "class": "Capital Ship",
+    "eras": [
+      "legacy_era"
+    ],
+    "price": 495000,
+    "annual_upkeep": 21000,
+    "hyperdrive_rating": 0.85,
+    "cargo_capacity": 640,
+    "combat_rating": 100,
+    "faction_restriction": null,
+    "description": "Sleek sloped-hull apex warship of the Fel Empire and Galactic Triumvirate armed with axial proton-torpedo batteries."
   }
 ]
+

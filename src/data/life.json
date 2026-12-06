@@ -1666,6 +1666,366 @@
         "charisma": 6
       },
       "description": "Diplomatic trade bond backed by Selkath deep-sea kolto harvesters paying dependable galactic dividends."
+    },
+    {
+      "id": "collect_sith_lanvarok",
+      "name": "Massassi Lanvarok Battle-Disc Gauntlet",
+      "type": "collectible",
+      "minAge": 16,
+      "price": 44000,
+      "annualUpkeep": 350,
+      "annualMoraleBonus": 9,
+      "statBonus": {
+        "combat": 12,
+        "forceLevel": 4
+      },
+      "description": "Ancient Golden Age Sith alchemical polearm and wrist-mounted disc launcher forged on Korriban."
+    },
+    {
+      "id": "gear_massassi_warplate",
+      "name": "Alchemical Sith Warplate of Naga Sadow",
+      "type": "cybernetic",
+      "minAge": 18,
+      "price": 78000,
+      "annualUpkeep": 950,
+      "annualMoraleBonus": 10,
+      "statBonus": {
+        "combat": 13,
+        "health": 10,
+        "forceLevel": 6
+      },
+      "description": "Crimson-and-gold Sith metal armor tempered in dark alchemy during the Great Hyperspace War."
+    },
+    {
+      "id": "estate_cinnagar_foundry",
+      "name": "Empress Teta Carbonite Foundry Stake",
+      "type": "housing",
+      "minAge": 21,
+      "price": 215000,
+      "annualUpkeep": 7200,
+      "annualMoraleBonus": 8,
+      "annualIncomeBonus": 31000,
+      "statBonus": {
+        "intellect": 6,
+        "charisma": 7
+      },
+      "description": "High-yield equity in the legendary Cinnagar carbonite mines and Tetan orbital smelters."
+    },
+    {
+      "id": "collect_odan_urr_scroll",
+      "name": "Odan-Urr's Illuminated Ossus Scroll",
+      "type": "collectible",
+      "minAge": 14,
+      "price": 56000,
+      "annualUpkeep": 200,
+      "annualMoraleBonus": 11,
+      "statBonus": {
+        "intellect": 10,
+        "forceLevel": 9
+      },
+      "description": "Preserved parchment from the Great Library of Ossus detailing Battle Meditation and serenity techniques."
+    },
+    {
+      "id": "collect_revanite_saber_hilt",
+      "name": "Star Forge Dual-Phase Lightsaber Hilt",
+      "type": "collectible",
+      "minAge": 16,
+      "price": 94000,
+      "annualUpkeep": 450,
+      "annualMoraleBonus": 12,
+      "statBonus": {
+        "combat": 14,
+        "forceLevel": 8
+      },
+      "description": "Masterwork Rakatan-alloy weapon housing synthesized violet and crimson focusing crystals."
+    },
+    {
+      "id": "vehicle_manaan_submersible",
+      "name": "Manaan Hydro-Yacht & Kolto Submersible",
+      "type": "vehicle",
+      "minAge": 18,
+      "price": 68000,
+      "annualUpkeep": 2400,
+      "annualMoraleBonus": 13,
+      "annualIncomeBonus": 4200,
+      "statBonus": {
+        "charisma": 7,
+        "health": 6
+      },
+      "description": "Sleek Selkath pressure-hull cruiser built to glide from Ahto City spires to the Hrakert Rift."
+    },
+    {
+      "id": "cyber_genoharadan_visor",
+      "name": "GenoHaradan Stealth Neural Visor",
+      "type": "cybernetic",
+      "minAge": 18,
+      "price": 49000,
+      "annualUpkeep": 800,
+      "annualMoraleBonus": 6,
+      "statBonus": {
+        "combat": 10,
+        "intellect": 9
+      },
+      "description": "Clandestine assassination guild optics granting full-spectrum threat tracking and silent comm decryption."
+    },
+    {
+      "id": "droid_t3_utility_slicer",
+      "name": "T3-Series Custom Slicer Utility Droid",
+      "type": "droid",
+      "minAge": 12,
+      "price": 24000,
+      "annualUpkeep": 550,
+      "annualMoraleBonus": 8,
+      "statBonus": {
+        "intellect": 11,
+        "combat": 4
+      },
+      "description": "Modified four-wheeled astromech equipped with military codebreakers and concealed shock-arm."
+    },
+    {
+      "id": "collect_pazaak_champion_deck",
+      "name": "Championship Pure Pazaak Foil Deck",
+      "type": "collectible",
+      "minAge": 15,
+      "price": 18500,
+      "annualUpkeep": 100,
+      "annualMoraleBonus": 7,
+      "annualIncomeBonus": 3200,
+      "statBonus": {
+        "charisma": 6,
+        "intellect": 4
+      },
+      "description": "Rare +/- tiebreaker side-deck prized in high-stakes cantina parlors from Taris to Nar Shaddaa."
+    },
+    {
+      "id": "gear_apatros_cortosis_weave",
+      "name": "Apatros Cortosis-Weave Vanguard Cuirass",
+      "type": "cybernetic",
+      "minAge": 16,
+      "price": 64000,
+      "annualUpkeep": 750,
+      "annualMoraleBonus": 8,
+      "statBonus": {
+        "combat": 12,
+        "health": 11
+      },
+      "description": "Refined Outer Rim cortosis fibers capable of shorting out enemy lightsaber blades on impact."
+    },
+    {
+      "id": "gear_dxun_orbalisk_carapace",
+      "name": "Controlled Dxun Orbalisk Symbiote Carapace",
+      "type": "cybernetic",
+      "minAge": 20,
+      "price": 118000,
+      "annualUpkeep": 1600,
+      "annualMoraleBonus": 9,
+      "statBonus": {
+        "combat": 16,
+        "health": 14,
+        "forceLevel": 8
+      },
+      "description": "Bio-engineered chitinous armor inspired by Freedon Nadd's tomb—near-impervious to blaster and saber fire."
+    },
+    {
+      "id": "estate_ruusan_sanctuary",
+      "name": "Ruusan Valley Meditation Sanctuary",
+      "type": "housing",
+      "minAge": 20,
+      "price": 185000,
+      "annualUpkeep": 4800,
+      "annualMoraleBonus": 17,
+      "statBonus": {
+        "forceLevel": 11,
+        "morale": 10,
+        "intellect": 6
+      },
+      "description": "Tranquil stone cloister overlooking the Valley of the Jedi where Bouncer wind-spirits sing."
+    },
+    {
+      "id": "collect_bane_rule_holocron",
+      "name": "Telosian Holocron of the Rule of Two",
+      "type": "collectible",
+      "minAge": 18,
+      "price": 145000,
+      "annualUpkeep": 500,
+      "annualMoraleBonus": 12,
+      "statBonus": {
+        "forceLevel": 13,
+        "intellect": 11,
+        "charisma": 6
+      },
+      "description": "Pyramidal dark-side lexicon encoding the grand conspiracy that outlasted the Brotherhood of Darkness."
+    },
+    {
+      "id": "gear_imperial_knight_panoply",
+      "name": "Bastion Imperial Knight Crimson Armor & Silver Saber",
+      "type": "cybernetic",
+      "minAge": 18,
+      "price": 112000,
+      "annualUpkeep": 1100,
+      "annualMoraleBonus": 12,
+      "statBonus": {
+        "combat": 15,
+        "forceLevel": 9,
+        "charisma": 7
+      },
+      "description": "Cortosis-lined crimson battle armor and synthetic white-silver blade sworn to the Fel Emperor and the Force."
+    },
+    {
+      "id": "collect_rawk_special_blaster",
+      "name": "Rawk Special Double-Barrel Heavy Blaster",
+      "type": "collectible",
+      "minAge": 16,
+      "price": 39000,
+      "annualUpkeep": 350,
+      "annualMoraleBonus": 8,
+      "statBonus": {
+        "combat": 11,
+        "charisma": 4
+      },
+      "description": "Outlaw bounty hunter's over-under hand cannon custom-tuned on Socorro to punch through Mandalorian plate."
+    },
+    {
+      "id": "estate_dac_orbital_penthouse",
+      "name": "Mon Calamari Orbital Shipyard Penthouse",
+      "type": "housing",
+      "minAge": 22,
+      "price": 340000,
+      "annualUpkeep": 10500,
+      "annualMoraleBonus": 19,
+      "annualIncomeBonus": 42000,
+      "statBonus": {
+        "charisma": 10,
+        "intellect": 8
+      },
+      "description": "Panoramic zero-G executive suite inside the Dac Ring, yielding dividends from Triumvirate fleet contracts."
+    },
+    {
+      "id": "estate_socorro_pirate_berth",
+      "name": "Socorro Black-Sand Smuggler Haven",
+      "type": "housing",
+      "minAge": 19,
+      "price": 128000,
+      "annualUpkeep": 4200,
+      "annualMoraleBonus": 11,
+      "annualIncomeBonus": 19500,
+      "statBonus": {
+        "combat": 6,
+        "charisma": 6
+      },
+      "description": "Sensor-shielded volcanic hangar and cantina bunker used by Crimson Nova and Black Sun captains."
+    },
+    {
+      "id": "droid_j9_counselor",
+      "name": "J9 Worker & Archival Drone Unit",
+      "type": "droid",
+      "minAge": 14,
+      "price": 16000,
+      "annualUpkeep": 400,
+      "annualMoraleBonus": 6,
+      "annualIncomeBonus": 2400,
+      "statBonus": {
+        "intellect": 8
+      },
+      "description": "Insectoid archival and logistics droid capable of cataloging entire planetary trade ledgers overnight."
+    },
+    {
+      "id": "droid_war_behemoth_m1",
+      "name": "Ancient Sith War Behemoth Sentinel Droid",
+      "type": "droid",
+      "minAge": 20,
+      "price": 86000,
+      "annualUpkeep": 2900,
+      "annualMoraleBonus": 9,
+      "statBonus": {
+        "combat": 15,
+        "health": 8
+      },
+      "description": "Towering Korriban tomb guardian refitted with modern shield emitters and heavy blaster Repeaters."
+    },
+    {
+      "id": "vehicle_canderous_skiff",
+      "name": "Mandalorian Basilisk-Pattern Sky-Skiff",
+      "type": "vehicle",
+      "minAge": 18,
+      "price": 92000,
+      "annualUpkeep": 3400,
+      "annualMoraleBonus": 12,
+      "statBonus": {
+        "combat": 13
+      },
+      "description": "Semi-sentient armored drop-mount capable of atmospheric diving and shock-cannon strafing runs."
+    },
+    {
+      "id": "vehicle_fel_diplomatic_barge",
+      "name": "Bastion Imperial Diplomatic Sail-Barge",
+      "type": "vehicle",
+      "minAge": 20,
+      "price": 115000,
+      "annualUpkeep": 3900,
+      "annualMoraleBonus": 14,
+      "annualIncomeBonus": 6500,
+      "statBonus": {
+        "charisma": 11
+      },
+      "description": "Silver-hulled repulsor yacht carrying Imperial Moff credentials and luxury staterooms."
+    },
+    {
+      "id": "collect_naga_sadow_talisman",
+      "name": "Sith Talisman of Naga Sadow",
+      "type": "collectible",
+      "minAge": 18,
+      "price": 165000,
+      "annualUpkeep": 600,
+      "annualMoraleBonus": 13,
+      "statBonus": {
+        "forceLevel": 15,
+        "combat": 8
+      },
+      "description": "Crystalline Sith amulet from Yavin 4 that focuses raw Force energy into devastating clarity."
+    },
+    {
+      "id": "collect_rakatan_mind_box",
+      "name": "Rakatan Infinite Empire Mind-Vault",
+      "type": "collectible",
+      "minAge": 20,
+      "price": 138000,
+      "annualUpkeep": 500,
+      "annualMoraleBonus": 11,
+      "statBonus": {
+        "intellect": 14,
+        "forceLevel": 7
+      },
+      "description": "Pre-Republic neural cube holding millennia of sub-space riddles and ancient star-charts."
+    },
+    {
+      "id": "cyber_yuuzhan_vong_biograft",
+      "name": "Shaper-Tamed Amphistaff Symbiote Wrist-Guard",
+      "type": "cybernetic",
+      "minAge": 19,
+      "price": 82000,
+      "annualUpkeep": 1100,
+      "annualMoraleBonus": 7,
+      "statBonus": {
+        "combat": 14,
+        "health": 9
+      },
+      "description": "Living bio-engineered vambrace that hardens on command to parry energy weapons and project venom."
+    },
+    {
+      "id": "estate_ahto_hydro_palace",
+      "name": "Ahto City Sub-Surface Coral Palace",
+      "type": "housing",
+      "minAge": 21,
+      "price": 275000,
+      "annualUpkeep": 8400,
+      "annualMoraleBonus": 20,
+      "annualIncomeBonus": 28000,
+      "statBonus": {
+        "charisma": 9,
+        "health": 9
+      },
+      "description": "Glass-domed aquatic estate illuminated by bioluminescent Manaan reefs and private kolto spas."
     }
   ],
   "companionPool": [
@@ -2724,6 +3084,97 @@
         "health": 20
       },
       "description": "The ultimate galactic wonder—a star-siphoning orbital engine cementing an eternal multi-era dynasty."
+    },
+    {
+      "id": "end_ossus_great_library",
+      "name": "Restore the Great Jedi Library of Ossus",
+      "category": "Force",
+      "cost": 1250000,
+      "minRankTier": 6,
+      "annualIncome": 82000,
+      "legacyPoints": 1450,
+      "statBonus": {
+        "intellect": 22,
+        "forceLevel": 20,
+        "morale": 18
+      },
+      "description": "Reconstruct Odan-Urr's legendary Knossa vaults on Ossus to safeguard ten thousand years of Jedi wisdom."
+    },
+    {
+      "id": "end_manaan_kolto_harvester",
+      "name": "Commission the Hrakert Rift Kolto Megarig",
+      "category": "Civic",
+      "cost": 1150000,
+      "minRankTier": 6,
+      "annualIncome": 175000,
+      "legacyPoints": 1300,
+      "statBonus": {
+        "health": 25,
+        "charisma": 16,
+        "intellect": 14
+      },
+      "description": "Partner with the Selkath High Court to build a Progenitor-safe abyssal medical refinery supplying the galaxy."
+    },
+    {
+      "id": "end_ruusan_monument",
+      "name": "Consecrate the Valley of the Jedi Citadel",
+      "category": "Force",
+      "cost": 1550000,
+      "minRankTier": 7,
+      "requiresForceSensitive": true,
+      "annualIncome": 95000,
+      "legacyPoints": 1650,
+      "statBonus": {
+        "forceLevel": 28,
+        "morale": 22,
+        "charisma": 15
+      },
+      "description": "Raise an eternal monument over Ruusan's Force nexus, harmonizing the spirits of the Light and Dark."
+    },
+    {
+      "id": "end_bastion_fleet_citadel",
+      "name": "Fortify the Bastion Imperial Knight Bastion-Ring",
+      "category": "Military",
+      "cost": 1950000,
+      "minRankTier": 8,
+      "annualIncome": 185000,
+      "legacyPoints": 1900,
+      "statBonus": {
+        "combat": 26,
+        "charisma": 18,
+        "health": 16
+      },
+      "description": "Encircle the fortress world of Bastion with planetary shield gates and an armada of Pellaeon-class Star Destroyers."
+    },
+    {
+      "id": "end_cinnagar_carbonite_ring",
+      "name": "Construct the Empress Teta Orbital Carbonite Array",
+      "category": "Commerce",
+      "cost": 1650000,
+      "minRankTier": 7,
+      "annualIncome": 240000,
+      "legacyPoints": 1700,
+      "statBonus": {
+        "intellect": 20,
+        "charisma": 20
+      },
+      "description": "Unite the seven Koros system worlds under an orbital trade ring financing hyperlane expeditions across the Deep Core."
+    },
+    {
+      "id": "end_triumvirate_senate_dome",
+      "name": "Endow the Galactic Federation Triumvirate Rotunda",
+      "category": "Apex",
+      "cost": 2600000,
+      "minRankTier": 9,
+      "annualIncome": 290000,
+      "legacyPoints": 2300,
+      "statBonus": {
+        "charisma": 26,
+        "intellect": 22,
+        "combat": 18,
+        "morale": 20
+      },
+      "description": "Establish a unified galactic seat of power where Jedi, Alliance Admirals, and Imperial Knights govern as one."
     }
   ],
   "ribbons": [
@@ -2912,6 +3363,78 @@
       "name": "Bounty Breaker",
       "icon": "shield",
       "description": "Defeat, outmaneuver, or flip 2 or more named Rivals or Bounty Hunters."
+    },
+    {
+      "id": "rib_hyperspace_pioneer",
+      "name": "Daragon Trailblazer",
+      "icon": "compass",
+      "description": "Chart the Great Hyperspace War era or explore 4+ worlds across the galaxy."
+    },
+    {
+      "id": "rib_star_forge_veteran",
+      "name": "Star Forge Conqueror",
+      "icon": "zap",
+      "description": "Reach Rank Tier 6+ in the Jedi Civil War or command an armada of 6+ starships."
+    },
+    {
+      "id": "rib_ruusan_reformer",
+      "name": "Ruusan Reformer",
+      "icon": "landmark",
+      "description": "Shape the New Sith Wars era or reach Charisma 85+ with 2+ Academy Degrees."
+    },
+    {
+      "id": "rib_triumvirate_champion",
+      "name": "Triumvirate Champion",
+      "icon": "crown",
+      "description": "Ascend in the Star Wars: Legacy era or serve at Rank Tier 6+ across 2+ distinct careers."
+    },
+    {
+      "id": "rib_pazaak_master",
+      "name": "Pure Pazaak Shark",
+      "icon": "coins",
+      "description": "Amass 100,000+ peak credits with Charisma 75+ and Intellect 75+."
+    },
+    {
+      "id": "rib_droid_overlord",
+      "name": "Master of Automatons",
+      "icon": "shield",
+      "description": "Assemble 3 or more Droids or Custom Built Droids in your retinue."
+    },
+    {
+      "id": "rib_galactic_wayfarer",
+      "name": "Hyperlane Wayfarer",
+      "icon": "rocket",
+      "description": "Command a starship with a Class 1.0 or faster hyperdrive and 2+ crew specialists."
+    },
+    {
+      "id": "rib_storyteller_conqueror",
+      "name": "Master of Fate",
+      "icon": "sparkles",
+      "description": "Resolve 2+ Story Engine Clocks/Schemes or forge 4+ Core Memories."
+    },
+    {
+      "id": "rib_cyber_transcendent",
+      "name": "Cybernetic Vanguard",
+      "icon": "zap",
+      "description": "Equip 3 or more Cybernetic or Armor upgrades from the Galactic Market."
+    },
+    {
+      "id": "rib_syndicate_don",
+      "name": "Shadow Syndicate Don",
+      "icon": "skull",
+      "description": "Reach 80+ Reputation with any Underworld Syndicate or own 2+ Underworld Venues."
+    },
+    {
+      "id": "rib_youngling_prodigy",
+      "name": "Temple Prodigy",
+      "icon": "star",
+      "description": "Induct into the Jedi Order as a Youngling/Padawan or reach Force Level 95+."
+    },
+    {
+      "id": "rib_holocron_sage",
+      "name": "Keeper of the Holocron",
+      "icon": "book",
+      "description": "Record a Personal Holocron or collect 3+ ancient Force artifacts."
     }
   ]
 }

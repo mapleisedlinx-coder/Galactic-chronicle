@@ -1,0 +1,3834 @@
+[
+  {
+    "id": "leg_jedi_youngling",
+    "title": "Hidden Temple of Taivas Youngling",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Hidden Temple of Taivas Initiate",
+    "salary": 1800,
+    "risk_level": 14,
+    "promotion_path": "leg_jedi_padawan",
+    "promotion_paths": [
+      "leg_jedi_padawan"
+    ],
+    "requirements": {
+      "minAge": 4,
+      "min_age": 4,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Hidden Temple of Taivas",
+      "force_sensitivity": true,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 8,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_jedi_padawan",
+      "yearsRequired": 3,
+      "minFactionRep": 10,
+      "minForceLevel": 24,
+      "minPerformanceStats": {
+        "intellect": 24,
+        "combat": 22
+      },
+      "branchJobIds": [
+        "leg_jedi_padawan"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.03,
+      "annualFatalityChance": 0.002,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "combat": 4,
+      "forceLevel": 8,
+      "factionRep": 6
+    },
+    "description": "Inducted into the Hidden Temple of Taivas at age four to study the Living Force, form meditation, and lightsaber fundamentals before becoming a Padawan at twelve."
+  },
+  {
+    "id": "leg_jedi_padawan",
+    "title": "Jedi Padawan (Legacy Era)",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Padawan Learner",
+    "salary": 4200,
+    "risk_level": 26,
+    "promotion_path": "leg_jedi_guardian",
+    "promotion_paths": [
+      "leg_jedi_guardian",
+      "leg_jedi_consular"
+    ],
+    "requirements": {
+      "minAge": 12,
+      "min_age": 12,
+      "species": null,
+      "minFactionRep": 10,
+      "reputation": 10,
+      "education": "Hidden Temple of Taivas",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 24,
+        "combat": 22
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 24,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_jedi_guardian",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minForceLevel": 36,
+      "minPerformanceStats": {
+        "combat": 42,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "leg_jedi_guardian",
+        "leg_jedi_consular"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 5,
+      "forceLevel": 7,
+      "factionRep": 6
+    },
+    "description": "Accompany a Jedi Master across the galaxy during Legacy Era, facing frontline trials and building your personal lightsaber."
+  },
+  {
+    "id": "leg_jedi_guardian",
+    "title": "Jedi Guardian Knight",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Lightsaber Vanguard",
+    "salary": 11200,
+    "risk_level": 54,
+    "promotion_path": "leg_jedi_battle_master",
+    "promotion_paths": [
+      "leg_jedi_battle_master"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Hidden Temple of Taivas",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 42,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 36,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_jedi_battle_master",
+      "yearsRequired": 2,
+      "minFactionRep": 46,
+      "minForceLevel": 58,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 52
+      },
+      "branchJobIds": [
+        "leg_jedi_battle_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 4,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Stand at the forefront of Legacy Era with mastered lightsaber forms and decisive Force defense."
+  },
+  {
+    "id": "leg_jedi_consular",
+    "title": "Jedi Consular & Lore Seeker",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Consular Diplomat",
+    "salary": 10800,
+    "risk_level": 36,
+    "promotion_path": "leg_jedi_sage_master",
+    "promotion_paths": [
+      "leg_jedi_sage_master"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Hidden Temple of Taivas",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 36,
+        "intellect": 42
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 36,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_jedi_sage_master",
+      "yearsRequired": 2,
+      "minFactionRep": 46,
+      "minForceLevel": 58,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "charisma": 56
+      },
+      "branchJobIds": [
+        "leg_jedi_sage_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Preserve ancient holocrons, mediate sector disputes, and channel Battle Meditation for the Jedi Order."
+  },
+  {
+    "id": "leg_jedi_battle_master",
+    "title": "Jedi Battle Master",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Martial Master",
+    "salary": 28000,
+    "risk_level": 58,
+    "promotion_path": "leg_jedi_high_council",
+    "promotion_paths": [
+      "leg_jedi_high_council"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 46,
+      "reputation": 46,
+      "education": "Hidden Temple of Taivas",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 62,
+        "intellect": 52
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 58,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_jedi_high_council",
+      "yearsRequired": 2,
+      "minFactionRep": 68,
+      "minForceLevel": 74,
+      "minPerformanceStats": {
+        "combat": 74,
+        "intellect": 68,
+        "charisma": 60
+      },
+      "branchJobIds": [
+        "leg_jedi_high_council"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "charisma": 4,
+      "forceLevel": 8,
+      "factionRep": 9
+    },
+    "description": "Train generations of Knights in duel mastery and lead Jedi task forces against Dark Side threats."
+  },
+  {
+    "id": "leg_jedi_sage_master",
+    "title": "Jedi Master of the Archives",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Consular Master",
+    "salary": 27500,
+    "risk_level": 34,
+    "promotion_path": "leg_jedi_high_council",
+    "promotion_paths": [
+      "leg_jedi_high_council"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 46,
+      "reputation": 46,
+      "education": "Hidden Temple of Taivas",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 64,
+        "charisma": 56
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 58,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_jedi_high_council",
+      "yearsRequired": 2,
+      "minFactionRep": 68,
+      "minForceLevel": 74,
+      "minPerformanceStats": {
+        "intellect": 76,
+        "charisma": 68
+      },
+      "branchJobIds": [
+        "leg_jedi_high_council"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.07,
+      "annualFatalityChance": 0.012,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "combat": 4,
+      "forceLevel": 8,
+      "factionRep": 9
+    },
+    "description": "Guard the deepest mysteries of the Force and counsel Republic leaders through galactic crises."
+  },
+  {
+    "id": "leg_jedi_high_council",
+    "title": "Jedi High Council Member",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 10,
+    "rankLabel": "Tier X · High Council Seat",
+    "salary": 54000,
+    "risk_level": 40,
+    "promotion_path": "leg_jedi_grand_master",
+    "promotion_paths": [
+      "leg_jedi_grand_master"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 68,
+      "reputation": 68,
+      "education": "Hidden Temple of Taivas",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 68,
+        "charisma": 60
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 74,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_jedi_grand_master",
+      "yearsRequired": 2,
+      "minFactionRep": 84,
+      "minForceLevel": 88,
+      "minPerformanceStats": {
+        "intellect": 82,
+        "charisma": 76,
+        "combat": 72
+      },
+      "branchJobIds": [
+        "leg_jedi_grand_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.015,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 6,
+      "combat": 5,
+      "forceLevel": 8,
+      "factionRep": 10
+    },
+    "description": "Sit upon the High Council of the Jedi Order, shaping galactic peace and guiding the destiny of all Force-sensitives."
+  },
+  {
+    "id": "leg_jedi_grand_master",
+    "title": "Grand Master of the Order (Legacy Era)",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Supreme Luminary of the Force",
+    "salary": 92000,
+    "risk_level": 35,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "species": null,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Hidden Temple of Taivas",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 82,
+        "charisma": 76,
+        "combat": 72
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 88,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.01,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "forceLevel": 9,
+      "factionRep": 12
+    },
+    "description": "Lead the entire Jedi Order as its wisest living conduit of the Light Side."
+  },
+  {
+    "id": "leg_imp_mil_bastion_trooper",
+    "title": "407th Stormtrooper (Fel Loyalist)",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Bastion Defense Corps",
+    "salary": 3200,
+    "risk_level": 52,
+    "promotion_path": "leg_imp_mil_pellaeon_captain",
+    "promotion_paths": [
+      "leg_imp_mil_pellaeon_captain"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_imp_mil_pellaeon_captain",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "leg_imp_mil_pellaeon_captain"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Hold the impenetrable fortress world of Bastion for Emperor-in-Exile Roan Fel."
+  },
+  {
+    "id": "leg_imp_mil_pellaeon_captain",
+    "title": "Pellaeon-Class Star Destroyer Captain",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Empire-in-Exile Fleet",
+    "salary": 11800,
+    "risk_level": 56,
+    "promotion_path": "leg_imp_mil_bastion_moff",
+    "promotion_paths": [
+      "leg_imp_mil_bastion_moff"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_imp_mil_bastion_moff",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "combat": 64,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "leg_imp_mil_bastion_moff"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Command a sleek Pellaeon-class warship striking Darth Krayts usurper fleets."
+  },
+  {
+    "id": "leg_imp_mil_bastion_moff",
+    "title": "Loyalist High Moff of Bastion",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Imperial Council",
+    "salary": 36000,
+    "risk_level": 44,
+    "promotion_path": "leg_imp_mil_grand_admiral_fel",
+    "promotion_paths": [
+      "leg_imp_mil_grand_admiral_fel"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 64,
+        "intellect": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_imp_mil_grand_admiral_fel",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "charisma": 78,
+        "intellect": 72
+      },
+      "branchJobIds": [
+        "leg_imp_mil_grand_admiral_fel"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Forge the historic joint alliance between Roan Fels Empire and Admiral Gar Stazi."
+  },
+  {
+    "id": "leg_imp_mil_grand_admiral_fel",
+    "title": "Grand Admiral of the Fel Empire",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Imperial Military Apex",
+    "salary": 86000,
+    "risk_level": 35,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 78,
+        "intellect": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Command the victorious Imperial Starfleet as co-founder of the Galactic Federation Triumvirate."
+  },
+  {
+    "id": "leg_imp_knight_initiate",
+    "title": "Imperial Knight Squire of Bastion",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Crimson Armor Order",
+    "salary": 3200,
+    "risk_level": 50,
+    "promotion_path": "leg_imp_knight_knight_errant",
+    "promotion_paths": [
+      "leg_imp_knight_knight_errant"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 22
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 12,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_imp_knight_knight_errant",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minForceLevel": 34,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "leg_imp_knight_knight_errant"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Train to wield a silver-bladed lightsaber in service to the Force as embodied by the rightful Emperor."
+  },
+  {
+    "id": "leg_imp_knight_knight_errant",
+    "title": "Imperial Knight Field Operative",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Cortosis Gauntlet Vanguard",
+    "salary": 11800,
+    "risk_level": 58,
+    "promotion_path": "leg_imp_knight_knight_master",
+    "promotion_paths": [
+      "leg_imp_knight_knight_master"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 34,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_imp_knight_knight_master",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minForceLevel": 60,
+      "minPerformanceStats": {
+        "combat": 64,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "leg_imp_knight_knight_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Wear crimson beskar-weave armor and cortosis gauntlets into duels against Darth Krayts One Sith."
+  },
+  {
+    "id": "leg_imp_knight_knight_master",
+    "title": "Master of the Imperial Knights",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Emperors Honor Guard",
+    "salary": 36000,
+    "risk_level": 60,
+    "promotion_path": "leg_imp_knight_sovereign_protector",
+    "promotion_paths": [
+      "leg_imp_knight_sovereign_protector"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 64,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 60,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_imp_knight_sovereign_protector",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minForceLevel": 82,
+      "minPerformanceStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "leg_imp_knight_sovereign_protector"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Lead the Imperial Knights alongside Antares Draco and Ganner Krieg to reclaim Coruscant."
+  },
+  {
+    "id": "leg_imp_knight_sovereign_protector",
+    "title": "Sovereign Protector & Imperial Triumvir",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Bastion Crown Apex",
+    "salary": 86000,
+    "risk_level": 42,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 82,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Guard the Imperial throne and represent the Fel Empire at the summit of galactic power."
+  },
+  {
+    "id": "leg_ga_crossfire_pilot",
+    "title": "CF9 Crossfire Starfighter Ace",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "new_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Galactic Alliance Remnant",
+    "salary": 3200,
+    "risk_level": 54,
+    "promotion_path": "leg_ga_scythe_commander",
+    "promotion_paths": [
+      "leg_ga_scythe_commander"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_ga_scythe_commander",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "leg_ga_scythe_commander"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Fly daring hit-and-fade sorties with Rogue Squadron for Admiral Gar Stazis Core Fleet."
+  },
+  {
+    "id": "leg_ga_scythe_commander",
+    "title": "Scythe-Class Battle Cruiser Captain",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "new_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Indomitable Task Force",
+    "salary": 11800,
+    "risk_level": 58,
+    "promotion_path": "leg_ga_core_fleet_admiral",
+    "promotion_paths": [
+      "leg_ga_core_fleet_admiral"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_ga_core_fleet_admiral",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "combat": 64,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "leg_ga_core_fleet_admiral"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Command a heavy blade-prowed Scythe cruiser liberating Mon Calamari and Core shipyards."
+  },
+  {
+    "id": "leg_ga_core_fleet_admiral",
+    "title": "Fleet Admiral of the Alliance Remnant",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "new_republic",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Stazi High Command",
+    "salary": 36000,
+    "risk_level": 54,
+    "promotion_path": "leg_ga_triumvir_chancellor",
+    "promotion_paths": [
+      "leg_ga_triumvir_chancellor"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 64,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_ga_triumvir_chancellor",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 78,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "leg_ga_triumvir_chancellor"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Coordinate the joint Alliance, Jedi, and Fel Imperial counter-offensive against Coruscant."
+  },
+  {
+    "id": "leg_ga_triumvir_chancellor",
+    "title": "Supreme Triumvir of the Galactic Federation",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "new_republic",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Galactic Triumvirate Apex",
+    "salary": 86000,
+    "risk_level": 25,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 78,
+        "intellect": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Lead the unified Galactic Federation Triumvirate alongside the Jedi Grand Master and Fel Empress."
+  },
+  {
+    "id": "leg_sith_force_korriban_acolyte",
+    "title": "One Sith Korriban Initiate",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Rule of One",
+    "salary": 3200,
+    "risk_level": 56,
+    "promotion_path": "leg_sith_force_sith_inquisitor",
+    "promotion_paths": [
+      "leg_sith_force_sith_inquisitor"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 22
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 12,
+        "allowedAlignment": [
+          "dark",
+          "neutral"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_sith_force_sith_inquisitor",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minForceLevel": 34,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "leg_sith_force_sith_inquisitor"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Endure brutal trials on Korriban to earn the red-and-black Sith tattoos of Darth Krayts Order."
+  },
+  {
+    "id": "leg_sith_force_sith_inquisitor",
+    "title": "One Sith Hunter & Inquisitor",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Coruscant Temple",
+    "salary": 11800,
+    "risk_level": 62,
+    "promotion_path": "leg_sith_force_sith_talon",
+    "promotion_paths": [
+      "leg_sith_force_sith_talon"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 34,
+        "allowedAlignment": [
+          "dark"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_sith_force_sith_talon",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minForceLevel": 60,
+      "minPerformanceStats": {
+        "combat": 64,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "leg_sith_force_sith_talon"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Hunt surviving Jedi from Ossus to Socorro under the command of Darth Wyyrlok and Darth Nihl."
+  },
+  {
+    "id": "leg_sith_force_sith_talon",
+    "title": "Hand of Darth Krayt",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Voice of the Dragon",
+    "salary": 36000,
+    "risk_level": 64,
+    "promotion_path": "leg_sith_force_dark_lord_one",
+    "promotion_paths": [
+      "leg_sith_force_dark_lord_one"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 64,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 60,
+        "allowedAlignment": [
+          "dark"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_sith_force_dark_lord_one",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minForceLevel": 82,
+      "minPerformanceStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "leg_sith_force_dark_lord_one"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Serve as personal enforcer and assassin to the Dragon of the Sith, answering only to the Dark Lord."
+  },
+  {
+    "id": "leg_sith_force_dark_lord_one",
+    "title": "Immortal Dark Lord of the One Sith",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Throne of the Dragon",
+    "salary": 86000,
+    "risk_level": 55,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 78,
+        "intellect": 72
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 82,
+        "allowedAlignment": [
+          "dark"
+        ]
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Rule the galaxy from the Temple of the Sith on Coruscant as supreme master of the One Sith."
+  },
+  {
+    "id": "leg_sith_mil_enforcer",
+    "title": "Sith-Imperial Coruscant Enforcer",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Usurper Garrison",
+    "salary": 3200,
+    "risk_level": 50,
+    "promotion_path": "leg_sith_mil_dragon_captain",
+    "promotion_paths": [
+      "leg_sith_mil_dragon_captain"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_sith_mil_dragon_captain",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "leg_sith_mil_dragon_captain"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Patrol One Sith-controlled Coruscant and outer sector shipyards."
+  },
+  {
+    "id": "leg_sith_mil_dragon_captain",
+    "title": "Dragon-Ship Fleet Captain",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · One Sith Armada",
+    "salary": 11800,
+    "risk_level": 56,
+    "promotion_path": "leg_sith_mil_high_moff_sith",
+    "promotion_paths": [
+      "leg_sith_mil_high_moff_sith"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_sith_mil_high_moff_sith",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "combat": 64,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "leg_sith_mil_high_moff_sith"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Command a Sith warship enforcing Darth Krayts decrees across the Core and Mon Calamari."
+  },
+  {
+    "id": "leg_sith_mil_high_moff_sith",
+    "title": "Sith-Imperial Council Moff",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Coruscant War Directorate",
+    "salary": 36000,
+    "risk_level": 48,
+    "promotion_path": "leg_sith_mil_grand_regent",
+    "promotion_paths": [
+      "leg_sith_mil_grand_regent"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 64,
+        "intellect": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_sith_mil_grand_regent",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "charisma": 78,
+        "intellect": 72
+      },
+      "branchJobIds": [
+        "leg_sith_mil_grand_regent"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Direct Imperial Intelligence and fleet production for the One Sith throne."
+  },
+  {
+    "id": "leg_sith_mil_grand_regent",
+    "title": "Grand Regent of the Sith Armada",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Sith Fleet Apex",
+    "salary": 86000,
+    "risk_level": 40,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 78,
+        "intellect": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Wield supreme military command over the combined armadas of the Sith Empire."
+  },
+  {
+    "id": "leg_mando_vanguard",
+    "title": "Mandalorian Protector Vanguard",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Mandalore Defense",
+    "salary": 3200,
+    "risk_level": 54,
+    "promotion_path": "leg_mando_beskar_commando",
+    "promotion_paths": [
+      "leg_mando_beskar_commando"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_mando_beskar_commando",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "leg_mando_beskar_commando"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Fight alongside Hondo Karr and Yaga Auchs clans in the turbulent Legacy galaxy."
+  },
+  {
+    "id": "leg_mando_beskar_commando",
+    "title": "Beskar Strike Commando",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Outer Rim Contracts",
+    "salary": 11800,
+    "risk_level": 58,
+    "promotion_path": "leg_mando_clan_protector",
+    "promotion_paths": [
+      "leg_mando_clan_protector"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 44,
+        "charisma": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_mando_clan_protector",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "combat": 64,
+        "charisma": 58
+      },
+      "branchJobIds": [
+        "leg_mando_clan_protector"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Execute high-stakes boarding operations and uncover One Sith manipulation of Mandalore."
+  },
+  {
+    "id": "leg_mando_clan_protector",
+    "title": "High Protector of Mandalore",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Keldabe Council",
+    "salary": 36000,
+    "risk_level": 54,
+    "promotion_path": "leg_mando_mandalor_legacy",
+    "promotion_paths": [
+      "leg_mando_mandalor_legacy"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 64,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_mando_mandalor_legacy",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "leg_mando_mandalor_legacy"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Rally the clans to expose traitors and restore Mandalores independent military might."
+  },
+  {
+    "id": "leg_mando_mandalor_legacy",
+    "title": "Mand alor the Resurgent",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Supreme Clan Leader",
+    "salary": 86000,
+    "risk_level": 48,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Lead a proud, sovereign Mandalorian nation through the Triumph of the Triumvirate."
+  },
+  {
+    "id": "leg_hutt_socorro_runner",
+    "title": "Socorro Contraband & Spice Runner",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Crimson Axe Den",
+    "salary": 3200,
+    "risk_level": 42,
+    "promotion_path": "leg_hutt_pirate_broker",
+    "promotion_paths": [
+      "leg_hutt_pirate_broker"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_hutt_pirate_broker",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "charisma": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "leg_hutt_pirate_broker"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Smuggle ixetal cilona and black-market weapons through Ravs pirate port on Socorro."
+  },
+  {
+    "id": "leg_hutt_pirate_broker",
+    "title": "Broken Horn Syndicate Fixer",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Outer Rim Underworld",
+    "salary": 11800,
+    "risk_level": 46,
+    "promotion_path": "leg_hutt_black_sun_vigo_ally",
+    "promotion_paths": [
+      "leg_hutt_black_sun_vigo_ally"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 44,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_hutt_black_sun_vigo_ally",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "charisma": 64,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "leg_hutt_black_sun_vigo_ally"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Broker salvage hauls, bounty tips, and safe passage between Alliance, Fel, and Sith lines."
+  },
+  {
+    "id": "leg_hutt_black_sun_vigo_ally",
+    "title": "Outer Rim Syndicate Underboss",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Nar Shaddaa Network",
+    "salary": 36000,
+    "risk_level": 44,
+    "promotion_path": "leg_hutt_legacy_daimyo",
+    "promotion_paths": [
+      "leg_hutt_legacy_daimyo"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 64,
+        "combat": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_hutt_legacy_daimyo",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "charisma": 78,
+        "combat": 72
+      },
+      "branchJobIds": [
+        "leg_hutt_legacy_daimyo"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "combat": 5,
+      "factionRep": 8
+    },
+    "description": "Control a sprawling network of pirate captains, spice labs, and orbital casinos."
+  },
+  {
+    "id": "leg_hutt_legacy_daimyo",
+    "title": "Supreme Daimyo of the Legacy Rim",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Underworld Apex",
+    "salary": 86000,
+    "risk_level": 30,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 78,
+        "intellect": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Rule the richest smuggling and pirate coalition of the 130 ABY galaxy."
+  },
+  {
+    "id": "leg_bhg_fringer_hunter",
+    "title": "Mynock-Style Fringer Bounty Hunter",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Socorro Warrant Board",
+    "salary": 3200,
+    "risk_level": 54,
+    "promotion_path": "leg_bhg_temple_tracker",
+    "promotion_paths": [
+      "leg_bhg_temple_tracker"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_bhg_temple_tracker",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "leg_bhg_temple_tracker"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Fly fast contraband and bounty runs like Cade Skywalker, Jariah Syn, and Deliah Blue."
+  },
+  {
+    "id": "leg_bhg_temple_tracker",
+    "title": "High-Bounty Fugitive Extractor",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Core & Rim Warrants",
+    "salary": 11800,
+    "risk_level": 58,
+    "promotion_path": "leg_bhg_crimson_axe_ace",
+    "promotion_paths": [
+      "leg_bhg_crimson_axe_ace"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_bhg_crimson_axe_ace",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "combat": 64,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "leg_bhg_crimson_axe_ace"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.14,
+      "annualFatalityChance": 0.028,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Collect massive credit bounties while dodging One Sith inquisitors and Imperial patrols."
+  },
+  {
+    "id": "leg_bhg_crimson_axe_ace",
+    "title": "Master Hunter of the Rim",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Elite Guild Roster",
+    "salary": 36000,
+    "risk_level": 52,
+    "promotion_path": "leg_bhg_guild_prime",
+    "promotion_paths": [
+      "leg_bhg_guild_prime"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 64,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_bhg_guild_prime",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "branchJobIds": [
+        "leg_bhg_guild_prime"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Command legendary status across every cantina and guildhouse from Socorro to Tatooine."
+  },
+  {
+    "id": "leg_bhg_guild_prime",
+    "title": "Prime Magistrate of the Bounty Guild",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Hunter Apex",
+    "salary": 86000,
+    "risk_level": 42,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Set the rules of the hunt across the entire Legacy era galaxy."
+  },
+  {
+    "id": "leg_chiss_sky_cadet",
+    "title": "Chiss Expansionary Fleet Cadet",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Csilla Defense",
+    "salary": 3200,
+    "risk_level": 40,
+    "promotion_path": "leg_chiss_edf_commander",
+    "promotion_paths": [
+      "leg_chiss_edf_commander"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_chiss_edf_commander",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "intellect": 44,
+        "combat": 38
+      },
+      "branchJobIds": [
+        "leg_chiss_edf_commander"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "combat": 5,
+      "factionRep": 8
+    },
+    "description": "Patrol the borders of the Unknown Regions and observe the three-way galactic war."
+  },
+  {
+    "id": "leg_chiss_edf_commander",
+    "title": "Chiss Picket Cruiser Commander",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Ascendancy Patrol",
+    "salary": 11800,
+    "risk_level": 46,
+    "promotion_path": "leg_chiss_bastion_envoy",
+    "promotion_paths": [
+      "leg_chiss_bastion_envoy"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 44,
+        "combat": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_chiss_bastion_envoy",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "combat": 58
+      },
+      "branchJobIds": [
+        "leg_chiss_bastion_envoy"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "combat": 5,
+      "factionRep": 8
+    },
+    "description": "Command a Chiss warship safeguarding Ascendancy hyperlanes from One Sith incursions."
+  },
+  {
+    "id": "leg_chiss_bastion_envoy",
+    "title": "Aristocra Envoy to Bastion & Coruscant",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Ruling Families",
+    "salary": 36000,
+    "risk_level": 34,
+    "promotion_path": "leg_chiss_supreme_syndic",
+    "promotion_paths": [
+      "leg_chiss_supreme_syndic"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 64,
+        "intellect": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_chiss_supreme_syndic",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "charisma": 78,
+        "intellect": 72
+      },
+      "branchJobIds": [
+        "leg_chiss_supreme_syndic"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Represent the Nine Ruling Families in high-stakes diplomacy with the Fel Empire and Triumvirate."
+  },
+  {
+    "id": "leg_chiss_supreme_syndic",
+    "title": "Supreme Syndic of the Ascendancy",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Csilla Apex",
+    "salary": 86000,
+    "risk_level": 24,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Steer the Chiss Ascendancy as an untouchable superpower in the 140 ABY galaxy."
+  },
+  {
+    "id": "leg_civ_salvage_fringer",
+    "title": "Ossus & Dac Salvage Fringer",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Free Spacer",
+    "salary": 3200,
+    "risk_level": 38,
+    "promotion_path": "leg_civ_mon_cal_engineer",
+    "promotion_paths": [
+      "leg_civ_mon_cal_engineer"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_civ_mon_cal_engineer",
+      "yearsRequired": 2,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "intellect": 44,
+        "charisma": 38
+      },
+      "branchJobIds": [
+        "leg_civ_mon_cal_engineer"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Salvage starship components and ferry refugees across the war-torn hyperlanes."
+  },
+  {
+    "id": "leg_civ_mon_cal_engineer",
+    "title": "Mon Calamari Orbital Yard Engineer",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Dac Resistance Yards",
+    "salary": 11800,
+    "risk_level": 32,
+    "promotion_path": "leg_civ_sector_delegate",
+    "promotion_paths": [
+      "leg_civ_sector_delegate"
+    ],
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 44,
+        "charisma": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_civ_sector_delegate",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "charisma": 58
+      },
+      "branchJobIds": [
+        "leg_civ_sector_delegate"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Design and refit advanced starships despite One Sith occupation pressures."
+  },
+  {
+    "id": "leg_civ_sector_delegate",
+    "title": "Free Systems Coalition Delegate",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Neutral Worlds",
+    "salary": 36000,
+    "risk_level": 26,
+    "promotion_path": "leg_civ_triumvirate_magnate",
+    "promotion_paths": [
+      "leg_civ_triumvirate_magnate"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 64,
+        "intellect": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_civ_triumvirate_magnate",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "charisma": 78,
+        "intellect": 72
+      },
+      "branchJobIds": [
+        "leg_civ_triumvirate_magnate"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Unite independent star systems to support the creation of the Galactic Federation Triumvirate."
+  },
+  {
+    "id": "leg_civ_triumvirate_magnate",
+    "title": "Grand Magnate of the Triumvirate",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Civic Apex",
+    "salary": 86000,
+    "risk_level": 18,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 78,
+        "intellect": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 0,
+      "minPerformanceStats": {}
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Lead the galactic reconstruction and shipyard boom following the fall of Darth Krayt."
+  },
+  {
+    "id": "leg_spec_med_orderly",
+    "title": "Sector Med-Bay Orderly & Medic",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "new_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier 1 · Clinical Orderly",
+    "salary": 3000,
+    "risk_level": 16,
+    "promotion_path": "leg_spec_med_surgeon",
+    "promotion_paths": [
+      "leg_spec_med_surgeon"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_spec_med_surgeon",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 42
+      },
+      "branchJobIds": [
+        "leg_spec_med_surgeon"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.048,
+      "annualFatalityChance": 0.006,
+      "notes": "Triage wounded crews and administer emergency kolto and bacta treatments."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Triage wounded crews and administer emergency kolto and bacta treatments."
+  },
+  {
+    "id": "leg_spec_med_surgeon",
+    "title": "Kolto & Bacta Trauma Surgeon",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "new_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier 4 · Chief Surgeon",
+    "salary": 20800,
+    "risk_level": 22,
+    "promotion_path": "leg_spec_med_biologist",
+    "promotion_paths": [
+      "leg_spec_med_biologist"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_spec_med_biologist",
+      "yearsRequired": 2,
+      "minFactionRep": 42,
+      "minPerformanceStats": {
+        "intellect": 62,
+        "charisma": 45
+      },
+      "branchJobIds": [
+        "leg_spec_med_biologist"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.07200000000000001,
+      "annualFatalityChance": 0.012,
+      "notes": "Lead front-line surgical theatres and cybernetic trauma reconstruction."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Lead front-line surgical theatres and cybernetic trauma reconstruction."
+  },
+  {
+    "id": "leg_spec_med_biologist",
+    "title": "Galactic Xenobiologist & Scientist",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "new_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier 7 · Senior Scientist",
+    "salary": 36400,
+    "risk_level": 28,
+    "promotion_path": "leg_spec_med_surgeon_general",
+    "promotion_paths": [
+      "leg_spec_med_surgeon_general"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 62,
+        "charisma": 45
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_spec_med_surgeon_general",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "intellect": 78,
+        "charisma": 62
+      },
+      "branchJobIds": [
+        "leg_spec_med_surgeon_general"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.096,
+      "annualFatalityChance": 0.018000000000000002,
+      "notes": "Direct planetary medical research laboratories and pandemic countermeasures."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Direct planetary medical research laboratories and pandemic countermeasures."
+  },
+  {
+    "id": "leg_spec_med_surgeon_general",
+    "title": "Supreme Medical Corps Physician",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "new_republic",
+    "rankTier": 12,
+    "rankLabel": "Tier 12 · Surgeon Laureate",
+    "salary": 52000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 60,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Oversee galaxy-wide medical relief fleets and hospital stations."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Oversee galaxy-wide medical relief fleets and hospital stations."
+  },
+  {
+    "id": "leg_spec_art_trader",
+    "title": "Free Hyperlane Merchant Trader",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier 1 · Rim Merchant",
+    "salary": 3000,
+    "risk_level": 16,
+    "promotion_path": "leg_spec_art_shipwright",
+    "promotion_paths": [
+      "leg_spec_art_shipwright"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_spec_art_shipwright",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 42,
+        "charisma": 38
+      },
+      "branchJobIds": [
+        "leg_spec_art_shipwright"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.048,
+      "annualFatalityChance": 0.006,
+      "notes": "Buy and sell bulk hyperfuel, ore, and provisions across frontier starports."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Buy and sell bulk hyperfuel, ore, and provisions across frontier starports."
+  },
+  {
+    "id": "leg_spec_art_shipwright",
+    "title": "Orbital Drydock Artisan & Shipwright",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 4,
+    "rankLabel": "Tier 4 · Master Shipwright",
+    "salary": 20800,
+    "risk_level": 22,
+    "promotion_path": "leg_spec_art_financier",
+    "promotion_paths": [
+      "leg_spec_art_financier"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 42,
+        "charisma": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_spec_art_financier",
+      "yearsRequired": 2,
+      "minFactionRep": 42,
+      "minPerformanceStats": {
+        "intellect": 60,
+        "charisma": 60
+      },
+      "branchJobIds": [
+        "leg_spec_art_financier"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.07200000000000001,
+      "annualFatalityChance": 0.012,
+      "notes": "Design and refit starship hulls and hyperdrive cores in orbital drydocks."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Design and refit starship hulls and hyperdrive cores in orbital drydocks."
+  },
+  {
+    "id": "leg_spec_art_financier",
+    "title": "Core Worlds Trade Guild Financier",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 7,
+    "rankLabel": "Tier 7 · Guild Director",
+    "salary": 36400,
+    "risk_level": 28,
+    "promotion_path": "leg_spec_art_magnate",
+    "promotion_paths": [
+      "leg_spec_art_magnate"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 60,
+        "charisma": 60
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_spec_art_magnate",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "intellect": 76,
+        "charisma": 76
+      },
+      "branchJobIds": [
+        "leg_spec_art_magnate"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.096,
+      "annualFatalityChance": 0.018000000000000002,
+      "notes": "Underwrite interstellar shipping cartels and planetary foundry networks."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Underwrite interstellar shipping cartels and planetary foundry networks."
+  },
+  {
+    "id": "leg_spec_art_magnate",
+    "title": "Sovereign Shipyard & Trade Baron Magnate",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 12,
+    "rankLabel": "Tier 12 · Trade Magnate",
+    "salary": 52000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 76,
+        "charisma": 76
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 60,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Command a galactic commercial conglomerate spanning dozens of shipyards."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Command a galactic commercial conglomerate spanning dozens of shipyards."
+  },
+  {
+    "id": "leg_spec_pol_senate_aide",
+    "title": "Galactic Senate Legislative Aide",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "new_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier 1 · Diplomatic Aide",
+    "salary": 3000,
+    "risk_level": 16,
+    "promotion_path": "leg_spec_pol_magistrate",
+    "promotion_paths": [
+      "leg_spec_pol_magistrate"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_spec_pol_magistrate",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "charisma": 44,
+        "intellect": 40
+      },
+      "branchJobIds": [
+        "leg_spec_pol_magistrate"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.048,
+      "annualFatalityChance": 0.006,
+      "notes": "Draft sector treaties, briefing holos, and floor motions for senior delegates."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Draft sector treaties, briefing holos, and floor motions for senior delegates."
+  },
+  {
+    "id": "leg_spec_pol_magistrate",
+    "title": "Sector Judiciary Magistrate & Envoy",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "new_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier 4 · Sector Magistrate",
+    "salary": 20800,
+    "risk_level": 22,
+    "promotion_path": "leg_spec_pol_senator",
+    "promotion_paths": [
+      "leg_spec_pol_senator"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 44,
+        "intellect": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_spec_pol_senator",
+      "yearsRequired": 2,
+      "minFactionRep": 42,
+      "minPerformanceStats": {
+        "charisma": 64,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "leg_spec_pol_senator"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.07200000000000001,
+      "annualFatalityChance": 0.012,
+      "notes": "Arbitrate interplanetary trade disputes and lead diplomatic legations."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Arbitrate interplanetary trade disputes and lead diplomatic legations."
+  },
+  {
+    "id": "leg_spec_pol_senator",
+    "title": "Galactic Senator & Committee Chair",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "new_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier 7 · Senior Senator",
+    "salary": 36400,
+    "risk_level": 28,
+    "promotion_path": "leg_spec_pol_minister",
+    "promotion_paths": [
+      "leg_spec_pol_minister"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 64,
+        "intellect": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_spec_pol_minister",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "charisma": 80,
+        "intellect": 75
+      },
+      "branchJobIds": [
+        "leg_spec_pol_minister"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.096,
+      "annualFatalityChance": 0.018000000000000002,
+      "notes": "Represent an entire sector bloc in the galactic parliamentary rotunda."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Represent an entire sector bloc in the galactic parliamentary rotunda."
+  },
+  {
+    "id": "leg_spec_pol_minister",
+    "title": "Grand Minister of State & Intelligence",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "new_republic",
+    "rankTier": 12,
+    "rankLabel": "Tier 12 · State Minister",
+    "salary": 52000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 80,
+        "intellect": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 60,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Direct galactic statecraft, diplomatic coalitions, and covert intelligence."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Direct galactic statecraft, diplomatic coalitions, and covert intelligence."
+  },
+  {
+    "id": "leg_spec_tech_droid_tech",
+    "title": "Starport Astromech & Reactor Technician",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier 1 · Junior Tech",
+    "salary": 3000,
+    "risk_level": 16,
+    "promotion_path": "leg_spec_tech_holonet_eng",
+    "promotion_paths": [
+      "leg_spec_tech_holonet_eng"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_spec_tech_holonet_eng",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 44
+      },
+      "branchJobIds": [
+        "leg_spec_tech_holonet_eng"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.048,
+      "annualFatalityChance": 0.006,
+      "notes": "Calibrate hyperdrive motivators, droid logic matrices, and fusion relays."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Calibrate hyperdrive motivators, droid logic matrices, and fusion relays."
+  },
+  {
+    "id": "leg_spec_tech_holonet_eng",
+    "title": "HoloNet Relay & Slicer Systems Engineer",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 4,
+    "rankLabel": "Tier 4 · Systems Engineer",
+    "salary": 20800,
+    "risk_level": 22,
+    "promotion_path": "leg_spec_tech_foundry_chief",
+    "promotion_paths": [
+      "leg_spec_tech_foundry_chief"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_spec_tech_foundry_chief",
+      "yearsRequired": 2,
+      "minFactionRep": 42,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "charisma": 45
+      },
+      "branchJobIds": [
+        "leg_spec_tech_foundry_chief"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.07200000000000001,
+      "annualFatalityChance": 0.012,
+      "notes": "Maintain deep-space hyperwave transceivers and cryptographic firewalls."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Maintain deep-space hyperwave transceivers and cryptographic firewalls."
+  },
+  {
+    "id": "leg_spec_tech_foundry_chief",
+    "title": "Planetary Automation & Cybernetics Chief",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 7,
+    "rankLabel": "Tier 7 · Automation Chief",
+    "salary": 36400,
+    "risk_level": 28,
+    "promotion_path": "leg_spec_tech_arch_engineer",
+    "promotion_paths": [
+      "leg_spec_tech_arch_engineer"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 64,
+        "charisma": 45
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_spec_tech_arch_engineer",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 60
+      },
+      "branchJobIds": [
+        "leg_spec_tech_arch_engineer"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.096,
+      "annualFatalityChance": 0.018000000000000002,
+      "notes": "Supervise automated Tibanna and carbonite refineries across the sector."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Supervise automated Tibanna and carbonite refineries across the sector."
+  },
+  {
+    "id": "leg_spec_tech_arch_engineer",
+    "title": "Grand Orbital Infrastructure Architect",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 12,
+    "rankLabel": "Tier 12 · Chief Architect",
+    "salary": 52000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 80,
+        "charisma": 60
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 60,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Engineer planetary shield grids and orbital ring habitats."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Engineer planetary shield grids and orbital ring habitats."
+  },
+  {
+    "id": "leg_spec_nav_starfighter_ensign",
+    "title": "Naval Starfighter Wing Ensign Pilot",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "new_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier 1 · Flight Ensign",
+    "salary": 3000,
+    "risk_level": 16,
+    "promotion_path": "leg_spec_nav_flight_captain",
+    "promotion_paths": [
+      "leg_spec_nav_flight_captain"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_spec_nav_flight_captain",
+      "yearsRequired": 2,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "leg_spec_nav_flight_captain"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.048,
+      "annualFatalityChance": 0.006,
+      "notes": "Fly superiority starfighters on patrol and convoy escort missions."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Fly superiority starfighters on patrol and convoy escort missions."
+  },
+  {
+    "id": "leg_spec_nav_flight_captain",
+    "title": "Strike Wing Commander & Helmsman",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "new_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier 4 · Wing Commander",
+    "salary": 20800,
+    "risk_level": 22,
+    "promotion_path": "leg_spec_nav_cruiser_commodore",
+    "promotion_paths": [
+      "leg_spec_nav_cruiser_commodore"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 44,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_spec_nav_cruiser_commodore",
+      "yearsRequired": 2,
+      "minFactionRep": 42,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 58
+      },
+      "branchJobIds": [
+        "leg_spec_nav_cruiser_commodore"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.07200000000000001,
+      "annualFatalityChance": 0.012,
+      "notes": "Lead carrier starfighter squadrons in orbital blockade engagements."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Lead carrier starfighter squadrons in orbital blockade engagements."
+  },
+  {
+    "id": "leg_spec_nav_cruiser_commodore",
+    "title": "Heavy Cruiser Taskforce Commodore",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "new_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier 7 · Fleet Commodore",
+    "salary": 36400,
+    "risk_level": 28,
+    "promotion_path": "leg_spec_nav_sector_admiral",
+    "promotion_paths": [
+      "leg_spec_nav_sector_admiral"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 62,
+        "intellect": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "leg_spec_nav_sector_admiral",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "combat": 78,
+        "intellect": 74,
+        "charisma": 65
+      },
+      "branchJobIds": [
+        "leg_spec_nav_sector_admiral"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.096,
+      "annualFatalityChance": 0.018000000000000002,
+      "notes": "Command a battle group of capital ships along contested hyperlanes."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Command a battle group of capital ships along contested hyperlanes."
+  },
+  {
+    "id": "leg_spec_nav_sector_admiral",
+    "title": "High Fleet Armada Admiral",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "new_republic",
+    "rankTier": 12,
+    "rankLabel": "Tier 12 · Armada Admiral",
+    "salary": 52000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "intellect": 74,
+        "charisma": 65
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 60,
+      "minPerformanceStats": {},
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Coordinate multi-sector naval armadas and orbital siege campaigns."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Coordinate multi-sector naval armadas and orbital siege campaigns."
+  },
+  {
+    "id": "leg_civ_business_owner",
+    "title": "Business Owner",
+    "era": [
+      "legacy_era"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Independent Proprietor",
+    "salary": 3200,
+    "risk_level": 14,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": -30,
+      "reputation": -30,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {},
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": -30
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.04,
+      "annualFatalityChance": 0.005,
+      "notes": "Shakedowns, customs audits, and rowdy cantina brawls when margins run hot."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 3,
+      "factionRep": 3
+    },
+    "description": "Operate an independent starport cantina, repair berth, or trade supply house across the sector. Links directly to your Life-tab Cantinas & Venues (+25% profit, 15% deed discount, and Underworld front support)."
+  }
+]

@@ -7,6 +7,7 @@ import {
   FastForward,
   Globe2,
   Heart,
+  HelpCircle,
   LayoutGrid,
   Menu,
   Search,
@@ -137,6 +138,7 @@ import {
   GAME_ACTION_CATALOG,
   GAME_ACTION_CATEGORIES,
 } from './components/ActionLauncherGrid';
+import { completeTutorialStep } from './components/HolocronGuideModal';
 
 const TitleScreen = lazy(() =>
   import('./components/TitleScreen').then((m) => ({ default: m.TitleScreen }))
@@ -208,6 +210,11 @@ const ForceMandalorianPathsModal = lazy(() =>
 const StoryEngineModal = lazy(() =>
   import('./components/StoryEngineModal').then((m) => ({
     default: m.StoryEngineModal,
+  }))
+);
+const HolocronGuideModal = lazy(() =>
+  import('./components/HolocronGuideModal').then((m) => ({
+    default: m.HolocronGuideModal,
   }))
 );
 const CareerPanel = lazy(() =>
@@ -294,6 +301,7 @@ export default function App() {
     tab: 'force_specs' | 'grey_force' | 'mandalorian';
   }>({ open: false, tab: 'mandalorian' });
   const [storyEngineModalOpen, setStoryEngineModalOpen] = useState(false);
+  const [holocronGuideOpen, setHolocronGuideOpen] = useState(false);
   const [activeConquestBattle, setActiveConquestBattle] = useState<{
     stage: 'orbital_blockade' | 'ground_assault';
     planetId: string;
@@ -1745,7 +1753,11 @@ export default function App() {
     (action: GalacticHubActionId) => {
       switch (action) {
         case 'story_engine':
+          completeTutorialStep('step_story_ops');
           setStoryEngineModalOpen(true);
+          break;
+        case 'holocron_guide':
+          setHolocronGuideOpen(true);
           break;
         case 'planetary_conquest':
           setConquestModal({ open: true, tab: 'conquest' });
@@ -2200,6 +2212,21 @@ export default function App() {
 
             <button
               type="button"
+              data-testid="open-holocron-guide-btn"
+              onClick={() => {
+                playDatapadTone('nav');
+                setHolocronGuideOpen(true);
+              }}
+              aria-label="Open Holocron Field Guide and Tutorial"
+              title="Holocron Field Guide & Tutorial"
+              className="min-h-[44px] px-2 sm:px-2.5 inline-flex items-center justify-center gap-1 rounded-lg border border-[#2C3F57] bg-[#111C2B] text-[#93D5FF] hover:border-[#38BDF8] hover:text-white text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
+            >
+              <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#38BDF8] shrink-0" aria-hidden="true" />
+              <span>Guide</span>
+            </button>
+
+            <button
+              type="button"
               data-testid="open-quick-jump-btn"
               onClick={() => setQuickJumpOpen(true)}
               aria-label="Search all features"
@@ -2335,6 +2362,7 @@ export default function App() {
                 focusedLoreId={focusedLoreId}
                 onOpenLoreInCodex={handleOpenLoreInCodex}
                 onOpenLegacyPoster={() => setLegacyPosterOpen(true)}
+                onOpenGuideModal={() => setHolocronGuideOpen(true)}
                 recentEventSignal={activeEventSignal}
               />
             )}
@@ -2943,6 +2971,18 @@ export default function App() {
             catalog={catalog}
             onCommitState={handleExpansionCommit}
             onClose={() => setStoryEngineModalOpen(false)}
+          />
+        )}
+
+        {holocronGuideOpen && (
+          <HolocronGuideModal
+            open={holocronGuideOpen}
+            catalog={catalog}
+            onClose={() => setHolocronGuideOpen(false)}
+            onStartInteractiveTutorial={() => {
+              setHolocronGuideOpen(false);
+              handleSwitchTab('chronicle');
+            }}
           />
         )}
 

@@ -1,0 +1,446 @@
+[
+  {
+    "id": "nsw_ev_01_army_of_light_call",
+    "title": "Banners of Lord Hoths Army of Light",
+    "category": "galactic",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Jedi Lord Hoth and the golden ship Fairwind arrive in orbit, calling upon every Jedi Knight, Republic scout, and frontier artisan to join the crusade to Ruusan!",
+    "choices": [
+      {
+        "id": "nsw_ev_01_army_of_light_call_c1",
+        "label": "Ride with the Army of Light to Ruusan",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Your bravery in the first forest skirmish earns Lord Hoths personal commendation!",
+          "stat_changes": {
+            "combat": 7,
+            "morale": 12
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {
+            "jedi_order": 22,
+            "galactic_republic": 18,
+            "sith_empire": -20
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "nsw_ev_01_army_of_light_call_c2",
+        "label": "Supply Cortosis Weave Armor & Medpacks to the Fleet",
+        "risk_hint": "Cautious or alternative approach",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 40
+        },
+        "success_outcome": {
+          "text": "Your cortosis-lined shields save dozens of defenders from Brotherhood lightsabers.",
+          "stat_changes": {
+            "intellect": 6,
+            "charisma": 5
+          },
+          "credits_delta": 1600,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nsw_ev_02_apatros_cortosis",
+    "title": "High-Stakes Sabacc in the Apatros Cortosis Mines",
+    "category": "underworld",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "In a smoky cantina on the mining world of Apatros, a massive miner named Dessel slams a fist on the sabacc table as Republic troopers draw their blasters.",
+    "choices": [
+      {
+        "id": "nsw_ev_02_apatros_cortosis_c1",
+        "label": "Back the Miner & Secure a Pure Cortosis Shipment",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "After the brawl clears, the grateful miner tips you off to an unmined vein of pure cortosis!",
+          "stat_changes": {
+            "combat": 6,
+            "charisma": 4
+          },
+          "credits_delta": 1900,
+          "reputation_delta": {
+            "sith_empire": 16,
+            "hutt_cartel": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "nsw_ev_02_apatros_cortosis_c2",
+        "label": "De-Escalate the Brawl & Broker a Mining Charter",
+        "risk_hint": "Cautious or alternative approach",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 40
+        },
+        "success_outcome": {
+          "text": "Both the Outer Rim Oreworks foreman and the patrol sergeant reward your cool head.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 8
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "independent_civilian": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nsw_ev_03_brotherhood_equals",
+    "title": "Skere Kaans Brotherhood of Darkness",
+    "category": "force",
+    "min_age": 14,
+    "force_sensitive_only": true,
+    "weight": 16,
+    "prompt": "Lord Kaan proclaims that within the Brotherhood of Darkness all Sith are equals—yet Darth Bane openly scorns him, declaring that equality dilutes the Dark Side into weakness.",
+    "choices": [
+      {
+        "id": "nsw_ev_03_brotherhood_equals_c1",
+        "label": "Follow Darth Banes Doctrine of the Rule of Two",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Studying Revans ancient holocron in secret, you unlock devastating Force mastery beyond Kaans followers!",
+          "stat_changes": {
+            "intellect": 8,
+            "forceLevel": 9
+          },
+          "credits_delta": 1500,
+          "reputation_delta": {
+            "sith_empire": 24
+          },
+          "force_alignment_delta": -22,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "nsw_ev_03_brotherhood_equals_c2",
+        "label": "Expose the Sith Division to the Army of Light",
+        "risk_hint": "Cautious or alternative approach",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Your intelligence allows Jedi Lord Valenthyne Farfallas cavalry to break the Brotherhoods flank!",
+          "stat_changes": {
+            "charisma": 6,
+            "forceLevel": 6,
+            "morale": 12
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {
+            "jedi_order": 24,
+            "galactic_republic": 16
+          },
+          "force_alignment_delta": 16,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nsw_ev_04_thought_bomb_ruusan",
+    "title": "The Thought Bomb in the Valley of the Jedi",
+    "category": "galactic",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Deep beneath Ruusans caves, Skere Kaan and his Sith Lords begin chanting the ancient ritual of the Thought Bomb—a vortex that will trap every Force-sensitive soul for miles!",
+    "choices": [
+      {
+        "id": "nsw_ev_04_thought_bomb_ruusan_c1",
+        "label": "Evacuate Survivors Beyond the Blast Radius!",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "You haul wounded scouts and young padawans out of the canyon moments before the silver sphere detonates!",
+          "stat_changes": {
+            "combat": 7,
+            "morale": 14
+          },
+          "credits_delta": 1800,
+          "reputation_delta": {
+            "jedi_order": 26,
+            "galactic_republic": 22
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "nsw_ev_04_thought_bomb_ruusan_c2",
+        "label": "Vanish into the Shadows Like Darth Bane & Zannah",
+        "risk_hint": "Cautious or alternative approach",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Leaving the doomed Brotherhood behind, you escape Ruusan with their richest holocrons and war-chests.",
+          "stat_changes": {
+            "intellect": 8,
+            "charisma": 5
+          },
+          "credits_delta": 2800,
+          "reputation_delta": {
+            "sith_empire": 24,
+            "bounty_hunters_guild": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nsw_ev_05_ruusan_reformation",
+    "title": "The Ruusan Reformation on Coruscant",
+    "category": "career",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Supreme Chancellor Tarsus Valorum and the Jedi Order convene on Coruscant to pass the Ruusan Reformation—resetting the galactic calendar and demilitarizing the Jedi Lords.",
+    "choices": [
+      {
+        "id": "nsw_ev_05_ruusan_reformation_c1",
+        "label": "Champion the Reformation & New HoloNet Charter",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Your speech in the Senate Rotunda helps launch a millennium of Republic prosperity!",
+          "stat_changes": {
+            "charisma": 8,
+            "intellect": 5,
+            "morale": 14
+          },
+          "credits_delta": 2200,
+          "reputation_delta": {
+            "galactic_republic": 26,
+            "jedi_order": 20,
+            "independent_civilian": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "nsw_ev_05_ruusan_reformation_c2",
+        "label": "Acquire Decommissioned Warships at Pennies on the Credit",
+        "risk_hint": "Cautious or alternative approach",
+        "success_outcome": {
+          "text": "As Jedi armies disband, you snap up surplus cruisers and build a private shipping fortune.",
+          "stat_changes": {
+            "intellect": 6,
+            "charisma": 4
+          },
+          "credits_delta": 2900,
+          "reputation_delta": {
+            "hutt_cartel": 16,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nsw_ev_06_orbalisk_armor",
+    "title": "The Orbalisk Shrines of Dxun",
+    "category": "force",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "On Onderons jungle moon of Dxun, you discover the iron tomb of Freedon Nadd swarming with lightsaber-proof parasitic orbalisks.",
+    "choices": [
+      {
+        "id": "nsw_ev_06_orbalisk_armor_c1",
+        "label": "Seal & Extract the Holocron Without Touching the Swarm",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Using repulsor tongs and calm focus, you recover the ancient artifact unharmed!",
+          "stat_changes": {
+            "intellect": 7,
+            "combat": 5
+          },
+          "credits_delta": 2000,
+          "reputation_delta": {
+            "jedi_order": 16,
+            "sith_empire": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The attempt falters under pressure, leaving you shaken.",
+          "stat_changes": {
+            "morale": -5,
+            "health": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "nsw_ev_06_orbalisk_armor_c2",
+        "label": "Harvest Orbalisk Shells for Custom Beskar-Grade Armor",
+        "risk_hint": "Cautious or alternative approach",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "Armorsmiths pay a small fortune for intact lightsaber-impervious orbalisk carapaces!",
+          "stat_changes": {
+            "combat": 8
+          },
+          "credits_delta": 2400,
+          "reputation_delta": {
+            "mandalorians": 20,
+            "bounty_hunters_guild": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You pull back before things get worse.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  }
+]

@@ -1,5 +1,219 @@
 [
   {
+    "id": "trans_3959_bby_star_forge",
+    "trigger_year": -3959,
+    "title": "Return of the Revanchists — The Star Forge Armada",
+    "from_era": "mandalorian_wars",
+    "to_era": "jedi_civil_war",
+    "global_announcement": "After crushing the Mandalorians at Malachor V and vanishing into the Unknown Regions, Revan and Malak have returned at the helm of an endless Sith armada forged by the ancient Rakatan Star Forge! Hundreds of Jedi and Republic veterans who followed them against the Mandalorians now march under the banner of Darth Revan's Sith Empire.",
+    "faction_outcomes": {
+      "galactic_republic": {
+        "briefing": "Half the Republic Navy's veteran officers have defected to Admiral Saul Karath and Darth Revan. Fleet Command scrambles to hold the Core and Outer Rim.",
+        "choices": [
+          {
+            "id": "jcw_rep_hold",
+            "label": "Stand Fast with the Loyal Republic Fleet",
+            "new_faction_id": "galactic_republic",
+            "new_job_id": "jcw_rep_ensign",
+            "stat_changes": {
+              "combat": 6,
+              "intellect": 4,
+              "morale": 5
+            },
+            "reputation_changes": {
+              "galactic_republic": 20,
+              "jedi_order": 12,
+              "sith_empire": -35
+            },
+            "death_chance": 8,
+            "outcome_text": "Refusing to betray your Republic oath, you take your battle station aboard a Hammerhead-class cruiser defending the Core Worlds."
+          },
+          {
+            "id": "jcw_rep_defect_revan",
+            "label": "Follow Revan & Karath into the New Sith Armada",
+            "new_faction_id": "sith_empire",
+            "new_job_id": "jcw_sith_acolyte",
+            "stat_changes": {
+              "combat": 8,
+              "charisma": 4,
+              "morale": -4
+            },
+            "reputation_changes": {
+              "sith_empire": 28,
+              "galactic_republic": -50
+            },
+            "force_alignment_delta": -15,
+            "death_chance": 10,
+            "outcome_text": "Convinced only Revan's iron leadership saved the galaxy from the Mandalorians, you swear allegiance aboard an Interdictor-class Sith cruiser."
+          },
+          {
+            "id": "jcw_rep_resign",
+            "label": "Muster Out & Seek Neutrality on Manaan",
+            "new_faction_id": "independent_civilian",
+            "new_job_id": "jcw_civ_kolto_diver",
+            "stat_changes": {
+              "morale": 4,
+              "intellect": 3
+            },
+            "reputation_changes": {
+              "independent_civilian": 16,
+              "galactic_republic": -10
+            },
+            "death_chance": 2,
+            "outcome_text": "Exhausted by endless war, you resign your commission and relocate to neutral Ahto City to broker kolto shipments."
+          }
+        ]
+      },
+      "jedi_order": {
+        "briefing": "The Jedi Order is torn in two. Former Revanchist knights return wearing dark Sith robes, while the High Council fortifies the Dantooine Enclave and deploys Bastila Shan's Battle Meditation.",
+        "choices": [
+          {
+            "id": "jcw_jedi_loyal",
+            "label": "Defend the Dantooine Enclave & Republic",
+            "new_faction_id": "jedi_order",
+            "new_job_id": "jcw_jedi_padawan",
+            "stat_changes": {
+              "combat": 8,
+              "intellect": 5,
+              "morale": 6
+            },
+            "reputation_changes": {
+              "jedi_order": 22,
+              "galactic_republic": 16,
+              "sith_empire": -40
+            },
+            "force_alignment_delta": 12,
+            "death_chance": 12,
+            "outcome_text": "Standing firm in the Light after Malachor's horrors, you renew your vows at the Dantooine Enclave to stop Revan and Malak."
+          },
+          {
+            "id": "jcw_jedi_fall_revan",
+            "label": "Embrace Darth Revan's Cause at the Korriban Academy",
+            "new_faction_id": "sith_empire",
+            "new_job_id": "jcw_sith_acolyte",
+            "stat_changes": {
+              "combat": 10,
+              "morale": -8
+            },
+            "reputation_changes": {
+              "sith_empire": 32,
+              "jedi_order": -60
+            },
+            "force_alignment_delta": -35,
+            "death_chance": 14,
+            "outcome_text": "Echoing the dark resonance of Malachor V, you cast off the Council's caution and pledge your blade to Darth Revan's Sith Empire."
+          },
+          {
+            "id": "jcw_jedi_exile",
+            "label": "Walk Away into Exile Beyond the Outer Rim",
+            "new_faction_id": "independent_civilian",
+            "new_job_id": null,
+            "stat_changes": {
+              "intellect": 6,
+              "morale": 4
+            },
+            "reputation_changes": {
+              "jedi_order": -15,
+              "independent_civilian": 18
+            },
+            "force_alignment_delta": 5,
+            "death_chance": 2,
+            "outcome_text": "Haunted by the devastation at Malachor V, you surrender your lightsaber to the Council and step into quiet exile across the frontier."
+          }
+        ]
+      },
+      "mandalorians": {
+        "briefing": "With Mandalore the Ultimate slain at Malachor V and the Neo-Crusader armadas broken, scattered Mandalorian clans survive as mercenary shock troops and bounty trackers.",
+        "choices": [
+          {
+            "id": "jcw_mando_merc",
+            "label": "Regroup Under Canderous Ordo's Mercenary Veterans",
+            "new_faction_id": "mandalorians",
+            "new_job_id": "jcw_mando_mercenary",
+            "stat_changes": {
+              "combat": 8,
+              "morale": 4
+            },
+            "reputation_changes": {
+              "mandalorians": 20,
+              "bounty_hunters_guild": 10
+            },
+            "death_chance": 8,
+            "outcome_text": "Refusing to let Mandalorian pride die at Malachor, you keep your beskar kit sharp and take high-paying frontline contracts."
+          },
+          {
+            "id": "jcw_mando_bounty",
+            "label": "Take Exchange & Guild Bounty Contracts on Taris",
+            "new_faction_id": "bounty_hunters_guild",
+            "new_job_id": "jcw_bhg_taris_hunter",
+            "stat_changes": {
+              "combat": 6,
+              "intellect": 5
+            },
+            "reputation_changes": {
+              "bounty_hunters_guild": 20,
+              "hutt_cartel": 12
+            },
+            "death_chance": 5,
+            "outcome_text": "Trading the shattered Crusade banner for high-value bounty pucks, you carve out a feared reputation in the Taris and Nar Shaddaa underworld."
+          }
+        ]
+      },
+      "default": {
+        "briefing": "Silver-hulled Sith Interdictor cruisers drop out of hyperspace from Taris to Corellia as the Jedi Civil War ignites across the galaxy.",
+        "choices": [
+          {
+            "id": "jcw_def_republic",
+            "label": "Enlist with the Galactic Republic Defense Effort",
+            "new_faction_id": "galactic_republic",
+            "new_job_id": "jcw_rep_ensign",
+            "stat_changes": {
+              "combat": 5,
+              "charisma": 4
+            },
+            "reputation_changes": {
+              "galactic_republic": 18,
+              "sith_empire": -20
+            },
+            "death_chance": 5,
+            "outcome_text": "You volunteer for the Republic's emergency fleet mobilization as Star Forge warships threaten the Rim."
+          },
+          {
+            "id": "jcw_def_exchange",
+            "label": "Profit from Wartime Smuggling & Kolto Runs",
+            "new_faction_id": "hutt_cartel",
+            "new_job_id": "jcw_hutt_pazaak_shark",
+            "stat_changes": {
+              "charisma": 6,
+              "intellect": 4
+            },
+            "reputation_changes": {
+              "hutt_cartel": 18,
+              "independent_civilian": 8
+            },
+            "death_chance": 4,
+            "outcome_text": "Both fleets are desperate for Manaan kolto and Taris contraband—and your cargo hold is open to the highest bidder."
+          },
+          {
+            "id": "jcw_def_neutral",
+            "label": "Keep Your Head Down on Neutral Worlds",
+            "new_faction_id": "independent_civilian",
+            "new_job_id": null,
+            "stat_changes": {
+              "morale": 4,
+              "health": 3
+            },
+            "reputation_changes": {
+              "independent_civilian": 14
+            },
+            "death_chance": 1,
+            "outcome_text": "You steer clear of both Jedi and Sith recruiting officers and focus on surviving the crossfire."
+          }
+        ]
+      }
+    }
+  },
+  {
     "id": "trans_22_bby_geonosis",
     "trigger_year": -22,
     "title": "Battle of Geonosis — Dawn of the Clone Wars",
