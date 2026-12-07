@@ -1206,8 +1206,10 @@ export interface CharacterState {
   spouseCareer?: SpouseCareerInfo | null;
   /** Active organic injury or chronic wound eligible for Bacta Therapy or Cybernetic Prosthetic */
   activeInjury?: ActiveInjuryState | null;
-  /** Inherited starting rank tier granted by a parent's Tier 14 Dynastic Heir Investiture */
+  /** Inherited starting rank tier granted by a parent's Tier 14+ Dynastic Heir Investiture or Succession Law */
   heirAppointedTier?: number;
+  /** Enacted Tier 18–20 binding Dynastic Succession Law */
+  dynasticSuccessionLaw?: DynasticSuccessionLawId | null;
   /** Mythic Sovereign actions already enacted this year */
   mythicActionsUsedThisYear?: MythicSovereignActionId[];
   /** Exclusive Sovereignty Statecraft actions already enacted this year */
@@ -1354,19 +1356,44 @@ export interface ActiveInjuryState {
 export type MythicSovereignActionId =
   | 'multi_system_concord'
   | 'dynastic_heir_investiture'
-  | 'galactic_armada_mobilization';
+  | 'galactic_armada_mobilization'
+  | 'oversector_vassal_tribute'
+  | 'superweapon_orbital_deterrence'
+  | 'galactic_force_conclave'
+  | 'transcendent_eternal_pax';
 
 export interface MythicSovereignActionOption {
   id: MythicSovereignActionId;
   title: string;
   subtitle: string;
-  minTier: 13 | 14 | 15;
-  tierRoman: 'XIII' | 'XIV' | 'XV';
+  minTier: 13 | 14 | 15 | 16 | 17 | 19 | 20;
+  tierRoman: 'XIII' | 'XIV' | 'XV' | 'XVI' | 'XVII' | 'XIX' | 'XX';
   costCredits: number;
   unlocked: boolean;
   usedThisYear: boolean;
   lockReason: string | null;
   rewardSummary: string;
+}
+
+export type DynasticSuccessionLawId =
+  | 'hereditary_primogeniture'
+  | 'meritocratic_council'
+  | 'force_crucible_trial'
+  | 'syndicate_bloodline_pact';
+
+export interface DynasticSuccessionLawOption {
+  id: DynasticSuccessionLawId;
+  title: string;
+  subtitle: string;
+  minTier: 18 | 19 | 20;
+  tierRoman: 'XVIII' | 'XIX' | 'XX';
+  guaranteedHeirTier: number;
+  inheritanceVaultBonusPct: number;
+  statAffinityLabel: string;
+  costCredits: number;
+  unlocked: boolean;
+  enacted: boolean;
+  lockReason: string | null;
 }
 
 export type CrisisApproach = 'military' | 'diplomatic' | 'covert';
@@ -1578,8 +1605,8 @@ export interface TierAuthorityProfile {
 }
 
 export interface SovereigntyEchelonNode {
-  echelon: 1 | 2 | 3 | 4 | 5;
-  roman: 'I' | 'II' | 'III' | 'IV' | 'V';
+  echelon: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+  roman: 'I' | 'II' | 'III' | 'IV' | 'V' | 'VI' | 'VII';
   title: string;
   tierRangeLabel: string;
   impactRangeLabel: string;
@@ -1607,8 +1634,8 @@ export interface SovereigntyTierActionItem {
 }
 
 export interface SovereigntyVisualSummary {
-  sovereigntyLevel: 0 | 1 | 2 | 3 | 4 | 5;
-  sovereigntyRoman: '0' | 'I' | 'II' | 'III' | 'IV' | 'V';
+  sovereigntyLevel: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
+  sovereigntyRoman: '0' | 'I' | 'II' | 'III' | 'IV' | 'V' | 'VI' | 'VII';
   sovereigntyTitle: string;
   sovereigntySubtitle: string;
   rankTier: number;
@@ -1636,7 +1663,11 @@ export type SovereigntyStatecraftActionId =
   | 'commission_orbital_defense'
   | 'dispatch_sovereign_envoy'
   | 'sovereign_war_bond_levy'
-  | 'proclaim_constitutional_amnesty';
+  | 'proclaim_constitutional_amnesty'
+  | 'subjugate_sector_vassals'
+  | 'deploy_superweapon_deterrent'
+  | 'convene_force_conclave'
+  | 'proclaim_eternal_hegemony';
 
 export interface SovereigntyStatecraftEffectBundle {
   stabilityDelta: number;
@@ -1650,8 +1681,8 @@ export interface SovereigntyStatecraftEffectBundle {
 
 export interface SovereigntyStatecraftActionDef {
   id: SovereigntyStatecraftActionId;
-  echelon: 1 | 2 | 3 | 4 | 5;
-  echelonRoman: 'I' | 'II' | 'III' | 'IV' | 'V';
+  echelon: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+  echelonRoman: 'I' | 'II' | 'III' | 'IV' | 'V' | 'VI' | 'VII';
   minTier: number;
   pillar: string;
   primaryStat: StatKey;
@@ -1680,8 +1711,8 @@ export interface SovereigntyStatecraftActionDef {
 
 export interface SovereigntyStatecraftOption {
   id: SovereigntyStatecraftActionId;
-  echelon: 1 | 2 | 3 | 4 | 5;
-  echelonRoman: 'I' | 'II' | 'III' | 'IV' | 'V';
+  echelon: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+  echelonRoman: 'I' | 'II' | 'III' | 'IV' | 'V' | 'VI' | 'VII';
   minTier: number;
   pillar: string;
   primaryStat: StatKey;
@@ -2646,7 +2677,7 @@ export interface TransitionContinuationResolution {
   preservedPromotionMerit: number;
 }
 
-export type CareerPathMilestoneTier = 1 | 3 | 6 | 12 | 15;
+export type CareerPathMilestoneTier = 1 | 3 | 6 | 10 | 12 | 15 | 18 | 20;
 
 export type CareerPathShortcutType =
   | 'open_jobs'
@@ -2654,6 +2685,8 @@ export type CareerPathShortcutType =
   | 'preserve_faction'
   | 'claim_throne'
   | 'open_sovereignty'
+  | 'open_leadership'
+  | 'open_supremacy'
   | 'none';
 
 export interface CareerPathRequirement {
@@ -2685,7 +2718,7 @@ export interface CareerPathSummary {
   currentJobTitle: string;
   factionName: string;
   highestRankTier: number;
-  maxTier: 15;
+  maxTier: 20;
   progressPct: number;
   isFactionPreserved: boolean;
   isSovereign: boolean;

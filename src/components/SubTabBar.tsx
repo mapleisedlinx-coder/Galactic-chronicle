@@ -31,7 +31,7 @@ export function SubTabBar<T extends string>({
       <div
         role="tablist"
         aria-label={ariaLabel}
-        className="flex items-center gap-1.5 overflow-x-auto no-scrollbar rounded-xl border border-white/10 holo-glass-bar p-1"
+        className="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-visible no-scrollbar rounded-xl border border-white/10 holo-glass-bar p-1"
       >
         {items.map((item) => {
           const Icon = item.icon;
@@ -49,7 +49,7 @@ export function SubTabBar<T extends string>({
                   onChange(item.id);
                 }
               }}
-              className={`min-h-[44px] px-3 sm:px-3.5 rounded-lg inline-flex items-center justify-center gap-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-all focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--theme-accent,#E0A43E)] ${
+              className={`min-h-[44px] px-2.5 sm:px-3 rounded-lg inline-flex items-center justify-center gap-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-all focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--theme-accent,#E0A43E)] ${
                 isActive
                   ? 'bg-gradient-to-b from-[#EDC064] to-[#D6962F] text-[#080C12] shadow-[0_2px_14px_rgba(224,164,62,0.34)]'
                   : item.alert

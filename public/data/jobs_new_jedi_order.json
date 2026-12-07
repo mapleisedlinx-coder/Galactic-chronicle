@@ -482,8 +482,10 @@
     "rankLabel": "Tier XII · Galactic Head of State",
     "salary": 82000,
     "risk_level": 25,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "njo_nr_coalition_chancellor_t13",
+    "promotion_paths": [
+      "njo_nr_coalition_chancellor_t13"
+    ],
     "requirements": {
       "minAge": 34,
       "min_age": 34,
@@ -501,10 +503,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "njo_nr_coalition_chancellor_t13",
       "yearsRequired": 2,
-      "minFactionRep": 0,
-      "minPerformanceStats": {}
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "low",
@@ -806,8 +811,10 @@
     "rankLabel": "Tier XII · Sovereign",
     "salary": 82000,
     "risk_level": 25,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "njo_mando_mandalor_sovereign_t13",
+    "promotion_paths": [
+      "njo_mando_mandalor_sovereign_t13"
+    ],
     "requirements": {
       "minAge": 29,
       "min_age": 29,
@@ -825,10 +832,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "njo_mando_mandalor_sovereign_t13",
       "yearsRequired": 2,
-      "minFactionRep": 0,
-      "minPerformanceStats": {}
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "low",
@@ -2173,8 +2183,10 @@
     "rankLabel": "Tier XV · Mythic Apex — Tier XV",
     "salary": 112000,
     "risk_level": 20,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "new_jedi_order_chiss_sovereign_architect_t16",
+    "promotion_paths": [
+      "new_jedi_order_chiss_sovereign_architect_t16"
+    ],
     "requirements": {
       "minAge": 32,
       "min_age": 32,
@@ -2191,9 +2203,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "new_jedi_order_chiss_sovereign_architect_t16",
       "yearsRequired": 3,
-      "branchJobIds": []
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 76,
+        "charisma": 76
+      }
     },
     "riskLevel": {
       "level": "low",
@@ -2825,8 +2841,10 @@
     "rankLabel": "Tier XII · Mythic Commerce Apex — Tier XII",
     "salary": 98000,
     "risk_level": 16,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "new_jedi_order_csa_supreme_megacorp_dir_t13",
+    "promotion_paths": [
+      "new_jedi_order_csa_supreme_megacorp_dir_t13"
+    ],
     "requirements": {
       "minAge": 29,
       "min_age": 29,
@@ -2842,9 +2860,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "new_jedi_order_csa_supreme_megacorp_dir_t13",
       "yearsRequired": 3,
-      "branchJobIds": []
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "low",
@@ -3664,8 +3686,10 @@
     "rankLabel": "Tier XV · Mythic Apex — Tier XV",
     "salary": 135000,
     "risk_level": 20,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "new_jedi_order_eternal_eternal_emperor_t16",
+    "promotion_paths": [
+      "new_jedi_order_eternal_eternal_emperor_t16"
+    ],
     "requirements": {
       "minAge": 32,
       "min_age": 32,
@@ -3683,9 +3707,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "new_jedi_order_eternal_eternal_emperor_t16",
       "yearsRequired": 3,
-      "branchJobIds": []
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 76,
+        "charisma": 76
+      }
     },
     "riskLevel": {
       "level": "low",
@@ -3770,8 +3798,10 @@
     "rankLabel": "Tier XV · Mythic Apex — Tier XV",
     "salary": 96000,
     "risk_level": 16,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "new_jedi_order_jedi_mythic_whills_grand_master_t16",
+    "promotion_paths": [
+      "new_jedi_order_jedi_mythic_whills_grand_master_t16"
+    ],
     "requirements": {
       "minAge": 32,
       "min_age": 32,
@@ -3789,9 +3819,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "new_jedi_order_jedi_mythic_whills_grand_master_t16",
       "yearsRequired": 3,
-      "branchJobIds": []
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 76,
+        "charisma": 76
+      }
     },
     "riskLevel": {
       "level": "low",
@@ -5402,9 +5436,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "new_jedi_order_resistance_tier12_sovereign_t13",
       "yearsRequired": 4,
-      "minFactionRep": 75
+      "minFactionRep": 75,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -5419,7 +5457,8 @@
       "forceLevel": 0,
       "factionRep": 5
     },
-    "description": "Leads the Citizens' Fleet coalition and Resistance starfighter wings against tyranny."
+    "description": "Leads the Citizens' Fleet coalition and Resistance starfighter wings against tyranny.",
+    "promotion_path": "new_jedi_order_resistance_tier12_sovereign_t13"
   },
   {
     "id": "new_jedi_order_hutt_cartel_tier12_sovereign",
@@ -5444,9 +5483,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "new_jedi_order_hutt_cartel_tier12_sovereign_t13",
       "yearsRequired": 4,
-      "minFactionRep": 75
+      "minFactionRep": 75,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -5461,7 +5504,8 @@
       "forceLevel": 0,
       "factionRep": 5
     },
-    "description": "Presides over Nal Hutta, Nar Shaddaa, and Outer Rim spice monopolies with unchallenged cartel veto."
+    "description": "Presides over Nal Hutta, Nar Shaddaa, and Outer Rim spice monopolies with unchallenged cartel veto.",
+    "promotion_path": "new_jedi_order_hutt_cartel_tier12_sovereign_t13"
   },
   {
     "id": "new_jedi_order_bounty_hunters_guild_tier12_sovereign",
@@ -5486,9 +5530,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t13",
       "yearsRequired": 4,
-      "minFactionRep": 75
+      "minFactionRep": 75,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -5503,7 +5551,8 @@
       "forceLevel": 0,
       "factionRep": 5
     },
-    "description": "Arbitrates sector-wide puck charters, Mandalorian guild pacts, and high-value galactic bounties."
+    "description": "Arbitrates sector-wide puck charters, Mandalorian guild pacts, and high-value galactic bounties.",
+    "promotion_path": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t13"
   },
   {
     "id": "new_jedi_order_independent_civilian_tier12_sovereign",
@@ -5528,9 +5577,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "new_jedi_order_independent_civilian_tier12_sovereign_t13",
       "yearsRequired": 4,
-      "minFactionRep": 75
+      "minFactionRep": 75,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -5545,7 +5598,8 @@
       "forceLevel": 0,
       "factionRep": 5
     },
-    "description": "Chairs the interstellar neutral trade, shipyard, medical, and reconstruction directorates across unaligned worlds."
+    "description": "Chairs the interstellar neutral trade, shipyard, medical, and reconstruction directorates across unaligned worlds.",
+    "promotion_path": "new_jedi_order_independent_civilian_tier12_sovereign_t13"
   },
   {
     "id": "njo_civ_business_owner",
@@ -5589,5 +5643,3601 @@
       "factionRep": 3
     },
     "description": "Own and manage a resilient galactic cantina, bacta refinery, or Rim commercial outpost in an age of rebuilding and frontier trade. Links directly to your Life-tab Cantinas & Venues (+25% profit, 15% deed discount, and Underworld front support)."
+  },
+  {
+    "id": "njo_nr_coalition_chancellor_t13",
+    "title": "Senior Chancellor of the Rebuilt Senate",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "new_republic",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · New Republic Apex",
+    "salary": 98500,
+    "risk_level": 25,
+    "promotion_path": "njo_nr_coalition_chancellor_t14",
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 76,
+        "charisma": 80
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_nr_coalition_chancellor_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Consolidator of Core Worlds & Rim Freedoms (Tier XIII Sovereign Appointment of Chancellor of the Free Worlds)."
+  },
+  {
+    "id": "njo_nr_coalition_chancellor_t14",
+    "title": "Supreme Constitutional Protector",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "new_republic",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · New Republic Apex",
+    "salary": 118000,
+    "risk_level": 25,
+    "promotion_path": "njo_nr_coalition_chancellor_t15",
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 76,
+        "charisma": 80
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_nr_coalition_chancellor_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Architect of Pan-Galactic Trade & Fleet Parity (Tier XIV Sovereign Appointment of Chancellor of the Free Worlds)."
+  },
+  {
+    "id": "njo_nr_coalition_chancellor_t15",
+    "title": "Sovereign Chief of the Free Galaxy",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "new_republic",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Republic Apex",
+    "salary": 141500,
+    "risk_level": 25,
+    "promotion_path": "njo_nr_coalition_chancellor_t16",
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 76,
+        "charisma": 80
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_nr_coalition_chancellor_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Champion of Constitutional Harmony Across Sectors (Tier XV Sovereign Appointment of Chancellor of the Free Worlds)."
+  },
+  {
+    "id": "njo_nr_coalition_chancellor_t16",
+    "title": "Guardian-Suzerain of Allied Vassal Worlds",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "new_republic",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Republic Hegemon",
+    "salary": 170000,
+    "risk_level": 25,
+    "promotion_path": "njo_nr_coalition_chancellor_t17",
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 80
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_nr_coalition_chancellor_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Broker of Sovereign Mutual-Defense Compacts (Tier XVI Sovereign Appointment of Chancellor of the Free Worlds)."
+  },
+  {
+    "id": "njo_nr_coalition_chancellor_t17",
+    "title": "Master of Starhawk Orbital Defense Grids",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "new_republic",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Republic Hegemon",
+    "salary": 204000,
+    "risk_level": 25,
+    "promotion_path": "njo_nr_coalition_chancellor_t18",
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_nr_coalition_chancellor_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Protector Against Imperial & Crisis Threats (Tier XVII Sovereign Appointment of Chancellor of the Free Worlds)."
+  },
+  {
+    "id": "njo_nr_coalition_chancellor_t18",
+    "title": "Dynastic Chancellor of the Free Republic",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "new_republic",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Republic",
+    "salary": 253000,
+    "risk_level": 25,
+    "promotion_path": "njo_nr_coalition_chancellor_t19",
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_nr_coalition_chancellor_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Founder of Resilient Constitutional Succession (Tier XVIII Sovereign Appointment of Chancellor of the Free Worlds)."
+  },
+  {
+    "id": "njo_nr_coalition_chancellor_t19",
+    "title": "Grand Luminary of the Galactic Concord",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "new_republic",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Republic",
+    "salary": 313500,
+    "risk_level": 25,
+    "promotion_path": "njo_nr_coalition_chancellor_t20",
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_nr_coalition_chancellor_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Statesman Celebrated From Core to Wild Space (Tier XIX Sovereign Appointment of Chancellor of the Free Worlds)."
+  },
+  {
+    "id": "njo_nr_coalition_chancellor_t20",
+    "title": "Eternal Chancellor-Sovereign of the Galaxy",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "new_republic",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 388500,
+    "risk_level": 25,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Immortal Preserver of the Cosmic Republic (Tier XX Sovereign Appointment of Chancellor of the Free Worlds)."
+  },
+  {
+    "id": "njo_mando_mandalor_sovereign_t13",
+    "title": "High Forgemaster of Beskar & Mythosaur",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Mandalorian Apex",
+    "salary": 98500,
+    "risk_level": 25,
+    "promotion_path": "njo_mando_mandalor_sovereign_t14",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 76,
+        "charisma": 69
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_mando_mandalor_sovereign_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Keeper of the Sacred Darksaber Creed (Tier XIII Sovereign Appointment of Mand'alor of the Reborn World)."
+  },
+  {
+    "id": "njo_mando_mandalor_sovereign_t14",
+    "title": "Grand Rally-Sovereign of the Clans",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Mandalorian Apex",
+    "salary": 118000,
+    "risk_level": 25,
+    "promotion_path": "njo_mando_mandalor_sovereign_t15",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 76,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_mando_mandalor_sovereign_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Unifier of Every Scattered Nomad House (Tier XIV Sovereign Appointment of Mand'alor of the Reborn World)."
+  },
+  {
+    "id": "njo_mando_mandalor_sovereign_t15",
+    "title": "Mand'alor of the Iron Crusade",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Clan Sovereign",
+    "salary": 141500,
+    "risk_level": 25,
+    "promotion_path": "njo_mando_mandalor_sovereign_t16",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 76,
+        "charisma": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_mando_mandalor_sovereign_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Leader of Pan-Sector Basilisk Armadas (Tier XV Sovereign Appointment of Mand'alor of the Reborn World)."
+  },
+  {
+    "id": "njo_mando_mandalor_sovereign_t16",
+    "title": "Vassal-Conqueror of the Outer Rim",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Clan Hegemon",
+    "salary": 170000,
+    "risk_level": 25,
+    "promotion_path": "njo_mando_mandalor_sovereign_t17",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_mando_mandalor_sovereign_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Enforcer of Sector Tribute & Beskar Law (Tier XVI Sovereign Appointment of Mand'alor of the Reborn World)."
+  },
+  {
+    "id": "njo_mando_mandalor_sovereign_t17",
+    "title": "Mand'alor the Star-Forger",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Clan Hegemon",
+    "salary": 204000,
+    "risk_level": 25,
+    "promotion_path": "njo_mando_mandalor_sovereign_t18",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_mando_mandalor_sovereign_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Commander of Planet-Killer Siege Dreadnoughts (Tier XVII Sovereign Appointment of Mand'alor of the Reborn World)."
+  },
+  {
+    "id": "njo_mando_mandalor_sovereign_t18",
+    "title": "Dynastic Mand'alor of Concordia & Mandalore",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Clan Sovereign",
+    "salary": 253000,
+    "risk_level": 25,
+    "promotion_path": "njo_mando_mandalor_sovereign_t19",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_mando_mandalor_sovereign_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Founder of the Immortal Warrior Lineage (Tier XVIII Sovereign Appointment of Mand'alor of the Reborn World)."
+  },
+  {
+    "id": "njo_mando_mandalor_sovereign_t19",
+    "title": "Supreme Living Mythosaur Sovereign",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Eternal Clan Apex",
+    "salary": 313500,
+    "risk_level": 25,
+    "promotion_path": "njo_mando_mandalor_sovereign_t20",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_mando_mandalor_sovereign_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Legend Revered Across Every Star Cluster (Tier XIX Sovereign Appointment of Mand'alor of the Reborn World)."
+  },
+  {
+    "id": "njo_mando_mandalor_sovereign_t20",
+    "title": "Mand'alor the Eternal Cosmic Sovereign",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 388500,
+    "risk_level": 25,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Unconquered Ruler of the Galactic Warrior Pax (Tier XX Sovereign Appointment of Mand'alor of the Reborn World)."
+  },
+  {
+    "id": "new_jedi_order_chiss_sovereign_architect_t16",
+    "title": "Arch-Sage of the Unifying Force",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Transcendent Jedi Conclave",
+    "salary": 134500,
+    "risk_level": 20,
+    "promotion_path": "new_jedi_order_chiss_sovereign_architect_t17",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 85,
+      "reputation": 85,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 94,
+        "combat": 88,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_chiss_sovereign_architect_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 85,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Unrivaled mastermind shaping galactic history."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "combat": 6,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Harmonizer of Galactic Force Nexuses (Tier XVI Sovereign Appointment of Sovereign Architect of the Ascendancy)."
+  },
+  {
+    "id": "new_jedi_order_chiss_sovereign_architect_t17",
+    "title": "Sovereign Guardian of Ashla & Balance",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Transcendent Jedi Conclave",
+    "salary": 161500,
+    "risk_level": 20,
+    "promotion_path": "new_jedi_order_chiss_sovereign_architect_t18",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 94,
+        "combat": 88,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_chiss_sovereign_architect_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Unrivaled mastermind shaping galactic history."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "combat": 6,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Protector of All Force-Attuned Worlds (Tier XVII Sovereign Appointment of Sovereign Architect of the Ascendancy)."
+  },
+  {
+    "id": "new_jedi_order_chiss_sovereign_architect_t18",
+    "title": "Grand Prelate of the Cosmic Whills",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Eternal Force Conclave",
+    "salary": 200500,
+    "risk_level": 20,
+    "promotion_path": "new_jedi_order_chiss_sovereign_architect_t19",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 94,
+        "combat": 88,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_chiss_sovereign_architect_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Unrivaled mastermind shaping galactic history."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "combat": 6,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Bearer of the Primordial Jedi Accord (Tier XVIII Sovereign Appointment of Sovereign Architect of the Ascendancy)."
+  },
+  {
+    "id": "new_jedi_order_chiss_sovereign_architect_t19",
+    "title": "Avatar of the Living Force Continuum",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Eternal Force Conclave",
+    "salary": 248500,
+    "risk_level": 20,
+    "promotion_path": "new_jedi_order_chiss_sovereign_architect_t20",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 94,
+        "combat": 88,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_chiss_sovereign_architect_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Unrivaled mastermind shaping galactic history."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "combat": 6,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Transcendent Conduit of Galactic Harmony (Tier XIX Sovereign Appointment of Sovereign Architect of the Ascendancy)."
+  },
+  {
+    "id": "new_jedi_order_chiss_sovereign_architect_t20",
+    "title": "Eternal Grand Master of the Cosmic Balance",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Force Sovereign",
+    "salary": 308000,
+    "risk_level": 20,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 94,
+        "combat": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Unrivaled mastermind shaping galactic history."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "combat": 6,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Immortal Arbiter of the Living & Unifying Force (Tier XX Sovereign Appointment of Sovereign Architect of the Ascendancy)."
+  },
+  {
+    "id": "new_jedi_order_csa_supreme_megacorp_dir_t13",
+    "title": "High Watchman of the Living Force",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Jedi Mythic Council",
+    "salary": 117500,
+    "risk_level": 16,
+    "promotion_path": "new_jedi_order_csa_supreme_megacorp_dir_t14",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 92,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_csa_supreme_megacorp_dir_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Controls galactic credit issuance and orbital ring-yards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "combat": 5,
+      "factionRep": 10
+    },
+    "description": "Sentinel of Core Sanctuary Worlds (Tier XIII Sovereign Appointment of Supreme Megacorp Director)."
+  },
+  {
+    "id": "new_jedi_order_csa_supreme_megacorp_dir_t14",
+    "title": "Keeper of the Ancient Holocrons",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Jedi Mythic Council",
+    "salary": 141000,
+    "risk_level": 16,
+    "promotion_path": "new_jedi_order_csa_supreme_megacorp_dir_t15",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 92,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_csa_supreme_megacorp_dir_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Controls galactic credit issuance and orbital ring-yards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "combat": 5,
+      "factionRep": 10
+    },
+    "description": "Custodian of First-Temple Kyber Vaults (Tier XIV Sovereign Appointment of Supreme Megacorp Director)."
+  },
+  {
+    "id": "new_jedi_order_csa_supreme_megacorp_dir_t15",
+    "title": "Grand Luminary of the Starlight Order",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Jedi Apex Council",
+    "salary": 169000,
+    "risk_level": 16,
+    "promotion_path": "new_jedi_order_csa_supreme_megacorp_dir_t16",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 92,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_csa_supreme_megacorp_dir_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Controls galactic credit issuance and orbital ring-yards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "combat": 5,
+      "factionRep": 10
+    },
+    "description": "Guiding Beacon across Known Space (Tier XV Sovereign Appointment of Supreme Megacorp Director)."
+  },
+  {
+    "id": "new_jedi_order_csa_supreme_megacorp_dir_t16",
+    "title": "Arch-Sage of the Unifying Force",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Transcendent Jedi Conclave",
+    "salary": 203000,
+    "risk_level": 16,
+    "promotion_path": "new_jedi_order_csa_supreme_megacorp_dir_t17",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 92,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_csa_supreme_megacorp_dir_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Controls galactic credit issuance and orbital ring-yards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "combat": 5,
+      "factionRep": 10
+    },
+    "description": "Harmonizer of Galactic Force Nexuses (Tier XVI Sovereign Appointment of Supreme Megacorp Director)."
+  },
+  {
+    "id": "new_jedi_order_csa_supreme_megacorp_dir_t17",
+    "title": "Sovereign Guardian of Ashla & Balance",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Transcendent Jedi Conclave",
+    "salary": 243500,
+    "risk_level": 16,
+    "promotion_path": "new_jedi_order_csa_supreme_megacorp_dir_t18",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 92,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_csa_supreme_megacorp_dir_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Controls galactic credit issuance and orbital ring-yards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "combat": 5,
+      "factionRep": 10
+    },
+    "description": "Protector of All Force-Attuned Worlds (Tier XVII Sovereign Appointment of Supreme Megacorp Director)."
+  },
+  {
+    "id": "new_jedi_order_csa_supreme_megacorp_dir_t18",
+    "title": "Grand Prelate of the Cosmic Whills",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Eternal Force Conclave",
+    "salary": 302000,
+    "risk_level": 16,
+    "promotion_path": "new_jedi_order_csa_supreme_megacorp_dir_t19",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 92,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_csa_supreme_megacorp_dir_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Controls galactic credit issuance and orbital ring-yards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "combat": 5,
+      "factionRep": 10
+    },
+    "description": "Bearer of the Primordial Jedi Accord (Tier XVIII Sovereign Appointment of Supreme Megacorp Director)."
+  },
+  {
+    "id": "new_jedi_order_csa_supreme_megacorp_dir_t19",
+    "title": "Avatar of the Living Force Continuum",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Eternal Force Conclave",
+    "salary": 374500,
+    "risk_level": 16,
+    "promotion_path": "new_jedi_order_csa_supreme_megacorp_dir_t20",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 92,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_csa_supreme_megacorp_dir_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Controls galactic credit issuance and orbital ring-yards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "combat": 5,
+      "factionRep": 10
+    },
+    "description": "Transcendent Conduit of Galactic Harmony (Tier XIX Sovereign Appointment of Supreme Megacorp Director)."
+  },
+  {
+    "id": "new_jedi_order_csa_supreme_megacorp_dir_t20",
+    "title": "Eternal Grand Master of the Cosmic Balance",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Force Sovereign",
+    "salary": 464500,
+    "risk_level": 16,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 92,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Controls galactic credit issuance and orbital ring-yards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "combat": 5,
+      "factionRep": 10
+    },
+    "description": "Immortal Arbiter of the Living & Unifying Force (Tier XX Sovereign Appointment of Supreme Megacorp Director)."
+  },
+  {
+    "id": "new_jedi_order_eternal_eternal_emperor_t16",
+    "title": "Arch-Sage of the Unifying Force",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Transcendent Jedi Conclave",
+    "salary": 162000,
+    "risk_level": 20,
+    "promotion_path": "new_jedi_order_eternal_eternal_emperor_t17",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 85,
+      "reputation": 85,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 92,
+        "combat": 92,
+        "charisma": 92
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 90
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_eternal_eternal_emperor_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 85,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Sitting upon the Eternal Throne itself."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 8,
+      "combat": 7,
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 10
+    },
+    "description": "Harmonizer of Galactic Force Nexuses (Tier XVI Sovereign Appointment of Eternal Emperor of the Galaxy)."
+  },
+  {
+    "id": "new_jedi_order_eternal_eternal_emperor_t17",
+    "title": "Sovereign Guardian of Ashla & Balance",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Transcendent Jedi Conclave",
+    "salary": 194500,
+    "risk_level": 20,
+    "promotion_path": "new_jedi_order_eternal_eternal_emperor_t18",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 92,
+        "combat": 92,
+        "charisma": 92
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 90
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_eternal_eternal_emperor_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Sitting upon the Eternal Throne itself."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 8,
+      "combat": 7,
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 10
+    },
+    "description": "Protector of All Force-Attuned Worlds (Tier XVII Sovereign Appointment of Eternal Emperor of the Galaxy)."
+  },
+  {
+    "id": "new_jedi_order_eternal_eternal_emperor_t18",
+    "title": "Grand Prelate of the Cosmic Whills",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Eternal Force Conclave",
+    "salary": 241000,
+    "risk_level": 20,
+    "promotion_path": "new_jedi_order_eternal_eternal_emperor_t19",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 92,
+        "combat": 92,
+        "charisma": 92
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 90
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_eternal_eternal_emperor_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Sitting upon the Eternal Throne itself."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 8,
+      "combat": 7,
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 10
+    },
+    "description": "Bearer of the Primordial Jedi Accord (Tier XVIII Sovereign Appointment of Eternal Emperor of the Galaxy)."
+  },
+  {
+    "id": "new_jedi_order_eternal_eternal_emperor_t19",
+    "title": "Avatar of the Living Force Continuum",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Eternal Force Conclave",
+    "salary": 299000,
+    "risk_level": 20,
+    "promotion_path": "new_jedi_order_eternal_eternal_emperor_t20",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 92,
+        "combat": 92,
+        "charisma": 92
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 91
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_eternal_eternal_emperor_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Sitting upon the Eternal Throne itself."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 8,
+      "combat": 7,
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 10
+    },
+    "description": "Transcendent Conduit of Galactic Harmony (Tier XIX Sovereign Appointment of Eternal Emperor of the Galaxy)."
+  },
+  {
+    "id": "new_jedi_order_eternal_eternal_emperor_t20",
+    "title": "Eternal Grand Master of the Cosmic Balance",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Force Sovereign",
+    "salary": 371000,
+    "risk_level": 20,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 92,
+        "combat": 92,
+        "charisma": 92
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 94
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Sitting upon the Eternal Throne itself."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 8,
+      "combat": 7,
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 10
+    },
+    "description": "Immortal Arbiter of the Living & Unifying Force (Tier XX Sovereign Appointment of Eternal Emperor of the Galaxy)."
+  },
+  {
+    "id": "new_jedi_order_jedi_mythic_whills_grand_master_t16",
+    "title": "Arch-Sage of the Unifying Force",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Transcendent Jedi Conclave",
+    "salary": 115000,
+    "risk_level": 16,
+    "promotion_path": "new_jedi_order_jedi_mythic_whills_grand_master_t17",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 85,
+      "reputation": 85,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 90,
+        "combat": 88,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 92
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_jedi_mythic_whills_grand_master_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 85,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Guardian of the Cosmic Force."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 8,
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 10
+    },
+    "description": "Harmonizer of Galactic Force Nexuses (Tier XVI Sovereign Appointment of Transcendent Grand Master of the Whills)."
+  },
+  {
+    "id": "new_jedi_order_jedi_mythic_whills_grand_master_t17",
+    "title": "Sovereign Guardian of Ashla & Balance",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Transcendent Jedi Conclave",
+    "salary": 138000,
+    "risk_level": 16,
+    "promotion_path": "new_jedi_order_jedi_mythic_whills_grand_master_t18",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 90,
+        "combat": 88,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 92
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_jedi_mythic_whills_grand_master_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Guardian of the Cosmic Force."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 8,
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 10
+    },
+    "description": "Protector of All Force-Attuned Worlds (Tier XVII Sovereign Appointment of Transcendent Grand Master of the Whills)."
+  },
+  {
+    "id": "new_jedi_order_jedi_mythic_whills_grand_master_t18",
+    "title": "Grand Prelate of the Cosmic Whills",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Eternal Force Conclave",
+    "salary": 171000,
+    "risk_level": 16,
+    "promotion_path": "new_jedi_order_jedi_mythic_whills_grand_master_t19",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 90,
+        "combat": 88,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 92
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_jedi_mythic_whills_grand_master_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Guardian of the Cosmic Force."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 8,
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 10
+    },
+    "description": "Bearer of the Primordial Jedi Accord (Tier XVIII Sovereign Appointment of Transcendent Grand Master of the Whills)."
+  },
+  {
+    "id": "new_jedi_order_jedi_mythic_whills_grand_master_t19",
+    "title": "Avatar of the Living Force Continuum",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Eternal Force Conclave",
+    "salary": 212000,
+    "risk_level": 16,
+    "promotion_path": "new_jedi_order_jedi_mythic_whills_grand_master_t20",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 90,
+        "combat": 88,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 92
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_jedi_mythic_whills_grand_master_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Guardian of the Cosmic Force."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 8,
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 10
+    },
+    "description": "Transcendent Conduit of Galactic Harmony (Tier XIX Sovereign Appointment of Transcendent Grand Master of the Whills)."
+  },
+  {
+    "id": "new_jedi_order_jedi_mythic_whills_grand_master_t20",
+    "title": "Eternal Grand Master of the Cosmic Balance",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Force Sovereign",
+    "salary": 263000,
+    "risk_level": 16,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 90,
+        "combat": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 94
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Guardian of the Cosmic Force."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 8,
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 10
+    },
+    "description": "Immortal Arbiter of the Living & Unifying Force (Tier XX Sovereign Appointment of Transcendent Grand Master of the Whills)."
+  },
+  {
+    "id": "new_jedi_order_resistance_tier12_sovereign_t13",
+    "title": "High Watchman of the Living Force",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Jedi Mythic Council",
+    "salary": 56000,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_resistance_tier12_sovereign_t14",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 69,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_resistance_tier12_sovereign_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Sentinel of Core Sanctuary Worlds (Tier XIII Sovereign Appointment of Supreme General of the Resistance Coalition)."
+  },
+  {
+    "id": "new_jedi_order_resistance_tier12_sovereign_t14",
+    "title": "Keeper of the Ancient Holocrons",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Jedi Mythic Council",
+    "salary": 68000,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_resistance_tier12_sovereign_t15",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 72,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_resistance_tier12_sovereign_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Custodian of First-Temple Kyber Vaults (Tier XIV Sovereign Appointment of Supreme General of the Resistance Coalition)."
+  },
+  {
+    "id": "new_jedi_order_resistance_tier12_sovereign_t15",
+    "title": "Grand Luminary of the Starlight Order",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Jedi Apex Council",
+    "salary": 81500,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_resistance_tier12_sovereign_t16",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 75,
+        "charisma": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_resistance_tier12_sovereign_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Guiding Beacon across Known Space (Tier XV Sovereign Appointment of Supreme General of the Resistance Coalition)."
+  },
+  {
+    "id": "new_jedi_order_resistance_tier12_sovereign_t16",
+    "title": "Arch-Sage of the Unifying Force",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Transcendent Jedi Conclave",
+    "salary": 98000,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_resistance_tier12_sovereign_t17",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_resistance_tier12_sovereign_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Harmonizer of Galactic Force Nexuses (Tier XVI Sovereign Appointment of Supreme General of the Resistance Coalition)."
+  },
+  {
+    "id": "new_jedi_order_resistance_tier12_sovereign_t17",
+    "title": "Sovereign Guardian of Ashla & Balance",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Transcendent Jedi Conclave",
+    "salary": 117500,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_resistance_tier12_sovereign_t18",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_resistance_tier12_sovereign_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Protector of All Force-Attuned Worlds (Tier XVII Sovereign Appointment of Supreme General of the Resistance Coalition)."
+  },
+  {
+    "id": "new_jedi_order_resistance_tier12_sovereign_t18",
+    "title": "Grand Prelate of the Cosmic Whills",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Eternal Force Conclave",
+    "salary": 145500,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_resistance_tier12_sovereign_t19",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_resistance_tier12_sovereign_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Bearer of the Primordial Jedi Accord (Tier XVIII Sovereign Appointment of Supreme General of the Resistance Coalition)."
+  },
+  {
+    "id": "new_jedi_order_resistance_tier12_sovereign_t19",
+    "title": "Avatar of the Living Force Continuum",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Eternal Force Conclave",
+    "salary": 180500,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_resistance_tier12_sovereign_t20",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_resistance_tier12_sovereign_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Transcendent Conduit of Galactic Harmony (Tier XIX Sovereign Appointment of Supreme General of the Resistance Coalition)."
+  },
+  {
+    "id": "new_jedi_order_resistance_tier12_sovereign_t20",
+    "title": "Eternal Grand Master of the Cosmic Balance",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Force Sovereign",
+    "salary": 224000,
+    "risk_level": 30,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Immortal Arbiter of the Living & Unifying Force (Tier XX Sovereign Appointment of Supreme General of the Resistance Coalition)."
+  },
+  {
+    "id": "new_jedi_order_hutt_cartel_tier12_sovereign_t13",
+    "title": "High Watchman of the Living Force",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Jedi Mythic Council",
+    "salary": 93500,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_hutt_cartel_tier12_sovereign_t14",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 69,
+        "charisma": 69
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_hutt_cartel_tier12_sovereign_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Sentinel of Core Sanctuary Worlds (Tier XIII Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "new_jedi_order_hutt_cartel_tier12_sovereign_t14",
+    "title": "Keeper of the Ancient Holocrons",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Jedi Mythic Council",
+    "salary": 112000,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_hutt_cartel_tier12_sovereign_t15",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_hutt_cartel_tier12_sovereign_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Custodian of First-Temple Kyber Vaults (Tier XIV Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "new_jedi_order_hutt_cartel_tier12_sovereign_t15",
+    "title": "Grand Luminary of the Starlight Order",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Jedi Apex Council",
+    "salary": 134500,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_hutt_cartel_tier12_sovereign_t16",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 75,
+        "charisma": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_hutt_cartel_tier12_sovereign_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Guiding Beacon across Known Space (Tier XV Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "new_jedi_order_hutt_cartel_tier12_sovereign_t16",
+    "title": "Arch-Sage of the Unifying Force",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Transcendent Jedi Conclave",
+    "salary": 161500,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_hutt_cartel_tier12_sovereign_t17",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_hutt_cartel_tier12_sovereign_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Harmonizer of Galactic Force Nexuses (Tier XVI Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "new_jedi_order_hutt_cartel_tier12_sovereign_t17",
+    "title": "Sovereign Guardian of Ashla & Balance",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Transcendent Jedi Conclave",
+    "salary": 194000,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_hutt_cartel_tier12_sovereign_t18",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_hutt_cartel_tier12_sovereign_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Protector of All Force-Attuned Worlds (Tier XVII Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "new_jedi_order_hutt_cartel_tier12_sovereign_t18",
+    "title": "Grand Prelate of the Cosmic Whills",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Eternal Force Conclave",
+    "salary": 240500,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_hutt_cartel_tier12_sovereign_t19",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_hutt_cartel_tier12_sovereign_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Bearer of the Primordial Jedi Accord (Tier XVIII Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "new_jedi_order_hutt_cartel_tier12_sovereign_t19",
+    "title": "Avatar of the Living Force Continuum",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Eternal Force Conclave",
+    "salary": 298000,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_hutt_cartel_tier12_sovereign_t20",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_hutt_cartel_tier12_sovereign_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Transcendent Conduit of Galactic Harmony (Tier XIX Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "new_jedi_order_hutt_cartel_tier12_sovereign_t20",
+    "title": "Eternal Grand Master of the Cosmic Balance",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Force Sovereign",
+    "salary": 369500,
+    "risk_level": 30,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Immortal Arbiter of the Living & Unifying Force (Tier XX Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t13",
+    "title": "High Watchman of the Living Force",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Jedi Mythic Council",
+    "salary": 86500,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t14",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 74,
+        "charisma": 69
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Sentinel of Core Sanctuary Worlds (Tier XIII Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t14",
+    "title": "Keeper of the Ancient Holocrons",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Jedi Mythic Council",
+    "salary": 104000,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t15",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 74,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Custodian of First-Temple Kyber Vaults (Tier XIV Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t15",
+    "title": "Grand Luminary of the Starlight Order",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Jedi Apex Council",
+    "salary": 125000,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t16",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 75,
+        "charisma": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Guiding Beacon across Known Space (Tier XV Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t16",
+    "title": "Arch-Sage of the Unifying Force",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Transcendent Jedi Conclave",
+    "salary": 150000,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t17",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Harmonizer of Galactic Force Nexuses (Tier XVI Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t17",
+    "title": "Sovereign Guardian of Ashla & Balance",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Transcendent Jedi Conclave",
+    "salary": 180000,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t18",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Protector of All Force-Attuned Worlds (Tier XVII Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t18",
+    "title": "Grand Prelate of the Cosmic Whills",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Eternal Force Conclave",
+    "salary": 223000,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t19",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Bearer of the Primordial Jedi Accord (Tier XVIII Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t19",
+    "title": "Avatar of the Living Force Continuum",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Eternal Force Conclave",
+    "salary": 276500,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t20",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Transcendent Conduit of Galactic Harmony (Tier XIX Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "new_jedi_order_bounty_hunters_guild_tier12_sovereign_t20",
+    "title": "Eternal Grand Master of the Cosmic Balance",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Force Sovereign",
+    "salary": 343000,
+    "risk_level": 30,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Immortal Arbiter of the Living & Unifying Force (Tier XX Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "new_jedi_order_independent_civilian_tier12_sovereign_t13",
+    "title": "High Watchman of the Living Force",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Jedi Mythic Council",
+    "salary": 81500,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_independent_civilian_tier12_sovereign_t14",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_independent_civilian_tier12_sovereign_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Sentinel of Core Sanctuary Worlds (Tier XIII Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
+  },
+  {
+    "id": "new_jedi_order_independent_civilian_tier12_sovereign_t14",
+    "title": "Keeper of the Ancient Holocrons",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Jedi Mythic Council",
+    "salary": 98000,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_independent_civilian_tier12_sovereign_t15",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_independent_civilian_tier12_sovereign_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Custodian of First-Temple Kyber Vaults (Tier XIV Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
+  },
+  {
+    "id": "new_jedi_order_independent_civilian_tier12_sovereign_t15",
+    "title": "Grand Luminary of the Starlight Order",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Jedi Apex Council",
+    "salary": 117500,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_independent_civilian_tier12_sovereign_t16",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 75,
+        "charisma": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_independent_civilian_tier12_sovereign_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Guiding Beacon across Known Space (Tier XV Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
+  },
+  {
+    "id": "new_jedi_order_independent_civilian_tier12_sovereign_t16",
+    "title": "Arch-Sage of the Unifying Force",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Transcendent Jedi Conclave",
+    "salary": 141000,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_independent_civilian_tier12_sovereign_t17",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_independent_civilian_tier12_sovereign_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Harmonizer of Galactic Force Nexuses (Tier XVI Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
+  },
+  {
+    "id": "new_jedi_order_independent_civilian_tier12_sovereign_t17",
+    "title": "Sovereign Guardian of Ashla & Balance",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Transcendent Jedi Conclave",
+    "salary": 169000,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_independent_civilian_tier12_sovereign_t18",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_independent_civilian_tier12_sovereign_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Protector of All Force-Attuned Worlds (Tier XVII Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
+  },
+  {
+    "id": "new_jedi_order_independent_civilian_tier12_sovereign_t18",
+    "title": "Grand Prelate of the Cosmic Whills",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Eternal Force Conclave",
+    "salary": 209500,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_independent_civilian_tier12_sovereign_t19",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_independent_civilian_tier12_sovereign_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Bearer of the Primordial Jedi Accord (Tier XVIII Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
+  },
+  {
+    "id": "new_jedi_order_independent_civilian_tier12_sovereign_t19",
+    "title": "Avatar of the Living Force Continuum",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Eternal Force Conclave",
+    "salary": 260000,
+    "risk_level": 30,
+    "promotion_path": "new_jedi_order_independent_civilian_tier12_sovereign_t20",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_independent_civilian_tier12_sovereign_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Transcendent Conduit of Galactic Harmony (Tier XIX Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
+  },
+  {
+    "id": "new_jedi_order_independent_civilian_tier12_sovereign_t20",
+    "title": "Eternal Grand Master of the Cosmic Balance",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Force Sovereign",
+    "salary": 322500,
+    "risk_level": 30,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Immortal Arbiter of the Living & Unifying Force (Tier XX Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
   }
 ]

@@ -29,6 +29,8 @@ import type {
   DivergenceEngineEvaluation,
   DoctrineCabinetSummary,
   DoctrineCrisisTheme,
+  DynasticSuccessionLawId,
+  DynasticSuccessionLawOption,
   EraData,
   EraTransition,
   EventData,
@@ -154,6 +156,31 @@ const TIER_IMPACT_TABLE: Record<number, { pct: number; scope: string; desc: stri
     scope: 'Tier 15 · Mythic Transcendent Galactic Apex Sovereign (100% Galactic Impact)',
     desc: 'Eternal Emperor, Transcendent Grand Master of the Whills, Mand’alor the Eternal, or Chiss Sovereign Architect.',
   },
+  16: {
+    pct: 100,
+    scope: 'Tier 16 · Oversector Vassal Suzerain & Hegemon (100% Galactic Impact)',
+    desc: 'Galactic Hegemon compelling rival star systems into tributary vassalage and extracting sector-wide wealth.',
+  },
+  17: {
+    pct: 100,
+    scope: 'Tier 17 · Orbital Superweapon & Deterrence Architect (100% Galactic Impact)',
+    desc: 'Commander of star-system superweapon arrays and dreadnought battle-lines capable of deterring whole coalitions.',
+  },
+  18: {
+    pct: 100,
+    scope: 'Tier 18 · Dynastic Sovereign-Regent & 5-Slot Cabinet (100% Galactic Impact)',
+    desc: 'Founder of binding multi-generational Dynastic Succession Laws commanding 5 Doctrine Slots and 6 Council seats.',
+  },
+  19: {
+    pct: 100,
+    scope: 'Tier 19 · Transcendent Force & Galactic Conclave Sovereign (100% Galactic Impact)',
+    desc: 'Convener of pan-galactic Force and High-Command conclaves unifying entire quadrants under a single banner.',
+  },
+  20: {
+    pct: 100,
+    scope: 'Tier 20 · Eternal Cosmic Sovereign of the Galaxy (100% Galactic Impact)',
+    desc: 'Absolute Tier XX pinnacle across all 15 Star Wars eras—proclaiming Eternal Galactic Pax and Tier XII heir investiture.',
+  },
 };
 
 export function isSupremeJobTitle(job: JobData | undefined): boolean {
@@ -162,7 +189,7 @@ export function isSupremeJobTitle(job: JobData | undefined): boolean {
 }
 
 export function getTierImpactPercentage(rankTier: number, isTrackApex = false): number {
-  const clamped = clamp(rankTier, 0, 15);
+  const clamped = clamp(rankTier, 0, 20);
   if (clamped >= 10 || isTrackApex) {
     return 100;
   }
@@ -326,10 +353,10 @@ export function getTierAuthorityProfile(
   const isTrackApex = rawTrack.isTrackApex || supreme;
   const maxTrackTier = Math.max(rawTrack.maxTrackTier, job.rankTier);
   const { trackCategory, trackTitle } = classifyCareerAuthorityTrack(job);
-  const rankTier = clamp(job.rankTier, 1, 15);
+  const rankTier = clamp(job.rankTier, 1, 20);
   const effectiveAuthorityTier = rankTier;
   const impactPct = getTierImpactPercentage(rankTier, isTrackApex);
-  const entry = TIER_IMPACT_TABLE[clamp(rankTier, 1, 15)] ?? TIER_IMPACT_TABLE[10];
+  const entry = TIER_IMPACT_TABLE[clamp(rankTier, 1, 20)] ?? TIER_IMPACT_TABLE[10];
 
   return {
     rankTier,
@@ -363,6 +390,11 @@ const TIER_ROMAN_NUMERALS: Record<number, string> = {
   13: 'XIII',
   14: 'XIV',
   15: 'XV',
+  16: 'XVI',
+  17: 'XVII',
+  18: 'XVIII',
+  19: 'XIX',
+  20: 'XX',
 };
 
 const DIRECTIVE_CATEGORY_LABELS: Record<GalacticDirectiveId, string> = {
@@ -383,9 +415,8 @@ const DIRECTIVE_CATEGORY_LABELS: Record<GalacticDirectiveId, string> = {
 
 /**
  * Builds the comprehensive Sovereignty Level & Tier-Scaled Command Matrix summary
- * for the Careers tab, showing the character's current Sovereignty Echelon (0-5),
- * 5-stage visual echelon progression, and the specific 13 command actions unlocked
- * by their job's rank tier.
+ * for Leadership & Supremacy tabs, showing the character's current Sovereignty Echelon (0-7),
+ * 7-stage visual echelon progression (I-VII), and the 13 command actions unlocked by rank tier.
  */
 export function getSovereigntySummaryForCharacter(
   state: CharacterState,
@@ -401,13 +432,25 @@ export function getSovereigntySummaryForCharacter(
   const rawTier = profile.rankTier;
   const isSupreme = rawTier >= 12 || profile.isTrackApex;
 
-  let sovereigntyLevel: 0 | 1 | 2 | 3 | 4 | 5 = 0;
-  let sovereigntyRoman: '0' | 'I' | 'II' | 'III' | 'IV' | 'V' = '0';
+  let sovereigntyLevel: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 = 0;
+  let sovereigntyRoman: '0' | 'I' | 'II' | 'III' | 'IV' | 'V' | 'VI' | 'VII' = '0';
   let sovereigntyTitle = 'Unassigned Galactic Citizen';
   let sovereigntySubtitle =
-    'Commission into a career track to unlock Tier I–XV Command & Sovereignty Actions.';
+    'Commission into a career track to unlock Tier I–XX Command & Sovereignty Actions.';
 
-  if (isSupreme) {
+  if (rawTier >= 18) {
+    sovereigntyLevel = 7;
+    sovereigntyRoman = 'VII';
+    sovereigntyTitle = 'Transcendent Apex Sovereign';
+    sovereigntySubtitle =
+      `Echelon VII Cosmic Dominion — 5 Doctrine Slots, 6 Subordinate Council seats, Dynastic Succession Laws, Force Conclaves, and Tier XX Eternal Galactic Pax.`;
+  } else if (rawTier >= 16) {
+    sovereigntyLevel = 6;
+    sovereigntyRoman = 'VI';
+    sovereigntyTitle = 'Galactic Hegemon & Suzerain';
+    sovereigntySubtitle =
+      `Echelon VI Hegemony — 4–5 Doctrine Slots, Sector Vassal Subjugation, and Orbital Superweapon Deterrence across known space.`;
+  } else if (isSupreme) {
     sovereigntyLevel = 5;
     sovereigntyRoman = 'V';
     sovereigntyTitle = 'Supreme Galactic Sovereign';
@@ -470,14 +513,14 @@ export function getSovereigntySummaryForCharacter(
       : [];
 
   const echelonDefs: Array<{
-    echelon: 1 | 2 | 3 | 4 | 5;
-    roman: 'I' | 'II' | 'III' | 'IV' | 'V';
+    echelon: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+    roman: 'I' | 'II' | 'III' | 'IV' | 'V' | 'VI' | 'VII';
     title: string;
     tierRangeLabel: string;
     impactRangeLabel: string;
     minTier: number;
     maxTier: number;
-    actionIds: GalacticDirectiveId[];
+    unlockedActions: string[];
   }> = [
     {
       echelon: 1,
@@ -487,7 +530,10 @@ export function getSovereigntySummaryForCharacter(
       impactRangeLabel: '5%–12% Impact',
       minTier: 1,
       maxTier: 2,
-      actionIds: ['field_operation', 'special_assignment'],
+      unlockedActions: [
+        DIRECTIVE_CATEGORY_LABELS.field_operation,
+        DIRECTIVE_CATEGORY_LABELS.special_assignment,
+      ],
     },
     {
       echelon: 2,
@@ -497,7 +543,10 @@ export function getSovereigntySummaryForCharacter(
       impactRangeLabel: '22%–35% Impact',
       minTier: 3,
       maxTier: 4,
-      actionIds: ['planetary_charter', 'establish_academy'],
+      unlockedActions: [
+        DIRECTIVE_CATEGORY_LABELS.planetary_charter,
+        DIRECTIVE_CATEGORY_LABELS.establish_academy,
+      ],
     },
     {
       echelon: 3,
@@ -507,7 +556,12 @@ export function getSovereigntySummaryForCharacter(
       impactRangeLabel: '50%–68% Impact',
       minTier: 5,
       maxTier: 6,
-      actionIds: ['sector_mobilization', 'annex_planet', 'black_ops_sabotage', 'preserve_faction_regime'],
+      unlockedActions: [
+        DIRECTIVE_CATEGORY_LABELS.sector_mobilization,
+        DIRECTIVE_CATEGORY_LABELS.annex_planet,
+        DIRECTIVE_CATEGORY_LABELS.black_ops_sabotage,
+        DIRECTIVE_CATEGORY_LABELS.preserve_faction_regime,
+      ],
     },
     {
       echelon: 4,
@@ -517,11 +571,11 @@ export function getSovereigntySummaryForCharacter(
       impactRangeLabel: '84%–100% Impact',
       minTier: 7,
       maxTier: 11,
-      actionIds: [
-        'supreme_decree',
-        'theater_offensive',
-        'purge_high_command',
-        'commission_superproject',
+      unlockedActions: [
+        DIRECTIVE_CATEGORY_LABELS.supreme_decree,
+        DIRECTIVE_CATEGORY_LABELS.theater_offensive,
+        DIRECTIVE_CATEGORY_LABELS.purge_high_command,
+        DIRECTIVE_CATEGORY_LABELS.commission_superproject,
       ],
     },
     {
@@ -529,14 +583,41 @@ export function getSovereigntySummaryForCharacter(
       roman: 'V',
       title: 'Supreme Sovereign',
       tierRangeLabel: 'Tiers XII–XV',
-      impactRangeLabel: `100% Impact · ${directives.length}/${directives.length}`,
+      impactRangeLabel: `100% Impact · 4 Doctrines`,
       minTier: 12,
       maxTier: 15,
-      actionIds: [
-        'supreme_decree',
-        'theater_offensive',
-        'commission_superproject',
-        'diverge_timeline',
+      unlockedActions: [
+        DIRECTIVE_CATEGORY_LABELS.diverge_timeline,
+        'Dynastic Heir Investiture',
+        'Galactic Armada Mobilization',
+      ],
+    },
+    {
+      echelon: 6,
+      roman: 'VI',
+      title: 'Galactic Hegemon',
+      tierRangeLabel: 'Tiers XVI–XVII',
+      impactRangeLabel: '5 Council · Vassals & Superweapons',
+      minTier: 16,
+      maxTier: 17,
+      unlockedActions: [
+        'Sector Vassal Subjugation',
+        'Orbital Superweapon Deterrent',
+        'Oversector Tribute Levy',
+      ],
+    },
+    {
+      echelon: 7,
+      roman: 'VII',
+      title: 'Cosmic Apex Sovereign',
+      tierRangeLabel: 'Tiers XVIII–XX',
+      impactRangeLabel: '5 Doctrines · 6 Council · Dynasty Laws',
+      minTier: 18,
+      maxTier: 20,
+      unlockedActions: [
+        'Dynastic Succession Laws',
+        'Galactic Force Conclave',
+        'Eternal Galactic Pax (Tier XX)',
       ],
     },
   ];
@@ -557,7 +638,7 @@ export function getSovereigntySummaryForCharacter(
       minTier: ed.minTier,
       maxTier: ed.maxTier,
       status,
-      unlockedActions: ed.actionIds.map((id) => DIRECTIVE_CATEGORY_LABELS[id]),
+      unlockedActions: ed.unlockedActions,
     };
   });
 
@@ -3791,8 +3872,8 @@ export function evaluateDivergenceEngine(
 }
 
 /**
- * Tier 13-15 Mythic Sovereign Powers:
- * Exclusive apex directives differentiating Tiers XIII, XIV, and XV from standard Tier X offices.
+ * Tier 13-20 Mythic & Transcendent Sovereign Powers:
+ * Exclusive apex directives scaling from Tier XIII through Tier XX Eternal Cosmic Sovereign.
  */
 export function getMythicSovereignActions(
   state: CharacterState,
@@ -3844,6 +3925,54 @@ export function getMythicSovereignActions(
       usedThisYear: used.has('galactic_armada_mobilization'),
       lockReason: rankTier >= 15 ? null : `Unlocks at Rank Tier XV (Current: Tier ${rankTier})`,
       rewardSummary: 'Clears Active Sieges · +18% Hegemony · +15 Stability · Mythic Regalia & +30,000 cr war chest',
+    },
+    {
+      id: 'oversector_vassal_tribute',
+      title: 'Oversector Vassal Tribute Sweep',
+      subtitle: 'Subjugate two frontier systems into binding vassalage and collect sovereign tribute across every loyal hyperlane.',
+      minTier: 16,
+      tierRoman: 'XVI',
+      costCredits: 15000,
+      unlocked: rankTier >= 16,
+      usedThisYear: used.has('oversector_vassal_tribute'),
+      lockReason: rankTier >= 16 ? null : `Unlocks at Rank Tier XVI (Current: Tier ${rankTier})`,
+      rewardSummary: 'Flips 2 systems · +12% Hegemony · +28,000 cr tribute · +4 Int & Charisma',
+    },
+    {
+      id: 'superweapon_orbital_deterrence',
+      title: 'Orbital Superweapon Deterrence',
+      subtitle: 'Deploy sector-scale superweapon battle-stations to liquidate active sieges and sap rival coalition strength.',
+      minTier: 17,
+      tierRoman: 'XVII',
+      costCredits: 24000,
+      unlocked: rankTier >= 17,
+      usedThisYear: used.has('superweapon_orbital_deterrence'),
+      lockReason: rankTier >= 17 ? null : `Unlocks at Rank Tier XVII (Current: Tier ${rankTier})`,
+      rewardSummary: 'Clears Active Sieges · +15% Hegemony (-10% Top Rival) · +8 Stability · +4 Combat',
+    },
+    {
+      id: 'galactic_force_conclave',
+      title: 'Galactic Force & Command Conclave',
+      subtitle: 'Convene every Force Master, Grand Moff, and Syndicate Boss to purge galactic heat, corruption, and instability.',
+      minTier: 19,
+      tierRoman: 'XIX',
+      costCredits: 22000,
+      unlocked: rankTier >= 19,
+      usedThisYear: used.has('galactic_force_conclave'),
+      lockReason: rankTier >= 19 ? null : `Unlocks at Rank Tier XIX (Current: Tier ${rankTier})`,
+      rewardSummary: '+12 Stability · +12% Hegemony · -20 Heat · -16 Corrupt · +5 Cha/Int/Morale',
+    },
+    {
+      id: 'transcendent_eternal_pax',
+      title: 'Proclaim Eternal Cosmic Pax',
+      subtitle: 'Crown the Tier XX pinnacle of all Star Wars eras—conferring Cosmic Regalia and Tier XII automatic heir investiture.',
+      minTier: 20,
+      tierRoman: 'XX',
+      costCredits: 30000,
+      unlocked: rankTier >= 20,
+      usedThisYear: used.has('transcendent_eternal_pax'),
+      lockReason: rankTier >= 20 ? null : `Unlocks at Rank Tier XX (Current: Tier ${rankTier})`,
+      rewardSummary: 'Heir Tier XII Auto-Investiture · Cosmic Regalia (+15%) · +20% Hegemony · +18 Stability',
     },
   ];
 }
@@ -3962,63 +4091,391 @@ export function executeMythicSovereignAction(
     };
   }
 
-  // galactic_armada_mobilization (Tier 15)
-  nextPower[state.factionId] = clamp((nextPower[state.factionId] ?? 70) + 18, 10, 100);
-  const resolvedSieges: CharacterState['activeSieges'] = [];
-  const mythicRelicId = `mythic_sovereign_signet_${state.factionId}`;
-  const hasRelic = (state.ownedUniqueGear ?? []).some((g) => g.itemId === mythicRelicId);
-  const nextGear: UnlockedMilestoneItem[] = hasRelic
+  if (actionId === 'galactic_armada_mobilization') {
+    nextPower[state.factionId] = clamp((nextPower[state.factionId] ?? 70) + 18, 10, 100);
+    const resolvedSieges: CharacterState['activeSieges'] = [];
+    const mythicRelicId = `mythic_sovereign_signet_${state.factionId}`;
+    const hasRelic = (state.ownedUniqueGear ?? []).some((g) => g.itemId === mythicRelicId);
+    const nextGear: UnlockedMilestoneItem[] = hasRelic
+      ? [...(state.ownedUniqueGear ?? [])]
+      : [
+          ...(state.ownedUniqueGear ?? []),
+          {
+            milestoneId: 'mythic_tier_15_mobilization',
+            path: 'political',
+            rewardType: 'relic',
+            itemId: mythicRelicId,
+            itemName: `Tier XV Sovereign Armada Signet (${facName})`,
+            itemDescription: 'Transcendent command seal conferring supreme fleet authority across every charted hyperlane.',
+            annualStipend: 10000,
+            passiveBonus: {
+              type: 'all_checks',
+              value: 10,
+              summary: '+10% All Command & Sovereignty Checks',
+            },
+            unlockedYear: state.currentYear,
+            unlockedJobTitle: catalog.jobs.find((j) => j.id === state.currentJobId)?.title ?? 'Galactic Sovereign',
+          },
+        ];
+    const nextCredits = state.credits - option.costCredits + 30000;
+    const entry: ChronicleEntry = {
+      id: makeUniqueChronicleId('chron_mythic_armada', state.currentYear, state.chronicle),
+      year: state.currentYear,
+      age: state.age,
+      type: 'milestone',
+      title: 'Tier XV Mandate: Galactic Armada Mobilization',
+      body: `Your transcendent Tier XV mobilization rallied every loyal sector armada of ${facName}, lifting active sieges across the galaxy (+18% Hegemony, +15 Stability, +12,000 net cr).`,
+    };
+    return {
+      success: true,
+      outcome: 'success',
+      message: `Galactic Armada Mobilization complete! Active sieges cleared and ${facName} hegemony surged +18%.`,
+      state: {
+        ...state,
+        credits: nextCredits,
+        peakCredits: Math.max(state.peakCredits, nextCredits),
+        actionsRemaining: state.actionsRemaining - 1,
+        mythicActionsUsedThisYear: nextUsed,
+        activeSieges: resolvedSieges,
+        ownedUniqueGear: nextGear,
+        stats: {
+          ...state.stats,
+          combat: clamp(state.stats.combat + 5, 0, 100),
+          charisma: clamp(state.stats.charisma + 5, 0, 100),
+          morale: clamp(state.stats.morale + 15, 0, 100),
+        },
+        galacticState: {
+          ...gState,
+          galacticStability: clamp(gState.galacticStability + 15, 0, 100),
+          factionPowerBalance: nextPower,
+        },
+        chronicle: [entry, ...state.chronicle].slice(0, 120),
+      },
+    };
+  }
+
+  if (actionId === 'oversector_vassal_tribute') {
+    const flipped: string[] = [];
+    for (const p of catalog.planets) {
+      if (flipped.length >= 2) break;
+      if (getEffectivePlanetController(state, p.id, catalog) !== state.factionId) {
+        nextOverrides[p.id] = state.factionId;
+        flipped.push(p.name);
+      }
+    }
+    nextPower[state.factionId] = clamp((nextPower[state.factionId] ?? 70) + 12, 10, 100);
+    const nextCredits = state.credits - option.costCredits + 28000;
+    const entry: ChronicleEntry = {
+      id: makeUniqueChronicleId('chron_mythic_vassal', state.currentYear, state.chronicle),
+      year: state.currentYear,
+      age: state.age,
+      type: 'milestone',
+      title: 'Tier XVI Edict: Oversector Vassal Tribute Sweep',
+      body: `Binding vassalage charters brought ${flipped.length > 0 ? flipped.join(' and ') : 'frontier sectors'} under ${facName} suzerainty (+12% Hegemony, +13,000 net cr).`,
+    };
+    return {
+      success: true,
+      outcome: 'success',
+      message: `Oversector Vassal Tribute collected! ${flipped.length > 0 ? `Subjugated ${flipped.join(' & ')}.` : 'Tribute vaults filled.'}`,
+      state: {
+        ...state,
+        credits: nextCredits,
+        peakCredits: Math.max(state.peakCredits, nextCredits),
+        actionsRemaining: state.actionsRemaining - 1,
+        mythicActionsUsedThisYear: nextUsed,
+        stats: {
+          ...state.stats,
+          intellect: clamp(state.stats.intellect + 4, 0, 100),
+          charisma: clamp(state.stats.charisma + 4, 0, 100),
+          morale: clamp(state.stats.morale + 8, 0, 100),
+        },
+        galacticState: {
+          ...gState,
+          galacticStability: clamp(gState.galacticStability + 6, 0, 100),
+          planetControlOverrides: nextOverrides,
+          factionPowerBalance: nextPower,
+        },
+        chronicle: [entry, ...state.chronicle].slice(0, 120),
+      },
+    };
+  }
+
+  if (actionId === 'superweapon_orbital_deterrence') {
+    nextPower[state.factionId] = clamp((nextPower[state.factionId] ?? 75) + 15, 10, 100);
+    const topRival = Object.entries(nextPower)
+      .filter(([fid]) => fid !== state.factionId && fid !== 'independent_civilian')
+      .sort((a, b) => b[1] - a[1])[0];
+    if (topRival) {
+      nextPower[topRival[0]] = clamp(topRival[1] - 10, 5, 100);
+    }
+    const nextCredits = state.credits - option.costCredits;
+    const entry: ChronicleEntry = {
+      id: makeUniqueChronicleId('chron_mythic_superweapon', state.currentYear, state.chronicle),
+      year: state.currentYear,
+      age: state.age,
+      type: 'milestone',
+      title: 'Tier XVII Deterrence: Orbital Super-Array Active',
+      body: `Superweapon orbital deterrence liquidated active sieges against ${facName} and drained rival coalition influence (+15% Hegemony, +8 Stability).`,
+    };
+    return {
+      success: true,
+      outcome: 'success',
+      message: `Orbital Superweapon Deterrence online! Active sieges cleared and rival hegemony reduced.`,
+      state: {
+        ...state,
+        credits: nextCredits,
+        actionsRemaining: state.actionsRemaining - 1,
+        mythicActionsUsedThisYear: nextUsed,
+        activeSieges: [],
+        stats: {
+          ...state.stats,
+          combat: clamp(state.stats.combat + 4, 0, 100),
+          morale: clamp(state.stats.morale + 10, 0, 100),
+        },
+        galacticState: {
+          ...gState,
+          galacticStability: clamp(gState.galacticStability + 8, 0, 100),
+          factionPowerBalance: nextPower,
+        },
+        chronicle: [entry, ...state.chronicle].slice(0, 120),
+      },
+    };
+  }
+
+  if (actionId === 'galactic_force_conclave') {
+    nextPower[state.factionId] = clamp((nextPower[state.factionId] ?? 75) + 12, 10, 100);
+    const nextCredits = state.credits - option.costCredits;
+    const entry: ChronicleEntry = {
+      id: makeUniqueChronicleId('chron_mythic_conclave', state.currentYear, state.chronicle),
+      year: state.currentYear,
+      age: state.age,
+      type: 'milestone',
+      title: 'Tier XIX Summit: Galactic Force & Command Conclave',
+      body: `Sages, Grand Admirals, and delegates pledged concord across ${facName} (+12 Stability, +12% Hegemony, -20 Heat, -16 Corruption).`,
+    };
+    return {
+      success: true,
+      outcome: 'success',
+      message: `Galactic Force Conclave adjourned in unity (+12 Stability, -20 Heat, -16 Corruption)!`,
+      state: {
+        ...state,
+        credits: nextCredits,
+        actionsRemaining: state.actionsRemaining - 1,
+        mythicActionsUsedThisYear: nextUsed,
+        galactic_heat: clamp((state.galactic_heat ?? 0) - 20, 0, 100),
+        politicalCorruption: clamp((state.politicalCorruption ?? 0) - 16, 0, 100),
+        stats: {
+          ...state.stats,
+          charisma: clamp(state.stats.charisma + 5, 0, 100),
+          intellect: clamp(state.stats.intellect + 5, 0, 100),
+          morale: clamp(state.stats.morale + 12, 0, 100),
+        },
+        galacticState: {
+          ...gState,
+          galacticStability: clamp(gState.galacticStability + 12, 0, 100),
+          factionPowerBalance: nextPower,
+        },
+        chronicle: [entry, ...state.chronicle].slice(0, 120),
+      },
+    };
+  }
+
+  // transcendent_eternal_pax (Tier 20)
+  nextPower[state.factionId] = clamp((nextPower[state.factionId] ?? 80) + 20, 10, 100);
+  const cosmicRelicId = `cosmic_eternal_regalia_${state.factionId}`;
+  const hasCosmicRelic = (state.ownedUniqueGear ?? []).some((g) => g.itemId === cosmicRelicId);
+  const nextGear: UnlockedMilestoneItem[] = hasCosmicRelic
     ? [...(state.ownedUniqueGear ?? [])]
     : [
         ...(state.ownedUniqueGear ?? []),
         {
-          milestoneId: 'mythic_tier_15_mobilization',
+          milestoneId: 'mythic_tier_20_eternal_pax',
           path: 'political',
           rewardType: 'relic',
-          itemId: mythicRelicId,
-          itemName: `Tier XV Sovereign Armada Signet (${facName})`,
-          itemDescription: 'Transcendent command seal conferring supreme fleet authority across every charted hyperlane.',
-          annualStipend: 10000,
+          itemId: cosmicRelicId,
+          itemName: `Tier XX Eternal Cosmic Regalia (${facName})`,
+          itemDescription: 'Immortal crown-seal of Tier XX sovereignty conferring universal command authority across all 15 eras.',
+          annualStipend: 18000,
           passiveBonus: {
             type: 'all_checks',
-            value: 10,
-            summary: '+10% All Command & Sovereignty Checks',
+            value: 15,
+            summary: '+15% All Command & Cosmic Sovereignty Checks',
           },
           unlockedYear: state.currentYear,
-          unlockedJobTitle: catalog.jobs.find((j) => j.id === state.currentJobId)?.title ?? 'Galactic Sovereign',
+          unlockedJobTitle: catalog.jobs.find((j) => j.id === state.currentJobId)?.title ?? 'Eternal Cosmic Sovereign',
         },
       ];
-  const nextCredits = state.credits - option.costCredits + 30000;
+  const nextCredits = state.credits - option.costCredits;
   const entry: ChronicleEntry = {
-    id: makeUniqueChronicleId('chron_mythic_armada', state.currentYear, state.chronicle),
+    id: makeUniqueChronicleId('chron_mythic_pax', state.currentYear, state.chronicle),
     year: state.currentYear,
     age: state.age,
     type: 'milestone',
-    title: 'Tier XV Mandate: Galactic Armada Mobilization',
-    body: `Your transcendent Tier XV mobilization rallied every loyal sector armada of ${facName}, lifting active sieges across the galaxy (+18% Hegemony, +15 Stability, +12,000 net cr).`,
+    title: 'Tier XX Proclamation: Eternal Cosmic Pax',
+    body: `Ascending to the Tier XX pinnacle, you inaugurated an Eternal Galactic Pax for ${facName}—securing Tier XII heir investiture and Eternal Cosmic Regalia.`,
   };
   return {
     success: true,
     outcome: 'success',
-    message: `Galactic Armada Mobilization complete! Active sieges cleared and ${facName} hegemony surged +18%.`,
+    message: `Eternal Cosmic Pax proclaimed! Active sieges cleared, Tier XII heir investiture locked in, and ${facName} hegemony surged +20%.`,
     state: {
       ...state,
       credits: nextCredits,
-      peakCredits: Math.max(state.peakCredits, nextCredits),
       actionsRemaining: state.actionsRemaining - 1,
       mythicActionsUsedThisYear: nextUsed,
-      activeSieges: resolvedSieges,
+      heirAppointedTier: Math.max(state.heirAppointedTier ?? 0, 12),
+      activeSieges: [],
       ownedUniqueGear: nextGear,
       stats: {
         ...state.stats,
-        combat: clamp(state.stats.combat + 5, 0, 100),
-        charisma: clamp(state.stats.charisma + 5, 0, 100),
-        morale: clamp(state.stats.morale + 15, 0, 100),
+        combat: clamp(state.stats.combat + 6, 0, 100),
+        charisma: clamp(state.stats.charisma + 6, 0, 100),
+        intellect: clamp(state.stats.intellect + 6, 0, 100),
+        morale: clamp(state.stats.morale + 20, 0, 100),
       },
       galacticState: {
         ...gState,
-        galacticStability: clamp(gState.galacticStability + 15, 0, 100),
+        galacticStability: clamp(gState.galacticStability + 18, 0, 100),
         factionPowerBalance: nextPower,
+      },
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    },
+  };
+}
+
+/**
+ * Tier 18–20 Dynastic Succession Laws & Automatic Heir Investiture:
+ * Allows apex sovereigns to codify binding inheritance rules for future generations.
+ */
+export function getDynasticSuccessionLaws(
+  state: CharacterState,
+  catalog: GameCatalog
+): DynasticSuccessionLawOption[] {
+  const rankTier = getTierAuthorityProfile(state, catalog).rankTier;
+  const activeLaw = state.dynasticSuccessionLaw ?? null;
+
+  const defs: Array<{
+    id: DynasticSuccessionLawId;
+    title: string;
+    subtitle: string;
+    minTier: 18 | 19 | 20;
+    tierRoman: 'XVIII' | 'XIX' | 'XX';
+    guaranteedHeirTier: number;
+    inheritanceVaultBonusPct: number;
+    statAffinityLabel: string;
+    costCredits: number;
+  }> = [
+    {
+      id: 'hereditary_primogeniture',
+      title: 'Hereditary Imperial Primogeniture',
+      subtitle: 'Codifies unbroken bloodline succession directly to your eldest heir with an automatic Tier VIII high-command commission.',
+      minTier: 18,
+      tierRoman: 'XVIII',
+      guaranteedHeirTier: 8,
+      inheritanceVaultBonusPct: 20,
+      statAffinityLabel: '+5 Charisma · Automatic Tier VIII Heir Start',
+      costCredits: 18000,
+    },
+    {
+      id: 'meritocratic_council',
+      title: 'Meritocratic Grand Council Election',
+      subtitle: 'Binds the 5-Slot Doctrine Chamber and Sector Governors to ratify your chosen heir at Tier IX Fleet/Senate standing.',
+      minTier: 18,
+      tierRoman: 'XVIII',
+      guaranteedHeirTier: 9,
+      inheritanceVaultBonusPct: 15,
+      statAffinityLabel: '+6 Intellect · Automatic Tier IX Heir Start',
+      costCredits: 22000,
+    },
+    {
+      id: 'force_crucible_trial',
+      title: 'Force Crucible & Conclave Succession',
+      subtitle: 'Sanctifies succession through the Living Force and Temple/Citadel elders, elevating heirs directly to Tier X apex standing.',
+      minTier: 19,
+      tierRoman: 'XIX',
+      guaranteedHeirTier: 10,
+      inheritanceVaultBonusPct: 25,
+      statAffinityLabel: '+6 Combat · +8 Morale · Automatic Tier X Heir Start',
+      costCredits: 26000,
+    },
+    {
+      id: 'syndicate_bloodline_pact',
+      title: 'Eternal Cosmic & Bloodline Accord',
+      subtitle: 'The ultimate Tier XX dynastic covenant—automatically investing your heir at Tier XII Supreme Head-of-State eligibility.',
+      minTier: 20,
+      tierRoman: 'XX',
+      guaranteedHeirTier: 12,
+      inheritanceVaultBonusPct: 35,
+      statAffinityLabel: '+8 All Diplomacy & Vault · Automatic Tier XII Heir Start',
+      costCredits: 32000,
+    },
+  ];
+
+  return defs.map((d) => ({
+    ...d,
+    unlocked: rankTier >= d.minTier,
+    enacted: activeLaw === d.id,
+    lockReason:
+      rankTier >= d.minTier
+        ? null
+        : `Unlocks at Rank Tier ${d.tierRoman} (Current: Tier ${rankTier})`,
+  }));
+}
+
+export function enactDynasticSuccessionLaw(
+  state: CharacterState,
+  lawId: DynasticSuccessionLawId,
+  catalog: GameCatalog
+): GalacticDirectiveResult {
+  if (!state.alive) {
+    return { state, success: false, outcome: 'blocked', message: 'Deceased rulers cannot alter succession laws.' };
+  }
+  const opt = getDynasticSuccessionLaws(state, catalog).find((l) => l.id === lawId);
+  if (!opt) {
+    return { state, success: false, outcome: 'blocked', message: 'Unknown Dynastic Succession Law.' };
+  }
+  if (!opt.unlocked) {
+    return { state, success: false, outcome: 'blocked', message: opt.lockReason ?? 'Tier XVIII+ required.' };
+  }
+  if (opt.enacted) {
+    return { state, success: false, outcome: 'blocked', message: `${opt.title} is already your binding Dynasty Law.` };
+  }
+  if (state.credits < opt.costCredits) {
+    return { state, success: false, outcome: 'blocked', message: `Requires ${opt.costCredits.toLocaleString()} cr to ratify ${opt.title}.` };
+  }
+
+  const gState = ensureGalacticTimelineState(state, catalog);
+  const nextCredits = state.credits - opt.costCredits;
+  const nextHeirTier = Math.max(state.heirAppointedTier ?? 0, opt.guaranteedHeirTier);
+
+  const entry: ChronicleEntry = {
+    id: makeUniqueChronicleId('chron_dynasty_law', state.currentYear, state.chronicle),
+    year: state.currentYear,
+    age: state.age,
+    type: 'milestone',
+    title: `Succession Law Ratified: ${opt.title}`,
+    body: `Tier ${opt.tierRoman} constitutional covenant sealed. Future heirs automatically inherit Tier ${nextHeirTier} office eligibility and +${opt.inheritanceVaultBonusPct}% vault protection.`,
+  };
+
+  return {
+    success: true,
+    outcome: 'success',
+    message: `${opt.title} ratified! Heirs automatically inherit Tier ${nextHeirTier} starting eligibility.`,
+    state: {
+      ...state,
+      credits: nextCredits,
+      dynasticSuccessionLaw: opt.id,
+      heirAppointedTier: nextHeirTier,
+      stats: {
+        ...state.stats,
+        charisma: clamp(state.stats.charisma + (lawId === 'hereditary_primogeniture' || lawId === 'syndicate_bloodline_pact' ? 5 : 2), 0, 100),
+        intellect: clamp(state.stats.intellect + (lawId === 'meritocratic_council' || lawId === 'syndicate_bloodline_pact' ? 5 : 2), 0, 100),
+        combat: clamp(state.stats.combat + (lawId === 'force_crucible_trial' ? 6 : 0), 0, 100),
+        morale: clamp(state.stats.morale + 10, 0, 100),
+      },
+      galacticState: {
+        ...gState,
+        galacticStability: clamp(gState.galacticStability + 6, 0, 100),
       },
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },

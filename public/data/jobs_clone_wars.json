@@ -129,7 +129,7 @@
     "rankLabel": "Tier XII · GAR High Command",
     "salary": 29500,
     "risk_level": 42,
-    "promotion_path": null,
+    "promotion_path": "cw_rep_clone_commander_t13",
     "requirements": {
       "minAge": 12,
       "min_age": 12,
@@ -150,13 +150,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "cw_rep_clone_commander_t13",
       "yearsRequired": 3,
-      "minFactionRep": 70,
+      "minFactionRep": 72,
       "minPerformanceStats": {
-        "intellect": 58,
-        "charisma": 50,
-        "combat": 68
+        "intellect": 65,
+        "combat": 68,
+        "charisma": 65
       }
     },
     "riskLevel": {
@@ -980,7 +980,7 @@
     "rankLabel": "Tier XII · Separatist High Command",
     "salary": 82000,
     "risk_level": 48,
-    "promotion_path": null,
+    "promotion_path": "cw_cis_council_strategist_t13",
     "requirements": {
       "minAge": 30,
       "min_age": 30,
@@ -998,8 +998,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0
+      "nextJobId": "cw_cis_council_strategist_t13",
+      "yearsRequired": 3,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -5903,7 +5908,7 @@
     "rankLabel": "Tier XII · Supreme Chancellor",
     "salary": 92000,
     "risk_level": 32,
-    "promotion_path": null,
+    "promotion_path": "cw_rep_supreme_chancellor_t13",
     "requirements": {
       "minAge": 40,
       "min_age": 40,
@@ -5921,11 +5926,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "cw_rep_supreme_chancellor_t13",
+      "yearsRequired": 3,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -6276,7 +6283,7 @@
     "rankLabel": "Tier XII · Sovereign Executive",
     "salary": 82000,
     "risk_level": 32,
-    "promotion_path": null,
+    "promotion_path": "cw_cis_pol_head_of_state_t13",
     "requirements": {
       "minAge": 38,
       "min_age": 38,
@@ -6294,11 +6301,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 0,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "cw_cis_pol_head_of_state_t13",
+      "yearsRequired": 3,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -7104,8 +7113,10 @@
     "rankLabel": "Tier XV · Mythic Apex — Tier XV",
     "salary": 112000,
     "risk_level": 20,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "clone_wars_chiss_sovereign_architect_t16",
+    "promotion_paths": [
+      "clone_wars_chiss_sovereign_architect_t16"
+    ],
     "requirements": {
       "minAge": 32,
       "min_age": 32,
@@ -7122,9 +7133,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "clone_wars_chiss_sovereign_architect_t16",
       "yearsRequired": 3,
-      "branchJobIds": []
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 76,
+        "charisma": 76
+      }
     },
     "riskLevel": {
       "level": "low",
@@ -7762,8 +7777,10 @@
     "rankLabel": "Tier XII · Mythic Underworld Apex — Tier XII",
     "salary": 96000,
     "risk_level": 26,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "clone_wars_blacksun_sovereign_overlord_t13",
+    "promotion_paths": [
+      "clone_wars_blacksun_sovereign_overlord_t13"
+    ],
     "requirements": {
       "minAge": 29,
       "min_age": 29,
@@ -7780,9 +7797,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "clone_wars_blacksun_sovereign_overlord_t13",
       "yearsRequired": 3,
-      "branchJobIds": []
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "low",
@@ -8412,8 +8433,10 @@
     "rankLabel": "Tier XII · Mythic Commerce Apex — Tier XII",
     "salary": 98000,
     "risk_level": 16,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "clone_wars_csa_supreme_megacorp_dir_t13",
+    "promotion_paths": [
+      "clone_wars_csa_supreme_megacorp_dir_t13"
+    ],
     "requirements": {
       "minAge": 29,
       "min_age": 29,
@@ -8429,9 +8452,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "clone_wars_csa_supreme_megacorp_dir_t13",
       "yearsRequired": 3,
-      "branchJobIds": []
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "low",
@@ -8573,8 +8600,10 @@
     "rankLabel": "Tier XV · Mythic Apex — Tier XV",
     "salary": 92000,
     "risk_level": 16,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "clone_wars_jedi_mythic_whills_grand_master_t16",
+    "promotion_paths": [
+      "clone_wars_jedi_mythic_whills_grand_master_t16"
+    ],
     "requirements": {
       "minAge": 32,
       "min_age": 32,
@@ -8592,9 +8621,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "clone_wars_jedi_mythic_whills_grand_master_t16",
       "yearsRequired": 3,
-      "branchJobIds": []
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 76,
+        "charisma": 76
+      }
     },
     "riskLevel": {
       "level": "low",
@@ -8677,8 +8710,10 @@
     "rankLabel": "Tier XV · Mythic Apex — Tier XV",
     "salary": 105000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "clone_wars_mando_mythic_mandalor_eternal_t16",
+    "promotion_paths": [
+      "clone_wars_mando_mythic_mandalor_eternal_t16"
+    ],
     "requirements": {
       "minAge": 32,
       "min_age": 32,
@@ -8695,9 +8730,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "clone_wars_mando_mythic_mandalor_eternal_t16",
       "yearsRequired": 3,
-      "branchJobIds": []
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 76,
+        "charisma": 76
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -8724,8 +8763,10 @@
     "rankLabel": "Tier XV · Mythic Republic Apex — Tier XV",
     "salary": 110000,
     "risk_level": 26,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "clone_wars_rep_mythic_supreme_armada_marshal_t16",
+    "promotion_paths": [
+      "clone_wars_rep_mythic_supreme_armada_marshal_t16"
+    ],
     "requirements": {
       "minAge": 32,
       "min_age": 32,
@@ -8742,9 +8783,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "clone_wars_rep_mythic_supreme_armada_marshal_t16",
       "yearsRequired": 3,
-      "branchJobIds": []
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 76,
+        "charisma": 76
+      }
     },
     "riskLevel": {
       "level": "low",
@@ -10135,9 +10180,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "clone_wars_hutt_cartel_tier12_sovereign_t13",
       "yearsRequired": 4,
-      "minFactionRep": 75
+      "minFactionRep": 75,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -10152,7 +10201,8 @@
       "forceLevel": 0,
       "factionRep": 5
     },
-    "description": "Presides over Nal Hutta, Nar Shaddaa, and Outer Rim spice monopolies with unchallenged cartel veto."
+    "description": "Presides over Nal Hutta, Nar Shaddaa, and Outer Rim spice monopolies with unchallenged cartel veto.",
+    "promotion_path": "clone_wars_hutt_cartel_tier12_sovereign_t13"
   },
   {
     "id": "clone_wars_crimson_dawn_tier12_sovereign",
@@ -10177,9 +10227,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "clone_wars_crimson_dawn_tier12_sovereign_t13",
       "yearsRequired": 4,
-      "minFactionRep": 75
+      "minFactionRep": 75,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -10194,7 +10248,8 @@
       "forceLevel": 0,
       "factionRep": 5
     },
-    "description": "Pulls the hidden strings of shadow syndicates, galactic banks, and underworld fleets from the Vermilion flagship."
+    "description": "Pulls the hidden strings of shadow syndicates, galactic banks, and underworld fleets from the Vermilion flagship.",
+    "promotion_path": "clone_wars_crimson_dawn_tier12_sovereign_t13"
   },
   {
     "id": "clone_wars_pyke_syndicate_tier12_sovereign",
@@ -10219,9 +10274,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "clone_wars_pyke_syndicate_tier12_sovereign_t13",
       "yearsRequired": 4,
-      "minFactionRep": 75
+      "minFactionRep": 75,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -10236,7 +10295,8 @@
       "forceLevel": 0,
       "factionRep": 5
     },
-    "description": "Controls Kessel coaxium corridors and galaxy-wide spice distribution cartels from Oba Diah."
+    "description": "Controls Kessel coaxium corridors and galaxy-wide spice distribution cartels from Oba Diah.",
+    "promotion_path": "clone_wars_pyke_syndicate_tier12_sovereign_t13"
   },
   {
     "id": "clone_wars_bounty_hunters_guild_tier12_sovereign",
@@ -10261,9 +10321,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "clone_wars_bounty_hunters_guild_tier12_sovereign_t13",
       "yearsRequired": 4,
-      "minFactionRep": 75
+      "minFactionRep": 75,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -10278,7 +10342,8 @@
       "forceLevel": 0,
       "factionRep": 5
     },
-    "description": "Arbitrates sector-wide puck charters, Mandalorian guild pacts, and high-value galactic bounties."
+    "description": "Arbitrates sector-wide puck charters, Mandalorian guild pacts, and high-value galactic bounties.",
+    "promotion_path": "clone_wars_bounty_hunters_guild_tier12_sovereign_t13"
   },
   {
     "id": "clone_wars_independent_civilian_tier12_sovereign",
@@ -10303,9 +10368,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "clone_wars_independent_civilian_tier12_sovereign_t13",
       "yearsRequired": 4,
-      "minFactionRep": 75
+      "minFactionRep": 75,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -10320,7 +10389,8 @@
       "forceLevel": 0,
       "factionRep": 5
     },
-    "description": "Chairs the interstellar neutral trade, shipyard, medical, and reconstruction directorates across unaligned worlds."
+    "description": "Chairs the interstellar neutral trade, shipyard, medical, and reconstruction directorates across unaligned worlds.",
+    "promotion_path": "clone_wars_independent_civilian_tier12_sovereign_t13"
   },
   {
     "id": "cw_civ_business_owner",
@@ -10364,5 +10434,5510 @@
       "factionRep": 3
     },
     "description": "Operate an independent starport cantina, wartime repair bay, or clandestine underworld front while Clone Wars fleets pass through orbit. Links directly to your Life-tab Cantinas & Venues (+25% profit, 15% deed discount, and Underworld front support)."
+  },
+  {
+    "id": "cw_rep_clone_commander_t13",
+    "title": "Grand GAR Theater Marshal-General",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · GAR Apex Command",
+    "salary": 41500,
+    "risk_level": 42,
+    "promotion_path": "cw_rep_clone_commander_t14",
+    "requirements": {
+      "minAge": 12,
+      "min_age": 12,
+      "species": [
+        "human"
+      ],
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "ARC Command Officer Program",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 70,
+        "combat": 74,
+        "charisma": 69
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_rep_clone_commander_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "combat": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.189,
+      "annualFatalityChance": 0.05,
+      "notes": "Leading entire corps alongside Jedi Generals places command units in the fiercest crossfire."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 10
+    },
+    "description": "Supreme Tactician of Multi-Sector Clone Armies (Tier XIII Sovereign Appointment of Clone Marshal Commander)."
+  },
+  {
+    "id": "cw_rep_clone_commander_t14",
+    "title": "High Protector of Republic Clone Legions",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · GAR Apex Command",
+    "salary": 53500,
+    "risk_level": 42,
+    "promotion_path": "cw_rep_clone_commander_t15",
+    "requirements": {
+      "minAge": 12,
+      "min_age": 12,
+      "species": [
+        "human"
+      ],
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "ARC Command Officer Program",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "combat": 74,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_rep_clone_commander_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "combat": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.189,
+      "annualFatalityChance": 0.05,
+      "notes": "Leading entire corps alongside Jedi Generals places command units in the fiercest crossfire."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 10
+    },
+    "description": "Unifier of Kaminoan, ARC & Fleet Commands (Tier XIV Sovereign Appointment of Clone Marshal Commander)."
+  },
+  {
+    "id": "cw_rep_clone_commander_t15",
+    "title": "Sovereign Marshal of the Grand Army",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Military Apex",
+    "salary": 65500,
+    "risk_level": 42,
+    "promotion_path": "cw_rep_clone_commander_t16",
+    "requirements": {
+      "minAge": 12,
+      "min_age": 12,
+      "species": [
+        "human"
+      ],
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "ARC Command Officer Program",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 75,
+        "combat": 75,
+        "charisma": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_rep_clone_commander_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "combat": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.189,
+      "annualFatalityChance": 0.05,
+      "notes": "Leading entire corps alongside Jedi Generals places command units in the fiercest crossfire."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 10
+    },
+    "description": "Heroic Defender of the Core Worlds (Tier XV Sovereign Appointment of Clone Marshal Commander)."
+  },
+  {
+    "id": "cw_rep_clone_commander_t16",
+    "title": "Subjugator-General of Rim Vassal Sectors",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Military Hegemon",
+    "salary": 78500,
+    "risk_level": 42,
+    "promotion_path": "cw_rep_clone_commander_t17",
+    "requirements": {
+      "minAge": 12,
+      "min_age": 12,
+      "species": [
+        "human"
+      ],
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "ARC Command Officer Program",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "combat": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_rep_clone_commander_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "combat": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.189,
+      "annualFatalityChance": 0.05,
+      "notes": "Leading entire corps alongside Jedi Generals places command units in the fiercest crossfire."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 10
+    },
+    "description": "Pacifier of Contested Hyperlane Fronts (Tier XVI Sovereign Appointment of Clone Marshal Commander)."
+  },
+  {
+    "id": "cw_rep_clone_commander_t17",
+    "title": "Commander of Orbital Siege Dreadnoughts",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Military Hegemon",
+    "salary": 94000,
+    "risk_level": 42,
+    "promotion_path": "cw_rep_clone_commander_t18",
+    "requirements": {
+      "minAge": 12,
+      "min_age": 12,
+      "species": [
+        "human"
+      ],
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "ARC Command Officer Program",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 81,
+        "combat": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_rep_clone_commander_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "combat": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.189,
+      "annualFatalityChance": 0.05,
+      "notes": "Leading entire corps alongside Jedi Generals places command units in the fiercest crossfire."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 10
+    },
+    "description": "Wielder of Decisive Superweapon Deterrence (Tier XVII Sovereign Appointment of Clone Marshal Commander)."
+  },
+  {
+    "id": "cw_rep_clone_commander_t18",
+    "title": "Dynastic Marshal-Regent of the Veterans",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Command",
+    "salary": 116500,
+    "risk_level": 42,
+    "promotion_path": "cw_rep_clone_commander_t19",
+    "requirements": {
+      "minAge": 12,
+      "min_age": 12,
+      "species": [
+        "human"
+      ],
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "ARC Command Officer Program",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "combat": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_rep_clone_commander_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "combat": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.189,
+      "annualFatalityChance": 0.05,
+      "notes": "Leading entire corps alongside Jedi Generals places command units in the fiercest crossfire."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 10
+    },
+    "description": "Builder of an Immortal Soldier Brotherhood (Tier XVIII Sovereign Appointment of Clone Marshal Commander)."
+  },
+  {
+    "id": "cw_rep_clone_commander_t19",
+    "title": "Grand Strategist of All Republic Sectors",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Command",
+    "salary": 144500,
+    "risk_level": 42,
+    "promotion_path": "cw_rep_clone_commander_t20",
+    "requirements": {
+      "minAge": 12,
+      "min_age": 12,
+      "species": [
+        "human"
+      ],
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "ARC Command Officer Program",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "combat": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_rep_clone_commander_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "combat": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.189,
+      "annualFatalityChance": 0.05,
+      "notes": "Leading entire corps alongside Jedi Generals places command units in the fiercest crossfire."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 10
+    },
+    "description": "Undefeated Architect of Galactic Peace (Tier XIX Sovereign Appointment of Clone Marshal Commander)."
+  },
+  {
+    "id": "cw_rep_clone_commander_t20",
+    "title": "Eternal Supreme Marshal of the Galaxy",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 179000,
+    "risk_level": 42,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 12,
+      "min_age": 12,
+      "species": [
+        "human"
+      ],
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "ARC Command Officer Program",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "combat": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "combat": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.189,
+      "annualFatalityChance": 0.05,
+      "notes": "Leading entire corps alongside Jedi Generals places command units in the fiercest crossfire."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 10
+    },
+    "description": "Immortal Guardian of the Galactic Pax (Tier XX Sovereign Appointment of Clone Marshal Commander)."
+  },
+  {
+    "id": "cw_cis_council_strategist_t13",
+    "title": "Grand Field Marshal of Sector Armies",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "cis_separatists",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Ground Apex Command",
+    "salary": 98500,
+    "risk_level": 48,
+    "promotion_path": "cw_cis_council_strategist_t14",
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Trade Federation & Guild Executive",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 82,
+        "charisma": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_cis_council_strategist_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.1,
+      "annualFatalityChance": 0.035,
+      "notes": "Inner-circle Separatist leaders sit on wartime fortunes hunted by Republic intelligence."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 8,
+      "factionRep": 12
+    },
+    "description": "Commander of Armored Siege & Drop Corps (Tier XIII Sovereign Appointment of Separatist Supreme Commander)."
+  },
+  {
+    "id": "cw_cis_council_strategist_t14",
+    "title": "Supreme Ground Protector of the Republic",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "cis_separatists",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Ground Apex Command",
+    "salary": 118000,
+    "risk_level": 48,
+    "promotion_path": "cw_cis_council_strategist_t15",
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Trade Federation & Guild Executive",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 82,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_cis_council_strategist_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.1,
+      "annualFatalityChance": 0.035,
+      "notes": "Inner-circle Separatist leaders sit on wartime fortunes hunted by Republic intelligence."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 8,
+      "factionRep": 12
+    },
+    "description": "Architect of Unbreakable Planetary Fortresses (Tier XIV Sovereign Appointment of Separatist Supreme Commander)."
+  },
+  {
+    "id": "cw_cis_council_strategist_t15",
+    "title": "Sovereign War-Marshal of Known Space",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "cis_separatists",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Military Apex",
+    "salary": 141500,
+    "risk_level": 48,
+    "promotion_path": "cw_cis_council_strategist_t16",
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Trade Federation & Guild Executive",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 82,
+        "charisma": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_cis_council_strategist_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.1,
+      "annualFatalityChance": 0.035,
+      "notes": "Inner-circle Separatist leaders sit on wartime fortunes hunted by Republic intelligence."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 8,
+      "factionRep": 12
+    },
+    "description": "Unconquered Leader of All Ground Legions (Tier XV Sovereign Appointment of Separatist Supreme Commander)."
+  },
+  {
+    "id": "cw_cis_council_strategist_t16",
+    "title": "Pacifier-General of Vassal Provinces",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "cis_separatists",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Military Hegemon",
+    "salary": 170000,
+    "risk_level": 48,
+    "promotion_path": "cw_cis_council_strategist_t17",
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Trade Federation & Guild Executive",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 82,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_cis_council_strategist_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.1,
+      "annualFatalityChance": 0.035,
+      "notes": "Inner-circle Separatist leaders sit on wartime fortunes hunted by Republic intelligence."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 8,
+      "factionRep": 12
+    },
+    "description": "Enforcer of Sector Peace & Garrison Rule (Tier XVI Sovereign Appointment of Separatist Supreme Commander)."
+  },
+  {
+    "id": "cw_cis_council_strategist_t17",
+    "title": "Warden of Planetary Siege Super-Batteries",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "cis_separatists",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Military Hegemon",
+    "salary": 204000,
+    "risk_level": 48,
+    "promotion_path": "cw_cis_council_strategist_t18",
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "Trade Federation & Guild Executive",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 82,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_cis_council_strategist_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.1,
+      "annualFatalityChance": 0.035,
+      "notes": "Inner-circle Separatist leaders sit on wartime fortunes hunted by Republic intelligence."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 8,
+      "factionRep": 12
+    },
+    "description": "Commander of Orbital-to-Surface Deterrence (Tier XVII Sovereign Appointment of Separatist Supreme Commander)."
+  },
+  {
+    "id": "cw_cis_council_strategist_t18",
+    "title": "Dynastic Marshal-Regent of High Command",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "cis_separatists",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Command",
+    "salary": 253000,
+    "risk_level": 48,
+    "promotion_path": "cw_cis_council_strategist_t19",
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "Trade Federation & Guild Executive",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_cis_council_strategist_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.1,
+      "annualFatalityChance": 0.035,
+      "notes": "Inner-circle Separatist leaders sit on wartime fortunes hunted by Republic intelligence."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 8,
+      "factionRep": 12
+    },
+    "description": "Codifier of Immortal Martial Academies (Tier XVIII Sovereign Appointment of Separatist Supreme Commander)."
+  },
+  {
+    "id": "cw_cis_council_strategist_t19",
+    "title": "Grand Strategos of All Planetary Fronts",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "cis_separatists",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Command",
+    "salary": 313500,
+    "risk_level": 48,
+    "promotion_path": "cw_cis_council_strategist_t20",
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "Trade Federation & Guild Executive",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_cis_council_strategist_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.1,
+      "annualFatalityChance": 0.035,
+      "notes": "Inner-circle Separatist leaders sit on wartime fortunes hunted by Republic intelligence."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 8,
+      "factionRep": 12
+    },
+    "description": "Master of Continental & Orbital Conquest (Tier XIX Sovereign Appointment of Separatist Supreme Commander)."
+  },
+  {
+    "id": "cw_cis_council_strategist_t20",
+    "title": "Eternal Supreme Generalissimo of the Galaxy",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "cis_separatists",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 388500,
+    "risk_level": 48,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "Trade Federation & Guild Executive",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.1,
+      "annualFatalityChance": 0.035,
+      "notes": "Inner-circle Separatist leaders sit on wartime fortunes hunted by Republic intelligence."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 8,
+      "factionRep": 12
+    },
+    "description": "Immortal Shield & Sword of the Galactic Pax (Tier XX Sovereign Appointment of Separatist Supreme Commander)."
+  },
+  {
+    "id": "cw_rep_supreme_chancellor_t13",
+    "title": "Arch-Chancellor of the Core & Rim",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Republic Apex",
+    "salary": 110500,
+    "risk_level": 32,
+    "promotion_path": "cw_rep_supreme_chancellor_t14",
+    "requirements": {
+      "minAge": 40,
+      "min_age": 40,
+      "minFactionRep": 94,
+      "reputation": 94,
+      "education": "Galactic Electoral Mandate",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 92
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_rep_supreme_chancellor_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 94,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.134,
+      "annualFatalityChance": 0.01,
+      "notes": "Kidnapping plots over Coruscant and galaxy-shattering wartime crises."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "charisma": 10,
+      "morale": 8,
+      "factionRep": 10
+    },
+    "description": "Presiding Leader Over Ten Thousand Star Systems (Tier XIII Sovereign Appointment of Supreme Chancellor of the Galactic Republic)."
+  },
+  {
+    "id": "cw_rep_supreme_chancellor_t14",
+    "title": "Supreme Constitutional Sovereign",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Republic Apex",
+    "salary": 132500,
+    "risk_level": 32,
+    "promotion_path": "cw_rep_supreme_chancellor_t15",
+    "requirements": {
+      "minAge": 40,
+      "min_age": 40,
+      "minFactionRep": 94,
+      "reputation": 94,
+      "education": "Galactic Electoral Mandate",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 92
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_rep_supreme_chancellor_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 94,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.134,
+      "annualFatalityChance": 0.01,
+      "notes": "Kidnapping plots over Coruscant and galaxy-shattering wartime crises."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "charisma": 10,
+      "morale": 8,
+      "factionRep": 10
+    },
+    "description": "Unifier of Senate, Judiciary & Sector Armadas (Tier XIV Sovereign Appointment of Supreme Chancellor of the Galactic Republic)."
+  },
+  {
+    "id": "cw_rep_supreme_chancellor_t15",
+    "title": "Grand Protector of the Galactic Republic",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Republic Apex",
+    "salary": 159000,
+    "risk_level": 32,
+    "promotion_path": "cw_rep_supreme_chancellor_t16",
+    "requirements": {
+      "minAge": 40,
+      "min_age": 40,
+      "minFactionRep": 94,
+      "reputation": 94,
+      "education": "Galactic Electoral Mandate",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 92
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_rep_supreme_chancellor_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 94,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.134,
+      "annualFatalityChance": 0.01,
+      "notes": "Kidnapping plots over Coruscant and galaxy-shattering wartime crises."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "charisma": 10,
+      "morale": 8,
+      "factionRep": 10
+    },
+    "description": "Legend of Peace, Order & Constitutional Might (Tier XV Sovereign Appointment of Supreme Chancellor of the Galactic Republic)."
+  },
+  {
+    "id": "cw_rep_supreme_chancellor_t16",
+    "title": "Suzerain-Protector of Vassal Sectors",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Republic Hegemon",
+    "salary": 191000,
+    "risk_level": 32,
+    "promotion_path": "cw_rep_supreme_chancellor_t17",
+    "requirements": {
+      "minAge": 40,
+      "min_age": 40,
+      "minFactionRep": 94,
+      "reputation": 94,
+      "education": "Galactic Electoral Mandate",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 92
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_rep_supreme_chancellor_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 94,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.134,
+      "annualFatalityChance": 0.01,
+      "notes": "Kidnapping plots over Coruscant and galaxy-shattering wartime crises."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "charisma": 10,
+      "morale": 8,
+      "factionRep": 10
+    },
+    "description": "Custodian of Allied Rim Protectorate Treaties (Tier XVI Sovereign Appointment of Supreme Chancellor of the Galactic Republic)."
+  },
+  {
+    "id": "cw_rep_supreme_chancellor_t17",
+    "title": "Custodian of Core Orbital Defense Citadel",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Republic Hegemon",
+    "salary": 229000,
+    "risk_level": 32,
+    "promotion_path": "cw_rep_supreme_chancellor_t18",
+    "requirements": {
+      "minAge": 40,
+      "min_age": 40,
+      "minFactionRep": 94,
+      "reputation": 94,
+      "education": "Galactic Electoral Mandate",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 92
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_rep_supreme_chancellor_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 94,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.134,
+      "annualFatalityChance": 0.01,
+      "notes": "Kidnapping plots over Coruscant and galaxy-shattering wartime crises."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "charisma": 10,
+      "morale": 8,
+      "factionRep": 10
+    },
+    "description": "Guardian Against Any Galactic Superweapon Threat (Tier XVII Sovereign Appointment of Supreme Chancellor of the Galactic Republic)."
+  },
+  {
+    "id": "cw_rep_supreme_chancellor_t18",
+    "title": "Dynastic Chancellor of the Golden Age",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Republic",
+    "salary": 284000,
+    "risk_level": 32,
+    "promotion_path": "cw_rep_supreme_chancellor_t19",
+    "requirements": {
+      "minAge": 40,
+      "min_age": 40,
+      "minFactionRep": 94,
+      "reputation": 94,
+      "education": "Galactic Electoral Mandate",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 92
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_rep_supreme_chancellor_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 94,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.134,
+      "annualFatalityChance": 0.01,
+      "notes": "Kidnapping plots over Coruscant and galaxy-shattering wartime crises."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "charisma": 10,
+      "morale": 8,
+      "factionRep": 10
+    },
+    "description": "Architect of Unbroken Constitutional Succession (Tier XVIII Sovereign Appointment of Supreme Chancellor of the Galactic Republic)."
+  },
+  {
+    "id": "cw_rep_supreme_chancellor_t19",
+    "title": "Grand Luminary of the Unbroken Republic",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Republic",
+    "salary": 352000,
+    "risk_level": 32,
+    "promotion_path": "cw_rep_supreme_chancellor_t20",
+    "requirements": {
+      "minAge": 40,
+      "min_age": 40,
+      "minFactionRep": 94,
+      "reputation": 94,
+      "education": "Galactic Electoral Mandate",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 92
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_rep_supreme_chancellor_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 94,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.134,
+      "annualFatalityChance": 0.01,
+      "notes": "Kidnapping plots over Coruscant and galaxy-shattering wartime crises."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "charisma": 10,
+      "morale": 8,
+      "factionRep": 10
+    },
+    "description": "Statesman Revered Across Every Hyperlane (Tier XIX Sovereign Appointment of Supreme Chancellor of the Galactic Republic)."
+  },
+  {
+    "id": "cw_rep_supreme_chancellor_t20",
+    "title": "Eternal Grand Chancellor of the Cosmos",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 436500,
+    "risk_level": 32,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 40,
+      "min_age": 40,
+      "minFactionRep": 94,
+      "reputation": 94,
+      "education": "Galactic Electoral Mandate",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 92
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 94,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.134,
+      "annualFatalityChance": 0.01,
+      "notes": "Kidnapping plots over Coruscant and galaxy-shattering wartime crises."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "charisma": 10,
+      "morale": 8,
+      "factionRep": 10
+    },
+    "description": "Immortal Architect of the Eternal Galactic Concord (Tier XX Sovereign Appointment of Supreme Chancellor of the Galactic Republic)."
+  },
+  {
+    "id": "cw_cis_pol_head_of_state_t13",
+    "title": "Grand President of the Separatist Parliament",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "cis_separatists",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · CIS Apex Rule",
+    "salary": 98500,
+    "risk_level": 32,
+    "promotion_path": "cw_cis_pol_head_of_state_t14",
+    "requirements": {
+      "minAge": 38,
+      "min_age": 38,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "Confederacy Supreme Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 88,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_cis_pol_head_of_state_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.134,
+      "annualFatalityChance": 0.01,
+      "notes": "Top Republic assassination target and constant wartime command pressure."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "charisma": 10,
+      "morale": 6,
+      "factionRep": 10
+    },
+    "description": "Voice of Ten Thousand Outer Rim Systems (Tier XIII Sovereign Appointment of Head of State of the Confederacy)."
+  },
+  {
+    "id": "cw_cis_pol_head_of_state_t14",
+    "title": "Supreme Sovereign of the Corporate Compact",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "cis_separatists",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · CIS Apex Rule",
+    "salary": 118000,
+    "risk_level": 32,
+    "promotion_path": "cw_cis_pol_head_of_state_t15",
+    "requirements": {
+      "minAge": 38,
+      "min_age": 38,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "Confederacy Supreme Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 88,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_cis_pol_head_of_state_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.134,
+      "annualFatalityChance": 0.01,
+      "notes": "Top Republic assassination target and constant wartime command pressure."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "charisma": 10,
+      "morale": 6,
+      "factionRep": 10
+    },
+    "description": "Director of Endless Droid-Foundry Logistics (Tier XIV Sovereign Appointment of Head of State of the Confederacy)."
+  },
+  {
+    "id": "cw_cis_pol_head_of_state_t15",
+    "title": "High Architect of Confederate Independence",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "cis_separatists",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic CIS Apex",
+    "salary": 141500,
+    "risk_level": 32,
+    "promotion_path": "cw_cis_pol_head_of_state_t16",
+    "requirements": {
+      "minAge": 38,
+      "min_age": 38,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "Confederacy Supreme Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 88,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_cis_pol_head_of_state_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.134,
+      "annualFatalityChance": 0.01,
+      "notes": "Top Republic assassination target and constant wartime command pressure."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "charisma": 10,
+      "morale": 6,
+      "factionRep": 10
+    },
+    "description": "Ruler of the Undefeated Rim Commonwealth (Tier XV Sovereign Appointment of Head of State of the Confederacy)."
+  },
+  {
+    "id": "cw_cis_pol_head_of_state_t16",
+    "title": "Suzerain of Tributary Core-Border Worlds",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "cis_separatists",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · CIS Hegemon",
+    "salary": 170000,
+    "risk_level": 32,
+    "promotion_path": "cw_cis_pol_head_of_state_t17",
+    "requirements": {
+      "minAge": 38,
+      "min_age": 38,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "Confederacy Supreme Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 88,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_cis_pol_head_of_state_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.134,
+      "annualFatalityChance": 0.01,
+      "notes": "Top Republic assassination target and constant wartime command pressure."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "charisma": 10,
+      "morale": 6,
+      "factionRep": 10
+    },
+    "description": "Enforcer of Confederate Hyperlane Treaties (Tier XVI Sovereign Appointment of Head of State of the Confederacy)."
+  },
+  {
+    "id": "cw_cis_pol_head_of_state_t17",
+    "title": "Director of Malevolence Super-Dreadnoughts",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "cis_separatists",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · CIS Hegemon",
+    "salary": 204000,
+    "risk_level": 32,
+    "promotion_path": "cw_cis_pol_head_of_state_t18",
+    "requirements": {
+      "minAge": 38,
+      "min_age": 38,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "Confederacy Supreme Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 88,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_cis_pol_head_of_state_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.134,
+      "annualFatalityChance": 0.01,
+      "notes": "Top Republic assassination target and constant wartime command pressure."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "charisma": 10,
+      "morale": 6,
+      "factionRep": 10
+    },
+    "description": "Master of Orbital Ion & Siege Deterrence (Tier XVII Sovereign Appointment of Head of State of the Confederacy)."
+  },
+  {
+    "id": "cw_cis_pol_head_of_state_t18",
+    "title": "Dynastic Chancellor of the Rim Concord",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "cis_separatists",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic CIS",
+    "salary": 253000,
+    "risk_level": 32,
+    "promotion_path": "cw_cis_pol_head_of_state_t19",
+    "requirements": {
+      "minAge": 38,
+      "min_age": 38,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "Confederacy Supreme Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 88,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_cis_pol_head_of_state_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.134,
+      "annualFatalityChance": 0.01,
+      "notes": "Top Republic assassination target and constant wartime command pressure."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "charisma": 10,
+      "morale": 6,
+      "factionRep": 10
+    },
+    "description": "Guarantor of Sovereign Confederate Succession (Tier XVIII Sovereign Appointment of Head of State of the Confederacy)."
+  },
+  {
+    "id": "cw_cis_pol_head_of_state_t19",
+    "title": "Grand Sovereign of the Foundry Worlds",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "cis_separatists",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent CIS",
+    "salary": 313500,
+    "risk_level": 32,
+    "promotion_path": "cw_cis_pol_head_of_state_t20",
+    "requirements": {
+      "minAge": 38,
+      "min_age": 38,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "Confederacy Supreme Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 88,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "cw_cis_pol_head_of_state_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.134,
+      "annualFatalityChance": 0.01,
+      "notes": "Top Republic assassination target and constant wartime command pressure."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "charisma": 10,
+      "morale": 6,
+      "factionRep": 10
+    },
+    "description": "Commander of Automated Galactic Armadas (Tier XIX Sovereign Appointment of Head of State of the Confederacy)."
+  },
+  {
+    "id": "cw_cis_pol_head_of_state_t20",
+    "title": "Eternal Supreme Head of State of the Rim",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "cis_separatists",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 388500,
+    "risk_level": 32,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 38,
+      "min_age": 38,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "Confederacy Supreme Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.134,
+      "annualFatalityChance": 0.01,
+      "notes": "Top Republic assassination target and constant wartime command pressure."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "charisma": 10,
+      "morale": 6,
+      "factionRep": 10
+    },
+    "description": "Immortal Architect of the Confederate Galaxy (Tier XX Sovereign Appointment of Head of State of the Confederacy)."
+  },
+  {
+    "id": "clone_wars_chiss_sovereign_architect_t16",
+    "title": "Vassal-Arbiter of the Chaos & Rim",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Hegemon",
+    "salary": 134500,
+    "risk_level": 20,
+    "promotion_path": "clone_wars_chiss_sovereign_architect_t17",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 85,
+      "reputation": 85,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 94,
+        "combat": 88,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_chiss_sovereign_architect_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 85,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Unrivaled mastermind shaping galactic history."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "combat": 6,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Protector of Tributary Border Sectors (Tier XVI Sovereign Appointment of Sovereign Architect of the Ascendancy)."
+  },
+  {
+    "id": "clone_wars_chiss_sovereign_architect_t17",
+    "title": "Custodian of Star-Flash & Chiss Supertech",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Hegemon",
+    "salary": 161500,
+    "risk_level": 20,
+    "promotion_path": "clone_wars_chiss_sovereign_architect_t18",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 94,
+        "combat": 88,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_chiss_sovereign_architect_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Unrivaled mastermind shaping galactic history."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "combat": 6,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Master of Hyperlane Denial Deterrents (Tier XVII Sovereign Appointment of Sovereign Architect of the Ascendancy)."
+  },
+  {
+    "id": "clone_wars_chiss_sovereign_architect_t18",
+    "title": "Dynastic Patriarch of the Ruling House",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Ascendancy",
+    "salary": 200500,
+    "risk_level": 20,
+    "promotion_path": "clone_wars_chiss_sovereign_architect_t19",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 94,
+        "combat": 88,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_chiss_sovereign_architect_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Unrivaled mastermind shaping galactic history."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "combat": 6,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Guarantor of Multi-Generational Chiss Stability (Tier XVIII Sovereign Appointment of Sovereign Architect of the Ascendancy)."
+  },
+  {
+    "id": "clone_wars_chiss_sovereign_architect_t19",
+    "title": "Grand Savant of Cosmic Cartography",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Ascendancy",
+    "salary": 248500,
+    "risk_level": 20,
+    "promotion_path": "clone_wars_chiss_sovereign_architect_t20",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 94,
+        "combat": 88,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_chiss_sovereign_architect_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Unrivaled mastermind shaping galactic history."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "combat": 6,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "All-Seeing Strategist of Deep-Space Warfare (Tier XIX Sovereign Appointment of Sovereign Architect of the Ascendancy)."
+  },
+  {
+    "id": "clone_wars_chiss_sovereign_architect_t20",
+    "title": "Eternal Supreme Architect of the Galaxy",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "chiss_ascendancy",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 308000,
+    "risk_level": 20,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 94,
+        "combat": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Unrivaled mastermind shaping galactic history."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "combat": 6,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Unchallenged Grand Strategist of Known & Unknown Space (Tier XX Sovereign Appointment of Sovereign Architect of the Ascendancy)."
+  },
+  {
+    "id": "clone_wars_blacksun_sovereign_overlord_t13",
+    "title": "Supreme Vigo of the Core Syndicates",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "black_sun",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Black Sun Apex",
+    "salary": 115000,
+    "risk_level": 26,
+    "promotion_path": "clone_wars_blacksun_sovereign_overlord_t14",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 86,
+        "combat": 80,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_blacksun_sovereign_overlord_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.104,
+      "annualFatalityChance": 0.023,
+      "notes": "Commands every shadow market from Kessel to Coruscant."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "combat": 6,
+      "factionRep": 10
+    },
+    "description": "Master of Underworld Espionage & Finance (Tier XIII Sovereign Appointment of Sovereign Overlord of Black Sun)."
+  },
+  {
+    "id": "clone_wars_blacksun_sovereign_overlord_t14",
+    "title": "Grand Prince of Black Sun Armadas",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "black_sun",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Black Sun Apex",
+    "salary": 138000,
+    "risk_level": 26,
+    "promotion_path": "clone_wars_blacksun_sovereign_overlord_t15",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 86,
+        "combat": 80,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_blacksun_sovereign_overlord_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.104,
+      "annualFatalityChance": 0.023,
+      "notes": "Commands every shadow market from Kessel to Coruscant."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "combat": 6,
+      "factionRep": 10
+    },
+    "description": "Commander of Concealed Starfighter Legions (Tier XIV Sovereign Appointment of Sovereign Overlord of Black Sun)."
+  },
+  {
+    "id": "clone_wars_blacksun_sovereign_overlord_t15",
+    "title": "Sovereign Shadow Emperor of Black Sun",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "black_sun",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Syndicate Apex",
+    "salary": 165500,
+    "risk_level": 26,
+    "promotion_path": "clone_wars_blacksun_sovereign_overlord_t16",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 86,
+        "combat": 80,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_blacksun_sovereign_overlord_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.104,
+      "annualFatalityChance": 0.023,
+      "notes": "Commands every shadow market from Kessel to Coruscant."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "combat": 6,
+      "factionRep": 10
+    },
+    "description": "Unchallenged Ruler of Illicit Core Networks (Tier XV Sovereign Appointment of Sovereign Overlord of Black Sun)."
+  },
+  {
+    "id": "clone_wars_blacksun_sovereign_overlord_t16",
+    "title": "Overlord of Shadow Vassal Realms",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "black_sun",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Shadow Hegemon",
+    "salary": 198500,
+    "risk_level": 26,
+    "promotion_path": "clone_wars_blacksun_sovereign_overlord_t17",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 86,
+        "combat": 80,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_blacksun_sovereign_overlord_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.104,
+      "annualFatalityChance": 0.023,
+      "notes": "Commands every shadow market from Kessel to Coruscant."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "combat": 6,
+      "factionRep": 10
+    },
+    "description": "Collector of Subjugated Sector Tribute (Tier XVI Sovereign Appointment of Sovereign Overlord of Black Sun)."
+  },
+  {
+    "id": "clone_wars_blacksun_sovereign_overlord_t17",
+    "title": "Master of the Eclipse Orbital Citadel",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "black_sun",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Shadow Hegemon",
+    "salary": 238000,
+    "risk_level": 26,
+    "promotion_path": "clone_wars_blacksun_sovereign_overlord_t18",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 86,
+        "combat": 81,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_blacksun_sovereign_overlord_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.104,
+      "annualFatalityChance": 0.023,
+      "notes": "Commands every shadow market from Kessel to Coruscant."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "combat": 6,
+      "factionRep": 10
+    },
+    "description": "Wielder of Covert Orbital Deterrence (Tier XVII Sovereign Appointment of Sovereign Overlord of Black Sun)."
+  },
+  {
+    "id": "clone_wars_blacksun_sovereign_overlord_t18",
+    "title": "Dynastic Dark Prince of Black Sun",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "black_sun",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Syndicate",
+    "salary": 295000,
+    "risk_level": 26,
+    "promotion_path": "clone_wars_blacksun_sovereign_overlord_t19",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 86,
+        "combat": 84,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_blacksun_sovereign_overlord_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.104,
+      "annualFatalityChance": 0.023,
+      "notes": "Commands every shadow market from Kessel to Coruscant."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "combat": 6,
+      "factionRep": 10
+    },
+    "description": "Codifier of Crimson-Black Bloodline Law (Tier XVIII Sovereign Appointment of Sovereign Overlord of Black Sun)."
+  },
+  {
+    "id": "clone_wars_blacksun_sovereign_overlord_t19",
+    "title": "Omniscient Broker of the Underworld",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "black_sun",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Syndicate",
+    "salary": 366000,
+    "risk_level": 26,
+    "promotion_path": "clone_wars_blacksun_sovereign_overlord_t20",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "combat": 87,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_blacksun_sovereign_overlord_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.104,
+      "annualFatalityChance": 0.023,
+      "notes": "Commands every shadow market from Kessel to Coruscant."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "combat": 6,
+      "factionRep": 10
+    },
+    "description": "Director of Every Shadow Network in Space (Tier XIX Sovereign Appointment of Sovereign Overlord of Black Sun)."
+  },
+  {
+    "id": "clone_wars_blacksun_sovereign_overlord_t20",
+    "title": "Eternal Shadow Sovereign of the Galaxy",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "black_sun",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 454000,
+    "risk_level": 26,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "combat": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.104,
+      "annualFatalityChance": 0.023,
+      "notes": "Commands every shadow market from Kessel to Coruscant."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "combat": 6,
+      "factionRep": 10
+    },
+    "description": "All-Seeing Immortal Overlord of Black Sun (Tier XX Sovereign Appointment of Sovereign Overlord of Black Sun)."
+  },
+  {
+    "id": "clone_wars_csa_supreme_megacorp_dir_t13",
+    "title": "Executive Primarch of the Direx Board",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Corporate Apex",
+    "salary": 117500,
+    "risk_level": 16,
+    "promotion_path": "clone_wars_csa_supreme_megacorp_dir_t14",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 92,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_csa_supreme_megacorp_dir_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Controls galactic credit issuance and orbital ring-yards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "combat": 5,
+      "factionRep": 10
+    },
+    "description": "Controller of Inter-Sector Banking & Debt (Tier XIII Sovereign Appointment of Supreme Megacorp Director)."
+  },
+  {
+    "id": "clone_wars_csa_supreme_megacorp_dir_t14",
+    "title": "Grand Syndic of Hyperlane Monopolies",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Corporate Apex",
+    "salary": 141000,
+    "risk_level": 16,
+    "promotion_path": "clone_wars_csa_supreme_megacorp_dir_t15",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 92,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_csa_supreme_megacorp_dir_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Controls galactic credit issuance and orbital ring-yards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "combat": 5,
+      "factionRep": 10
+    },
+    "description": "Owner of Major Core & Rim Drydock Chains (Tier XIV Sovereign Appointment of Supreme Megacorp Director)."
+  },
+  {
+    "id": "clone_wars_csa_supreme_megacorp_dir_t15",
+    "title": "Sovereign Trade Emperor of the Megacorps",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Commerce Apex",
+    "salary": 169000,
+    "risk_level": 16,
+    "promotion_path": "clone_wars_csa_supreme_megacorp_dir_t16",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 92,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_csa_supreme_megacorp_dir_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Controls galactic credit issuance and orbital ring-yards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "combat": 5,
+      "factionRep": 10
+    },
+    "description": "Financier Behind Every Galactic Armada (Tier XV Sovereign Appointment of Supreme Megacorp Director)."
+  },
+  {
+    "id": "clone_wars_csa_supreme_megacorp_dir_t16",
+    "title": "Vassal-Creditor of Tributary Sectors",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Hegemon",
+    "salary": 203000,
+    "risk_level": 16,
+    "promotion_path": "clone_wars_csa_supreme_megacorp_dir_t17",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 92,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_csa_supreme_megacorp_dir_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Controls galactic credit issuance and orbital ring-yards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "combat": 5,
+      "factionRep": 10
+    },
+    "description": "Holder of Sovereign Planetary Mortgages (Tier XVI Sovereign Appointment of Supreme Megacorp Director)."
+  },
+  {
+    "id": "clone_wars_csa_supreme_megacorp_dir_t17",
+    "title": "Director-General of Orbital Foundry Arrays",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Hegemon",
+    "salary": 243500,
+    "risk_level": 16,
+    "promotion_path": "clone_wars_csa_supreme_megacorp_dir_t18",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 92,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_csa_supreme_megacorp_dir_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Controls galactic credit issuance and orbital ring-yards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "combat": 5,
+      "factionRep": 10
+    },
+    "description": "Builder of Moon-Sized Star-Forge Shipyards (Tier XVII Sovereign Appointment of Supreme Megacorp Director)."
+  },
+  {
+    "id": "clone_wars_csa_supreme_megacorp_dir_t18",
+    "title": "Dynastic Patriarch of the Galactic Treasury",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Plutocracy",
+    "salary": 302000,
+    "risk_level": 16,
+    "promotion_path": "clone_wars_csa_supreme_megacorp_dir_t19",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 92,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_csa_supreme_megacorp_dir_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Controls galactic credit issuance and orbital ring-yards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "combat": 5,
+      "factionRep": 10
+    },
+    "description": "Architect of Perpetual Corporate Succession (Tier XVIII Sovereign Appointment of Supreme Megacorp Director)."
+  },
+  {
+    "id": "clone_wars_csa_supreme_megacorp_dir_t19",
+    "title": "Grand Chancellor of Interstellar Capital",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Commerce",
+    "salary": 374500,
+    "risk_level": 16,
+    "promotion_path": "clone_wars_csa_supreme_megacorp_dir_t20",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 92,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_csa_supreme_megacorp_dir_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Controls galactic credit issuance and orbital ring-yards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "combat": 5,
+      "factionRep": 10
+    },
+    "description": "Sovereign Standard-Bearer of Galactic Currency (Tier XIX Sovereign Appointment of Supreme Megacorp Director)."
+  },
+  {
+    "id": "clone_wars_csa_supreme_megacorp_dir_t20",
+    "title": "Eternal Supreme Plutarch of the Cosmos",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "corporate_sector_authority",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 464500,
+    "risk_level": 16,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 92,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Controls galactic credit issuance and orbital ring-yards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "combat": 5,
+      "factionRep": 10
+    },
+    "description": "Sovereign Master of All Galactic Trade & Industry (Tier XX Sovereign Appointment of Supreme Megacorp Director)."
+  },
+  {
+    "id": "clone_wars_jedi_mythic_whills_grand_master_t16",
+    "title": "Arch-Sage of the Unifying Force",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Transcendent Jedi Conclave",
+    "salary": 110500,
+    "risk_level": 16,
+    "promotion_path": "clone_wars_jedi_mythic_whills_grand_master_t17",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 85,
+      "reputation": 85,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 90,
+        "combat": 88,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 92
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_jedi_mythic_whills_grand_master_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 85,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Communing directly with the Cosmic Force."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 8,
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 10
+    },
+    "description": "Harmonizer of Galactic Force Nexuses (Tier XVI Sovereign Appointment of Transcendent Grand Master of the Whills)."
+  },
+  {
+    "id": "clone_wars_jedi_mythic_whills_grand_master_t17",
+    "title": "Sovereign Guardian of Ashla & Balance",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Transcendent Jedi Conclave",
+    "salary": 132500,
+    "risk_level": 16,
+    "promotion_path": "clone_wars_jedi_mythic_whills_grand_master_t18",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 90,
+        "combat": 88,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 92
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_jedi_mythic_whills_grand_master_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Communing directly with the Cosmic Force."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 8,
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 10
+    },
+    "description": "Protector of All Force-Attuned Worlds (Tier XVII Sovereign Appointment of Transcendent Grand Master of the Whills)."
+  },
+  {
+    "id": "clone_wars_jedi_mythic_whills_grand_master_t18",
+    "title": "Grand Prelate of the Cosmic Whills",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Eternal Force Conclave",
+    "salary": 164500,
+    "risk_level": 16,
+    "promotion_path": "clone_wars_jedi_mythic_whills_grand_master_t19",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 90,
+        "combat": 88,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 92
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_jedi_mythic_whills_grand_master_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Communing directly with the Cosmic Force."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 8,
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 10
+    },
+    "description": "Bearer of the Primordial Jedi Accord (Tier XVIII Sovereign Appointment of Transcendent Grand Master of the Whills)."
+  },
+  {
+    "id": "clone_wars_jedi_mythic_whills_grand_master_t19",
+    "title": "Avatar of the Living Force Continuum",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Eternal Force Conclave",
+    "salary": 204000,
+    "risk_level": 16,
+    "promotion_path": "clone_wars_jedi_mythic_whills_grand_master_t20",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 90,
+        "combat": 88,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 92
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_jedi_mythic_whills_grand_master_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Communing directly with the Cosmic Force."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 8,
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 10
+    },
+    "description": "Transcendent Conduit of Galactic Harmony (Tier XIX Sovereign Appointment of Transcendent Grand Master of the Whills)."
+  },
+  {
+    "id": "clone_wars_jedi_mythic_whills_grand_master_t20",
+    "title": "Eternal Grand Master of the Cosmic Balance",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Force Sovereign",
+    "salary": 253000,
+    "risk_level": 16,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 90,
+        "combat": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 94
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.064,
+      "annualFatalityChance": 0.014,
+      "notes": "Communing directly with the Cosmic Force."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 8,
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 10
+    },
+    "description": "Immortal Arbiter of the Living & Unifying Force (Tier XX Sovereign Appointment of Transcendent Grand Master of the Whills)."
+  },
+  {
+    "id": "clone_wars_mando_mythic_mandalor_eternal_t16",
+    "title": "Vassal-Conqueror of the Outer Rim",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Clan Hegemon",
+    "salary": 126000,
+    "risk_level": 34,
+    "promotion_path": "clone_wars_mando_mythic_mandalor_eternal_t17",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 85,
+      "reputation": 85,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 82,
+        "combat": 92,
+        "charisma": 86
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_mando_mythic_mandalor_eternal_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 85,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.136,
+      "annualFatalityChance": 0.031,
+      "notes": "Sovereign bearer of the Darksaber."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Enforcer of Sector Tribute & Beskar Law (Tier XVI Sovereign Appointment of Mand'alor the Eternal Conqueror)."
+  },
+  {
+    "id": "clone_wars_mando_mythic_mandalor_eternal_t17",
+    "title": "Mand'alor the Star-Forger",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Clan Hegemon",
+    "salary": 151000,
+    "risk_level": 34,
+    "promotion_path": "clone_wars_mando_mythic_mandalor_eternal_t18",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 82,
+        "combat": 92,
+        "charisma": 86
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_mando_mythic_mandalor_eternal_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.136,
+      "annualFatalityChance": 0.031,
+      "notes": "Sovereign bearer of the Darksaber."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Commander of Planet-Killer Siege Dreadnoughts (Tier XVII Sovereign Appointment of Mand'alor the Eternal Conqueror)."
+  },
+  {
+    "id": "clone_wars_mando_mythic_mandalor_eternal_t18",
+    "title": "Dynastic Mand'alor of Concordia & Mandalore",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Clan Sovereign",
+    "salary": 187000,
+    "risk_level": 34,
+    "promotion_path": "clone_wars_mando_mythic_mandalor_eternal_t19",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "combat": 92,
+        "charisma": 86
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_mando_mythic_mandalor_eternal_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.136,
+      "annualFatalityChance": 0.031,
+      "notes": "Sovereign bearer of the Darksaber."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Founder of the Immortal Warrior Lineage (Tier XVIII Sovereign Appointment of Mand'alor the Eternal Conqueror)."
+  },
+  {
+    "id": "clone_wars_mando_mythic_mandalor_eternal_t19",
+    "title": "Supreme Living Mythosaur Sovereign",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Eternal Clan Apex",
+    "salary": 232000,
+    "risk_level": 34,
+    "promotion_path": "clone_wars_mando_mythic_mandalor_eternal_t20",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "combat": 92,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_mando_mythic_mandalor_eternal_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.136,
+      "annualFatalityChance": 0.031,
+      "notes": "Sovereign bearer of the Darksaber."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Legend Revered Across Every Star Cluster (Tier XIX Sovereign Appointment of Mand'alor the Eternal Conqueror)."
+  },
+  {
+    "id": "clone_wars_mando_mythic_mandalor_eternal_t20",
+    "title": "Mand'alor the Eternal Cosmic Sovereign",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 287500,
+    "risk_level": 34,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "combat": 92,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.136,
+      "annualFatalityChance": 0.031,
+      "notes": "Sovereign bearer of the Darksaber."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Unconquered Ruler of the Galactic Warrior Pax (Tier XX Sovereign Appointment of Mand'alor the Eternal Conqueror)."
+  },
+  {
+    "id": "clone_wars_rep_mythic_supreme_armada_marshal_t16",
+    "title": "Subjugator-General of Rim Vassal Sectors",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Military Hegemon",
+    "salary": 132000,
+    "risk_level": 26,
+    "promotion_path": "clone_wars_rep_mythic_supreme_armada_marshal_t17",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 85,
+      "reputation": 85,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 88,
+        "combat": 88,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_rep_mythic_supreme_armada_marshal_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 85,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.104,
+      "annualFatalityChance": 0.023,
+      "notes": "Directing all Venator battle groups and Grand Army theaters."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "combat": 7,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Pacifier of Contested Hyperlane Fronts (Tier XVI Sovereign Appointment of Supreme Marshal of the Republic Armadas)."
+  },
+  {
+    "id": "clone_wars_rep_mythic_supreme_armada_marshal_t17",
+    "title": "Commander of Orbital Siege Dreadnoughts",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Military Hegemon",
+    "salary": 158500,
+    "risk_level": 26,
+    "promotion_path": "clone_wars_rep_mythic_supreme_armada_marshal_t18",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 88,
+        "combat": 88,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_rep_mythic_supreme_armada_marshal_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.104,
+      "annualFatalityChance": 0.023,
+      "notes": "Directing all Venator battle groups and Grand Army theaters."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "combat": 7,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Wielder of Decisive Superweapon Deterrence (Tier XVII Sovereign Appointment of Supreme Marshal of the Republic Armadas)."
+  },
+  {
+    "id": "clone_wars_rep_mythic_supreme_armada_marshal_t18",
+    "title": "Dynastic Marshal-Regent of the Veterans",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Command",
+    "salary": 196500,
+    "risk_level": 26,
+    "promotion_path": "clone_wars_rep_mythic_supreme_armada_marshal_t19",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 88,
+        "combat": 88,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_rep_mythic_supreme_armada_marshal_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.104,
+      "annualFatalityChance": 0.023,
+      "notes": "Directing all Venator battle groups and Grand Army theaters."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "combat": 7,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Builder of an Immortal Soldier Brotherhood (Tier XVIII Sovereign Appointment of Supreme Marshal of the Republic Armadas)."
+  },
+  {
+    "id": "clone_wars_rep_mythic_supreme_armada_marshal_t19",
+    "title": "Grand Strategist of All Republic Sectors",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Command",
+    "salary": 243500,
+    "risk_level": 26,
+    "promotion_path": "clone_wars_rep_mythic_supreme_armada_marshal_t20",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 88,
+        "combat": 88,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_rep_mythic_supreme_armada_marshal_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.104,
+      "annualFatalityChance": 0.023,
+      "notes": "Directing all Venator battle groups and Grand Army theaters."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "combat": 7,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Undefeated Architect of Galactic Peace (Tier XIX Sovereign Appointment of Supreme Marshal of the Republic Armadas)."
+  },
+  {
+    "id": "clone_wars_rep_mythic_supreme_armada_marshal_t20",
+    "title": "Eternal Supreme Marshal of the Galaxy",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 302000,
+    "risk_level": 26,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "combat": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.104,
+      "annualFatalityChance": 0.023,
+      "notes": "Directing all Venator battle groups and Grand Army theaters."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "combat": 7,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Immortal Guardian of the Galactic Pax (Tier XX Sovereign Appointment of Supreme Marshal of the Republic Armadas)."
+  },
+  {
+    "id": "clone_wars_hutt_cartel_tier12_sovereign_t13",
+    "title": "Grand Lorda of the Hutt Ruling Kajidics",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Kajidic Apex",
+    "salary": 93500,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_hutt_cartel_tier12_sovereign_t14",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 69,
+        "charisma": 69
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_hutt_cartel_tier12_sovereign_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Supreme Broker of Nal Hutta & Nar Shaddaa (Tier XIII Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "clone_wars_hutt_cartel_tier12_sovereign_t14",
+    "title": "Imperial-Scale Spice & Fleet Mogul",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Kajidic Apex",
+    "salary": 112000,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_hutt_cartel_tier12_sovereign_t15",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_hutt_cartel_tier12_sovereign_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Master of Unchecked Outer Rim Trade Lanes (Tier XIV Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "clone_wars_hutt_cartel_tier12_sovereign_t15",
+    "title": "Sovereign Despot of Hutt Space",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Cartel Apex",
+    "salary": 134500,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_hutt_cartel_tier12_sovereign_t16",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 75,
+        "charisma": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_hutt_cartel_tier12_sovereign_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Ruler Commanded by Mercenary Battlecruisers (Tier XV Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "clone_wars_hutt_cartel_tier12_sovereign_t16",
+    "title": "Overlord of Tributary Rim Worlds",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Cartel Hegemon",
+    "salary": 161500,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_hutt_cartel_tier12_sovereign_t17",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_hutt_cartel_tier12_sovereign_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Extractor of Endless Sector Vassal Tributes (Tier XVI Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "clone_wars_hutt_cartel_tier12_sovereign_t17",
+    "title": "Architect of the Darksaber Orbital Ring",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Cartel Hegemon",
+    "salary": 194000,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_hutt_cartel_tier12_sovereign_t18",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_hutt_cartel_tier12_sovereign_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Controller of Doomsday Cartel Deterrents (Tier XVII Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "clone_wars_hutt_cartel_tier12_sovereign_t18",
+    "title": "Dynastic Supreme Kajidic Patriarch",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Cartel",
+    "salary": 240500,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_hutt_cartel_tier12_sovereign_t19",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_hutt_cartel_tier12_sovereign_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Eternal Guarantor of Hutt Bloodline Dominance (Tier XVIII Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "clone_wars_hutt_cartel_tier12_sovereign_t19",
+    "title": "Grand Sovereign of Shadow Commerce",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Cartel",
+    "salary": 298000,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_hutt_cartel_tier12_sovereign_t20",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_hutt_cartel_tier12_sovereign_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Unseen Puppetmaster of Galactic Treasuries (Tier XIX Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "clone_wars_hutt_cartel_tier12_sovereign_t20",
+    "title": "Eternal Supreme Daimyo of the Cosmos",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 369500,
+    "risk_level": 30,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Immortal Syndicate Emperor of All Hyperlanes (Tier XX Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "clone_wars_crimson_dawn_tier12_sovereign_t13",
+    "title": "Grand Architect of Shadow Diplomacies",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "crimson_dawn",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Crimson Dawn Apex",
+    "salary": 91000,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_crimson_dawn_tier12_sovereign_t14",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 70,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_crimson_dawn_tier12_sovereign_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Mastermind Whispering in Imperial & Rebel Courts (Tier XIII Sovereign Appointment of Supreme Architect of Crimson Dawn)."
+  },
+  {
+    "id": "clone_wars_crimson_dawn_tier12_sovereign_t14",
+    "title": "Supreme Whisper-Lord of Crimson Dawn",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "crimson_dawn",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Crimson Dawn Apex",
+    "salary": 109000,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_crimson_dawn_tier12_sovereign_t15",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_crimson_dawn_tier12_sovereign_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Orchestrator of Galaxy-Shaking Coups (Tier XIV Sovereign Appointment of Supreme Architect of Crimson Dawn)."
+  },
+  {
+    "id": "clone_wars_crimson_dawn_tier12_sovereign_t15",
+    "title": "Sovereign Phantom of the Dawn",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "crimson_dawn",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Syndicate Apex",
+    "salary": 131000,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_crimson_dawn_tier12_sovereign_t16",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 75,
+        "charisma": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_crimson_dawn_tier12_sovereign_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Ruler of an Invisible Empire Spanning Sectors (Tier XV Sovereign Appointment of Supreme Architect of Crimson Dawn)."
+  },
+  {
+    "id": "clone_wars_crimson_dawn_tier12_sovereign_t16",
+    "title": "Subjugator of Hidden Vassal Worlds",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "crimson_dawn",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Shadow Hegemon",
+    "salary": 157000,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_crimson_dawn_tier12_sovereign_t17",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_crimson_dawn_tier12_sovereign_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Master of Secret Planetary Protectorates (Tier XVI Sovereign Appointment of Supreme Architect of Crimson Dawn)."
+  },
+  {
+    "id": "clone_wars_crimson_dawn_tier12_sovereign_t17",
+    "title": "Director of the Obsidian Super-Array",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "crimson_dawn",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Shadow Hegemon",
+    "salary": 188500,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_crimson_dawn_tier12_sovereign_t18",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_crimson_dawn_tier12_sovereign_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Wielder of Silent Orbital Extinction (Tier XVII Sovereign Appointment of Supreme Architect of Crimson Dawn)."
+  },
+  {
+    "id": "clone_wars_crimson_dawn_tier12_sovereign_t18",
+    "title": "Dynastic Sovereign of the Crimson Veil",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "crimson_dawn",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Syndicate",
+    "salary": 233500,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_crimson_dawn_tier12_sovereign_t19",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_crimson_dawn_tier12_sovereign_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Keeper of Unbroken Syndicate Succession (Tier XVIII Sovereign Appointment of Supreme Architect of Crimson Dawn)."
+  },
+  {
+    "id": "clone_wars_crimson_dawn_tier12_sovereign_t19",
+    "title": "Grand Weaver of Galactic Conspiracies",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "crimson_dawn",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Syndicate",
+    "salary": 289500,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_crimson_dawn_tier12_sovereign_t20",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_crimson_dawn_tier12_sovereign_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Invisible Hand Shaping Every Sovereign Throne (Tier XIX Sovereign Appointment of Supreme Architect of Crimson Dawn)."
+  },
+  {
+    "id": "clone_wars_crimson_dawn_tier12_sovereign_t20",
+    "title": "Eternal Omniscient Sovereign of the Dawn",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "crimson_dawn",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 359000,
+    "risk_level": 30,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Immortal Shadow Ruler Behind All History (Tier XX Sovereign Appointment of Supreme Architect of Crimson Dawn)."
+  },
+  {
+    "id": "clone_wars_pyke_syndicate_tier12_sovereign_t13",
+    "title": "Grand Syndicate Overlord of Kessel",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "pyke_syndicate",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Pyke Apex",
+    "salary": 89000,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_pyke_syndicate_tier12_sovereign_t14",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 69,
+        "charisma": 69
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_pyke_syndicate_tier12_sovereign_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Monopolist of Hyperlane Spice & Coaxium (Tier XIII Sovereign Appointment of Supreme Majordomo of the Pyke Syndicate)."
+  },
+  {
+    "id": "clone_wars_pyke_syndicate_tier12_sovereign_t14",
+    "title": "Supreme Factor of Outer Rim Cartels",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "pyke_syndicate",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Pyke Apex",
+    "salary": 107000,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_pyke_syndicate_tier12_sovereign_t15",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_pyke_syndicate_tier12_sovereign_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Commander of Heavily Armed Smuggler Armadas (Tier XIV Sovereign Appointment of Supreme Majordomo of the Pyke Syndicate)."
+  },
+  {
+    "id": "clone_wars_pyke_syndicate_tier12_sovereign_t15",
+    "title": "Sovereign Spice Emperor of Oba Diah",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "pyke_syndicate",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Cartel Apex",
+    "salary": 128500,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_pyke_syndicate_tier12_sovereign_t16",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 75,
+        "charisma": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_pyke_syndicate_tier12_sovereign_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Wielder of Absolute Interstellar Monopoly (Tier XV Sovereign Appointment of Supreme Majordomo of the Pyke Syndicate)."
+  },
+  {
+    "id": "clone_wars_pyke_syndicate_tier12_sovereign_t16",
+    "title": "Vassal-Lord of Spice-Tribute Worlds",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "pyke_syndicate",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Cartel Hegemon",
+    "salary": 154000,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_pyke_syndicate_tier12_sovereign_t17",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_pyke_syndicate_tier12_sovereign_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Subjugator of Hyperlane Chokepoint Sectors (Tier XVI Sovereign Appointment of Supreme Majordomo of the Pyke Syndicate)."
+  },
+  {
+    "id": "clone_wars_pyke_syndicate_tier12_sovereign_t17",
+    "title": "Warden of the Kessel Orbital Bastion",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "pyke_syndicate",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Cartel Hegemon",
+    "salary": 185000,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_pyke_syndicate_tier12_sovereign_t18",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_pyke_syndicate_tier12_sovereign_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Master of Hyperspace Gravity-Well Deterrence (Tier XVII Sovereign Appointment of Supreme Majordomo of the Pyke Syndicate)."
+  },
+  {
+    "id": "clone_wars_pyke_syndicate_tier12_sovereign_t18",
+    "title": "Dynastic Majordomo of the Pyke Crown",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "pyke_syndicate",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Cartel",
+    "salary": 229500,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_pyke_syndicate_tier12_sovereign_t19",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_pyke_syndicate_tier12_sovereign_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Architect of Multi-Generational Cartel Hegemony (Tier XVIII Sovereign Appointment of Supreme Majordomo of the Pyke Syndicate)."
+  },
+  {
+    "id": "clone_wars_pyke_syndicate_tier12_sovereign_t19",
+    "title": "Grand Financier of the Uncharted Lanes",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "pyke_syndicate",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Cartel",
+    "salary": 284500,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_pyke_syndicate_tier12_sovereign_t20",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_pyke_syndicate_tier12_sovereign_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Controller of Every Shadow Trade Corridor (Tier XIX Sovereign Appointment of Supreme Majordomo of the Pyke Syndicate)."
+  },
+  {
+    "id": "clone_wars_pyke_syndicate_tier12_sovereign_t20",
+    "title": "Eternal Supreme Cartel Sovereign",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "pyke_syndicate",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 353000,
+    "risk_level": 30,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Immortal Emperor of Galactic Supply & Spice (Tier XX Sovereign Appointment of Supreme Majordomo of the Pyke Syndicate)."
+  },
+  {
+    "id": "clone_wars_bounty_hunters_guild_tier12_sovereign_t13",
+    "title": "Grand Arbiter of Carbonite Justice",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Bounty Guild Apex",
+    "salary": 86500,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_bounty_hunters_guild_tier12_sovereign_t14",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 74,
+        "charisma": 69
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_bounty_hunters_guild_tier12_sovereign_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Supreme Enforcer of Sector Bounty Writs (Tier XIII Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "clone_wars_bounty_hunters_guild_tier12_sovereign_t14",
+    "title": "High Prelate of the Mandalorian-Guild Pact",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Bounty Guild Apex",
+    "salary": 104000,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_bounty_hunters_guild_tier12_sovereign_t15",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 74,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_bounty_hunters_guild_tier12_sovereign_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Commander of Elite Hunter Strike Squadrons (Tier XIV Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "clone_wars_bounty_hunters_guild_tier12_sovereign_t15",
+    "title": "Immortal Legend of the Hunt",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Guild Apex",
+    "salary": 125000,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_bounty_hunters_guild_tier12_sovereign_t16",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 75,
+        "charisma": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_bounty_hunters_guild_tier12_sovereign_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Most Feared Tracker Across All Hyperlanes (Tier XV Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "clone_wars_bounty_hunters_guild_tier12_sovereign_t16",
+    "title": "Sovereign Enforcer of Vassal Sectors",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Guild Hegemon",
+    "salary": 150000,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_bounty_hunters_guild_tier12_sovereign_t17",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_bounty_hunters_guild_tier12_sovereign_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Extractor of Galactic Bounty Protection Tithes (Tier XVI Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "clone_wars_bounty_hunters_guild_tier12_sovereign_t17",
+    "title": "Master of Orbital Interdiction Cruisers",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Guild Hegemon",
+    "salary": 180000,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_bounty_hunters_guild_tier12_sovereign_t18",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_bounty_hunters_guild_tier12_sovereign_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Commander of Planetary Lockdown Dreadnoughts (Tier XVII Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "clone_wars_bounty_hunters_guild_tier12_sovereign_t18",
+    "title": "Dynastic Grandmaster of the Guild Creed",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Guild Rule",
+    "salary": 223000,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_bounty_hunters_guild_tier12_sovereign_t19",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_bounty_hunters_guild_tier12_sovereign_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Founder of the Unbroken Hunter Bloodline (Tier XVIII Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "clone_wars_bounty_hunters_guild_tier12_sovereign_t19",
+    "title": "Apex Arbiter of the Outer Veil",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Guild",
+    "salary": 276500,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_bounty_hunters_guild_tier12_sovereign_t20",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_bounty_hunters_guild_tier12_sovereign_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Final Authority Over Every Galactic Contract (Tier XIX Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "clone_wars_bounty_hunters_guild_tier12_sovereign_t20",
+    "title": "Eternal Sovereign Grandmaster of the Hunt",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 343000,
+    "risk_level": 30,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Supreme Shadow Lawmaker of Known Space (Tier XX Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "clone_wars_independent_civilian_tier12_sovereign_t13",
+    "title": "Grand GAR Theater Marshal-General",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · GAR Apex Command",
+    "salary": 81500,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_independent_civilian_tier12_sovereign_t14",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_independent_civilian_tier12_sovereign_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Supreme Tactician of Multi-Sector Clone Armies (Tier XIII Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
+  },
+  {
+    "id": "clone_wars_independent_civilian_tier12_sovereign_t14",
+    "title": "High Protector of Republic Clone Legions",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · GAR Apex Command",
+    "salary": 98000,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_independent_civilian_tier12_sovereign_t15",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_independent_civilian_tier12_sovereign_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Unifier of Kaminoan, ARC & Fleet Commands (Tier XIV Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
+  },
+  {
+    "id": "clone_wars_independent_civilian_tier12_sovereign_t15",
+    "title": "Sovereign Marshal of the Grand Army",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Military Apex",
+    "salary": 117500,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_independent_civilian_tier12_sovereign_t16",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 75,
+        "charisma": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_independent_civilian_tier12_sovereign_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Heroic Defender of the Core Worlds (Tier XV Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
+  },
+  {
+    "id": "clone_wars_independent_civilian_tier12_sovereign_t16",
+    "title": "Subjugator-General of Rim Vassal Sectors",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Military Hegemon",
+    "salary": 141000,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_independent_civilian_tier12_sovereign_t17",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_independent_civilian_tier12_sovereign_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Pacifier of Contested Hyperlane Fronts (Tier XVI Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
+  },
+  {
+    "id": "clone_wars_independent_civilian_tier12_sovereign_t17",
+    "title": "Commander of Orbital Siege Dreadnoughts",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Military Hegemon",
+    "salary": 169000,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_independent_civilian_tier12_sovereign_t18",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_independent_civilian_tier12_sovereign_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Wielder of Decisive Superweapon Deterrence (Tier XVII Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
+  },
+  {
+    "id": "clone_wars_independent_civilian_tier12_sovereign_t18",
+    "title": "Dynastic Marshal-Regent of the Veterans",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Command",
+    "salary": 209500,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_independent_civilian_tier12_sovereign_t19",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_independent_civilian_tier12_sovereign_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Builder of an Immortal Soldier Brotherhood (Tier XVIII Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
+  },
+  {
+    "id": "clone_wars_independent_civilian_tier12_sovereign_t19",
+    "title": "Grand Strategist of All Republic Sectors",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Command",
+    "salary": 260000,
+    "risk_level": 30,
+    "promotion_path": "clone_wars_independent_civilian_tier12_sovereign_t20",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "clone_wars_independent_civilian_tier12_sovereign_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Undefeated Architect of Galactic Peace (Tier XIX Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
+  },
+  {
+    "id": "clone_wars_independent_civilian_tier12_sovereign_t20",
+    "title": "Eternal Supreme Marshal of the Galaxy",
+    "era": [
+      "clone_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 322500,
+    "risk_level": 30,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Immortal Guardian of the Galactic Pax (Tier XX Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
   }
 ]

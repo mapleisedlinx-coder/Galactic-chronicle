@@ -157,6 +157,7 @@ import {
   advanceAlternateEraCrisis,
   classifyCareerAuthorityTrack,
   createInitialGalacticTimelineState,
+  enactDynasticSuccessionLaw,
   ensureGalacticTimelineState,
   executeFactionDiplomacy,
   executeGalacticDirective,
@@ -170,6 +171,7 @@ import {
   getAvailableDivergenceScenarios,
   evaluateDivergenceEngine,
   getDoctrineCabinetSummary,
+  getDynasticSuccessionLaws,
   getEffectiveEraData,
   getEffectivePlanetController,
   getFactionDiplomacyOptions,
@@ -803,6 +805,8 @@ export {
   recruitSubordinate,
   tickCommandHierarchyYear,
   toggleCommandPolicy,
+  enactDynasticSuccessionLaw,
+  getDynasticSuccessionLaws,
 };
 export {
   executeSovereigntyStatecraftAction,
@@ -3802,7 +3806,8 @@ export function getPoliticalApexJob(
   const visited = new Set<string>([current.id]);
   let hops = 0;
 
-  while (hops < 15) {
+  while (hops < 25) {
+    if (current.rankTier >= 12) break;
     const nextId = current.promotionPath.nextJobId;
     if (!nextId || visited.has(nextId)) break;
     const nextJob = getJobById(catalog, nextId);
@@ -9300,6 +9305,13 @@ export function continueAsChild(
     ? Math.min(childForceLevel + (mentorBonus.forceLevel ?? 0), childStatProfile.caps.forceLevel)
     : 0;
 
+  const parentBestTier = parentState.highestRankTier ?? 1;
+  const inheritedApexTier = Math.max(
+    1,
+    parentState.heirAppointedTier ?? 1,
+    parentBestTier >= 20 ? 10 : parentBestTier >= 18 ? 8 : 1
+  );
+
   const openingEntry: ChronicleEntry = {
     id: makeLogId('heir', parentState.currentYear, childAge, 1),
     year: parentState.currentYear,
@@ -9312,7 +9324,11 @@ export function continueAsChild(
         }`
       : `${parentState.name} passed the family datapad to ${child.name} (Age ${childAge}, ${species.name}) on ${childActivePlanet?.name ?? childHomeworld} in ${formatGalacticYear(parentState.currentYear)} during ${era.name}.${inheritanceClause}${
           childForceSensitive ? ' A quiet resonance in the Force guides your path ahead.' : ''
-        }`) + ` Innate Aptitude: ${formatStatProfileSummary(childStatProfile, childForceSensitive)}.`,
+        }`) +
+      (inheritedApexTier >= 8
+        ? ` Dynastic Investiture grants Tier ${inheritedApexTier} starting commission eligibility.`
+        : '') +
+      ` Innate Aptitude: ${formatStatProfileSummary(childStatProfile, childForceSensitive)}.`,
   };
 
   const inheritedChildGender: CharacterGender = normalizeCharacterGender(
@@ -9350,7 +9366,7 @@ export function continueAsChild(
     learnedForcePowerIds: [],
     currentJobId: null,
     yearsInCurrentJob: 0,
-    highestRankTier: Math.max(1, parentState.heirAppointedTier ?? 1),
+    highestRankTier: inheritedApexTier,
     retirement: null,
     careerHistory: [],
     ownedAssetIds,
@@ -11677,6 +11693,11 @@ const CAREER_PATH_ROMAN: Record<number, string> = {
   13: 'XIII',
   14: 'XIV',
   15: 'XV',
+  16: 'XVI',
+  17: 'XVII',
+  18: 'XVIII',
+  19: 'XIX',
+  20: 'XX',
 };
 
 function findShortestLadderToTier(
@@ -11709,7 +11730,7 @@ function findShortestLadderToTier(
       if (nextPath.length > bestPartial.length) {
         bestPartial = nextPath;
       }
-      if (nextPath.length < 15) {
+      if (nextPath.length < 22) {
         queue.push({ job: nextJob, path: nextPath });
       }
     }
@@ -11718,9 +11739,9 @@ function findShortestLadderToTier(
 }
 
 /**
- * Computes a complete Tier 1–15 Career Path projection for the Active Duty tab,
- * showing current rank tier, milestones (T1, T3, T6 Faction Survival, T12 Supreme Apex,
- * T15 Emperor/Supreme Sovereign), exact requirement checklists, and direct UI shortcuts.
+ * Computes a complete Tier 1–20 Career Path projection for the Active Duty tab,
+ * showing current rank tier, milestones (T1, T3, T6, T10, T12, T15, T18, T20),
+ * exact requirement checklists, and direct UI shortcuts.
  */
 export function getCareerPathSummary(
   state: CharacterState,
@@ -11901,12 +11922,22 @@ export function getCareerPathSummary(
     m6Shortcut = resolvePromoOrJobsShortcut();
   }
 
+  // Milestone 10: Tier 10 High Command & Cabinet Authority
+  const m10Reached = currentTier >= 10;
+  const m10Shortcut = m10Reached
+    ? {
+        type: 'open_leadership' as CareerPathShortcutType,
+        label: 'Open Leadership & Cabinet',
+        disabledReason: null,
+      }
+    : resolvePromoOrJobsShortcut();
+
   // Milestone 12: Tier 12 Supreme Apex Authority
   const m12Reached = currentTier >= 12;
   const m12Shortcut = m12Reached
     ? {
-        type: 'open_sovereignty' as CareerPathShortcutType,
-        label: 'Open Sovereignty Throne Panel',
+        type: 'open_supremacy' as CareerPathShortcutType,
+        label: 'Open Supremacy Throne Panel',
         disabledReason: null,
       }
     : resolvePromoOrJobsShortcut();
@@ -11921,7 +11952,7 @@ export function getCareerPathSummary(
   };
   if (m15Reached) {
     m15Shortcut = {
-      type: 'open_sovereignty',
+      type: 'open_supremacy',
       label: 'Open Mythic Sovereign Powers',
       disabledReason: null,
     };
@@ -11945,13 +11976,33 @@ export function getCareerPathSummary(
             disabledReason: state.prison ? 'Unavailable in prison' : null,
           }
         : {
-            type: 'open_sovereignty',
+            type: 'open_supremacy',
             label: 'Inspect Throne Requirements',
             disabledReason: null,
           };
   } else {
     m15Shortcut = resolvePromoOrJobsShortcut();
   }
+
+  // Milestone 18: Tier 18 Dynastic Sovereign-Regent & 5-Slot Cabinet
+  const m18Reached = currentTier >= 18;
+  const m18Shortcut = m18Reached
+    ? {
+        type: 'open_supremacy' as CareerPathShortcutType,
+        label: 'Enact Dynastic Succession Laws',
+        disabledReason: null,
+      }
+    : resolvePromoOrJobsShortcut();
+
+  // Milestone 20: Tier 20 Eternal Cosmic Sovereign
+  const m20Reached = currentTier >= 20;
+  const m20Shortcut = m20Reached
+    ? {
+        type: 'open_supremacy' as CareerPathShortcutType,
+        label: 'Proclaim Eternal Galactic Pax',
+        disabledReason: null,
+      }
+    : resolvePromoOrJobsShortcut();
 
   const m6Requirements: CareerPathRequirement[] = [
     ...buildPromotionRequirements(6),
@@ -11967,6 +12018,7 @@ export function getCareerPathSummary(
     },
   ];
 
+  const m10Ladder = findShortestLadderToTier(currentJob ?? null, 10, catalog);
   const m12Ladder = findShortestLadderToTier(currentJob ?? null, 12, catalog);
   const m12Requirements: CareerPathRequirement[] = [
     ...buildPromotionRequirements(12),
@@ -12000,15 +12052,18 @@ export function getCareerPathSummary(
     },
     {
       id: 'tier_15_directive',
-      label: 'Execute Claim Sovereign Throne or Tier 12+ Era Override',
+      label: 'Reach Rank Tier 15+ or Execute Claim Sovereign Throne',
       met: m15Reached,
       detail: isSovereign
-        ? `Crowned in ${altEra?.name ?? 'Alternate Era'}`
+        ? `Crowned in ${altEra?.name ?? currentJob?.title ?? 'Sovereign Office'}`
         : sovereignDir?.unlocked
           ? `${sovereignDir.successChance}% Ascension Odds`
           : 'Locked until Rank Tier 12+',
     },
   ];
+
+  const m18Ladder = findShortestLadderToTier(currentJob ?? null, 18, catalog);
+  const m20Ladder = findShortestLadderToTier(currentJob ?? null, 20, catalog);
 
   const rawMilestones: Array<Omit<CareerPathMilestone, 'status'> & { reached: boolean }> = [
     {
@@ -12069,13 +12124,28 @@ export function getCareerPathSummary(
       shortcutDisabledReason: m6Shortcut.disabledReason,
     },
     {
+      tier: 10,
+      tierRoman: 'X',
+      title: 'High Command & 4-Slot Council',
+      shortLabel: 'T10 Command',
+      subtitle: 'Oversector High Command standing unlocking 4 Subordinate Council seats, 2 Doctrine Slots, and Echelon V Statecraft.',
+      reached: m10Reached,
+      unlockSummary: 'Unlocks 4 Subordinate Council Slots & Echelon V Prerogatives',
+      requirements: buildPromotionRequirements(10),
+      ladderPreview: m10Ladder,
+      shortcutType: m10Shortcut.type,
+      shortcutLabel: m10Shortcut.label,
+      shortcutTargetJobId: m10Shortcut.targetJobId,
+      shortcutDisabledReason: m10Shortcut.disabledReason,
+    },
+    {
       tier: 12,
       tierRoman: 'XII',
       title: 'Supreme Apex Office',
       shortLabel: 'T12 Apex',
-      subtitle: 'Pinnacle of your faction’s career ladder (Grand Moff, Grand Admiral, Supreme Chancellor, Dark Lord, or Grand Master).',
+      subtitle: 'Supreme faction head of state or commander (Grand Moff, Grand Admiral, Supreme Chancellor, Dark Lord, or Grand Master).',
       reached: m12Reached,
-      unlockSummary: 'Unlocks Claim the Sovereign Throne & Tier 12+ Era Transition Override',
+      unlockSummary: 'Unlocks 3 Doctrine Slots, Claim Sovereign Throne & Era Override',
       requirements: m12Requirements,
       ladderPreview: m12Ladder,
       shortcutType: m12Shortcut.type,
@@ -12088,15 +12158,45 @@ export function getCareerPathSummary(
       tierRoman: 'XV',
       title: 'Emperor / Supreme Sovereign',
       shortLabel: 'T15 Throne',
-      subtitle: 'Ascend above canonical history to inaugurate your own Alternate Era and wield Tier XIII–XV Mythic Sovereign Powers.',
+      subtitle: 'Ascend above canonical history to inaugurate your own Alternate Era, unlock 4 Doctrine Slots, and wield Mythic Powers.',
       reached: m15Reached,
-      unlockSummary: 'Unlocks Tier XV Sovereign Reign, Mythic Powers & 3-Stage Crisis Campaign',
+      unlockSummary: 'Unlocks 4th Doctrine Slot, Tier XV Reign & Crisis Campaign',
       requirements: m15Requirements,
-      ladderPreview: [],
+      ladderPreview: findShortestLadderToTier(currentJob ?? null, 15, catalog),
       shortcutType: m15Shortcut.type,
       shortcutLabel: m15Shortcut.label,
       shortcutTargetJobId: m15Shortcut.targetJobId,
       shortcutDisabledReason: m15Shortcut.disabledReason,
+    },
+    {
+      tier: 18,
+      tierRoman: 'XVIII',
+      title: 'Dynastic Sovereign-Regent',
+      shortLabel: 'T18 Dynasty',
+      subtitle: 'Unlocks Echelon VII Supremacy, 5 Doctrine Chamber Slots, 6 Subordinate Council seats, and binding Dynastic Succession Laws.',
+      reached: m18Reached,
+      unlockSummary: 'Unlocks 5th Doctrine Slot, 6th Council Seat & Succession Laws',
+      requirements: buildPromotionRequirements(18),
+      ladderPreview: m18Ladder,
+      shortcutType: m18Shortcut.type,
+      shortcutLabel: m18Shortcut.label,
+      shortcutTargetJobId: m18Shortcut.targetJobId,
+      shortcutDisabledReason: m18Shortcut.disabledReason,
+    },
+    {
+      tier: 20,
+      tierRoman: 'XX',
+      title: 'Eternal Cosmic Sovereign',
+      shortLabel: 'T20 Eternal',
+      subtitle: 'Ultimate Tier XX pinnacle of all 15 Star Wars eras: Proclaim Eternal Galactic Hegemony and automatic Tier XII heir investiture.',
+      reached: m20Reached,
+      unlockSummary: 'Unlocks Tier XX Eternal Galactic Pax & Eternal Cosmic Regalia',
+      requirements: buildPromotionRequirements(20),
+      ladderPreview: m20Ladder,
+      shortcutType: m20Shortcut.type,
+      shortcutLabel: m20Shortcut.label,
+      shortcutTargetJobId: m20Shortcut.targetJobId,
+      shortcutDisabledReason: m20Shortcut.disabledReason,
     },
   ];
 
@@ -12115,8 +12215,8 @@ export function getCareerPathSummary(
     return { ...rest, status };
   });
 
-  const displayTier = isSovereign ? 15 : Math.min(15, Math.max(0, currentTier));
-  const progressPct = Math.round((displayTier / 15) * 100);
+  const displayTier = Math.min(20, Math.max(isSovereign ? 15 : 0, currentTier));
+  const progressPct = Math.round((displayTier / 20) * 100);
 
   return {
     currentTier: displayTier,
@@ -12128,7 +12228,7 @@ export function getCareerPathSummary(
         : 'Unassigned Citizen',
     factionName,
     highestRankTier,
-    maxTier: 15,
+    maxTier: 20,
     progressPct,
     isFactionPreserved,
     isSovereign,

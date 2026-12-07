@@ -347,6 +347,8 @@ const TRACK_SUBORDINATE_TITLES: Record<CareerAuthorityTrack, readonly string[]> 
     'Deck Gunnery Captain',
     'Strike Wing Flight Leader',
     'Garrison Operations Major',
+    'Vanguard Fleet Grand Admiral',
+    'Sector Defense High Marshal',
   ],
   political: [
     'Chief Legislative Aide',
@@ -354,6 +356,8 @@ const TRACK_SUBORDINATE_TITLES: Record<CareerAuthorityTrack, readonly string[]> 
     'Sector Intelligence Attaché',
     'Ministry Treasury Auditor',
     'Diplomatic Envoy Deputy',
+    'Oversector Regional Governor',
+    'Grand Moff & Council Plenipotentiary',
   ],
   force: [
     'Padawan / Acolyte Adjutant',
@@ -361,6 +365,8 @@ const TRACK_SUBORDINATE_TITLES: Record<CareerAuthorityTrack, readonly string[]> 
     'Holocron Vault Keeper',
     'Strike Team Enforcer',
     'Inquisitorial / Shadow Disciple',
+    'Sovereign Force Hand & Enforcer',
+    'Conclave Watchmaster of the Sanctum',
   ],
   underworld: [
     'Kajidic Vigo Lieutenant',
@@ -368,6 +374,8 @@ const TRACK_SUBORDINATE_TITLES: Record<CareerAuthorityTrack, readonly string[]> 
     'Enforcer Squad Captain',
     'Smuggling Fleet Quartermaster',
     'Syndicate Accounts Fixer',
+    'Shadow Vigo of the Inner Circle',
+    'Grand Syndicate Underboss',
   ],
   corporate_science: [
     'Senior Operations Manager',
@@ -375,6 +383,8 @@ const TRACK_SUBORDINATE_TITLES: Record<CareerAuthorityTrack, readonly string[]> 
     'Drydock Logistics Coordinator',
     'Research & Med-Lab Director',
     'Trade Guild Tariff Inspector',
+    'Sector Foundry & Drydock Governor',
+    'Grand Treasury Exarch',
   ],
 };
 
@@ -415,15 +425,19 @@ export function getEffectiveCommandTier(
   const track = classifyCareerAuthorityTrack(currentJob).trackCategory;
 
   const maxSubordinates =
-    activeTier >= 10
-      ? 4
-      : activeTier >= 8
-        ? 3
-        : activeTier >= 5
-          ? 2
-          : activeTier >= MIN_SUBORDINATE_COMMAND_TIER
-            ? 1
-            : 0;
+    activeTier >= 18
+      ? 6
+      : activeTier >= 14
+        ? 5
+        : activeTier >= 10
+          ? 4
+          : activeTier >= 8
+            ? 3
+            : activeTier >= 5
+              ? 2
+              : activeTier >= MIN_SUBORDINATE_COMMAND_TIER
+                ? 1
+                : 0;
 
   return {
     activeTier,
@@ -494,9 +508,11 @@ export function recruitSubordinate(
   const species =
     SUBORDINATE_SPECIES[Math.floor(rng() * SUBORDINATE_SPECIES.length) % SUBORDINATE_SPECIES.length];
   const titles = TRACK_SUBORDINATE_TITLES[cmdInfo.track] ?? TRACK_SUBORDINATE_TITLES.military;
-  const title = titles[(cmd.subordinates.length + Math.floor(rng() * titles.length)) % titles.length];
+  const highTierOffset = cmdInfo.activeTier >= 14 && titles.length >= 7 ? 5 : 0;
+  const titlePool = highTierOffset > 0 ? titles.slice(highTierOffset) : titles.slice(0, 5);
+  const title = titlePool[(cmd.subordinates.length + Math.floor(rng() * titlePool.length)) % titlePool.length];
 
-  const baseSkill = clamp(46 + cmdInfo.activeTier * 3 + Math.round(rng() * 16), 45, 96);
+  const baseSkill = clamp(46 + cmdInfo.activeTier * 2 + Math.round(rng() * 14), 45, 98);
   const baseLoyalty = clamp(62 + Math.round((state.stats.charisma ?? 50) * 0.22) + Math.round(rng() * 12), 55, 98);
 
   const newSub: SubordinateRecord = {

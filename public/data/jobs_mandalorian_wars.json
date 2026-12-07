@@ -183,8 +183,10 @@
     "rankLabel": "Tier XII · Coruscant Senate",
     "salary": 82000,
     "risk_level": 25,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "mw_rep_wartime_senator_t13",
+    "promotion_paths": [
+      "mw_rep_wartime_senator_t13"
+    ],
     "requirements": {
       "minAge": 32,
       "min_age": 32,
@@ -202,10 +204,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "mw_rep_wartime_senator_t13",
       "yearsRequired": 2,
-      "minFactionRep": 0,
-      "minPerformanceStats": {}
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "low",
@@ -476,8 +481,10 @@
     "rankLabel": "Tier XII · High Council",
     "salary": 82000,
     "risk_level": 25,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "mw_jedi_council_master_t13",
+    "promotion_paths": [
+      "mw_jedi_council_master_t13"
+    ],
     "requirements": {
       "minAge": 30,
       "min_age": 30,
@@ -497,10 +504,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "mw_jedi_council_master_t13",
       "yearsRequired": 2,
-      "minFactionRep": 0,
-      "minPerformanceStats": {}
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "low",
@@ -2028,8 +2038,10 @@
     "rankLabel": "Tier XV · Mythic Apex — Tier XV",
     "salary": 135000,
     "risk_level": 20,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "mandalorian_wars_eternal_eternal_emperor_t16",
+    "promotion_paths": [
+      "mandalorian_wars_eternal_eternal_emperor_t16"
+    ],
     "requirements": {
       "minAge": 32,
       "min_age": 32,
@@ -2047,9 +2059,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "mandalorian_wars_eternal_eternal_emperor_t16",
       "yearsRequired": 3,
-      "branchJobIds": []
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 76,
+        "charisma": 76
+      }
     },
     "riskLevel": {
       "level": "low",
@@ -2190,8 +2206,10 @@
     "rankLabel": "Tier XV · Mythic Apex — Tier XV",
     "salary": 105000,
     "risk_level": 36,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "mandalorian_wars_mando_mythic_mandalor_eternal_t16",
+    "promotion_paths": [
+      "mandalorian_wars_mando_mythic_mandalor_eternal_t16"
+    ],
     "requirements": {
       "minAge": 32,
       "min_age": 32,
@@ -2208,9 +2226,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "mandalorian_wars_mando_mythic_mandalor_eternal_t16",
       "yearsRequired": 3,
-      "branchJobIds": []
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 76,
+        "charisma": 76
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -3711,9 +3733,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "mandalorian_wars_hutt_cartel_tier12_sovereign_t13",
       "yearsRequired": 4,
-      "minFactionRep": 75
+      "minFactionRep": 75,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -3728,7 +3754,8 @@
       "forceLevel": 0,
       "factionRep": 5
     },
-    "description": "Presides over Nal Hutta, Nar Shaddaa, and Outer Rim spice monopolies with unchallenged cartel veto."
+    "description": "Presides over Nal Hutta, Nar Shaddaa, and Outer Rim spice monopolies with unchallenged cartel veto.",
+    "promotion_path": "mandalorian_wars_hutt_cartel_tier12_sovereign_t13"
   },
   {
     "id": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign",
@@ -3753,9 +3780,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t13",
       "yearsRequired": 4,
-      "minFactionRep": 75
+      "minFactionRep": 75,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -3770,7 +3801,8 @@
       "forceLevel": 0,
       "factionRep": 5
     },
-    "description": "Arbitrates sector-wide puck charters, Mandalorian guild pacts, and high-value galactic bounties."
+    "description": "Arbitrates sector-wide puck charters, Mandalorian guild pacts, and high-value galactic bounties.",
+    "promotion_path": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t13"
   },
   {
     "id": "mandalorian_wars_independent_civilian_tier12_sovereign",
@@ -3795,9 +3827,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "mandalorian_wars_independent_civilian_tier12_sovereign_t13",
       "yearsRequired": 4,
-      "minFactionRep": 75
+      "minFactionRep": 75,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -3812,7 +3848,8 @@
       "forceLevel": 0,
       "factionRep": 5
     },
-    "description": "Chairs the interstellar neutral trade, shipyard, medical, and reconstruction directorates across unaligned worlds."
+    "description": "Chairs the interstellar neutral trade, shipyard, medical, and reconstruction directorates across unaligned worlds.",
+    "promotion_path": "mandalorian_wars_independent_civilian_tier12_sovereign_t13"
   },
   {
     "id": "mw_civ_business_owner",
@@ -3856,5 +3893,2557 @@
       "factionRep": 3
     },
     "description": "Operate an independent starport cantina, repair berth, or wartime supply house along contested Rim lanes. Links directly to your Life-tab Cantinas & Venues (+25% profit, 15% deed discount, and Underworld front support)."
+  },
+  {
+    "id": "mw_rep_wartime_senator_t13",
+    "title": "Arch-Chancellor of the Core & Rim",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Republic Apex",
+    "salary": 98500,
+    "risk_level": 25,
+    "promotion_path": "mw_rep_wartime_senator_t14",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 74,
+        "charisma": 76
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_rep_wartime_senator_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 10
+    },
+    "description": "Presiding Leader Over Ten Thousand Star Systems (Tier XIII Sovereign Appointment of Republic War Council Senator)."
+  },
+  {
+    "id": "mw_rep_wartime_senator_t14",
+    "title": "Supreme Constitutional Sovereign",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Republic Apex",
+    "salary": 118000,
+    "risk_level": 25,
+    "promotion_path": "mw_rep_wartime_senator_t15",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 74,
+        "charisma": 76
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_rep_wartime_senator_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 10
+    },
+    "description": "Unifier of Senate, Judiciary & Sector Armadas (Tier XIV Sovereign Appointment of Republic War Council Senator)."
+  },
+  {
+    "id": "mw_rep_wartime_senator_t15",
+    "title": "Grand Protector of the Galactic Republic",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Republic Apex",
+    "salary": 141500,
+    "risk_level": 25,
+    "promotion_path": "mw_rep_wartime_senator_t16",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 75,
+        "charisma": 76
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_rep_wartime_senator_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 10
+    },
+    "description": "Legend of Peace, Order & Constitutional Might (Tier XV Sovereign Appointment of Republic War Council Senator)."
+  },
+  {
+    "id": "mw_rep_wartime_senator_t16",
+    "title": "Suzerain-Protector of Vassal Sectors",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Republic Hegemon",
+    "salary": 170000,
+    "risk_level": 25,
+    "promotion_path": "mw_rep_wartime_senator_t17",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_rep_wartime_senator_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 10
+    },
+    "description": "Custodian of Allied Rim Protectorate Treaties (Tier XVI Sovereign Appointment of Republic War Council Senator)."
+  },
+  {
+    "id": "mw_rep_wartime_senator_t17",
+    "title": "Custodian of Core Orbital Defense Citadel",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Republic Hegemon",
+    "salary": 204000,
+    "risk_level": 25,
+    "promotion_path": "mw_rep_wartime_senator_t18",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_rep_wartime_senator_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 10
+    },
+    "description": "Guardian Against Any Galactic Superweapon Threat (Tier XVII Sovereign Appointment of Republic War Council Senator)."
+  },
+  {
+    "id": "mw_rep_wartime_senator_t18",
+    "title": "Dynastic Chancellor of the Golden Age",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Republic",
+    "salary": 253000,
+    "risk_level": 25,
+    "promotion_path": "mw_rep_wartime_senator_t19",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_rep_wartime_senator_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 10
+    },
+    "description": "Architect of Unbroken Constitutional Succession (Tier XVIII Sovereign Appointment of Republic War Council Senator)."
+  },
+  {
+    "id": "mw_rep_wartime_senator_t19",
+    "title": "Grand Luminary of the Unbroken Republic",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Republic",
+    "salary": 313500,
+    "risk_level": 25,
+    "promotion_path": "mw_rep_wartime_senator_t20",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_rep_wartime_senator_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 10
+    },
+    "description": "Statesman Revered Across Every Hyperlane (Tier XIX Sovereign Appointment of Republic War Council Senator)."
+  },
+  {
+    "id": "mw_rep_wartime_senator_t20",
+    "title": "Eternal Grand Chancellor of the Cosmos",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 388500,
+    "risk_level": 25,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 10
+    },
+    "description": "Immortal Architect of the Eternal Galactic Concord (Tier XX Sovereign Appointment of Republic War Council Senator)."
+  },
+  {
+    "id": "mw_jedi_council_master_t13",
+    "title": "High Watchman of the Living Force",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Jedi Mythic Council",
+    "salary": 98500,
+    "risk_level": 25,
+    "promotion_path": "mw_jedi_council_master_t14",
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 74,
+        "combat": 69,
+        "charisma": 69
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 80
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_jedi_council_master_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "forceLevel": 6,
+      "factionRep": 10
+    },
+    "description": "Sentinel of Core Sanctuary Worlds (Tier XIII Sovereign Appointment of Enclave Council Master)."
+  },
+  {
+    "id": "mw_jedi_council_master_t14",
+    "title": "Keeper of the Ancient Holocrons",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Jedi Mythic Council",
+    "salary": 118000,
+    "risk_level": 25,
+    "promotion_path": "mw_jedi_council_master_t15",
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 74,
+        "combat": 72,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 80
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_jedi_council_master_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "forceLevel": 6,
+      "factionRep": 10
+    },
+    "description": "Custodian of First-Temple Kyber Vaults (Tier XIV Sovereign Appointment of Enclave Council Master)."
+  },
+  {
+    "id": "mw_jedi_council_master_t15",
+    "title": "Grand Luminary of the Starlight Order",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Jedi Apex Council",
+    "salary": 141500,
+    "risk_level": 25,
+    "promotion_path": "mw_jedi_council_master_t16",
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 75,
+        "combat": 75,
+        "charisma": 75
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 80
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_jedi_council_master_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "forceLevel": 6,
+      "factionRep": 10
+    },
+    "description": "Guiding Beacon across Known Space (Tier XV Sovereign Appointment of Enclave Council Master)."
+  },
+  {
+    "id": "mw_jedi_council_master_t16",
+    "title": "Arch-Sage of the Unifying Force",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Transcendent Jedi Conclave",
+    "salary": 170000,
+    "risk_level": 25,
+    "promotion_path": "mw_jedi_council_master_t17",
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 78,
+        "combat": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 82
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_jedi_council_master_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "forceLevel": 6,
+      "factionRep": 10
+    },
+    "description": "Harmonizer of Galactic Force Nexuses (Tier XVI Sovereign Appointment of Enclave Council Master)."
+  },
+  {
+    "id": "mw_jedi_council_master_t17",
+    "title": "Sovereign Guardian of Ashla & Balance",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Transcendent Jedi Conclave",
+    "salary": 204000,
+    "risk_level": 25,
+    "promotion_path": "mw_jedi_council_master_t18",
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 81,
+        "combat": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 85
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_jedi_council_master_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "forceLevel": 6,
+      "factionRep": 10
+    },
+    "description": "Protector of All Force-Attuned Worlds (Tier XVII Sovereign Appointment of Enclave Council Master)."
+  },
+  {
+    "id": "mw_jedi_council_master_t18",
+    "title": "Grand Prelate of the Cosmic Whills",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Eternal Force Conclave",
+    "salary": 253000,
+    "risk_level": 25,
+    "promotion_path": "mw_jedi_council_master_t19",
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 84,
+        "combat": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 88
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_jedi_council_master_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "forceLevel": 6,
+      "factionRep": 10
+    },
+    "description": "Bearer of the Primordial Jedi Accord (Tier XVIII Sovereign Appointment of Enclave Council Master)."
+  },
+  {
+    "id": "mw_jedi_council_master_t19",
+    "title": "Avatar of the Living Force Continuum",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Eternal Force Conclave",
+    "salary": 313500,
+    "risk_level": 25,
+    "promotion_path": "mw_jedi_council_master_t20",
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 87,
+        "combat": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 91
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mw_jedi_council_master_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "forceLevel": 6,
+      "factionRep": 10
+    },
+    "description": "Transcendent Conduit of Galactic Harmony (Tier XIX Sovereign Appointment of Enclave Council Master)."
+  },
+  {
+    "id": "mw_jedi_council_master_t20",
+    "title": "Eternal Grand Master of the Cosmic Balance",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Force Sovereign",
+    "salary": 388500,
+    "risk_level": 25,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 90,
+        "combat": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 94
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.008,
+      "notes": "Standard frontier hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "forceLevel": 6,
+      "factionRep": 10
+    },
+    "description": "Immortal Arbiter of the Living & Unifying Force (Tier XX Sovereign Appointment of Enclave Council Master)."
+  },
+  {
+    "id": "mandalorian_wars_eternal_eternal_emperor_t16",
+    "title": "Vassal-Conqueror of the Outer Rim",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Clan Hegemon",
+    "salary": 162000,
+    "risk_level": 20,
+    "promotion_path": "mandalorian_wars_eternal_eternal_emperor_t17",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 85,
+      "reputation": 85,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 92,
+        "combat": 92,
+        "charisma": 92
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 90
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_eternal_eternal_emperor_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 85,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Sitting upon the Eternal Throne itself."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 8,
+      "combat": 7,
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 10
+    },
+    "description": "Enforcer of Sector Tribute & Beskar Law (Tier XVI Sovereign Appointment of Eternal Emperor of the Galaxy)."
+  },
+  {
+    "id": "mandalorian_wars_eternal_eternal_emperor_t17",
+    "title": "Mand'alor the Star-Forger",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Clan Hegemon",
+    "salary": 194500,
+    "risk_level": 20,
+    "promotion_path": "mandalorian_wars_eternal_eternal_emperor_t18",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 92,
+        "combat": 92,
+        "charisma": 92
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 90
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_eternal_eternal_emperor_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Sitting upon the Eternal Throne itself."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 8,
+      "combat": 7,
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 10
+    },
+    "description": "Commander of Planet-Killer Siege Dreadnoughts (Tier XVII Sovereign Appointment of Eternal Emperor of the Galaxy)."
+  },
+  {
+    "id": "mandalorian_wars_eternal_eternal_emperor_t18",
+    "title": "Dynastic Mand'alor of Concordia & Mandalore",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Clan Sovereign",
+    "salary": 241000,
+    "risk_level": 20,
+    "promotion_path": "mandalorian_wars_eternal_eternal_emperor_t19",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 92,
+        "combat": 92,
+        "charisma": 92
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 90
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_eternal_eternal_emperor_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Sitting upon the Eternal Throne itself."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 8,
+      "combat": 7,
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 10
+    },
+    "description": "Founder of the Immortal Warrior Lineage (Tier XVIII Sovereign Appointment of Eternal Emperor of the Galaxy)."
+  },
+  {
+    "id": "mandalorian_wars_eternal_eternal_emperor_t19",
+    "title": "Supreme Living Mythosaur Sovereign",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Eternal Clan Apex",
+    "salary": 299000,
+    "risk_level": 20,
+    "promotion_path": "mandalorian_wars_eternal_eternal_emperor_t20",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 92,
+        "combat": 92,
+        "charisma": 92
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 91
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_eternal_eternal_emperor_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Sitting upon the Eternal Throne itself."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 8,
+      "combat": 7,
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 10
+    },
+    "description": "Legend Revered Across Every Star Cluster (Tier XIX Sovereign Appointment of Eternal Emperor of the Galaxy)."
+  },
+  {
+    "id": "mandalorian_wars_eternal_eternal_emperor_t20",
+    "title": "Mand'alor the Eternal Cosmic Sovereign",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "eternal_alliance",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 371000,
+    "risk_level": 20,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 92,
+        "combat": 92,
+        "charisma": 92
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 94
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.018,
+      "notes": "Sitting upon the Eternal Throne itself."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 8,
+      "combat": 7,
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 10
+    },
+    "description": "Unconquered Ruler of the Galactic Warrior Pax (Tier XX Sovereign Appointment of Eternal Emperor of the Galaxy)."
+  },
+  {
+    "id": "mandalorian_wars_mando_mythic_mandalor_eternal_t16",
+    "title": "Vassal-Conqueror of the Outer Rim",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Clan Hegemon",
+    "salary": 126000,
+    "risk_level": 36,
+    "promotion_path": "mandalorian_wars_mando_mythic_mandalor_eternal_t17",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 85,
+      "reputation": 85,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 82,
+        "combat": 94,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_mando_mythic_mandalor_eternal_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 85,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.144,
+      "annualFatalityChance": 0.032,
+      "notes": "Supreme warlord commanding a beskar-forged galactic imperium."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Enforcer of Sector Tribute & Beskar Law (Tier XVI Sovereign Appointment of Mand'alor the Eternal Conqueror)."
+  },
+  {
+    "id": "mandalorian_wars_mando_mythic_mandalor_eternal_t17",
+    "title": "Mand'alor the Star-Forger",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Clan Hegemon",
+    "salary": 151000,
+    "risk_level": 36,
+    "promotion_path": "mandalorian_wars_mando_mythic_mandalor_eternal_t18",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 82,
+        "combat": 94,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_mando_mythic_mandalor_eternal_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.144,
+      "annualFatalityChance": 0.032,
+      "notes": "Supreme warlord commanding a beskar-forged galactic imperium."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Commander of Planet-Killer Siege Dreadnoughts (Tier XVII Sovereign Appointment of Mand'alor the Eternal Conqueror)."
+  },
+  {
+    "id": "mandalorian_wars_mando_mythic_mandalor_eternal_t18",
+    "title": "Dynastic Mand'alor of Concordia & Mandalore",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Clan Sovereign",
+    "salary": 187000,
+    "risk_level": 36,
+    "promotion_path": "mandalorian_wars_mando_mythic_mandalor_eternal_t19",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "combat": 94,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_mando_mythic_mandalor_eternal_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.144,
+      "annualFatalityChance": 0.032,
+      "notes": "Supreme warlord commanding a beskar-forged galactic imperium."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Founder of the Immortal Warrior Lineage (Tier XVIII Sovereign Appointment of Mand'alor the Eternal Conqueror)."
+  },
+  {
+    "id": "mandalorian_wars_mando_mythic_mandalor_eternal_t19",
+    "title": "Supreme Living Mythosaur Sovereign",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Eternal Clan Apex",
+    "salary": 232000,
+    "risk_level": 36,
+    "promotion_path": "mandalorian_wars_mando_mythic_mandalor_eternal_t20",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "combat": 94,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_mando_mythic_mandalor_eternal_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.144,
+      "annualFatalityChance": 0.032,
+      "notes": "Supreme warlord commanding a beskar-forged galactic imperium."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Legend Revered Across Every Star Cluster (Tier XIX Sovereign Appointment of Mand'alor the Eternal Conqueror)."
+  },
+  {
+    "id": "mandalorian_wars_mando_mythic_mandalor_eternal_t20",
+    "title": "Mand'alor the Eternal Cosmic Sovereign",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 287500,
+    "risk_level": 36,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "combat": 94,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.144,
+      "annualFatalityChance": 0.032,
+      "notes": "Supreme warlord commanding a beskar-forged galactic imperium."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Unconquered Ruler of the Galactic Warrior Pax (Tier XX Sovereign Appointment of Mand'alor the Eternal Conqueror)."
+  },
+  {
+    "id": "mandalorian_wars_hutt_cartel_tier12_sovereign_t13",
+    "title": "High Forgemaster of Beskar & Mythosaur",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Mandalorian Apex",
+    "salary": 93500,
+    "risk_level": 30,
+    "promotion_path": "mandalorian_wars_hutt_cartel_tier12_sovereign_t14",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 69,
+        "charisma": 69
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_hutt_cartel_tier12_sovereign_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Keeper of the Sacred Darksaber Creed (Tier XIII Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "mandalorian_wars_hutt_cartel_tier12_sovereign_t14",
+    "title": "Grand Rally-Sovereign of the Clans",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Mandalorian Apex",
+    "salary": 112000,
+    "risk_level": 30,
+    "promotion_path": "mandalorian_wars_hutt_cartel_tier12_sovereign_t15",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_hutt_cartel_tier12_sovereign_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Unifier of Every Scattered Nomad House (Tier XIV Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "mandalorian_wars_hutt_cartel_tier12_sovereign_t15",
+    "title": "Mand'alor of the Iron Crusade",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Clan Sovereign",
+    "salary": 134500,
+    "risk_level": 30,
+    "promotion_path": "mandalorian_wars_hutt_cartel_tier12_sovereign_t16",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 75,
+        "charisma": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_hutt_cartel_tier12_sovereign_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Leader of Pan-Sector Basilisk Armadas (Tier XV Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "mandalorian_wars_hutt_cartel_tier12_sovereign_t16",
+    "title": "Vassal-Conqueror of the Outer Rim",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Clan Hegemon",
+    "salary": 161500,
+    "risk_level": 30,
+    "promotion_path": "mandalorian_wars_hutt_cartel_tier12_sovereign_t17",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_hutt_cartel_tier12_sovereign_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Enforcer of Sector Tribute & Beskar Law (Tier XVI Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "mandalorian_wars_hutt_cartel_tier12_sovereign_t17",
+    "title": "Mand'alor the Star-Forger",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Clan Hegemon",
+    "salary": 194000,
+    "risk_level": 30,
+    "promotion_path": "mandalorian_wars_hutt_cartel_tier12_sovereign_t18",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_hutt_cartel_tier12_sovereign_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Commander of Planet-Killer Siege Dreadnoughts (Tier XVII Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "mandalorian_wars_hutt_cartel_tier12_sovereign_t18",
+    "title": "Dynastic Mand'alor of Concordia & Mandalore",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Clan Sovereign",
+    "salary": 240500,
+    "risk_level": 30,
+    "promotion_path": "mandalorian_wars_hutt_cartel_tier12_sovereign_t19",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_hutt_cartel_tier12_sovereign_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Founder of the Immortal Warrior Lineage (Tier XVIII Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "mandalorian_wars_hutt_cartel_tier12_sovereign_t19",
+    "title": "Supreme Living Mythosaur Sovereign",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Eternal Clan Apex",
+    "salary": 298000,
+    "risk_level": 30,
+    "promotion_path": "mandalorian_wars_hutt_cartel_tier12_sovereign_t20",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_hutt_cartel_tier12_sovereign_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Legend Revered Across Every Star Cluster (Tier XIX Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "mandalorian_wars_hutt_cartel_tier12_sovereign_t20",
+    "title": "Mand'alor the Eternal Cosmic Sovereign",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 369500,
+    "risk_level": 30,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Unconquered Ruler of the Galactic Warrior Pax (Tier XX Sovereign Appointment of Supreme Moguls of the Grand Kajidic Council)."
+  },
+  {
+    "id": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t13",
+    "title": "High Forgemaster of Beskar & Mythosaur",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Mandalorian Apex",
+    "salary": 86500,
+    "risk_level": 30,
+    "promotion_path": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t14",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 74,
+        "charisma": 69
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Keeper of the Sacred Darksaber Creed (Tier XIII Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t14",
+    "title": "Grand Rally-Sovereign of the Clans",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Mandalorian Apex",
+    "salary": 104000,
+    "risk_level": 30,
+    "promotion_path": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t15",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 74,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Unifier of Every Scattered Nomad House (Tier XIV Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t15",
+    "title": "Mand'alor of the Iron Crusade",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Clan Sovereign",
+    "salary": 125000,
+    "risk_level": 30,
+    "promotion_path": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t16",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 75,
+        "charisma": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Leader of Pan-Sector Basilisk Armadas (Tier XV Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t16",
+    "title": "Vassal-Conqueror of the Outer Rim",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Clan Hegemon",
+    "salary": 150000,
+    "risk_level": 30,
+    "promotion_path": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t17",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Enforcer of Sector Tribute & Beskar Law (Tier XVI Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t17",
+    "title": "Mand'alor the Star-Forger",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Clan Hegemon",
+    "salary": 180000,
+    "risk_level": 30,
+    "promotion_path": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t18",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Commander of Planet-Killer Siege Dreadnoughts (Tier XVII Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t18",
+    "title": "Dynastic Mand'alor of Concordia & Mandalore",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Clan Sovereign",
+    "salary": 223000,
+    "risk_level": 30,
+    "promotion_path": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t19",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Founder of the Immortal Warrior Lineage (Tier XVIII Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t19",
+    "title": "Supreme Living Mythosaur Sovereign",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Eternal Clan Apex",
+    "salary": 276500,
+    "risk_level": 30,
+    "promotion_path": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t20",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Legend Revered Across Every Star Cluster (Tier XIX Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "mandalorian_wars_bounty_hunters_guild_tier12_sovereign_t20",
+    "title": "Mand'alor the Eternal Cosmic Sovereign",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 343000,
+    "risk_level": 30,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Unconquered Ruler of the Galactic Warrior Pax (Tier XX Sovereign Appointment of Supreme Grandmaster of the Bounty Guild)."
+  },
+  {
+    "id": "mandalorian_wars_independent_civilian_tier12_sovereign_t13",
+    "title": "High Forgemaster of Beskar & Mythosaur",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Mandalorian Apex",
+    "salary": 81500,
+    "risk_level": 30,
+    "promotion_path": "mandalorian_wars_independent_civilian_tier12_sovereign_t14",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_independent_civilian_tier12_sovereign_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Keeper of the Sacred Darksaber Creed (Tier XIII Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
+  },
+  {
+    "id": "mandalorian_wars_independent_civilian_tier12_sovereign_t14",
+    "title": "Grand Rally-Sovereign of the Clans",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Mandalorian Apex",
+    "salary": 98000,
+    "risk_level": 30,
+    "promotion_path": "mandalorian_wars_independent_civilian_tier12_sovereign_t15",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_independent_civilian_tier12_sovereign_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Unifier of Every Scattered Nomad House (Tier XIV Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
+  },
+  {
+    "id": "mandalorian_wars_independent_civilian_tier12_sovereign_t15",
+    "title": "Mand'alor of the Iron Crusade",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Clan Sovereign",
+    "salary": 117500,
+    "risk_level": 30,
+    "promotion_path": "mandalorian_wars_independent_civilian_tier12_sovereign_t16",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 75,
+        "charisma": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_independent_civilian_tier12_sovereign_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Leader of Pan-Sector Basilisk Armadas (Tier XV Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
+  },
+  {
+    "id": "mandalorian_wars_independent_civilian_tier12_sovereign_t16",
+    "title": "Vassal-Conqueror of the Outer Rim",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Clan Hegemon",
+    "salary": 141000,
+    "risk_level": 30,
+    "promotion_path": "mandalorian_wars_independent_civilian_tier12_sovereign_t17",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_independent_civilian_tier12_sovereign_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Enforcer of Sector Tribute & Beskar Law (Tier XVI Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
+  },
+  {
+    "id": "mandalorian_wars_independent_civilian_tier12_sovereign_t17",
+    "title": "Mand'alor the Star-Forger",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Clan Hegemon",
+    "salary": 169000,
+    "risk_level": 30,
+    "promotion_path": "mandalorian_wars_independent_civilian_tier12_sovereign_t18",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_independent_civilian_tier12_sovereign_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Commander of Planet-Killer Siege Dreadnoughts (Tier XVII Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
+  },
+  {
+    "id": "mandalorian_wars_independent_civilian_tier12_sovereign_t18",
+    "title": "Dynastic Mand'alor of Concordia & Mandalore",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Clan Sovereign",
+    "salary": 209500,
+    "risk_level": 30,
+    "promotion_path": "mandalorian_wars_independent_civilian_tier12_sovereign_t19",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_independent_civilian_tier12_sovereign_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Founder of the Immortal Warrior Lineage (Tier XVIII Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
+  },
+  {
+    "id": "mandalorian_wars_independent_civilian_tier12_sovereign_t19",
+    "title": "Supreme Living Mythosaur Sovereign",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Eternal Clan Apex",
+    "salary": 260000,
+    "risk_level": 30,
+    "promotion_path": "mandalorian_wars_independent_civilian_tier12_sovereign_t20",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "mandalorian_wars_independent_civilian_tier12_sovereign_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Legend Revered Across Every Star Cluster (Tier XIX Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
+  },
+  {
+    "id": "mandalorian_wars_independent_civilian_tier12_sovereign_t20",
+    "title": "Mand'alor the Eternal Cosmic Sovereign",
+    "era": [
+      "mandalorian_wars"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 322500,
+    "risk_level": 30,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "High Command Sovereignty Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 5,
+      "annualFatalityChance": 1,
+      "notes": "High-stakes galactic leadership with dedicated security escorts."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "forceLevel": 0,
+      "factionRep": 5
+    },
+    "description": "Unconquered Ruler of the Galactic Warrior Pax (Tier XX Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
   }
 ]

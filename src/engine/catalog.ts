@@ -22,21 +22,21 @@ import type {
 } from './types';
 
 export const ERA_JOB_COUNTS: Record<string, number> = {
-  dawn_of_jedi: 69,
-  great_hyperspace_war: 57,
-  mandalorian_wars: 71,
-  jedi_civil_war: 57,
-  old_republic: 190,
-  new_sith_wars: 57,
-  high_republic: 152,
-  late_republic: 94,
-  clone_wars: 193,
-  reign_of_empire: 186,
-  age_of_rebellion: 195,
-  new_republic: 162,
-  new_jedi_order: 103,
-  rise_of_first_order: 170,
-  legacy_era: 69,
+  dawn_of_jedi: 122,
+  great_hyperspace_war: 161,
+  mandalorian_wars: 121,
+  jedi_civil_war: 161,
+  old_republic: 290,
+  new_sith_wars: 161,
+  high_republic: 237,
+  late_republic: 174,
+  clone_wars: 301,
+  reign_of_empire: 282,
+  age_of_rebellion: 291,
+  new_republic: 241,
+  new_jedi_order: 174,
+  rise_of_first_order: 252,
+  legacy_era: 197,
 };
 
 export const TOTAL_PLAYABLE_JOBS = Object.values(ERA_JOB_COUNTS).reduce(

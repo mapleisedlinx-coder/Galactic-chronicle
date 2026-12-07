@@ -103,8 +103,8 @@ describe('Sovereignty Statecraft Actions', () => {
     const authOpts = getSovereigntyStatecraftOptions(auth.state, auth.catalog);
     const underOpts = getSovereigntyStatecraftOptions(under.state, under.catalog);
 
-    assert.equal(civicOpts.length, 6);
-    assert.equal(new Set(civicOpts.map((o) => o.id)).size, 6);
+    assert.equal(civicOpts.length, 10);
+    assert.equal(new Set(civicOpts.map((o) => o.id)).size, 10);
 
     const civicAssembly = civicOpts.find((o) => o.id === 'convene_sector_assembly');
     const authAssembly = authOpts.find((o) => o.id === 'convene_sector_assembly');
@@ -115,7 +115,18 @@ describe('Sovereignty Statecraft Actions', () => {
     assert.equal(underAssembly?.title, 'Call Shadow Syndicate Conclave');
 
     assert.ok(civicOpts.every((o) => Number.isFinite(o.successChance) && o.successChance >= 20 && o.successChance <= 96));
-    assert.ok(civicOpts.every((o) => o.unlocked));
+    assert.equal(civicOpts.filter((o) => o.unlocked).length, 6);
+    assert.equal(civicOpts.filter((o) => !o.unlocked).length, 4);
+
+    // At Tier 20, all 10 Echelon I-VII statecraft prerogatives unlock
+    const t20 = await makeCommanderState({
+      eraId: 'clone_wars',
+      factionId: 'galactic_republic',
+      minTier: 20,
+    });
+    const t20Opts = getSovereigntyStatecraftOptions(t20.state, t20.catalog);
+    assert.equal(t20Opts.length, 10);
+    assert.ok(t20Opts.every((o) => o.unlocked), 'All 10 statecraft actions unlock at Tier 20');
   });
 
   it('locks actions cleanly when unassigned or below required authority tier', async () => {

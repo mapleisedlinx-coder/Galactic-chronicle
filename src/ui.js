@@ -64,7 +64,7 @@ export const TIER_BAND_OPTIONS = [
   { id: 'entry', label: 'Entry (I–III)' },
   { id: 'mid', label: 'Mid (IV–VI)' },
   { id: 'senior', label: 'Senior (VII–IX)' },
-  { id: 'apex', label: 'Apex (X–XV)' },
+  { id: 'apex', label: 'Apex (X–XX)' },
 ];
 
 const RISK_LABEL = {

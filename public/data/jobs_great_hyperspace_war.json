@@ -455,8 +455,10 @@
     "rankLabel": "Tier XII · Supreme Luminary of the Force",
     "salary": 92000,
     "risk_level": 35,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "ghw_jedi_grand_master_t13",
+    "promotion_paths": [
+      "ghw_jedi_grand_master_t13"
+    ],
     "requirements": {
       "minAge": 32,
       "min_age": 32,
@@ -480,10 +482,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "ghw_jedi_grand_master_t13",
       "yearsRequired": 2,
-      "minFactionRep": 0,
-      "minPerformanceStats": {}
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "low",
@@ -677,8 +682,10 @@
     "rankLabel": "Tier XII · Coruscant Senate Apex",
     "salary": 86000,
     "risk_level": 25,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "ghw_rep_supreme_protector_t13",
+    "promotion_paths": [
+      "ghw_rep_supreme_protector_t13"
+    ],
     "requirements": {
       "minAge": 31,
       "min_age": 31,
@@ -696,10 +703,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "ghw_rep_supreme_protector_t13",
       "yearsRequired": 2,
-      "minFactionRep": 0,
-      "minPerformanceStats": {}
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -911,8 +921,10 @@
     "rankLabel": "Tier XII · Throne of Ziost",
     "salary": 86000,
     "risk_level": 55,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "ghw_sith_force_dark_lord_t13",
+    "promotion_paths": [
+      "ghw_sith_force_dark_lord_t13"
+    ],
     "requirements": {
       "minAge": 31,
       "min_age": 31,
@@ -934,10 +946,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "ghw_sith_force_dark_lord_t13",
       "yearsRequired": 2,
-      "minFactionRep": 0,
-      "minPerformanceStats": {}
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -1131,8 +1146,10 @@
     "rankLabel": "Tier XII · Sith Military Apex",
     "salary": 86000,
     "risk_level": 50,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "ghw_sith_mil_imperial_overlord_t13",
+    "promotion_paths": [
+      "ghw_sith_mil_imperial_overlord_t13"
+    ],
     "requirements": {
       "minAge": 31,
       "min_age": 31,
@@ -1150,10 +1167,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "ghw_sith_mil_imperial_overlord_t13",
       "yearsRequired": 2,
-      "minFactionRep": 0,
-      "minPerformanceStats": {}
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -1346,8 +1366,10 @@
     "rankLabel": "Tier XII · Supreme Taung Warlord",
     "salary": 86000,
     "risk_level": 52,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "ghw_mando_mandalor_first_t13",
+    "promotion_paths": [
+      "ghw_mando_mandalor_first_t13"
+    ],
     "requirements": {
       "minAge": 31,
       "min_age": 31,
@@ -1365,10 +1387,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "ghw_mando_mandalor_first_t13",
       "yearsRequired": 2,
-      "minFactionRep": 0,
-      "minPerformanceStats": {}
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -1561,8 +1586,10 @@
     "rankLabel": "Tier XII · Supreme Kajidic Council",
     "salary": 86000,
     "risk_level": 28,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "ghw_hutt_cartel_sovereign_t13",
+    "promotion_paths": [
+      "ghw_hutt_cartel_sovereign_t13"
+    ],
     "requirements": {
       "minAge": 31,
       "min_age": 31,
@@ -1580,10 +1607,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "ghw_hutt_cartel_sovereign_t13",
       "yearsRequired": 2,
-      "minFactionRep": 0,
-      "minPerformanceStats": {}
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -1776,8 +1806,10 @@
     "rankLabel": "Tier XII · Guild Apex",
     "salary": 86000,
     "risk_level": 42,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "ghw_bhg_high_arbiter_t13",
+    "promotion_paths": [
+      "ghw_bhg_high_arbiter_t13"
+    ],
     "requirements": {
       "minAge": 31,
       "min_age": 31,
@@ -1795,10 +1827,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "ghw_bhg_high_arbiter_t13",
       "yearsRequired": 2,
-      "minFactionRep": 0,
-      "minPerformanceStats": {}
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -1991,8 +2026,10 @@
     "rankLabel": "Tier XII · Galactic Trade Apex",
     "salary": 86000,
     "risk_level": 18,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "ghw_civ_hyperspace_magnate_t13",
+    "promotion_paths": [
+      "ghw_civ_hyperspace_magnate_t13"
+    ],
     "requirements": {
       "minAge": 31,
       "min_age": 31,
@@ -2010,10 +2047,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
+      "nextJobId": "ghw_civ_hyperspace_magnate_t13",
       "yearsRequired": 2,
-      "minFactionRep": 0,
-      "minPerformanceStats": {}
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -2205,8 +2245,10 @@
     "rankLabel": "Tier 12 · Surgeon Laureate",
     "salary": 52000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "ghw_spec_med_surgeon_general_t13",
+    "promotion_paths": [
+      "ghw_spec_med_surgeon_general_t13"
+    ],
     "requirements": {
       "minAge": 28,
       "min_age": 28,
@@ -2224,11 +2266,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 60,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "ghw_spec_med_surgeon_general_t13",
+      "yearsRequired": 3,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -2423,8 +2467,10 @@
     "rankLabel": "Tier 12 · Trade Magnate",
     "salary": 52000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "ghw_spec_art_magnate_t13",
+    "promotion_paths": [
+      "ghw_spec_art_magnate_t13"
+    ],
     "requirements": {
       "minAge": 28,
       "min_age": 28,
@@ -2442,11 +2488,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 60,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "ghw_spec_art_magnate_t13",
+      "yearsRequired": 3,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -2641,8 +2689,10 @@
     "rankLabel": "Tier 12 · State Minister",
     "salary": 52000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "ghw_spec_pol_minister_t13",
+    "promotion_paths": [
+      "ghw_spec_pol_minister_t13"
+    ],
     "requirements": {
       "minAge": 28,
       "min_age": 28,
@@ -2660,11 +2710,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 60,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "ghw_spec_pol_minister_t13",
+      "yearsRequired": 3,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -2857,8 +2909,10 @@
     "rankLabel": "Tier 12 · Chief Architect",
     "salary": 52000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "ghw_spec_tech_arch_engineer_t13",
+    "promotion_paths": [
+      "ghw_spec_tech_arch_engineer_t13"
+    ],
     "requirements": {
       "minAge": 28,
       "min_age": 28,
@@ -2876,11 +2930,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 60,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "ghw_spec_tech_arch_engineer_t13",
+      "yearsRequired": 3,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -3076,8 +3132,10 @@
     "rankLabel": "Tier 12 · Armada Admiral",
     "salary": 52000,
     "risk_level": 34,
-    "promotion_path": null,
-    "promotion_paths": [],
+    "promotion_path": "ghw_spec_nav_sector_admiral_t13",
+    "promotion_paths": [
+      "ghw_spec_nav_sector_admiral_t13"
+    ],
     "requirements": {
       "minAge": 28,
       "min_age": 28,
@@ -3096,11 +3154,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": null,
-      "yearsRequired": 0,
-      "minFactionRep": 60,
-      "minPerformanceStats": {},
-      "branchJobIds": []
+      "nextJobId": "ghw_spec_nav_sector_admiral_t13",
+      "yearsRequired": 3,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 67
+      }
     },
     "riskLevel": {
       "level": "moderate",
@@ -3158,5 +3218,5245 @@
       "factionRep": 3
     },
     "description": "Operate an independent starport cantina, repair berth, or trade supply house across the sector. Links directly to your Life-tab Cantinas & Venues (+25% profit, 15% deed discount, and Underworld front support)."
+  },
+  {
+    "id": "ghw_jedi_grand_master_t13",
+    "title": "High Watchman of the Living Force",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Jedi Mythic Council",
+    "salary": 110500,
+    "risk_level": 35,
+    "promotion_path": "ghw_jedi_grand_master_t14",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Ossus Great Library",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 82,
+        "combat": 72,
+        "charisma": 76
+      },
+      "force": {
+        "requiredSensitive": true,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ],
+        "minForceLevel": 88
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_jedi_grand_master_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.01,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "forceLevel": 9,
+      "factionRep": 12
+    },
+    "description": "Sentinel of Core Sanctuary Worlds (Tier XIII Sovereign Appointment of Grand Master of the Order (Great Hyperspace War))."
+  },
+  {
+    "id": "ghw_jedi_grand_master_t14",
+    "title": "Keeper of the Ancient Holocrons",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Jedi Mythic Council",
+    "salary": 132500,
+    "risk_level": 35,
+    "promotion_path": "ghw_jedi_grand_master_t15",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Ossus Great Library",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 82,
+        "combat": 72,
+        "charisma": 76
+      },
+      "force": {
+        "requiredSensitive": true,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ],
+        "minForceLevel": 88
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_jedi_grand_master_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.01,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "forceLevel": 9,
+      "factionRep": 12
+    },
+    "description": "Custodian of First-Temple Kyber Vaults (Tier XIV Sovereign Appointment of Grand Master of the Order (Great Hyperspace War))."
+  },
+  {
+    "id": "ghw_jedi_grand_master_t15",
+    "title": "Grand Luminary of the Starlight Order",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Jedi Apex Council",
+    "salary": 159000,
+    "risk_level": 35,
+    "promotion_path": "ghw_jedi_grand_master_t16",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Ossus Great Library",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 82,
+        "combat": 75,
+        "charisma": 76
+      },
+      "force": {
+        "requiredSensitive": true,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ],
+        "minForceLevel": 88
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_jedi_grand_master_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.01,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "forceLevel": 9,
+      "factionRep": 12
+    },
+    "description": "Guiding Beacon across Known Space (Tier XV Sovereign Appointment of Grand Master of the Order (Great Hyperspace War))."
+  },
+  {
+    "id": "ghw_jedi_grand_master_t16",
+    "title": "Arch-Sage of the Unifying Force",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Transcendent Jedi Conclave",
+    "salary": 191000,
+    "risk_level": 35,
+    "promotion_path": "ghw_jedi_grand_master_t17",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Ossus Great Library",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 82,
+        "combat": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": true,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ],
+        "minForceLevel": 88
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_jedi_grand_master_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.01,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "forceLevel": 9,
+      "factionRep": 12
+    },
+    "description": "Harmonizer of Galactic Force Nexuses (Tier XVI Sovereign Appointment of Grand Master of the Order (Great Hyperspace War))."
+  },
+  {
+    "id": "ghw_jedi_grand_master_t17",
+    "title": "Sovereign Guardian of Ashla & Balance",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Transcendent Jedi Conclave",
+    "salary": 229000,
+    "risk_level": 35,
+    "promotion_path": "ghw_jedi_grand_master_t18",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "Ossus Great Library",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 82,
+        "combat": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": true,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ],
+        "minForceLevel": 88
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_jedi_grand_master_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.01,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "forceLevel": 9,
+      "factionRep": 12
+    },
+    "description": "Protector of All Force-Attuned Worlds (Tier XVII Sovereign Appointment of Grand Master of the Order (Great Hyperspace War))."
+  },
+  {
+    "id": "ghw_jedi_grand_master_t18",
+    "title": "Grand Prelate of the Cosmic Whills",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Eternal Force Conclave",
+    "salary": 284000,
+    "risk_level": 35,
+    "promotion_path": "ghw_jedi_grand_master_t19",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "Ossus Great Library",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 84,
+        "combat": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": true,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ],
+        "minForceLevel": 88
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_jedi_grand_master_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.01,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "forceLevel": 9,
+      "factionRep": 12
+    },
+    "description": "Bearer of the Primordial Jedi Accord (Tier XVIII Sovereign Appointment of Grand Master of the Order (Great Hyperspace War))."
+  },
+  {
+    "id": "ghw_jedi_grand_master_t19",
+    "title": "Avatar of the Living Force Continuum",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Eternal Force Conclave",
+    "salary": 352000,
+    "risk_level": 35,
+    "promotion_path": "ghw_jedi_grand_master_t20",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "Ossus Great Library",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 87,
+        "combat": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": true,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ],
+        "minForceLevel": 91
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_jedi_grand_master_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.01,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "forceLevel": 9,
+      "factionRep": 12
+    },
+    "description": "Transcendent Conduit of Galactic Harmony (Tier XIX Sovereign Appointment of Grand Master of the Order (Great Hyperspace War))."
+  },
+  {
+    "id": "ghw_jedi_grand_master_t20",
+    "title": "Eternal Grand Master of the Cosmic Balance",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Force Sovereign",
+    "salary": 436500,
+    "risk_level": 35,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "Ossus Great Library",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 90,
+        "combat": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": true,
+        "allowedAlignment": [
+          "light",
+          "neutral"
+        ],
+        "minForceLevel": 94
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.06,
+      "annualFatalityChance": 0.01,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "forceLevel": 9,
+      "factionRep": 12
+    },
+    "description": "Immortal Arbiter of the Living & Unifying Force (Tier XX Sovereign Appointment of Grand Master of the Order (Great Hyperspace War))."
+  },
+  {
+    "id": "ghw_rep_supreme_protector_t13",
+    "title": "Arch-Chancellor of the Core & Rim",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Republic Apex",
+    "salary": 103000,
+    "risk_level": 25,
+    "promotion_path": "ghw_rep_supreme_protector_t14",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_rep_supreme_protector_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Presiding Leader Over Ten Thousand Star Systems (Tier XIII Sovereign Appointment of Supreme Chancellor & Tetan Protector)."
+  },
+  {
+    "id": "ghw_rep_supreme_protector_t14",
+    "title": "Supreme Constitutional Sovereign",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Republic Apex",
+    "salary": 123500,
+    "risk_level": 25,
+    "promotion_path": "ghw_rep_supreme_protector_t15",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_rep_supreme_protector_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Unifier of Senate, Judiciary & Sector Armadas (Tier XIV Sovereign Appointment of Supreme Chancellor & Tetan Protector)."
+  },
+  {
+    "id": "ghw_rep_supreme_protector_t15",
+    "title": "Grand Protector of the Galactic Republic",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Republic Apex",
+    "salary": 148000,
+    "risk_level": 25,
+    "promotion_path": "ghw_rep_supreme_protector_t16",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 75,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_rep_supreme_protector_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Legend of Peace, Order & Constitutional Might (Tier XV Sovereign Appointment of Supreme Chancellor & Tetan Protector)."
+  },
+  {
+    "id": "ghw_rep_supreme_protector_t16",
+    "title": "Suzerain-Protector of Vassal Sectors",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Republic Hegemon",
+    "salary": 177500,
+    "risk_level": 25,
+    "promotion_path": "ghw_rep_supreme_protector_t17",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_rep_supreme_protector_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Custodian of Allied Rim Protectorate Treaties (Tier XVI Sovereign Appointment of Supreme Chancellor & Tetan Protector)."
+  },
+  {
+    "id": "ghw_rep_supreme_protector_t17",
+    "title": "Custodian of Core Orbital Defense Citadel",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Republic Hegemon",
+    "salary": 213000,
+    "risk_level": 25,
+    "promotion_path": "ghw_rep_supreme_protector_t18",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_rep_supreme_protector_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Guardian Against Any Galactic Superweapon Threat (Tier XVII Sovereign Appointment of Supreme Chancellor & Tetan Protector)."
+  },
+  {
+    "id": "ghw_rep_supreme_protector_t18",
+    "title": "Dynastic Chancellor of the Golden Age",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Republic",
+    "salary": 264000,
+    "risk_level": 25,
+    "promotion_path": "ghw_rep_supreme_protector_t19",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_rep_supreme_protector_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Architect of Unbroken Constitutional Succession (Tier XVIII Sovereign Appointment of Supreme Chancellor & Tetan Protector)."
+  },
+  {
+    "id": "ghw_rep_supreme_protector_t19",
+    "title": "Grand Luminary of the Unbroken Republic",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Republic",
+    "salary": 327500,
+    "risk_level": 25,
+    "promotion_path": "ghw_rep_supreme_protector_t20",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_rep_supreme_protector_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Statesman Revered Across Every Hyperlane (Tier XIX Sovereign Appointment of Supreme Chancellor & Tetan Protector)."
+  },
+  {
+    "id": "ghw_rep_supreme_protector_t20",
+    "title": "Eternal Grand Chancellor of the Cosmos",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 406000,
+    "risk_level": 25,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Immortal Architect of the Eternal Galactic Concord (Tier XX Sovereign Appointment of Supreme Chancellor & Tetan Protector)."
+  },
+  {
+    "id": "ghw_sith_force_dark_lord_t13",
+    "title": "Dark Sovereign of the Sith Citadel",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Dark Council Apex",
+    "salary": 103000,
+    "risk_level": 55,
+    "promotion_path": "ghw_sith_force_dark_lord_t14",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 72,
+        "combat": 78
+      },
+      "force": {
+        "requiredSensitive": true,
+        "allowedAlignment": [
+          "dark"
+        ],
+        "minForceLevel": 82
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_sith_force_dark_lord_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Master of Forbidden Alchemy & Fear (Tier XIII Sovereign Appointment of Dark Lord of the Sith (Golden Empire))."
+  },
+  {
+    "id": "ghw_sith_force_dark_lord_t14",
+    "title": "Dread Architect of Korriban & Ziost",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Dark Council Apex",
+    "salary": 123500,
+    "risk_level": 55,
+    "promotion_path": "ghw_sith_force_dark_lord_t15",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 72,
+        "combat": 78
+      },
+      "force": {
+        "requiredSensitive": true,
+        "allowedAlignment": [
+          "dark"
+        ],
+        "minForceLevel": 82
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_sith_force_dark_lord_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Supreme Forger of Sith War-Holocrons (Tier XIV Sovereign Appointment of Dark Lord of the Sith (Golden Empire))."
+  },
+  {
+    "id": "ghw_sith_force_dark_lord_t15",
+    "title": "High Overlord of the Dark Side",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Sith Mythic Rule",
+    "salary": 148000,
+    "risk_level": 55,
+    "promotion_path": "ghw_sith_force_dark_lord_t16",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 75,
+        "combat": 78
+      },
+      "force": {
+        "requiredSensitive": true,
+        "allowedAlignment": [
+          "dark"
+        ],
+        "minForceLevel": 82
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_sith_force_dark_lord_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Commander of All Sith Orders & Shadow Worlds (Tier XV Sovereign Appointment of Dark Lord of the Sith (Golden Empire))."
+  },
+  {
+    "id": "ghw_sith_force_dark_lord_t16",
+    "title": "Lord of the Eternal Sith Crucible",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Transcendent Dark Order",
+    "salary": 177500,
+    "risk_level": 55,
+    "promotion_path": "ghw_sith_force_dark_lord_t17",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 78,
+        "combat": 78
+      },
+      "force": {
+        "requiredSensitive": true,
+        "allowedAlignment": [
+          "dark"
+        ],
+        "minForceLevel": 82
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_sith_force_dark_lord_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Dominion Over Kyber Bleed & Star Forges (Tier XVI Sovereign Appointment of Dark Lord of the Sith (Golden Empire))."
+  },
+  {
+    "id": "ghw_sith_force_dark_lord_t17",
+    "title": "Ascendant Sith Emperor of the Outer Veil",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Transcendent Dark Order",
+    "salary": 213000,
+    "risk_level": 55,
+    "promotion_path": "ghw_sith_force_dark_lord_t18",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 81,
+        "combat": 81
+      },
+      "force": {
+        "requiredSensitive": true,
+        "allowedAlignment": [
+          "dark"
+        ],
+        "minForceLevel": 85
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_sith_force_dark_lord_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Architect of Galaxy-Wide Dark Hegemony (Tier XVII Sovereign Appointment of Dark Lord of the Sith (Golden Empire))."
+  },
+  {
+    "id": "ghw_sith_force_dark_lord_t18",
+    "title": "Grand Ritualist of the Unseen Sith",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Eternal Dark Sovereign",
+    "salary": 264000,
+    "risk_level": 55,
+    "promotion_path": "ghw_sith_force_dark_lord_t19",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 84,
+        "combat": 84
+      },
+      "force": {
+        "requiredSensitive": true,
+        "allowedAlignment": [
+          "dark"
+        ],
+        "minForceLevel": 88
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_sith_force_dark_lord_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Binder of Force Storms & Immortal Legions (Tier XVIII Sovereign Appointment of Dark Lord of the Sith (Golden Empire))."
+  },
+  {
+    "id": "ghw_sith_force_dark_lord_t19",
+    "title": "Dread Leviathan of the Dark Continuum",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Eternal Dark Sovereign",
+    "salary": 327500,
+    "risk_level": 55,
+    "promotion_path": "ghw_sith_force_dark_lord_t20",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 87,
+        "combat": 87
+      },
+      "force": {
+        "requiredSensitive": true,
+        "allowedAlignment": [
+          "dark"
+        ],
+        "minForceLevel": 91
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_sith_force_dark_lord_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Unchallenged Master of Cosmic Sith Sorcery (Tier XIX Sovereign Appointment of Dark Lord of the Sith (Golden Empire))."
+  },
+  {
+    "id": "ghw_sith_force_dark_lord_t20",
+    "title": "Immortal Sith God-Emperor of the Galaxy",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Dark Sovereign",
+    "salary": 406000,
+    "risk_level": 55,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "Sector Guild Training",
+      "force_sensitivity": true,
+      "minStats": {
+        "intellect": 90,
+        "combat": 90
+      },
+      "force": {
+        "requiredSensitive": true,
+        "allowedAlignment": [
+          "dark"
+        ],
+        "minForceLevel": 94
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "forceLevel": 7,
+      "factionRep": 8
+    },
+    "description": "Eternal Ruler of the Absolute Dark Hegemony (Tier XX Sovereign Appointment of Dark Lord of the Sith (Golden Empire))."
+  },
+  {
+    "id": "ghw_sith_mil_imperial_overlord_t13",
+    "title": "Imperial Dread-Marshal of the Citadel",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Sith High Command",
+    "salary": 103000,
+    "risk_level": 50,
+    "promotion_path": "ghw_sith_mil_imperial_overlord_t14",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_sith_mil_imperial_overlord_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Supreme Director of Sith Sector Armadas (Tier XIII Sovereign Appointment of Supreme Warlord of the Caldera)."
+  },
+  {
+    "id": "ghw_sith_mil_imperial_overlord_t14",
+    "title": "Grand Overseer of the Sith War Machine",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Sith High Command",
+    "salary": 123500,
+    "risk_level": 50,
+    "promotion_path": "ghw_sith_mil_imperial_overlord_t15",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_sith_mil_imperial_overlord_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Commander of Coreward Sith Dreadnoughts (Tier XIV Sovereign Appointment of Supreme Warlord of the Caldera)."
+  },
+  {
+    "id": "ghw_sith_mil_imperial_overlord_t15",
+    "title": "Sovereign War-Regent of the Dark Empire",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Sith Apex Command",
+    "salary": 148000,
+    "risk_level": 50,
+    "promotion_path": "ghw_sith_mil_imperial_overlord_t16",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_sith_mil_imperial_overlord_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Wielder of Absolute Imperial Martial Law (Tier XV Sovereign Appointment of Supreme Warlord of the Caldera)."
+  },
+  {
+    "id": "ghw_sith_mil_imperial_overlord_t16",
+    "title": "Lord-Strategist of the Obsidian Armada",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Hegemony Command",
+    "salary": 177500,
+    "risk_level": 50,
+    "promotion_path": "ghw_sith_mil_imperial_overlord_t17",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_sith_mil_imperial_overlord_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Subjugator of Rival Core-World Fleets (Tier XVI Sovereign Appointment of Supreme Warlord of the Caldera)."
+  },
+  {
+    "id": "ghw_sith_mil_imperial_overlord_t17",
+    "title": "Supreme Executor of Sith Vassal Sectors",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Hegemony Command",
+    "salary": 213000,
+    "risk_level": 50,
+    "promotion_path": "ghw_sith_mil_imperial_overlord_t18",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_sith_mil_imperial_overlord_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Master of Orbital Superweapon Deterrence (Tier XVII Sovereign Appointment of Supreme Warlord of the Caldera)."
+  },
+  {
+    "id": "ghw_sith_mil_imperial_overlord_t18",
+    "title": "Grand Triumvir of the Sith Imperium",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Sith Regency",
+    "salary": 264000,
+    "risk_level": 50,
+    "promotion_path": "ghw_sith_mil_imperial_overlord_t19",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_sith_mil_imperial_overlord_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Presiding Regent over All Imperial Moffs (Tier XVIII Sovereign Appointment of Supreme Warlord of the Caldera)."
+  },
+  {
+    "id": "ghw_sith_mil_imperial_overlord_t19",
+    "title": "High Autarch of the Eternal Sith Fleet",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Dynastic Sith Regency",
+    "salary": 327500,
+    "risk_level": 50,
+    "promotion_path": "ghw_sith_mil_imperial_overlord_t20",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_sith_mil_imperial_overlord_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Architect of Pan-Galactic Imperial Conscription (Tier XIX Sovereign Appointment of Supreme Warlord of the Caldera)."
+  },
+  {
+    "id": "ghw_sith_mil_imperial_overlord_t20",
+    "title": "Eternal Supreme Warlord of the Sith Galaxy",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 406000,
+    "risk_level": 50,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Undefeated Marshal-Sovereign of the Sith Imperium (Tier XX Sovereign Appointment of Supreme Warlord of the Caldera)."
+  },
+  {
+    "id": "ghw_mando_mandalor_first_t13",
+    "title": "High Forgemaster of Beskar & Mythosaur",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Mandalorian Apex",
+    "salary": 103000,
+    "risk_level": 52,
+    "promotion_path": "ghw_mando_mandalor_first_t14",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_mando_mandalor_first_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Keeper of the Sacred Darksaber Creed (Tier XIII Sovereign Appointment of Mandalore the Conqueror)."
+  },
+  {
+    "id": "ghw_mando_mandalor_first_t14",
+    "title": "Grand Rally-Sovereign of the Clans",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Mandalorian Apex",
+    "salary": 123500,
+    "risk_level": 52,
+    "promotion_path": "ghw_mando_mandalor_first_t15",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_mando_mandalor_first_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Unifier of Every Scattered Nomad House (Tier XIV Sovereign Appointment of Mandalore the Conqueror)."
+  },
+  {
+    "id": "ghw_mando_mandalor_first_t15",
+    "title": "Mand'alor of the Iron Crusade",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Clan Sovereign",
+    "salary": 148000,
+    "risk_level": 52,
+    "promotion_path": "ghw_mando_mandalor_first_t16",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_mando_mandalor_first_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Leader of Pan-Sector Basilisk Armadas (Tier XV Sovereign Appointment of Mandalore the Conqueror)."
+  },
+  {
+    "id": "ghw_mando_mandalor_first_t16",
+    "title": "Vassal-Conqueror of the Outer Rim",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Clan Hegemon",
+    "salary": 177500,
+    "risk_level": 52,
+    "promotion_path": "ghw_mando_mandalor_first_t17",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_mando_mandalor_first_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Enforcer of Sector Tribute & Beskar Law (Tier XVI Sovereign Appointment of Mandalore the Conqueror)."
+  },
+  {
+    "id": "ghw_mando_mandalor_first_t17",
+    "title": "Mand'alor the Star-Forger",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Clan Hegemon",
+    "salary": 213000,
+    "risk_level": 52,
+    "promotion_path": "ghw_mando_mandalor_first_t18",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_mando_mandalor_first_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Commander of Planet-Killer Siege Dreadnoughts (Tier XVII Sovereign Appointment of Mandalore the Conqueror)."
+  },
+  {
+    "id": "ghw_mando_mandalor_first_t18",
+    "title": "Dynastic Mand'alor of Concordia & Mandalore",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Clan Sovereign",
+    "salary": 264000,
+    "risk_level": 52,
+    "promotion_path": "ghw_mando_mandalor_first_t19",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_mando_mandalor_first_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Founder of the Immortal Warrior Lineage (Tier XVIII Sovereign Appointment of Mandalore the Conqueror)."
+  },
+  {
+    "id": "ghw_mando_mandalor_first_t19",
+    "title": "Supreme Living Mythosaur Sovereign",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Eternal Clan Apex",
+    "salary": 327500,
+    "risk_level": 52,
+    "promotion_path": "ghw_mando_mandalor_first_t20",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_mando_mandalor_first_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Legend Revered Across Every Star Cluster (Tier XIX Sovereign Appointment of Mandalore the Conqueror)."
+  },
+  {
+    "id": "ghw_mando_mandalor_first_t20",
+    "title": "Mand'alor the Eternal Cosmic Sovereign",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 406000,
+    "risk_level": 52,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Unconquered Ruler of the Galactic Warrior Pax (Tier XX Sovereign Appointment of Mandalore the Conqueror)."
+  },
+  {
+    "id": "ghw_hutt_cartel_sovereign_t13",
+    "title": "Grand Lorda of the Hutt Ruling Kajidics",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Kajidic Apex",
+    "salary": 103000,
+    "risk_level": 28,
+    "promotion_path": "ghw_hutt_cartel_sovereign_t14",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_hutt_cartel_sovereign_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Supreme Broker of Nal Hutta & Nar Shaddaa (Tier XIII Sovereign Appointment of Grand Overlord of Hutt Space)."
+  },
+  {
+    "id": "ghw_hutt_cartel_sovereign_t14",
+    "title": "Imperial-Scale Spice & Fleet Mogul",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Kajidic Apex",
+    "salary": 123500,
+    "risk_level": 28,
+    "promotion_path": "ghw_hutt_cartel_sovereign_t15",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_hutt_cartel_sovereign_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Master of Unchecked Outer Rim Trade Lanes (Tier XIV Sovereign Appointment of Grand Overlord of Hutt Space)."
+  },
+  {
+    "id": "ghw_hutt_cartel_sovereign_t15",
+    "title": "Sovereign Despot of Hutt Space",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Cartel Apex",
+    "salary": 148000,
+    "risk_level": 28,
+    "promotion_path": "ghw_hutt_cartel_sovereign_t16",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 75,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_hutt_cartel_sovereign_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Ruler Commanded by Mercenary Battlecruisers (Tier XV Sovereign Appointment of Grand Overlord of Hutt Space)."
+  },
+  {
+    "id": "ghw_hutt_cartel_sovereign_t16",
+    "title": "Overlord of Tributary Rim Worlds",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Cartel Hegemon",
+    "salary": 177500,
+    "risk_level": 28,
+    "promotion_path": "ghw_hutt_cartel_sovereign_t17",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_hutt_cartel_sovereign_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Extractor of Endless Sector Vassal Tributes (Tier XVI Sovereign Appointment of Grand Overlord of Hutt Space)."
+  },
+  {
+    "id": "ghw_hutt_cartel_sovereign_t17",
+    "title": "Architect of the Darksaber Orbital Ring",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Cartel Hegemon",
+    "salary": 213000,
+    "risk_level": 28,
+    "promotion_path": "ghw_hutt_cartel_sovereign_t18",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_hutt_cartel_sovereign_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Controller of Doomsday Cartel Deterrents (Tier XVII Sovereign Appointment of Grand Overlord of Hutt Space)."
+  },
+  {
+    "id": "ghw_hutt_cartel_sovereign_t18",
+    "title": "Dynastic Supreme Kajidic Patriarch",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Cartel",
+    "salary": 264000,
+    "risk_level": 28,
+    "promotion_path": "ghw_hutt_cartel_sovereign_t19",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_hutt_cartel_sovereign_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Eternal Guarantor of Hutt Bloodline Dominance (Tier XVIII Sovereign Appointment of Grand Overlord of Hutt Space)."
+  },
+  {
+    "id": "ghw_hutt_cartel_sovereign_t19",
+    "title": "Grand Sovereign of Shadow Commerce",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Cartel",
+    "salary": 327500,
+    "risk_level": 28,
+    "promotion_path": "ghw_hutt_cartel_sovereign_t20",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_hutt_cartel_sovereign_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Unseen Puppetmaster of Galactic Treasuries (Tier XIX Sovereign Appointment of Grand Overlord of Hutt Space)."
+  },
+  {
+    "id": "ghw_hutt_cartel_sovereign_t20",
+    "title": "Eternal Supreme Daimyo of the Cosmos",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "hutt_cartel",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 406000,
+    "risk_level": 28,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Immortal Syndicate Emperor of All Hyperlanes (Tier XX Sovereign Appointment of Grand Overlord of Hutt Space)."
+  },
+  {
+    "id": "ghw_bhg_high_arbiter_t13",
+    "title": "Grand Arbiter of Carbonite Justice",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Bounty Guild Apex",
+    "salary": 103000,
+    "risk_level": 42,
+    "promotion_path": "ghw_bhg_high_arbiter_t14",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_bhg_high_arbiter_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Supreme Enforcer of Sector Bounty Writs (Tier XIII Sovereign Appointment of Grand Arbiter of the Hunt)."
+  },
+  {
+    "id": "ghw_bhg_high_arbiter_t14",
+    "title": "High Prelate of the Mandalorian-Guild Pact",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Bounty Guild Apex",
+    "salary": 123500,
+    "risk_level": 42,
+    "promotion_path": "ghw_bhg_high_arbiter_t15",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_bhg_high_arbiter_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Commander of Elite Hunter Strike Squadrons (Tier XIV Sovereign Appointment of Grand Arbiter of the Hunt)."
+  },
+  {
+    "id": "ghw_bhg_high_arbiter_t15",
+    "title": "Immortal Legend of the Hunt",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Guild Apex",
+    "salary": 148000,
+    "risk_level": 42,
+    "promotion_path": "ghw_bhg_high_arbiter_t16",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_bhg_high_arbiter_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Most Feared Tracker Across All Hyperlanes (Tier XV Sovereign Appointment of Grand Arbiter of the Hunt)."
+  },
+  {
+    "id": "ghw_bhg_high_arbiter_t16",
+    "title": "Sovereign Enforcer of Vassal Sectors",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Guild Hegemon",
+    "salary": 177500,
+    "risk_level": 42,
+    "promotion_path": "ghw_bhg_high_arbiter_t17",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_bhg_high_arbiter_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Extractor of Galactic Bounty Protection Tithes (Tier XVI Sovereign Appointment of Grand Arbiter of the Hunt)."
+  },
+  {
+    "id": "ghw_bhg_high_arbiter_t17",
+    "title": "Master of Orbital Interdiction Cruisers",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Guild Hegemon",
+    "salary": 213000,
+    "risk_level": 42,
+    "promotion_path": "ghw_bhg_high_arbiter_t18",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_bhg_high_arbiter_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Commander of Planetary Lockdown Dreadnoughts (Tier XVII Sovereign Appointment of Grand Arbiter of the Hunt)."
+  },
+  {
+    "id": "ghw_bhg_high_arbiter_t18",
+    "title": "Dynastic Grandmaster of the Guild Creed",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Guild Rule",
+    "salary": 264000,
+    "risk_level": 42,
+    "promotion_path": "ghw_bhg_high_arbiter_t19",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_bhg_high_arbiter_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Founder of the Unbroken Hunter Bloodline (Tier XVIII Sovereign Appointment of Grand Arbiter of the Hunt)."
+  },
+  {
+    "id": "ghw_bhg_high_arbiter_t19",
+    "title": "Apex Arbiter of the Outer Veil",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Guild",
+    "salary": 327500,
+    "risk_level": 42,
+    "promotion_path": "ghw_bhg_high_arbiter_t20",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_bhg_high_arbiter_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Final Authority Over Every Galactic Contract (Tier XIX Sovereign Appointment of Grand Arbiter of the Hunt)."
+  },
+  {
+    "id": "ghw_bhg_high_arbiter_t20",
+    "title": "Eternal Sovereign Grandmaster of the Hunt",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "bounty_hunters_guild",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 406000,
+    "risk_level": 42,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Supreme Shadow Lawmaker of Known Space (Tier XX Sovereign Appointment of Grand Arbiter of the Hunt)."
+  },
+  {
+    "id": "ghw_civ_hyperspace_magnate_t13",
+    "title": "Grand Primarch of Interstellar Guilds",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Commerce Apex",
+    "salary": 103000,
+    "risk_level": 18,
+    "promotion_path": "ghw_civ_hyperspace_magnate_t14",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_civ_hyperspace_magnate_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Sovereign Regulator of Core Shipyards & Trade (Tier XIII Sovereign Appointment of Sovereign Baron of the Hyperlanes)."
+  },
+  {
+    "id": "ghw_civ_hyperspace_magnate_t14",
+    "title": "Supreme Hyperlane Reserve Chancellor",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Commerce Apex",
+    "salary": 123500,
+    "risk_level": 18,
+    "promotion_path": "ghw_civ_hyperspace_magnate_t15",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_civ_hyperspace_magnate_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Underwriter of Multi-Sector Planetary Rebuilding (Tier XIV Sovereign Appointment of Sovereign Baron of the Hyperlanes)."
+  },
+  {
+    "id": "ghw_civ_hyperspace_magnate_t15",
+    "title": "Galactic Merchant-Sovereign",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Commerce Apex",
+    "salary": 148000,
+    "risk_level": 18,
+    "promotion_path": "ghw_civ_hyperspace_magnate_t16",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 75,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_civ_hyperspace_magnate_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Architect of Pan-Galactic Prosperity Treaties (Tier XV Sovereign Appointment of Sovereign Baron of the Hyperlanes)."
+  },
+  {
+    "id": "ghw_civ_hyperspace_magnate_t16",
+    "title": "Suitor-Lord of Tributary Trade Sectors",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Commerce Hegemon",
+    "salary": 177500,
+    "risk_level": 18,
+    "promotion_path": "ghw_civ_hyperspace_magnate_t17",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_civ_hyperspace_magnate_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Governor of Wealthy Vassal Merchant Leagues (Tier XVI Sovereign Appointment of Sovereign Baron of the Hyperlanes)."
+  },
+  {
+    "id": "ghw_civ_hyperspace_magnate_t17",
+    "title": "Master of Orbital Shipyard Super-Rings",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Commerce Hegemon",
+    "salary": 213000,
+    "risk_level": 18,
+    "promotion_path": "ghw_civ_hyperspace_magnate_t18",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_civ_hyperspace_magnate_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Builder of Self-Sustaining Star-Docks (Tier XVII Sovereign Appointment of Sovereign Baron of the Hyperlanes)."
+  },
+  {
+    "id": "ghw_civ_hyperspace_magnate_t18",
+    "title": "Dynastic Merchant-Prince of the Core",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Commerce",
+    "salary": 264000,
+    "risk_level": 18,
+    "promotion_path": "ghw_civ_hyperspace_magnate_t19",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_civ_hyperspace_magnate_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Founder of an Undying Banking Dynasty (Tier XVIII Sovereign Appointment of Sovereign Baron of the Hyperlanes)."
+  },
+  {
+    "id": "ghw_civ_hyperspace_magnate_t19",
+    "title": "Grand Arbitrator of Cosmic Credit Flows",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Commerce",
+    "salary": 327500,
+    "risk_level": 18,
+    "promotion_path": "ghw_civ_hyperspace_magnate_t20",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_civ_hyperspace_magnate_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Steward of Galaxy-Wide Material Abundance (Tier XIX Sovereign Appointment of Sovereign Baron of the Hyperlanes)."
+  },
+  {
+    "id": "ghw_civ_hyperspace_magnate_t20",
+    "title": "Eternal Sovereign Magnate of the Galaxy",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 406000,
+    "risk_level": 18,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "Sector Guild Training",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.08,
+      "annualFatalityChance": 0.014,
+      "notes": "Era operational hazards."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 8
+    },
+    "description": "Immortal Master of All Interstellar Wealth (Tier XX Sovereign Appointment of Sovereign Baron of the Hyperlanes)."
+  },
+  {
+    "id": "ghw_spec_med_surgeon_general_t13",
+    "title": "Grand Chancellor of Galactic Bacta Reserves",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Medical Apex",
+    "salary": 64000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_med_surgeon_general_t14",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 69
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_med_surgeon_general_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Oversee galaxy-wide medical relief fleets and hospital stations."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Director of Pan-Sector Medical Fleet Logistics (Tier XIII Sovereign Appointment of Supreme Medical Corps Physician)."
+  },
+  {
+    "id": "ghw_spec_med_surgeon_general_t14",
+    "title": "Supreme Bio-Architect of Cloning & Renewal",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Medical Apex",
+    "salary": 77000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_med_surgeon_general_t15",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_med_surgeon_general_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Oversee galaxy-wide medical relief fleets and hospital stations."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Pioneer of Lifespan Extension & Trauma Synthesis (Tier XIV Sovereign Appointment of Supreme Medical Corps Physician)."
+  },
+  {
+    "id": "ghw_spec_med_surgeon_general_t15",
+    "title": "Sovereign Humanitarian of the Core",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Science Apex",
+    "salary": 92500,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_med_surgeon_general_t16",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_med_surgeon_general_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Oversee galaxy-wide medical relief fleets and hospital stations."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Savior of Entire Quarantine Star Clusters (Tier XV Sovereign Appointment of Supreme Medical Corps Physician)."
+  },
+  {
+    "id": "ghw_spec_med_surgeon_general_t16",
+    "title": "Protector of Vassal-Sector Med-Stations",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Science Hegemon",
+    "salary": 111000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_med_surgeon_general_t17",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_med_surgeon_general_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Oversee galaxy-wide medical relief fleets and hospital stations."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Guarantor of Planetary Health & Immunity (Tier XVI Sovereign Appointment of Supreme Medical Corps Physician)."
+  },
+  {
+    "id": "ghw_spec_med_surgeon_general_t17",
+    "title": "Master of Orbital Bio-Shield Arrays",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Science Hegemon",
+    "salary": 133000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_med_surgeon_general_t18",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_med_surgeon_general_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Oversee galaxy-wide medical relief fleets and hospital stations."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Builder of Planet-Wide Atmospheric Purifiers (Tier XVII Sovereign Appointment of Supreme Medical Corps Physician)."
+  },
+  {
+    "id": "ghw_spec_med_surgeon_general_t18",
+    "title": "Dynastic Arch-Healer of the Republic",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Science",
+    "salary": 165000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_med_surgeon_general_t19",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_med_surgeon_general_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Oversee galaxy-wide medical relief fleets and hospital stations."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Founder of Immortal Medical Guild Academies (Tier XVIII Sovereign Appointment of Supreme Medical Corps Physician)."
+  },
+  {
+    "id": "ghw_spec_med_surgeon_general_t19",
+    "title": "Grand Luminary of Cybernetic & Cellular Life",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Science",
+    "salary": 204500,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_med_surgeon_general_t20",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_med_surgeon_general_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Oversee galaxy-wide medical relief fleets and hospital stations."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Unlocker of Near-Ageless Biological Mastery (Tier XIX Sovereign Appointment of Supreme Medical Corps Physician)."
+  },
+  {
+    "id": "ghw_spec_med_surgeon_general_t20",
+    "title": "Eternal Cosmic Sovereign of Life & Renewal",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 253500,
+    "risk_level": 34,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Oversee galaxy-wide medical relief fleets and hospital stations."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Immortal Guardian of Galactic Vitality (Tier XX Sovereign Appointment of Supreme Medical Corps Physician)."
+  },
+  {
+    "id": "ghw_spec_art_magnate_t13",
+    "title": "Grand Primarch of Interstellar Guilds",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Commerce Apex",
+    "salary": 64000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_art_magnate_t14",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 76,
+        "charisma": 76
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_art_magnate_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Command a galactic commercial conglomerate spanning dozens of shipyards."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Sovereign Regulator of Core Shipyards & Trade (Tier XIII Sovereign Appointment of Sovereign Shipyard & Trade Baron Magnate)."
+  },
+  {
+    "id": "ghw_spec_art_magnate_t14",
+    "title": "Supreme Hyperlane Reserve Chancellor",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Commerce Apex",
+    "salary": 77000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_art_magnate_t15",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 76,
+        "charisma": 76
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_art_magnate_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Command a galactic commercial conglomerate spanning dozens of shipyards."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Underwriter of Multi-Sector Planetary Rebuilding (Tier XIV Sovereign Appointment of Sovereign Shipyard & Trade Baron Magnate)."
+  },
+  {
+    "id": "ghw_spec_art_magnate_t15",
+    "title": "Galactic Merchant-Sovereign",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Commerce Apex",
+    "salary": 92500,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_art_magnate_t16",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 76,
+        "charisma": 76
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_art_magnate_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Command a galactic commercial conglomerate spanning dozens of shipyards."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Architect of Pan-Galactic Prosperity Treaties (Tier XV Sovereign Appointment of Sovereign Shipyard & Trade Baron Magnate)."
+  },
+  {
+    "id": "ghw_spec_art_magnate_t16",
+    "title": "Suitor-Lord of Tributary Trade Sectors",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Commerce Hegemon",
+    "salary": 111000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_art_magnate_t17",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_art_magnate_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Command a galactic commercial conglomerate spanning dozens of shipyards."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Governor of Wealthy Vassal Merchant Leagues (Tier XVI Sovereign Appointment of Sovereign Shipyard & Trade Baron Magnate)."
+  },
+  {
+    "id": "ghw_spec_art_magnate_t17",
+    "title": "Master of Orbital Shipyard Super-Rings",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Commerce Hegemon",
+    "salary": 133000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_art_magnate_t18",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_art_magnate_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Command a galactic commercial conglomerate spanning dozens of shipyards."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Builder of Self-Sustaining Star-Docks (Tier XVII Sovereign Appointment of Sovereign Shipyard & Trade Baron Magnate)."
+  },
+  {
+    "id": "ghw_spec_art_magnate_t18",
+    "title": "Dynastic Merchant-Prince of the Core",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Commerce",
+    "salary": 165000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_art_magnate_t19",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_art_magnate_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Command a galactic commercial conglomerate spanning dozens of shipyards."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Founder of an Undying Banking Dynasty (Tier XVIII Sovereign Appointment of Sovereign Shipyard & Trade Baron Magnate)."
+  },
+  {
+    "id": "ghw_spec_art_magnate_t19",
+    "title": "Grand Arbitrator of Cosmic Credit Flows",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Commerce",
+    "salary": 204500,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_art_magnate_t20",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_art_magnate_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Command a galactic commercial conglomerate spanning dozens of shipyards."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Steward of Galaxy-Wide Material Abundance (Tier XIX Sovereign Appointment of Sovereign Shipyard & Trade Baron Magnate)."
+  },
+  {
+    "id": "ghw_spec_art_magnate_t20",
+    "title": "Eternal Sovereign Magnate of the Galaxy",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 253500,
+    "risk_level": 34,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Command a galactic commercial conglomerate spanning dozens of shipyards."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Immortal Master of All Interstellar Wealth (Tier XX Sovereign Appointment of Sovereign Shipyard & Trade Baron Magnate)."
+  },
+  {
+    "id": "ghw_spec_pol_minister_t13",
+    "title": "Grand Minister of All Republic Directorates",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Republic Executive Apex",
+    "salary": 64000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_pol_minister_t14",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 75,
+        "charisma": 80
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_pol_minister_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Direct galactic statecraft, diplomatic coalitions, and covert intelligence."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Chief Coordinator of Intelligence & Sector Budgets (Tier XIII Sovereign Appointment of Grand Minister of State & Intelligence)."
+  },
+  {
+    "id": "ghw_spec_pol_minister_t14",
+    "title": "Supreme Arch-Minister of the Core Worlds",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Republic Executive Apex",
+    "salary": 77000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_pol_minister_t15",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 75,
+        "charisma": 80
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_pol_minister_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Direct galactic statecraft, diplomatic coalitions, and covert intelligence."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Director of Pan-Galactic Security & Law (Tier XIV Sovereign Appointment of Grand Minister of State & Intelligence)."
+  },
+  {
+    "id": "ghw_spec_pol_minister_t15",
+    "title": "Sovereign Regent of the Chancellery",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Executive Apex",
+    "salary": 92500,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_pol_minister_t16",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 75,
+        "charisma": 80
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_pol_minister_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Direct galactic statecraft, diplomatic coalitions, and covert intelligence."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Principal Architect of Galactic Governance (Tier XV Sovereign Appointment of Grand Minister of State & Intelligence)."
+  },
+  {
+    "id": "ghw_spec_pol_minister_t16",
+    "title": "High Arbiter of Vassal Sector Ministries",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Republic Hegemon",
+    "salary": 111000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_pol_minister_t17",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 80
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_pol_minister_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Direct galactic statecraft, diplomatic coalitions, and covert intelligence."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Governor of Tributary Outer Rim Protectorates (Tier XVI Sovereign Appointment of Grand Minister of State & Intelligence)."
+  },
+  {
+    "id": "ghw_spec_pol_minister_t17",
+    "title": "Overseer of Orbital Sentinel Arrays",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Republic Hegemon",
+    "salary": 133000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_pol_minister_t18",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_pol_minister_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Direct galactic statecraft, diplomatic coalitions, and covert intelligence."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Director of Planetary Shield Deterrence (Tier XVII Sovereign Appointment of Grand Minister of State & Intelligence)."
+  },
+  {
+    "id": "ghw_spec_pol_minister_t18",
+    "title": "Dynastic Grand Minister of the Republic",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Executive",
+    "salary": 165000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_pol_minister_t19",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_pol_minister_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Direct galactic statecraft, diplomatic coalitions, and covert intelligence."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Codifier of Multi-Generational Statecraft (Tier XVIII Sovereign Appointment of Grand Minister of State & Intelligence)."
+  },
+  {
+    "id": "ghw_spec_pol_minister_t19",
+    "title": "Grand Strategist of the Living Senate",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Executive",
+    "salary": 204500,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_pol_minister_t20",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_pol_minister_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Direct galactic statecraft, diplomatic coalitions, and covert intelligence."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Master of Galactic Diplomacy & Stability (Tier XIX Sovereign Appointment of Grand Minister of State & Intelligence)."
+  },
+  {
+    "id": "ghw_spec_pol_minister_t20",
+    "title": "Eternal Supreme Minister of the Galaxy",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 253500,
+    "risk_level": 34,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Direct galactic statecraft, diplomatic coalitions, and covert intelligence."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Immortal Guardian of Republic Statecraft (Tier XX Sovereign Appointment of Grand Minister of State & Intelligence)."
+  },
+  {
+    "id": "ghw_spec_tech_arch_engineer_t13",
+    "title": "Grand Architect of Hyperspace Engineering",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Science Apex",
+    "salary": 64000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_tech_arch_engineer_t14",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 80,
+        "charisma": 69
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_tech_arch_engineer_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Engineer planetary shield grids and orbital ring habitats."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Designer of Trans-Galactic Relay Beacons (Tier XIII Sovereign Appointment of Grand Orbital Infrastructure Architect)."
+  },
+  {
+    "id": "ghw_spec_tech_arch_engineer_t14",
+    "title": "Supreme Savant of Orbital Mega-Structures",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Science Apex",
+    "salary": 77000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_tech_arch_engineer_t15",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 80,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_tech_arch_engineer_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Engineer planetary shield grids and orbital ring habitats."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Builder of Ring-Stations & Star-Forge Docks (Tier XIV Sovereign Appointment of Grand Orbital Infrastructure Architect)."
+  },
+  {
+    "id": "ghw_spec_tech_arch_engineer_t15",
+    "title": "Sovereign Technocrat of the Galactic Core",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Science Apex",
+    "salary": 92500,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_tech_arch_engineer_t16",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 80,
+        "charisma": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_tech_arch_engineer_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Engineer planetary shield grids and orbital ring habitats."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Master of Next-Generation Hyperdrive Physics (Tier XV Sovereign Appointment of Grand Orbital Infrastructure Architect)."
+  },
+  {
+    "id": "ghw_spec_tech_arch_engineer_t16",
+    "title": "Overseer of Vassal Industrial Worlds",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Tech Hegemon",
+    "salary": 111000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_tech_arch_engineer_t17",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 80,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_tech_arch_engineer_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Engineer planetary shield grids and orbital ring habitats."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Director of Sector-Wide Foundry Networks (Tier XVI Sovereign Appointment of Grand Orbital Infrastructure Architect)."
+  },
+  {
+    "id": "ghw_spec_tech_arch_engineer_t17",
+    "title": "Creator of Stellar Superweapon Countermeasures",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Tech Hegemon",
+    "salary": 133000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_tech_arch_engineer_t18",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_tech_arch_engineer_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Engineer planetary shield grids and orbital ring habitats."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Architect of Unbreakable Planetary Shields (Tier XVII Sovereign Appointment of Grand Orbital Infrastructure Architect)."
+  },
+  {
+    "id": "ghw_spec_tech_arch_engineer_t18",
+    "title": "Dynastic Prime Engineer of the Concord",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Technocracy",
+    "salary": 165000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_tech_arch_engineer_t19",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_tech_arch_engineer_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Engineer planetary shield grids and orbital ring habitats."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Keeper of Eternal Technical Academies (Tier XVIII Sovereign Appointment of Grand Orbital Infrastructure Architect)."
+  },
+  {
+    "id": "ghw_spec_tech_arch_engineer_t19",
+    "title": "Grand Savant of Quantum & Kyber Matrices",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Science",
+    "salary": 204500,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_tech_arch_engineer_t20",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_tech_arch_engineer_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Engineer planetary shield grids and orbital ring habitats."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Unifier of Cosmic Energy & Hyperlanes (Tier XIX Sovereign Appointment of Grand Orbital Infrastructure Architect)."
+  },
+  {
+    "id": "ghw_spec_tech_arch_engineer_t20",
+    "title": "Eternal Supreme Architect of the Cosmos",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 253500,
+    "risk_level": 34,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Engineer planetary shield grids and orbital ring habitats."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Immortal Master of Galactic Science & Creation (Tier XX Sovereign Appointment of Grand Orbital Infrastructure Architect)."
+  },
+  {
+    "id": "ghw_spec_nav_sector_admiral_t13",
+    "title": "Grand Admiral of Core Armada Taskforces",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Naval Apex Command",
+    "salary": 64000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_nav_sector_admiral_t14",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 74,
+        "combat": 78,
+        "charisma": 69
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_nav_sector_admiral_t14",
+      "yearsRequired": 3,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 68
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Coordinate multi-sector naval armadas and orbital siege campaigns."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Master of Hyperspace Fleet Encirclement (Tier XIII Sovereign Appointment of High Fleet Armada Admiral)."
+  },
+  {
+    "id": "ghw_spec_nav_sector_admiral_t14",
+    "title": "High Fleet Sovereign of Known Space",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Naval Apex Command",
+    "salary": 77000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_nav_sector_admiral_t15",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 74,
+        "combat": 78,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_nav_sector_admiral_t15",
+      "yearsRequired": 3,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 71
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Coordinate multi-sector naval armadas and orbital siege campaigns."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Commander of Interdictor & Dreadnought Lines (Tier XIV Sovereign Appointment of High Fleet Armada Admiral)."
+  },
+  {
+    "id": "ghw_spec_nav_sector_admiral_t15",
+    "title": "Supreme Armada Executor of the Galaxy",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mythic Naval Apex",
+    "salary": 92500,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_nav_sector_admiral_t16",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 75,
+        "combat": 78,
+        "charisma": 75
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_nav_sector_admiral_t16",
+      "yearsRequired": 3,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Coordinate multi-sector naval armadas and orbital siege campaigns."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Unchallenged Ruler of Every Space Lane (Tier XV Sovereign Appointment of High Fleet Armada Admiral)."
+  },
+  {
+    "id": "ghw_spec_nav_sector_admiral_t16",
+    "title": "Sector Vassal Fleet Overlord",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Galactic Naval Hegemon",
+    "salary": 111000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_nav_sector_admiral_t17",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "combat": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_nav_sector_admiral_t17",
+      "yearsRequired": 3,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "intellect": 77,
+        "charisma": 77
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Coordinate multi-sector naval armadas and orbital siege campaigns."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Enforcer of Tributary Star-System Blockades (Tier XVI Sovereign Appointment of High Fleet Armada Admiral)."
+  },
+  {
+    "id": "ghw_spec_nav_sector_admiral_t17",
+    "title": "Lord Admiral of Orbital Superweapon Fleets",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Galactic Naval Hegemon",
+    "salary": 133000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_nav_sector_admiral_t18",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 81,
+        "combat": 81,
+        "charisma": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_nav_sector_admiral_t18",
+      "yearsRequired": 3,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "intellect": 80,
+        "charisma": 80
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Coordinate multi-sector naval armadas and orbital siege campaigns."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Commander of Planet-Securing Dreadnoughts (Tier XVII Sovereign Appointment of High Fleet Armada Admiral)."
+  },
+  {
+    "id": "ghw_spec_nav_sector_admiral_t18",
+    "title": "Dynastic Fleet-Regent of the High Seas",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Dynastic Admiralty",
+    "salary": 165000,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_nav_sector_admiral_t19",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "combat": 84,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_nav_sector_admiral_t19",
+      "yearsRequired": 3,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "intellect": 83,
+        "charisma": 83
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Coordinate multi-sector naval armadas and orbital siege campaigns."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Founder of a Legendary Naval Lineage (Tier XVIII Sovereign Appointment of High Fleet Armada Admiral)."
+  },
+  {
+    "id": "ghw_spec_nav_sector_admiral_t19",
+    "title": "Grand Strategos of the Uncharted Stars",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Transcendent Admiralty",
+    "salary": 204500,
+    "risk_level": 34,
+    "promotion_path": "ghw_spec_nav_sector_admiral_t20",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 87,
+        "combat": 87,
+        "charisma": 87
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "ghw_spec_nav_sector_admiral_t20",
+      "yearsRequired": 3,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Coordinate multi-sector naval armadas and orbital siege campaigns."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Master of Simultaneous Multi-Quad Battles (Tier XIX Sovereign Appointment of High Fleet Armada Admiral)."
+  },
+  {
+    "id": "ghw_spec_nav_sector_admiral_t20",
+    "title": "Eternal Supreme Grand Admiral of the Cosmos",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "salary": 253500,
+    "risk_level": 34,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "combat": 90,
+        "charisma": 90
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 3,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "intellect": 86,
+        "charisma": 86
+      }
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.12,
+      "annualFatalityChance": 0.024,
+      "notes": "Coordinate multi-sector naval armadas and orbital siege campaigns."
+    },
+    "annualStatGrowth": {
+      "intellect": 3,
+      "charisma": 3,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Immortal Commander of the Eternal Galactic Fleet (Tier XX Sovereign Appointment of High Fleet Armada Admiral)."
   }
 ]

@@ -1985,7 +1985,17 @@ export function getDynastyInheritancePreview(
   catalog: GameCatalog
 ): DynastyInheritancePreview {
   const exp = ensureGalacticExpansionState(state);
-  const inheritedCreditPct = 60;
+  const lawVaultBonus =
+    state.dynasticSuccessionLaw === 'syndicate_bloodline_pact'
+      ? 35
+      : state.dynasticSuccessionLaw === 'force_crucible_trial'
+        ? 25
+        : state.dynasticSuccessionLaw === 'hereditary_primogeniture'
+          ? 20
+          : state.dynasticSuccessionLaw === 'meritocratic_council'
+            ? 15
+            : 0;
+  const inheritedCreditPct = Math.min(95, 60 + lawVaultBonus);
   const inheritedRepPct = 50;
   const rawInheritedCredits = Math.round(Math.max(0, state.credits) * (inheritedCreditPct / 100));
   const inheritedCredits =
@@ -2110,7 +2120,15 @@ export function createHeirFromDynastyVault(
     learnedForcePowerIds: [],
     currentJobId: null,
     yearsInCurrentJob: 0,
-    highestRankTier: Math.max(1, parentState.heirAppointedTier ?? 1),
+    highestRankTier: Math.max(
+      1,
+      parentState.heirAppointedTier ?? 1,
+      (parentState.highestRankTier ?? 1) >= 20
+        ? 10
+        : (parentState.highestRankTier ?? 1) >= 18
+          ? 8
+          : 1
+    ),
     retirement: null,
     careerHistory: [],
     activeEducation: null,

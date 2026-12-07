@@ -72,18 +72,18 @@ export const CinematicHubBanner: React.FC<CinematicHubBannerProps> = React.memo(
     const [failed, setFailed] = useState(false);
 
     return (
-      <div className="relative h-28 sm:h-32 w-full overflow-hidden rounded-2xl border border-white/12 bg-[#0B111A] shadow-[0_8px_28px_rgba(0,0,0,0.48)]">
+      <div className="relative min-h-[7.75rem] sm:h-32 w-full overflow-hidden rounded-2xl border border-white/12 bg-[#0B111A] shadow-[0_8px_28px_rgba(0,0,0,0.48)]">
         {!failed ? (
           <img
             src={imageSrc}
             alt={imageAlt}
             referrerPolicy="no-referrer"
             onError={() => setFailed(true)}
-            className="h-full w-full object-cover object-center opacity-95"
+            className="absolute inset-0 h-full w-full object-cover object-center opacity-95"
           />
         ) : (
           <div
-            className="h-full w-full"
+            className="absolute inset-0 h-full w-full"
             style={{
               background:
                 'linear-gradient(135deg, rgba(22,34,50,0.95) 0%, rgba(11,16,24,0.98) 60%, rgba(16,24,36,0.95) 100%)',
@@ -111,7 +111,7 @@ export const CinematicHubBanner: React.FC<CinematicHubBannerProps> = React.memo(
           }}
         />
 
-        <div className="absolute inset-0 flex items-end justify-between gap-2.5 px-4 pb-3 sm:px-5 sm:pb-3.5">
+        <div className="relative z-10 min-h-[7.75rem] sm:h-full flex flex-col justify-end gap-1 px-4 py-2.5 sm:flex-row sm:items-end sm:justify-between sm:gap-3 sm:px-5 sm:pb-3.5">
           <div className="min-w-0">
             <div
               className="font-mono-tabular text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase truncate drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]"
@@ -124,7 +124,7 @@ export const CinematicHubBanner: React.FC<CinematicHubBannerProps> = React.memo(
             </h2>
           </div>
           {meta && (
-            <div className="font-mono-tabular text-[11px] sm:text-xs text-[#E2EBF5] text-right shrink-0 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
+            <div className="font-mono-tabular text-[10px] sm:text-xs text-[#E2EBF5] text-left sm:text-right sm:shrink-0 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
               {meta}
             </div>
           )}

@@ -14,6 +14,8 @@ import {
   getAvailableDivergenceScenarios,
   getCareerPathSummary,
   getDoctrineCabinetSummary,
+  getDynasticSuccessionLaws,
+  getEffectiveCommandTier,
   getEffectiveEraData,
   getEffectivePlanets,
   getEventById,
@@ -34,6 +36,7 @@ import {
   resolveEraTransition,
   resolveEventChoice,
 } from './engine';
+import { getMaxDoctrineSlotsForTier } from './doctrineChamber';
 import type { GameCatalog } from './types';
 
 function createLocalFileFetcher() {
@@ -568,7 +571,7 @@ test('DivergenceEngine function checks high-tier stat thresholds and allows forc
   assert.ok(chancellorEval.divergenceChoices[0].isTimelineDivergence);
 });
 
-test('All Supreme and Track-Apex jobs across all 11 eras are Tier 12-15 and have whole (13/13) access to Tier-Scaled Command & Sovereignty Directives', async () => {
+test('All Supreme and Track-Apex jobs across all 15 eras reach Tier 20 and have whole (13/13) access to Tier-Scaled Command & Sovereignty Directives', async () => {
   const allEras = BASE_CATALOG.eras.map((e) => e.id);
   let totalSupremeTested = 0;
 
@@ -576,7 +579,7 @@ test('All Supreme and Track-Apex jobs across all 11 eras are Tier 12-15 and have
     const catalog = await loadFullEraCatalog(eraId);
     const byId = new Map(catalog.jobs.map((j) => [j.id, j]));
 
-    // Every ladder-apex job in this era must be Tier 12 to Tier 15 (excluding standalone proprietor jobs)
+    // Every ladder-apex job in this era must reach Tier 20 (excluding standalone proprietor jobs)
     const terminalJobs = catalog.jobs.filter((j) => {
       if (/_civ_business_owner$/i.test(j.id)) return false;
       const nextIds = [
@@ -590,9 +593,10 @@ test('All Supreme and Track-Apex jobs across all 11 eras are Tier 12-15 and have
     assert.ok(terminalJobs.length > 0, `Expected terminal supreme jobs in era ${eraId}`);
 
     for (const supJob of terminalJobs) {
-      assert.ok(
-        supJob.rankTier >= 12 && supJob.rankTier <= 15,
-        `Supreme job ${supJob.id} (${supJob.title}) in ${eraId} should be Tier 12-15, got Tier ${supJob.rankTier}`
+      assert.equal(
+        supJob.rankTier,
+        20,
+        `Supreme job ${supJob.id} (${supJob.title}) in ${eraId} should reach Tier 20, got Tier ${supJob.rankTier}`
       );
 
       const charState = {
@@ -700,11 +704,34 @@ test('getSovereigntySummaryForCharacter computes visual Sovereignty Echelon (0-V
   );
   assert.equal(lvl5.sovereigntyLevel, 5);
   assert.equal(lvl5.sovereigntyRoman, 'V');
+  assert.equal(lvl5.echelons.length, 7);
   assert.equal(lvl5.isSupreme, true);
   assert.equal(lvl5.unlockedCount, 13);
   assert.equal(lvl5.nextUnlockTier, null);
   assert.equal(lvl5.echelons[4].status, 'active');
+  assert.equal(lvl5.echelons[5].status, 'locked');
   assert.equal(lvl5.tierActions.every((a) => a.unlocked), true);
+
+  // Tier 16 & Tier 20 -> Echelon VI & Echelon VII, 5 Doctrine Slots, 6 Subordinate Council Seats
+  const t16Job = catalog.jobs.find((j) => j.rankTier === 16)!;
+  const lvl6 = getSovereigntySummaryForCharacter(
+    { ...baseChar, currentJobId: t16Job.id, highestRankTier: 16 },
+    catalog
+  );
+  assert.equal(lvl6.sovereigntyLevel, 6);
+  assert.equal(lvl6.sovereigntyRoman, 'VI');
+  assert.equal(lvl6.echelons[5].status, 'active');
+
+  const t20Job = catalog.jobs.find((j) => j.rankTier === 20)!;
+  const lvl7Char = { ...baseChar, currentJobId: t20Job.id, highestRankTier: 20 };
+  const lvl7 = getSovereigntySummaryForCharacter(lvl7Char, catalog);
+  assert.equal(lvl7.sovereigntyLevel, 7);
+  assert.equal(lvl7.sovereigntyRoman, 'VII');
+  assert.equal(lvl7.echelons[6].status, 'active');
+  assert.equal(getMaxDoctrineSlotsForTier(18), 5);
+  assert.equal(getEffectiveCommandTier(lvl7Char, catalog).maxSubordinates, 6);
+  assert.equal(getDynasticSuccessionLaws(lvl7Char, catalog).length, 4);
+  assert.equal(getDynasticSuccessionLaws(lvl7Char, catalog).every((l) => l.unlocked), true);
 });
 
 test('Imperial Commodore (Tier 9) and Tier 10-11 officers CANNOT claim Emperor/Sovereign throne, while Tier 6+ officers in ALL factions & eras can keep their faction intact, promote to Tier 12+, and claim the throne', async () => {
@@ -850,7 +877,7 @@ test('Imperial Commodore (Tier 9) and Tier 10-11 officers CANNOT claim Emperor/S
   }
 });
 
-test('getCareerPathSummary projects stepped Tier 1-15 milestones, requirements, ladder previews, and action shortcuts accurately', async () => {
+test('getCareerPathSummary projects stepped Tier 1-20 milestones, requirements, ladder previews, and action shortcuts accurately', async () => {
   const gcwCatalog = await loadFullEraCatalog('age_of_rebellion');
 
   // 1. Unassigned adult citizen -> Tier 0, Next Milestone = Tier 1, shortcut opens Job Board
@@ -863,13 +890,14 @@ test('getCareerPathSummary projects stepped Tier 1-15 milestones, requirements, 
   });
   const path0 = getCareerPathSummary({ ...unassigned, age: 20 }, gcwCatalog);
   assert.equal(path0.currentTier, 0);
+  assert.equal(path0.maxTier, 20);
   assert.equal(path0.progressPct, 0);
   assert.equal(path0.nextMilestoneTier, 1);
-  assert.deepEqual(path0.milestones.map((m) => m.tier), [1, 3, 6, 12, 15]);
+  assert.deepEqual(path0.milestones.map((m) => m.tier), [1, 3, 6, 10, 12, 15, 18, 20]);
   assert.equal(path0.milestones[0].status, 'current_goal');
   assert.equal(path0.milestones[0].shortcutType, 'open_jobs');
 
-  // 2. Tier 9 Imperial Commodore -> T1/T3/T6 reached, T12 is current_goal with ladderPreview to Tier 12, T6 offers preserve_faction
+  // 2. Tier 9 Imperial Commodore -> T1/T3/T6 reached, T10 is current_goal, T6 offers preserve_faction
   const commodore = {
     ...unassigned,
     age: 42,
@@ -884,20 +912,20 @@ test('getCareerPathSummary projects stepped Tier 1-15 milestones, requirements, 
   };
   const path9 = getCareerPathSummary(commodore, gcwCatalog);
   assert.equal(path9.currentTier, 9);
-  assert.equal(path9.progressPct, 60);
-  assert.equal(path9.nextMilestoneTier, 12);
+  assert.equal(path9.progressPct, 45);
+  assert.equal(path9.nextMilestoneTier, 10);
   assert.equal(path9.isFactionPreserved, false);
   assert.equal(path9.isSovereign, false);
   assert.equal(path9.milestones.find((m) => m.tier === 6)?.status, 'reached');
   assert.equal(path9.milestones.find((m) => m.tier === 6)?.shortcutType, 'preserve_faction');
-  const m12Path9 = path9.milestones.find((m) => m.tier === 12)!;
-  assert.equal(m12Path9.status, 'current_goal');
-  assert.ok(m12Path9.ladderPreview.length >= 1, 'Expected remaining promotion ladder steps toward Tier 12');
+  const m10Path9 = path9.milestones.find((m) => m.tier === 10)!;
+  assert.equal(m10Path9.status, 'current_goal');
+  assert.ok(m10Path9.ladderPreview.length >= 1, 'Expected remaining promotion ladder steps toward Tier 10');
   assert.ok(
-    m12Path9.ladderPreview[m12Path9.ladderPreview.length - 1].rankTier >= 12,
-    'Ladder preview ends at Tier 12+'
+    m10Path9.ladderPreview[m10Path9.ladderPreview.length - 1].rankTier >= 10,
+    'Ladder preview reaches Tier 10+'
   );
-  assert.equal(m12Path9.shortcutType, 'promote_next');
+  assert.equal(m10Path9.shortcutType, 'promote_next');
 
   // Preserve the Empire at Tier 9 -> isFactionPreserved becomes true while remaining Tier 9
   const preserved = executeGalacticDirective(commodore, 'preserve_faction_regime', gcwCatalog, () => 0.1);
@@ -912,7 +940,7 @@ test('getCareerPathSummary projects stepped Tier 1-15 milestones, requirements, 
   );
 
   // 3. Tier 12+ Supreme Officer -> T12 reached, T15 is current_goal with claim_throne shortcut
-  const tier12Job = gcwCatalog.jobs.find((j) => j.faction === 'galactic_empire' && j.rankTier >= 12)!;
+  const tier12Job = gcwCatalog.jobs.find((j) => j.faction === 'galactic_empire' && j.rankTier === 12)!;
   assert.ok(tier12Job);
   const apexChar = {
     ...preserved.state,
@@ -932,16 +960,27 @@ test('getCareerPathSummary projects stepped Tier 1-15 milestones, requirements, 
   assert.equal(m15Path12.shortcutType, 'claim_throne');
   assert.equal(m15Path12.shortcutDisabledReason, null);
 
-  // 4. Tier 15 Sovereign -> 100%, all 5 milestones reached, nextMilestoneTier === null
+  // 4. Tier 15 Sovereign -> T15 reached, T18 is next milestone (75%)
   const crowned = executeGalacticDirective(apexChar, 'diverge_timeline', gcwCatalog, () => 0.1);
   assert.equal(crowned.success, true, crowned.message);
   const path15 = getCareerPathSummary(crowned.state, gcwCatalog);
   assert.equal(path15.currentTier, 15);
-  assert.equal(path15.progressPct, 100);
+  assert.equal(path15.progressPct, 75);
   assert.equal(path15.isSovereign, true);
-  assert.equal(path15.nextMilestoneTier, null);
+  assert.equal(path15.nextMilestoneTier, 18);
+
+  // 5. Tier 20 Cosmic Apex -> 100%, all 8 milestones reached, nextMilestoneTier === null
+  const tier20Job = gcwCatalog.jobs.find((j) => j.faction === 'galactic_empire' && j.rankTier === 20)!;
+  assert.ok(tier20Job);
+  const path20 = getCareerPathSummary(
+    { ...apexChar, currentJobId: tier20Job.id, highestRankTier: 20 },
+    gcwCatalog
+  );
+  assert.equal(path20.currentTier, 20);
+  assert.equal(path20.progressPct, 100);
+  assert.equal(path20.nextMilestoneTier, null);
   assert.equal(
-    path15.milestones.every((m) => m.status === 'reached'),
+    path20.milestones.every((m) => m.status === 'reached'),
     true
   );
 });

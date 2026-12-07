@@ -13,6 +13,7 @@ import {
   createCharacter,
   createInjuryForCharacter,
   deleteSaveSlot,
+  enactDynasticSuccessionLaw,
   executeFactionDiplomacy,
   executeGalacticDirective,
   executeMythicSovereignAction,
@@ -20,6 +21,7 @@ import {
   fastForwardYears,
   getAnnualEconomyBreakdown,
   getAvailableDivergenceScenarios,
+  getDynasticSuccessionLaws,
   getFactionDiplomacyOptions,
   getGalacticDirectivesForCharacter,
   getHousingTierById,
@@ -360,8 +362,9 @@ test('Feature 1 & 2: Tier XIII–XV Mythic Sovereign Powers and 3-Stage Alternat
   assert.equal(getTierAuthorityProfile(s, catalog).rankTier, 15);
 
   const mythicOpts = getMythicSovereignActions(s, catalog);
-  assert.equal(mythicOpts.length, 3);
-  assert.ok(mythicOpts.every((m) => m.unlocked));
+  assert.equal(mythicOpts.length, 7);
+  assert.equal(mythicOpts.filter((m) => m.unlocked).length, 3);
+  assert.equal(mythicOpts.filter((m) => !m.unlocked).length, 4);
 
   const concord = executeMythicSovereignAction(s, 'multi_system_concord', catalog, () => 0.1);
   assert.equal(concord.success, true);
@@ -407,6 +410,30 @@ test('Feature 1 & 2: Tier XIII–XV Mythic Sovereign Powers and 3-Stage Alternat
   const heirRes = continueAsChild(st3.state, 'rel_child_ben', catalog, () => 0.5);
   assert.equal(heirRes.success, true);
   assert.ok((heirRes.state.highestRankTier ?? 0) >= 5, 'Heir inherits Tier V head-start from Dynastic Investiture');
+
+  // Tier 20 Sovereign unlocks all 7 Mythic Powers & Tier 18-20 Dynastic Succession Laws
+  const tier20Job = catalog.jobs.find((j) => j.rankTier === 20 && j.faction === 'galactic_empire')!;
+  assert.ok(tier20Job);
+  const t20State = {
+    ...st3.state,
+    currentJobId: tier20Job.id,
+    highestRankTier: 20,
+    credits: 300000,
+    actionsRemaining: 5,
+    heirAppointedTier: 0,
+  };
+  const mythicAll = getMythicSovereignActions(t20State, catalog);
+  assert.equal(mythicAll.length, 7);
+  assert.ok(mythicAll.every((m) => m.unlocked), 'All 7 Mythic Powers unlocked at Tier 20');
+
+  const lawRes = enactDynasticSuccessionLaw(t20State, 'syndicate_bloodline_pact', catalog);
+  assert.equal(lawRes.success, true);
+  assert.equal(lawRes.state.dynasticSuccessionLaw, 'syndicate_bloodline_pact');
+  assert.equal(lawRes.state.heirAppointedTier, 12);
+
+  const autoHeir = continueAsChild(lawRes.state, 'rel_child_ben', catalog, () => 0.5);
+  assert.equal(autoHeir.success, true);
+  assert.equal(autoHeir.state.highestRankTier, 12, 'Tier 20 Dynastic Law grants Tier XII Heir Start');
 });
 
 test('Feature 3 & 4: Active Faction Diplomacy & War-Driven Galactic Economy', async () => {

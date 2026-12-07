@@ -73,7 +73,9 @@ export function getMaxDoctrineSlotsForTier(effectiveTier: number): number {
   if (effectiveTier < 7) return 0;
   if (effectiveTier <= 8) return 1;
   if (effectiveTier <= 11) return 2;
-  return 3;
+  if (effectiveTier <= 14) return 3;
+  if (effectiveTier <= 17) return 4;
+  return 5;
 }
 
 /**
