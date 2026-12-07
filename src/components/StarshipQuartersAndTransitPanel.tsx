@@ -336,13 +336,14 @@ export const HyperspaceEncounterModal: React.FC<HyperspaceEncounterModalProps> =
   return (
     <div
       data-testid="hyperspace-encounter-modal"
+      data-cinema-theme="hyperspace_jump"
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={view.title}
     >
-      <div className="w-full sm:max-w-lg max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#2D4561] bg-[#0F1622] overflow-hidden shadow-2xl">
-        <div className="shrink-0 px-5 py-4 border-b border-[#1E2C3E] bg-[#131D2D]">
+      <div className="cinema-enter-hyperspace w-full sm:max-w-lg max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#2D4561] bg-[#0F1622] overflow-hidden shadow-2xl">
+        <div className="cinema-header-hyperspace shrink-0 px-5 py-4 border-b border-[#1E2C3E] bg-[#131D2D] overflow-hidden">
           <div className="flex items-center justify-between gap-2 text-xs font-mono-tabular text-[#7DD3FC]">
             <span className="inline-flex items-center gap-1.5">
               <ShieldAlert className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />

@@ -52,7 +52,7 @@ async function loadFullEraCatalog(eraId: string): Promise<GameCatalog> {
   return hydrateCatalogForEra(BASE_CATALOG, eraId, { fetcher: createLocalFileFetcher() });
 }
 
-test('Tier Authority Profile scales galactic impact non-linearly from Tier 1 (5%) to Tier 10 (100%) across 12 directives', async () => {
+test('Tier Authority Profile scales galactic impact monotonically from Tier 1 (5%) to Tier 20 (100%) across 13 core directives', async () => {
   const catalog = await loadFullEraCatalog('clone_wars');
 
   // Unassigned citizen -> Tier 0 (0% impact)
@@ -81,7 +81,7 @@ test('Tier Authority Profile scales galactic impact non-linearly from Tier 1 (5%
   assert.equal(unlockedTier1.length, 1);
   assert.equal(unlockedTier1[0].id, 'field_operation');
 
-  // Tier 5 Sector Governor-General -> 50% impact, unlocks 6 directives through sector mobilization & planetary annexation
+  // Tier 5 Sector Governor-General -> 25% impact, unlocks 6 directives through sector mobilization & planetary annexation
   const tier5State = {
     ...unassigned,
     currentJobId: 'cw_rep_sector_governor',
@@ -89,7 +89,7 @@ test('Tier Authority Profile scales galactic impact non-linearly from Tier 1 (5%
   };
   const tier5 = getTierAuthorityProfile(tier5State, catalog);
   assert.equal(tier5.rankTier, 5);
-  assert.equal(tier5.impactPct, 50);
+  assert.equal(tier5.impactPct, 25);
 
   const tier5Directives = getGalacticDirectivesForCharacter(tier5State, catalog);
   const unlockedTier5Ids = tier5Directives.filter((d) => d.unlocked).map((d) => d.id);
@@ -102,7 +102,7 @@ test('Tier Authority Profile scales galactic impact non-linearly from Tier 1 (5%
     'annex_planet',
   ]);
 
-  // Tier 12 Supreme Chancellor -> 100% impact, all 13 directives unlocked including Preserve Regime, Mega-Projects, Supreme Decrees & Timeline Divergence
+  // Tier 12 Supreme Chancellor -> 75% impact, all 13 core directives unlocked including Preserve Regime, Mega-Projects, Supreme Decrees & Timeline Divergence
   const chancellorState = {
     ...unassigned,
     currentJobId: 'cw_rep_supreme_chancellor',
@@ -110,12 +110,21 @@ test('Tier Authority Profile scales galactic impact non-linearly from Tier 1 (5%
   };
   const tier12 = getTierAuthorityProfile(chancellorState, catalog);
   assert.equal(tier12.rankTier, 12);
-  assert.equal(tier12.impactPct, 100);
+  assert.equal(tier12.impactPct, 75);
   assert.equal(tier12.trackCategory, 'political');
 
   const tier12Directives = getGalacticDirectivesForCharacter(chancellorState, catalog);
   assert.equal(tier12Directives.length, 13);
   assert.equal(tier12Directives.every((d) => d.unlocked), true);
+
+  // Tier 20 Cosmic Apex -> 100% impact
+  const tier20Job = catalog.jobs.find((j) => j.rankTier === 20)!;
+  const tier20 = getTierAuthorityProfile(
+    { ...unassigned, currentJobId: tier20Job.id, highestRankTier: 20 },
+    catalog
+  );
+  assert.equal(tier20.rankTier, 20);
+  assert.equal(tier20.impactPct, 100);
 });
 
 test('Low-tier directives have minimal impact (+1% hegemony) while high-tier directives annex worlds, enact permanent decrees, and diverge the timeline', async () => {
@@ -656,7 +665,7 @@ test('All Supreme and Track-Apex jobs across all 15 eras reach Tier 20 and have 
   assert.ok(totalSupremeTested >= 100, `Tested ${totalSupremeTested} supreme jobs across 10 eras`);
 });
 
-test('getSovereigntySummaryForCharacter computes visual Sovereignty Echelon (0-V) and specific command actions unlocked by rank tier', async () => {
+test('getSovereigntySummaryForCharacter computes visual Sovereignty Echelon (0-VII) and unified 21-objective Tier I-XX matrix', async () => {
   const catalog = await loadFullEraCatalog('clone_wars');
   const baseChar = createCharacter(catalog, {
     name: 'Kaelen Ordo',
@@ -665,54 +674,60 @@ test('getSovereigntySummaryForCharacter computes visual Sovereignty Echelon (0-V
     startingAge: 28,
   });
 
-  // Unassigned -> Sovereignty Level 0, 0/13 actions
+  // Unassigned -> Sovereignty Level 0, 0/21 strategic objectives
   const lvl0 = getSovereigntySummaryForCharacter(baseChar, catalog);
   assert.equal(lvl0.sovereigntyLevel, 0);
   assert.equal(lvl0.sovereigntyRoman, '0');
   assert.equal(lvl0.unlockedCount, 0);
-  assert.equal(lvl0.totalDirectives, 13);
+  assert.equal(lvl0.totalDirectives, 21);
   assert.equal(lvl0.nextUnlockTier, 1);
 
-  // Tier 1 Clone Trooper -> Sovereignty Level 1 (Echelon I), 1/13 actions
+  // Tier 1 Clone Trooper -> Sovereignty Level 1 (Echelon I), 1/21 objectives
   const lvl1 = getSovereigntySummaryForCharacter(
     { ...baseChar, currentJobId: 'cw_rep_clone_trooper', highestRankTier: 1 },
     catalog
   );
   assert.equal(lvl1.sovereigntyLevel, 1);
   assert.equal(lvl1.sovereigntyRoman, 'I');
+  assert.equal(lvl1.impactPct, 5);
   assert.equal(lvl1.unlockedCount, 1);
+  assert.equal(lvl1.nextUnlockTier, 2);
   assert.equal(lvl1.echelons[0].status, 'active');
   assert.equal(lvl1.echelons[1].status, 'locked');
 
-  // Tier 5 Sector Governor-General -> Sovereignty Level 3 (Echelon III), 6/13 actions
+  // Tier 5 Sector Governor-General -> Sovereignty Level 3 (Echelon III), 6/21 objectives
   const lvl3 = getSovereigntySummaryForCharacter(
     { ...baseChar, currentJobId: 'cw_rep_sector_governor', highestRankTier: 5 },
     catalog
   );
   assert.equal(lvl3.sovereigntyLevel, 3);
   assert.equal(lvl3.sovereigntyRoman, 'III');
+  assert.equal(lvl3.impactPct, 25);
   assert.equal(lvl3.unlockedCount, 6);
+  assert.equal(lvl3.nextUnlockTier, 6);
   assert.equal(lvl3.echelons[0].status, 'unlocked');
   assert.equal(lvl3.echelons[1].status, 'unlocked');
   assert.equal(lvl3.echelons[2].status, 'active');
   assert.equal(lvl3.echelons[3].status, 'locked');
 
-  // Supreme Chancellor (Tier 12) -> Sovereignty Level 5 (Echelon V), isSupreme: true, 13/13 actions
+  // Supreme Chancellor (Tier 12) -> Sovereignty Level 5 (Echelon V), isSupreme: true, 13/21 objectives, next unlock Tier XIII
   const lvl5 = getSovereigntySummaryForCharacter(
     { ...baseChar, currentJobId: 'cw_rep_supreme_chancellor', highestRankTier: 12 },
     catalog
   );
   assert.equal(lvl5.sovereigntyLevel, 5);
   assert.equal(lvl5.sovereigntyRoman, 'V');
+  assert.equal(lvl5.impactPct, 75);
   assert.equal(lvl5.echelons.length, 7);
   assert.equal(lvl5.isSupreme, true);
   assert.equal(lvl5.unlockedCount, 13);
-  assert.equal(lvl5.nextUnlockTier, null);
+  assert.equal(lvl5.totalDirectives, 21);
+  assert.equal(lvl5.nextUnlockTier, 13);
+  assert.equal(lvl5.nextUnlockTierRoman, 'Tier XIII');
   assert.equal(lvl5.echelons[4].status, 'active');
   assert.equal(lvl5.echelons[5].status, 'locked');
-  assert.equal(lvl5.tierActions.every((a) => a.unlocked), true);
 
-  // Tier 16 & Tier 20 -> Echelon VI & Echelon VII, 5 Doctrine Slots, 6 Subordinate Council Seats
+  // Tier 16 -> Echelon VI (91% Impact), next unlock Tier XVII
   const t16Job = catalog.jobs.find((j) => j.rankTier === 16)!;
   const lvl6 = getSovereigntySummaryForCharacter(
     { ...baseChar, currentJobId: t16Job.id, highestRankTier: 16 },
@@ -720,16 +735,47 @@ test('getSovereigntySummaryForCharacter computes visual Sovereignty Echelon (0-V
   );
   assert.equal(lvl6.sovereigntyLevel, 6);
   assert.equal(lvl6.sovereigntyRoman, 'VI');
+  assert.equal(lvl6.impactPct, 91);
+  assert.equal(lvl6.nextUnlockTier, 17);
   assert.equal(lvl6.echelons[5].status, 'active');
 
+  // Tier 20 -> Echelon VII (100% Impact), all 21/21 objectives unlocked (with heir), 5 Doctrine Slots, 6 Subordinate Seats
   const t20Job = catalog.jobs.find((j) => j.rankTier === 20)!;
-  const lvl7Char = { ...baseChar, currentJobId: t20Job.id, highestRankTier: 20 };
+  const lvl7NoChild = getSovereigntySummaryForCharacter(
+    { ...baseChar, currentJobId: t20Job.id, highestRankTier: 20 },
+    catalog
+  );
+  assert.equal(lvl7NoChild.nextUnlockTier, null, 'Childless Tier 20 sovereign should not show Tier 14 as next rank unlock');
+
+  const lvl7Char = {
+    ...baseChar,
+    currentJobId: t20Job.id,
+    highestRankTier: 20,
+    relationships: [
+      ...baseChar.relationships,
+      {
+        id: 'rel_heir_test',
+        name: 'Galen',
+        role: 'Child',
+        species: 'Human',
+        affinity: 85,
+        isChild: true,
+        age: 14,
+      },
+    ],
+  };
   const lvl7 = getSovereigntySummaryForCharacter(lvl7Char, catalog);
   assert.equal(lvl7.sovereigntyLevel, 7);
   assert.equal(lvl7.sovereigntyRoman, 'VII');
+  assert.equal(lvl7.impactPct, 100);
+  assert.equal(lvl7.unlockedCount, 21);
+  assert.equal(lvl7.totalDirectives, 21);
+  assert.equal(lvl7.nextUnlockTier, null);
   assert.equal(lvl7.echelons[6].status, 'active');
+  assert.equal(lvl7.tierActions.every((a) => a.unlocked), true);
   assert.equal(getMaxDoctrineSlotsForTier(18), 5);
   assert.equal(getEffectiveCommandTier(lvl7Char, catalog).maxSubordinates, 6);
+  assert.equal(getEffectiveCommandTier(lvl7Char, catalog).maxPolicies, 6);
   assert.equal(getDynasticSuccessionLaws(lvl7Char, catalog).length, 4);
   assert.equal(getDynasticSuccessionLaws(lvl7Char, catalog).every((l) => l.unlocked), true);
 });
@@ -1269,3 +1315,58 @@ test('Doctrine Chamber: ratification failure spawns interactive Crisis Dilemma w
   assert.equal(migratedCab.activeDoctrines[0].pillar, 'martial');
   assert.equal(migratedCab.activeInstitutions.length, 1);
 });
+
+test('20-Tier Strategic Alignment: Alternate-Era ladders climb to Tier 20, Tier 16-20 divergence preserves rank, and Policy Charters scale 2-6 slots', async () => {
+  const cwCatalog = await loadFullEraCatalog('clone_wars');
+  const repTier12 = cwCatalog.jobs.find((j) => j.id === 'cw_rep_supreme_chancellor')!;
+  const repTier18 = cwCatalog.jobs.find((j) => j.faction === 'galactic_republic' && j.rankTier === 18)!;
+  assert.ok(repTier12 && repTier18);
+
+  const base = {
+    ...createCharacter(cwCatalog, {
+      name: 'Bail Antilles',
+      eraId: 'clone_wars',
+      factionId: 'galactic_republic',
+      startingAge: 36,
+    }),
+    credits: 350000,
+    actionsRemaining: 5,
+    stats: { health: 92, morale: 90, intellect: 92, combat: 88, charisma: 94 },
+    factionRep: { galactic_republic: 95 },
+  };
+
+  // Diverging at Tier 12 creates Tier 15 Sovereign + procedural Tier 16..20 promotion ladder
+  const div12 = executeGalacticDirective(
+    { ...base, currentJobId: repTier12.id, highestRankTier: 12 },
+    'diverge_timeline',
+    cwCatalog,
+    () => 0.1
+  );
+  assert.equal(div12.success, true);
+  const altJobs12 = div12.state.galacticState!.activeAlternateEra!.proceduralJobs;
+  assert.equal(altJobs12[0].rankTier, 15);
+  assert.ok(altJobs12[0].promotionPath.nextJobId?.startsWith('alt_hegemon_'));
+  assert.equal(altJobs12[altJobs12.length - 1].rankTier, 20);
+
+  // Diverging at Tier 18 preserves Tier 18 rank and chains to Tiers 19-20
+  const div18 = executeGalacticDirective(
+    { ...base, currentJobId: repTier18.id, highestRankTier: 18 },
+    'diverge_timeline',
+    cwCatalog,
+    () => 0.1
+  );
+  assert.equal(div18.success, true);
+  const altJobs18 = div18.state.galacticState!.activeAlternateEra!.proceduralJobs;
+  assert.equal(altJobs18[0].rankTier, 18);
+  assert.equal(div18.state.highestRankTier, 18);
+  assert.equal(altJobs18[altJobs18.length - 1].rankTier, 20);
+
+  // Policy Charter slots scale across Tiers 6 -> 20
+  const t6Job = cwCatalog.jobs.find((j) => j.rankTier === 6)!;
+  const t16Job = cwCatalog.jobs.find((j) => j.rankTier === 16)!;
+  assert.equal(getEffectiveCommandTier({ ...base, currentJobId: t6Job.id }, cwCatalog).maxPolicies, 2);
+  assert.equal(getEffectiveCommandTier({ ...base, currentJobId: repTier12.id }, cwCatalog).maxPolicies, 4);
+  assert.equal(getEffectiveCommandTier({ ...base, currentJobId: t16Job.id }, cwCatalog).maxPolicies, 5);
+  assert.equal(getEffectiveCommandTier({ ...base, currentJobId: repTier18.id }, cwCatalog).maxPolicies, 6);
+});
+

@@ -25,6 +25,7 @@ import {
   executeFrontLineBlockadeRun,
   executeProxyEspionageOp,
   exportHoloBiographyMarkdown,
+  exportLifeStoryText,
   forgeLightsaber,
   forgeNonForceGear,
   getCrewPassiveBonuses,
@@ -217,6 +218,39 @@ test('Pillar 3 & 4: Hyperlane Convoys, Border Proxy Coup Map Flip, Dynasty Inher
   const md = exportHoloBiographyMarkdown(bio);
   assert.ok(md.includes('Holo-Biography: Auren Voss'));
   assert.ok(md.includes('Voss Legacy Blade'));
+
+  const txtState = {
+    ...state,
+    chronicle: [
+      {
+        id: 'chr_late',
+        year: state.currentYear,
+        age: state.age,
+        type: 'event' as const,
+        title: 'Later Triumph',
+        body: 'Reshaped the **Outer Rim** border.',
+      },
+      {
+        id: 'chr_early',
+        year: state.currentYear - 5,
+        age: Math.max(1, state.age - 5),
+        type: 'milestone' as const,
+        title: 'Early Awakening',
+        body: 'Entered galactic service.',
+      },
+    ],
+  };
+  const txt = exportLifeStoryText(txtState, TEST_CATALOG, bio);
+  assert.ok(txt.includes('GALACTIC CHRONICLE — THE LIFE STORY OF AUREN VOSS'));
+  assert.ok(txt.includes('PROLOGUE'));
+  assert.ok(txt.includes('CHAPTER I —'));
+  assert.ok(txt.includes('EPILOGUE — BLOODLINE, RELICS & GALACTIC ECHO'));
+  assert.ok(txt.includes('Voss Legacy Blade'));
+  assert.ok(txt.includes('Outer Rim border.'));
+  assert.ok(!txt.includes('**'));
+  assert.ok(!txt.includes('\n# '));
+  assert.ok(!txt.includes('\n## '));
+  assert.ok(txt.indexOf('Early Awakening') < txt.indexOf('Later Triumph'));
 
   const preview = getDynastyInheritancePreview(state, TEST_CATALOG);
   assert.equal(preview.inheritedCreditPct, 60);

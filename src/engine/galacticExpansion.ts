@@ -1,7 +1,12 @@
 import expansionData from '../data/galactic_expansion.json';
 import { GALACTIC_CARTOGRAPHY } from './galaxyTerritories';
 import { makeUniqueChronicleId } from './chronicleIds';
-import { ensureGalacticTimelineState } from './engine';
+import {
+  ensureGalacticTimelineState,
+  formatGalacticYear,
+  getForceAlignmentLabel,
+} from './engine';
+import { composeLifeStory } from './narrativeEngine';
 import { inheritSagaExpansionForHeir } from './sagaExpansionEngine';
 import {
   checkBountyHuntAccess,
@@ -2276,8 +2281,9 @@ export function buildHoloBiographyReport(
   const flippedWorldSummaries = Object.entries(overrides).map(([pid, fid]) => {
     const p = catalog.planets.find((pl) => pl.id === pid);
     const f = catalog.factions.find((fa) => fa.id === fid);
+    const fallbackPlanet = pid.replace(/_/g, ' ');
     return {
-      planetName: p?.name ?? pid,
+      planetName: p?.name ?? fallbackPlanet.charAt(0).toUpperCase() + fallbackPlanet.slice(1),
       gridCoord: p?.gridCoord ?? '—',
       newController: f?.shortName ?? fid,
     };
@@ -2376,3 +2382,14 @@ export function exportHoloBiographyMarkdown(report: HoloBiographyReport): string
 
   return lines.join('\n');
 }
+
+export function exportLifeStoryText(
+  state: CharacterState,
+  catalog: GameCatalog,
+  reportArg?: HoloBiographyReport
+): string {
+  const report = reportArg ?? buildHoloBiographyReport(state, catalog);
+  return composeLifeStory(state, catalog, report).text;
+}
+
+

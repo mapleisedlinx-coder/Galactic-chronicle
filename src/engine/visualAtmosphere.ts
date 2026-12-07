@@ -1,4 +1,5 @@
 import type { CharacterState, EventCategory, GameCatalog } from './types';
+import type { AnimatedSceneKey } from './animatedEventScenes';
 import { getCurrentPlanet, getEffectiveEraData, getFactionById } from './engine';
 
 import hubCareersBridge from '../assets/images/hub_careers_bridge_1796242961513.jpg';
@@ -7,6 +8,11 @@ import hubLifeHangar from '../assets/images/hub_life_hangar_1796242959630.jpg';
 import sceneEventForce from '../assets/images/scene_event_force_1796242964058.jpg';
 import sceneEventUnderworld from '../assets/images/scene_event_underworld_1796242961225.jpg';
 import sceneEventGalactic from '../assets/images/scene_event_galactic_1796242962270.jpg';
+import sceneWarFleetClash from '../assets/images/scene_war_fleet_clash_1796680597855.jpg';
+import sceneEraTransitionDawn from '../assets/images/scene_era_transition_dawn_1796680598275.jpg';
+import sceneGroundWarAssault from '../assets/images/era_clone_wars_1795898382835.jpg';
+import sceneCareerCharterSpire from '../assets/images/era_high_republic_1795899566823.jpg';
+import sceneCareerSenateChamber from '../assets/images/era_late_republic_1796146397498.jpg';
 
 export const CINEMATIC_SCENES = {
   careersBridge: hubCareersBridge,
@@ -15,7 +21,39 @@ export const CINEMATIC_SCENES = {
   eventForce: sceneEventForce,
   eventUnderworld: sceneEventUnderworld,
   eventGalactic: sceneEventGalactic,
+  warFleetClash: sceneWarFleetClash,
+  eraTransitionDawn: sceneEraTransitionDawn,
+  groundWarAssault: sceneGroundWarAssault,
+  careerCharterSpire: sceneCareerCharterSpire,
+  careerSenateChamber: sceneCareerSenateChamber,
 } as const;
+
+export function resolveAnimatedSceneImageUrl(
+  sceneKey: AnimatedSceneKey,
+  eraBannerFallback?: string
+): string {
+  switch (sceneKey) {
+    case 'war_fleet_clash':
+      return CINEMATIC_SCENES.warFleetClash;
+    case 'era_transition_dawn':
+      return CINEMATIC_SCENES.eraTransitionDawn;
+    case 'ground_war_assault':
+      return CINEMATIC_SCENES.groundWarAssault;
+    case 'career_command_hall':
+      return CINEMATIC_SCENES.careersBridge;
+    case 'career_charter_spire':
+      return CINEMATIC_SCENES.careerCharterSpire;
+    case 'career_senate_chamber':
+      return CINEMATIC_SCENES.careerSenateChamber;
+    case 'career_force_sanctum':
+      return CINEMATIC_SCENES.eventForce;
+    case 'era_banner':
+      return eraBannerFallback || CINEMATIC_SCENES.eraTransitionDawn;
+    case 'galactic_crisis':
+    default:
+      return CINEMATIC_SCENES.eventGalactic;
+  }
+}
 
 export interface GalacticAtmosphere {
   accentHex: string;

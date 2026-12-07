@@ -27,6 +27,8 @@ import type {
   MilitaryBattleSession,
 } from '../engine/types';
 import type { VeteranDeploymentSpec, XcomSquadState } from '../engine/xcomSquadEngine';
+import { resolveMilitaryBattleScene } from '../engine/animatedEventScenes';
+import { AnimatedEventScene } from './AnimatedEventScene';
 import { SpaceRtsArena } from './minigames/SpaceRtsArena';
 import { XcomSquadArena } from './minigames/XcomSquadArena';
 
@@ -294,14 +296,15 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
       aria-modal="true"
       aria-labelledby="military-combat-title"
       data-testid="military-combat-modal"
+      data-cinema-theme="galactic_crisis"
       className="fixed inset-0 z-50 flex flex-col bg-[#05080F] text-white h-[100dvh] w-full overflow-hidden"
     >
       <div
         data-testid="military-combat-container"
-        className="w-full max-w-6xl mx-auto h-full flex flex-col bg-[#080D16] sm:border-x sm:border-[#1E2B3D] overflow-hidden"
+        className="cinema-enter-galactic w-full max-w-6xl mx-auto h-full flex flex-col bg-[#080D16] sm:border-x sm:border-[#1E2B3D] overflow-hidden"
       >
         {/* Compact Full-Screen Battle Header */}
-        <header className="shrink-0 border-b border-[#1C2736] bg-[#0C1320] px-3.5 py-2.5 sm:px-5">
+        <header className="cinema-header-klaxon shrink-0 border-b border-[#1C2736] bg-[#0C1320] px-3.5 py-2.5 sm:px-5 overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
               <div className="font-mono-tabular text-[11px] text-[#94A3B8] flex flex-wrap items-center gap-x-2">
@@ -352,18 +355,35 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y px-3.5 py-3 sm:px-5 space-y-3">
           {phase === 'briefing' && (
             <div data-testid="military-combat-briefing" className="max-w-3xl mx-auto space-y-4 py-2">
-              <div className="rounded-xl border border-[#1E2C3E] bg-[#101824] p-4 space-y-3">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#E0A43E]">
-                  {isSpace ? (
-                    <Rocket className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  ) : (
-                    <Swords className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  )}
-                  <span>{lore.eraLabel} — Tactical Deployment Briefing</span>
-                </div>
-                <p className="text-sm text-[#CBD5E1] leading-relaxed">
-                  {session.deployment.briefing}
-                </p>
+              <div className="rounded-xl border border-[#2C3B4F] bg-[#101824] overflow-hidden">
+                <AnimatedEventScene
+                  profile={resolveMilitaryBattleScene(session.theater, 'briefing')}
+                  heightClass="h-32 sm:h-40"
+                  imageOpacityClass="opacity-90"
+                  accentLineClass={isSpace ? 'cinema-sweep-kyber' : 'cinema-sweep-crimson'}
+                  className="border-b border-white/10"
+                >
+                  <div className="h-full flex flex-col justify-end px-4 pb-3.5 pt-4 space-y-1">
+                    <div className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-semibold text-[#F8D07A]">
+                      {isSpace ? (
+                        <Rocket className="h-3.5 w-3.5 shrink-0 text-[#38BDF8]" aria-hidden="true" />
+                      ) : (
+                        <Swords className="h-3.5 w-3.5 shrink-0 text-[#F87171]" aria-hidden="true" />
+                      )}
+                      <span>
+                        {lore.eraLabel} · {scaleLabel} · {session.deployment.locationName}
+                      </span>
+                    </div>
+                    <h3 className="font-display text-xl sm:text-2xl font-bold tracking-wide text-white leading-tight">
+                      {session.deployment.title}
+                    </h3>
+                  </div>
+                </AnimatedEventScene>
+
+                <div className="p-4 space-y-3">
+                  <p className="text-sm text-[#CBD5E1] leading-relaxed">
+                    {session.deployment.briefing}
+                  </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-[#1C2736] pt-3 text-xs">
                   <div>
@@ -385,6 +405,7 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                     </div>
                   </div>
                 </div>
+              </div>
               </div>
 
               <div className="rounded-xl border border-[#1E2C3E] bg-[#0F1622] p-3.5 text-xs text-[#9FB0C3] space-y-1.5">
@@ -483,7 +504,7 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
           {phase === 'aar' && commitSummary && (
             <div data-testid="military-combat-aar" className="max-w-3xl mx-auto space-y-4 py-2">
               <div
-                className={`rounded-xl border p-4 space-y-2 ${
+                className={`rounded-xl border overflow-hidden ${
                   commitSummary.outcome === 'victory'
                     ? 'border-[#2E6F52] bg-[#0D1E19]'
                     : commitSummary.outcome === 'retreat'
@@ -491,16 +512,32 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                       : 'border-[#7F2929] bg-[#211116]'
                 }`}
               >
-                <div className="font-mono-tabular text-xs font-semibold text-[#E0A43E]">
-                  {commitSummary.outcome === 'victory'
-                    ? 'OPERATION VICTORIOUS'
-                    : commitSummary.outcome === 'retreat'
-                      ? 'TACTICAL EXTRACTION COMPLETE'
-                      : 'OPERATION DEFEATED'}
-                </div>
-                <h3 className="text-base font-semibold text-white">{commitSummary.headline}</h3>
+                <AnimatedEventScene
+                  profile={resolveMilitaryBattleScene(session.theater, 'aar', commitSummary.outcome)}
+                  heightClass="h-28 sm:h-36"
+                  imageOpacityClass="opacity-85"
+                  accentLineClass={
+                    commitSummary.outcome === 'victory'
+                      ? 'cinema-sweep-gold'
+                      : 'cinema-sweep-crimson'
+                  }
+                  className="border-b border-white/10"
+                >
+                  <div className="h-full flex flex-col justify-end px-4 pb-3 pt-4 space-y-0.5">
+                    <div className="font-mono-tabular text-[11px] font-semibold text-[#F8D07A]">
+                      {commitSummary.outcome === 'victory'
+                        ? 'OPERATION VICTORIOUS'
+                        : commitSummary.outcome === 'retreat'
+                          ? 'TACTICAL EXTRACTION COMPLETE'
+                          : 'OPERATION DEFEATED'}
+                    </div>
+                    <h3 className="font-display text-xl sm:text-2xl font-bold tracking-wide text-white leading-tight">
+                      {commitSummary.headline}
+                    </h3>
+                  </div>
+                </AnimatedEventScene>
                 {commitSummary.warfrontNote && (
-                  <p className="text-xs text-[#CBD5E1] leading-relaxed">
+                  <p className="px-4 py-3 text-xs text-[#CBD5E1] leading-relaxed">
                     {commitSummary.warfrontNote}
                   </p>
                 )}

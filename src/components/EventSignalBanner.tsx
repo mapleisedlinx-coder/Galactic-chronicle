@@ -12,6 +12,8 @@ import {
 import type { EventImpactSignal } from '../engine/eventSignals';
 import { formatEventDeltaItems } from '../engine/eventSignals';
 import { formatGalacticYear } from '../engine/engine';
+import { resolveEventSignalAnimatedScene } from '../engine/animatedEventScenes';
+import { AnimatedEventScene } from './AnimatedEventScene';
 
 interface EventSignalBannerProps {
   signal: EventImpactSignal;
@@ -96,6 +98,13 @@ export const EventSignalBanner: React.FC<EventSignalBannerProps> = ({
   const { container, kicker, Icon } = getVisualStyle(signal);
   const deltaItems = formatEventDeltaItems(signal);
   const categoryLabel = getCategoryLabel(signal);
+  const animatedScene = resolveEventSignalAnimatedScene({
+    kind: signal.kind,
+    source: signal.source,
+    category: signal.category,
+    title: signal.title,
+    summary: signal.summary,
+  });
 
   const structuralChanges: string[] = [];
   if (signal.eraChangedTo) structuralChanges.push(`Era → ${signal.eraChangedTo}`);
@@ -104,37 +113,77 @@ export const EventSignalBanner: React.FC<EventSignalBannerProps> = ({
 
   return (
     <section
+      key={`${signal.year}-${signal.source}-${signal.title}`}
       role="status"
       aria-live="polite"
       data-testid="event-signal-banner"
       data-event-kind={signal.kind}
       data-event-source={signal.source}
-      className={`event-banner-enter rounded-xl border px-4 py-3.5 space-y-2 ${container}`}
+      className={`event-banner-enter event-signal-burst rounded-xl border overflow-hidden ${container}`}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <div className={`inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-semibold ${kicker}`}>
-            <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>
-              {signal.kind === 'galactic' ? 'Galactic Event' : 'Character Event'} · {categoryLabel} ·{' '}
-              {formatGalacticYear(signal.year)}
-            </span>
-          </div>
-          <h3 className="font-display text-lg font-bold tracking-wide text-white leading-snug">
-            {signal.title}
-          </h3>
-          <p className="text-xs text-[#CBD5E1] leading-relaxed">{signal.summary}</p>
-        </div>
-        <button
-          type="button"
-          onClick={onDismiss}
-          aria-label="Dismiss event notice"
-          data-testid="dismiss-event-signal-btn"
-          className="min-h-[36px] min-w-[36px] -mr-1 -mt-1 flex items-center justify-center rounded-lg text-[#94A3B8] hover:bg-white/10 hover:text-white shrink-0"
+      {animatedScene && (
+        <AnimatedEventScene
+          profile={animatedScene}
+          heightClass="h-24 sm:h-28"
+          imageOpacityClass="opacity-85"
+          accentLineClass={signal.kind === 'galactic' ? 'cinema-sweep-gold-red' : 'cinema-sweep-gold'}
+          className="border-b border-white/10"
         >
-          <X className="w-4 h-4" aria-hidden="true" />
-        </button>
-      </div>
+          <div className="h-full flex items-start justify-between gap-3 px-4 py-3">
+            <div className="min-w-0 mt-auto space-y-0.5">
+              <div className={`inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-semibold ${kicker}`}>
+                <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  {signal.kind === 'galactic' ? 'Galactic Event' : 'Character Event'} · {categoryLabel} ·{' '}
+                  {formatGalacticYear(signal.year)}
+                </span>
+              </div>
+              <h3 className="font-display text-lg sm:text-xl font-bold tracking-wide text-white leading-snug truncate">
+                {signal.title}
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={onDismiss}
+              aria-label="Dismiss event notice"
+              data-testid="dismiss-event-signal-btn"
+              className="min-h-[36px] min-w-[36px] -mr-1 -mt-1 flex items-center justify-center rounded-lg bg-black/35 text-[#CBD5E1] hover:bg-black/55 hover:text-white shrink-0"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+        </AnimatedEventScene>
+      )}
+
+      <div className="px-4 py-3.5 space-y-2">
+        {!animatedScene ? (
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 space-y-1">
+              <div className={`inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-semibold ${kicker}`}>
+                <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  {signal.kind === 'galactic' ? 'Galactic Event' : 'Character Event'} · {categoryLabel} ·{' '}
+                  {formatGalacticYear(signal.year)}
+                </span>
+              </div>
+              <h3 className="font-display text-lg font-bold tracking-wide text-white leading-snug">
+                {signal.title}
+              </h3>
+              <p className="text-xs text-[#CBD5E1] leading-relaxed">{signal.summary}</p>
+            </div>
+            <button
+              type="button"
+              onClick={onDismiss}
+              aria-label="Dismiss event notice"
+              data-testid="dismiss-event-signal-btn"
+              className="min-h-[36px] min-w-[36px] -mr-1 -mt-1 flex items-center justify-center rounded-lg text-[#94A3B8] hover:bg-white/10 hover:text-white shrink-0"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+        ) : (
+          <p className="text-xs text-[#CBD5E1] leading-relaxed">{signal.summary}</p>
+        )}
 
       {(deltaItems.length > 0 || structuralChanges.length > 0 || (signal.matchedLoreId && onOpenLore)) && (
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-white/10 pt-2">
@@ -175,6 +224,7 @@ export const EventSignalBanner: React.FC<EventSignalBannerProps> = ({
           )}
         </div>
       )}
+      </div>
     </section>
   );
 };

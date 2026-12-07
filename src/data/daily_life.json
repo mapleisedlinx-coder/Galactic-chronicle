@@ -1608,6 +1608,112 @@
           "failEffects": { "health": 4, "morale": 4 }
         }
       ]
+    },
+    {
+      "id": "scene_child_bootleg_toy_stall",
+      "category": "family_childhood",
+      "title": "Flashy Street Bazaar Droid-Toy Stall",
+      "prompt": "Walking past the bustling market stalls of {planet}, you spot a whistling miniature BD-unit desk toy spinning loops for a crowd of kids.",
+      "minAge": 5,
+      "maxAge": 13,
+      "choices": [
+        {
+          "id": "buy_vendor_toy",
+          "label": "Spend your pocket credits on the wind-up droid (-65 cr)",
+          "statCheck": { "stat": "intellect", "threshold": 26 },
+          "successText": "You inspect the battery latch first and pick a working unit—it whistles happily beside your bed (-65 cr).",
+          "failText": "Halfway home the toy emits a sad puff of blue smoke and locks up permanently (-95 cr including spare cells).",
+          "successEffects": { "credits": -65, "morale": 7 },
+          "failEffects": { "credits": -95, "morale": -4 }
+        },
+        {
+          "id": "trade_snacks_instead",
+          "label": "Skip the toy and grab a warm market pastry (-20 cr)",
+          "successText": "Smart restraint—you enjoy a sweet pastry and save the rest of your pocket money.",
+          "failText": "You enjoy a sweet pastry.",
+          "successEffects": { "credits": -20, "health": 2, "morale": 4 },
+          "failEffects": { "credits": -20, "morale": 3 }
+        }
+      ]
+    },
+    {
+      "id": "scene_youth_broken_window",
+      "category": "family_childhood",
+      "title": "Shattered Courtyard Transparisteel Pane",
+      "prompt": "An energetic afternoon repulsor-ball game on {planet} goes wildly off-target and cracks a neighbor's greenhouse dome pane.",
+      "minAge": 9,
+      "maxAge": 17,
+      "choices": [
+        {
+          "id": "pay_glazier_quietly",
+          "label": "Chip in your saved allowance for a replacement seal (-140 cr)",
+          "successText": "You own up immediately and hand over 140 credits from your stash. Your neighbor appreciates your honesty.",
+          "failText": "You cover the pane repair.",
+          "successEffects": { "credits": -140, "charisma": 2, "reputation": 3, "morale": -2 },
+          "failEffects": { "credits": -140, "morale": -2 }
+        },
+        {
+          "id": "haggle_repair_droid",
+          "label": "Negotiate a budget dockyard patch with the landlord",
+          "statCheck": { "stat": "charisma", "threshold": 36 },
+          "successText": "Your sincere apology convinces the landlord to let you scrub the patio instead—only 50 cr for sealant.",
+          "failText": "The annoyed landlord hires an expensive Corellian glazier and bills your savings 240 cr!",
+          "successEffects": { "credits": -50, "charisma": 2, "morale": 1 },
+          "failEffects": { "credits": -240, "morale": -6 }
+        }
+      ]
+    },
+    {
+      "id": "scene_adult_credit_skimmer",
+      "category": "street_encounter",
+      "title": "Tampered Spaceport Transit Kiosk",
+      "prompt": "After tapping your wrist-link to pay docking tolls on {planet}, your datapad flashes three rapid duplicate withdrawals from an unmarked relay.",
+      "minAge": 18,
+      "choices": [
+        {
+          "id": "counter_slice_kiosk",
+          "label": "Rip the panel open and trace the skimmer buffer",
+          "statCheck": { "stat": "intellect", "threshold": 48 },
+          "successText": "You yank the rogue micro-transceiver and freeze the batch before it clears—losing only a 60 cr port fee.",
+          "failText": "The rigged circuit shorts out while the skimmer drains 520 credits straight through a Huttese bounce node!",
+          "successEffects": { "credits": -60, "intellect": 2, "morale": 2 },
+          "failEffects": { "credits": -520, "morale": -7 }
+        },
+        {
+          "id": "file_claim_and_cancel",
+          "label": "Lock your chit immediately and eat the overdraft surcharge (-240 cr)",
+          "successText": "You freeze your credit line before deeper damage hits, though emergency re-issuing still costs 240 cr.",
+          "failText": "You lock your account for 240 cr.",
+          "successEffects": { "credits": -240, "morale": -3 },
+          "failEffects": { "credits": -240, "morale": -3 }
+        }
+      ]
+    },
+    {
+      "id": "scene_adult_vip_cantina_tab",
+      "category": "cantina_life",
+      "title": "Runaway VIP Booth Tab at {cantina}",
+      "prompt": "What started as two quiet drinks at {cantina} snowballs when rowdy off-duty pilots start ordering top-shelf Corellian vintages on your table's tab.",
+      "minAge": 18,
+      "choices": [
+        {
+          "id": "contest_house_tab",
+          "label": "Demand the droid bartender split every glass cleanly",
+          "statCheck": { "stat": "charisma", "threshold": 46 },
+          "successText": "You charm the bouncer and get the offworlders to cover their own bottles—paying just 120 cr for your share.",
+          "failText": "The pilots slip out the back ramp during a Bith solo, leaving you stuck with an eye-watering 680 cr house tab!",
+          "successEffects": { "credits": -120, "charisma": 2, "morale": 4 },
+          "failEffects": { "credits": -680, "morale": -8 }
+        },
+        {
+          "id": "cover_and_network",
+          "label": "Pay the flashy tab in full to impress local contacts (-480 cr)",
+          "successText": "Dropping 480 credits without blinking wins nods from guild brokers at the bar, even if your wallet winces.",
+          "failText": "You settle the 480 cr tab.",
+          "successEffects": { "credits": -480, "charisma": 3, "reputation": 4, "morale": 2 },
+          "failEffects": { "credits": -480, "morale": -3 }
+        }
+      ]
     }
   ]
 }

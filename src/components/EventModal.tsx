@@ -15,6 +15,8 @@ import {
   Volume2,
   VolumeX,
   X,
+  Zap,
+  ZapOff,
 } from 'lucide-react';
 import type { CharacterState, EventCategory, EventData, GameCatalog } from '../engine/types';
 import {
@@ -32,7 +34,10 @@ import {
   getLoreForEvent,
   getPlayableChildren,
 } from '../engine/engine';
+import { getEventEntranceClasses } from '../engine/eventAnimations';
+import { resolveGalacticOrCareerEventScene } from '../engine/animatedEventScenes';
 import { getEventSceneImage } from '../engine/visualAtmosphere';
+import { AnimatedEventScene } from './AnimatedEventScene';
 import { MusicPlayerControl } from './MusicPlayerControl';
 import { PWAInstallButton } from './PWAInstall';
 
@@ -111,9 +116,19 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
   );
 
   const theme = EVENT_VISUAL_THEME[event.category] ?? EVENT_VISUAL_THEME.personal;
+  const cinema = getEventEntranceClasses('event', event.category);
   const EventIcon = theme.Icon;
   const eventKind = event.category === 'galactic' ? 'galactic' : 'character';
   const sceneImage = getEventSceneImage(event.category, eraData?.bannerImage);
+  const animatedSceneProfile = useMemo(
+    () =>
+      resolveGalacticOrCareerEventScene({
+        category: event.category,
+        title: event.title,
+        prompt: event.prompt,
+      }),
+    [event.category, event.title, event.prompt]
+  );
 
   useEffect(() => {
     setLoreExpanded(false);
@@ -143,44 +158,77 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
       aria-labelledby="event-dialog-title"
       data-testid="event-modal"
       data-event-kind={eventKind}
+      data-cinema-theme={cinema.theme}
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-md sm:p-6"
     >
       <div
-        className={`modal-cinema-enter w-full max-w-xl max-h-[90dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-t-2xl sm:rounded-2xl border holo-glass text-[#E6EDF5] ${theme.border}`}
+        key={event.id}
+        className={`${cinema.modalClass} w-full max-w-xl max-h-[90dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-t-2xl sm:rounded-2xl border holo-glass text-[#E6EDF5] ${theme.border}`}
       >
-        <div className={`relative h-36 sm:h-44 overflow-hidden border-b border-white/10 ${theme.headerBg}`}>
-          {!sceneFailed && (
-            <img
-              src={sceneImage}
-              alt=""
-              referrerPolicy="no-referrer"
-              onError={() => setSceneFailed(true)}
-              className="absolute inset-0 h-full w-full object-cover object-center opacity-80"
-            />
-          )}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(7,11,17,0.22) 0%, rgba(7,11,17,0.72) 55%, rgba(11,17,26,0.98) 100%)',
-            }}
-          />
-          <div className="relative h-full flex flex-col justify-end space-y-1.5 px-5 pb-4 pt-5 sm:px-6">
-            <div className={`inline-flex items-center gap-1.5 font-mono-tabular text-xs font-semibold ${theme.kickerText}`}>
-              <EventIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>
-                {theme.kindLabel} · {formatGalacticYear(state.currentYear)} · Age {state.age}
-              </span>
+        {animatedSceneProfile ? (
+          <AnimatedEventScene
+            profile={animatedSceneProfile}
+            eraBannerFallback={eraData?.bannerImage}
+            heightClass="h-40 sm:h-48"
+            imageOpacityClass="opacity-85"
+            headerEffectClass={cinema.headerEffectClass}
+            accentLineClass={cinema.accentLineClass}
+            className="border-b border-white/10"
+          >
+            <div className="h-full flex flex-col justify-end space-y-1.5 px-5 pb-4 pt-5 sm:px-6">
+              <div className={`inline-flex items-center gap-1.5 font-mono-tabular text-xs font-semibold ${theme.kickerText}`}>
+                <EventIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  {theme.kindLabel} · {formatGalacticYear(state.currentYear)} · Age {state.age}
+                </span>
+              </div>
+              <h2
+                id="event-dialog-title"
+                className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-white leading-tight"
+              >
+                {event.title}
+              </h2>
             </div>
-            <h2
-              id="event-dialog-title"
-              className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-white leading-tight"
-            >
-              {event.title}
-            </h2>
+          </AnimatedEventScene>
+        ) : (
+          <div className={`relative h-36 sm:h-44 overflow-hidden border-b border-white/10 ${theme.headerBg} ${cinema.headerEffectClass}`}>
+            {!sceneFailed && (
+              <img
+                src={sceneImage}
+                alt=""
+                referrerPolicy="no-referrer"
+                onError={() => setSceneFailed(true)}
+                className="absolute inset-0 h-full w-full object-cover object-center opacity-80"
+              />
+            )}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(7,11,17,0.22) 0%, rgba(7,11,17,0.72) 55%, rgba(11,17,26,0.98) 100%)',
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className={`absolute inset-x-0 top-0 h-[2px] ${cinema.accentLineClass}`}
+            />
+            <div className="relative h-full flex flex-col justify-end space-y-1.5 px-5 pb-4 pt-5 sm:px-6">
+              <div className={`inline-flex items-center gap-1.5 font-mono-tabular text-xs font-semibold ${theme.kickerText}`}>
+                <EventIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  {theme.kindLabel} · {formatGalacticYear(state.currentYear)} · Age {state.age}
+                </span>
+              </div>
+              <h2
+                id="event-dialog-title"
+                className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-white leading-tight"
+              >
+                {event.title}
+              </h2>
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="p-5 sm:p-6 space-y-5">
         {event.narrativeMeta && (
@@ -355,7 +403,9 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
 interface PauseModalProps {
   open: boolean;
   muted: boolean;
+  reduceMotion: boolean;
   onToggleMute: () => void;
+  onToggleReduceMotion: () => void;
   onOpenHallOfFame?: () => void;
   onResume: () => void;
   onReturnTitle: () => void;
@@ -365,7 +415,9 @@ interface PauseModalProps {
 export const PauseModal: React.FC<PauseModalProps> = ({
   open,
   muted,
+  reduceMotion,
   onToggleMute,
+  onToggleReduceMotion,
   onOpenHallOfFame,
   onResume,
   onReturnTitle,
@@ -413,6 +465,25 @@ export const PauseModal: React.FC<PauseModalProps> = ({
           >
             {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             {muted ? 'Unmute All Datapad Audio' : 'Mute All Datapad Audio'}
+          </button>
+
+          <button
+            type="button"
+            data-testid="toggle-reduce-motion-btn"
+            aria-pressed={reduceMotion}
+            onClick={onToggleReduceMotion}
+            className={`w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg border text-sm font-medium transition-colors ${
+              reduceMotion
+                ? 'border-[#38BDF8]/65 bg-[#102033] text-[#BAE6FD]'
+                : 'border-[#253142] bg-[#161F2B] text-[#E6EDF5] hover:border-[#3A4C66]'
+            }`}
+          >
+            {reduceMotion ? (
+              <ZapOff className="w-4 h-4 text-[#38BDF8]" aria-hidden="true" />
+            ) : (
+              <Zap className="w-4 h-4 text-[#E0A43E]" aria-hidden="true" />
+            )}
+            <span>Reduce Motion: {reduceMotion ? 'On' : 'Off'}</span>
           </button>
 
           {onOpenHallOfFame && (

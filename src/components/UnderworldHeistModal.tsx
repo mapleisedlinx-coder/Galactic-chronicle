@@ -76,17 +76,18 @@ export const UnderworldHeistModal: React.FC<UnderworldHeistModalProps> = ({
       aria-modal="true"
       aria-label="Underworld Syndicate Empire and Heist Planner"
       data-testid="underworld-heist-modal"
+      data-cinema-theme="underworld_breach"
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#04070C]/90 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget && !runningXcomBreakout) onClose();
       }}
     >
-      <div className="w-full max-w-4xl max-h-[93dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#3B2630] bg-[#0B111A] text-white overflow-hidden">
+      <div className="cinema-enter-underworld w-full max-w-4xl max-h-[93dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#3B2630] bg-[#0B111A] text-white overflow-hidden">
         <div className="sm:hidden pt-2.5 pb-1 flex justify-center bg-[#140E15]">
           <div className="w-10 h-1.5 rounded-full bg-[#475569]" aria-hidden="true" />
         </div>
 
-        <header className="shrink-0 border-b border-[#2A1D28] bg-[#140E15] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3">
+        <header className="cinema-header-breach shrink-0 border-b border-[#2A1D28] bg-[#140E15] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3 overflow-hidden">
           <div className="min-w-0">
             <div className="font-mono-tabular text-[11px] text-[#FCA5A5]">
               Underworld Syndicate · Turf +{annualTurf.toLocaleString()} cr/yr · Heat {state.galactic_heat}% ·{' '}

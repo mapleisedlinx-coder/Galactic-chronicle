@@ -1,0 +1,775 @@
+{
+  "loanOffers": [
+    {
+      "id": "igbc_citizen_loan",
+      "lenderName": "InterGalactic Banking Clan",
+      "title": "IGBC Standard Credit Line",
+      "principal": 5000,
+      "annualInterestRate": 0.12,
+      "minAge": 18,
+      "minReputation": 0,
+      "isSyndicate": false,
+      "description": "Civic banking advance with 12% annual interest. Safe unless left delinquent past 3 years."
+    },
+    {
+      "id": "coronet_merchant_note",
+      "lenderName": "Corellian Merchant Trust",
+      "title": "Corellian Commercial Note",
+      "principal": 20000,
+      "annualInterestRate": 0.16,
+      "minAge": 20,
+      "minReputation": 10,
+      "isSyndicate": false,
+      "description": "Mid-size liquidity note at 16% APR for fleet upgrades, ventures, or emergency settlements."
+    },
+    {
+      "id": "hutt_syndicate_tab",
+      "lenderName": "Nal Hutta Cartel Escrow",
+      "title": "Hutt Syndicate High-Risk Tab",
+      "principal": 50000,
+      "annualInterestRate": 0.25,
+      "minAge": 18,
+      "minReputation": -100,
+      "isSyndicate": true,
+      "description": "No-questions-asked 50,000 cr cartel cash at 25% APR. Late accounts trigger bounty enforcer shakedowns."
+    }
+  ],
+  "sinkActions": [
+    {
+      "id": "youth_holo_arcade",
+      "stage": "childhood",
+      "title": "Holo-Arcade & Pod-Sim Tokens",
+      "cost": 120,
+      "minAge": 5,
+      "maxAge": 17,
+      "riskChance": 45,
+      "extraLossMin": 60,
+      "extraLossMax": 160,
+      "moraleDelta": 7,
+      "statBonus": { "combat": 1 },
+      "description": "Spend pocket money chasing high scores on trench-run holo-cabinets—easy to blow extra allowance on retries."
+    },
+    {
+      "id": "youth_holocard_packs",
+      "stage": "childhood",
+      "title": "Foil Jedi & Starfighter Holocards",
+      "cost": 220,
+      "minAge": 6,
+      "maxAge": 17,
+      "riskChance": 50,
+      "extraLossMin": 80,
+      "extraLossMax": 200,
+      "moraleDelta": 6,
+      "statBonus": { "intellect": 1 },
+      "description": "Crack pricey booster packs or get hustled by older spacers swapping scratched bootleg foils."
+    },
+    {
+      "id": "youth_treat_friends",
+      "stage": "childhood",
+      "title": "Treat Friends at the Spaceport Stall",
+      "cost": 160,
+      "minAge": 8,
+      "maxAge": 17,
+      "riskChance": 20,
+      "extraLossMin": 50,
+      "extraLossMax": 120,
+      "moraleDelta": 9,
+      "statBonus": { "charisma": 2 },
+      "description": "Pick up the tab for blue milk, fried nuna skewers, and scooter rentals to earn neighborhood goodwill."
+    },
+    {
+      "id": "adult_spice_futures",
+      "stage": "adulthood",
+      "title": "Wild Space Coaxium & Spice Futures",
+      "cost": 2500,
+      "minAge": 18,
+      "maxAge": 200,
+      "riskChance": 58,
+      "extraLossMin": 1200,
+      "extraLossMax": 4000,
+      "winPayoutMin": 4500,
+      "winPayoutMax": 8200,
+      "moraleDelta": 4,
+      "statBonus": { "intellect": 1 },
+      "description": "Speculate on volatile unbacked Rim manifests. Risk total wipeout plus emergency margin calls."
+    },
+    {
+      "id": "adult_canto_highroller",
+      "stage": "adulthood",
+      "title": "Canto Bight VIP Pazaak & Cantina Bender",
+      "cost": 3500,
+      "minAge": 18,
+      "maxAge": 200,
+      "riskChance": 62,
+      "extraLossMin": 1500,
+      "extraLossMax": 5200,
+      "winPayoutMin": 5600,
+      "winPayoutMax": 9200,
+      "moraleDelta": 8,
+      "statBonus": { "charisma": 2 },
+      "description": "Hit velvet-rope gaming tables where house odds are unforgiving and morning-after bottle tabs sting."
+    },
+    {
+      "id": "adult_luxury_gala",
+      "stage": "adulthood",
+      "title": "Host Core-World Soiree & Patronage",
+      "cost": 6000,
+      "minAge": 18,
+      "maxAge": 200,
+      "riskChance": 25,
+      "extraLossMin": 1500,
+      "extraLossMax": 3500,
+      "moraleDelta": 14,
+      "statBonus": { "charisma": 4 },
+      "factionRepDelta": 8,
+      "description": "Burn credits on alderaanian vintages, catering droids, and live modal bands to dazzle social circles."
+    }
+  ],
+  "universalEvents": [
+    {
+      "id": "univ_child_holocard_swindle",
+      "title": "Counterfeit Jedi Holocard Swindle",
+      "category": "personal",
+      "min_age": 6,
+      "max_age": 13,
+      "force_sensitive_only": false,
+      "weight": 15,
+      "prompt": "Behind the local schoolyard, an older teen flashes a shimmering gold-edge Grand Master holocard and offers to trade it for your saved-up credit chips.",
+      "choices": [
+        {
+          "id": "buy_holocard",
+          "label": "Hand Over Savings for the Foil Card",
+          "risk_hint": "Intellect 35+ spots fake · Risk -220 cr",
+          "stat_check": { "stat": "intellect", "threshold": 35 },
+          "success_outcome": {
+            "text": "Wait—the Aurebesh stamp is upside down! You catch the forgery just in time and walk away with your pouch intact.",
+            "stat_changes": { "intellect": 3, "morale": 3 },
+            "credits_delta": 0,
+            "reputation_delta": {},
+            "death_chance": 0
+          },
+          "fail_outcome": {
+            "text": "Ten minutes later the holographic sheen wipes right off on your sleeve. Your hard-earned pocket savings are gone.",
+            "stat_changes": { "morale": -8, "intellect": 2 },
+            "credits_delta": -220,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        },
+        {
+          "id": "keep_walking",
+          "label": "Pass on the Trade and Buy Snacks Instead",
+          "risk_hint": "Small spend · Safe (-45 cr)",
+          "success_outcome": {
+            "text": "You skip the shady deal and grab spiced pastries on the walk home.",
+            "stat_changes": { "morale": 4, "health": 1 },
+            "credits_delta": -45,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_child_broken_droid",
+      "title": "Shattered Family Protocol Droid",
+      "category": "personal",
+      "min_age": 4,
+      "max_age": 12,
+      "force_sensitive_only": false,
+      "weight": 15,
+      "prompt": "While racing a toy repulsor glider down the hallway, you clip the household protocol droid's knee servo, sending sparks across the entryway floor.",
+      "choices": [
+        {
+          "id": "pay_droid_repair",
+          "label": "Empty Your Piggy-Bank for a Replacement Servo",
+          "risk_hint": "Costs 180 cr · Keeps household peace",
+          "success_outcome": {
+            "text": "You chip in 180 credits from your savings jar for a refurbished motivator. Your family appreciates your honesty.",
+            "stat_changes": { "morale": -2, "charisma": 2 },
+            "credits_delta": -180,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        },
+        {
+          "id": "try_diy_fix",
+          "label": "Hide the Dent & Patch the Wiring Yourself",
+          "risk_hint": "Intellect 32+ check · Failure costs more",
+          "stat_check": { "stat": "intellect", "threshold": 32 },
+          "success_outcome": {
+            "text": "Surprisingly neat solder work! The droid wobbles slightly, yet finishes dinner service without snitching.",
+            "stat_changes": { "intellect": 3, "morale": 3 },
+            "credits_delta": 0,
+            "reputation_delta": {},
+            "death_chance": 0
+          },
+          "fail_outcome": {
+            "text": "The droid walks straight into the pantry wall speaking Huttese backward. Emergency repair fees wipe out 260 cr of allowance.",
+            "stat_changes": { "morale": -7 },
+            "credits_delta": -260,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_child_speeder_joyride",
+      "title": "Scraped Family Landspeeder Fender",
+      "category": "personal",
+      "min_age": 11,
+      "max_age": 17,
+      "force_sensitive_only": false,
+      "weight": 16,
+      "prompt": "You took the family utility landspeeder for a quick spin behind the moisture farm—and clipped a parked cargo crate, denting the forward repulsor vane.",
+      "choices": [
+        {
+          "id": "secret_mechanic_fix",
+          "label": "Pay a Back-Alley Mechanic Before Anyone Notices",
+          "risk_hint": "Costs 550 cr · Avoids household drama",
+          "success_outcome": {
+            "text": "An Ugnaught dock mechanic hammers out the dent and sprays fresh primer before sunset—at a steep 550-credit rush fee.",
+            "stat_changes": { "morale": -4 },
+            "credits_delta": -550,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        },
+        {
+          "id": "confess_and_split",
+          "label": "Confess & Cover Half the Port Garage Invoice",
+          "risk_hint": "Charisma 38+ softens bill (-280 cr vs -720 cr)",
+          "stat_check": { "stat": "charisma", "threshold": 38 },
+          "success_outcome": {
+            "text": "Your family sighs, appreciates your nerve to own up, and only docks 280 credits toward the body-shop parts.",
+            "stat_changes": { "charisma": 2, "morale": -3 },
+            "credits_delta": -280,
+            "reputation_delta": {},
+            "death_chance": 0
+          },
+          "fail_outcome": {
+            "text": "Dockyard labor charges run sky-high! You hand over 720 credits from your youth savings and lose a week of holo privileges.",
+            "stat_changes": { "morale": -10 },
+            "credits_delta": -720,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_child_spaceport_pickpocket",
+      "title": "Spaceport Street-Urchin Shakedown",
+      "category": "personal",
+      "min_age": 8,
+      "max_age": 17,
+      "force_sensitive_only": false,
+      "weight": 15,
+      "prompt": "Near the bustling starport market, a fast-talking Rodian bumps your shoulder while an accomplice eyes your belt pouch.",
+      "choices": [
+        {
+          "id": "chase_and_recover",
+          "label": "Catch the Sleight-of-Hand & Confront Them",
+          "risk_hint": "Combat 34+ recovers stolen chips",
+          "stat_check": { "stat": "combat", "threshold": 34 },
+          "success_outcome": {
+            "text": "You grab the pickpocket's wrist before they vanish into the crowd and snatch your credit pouch straight back.",
+            "stat_changes": { "combat": 3, "morale": 4 },
+            "credits_delta": 0,
+            "reputation_delta": {},
+            "death_chance": 0
+          },
+          "fail_outcome": {
+            "text": "They dart through a service vent while you trip over a droid crate—leaving you bruised and 340 credits lighter.",
+            "stat_changes": { "health": -5, "morale": -8 },
+            "credits_delta": -340,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        },
+        {
+          "id": "outwit_hustler",
+          "label": "Bluff That Sector Security Is Watching",
+          "risk_hint": "Charisma 36+ check · Risk -240 cr",
+          "stat_check": { "stat": "charisma", "threshold": 36 },
+          "success_outcome": {
+            "text": "You point calmly at an overhead sensor dome. Both street hustlers bolt empty-handed.",
+            "stat_changes": { "charisma": 3, "morale": 3 },
+            "credits_delta": 0,
+            "reputation_delta": {},
+            "death_chance": 0
+          },
+          "fail_outcome": {
+            "text": "They laugh in your face, grab your spare belt-chit, and vanish into the market haze (-240 cr).",
+            "stat_changes": { "morale": -7 },
+            "credits_delta": -240,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_child_academy_dues",
+      "title": "Mandatory Academy Kit & Simulator Bill",
+      "category": "personal",
+      "min_age": 7,
+      "max_age": 16,
+      "force_sensitive_only": false,
+      "weight": 14,
+      "prompt": "Your neighborhood academy issues an unexpected invoice for updated astrogation holo-slates, lab gear, and off-campus excursion transit.",
+      "choices": [
+        {
+          "id": "pay_full_kit",
+          "label": "Pay the Full Equipment Fee (-290 cr)",
+          "risk_hint": "Costs 290 cr · +3 Intellect",
+          "success_outcome": {
+            "text": "You buy the full simulator slate kit (-290 cr) and ace the semester's astrogation labs.",
+            "stat_changes": { "intellect": 3, "morale": 2 },
+            "credits_delta": -290,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        },
+        {
+          "id": "rent_used_kit",
+          "label": "Buy Discount Surplus Parts (-130 cr)",
+          "risk_hint": "Costs 130 cr · Slight morale dip",
+          "success_outcome": {
+            "text": "You patch together battered secondhand holo-slates for 130 cr—glitchy, yet good enough to pass.",
+            "stat_changes": { "intellect": 1, "morale": -3 },
+            "credits_delta": -130,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_child_pitdroid_wager",
+      "title": "Rigged Dockyard Pit-Droid Scrap Bout",
+      "category": "personal",
+      "min_age": 13,
+      "max_age": 17,
+      "force_sensitive_only": false,
+      "weight": 14,
+      "prompt": "Older hangar apprentices invite you to bet on a back-bay pit-droid wrestling match—claiming the rust-bucket challenger has a 'secret turbo-servo.'",
+      "choices": [
+        {
+          "id": "wager_on_underdog",
+          "label": "Put Savings on the Underdog Pit-Droid",
+          "risk_hint": "Intellect 42+ spots the rig · High loss risk",
+          "stat_check": { "stat": "intellect", "threshold": 42 },
+          "success_outcome": {
+            "text": "You notice the challenger's power cell is half-drained and switch your small side bet to the champ just before the bell (+180 cr).",
+            "stat_changes": { "intellect": 2, "morale": 5 },
+            "credits_delta": 180,
+            "reputation_delta": {},
+            "death_chance": 0
+          },
+          "fail_outcome": {
+            "text": "The underdog folds in four seconds flat—its knees weren't even bolted! You lose 450 cr to the grinning dock bullies.",
+            "stat_changes": { "morale": -9 },
+            "credits_delta": -450,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        },
+        {
+          "id": "pay_cover_and_leave",
+          "label": "Pay the Door Spectator Fee & Bail Early (-95 cr)",
+          "risk_hint": "Costs 95 cr · Safe",
+          "success_outcome": {
+            "text": "You eat the 95 cr entry fee and slip out before the rigged fight costs you real money.",
+            "stat_changes": { "morale": -2 },
+            "credits_delta": -95,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_child_impulse_vendor",
+      "title": "Glittering Holo-Market Impulse Trap",
+      "category": "personal",
+      "min_age": 5,
+      "max_age": 14,
+      "force_sensitive_only": false,
+      "weight": 14,
+      "prompt": "At the glowing street bazaar, a charismatic merchant demonstrates a buzzing miniature lightsaber lamp and motorized speeder toy that every kid on the block wants.",
+      "choices": [
+        {
+          "id": "splurge_market_toy",
+          "label": "Buy the Deluxe Motorized Speeder Kit (-210 cr)",
+          "risk_hint": "Costs 210 cr · Risk of cheap knockoff",
+          "stat_check": { "stat": "intellect", "threshold": 30 },
+          "success_outcome": {
+            "text": "Actually well-built! You burn 210 credits, yet spend all week racing it around the courtyard.",
+            "stat_changes": { "morale": 6 },
+            "credits_delta": -210,
+            "reputation_delta": {},
+            "death_chance": 0
+          },
+          "fail_outcome": {
+            "text": "The plastic axle snaps the instant you unbox it at home—and the merchant stall is already packed up (-210 cr).",
+            "stat_changes": { "morale": -7 },
+            "credits_delta": -210,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        },
+        {
+          "id": "buy_small_snack",
+          "label": "Just Buy a Blue-Milk Ice & Walk Away (-35 cr)",
+          "risk_hint": "Costs 35 cr · Safe",
+          "success_outcome": {
+            "text": "You treat yourself to a cheap street snack (-35 cr) and keep most of your allowance safe.",
+            "stat_changes": { "morale": 3 },
+            "credits_delta": -35,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_adult_slicer_breach",
+      "title": "IGBC HoloNet Slicer Credential Breach",
+      "category": "personal",
+      "min_age": 18,
+      "force_sensitive_only": false,
+      "weight": 16,
+      "prompt": "Your wrist-link chirps with red Banking Clan alerts: an off-world slicer syndicate has cloned your encrypted chit signature and initiated rapid orbital transfers.",
+      "choices": [
+        {
+          "id": "trace_and_lockdown",
+          "label": "Counter-Slice the Node & Lock Accounts",
+          "risk_hint": "Intellect 52+ prevents theft · Failure -3,200 cr",
+          "stat_check": { "stat": "intellect", "threshold": 52 },
+          "success_outcome": {
+            "text": "You sever the illicit relay mid-handshake and pay only a 250 cr token reset fee to secure your vaults.",
+            "stat_changes": { "intellect": 3, "morale": 2 },
+            "credits_delta": -250,
+            "reputation_delta": {},
+            "death_chance": 0
+          },
+          "fail_outcome": {
+            "text": "Before customer support freezes the routing chain, the slicers siphon 3,200 credits through Muunilinst shell relays!",
+            "stat_changes": { "morale": -10 },
+            "credits_delta": -3200,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        },
+        {
+          "id": "pay_emergency_audit",
+          "label": "Hire Priority Banking Clan Security Recall (-1,400 cr)",
+          "risk_hint": "Guaranteed containment · Costs 1,400 cr",
+          "success_outcome": {
+            "text": "Emergency Banking Clan auditors claw back the main transfer, billing a steep 1,400 cr containment retainer.",
+            "stat_changes": { "morale": -4 },
+            "credits_delta": -1400,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_adult_hutt_extortion",
+      "title": "Hutt Cartel \"Harbor Insurance\" Shakedown",
+      "category": "underworld",
+      "min_age": 18,
+      "force_sensitive_only": false,
+      "weight": 15,
+      "prompt": "Two scarred Nikto enforcers block your docking bay ramp, tapping stun-pikes and insisting your local assets owe retroactive Cartel protection dues.",
+      "choices": [
+        {
+          "id": "pay_protection_tribute",
+          "label": "Wire the Protection Fee to Keep Operations Smooth (-2,400 cr)",
+          "risk_hint": "Costs 2,400 cr · Safe",
+          "success_outcome": {
+            "text": "You grit your teeth and transfer 2,400 credits to the local kajidic collector so your property isn't torched.",
+            "stat_changes": { "morale": -6 },
+            "credits_delta": -2400,
+            "reputation_delta": { "hutt_cartel": 4 },
+            "death_chance": 0
+          }
+        },
+        {
+          "id": "face_down_enforcers",
+          "label": "Draw & Run Them Off the Docking Apron",
+          "risk_hint": "Combat 55+ repels them · Failure hurts & loses 3,500 cr",
+          "stat_check": { "stat": "combat", "threshold": 55 },
+          "success_outcome": {
+            "text": "You drop the lead Nikto with a crisp stun-bolt and tell the cartel to look elsewhere—paying only 300 cr in blast-mark cleanup.",
+            "stat_changes": { "combat": 3, "morale": 5 },
+            "credits_delta": -300,
+            "reputation_delta": { "hutt_cartel": -8 },
+            "death_chance": 0
+          },
+          "fail_outcome": {
+            "text": "A stun-pike catches your ribs while they smash open your lockbox and haul off 3,500 credits in protection arrears.",
+            "stat_changes": { "health": -14, "morale": -10 },
+            "credits_delta": -3500,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_adult_hyperlane_ponzi",
+      "title": "Kuat Hyperlane Syndicate Investment Pitch",
+      "category": "personal",
+      "min_age": 20,
+      "force_sensitive_only": false,
+      "weight": 15,
+      "prompt": "A sharp-suited Corellian broker invites you into an exclusive 'Corellian Run Transit Bond' syndicate promising guaranteed 40% annual dividends before the prospectus closes.",
+      "choices": [
+        {
+          "id": "invest_big_tranche",
+          "label": "Commit Capital to the Syndicate Tranche",
+          "risk_hint": "Intellect 56+ spots fraud · Risk -4,800 cr",
+          "stat_check": { "stat": "intellect", "threshold": 56 },
+          "success_outcome": {
+            "text": "You audit the shipyard registry numbers, expose the phantom manifests before wiring funds, and earn a 600 cr whistleblower bounty.",
+            "stat_changes": { "intellect": 3, "morale": 5 },
+            "credits_delta": 600,
+            "reputation_delta": {},
+            "death_chance": 0
+          },
+          "fail_outcome": {
+            "text": "Two weeks later the broker's yacht jumps toward Wild Space—vanishing with 4,800 credits of your capital in a classic Ponzi collapse.",
+            "stat_changes": { "morale": -12 },
+            "credits_delta": -4800,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        },
+        {
+          "id": "pay_advisor_vetting",
+          "label": "Pay a Neutral Auditor to Check the Prospectus (-600 cr)",
+          "risk_hint": "Costs 600 cr · Avoids total scam",
+          "success_outcome": {
+            "text": "Your 600 cr due-diligence retainer flags forged registry seals in time, sparing you a massive loss.",
+            "stat_changes": { "intellect": 2, "morale": 1 },
+            "credits_delta": -600,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_adult_reactor_overhaul",
+      "title": "Emergency Drydock Reactor & Hull Overhaul",
+      "category": "personal",
+      "min_age": 18,
+      "force_sensitive_only": false,
+      "weight": 15,
+      "prompt": "Port inspectors slap an amber safety clamp on your personal transport's coolant manifold, warning of imminent hyperdrive radiation leakage unless repaired immediately.",
+      "choices": [
+        {
+          "id": "certified_drydock_fix",
+          "label": "Authorize Certified Corellian Drydock Overhaul (-2,900 cr)",
+          "risk_hint": "Costs 2,900 cr · Safe",
+          "success_outcome": {
+            "text": "Master shipwrights replace the cracked hypermatter seals cleanly for 2,900 credits and clear your flight certificate.",
+            "stat_changes": { "morale": -3 },
+            "credits_delta": -2900,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        },
+        {
+          "id": "jury_rig_coolant",
+          "label": "Patch the Coolant Conduit Yourself",
+          "risk_hint": "Intellect 50+ saves half · Failure -4,200 cr & -8 HP",
+          "stat_check": { "stat": "intellect", "threshold": 50 },
+          "success_outcome": {
+            "text": "Solid wrenchwork passes re-inspection with only 950 credits spent on new gaskets.",
+            "stat_changes": { "intellect": 2 },
+            "credits_delta": -950,
+            "reputation_delta": {},
+            "death_chance": 0
+          },
+          "fail_outcome": {
+            "text": "A coolant line ruptures on test-fire! Hazmat crews seal the bay and bill 4,200 credits in fines and hazmat cleanup.",
+            "stat_changes": { "health": -8, "morale": -8 },
+            "credits_delta": -4200,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_adult_civil_lawsuit",
+      "title": "HoloNet Defamation & Salvage Claim Lawsuit",
+      "category": "personal",
+      "min_age": 21,
+      "force_sensitive_only": false,
+      "weight": 14,
+      "prompt": "A rival shipping baron serves you a sector magistrate writ accusing your associates of cargo interference and HoloNet slander, demanding hefty restitution.",
+      "choices": [
+        {
+          "id": "settle_out_of_court",
+          "label": "Settle Quietly Out of Court (-2,200 cr)",
+          "risk_hint": "Costs 2,200 cr · Ends dispute",
+          "success_outcome": {
+            "text": "You wire 2,200 credits in nuisance settlement and legal fees to make the court docket disappear.",
+            "stat_changes": { "morale": -4 },
+            "credits_delta": -2200,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        },
+        {
+          "id": "fight_in_tribunal",
+          "label": "Hire Trial Counsel & Fight in Sector Court",
+          "risk_hint": "Charisma 54+ wins dismissal · Failure -5,800 cr",
+          "stat_check": { "stat": "charisma", "threshold": 54 },
+          "success_outcome": {
+            "text": "Your persuasive defense tears apart the rival's shaky manifests; court costs still run 850 cr, yet your name is cleared.",
+            "stat_changes": { "charisma": 3, "morale": 4 },
+            "credits_delta": -850,
+            "reputation_delta": {},
+            "death_chance": 0
+          },
+          "fail_outcome": {
+            "text": "The magistrate rules for the plaintiff! Damages plus tribunal retainer drain 5,800 credits from your treasury.",
+            "stat_changes": { "morale": -10 },
+            "credits_delta": -5800,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_adult_port_tariff_audit",
+      "title": "Retroactive Sector Tariff & Luxury Audit",
+      "category": "personal",
+      "min_age": 18,
+      "force_sensitive_only": false,
+      "weight": 15,
+      "prompt": "Sector revenue assessors flag mismatches in your multi-year planetary transit stamps and luxury domicile declarations, slapping a tax lien notice on your datapad.",
+      "choices": [
+        {
+          "id": "pay_back_taxes",
+          "label": "Clear the Back-Taxes & Penalties (-1,650 cr)",
+          "risk_hint": "Costs 1,650 cr · Clears audit",
+          "success_outcome": {
+            "text": "You pay 1,650 credits in back-assessments and late fees to keep your credit lines unencumbered.",
+            "stat_changes": { "morale": -4 },
+            "credits_delta": -1650,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        },
+        {
+          "id": "contest_assessment",
+          "label": "Contest the Line Items Before Tax Arbiters",
+          "risk_hint": "Intellect 48+ halves penalty · Failure -2,900 cr",
+          "stat_check": { "stat": "intellect", "threshold": 48 },
+          "success_outcome": {
+            "text": "Clean receipts trim the assessment down to a 550 cr administrative surcharge.",
+            "stat_changes": { "intellect": 2, "morale": 1 },
+            "credits_delta": -550,
+            "reputation_delta": {},
+            "death_chance": 0
+          },
+          "fail_outcome": {
+            "text": "Auditors uncover additional undeclared port surcharges, hiking your final bill to 2,900 credits!",
+            "stat_changes": { "morale": -8 },
+            "credits_delta": -2900,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_adult_family_bailout",
+      "title": "Urgent Extended Kin Medical & Debt Bailout",
+      "category": "personal",
+      "min_age": 22,
+      "force_sensitive_only": false,
+      "weight": 14,
+      "prompt": "A cousin from your homeworld sends an urgent encrypted holo-message: heavy bacta bills and an unpaid freighter note threaten to land them in a Hutt labor camp.",
+      "choices": [
+        {
+          "id": "wire_full_bailout",
+          "label": "Wire the Full Bailout Transfer (-2,600 cr)",
+          "risk_hint": "Costs 2,600 cr · +6 Morale · Light +4",
+          "success_outcome": {
+            "text": "You cover the 2,600 cr medical and debt balance—saving your kin from ruin and earning heartfelt gratitude.",
+            "stat_changes": { "morale": 6, "charisma": 2 },
+            "credits_delta": -2600,
+            "reputation_delta": {},
+            "force_alignment_delta": 4,
+            "death_chance": 0
+          }
+        },
+        {
+          "id": "wire_partial_help",
+          "label": "Negotiate Partial Debt Relief (-1,100 cr)",
+          "risk_hint": "Costs 1,100 cr · Modest settlement",
+          "success_outcome": {
+            "text": "You wire 1,100 credits to restructure their note into manageable installments.",
+            "stat_changes": { "morale": 2 },
+            "credits_delta": -1100,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "univ_adult_identity_fraud",
+      "title": "Forged Chain-Code Cantina & Drydock Charges",
+      "category": "personal",
+      "min_age": 20,
+      "force_sensitive_only": false,
+      "weight": 14,
+      "prompt": "Nar Shaddaa dock masters forward an eye-watering invoice for luxury suites, Corellian reserve, and starfighter docking racked up under a cloned copy of your ID.",
+      "choices": [
+        {
+          "id": "dispute_with_security",
+          "label": "Subpoena Holo-Cam Logs & Trace the Impostor",
+          "risk_hint": "Intellect 50+ clears most · Failure -2,800 cr",
+          "stat_check": { "stat": "intellect", "threshold": 50 },
+          "success_outcome": {
+            "text": "Timestamped transit logs prove you were two sectors away; you pay only a 400 cr transponder re-key fee.",
+            "stat_changes": { "intellect": 2, "morale": 2 },
+            "credits_delta": -400,
+            "reputation_delta": {},
+            "death_chance": 0
+          },
+          "fail_outcome": {
+            "text": "Bribed promenade clerks refuse to void the chain-code tab—forcing you to absorb 2,800 credits to avoid an impound warrant.",
+            "stat_changes": { "morale": -9 },
+            "credits_delta": -2800,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        },
+        {
+          "id": "pay_quiet_settlement",
+          "label": "Clear the Cloned Tab & Scrub Registry (-1,500 cr)",
+          "risk_hint": "Costs 1,500 cr · Immediate reset",
+          "success_outcome": {
+            "text": "You pay 1,500 credits to wipe the compromised chain-code and issue fresh credentials.",
+            "stat_changes": { "morale": -5 },
+            "credits_delta": -1500,
+            "reputation_delta": {},
+            "death_chance": 0
+          }
+        }
+      ]
+    }
+  ]
+}

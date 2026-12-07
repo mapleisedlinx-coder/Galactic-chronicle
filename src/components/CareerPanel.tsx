@@ -90,7 +90,6 @@ import {
   repealGalacticDecree,
   COMMAND_POLICY_CATALOG,
   CONFLICT_INSTIGATION_CATALOG,
-  MAX_ACTIVE_COMMAND_POLICIES,
   MIN_POLICY_AND_CONFLICT_TIER,
   MIN_SUBORDINATE_COMMAND_TIER,
   SUBORDINATE_TASK_META,
@@ -323,6 +322,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   );
   const effectiveCommandTier = commandProfile.activeTier;
   const maxSubordinates = commandProfile.maxSubordinates;
+  const maxCommandPolicies = commandProfile.maxPolicies;
   const activeConflictPlanetId =
     selectedConflictPlanetId && (catalog.planets ?? []).some((p) => p.id === selectedConflictPlanetId)
       ? selectedConflictPlanetId
@@ -648,10 +648,10 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
               <div className="rounded-lg border border-[#222D3D] bg-[#0D1219]/90 p-2.5">
                 <div className="text-[10px] uppercase tracking-wider text-[#8C9BAE]">Policy Charters</div>
                 <div className="mt-0.5 font-mono-tabular text-base font-bold text-[#4EBA87]">
-                  {commandHierarchy.activePolicyIds.length}/{MAX_ACTIVE_COMMAND_POLICIES} Enacted
+                  {commandHierarchy.activePolicyIds.length}/{maxCommandPolicies} Enacted
                 </div>
                 <div className="text-[10px] text-[#64748B]">
-                  {commandHierarchy.conflictsInstigated} Proxy Wars Instigated
+                  {commandHierarchy.conflictsInstigated} Proxy Wars · T18+ unlocks 6
                 </div>
               </div>
               <div className="rounded-lg border border-[#222D3D] bg-[#0D1219]/90 p-2.5">
@@ -1183,10 +1183,11 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                   <div className="font-mono-tabular text-[11px] text-[#8C9BAE]">
                     Active Policies:{' '}
                     <span className="text-[#E0A43E]">
-                      {commandHierarchy.activePolicyIds.length}/{MAX_ACTIVE_COMMAND_POLICIES}
+                      {commandHierarchy.activePolicyIds.length}/{maxCommandPolicies}
                     </span>{' '}
                     · Conflicts Instigated:{' '}
                     <span className="text-[#F07171]">{commandHierarchy.conflictsInstigated}</span>
+                    {' · '}T6: 2 · T8: 3 · T12: 4 · T16: 5 · T18+: 6
                   </div>
                 </div>
                 {effectiveCommandTier < MIN_POLICY_AND_CONFLICT_TIER && (
@@ -1205,7 +1206,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                     (isActive ||
                       (!dutyDisabled &&
                         state.credits >= policy.enactCostCredits &&
-                        commandHierarchy.activePolicyIds.length < MAX_ACTIVE_COMMAND_POLICIES));
+                        commandHierarchy.activePolicyIds.length < maxCommandPolicies));
                   return (
                     <div
                       key={policy.id}
@@ -1338,7 +1339,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                   Tier-Scaled Strategic Directives ({sovereigntySummary.unlockedCount}/{sovereigntySummary.totalDirectives})
                 </h5>
                 <p className="text-[11px] text-[#8C9BAE]">
-                  Exclusive {sovereigntySummary.trackTitle.toLowerCase()} strategic directives unlocked from Tier I to Tier XII–XX Apex.
+                  Exclusive {sovereigntySummary.trackTitle.toLowerCase()} strategic objectives unlocked across all 20 tiers (Tier I through Tier XX Cosmic Apex).
                 </p>
               </div>
               <div className="flex items-center gap-1.5">
@@ -1446,7 +1447,9 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
               className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"
             >
               {filteredSovereigntyActions.map((item) => {
-                const isSupremeDecree = item.id === 'supreme_decree';
+                const isMythic = item.actionSource === 'mythic' && Boolean(item.mythicActionId);
+                const isDynasty = item.actionSource === 'dynasty';
+                const isSupremeDecree = !isMythic && !isDynasty && item.id === 'supreme_decree';
                 const effectiveCost =
                   isSupremeDecree && activeDoctrine
                     ? activeDoctrine.enactmentCostCredits
@@ -1461,12 +1464,15 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                     doctrineCabinet.cooldownRemainingYears === 0 &&
                     (!doctrineCabinet.isFull || Boolean(activeReplaceDecreeId)));
                 const canAfford = state.credits >= effectiveCost;
-                const canExecuteNow =
-                  Boolean(currentJob) &&
-                  item.unlocked &&
-                  !dutyDisabled &&
-                  canAfford &&
-                  doctrineReady;
+                const canExecuteNow = isDynasty
+                  ? Boolean(currentJob) && item.unlocked
+                  : isMythic
+                    ? Boolean(currentJob) && item.unlocked && !dutyDisabled && canAfford && !item.usedThisYear
+                    : Boolean(currentJob) &&
+                      item.unlocked &&
+                      !dutyDisabled &&
+                      canAfford &&
+                      doctrineReady;
                 return (
                   <div
                     key={item.id}
@@ -1487,7 +1493,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                                 : 'border border-[#253142] bg-[#151C26] text-[#64748B]'
                             }`}
                           >
-                            Tier {item.tierRoman}+
+                            {item.tierRoman}+
                           </span>
                           <span className="rounded bg-[#1A2330] px-1.5 py-0.5 font-mono-tabular text-[10px] text-[#94A3B8]">
                             {item.categoryLabel}
@@ -1501,7 +1507,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                         ) : (
                           <span className="inline-flex items-center gap-1 rounded bg-[#D65A5A]/15 px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold text-[#D65A5A]">
                             <Lock className="h-2.5 w-2.5" />
-                            Tier {item.tierRoman} Req
+                            {item.tierRoman} Req
                           </span>
                         )}
                       </div>
@@ -1528,8 +1534,16 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                           type="button"
                           data-testid={`sovereignty-quick-exec-${item.id}`}
                           disabled={!canExecuteNow}
-                          onClick={() =>
-                            onExecuteDirective(item.id, {
+                          onClick={() => {
+                            if (isDynasty) {
+                              setActiveSubTab('supremacy');
+                              return;
+                            }
+                            if (isMythic && item.mythicActionId) {
+                              handleMythicAction(item.mythicActionId);
+                              return;
+                            }
+                            onExecuteDirective((item.directiveId ?? item.id) as GalacticDirectiveId, {
                               targetPlanetId:
                                 item.id === 'annex_planet' ? activeAnnexPlanetId : undefined,
                               doctrineId: isSupremeDecree ? activeDoctrineId : undefined,
@@ -1539,13 +1553,21 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                                   : undefined,
                               scenarioId:
                                 item.id === 'diverge_timeline' ? activeScenarioId : undefined,
-                            })
-                          }
-                          className="min-h-[40px] rounded border border-[#E0A43E]/50 bg-[#E0A43E]/15 px-2.5 py-1 font-mono-tabular text-[10px] font-bold text-[#E0A43E] hover:bg-[#E0A43E] hover:text-[#090D12] disabled:cursor-not-allowed disabled:opacity-40"
+                            });
+                          }}
+                          className="min-h-[44px] rounded border border-[#E0A43E]/50 bg-[#E0A43E]/15 px-2.5 py-1 font-mono-tabular text-[10px] font-bold text-[#E0A43E] hover:bg-[#E0A43E] hover:text-[#090D12] disabled:cursor-not-allowed disabled:opacity-40"
                         >
-                          {isSupremeDecree && doctrineCabinet.cooldownRemainingYears > 0
-                            ? `CD ${doctrineCabinet.cooldownRemainingYears}y`
-                            : `Authorize (${effectiveOdds}%)`}
+                          {isDynasty
+                            ? item.enacted
+                              ? 'Manage Laws'
+                              : 'Enact in Supremacy'
+                            : isMythic
+                              ? item.usedThisYear
+                                ? 'Enacted'
+                                : 'Authorize (100%)'
+                              : isSupremeDecree && doctrineCabinet.cooldownRemainingYears > 0
+                                ? `CD ${doctrineCabinet.cooldownRemainingYears}y`
+                                : `Authorize (${effectiveOdds}%)`}
                         </button>
                       ) : (
                         <span className="font-mono-tabular text-[10px] text-[#64748B]">

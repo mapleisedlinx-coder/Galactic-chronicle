@@ -322,12 +322,40 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
           </div>
         </div>
 
+        {((state.debtState?.activeLoans?.length ?? 0) > 0 || state.credits < 0) && (
+          <div
+            data-testid="vitals-debt-summary"
+            className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-mono-tabular flex flex-wrap items-center justify-between gap-1.5 ${
+              state.credits < 0
+                ? 'border-[#D65A5A]/50 bg-[#261116] text-[#FCA5A5]'
+                : 'border-[#E0A43E]/40 bg-[#1B150C] text-[#F4D18C]'
+            }`}
+          >
+            <span>
+              {state.credits < 0
+                ? 'IGBC Overdraft Active (15% Fee)'
+                : `${state.debtState?.activeLoans.length} Active Credit Note${
+                    (state.debtState?.activeLoans.length ?? 0) === 1 ? '' : 's'
+                  }`}
+            </span>
+            {(state.debtState?.activeLoans?.length ?? 0) > 0 && (
+              <span className="font-semibold">
+                Debt:{' '}
+                {(state.debtState?.activeLoans ?? [])
+                  .reduce((sum, l) => sum + l.principalRemaining, 0)
+                  .toLocaleString()}{' '}
+                cr
+              </span>
+            )}
+          </div>
+        )}
+
         {budgetOpen && (
           <div
             data-testid="annual-budget-ledger"
             className="rounded-xl border border-white/[0.08] bg-[#080D15]/85 p-2.5 text-[11px] font-mono-tabular space-y-1 text-[#9FB0C3]"
           >
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-2">
               <span>
                 Salary (w/ Edu
                 {state.activeTempEvent?.tempSalaryDeltaPct
@@ -335,22 +363,34 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                   : ''}
                 )
               </span>
-              <span className="text-[#4EBA87]">+{economy.salary.toLocaleString()} cr</span>
+              <span className="text-[#4EBA87] shrink-0 whitespace-nowrap">+{economy.salary.toLocaleString()} cr</span>
             </div>
             {passiveIncomeTotal > 0 && (
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-2">
                 <span>Holdings &amp; Stipends</span>
-                <span className="text-[#4EBA87]">+{passiveIncomeTotal.toLocaleString()} cr</span>
+                <span className="text-[#4EBA87] shrink-0 whitespace-nowrap">+{passiveIncomeTotal.toLocaleString()} cr</span>
               </div>
             )}
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-2">
               <span>Planetary Living Cost</span>
-              <span className="text-[#F07171]">-{economy.livingCost.toLocaleString()} cr</span>
+              <span className="text-[#F07171] shrink-0 whitespace-nowrap">-{economy.livingCost.toLocaleString()} cr</span>
             </div>
             {economy.assetUpkeep > 0 && (
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-2">
                 <span>Housing, Fleet, Assets &amp; Pets</span>
-                <span className="text-[#F07171]">-{economy.assetUpkeep.toLocaleString()} cr</span>
+                <span className="text-[#F07171] shrink-0 whitespace-nowrap">-{economy.assetUpkeep.toLocaleString()} cr</span>
+              </div>
+            )}
+            {(economy.sectorTax ?? 0) > 0 && (
+              <div className="flex justify-between gap-2" data-testid="budget-sector-tax-row">
+                <span>Sector Tax &amp; Tithe</span>
+                <span className="text-[#F07171] shrink-0 whitespace-nowrap">-{(economy.sectorTax ?? 0).toLocaleString()} cr</span>
+              </div>
+            )}
+            {(economy.debtInterest ?? 0) > 0 && (
+              <div className="flex justify-between gap-2" data-testid="budget-debt-interest-row">
+                <span>Debt &amp; Overdraft Interest</span>
+                <span className="text-[#F07171] shrink-0 whitespace-nowrap">-{(economy.debtInterest ?? 0).toLocaleString()} cr</span>
               </div>
             )}
           </div>

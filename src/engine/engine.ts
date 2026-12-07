@@ -15,6 +15,26 @@ import {
   recordLivingMemory,
   tickStoryEngineYear,
 } from './storyEngine';
+import {
+  MAX_ACTIVE_LOANS,
+  OVERDRAFT_MIN_FEE,
+  OVERDRAFT_RATE,
+  WEALTH_TITHE_CAP,
+  WEALTH_TITHE_RATE,
+  WEALTH_TITHE_THRESHOLD,
+  calculateAnnualTaxAndInterest,
+  ensureDebtState,
+  executeCreditSinkAction,
+  getCreditSinkActionsCatalog,
+  getCreditSinkActionsForCharacter,
+  getLoanCatalog,
+  getLoanOffersForCharacter,
+  getUniversalCreditRiskEventById,
+  getUniversalCreditRiskEvents,
+  processAnnualDebtAndCollectors,
+  repayLoan,
+  takeLoan,
+} from './creditSinks';
 import type {
   ActiveTempEraEvent,
   ActivityData,
@@ -114,6 +134,7 @@ import {
   assignSubordinateTask,
   ensureCommandHierarchyState,
   getEffectiveCommandTier,
+  getMaxCommandPoliciesForTier,
   instigateGalacticConflict,
   issueSubordinateOrder,
   recruitSubordinate,
@@ -680,6 +701,24 @@ export {
   setActiveSaveSlotId,
   getYearlyGalacticOpportunity,
   resolveGalacticOpportunity,
+  MAX_ACTIVE_LOANS,
+  OVERDRAFT_MIN_FEE,
+  OVERDRAFT_RATE,
+  WEALTH_TITHE_CAP,
+  WEALTH_TITHE_RATE,
+  WEALTH_TITHE_THRESHOLD,
+  calculateAnnualTaxAndInterest,
+  ensureDebtState,
+  executeCreditSinkAction,
+  getCreditSinkActionsCatalog,
+  getCreditSinkActionsForCharacter,
+  getLoanCatalog,
+  getLoanOffersForCharacter,
+  getUniversalCreditRiskEventById,
+  getUniversalCreditRiskEvents,
+  processAnnualDebtAndCollectors,
+  repayLoan,
+  takeLoan,
   HOLONET_CATEGORY_LABELS,
   formatTurnsAgoLabel,
   getHoloNetNewsHistory,
@@ -800,6 +839,7 @@ export {
   assignSubordinateTask,
   ensureCommandHierarchyState,
   getEffectiveCommandTier,
+  getMaxCommandPoliciesForTier,
   instigateGalacticConflict,
   issueSubordinateOrder,
   recruitSubordinate,
@@ -1476,7 +1516,11 @@ export function getJobById(catalog: GameCatalog, jobId: string | null): JobData 
 
 export function getEventById(catalog: GameCatalog, eventId: string | null): EventData | undefined {
   if (!eventId) return undefined;
-  return getCatalogIndex(catalog).eventsById.get(eventId) ?? getRegisteredProceduralEvent(eventId);
+  return (
+    getCatalogIndex(catalog).eventsById.get(eventId) ??
+    getRegisteredProceduralEvent(eventId) ??
+    getUniversalCreditRiskEventById(eventId)
+  );
 }
 
 export function getTransitionById(
@@ -2715,6 +2759,7 @@ export function createCharacter(
       return initialSiege ? [initialSiege] : [];
     })(),
     parentEntryId: null,
+    debtState: ensureDebtState({}),
     holoNetNews: seedInitialHoloNetNews(era.id, startYear, catalog, rng),
     chronicle: initialChronicle,
   };
@@ -3263,10 +3308,15 @@ const INVESTITURE_COMMENDATION_NAMES: Record<number, { title: string; stipend: n
   13: { title: 'Sovereign Conclave Holocron & Grand Dynasty Charter', stipend: 9600, bonus: 15 },
   14: { title: 'Grand Armada Baton & Oversector Regency Mandate', stipend: 10800, bonus: 16 },
   15: { title: 'Eternal Apex Crown & Transcendent Galactic Mandate', stipend: 12000, bonus: 18 },
+  16: { title: 'Over-Sector Suzerain Scepter & Tributary Warrant', stipend: 13500, bonus: 19 },
+  17: { title: 'Superweapon Deterrence Key & Dreadnought Crest', stipend: 15000, bonus: 20 },
+  18: { title: 'Dynastic Regent Seal & Five-Doctrine Covenant', stipend: 16800, bonus: 21 },
+  19: { title: 'Pan-Galactic Conclave Primarch Reliquary', stipend: 18500, bonus: 22 },
+  20: { title: 'Tier XX Eternal Cosmic Sovereign Regalia', stipend: 21000, bonus: 24 },
 };
 
 function computePromotionSigningBonus(nextJob: JobData): number {
-  const tierFactor = 0.35 + clamp(nextJob.rankTier, 1, 15) * 0.08;
+  const tierFactor = 0.35 + clamp(nextJob.rankTier, 1, 20) * 0.08;
   return Math.max(500, Math.round((nextJob.salary * tierFactor) / 50) * 50);
 }
 
@@ -3312,7 +3362,7 @@ function evaluateSinglePromotionTarget(
     }
   }
 
-  const targetTier = clamp(targetJob.rankTier, 1, 15);
+  const targetTier = clamp(targetJob.rankTier, 1, 20);
   const isJediYounglingToPadawan =
     currentJob.faction === 'jedi_order' &&
     currentJob.rankTier === 1 &&
@@ -3495,16 +3545,16 @@ function evaluateSinglePromotionTarget(
   const targetIsApex = catalog ? getJobTrackInfo(targetJob, catalog).isTrackApex : targetTier >= 12;
   const newImpactPct = getTierImpactPercentage(targetJob.rankTier, targetIsApex);
   const signingBonusCredits = computePromotionSigningBonus(targetJob);
-  const factionRepGain = clamp(3 + Math.round(targetTier * 1.3), 4, 16);
-  const statBump = targetTier >= 8 ? 5 : targetTier >= 5 ? 4 : 3;
+  const factionRepGain = clamp(3 + Math.round(targetTier * 1.3), 4, 18);
+  const statBump = targetTier >= 16 ? 6 : targetTier >= 8 ? 5 : targetTier >= 5 ? 4 : 3;
   const commendation = INVESTITURE_COMMENDATION_NAMES[targetTier]?.title ?? null;
 
-  // Count how many new galactic directives unlock at targetJob's tier
+  // Count how many new strategic objectives unlock across Tiers 1-20 at targetJob's tier
   const curEffTier = catalog
     ? getTierAuthorityProfile(state, catalog).effectiveAuthorityTier
-    : clamp(currentJob.rankTier, 1, 15);
-  const nextEffTier = clamp(targetJob.rankTier, 1, 15);
-  const directiveUnlockTiers = [1, 2, 3, 4, 5, 5, 6, 6, 7, 7, 7, 8, 12];
+    : clamp(currentJob.rankTier, 1, 20);
+  const nextEffTier = clamp(targetJob.rankTier, 1, 20);
+  const directiveUnlockTiers = [1, 2, 3, 4, 5, 5, 6, 6, 7, 7, 7, 8, 12, 13, 14, 15, 16, 17, 18, 19, 20];
   const newlyUnlockedDirectivesCount = directiveUnlockTiers.filter(
     (t) => t > curEffTier && t <= nextEffTier
   ).length;
@@ -3607,20 +3657,24 @@ export function promoteCharacter(
 
   const signingBonus = preview?.signingBonusCredits ?? computePromotionSigningBonus(nextJob);
   const nextCredits = state.credits + signingBonus;
-  const targetTier = clamp(nextJob.rankTier, 1, 15);
-  const statBump = targetTier >= 8 ? 5 : targetTier >= 5 ? 4 : 3;
+  const targetTier = clamp(nextJob.rankTier, 1, 20);
+  const statBump = targetTier >= 16 ? 6 : targetTier >= 8 ? 5 : targetTier >= 5 ? 4 : 3;
   const moraleBump = 10 + targetTier;
-  const repBump = preview?.factionRepGain ?? clamp(3 + Math.round(targetTier * 1.3), 4, 16);
+  const repBump = preview?.factionRepGain ?? clamp(3 + Math.round(targetTier * 1.3), 4, 18);
   const hegemonyBump =
-    targetTier >= 9
-      ? 10
-      : targetTier >= 7
-        ? 7
-        : targetTier >= 5
-          ? 4
-          : targetTier >= 3
-            ? 2
-            : 1;
+    targetTier >= 16
+      ? 14
+      : targetTier >= 12
+        ? 12
+        : targetTier >= 9
+          ? 10
+          : targetTier >= 7
+            ? 7
+            : targetTier >= 5
+              ? 4
+              : targetTier >= 3
+                ? 2
+                : 1;
 
   const nextRep = { ...state.factionRep };
   nextRep[nextJob.faction] = clamp((nextRep[nextJob.faction] ?? 0) + repBump, -100, 100);
@@ -5744,7 +5798,14 @@ export function selectWeightedEvent(
   const isMinor = state.age < ADULT_AGE;
   const altEvents = state.galacticState?.activeAlternateEra?.proceduralEvents ?? [];
   const highTierEvents = generateHighTierGovernanceEvents(state, catalog);
-  const combinedPool = [...altEvents, ...highTierEvents, ...catalog.events];
+  const universalCreditRiskEvents =
+    catalog.events.length >= 5 ? getUniversalCreditRiskEvents() : [];
+  const combinedPool = [
+    ...altEvents,
+    ...highTierEvents,
+    ...universalCreditRiskEvents,
+    ...catalog.events,
+  ];
   const eligible = combinedPool.filter((ev) => {
     if (ev.unique && state.triggeredUniqueEvents.includes(ev.id)) return false;
     const minAge = ev.min_age ?? ev.minAge ?? 0;
@@ -6264,7 +6325,16 @@ export function ageUpYear(
     senateStipend;
   const planetLivingCost = currentPlanet ? currentPlanet.cost_of_living : era.costOfLivingBase;
   const baseLivingCost = isNowAdult && !nextPrison ? planetLivingCost : 0;
-  const totalExpenses = baseLivingCost + (nextPrison ? 0 : assetUpkeep + crewBonus.annualUpkeep);
+  const taxAndInterest = calculateAnnualTaxAndInterest(
+    { ...state, age: nextAge, credits },
+    salaryEarned,
+    Boolean(nextPrison)
+  );
+  const totalExpenses =
+    baseLivingCost +
+    (nextPrison ? 0 : assetUpkeep + crewBonus.annualUpkeep) +
+    taxAndInterest.sectorTax +
+    taxAndInterest.debtInterest;
   const netCredits =
     salaryEarned +
     pensionEarned +
@@ -6272,6 +6342,30 @@ export function ageUpYear(
     (nextPrison ? 0 : assetIncome + crewBonus.annualCargoIncome) -
     totalExpenses;
   credits = credits + netCredits;
+
+  const debtTick = processAnnualDebtAndCollectors(
+    { ...state, credits, chronicle },
+    nextYear,
+    nextAge,
+    Boolean(nextPrison),
+    taxAndInterest,
+    rng
+  );
+  if (debtTick.creditsDelta !== 0) {
+    credits += debtTick.creditsDelta;
+  }
+  if (debtTick.healthDelta !== 0) {
+    health = clamp(health + debtTick.healthDelta, 1, 100);
+  }
+  if (debtTick.moraleDelta !== 0) {
+    morale = clamp(morale + debtTick.moraleDelta, 0, 100);
+  }
+  if (debtTick.heatDelta !== 0) {
+    galacticHeat = clamp(galacticHeat + debtTick.heatDelta, 0, 100);
+  }
+  for (const dlog of debtTick.logs) {
+    chronicle.unshift(dlog);
+  }
 
   if (credits < 0) {
     morale = clamp(morale - 6, 0, 100);
@@ -6721,6 +6815,7 @@ export function ageUpYear(
       ...d,
       memoryYearsIntact: d.memoryYearsIntact + 1,
     })),
+    debtState: debtTick.debtState,
     chronicle: chronicle.slice(0, 120),
   };
 
@@ -8152,6 +8247,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     commandState: parsed.commandState
       ? ensureCommandHierarchyState(parsed as CharacterState)
       : undefined,
+    debtState: ensureDebtState({ debtState: parsed.debtState }),
     chronicle: Array.isArray(parsed.chronicle)
       ? dedupeChronicleEntries(parsed.chronicle)
       : [],
@@ -8262,7 +8358,8 @@ export function checkGalacticActivityEligibility(
   const missingService = serviceAvailable ? null : activity.required_service;
 
   const minAge = activity.min_age ?? 0;
-  const ageLocked = state.age < minAge;
+  const maxAge = activity.max_age;
+  const ageLocked = state.age < minAge || (typeof maxAge === 'number' && state.age > maxAge);
   const insufficientCredits = activity.cost > 0 && state.credits < activity.cost;
 
   if (!state.alive) reasons.push('Character is deceased');
@@ -8273,7 +8370,10 @@ export function checkGalacticActivityEligibility(
   if (completedThisYear) {
     reasons.push(`Completed for this year (${usedThisYear}/${maxPerYear}) — resets on Age Up`);
   }
-  if (ageLocked) reasons.push(`Unlocks at Age ${minAge}+`);
+  if (state.age < minAge) reasons.push(`Unlocks at Age ${minAge}+`);
+  if (typeof maxAge === 'number' && state.age > maxAge) {
+    reasons.push(`Youth-only (Ages ${minAge}–${maxAge})`);
+  }
   if (!serviceAvailable && missingService) {
     reasons.push(
       `Requires ${formatPlanetServiceLabel(missingService)} (unavailable on ${currentPlanetName})`
@@ -8649,6 +8749,26 @@ export function performActivity(
     message = `${activity.name} completed! ${effectSummary}${forceNote}`;
   }
 
+  let riskCreditsLoss = 0;
+  if (!activity.gambling && riskTriggered && (activity.risk_credits_loss ?? 0) > 0) {
+    riskCreditsLoss = activity.risk_credits_loss ?? 0;
+    credits -= riskCreditsLoss;
+    outcome = 'risk';
+    logType = 'warning';
+    if (!logTitle.includes('— Unexpected Expense') && logTitle === `${activity.name} — ${planetName}`) {
+      logTitle = `${activity.name} — Unexpected Expense on ${planetName}`;
+    }
+    logBody = `${logBody} Surprise setback cost an extra -${riskCreditsLoss.toLocaleString()} cr.`;
+    message = `${message} (-${riskCreditsLoss.toLocaleString()} cr surprise loss)`;
+  }
+
+  const prevDebtState = ensureDebtState(state);
+  const sinkLossIncrement =
+    riskCreditsLoss +
+    (activity.gambling && (outcome === 'loss' || outcome === 'risk') && credits < state.credits
+      ? state.credits - credits
+      : 0);
+
   const entry: ChronicleEntry = {
     id: makeLogId('gact', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
@@ -8669,6 +8789,13 @@ export function performActivity(
     forceAlignment,
     galactic_heat: galacticHeat,
     activities_this_year: nextUsedMap,
+    debtState:
+      sinkLossIncrement > 0
+        ? {
+            ...prevDebtState,
+            totalCreditsLostToSinks: prevDebtState.totalCreditsLostToSinks + sinkLossIncrement,
+          }
+        : prevDebtState,
     chronicle: [entry, ...state.chronicle].slice(0, 120),
   };
 
@@ -9481,6 +9608,7 @@ export function continueAsChild(
         ...inheritedSystems27,
       };
     })(),
+    debtState: ensureDebtState({}),
     chronicle: [openingEntry],
   };
 
@@ -10845,13 +10973,16 @@ export function getAnnualEconomyBreakdown(
       : 0;
   const effectiveUpkeep = state.prison ? 0 : assetUpkeep;
   const strongholdIncome = state.prison ? 0 : strongholdEco.income;
+  const taxAndInterest = calculateAnnualTaxAndInterest(state, salary, Boolean(state.prison));
   const net =
     salary +
     pension +
     milestoneStipend +
     (state.prison ? 0 : assetIncome + starshipIncome + endgameIncome + crewIncome + strongholdIncome) -
     livingCost -
-    effectiveUpkeep;
+    effectiveUpkeep -
+    taxAndInterest.sectorTax -
+    taxAndInterest.debtInterest;
 
   return {
     salary,
@@ -10866,6 +10997,8 @@ export function getAnnualEconomyBreakdown(
     strongholdIncome,
     livingCost,
     assetUpkeep: effectiveUpkeep,
+    sectorTax: taxAndInterest.sectorTax,
+    debtInterest: taxAndInterest.debtInterest,
     net,
   };
 }
@@ -11418,7 +11551,7 @@ export function getAvailableJobOperations(
 ): JobOperationDef[] {
   const job = getJobById(catalog, state.currentJobId);
   if (!job) return [];
-  const tier = clamp(job.rankTier, 1, 15);
+  const tier = clamp(job.rankTier, 1, 20);
   const salaryBase = Math.max(320, Math.round(job.salary * 0.12));
 
   if (isBusinessOwnerJob(job.id)) {
@@ -11512,7 +11645,7 @@ export function getAvailableJobOperations(
     const isHigh = tpl.riskTier === 'high_stakes';
     const threshold = isRoutine
       ? undefined
-      : Math.min(88, (isHigh ? 44 : 32) + tier * 3);
+      : Math.min(92, (isHigh ? 44 : 32) + Math.round(tier * 2.4));
     const creditReward = isRoutine
       ? salaryBase
       : isHigh

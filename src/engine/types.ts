@@ -627,6 +627,8 @@ export interface AnnualEconomyBreakdown {
   strongholdIncome?: number;
   livingCost: number;
   assetUpkeep: number;
+  sectorTax?: number;
+  debtInterest?: number;
   net: number;
 }
 
@@ -906,8 +908,10 @@ export interface ActivityData {
   required_service: string | null;
   max_per_year: number;
   min_age?: number;
+  max_age?: number;
   stat_effects: ActivityStatEffects;
   risk_chance: number;
+  risk_credits_loss?: number;
   gambling?: ActivityGamblingConfig;
   description: string;
 }
@@ -1256,6 +1260,8 @@ export interface CharacterState {
   sagaExpansion?: SagaExpansionState;
   /** Emergent 5-Pillar Story Generator state (Storyteller AI, Personality Traits & Stress, Secrets & Hooks, Living Memories, Countdown Clocks, Delayed Ripples, Autonomous NPC Schemes) */
   storyEngine?: StoryEngineState;
+  /** Personal banking debt, active loans, tax & credit sink history */
+  debtState?: DebtAndCreditSinkState;
   chronicle: ChronicleEntry[];
 }
 
@@ -1617,7 +1623,13 @@ export interface SovereigntyEchelonNode {
 }
 
 export interface SovereigntyTierActionItem {
-  id: GalacticDirectiveId;
+  id: string;
+  directiveId?: GalacticDirectiveId;
+  actionSource?: 'directive' | 'mythic' | 'dynasty';
+  mythicActionId?: MythicSovereignActionId;
+  dynastyLawId?: DynasticSuccessionLawId;
+  usedThisYear?: boolean;
+  enacted?: boolean;
   title: string;
   subtitle: string;
   minTier: number;
@@ -4068,4 +4080,69 @@ export interface StoryEngineState {
   lastStoryletYear: number | null;
   lastLegendCameoId: string | null;
 }
+
+export type LoanOfferId =
+  | 'igbc_citizen_loan'
+  | 'coronet_merchant_note'
+  | 'hutt_syndicate_tab';
+
+export type CreditSinkActionId =
+  | 'youth_holo_arcade'
+  | 'youth_holocard_packs'
+  | 'youth_treat_friends'
+  | 'adult_spice_futures'
+  | 'adult_canto_highroller'
+  | 'adult_luxury_gala';
+
+export interface LoanOfferDef {
+  id: LoanOfferId;
+  lenderName: string;
+  title: string;
+  principal: number;
+  annualInterestRate: number;
+  minAge: number;
+  minReputation: number;
+  isSyndicate: boolean;
+  description: string;
+}
+
+export interface ActiveLoanRecord {
+  loanId: string;
+  offerId: LoanOfferId;
+  lenderName: string;
+  title: string;
+  principalRemaining: number;
+  annualInterestRate: number;
+  takenYear: number;
+  yearsElapsed: number;
+  isSyndicate: boolean;
+  totalPaid: number;
+}
+
+export interface CreditSinkActionDef {
+  id: CreditSinkActionId;
+  stage: 'childhood' | 'adulthood';
+  title: string;
+  cost: number;
+  minAge: number;
+  maxAge: number;
+  riskChance: number;
+  extraLossMin: number;
+  extraLossMax: number;
+  winPayoutMin?: number;
+  winPayoutMax?: number;
+  moraleDelta?: number;
+  statBonus?: StatModifiers;
+  factionRepDelta?: number;
+  description: string;
+}
+
+export interface DebtAndCreditSinkState {
+  activeLoans: ActiveLoanRecord[];
+  totalSectorTaxPaid: number;
+  totalDebtInterestPaid: number;
+  totalCreditsLostToSinks: number;
+  lastSinkActionYear?: Record<string, number>;
+}
+
 

@@ -27,6 +27,7 @@
       "morale": 2
     },
     "risk_chance": 5,
+    "risk_credits_loss": 90,
     "description": "Dive into encrypted academic datastreams, astrogation charts, and galactic history archives to sharpen your Intellect."
   },
   {
@@ -43,6 +44,7 @@
       "morale": 3
     },
     "risk_chance": 18,
+    "risk_credits_loss": 160,
     "description": "Run live-fire stun drills and close-quarters sparring in a tactical holo-simulator. Carries a minor risk of training injuries."
   },
   {
@@ -170,6 +172,7 @@
       "health": -4
     },
     "risk_chance": 22,
+    "risk_credits_loss": 950,
     "description": "Visit an underground mod parlor for military-grade ocular targeting and neural processors. Permanent stat boost with a surgical complication risk."
   },
   {
@@ -222,6 +225,7 @@
       "faction_rep": 14
     },
     "risk_chance": 8,
+    "risk_credits_loss": 550,
     "description": "Mingle with senators, admirals, and Core World patrons inside a grand diplomatic opera box. Major boost to Charisma and Faction Reputation."
   },
   {
@@ -318,6 +322,7 @@
       "morale": 5
     },
     "risk_chance": 10,
+    "risk_credits_loss": 180,
     "description": "Trek across untamed planetary badlands to harden endurance and fieldcraft."
   },
   {
@@ -416,6 +421,7 @@
       "clear_minor_rivalries": 1
     },
     "risk_chance": 12,
+    "risk_credits_loss": 850,
     "description": "Grease the palms of local customs captains to make active warrants vanish."
   },
   {

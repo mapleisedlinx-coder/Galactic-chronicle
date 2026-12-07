@@ -70,10 +70,11 @@ function formatYear(year: number): string {
 }
 
 /**
- * Non-linear Tier Impact Curve:
- * Lower tiers (1-2) have minimal galactic impact (5%-12%), mid tiers (3-4) have planetary impact (22%-35%),
- * senior tiers (5-6) have sector impact (50%-68%), and high command / supreme tiers (7-10) have
- * galaxy-shaping impact (84%-100%).
+ * Monotonic 20-Tier Galactic Impact Curve:
+ * Entry tiers (1-2) hold local impact (5%-10%), planetary tiers (3-4) reach 15%-20%,
+ * sector tiers (5-6) reach 25%-32%, High Command (7-11) scales 40%-70%,
+ * Supreme Sovereign (12-15) scales 75%-88%, Galactic Hegemon (16-17) scales 91%-94%,
+ * and Cosmic Apex (18-20) culminates at 96%-100%.
  */
 const TIER_IMPACT_TABLE: Record<number, { pct: number; scope: string; desc: string }> = {
   0: {
@@ -87,99 +88,99 @@ const TIER_IMPACT_TABLE: Record<number, { pct: number; scope: string; desc: stri
     desc: 'Entry-level rank. Your actions affect only immediate street blocks, patrol squads, or clerical desks with negligible galactic ripple.',
   },
   2: {
-    pct: 12,
-    scope: 'Tier 2 · District / Platoon Scope (12% Galactic Impact)',
+    pct: 10,
+    scope: 'Tier 2 · District / Platoon Scope (10% Galactic Impact)',
     desc: 'Junior operative rank. Influence is confined to local spaceport districts and minor garrison precincts.',
   },
   3: {
-    pct: 22,
-    scope: 'Tier 3 · Planetary Outpost Scope (22% Galactic Impact)',
+    pct: 15,
+    scope: 'Tier 3 · Planetary Outpost Scope (15% Galactic Impact)',
     desc: 'Commissioned specialist. Unlocks Planetary Charters & Garrison Orders affecting a single world.',
   },
   4: {
-    pct: 35,
-    scope: 'Tier 4 · Planetary Directorate Scope (35% Galactic Impact)',
+    pct: 20,
+    scope: 'Tier 4 · Planetary Directorate Scope (20% Galactic Impact)',
     desc: 'Mid-level command. Your decrees shift planetary trade tariffs, local defenses, and municipal stability.',
   },
   5: {
-    pct: 50,
-    scope: 'Tier 5 · Star System / Battle Group Scope (50% Galactic Impact)',
+    pct: 25,
+    scope: 'Tier 5 · Star System / Battle Group Scope (25% Galactic Impact)',
     desc: 'Senior command rank. Unlocks Sector Mobilization and Planetary Annexation / Liberation campaigns.',
   },
   6: {
-    pct: 68,
-    scope: 'Tier 6 · Sector Council / Fleet Scope (68% Galactic Impact)',
-    desc: 'Regional power broker (Senator, Fleet Commodore, Jedi Master, Kajidic Lord). Can contest star systems and challenge apex leadership.',
+    pct: 32,
+    scope: 'Tier 6 · Sector Council / Fleet Scope (32% Galactic Impact)',
+    desc: 'Regional power broker (Senator, Fleet Commodore, Jedi Master, Kajidic Lord). Unlocks Command Policy Charters & Covert Black-Ops.',
   },
   7: {
-    pct: 84,
-    scope: 'Tier 7 · Oversector High Command Scope (84% Galactic Impact)',
-    desc: 'Galactic High Command. Unlocks Supreme Galactic Decrees, Multi-System Theater Offensives, and Timeline Divergence Operations.',
+    pct: 40,
+    scope: 'Tier 7 · Oversector High Command Scope (40% Galactic Impact)',
+    desc: 'Galactic High Command. Unlocks Supreme Galactic Decrees, Multi-System Theater Offensives, and Sovereign Mega-Projects.',
   },
   8: {
-    pct: 92,
-    scope: 'Tier 8 · Grand Theater Directorate (92% Galactic Impact)',
-    desc: 'Inner-circle leadership. Your strategic doctrines reshape hyperlane alliances and core-world military balance.',
+    pct: 48,
+    scope: 'Tier 8 · Grand Theater Directorate (48% Galactic Impact)',
+    desc: 'Inner-circle leadership. Unlocks Sovereign Mega-Projects and expands Policy Charter & Subordinate Council capacity.',
   },
   9: {
-    pct: 96,
-    scope: 'Tier 9 · Supreme High Council / Grand Command (96% Galactic Impact)',
-    desc: 'Supreme warlord, Grand Admiral, or High Council leader capable of rewriting galactic borders and defying predetermined eras.',
+    pct: 56,
+    scope: 'Tier 9 · Supreme High Council / Grand Command (56% Galactic Impact)',
+    desc: 'Senior warlord, High Admiral, or Council elder shaping hyperlane alliances and core-world military balance.',
   },
   10: {
-    pct: 100,
-    scope: 'Tier 10 · Apex Galactic Sovereign (100% Galactic Impact)',
-    desc: 'Supreme Chancellor, Supreme Commander, Grand Master, Syndicate Overlord, or Sovereign Magnate. Unlocks full access to all 12 Command & Sovereignty Directives.',
+    pct: 64,
+    scope: 'Tier 10 · Galactic Directorate Apex (64% Galactic Impact)',
+    desc: 'Senior Sector Moff, Council Marshal, or Syndicate Baron directing multi-sector treasuries and battlefleets.',
   },
   11: {
-    pct: 100,
-    scope: 'Tier 11 · High Galactic Sovereign & Armada Command (100% Galactic Impact)',
-    desc: 'Chief of State, High General, Fleet Admiral, or High Protector wielding full galactic command and sovereignty authority.',
+    pct: 70,
+    scope: 'Tier 11 · High Galactic Sovereign & Armada Command (70% Galactic Impact)',
+    desc: 'Chief of State, High General, Fleet Admiral, or High Protector standing on the threshold of Sovereign Throne authority.',
   },
   12: {
-    pct: 100,
-    scope: 'Tier 12 · Supreme Galactic Head of State & Grand Command (100% Galactic Impact)',
-    desc: 'Supreme Chancellor, Head of State, Grand Vizier, Mand’alor, or Marshal Commander presiding over galactic destiny.',
+    pct: 75,
+    scope: 'Tier 12 · Supreme Galactic Head of State & Grand Command (75% Galactic Impact)',
+    desc: 'Supreme Chancellor, Head of State, Grand Vizier, Mand’alor, or Grand Master unlocking Timeline Divergence and Echelon V rule.',
   },
   13: {
-    pct: 100,
-    scope: 'Tier 13 · Mythic Sovereign Conclave & Grand High Command (100% Galactic Impact)',
-    desc: 'High Syndic Prime, Sovereign Keeper of the Living Force, or Darksaber Sovereign commanding galaxy-spanning loyalty.',
+    pct: 80,
+    scope: 'Tier 13 · Mythic Sovereign Conclave & Grand High Command (80% Galactic Impact)',
+    desc: 'High Syndic Prime or Sovereign Conclave leader unlocking Multi-System Sector Concords across contested worlds.',
   },
   14: {
-    pct: 100,
-    scope: 'Tier 14 · Grand Imperial & Ascendancy Armada Sovereign (100% Galactic Impact)',
-    desc: 'Grand Admiral, Grand General, or Supreme Sovereign of the Eternal Alliance directing multi-sector armadas.',
+    pct: 84,
+    scope: 'Tier 14 · Grand Imperial & Ascendancy Armada Sovereign (84% Galactic Impact)',
+    desc: 'Grand Admiral or Eternal Alliance Sovereign unlocking 5 Subordinate Council seats and Dynastic Heir Investiture.',
   },
   15: {
-    pct: 100,
-    scope: 'Tier 15 · Mythic Transcendent Galactic Apex Sovereign (100% Galactic Impact)',
-    desc: 'Eternal Emperor, Transcendent Grand Master of the Whills, Mand’alor the Eternal, or Chiss Sovereign Architect.',
+    pct: 88,
+    scope: 'Tier 15 · Mythic Transcendent Galactic Apex Sovereign (88% Galactic Impact)',
+    desc: 'Eternal Emperor or Transcendent Grand Master unlocking Galactic Armada Mobilization and siege-shattering decrees.',
   },
   16: {
-    pct: 100,
-    scope: 'Tier 16 · Oversector Vassal Suzerain & Hegemon (100% Galactic Impact)',
-    desc: 'Galactic Hegemon compelling rival star systems into tributary vassalage and extracting sector-wide wealth.',
+    pct: 91,
+    scope: 'Tier 16 · Oversector Vassal Suzerain & Hegemon (91% Galactic Impact)',
+    desc: 'Echelon VI Galactic Hegemon compelling rival star systems into tributary vassalage with 5 Policy Charter slots.',
   },
   17: {
-    pct: 100,
-    scope: 'Tier 17 · Orbital Superweapon & Deterrence Architect (100% Galactic Impact)',
-    desc: 'Commander of star-system superweapon arrays and dreadnought battle-lines capable of deterring whole coalitions.',
+    pct: 94,
+    scope: 'Tier 17 · Orbital Superweapon & Deterrence Architect (94% Galactic Impact)',
+    desc: 'Commander of star-system superweapon arrays capable of shattering hostile coalitions and clearing sector blockades.',
   },
   18: {
-    pct: 100,
-    scope: 'Tier 18 · Dynastic Sovereign-Regent & 5-Slot Cabinet (100% Galactic Impact)',
-    desc: 'Founder of binding multi-generational Dynastic Succession Laws commanding 5 Doctrine Slots and 6 Council seats.',
+    pct: 96,
+    scope: 'Tier 18 · Dynastic Sovereign-Regent & 5-Slot Cabinet (96% Galactic Impact)',
+    desc: 'Echelon VII Founder of binding Dynastic Succession Laws commanding 5 Doctrine Slots, 6 Council seats, and 6 Policy Charters.',
   },
   19: {
-    pct: 100,
-    scope: 'Tier 19 · Transcendent Force & Galactic Conclave Sovereign (100% Galactic Impact)',
+    pct: 98,
+    scope: 'Tier 19 · Transcendent Force & Galactic Conclave Sovereign (98% Galactic Impact)',
     desc: 'Convener of pan-galactic Force and High-Command conclaves unifying entire quadrants under a single banner.',
   },
   20: {
     pct: 100,
     scope: 'Tier 20 · Eternal Cosmic Sovereign of the Galaxy (100% Galactic Impact)',
-    desc: 'Absolute Tier XX pinnacle across all 15 Star Wars eras—proclaiming Eternal Galactic Pax and Tier XII heir investiture.',
+    desc: 'Absolute Tier XX pinnacle across all 15 Star Wars eras—100% Galactic Impact, Eternal Galactic Pax, and Tier XII heir investiture.',
   },
 };
 
@@ -188,9 +189,9 @@ export function isSupremeJobTitle(job: JobData | undefined): boolean {
   return job.rankTier >= 12;
 }
 
-export function getTierImpactPercentage(rankTier: number, isTrackApex = false): number {
+export function getTierImpactPercentage(rankTier: number, _isTrackApex = false): number {
   const clamped = clamp(rankTier, 0, 20);
-  if (clamped >= 10 || isTrackApex) {
+  if (clamped >= 20) {
     return 100;
   }
   return TIER_IMPACT_TABLE[clamped]?.pct ?? 0;
@@ -443,19 +444,19 @@ export function getSovereigntySummaryForCharacter(
     sovereigntyRoman = 'VII';
     sovereigntyTitle = 'Transcendent Apex Sovereign';
     sovereigntySubtitle =
-      `Echelon VII Cosmic Dominion — 5 Doctrine Slots, 6 Subordinate Council seats, Dynastic Succession Laws, Force Conclaves, and Tier XX Eternal Galactic Pax.`;
+      `Echelon VII Cosmic Dominion — 5 Doctrine Slots, 6 Subordinate Council seats, 6 Policy Charters, Dynastic Succession Laws, Force Conclaves, and Tier XX Eternal Galactic Pax.`;
   } else if (rawTier >= 16) {
     sovereigntyLevel = 6;
     sovereigntyRoman = 'VI';
     sovereigntyTitle = 'Galactic Hegemon & Suzerain';
     sovereigntySubtitle =
-      `Echelon VI Hegemony — 4–5 Doctrine Slots, Sector Vassal Subjugation, and Orbital Superweapon Deterrence across known space.`;
+      `Echelon VI Hegemony — 5 Policy Charters, Sector Vassal Subjugation (Tier XVI), and Orbital Superweapon Deterrence (Tier XVII). Advance to Tiers XVIII–XX for Echelon VII.`;
   } else if (isSupreme) {
     sovereigntyLevel = 5;
     sovereigntyRoman = 'V';
     sovereigntyTitle = 'Supreme Galactic Sovereign';
     sovereigntySubtitle =
-      `Whole ${directives.length}/${directives.length} Command & Sovereignty Access — Full jurisdiction over Galactic Decrees, System Annexation, Sovereign Mega-Projects, and claiming the Emperor / Supreme Sovereign Throne.`;
+      `Echelon V Supreme Office — Full core directive access including Timeline Divergence, plus Tier XIII–XV Mythic Sovereign Prerogatives. Advance to Tiers XVI–XX for Echelons VI–VII.`;
   } else if (effTier >= 7) {
     sovereigntyLevel = 4;
     sovereigntyRoman = 'IV';
@@ -482,8 +483,10 @@ export function getSovereigntySummaryForCharacter(
       'Entry and junior operative clearance unlocking Local Field Operations (Tier I) and District Special Taskforce Assignments (Tier II).';
   }
 
-  const tierActions: SovereigntyTierActionItem[] = directives.map((dir) => ({
+  const coreTierActions: SovereigntyTierActionItem[] = directives.map((dir) => ({
     id: dir.id,
+    directiveId: dir.id,
+    actionSource: 'directive',
     title: dir.title,
     subtitle: dir.subtitle,
     minTier: dir.minTier,
@@ -499,15 +502,81 @@ export function getSovereigntySummaryForCharacter(
     lockReason: dir.lockReason,
   }));
 
+  const MYTHIC_CATEGORY_LABELS: Record<MythicSovereignActionId, { cat: string; shift: number; reward: number }> = {
+    multi_system_concord: { cat: 'System Concord', shift: 14, reward: 16000 },
+    dynastic_heir_investiture: { cat: 'Heir Investiture', shift: 8, reward: 0 },
+    galactic_armada_mobilization: { cat: 'Galactic Armada', shift: 18, reward: 30000 },
+    oversector_vassal_tribute: { cat: 'Vassal Tribute', shift: 12, reward: 28000 },
+    superweapon_orbital_deterrence: { cat: 'Superweapon Array', shift: 15, reward: 0 },
+    galactic_force_conclave: { cat: 'Force Conclave', shift: 12, reward: 0 },
+    transcendent_eternal_pax: { cat: 'Cosmic Apex', shift: 20, reward: 0 },
+  };
+
+  const mythicOpts = getMythicSovereignActions(state, catalog);
+  const mythicTierActions: SovereigntyTierActionItem[] = mythicOpts.map((m) => {
+    const meta = MYTHIC_CATEGORY_LABELS[m.id];
+    return {
+      id: m.id,
+      actionSource: 'mythic',
+      mythicActionId: m.id,
+      usedThisYear: m.usedThisYear,
+      title: m.title,
+      subtitle: m.subtitle,
+      minTier: m.minTier,
+      tierRoman: `Tier ${m.tierRoman}`,
+      categoryLabel: meta.cat,
+      impactScaleLabel: m.rewardSummary,
+      factionPowerShift: meta.shift,
+      costCredits: m.costCredits,
+      rewardCredits: meta.reward,
+      successChance: 100,
+      unlocked: m.unlocked,
+      unlockedBySupremeOverride: false,
+      lockReason: m.lockReason,
+    };
+  });
+
+  const dynastyLaws = getDynasticSuccessionLaws(state, catalog);
+  const enactedLaw = dynastyLaws.find((l) => l.enacted);
+  const dynastyLawAction: SovereigntyTierActionItem = {
+    id: 'dynastic_succession_covenant',
+    actionSource: 'dynasty',
+    dynastyLawId: enactedLaw?.id ?? 'hereditary_primogeniture',
+    enacted: Boolean(enactedLaw),
+    title: enactedLaw ? `Dynasty Law Active: ${enactedLaw.title}` : 'Codify Dynastic Succession Laws',
+    subtitle:
+      'Ratify binding multi-generational inheritance covenants granting heirs automatic Tier VIII–XII standing, 5 Doctrine Slots, and 6 Council seats.',
+    minTier: 18,
+    tierRoman: 'Tier XVIII',
+    categoryLabel: 'Dynasty Law',
+    impactScaleLabel: '5 Doctrines · 6 Council · Tier VIII–XII Heir Start',
+    factionPowerShift: 10,
+    costCredits: 18000,
+    rewardCredits: 0,
+    successChance: 100,
+    unlocked: rawTier >= 18,
+    unlockedBySupremeOverride: false,
+    lockReason:
+      rawTier >= 18
+        ? null
+        : `Unlocks at Rank Tier XVIII (Current: Tier ${rawTier})`,
+  };
+
+  const tierActions: SovereigntyTierActionItem[] = [
+    ...coreTierActions,
+    ...mythicTierActions,
+    dynastyLawAction,
+  ].sort((a, b) => a.minTier - b.minTier);
+
   const unlockedCount = tierActions.filter((a) => a.unlocked).length;
-  const lockedActions = tierActions.filter((a) => !a.unlocked);
+  const rankLockedActions = tierActions.filter((a) => !a.unlocked && a.minTier > rawTier);
   const nextUnlockTier =
-    lockedActions.length > 0
-      ? Math.min(...lockedActions.map((a) => a.minTier))
+    rankLockedActions.length > 0
+      ? Math.min(...rankLockedActions.map((a) => a.minTier))
       : null;
   const nextUnlockActions =
     nextUnlockTier !== null
-      ? lockedActions
+      ? rankLockedActions
           .filter((a) => a.minTier === nextUnlockTier)
           .map((a) => `${a.categoryLabel} (${a.title.split(':')[0]})`)
       : [];
@@ -527,7 +596,7 @@ export function getSovereigntySummaryForCharacter(
       roman: 'I',
       title: 'Local & District',
       tierRangeLabel: 'Tiers I–II',
-      impactRangeLabel: '5%–12% Impact',
+      impactRangeLabel: '5%–10% Impact',
       minTier: 1,
       maxTier: 2,
       unlockedActions: [
@@ -540,7 +609,7 @@ export function getSovereigntySummaryForCharacter(
       roman: 'II',
       title: 'Planetary Rule',
       tierRangeLabel: 'Tiers III–IV',
-      impactRangeLabel: '22%–35% Impact',
+      impactRangeLabel: '15%–20% Impact',
       minTier: 3,
       maxTier: 4,
       unlockedActions: [
@@ -553,7 +622,7 @@ export function getSovereigntySummaryForCharacter(
       roman: 'III',
       title: 'Sector Command',
       tierRangeLabel: 'Tiers V–VI',
-      impactRangeLabel: '50%–68% Impact',
+      impactRangeLabel: '25%–32% Impact · 2 Policies',
       minTier: 5,
       maxTier: 6,
       unlockedActions: [
@@ -568,7 +637,7 @@ export function getSovereigntySummaryForCharacter(
       roman: 'IV',
       title: 'High Command',
       tierRangeLabel: 'Tiers VII–XI',
-      impactRangeLabel: '84%–100% Impact',
+      impactRangeLabel: '40%–70% Impact · 3 Policies',
       minTier: 7,
       maxTier: 11,
       unlockedActions: [
@@ -583,13 +652,14 @@ export function getSovereigntySummaryForCharacter(
       roman: 'V',
       title: 'Supreme Sovereign',
       tierRangeLabel: 'Tiers XII–XV',
-      impactRangeLabel: `100% Impact · 4 Doctrines`,
+      impactRangeLabel: '75%–88% Impact · 4 Doctrines · 4 Policies',
       minTier: 12,
       maxTier: 15,
       unlockedActions: [
         DIRECTIVE_CATEGORY_LABELS.diverge_timeline,
-        'Dynastic Heir Investiture',
-        'Galactic Armada Mobilization',
+        'Multi-System Concord (Tier XIII)',
+        'Dynastic Heir Investiture (Tier XIV)',
+        'Galactic Armada Mobilization (Tier XV)',
       ],
     },
     {
@@ -597,13 +667,12 @@ export function getSovereigntySummaryForCharacter(
       roman: 'VI',
       title: 'Galactic Hegemon',
       tierRangeLabel: 'Tiers XVI–XVII',
-      impactRangeLabel: '5 Council · Vassals & Superweapons',
+      impactRangeLabel: '91%–94% Impact · 5 Policies · Vassals',
       minTier: 16,
       maxTier: 17,
       unlockedActions: [
-        'Sector Vassal Subjugation',
-        'Orbital Superweapon Deterrent',
-        'Oversector Tribute Levy',
+        'Oversector Vassal Tribute (Tier XVI)',
+        'Orbital Superweapon Deterrent (Tier XVII)',
       ],
     },
     {
@@ -611,12 +680,12 @@ export function getSovereigntySummaryForCharacter(
       roman: 'VII',
       title: 'Cosmic Apex Sovereign',
       tierRangeLabel: 'Tiers XVIII–XX',
-      impactRangeLabel: '5 Doctrines · 6 Council · Dynasty Laws',
+      impactRangeLabel: '96%–100% Impact · 5 Doctrines · 6 Council · 6 Policies',
       minTier: 18,
       maxTier: 20,
       unlockedActions: [
-        'Dynastic Succession Laws',
-        'Galactic Force Conclave',
+        'Dynastic Succession Laws (Tier XVIII)',
+        'Galactic Force Conclave (Tier XIX)',
         'Eternal Galactic Pax (Tier XX)',
       ],
     },
@@ -674,6 +743,21 @@ const PROCEDURAL_JOB_REGISTRY = new Map<string, JobData>();
 const PROCEDURAL_EVENT_REGISTRY = new Map<string, EventData>();
 
 function normalizeProceduralAlternateJob(job: JobData): JobData {
+  if (job.id.startsWith('alt_cosmic_')) {
+    return { ...job, rankTier: Math.max(job.rankTier, 20), salary: Math.max(job.salary, 180000) };
+  }
+  if (job.id.startsWith('alt_conclave_')) {
+    return { ...job, rankTier: Math.max(job.rankTier, 19), salary: Math.max(job.salary, 155000) };
+  }
+  if (job.id.startsWith('alt_regent_')) {
+    return { ...job, rankTier: Math.max(job.rankTier, 18), salary: Math.max(job.salary, 135000) };
+  }
+  if (job.id.startsWith('alt_warden_')) {
+    return { ...job, rankTier: Math.max(job.rankTier, 17), salary: Math.max(job.salary, 118000) };
+  }
+  if (job.id.startsWith('alt_hegemon_')) {
+    return { ...job, rankTier: Math.max(job.rankTier, 16), salary: Math.max(job.salary, 102000) };
+  }
   if (job.id.startsWith('alt_sovereign_')) {
     return {
       ...job,
@@ -1384,18 +1468,18 @@ export function getGalacticDirectivesForCharacter(
     return clamp(48 + tierAdvantage + statAdvantage + repAdvantage, 15, 96);
   };
 
-  // Notice how factionPowerShift and rewardCredits scale steeply with rankTier / impactPct
-  const fieldShift = rawTier <= 2 ? 1 : 2;
-  const specialShift = rawTier <= 2 ? 2 : 3;
-  const planetShift = clamp(Math.round(4 * (profile.impactPct / 30)), 3, 7);
-  const academyShift = clamp(Math.round(6 * (profile.impactPct / 40)), 4, 9);
-  const sectorShift = clamp(Math.round(8 * (profile.impactPct / 55)), 5, 12);
-  const annexShift = clamp(Math.round(10 * (profile.impactPct / 60)), 6, 15);
-  const sabotageShift = clamp(Math.round(12 * (profile.impactPct / 68)), 8, 17);
-  const decreeShift = clamp(Math.round(16 * (profile.impactPct / 88)), 11, 22);
-  const theaterShift = clamp(Math.round(20 * (profile.impactPct / 90)), 14, 26);
-  const superShift = clamp(Math.round(22 * (profile.impactPct / 92)), 16, 28);
-  const divergeShift = clamp(Math.round(26 * (profile.impactPct / 92)), 20, 32);
+  // Scale factionPowerShift across the full 20-tier Galactic Impact Curve (5%–100%)
+  const fieldShift = rawTier <= 2 ? 1 : rawTier >= 12 ? 3 : 2;
+  const specialShift = rawTier <= 2 ? 2 : rawTier >= 12 ? 4 : 3;
+  const planetShift = clamp(Math.round(3 + profile.impactPct / 15), 3, 9);
+  const academyShift = clamp(Math.round(4 + profile.impactPct / 16), 4, 10);
+  const sectorShift = clamp(Math.round(5 + profile.impactPct / 12), 5, 13);
+  const annexShift = clamp(Math.round(6 + profile.impactPct / 10), 7, 16);
+  const sabotageShift = clamp(Math.round(7 + profile.impactPct / 9), 9, 18);
+  const decreeShift = clamp(Math.round(10 + profile.impactPct / 8), 12, 22);
+  const theaterShift = clamp(Math.round(13 + profile.impactPct / 7.5), 15, 26);
+  const superShift = clamp(Math.round(15 + profile.impactPct / 7), 17, 29);
+  const divergeShift = clamp(Math.round(18 + profile.impactPct / 7), 21, 32);
 
   return [
     {
@@ -2007,11 +2091,106 @@ export function generateProceduralAlternateEra(
       : `In ${formatYear(state.currentYear)}, ${state.name} (${founderTitle}) broke the predetermined course of galactic history, establishing ${eraName} under ${currentFaction?.name ?? state.factionId} hegemony while confronting the ${crisis}.`;
 
   const sovereignJobId = `alt_sovereign_${state.eraId}_${state.factionId}_${nextDivCount}`;
+  const targetSovereignTier = Math.max(15, profile.rankTier);
+  const sovereignRoman = TIER_ROMAN_NUMERALS[targetSovereignTier] ?? 'XV';
   const baseSalary = Math.max(currentJob?.salary ?? 28000, 36000);
   const sovereignTitle =
     matched?.sovereignJobTitle ?? `Supreme Sovereign of ${eraName}`;
   const sovereignRankLabel =
-    matched?.sovereignRankLabel ?? `Tier XV · Supreme Founder of ${shortName}`;
+    targetSovereignTier === 15
+      ? matched?.sovereignRankLabel ?? `Tier XV · Supreme Founder of ${shortName}`
+      : `Tier ${sovereignRoman} · Supreme Founder of ${shortName}`;
+
+  const highLadderSpecs: Array<{
+    tier: number;
+    prefix: string;
+    title: string;
+    label: string;
+    salaryFloor: number;
+  }> = [
+    {
+      tier: 16,
+      prefix: 'alt_hegemon',
+      title: `Over-Sector Hegemon of ${shortName}`,
+      label: `Tier XVI · Vassal Suzerain of ${shortName}`,
+      salaryFloor: 102000,
+    },
+    {
+      tier: 17,
+      prefix: 'alt_warden',
+      title: `Grand Deterrence Architect of ${shortName}`,
+      label: `Tier XVII · Superweapon Warden of ${shortName}`,
+      salaryFloor: 118000,
+    },
+    {
+      tier: 18,
+      prefix: 'alt_regent',
+      title: `Dynastic Sovereign-Regent of ${shortName}`,
+      label: `Tier XVIII · Dynastic Regent of ${shortName}`,
+      salaryFloor: 135000,
+    },
+    {
+      tier: 19,
+      prefix: 'alt_conclave',
+      title: `Transcendent Conclave Primarch of ${shortName}`,
+      label: `Tier XIX · Conclave Primarch of ${shortName}`,
+      salaryFloor: 155000,
+    },
+    {
+      tier: 20,
+      prefix: 'alt_cosmic',
+      title: `Eternal Cosmic Sovereign of ${eraName}`,
+      label: `Tier XX · Eternal Cosmic Apex of ${shortName}`,
+      salaryFloor: 180000,
+    },
+  ];
+
+  const ascensionSteps = highLadderSpecs
+    .filter((s) => s.tier > targetSovereignTier)
+    .map((spec, idx, arr) => {
+      const nextStep = arr[idx + 1];
+      const nextId = nextStep
+        ? `${nextStep.prefix}_${state.eraId}_${state.factionId}_${nextDivCount}`
+        : null;
+      return {
+        id: `${spec.prefix}_${state.eraId}_${state.factionId}_${nextDivCount}`,
+        title: spec.title,
+        era: [state.eraId],
+        faction: state.factionId,
+        rankTier: spec.tier,
+        rankLabel: spec.label,
+        salary: Math.max(Math.round(baseSalary * (1.45 + (spec.tier - 15) * 0.16)), spec.salaryFloor),
+        requirements: {
+          minAge: 24,
+          minFactionRep: Math.min(90, 45 + (spec.tier - 15) * 6),
+          minStats: {},
+          force: {
+            requiredSensitive: Boolean(currentJob?.requirements.force.requiredSensitive),
+          },
+        },
+        promotionPath: {
+          nextJobId: nextId,
+          yearsRequired: nextId ? 2 : 99,
+          minFactionRep: nextId ? Math.min(95, 55 + (spec.tier - 15) * 6) : undefined,
+        },
+        riskLevel: {
+          level: 'moderate' as const,
+          annualInjuryChance: 0.03,
+          annualFatalityChance: 0.008,
+          notes: 'Guarded by apex sovereign praetorians and automated orbital deterrence grids.',
+        },
+        annualStatGrowth: {
+          intellect: 3,
+          charisma: 3,
+          combat: 2,
+          forceLevel: state.forceSensitive ? 3 : 0,
+          factionRep: 6,
+        },
+        description: `Tier ${spec.tier} apex sovereignty office of ${eraName}, projecting cosmic dominance across all charted hyperlanes.`,
+      } satisfies JobData;
+    });
+
+  const firstAscensionId = ascensionSteps[0]?.id ?? null;
 
   const proceduralJobs: JobData[] = [
     {
@@ -2019,9 +2198,12 @@ export function generateProceduralAlternateEra(
       title: sovereignTitle,
       era: [state.eraId],
       faction: state.factionId,
-      rankTier: 15,
+      rankTier: targetSovereignTier,
       rankLabel: sovereignRankLabel,
-      salary: Math.max(Math.round(baseSalary * 1.45), 85000),
+      salary: Math.max(
+        Math.round(baseSalary * (1.45 + Math.max(0, targetSovereignTier - 15) * 0.16)),
+        85000 + Math.max(0, targetSovereignTier - 15) * 18000
+      ),
       requirements: {
         minAge: 22,
         minFactionRep: 35,
@@ -2031,8 +2213,9 @@ export function generateProceduralAlternateEra(
         },
       },
       promotionPath: {
-        nextJobId: null,
-        yearsRequired: 99,
+        nextJobId: firstAscensionId,
+        yearsRequired: firstAscensionId ? 2 : 99,
+        minFactionRep: firstAscensionId ? 50 : undefined,
       },
       riskLevel: {
         level: 'moderate',
@@ -2114,6 +2297,7 @@ export function generateProceduralAlternateEra(
       },
       description: `Presides over inter-sector treaties, hyperlane taxation, and intelligence networks across ${eraName}.`,
     },
+    ...ascensionSteps,
   ];
 
   const proceduralEvents: EventData[] = [
@@ -3630,7 +3814,7 @@ export function getHighTierTransitionChoices(
       stat_changes: { charisma: 7, intellect: 7, combat: 6, morale: 14 },
       reputation_changes: { [state.factionId]: 35 },
       death_chance: 4,
-      outcome_text: `Wielding your Tier ${profile.rankTier} apex standing as ${roleLabel} (100% Galactic Impact), you ascend to the Supreme Sovereign throne of ${facName} and rewrite predetermined history into a new alternate timeline!`,
+      outcome_text: `Wielding your Tier ${profile.rankTier} apex standing as ${roleLabel} (${profile.impactPct}% Galactic Impact), you ascend to the Supreme Sovereign throne of ${facName} and rewrite predetermined history into a new alternate timeline!`,
       isTimelineDivergence: true,
       minRankTier: 12,
     };
@@ -3689,18 +3873,22 @@ export function stepProceduralGalacticYear(
     }
   }
 
-  // 2. Tier-scaled annual faction hegemony influence:
-  // Tier 1-2 have 0 passive galactic drift; Tier 3-4 have +1; Tier 5-6 have +2; Tier 7-10 have +3 to +4.
+  // 2. Tier-scaled annual faction hegemony influence across all 20 tiers:
+  // Tiers 1-2: 0; Tiers 3-4: +1; Tiers 5-7: +2; Tiers 8-11: +3; Tiers 12-15: +4; Tiers 16-18: +5; Tiers 19-20: +6
   const annualTierDrift =
-    profile.effectiveAuthorityTier >= 8
-      ? 4
-      : profile.effectiveAuthorityTier >= 7
-        ? 3
-        : profile.effectiveAuthorityTier >= 5
-          ? 2
-          : profile.effectiveAuthorityTier >= 3
-            ? 1
-            : 0;
+    profile.effectiveAuthorityTier >= 19
+      ? 6
+      : profile.effectiveAuthorityTier >= 16
+        ? 5
+        : profile.effectiveAuthorityTier >= 12
+          ? 4
+          : profile.effectiveAuthorityTier >= 8
+            ? 3
+            : profile.effectiveAuthorityTier >= 5
+              ? 2
+              : profile.effectiveAuthorityTier >= 3
+                ? 1
+                : 0;
 
   if (annualTierDrift > 0 && !state.prison) {
     nextPower[state.factionId] = clamp(

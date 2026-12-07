@@ -169,6 +169,13 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
     [currentPlanet, catalog]
   );
   const activities = catalog.activities ?? [];
+  const stageActivities = useMemo(
+    () =>
+      activities.filter(
+        (act) => act.max_age === undefined || state.age <= act.max_age
+      ),
+    [activities, state.age]
+  );
   const heat = Math.max(0, Math.min(100, state.galactic_heat ?? 0));
 
   const grouped = useMemo(() => {
@@ -178,18 +185,18 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
       underworld_heat: [],
       social_status: [],
     };
-    for (const act of activities) {
+    for (const act of stageActivities) {
       if (map[act.category]) {
         map[act.category].push(act);
       }
     }
     return map;
-  }, [activities]);
+  }, [stageActivities]);
 
   const completedTotal = useMemo(() => {
     const used = state.activities_this_year ?? {};
-    return activities.filter((a) => (used[a.id] ?? 0) >= Math.max(1, a.max_per_year)).length;
-  }, [activities, state.activities_this_year]);
+    return stageActivities.filter((a) => (used[a.id] ?? 0) >= Math.max(1, a.max_per_year)).length;
+  }, [stageActivities, state.activities_this_year]);
 
   const toggleCategory = (catId: ActivityCategory) => {
     setOpenCategories((prev) => ({ ...prev, [catId]: !prev[catId] }));
@@ -205,7 +212,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
       id: 'planet',
       label: 'Daily & Planet',
       icon: Activity,
-      badge: `${completedTotal}/${activities.length}`,
+      badge: `${completedTotal}/${stageActivities.length}`,
     },
     {
       id: 'racing_guild',
@@ -898,6 +905,9 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                                 <span className="inline-flex items-center gap-1 text-[#E0A43E]">
                                   <ShieldAlert className="w-3 h-3 shrink-0" aria-hidden="true" />
                                   {act.risk_chance}% Risk
+                                  {act.risk_credits_loss
+                                    ? ` · Up to -${act.risk_credits_loss.toLocaleString()} cr`
+                                    : ''}
                                 </span>
                               )}
                             </div>
@@ -922,7 +932,11 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                               )}
 
                               {check.ageLocked && (
-                                <span className="text-[#D68989]">Age {act.min_age}+</span>
+                                <span className="text-[#D68989]">
+                                  {typeof act.max_age === 'number' && state.age > act.max_age
+                                    ? `Ages ${act.min_age ?? 0}–${act.max_age} only`
+                                    : `Age ${act.min_age}+`}
+                                </span>
                               )}
                               {!check.completedThisYear &&
                                 check.serviceAvailable &&

@@ -7,10 +7,10 @@ import {
   buildHoloBiographyReport,
   createHeirFromDynastyVault,
   ensureGalacticExpansionState,
-  exportHoloBiographyMarkdown,
   getDynastyInheritancePreview,
   toggleVaultHeirloom,
 } from '../engine/galacticExpansion';
+import { composeLifeStory } from '../engine/narrativeEngine';
 import {
   ensureSagaExpansionState,
   forgeLivingHeirloom,
@@ -50,7 +50,11 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
   const saga = useMemo(() => ensureSagaExpansionState(state, catalog), [state, catalog]);
   const preview = useMemo(() => getDynastyInheritancePreview(state, catalog), [state, catalog]);
   const bio = useMemo(() => buildHoloBiographyReport(state, catalog), [state, catalog]);
-  const markdown = useMemo(() => exportHoloBiographyMarkdown(bio), [bio]);
+  const authoredStory = useMemo(
+    () => composeLifeStory(state, catalog, bio),
+    [state, catalog, bio]
+  );
+  const lifeStoryTxt = authoredStory.text;
   const heirGate = useMemo(() => checkDynastyHeirAccess(state), [state]);
   const livingChildren = useMemo(() => getPlayableChildren(state), [state]);
 
@@ -71,7 +75,7 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
 
   const handleCopyBio = async () => {
     try {
-      await navigator.clipboard.writeText(markdown);
+      await navigator.clipboard.writeText(lifeStoryTxt);
       setCopied(true);
       playDatapadTone('confirm');
       window.setTimeout(() => setCopied(false), 2000);
@@ -82,12 +86,12 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
 
   const handleDownloadBio = () => {
     playDatapadTone('victory');
-    const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
+    const blob = new Blob([lifeStoryTxt], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
     const safeName = state.name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-    link.download = `holo_biography_${safeName}_gen${bio.generation}.md`;
+    link.download = `life_story_${safeName}_gen${bio.generation}.txt`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -502,25 +506,50 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
                 </div>
               </div>
 
+              {/* Readable Story Preview (.txt) */}
+              <div className="rounded-xl border border-[#243449] bg-[#0B121D] p-3.5 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#F4D18C] inline-flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5 text-[#E0A43E]" aria-hidden="true" />
+                    Authored Saga Story Preview (.txt)
+                  </span>
+                  <span
+                    data-testid="life-story-meta"
+                    className="font-mono-tabular text-[11px] text-[#7B8BA0]"
+                  >
+                    {authoredStory.chapterCount}{' '}
+                    {authoredStory.chapterCount === 1 ? 'chapter' : 'chapters'} ·{' '}
+                    {authoredStory.wordCount.toLocaleString()} words · ~
+                    {authoredStory.readingMinutes} min read
+                  </span>
+                </div>
+                <pre
+                  data-testid="life-story-txt-preview"
+                  className="max-h-56 overflow-y-auto overscroll-y-contain whitespace-pre-wrap break-words rounded-lg border border-[#192434] bg-[#070B12] p-3 font-sans text-xs leading-relaxed text-[#CBD5E1]"
+                >
+                  {lifeStoryTxt}
+                </pre>
+              </div>
+
               {/* Copy & Download Export Buttons */}
               <div className="flex flex-wrap gap-2.5">
                 <button
                   type="button"
                   data-testid="copy-holo-bio-btn"
                   onClick={handleCopyBio}
-                  className="min-h-[46px] flex-1 rounded-xl border border-[#38BDF8]/60 bg-[#0F2030] hover:bg-[#142B40] text-xs sm:text-sm font-bold text-[#9ED8FF] inline-flex items-center justify-center gap-2"
+                  className="min-h-[46px] flex-1 rounded-xl border border-[#38BDF8]/60 bg-[#0F2030] hover:bg-[#142B40] text-xs sm:text-sm font-bold text-[#9ED8FF] inline-flex items-center justify-center gap-2 whitespace-nowrap px-3"
                 >
-                  {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                  {copied ? 'Copied to Clipboard!' : 'Copy Holo-Biography'}
+                  {copied ? <Check className="w-4 h-4 shrink-0" /> : <Copy className="w-4 h-4 shrink-0" />}
+                  {copied ? 'Copied to Clipboard!' : 'Copy Life Story (.txt)'}
                 </button>
                 <button
                   type="button"
                   data-testid="download-holo-bio-btn"
                   onClick={handleDownloadBio}
-                  className="min-h-[46px] flex-1 rounded-xl bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2"
+                  className="min-h-[46px] flex-1 rounded-xl bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap px-3"
                 >
-                  <Download className="w-4 h-4" aria-hidden="true" />
-                  Download Chronicle (.md)
+                  <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  Download Story (.txt)
                 </button>
               </div>
             </div>

@@ -36,7 +36,16 @@ function formatYear(year: number): string {
 
 export const MIN_SUBORDINATE_COMMAND_TIER = 3;
 export const MIN_POLICY_AND_CONFLICT_TIER = 6;
-export const MAX_ACTIVE_COMMAND_POLICIES = 3;
+export const MAX_ACTIVE_COMMAND_POLICIES = 6;
+
+export function getMaxCommandPoliciesForTier(activeTier: number): number {
+  if (activeTier >= 18) return 6;
+  if (activeTier >= 16) return 5;
+  if (activeTier >= 12) return 4;
+  if (activeTier >= 8) return 3;
+  if (activeTier >= MIN_POLICY_AND_CONFLICT_TIER) return 2;
+  return 0;
+}
 
 export const SUBORDINATE_TASK_META: Record<
   SubordinateDelegationTask,
@@ -409,6 +418,7 @@ export function getEffectiveCommandTier(
   currentJob: JobData | undefined;
   track: CareerAuthorityTrack;
   maxSubordinates: number;
+  maxPolicies: number;
   canDelegate: boolean;
   canEnactPolicies: boolean;
 } {
@@ -439,11 +449,14 @@ export function getEffectiveCommandTier(
                 ? 1
                 : 0;
 
+  const maxPolicies = getMaxCommandPoliciesForTier(activeTier);
+
   return {
     activeTier,
     currentJob,
     track,
     maxSubordinates,
+    maxPolicies,
     canDelegate: activeTier >= MIN_SUBORDINATE_COMMAND_TIER,
     canEnactPolicies: activeTier >= MIN_POLICY_AND_CONFLICT_TIER,
   };
@@ -859,11 +872,11 @@ export function toggleCommandPolicy(
     };
   }
 
-  if (cmd.activePolicyIds.length >= MAX_ACTIVE_COMMAND_POLICIES) {
+  if (cmd.activePolicyIds.length >= cmdInfo.maxPolicies) {
     return {
       state,
       success: false,
-      message: `Maximum of ${MAX_ACTIVE_COMMAND_POLICIES} High-Level Policy Charters may be active simultaneously. Repeal an existing policy first.`,
+      message: `Tier ${cmdInfo.activeTier} Command allows up to ${cmdInfo.maxPolicies} simultaneous Policy Charters (${cmd.activePolicyIds.length}/${cmdInfo.maxPolicies}). Repeal an existing policy or advance in rank.`,
     };
   }
 

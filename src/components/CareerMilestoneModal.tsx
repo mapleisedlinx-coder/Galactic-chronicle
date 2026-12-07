@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Award, Crown, Rocket, Shield, Sparkles } from 'lucide-react';
 import type { CareerMilestoneData, CharacterState, GameCatalog } from '../engine/types';
 import { formatGalacticYear, getStarshipById } from '../engine/engine';
-import { CINEMATIC_SCENES } from '../engine/visualAtmosphere';
+import { getEventEntranceClasses } from '../engine/eventAnimations';
+import { resolveCareerMilestoneScene } from '../engine/animatedEventScenes';
+import { AnimatedEventScene } from './AnimatedEventScene';
 
 interface CareerMilestoneModalProps {
   milestone: CareerMilestoneData;
@@ -44,16 +46,13 @@ export const CareerMilestoneModal: React.FC<CareerMilestoneModalProps> = ({
   catalog,
   onChoose,
 }) => {
-  const [sceneFailed, setSceneFailed] = useState(false);
   const pathMeta = PATH_STYLE[milestone.path];
   const RewardIcon = REWARD_ICON[milestone.reward.reward_type] ?? Award;
   const grantedShip = milestone.reward.grant_starship_id
     ? getStarshipById(catalog, milestone.reward.grant_starship_id)
     : undefined;
-  const headerScene =
-    milestone.path === 'force'
-      ? CINEMATIC_SCENES.eventForce
-      : CINEMATIC_SCENES.careersBridge;
+  const sceneProfile = resolveCareerMilestoneScene(milestone.path);
+  const cinema = getEventEntranceClasses(milestone.path === 'force' ? 'duel' : 'milestone');
 
   const statSummary = Object.entries(milestone.reward.stat_bonuses)
     .filter(([, v]) => typeof v === 'number' && v !== 0)
@@ -64,36 +63,23 @@ export const CareerMilestoneModal: React.FC<CareerMilestoneModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="career-milestone-title"
+      data-cinema-theme={cinema.theme}
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md sm:p-6"
     >
-      <div className="modal-cinema-enter w-full max-w-xl max-h-[92dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-t-2xl sm:rounded-2xl border border-[#E0A43E]/60 holo-glass text-[#E6EDF5] shadow-[0_0_52px_rgba(224,164,62,0.22)]">
-        {/* Cinematic Ceremonial Header */}
-        <div className="relative h-36 sm:h-40 overflow-hidden border-b border-[#E0A43E]/30 bg-gradient-to-b from-[#1D2430] to-[#111720]">
-          {!sceneFailed && (
-            <img
-              src={headerScene}
-              alt=""
-              referrerPolicy="no-referrer"
-              onError={() => setSceneFailed(true)}
-              className="absolute inset-0 h-full w-full object-cover object-center opacity-75"
-            />
-          )}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(7,11,17,0.28) 0%, rgba(11,16,25,0.78) 55%, rgba(11,17,26,0.98) 100%)',
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-px"
-            style={{
-              background: 'linear-gradient(90deg, transparent, rgba(240,196,104,0.75), transparent)',
-            }}
-          />
-          <div className="relative h-full flex flex-col justify-end px-5 pb-4 pt-5 space-y-1.5">
+      <div
+        key={milestone.id}
+        className={`${cinema.modalClass} w-full max-w-xl max-h-[92dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-t-2xl sm:rounded-2xl border border-[#E0A43E]/60 holo-glass text-[#E6EDF5] shadow-[0_0_52px_rgba(224,164,62,0.22)]`}
+      >
+        {/* Cinematic Animated Ceremonial Header */}
+        <AnimatedEventScene
+          profile={sceneProfile}
+          heightClass="h-40 sm:h-48"
+          imageOpacityClass="opacity-85"
+          headerEffectClass={cinema.headerEffectClass}
+          accentLineClass={cinema.accentLineClass}
+          className="border-b border-[#E0A43E]/30"
+        >
+          <div className="h-full flex flex-col justify-end px-5 pb-4 pt-5 space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className={`inline-flex items-center gap-1.5 font-mono-tabular text-xs font-semibold uppercase tracking-wider ${pathMeta.accent}`}>
                 <Award className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -111,7 +97,7 @@ export const CareerMilestoneModal: React.FC<CareerMilestoneModalProps> = ({
             </h2>
             <p className="text-xs font-medium text-[#CBD5E1] truncate">{milestone.event_headline}</p>
           </div>
-        </div>
+        </AnimatedEventScene>
 
         {/* Body */}
         <div className="p-5 space-y-4">

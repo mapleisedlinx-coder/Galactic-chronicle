@@ -113,6 +113,17 @@ import {
   type DatapadVisualMode,
   type EventImpactSignal,
 } from './engine/eventSignals';
+import {
+  isReduceMotionEnabled,
+  setReduceMotionEnabled,
+  subscribeReduceMotion,
+  syncDocumentReduceMotion,
+} from './engine/motionPreferences';
+import {
+  resolveOutcomeBurstFromDiff,
+  type BurstDiffContext,
+  type OutcomeBurstConfig,
+} from './engine/eventAnimations';
 import { resolveGalacticAtmosphere } from './engine/visualAtmosphere';
 import { AtmosphereBackdrop } from './components/AtmosphereBackdrop';
 import { CharacterAvatar } from './components/CharacterAvatar';
@@ -120,6 +131,8 @@ import { ChroniclePanel } from './components/ChroniclePanel';
 import { DatapadEmblem, EraBackdropImage } from './components/DatapadEmblem';
 import { EventModal, GameOverModal, PauseModal } from './components/EventModal';
 import { EventSignalBanner } from './components/EventSignalBanner';
+import { OutcomeBurstOverlay } from './components/OutcomeBurstOverlay';
+import type { PromotionShowcaseData } from './components/PromotionCommendationModal';
 import type { ActiveMinigameConfig } from './components/MinigameModal';
 import { MusicPlayerControl } from './components/MusicPlayerControl';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstall';
@@ -238,6 +251,11 @@ const CareerMilestoneModal = lazy(() =>
 const TransitionAlertModal = lazy(() =>
   import('./components/TransitionAlertModal').then((m) => ({ default: m.TransitionAlertModal }))
 );
+const PromotionCommendationModal = lazy(() =>
+  import('./components/PromotionCommendationModal').then((m) => ({
+    default: m.PromotionCommendationModal,
+  }))
+);
 
 type GamePhase = 'title' | 'playing' | 'paused' | 'gameover';
 type ActiveTab = 'chronicle' | 'career' | 'activities' | 'factions' | 'life';
@@ -269,6 +287,10 @@ export default function App() {
   const [focusedLoreId, setFocusedLoreId] = useState<string | null>(null);
   const [dispatchIndex, setDispatchIndex] = useState(0);
   const [muted, setMuted] = useState(() => isSoundMuted());
+  const [reduceMotion, setReduceMotion] = useState(() => isReduceMotionEnabled());
+  const [activeBurst, setActiveBurst] = useState<OutcomeBurstConfig | null>(null);
+  const [pendingPromotionShowcase, setPendingPromotionShowcase] =
+    useState<PromotionShowcaseData | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [activeEventSignal, setActiveEventSignal] = useState<EventImpactSignal | null>(null);
   const [unreadEventNotice, setUnreadEventNotice] = useState<'galactic' | 'character' | null>(null);
@@ -315,6 +337,42 @@ export default function App() {
   const pendingSaveStateRef = useRef<CharacterState | null>(null);
   const latestStateRef = useRef<CharacterState | null>(null);
   latestStateRef.current = state;
+  const burstSeqRef = useRef(0);
+  const burstTimerRef = useRef<number | null>(null);
+
+  const triggerOutcomeBurst = useCallback(
+    (burst: Omit<OutcomeBurstConfig, 'id'> | null) => {
+      if (!burst) return;
+      const next: OutcomeBurstConfig = {
+        ...burst,
+        id: ++burstSeqRef.current,
+      };
+      setActiveBurst(next);
+      if (burstTimerRef.current !== null) {
+        window.clearTimeout(burstTimerRef.current);
+      }
+      burstTimerRef.current = window.setTimeout(() => {
+        burstTimerRef.current = null;
+        setActiveBurst(null);
+      }, 720);
+    },
+    []
+  );
+
+  const triggerBurstFromDiff = useCallback(
+    (prev: CharacterState, next: CharacterState, context: BurstDiffContext) => {
+      const burst = resolveOutcomeBurstFromDiff(
+        prev,
+        next,
+        context,
+        burstSeqRef.current + 1
+      );
+      if (burst) {
+        triggerOutcomeBurst({ kind: burst.kind, title: burst.title, detail: burst.detail });
+      }
+    },
+    [triggerOutcomeBurst]
+  );
 
   const showFeedback = useCallback((msg: string) => {
     setFeedback(msg);
@@ -429,14 +487,21 @@ export default function App() {
   }, [activeTab, phase, scrollToTopOfPage]);
 
   // Ensure every interactive button, toggle, filter, select, and slider produces audio
+  // and keep Reduce Motion state synchronized with document root & canvas minigames
   useEffect(() => {
+    setReduceMotion(syncDocumentReduceMotion());
     const cleanupSounds = installGlobalActionSounds();
     const cleanupMusic = installMusicAutoStart();
     const unsubscribeMute = subscribeSoundMute(setMuted);
+    const unsubscribeMotion = subscribeReduceMotion(setReduceMotion);
     return () => {
       cleanupSounds();
       cleanupMusic();
       unsubscribeMute();
+      unsubscribeMotion();
+      if (burstTimerRef.current !== null) {
+        window.clearTimeout(burstTimerRef.current);
+      }
     };
   }, []);
 
@@ -752,8 +817,19 @@ export default function App() {
                 ? 'alert'
                 : 'age'
     );
+    const ribbonsUnlocked =
+      (next.unlockedRibbonIds?.length ?? 0) > (state.unlockedRibbonIds?.length ?? 0);
+    if (ribbonsUnlocked) {
+      triggerBurstFromDiff(state, next, { source: 'activity' });
+    } else if (ageSignal?.kind === 'galactic' && !next.pendingEventId && !next.pendingTransitionId) {
+      triggerOutcomeBurst({
+        kind: 'hyperspace',
+        title: 'GALACTIC SHIFT',
+        detail: ageSignal.title,
+      });
+    }
     commitState(next);
-  }, [state, catalog, activeTab, commitState]);
+  }, [state, catalog, activeTab, commitState, triggerBurstFromDiff, triggerOutcomeBurst]);
 
   const handleLaunchMilitaryDeployment = useCallback(
     (deployment: MilitaryDeploymentOption) => {
@@ -780,12 +856,18 @@ export default function App() {
           battleStats: finalSession.stats,
         };
       }
-      const res = applyMilitaryBattleOutcome(latestStateRef.current ?? state, finalSession, catalog);
+      const prevState = latestStateRef.current ?? state;
+      const res = applyMilitaryBattleOutcome(prevState, finalSession, catalog);
+      triggerBurstFromDiff(prevState, res.state, {
+        source: 'military',
+        passed: finalSession.outcome === 'victory',
+        labelOverride: res.summary.headline,
+      });
       commitState(res.state);
       showFeedback(res.summary.headline);
       return res.summary;
     },
-    [state, catalog, commitState, showFeedback]
+    [state, catalog, commitState, showFeedback, triggerBurstFromDiff]
   );
 
   const handleLaunchConquestBattle = useCallback(
@@ -952,10 +1034,13 @@ export default function App() {
                 ? 'alert'
                 : 'age'
       );
+      if ((ff.state.unlockedRibbonIds?.length ?? 0) > (state.unlockedRibbonIds?.length ?? 0)) {
+        triggerBurstFromDiff(state, ff.state, { source: 'activity' });
+      }
       showFeedback(ff.stopReason);
       commitState(ff.state);
     },
-    [state, catalog, activeTab, commitState, showFeedback]
+    [state, catalog, activeTab, commitState, showFeedback, triggerBurstFromDiff]
   );
 
   const handleResolveOpportunity = useCallback(
@@ -1040,6 +1125,10 @@ export default function App() {
       const res = resolveCareerMilestone(state, choiceId, catalog);
       if (res.success) {
         playDatapadTone('victory');
+        triggerBurstFromDiff(state, res.state, {
+          source: 'milestone',
+          labelOverride: milestone?.title ?? 'Career Milestone Achieved',
+        });
         const signal = computeStateEventDeltas(
           state,
           res.state,
@@ -1062,7 +1151,7 @@ export default function App() {
         playDatapadTone('alert');
       }
     },
-    [state, catalog, activeTab, commitState]
+    [state, catalog, activeTab, commitState, triggerBurstFromDiff]
   );
 
   // Resolves a Galactic Era Transition choice, then dynamically loads the new era's jobs & events
@@ -1079,6 +1168,10 @@ export default function App() {
         const result = resolveEraTransition(state, choiceId, nextEraCatalog);
         if (result.success) {
           playDatapadTone(result.state.alive ? 'hyperspace' : 'hazard');
+          triggerBurstFromDiff(state, result.state, {
+            source: 'transition',
+            labelOverride: transition.title,
+          });
           const destLore = getLoreForEra(transition.to_era, nextEraCatalog);
           const matchedLore =
             destLore.find((e) => e.category === 'battles_legends') ?? destLore[0];
@@ -1106,7 +1199,15 @@ export default function App() {
         setTransitionResolving(false);
       }
     },
-    [state, catalog, transitionResolving, activeTab, ensureEraDataLoaded, commitState]
+    [
+      state,
+      catalog,
+      transitionResolving,
+      activeTab,
+      ensureEraDataLoaded,
+      commitState,
+      triggerBurstFromDiff,
+    ]
   );
 
   const handleResolveEvent = useCallback(
@@ -1122,6 +1223,10 @@ export default function App() {
               ? 'crime'
               : 'confirm'
         );
+        triggerBurstFromDiff(state, result.state, {
+          source: 'event',
+          category: eventObj?.category,
+        });
         const matchedLore = eventObj ? getLoreForEvent(eventObj, result.state, catalog) : null;
         const kind = eventObj?.category === 'galactic' ? 'galactic' : 'character';
         const signal = computeStateEventDeltas(
@@ -1145,7 +1250,7 @@ export default function App() {
         commitState(result.state);
       }
     },
-    [state, catalog, activeTab, commitState]
+    [state, catalog, activeTab, commitState, triggerBurstFromDiff]
   );
 
   const handleApplyJob = useCallback(
@@ -1164,14 +1269,39 @@ export default function App() {
   const handlePromote = useCallback(
     (targetJobId?: string) => {
       if (!state) return;
+      const prevJob = getJobById(catalog, state.currentJobId);
       const res = promoteCharacter(state, catalog, targetJobId);
       playDatapadTone(res.success ? 'promote' : 'alert');
       if (res.success) {
+        const promotedJob = getJobById(catalog, res.state.currentJobId);
+        triggerBurstFromDiff(state, res.state, {
+          source: 'promotion',
+          labelOverride: promotedJob
+            ? `Tier ${promotedJob.rankTier} · ${promotedJob.title}`
+            : undefined,
+        });
+        if (promotedJob && !res.state.pendingCareerMilestoneId) {
+          const faction = getFactionById(catalog, res.state.factionId);
+          setPendingPromotionShowcase({
+            id: ++burstSeqRef.current,
+            previousTitle: prevJob?.title ?? null,
+            previousTier: prevJob?.rankTier ?? 0,
+            newTitle: promotedJob.title,
+            newTier: promotedJob.rankTier,
+            salary: promotedJob.salary,
+            salaryDelta: Math.max(0, promotedJob.salary - (prevJob?.salary ?? 0)),
+            factionName: faction?.name ?? res.state.factionId,
+            factionId: res.state.factionId,
+            year: res.state.currentYear,
+            category: promotedJob.rankLabel,
+            forceRequired: Boolean(promotedJob.requirements?.force_sensitivity),
+          });
+        }
         commitState(res.state);
       }
       showFeedback(res.message);
     },
-    [state, catalog, commitState, showFeedback]
+    [state, catalog, commitState, showFeedback, triggerBurstFromDiff]
   );
 
   const handleResign = useCallback(() => {
@@ -1259,10 +1389,14 @@ export default function App() {
               : 'promote'
             : 'hazard'
       );
+      triggerBurstFromDiff(state, res.state, {
+        source: directiveId === 'diverge_timeline' ? 'transition' : 'directive',
+        passed: res.outcome === 'success',
+      });
       commitState(res.state);
       showFeedback(res.message);
     },
-    [state, catalog, commitState, showFeedback]
+    [state, catalog, commitState, showFeedback, triggerBurstFromDiff]
   );
 
   const handleExecuteJobOperation = useCallback(
@@ -1275,10 +1409,14 @@ export default function App() {
         return;
       }
       playDatapadTone(res.passed ? 'promote' : 'hazard');
+      triggerBurstFromDiff(state, res.state, {
+        source: 'operation',
+        passed: res.passed,
+      });
       commitState(res.state);
       showFeedback(res.message);
     },
-    [state, catalog, commitState, showFeedback]
+    [state, catalog, commitState, showFeedback, triggerBurstFromDiff]
   );
 
   const handleDefect = useCallback(
@@ -1309,13 +1447,23 @@ export default function App() {
                 ? 'credits'
                 : 'train';
         playDatapadTone(tone);
+        if (
+          tone === 'force' ||
+          (res.state.unlockedRibbonIds?.length ?? 0) > (state.unlockedRibbonIds?.length ?? 0) ||
+          res.state.credits - state.credits >= 500
+        ) {
+          triggerBurstFromDiff(state, res.state, {
+            source: 'activity',
+            category: tone === 'force' ? 'force' : undefined,
+          });
+        }
         commitState(res.state);
       } else {
         playDatapadTone('alert');
       }
       showFeedback(res.message);
     },
-    [state, catalog, commitState, showFeedback]
+    [state, catalog, commitState, showFeedback, triggerBurstFromDiff]
   );
 
   const handlePerformGalacticActivity = useCallback(
@@ -1337,10 +1485,17 @@ export default function App() {
             ? 'hazard'
             : 'train'
       );
+      if (res.outcome === 'win' || res.outcome === 'risk') {
+        triggerBurstFromDiff(state, res.state, {
+          source: 'activity',
+          category: key.includes('force') || key.includes('sith') || key.includes('jedi') ? 'force' : undefined,
+          passed: res.outcome === 'win',
+        });
+      }
       commitState(res.state);
       showFeedback(res.message);
     },
-    [state, catalog, commitState, showFeedback]
+    [state, catalog, commitState, showFeedback, triggerBurstFromDiff]
   );
 
   const handleBondRelationship = useCallback(
@@ -1608,6 +1763,12 @@ export default function App() {
     }
   }, []);
 
+  const handleToggleReduceMotion = useCallback(() => {
+    playDatapadTone('nav');
+    const next = setReduceMotionEnabled(!isReduceMotionEnabled());
+    setReduceMotion(next);
+  }, []);
+
   const handleResetSave = useCallback(() => {
     playDatapadTone('nav');
     if (saveTimerRef.current !== null) {
@@ -1867,10 +2028,40 @@ export default function App() {
 
   const handleExpansionCommit = useCallback(
     (next: CharacterState, msg?: string) => {
+      const prev = latestStateRef.current;
+      if (prev) {
+        const source = forceDuelModalOpen
+          ? 'duel'
+          : underworldModalOpen
+            ? 'heist'
+            : bountyHuntModalOpen
+              ? 'heist'
+              : 'activity';
+        const burstNeeded =
+          forceDuelModalOpen ||
+          underworldModalOpen ||
+          bountyHuntModalOpen ||
+          (next.unlockedRibbonIds?.length ?? 0) > (prev.unlockedRibbonIds?.length ?? 0) ||
+          Math.abs(next.credits - prev.credits) >= 500 ||
+          next.stats.health - prev.stats.health <= -12;
+        if (burstNeeded) {
+          triggerBurstFromDiff(prev, next, {
+            source,
+            passed: next.stats.health - prev.stats.health > -15,
+          });
+        }
+      }
       commitState(next);
       if (msg) showFeedback(msg);
     },
-    [commitState, showFeedback]
+    [
+      commitState,
+      showFeedback,
+      forceDuelModalOpen,
+      underworldModalOpen,
+      bountyHuntModalOpen,
+      triggerBurstFromDiff,
+    ]
   );
 
   const handleStartDynastyHeir = useCallback(
@@ -2338,9 +2529,10 @@ export default function App() {
             {/* Transient Action Feedback Strip */}
             {feedback && (
               <div
+                key={feedback}
                 role="status"
                 aria-live="polite"
-                className="rounded-xl border border-[#E0A43E]/40 bg-[#171E28] px-4 py-2.5 text-xs sm:text-sm text-[#F4D18C]"
+                className="feedback-burst-enter rounded-xl border border-[#E0A43E]/40 bg-[#171E28] px-4 py-2.5 text-xs sm:text-sm text-[#F4D18C]"
               >
                 {feedback}
               </div>
@@ -2781,6 +2973,18 @@ export default function App() {
           />
         )}
 
+        {/* Priority 4: Animated Rank Promotion Commendation Showcase */}
+        {!pendingTransition &&
+          !pendingCareerMilestone &&
+          !pendingEvent &&
+          pendingPromotionShowcase &&
+          phase === 'playing' && (
+            <PromotionCommendationModal
+              showcase={pendingPromotionShowcase}
+              onClose={() => setPendingPromotionShowcase(null)}
+            />
+          )}
+
         {/* Interactive Minigame Modal */}
         {activeMinigame && phase === 'playing' && (
           <MinigameModal
@@ -2812,6 +3016,10 @@ export default function App() {
             catalog={catalog}
             onResolve={(res) => {
               playDatapadTone(res.passed ? 'victory' : 'hazard');
+              triggerBurstFromDiff(state, res.state, {
+                source: 'hyperspace',
+                passed: res.passed,
+              });
               commitState(res.state);
               showFeedback(res.message);
             }}
@@ -3058,7 +3266,9 @@ export default function App() {
       <PauseModal
         open={phase === 'paused'}
         muted={muted}
+        reduceMotion={reduceMotion}
         onToggleMute={handleToggleMute}
+        onToggleReduceMotion={handleToggleReduceMotion}
         onOpenHallOfFame={() => {
           setHallOfFameEntries(loadHallOfFame());
           setHallOfFameOpen(true);
@@ -3081,6 +3291,9 @@ export default function App() {
           }}
         />
       )}
+
+      {/* Non-Blocking Choice Outcome Burst Overlay */}
+      <OutcomeBurstOverlay burst={activeBurst} />
 
       {/* Offline Mode Banner */}
       <OfflineIndicator />

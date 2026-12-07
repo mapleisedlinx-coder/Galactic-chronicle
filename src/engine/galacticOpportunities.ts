@@ -269,6 +269,120 @@ const OPPORTUNITY_TEMPLATES: readonly OpportunityTemplate[] = [
       },
     ],
   },
+  {
+    id: 'opp_youth_holocard_swap',
+    title: 'Back-Alley Foil Holocard Swap',
+    category: 'youth',
+    minAge: 7,
+    maxAge: 17,
+    prompt: (planet) =>
+      `A slick older kid behind ${planet}'s transit concourse offers to trade a "mint-grade Jedi Master holocard" for 150 cr from your pocket savings.`,
+    choices: (planet) => [
+      {
+        id: 'buy_rare_card',
+        label: 'Pay 150 cr for the Rare Foil Card',
+        tag: '150 cr · Check INT 40+ · Profit or Lose Extra 120 cr',
+        costCredits: 150,
+        statCheck: { stat: 'intellect', threshold: 40 },
+        successText: `Genuine collector stock! A ${planet} hobbyist buys the card off you by evening for 420 cr (+270 net).`,
+        failText: `It's a printed counterfeit—and the hustle cost you another 120 cr in missing belt chips when they bumped you.`,
+        successEffects: { credits: 420, intellect: 2, morale: 5 },
+        failEffects: { credits: -120, morale: -6 },
+      },
+      {
+        id: 'keep_chips_safe',
+        label: 'Pass on the Swap & Walk Home',
+        tag: 'Safe · +2 Intellect',
+        successText: `You keep your pocket money zipped tight and skip the sketchy alley deal on ${planet}.`,
+        successEffects: { intellect: 2, morale: 2 },
+      },
+    ],
+  },
+  {
+    id: 'opp_youth_pitdroid_parts',
+    title: 'Scrapyard Pit-Droid Kit Gamble',
+    category: 'youth',
+    minAge: 10,
+    maxAge: 17,
+    prompt: (planet) =>
+      `A Jawa trader outside ${planet}'s scrap yard holds up a sealed crate marked "Working Pit-Droid Core" for 200 cr—no peeks inside.`,
+    choices: (planet) => [
+      {
+        id: 'buy_mystery_crate',
+        label: 'Pay 200 cr for the Sealed Crate',
+        tag: '200 cr · Check INT 42+ · Up to +620 cr or Junk',
+        costCredits: 200,
+        statCheck: { stat: 'intellect', threshold: 42 },
+        successText: `Inside sits an intact DUM-series servo! A ${planet} pit crew buys it for 620 cr.`,
+        failText: `Nothing inside except rusted hydro-bolts and a cracked casing. Your 200 cr is gone plus 80 cr disposal fee.`,
+        successEffects: { credits: 620, intellect: 2, morale: 5 },
+        failEffects: { credits: -80, morale: -5 },
+      },
+      {
+        id: 'sweep_hangar_instead',
+        label: 'Help the Mechanic Sweep Instead',
+        tag: 'Safe · +180 cr · +1 Combat',
+        successText: `You earn an honest 180-credit day wage sweeping ${planet}'s bay deck without risking your stash.`,
+        successEffects: { credits: 180, combat: 1, morale: 3 },
+      },
+    ],
+  },
+  {
+    id: 'opp_adult_hyperlane_margin',
+    title: 'Leveraged Tibanna Futures Margin Call',
+    category: 'commerce',
+    minAge: 18,
+    prompt: (planet) =>
+      `An offworld commodities desk on ${planet} pitches a high-leverage Bespin tibanna futures tranche requiring 1,800 cr up front.`,
+    choices: (planet) => [
+      {
+        id: 'short_squeeze_bet',
+        label: 'Leverage 1,800 cr on Refinery Output',
+        tag: '1,800 cr · Check INT 54+ · +5,400 cr or -1,600 cr Margin Hit',
+        costCredits: 1800,
+        statCheck: { stat: 'intellect', threshold: 54 },
+        successText: `Spot prices spike above Cloud City—your contract clears 5,400 cr (+3,600 cr net profit) on ${planet}'s exchange!`,
+        failText: `A surprise tariff dump tanks the index! Liquidators seize your stake and bill an extra 1,600 cr margin call.`,
+        successEffects: { credits: 5400, intellect: 2, morale: 5 },
+        failEffects: { credits: -1600, morale: -9 },
+      },
+      {
+        id: 'decline_leverage',
+        label: 'Stick to Conservative Cargo Bills',
+        tag: 'Safe · +650 cr Consulting Fee',
+        successText: `You pass on the risky margin pitch and write a modest transit forecast for a ${planet} guild (+650 cr).`,
+        successEffects: { credits: 650, intellect: 1, morale: 2 },
+      },
+    ],
+  },
+  {
+    id: 'opp_adult_impound_auction',
+    title: 'Port Authority Blind Freighter Locker Auction',
+    category: 'commerce',
+    minAge: 18,
+    prompt: (planet) =>
+      `Customs marshals on ${planet} are auctioning a seized Corellian cargo locker sight-unseen with a 1,400 cr reserve bid.`,
+    choices: (planet) => [
+      {
+        id: 'bid_blind_locker',
+        label: 'Drop 1,400 cr on the Sealed Locker',
+        tag: '1,400 cr · Check CHA 50+ · +4,600 cr or Fines -1,100 cr',
+        costCredits: 1400,
+        statCheck: { stat: 'charisma', threshold: 50 },
+        successText: `Jackpot—crates of pristine tibanna valves inside sell cleanly on ${planet} for 4,600 credits!`,
+        failText: `The locker holds leaking coolant drums—port hazmat hits you with a 1,100 cr cleanup surcharge on top of your lost bid!`,
+        successEffects: { credits: 4600, charisma: 2, morale: 5 },
+        failEffects: { credits: -1100, morale: -7 },
+      },
+      {
+        id: 'pass_on_locker',
+        label: 'Verify Port Registry Instead',
+        tag: 'Safe · +550 cr Clerk Bounty',
+        successText: `You flag a duplicated manifest number for ${planet} customs and pocket a clean 550 cr audit fee.`,
+        successEffects: { credits: 550, intellect: 2, morale: 2 },
+      },
+    ],
+  },
 ];
 
 /**

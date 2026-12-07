@@ -11,7 +11,9 @@ import {
   getTransitionOutcomeForCharacter,
   resolveTransitionContinuationJob,
 } from '../engine/engine';
-import { CINEMATIC_SCENES } from '../engine/visualAtmosphere';
+import { getEventEntranceClasses } from '../engine/eventAnimations';
+import { resolveEraTransitionScene } from '../engine/animatedEventScenes';
+import { AnimatedEventScene } from './AnimatedEventScene';
 
 interface TransitionAlertModalProps {
   transition: EraTransition;
@@ -36,8 +38,12 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
   const nextEra = getEraById(catalog, transition.to_era);
   const isMinor = state.age < ADULT_AGE;
   const [archiveOpen, setArchiveOpen] = useState(false);
-  const [bannerFailed, setBannerFailed] = useState(false);
-  const headerScene = nextEra?.bannerImage || CINEMATIC_SCENES.eventGalactic;
+  const sceneProfile = resolveEraTransitionScene(
+    transition.title,
+    transition.to_era,
+    transition.global_announcement
+  );
+  const cinema = getEventEntranceClasses('transition');
 
   const transitionLore = useMemo(() => {
     const destLore = getLoreForEra(transition.to_era, catalog);
@@ -62,29 +68,24 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
       aria-labelledby="galactic-alert-title"
       data-testid="galactic-alert-modal"
       data-event-kind="galactic"
+      data-cinema-theme={cinema.theme}
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#070406]/85 backdrop-blur-md p-3 sm:p-6"
     >
-      <div className="modal-cinema-enter w-full max-w-2xl max-h-[94dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-2xl border-2 border-[#D64545] bg-gradient-to-b from-[#200B10]/95 via-[#130C12]/95 to-[#0B1018]/98 text-[#F8FAFC] shadow-[0_0_55px_rgba(214,69,69,0.35)]">
-        {/* Cinematic Red / Gold Galactic Alert Header */}
-        <div className="relative h-36 sm:h-44 overflow-hidden border-b border-[#E0A43E]/40 bg-gradient-to-r from-[#451014] via-[#2C1013] to-[#3B240C]">
-          {!bannerFailed && (
-            <img
-              src={headerScene}
-              alt=""
-              referrerPolicy="no-referrer"
-              onError={() => setBannerFailed(true)}
-              className="absolute inset-0 h-full w-full object-cover object-center opacity-70"
-            />
-          )}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(45,10,14,0.35) 0%, rgba(28,10,14,0.78) 55%, rgba(22,11,15,0.98) 100%)',
-            }}
-          />
-          <div className="relative h-full flex flex-col justify-end px-5 py-4 space-y-2">
+      <div
+        key={transition.id}
+        className={`${cinema.modalClass} w-full max-w-2xl max-h-[94dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-2xl border-2 border-[#D64545] bg-gradient-to-b from-[#200B10]/95 via-[#130C12]/95 to-[#0B1018]/98 text-[#F8FAFC] shadow-[0_0_55px_rgba(214,69,69,0.35)]`}
+      >
+        {/* Cinematic Red / Gold Animated Galactic Alert Header */}
+        <AnimatedEventScene
+          profile={sceneProfile}
+          eraBannerFallback={nextEra?.bannerImage}
+          heightClass="h-40 sm:h-48"
+          imageOpacityClass="opacity-85"
+          headerEffectClass={cinema.headerEffectClass}
+          accentLineClass={cinema.accentLineClass}
+          className="border-b border-[#E0A43E]/40"
+        >
+          <div className="h-full flex flex-col justify-end px-5 py-4 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="inline-flex items-center gap-2 font-mono-tabular text-xs font-bold tracking-widest uppercase text-[#F8D07A]">
                 <AlertTriangle className="w-4 h-4 text-[#FF5C5C] shrink-0" aria-hidden="true" />
@@ -102,7 +103,7 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
               {transition.title}
             </h2>
           </div>
-        </div>
+        </AnimatedEventScene>
 
         <div className="p-5 sm:p-6 space-y-5">
           {/* Galactic Broadcast */}
@@ -212,10 +213,24 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                 transition.to_era
               );
 
+              const throneTier = Math.max(15, tierAuthority.rankTier);
+              const throneRoman =
+                throneTier >= 20
+                  ? 'XX'
+                  : throneTier === 19
+                    ? 'XIX'
+                    : throneTier === 18
+                      ? 'XVIII'
+                      : throneTier === 17
+                        ? 'XVII'
+                        : throneTier === 16
+                          ? 'XVI'
+                          : 'XV';
+
               let roleText = isMinor ? 'Youth Dependent' : 'Unassigned / Exile';
               let roleTone = 'text-[#E2E8F0]';
               if (isDivergence) {
-                roleText = 'Sovereign Apex Command (Tier XV Throne)';
+                roleText = `Sovereign Apex Command (Tier ${throneRoman} Throne)`;
                 roleTone = 'text-[#7DD3FC]';
               } else if (isPreservation) {
                 roleText = continuation.job
@@ -271,7 +286,7 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                       </span>
                       <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-[#F8D07A]">
                         <Crown className="w-3.5 h-3.5 shrink-0" />
-                        Claims Tier XV Throne
+                        Claims Tier {throneRoman} Throne
                       </span>
                     </div>
                   )}

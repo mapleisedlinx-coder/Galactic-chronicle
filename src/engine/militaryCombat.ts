@@ -450,12 +450,12 @@ export function createMilitaryBattleSession(
   );
   const shipBonus = deployment.theater === 'space' ? Math.min(12, ownedShipCount * 2 + refitCount * 2) : 0;
   const forceBonus = state.forceSensitive && state.forceLevel >= 25 ? Math.min(8, Math.floor(state.forceLevel / 15)) : 0;
-  const rankBonus = Math.min(10, Math.floor(rankTier * 0.8));
+  const rankBonus = Math.min(14, Math.floor(rankTier * 0.7));
 
   const playerAttackBonus = clamp(
     Math.round((combatVal - 50) * 0.22 + (intellectVal - 50) * 0.1 + shipBonus * 0.6 + forceBonus + rankBonus * 0.5),
     -8,
-    24
+    26
   );
   const playerDefenseBonus = clamp(
     Math.round((intellectVal - 50) * 0.14 + (charismaVal - 50) * 0.1 + shipBonus * 0.5 + forceBonus * 0.5),
