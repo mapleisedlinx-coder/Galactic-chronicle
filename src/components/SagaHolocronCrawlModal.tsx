@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, Check, Copy, Film, Milestone, Pause, Play, X } from 'lucide-react';
+import { BookOpen, Check, Copy, Download, Film, Milestone, Pause, Play, X } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import { compileSagaHolocron } from '../engine/engine';
+import { exportLifeStoryText } from '../engine/galacticExpansion';
+import { buildLifeStoryFilename, downloadTextFile } from '../engine/fileDownload';
 import { playDatapadTone } from '../engine/sound';
 
 interface SagaHolocronCrawlModalProps {
@@ -21,6 +23,7 @@ export const SagaHolocronCrawlModal: React.FC<SagaHolocronCrawlModalProps> = ({
   const [crawlPlaying, setCrawlPlaying] = useState(true);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [downloadStatus, setDownloadStatus] = useState<string | null>(null);
 
   const holocron = useMemo(() => compileSagaHolocron(state, catalog), [state, catalog]);
 
@@ -40,6 +43,16 @@ export const SagaHolocronCrawlModal: React.FC<SagaHolocronCrawlModalProps> = ({
     } catch {
       setCopied(false);
     }
+  };
+
+  const handleDownloadStory = async () => {
+    const storyTxt = exportLifeStoryText(state, catalog);
+    const generation = Math.max(1, state.generation ?? 1);
+    const filename = buildLifeStoryFilename(state.name, generation);
+    const result = await downloadTextFile(filename, storyTxt);
+    playDatapadTone('victory');
+    setDownloadStatus(result.locationHint);
+    window.setTimeout(() => setDownloadStatus(null), 6000);
   };
 
   return (
@@ -82,6 +95,15 @@ export const SagaHolocronCrawlModal: React.FC<SagaHolocronCrawlModalProps> = ({
             </button>
             <button
               type="button"
+              data-testid="saga-download-txt-btn"
+              onClick={handleDownloadStory}
+              className="min-h-[44px] px-3 rounded-lg bg-[#E0A43E] text-[#090D12] hover:bg-[#EBBA61] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>.txt</span>
+            </button>
+            <button
+              type="button"
               onClick={onClose}
               aria-label="Close Saga Holocron"
               className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-[#243449] bg-[#101824] text-[#94A3B8] hover:text-white"
@@ -90,6 +112,11 @@ export const SagaHolocronCrawlModal: React.FC<SagaHolocronCrawlModalProps> = ({
             </button>
           </div>
         </header>
+        {downloadStatus && (
+          <div className="shrink-0 border-b border-[#243449] bg-[#0F1B2B] px-4 py-2 text-xs text-[#E2E8F0]">
+            {downloadStatus}
+          </div>
+        )}
 
         {/* Sub-Tabs */}
         <div className="shrink-0 border-b border-[#1C2736] bg-[#0D141F] px-4 py-2 flex items-center gap-2 overflow-x-auto">

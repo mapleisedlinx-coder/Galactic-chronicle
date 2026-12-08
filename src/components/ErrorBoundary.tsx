@@ -1,4 +1,5 @@
 import React from 'react';
+import { downloadTextFile } from '../engine/fileDownload';
 import { AlertTriangle, Download, RefreshCw, Trash2 } from 'lucide-react';
 
 interface ErrorBoundaryState {
@@ -36,15 +37,11 @@ export class ErrorBoundary extends React.Component<
           snapshot[key] = window.localStorage.getItem(key);
         }
       }
-      const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `galactic-chronicle-emergency-backup-${Date.now()}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      void downloadTextFile(
+        `galactic-chronicle-emergency-backup-${Date.now()}.json`,
+        JSON.stringify(snapshot, null, 2),
+        'application/json;charset=utf-8'
+      );
     } catch {
       // Ignore blob download restrictions
     }

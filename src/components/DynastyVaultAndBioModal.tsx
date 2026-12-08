@@ -19,6 +19,12 @@ import {
   upgradeLivingHeirloom,
 } from '../engine/sagaExpansionEngine';
 import { playDatapadTone } from '../engine/sound';
+import {
+  buildLifeStoryFilename,
+  canShareTextFile,
+  downloadTextFile,
+  shareTextFile,
+} from '../engine/fileDownload';
 import { DynastyFamilyTreeSvg } from './DynastyFamilyTreeSvg';
 
 interface DynastyVaultAndBioModalProps {
@@ -44,6 +50,7 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
   const [heirName, setHeirName] = useState('Kaelen');
   const [targetEraId, setTargetEraId] = useState<string>(state.eraId);
   const [copied, setCopied] = useState(false);
+  const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
   const [heirloomNotice, setHeirloomNotice] = useState<string | null>(null);
 
   const exp = useMemo(() => ensureGalacticExpansionState(state, catalog), [state, catalog]);
@@ -63,6 +70,7 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
     setTab(initialTab);
     setTargetEraId(state.eraId);
     setCopied(false);
+    setDownloadNotice(null);
     if (livingChildren.length > 0) {
       const firstWord = livingChildren[0].name.trim().split(/\s+/)[0];
       if (firstWord) setHeirName(firstWord);
@@ -72,6 +80,8 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
   }, [open, initialTab, state.id, state.eraId, livingChildren]);
 
   if (!open) return null;
+
+  const storyFilename = buildLifeStoryFilename(state.name, bio.generation);
 
   const handleCopyBio = async () => {
     try {
@@ -84,18 +94,18 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
     }
   };
 
-  const handleDownloadBio = () => {
+  const handleDownloadBio = async () => {
     playDatapadTone('victory');
-    const blob = new Blob([lifeStoryTxt], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    const safeName = state.name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-    link.download = `life_story_${safeName}_gen${bio.generation}.txt`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    const result = await downloadTextFile(storyFilename, lifeStoryTxt);
+    setDownloadNotice(result.locationHint);
+  };
+
+  const handleShareBio = async () => {
+    const shared = await shareTextFile(storyFilename, lifeStoryTxt, `${state.name} — Galactic Chronicle`);
+    if (shared) {
+      playDatapadTone('confirm');
+      setDownloadNotice(`Shared ${storyFilename}. Choose "Save to Files" or "Downloads" to store a copy.`);
+    }
   };
 
   const handlePassTorch = () => {
@@ -552,6 +562,23 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
                   Download Story (.txt)
                 </button>
               </div>
+              {downloadNotice && (
+                <div
+                  data-testid="download-holo-bio-status"
+                  className="rounded-xl border border-[#2B435E] bg-[#0F1B2B] px-3.5 py-2.5 text-xs text-[#E2E8F0] flex flex-wrap items-center justify-between gap-2"
+                >
+                  <span>{downloadNotice}</span>
+                  {canShareTextFile() && (
+                    <button
+                      type="button"
+                      onClick={handleShareBio}
+                      className="min-h-[36px] px-2.5 rounded-lg border border-[#38BDF8]/50 bg-[#0F2030] text-[11px] font-semibold text-[#9ED8FF]"
+                    >
+                      Share / Save As
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           )}
 

@@ -39,6 +39,7 @@ import {
   setActiveSaveSlotId,
 } from '../engine/engine';
 import type { SaveSlotId } from '../engine/saveSlots';
+import { downloadTextFile } from '../engine/fileDownload';
 import {
   generateRandomCharacterSetup,
   generateRandomCitizenName,
@@ -161,23 +162,18 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     setBackupFeedback(`Cleared ${slotId.replace('_', ' ').toUpperCase()}.`);
   };
 
-  const handleExportActiveSlot = () => {
+  const handleExportActiveSlot = async () => {
     const current = loadGameState(activeSlotId) ?? savedState;
     if (!current) {
       setBackupFeedback('Select a populated slot to export.');
       return;
     }
     const json = exportCharacterSaveJson(current);
-    try {
-      const blob = new Blob([json], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `galactic-chronicle-${current.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      setBackupFeedback(`Exported ${current.name} backup (.json).`);
-    } catch {
+    const filename = `galactic-chronicle-${current.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'save'}.json`;
+    const result = await downloadTextFile(filename, json, 'application/json;charset=utf-8');
+    if (result.success) {
+      setBackupFeedback(`Exported ${filename} to your Downloads folder.`);
+    } else {
       setImportText(json);
       setBackupFeedback('Save JSON placed in box below for copying.');
     }
