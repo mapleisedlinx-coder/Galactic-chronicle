@@ -38,6 +38,7 @@ interface UnderworldHeistModalProps {
   state: CharacterState;
   onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
   onClose: () => void;
+  breadcrumbBar?: React.ReactNode;
 }
 
 const ROLE_META: Array<{ key: HeistRoleKey; label: string; statHint: string }> = [
@@ -52,6 +53,7 @@ export const UnderworldHeistModal: React.FC<UnderworldHeistModalProps> = ({
   state,
   onCommitState,
   onClose,
+  breadcrumbBar,
 }) => {
   const [tab, setTab] = useState<'heists' | 'turf'>('heists');
   const [notice, setNotice] = useState<string | null>(null);
@@ -86,6 +88,7 @@ export const UnderworldHeistModal: React.FC<UnderworldHeistModalProps> = ({
         <div className="sm:hidden pt-2.5 pb-1 flex justify-center bg-[#140E15]">
           <div className="w-10 h-1.5 rounded-full bg-[#475569]" aria-hidden="true" />
         </div>
+        {breadcrumbBar}
 
         <header className="cinema-header-breach shrink-0 border-b border-[#2A1D28] bg-[#140E15] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3 overflow-hidden">
           <div className="min-w-0">

@@ -47,6 +47,7 @@ interface CantinaSabaccModalProps {
   state: CharacterState;
   onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
   onClose: () => void;
+  breadcrumbBar?: React.ReactNode;
 }
 
 const KesselCardView: React.FC<{
@@ -119,6 +120,7 @@ export const CantinaSabaccModal: React.FC<CantinaSabaccModalProps> = ({
   state,
   onCommitState,
   onClose,
+  breadcrumbBar,
 }) => {
   const lore = useMemo(
     () => getEraCombatLore(state.eraId, state.factionId),
@@ -526,6 +528,7 @@ export const CantinaSabaccModal: React.FC<CantinaSabaccModalProps> = ({
       className="fixed inset-0 z-50 flex flex-col bg-[#05080F] text-white h-[100dvh] w-full overflow-hidden"
     >
       <div className="w-full max-w-6xl mx-auto h-full flex flex-col bg-[#080D16] sm:border-x sm:border-[#1E2B3D] overflow-hidden">
+        {breadcrumbBar}
         {/* Compact Full-Screen Header */}
         <header className="shrink-0 border-b border-[#1C2736] bg-[#0C1320] px-3.5 py-2.5 sm:px-5 flex items-center justify-between gap-2.5">
           <div className="min-w-0">

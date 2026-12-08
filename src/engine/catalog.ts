@@ -69,7 +69,7 @@ export const TOTAL_PLAYABLE_EVENTS = Object.values(ERA_EVENT_COUNTS).reduce(
   0
 );
 
-export const TOTAL_CHARTED_WORLDS = 73;
+export const TOTAL_CHARTED_WORLDS = 178;
 
 export const TOTAL_MINIGAME_TYPES = new Set([
   ...(minigamesJson as MinigameCatalogData).funMinigames.map((m) => m.type),

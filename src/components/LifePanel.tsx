@@ -142,6 +142,8 @@ import { SubTabBar, type SubTabItem } from './SubTabBar';
 import { CinematicHubBanner } from './AtmosphereBackdrop';
 import { CINEMATIC_SCENES, resolveGalacticAtmosphere } from '../engine/visualAtmosphere';
 import { ActionLauncherGrid, type GameActionId } from './ActionLauncherGrid';
+import { LivingCompanionsView } from './LivingCompanionsModal';
+import { GalacticExchangeView } from './GalacticExchangeModal';
 
 export type LifeSubTabId =
   | 'family_daily'
@@ -154,6 +156,11 @@ interface LifePanelProps {
   state: CharacterState;
   catalog: GameCatalog;
   requestedSubTab?: { tab: LifeSubTabId; nonce: number } | null;
+  activeSubTab?: LifeSubTabId;
+  onSubTabChange?: (tab: LifeSubTabId) => void;
+  pinnedActionIds?: string[];
+  onTogglePin?: (actionId: GameActionId) => void;
+  onOpenGalaxyMap?: () => void;
   onPerformActivity: (activityId: string) => void;
   onBondRelationship: (relationshipId: string) => void;
   onCourtCompanion: (relationshipId: string) => void;
@@ -214,6 +221,11 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   state,
   catalog,
   requestedSubTab,
+  activeSubTab: controlledSubTab,
+  onSubTabChange,
+  pinnedActionIds = [],
+  onTogglePin,
+  onOpenGalaxyMap,
   onPerformActivity,
   onBondRelationship,
   onCourtCompanion,
@@ -233,9 +245,14 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   onSelectAction,
   onCommitExpansionState,
 }) => {
-  const [activeSubTab, setActiveSubTab] = useState<LifeSubTabId>(() =>
+  const [localSubTab, setLocalSubTab] = useState<LifeSubTabId>(() =>
     state.prison ? 'gear_force_crime' : 'family_daily'
   );
+  const activeSubTab = state.prison ? 'gear_force_crime' : (controlledSubTab ?? localSubTab);
+  const setActiveSubTab = (tab: LifeSubTabId) => {
+    setLocalSubTab(tab);
+    onSubTabChange?.(tab);
+  };
   const [openMap, setOpenMap] = useState<Record<LifeSectionId, boolean>>({
     prison: true,
     travel: true,
@@ -526,6 +543,8 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
           state={state}
           catalog={catalog}
           onSelectAction={onSelectAction}
+          pinnedActionIds={pinnedActionIds}
+          onTogglePin={onTogglePin}
         />
       )}
 
@@ -850,6 +869,21 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
             </div>
           </div>
         </CollapsibleSection>
+      )}
+
+      {/* 3.85 Live Planetary Commodities & Cargo Exchange */}
+      {isSectionVisible('exchange') && (
+        <div id="life-galactic-exchange">
+          <GalacticExchangeView
+            inline
+            state={state}
+            catalog={catalog}
+            onCommitState={(next, msg) => {
+              onCommitExpansionState?.(next, msg ?? 'Commodities transaction completed.', 'credits');
+            }}
+            onOpenGalaxyMap={onOpenGalaxyMap}
+          />
+        </div>
       )}
 
       {/* 3.9 Smuggling Contracts & Shadow Relic Auctions */}
@@ -1510,6 +1544,19 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
             )}
           </div>
         </CollapsibleSection>
+      )}
+
+      {/* 5.8 Shipboard Living Companions & Droids */}
+      {isSectionVisible('social') && (
+        <div id="life-living-companions">
+          <LivingCompanionsView
+            inline
+            state={state}
+            onCommitState={(next, msg) => {
+              onCommitExpansionState?.(next, msg ?? 'Companion roster updated.', 'confirm');
+            }}
+          />
+        </div>
       )}
 
       {/* 6. Family, Companions & Deep Social (Unified) */}

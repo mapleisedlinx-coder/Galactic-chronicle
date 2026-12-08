@@ -1,6 +1,28 @@
 {
   "grid": {
-    "columns": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U"],
+    "columns": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J",
+      "K",
+      "L",
+      "M",
+      "N",
+      "O",
+      "P",
+      "Q",
+      "R",
+      "S",
+      "T",
+      "U"
+    ],
     "rows": 20,
     "left": 48,
     "right": 952,
@@ -74,85 +96,438 @@
       "name": "Perlemian Trade Route",
       "shortName": "PERLEMIAN TRADE ROUTE",
       "color": "#38BDF8",
-      "planets": ["coruscant", "chandrila", "alderaan", "onderon", "kashyyyk", "felucia", "lasan", "mon_cala"]
+      "planets": [
+        "coruscant",
+        "chandrila",
+        "alderaan",
+        "onderon",
+        "kashyyyk",
+        "felucia",
+        "lasan",
+        "mon_cala"
+      ]
     },
     {
       "id": "hydian_way",
       "name": "Hydian Way",
       "shortName": "HYDIAN WAY",
       "color": "#E0A43E",
-      "planets": ["canto_bight", "ferrix", "korriban", "yavin_4", "mandalore", "taris", "ord_mantell", "coruscant", "corellia", "thyferra", "sullust", "eriadu"]
+      "planets": [
+        "canto_bight",
+        "ferrix",
+        "korriban",
+        "yavin_4",
+        "mandalore",
+        "taris",
+        "ord_mantell",
+        "coruscant",
+        "corellia",
+        "thyferra",
+        "sullust",
+        "eriadu"
+      ]
     },
     {
       "id": "corellian_run",
       "name": "Corellian Run",
       "shortName": "CORELLIAN RUN",
       "color": "#4EBA87",
-      "planets": ["coruscant", "kuat", "corellia", "manaan", "valo", "christophsis", "tatooine", "geonosis", "ryloth"]
+      "planets": [
+        "coruscant",
+        "kuat",
+        "corellia",
+        "manaan",
+        "valo",
+        "christophsis",
+        "tatooine",
+        "geonosis",
+        "ryloth"
+      ]
     },
     {
       "id": "corellian_trade_spine",
       "name": "Corellian Trade Spine",
       "shortName": "CORELLIAN TRADE SPINE",
       "color": "#A78BFA",
-      "planets": ["corellia", "hosnian_prime", "thyferra", "bespin", "hoth"]
+      "planets": [
+        "corellia",
+        "hosnian_prime",
+        "thyferra",
+        "bespin",
+        "hoth"
+      ]
     },
     {
       "id": "rimma_trade_route",
       "name": "Rimma Trade Route",
       "shortName": "RIMMA TRADE ROUTE",
       "color": "#F59E0B",
-      "planets": ["corellia", "thyferra", "sullust", "eriadu", "dagobah"]
+      "planets": [
+        "corellia",
+        "thyferra",
+        "sullust",
+        "eriadu",
+        "dagobah"
+      ]
     }
   ],
   "regionalSpurs": [
-    ["coruscant", "tython"],
-    ["tython", "kaleth"],
-    ["coruscant", "shili"],
-    ["ord_mantell", "mygeeto"],
-    ["mygeeto", "dantooine"],
-    ["ord_mantell", "glee_anselm"],
-    ["glee_anselm", "iridonia"],
-    ["iridonia", "dorin"],
-    ["taris", "dantooine"],
-    ["mandalore", "dathomir"],
-    ["dathomir", "yavin_4"],
-    ["yavin_4", "mirial"],
-    ["mirial", "korriban"],
-    ["korriban", "ziost"],
-    ["ziost", "dromund_kaas"],
-    ["dromund_kaas", "malachor"],
-    ["mon_cala", "lothal"],
-    ["felucia", "starlight_sector"],
-    ["kashyyyk", "umbara"],
-    ["umbara", "kiros"],
-    ["onderon", "dxun"],
-    ["starlight_sector", "nar_shaddaa"],
-    ["nar_shaddaa", "kessel"],
-    ["nar_shaddaa", "hetzel"],
-    ["hetzel", "bothawui"],
-    ["bothawui", "kothlis"],
-    ["bothawui", "tatooine"],
-    ["tatooine", "rodia"],
-    ["tatooine", "nevarro"],
-    ["nevarro", "scarif"],
-    ["scarif", "kamino"],
-    ["christophsis", "ajan_kloss"],
-    ["christophsis", "eiram"],
-    ["naboo", "d_qar"],
-    ["naboo", "eriadu"],
-    ["dagobah", "mustafar"],
-    ["bespin", "endor"],
-    ["endor", "batuu"],
-    ["corellia", "jakku"],
-    ["jakku", "takodana"],
-    ["takodana", "kijimi"],
-    ["kijimi", "jedha"],
-    ["jedha", "ilum"],
-    ["ilum", "csilla"],
-    ["csilla", "exegol"],
-    ["csilla", "odessen"],
-    ["ord_mantell", "alpheridies"]
+    [
+      "coruscant",
+      "tython"
+    ],
+    [
+      "tython",
+      "kaleth"
+    ],
+    [
+      "coruscant",
+      "shili"
+    ],
+    [
+      "ord_mantell",
+      "mygeeto"
+    ],
+    [
+      "mygeeto",
+      "dantooine"
+    ],
+    [
+      "ord_mantell",
+      "glee_anselm"
+    ],
+    [
+      "glee_anselm",
+      "iridonia"
+    ],
+    [
+      "iridonia",
+      "dorin"
+    ],
+    [
+      "taris",
+      "dantooine"
+    ],
+    [
+      "mandalore",
+      "dathomir"
+    ],
+    [
+      "dathomir",
+      "yavin_4"
+    ],
+    [
+      "yavin_4",
+      "mirial"
+    ],
+    [
+      "mirial",
+      "korriban"
+    ],
+    [
+      "korriban",
+      "ziost"
+    ],
+    [
+      "ziost",
+      "dromund_kaas"
+    ],
+    [
+      "dromund_kaas",
+      "malachor"
+    ],
+    [
+      "mon_cala",
+      "lothal"
+    ],
+    [
+      "felucia",
+      "starlight_sector"
+    ],
+    [
+      "kashyyyk",
+      "umbara"
+    ],
+    [
+      "umbara",
+      "kiros"
+    ],
+    [
+      "onderon",
+      "dxun"
+    ],
+    [
+      "starlight_sector",
+      "nar_shaddaa"
+    ],
+    [
+      "nar_shaddaa",
+      "kessel"
+    ],
+    [
+      "nar_shaddaa",
+      "hetzel"
+    ],
+    [
+      "hetzel",
+      "bothawui"
+    ],
+    [
+      "bothawui",
+      "kothlis"
+    ],
+    [
+      "bothawui",
+      "tatooine"
+    ],
+    [
+      "tatooine",
+      "rodia"
+    ],
+    [
+      "tatooine",
+      "nevarro"
+    ],
+    [
+      "nevarro",
+      "scarif"
+    ],
+    [
+      "scarif",
+      "kamino"
+    ],
+    [
+      "christophsis",
+      "ajan_kloss"
+    ],
+    [
+      "christophsis",
+      "eiram"
+    ],
+    [
+      "naboo",
+      "d_qar"
+    ],
+    [
+      "naboo",
+      "eriadu"
+    ],
+    [
+      "dagobah",
+      "mustafar"
+    ],
+    [
+      "bespin",
+      "endor"
+    ],
+    [
+      "endor",
+      "batuu"
+    ],
+    [
+      "corellia",
+      "jakku"
+    ],
+    [
+      "jakku",
+      "takodana"
+    ],
+    [
+      "takodana",
+      "kijimi"
+    ],
+    [
+      "kijimi",
+      "jedha"
+    ],
+    [
+      "jedha",
+      "ilum"
+    ],
+    [
+      "ilum",
+      "csilla"
+    ],
+    [
+      "csilla",
+      "exegol"
+    ],
+    [
+      "csilla",
+      "odessen"
+    ],
+    [
+      "ord_mantell",
+      "alpheridies"
+    ],
+    [
+      "tython",
+      "byss"
+    ],
+    [
+      "tython",
+      "empress_teta"
+    ],
+    [
+      "coruscant",
+      "anaxes"
+    ],
+    [
+      "coruscant",
+      "alsakan"
+    ],
+    [
+      "coruscant",
+      "brentaal_iv"
+    ],
+    [
+      "brentaal_iv",
+      "carida"
+    ],
+    [
+      "corellia",
+      "fondor"
+    ],
+    [
+      "corellia",
+      "duro"
+    ],
+    [
+      "kuat",
+      "cato_neimoidia"
+    ],
+    [
+      "cato_neimoidia",
+      "neimoidia"
+    ],
+    [
+      "mandalore",
+      "concord_dawn"
+    ],
+    [
+      "mandalore",
+      "krownest"
+    ],
+    [
+      "mandalore",
+      "kalevala"
+    ],
+    [
+      "mandalore",
+      "concordia"
+    ],
+    [
+      "nar_shaddaa",
+      "nal_hutta"
+    ],
+    [
+      "naboo",
+      "utapau"
+    ],
+    [
+      "naboo",
+      "malastare"
+    ],
+    [
+      "kashyyyk",
+      "trandosha"
+    ],
+    [
+      "felucia",
+      "raxus"
+    ],
+    [
+      "yavin_4",
+      "ossus"
+    ],
+    [
+      "yavin_4",
+      "serenno"
+    ],
+    [
+      "korriban",
+      "florrum"
+    ],
+    [
+      "taris",
+      "aldhani"
+    ],
+    [
+      "muunilinst",
+      "dantooine"
+    ],
+    [
+      "bespin",
+      "crait"
+    ],
+    [
+      "bespin",
+      "koboh"
+    ],
+    [
+      "koboh",
+      "tanalorr"
+    ],
+    [
+      "thyferra",
+      "bracca"
+    ],
+    [
+      "ilum",
+      "nirauan"
+    ],
+    [
+      "csilla",
+      "rakata_prime"
+    ],
+    [
+      "rakata_prime",
+      "ahch_to"
+    ],
+    [
+      "odessen",
+      "zakuul"
+    ],
+    [
+      "zakuul",
+      "peridea"
+    ],
+    [
+      "peridea",
+      "seatos"
+    ],
+    [
+      "seatos",
+      "ilum"
+    ],
+    [
+      "lothal",
+      "atollon"
+    ],
+    [
+      "atollon",
+      "mortis"
+    ],
+    [
+      "kamino",
+      "rishi"
+    ],
+    [
+      "rishi",
+      "teth"
+    ],
+    [
+      "hoth",
+      "polis_massa"
+    ],
+    [
+      "endor",
+      "kef_bir"
+    ],
+    [
+      "scarif",
+      "arvala_7"
+    ]
   ],
   "autonomousEnclaves": [
     {
@@ -164,8 +539,29 @@
       "strokeColor": "#A3E635",
       "labelColor": "#D9F99D",
       "anchorGrid": "S-12",
-      "seedPlanetIds": ["nar_shaddaa", "tatooine", "rodia"],
-      "activeEras": ["dawn_of_jedi", "great_hyperspace_war", "mandalorian_wars", "jedi_civil_war", "old_republic", "new_sith_wars", "high_republic", "late_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order", "new_jedi_order", "legacy_era"],
+      "seedPlanetIds": [
+        "nar_shaddaa",
+        "tatooine",
+        "rodia",
+        "nal_hutta"
+      ],
+      "activeEras": [
+        "dawn_of_jedi",
+        "great_hyperspace_war",
+        "mandalorian_wars",
+        "jedi_civil_war",
+        "old_republic",
+        "new_sith_wars",
+        "high_republic",
+        "late_republic",
+        "clone_wars",
+        "reign_of_empire",
+        "age_of_rebellion",
+        "new_republic",
+        "rise_of_first_order",
+        "new_jedi_order",
+        "legacy_era"
+      ],
       "minRadius": 36
     },
     {
@@ -177,8 +573,19 @@
       "strokeColor": "#2DD4BF",
       "labelColor": "#99F6E4",
       "anchorGrid": "S-3",
-      "seedPlanetIds": ["canto_bight", "ferrix"],
-      "activeEras": ["late_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order", "new_jedi_order"],
+      "seedPlanetIds": [
+        "canto_bight",
+        "ferrix"
+      ],
+      "activeEras": [
+        "late_republic",
+        "clone_wars",
+        "reign_of_empire",
+        "age_of_rebellion",
+        "new_republic",
+        "rise_of_first_order",
+        "new_jedi_order"
+      ],
       "minRadius": 34
     },
     {
@@ -190,8 +597,21 @@
       "strokeColor": "#60A5FA",
       "labelColor": "#BFDBFE",
       "anchorGrid": "F-8",
-      "seedPlanetIds": ["csilla"],
-      "activeEras": ["old_republic", "high_republic", "late_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order", "new_jedi_order", "legacy_era"],
+      "seedPlanetIds": [
+        "csilla"
+      ],
+      "activeEras": [
+        "old_republic",
+        "high_republic",
+        "late_republic",
+        "clone_wars",
+        "reign_of_empire",
+        "age_of_rebellion",
+        "new_republic",
+        "rise_of_first_order",
+        "new_jedi_order",
+        "legacy_era"
+      ],
       "minRadius": 34
     },
     {
@@ -203,8 +623,30 @@
       "strokeColor": "#A5B4FC",
       "labelColor": "#E0E7FF",
       "anchorGrid": "O-7",
-      "seedPlanetIds": ["mandalore"],
-      "activeEras": ["dawn_of_jedi", "great_hyperspace_war", "mandalorian_wars", "jedi_civil_war", "old_republic", "new_sith_wars", "high_republic", "late_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order", "new_jedi_order", "legacy_era"],
+      "seedPlanetIds": [
+        "mandalore",
+        "concord_dawn",
+        "krownest",
+        "kalevala",
+        "concordia"
+      ],
+      "activeEras": [
+        "dawn_of_jedi",
+        "great_hyperspace_war",
+        "mandalorian_wars",
+        "jedi_civil_war",
+        "old_republic",
+        "new_sith_wars",
+        "high_republic",
+        "late_republic",
+        "clone_wars",
+        "reign_of_empire",
+        "age_of_rebellion",
+        "new_republic",
+        "rise_of_first_order",
+        "new_jedi_order",
+        "legacy_era"
+      ],
       "minRadius": 28
     }
   ],
@@ -288,20 +730,65 @@
     }
   },
   "hostilePairs": [
-    ["galactic_republic", "cis_separatists"],
-    ["galactic_republic", "sith_empire"],
-    ["galactic_republic", "mandalorians"],
-    ["galactic_republic", "hutt_cartel"],
-    ["galactic_empire", "rebel_alliance"],
-    ["galactic_empire", "mandalorians"],
-    ["galactic_empire", "hutt_cartel"],
-    ["new_republic", "first_order"],
-    ["resistance", "first_order"],
-    ["new_republic", "hutt_cartel"],
-    ["jedi_order", "sith_empire"],
-    ["sith_empire", "eternal_alliance"],
-    ["galactic_republic", "eternal_alliance"],
-    ["corporate_sector_authority", "rebel_alliance"],
-    ["hutt_cartel", "pyke_syndicate"]
+    [
+      "galactic_republic",
+      "cis_separatists"
+    ],
+    [
+      "galactic_republic",
+      "sith_empire"
+    ],
+    [
+      "galactic_republic",
+      "mandalorians"
+    ],
+    [
+      "galactic_republic",
+      "hutt_cartel"
+    ],
+    [
+      "galactic_empire",
+      "rebel_alliance"
+    ],
+    [
+      "galactic_empire",
+      "mandalorians"
+    ],
+    [
+      "galactic_empire",
+      "hutt_cartel"
+    ],
+    [
+      "new_republic",
+      "first_order"
+    ],
+    [
+      "resistance",
+      "first_order"
+    ],
+    [
+      "new_republic",
+      "hutt_cartel"
+    ],
+    [
+      "jedi_order",
+      "sith_empire"
+    ],
+    [
+      "sith_empire",
+      "eternal_alliance"
+    ],
+    [
+      "galactic_republic",
+      "eternal_alliance"
+    ],
+    [
+      "corporate_sector_authority",
+      "rebel_alliance"
+    ],
+    [
+      "hutt_cartel",
+      "pyke_syndicate"
+    ]
   ]
 }

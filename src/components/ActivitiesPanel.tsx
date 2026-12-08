@@ -51,6 +51,10 @@ interface ActivitiesPanelProps {
   state: CharacterState;
   catalog: GameCatalog;
   requestedSubTab?: { tab: ActivitiesSubTabId; nonce: number } | null;
+  activeSubTab?: ActivitiesSubTabId;
+  onSubTabChange?: (tab: ActivitiesSubTabId) => void;
+  pinnedActionIds?: string[];
+  onTogglePin?: (actionId: GameActionId) => void;
   onPerformGalacticActivity: (activityId: string) => void;
   onOpenTravel: () => void;
   onSelectAction?: (actionId: GameActionId) => void;
@@ -128,18 +132,27 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
   state,
   catalog,
   requestedSubTab,
+  activeSubTab: controlledSubTab,
+  onSubTabChange,
+  pinnedActionIds = [],
+  onTogglePin,
   onPerformGalacticActivity,
   onOpenTravel,
   onSelectAction,
   onCommitState,
 }) => {
-  const [activeSubTab, setActiveSubTab] = useState<ActivitiesSubTabId>('planet');
+  const [localSubTab, setLocalSubTab] = useState<ActivitiesSubTabId>('planet');
+  const activeSubTab = controlledSubTab ?? localSubTab;
+  const handleSelectSubTab = (tab: ActivitiesSubTabId) => {
+    setLocalSubTab(tab);
+    onSubTabChange?.(tab);
+  };
   const [openOverview, setOpenOverview] = useState(true);
   const [openForcePath, setOpenForcePath] = useState(true);
 
   useEffect(() => {
     if (requestedSubTab?.tab) {
-      setActiveSubTab(requestedSubTab.tab);
+      setLocalSubTab(requestedSubTab.tab);
     }
   }, [requestedSubTab]);
   const [openCategories, setOpenCategories] = useState<Record<ActivityCategory, boolean>>({
@@ -274,7 +287,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
         testIdPrefix="activities-subtab"
         items={activitySubTabs}
         activeId={activeSubTab}
-        onChange={setActiveSubTab}
+        onChange={handleSelectSubTab}
         summary={
           <>
             Planet:{' '}
@@ -313,6 +326,8 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
           state={state}
           catalog={catalog}
           onSelectAction={onSelectAction}
+          pinnedActionIds={pinnedActionIds}
+          onTogglePin={onTogglePin}
         />
       )}
 

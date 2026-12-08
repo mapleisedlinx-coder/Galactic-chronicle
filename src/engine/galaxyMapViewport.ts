@@ -94,6 +94,25 @@ export const HYPERLANE_LINKS: ReadonlyArray<readonly [string, string]> = [
   ['felucia', 'mon_cala'],
   ['tatooine', 'nevarro'],
   ['nevarro', 'scarif'],
+  ['coruscant', 'brentaal_iv'],
+  ['brentaal_iv', 'carida'],
+  ['kuat', 'cato_neimoidia'],
+  ['corellia', 'fondor'],
+  ['fondor', 'sullust'],
+  ['naboo', 'utapau'],
+  ['utapau', 'malastare'],
+  ['nar_shaddaa', 'nal_hutta'],
+  ['felucia', 'raxus'],
+  ['yavin_4', 'ossus'],
+  ['bespin', 'crait'],
+  ['bespin', 'koboh'],
+  ['koboh', 'tanalorr'],
+  ['csilla', 'rakata_prime'],
+  ['rakata_prime', 'ahch_to'],
+  ['odessen', 'zakuul'],
+  ['zakuul', 'peridea'],
+  ['lothal', 'atollon'],
+  ['atollon', 'mortis'],
 ];
 
 export function clampNumber(value: number, min: number, max: number): number {
@@ -338,7 +357,7 @@ export function matchesGalaxyMapFilter(
     case 'all':
       return true;
     case 'core':
-      return reg.includes('core') || reg.includes('inner');
+      return reg.includes('core') || reg.includes('colonies') || reg.includes('inner');
     case 'mid':
       return reg.includes('mid') || reg.includes('expansion');
     case 'outer':

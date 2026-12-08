@@ -1,33 +1,45 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, Check, Copy, Download, Film, Milestone, Pause, Play, X } from 'lucide-react';
+import { BookOpen, Check, Copy, Download, ExternalLink, Film, Milestone, Pause, Play, Share2, X } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import { compileSagaHolocron } from '../engine/engine';
 import { exportLifeStoryText } from '../engine/galacticExpansion';
-import { buildLifeStoryFilename, downloadTextFile } from '../engine/fileDownload';
+import {
+  buildLifeStoryFilename,
+  canShareTextFile,
+  downloadTextFile,
+  shareTextFile,
+  type DownloadTextFileResult,
+} from '../engine/fileDownload';
 import { playDatapadTone } from '../engine/sound';
 
-interface SagaHolocronCrawlModalProps {
-  open: boolean;
+interface SagaHolocronViewProps {
   state: CharacterState;
   catalog: GameCatalog;
-  onClose: () => void;
+  inline?: boolean;
+  onClose?: () => void;
+  breadcrumbBar?: React.ReactNode;
 }
 
-export const SagaHolocronCrawlModal: React.FC<SagaHolocronCrawlModalProps> = ({
-  open,
+export const SagaHolocronView: React.FC<SagaHolocronViewProps> = ({
   state,
   catalog,
+  inline = false,
   onClose,
+  breadcrumbBar,
 }) => {
   const [tab, setTab] = useState<'crawl' | 'episodes' | 'timeline'>('crawl');
   const [crawlPlaying, setCrawlPlaying] = useState(true);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [downloadStatus, setDownloadStatus] = useState<string | null>(null);
+  const [copiedTxt, setCopiedTxt] = useState(false);
+  const [downloadResult, setDownloadResult] = useState<DownloadTextFileResult | null>(null);
 
   const holocron = useMemo(() => compileSagaHolocron(state, catalog), [state, catalog]);
-
-  if (!open) return null;
+  const storyTxt = useMemo(() => exportLifeStoryText(state, catalog), [state, catalog]);
+  const storyFilename = useMemo(
+    () => buildLifeStoryFilename(state.name, Math.max(1, state.generation ?? 1)),
+    [state.name, state.generation]
+  );
 
   const activeNode =
     holocron.timelineNodes.find((n) => n.id === selectedNodeId) ??
@@ -45,63 +57,78 @@ export const SagaHolocronCrawlModal: React.FC<SagaHolocronCrawlModalProps> = ({
     }
   };
 
+  const handleCopyTxt = async () => {
+    try {
+      await navigator.clipboard.writeText(storyTxt);
+      setCopiedTxt(true);
+      playDatapadTone('confirm');
+      setTimeout(() => setCopiedTxt(false), 2200);
+    } catch {
+      setCopiedTxt(false);
+    }
+  };
+
   const handleDownloadStory = async () => {
-    const storyTxt = exportLifeStoryText(state, catalog);
-    const generation = Math.max(1, state.generation ?? 1);
-    const filename = buildLifeStoryFilename(state.name, generation);
-    const result = await downloadTextFile(filename, storyTxt);
+    const result = await downloadTextFile(storyFilename, storyTxt);
     playDatapadTone('victory');
-    setDownloadStatus(result.locationHint);
-    window.setTimeout(() => setDownloadStatus(null), 6000);
+    setDownloadResult(result);
+  };
+
+  const handleShareStory = async () => {
+    const shared = await shareTextFile(storyFilename, storyTxt, `${state.name} — Galactic Chronicle`);
+    if (shared) {
+      playDatapadTone('confirm');
+    }
   };
 
   return (
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Saga Holocron & Opening Crawl"
-      data-testid="saga-holocron-modal"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#04070C]/90 sm:p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      data-testid={inline ? 'saga-holocron-inline' : undefined}
+      className={
+        inline
+          ? 'w-full flex flex-col rounded-2xl border border-[#243449] bg-[#090E16] text-white overflow-hidden'
+          : 'w-full max-w-3xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#243449] bg-[#090E16] text-white overflow-hidden'
+      }
     >
-      <div className="w-full max-w-3xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#243449] bg-[#090E16] text-white overflow-hidden">
+      {!inline && (
         <div className="sm:hidden pt-2.5 pb-1 flex justify-center bg-[#0F1622]">
           <div className="w-10 h-1.5 rounded-full bg-[#334155]" aria-hidden="true" />
         </div>
+      )}
+      {breadcrumbBar}
 
-        <header className="shrink-0 border-b border-[#1C2736] bg-[#0F1622] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="font-mono-tabular text-[11px] text-[#E0A43E] truncate">
-              {holocron.sagaHeader} · {holocron.timelineNodes.length} Recorded Milestones
-            </div>
-            <h2 className="text-base sm:text-lg font-bold text-white truncate">
-              {holocron.currentEpisodeTitle}
-            </h2>
+      <header className="shrink-0 border-b border-[#1C2736] bg-[#0F1622] px-4 py-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="font-mono-tabular text-[11px] text-[#E0A43E] truncate">
+            {holocron.sagaHeader} · {holocron.timelineNodes.length} Recorded Milestones
           </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="min-h-[44px] px-3 rounded-lg border border-[#243449] bg-[#101824] text-xs font-semibold text-[#E2E8F0] hover:border-[#E0A43E] inline-flex items-center gap-1.5 whitespace-nowrap"
-            >
-              {copied ? (
-                <Check className="w-3.5 h-3.5 text-[#6EE7B7]" aria-hidden="true" />
-              ) : (
-                <Copy className="w-3.5 h-3.5 text-[#E0A43E]" aria-hidden="true" />
-              )}
-              <span>{copied ? 'Copied' : 'Copy Saga'}</span>
-            </button>
-            <button
-              type="button"
-              data-testid="saga-download-txt-btn"
-              onClick={handleDownloadStory}
-              className="min-h-[44px] px-3 rounded-lg bg-[#E0A43E] text-[#090D12] hover:bg-[#EBBA61] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
-            >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>.txt</span>
-            </button>
+          <h2 className="text-base sm:text-lg font-bold text-white truncate">
+            {holocron.currentEpisodeTitle}
+          </h2>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="min-h-[44px] px-3 rounded-lg border border-[#243449] bg-[#101824] text-xs font-semibold text-[#E2E8F0] hover:border-[#E0A43E] inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            {copied ? (
+              <Check className="w-3.5 h-3.5 text-[#6EE7B7]" aria-hidden="true" />
+            ) : (
+              <Copy className="w-3.5 h-3.5 text-[#E0A43E]" aria-hidden="true" />
+            )}
+            <span>{copied ? 'Copied' : 'Copy Saga'}</span>
+          </button>
+          <button
+            type="button"
+            data-testid="saga-download-txt-btn"
+            onClick={handleDownloadStory}
+            className="min-h-[44px] px-3 rounded-lg bg-[#E0A43E] text-[#090D12] hover:bg-[#EBBA61] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Download (.txt)</span>
+          </button>
+          {!inline && onClose && (
             <button
               type="button"
               onClick={onClose}
@@ -110,13 +137,55 @@ export const SagaHolocronCrawlModal: React.FC<SagaHolocronCrawlModalProps> = ({
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
+          )}
+        </div>
+      </header>
+      {downloadResult && (
+        <div
+          data-testid="saga-download-status"
+          className="shrink-0 border-b border-[#243449] bg-[#0F1B2B] px-4 py-2.5 text-xs text-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+        >
+          <span className="leading-relaxed break-words sm:flex-1">{downloadResult.locationHint}</span>
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleCopyTxt}
+              className="min-h-[36px] px-2.5 rounded-lg border border-[#2B435E] bg-[#101824] text-[11px] font-semibold text-[#E2E8F0] hover:border-[#E0A43E] inline-flex items-center gap-1"
+            >
+              {copiedTxt ? <Check className="w-3 h-3 text-[#6EE7B7]" aria-hidden="true" /> : <Copy className="w-3 h-3 text-[#E0A43E]" aria-hidden="true" />}
+              <span>{copiedTxt ? 'Copied' : 'Copy (.txt)'}</span>
+            </button>
+            {canShareTextFile() && (
+              <button
+                type="button"
+                onClick={handleShareStory}
+                className="min-h-[36px] px-2.5 rounded-lg border border-[#38BDF8]/50 bg-[#0F2030] text-[11px] font-semibold text-[#9ED8FF] inline-flex items-center gap-1"
+              >
+                <Share2 className="w-3 h-3" aria-hidden="true" />
+                <span>Share / Save As</span>
+              </button>
+            )}
+            <a
+              href={downloadResult.dataUrl}
+              download={downloadResult.filename}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[36px] px-2.5 rounded-lg border border-[#E0A43E]/55 bg-[#1B1710] text-[11px] font-semibold text-[#F4D18C] hover:border-[#E0A43E] inline-flex items-center gap-1"
+            >
+              <ExternalLink className="w-3 h-3" aria-hidden="true" />
+              <span>Save in New Tab</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => setDownloadResult(null)}
+              aria-label="Dismiss download notice"
+              className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#243449] bg-[#101824] text-[#94A3B8] hover:text-white"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
           </div>
-        </header>
-        {downloadStatus && (
-          <div className="shrink-0 border-b border-[#243449] bg-[#0F1B2B] px-4 py-2 text-xs text-[#E2E8F0]">
-            {downloadStatus}
-          </div>
-        )}
+        </div>
+      )}
 
         {/* Sub-Tabs */}
         <div className="shrink-0 border-b border-[#1C2736] bg-[#0D141F] px-4 py-2 flex items-center gap-2 overflow-x-auto">
@@ -167,7 +236,7 @@ export const SagaHolocronCrawlModal: React.FC<SagaHolocronCrawlModalProps> = ({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+        <div className={inline ? 'p-4 sm:p-5' : 'flex-1 overflow-y-auto p-4 sm:p-6'}>
           {tab === 'crawl' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
@@ -303,6 +372,42 @@ export const SagaHolocronCrawlModal: React.FC<SagaHolocronCrawlModalProps> = ({
           )}
         </div>
       </div>
+  );
+};
+
+interface SagaHolocronCrawlModalProps {
+  open: boolean;
+  state: CharacterState;
+  catalog: GameCatalog;
+  onClose: () => void;
+  breadcrumbBar?: React.ReactNode;
+}
+
+export const SagaHolocronCrawlModal: React.FC<SagaHolocronCrawlModalProps> = ({
+  open,
+  state,
+  catalog,
+  onClose,
+  breadcrumbBar,
+}) => {
+  if (!open) return null;
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Saga Holocron & Opening Crawl"
+      data-testid="saga-holocron-modal"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#04070C]/90 sm:p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <SagaHolocronView
+        state={state}
+        catalog={catalog}
+        onClose={onClose}
+        breadcrumbBar={breadcrumbBar}
+      />
     </div>
   );
 };

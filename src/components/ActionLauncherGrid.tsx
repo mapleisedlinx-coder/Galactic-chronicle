@@ -24,6 +24,7 @@ import {
   Rocket,
   Route,
   ShieldAlert,
+  Star,
   Swords,
   TrendingUp,
   Users,
@@ -622,6 +623,8 @@ interface ActionLauncherButtonProps {
   catalog: GameCatalog;
   onSelect: (actionId: GameActionId) => void;
   testId?: string;
+  pinned?: boolean;
+  onTogglePin?: (actionId: GameActionId) => void;
 }
 
 function getActionLockTag(actionId: GameActionId, state: CharacterState): string | null {
@@ -692,6 +695,8 @@ export const ActionLauncherButton: React.FC<ActionLauncherButtonProps> = ({
   catalog,
   onSelect,
   testId,
+  pinned = false,
+  onTogglePin,
 }) => {
   const meta = GAME_ACTION_CATALOG[actionId];
   const Icon = meta.icon;
@@ -703,80 +708,113 @@ export const ActionLauncherButton: React.FC<ActionLauncherButtonProps> = ({
     onSelect(actionId);
   };
 
-  if (meta.highlight && !lockTag) {
+  const renderPinButton = (isHighlightStyle: boolean) => {
+    if (!onTogglePin) return null;
     return (
       <button
         type="button"
-        data-testid={testId ?? `action-btn-${actionId}`}
-        onClick={handleClick}
-        className="w-full min-h-[60px] rounded-xl border border-[#F5C563]/65 bg-gradient-to-r from-[#E0A43E] to-[#D4942E] hover:from-[#EBBA61] hover:to-[#E0A43E] px-3.5 py-2.5 text-left flex items-center gap-3 transition-colors"
+        data-testid={`pin-action-${actionId}`}
+        aria-label={pinned ? `Unpin ${meta.title}` : `Pin ${meta.title} to favorites`}
+        aria-pressed={pinned}
+        onClick={() => {
+          playDatapadTone('tap');
+          onTogglePin(actionId);
+        }}
+        className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border transition-colors shrink-0 ${
+          isHighlightStyle
+            ? pinned
+              ? 'border-[#0B0F14]/35 bg-[#0B0F14]/15 text-[#0B0F14]'
+              : 'border-[#F5C563]/40 bg-[#1B160C] text-[#94A3B8] hover:text-[#E0A43E]'
+            : pinned
+              ? 'border-[#E0A43E]/60 bg-[#211A0E] text-[#E0A43E]'
+              : 'border-[#243449] bg-[#0D1521] text-[#64748B] hover:text-[#CBD5E1] hover:border-[#384C66]'
+        }`}
       >
-        <span className="w-9 h-9 rounded-lg bg-[#0B0F14]/15 flex items-center justify-center shrink-0">
-          <Icon className="w-4.5 h-4.5 text-[#0B0F14]" aria-hidden="true" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-            <span className="text-xs sm:text-sm font-bold text-[#0B0F14] leading-snug">
-              {meta.title}
-            </span>
-            {liveStat && (
-              <span className="font-mono-tabular text-[11px] font-semibold text-[#1E1608]/85 whitespace-nowrap shrink-0">
-                {liveStat}
-              </span>
-            )}
-          </span>
-          <span className="block text-[11px] text-[#1E1608]/85 leading-snug mt-0.5 line-clamp-1">
-            {meta.hint}
-          </span>
-        </span>
-        <ChevronRight className="w-4 h-4 text-[#0B0F14]/75 shrink-0" aria-hidden="true" />
+        <Star className={`w-4 h-4 ${pinned ? 'fill-current' : ''}`} aria-hidden="true" />
       </button>
+    );
+  };
+
+  if (meta.highlight && !lockTag) {
+    return (
+      <div className="flex items-stretch gap-1.5">
+        <button
+          type="button"
+          data-testid={testId ?? `action-btn-${actionId}`}
+          onClick={handleClick}
+          className="flex-1 min-w-0 min-h-[60px] rounded-xl border border-[#F5C563]/65 bg-gradient-to-r from-[#E0A43E] to-[#D4942E] hover:from-[#EBBA61] hover:to-[#E0A43E] px-3.5 py-2.5 text-left flex items-center gap-3 transition-colors"
+        >
+          <span className="w-9 h-9 rounded-lg bg-[#0B0F14]/15 flex items-center justify-center shrink-0">
+            <Icon className="w-4.5 h-4.5 text-[#0B0F14]" aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+              <span className="text-xs sm:text-sm font-bold text-[#0B0F14] leading-snug">
+                {meta.title}
+              </span>
+              {liveStat && (
+                <span className="font-mono-tabular text-[11px] font-semibold text-[#1E1608]/85 whitespace-nowrap shrink-0">
+                  {liveStat}
+                </span>
+              )}
+            </span>
+            <span className="block text-[11px] text-[#1E1608]/85 leading-snug mt-0.5 line-clamp-1">
+              {meta.hint}
+            </span>
+          </span>
+          <ChevronRight className="w-4 h-4 text-[#0B0F14]/75 shrink-0" aria-hidden="true" />
+        </button>
+        {renderPinButton(true)}
+      </div>
     );
   }
 
   return (
-    <button
-      type="button"
-      data-testid={testId ?? `action-btn-${actionId}`}
-      onClick={handleClick}
-      className={`w-full min-h-[60px] rounded-xl border px-3.5 py-2.5 text-left flex items-center gap-3 transition-colors ${
-        lockTag
-          ? 'border-[#1C2736] bg-[#0B111A] hover:border-[#2C3C52] opacity-75'
-          : `border-[#243449] bg-[#0F1723] ${meta.hoverBorderClass} hover:bg-[#142031]`
-      }`}
-    >
-      <span className="w-9 h-9 rounded-lg border border-white/10 bg-[#0A1018] flex items-center justify-center shrink-0">
-        {lockTag ? (
-          <Lock className="w-4 h-4 text-[#64748B]" aria-hidden="true" />
-        ) : (
-          <Icon className={`w-4.5 h-4.5 ${meta.iconColorClass}`} aria-hidden="true" />
-        )}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-          <span
-            className={`text-xs sm:text-sm font-semibold leading-snug ${
-              lockTag ? 'text-[#9FB0C3]' : 'text-white'
-            }`}
-          >
-            {meta.title}
-          </span>
-          {(lockTag || liveStat) && (
-            <span
-              className={`font-mono-tabular text-[11px] whitespace-nowrap shrink-0 ${
-                lockTag ? 'text-[#F5C563]' : 'text-[#9FB0C3]'
-              }`}
-            >
-              {lockTag ?? liveStat}
-            </span>
+    <div className="flex items-stretch gap-1.5">
+      <button
+        type="button"
+        data-testid={testId ?? `action-btn-${actionId}`}
+        onClick={handleClick}
+        className={`flex-1 min-w-0 min-h-[60px] rounded-xl border px-3.5 py-2.5 text-left flex items-center gap-3 transition-colors ${
+          lockTag
+            ? 'border-[#1C2736] bg-[#0B111A] hover:border-[#2C3C52] opacity-75'
+            : `border-[#243449] bg-[#0F1723] ${meta.hoverBorderClass} hover:bg-[#142031]`
+        }`}
+      >
+        <span className="w-9 h-9 rounded-lg border border-white/10 bg-[#0A1018] flex items-center justify-center shrink-0">
+          {lockTag ? (
+            <Lock className="w-4 h-4 text-[#64748B]" aria-hidden="true" />
+          ) : (
+            <Icon className={`w-4.5 h-4.5 ${meta.iconColorClass}`} aria-hidden="true" />
           )}
         </span>
-        <span className="block text-[11px] text-[#8FA0B5] leading-snug mt-0.5 line-clamp-1">
-          {meta.hint}
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+            <span
+              className={`text-xs sm:text-sm font-semibold leading-snug ${
+                lockTag ? 'text-[#9FB0C3]' : 'text-white'
+              }`}
+            >
+              {meta.title}
+            </span>
+            {(lockTag || liveStat) && (
+              <span
+                className={`font-mono-tabular text-[11px] whitespace-nowrap shrink-0 ${
+                  lockTag ? 'text-[#F5C563]' : 'text-[#9FB0C3]'
+                }`}
+              >
+                {lockTag ?? liveStat}
+              </span>
+            )}
+          </span>
+          <span className="block text-[11px] text-[#8FA0B5] leading-snug mt-0.5 line-clamp-1">
+            {meta.hint}
+          </span>
         </span>
-      </span>
-      <ChevronRight className="w-4 h-4 text-[#64748B] shrink-0" aria-hidden="true" />
-    </button>
+        <ChevronRight className="w-4 h-4 text-[#64748B] shrink-0" aria-hidden="true" />
+      </button>
+      {renderPinButton(false)}
+    </div>
   );
 };
 
@@ -790,6 +828,8 @@ interface ActionLauncherGridProps {
   columns?: 1 | 2;
   testId?: string;
   useDrawerTestIds?: boolean;
+  pinnedActionIds?: string[];
+  onTogglePin?: (actionId: GameActionId) => void;
 }
 
 export const ActionLauncherGrid: React.FC<ActionLauncherGridProps> = ({
@@ -802,6 +842,8 @@ export const ActionLauncherGrid: React.FC<ActionLauncherGridProps> = ({
   columns = 2,
   testId,
   useDrawerTestIds = false,
+  pinnedActionIds = [],
+  onTogglePin,
 }) => {
   if (actionIds.length === 0) return null;
 
@@ -837,6 +879,8 @@ export const ActionLauncherGrid: React.FC<ActionLauncherGridProps> = ({
             catalog={catalog}
             onSelect={onSelectAction}
             testId={useDrawerTestIds ? GAME_ACTION_CATALOG[id].drawerTestId : undefined}
+            pinned={pinnedActionIds.includes(id)}
+            onTogglePin={onTogglePin}
           />
         ))}
       </div>

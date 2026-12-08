@@ -31,9 +31,9 @@ async function loadFullEraCatalog(eraId: string): Promise<GameCatalog> {
 }
 
 describe('Official Star Wars Galaxy Map & Dynamic Faction Territories', () => {
-  it('validates canonical A-U x 1-20 grid coordinates on all 73 planets with unique in-bounds map positions', async () => {
+  it('validates canonical A-U x 1-20 grid coordinates on all 178 planets with unique in-bounds map positions', async () => {
     const catalog = await loadFullEraCatalog('clone_wars');
-    assert.equal(catalog.planets.length, 73);
+    assert.equal(catalog.planets.length, 178);
 
     const seenCoords = new Set<string>();
     for (const p of catalog.planets) {

@@ -124,9 +124,22 @@ import { SovereigntyStatecraftDeck } from './SovereigntyStatecraftDeck';
 import { UnderworldSyndicateTab } from './UnderworldSyndicateTab';
 import { ActionLauncherGrid, type GameActionId } from './ActionLauncherGrid';
 
+export type CareerSubTabId =
+  | 'duty'
+  | 'sovereignty'
+  | 'supremacy'
+  | 'syndicate'
+  | 'fleet_covert'
+  | 'jobs';
+
 interface CareerPanelProps {
   state: CharacterState;
   catalog: GameCatalog;
+  requestedSubTab?: { tab: CareerSubTabId; nonce: number } | null;
+  activeSubTab?: CareerSubTabId;
+  onSubTabChange?: (tab: CareerSubTabId) => void;
+  pinnedActionIds?: string[];
+  onTogglePin?: (actionId: GameActionId) => void;
   jobsLoading?: boolean;
   onApplyJob: (jobId: string) => void;
   onPromote: (targetJobId?: string) => void;
@@ -157,6 +170,11 @@ const RISK_LABEL: Record<string, { text: string; colorClass: string }> = {
 export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   state,
   catalog,
+  requestedSubTab,
+  activeSubTab: controlledSubTab,
+  onSubTabChange,
+  pinnedActionIds = [],
+  onTogglePin,
   jobsLoading = false,
   onApplyJob,
   onPromote,
@@ -173,9 +191,17 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   onCommitExpansionState,
   onLaunchMilitaryDeployment,
 }) => {
-  const [activeSubTab, setActiveSubTab] = useState<
-    'duty' | 'sovereignty' | 'supremacy' | 'syndicate' | 'fleet_covert' | 'jobs'
-  >('duty');
+  const [localSubTab, setLocalSubTab] = useState<CareerSubTabId>('duty');
+  const activeSubTab = controlledSubTab ?? localSubTab;
+  const setActiveSubTab = (tab: CareerSubTabId) => {
+    setLocalSubTab(tab);
+    onSubTabChange?.(tab);
+  };
+  useEffect(() => {
+    if (requestedSubTab?.tab) {
+      setLocalSubTab(requestedSubTab.tab);
+    }
+  }, [requestedSubTab]);
   const [apexExplorerKey, setApexExplorerKey] = useState<string>('mine');
 
   useEffect(() => {
@@ -619,6 +645,8 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
           state={state}
           catalog={catalog}
           onSelectAction={onSelectAction}
+          pinnedActionIds={pinnedActionIds}
+          onTogglePin={onTogglePin}
         />
       )}
 

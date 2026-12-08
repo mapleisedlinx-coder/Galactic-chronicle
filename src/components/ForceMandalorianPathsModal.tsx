@@ -33,6 +33,7 @@ interface ForceMandalorianPathsModalProps {
   initialTab?: 'force_specs' | 'grey_force' | 'mandalorian';
   onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
   onClose: () => void;
+  breadcrumbBar?: React.ReactNode;
 }
 
 export const ForceMandalorianPathsModal: React.FC<ForceMandalorianPathsModalProps> = ({
@@ -42,6 +43,7 @@ export const ForceMandalorianPathsModal: React.FC<ForceMandalorianPathsModalProp
   initialTab = 'mandalorian',
   onCommitState,
   onClose,
+  breadcrumbBar,
 }) => {
   const [tab, setTab] = useState<'force_specs' | 'grey_force' | 'mandalorian'>(initialTab);
   const [notice, setNotice] = useState<string | null>(null);
@@ -78,6 +80,7 @@ export const ForceMandalorianPathsModal: React.FC<ForceMandalorianPathsModalProp
         <div className="sm:hidden pt-2.5 pb-1 flex justify-center bg-[#0F1622]">
           <div className="w-10 h-1.5 rounded-full bg-[#334155]" aria-hidden="true" />
         </div>
+        {breadcrumbBar}
 
         <header className="shrink-0 border-b border-[#1C2736] bg-[#0F1622] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3">
           <div className="min-w-0">

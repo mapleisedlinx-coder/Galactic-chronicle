@@ -25,6 +25,7 @@ interface HyperlaneConvoyAndEspionageModalProps {
   initialTargetPlanetId?: string | null;
   onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
   onClose: () => void;
+  breadcrumbBar?: React.ReactNode;
 }
 
 export const HyperlaneConvoyAndEspionageModal: React.FC<HyperlaneConvoyAndEspionageModalProps> = ({
@@ -36,6 +37,7 @@ export const HyperlaneConvoyAndEspionageModal: React.FC<HyperlaneConvoyAndEspion
   initialTargetPlanetId,
   onCommitState,
   onClose,
+  breadcrumbBar,
 }) => {
   const [mode, setMode] = useState<'convoy' | 'espionage'>(initialMode);
   const [selectedLaneId, setSelectedLaneId] = useState<string>(
@@ -136,6 +138,7 @@ export const HyperlaneConvoyAndEspionageModal: React.FC<HyperlaneConvoyAndEspion
       }}
     >
       <div className="w-full max-w-3xl max-h-[93dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#243449] bg-[#0B111A] text-white overflow-hidden">
+        {breadcrumbBar}
         {/* Header */}
         <header className="shrink-0 border-b border-[#1C2736] bg-[#0F1622] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3">
           <div className="min-w-0">

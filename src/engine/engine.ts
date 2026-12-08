@@ -5750,12 +5750,94 @@ export function travelToPlanet(
     }`,
   };
 
+  const prevExp = state.expansionState;
+  const baseVisited = new Set<string>(prevExp?.visitedPlanetIds ?? []);
+  if (state.birthPlanetId) baseVisited.add(state.birthPlanetId);
+  if (state.currentPlanetId) baseVisited.add(state.currentPlanetId);
+  baseVisited.add(planet.id);
+
+  const existingTrail =
+    prevExp?.travelHistory && prevExp.travelHistory.length > 0
+      ? prevExp.travelHistory
+      : state.birthPlanetId
+        ? [
+            {
+              planetId: state.birthPlanetId,
+              fromPlanetId: null,
+              year: state.currentYear - state.age,
+              age: 0,
+              eraId: state.eraId,
+              mode: 'birth' as const,
+              controllerId: state.factionId,
+            },
+          ]
+        : [];
+  const nextTravelHistory = [
+    ...existingTrail,
+    {
+      planetId: planet.id,
+      fromPlanetId: state.currentPlanetId || null,
+      year: state.currentYear,
+      age: state.age,
+      eraId: state.eraId,
+      mode: bestShip ? ('ship' as const) : ('commercial' as const),
+      controllerId,
+    },
+  ].slice(-160);
+
   const landedState: CharacterState = {
     ...state,
     currentPlanetId: planet.id,
     credits: state.credits - cost,
     stats: { ...state.stats, morale: clamp(state.stats.morale + 3, 0, 100) },
     chronicle: [entry, ...state.chronicle].slice(0, 120),
+    expansionState: prevExp
+      ? {
+          ...prevExp,
+          visitedPlanetIds: Array.from(baseVisited),
+          travelHistory: nextTravelHistory,
+        }
+      : {
+          crew: [],
+          strongholdSafeHouseActive: false,
+          sabaccHandsWon: 0,
+          sabaccHandsPlayed: 0,
+          sabaccNetCredits: 0,
+          activeRumors: [],
+          forgedArsenal: [],
+          duelStats: {
+            duelsFought: 0,
+            duelsWon: 0,
+            duelsLost: 0,
+            masteredFormIds: [],
+            criticalClashes: 0,
+          },
+          bountyStats: {
+            huntsCompleted: 0,
+            capturedAliveCount: 0,
+            eliminatedCount: 0,
+            rivalHuntersDefeated: 0,
+            totalBountyCredits: 0,
+          },
+          convoyHistory: [],
+          proxyEspionage: {
+            covertIntel: 20,
+            plantedMoles: [],
+            coupsExecuted: 0,
+            bribedEnclaves: [],
+          },
+          dynastyVault: {
+            dynastyName: state.dynastyName || state.name.trim().split(/\s+/).slice(-1)[0] || 'Skywalker',
+            generationNumber: state.generation ?? 1,
+            vaultedItemIds: [],
+            vaultedFlagshipId: state.ownedStarshipIds?.[0] ?? null,
+            ancestors: [],
+          },
+          visitedPlanetIds: Array.from(baseVisited),
+          travelHistory: nextTravelHistory,
+          factionsServed: state.factionId ? [state.factionId] : [],
+          factionsBetrayed: [],
+        },
   };
   const activeRouteId = state.frontier?.selectedRouteId ?? 'safe_core';
   const settled = settleArrivingSmugglingContracts(landedState, planet.id, activeRouteId, catalog);
@@ -13279,7 +13361,7 @@ export function executeRegimeStabilityAction(
 
 /**
  * Dynamically generates 3 planet-biome & lore-driven local district expeditions
- * for any of the 73 charted worlds in planets.json.
+ * for any of the 178 charted worlds in planets.json.
  */
 export function getPlanetDistrictExpeditions(
   state: CharacterState,

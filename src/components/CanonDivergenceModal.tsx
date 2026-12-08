@@ -9,20 +9,22 @@ import {
 } from '../engine/engine';
 import { playDatapadTone } from '../engine/sound';
 
-interface CanonDivergenceModalProps {
-  open: boolean;
+interface CanonDivergenceViewProps {
   state: CharacterState;
   catalog: GameCatalog;
+  inline?: boolean;
   onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
-  onClose: () => void;
+  onClose?: () => void;
+  breadcrumbBar?: React.ReactNode;
 }
 
-export const CanonDivergenceModal: React.FC<CanonDivergenceModalProps> = ({
-  open,
+export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
   state,
   catalog,
+  inline = false,
   onCommitState,
   onClose,
+  breadcrumbBar,
 }) => {
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -31,8 +33,6 @@ export const CanonDivergenceModal: React.FC<CanonDivergenceModalProps> = ({
     [state, catalog]
   );
   const bonusSummary = useMemo(() => getCanonDivergenceBonusSummary(state), [state]);
-
-  if (!open) return null;
 
   const handleEnact = (flashpointId: string) => {
     const res = triggerCanonDivergence(state, catalog, flashpointId);
@@ -47,26 +47,25 @@ export const CanonDivergenceModal: React.FC<CanonDivergenceModalProps> = ({
 
   return (
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Butterfly-Effect Canon Divergence War Table"
-      data-testid="canon-divergence-modal"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#04070C]/90 sm:p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      data-testid={inline ? 'canon-divergence-inline' : undefined}
+      className={
+        inline
+          ? 'w-full flex flex-col rounded-2xl border border-[#2A3B52] bg-[#0B111A] text-white overflow-hidden'
+          : 'w-full max-w-2xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#2A3B52] bg-[#0B111A] text-white overflow-hidden'
+      }
     >
-      <div className="w-full max-w-2xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#2A3B52] bg-[#0B111A] text-white overflow-hidden">
-        <header className="shrink-0 border-b border-[#1C2736] bg-[#0F1622] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="font-mono-tabular text-[11px] text-[#7DD3FC]">
-              Butterfly-Effect Timeline Nexus · {bonusSummary.count} Active Divergences · +
-              {bonusSummary.annualDividend.toLocaleString()} cr/yr
-            </div>
-            <h2 className="font-display text-lg font-bold tracking-wide text-white truncate">
-              Canon Divergence Flashpoints
-            </h2>
+      {breadcrumbBar}
+      <header className="shrink-0 border-b border-[#1C2736] bg-[#0F1622] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="font-mono-tabular text-[11px] text-[#7DD3FC]">
+            Butterfly-Effect Timeline Nexus · {bonusSummary.count} Active Divergences · +
+            {bonusSummary.annualDividend.toLocaleString()} cr/yr
           </div>
+          <h2 className="font-display text-lg font-bold tracking-wide text-white truncate">
+            Canon Divergence Flashpoints
+          </h2>
+        </div>
+        {!inline && onClose && (
           <button
             type="button"
             onClick={onClose}
@@ -75,9 +74,10 @@ export const CanonDivergenceModal: React.FC<CanonDivergenceModalProps> = ({
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
-        </header>
+        )}
+      </header>
 
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y p-4 sm:p-5 space-y-4">
+      <div className={inline ? 'p-4 sm:p-5 space-y-4' : 'flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y p-4 sm:p-5 space-y-4'}>
           <div className="rounded-xl border border-[#23354C] bg-gradient-to-br from-[#101A2B] to-[#0B1018] p-3.5 text-xs text-[#CBD5E1] leading-relaxed">
             Shatter canon Star Wars history during pivotal eras. Enacted flashpoints permanently alter HoloNet dispatches, faction authority, smuggling dividends, and tactical showdown clout across every future generation of your bloodline.
           </div>
@@ -193,6 +193,45 @@ export const CanonDivergenceModal: React.FC<CanonDivergenceModalProps> = ({
           </div>
         </div>
       </div>
+  );
+};
+
+interface CanonDivergenceModalProps {
+  open: boolean;
+  state: CharacterState;
+  catalog: GameCatalog;
+  onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
+  onClose: () => void;
+  breadcrumbBar?: React.ReactNode;
+}
+
+export const CanonDivergenceModal: React.FC<CanonDivergenceModalProps> = ({
+  open,
+  state,
+  catalog,
+  onCommitState,
+  onClose,
+  breadcrumbBar,
+}) => {
+  if (!open) return null;
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Butterfly-Effect Canon Divergence War Table"
+      data-testid="canon-divergence-modal"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#04070C]/90 sm:p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <CanonDivergenceView
+        state={state}
+        catalog={catalog}
+        onCommitState={onCommitState}
+        onClose={onClose}
+        breadcrumbBar={breadcrumbBar}
+      />
     </div>
   );
 };

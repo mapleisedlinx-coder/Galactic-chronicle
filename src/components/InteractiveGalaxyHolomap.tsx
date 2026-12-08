@@ -11,8 +11,10 @@ import {
   Navigation,
   RotateCcw,
   Route,
+  Search,
   Sparkles,
   Swords,
+  X,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -124,6 +126,17 @@ export function getReachabilityColors(status: QuickTravelReachStatus): {
       };
   }
 }
+
+const MAJOR_OVERVIEW_LABEL_IDS = new Set([
+  'coruscant', 'corellia', 'alderaan', 'kuat', 'tython', 'byss',
+  'cato_neimoidia', 'fondor', 'carida', 'onderon', 'bilbringi', 'hapes',
+  'ord_mantell', 'naboo', 'kashyyyk', 'utapau', 'jedha', 'bothawui', 'takodana',
+  'tatooine', 'nar_shaddaa', 'nal_hutta', 'mandalore', 'korriban', 'lothal', 'mon_cala',
+  'dantooine', 'bespin', 'hoth', 'endor', 'mustafar', 'dagobah', 'scarif',
+  'geonosis', 'kessel', 'crait', 'raxus', 'serenno', 'dathomir', 'yavin_4', 'felucia',
+  'kamino', 'mortis', 'zakuul', 'peridea', 'csilla', 'ilum', 'exegol',
+  'ahch_to', 'rakata_prime', 'odessen', 'at_attin', 'canto_bight',
+]);
 
 function getLabelPlacement(
   planetId: string,
@@ -339,6 +352,7 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
     name: string;
     color: string;
   } | null>(null);
+  const [searchQuery, setSearchQuery] = useState<string>('');
 
   const viewportContainerRef = useRef<HTMLDivElement | null>(null);
   const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
@@ -645,10 +659,28 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
   const clampedScale = clampMapViewport(viewport).scale;
   const invScale = 1 / Math.pow(clampedScale, 0.56);
 
+  const searchNorm = searchQuery.trim().toLowerCase();
+  const searchMatches = useMemo(() => {
+    if (!searchNorm) return [];
+    return entries.filter((e) => {
+      const p = e.planet;
+      return (
+        p.name.toLowerCase().includes(searchNorm) ||
+        p.region.toLowerCase().includes(searchNorm) ||
+        (p.gridCoord ?? '').toLowerCase().includes(searchNorm) ||
+        e.controllerName.toLowerCase().includes(searchNorm)
+      );
+    });
+  }, [entries, searchNorm]);
+  const searchMatchIdSet = useMemo(
+    () => new Set(searchMatches.map((e) => e.planet.id)),
+    [searchMatches]
+  );
+
   const filterButtons: Array<{ id: GalaxyMapFilter; label: string }> = [
     { id: 'all', label: `All (${entries.length})` },
-    { id: 'core', label: 'Core & Inner' },
-    { id: 'mid', label: 'Mid Rim' },
+    { id: 'core', label: 'Core & Col' },
+    { id: 'mid', label: 'Mid & Exp' },
     { id: 'outer', label: 'Outer & Wild' },
     { id: 'unknown', label: 'Unknown' },
     { id: 'force_nexus', label: `Force Nexus (${nexusCount})` },
@@ -837,38 +869,102 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
     </div>
   );
 
-  const renderFilterStrip = () =>
-    showRegionFilterBar ? (
-      <div
-        className="flex flex-wrap items-center gap-1.5"
-        role="tablist"
-        aria-label="Filter charted galaxy worlds"
-      >
-        {filterButtons.map((btn) => {
-          const active = activeFilter === btn.id;
-          return (
+  const renderFilterStrip = () => (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative flex-1 min-w-[200px]">
+          <Search
+            className="w-3.5 h-3.5 text-[#7F92A8] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            aria-hidden="true"
+          />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && searchMatches.length > 0) {
+                const top = searchMatches[0];
+                onSelectPlanet(top.planet.id);
+                handleCenterOnPlanet(top, 2.2);
+              }
+            }}
+            data-testid="holomap-search-input"
+            aria-label="Search all Star Wars worlds by name, region, faction, or grid"
+            placeholder={`Search ${entries.length} worlds (e.g. Utapau, Byss, L-9, Deep Core)...`}
+            className="w-full min-h-[38px] rounded-lg border border-[#233246] bg-[#0B111A] pl-8 pr-8 text-xs text-white placeholder-[#64748B] focus:border-[#E0A43E] focus:outline-none"
+          />
+          {searchQuery && (
             <button
-              key={btn.id}
               type="button"
-              role="tab"
-              aria-selected={active}
-              data-testid={`${filterTestIdPrefix}${btn.id}`}
-              onClick={() => {
-                playDatapadTone('nav');
-                setActiveFilter(btn.id);
-              }}
-              className={`min-h-[34px] rounded-md px-2.5 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
-                active
-                  ? 'bg-[#E0A43E] text-[#0B0F14] font-semibold'
-                  : 'bg-[#121A26] border border-[#233246] text-[#9FB0C3] hover:text-white'
-              }`}
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear holomap search"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[28px] min-w-[28px] inline-flex items-center justify-center text-[#94A3B8] hover:text-white"
             >
-              {btn.label}
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
-          );
-        })}
+          )}
+        </div>
+        {searchNorm.length > 0 && (
+          <span className="font-mono-tabular text-[11px] text-[#9ED8FF] shrink-0">
+            {searchMatches.length} match{searchMatches.length === 1 ? '' : 'es'}
+          </span>
+        )}
       </div>
-    ) : null;
+      {searchNorm.length > 0 && searchMatches.length > 0 && (
+        <div
+          data-testid="holomap-search-results"
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          {searchMatches.slice(0, 8).map((match) => (
+            <button
+              key={match.planet.id}
+              type="button"
+              data-testid={`holomap-search-pick-${match.planet.id}`}
+              onClick={() => {
+                onSelectPlanet(match.planet.id);
+                handleCenterOnPlanet(match, 2.2);
+              }}
+              className="min-h-[34px] rounded-lg border border-[#38BDF8]/45 bg-[#0E1E2E] px-2.5 text-[11px] font-semibold text-[#E2E8F0] hover:border-[#E0A43E] hover:text-white whitespace-nowrap"
+            >
+              {match.planet.name}{' '}
+              <span className="font-mono-tabular text-[#E0A43E]">[{match.planet.gridCoord}]</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {showRegionFilterBar && (
+        <div
+          className="flex flex-wrap items-center gap-1.5"
+          role="tablist"
+          aria-label="Filter charted galaxy worlds"
+        >
+          {filterButtons.map((btn) => {
+            const active = activeFilter === btn.id;
+            return (
+              <button
+                key={btn.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                data-testid={`${filterTestIdPrefix}${btn.id}`}
+                onClick={() => {
+                  playDatapadTone('nav');
+                  setActiveFilter(btn.id);
+                }}
+                className={`min-h-[34px] rounded-md px-2.5 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  active
+                    ? 'bg-[#E0A43E] text-[#0B0F14] font-semibold'
+                    : 'bg-[#121A26] border border-[#233246] text-[#9FB0C3] hover:text-white'
+                }`}
+              >
+                {btn.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
 
   const renderZoomToolbar = () => (
     <div
@@ -1468,7 +1564,7 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
             />
           )}
 
-        {/* Layer 7: Planet Star Nodes (All 73 Canon Worlds) */}
+        {/* Layer 7: Planet Star Nodes (All 178 Canon Worlds) */}
         {entries.map((entry) => {
           const px = entry.planet.mapX ?? 521;
           const py = entry.planet.mapY ?? 274;
@@ -1477,8 +1573,19 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
           const isBesieged = besiegedIdSet.has(entry.planet.id);
           const isFrontLine = cartography.frontLinePlanetIds.has(entry.planet.id);
           const gridSector = entry.planet.gridCoord ?? svgPointToGridCoord(px, py);
-          const matches = matchesGalaxyMapFilter(entry, activeFilter, flippedMap, besiegedIdSet);
-          const opacity = matches || isSelected || entry.isHomeBase ? 1 : 0.22;
+          const matchesFilter = matchesGalaxyMapFilter(entry, activeFilter, flippedMap, besiegedIdSet);
+          const matchesSearch = searchNorm.length === 0 || searchMatchIdSet.has(entry.planet.id);
+          const matches = matchesFilter && matchesSearch;
+          const opacity = matches || isSelected || entry.isHomeBase ? 1 : 0.16;
+          const showLabel =
+            isSelected ||
+            entry.isHomeBase ||
+            isBesieged ||
+            isFlipped ||
+            (searchNorm.length > 0 && matchesSearch) ||
+            clampedScale >= 1.35 ||
+            activeFilter !== 'all' ||
+            MAJOR_OVERVIEW_LABEL_IDS.has(entry.planet.id);
 
           const reachColors = getReachabilityColors(entry.status);
           const faction = getFactionById(catalog, entry.controllerId);
@@ -1652,25 +1759,27 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
                 strokeWidth={(isSelected || entry.isHomeBase ? 1.8 : 1.15) * invScale}
               />
 
-              <text
-                x={px + placement.dx * invScale}
-                y={py + placement.dy * invScale}
-                textAnchor={placement.textAnchor}
-                fill={
-                  entry.isHomeBase
-                    ? '#F8D481'
-                    : isSelected
-                      ? '#FFFFFF'
-                      : colorMode === 'reachability' && entry.status === 'locked_ship'
-                        ? '#D98E99'
-                        : '#CBD5E1'
-                }
-                fontSize={baseFontSize * invScale}
-                fontWeight={isSelected || entry.isHomeBase ? '700' : '500'}
-                fontFamily="ui-sans-serif, system-ui, sans-serif"
-              >
-                {entry.planet.name}
-              </text>
+              {showLabel && (
+                <text
+                  x={px + placement.dx * invScale}
+                  y={py + placement.dy * invScale}
+                  textAnchor={placement.textAnchor}
+                  fill={
+                    entry.isHomeBase
+                      ? '#F8D481'
+                      : isSelected
+                        ? '#FFFFFF'
+                        : colorMode === 'reachability' && entry.status === 'locked_ship'
+                          ? '#D98E99'
+                          : '#CBD5E1'
+                  }
+                  fontSize={baseFontSize * invScale}
+                  fontWeight={isSelected || entry.isHomeBase ? '700' : '500'}
+                  fontFamily="ui-sans-serif, system-ui, sans-serif"
+                >
+                  {entry.planet.name}
+                </text>
+              )}
 
               {colorMode === 'market' &&
                 marketDemand &&

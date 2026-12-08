@@ -130,12 +130,14 @@ interface HolocronLegacyPosterModalProps {
   state: CharacterState;
   catalog: GameCatalog;
   onClose: () => void;
+  breadcrumbBar?: React.ReactNode;
 }
 
 export const HolocronLegacyPosterModal: React.FC<HolocronLegacyPosterModalProps> = ({
   state,
   catalog,
   onClose,
+  breadcrumbBar,
 }) => {
   const summary = useMemo(() => getLegacyPosterSummary(state, catalog), [state, catalog]);
   const { linePath, areaPath } = useMemo(
@@ -152,6 +154,7 @@ export const HolocronLegacyPosterModal: React.FC<HolocronLegacyPosterModalProps>
       aria-label="Holocron Legacy Poster"
     >
       <div className="w-full sm:max-w-xl max-h-[92dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-t-3xl sm:rounded-2xl border border-[#E0A43E]/50 bg-[#0D131C] shadow-2xl">
+        {breadcrumbBar}
         {/* Top Banner */}
         <div className="px-5 py-4 border-b border-[#253244] bg-gradient-to-r from-[#1A160D] via-[#121A26] to-[#0E1824] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">

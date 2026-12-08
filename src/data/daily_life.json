@@ -30,9 +30,21 @@
       },
       "localCustoms": "Keep right in fast skylanes and never ask a CoCo Town cook where the spice came from.",
       "neighborNames": [
-        { "name": "Bram Korr", "occupation": "Air-Taxi Mechanic", "species": "Human" },
-        { "name": "Tala Vess", "occupation": "Senate Archive Clerk", "species": "Twi'lek" },
-        { "name": "Orrin Pex", "occupation": "Holo-Grid Technician", "species": "Rodian" }
+        {
+          "name": "Bram Korr",
+          "occupation": "Air-Taxi Mechanic",
+          "species": "Human"
+        },
+        {
+          "name": "Tala Vess",
+          "occupation": "Senate Archive Clerk",
+          "species": "Twi'lek"
+        },
+        {
+          "name": "Orrin Pex",
+          "occupation": "Holo-Grid Technician",
+          "species": "Rodian"
+        }
       ]
     },
     "tatooine": {
@@ -65,9 +77,21 @@
       },
       "localCustoms": "Never waste a drop of water, check your boots for sand-scorpions, and keep droids near the door.",
       "neighborNames": [
-        { "name": "Kess Harlo", "occupation": "Moisture Vaporator Tech", "species": "Human" },
-        { "name": "Dreeba Teel", "occupation": "Docking Bay Scavenger", "species": "Rodian" },
-        { "name": "Mako Fen", "occupation": "Swoop Parts Peddler", "species": "Twi'lek" }
+        {
+          "name": "Kess Harlo",
+          "occupation": "Moisture Vaporator Tech",
+          "species": "Human"
+        },
+        {
+          "name": "Dreeba Teel",
+          "occupation": "Docking Bay Scavenger",
+          "species": "Rodian"
+        },
+        {
+          "name": "Mako Fen",
+          "occupation": "Swoop Parts Peddler",
+          "species": "Twi'lek"
+        }
       ]
     },
     "naboo": {
@@ -100,9 +124,21 @@
       },
       "localCustoms": "Appreciating local artisan craft and polite diplomacy opens every door in Theed.",
       "neighborNames": [
-        { "name": "Seren Lano", "occupation": "Sculptor & Mason", "species": "Human" },
-        { "name": "Rugo Binks", "occupation": "Gungan Canal Pilot", "species": "Gungan" },
-        { "name": "Nara Bellis", "occupation": "Royal Botanical Keeper", "species": "Human" }
+        {
+          "name": "Seren Lano",
+          "occupation": "Sculptor & Mason",
+          "species": "Human"
+        },
+        {
+          "name": "Rugo Binks",
+          "occupation": "Gungan Canal Pilot",
+          "species": "Gungan"
+        },
+        {
+          "name": "Nara Bellis",
+          "occupation": "Royal Botanical Keeper",
+          "species": "Human"
+        }
       ]
     },
     "nar_shaddaa": {
@@ -135,9 +171,21 @@
       },
       "localCustoms": "Watch your pockets in turbo-lifts, tip the bouncer first, and never ask a patron's real name.",
       "neighborNames": [
-        { "name": "Vexi Rall", "occupation": "Slicer & Comlink Fixer", "species": "Twi'lek" },
-        { "name": "Grekko Nul", "occupation": "Cargo Hauler", "species": "Trandoshan" },
-        { "name": "Sola Dren", "occupation": "Cantina Bartender", "species": "Mirialan" }
+        {
+          "name": "Vexi Rall",
+          "occupation": "Slicer & Comlink Fixer",
+          "species": "Twi'lek"
+        },
+        {
+          "name": "Grekko Nul",
+          "occupation": "Cargo Hauler",
+          "species": "Trandoshan"
+        },
+        {
+          "name": "Sola Dren",
+          "occupation": "Cantina Bartender",
+          "species": "Mirialan"
+        }
       ]
     },
     "corellia": {
@@ -170,9 +218,21 @@
       },
       "localCustoms": "Corellians brag about their ship's parsecs before giving their surname—and they never tell each other the odds.",
       "neighborNames": [
-        { "name": "Jace Halcyon", "occupation": "CEC Hull Welder", "species": "Human" },
-        { "name": "Rina Kest", "occupation": "Freighter Astrogator", "species": "Human" },
-        { "name": "Bodo Vint", "occupation": "Swoop Track Announcer", "species": "Duros" }
+        {
+          "name": "Jace Halcyon",
+          "occupation": "CEC Hull Welder",
+          "species": "Human"
+        },
+        {
+          "name": "Rina Kest",
+          "occupation": "Freighter Astrogator",
+          "species": "Human"
+        },
+        {
+          "name": "Bodo Vint",
+          "occupation": "Swoop Track Announcer",
+          "species": "Duros"
+        }
       ]
     },
     "mandalore": {
@@ -205,9 +265,21 @@
       },
       "localCustoms": "A spoken promise carries more weight than any signed contract; respect the forge and the helmet.",
       "neighborNames": [
-        { "name": "Torin Wren", "occupation": "Beskar Alloysmith", "species": "Human" },
-        { "name": "Kael Ordo", "occupation": "Jetpack Tuner", "species": "Human" },
-        { "name": "Sari Vizsla", "occupation": "Dome Hydroponics Lead", "species": "Human" }
+        {
+          "name": "Torin Wren",
+          "occupation": "Beskar Alloysmith",
+          "species": "Human"
+        },
+        {
+          "name": "Kael Ordo",
+          "occupation": "Jetpack Tuner",
+          "species": "Human"
+        },
+        {
+          "name": "Sari Vizsla",
+          "occupation": "Dome Hydroponics Lead",
+          "species": "Human"
+        }
       ]
     },
     "lothal": {
@@ -240,9 +312,21 @@
       },
       "localCustoms": "Always leave a scrap of fruit for passing loth-cats—locals swear they bring good luck.",
       "neighborNames": [
-        { "name": "Milo Bridger", "occupation": "Speeder Courier", "species": "Human" },
-        { "name": "Jho Rann", "occupation": "Market Fruit Vendor", "species": "Ithorian" },
-        { "name": "Dara Tane", "occupation": "Communications Tower Tech", "species": "Human" }
+        {
+          "name": "Milo Bridger",
+          "occupation": "Speeder Courier",
+          "species": "Human"
+        },
+        {
+          "name": "Jho Rann",
+          "occupation": "Market Fruit Vendor",
+          "species": "Ithorian"
+        },
+        {
+          "name": "Dara Tane",
+          "occupation": "Communications Tower Tech",
+          "species": "Human"
+        }
       ]
     },
     "alderaan": {
@@ -275,9 +359,21 @@
       },
       "localCustoms": "Artistic patronage, hospitality, and peaceful debate are the cornerstones of daily life in Aldera.",
       "neighborNames": [
-        { "name": "Lira Organa-Vane", "occupation": "University Archivist", "species": "Human" },
-        { "name": "Caleb Toren", "occupation": "Thranta Saddle-Maker", "species": "Human" },
-        { "name": "Elin Pava", "occupation": "Botanical Painter", "species": "Human" }
+        {
+          "name": "Lira Organa-Vane",
+          "occupation": "University Archivist",
+          "species": "Human"
+        },
+        {
+          "name": "Caleb Toren",
+          "occupation": "Thranta Saddle-Maker",
+          "species": "Human"
+        },
+        {
+          "name": "Elin Pava",
+          "occupation": "Botanical Painter",
+          "species": "Human"
+        }
       ]
     },
     "bespin": {
@@ -310,9 +406,21 @@
       },
       "localCustoms": "Dress sharp on the upper plazas, tip Ugnaught engineers kindly, and check the barometer before flying.",
       "neighborNames": [
-        { "name": "Korr Ugnor", "occupation": "Tibanna Valve Engineer", "species": "Ugnaught" },
-        { "name": "Sera Lando", "occupation": "Cloud Car Controller", "species": "Human" },
-        { "name": "Tavin Mire", "occupation": "Plaza Sommelier", "species": "Human" }
+        {
+          "name": "Korr Ugnor",
+          "occupation": "Tibanna Valve Engineer",
+          "species": "Ugnaught"
+        },
+        {
+          "name": "Sera Lando",
+          "occupation": "Cloud Car Controller",
+          "species": "Human"
+        },
+        {
+          "name": "Tavin Mire",
+          "occupation": "Plaza Sommelier",
+          "species": "Human"
+        }
       ]
     },
     "kashyyyk": {
@@ -345,9 +453,21 @@
       },
       "localCustoms": "Loyalty is sacred on Kashyyyk—never break a promise, and let a Wookiee win at Dejarik.",
       "neighborNames": [
-        { "name": "Rorworr", "occupation": "Catamaran Shipwright", "species": "Wookiee" },
-        { "name": "Malla-Krr", "occupation": "Canopy Herbalist", "species": "Wookiee" },
-        { "name": "Dax Orin", "occupation": "Offworld Timber Broker", "species": "Human" }
+        {
+          "name": "Rorworr",
+          "occupation": "Catamaran Shipwright",
+          "species": "Wookiee"
+        },
+        {
+          "name": "Malla-Krr",
+          "occupation": "Canopy Herbalist",
+          "species": "Wookiee"
+        },
+        {
+          "name": "Dax Orin",
+          "occupation": "Offworld Timber Broker",
+          "species": "Human"
+        }
       ]
     },
     "ferrix": {
@@ -380,9 +500,21 @@
       },
       "localCustoms": "On Ferrix, neighbors look out for one another—and everyone knows the rhythm of the bell tower.",
       "neighborNames": [
-        { "name": "Brasso Vorn", "occupation": "Hull-Breaking Foreman", "species": "Human" },
-        { "name": "Nurchi Krell", "occupation": "Salvage Parts Broker", "species": "Human" },
-        { "name": "Bix Cale", "occupation": "Starship Diagnostics Tech", "species": "Human" }
+        {
+          "name": "Brasso Vorn",
+          "occupation": "Hull-Breaking Foreman",
+          "species": "Human"
+        },
+        {
+          "name": "Nurchi Krell",
+          "occupation": "Salvage Parts Broker",
+          "species": "Human"
+        },
+        {
+          "name": "Bix Cale",
+          "occupation": "Starship Diagnostics Tech",
+          "species": "Human"
+        }
       ]
     },
     "batuu": {
@@ -415,9 +547,21 @@
       },
       "localCustoms": "Greet neighbors with 'Bright suns' by day and 'Rising moons' after dusk.",
       "neighborNames": [
-        { "name": "Salju Vex", "occupation": "Outpost Droid Mechanic", "species": "Human" },
-        { "name": "Dok Ondar-Kett", "occupation": "Antiquities Runner", "species": "Ithorian" },
-        { "name": "Mubo Rell", "occupation": "Scrap Depot Tinkerer", "species": "Utai" }
+        {
+          "name": "Salju Vex",
+          "occupation": "Outpost Droid Mechanic",
+          "species": "Human"
+        },
+        {
+          "name": "Dok Ondar-Kett",
+          "occupation": "Antiquities Runner",
+          "species": "Ithorian"
+        },
+        {
+          "name": "Mubo Rell",
+          "occupation": "Scrap Depot Tinkerer",
+          "species": "Utai"
+        }
       ]
     },
     "canto_bight": {
@@ -450,9 +594,21 @@
       },
       "localCustoms": "Never park an unregistered shuttle on the beach, and keep your poker face immaculate.",
       "neighborNames": [
-        { "name": "Rellio Vance", "occupation": "Casino Croupier", "species": "Human" },
-        { "name": "Temiri Blagg", "occupation": "Fathier Stable Hand", "species": "Human" },
-        { "name": "Yara Lux", "occupation": "Opera Costume Tailor", "species": "Twi'lek" }
+        {
+          "name": "Rellio Vance",
+          "occupation": "Casino Croupier",
+          "species": "Human"
+        },
+        {
+          "name": "Temiri Blagg",
+          "occupation": "Fathier Stable Hand",
+          "species": "Human"
+        },
+        {
+          "name": "Yara Lux",
+          "occupation": "Opera Costume Tailor",
+          "species": "Twi'lek"
+        }
       ]
     },
     "mon_cala": {
@@ -485,9 +641,21 @@
       },
       "localCustoms": "Patience and careful craftsmanship are admired—rushing an artisan is considered bad form.",
       "neighborNames": [
-        { "name": "Nossor Rill", "occupation": "Cruiser Hull Designer", "species": "Quarren" },
-        { "name": "Meena Tills-Vo", "occupation": "Reef Aquaculturist", "species": "Mon Calamari" },
-        { "name": "Korr Akba", "occupation": "Submersible Navigator", "species": "Mon Calamari" }
+        {
+          "name": "Nossor Rill",
+          "occupation": "Cruiser Hull Designer",
+          "species": "Quarren"
+        },
+        {
+          "name": "Meena Tills-Vo",
+          "occupation": "Reef Aquaculturist",
+          "species": "Mon Calamari"
+        },
+        {
+          "name": "Korr Akba",
+          "occupation": "Submersible Navigator",
+          "species": "Mon Calamari"
+        }
       ]
     },
     "kuat": {
@@ -520,9 +688,21 @@
       },
       "localCustoms": "Punctuality and crisp presentation earn instant respect among Kuati guilds.",
       "neighborNames": [
-        { "name": "Vane Kuat-Lor", "occupation": "Drydock Draftsman", "species": "Human" },
-        { "name": "Sera Tane", "occupation": "Shuttle Traffic Officer", "species": "Human" },
-        { "name": "Garrick Pell", "occupation": "Reactor Calibration Tech", "species": "Duros" }
+        {
+          "name": "Vane Kuat-Lor",
+          "occupation": "Drydock Draftsman",
+          "species": "Human"
+        },
+        {
+          "name": "Sera Tane",
+          "occupation": "Shuttle Traffic Officer",
+          "species": "Human"
+        },
+        {
+          "name": "Garrick Pell",
+          "occupation": "Reactor Calibration Tech",
+          "species": "Duros"
+        }
       ]
     },
     "nevarro": {
@@ -555,9 +735,303 @@
       },
       "localCustoms": "Honor your contracts, buy the next round when you win at sabacc, and watch the sky.",
       "neighborNames": [
-        { "name": "Greef Daro", "occupation": "Trade Magistrate Aide", "species": "Human" },
-        { "name": "Peli Rinn", "occupation": "Starport Repair Lead", "species": "Human" },
-        { "name": "Karg Vess", "occupation": "Supply Caravan Driver", "species": "Nikto" }
+        {
+          "name": "Greef Daro",
+          "occupation": "Trade Magistrate Aide",
+          "species": "Human"
+        },
+        {
+          "name": "Peli Rinn",
+          "occupation": "Starport Repair Lead",
+          "species": "Human"
+        },
+        {
+          "name": "Karg Vess",
+          "occupation": "Supply Caravan Driver",
+          "species": "Nikto"
+        }
+      ]
+    },
+    "utapau": {
+      "weatherOptions": [
+        "Deep Sinkhole Breeze",
+        "Warm Sunlit Rim Shaft",
+        "Echoing Subterranean Mist"
+      ],
+      "localDish": {
+        "name": "Roast Varactyl & Sinkhole Tea",
+        "price": 36,
+        "description": "Tender hearth-roasted cuts paired with crisp subterranean moss tea.",
+        "healthDelta": 4,
+        "moraleDelta": 5
+      },
+      "streetSights": [
+        "Varactyl riders gallop down spiraling cliff terraces while Utai mechanics overhaul cargo lifts.",
+        "Wind whistles across colossal stone sinkhole bridges bathed in golden shafts of noon sunlight."
+      ],
+      "cantinaName": "Pau City Chasm Cantina",
+      "dateSpot": {
+        "title": "Spiral Terrace Sunset Walk",
+        "description": "Watch the warm gold glow sink down twenty levels of cliffside arches together.",
+        "cost": 110
+      },
+      "weddingTradition": {
+        "name": "Pau'an Lantern Echo Vow",
+        "vowSnippet": "Across every level from rim to deep water, our promise rings true.",
+        "description": "A serene stone-terrace ceremony where glowing lanterns drift upward through the sinkhole draft."
+      },
+      "localCustoms": "Utai dockhands and Pau'an hosts value quiet courtesy and gentle handling of varactyl mounts.",
+      "neighborNames": [
+        {
+          "name": "Tarion Med",
+          "occupation": "Port Administrator",
+          "species": "Pau'an"
+        },
+        {
+          "name": "Krik Ut",
+          "occupation": "Varactyl Wrangler",
+          "species": "Utai"
+        },
+        {
+          "name": "Sela Vorn",
+          "occupation": "Wind-Lift Mechanic",
+          "species": "Human"
+        }
+      ]
+    },
+    "cato_neimoidia": {
+      "weatherOptions": [
+        "High Canyon Fog",
+        "Gilded Bridge Sunshine",
+        "Cool Alpine Cloudburst"
+      ],
+      "localDish": {
+        "name": "Gilded Saffron Bird & Amber Wine",
+        "price": 78,
+        "description": "Delicate spiced poultry glazed in golden saffron served overlooking the mists.",
+        "healthDelta": 3,
+        "moraleDelta": 6
+      },
+      "streetSights": [
+        "Repulsor carriages glide along monumental arched bridges suspended between rocky mountain spires.",
+        "Vault guards in sweeping hats escort wealthy guild merchants between gleaming purse-palaces."
+      ],
+      "cantinaName": "Sky-Arch Purse Lounge",
+      "dateSpot": {
+        "title": "Cloudline Bridge Promenade",
+        "description": "Toast sparkling Neimoidian vintages high above swirling canyon fog.",
+        "cost": 240
+      },
+      "weddingTradition": {
+        "name": "Canyon Archway Pact",
+        "vowSnippet": "Suspended above the clouds, our house stands unshaken.",
+        "description": "An extravagant bridge-pavilion ceremony sealed with gold-leaf vows and celebratory chimes."
+      },
+      "localCustoms": "Display confidence and tidy attire—appearing hurried or dusty lowers your bargaining standing.",
+      "neighborNames": [
+        {
+          "name": "Daro Haak",
+          "occupation": "Vault Broker",
+          "species": "Neimoidian"
+        },
+        {
+          "name": "Vella Sol",
+          "occupation": "Bridge Engineer",
+          "species": "Human"
+        },
+        {
+          "name": "Gorn Krell",
+          "occupation": "Customs Inspector",
+          "species": "Kaminoan"
+        }
+      ]
+    },
+    "nal_hutta": {
+      "weatherOptions": [
+        "Sulfur Marsh Haze",
+        "Warm Bog Drizzle",
+        "Acid-Sheen Neon Dusk"
+      ],
+      "localDish": {
+        "name": "Bog-Shrimp Skewer & Corellian Brandy",
+        "price": 40,
+        "description": "Peppery swamp crustacean skewers washed down with stiff offworld spirits.",
+        "healthDelta": 2,
+        "moraleDelta": 5
+      },
+      "streetSights": [
+        "Armored repulsor barges hover over smoking marshes carrying Hutt retainers toward stepped ziggurats.",
+        "Bounty trackers bargain inside damp cantina booths beneath neon-lit shuttle cranes."
+      ],
+      "cantinaName": "Bilbousa Bog Tavern",
+      "dateSpot": {
+        "title": "Sky-Lift View Above the Smog",
+        "description": "Escape the marsh dampness to share rare imported vintages on an upper shuttle deck.",
+        "cost": 130
+      },
+      "weddingTradition": {
+        "name": "Syndicate Alliance Contract",
+        "vowSnippet": "Above the mire, two partners watch each other's backs.",
+        "description": "No-nonsense witnessed vows toasted with vintage Core spirits and locked safehouse keys."
+      },
+      "localCustoms": "Always bring a clear favor, a fat purse, or an armed escort before approaching a Hutt ziggurat.",
+      "neighborNames": [
+        {
+          "name": "Morga Vane",
+          "occupation": "Barge Quartermaster",
+          "species": "Weequay"
+        },
+        {
+          "name": "Slick Krix",
+          "occupation": "Translator Slicer",
+          "species": "Nikto"
+        },
+        {
+          "name": "Hera Tusk",
+          "occupation": "Dock Guard",
+          "species": "Gamorrean"
+        }
+      ]
+    },
+    "raxus": {
+      "weatherOptions": [
+        "Crisp Terraced Afternoon",
+        "Gentle Park Breeze",
+        "Clear Autumn Twilight"
+      ],
+      "localDish": {
+        "name": "Raxian Herb Fowl & Mountain Sparkling Juice",
+        "price": 46,
+        "description": "Aromatic roast served on sunlit stone terraces in Raxulon.",
+        "healthDelta": 4,
+        "moraleDelta": 5
+      },
+      "streetSights": [
+        "Delegates and scholars stroll across manicured green terraces beneath vaulted white Senate domes.",
+        "Artisan glassblowers shape delicate blue ornaments near quiet fountain plazas."
+      ],
+      "cantinaName": "Raxulon Terrace Bistro",
+      "dateSpot": {
+        "title": "Sunken Garden Twilight Stroll",
+        "description": "Wander tiered botanical gardens echoing with classical string music.",
+        "cost": 150
+      },
+      "weddingTradition": {
+        "name": "Terrace Stone Blossom Vow",
+        "vowSnippet": "May we tend peace in every season we build together.",
+        "description": "A dignified outdoor gathering crowned with woven garlands and shared mountain toasts."
+      },
+      "localCustoms": "Respectful debate over afternoon tea is practically Raxus's favorite civic pastime.",
+      "neighborNames": [
+        {
+          "name": "Lira Bonteri",
+          "occupation": "Civic Historian",
+          "species": "Human"
+        },
+        {
+          "name": "Orin Kess",
+          "occupation": "Parliament Clerk",
+          "species": "Bith"
+        },
+        {
+          "name": "Mina Drell",
+          "occupation": "Botanical Keeper",
+          "species": "Mirialan"
+        }
+      ]
+    },
+    "ahch_to": {
+      "weatherOptions": [
+        "Salt-Spray Atlantic Gale",
+        "Mist Over Emerald Cliffs",
+        "Rainbow Above the Uneti Tree"
+      ],
+      "localDish": {
+        "name": "Sea-Fish Roast & Fresh Blue Thala Milk",
+        "price": 24,
+        "description": "Simple open-hearth coastal fish paired with sweet chilled island milk.",
+        "healthDelta": 6,
+        "moraleDelta": 6
+      },
+      "streetSights": [
+        "Lanai Caretakers mend ancient stone beehive huts while curious porgs nest along mossy ledges.",
+        "Crashing waves thunder against sacred temple stairways carved into volcanic rock."
+      ],
+      "cantinaName": "Tidepool Stone Hearth",
+      "dateSpot": {
+        "title": "High Ridge Cliffside Sunset",
+        "description": "Watch twin suns dip behind endless ocean swells beside warm stone ruins.",
+        "cost": 40
+      },
+      "weddingTradition": {
+        "name": "Island Stone & Wave Blessing",
+        "vowSnippet": "As steadfast as ancient stone, as boundless as the sea.",
+        "description": "A quiet cliffside exchange witnessed by rolling waves and crisp island wind."
+      },
+      "localCustoms": "Tread gently on the moss and leave the island shrines undisturbed.",
+      "neighborNames": [
+        {
+          "name": "Alcida-Auka",
+          "occupation": "Temple Caretaker",
+          "species": "Human"
+        },
+        {
+          "name": "Kora Sol",
+          "occupation": "Island Pilgrim",
+          "species": "Human"
+        },
+        {
+          "name": "Jarn Beck",
+          "occupation": "Sea Navigator",
+          "species": "Mon Calamari"
+        }
+      ]
+    },
+    "peridea": {
+      "weatherOptions": [
+        "Companion-Galaxy Twilight",
+        "Star-Whale Bone Wind",
+        "Crisp Ancient Steppe Frost"
+      ],
+      "localDish": {
+        "name": "Noti Root-Stew & Spiced Shell Tea",
+        "price": 30,
+        "description": "Earthy steamed tuber broth served warm inside a rolling stone-shell caravan.",
+        "healthDelta": 5,
+        "moraleDelta": 5
+      },
+      "streetSights": [
+        "Gentle shell-backed Noti caravans trundle across vast grey steppes beneath ringed planetary skies.",
+        "Massive weathered stone statues watch silently over a ring of ancient purrgil bones in orbit."
+      ],
+      "cantinaName": "Noti Caravan Campfire",
+      "dateSpot": {
+        "title": "Ringed Sky Overlook Ridge",
+        "description": "Watch unfamiliar distant stars drift past towering stone monoliths beside a warm camp brazier.",
+        "cost": 60
+      },
+      "weddingTradition": {
+        "name": "Caravan Shell Lantern Circle",
+        "vowSnippet": "Across any sky or distant galaxy, home travels with us.",
+        "description": "A joyous circle of gentle lantern songs and shared warm bowls beneath alien constellations."
+      },
+      "localCustoms": "Greet every wandering caravan peacefully—strangers on Peridea are rarer than stars.",
+      "neighborNames": [
+        {
+          "name": "Ruk-Noti",
+          "occupation": "Caravan Elder",
+          "species": "Human"
+        },
+        {
+          "name": "Sira Vela",
+          "occupation": "Monolith Scout",
+          "species": "Togruta"
+        },
+        {
+          "name": "Toren Gray",
+          "occupation": "Exiled Pilot",
+          "species": "Human"
+        }
       ]
     }
   },
@@ -592,9 +1066,21 @@
       },
       "localCustoms": "Formal greetings and spotless civic transit passes smooth every Core Worlds day.",
       "neighborNames": [
-        { "name": "Darin Voss", "occupation": "Transit Dispatcher", "species": "Human" },
-        { "name": "Lina Marr", "occupation": "Holo-Press Editor", "species": "Mirialan" },
-        { "name": "Kevan Tols", "occupation": "Cargo Auditor", "species": "Duros" }
+        {
+          "name": "Darin Voss",
+          "occupation": "Transit Dispatcher",
+          "species": "Human"
+        },
+        {
+          "name": "Lina Marr",
+          "occupation": "Holo-Press Editor",
+          "species": "Mirialan"
+        },
+        {
+          "name": "Kevan Tols",
+          "occupation": "Cargo Auditor",
+          "species": "Duros"
+        }
       ]
     },
     "Inner Rim": {
@@ -627,9 +1113,21 @@
       },
       "localCustoms": "Travelers are welcomed warmly as long as they share fresh news from the hyperlanes.",
       "neighborNames": [
-        { "name": "Taro Kel", "occupation": "Warehouse Quartermaster", "species": "Human" },
-        { "name": "Senni Orla", "occupation": "Herb & Tea Merchant", "species": "Twi'lek" },
-        { "name": "Bennik Ro", "occupation": "Speeder Courier", "species": "Rodian" }
+        {
+          "name": "Taro Kel",
+          "occupation": "Warehouse Quartermaster",
+          "species": "Human"
+        },
+        {
+          "name": "Senni Orla",
+          "occupation": "Herb & Tea Merchant",
+          "species": "Twi'lek"
+        },
+        {
+          "name": "Bennik Ro",
+          "occupation": "Speeder Courier",
+          "species": "Rodian"
+        }
       ]
     },
     "Mid Rim": {
@@ -662,9 +1160,21 @@
       },
       "localCustoms": "Fair haggling at the market is expected—paying the first asking price raises eyebrows.",
       "neighborNames": [
-        { "name": "Kira Nalen", "occupation": "Spaceport Mechanic", "species": "Human" },
-        { "name": "Pello Zan", "occupation": "Produce Hauler", "species": "Togruta" },
-        { "name": "Rikkan Dolo", "occupation": "Local Teacher", "species": "Zabrak" }
+        {
+          "name": "Kira Nalen",
+          "occupation": "Spaceport Mechanic",
+          "species": "Human"
+        },
+        {
+          "name": "Pello Zan",
+          "occupation": "Produce Hauler",
+          "species": "Togruta"
+        },
+        {
+          "name": "Rikkan Dolo",
+          "occupation": "Local Teacher",
+          "species": "Zabrak"
+        }
       ]
     },
     "Outer Rim": {
@@ -697,9 +1207,21 @@
       },
       "localCustoms": "Mind your own business at the bar, carry hard chits, and always know where the back exit is.",
       "neighborNames": [
-        { "name": "Jaxo Ren", "occupation": "Vaporator & Generator Tech", "species": "Human" },
-        { "name": "Zira Kett", "occupation": "Swoop Mechanic", "species": "Twi'lek" },
-        { "name": "Dornak Vex", "occupation": "Scrap Trader", "species": "Nikto" }
+        {
+          "name": "Jaxo Ren",
+          "occupation": "Vaporator & Generator Tech",
+          "species": "Human"
+        },
+        {
+          "name": "Zira Kett",
+          "occupation": "Swoop Mechanic",
+          "species": "Twi'lek"
+        },
+        {
+          "name": "Dornak Vex",
+          "occupation": "Scrap Trader",
+          "species": "Nikto"
+        }
       ]
     },
     "Wild Space": {
@@ -732,9 +1254,21 @@
       },
       "localCustoms": "Everyone pitches in when the weather turns—a good neighbor is worth more than aurodium.",
       "neighborNames": [
-        { "name": "Tarn Solis", "occupation": "Beacon Relay Operator", "species": "Human" },
-        { "name": "Vela Korr", "occupation": "Scout Navigator", "species": "Mirialan" },
-        { "name": "Hesk Grin", "occupation": "Hydroponics Grower", "species": "Duros" }
+        {
+          "name": "Tarn Solis",
+          "occupation": "Beacon Relay Operator",
+          "species": "Human"
+        },
+        {
+          "name": "Vela Korr",
+          "occupation": "Scout Navigator",
+          "species": "Mirialan"
+        },
+        {
+          "name": "Hesk Grin",
+          "occupation": "Hydroponics Grower",
+          "species": "Duros"
+        }
       ]
     },
     "Unknown Regions": {
@@ -767,9 +1301,162 @@
       },
       "localCustoms": "Discretion, preparedness, and calm speech are deeply respected in these uncharted sectors.",
       "neighborNames": [
-        { "name": "Ar'alani Vex", "occupation": "Sky-Chart Cartographer", "species": "Chiss" },
-        { "name": "Kessir Thal", "occupation": "Thermal Grid Engineer", "species": "Chiss" },
-        { "name": "Orla Nym", "occupation": "Deep-Space Supply Clerk", "species": "Human" }
+        {
+          "name": "Ar'alani Vex",
+          "occupation": "Sky-Chart Cartographer",
+          "species": "Chiss"
+        },
+        {
+          "name": "Kessir Thal",
+          "occupation": "Thermal Grid Engineer",
+          "species": "Chiss"
+        },
+        {
+          "name": "Orla Nym",
+          "occupation": "Deep-Space Supply Clerk",
+          "species": "Human"
+        }
+      ]
+    },
+    "Deep Core": {
+      "weatherOptions": [
+        "Magnetospheric Aurora & Blue-Star Noon",
+        "Shielded Concourse Calm",
+        "Sub-Core Gravitational Dusk"
+      ],
+      "localDish": {
+        "name": "Core-Spice Roast & Thermal Reactor Caf",
+        "price": 58,
+        "description": "Fortified high-energy fare favored by S-thread hyperlane navigators and Deep Core watch crews.",
+        "healthDelta": 4,
+        "moraleDelta": 5
+      },
+      "streetSights": [
+        "Azure starlight from tightly packed suns gleams across reinforced citadel domes and beacon towers.",
+        "Astrogation guilds double-check gravitational drift logs beside armored orbital docks."
+      ],
+      "cantinaName": "S-Thread Navigator Lounge",
+      "dateSpot": {
+        "title": "Deep Core Star-Cluster Observatory",
+        "description": "Gaze across a blaze of thousands of close-packed blue suns from a quiet glass skywalk.",
+        "cost": 190
+      },
+      "weddingTradition": {
+        "name": "Beacon Anchor Covenant",
+        "vowSnippet": "Amid shifting gravity wells and hidden stars, our bond remains fixed.",
+        "description": "An intimate vows ceremony beneath intense azure starlight with engraved star-chart bands."
+      },
+      "localCustoms": "Never share raw Deep Core hyperspace coordinates aloud in a public taproom.",
+      "neighborNames": [
+        {
+          "name": "Kaelen Thorne",
+          "occupation": "S-Thread Astrogator",
+          "species": "Human"
+        },
+        {
+          "name": "Daro Vex",
+          "occupation": "Reactor Technician",
+          "species": "Besalisk"
+        },
+        {
+          "name": "Mirra Quell",
+          "occupation": "Archival Scribe",
+          "species": "Mirialan"
+        }
+      ]
+    },
+    "Colonies": {
+      "weatherOptions": [
+        "Temperate Colonies Trade Breeze",
+        "Misty Gantry Dusk",
+        "Sunlit Industrial Morning"
+      ],
+      "localDish": {
+        "name": "Shipwright Glazed Rib & Guild Ale",
+        "price": 48,
+        "description": "Slow-roasted spiced meat served hot across bustling drydock concourses and mercantile arcades.",
+        "healthDelta": 4,
+        "moraleDelta": 4
+      },
+      "streetSights": [
+        "Heavy cargo barges glide toward orbital gantries while guild brokers check customs manifests.",
+        "Smartly dressed trade factors and dock engineers trade Core rumors at sunlit sidewalk cafes."
+      ],
+      "cantinaName": "Merchant Guild Promenade Taproom",
+      "dateSpot": {
+        "title": "Skybridge Lantern Dinner",
+        "description": "Enjoy regional specialties overlooking illuminated Colonies cargo bays and evening starlight.",
+        "cost": 165
+      },
+      "weddingTradition": {
+        "name": "Guildbridge Silk Ribbon Vows",
+        "vowSnippet": "May our house prosper through every trade wind and quiet season.",
+        "description": "A graceful ceremony uniting family banners along sunlit terraces with musicians and spiced wine."
+      },
+      "localCustoms": "Contracts sealed with a handclasp carry almost as much weight as holo-stamped guild ledgers.",
+      "neighborNames": [
+        {
+          "name": "Soren Kell",
+          "occupation": "Drydock Foreperson",
+          "species": "Human"
+        },
+        {
+          "name": "Nia Talor",
+          "occupation": "Trade Factor",
+          "species": "Neimoidian"
+        },
+        {
+          "name": "Venn Oris",
+          "occupation": "Freight Broker",
+          "species": "Duros"
+        }
+      ]
+    },
+    "Expansion Region": {
+      "weatherOptions": [
+        "Overcast Industrial Drizzle",
+        "Crisp Frontier Wind",
+        "Warm Copper Sunset"
+      ],
+      "localDish": {
+        "name": "Gantry Skillet & Spiced Herb Tea",
+        "price": 36,
+        "description": "Hearty spiced tuber-and-roast skillet piled high for tired miners, riggers, and freight crews.",
+        "healthDelta": 4,
+        "moraleDelta": 4
+      },
+      "streetSights": [
+        "Ore trains rumble past muddy starport blocks as off-duty crews crowd warm noodle stalls.",
+        "Patched freighter engines hum overhead while mechanics barter spare repulsor coils."
+      ],
+      "cantinaName": "Crossroad Gantry Cantina",
+      "dateSpot": {
+        "title": "Ridge Overlook & Warm Caf",
+        "description": "Leave the busy depot behind for a peaceful hillside bench overlooking glowing town lights.",
+        "cost": 115
+      },
+      "weddingTradition": {
+        "name": "Frontier Forge & Hearth Toast",
+        "vowSnippet": "Built by our own hands, steady against any gale.",
+        "description": "A warm neighborhood celebration with hearty shared platters, music, and lantern toasts."
+      },
+      "localCustoms": "Respect the workers keeping the power grids running, and tip your dock mechanic fairly.",
+      "neighborNames": [
+        {
+          "name": "Bram Tolar",
+          "occupation": "Ore Hauler Pilot",
+          "species": "Human"
+        },
+        {
+          "name": "Zel Kora",
+          "occupation": "Hydro-Grid Tech",
+          "species": "Zabrak"
+        },
+        {
+          "name": "Rosh Dinn",
+          "occupation": "Depot Mechanic",
+          "species": "Sullustan"
+        }
       ]
     }
   },
@@ -894,7 +1581,11 @@
       "minAge": 0,
       "maxAge": 5,
       "annualEffectSummary": "+4 Health · +4 Morale · +2 Intellect on Age Up",
-      "annualDeltas": { "health": 4, "morale": 4, "intellect": 2 }
+      "annualDeltas": {
+        "health": 4,
+        "morale": 4,
+        "intellect": 2
+      }
     },
     {
       "id": "youngling_school_rhythm",
@@ -903,7 +1594,12 @@
       "minAge": 6,
       "maxAge": 11,
       "annualEffectSummary": "+4 Intellect · +3 Morale · +2 Health (+1 Force if sensitive)",
-      "annualDeltas": { "intellect": 4, "morale": 3, "health": 2, "forceIfSensitive": 1 }
+      "annualDeltas": {
+        "intellect": 4,
+        "morale": 3,
+        "health": 2,
+        "forceIfSensitive": 1
+      }
     },
     {
       "id": "youth_club_schedule",
@@ -912,7 +1608,11 @@
       "minAge": 12,
       "maxAge": 15,
       "annualEffectSummary": "+3 Intellect · +3 Charisma · +3 Morale on Age Up",
-      "annualDeltas": { "intellect": 3, "charisma": 3, "morale": 3 }
+      "annualDeltas": {
+        "intellect": 3,
+        "charisma": 3,
+        "morale": 3
+      }
     },
     {
       "id": "dawn_commuter",
@@ -920,7 +1620,10 @@
       "tagline": "Early caf, punctual shifts, and disciplined daily habits.",
       "minAge": 16,
       "annualEffectSummary": "+2 Health · +120 cr savings on Age Up",
-      "annualDeltas": { "health": 2, "credits": 120 }
+      "annualDeltas": {
+        "health": 2,
+        "credits": 120
+      }
     },
     {
       "id": "cantina_regular",
@@ -928,7 +1631,11 @@
       "tagline": "Evening corner booth, Bith modal music, and neighborhood gossip.",
       "minAge": 18,
       "annualEffectSummary": "+3 Charisma · +3 Morale · -80 cr bar tab",
-      "annualDeltas": { "charisma": 3, "morale": 3, "credits": -80 }
+      "annualDeltas": {
+        "charisma": 3,
+        "morale": 3,
+        "credits": -80
+      }
     },
     {
       "id": "garage_tinkerer",
@@ -936,7 +1643,10 @@
       "tagline": "Evenings tuning repulsorlifts, hydrospanners, and salvaged motivators.",
       "minAge": 12,
       "annualEffectSummary": "+3 Intellect · +150 cr refurbished parts",
-      "annualDeltas": { "intellect": 3, "credits": 150 }
+      "annualDeltas": {
+        "intellect": 3,
+        "credits": 150
+      }
     },
     {
       "id": "holo_night_owl",
@@ -944,7 +1654,11 @@
       "tagline": "Late-night holodramas, Rim jazz streams, and lively street debates.",
       "minAge": 14,
       "annualEffectSummary": "+4 Morale · +2 Charisma · -1 Health",
-      "annualDeltas": { "morale": 4, "charisma": 2, "health": -1 }
+      "annualDeltas": {
+        "morale": 4,
+        "charisma": 2,
+        "health": -1
+      }
     },
     {
       "id": "quiet_contemplative",
@@ -952,7 +1666,11 @@
       "tagline": "Warm tea, sunrise breathing, and unhurried walks before the crowds wake.",
       "minAge": 10,
       "annualEffectSummary": "+4 Health · +3 Morale (+1 Force if sensitive)",
-      "annualDeltas": { "health": 4, "morale": 3, "forceIfSensitive": 1 }
+      "annualDeltas": {
+        "health": 4,
+        "morale": 3,
+        "forceIfSensitive": 1
+      }
     }
   ],
   "festivals": [
@@ -962,13 +1680,19 @@
       "subtitle": "Lantern-lit celebration of family, warmth, and remembrance across the galaxy.",
       "yearMod": 4,
       "yearOffset": 0,
-      "regions": ["Core Worlds", "Inner Rim", "Mid Rim", "Outer Rim", "Wild Space"],
+      "regions": [
+        "Core Worlds",
+        "Inner Rim",
+        "Mid Rim",
+        "Outer Rim",
+        "Wild Space"
+      ],
       "cost": 40,
       "moraleDelta": 9,
       "affinityDelta": 6,
       "marketCantinaBoost": 0.14,
       "marketCasinoBoost": 0.06,
-      "marketDrydockBoost": 0.0
+      "marketDrydockBoost": 0
     },
     {
       "id": "boonta_eve",
@@ -976,7 +1700,13 @@
       "subtitle": "Roaring podracers, swoop heats, and packed desert cantinas from dawn to dusk.",
       "yearMod": 3,
       "yearOffset": 1,
-      "planetIds": ["tatooine", "nar_shaddaa", "nevarro", "ord_mantell", "batuu"],
+      "planetIds": [
+        "tatooine",
+        "nar_shaddaa",
+        "nevarro",
+        "ord_mantell",
+        "batuu"
+      ],
       "cost": 80,
       "moraleDelta": 8,
       "affinityDelta": 4,
@@ -990,13 +1720,19 @@
       "subtitle": "Floating lanterns, marble colonnade concerts, and grand Naboo & Mid Rim fireworks.",
       "yearMod": 3,
       "yearOffset": 2,
-      "planetIds": ["naboo", "alderaan", "chandrila", "lothal", "mon_cala"],
+      "planetIds": [
+        "naboo",
+        "alderaan",
+        "chandrila",
+        "lothal",
+        "mon_cala"
+      ],
       "cost": 65,
       "moraleDelta": 10,
       "affinityDelta": 5,
       "marketCantinaBoost": 0.15,
       "marketCasinoBoost": 0.08,
-      "marketDrydockBoost": 0.0
+      "marketDrydockBoost": 0
     },
     {
       "id": "empire_day",
@@ -1004,7 +1740,10 @@
       "subtitle": "TIE flyovers, Imperial banners, and mandatory civic rallies under watchful stormtroopers.",
       "yearMod": 2,
       "yearOffset": 1,
-      "eraIds": ["reign_of_empire", "age_of_rebellion"],
+      "eraIds": [
+        "reign_of_empire",
+        "age_of_rebellion"
+      ],
       "cost": 25,
       "moraleDelta": 4,
       "affinityDelta": 2,
@@ -1018,7 +1757,10 @@
       "subtitle": "Thousands of offworld food stalls, holo-jugglers, and spice merchants under neon spires.",
       "yearMod": 3,
       "yearOffset": 0,
-      "regions": ["Core Worlds", "Inner Rim"],
+      "regions": [
+        "Core Worlds",
+        "Inner Rim"
+      ],
       "cost": 75,
       "moraleDelta": 8,
       "affinityDelta": 4,
@@ -1032,7 +1774,12 @@
       "subtitle": "Hammer-songs, spiced tihaar, friendly sparring bouts, and clan storytelling.",
       "yearMod": 3,
       "yearOffset": 2,
-      "planetIds": ["mandalore", "ferrix", "corellia", "kuat"],
+      "planetIds": [
+        "mandalore",
+        "ferrix",
+        "corellia",
+        "kuat"
+      ],
       "cost": 60,
       "moraleDelta": 8,
       "affinityDelta": 5,
@@ -1046,7 +1793,12 @@
       "subtitle": "Starship pavilions, alien cuisine booths, and cultural showcases from every Rim.",
       "yearMod": 4,
       "yearOffset": 2,
-      "eraIds": ["high_republic", "old_republic", "late_republic", "new_republic"],
+      "eraIds": [
+        "high_republic",
+        "old_republic",
+        "late_republic",
+        "new_republic"
+      ],
       "cost": 70,
       "moraleDelta": 9,
       "affinityDelta": 5,
@@ -1060,7 +1812,13 @@
       "subtitle": "High-rollers, fringe racers, and smugglers pack the lounges for a week of glittering tables.",
       "yearMod": 3,
       "yearOffset": 1,
-      "planetIds": ["nar_shaddaa", "canto_bight", "bespin", "ord_mantell", "corellia"],
+      "planetIds": [
+        "nar_shaddaa",
+        "canto_bight",
+        "bespin",
+        "ord_mantell",
+        "corellia"
+      ],
       "cost": 95,
       "moraleDelta": 8,
       "affinityDelta": 3,
@@ -1129,16 +1887,28 @@
           "label": "Trace the glowing constellations and ask about faraway worlds",
           "successText": "Your family smiles and names every constellation on the holo-projector, sparking an early love of the stars.",
           "failText": "You drift off smiling beneath the glowing stars.",
-          "successEffects": { "intellect": 3, "morale": 7, "health": 2 },
-          "failEffects": { "morale": 5 }
+          "successEffects": {
+            "intellect": 3,
+            "morale": 7,
+            "health": 2
+          },
+          "failEffects": {
+            "morale": 5
+          }
         },
         {
           "id": "cuddle_warm_blanket",
           "label": "Curl up cozy with a plush tooka doll and listen quietly",
           "successText": "Safe, warm, and unhurried—you sleep deeply through the peaceful night on {planet}.",
           "failText": "You enjoy a restful night.",
-          "successEffects": { "health": 4, "morale": 8 },
-          "failEffects": { "health": 3, "morale": 5 }
+          "successEffects": {
+            "health": 4,
+            "morale": 8
+          },
+          "failEffects": {
+            "health": 3,
+            "morale": 5
+          }
         }
       ]
     },
@@ -1155,16 +1925,28 @@
           "label": "Giggle and play gentle hide-and-seek around the garden crates",
           "successText": "The droid spins its dome in celebratory beeps every time you pop out, leaving the whole courtyard laughing.",
           "failText": "You share a happy afternoon with the droid.",
-          "successEffects": { "health": 3, "morale": 8, "charisma": 2 },
-          "failEffects": { "morale": 6 }
+          "successEffects": {
+            "health": 3,
+            "morale": 8,
+            "charisma": 2
+          },
+          "failEffects": {
+            "morale": 6
+          }
         },
         {
           "id": "learn_binary_beeps",
           "label": "Mimic the droid's binary whistles and learn simple commands",
           "successText": "Before sunset, you can already understand half of its chirpy binary chatter!",
           "failText": "You pick up a few funny droid sounds.",
-          "successEffects": { "intellect": 4, "morale": 6 },
-          "failEffects": { "intellect": 2, "morale": 4 }
+          "successEffects": {
+            "intellect": 4,
+            "morale": 6
+          },
+          "failEffects": {
+            "intellect": 2,
+            "morale": 4
+          }
         }
       ]
     },
@@ -1181,16 +1963,27 @@
           "label": "Press your nose to the observatory glass and count landing starships",
           "successText": "A friendly dock mechanic waves up at you from the tarmac and flashes their shuttle landing lights!",
           "failText": "You enjoy watching the glowing ships descend.",
-          "successEffects": { "morale": 8, "intellect": 3 },
-          "failEffects": { "morale": 5 }
+          "successEffects": {
+            "morale": 8,
+            "intellect": 3
+          },
+          "failEffects": {
+            "morale": 5
+          }
         },
         {
           "id": "share_sweet_treat",
           "label": "Share a warm family snack and wave to friendly neighborhood vendors",
           "successText": "A baker slips you an extra sweet pastry and praises your polite manners.",
           "failText": "You enjoy a sweet afternoon outing.",
-          "successEffects": { "health": 3, "charisma": 3, "morale": 7 },
-          "failEffects": { "morale": 5 }
+          "successEffects": {
+            "health": 3,
+            "charisma": 3,
+            "morale": 7
+          },
+          "failEffects": {
+            "morale": 5
+          }
         }
       ]
     },
@@ -1205,19 +1998,37 @@
         {
           "id": "enter_model_showcase",
           "label": "Show off your hand-painted model starfighter to the club",
-          "statCheck": { "stat": "intellect", "threshold": 22 },
+          "statCheck": {
+            "stat": "intellect",
+            "threshold": 22
+          },
           "successText": "Everyone crowds around your detailed wing markings—you win the club's shiny gold-foil ribbon!",
           "failText": "One wing pops loose mid-display, but a friend helps you glue it back with lots of laughs.",
-          "successEffects": { "intellect": 3, "charisma": 3, "morale": 8, "reputation": 2 },
-          "failEffects": { "morale": 5, "charisma": 2 }
+          "successEffects": {
+            "intellect": 3,
+            "charisma": 3,
+            "morale": 8,
+            "reputation": 2
+          },
+          "failEffects": {
+            "morale": 5,
+            "charisma": 2
+          }
         },
         {
           "id": "join_playground_relay",
           "label": "Team up for the courtyard foot-race and obstacle relay",
           "successText": "You sprint across the finish chalk line to cheers and high-fives from the whole youth club!",
           "failText": "You finish tired and grinning ear to ear.",
-          "successEffects": { "health": 4, "combat": 2, "morale": 8 },
-          "failEffects": { "health": 2, "morale": 5 }
+          "successEffects": {
+            "health": 4,
+            "combat": 2,
+            "morale": 8
+          },
+          "failEffects": {
+            "health": 2,
+            "morale": 5
+          }
         }
       ]
     },
@@ -1235,16 +2046,27 @@
           "label": "Carry a glowing star-lantern beside your family in the parade",
           "successText": "Music, confetti, and warm smiles surround you—a childhood memory of {planet} you will cherish forever.",
           "failText": "You enjoy the festive daytime lights.",
-          "successEffects": { "morale": 10, "charisma": 2, "health": 2 },
-          "failEffects": { "morale": 7 }
+          "successEffects": {
+            "morale": 10,
+            "charisma": 2,
+            "health": 2
+          },
+          "failEffects": {
+            "morale": 7
+          }
         },
         {
           "id": "listen_to_storyteller",
           "label": "Sit cross-legged at the plaza storyteller's rug for ancient tales",
           "successText": "The elder's voice brings heroes of the galaxy to life while sparks rise from the festival braziers.",
           "failText": "You enjoy the warm festival tales.",
-          "successEffects": { "intellect": 4, "morale": 8 },
-          "failEffects": { "morale": 6 }
+          "successEffects": {
+            "intellect": 4,
+            "morale": 8
+          },
+          "failEffects": {
+            "morale": 6
+          }
         }
       ]
     },
@@ -1259,19 +2081,37 @@
         {
           "id": "build_mini_droid_demo",
           "label": "Program a tiny desktop probe to sort colored cubes",
-          "statCheck": { "stat": "intellect", "threshold": 28 },
+          "statCheck": {
+            "stat": "intellect",
+            "threshold": 28
+          },
           "successText": "Your little bot sorts every cube flawlessly! The teachers award you top honors and a small scholarship stipend.",
           "failText": "Your bot wobbles into the snack table, earning big laughs and encouragement from the judges.",
-          "successEffects": { "intellect": 4, "credits": 120, "morale": 8, "reputation": 2 },
-          "failEffects": { "intellect": 2, "morale": 5 }
+          "successEffects": {
+            "intellect": 4,
+            "credits": 120,
+            "morale": 8,
+            "reputation": 2
+          },
+          "failEffects": {
+            "intellect": 2,
+            "morale": 5
+          }
         },
         {
           "id": "present_star_atlas",
           "label": "Present a colorful trade-route map of {planet}'s sector",
           "successText": "Parents and students alike admire your neat Aurebesh lettering and clear speaking voice.",
           "failText": "You finish your presentation proudly.",
-          "successEffects": { "charisma": 4, "intellect": 2, "morale": 7 },
-          "failEffects": { "charisma": 2, "morale": 5 }
+          "successEffects": {
+            "charisma": 4,
+            "intellect": 2,
+            "morale": 7
+          },
+          "failEffects": {
+            "charisma": 2,
+            "morale": 5
+          }
         }
       ]
     },
@@ -1281,34 +2121,69 @@
       "title": "Transit Gate Chain-Code Checkpoint",
       "prompt": "Armored troopers have sealed the morning skybridge on {planet}, scanning commuter chain-codes and rifling through work satchels under {curfew}.",
       "minAge": 16,
-      "requiresCurfew": ["curfew", "martial"],
+      "requiresCurfew": [
+        "curfew",
+        "martial"
+      ],
       "choices": [
         {
           "id": "comply_calmly",
           "label": "Present chain-code calmly and keep eyes down",
-          "statCheck": { "stat": "charisma", "threshold": 32 },
+          "statCheck": {
+            "stat": "charisma",
+            "threshold": 32
+          },
           "successText": "The squad sergeant waves you through without delay; your steady nerves earn quiet nods from fellow commuters.",
           "failText": "An officer detains you for twenty tense minutes checking your work permits, costing you a late fee.",
-          "successEffects": { "morale": 3, "reputation": 2, "heat": -2 },
-          "failEffects": { "morale": -4, "credits": -60 }
+          "successEffects": {
+            "morale": 3,
+            "reputation": 2,
+            "heat": -2
+          },
+          "failEffects": {
+            "morale": -4,
+            "credits": -60
+          }
         },
         {
           "id": "slip_service_alley",
           "label": "Duck down a maintenance catwalk around the gate",
-          "statCheck": { "stat": "intellect", "threshold": 42 },
+          "statCheck": {
+            "stat": "intellect",
+            "threshold": 42
+          },
           "successText": "You time the probe droid sweep cleanly and slip through the freight lift without showing papers.",
           "failText": "A patrol droid spotlights you in the corridor; you talk your way out with a stiff fine and extra scrutiny.",
-          "successEffects": { "morale": 5, "intellect": 2, "credits": 40 },
-          "failEffects": { "credits": -140, "heat": 6, "morale": -3 }
+          "successEffects": {
+            "morale": 5,
+            "intellect": 2,
+            "credits": 40
+          },
+          "failEffects": {
+            "credits": -140,
+            "heat": 6,
+            "morale": -3
+          }
         },
         {
           "id": "cover_neighbor",
           "label": "Vouch for a nervous young local who forgot their permit",
-          "statCheck": { "stat": "charisma", "threshold": 46 },
+          "statCheck": {
+            "stat": "charisma",
+            "threshold": 46
+          },
           "successText": "You smoothly claim the kid is your apprentice courier. The trooper grunts and waves you both past; the neighborhood remembers.",
           "failText": "The officer snaps at your interference and logs your ID on the sector watch list, though the kid escapes safely.",
-          "successEffects": { "morale": 8, "charisma": 3, "reputation": 6 },
-          "failEffects": { "morale": 4, "heat": 7, "reputation": 4 }
+          "successEffects": {
+            "morale": 8,
+            "charisma": 3,
+            "reputation": 6
+          },
+          "failEffects": {
+            "morale": 4,
+            "heat": 7,
+            "reputation": 4
+          }
         }
       ]
     },
@@ -1318,24 +2193,44 @@
       "title": "Wartime Supply Ration Queue",
       "prompt": "Beneath {weather} on {planet}, local patrols are distributing fresh food crates and caf rations while rumors of distant fleet battles rattle the line.",
       "minAge": 14,
-      "requiresCurfew": ["cautious", "curfew", "martial"],
+      "requiresCurfew": [
+        "cautious",
+        "curfew",
+        "martial"
+      ],
       "choices": [
         {
           "id": "barter_parts",
           "label": "Trade spare power cells for extra fresh produce",
-          "statCheck": { "stat": "intellect", "threshold": 36 },
+          "statCheck": {
+            "stat": "intellect",
+            "threshold": 36
+          },
           "successText": "The quartermaster gladly swaps surplus fruit and caf bricks for your calibrated cells.",
           "failText": "The clerk rejects your cells as off-spec, leaving you with standard ration bars.",
-          "successEffects": { "health": 4, "morale": 4, "credits": 90 },
-          "failEffects": { "health": 1, "morale": -2 }
+          "successEffects": {
+            "health": 4,
+            "morale": 4,
+            "credits": 90
+          },
+          "failEffects": {
+            "health": 1,
+            "morale": -2
+          }
         },
         {
           "id": "share_with_elder",
           "label": "Split your warm caf and rations with an elderly neighbor",
           "successText": "The two of you trade stories while waiting out the line; their family later drops off a home-cooked supper.",
           "failText": "You share your rations warmly.",
-          "successEffects": { "morale": 7, "charisma": 2, "reputation": 4 },
-          "failEffects": { "morale": 5 }
+          "successEffects": {
+            "morale": 7,
+            "charisma": 2,
+            "reputation": 4
+          },
+          "failEffects": {
+            "morale": 5
+          }
         }
       ]
     },
@@ -1349,19 +2244,35 @@
         {
           "id": "cite_civic_code",
           "label": "Cite municipal personal-gear exemptions calmly",
-          "statCheck": { "stat": "intellect", "threshold": 40 },
+          "statCheck": {
+            "stat": "intellect",
+            "threshold": 40
+          },
           "successText": "Your exact tariff clause loops the droid's logic processor; it apologizes and glides away while bystanders chuckle.",
           "failText": "The droid prints a stubborn 95 cr municipal surcharge you have to pay to keep moving.",
-          "successEffects": { "intellect": 2, "morale": 5, "reputation": 2 },
-          "failEffects": { "credits": -95, "morale": -3 }
+          "successEffects": {
+            "intellect": 2,
+            "morale": 5,
+            "reputation": 2
+          },
+          "failEffects": {
+            "credits": -95,
+            "morale": -3
+          }
         },
         {
           "id": "pay_small_fee",
           "label": "Pay the 50 cr quick-clearance stamp and move on",
           "successText": "Not worth wasting an evening arguing with an automated bureaucrat—you keep your schedule intact.",
           "failText": "You pay the stamp fee.",
-          "successEffects": { "credits": -50, "morale": 2, "heat": -2 },
-          "failEffects": { "credits": -50 }
+          "successEffects": {
+            "credits": -50,
+            "morale": 2,
+            "heat": -2
+          },
+          "failEffects": {
+            "credits": -50
+          }
         }
       ]
     },
@@ -1377,26 +2288,53 @@
           "label": "Buy a round of local drinks (45 cr) and trade spacer stories",
           "successText": "Hours vanish in laughter and tall tales; the pilot tips you off to a profitable local supply shortcut.",
           "failText": "You enjoy an evening of good company.",
-          "successEffects": { "credits": 75, "morale": 7, "charisma": 2, "reputation": 3 },
-          "failEffects": { "credits": -45, "morale": 5 }
+          "successEffects": {
+            "credits": 75,
+            "morale": 7,
+            "charisma": 2,
+            "reputation": 3
+          },
+          "failEffects": {
+            "credits": -45,
+            "morale": 5
+          }
         },
         {
           "id": "quiet_booth_listen",
           "label": "Order a single caf and eavesdrop on sector gossip",
-          "statCheck": { "stat": "intellect", "threshold": 34 },
+          "statCheck": {
+            "stat": "intellect",
+            "threshold": 34
+          },
           "successText": "Between horn solos, you pick up sharp rumors about local guild contracts and safe hyperlanes.",
           "failText": "Mostly drunken bragging tonight, though the music leaves you relaxed.",
-          "successEffects": { "intellect": 2, "morale": 4, "credits": 110 },
-          "failEffects": { "morale": 3 }
+          "successEffects": {
+            "intellect": 2,
+            "morale": 4,
+            "credits": 110
+          },
+          "failEffects": {
+            "morale": 3
+          }
         },
         {
           "id": "join_sabacc_table",
           "label": "Pull up a chair at the back-room Sabacc table",
-          "statCheck": { "stat": "charisma", "threshold": 42 },
+          "statCheck": {
+            "stat": "charisma",
+            "threshold": 42
+          },
           "successText": "You keep a stone-cold poker face on the final shift and sweep a clean pot off the felt.",
           "failText": "A sly Duros reads your bluff on the final draw and takes your buy-in with a grin.",
-          "successEffects": { "credits": 240, "morale": 6, "charisma": 2 },
-          "failEffects": { "credits": -90, "morale": -2 }
+          "successEffects": {
+            "credits": 240,
+            "morale": 6,
+            "charisma": 2
+          },
+          "failEffects": {
+            "credits": -90,
+            "morale": -2
+          }
         }
       ]
     },
@@ -1410,19 +2348,35 @@
         {
           "id": "inspect_and_haggle",
           "label": "Test the circuits and haggle for a genuine bargain (80 cr)",
-          "statCheck": { "stat": "intellect", "threshold": 38 },
+          "statCheck": {
+            "stat": "intellect",
+            "threshold": 38
+          },
           "successText": "You spot a pristine Corellian hyper-capacitor buried under junk—easily worth triple what you paid!",
           "failText": "The housing looked clean, but the coil burns out the moment you test it at home.",
-          "successEffects": { "credits": 220, "intellect": 2, "morale": 5 },
-          "failEffects": { "credits": -80, "morale": -3 }
+          "successEffects": {
+            "credits": 220,
+            "intellect": 2,
+            "morale": 5
+          },
+          "failEffects": {
+            "credits": -80,
+            "morale": -3
+          }
         },
         {
           "id": "walk_past",
           "label": "Tip your hat and grab {dish} at the legitimate stall instead",
           "successText": "Smart call—local enforcers sweep the alley ten minutes later while you finish a hot meal in peace.",
           "failText": "You head home peacefully.",
-          "successEffects": { "credits": -30, "health": 3, "morale": 4 },
-          "failEffects": { "morale": 2 }
+          "successEffects": {
+            "credits": -30,
+            "health": 3,
+            "morale": 4
+          },
+          "failEffects": {
+            "morale": 2
+          }
         }
       ]
     },
@@ -1436,19 +2390,37 @@
         {
           "id": "jump_in_and_fix",
           "label": "Lend a hydrospanner to bypass the jammed stabilizer",
-          "statCheck": { "stat": "intellect", "threshold": 35 },
+          "statCheck": {
+            "stat": "intellect",
+            "threshold": 35
+          },
           "successText": "Two crisp turns and the sled roars back to life! The grateful driver slips you a generous tip to roaring cheers.",
           "failText": "A spark singes your sleeve before harbor mechanics arrive, though the driver still thanks you for trying.",
-          "successEffects": { "credits": 180, "intellect": 2, "reputation": 4, "morale": 6 },
-          "failEffects": { "health": -3, "reputation": 2, "morale": 1 }
+          "successEffects": {
+            "credits": 180,
+            "intellect": 2,
+            "reputation": 4,
+            "morale": 6
+          },
+          "failEffects": {
+            "health": -3,
+            "reputation": 2,
+            "morale": 1
+          }
         },
         {
           "id": "detour_cantina",
           "label": "Park the speeder and wait out traffic at {cantina}",
           "successText": "By the time you finish a warm plate and catch an episode of {holodrama}, the avenue is clear.",
           "failText": "You wait out the jam calmly.",
-          "successEffects": { "credits": -35, "morale": 6, "health": 2 },
-          "failEffects": { "morale": 3 }
+          "successEffects": {
+            "credits": -35,
+            "morale": 6,
+            "health": 2
+          },
+          "failEffects": {
+            "morale": 3
+          }
         }
       ]
     },
@@ -1465,17 +2437,35 @@
           "label": "Bring fresh drinks (30 cr) and swap stories till midnight",
           "successText": "You and {roommate} laugh over old jobs and bad speeder repairs—making a huge galaxy feel like home.",
           "failText": "You share a warm evening.",
-          "successEffects": { "credits": -30, "morale": 9, "health": 3, "roommateAffinity": 8 },
-          "failEffects": { "morale": 6 }
+          "successEffects": {
+            "credits": -30,
+            "morale": 9,
+            "health": 3,
+            "roommateAffinity": 8
+          },
+          "failEffects": {
+            "morale": 6
+          }
         },
         {
           "id": "fix_heater_together",
           "label": "Spend the evening fixing the rattling thermal unit together",
-          "statCheck": { "stat": "intellect", "threshold": 32 },
+          "statCheck": {
+            "stat": "intellect",
+            "threshold": 32
+          },
           "successText": "With both of you working the conduits, the unit purrs silently and your landlord knocks 140 cr off next month's bill!",
           "failText": "It still rattles occasionally, but you both bond over the grease and terrible jokes.",
-          "successEffects": { "credits": 140, "intellect": 2, "morale": 6, "roommateAffinity": 7 },
-          "failEffects": { "morale": 4, "roommateAffinity": 5 }
+          "successEffects": {
+            "credits": 140,
+            "intellect": 2,
+            "morale": 6,
+            "roommateAffinity": 7
+          },
+          "failEffects": {
+            "morale": 4,
+            "roommateAffinity": 5
+          }
         }
       ]
     },
@@ -1492,17 +2482,35 @@
           "label": "Dive into the street music, games, and fireworks (50 cr)",
           "successText": "Fireworks bloom above {planet} while you dance, feast, and swap toasts with neighbors old and new.",
           "failText": "You enjoy the lively festival evening.",
-          "successEffects": { "credits": -50, "morale": 11, "charisma": 2, "reputation": 3 },
-          "failEffects": { "morale": 7 }
+          "successEffects": {
+            "credits": -50,
+            "morale": 11,
+            "charisma": 2,
+            "reputation": 3
+          },
+          "failEffects": {
+            "morale": 7
+          }
         },
         {
           "id": "run_pop_up_booth",
           "label": "Help a local friend run a busy festival food & trinket stall",
-          "statCheck": { "stat": "charisma", "threshold": 36 },
+          "statCheck": {
+            "stat": "charisma",
+            "threshold": 36
+          },
           "successText": "Your banter pulls in waves of laughing festival-goers; you split a hefty profit at midnight!",
           "failText": "Your feet ache by closing time, yet you still pocket a modest cut and plenty of leftover pastries.",
-          "successEffects": { "credits": 280, "charisma": 3, "morale": 7, "reputation": 4 },
-          "failEffects": { "credits": 95, "morale": 4 }
+          "successEffects": {
+            "credits": 280,
+            "charisma": 3,
+            "morale": 7,
+            "reputation": 4
+          },
+          "failEffects": {
+            "credits": 95,
+            "morale": 4
+          }
         }
       ]
     },
@@ -1516,19 +2524,36 @@
         {
           "id": "race_clean",
           "label": "Accept a friendly 100 cr time-trial sprint",
-          "statCheck": { "stat": "combat", "threshold": 40 },
+          "statCheck": {
+            "stat": "combat",
+            "threshold": 40
+          },
           "successText": "You hug the final turn two meters off the deck and beat the clock—earning cheers and a clean purse!",
           "failText": "A sudden crosswind nudges you wide at the last pylon, costing you the side-bet but sharpening your reflexes.",
-          "successEffects": { "credits": 260, "combat": 2, "morale": 7, "reputation": 3 },
-          "failEffects": { "credits": -100, "combat": 1, "morale": 2 }
+          "successEffects": {
+            "credits": 260,
+            "combat": 2,
+            "morale": 7,
+            "reputation": 3
+          },
+          "failEffects": {
+            "credits": -100,
+            "combat": 1,
+            "morale": 2
+          }
         },
         {
           "id": "spectate_and_tune",
           "label": "Stay on the sidelines, grab a caf, and swap engine tuning tips",
           "successText": "An old mechanic shows you a clever repulsor cooling trick while you cheer on the riders.",
           "failText": "You enjoy watching the twilight race.",
-          "successEffects": { "intellect": 2, "morale": 5 },
-          "failEffects": { "morale": 4 }
+          "successEffects": {
+            "intellect": 2,
+            "morale": 5
+          },
+          "failEffects": {
+            "morale": 4
+          }
         }
       ]
     },
@@ -1544,17 +2569,33 @@
           "label": "Share glow-rods and watch the clear starfield with neighbors",
           "successText": "With the city glare gone, everyone swaps childhood star-stories until the grid hums back to life.",
           "failText": "You share a peaceful evening watching the stars.",
-          "successEffects": { "morale": 8, "charisma": 3, "reputation": 4 },
-          "failEffects": { "morale": 6 }
+          "successEffects": {
+            "morale": 8,
+            "charisma": 3,
+            "reputation": 4
+          },
+          "failEffects": {
+            "morale": 6
+          }
         },
         {
           "id": "patch_junction_box",
           "label": "Help trace the tripped relay in the building junction box",
-          "statCheck": { "stat": "intellect", "threshold": 38 },
+          "statCheck": {
+            "stat": "intellect",
+            "threshold": 38
+          },
           "successText": "You spot the fused coupling and help restore power an hour ahead of municipal crews—earning grateful praise!",
           "failText": "The civic breaker is locked behind an encrypted seal, so you end up relaxing by glow-rod light anyway.",
-          "successEffects": { "intellect": 3, "reputation": 5, "credits": 130, "morale": 6 },
-          "failEffects": { "morale": 3 }
+          "successEffects": {
+            "intellect": 3,
+            "reputation": 5,
+            "credits": 130,
+            "morale": 6
+          },
+          "failEffects": {
+            "morale": 3
+          }
         }
       ]
     },
@@ -1570,17 +2611,33 @@
           "label": "Finish your plate quietly and mind your own credits",
           "successText": "The hunter escorts their quarry out the side door without blaster fire; the bartender slips you a free drink for staying cool.",
           "failText": "You stay clear of trouble.",
-          "successEffects": { "morale": 3, "health": 2, "heat": -2 },
-          "failEffects": { "morale": 2 }
+          "successEffects": {
+            "morale": 3,
+            "health": 2,
+            "heat": -2
+          },
+          "failEffects": {
+            "morale": 2
+          }
         },
         {
           "id": "warn_patron",
           "label": "Nudge a spilled glass to give the nervous spacer a two-second head start",
-          "statCheck": { "stat": "charisma", "threshold": 44 },
+          "statCheck": {
+            "stat": "charisma",
+            "threshold": 44
+          },
           "successText": "The spacer bolts out the back alley clean, leaving a grateful 220 cr credit chip tucked under your saucer.",
           "failText": "The hunter shoots you a chilling glare and remembers your face before giving chase.",
-          "successEffects": { "credits": 220, "morale": 6, "reputation": 3 },
-          "failEffects": { "heat": 5, "morale": -3 }
+          "successEffects": {
+            "credits": 220,
+            "morale": 6,
+            "reputation": 3
+          },
+          "failEffects": {
+            "heat": 5,
+            "morale": -3
+          }
         }
       ]
     },
@@ -1596,16 +2653,29 @@
           "label": "Watch live with the roaring crowd at the plaza holoscreen (25 cr)",
           "successText": "When the starfighter jumps through the blockade on screen, the whole square erupts in cheers—pure galactic escapism.",
           "failText": "You enjoy the live broadcast.",
-          "successEffects": { "credits": -25, "morale": 9, "charisma": 2 },
-          "failEffects": { "credits": -25, "morale": 6 }
+          "successEffects": {
+            "credits": -25,
+            "morale": 9,
+            "charisma": 2
+          },
+          "failEffects": {
+            "credits": -25,
+            "morale": 6
+          }
         },
         {
           "id": "quiet_night_in",
           "label": "Stream it from your own quarters with hot tea and an early night",
           "successText": "Cozy, unhurried, and restorative—you wake up the next morning completely refreshed.",
           "failText": "You get a restful night in.",
-          "successEffects": { "health": 5, "morale": 6 },
-          "failEffects": { "health": 4, "morale": 4 }
+          "successEffects": {
+            "health": 5,
+            "morale": 6
+          },
+          "failEffects": {
+            "health": 4,
+            "morale": 4
+          }
         }
       ]
     },
@@ -1620,19 +2690,35 @@
         {
           "id": "buy_vendor_toy",
           "label": "Spend your pocket credits on the wind-up droid (-65 cr)",
-          "statCheck": { "stat": "intellect", "threshold": 26 },
+          "statCheck": {
+            "stat": "intellect",
+            "threshold": 26
+          },
           "successText": "You inspect the battery latch first and pick a working unit—it whistles happily beside your bed (-65 cr).",
           "failText": "Halfway home the toy emits a sad puff of blue smoke and locks up permanently (-95 cr including spare cells).",
-          "successEffects": { "credits": -65, "morale": 7 },
-          "failEffects": { "credits": -95, "morale": -4 }
+          "successEffects": {
+            "credits": -65,
+            "morale": 7
+          },
+          "failEffects": {
+            "credits": -95,
+            "morale": -4
+          }
         },
         {
           "id": "trade_snacks_instead",
           "label": "Skip the toy and grab a warm market pastry (-20 cr)",
           "successText": "Smart restraint—you enjoy a sweet pastry and save the rest of your pocket money.",
           "failText": "You enjoy a sweet pastry.",
-          "successEffects": { "credits": -20, "health": 2, "morale": 4 },
-          "failEffects": { "credits": -20, "morale": 3 }
+          "successEffects": {
+            "credits": -20,
+            "health": 2,
+            "morale": 4
+          },
+          "failEffects": {
+            "credits": -20,
+            "morale": 3
+          }
         }
       ]
     },
@@ -1649,17 +2735,35 @@
           "label": "Chip in your saved allowance for a replacement seal (-140 cr)",
           "successText": "You own up immediately and hand over 140 credits from your stash. Your neighbor appreciates your honesty.",
           "failText": "You cover the pane repair.",
-          "successEffects": { "credits": -140, "charisma": 2, "reputation": 3, "morale": -2 },
-          "failEffects": { "credits": -140, "morale": -2 }
+          "successEffects": {
+            "credits": -140,
+            "charisma": 2,
+            "reputation": 3,
+            "morale": -2
+          },
+          "failEffects": {
+            "credits": -140,
+            "morale": -2
+          }
         },
         {
           "id": "haggle_repair_droid",
           "label": "Negotiate a budget dockyard patch with the landlord",
-          "statCheck": { "stat": "charisma", "threshold": 36 },
+          "statCheck": {
+            "stat": "charisma",
+            "threshold": 36
+          },
           "successText": "Your sincere apology convinces the landlord to let you scrub the patio instead—only 50 cr for sealant.",
           "failText": "The annoyed landlord hires an expensive Corellian glazier and bills your savings 240 cr!",
-          "successEffects": { "credits": -50, "charisma": 2, "morale": 1 },
-          "failEffects": { "credits": -240, "morale": -6 }
+          "successEffects": {
+            "credits": -50,
+            "charisma": 2,
+            "morale": 1
+          },
+          "failEffects": {
+            "credits": -240,
+            "morale": -6
+          }
         }
       ]
     },
@@ -1673,19 +2777,35 @@
         {
           "id": "counter_slice_kiosk",
           "label": "Rip the panel open and trace the skimmer buffer",
-          "statCheck": { "stat": "intellect", "threshold": 48 },
+          "statCheck": {
+            "stat": "intellect",
+            "threshold": 48
+          },
           "successText": "You yank the rogue micro-transceiver and freeze the batch before it clears—losing only a 60 cr port fee.",
           "failText": "The rigged circuit shorts out while the skimmer drains 520 credits straight through a Huttese bounce node!",
-          "successEffects": { "credits": -60, "intellect": 2, "morale": 2 },
-          "failEffects": { "credits": -520, "morale": -7 }
+          "successEffects": {
+            "credits": -60,
+            "intellect": 2,
+            "morale": 2
+          },
+          "failEffects": {
+            "credits": -520,
+            "morale": -7
+          }
         },
         {
           "id": "file_claim_and_cancel",
           "label": "Lock your chit immediately and eat the overdraft surcharge (-240 cr)",
           "successText": "You freeze your credit line before deeper damage hits, though emergency re-issuing still costs 240 cr.",
           "failText": "You lock your account for 240 cr.",
-          "successEffects": { "credits": -240, "morale": -3 },
-          "failEffects": { "credits": -240, "morale": -3 }
+          "successEffects": {
+            "credits": -240,
+            "morale": -3
+          },
+          "failEffects": {
+            "credits": -240,
+            "morale": -3
+          }
         }
       ]
     },
@@ -1699,19 +2819,37 @@
         {
           "id": "contest_house_tab",
           "label": "Demand the droid bartender split every glass cleanly",
-          "statCheck": { "stat": "charisma", "threshold": 46 },
+          "statCheck": {
+            "stat": "charisma",
+            "threshold": 46
+          },
           "successText": "You charm the bouncer and get the offworlders to cover their own bottles—paying just 120 cr for your share.",
           "failText": "The pilots slip out the back ramp during a Bith solo, leaving you stuck with an eye-watering 680 cr house tab!",
-          "successEffects": { "credits": -120, "charisma": 2, "morale": 4 },
-          "failEffects": { "credits": -680, "morale": -8 }
+          "successEffects": {
+            "credits": -120,
+            "charisma": 2,
+            "morale": 4
+          },
+          "failEffects": {
+            "credits": -680,
+            "morale": -8
+          }
         },
         {
           "id": "cover_and_network",
           "label": "Pay the flashy tab in full to impress local contacts (-480 cr)",
           "successText": "Dropping 480 credits without blinking wins nods from guild brokers at the bar, even if your wallet winces.",
           "failText": "You settle the 480 cr tab.",
-          "successEffects": { "credits": -480, "charisma": 3, "reputation": 4, "morale": 2 },
-          "failEffects": { "credits": -480, "morale": -3 }
+          "successEffects": {
+            "credits": -480,
+            "charisma": 3,
+            "reputation": 4,
+            "morale": 2
+          },
+          "failEffects": {
+            "credits": -480,
+            "morale": -3
+          }
         }
       ]
     }

@@ -3,6 +3,8 @@ export interface DownloadTextFileResult {
   filename: string;
   method: 'capacitor-downloads' | 'blob-download' | 'data-uri-download' | 'failed';
   locationHint: string;
+  inIframe: boolean;
+  dataUrl: string;
 }
 
 interface CapacitorFilesystemLike {
@@ -34,10 +36,45 @@ export function buildLifeStoryFilename(characterName: string, generation: number
   return `life_story_${safeName}_gen${gen}.txt`;
 }
 
+export function isEmbeddedIframe(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
+export function buildTextDownloadDataUrl(
+  content: string,
+  mimeType = 'application/octet-stream'
+): string {
+  const baseMime = mimeType.split(';')[0]?.trim() || 'application/octet-stream';
+  try {
+    if (typeof TextEncoder !== 'undefined' && typeof btoa === 'function') {
+      const bytes = new TextEncoder().encode(content);
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        const chunk = bytes.subarray(i, i + chunkSize);
+        binary += String.fromCharCode(...chunk);
+      }
+      return `data:${baseMime};base64,${btoa(binary)}`;
+    }
+  } catch {
+    // Fallback to URI encoding below
+  }
+  return `data:${baseMime};charset=utf-8,${encodeURIComponent(content)}`;
+}
+
 function isAndroidWebView(): boolean {
   if (typeof navigator === 'undefined') return false;
   const ua = navigator.userAgent || '';
-  return /Android/i.test(ua) && /; wv\)/i.test(ua);
+  if (!/Android/i.test(ua)) return false;
+  return (
+    /; wv\)/i.test(ua) ||
+    (/Version\/[\d.]+/i.test(ua) && !/SamsungBrowser/i.test(ua))
+  );
 }
 
 function triggerAnchorDownload(href: string, filename: string): boolean {
@@ -45,7 +82,6 @@ function triggerAnchorDownload(href: string, filename: string): boolean {
   const link = document.createElement('a');
   link.href = href;
   link.download = filename;
-  link.rel = 'noopener noreferrer';
   link.style.display = 'none';
   document.body.appendChild(link);
   link.click();
@@ -53,15 +89,16 @@ function triggerAnchorDownload(href: string, filename: string): boolean {
     if (link.parentNode) {
       link.parentNode.removeChild(link);
     }
-  }, 250);
+  }, 400);
   return true;
 }
 
 /**
  * Triggers a direct file download into the device's Downloads folder.
  * Uses Capacitor Filesystem -> Download/ on native Android builds when present,
- * data URI fallback for Android WebViews that cannot fetch blob: URLs,
- * and standard Blob + <a download> with delayed revokeObjectURL for desktop & mobile browsers.
+ * Base64 data URI fallback for Android WebViews that cannot fetch blob: URLs,
+ * and application/octet-stream Blob + <a download> with delayed revokeObjectURL
+ * so browsers save the file rather than opening text inline.
  */
 export async function downloadTextFile(
   filename: string,
@@ -69,6 +106,10 @@ export async function downloadTextFile(
   mimeType = 'text/plain;charset=utf-8'
 ): Promise<DownloadTextFileResult> {
   const cleanFilename = filename.replace(/[\\/:*?"<>|]+/g, '_') || 'galactic_chronicle.txt';
+  const inIframe = isEmbeddedIframe();
+  const isJson = cleanFilename.toLowerCase().endsWith('.json') || mimeType.includes('json');
+  const attachmentMime = isJson ? 'application/json' : 'application/octet-stream';
+  const fallbackDataUrl = buildTextDownloadDataUrl(content, attachmentMime);
 
   // 1. Native Capacitor Android/iOS bridge if Filesystem plugin is installed in shell
   if (typeof window !== 'undefined') {
@@ -88,6 +129,8 @@ export async function downloadTextFile(
           filename: cleanFilename,
           method: 'capacitor-downloads',
           locationHint: `Saved to Android Downloads/${cleanFilename}.`,
+          inIframe,
+          dataUrl: fallbackDataUrl,
         };
       } catch {
         try {
@@ -103,6 +146,8 @@ export async function downloadTextFile(
             filename: cleanFilename,
             method: 'capacitor-downloads',
             locationHint: `Saved to Documents/${cleanFilename}.`,
+            inIframe,
+            dataUrl: fallbackDataUrl,
           };
         } catch {
           // Fall through to browser download
@@ -111,26 +156,26 @@ export async function downloadTextFile(
     }
   }
 
-  // 2. Android WebView (without Capacitor Filesystem): data URI avoids DownloadManager blob: failure
+  // 2. Android WebView (without Capacitor Filesystem): Base64 data URI avoids DownloadManager blob: failure
   if (isAndroidWebView()) {
     try {
-      const baseMime = mimeType.split(';')[0] || 'text/plain';
-      const dataUrl = `data:${baseMime};charset=utf-8,${encodeURIComponent(content)}`;
-      triggerAnchorDownload(dataUrl, cleanFilename);
+      triggerAnchorDownload(fallbackDataUrl, cleanFilename);
       return {
         success: true,
         filename: cleanFilename,
         method: 'data-uri-download',
-        locationHint: `Saved as ${cleanFilename} in your device's Downloads folder (Files → Downloads).`,
+        locationHint: `Saved as ${cleanFilename} in your device's Downloads folder (Files -> Downloads).`,
+        inIframe,
+        dataUrl: fallbackDataUrl,
       };
     } catch {
       // Fall through to Blob download
     }
   }
 
-  // 3. Standard Desktop / Mobile Browser / PWA: Blob + <a download> with delayed revokeObjectURL
+  // 3. Standard Desktop / Mobile Browser / PWA: attachment Blob + <a download> with delayed revokeObjectURL
   try {
-    const blob = new Blob([content], { type: mimeType });
+    const blob = new Blob([content], { type: attachmentMime });
     const url = URL.createObjectURL(blob);
     triggerAnchorDownload(url, cleanFilename);
     // Defer revoking so Chrome Android, Safari, and Firefox finish reading the blob into Downloads
@@ -146,25 +191,33 @@ export async function downloadTextFile(
       success: true,
       filename: cleanFilename,
       method: 'blob-download',
-      locationHint: `Saved as ${cleanFilename} in your device's Downloads folder.`,
+      locationHint: inIframe
+        ? `Download triggered (${cleanFilename}). If your preview frame blocks saving to Downloads, tap Save in New Tab, Share / Save As, or Copy (.txt).`
+        : `Saved ${cleanFilename} — check your device Downloads folder (or browser Downloads bar).`,
+      inIframe,
+      dataUrl: fallbackDataUrl,
     };
   } catch {
     try {
-      const baseMime = mimeType.split(';')[0] || 'text/plain';
-      const dataUrl = `data:${baseMime};charset=utf-8,${encodeURIComponent(content)}`;
-      triggerAnchorDownload(dataUrl, cleanFilename);
+      triggerAnchorDownload(fallbackDataUrl, cleanFilename);
       return {
         success: true,
         filename: cleanFilename,
         method: 'data-uri-download',
-        locationHint: `Saved as ${cleanFilename} in your device's Downloads folder.`,
+        locationHint: inIframe
+          ? `Download triggered (${cleanFilename}). If your preview frame blocks saving, tap Save in New Tab or Copy (.txt).`
+          : `Saved ${cleanFilename} — check your device Downloads folder.`,
+        inIframe,
+        dataUrl: fallbackDataUrl,
       };
     } catch {
       return {
         success: false,
         filename: cleanFilename,
         method: 'failed',
-        locationHint: 'Your browser blocked automatic file downloads. Use Copy Life Story (.txt) instead.',
+        locationHint: 'Automatic download was blocked here. Use Save in New Tab, Share / Save As, or Copy (.txt).',
+        inIframe,
+        dataUrl: fallbackDataUrl,
       };
     }
   }

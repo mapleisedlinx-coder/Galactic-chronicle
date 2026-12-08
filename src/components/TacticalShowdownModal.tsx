@@ -39,6 +39,7 @@ interface TacticalShowdownModalProps {
   initialMode?: TacticalShowdownMode;
   onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
   onClose: () => void;
+  breadcrumbBar?: React.ReactNode;
 }
 
 const MODE_META: Record<
@@ -93,6 +94,7 @@ export const TacticalShowdownModal: React.FC<TacticalShowdownModalProps> = ({
   initialMode = 'duel',
   onCommitState,
   onClose,
+  breadcrumbBar,
 }) => {
   const [view, setView] = useState<'arena' | 'rivals'>('arena');
   const [mode, setMode] = useState<TacticalShowdownMode>(initialMode);
@@ -201,6 +203,7 @@ export const TacticalShowdownModal: React.FC<TacticalShowdownModalProps> = ({
       }}
     >
       <div className="w-full max-w-2xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#243449] bg-[#0B111A] text-white overflow-hidden">
+        {breadcrumbBar}
         <header className="shrink-0 border-b border-[#1C2736] bg-[#0F1622] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="font-mono-tabular text-[11px] text-[#94A3B8]">

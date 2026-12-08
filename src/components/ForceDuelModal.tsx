@@ -33,6 +33,7 @@ interface ForceDuelModalProps {
   state: CharacterState;
   onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
   onClose: () => void;
+  breadcrumbBar?: React.ReactNode;
 }
 
 interface DuelFeedbackFx {
@@ -66,6 +67,7 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
   state,
   onCommitState,
   onClose,
+  breadcrumbBar,
 }) => {
   const [session, setSession] = useState<ForceDuelSession | null>(null);
   const [committedResultMsg, setCommittedResultMsg] = useState<string | null>(null);
@@ -563,6 +565,7 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
       <div
         className={`cinema-enter-force w-full max-w-6xl mx-auto h-full flex flex-col bg-[#080D16] sm:border-x sm:border-[#1E2B3D] overflow-hidden transition-transform duration-150 ${containerShakeClass}`}
       >
+        {breadcrumbBar}
         {/* Header */}
         <header className="cinema-header-kyber shrink-0 border-b border-[#1C2736] bg-[#0C1320] px-3.5 py-2.5 sm:px-5 flex items-center justify-between gap-2.5 overflow-hidden">
           <div className="min-w-0">

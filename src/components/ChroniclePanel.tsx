@@ -5,17 +5,25 @@ import {
   Award,
   BookOpen,
   Briefcase,
+  Check,
   ChevronDown,
   ChevronUp,
   Coins,
   Compass,
+  Copy,
+  Download,
+  ExternalLink,
   FastForward,
+  Film,
   Globe2,
   Home,
+  LayoutGrid,
   Radio,
   ScrollText,
+  Share2,
   Shield,
   Sparkles,
+  X,
   Zap,
 } from 'lucide-react';
 import type { CharacterState, ChronicleEntry, GameCatalog } from '../engine/types';
@@ -55,13 +63,33 @@ import { PlanetaryLivingAlmanacCard } from './PlanetaryLivingAlmanacCard';
 import { NetWorthSparklineCard } from './EconomySparklineAndLegacyModal';
 import { VitalsSidebar } from './VitalsSidebar';
 import type { ExpansionCommitFn } from './ExpansionPanels';
-import { ActionLauncherGrid, type GameActionId } from './ActionLauncherGrid';
+import { ActionLauncherGrid, ALL_GAME_ACTION_IDS, type GameActionId } from './ActionLauncherGrid';
 import { SAGA_EXPANSION_CATALOG } from '../engine/sagaExpansionEngine';
 import { TutorialCoachStrip } from './HolocronGuideModal';
+import { SubTabBar, type SubTabItem } from './SubTabBar';
+import { SagaHolocronView } from './SagaHolocronCrawlModal';
+import { exportLifeStoryText } from '../engine/galacticExpansion';
+import {
+  buildLifeStoryFilename,
+  canShareTextFile,
+  downloadTextFile,
+  shareTextFile,
+  type DownloadTextFileResult,
+} from '../engine/fileDownload';
+import { playDatapadTone } from '../engine/sound';
+
+export type ChronicleSubTabId = 'feed' | 'saga_crawl' | 'lore_codex';
 
 interface ChroniclePanelProps {
   state: CharacterState;
   catalog: GameCatalog;
+  requestedSubTab?: { tab: ChronicleSubTabId; nonce: number } | null;
+  activeSubTab?: ChronicleSubTabId;
+  onSubTabChange?: (tab: ChronicleSubTabId) => void;
+  pinnedActionIds?: string[];
+  recentActionIds?: string[];
+  onTogglePin?: (actionId: GameActionId) => void;
+  onOpenHub?: () => void;
   onAgeUp: () => void;
   onFastForward?: (years: number) => void;
   onResolveOpportunity?: (opportunityId: string, choiceId: string) => void;
@@ -75,6 +103,7 @@ interface ChroniclePanelProps {
   onOpenLegacyPoster?: () => void;
   onOpenGuideModal?: () => void;
   recentEventSignal?: EventImpactSignal | null;
+  onTravelPlanet?: (planetId: string) => void;
 }
 
 type ChronicleFilter = 'all' | 'events' | 'career' | 'faction' | 'life' | 'warning';
@@ -118,6 +147,13 @@ const ADVISOR_TONE_STYLES = {
 export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
   state,
   catalog,
+  requestedSubTab,
+  activeSubTab: controlledSubTab,
+  onSubTabChange,
+  pinnedActionIds = [],
+  recentActionIds = [],
+  onTogglePin,
+  onOpenHub,
   onAgeUp,
   onFastForward,
   onResolveOpportunity,
@@ -131,23 +167,78 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
   onOpenLegacyPoster,
   onOpenGuideModal,
   recentEventSignal = null,
+  onTravelPlanet,
 }) => {
+  const [localSubTab, setLocalSubTab] = useState<ChronicleSubTabId>('feed');
+  const activeSubTab = controlledSubTab ?? localSubTab;
+  const handleSelectSubTab = (tab: ChronicleSubTabId) => {
+    setLocalSubTab(tab);
+    onSubTabChange?.(tab);
+    if (tab === 'lore_codex') {
+      setOpenCodex(true);
+      setOpenEraBriefing(true);
+    }
+  };
+
   const [openLog, setOpenLog] = useState(true);
-  const [openEraBriefing, setOpenEraBriefing] = useState(false);
-  const [openCodex, setOpenCodex] = useState(false);
+  const [openEraBriefing, setOpenEraBriefing] = useState(true);
+  const [openCodex, setOpenCodex] = useState(true);
   const [logFilter, setLogFilter] = useState<ChronicleFilter>('all');
   const [showAllChronicleEntries, setShowAllChronicleEntries] = useState(false);
   const [expandedArchiveNotes, setExpandedArchiveNotes] = useState<Record<string, boolean>>({});
   const [localFocusedLoreId, setLocalFocusedLoreId] = useState<string | null>(null);
   const [localFocusSignal, setLocalFocusSignal] = useState(0);
+  const [storyDownloadResult, setStoryDownloadResult] = useState<DownloadTextFileResult | null>(null);
+  const [copiedFeedTxt, setCopiedFeedTxt] = useState(false);
+
+  const handleDownloadFeedStory = async () => {
+    const storyTxt = exportLifeStoryText(state, catalog);
+    const filename = buildLifeStoryFilename(state.name, Math.max(1, state.generation ?? 1));
+    const result = await downloadTextFile(filename, storyTxt);
+    playDatapadTone('victory');
+    setStoryDownloadResult(result);
+  };
+
+  const handleCopyFeedStory = async () => {
+    try {
+      const storyTxt = exportLifeStoryText(state, catalog);
+      await navigator.clipboard.writeText(storyTxt);
+      setCopiedFeedTxt(true);
+      playDatapadTone('confirm');
+      window.setTimeout(() => setCopiedFeedTxt(false), 2200);
+    } catch {
+      setCopiedFeedTxt(false);
+    }
+  };
+
+  const handleShareFeedStory = async () => {
+    const storyTxt = exportLifeStoryText(state, catalog);
+    const filename = buildLifeStoryFilename(state.name, Math.max(1, state.generation ?? 1));
+    const shared = await shareTextFile(filename, storyTxt, `${state.name} — Galactic Chronicle`);
+    if (shared) playDatapadTone('confirm');
+  };
+
+  React.useEffect(() => {
+    if (requestedSubTab?.tab) {
+      setLocalSubTab(requestedSubTab.tab);
+      if (requestedSubTab.tab === 'lore_codex') {
+        setOpenCodex(true);
+        setOpenEraBriefing(true);
+      }
+    }
+  }, [requestedSubTab]);
 
   React.useEffect(() => {
     if (focusCodexSignal > 0) {
+      setLocalSubTab('lore_codex');
+      onSubTabChange?.('lore_codex');
       setOpenCodex(true);
     }
-  }, [focusCodexSignal]);
+  }, [focusCodexSignal, onSubTabChange]);
 
   const handleJumpToCodex = (loreId: string) => {
+    setLocalSubTab('lore_codex');
+    onSubTabChange?.('lore_codex');
     setOpenCodex(true);
     if (onOpenLoreInCodex) {
       onOpenLoreInCodex(loreId);
@@ -253,6 +344,56 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
     return map;
   }, [visibleEntries, state, catalog]);
 
+  const validActionSet = useMemo(() => new Set<string>(ALL_GAME_ACTION_IDS), []);
+  const quickLaunchActionIds = useMemo(() => {
+    const merged: GameActionId[] = [];
+    const seen = new Set<string>();
+    for (const id of [...pinnedActionIds, ...recentActionIds]) {
+      if (validActionSet.has(id) && !seen.has(id)) {
+        seen.add(id);
+        merged.push(id as GameActionId);
+      }
+      if (merged.length >= 6) break;
+    }
+    const defaults: GameActionId[] = [
+      'story_engine',
+      'planetary_conquest',
+      'underworld_heists',
+      'force_mando_paths',
+      'dynasty_tree',
+      'dynasty_vault',
+    ];
+    for (const defId of defaults) {
+      if (merged.length >= 6) break;
+      if (!seen.has(defId)) {
+        seen.add(defId);
+        merged.push(defId);
+      }
+    }
+    return merged;
+  }, [pinnedActionIds, recentActionIds, validActionSet]);
+
+  const storySubTabs: SubTabItem<ChronicleSubTabId>[] = [
+    {
+      id: 'feed',
+      label: 'Feed',
+      icon: ScrollText,
+      badge: safeChronicle.length,
+    },
+    {
+      id: 'saga_crawl',
+      label: 'Saga Crawl',
+      icon: Film,
+      badge: sagaHolocron.timelineNodes.length,
+    },
+    {
+      id: 'lore_codex',
+      label: 'Lore Codex',
+      icon: BookOpen,
+      badge: catalog.lore?.length ?? 0,
+    },
+  ];
+
   const allExpanded = openLog && openEraBriefing && openCodex;
   const setAll = (next: boolean) => {
     setOpenLog(next);
@@ -274,6 +415,25 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
           recentEventSignal={recentEventSignal}
         />
       </div>
+
+      <SubTabBar
+        ariaLabel="Story sections"
+        testIdPrefix="story-subtab"
+        items={storySubTabs}
+        activeId={activeSubTab}
+        onChange={handleSelectSubTab}
+        summary={
+          <>
+            {era?.name ?? state.eraId} · {formatGalacticYear(state.currentYear)} ·{' '}
+            <span className="text-[#E0A43E] font-semibold">
+              {state.actionsRemaining}/{state.maxActionsPerYear} actions left
+            </span>
+          </>
+        }
+      />
+
+      {activeSubTab === 'feed' && (
+      <>
 
       {/* Saga Episode & Shipboard Companion Pulse Strip */}
       {onSelectAction && (
@@ -790,24 +950,35 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
         </section>
       )}
 
-      {/* Embedded Plain-English Story & Legacy Actions */}
+      {/* Embedded Pinned & Recent Quick Launch */}
       {onSelectAction && (
-        <ActionLauncherGrid
-          testId="story-quick-actions"
-          heading="Story, Operations & Legacy"
-          subtitle="Open the Living Story Engine, command conquests, run heists, walk Force/Mandalorian paths, or view your Family Tree"
-          actionIds={[
-            'story_engine',
-            'planetary_conquest',
-            'underworld_heists',
-            'force_mando_paths',
-            'dynasty_tree',
-            'dynasty_vault',
-          ]}
-          state={state}
-          catalog={catalog}
-          onSelectAction={onSelectAction}
-        />
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+            <span className="font-mono-tabular text-[11px] font-semibold uppercase tracking-wider text-[#9FB0C3]">
+              Pinned &amp; Recent Quick Launch ({pinnedActionIds.length} pinned)
+            </span>
+            {onOpenHub && (
+              <button
+                type="button"
+                data-testid="chronicle-open-all-tools-btn"
+                onClick={onOpenHub}
+                className="min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border border-[#2C3F57] bg-[#111A27] px-3 text-xs font-semibold text-[#FDE68A] hover:border-[#E0A43E] whitespace-nowrap"
+              >
+                <LayoutGrid className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>All 29 Tools</span>
+              </button>
+            )}
+          </div>
+          <ActionLauncherGrid
+            testId="story-quick-actions"
+            actionIds={quickLaunchActionIds}
+            state={state}
+            catalog={catalog}
+            onSelectAction={onSelectAction}
+            pinnedActionIds={pinnedActionIds}
+            onTogglePin={onTogglePin}
+          />
+        </div>
       )}
 
       {/* Living in the Galaxy: Planetary Almanac & Interactive Annual Slice-of-Life Scene */}
@@ -1095,7 +1266,16 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
         <span className="font-mono-tabular text-xs text-[#9FB0C3]">
           {era?.name ?? state.eraId} · {formatGalacticYear(state.currentYear)} · {state.actionsRemaining}/{state.maxActionsPerYear} actions left
         </span>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-testid="chronicle-download-txt-btn"
+            onClick={handleDownloadFeedStory}
+            className="min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border border-[#E0A43E]/55 bg-[#1B1710]/90 px-3 text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] whitespace-nowrap transition-colors"
+          >
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Download Story (.txt)</span>
+          </button>
           {onFastForward && (
             <button
               type="button"
@@ -1117,6 +1297,52 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
           </button>
         </div>
       </div>
+      {storyDownloadResult && (
+        <div
+          data-testid="chronicle-download-status"
+          className="rounded-xl border border-[#2B435E] bg-[#0F1B2B] px-3.5 py-2.5 text-xs text-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+        >
+          <span className="leading-relaxed break-words sm:flex-1">{storyDownloadResult.locationHint}</span>
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleCopyFeedStory}
+              className="min-h-[36px] px-2.5 rounded-lg border border-[#2B435E] bg-[#101824] text-[11px] font-semibold text-[#E2E8F0] hover:border-[#E0A43E] inline-flex items-center gap-1"
+            >
+              {copiedFeedTxt ? <Check className="w-3 h-3 text-[#6EE7B7]" aria-hidden="true" /> : <Copy className="w-3 h-3 text-[#E0A43E]" aria-hidden="true" />}
+              <span>{copiedFeedTxt ? 'Copied' : 'Copy (.txt)'}</span>
+            </button>
+            {canShareTextFile() && (
+              <button
+                type="button"
+                onClick={handleShareFeedStory}
+                className="min-h-[36px] px-2.5 rounded-lg border border-[#38BDF8]/50 bg-[#0F2030] text-[11px] font-semibold text-[#9ED8FF] inline-flex items-center gap-1"
+              >
+                <Share2 className="w-3 h-3" aria-hidden="true" />
+                <span>Share / Save As</span>
+              </button>
+            )}
+            <a
+              href={storyDownloadResult.dataUrl}
+              download={storyDownloadResult.filename}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[36px] px-2.5 rounded-lg border border-[#E0A43E]/55 bg-[#1B1710] text-[11px] font-semibold text-[#F4D18C] hover:border-[#E0A43E] inline-flex items-center gap-1"
+            >
+              <ExternalLink className="w-3 h-3" aria-hidden="true" />
+              <span>Save in New Tab</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => setStoryDownloadResult(null)}
+              aria-label="Dismiss download notice"
+              className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#243449] bg-[#101824] text-[#94A3B8] hover:text-white"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* 1. Life Chronicle Log Feed */}
       <CollapsibleSection
@@ -1295,8 +1521,18 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
           )}
         </div>
       </CollapsibleSection>
+      </>
+      )}
+
+      {activeSubTab === 'saga_crawl' && (
+        <div id="story-saga-holocron" className="space-y-4">
+          <SagaHolocronView inline state={state} catalog={catalog} />
+        </div>
+      )}
 
       {/* 2. Era, Sector & Species Heritage Lore Briefing */}
+      {activeSubTab === 'lore_codex' && (
+      <div className="space-y-4">
       <CollapsibleSection
         id="era-world-briefing"
         testId="era-briefing-section"
@@ -1408,7 +1644,10 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
         onToggle={() => setOpenCodex((v) => !v)}
         focusedLoreId={activeFocusedLoreId}
         focusSignal={activeFocusSignal}
+        onTravelPlanet={onTravelPlanet}
       />
+      </div>
+      )}
     </div>
   );
 });

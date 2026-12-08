@@ -472,7 +472,7 @@ const GUIDE_TOPICS: GuideTopicCard[] = [
     body: 'Every Galactic Year gives you 2 Actions to shape your character before advancing time. When you tap Advance 1 Year (+1 Year), your salary, estate dividends, ship upkeep, faction warfronts, and story clocks all tick forward.',
     bullets: [
       'Ages 0–15 (Youth): Choose a Childhood Focus in the Life tab, bond with parents, or induct into the Jedi Order as an Age 4 Youngling.',
-      'Age 16+ (Adulthood): Apply for Tier 1 careers, enroll in Academy degrees, travel across 73 planets, or join underworld syndicates.',
+      'Age 16+ (Adulthood): Apply for Tier 1 careers, enroll in Academy degrees, travel across 178 planets, or join underworld syndicates.',
       'Keyboard Shortcuts: Press [Space] on desktop to advance +1 Year, [1]–[5] to switch main tabs, or [/] to open Universal Quick-Jump Search.',
     ],
     keywords: 'turn loop actions advance year age up childhood youth controls shortcuts',
@@ -575,6 +575,7 @@ interface HolocronGuideModalProps {
   catalog: GameCatalog;
   onClose: () => void;
   onStartInteractiveTutorial?: () => void;
+  breadcrumbBar?: React.ReactNode;
 }
 
 export const HolocronGuideModal: React.FC<HolocronGuideModalProps> = ({
@@ -582,6 +583,7 @@ export const HolocronGuideModal: React.FC<HolocronGuideModalProps> = ({
   catalog,
   onClose,
   onStartInteractiveTutorial,
+  breadcrumbBar,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<GuideCategoryId>('quickstart');
   const [searchQuery, setSearchQuery] = useState('');
@@ -633,6 +635,7 @@ export const HolocronGuideModal: React.FC<HolocronGuideModalProps> = ({
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#04070C]/85 backdrop-blur-sm sm:p-4"
     >
       <div className="w-full max-w-4xl max-h-[92dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-t-2xl sm:rounded-2xl border border-[#2C3F57] bg-[#0B111A] text-[#E6EDF5] shadow-2xl flex flex-col">
+        {breadcrumbBar}
         {/* Top Hero Banner */}
         <div className="relative h-36 sm:h-44 w-full shrink-0 overflow-hidden border-b border-white/10">
           {!bannerFailed ? (

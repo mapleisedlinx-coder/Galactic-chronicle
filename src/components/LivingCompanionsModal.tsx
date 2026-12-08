@@ -15,18 +15,20 @@ import {
 } from '../engine/engine';
 import { playDatapadTone } from '../engine/sound';
 
-interface LivingCompanionsModalProps {
-  open: boolean;
+interface LivingCompanionsViewProps {
   state: CharacterState;
+  inline?: boolean;
   onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
-  onClose: () => void;
+  onClose?: () => void;
+  breadcrumbBar?: React.ReactNode;
 }
 
-export const LivingCompanionsModal: React.FC<LivingCompanionsModalProps> = ({
-  open,
+export const LivingCompanionsView: React.FC<LivingCompanionsViewProps> = ({
   state,
+  inline = false,
   onCommitState,
   onClose,
+  breadcrumbBar,
 }) => {
   const [tab, setTab] = useState<'quarters' | 'recruit'>('quarters');
   const [expandedQuestKey, setExpandedQuestKey] = useState<string | null>(null);
@@ -36,8 +38,6 @@ export const LivingCompanionsModal: React.FC<LivingCompanionsModalProps> = ({
   const bonuses = useMemo(() => getLivingCompanionBonuses(state), [state]);
   const banter = useMemo(() => pickCompanionBanter(state), [state]);
   const allDefs = useMemo(() => getAllLivingCompanions(), []);
-
-  if (!open) return null;
 
   const recruitedIds = new Set(sys.roster.map((r) => r.companionId));
   const availableToRecruit = allDefs.filter((d) => !recruitedIds.has(d.id));
@@ -54,30 +54,31 @@ export const LivingCompanionsModal: React.FC<LivingCompanionsModalProps> = ({
 
   return (
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Shipboard Companions & Droid Bonds"
-      data-testid="living-companions-modal"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#04070C]/85 sm:p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      data-testid={inline ? 'living-companions-inline' : undefined}
+      className={
+        inline
+          ? 'w-full flex flex-col rounded-2xl border border-[#243449] bg-[#0B111A] text-white overflow-hidden'
+          : 'w-full max-w-3xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#243449] bg-[#0B111A] text-white overflow-hidden'
+      }
     >
-      <div className="w-full max-w-3xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#243449] bg-[#0B111A] text-white overflow-hidden">
+      {!inline && (
         <div className="sm:hidden pt-2.5 pb-1 flex justify-center bg-[#0F1622]">
           <div className="w-10 h-1.5 rounded-full bg-[#334155]" aria-hidden="true" />
         </div>
+      )}
+      {breadcrumbBar}
 
-        <header className="shrink-0 border-b border-[#1C2736] bg-[#0F1622] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="font-mono-tabular text-[11px] text-[#94A3B8] truncate">
-              Crew {sys.roster.length}/4 · {state.credits.toLocaleString()} cr
-              {bonuses.hasBloodOathShield ? ' · Blood-Oath Shield Active' : ''}
-            </div>
-            <h2 className="text-base sm:text-lg font-bold text-white truncate">
-              Companions & Shipboard Bonds
-            </h2>
+      <header className="shrink-0 border-b border-[#1C2736] bg-[#0F1622] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="font-mono-tabular text-[11px] text-[#94A3B8] truncate">
+            Crew {sys.roster.length}/4 · {state.credits.toLocaleString()} cr
+            {bonuses.hasBloodOathShield ? ' · Blood-Oath Shield Active' : ''}
           </div>
+          <h2 className="text-base sm:text-lg font-bold text-white truncate">
+            Companions &amp; Shipboard Bonds
+          </h2>
+        </div>
+        {!inline && onClose && (
           <button
             type="button"
             onClick={onClose}
@@ -86,7 +87,8 @@ export const LivingCompanionsModal: React.FC<LivingCompanionsModalProps> = ({
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
-        </header>
+        )}
+      </header>
 
         {/* Segmented Tabs */}
         <div className="shrink-0 border-b border-[#1C2736] bg-[#0D141F] px-4 py-2 flex items-center gap-2">
@@ -132,7 +134,7 @@ export const LivingCompanionsModal: React.FC<LivingCompanionsModalProps> = ({
           </span>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+        <div className={inline ? 'p-4 sm:p-5 space-y-4' : 'flex-1 overflow-y-auto p-4 sm:p-5 space-y-4'}>
           {feedback && (
             <div className="rounded-xl border border-[#2B4360] bg-[#101B2A] px-3.5 py-2.5 text-xs text-[#E6EDF5]">
               {feedback}
@@ -412,6 +414,42 @@ export const LivingCompanionsModal: React.FC<LivingCompanionsModalProps> = ({
           )}
         </div>
       </div>
+  );
+};
+
+interface LivingCompanionsModalProps {
+  open: boolean;
+  state: CharacterState;
+  onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
+  onClose: () => void;
+  breadcrumbBar?: React.ReactNode;
+}
+
+export const LivingCompanionsModal: React.FC<LivingCompanionsModalProps> = ({
+  open,
+  state,
+  onCommitState,
+  onClose,
+  breadcrumbBar,
+}) => {
+  if (!open) return null;
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Shipboard Companions & Droid Bonds"
+      data-testid="living-companions-modal"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#04070C]/85 sm:p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <LivingCompanionsView
+        state={state}
+        onCommitState={onCommitState}
+        onClose={onClose}
+        breadcrumbBar={breadcrumbBar}
+      />
     </div>
   );
 };

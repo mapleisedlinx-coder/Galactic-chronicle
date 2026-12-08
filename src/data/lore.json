@@ -4970,6 +4970,1693 @@
       "Admiral Gar Stazi",
       "Antares Draco"
     ]
+  },
+  {
+    "id": "lore_world_byss",
+    "title": "Byss — Palpatine's Hidden Bastion",
+    "category": "worlds",
+    "subtitle": "Deep Core · Palpatine's Hidden Bastion",
+    "planetIds": [
+      "byss"
+    ],
+    "summary": "Basking under a cyan-blue sun, Byss hid the reborn Emperor's cloning chambers, Dark Side adepts, and Eclipse-class dreadnought docks behind treacherous Deep Core lanes.",
+    "body": "Accessible only through tightly guarded S-thread hyperlanes plotted by Imperial astrogators, Byss lured millions of colonists before syphoning their life force to sustain Palpatine's Dark Empire citadel. Its shipyards forged Galaxy Guns and World Devastators in total secrecy until the New Republic shattered the fortress.",
+    "keyFigures": [
+      "Emperor Palpatine",
+      "Sedriss QL",
+      "Sate Pestage"
+    ]
+  },
+  {
+    "id": "lore_world_empress_teta",
+    "title": "Empress Teta — Cinnagar Spire",
+    "category": "worlds",
+    "subtitle": "Deep Core · Koros System · Cinnagar Spire",
+    "planetIds": [
+      "empress_teta"
+    ],
+    "summary": "Unified by the visionary Empress Teta during the Great Hyperspace War, later gripped by the Dark Side Krath aristocracy.",
+    "body": "Originally called Koros Major, the carbonite metropolis of Cinnagar stands as one of the oldest pillars of galactic civilization. From Ulic Qel-Droma's fall among the Krath to Exar Kun's shadow war, the system forged both Republic heroes and Sith catastrophes.",
+    "keyFigures": [
+      "Empress Teta",
+      "Ulic Qel-Droma",
+      "Aleema Keto"
+    ]
+  },
+  {
+    "id": "lore_world_prakith",
+    "title": "Prakith — Prak Sector Citadel",
+    "category": "worlds",
+    "subtitle": "Deep Core · Prak Sector Citadel",
+    "planetIds": [
+      "prakith"
+    ],
+    "summary": "Jagged basalt peaks crowned by Citadel Inquisitorius bunkers and fortified Deep Core drydocks.",
+    "body": "Protected by churning gravitational shoals near the galactic center, Prakith resisted New Republic liberation long after Endor. Its subterranean vaults housed captured Jedi artifacts and Imperial warlord fleets.",
+    "keyFigures": [
+      "Foga Brill",
+      "Grand Inquisitor",
+      "Sith Acolytes"
+    ]
+  },
+  {
+    "id": "lore_world_khomm",
+    "title": "Khomm — Dorsk Lineage Archive",
+    "category": "worlds",
+    "subtitle": "Deep Core · Dorsk Lineage Archive",
+    "planetIds": [
+      "khomm"
+    ],
+    "summary": "Symmetrical alabaster cities where identical lineages preserved tradition until the Force awakened change.",
+    "body": "For a thousand years, Khomm citizens replicated their most accomplished ancestors in static cultural harmony. When the clone Dorsk 81 displayed Force sensitivity and joined Luke Skywalker's Praxeum on Yavin 4, Khomm's ancient isolation gave way to cosmic heroism.",
+    "keyFigures": [
+      "Dorsk 81",
+      "Dorsk 82",
+      "Khommite Elders"
+    ]
+  },
+  {
+    "id": "lore_world_ojom",
+    "title": "Ojom — Orbital Dock Stations",
+    "category": "worlds",
+    "subtitle": "Deep Core · Orbital Dock Stations",
+    "planetIds": [
+      "ojom"
+    ],
+    "summary": "Suspended above freezing seas, Ojom's massive sky-rings house bustling diner galleys and Deep Core refueling berths.",
+    "body": "Too frigid on its surface for sprawling towns, Ojom built sprawling modular stations in high orbit. Besalisk shipwrights and restaurateurs alike welcome daring navigators emerging from the Deep Core's gravitational maze.",
+    "keyFigures": [
+      "Dexter Jettster",
+      "Pong Krell",
+      "Besalisk Guildmasters"
+    ]
+  },
+  {
+    "id": "lore_world_anaxes",
+    "title": "Anaxes — Naval Bastion",
+    "category": "worlds",
+    "subtitle": "Core Worlds · Azure Sector · Naval Bastion",
+    "planetIds": [
+      "anaxes"
+    ],
+    "summary": "Home to the Republic's storied War College and later shattered into a fractured asteroid belt by catastrophic explosions.",
+    "body": "For millennia Anaxes defended the Perlemian gateway to Coruscant. Its Citadel fortress produced generations of elite naval tacticians during the Clone Wars before the Empire's secret reactor experiments doomed the planet.",
+    "keyFigures": [
+      "Admiral Trench",
+      "Mace Windu",
+      "Clone Force 99"
+    ]
+  },
+  {
+    "id": "lore_world_alsakan",
+    "title": "Alsakan — Perlemian Corridor",
+    "category": "worlds",
+    "subtitle": "Core Worlds · Perlemian Corridor",
+    "planetIds": [
+      "alsakan"
+    ],
+    "summary": "Orbital skyhooks and floating island palazzos recalling seventeen wars for leadership of the early Republic.",
+    "body": "Before Coruscant solidified total primacy, the mercantile houses of Alsakan waged seventeen galactic conflicts across four thousand years. Its noble families retain deep financial and architectural prestige throughout the Core.",
+    "keyFigures": [
+      "Alsakan Viceroys",
+      "Core Founders"
+    ]
+  },
+  {
+    "id": "lore_world_brentaal_iv",
+    "title": "Brentaal IV — Hyperlane Junction",
+    "category": "worlds",
+    "subtitle": "Core Worlds · Hyperlane Junction",
+    "planetIds": [
+      "brentaal_iv"
+    ],
+    "summary": "Every major Core-bound cargo convoy pauses in Brentaal IV's orbital customs rings, fueling fierce trade wars and sieges.",
+    "body": "Controlling Brentaal IV meant taxing trade flowing from half the galaxy. During the Clone Wars and Galactic Civil War, Rogue Squadron and Clone legions fought bitterly over its towering fortress-ports.",
+    "keyFigures": [
+      "Plo Koon",
+      "Shogar Tok",
+      "Wedge Antilles"
+    ]
+  },
+  {
+    "id": "lore_world_duro",
+    "title": "Duro — Orbital Cities",
+    "category": "worlds",
+    "subtitle": "Core Worlds · Duros System · Orbital Cities",
+    "planetIds": [
+      "duro"
+    ],
+    "summary": "Pollution drove its citizens to twenty gleaming orbital habitat-cities where humanity and Duros first co-mapped hyperspace.",
+    "body": "One of the original co-founders of the Galactic Republic and inventors of modern hyperdrive navigation, Duro's orbital rings buzz with freighter crews, cartographers, and shipwright guilds.",
+    "keyFigures": [
+      "Cad Bane",
+      "Shriv Suurgav",
+      "Ransolm Casterfo"
+    ]
+  },
+  {
+    "id": "lore_world_rendili",
+    "title": "Rendili — Rendili StarDrive Yards",
+    "category": "worlds",
+    "subtitle": "Core Worlds · Rendili StarDrive Yards",
+    "planetIds": [
+      "rendili"
+    ],
+    "summary": "Rivaling Kuat for ten millennia, Rendili's orbital slipways forged the backbone of both Old Republic and Rebel fleets.",
+    "body": "From the Great Hyperspace War's Hammerhead cruisers to the famed Katana Fleet Dreadnaughts, Rendili shipwrights prioritized rugged hull armor and modular engineering.",
+    "keyFigures": [
+      "Jace Dallin",
+      "Dalla Suul",
+      "Rendili Guildmasters"
+    ]
+  },
+  {
+    "id": "lore_world_humbarine",
+    "title": "Humbarine — Humbarine Sector",
+    "category": "worlds",
+    "subtitle": "Core Worlds · Humbarine Sector",
+    "planetIds": [
+      "humbarine"
+    ],
+    "summary": "A luminous city-planet whose defense rings held the Corellian Run until Separatist fleets glassed its lower tiers.",
+    "body": "Once second only to Coruscant in urban monumentality, Humbarine suffered devastation in the final year of the Clone Wars before painstaking reconstruction under the New Republic.",
+    "keyFigures": [
+      "Humbarine Sector Admirals",
+      "Republic Engineers"
+    ]
+  },
+  {
+    "id": "lore_world_tepasi",
+    "title": "Tepasi — House Tagge Domain",
+    "category": "worlds",
+    "subtitle": "Core Worlds · House Tagge Domain",
+    "planetIds": [
+      "tepasi"
+    ],
+    "summary": "Verdant valley estates and corporate towers controlling massive mining, spice-freighter, and Imperial supply monopolies.",
+    "body": "While industrial Core worlds churned out warships, Tepasi's House Tagge bankrolled banks, shipping lines, and Imperial superprojects across the galaxy.",
+    "keyFigures": [
+      "General Cassio Tagge",
+      "Domina Tagge",
+      "Baron Orman Tagge"
+    ]
+  },
+  {
+    "id": "lore_world_nubia",
+    "title": "Nubia — Nubian Star Drives",
+    "category": "worlds",
+    "subtitle": "Core Worlds · Nubian Star Drives",
+    "planetIds": [
+      "nubia"
+    ],
+    "summary": "Precision orbital foundries exporting sleek chromium starship engines and diplomatic hull frames.",
+    "body": "Every gleaming silver royal cruiser departing Theed carried a Nubian powerplant engineered along Nubia's orbital assembly rings.",
+    "keyFigures": [
+      "Nubian Star Drives Chiefs",
+      "Ric Olié"
+    ]
+  },
+  {
+    "id": "lore_world_metellos",
+    "title": "Metellos — Stratoblock Megacity",
+    "category": "worlds",
+    "subtitle": "Core Worlds · Stratoblock Megacity",
+    "planetIds": [
+      "metellos"
+    ],
+    "summary": "Trillions dwell across stacked continental sky-cities hovering above ancient toxic spires.",
+    "body": "Lacking Coruscant's Senatorial glamour, Metellos serves as the blue-collar engine room of the Core Worlds—a sprawling crossroads of freight haulers, smugglers, and corporate laborers.",
+    "keyFigures": [
+      "Metellos Guild Enforcers",
+      "Core Freight Pilots"
+    ]
+  },
+  {
+    "id": "lore_world_cato_neimoidia",
+    "title": "Cato Neimoidia — Neimoidian Purse-World",
+    "category": "worlds",
+    "subtitle": "Colonies · Neimoidian Purse-World",
+    "planetIds": [
+      "cato_neimoidia"
+    ],
+    "summary": "Suspended beneath granite rock arches, Cato Neimoidia's gilded vaults financed the Trade Federation and Separatist war machine.",
+    "body": "Only the wealthiest Neimoidian elites earned vaults along its dizzying suspension-bridge cities. During the Clone Wars, Anakin, Obi-Wan, and Plo Koon fought across its mist-wrapped archways until Order 66 claimed Plo Koon in the skies above.",
+    "keyFigures": [
+      "Nute Gunray",
+      "Plo Koon",
+      "Asajj Ventress"
+    ]
+  },
+  {
+    "id": "lore_world_neimoidia",
+    "title": "Neimoidia — Trade Federation Capital",
+    "category": "worlds",
+    "subtitle": "Colonies · Trade Federation Capital",
+    "planetIds": [
+      "neimoidia"
+    ],
+    "summary": "Shrouded in humid golden mists, Neimoidia's beetle-shaped palaces govern vast shipping cartels.",
+    "body": "Centuries before the Clone Wars, Neimoidians colonized their fertile humid homeworld and built the commercial monopolies that dominated Rim-to-Core freight lanes.",
+    "keyFigures": [
+      "Rune Haako",
+      "Lott Dod",
+      "Viceroy Gunray"
+    ]
+  },
+  {
+    "id": "lore_world_fondor",
+    "title": "Fondor — Orbital Ring",
+    "category": "worlds",
+    "subtitle": "Colonies · Freeworlds Territory · Orbital Ring",
+    "planetIds": [
+      "fondor"
+    ],
+    "summary": "Second only to Kuat, Fondor's planetary shipyard gantry constructed Darth Vader's Executor and imperial dreadnoughts.",
+    "body": "Fondor's surface is nearly eclipsed by interlocking orbital docks and smelting platforms. After Endor, New Republic task forces clashed repeatedly over Fondor's prize drydocks.",
+    "keyFigures": [
+      "Admiral Garrick Versio",
+      "Iden Versio",
+      "Darth Vader"
+    ]
+  },
+  {
+    "id": "lore_world_carida",
+    "title": "Carida — Imperial Academy",
+    "category": "worlds",
+    "subtitle": "Colonies · Valor System · Imperial Academy",
+    "planetIds": [
+      "carida"
+    ],
+    "summary": "Cadets endured brutal wilderness marches and zero-G battle drills to earn officer commissions.",
+    "body": "Carida's harsh gravity and rugged cliffs forged the most disciplined pilots and stormtrooper commanders in galactic history—Han Solo among them before his expulsion.",
+    "keyFigures": [
+      "Ambassador Furgan",
+      "Kyp Durron",
+      "Admiral Daala"
+    ]
+  },
+  {
+    "id": "lore_world_commenor",
+    "title": "Commenor — Grand Exchange Hub",
+    "category": "worlds",
+    "subtitle": "Colonies · Grand Exchange Hub",
+    "planetIds": [
+      "commenor"
+    ],
+    "summary": "Glass-domed trade bourses and orbital clearinghouses linking Core banks with Outer Rim convoys.",
+    "body": "Commenor's cautious merchant princes navigated Republic, Imperial, and New Republic regimes through pragmatic neutrality and indispensable customs vaults.",
+    "keyFigures": [
+      "Commenor Guild Envoys",
+      "Core Freight Captains"
+    ]
+  },
+  {
+    "id": "lore_world_arkania",
+    "title": "Arkania — Genetics Hub",
+    "category": "worlds",
+    "subtitle": "Colonies · Perlemian Corridor · Genetics Hub",
+    "planetIds": [
+      "arkania"
+    ],
+    "summary": "Glittering subterranean diamond vaults and austere genetic laboratories perched beneath polar auroras.",
+    "body": "Arkanian science produced advanced cybernetics and offshoot clades long before Kamino's clone armies—and sheltered Jedi Praxeum legends during the Old Republic.",
+    "keyFigures": [
+      "Arca Jeth",
+      "Gorman Vandrayk",
+      "Jarael"
+    ]
+  },
+  {
+    "id": "lore_world_balmorra",
+    "title": "Balmorra — Arms Foundry",
+    "category": "worlds",
+    "subtitle": "Colonies · Neimoidian Corridor · Arms Foundry",
+    "planetIds": [
+      "balmorra"
+    ],
+    "summary": "Towering factories churned out combat walkers and war droids for whoever paid—or dared occupy its plateaus.",
+    "body": "During the Old Republic's Great Galactic War and the Galactic Civil War alike, Balmorra's factories became legendary battlegrounds where local engineers turned war machines against foreign occupiers.",
+    "keyFigures": [
+      "Governor Beltane",
+      "Balmorran Resistance",
+      "Darth Lachris"
+    ]
+  },
+  {
+    "id": "lore_world_castell",
+    "title": "Castell — Commerce Guild Headquarters",
+    "category": "worlds",
+    "subtitle": "Colonies · Commerce Guild Headquarters",
+    "planetIds": [
+      "castell"
+    ],
+    "summary": "Crystal-faceted corporate arcologies commanding vast planetary resource concessions across the Rim.",
+    "body": "Shu Mai leveraged Castell's Commerce Guild fleet into the Separatist Council during the Clone Wars, funding spider-droid legions until Republic blockades broke the guild.",
+    "keyFigures": [
+      "Shu Mai",
+      "Cat Miin",
+      "Commerce Guild Factors"
+    ]
+  },
+  {
+    "id": "lore_world_borleias",
+    "title": "Borleias — Forward Base",
+    "category": "worlds",
+    "subtitle": "Colonies · Pyria System · Forward Base",
+    "planetIds": [
+      "borleias"
+    ],
+    "summary": "Lush dark-forest plateaus transformed into a heavily shielded starfighter fortress.",
+    "body": "Both Rogue Squadron during the liberation of Coruscant and Wedge Antilles during the Yuuzhan Vong War turned Borleias into the anvil that broke overwhelming invasion fleets.",
+    "keyFigures": [
+      "Wedge Antilles",
+      "Corran Horn",
+      "Evir Derricote"
+    ]
+  },
+  {
+    "id": "lore_world_falleen",
+    "title": "Falleen — Black Sun Seat",
+    "category": "worlds",
+    "subtitle": "Colonies · Doldur Sector · Black Sun Seat",
+    "planetIds": [
+      "falleen"
+    ],
+    "summary": "Controlled etiquette masks cutthroat syndicate diplomacy and ancient Imperial bioweapon tragedies.",
+    "body": "After Darth Vader ordered an Imperial biological containment purge on Falleen, surviving aristocrat Prince Xizor rose to command Black Sun and challenge Vader himself for Palpatine's favor.",
+    "keyFigures": [
+      "Prince Xizor",
+      "Savrip Lords",
+      "Ziton Moj"
+    ]
+  },
+  {
+    "id": "lore_world_bilbringi",
+    "title": "Bilbringi — Bilbringi Shipyards",
+    "category": "worlds",
+    "subtitle": "Inner Rim · Bilbringi Shipyards",
+    "planetIds": [
+      "bilbringi"
+    ],
+    "summary": "Hollowed asteroid gantries capable of refitting Imperial Star Destroyers and Golan III defense platforms.",
+    "body": "Grand Admiral Thrawn staged his masterful final campaign at Bilbringi against New Republic task forces and smugglers' coalition ships before Rukh's betrayal ended his grand strategy.",
+    "keyFigures": [
+      "Grand Admiral Thrawn",
+      "Garm Bel Iblis",
+      "Talon Karrde"
+    ]
+  },
+  {
+    "id": "lore_world_hapes",
+    "title": "Hapes — Matriarchal Throne",
+    "category": "worlds",
+    "subtitle": "Inner Rim · Hapes Cluster · Matriarchal Throne",
+    "planetIds": [
+      "hapes"
+    ],
+    "summary": "Dazzling white marble palaces and Battle Dragon fleets ruled by the Queen Mother behind glowing nebula curtains.",
+    "body": "Isolated behind the pink storms of the Transitory Mists for three millennia, Hapes developed fearsome turbolaser Battle Dragons and intricate royal court politics that reshaped New Republic alliances.",
+    "keyFigures": [
+      "Tenel Ka Djo",
+      "Queen Mother Ta'a Chume",
+      "Isolder"
+    ]
+  },
+  {
+    "id": "lore_world_bestine_iv",
+    "title": "Bestine IV — Corellian Trade Spine",
+    "category": "worlds",
+    "subtitle": "Inner Rim · Corellian Trade Spine",
+    "planetIds": [
+      "bestine_iv"
+    ],
+    "summary": "Island drydocks and tidal defense batteries guarding sea-swept starports.",
+    "body": "Though Bestine IV's deep oceans yield rich orbital fuel exports, the Empire confiscated its island shipyards during the Galactic Civil War—driving native pilots like Jek Porkins to the Rebellion.",
+    "keyFigures": [
+      "Jek Porkins",
+      "Commander Wedge",
+      "Tidal Dockmasters"
+    ]
+  },
+  {
+    "id": "lore_world_cerea",
+    "title": "Cerea — Cerean Sanctuary",
+    "category": "worlds",
+    "subtitle": "Inner Rim · Cerean Sanctuary",
+    "planetIds": [
+      "cerea"
+    ],
+    "summary": "Strict anti-technology elders preserved emerald valleys while confined starports handled offworld visitors.",
+    "body": "Cerean philosophy prized harmony with nature and calm contemplation over hyperindustrialization, though the Clone Wars eventually brought battle droids across Cerea's sacred meadows.",
+    "keyFigures": [
+      "Ki-Adi-Mundi",
+      "Silvanie",
+      "Cerean Elders"
+    ]
+  },
+  {
+    "id": "lore_world_champala",
+    "title": "Champala — Chagrian Tidal Cities",
+    "category": "worlds",
+    "subtitle": "Inner Rim · Chagrian Tidal Cities",
+    "planetIds": [
+      "champala"
+    ],
+    "summary": "Twice daily, massive ocean tides submerge coastal flats while city towers rise on towering stilts above turquoise waves.",
+    "body": "Amply endowed with amphibious engineers and shrewd legal scholars, Champala played an outsized role in late Republic and early Imperial governance.",
+    "keyFigures": [
+      "Mas Amedda",
+      "Chagrian Jurists"
+    ]
+  },
+  {
+    "id": "lore_world_obroa_skai",
+    "title": "Obroa-skai — Grand Galactic Library",
+    "category": "worlds",
+    "subtitle": "Inner Rim · Grand Galactic Library",
+    "planetIds": [
+      "obroa_skai"
+    ],
+    "summary": "Glacier-crowned information vaults sought by Jedi archivists, Mandalorian tacticians, and Grand Admiral Thrawn.",
+    "body": "Obroa-skai's scholars cataloged every star system's culture and history until Imperial raids—and Thrawn's fateful art-history study—pillaged its databanks.",
+    "keyFigures": [
+      "Obroan Archivists",
+      "Grand Admiral Thrawn",
+      "Jorus C'baoth"
+    ]
+  },
+  {
+    "id": "lore_world_taanab",
+    "title": "Taanab — Perlemian Breadbasket",
+    "category": "worlds",
+    "subtitle": "Inner Rim · Perlemian Breadbasket",
+    "planetIds": [
+      "taanab"
+    ],
+    "summary": "Emerald grain belts and high-orbital freight platforms famous for breaking the Norulac pirate raids.",
+    "body": "With its fertile harvests feeding entire sectors, Taanab attracted relentless pirate fleets—until Lando Calrissian hid among ice rings and destroyed their armada, earning his Rebel generalcy.",
+    "keyFigures": [
+      "Lando Calrissian",
+      "Norulac Raiders",
+      "Wes Janson"
+    ]
+  },
+  {
+    "id": "lore_world_zeltros",
+    "title": "Zeltros — Party Capital",
+    "category": "worlds",
+    "subtitle": "Inner Rim · Zeltros System · Party Capital",
+    "planetIds": [
+      "zeltros"
+    ],
+    "summary": "A luminous resort world whose empathic inhabitants turned hospitality and revelry into high-stakes galactic statecraft.",
+    "body": "Beneath holo-lit dance districts and floating art pavilions, Zeltron intelligence agents brokered alliances for the Alliance of Free Planets and foiled Nagai invasions.",
+    "keyFigures": [
+      "Dani",
+      "Deliah Blue",
+      "Zeltron Envoys"
+    ]
+  },
+  {
+    "id": "lore_world_denon",
+    "title": "Denon — Hydian-Corellian Crossroads",
+    "category": "worlds",
+    "subtitle": "Inner Rim · Hydian-Corellian Crossroads",
+    "planetIds": [
+      "denon"
+    ],
+    "summary": "Continent-spanning towers rivaling Coruscant in density, serving as a vital war-economy staging nexus.",
+    "body": "Following Coruscant's devastation during the Yuuzhan Vong conflict, Denon's spotless orbital infrastructure hosted the provisional Galactic Alliance capital.",
+    "keyFigures": [
+      "Cal Omas",
+      "Wedge Antilles",
+      "Denon Skyway Patrol"
+    ]
+  },
+  {
+    "id": "lore_world_ambria",
+    "title": "Ambria — Lake Natth",
+    "category": "worlds",
+    "subtitle": "Inner Rim · Stenness Node · Lake Natth",
+    "planetIds": [
+      "ambria"
+    ],
+    "summary": "Scorched steppes hiding a boiling lake of ancient Sith sorcery where legends tested their souls.",
+    "body": "Master Thon bound a Dark Side corruption beneath Lake Natth centuries before Nomi Sunrider arrived to train, and centuries later Darth Bane sought the healer Caleb amid its lonely canyons.",
+    "keyFigures": [
+      "Master Thon",
+      "Nomi Sunrider",
+      "Darth Bane"
+    ]
+  },
+  {
+    "id": "lore_world_mimban",
+    "title": "Mimban — Circarpous V",
+    "category": "worlds",
+    "subtitle": "Expansion Region · Circarpous V",
+    "planetIds": [
+      "mimban"
+    ],
+    "summary": "Sinking mud-seas where Han Solo deserted the Imperial Army alongside Tobias Beckett and Chewbacca.",
+    "body": "Beneath acid mist and ceaseless artillery barrages, Mimban's ancient Temple of Pomojema guarded the Kaiburr crystal while Mudtroopers fought local Mimbanese resistance in drowned trenches.",
+    "keyFigures": [
+      "Tobias Beckett",
+      "Han Solo",
+      "Halla"
+    ]
+  },
+  {
+    "id": "lore_world_gyndine",
+    "title": "Gyndine — Circarpous Sector",
+    "category": "worlds",
+    "subtitle": "Expansion Region · Circarpous Sector",
+    "planetIds": [
+      "gyndine"
+    ],
+    "summary": "Floating river barges below and heavy freighter drydocks above.",
+    "body": "Gyndine balanced lush riverfront resorts with productive Imperial and New Republic starfighter repair docks until the Yuuzhan Vong pushed into the Expansion Region.",
+    "keyFigures": [
+      "Gyndine Port Authority",
+      "New Republic Scouts"
+    ]
+  },
+  {
+    "id": "lore_world_woostri",
+    "title": "Woostri — Holo-Data Ocean Resort",
+    "category": "worlds",
+    "subtitle": "Expansion Region · Holo-Data Ocean Resort",
+    "planetIds": [
+      "woostri"
+    ],
+    "summary": "White coral hotels concealing hyper-encrypted sector financial ledgers.",
+    "body": "Tourists sunbathed along Woostri's emerald beaches unaware that beneath the surf rested backup datavaults of the Imperial Starfleet.",
+    "keyFigures": [
+      "Lando Calrissian",
+      "Woostri Archivists"
+    ]
+  },
+  {
+    "id": "lore_world_nkllon",
+    "title": "Nkllon — Nomad City",
+    "category": "worlds",
+    "subtitle": "Expansion Region · Athega System · Nomad City",
+    "planetIds": [
+      "nkllon"
+    ],
+    "summary": "Dreadnaught-hull shieldships escorted miners across molten basalt fields under blinding solar flares.",
+    "body": "Orbiting dangerously close to the red giant Athega, Nkllon yields priceless hfredium metal—harvestable only from crawling cities shielded by modified Republic dreadnaughts.",
+    "keyFigures": [
+      "Lando Calrissian",
+      "Nomad City Engineers",
+      "Thrawn Raiders"
+    ]
+  },
+  {
+    "id": "lore_world_chazwa",
+    "title": "Chazwa — Orus Sector",
+    "category": "worlds",
+    "subtitle": "Expansion Region · Orus Sector",
+    "planetIds": [
+      "chazwa"
+    ],
+    "summary": "High-orbit customs garrisons and supply depots guarding the northern approach to the Colonies.",
+    "body": "For centuries Republic cruisers refueled at Chazwa before embarking on long patrols toward the Sith borderlands of the Outer Rim.",
+    "keyFigures": [
+      "Perlemian Fleet Commanders"
+    ]
+  },
+  {
+    "id": "lore_world_aquaris",
+    "title": "Aquaris — Freeholder Sea Domes",
+    "category": "worlds",
+    "subtitle": "Expansion Region · Freeholder Sea Domes",
+    "planetIds": [
+      "aquaris"
+    ],
+    "summary": "Self-reliant aquatic towns harvesting kelp-fuel and sheltering Rebel blockade runners.",
+    "body": "Protected by vast kelp reefs and stormy seas, Aquaris's underwater freeholders slipped rations and proton torpedoes past Imperial sector patrols.",
+    "keyFigures": [
+      "Aquaris Freeholders"
+    ]
+  },
+  {
+    "id": "lore_world_thustra",
+    "title": "Thustra — Sephi Royal Forests",
+    "category": "worlds",
+    "subtitle": "Expansion Region · Sephi Royal Forests",
+    "planetIds": [
+      "thustra"
+    ],
+    "summary": "Towering violet groves illuminated by glowing city-bridges and centuries-old Republic treaties.",
+    "body": "Long-lived King Alaric led Thustra's Sephi into a tragic Clone Wars standoff against Yoda himself when disillusionment with Republic corruption boiled over.",
+    "keyFigures": [
+      "King Alaric",
+      "Master Yoda",
+      "Pix"
+    ]
+  },
+  {
+    "id": "lore_world_utapau",
+    "title": "Utapau — Sinkhole Cities",
+    "category": "worlds",
+    "subtitle": "Mid Rim · Tarabba Sector · Sinkhole Cities",
+    "planetIds": [
+      "utapau"
+    ],
+    "summary": "Vertical stone chasms honeycombed with landing levels, varactyl stables, and underground oceans.",
+    "body": "Utapau's peaceful Pau'an and Utai citizens carved thriving metropolises down the walls of giant limestone sinkholes—until Grievous seized Pau City as the final Separatist redoubt.",
+    "keyFigures": [
+      "Obi-Wan Kenobi",
+      "General Grievous",
+      "Tion Medon",
+      "Commander Cody"
+    ]
+  },
+  {
+    "id": "lore_world_malastare",
+    "title": "Malastare — Fuel & Podracing",
+    "category": "worlds",
+    "subtitle": "Mid Rim · Dustig Sector · Fuel & Podracing",
+    "planetIds": [
+      "malastare"
+    ],
+    "summary": "High-octane fuel pipelines fueling Republic fleets above treacherous sinkholes hiding invincible armored beasts.",
+    "body": "Malastare's vast fuel reserves made it indispensable to the Republic war effort, drawing Anakin and Mace Windu into a battle that awakened the ancient Zillo Beast.",
+    "keyFigures": [
+      "Sebulba",
+      "Aks Moe",
+      "Mace Windu"
+    ]
+  },
+  {
+    "id": "lore_world_trandosha",
+    "title": "Trandosha — Scorekeeper Guilds",
+    "category": "worlds",
+    "subtitle": "Mid Rim · Kashyyyk System · Scorekeeper Guilds",
+    "planetIds": [
+      "trandosha"
+    ],
+    "summary": "Crimson jungles and trophy towers where hunters venerate the Scorekeeper and raid neighboring Wookiee moons.",
+    "body": "Locking the Kashyyyk system in centuries of bitter rivalry, Trandoshan slavers and bounty guilds—such as Bossk—hunted dangerous prey across the Outer Rim and Clone Wars moons.",
+    "keyFigures": [
+      "Bossk",
+      "Garnac",
+      "Cid"
+    ]
+  },
+  {
+    "id": "lore_world_ithor",
+    "title": "Ithor — Floating Herdships",
+    "category": "worlds",
+    "subtitle": "Mid Rim · Ottega System · Floating Herdships",
+    "planetIds": [
+      "ithor"
+    ],
+    "summary": "Revering the Mother Jungle, peaceful Ithorians float whole greenhouse cities above untouched rainforests.",
+    "body": "Ithorian terraformers restored scarred worlds from Telos IV to Coruscant, making the tragic loss of Ithor during the Yuuzhan Vong war one of the galaxy's deepest ecological wounds.",
+    "keyFigures": [
+      "Momaw Nadon",
+      "Corran Horn",
+      "Ithorian High Priests"
+    ]
+  },
+  {
+    "id": "lore_world_toydaria",
+    "title": "Toydaria — Toydarian Kingdom",
+    "category": "worlds",
+    "subtitle": "Mid Rim · Hutt Border · Toydarian Kingdom",
+    "planetIds": [
+      "toydaria"
+    ],
+    "summary": "Mushroom-capped swamp palaces and shrewd barge markets thriving beside the Hutt frontier.",
+    "body": "Strategic proximity to Hutt Space made Toydaria vital for Clone Wars relief convoys bound for Ryloth, earning King Katuunko the wrath of Count Dooku.",
+    "keyFigures": [
+      "King Katuunko",
+      "Watto",
+      "Bail Organa"
+    ]
+  },
+  {
+    "id": "lore_world_ruusan",
+    "title": "Ruusan — Valley of the Jedi",
+    "category": "worlds",
+    "subtitle": "Mid Rim · Valley of the Jedi",
+    "planetIds": [
+      "ruusan"
+    ],
+    "summary": "Monumental Jedi statues line a canyon cradling trapped Force spirits from the final battles of the New Sith Wars.",
+    "body": "After the Thought Bomb annihilated Brotherhood of Darkness and Army of Light alike in 1000 BBY, Ruusan slept quietly until Kyle Katarn freed the entombed spirits millennia later.",
+    "keyFigures": [
+      "Lord Hoth",
+      "Darth Bane",
+      "Kyle Katarn",
+      "Jerec"
+    ]
+  },
+  {
+    "id": "lore_world_vjun",
+    "title": "Vjun — Bast Castle",
+    "category": "worlds",
+    "subtitle": "Mid Rim · Nuiri Sector · Bast Castle",
+    "planetIds": [
+      "vjun"
+    ],
+    "summary": "Corrosive downpours lash jagged obsidian crags around Vader's grim refuge.",
+    "body": "Darth Vader maintained Bast Castle on Vjun as an austere Dark Side sanctuary far from Coruscant's politics—where later Jedi apprentices would confront Imperial shadow guards.",
+    "keyFigures": [
+      "Darth Vader",
+      "Yoda",
+      "Jaden Korr"
+    ]
+  },
+  {
+    "id": "lore_world_saleucami",
+    "title": "Saleucami — Caldera Farms",
+    "category": "worlds",
+    "subtitle": "Mid Rim · Suolriep Sector · Caldera Farms",
+    "planetIds": [
+      "saleucami"
+    ],
+    "summary": "Giant bulbous desert flora and peaceful homesteads scarred by final Clone Wars sieges.",
+    "body": "After fierce Clone Wars battles over Morgukai clone chambers and orbital docks, Saleucami became a haven for weary deserters and Bad Batch fugitives fleeing chain codes.",
+    "keyFigures": [
+      "Cut Lawquane",
+      "Captain Rex",
+      "Stass Allie"
+    ]
+  },
+  {
+    "id": "lore_world_kaller",
+    "title": "Kaller — Kalleran Frontier",
+    "category": "worlds",
+    "subtitle": "Mid Rim · Kalleran Frontier",
+    "planetIds": [
+      "kaller"
+    ],
+    "summary": "Snowy timberlines and copper-domed bazaar towns forged the Ghost crew's future Jedi mentor.",
+    "body": "Following a hard-fought Clone Wars liberation alongside Clone Force 99, Order 66 erupted across Kaller's snowy pines, turning Caleb Dume into a fugitive wandering the Rim.",
+    "keyFigures": [
+      "Depa Billaba",
+      "Caleb Dume / Kanan Jarrus",
+      "Janus Kasmir"
+    ]
+  },
+  {
+    "id": "lore_world_bimmisaari",
+    "title": "Bimmisaari — Tower of Law",
+    "category": "worlds",
+    "subtitle": "Mid Rim · Halla Sector · Tower of Law",
+    "planetIds": [
+      "bimmisaari"
+    ],
+    "summary": "Yellow-leafed canopy markets and lyrical hospitality along the Perlemian spur.",
+    "body": "Though gentle traders by custom, the Bimms became fierce New Republic allies when Imperial Noghri commandos ambushed Luke Skywalker and Leia Organa among Bimmisaari's treetop markets.",
+    "keyFigures": [
+      "Luke Skywalker",
+      "Leia Organa",
+      "Bimm Historians"
+    ]
+  },
+  {
+    "id": "lore_world_garel",
+    "title": "Garel — Lothal Sector",
+    "category": "worlds",
+    "subtitle": "Mid Rim · Lothal Sector",
+    "planetIds": [
+      "garel"
+    ],
+    "summary": "Sprawling spaceport bays where early Rebel cells swapped T-7 disruptors and fuel before Imperial crackdowns.",
+    "body": "Just a short jump from Lothal, Garel City's bustling hangars hosted the Ghost crew, Ezra Bridger, and secret Senatorial contacts long before the Rebel Alliance openly declared war.",
+    "keyFigures": [
+      "Hera Syndulla",
+      "Kanan Jarrus",
+      "Cikatro Vizago"
+    ]
+  },
+  {
+    "id": "lore_world_sorgan",
+    "title": "Sorgan — Sorgan Krill Villages",
+    "category": "worlds",
+    "subtitle": "Mid Rim · Sorgan Krill Villages",
+    "planetIds": [
+      "sorgan"
+    ],
+    "summary": "Bioluminescent krill harvests and timber villages sheltering weary fugitives off the hyperlane grid.",
+    "body": "Far from New Republic marshals, Sorgan's humble krill-farmers fought off Klatooinian raiders wielding an abandoned Imperial AT-ST with Mandalorian tactics.",
+    "keyFigures": [
+      "Din Djarin",
+      "Cara Dune",
+      "Omera"
+    ]
+  },
+  {
+    "id": "lore_world_myrkr",
+    "title": "Myrkr — Ysalamiri Woods",
+    "category": "worlds",
+    "subtitle": "Mid Rim · Hyllyard City · Ysalamiri Woods",
+    "planetIds": [
+      "myrkr"
+    ],
+    "summary": "Force-blind canopy trees where vornskrs stalk through iron-dense bark and information brokers hide.",
+    "body": "Ysalamiri evolved bubbles repelling the Force to evade predatory vornskrs—a trait Grand Admiral Thrawn weaponized to safely operate Palpatine's cloning vaults at Mount Tantiss.",
+    "keyFigures": [
+      "Talon Karrde",
+      "Mara Jade",
+      "Grand Admiral Thrawn"
+    ]
+  },
+  {
+    "id": "lore_world_honoghr",
+    "title": "Honoghr — Noghri Clanworld",
+    "category": "worlds",
+    "subtitle": "Mid Rim · Clean Lands · Noghri Clanworld",
+    "planetIds": [
+      "honoghr"
+    ],
+    "summary": "Charred grey plains slowly healing while elite Noghri commandos honor their blood-oath to Leia Organa.",
+    "body": "Decimated by a toxic Separatist starship crash, the Noghri served Darth Vader and Thrawn as peerless assassins until Leia Organa—daughter of Vader—exposed the deception and liberated Honoghr.",
+    "keyFigures": [
+      "Rukh",
+      "Khabarakh",
+      "Leia Organa"
+    ]
+  },
+  {
+    "id": "lore_world_daiyu",
+    "title": "Daiyu — Neon Rain Metropolis",
+    "category": "worlds",
+    "subtitle": "Mid Rim · Neon Rain Metropolis",
+    "planetIds": [
+      "daiyu"
+    ],
+    "summary": "Holographic billboards reflect off wet rooftops where fake Jedi Haja Estree ran cons beside Inquisitor ambushes.",
+    "body": "When young Princess Leia Organa was abducted as bait for Obi-Wan Kenobi, Daiyu's spice markets and rooftop alleys ignited in a desperate duel beneath the neon haze.",
+    "keyFigures": [
+      "Obi-Wan Kenobi",
+      "Haja Estree",
+      "Third Sister Reva"
+    ]
+  },
+  {
+    "id": "lore_world_mapuzo",
+    "title": "Mapuzo — Quarry Flats & Hidden Path",
+    "category": "worlds",
+    "subtitle": "Mid Rim · Quarry Flats & Hidden Path",
+    "planetIds": [
+      "mapuzo"
+    ],
+    "summary": "Scorched slag craters scarred by Imperial quarry rigs where Obi-Wan and Vader clashed amid flames.",
+    "body": "Once fertile farmland before Imperial strip-mining exhausted its soil, Mapuzo shielded Jedi fugitives inside Tala Durith's clandestine droid-courier cellar.",
+    "keyFigures": [
+      "Tala Durith",
+      "Darth Vader",
+      "NED-B"
+    ]
+  },
+  {
+    "id": "lore_world_raxus",
+    "title": "Raxus — Separatist Capital",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Tion Cluster · Separatist Capital",
+    "planetIds": [
+      "raxus"
+    ],
+    "summary": "Manicured terraced parks and Senate domes where idealists like Mina Bonteri debated Count Dooku's war.",
+    "body": "Neighboring the junk-world Raxus Prime, lush Raxus Secundus hosted the Separatist Parliament throughout the Clone Wars before falling under Imperial martial occupation.",
+    "keyFigures": [
+      "Count Dooku",
+      "Mina Bonteri",
+      "Lux Bonteri"
+    ]
+  },
+  {
+    "id": "lore_world_serenno",
+    "title": "Serenno — House Dooku",
+    "category": "worlds",
+    "subtitle": "Outer Rim · D'Astan Sector · House Dooku",
+    "planetIds": [
+      "serenno"
+    ],
+    "summary": "Opulent alpine estates guarding the staggering war treasury plundered by Imperial Venators after the Clone Wars.",
+    "body": "Born into Serenno's wealthiest house before departing for the Jedi Temple, Count Dooku reclaimed his ancestral palace to finance the Separatist war machine.",
+    "keyFigures": [
+      "Count Dooku",
+      "Asajj Ventress",
+      "Clone Force 99"
+    ]
+  },
+  {
+    "id": "lore_world_nal_hutta",
+    "title": "Nal Hutta — Grand Council Bog",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Hutt Space · Grand Council Bog",
+    "planetIds": [
+      "nal_hutta"
+    ],
+    "summary": "Stinking toxic swamps and fortified palace ziggurats where the Five Hutt Families carve up Rim rackets.",
+    "body": "Claimed millennia ago after abandoning Varl, the Hutts transformed fertile Evocar into industrial bogs ruled by Grand Council decrees.",
+    "keyFigures": [
+      "Gardulla the Hutt",
+      "Oruba",
+      "Gorga the Hutt"
+    ]
+  },
+  {
+    "id": "lore_world_florrum",
+    "title": "Florrum — Pirate Mesa",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Sertar Sector · Pirate Mesa",
+    "planetIds": [
+      "florrum"
+    ],
+    "summary": "Acid steam vents and skiff canyons where Dooku, Obi-Wan, and Anakin once shared an uneasy cell.",
+    "body": "Hondo Ohnaka's pirate base survived Jedi raids, Maul's Savage takeover, and General Grievous's droid massacre thanks to sheer audacity and speeder-tank bravado.",
+    "keyFigures": [
+      "Hondo Ohnaka",
+      "Savage Opress",
+      "Ahsoka Tano"
+    ]
+  },
+  {
+    "id": "lore_world_concord_dawn",
+    "title": "Concord Dawn — Protectors Base",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Mandalore Sector · Protectors Base",
+    "planetIds": [
+      "concord_dawn"
+    ],
+    "summary": "Shattered moons and wheat fields patrolled by Fang-fighter squadrons sworn to honor.",
+    "body": "Carved up by ancient Mandalorian wars, Concord Dawn's third moon housed Fenn Rau's loyalist Protectors until Imperial supercommandos betrayed them.",
+    "keyFigures": [
+      "Fenn Rau",
+      "Jango Fett",
+      "Sabine Wren"
+    ]
+  },
+  {
+    "id": "lore_world_krownest",
+    "title": "Krownest — Clan Wren Hold",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Mandalore Sector · Clan Wren Hold",
+    "planetIds": [
+      "krownest"
+    ],
+    "summary": "Frozen fjord lakes and timber-and-steel fortresses steeped in Warrior Clan tradition.",
+    "body": "Beneath towering snow-crowned pines, Sabine Wren returned bearing the Darksaber to unite her family against Gar Saxon's Imperial Viceroy.",
+    "keyFigures": [
+      "Ursa Wren",
+      "Sabine Wren",
+      "Tristan Wren"
+    ]
+  },
+  {
+    "id": "lore_world_kalevala",
+    "title": "Kalevala — House Kryze",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Mandalore Sector · House Kryze",
+    "planetIds": [
+      "kalevala"
+    ],
+    "summary": "Crashing grey swells beating against basalt spires where Bo-Katan Kryze guarded the shattered Mandalorian dream.",
+    "body": "After the Night of a Thousand Tears devastated Mandalore itself, Kalevala's cliffside castle served as the windswept seat of Lady Bo-Katan Kryze before the retaking of Mandalore.",
+    "keyFigures": [
+      "Bo-Katan Kryze",
+      "Satine Kryze",
+      "Din Djarin"
+    ]
+  },
+  {
+    "id": "lore_world_concordia",
+    "title": "Concordia — Beskar Mines",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Mandalore Moon · Beskar Mines",
+    "planetIds": [
+      "concordia"
+    ],
+    "summary": "Abandoned mining pits concealing warrior camps that reignited Mandalorian civil war.",
+    "body": "While Duchess Satine exiled warriors to Concordia believing them dead, Death Watch carved hidden arsenals inside its overgrown ore craters—and later sheltered young Din Djarin's covert.",
+    "keyFigures": [
+      "Pre Vizsla",
+      "Bo-Katan Kryze",
+      "The Armorer"
+    ]
+  },
+  {
+    "id": "lore_world_aldhani",
+    "title": "Aldhani — Imperial Dam Vault",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Aldhani Highlands · Imperial Dam Vault",
+    "planetIds": [
+      "aldhani"
+    ],
+    "summary": "Sacred emerald glens drowned beneath an Imperial hydro-dam where rebels pulled off the heist that sparked an empire's paranoia.",
+    "body": "Once every three years, the sky bursts open in the crystal rain of the Eye—providing Vel Sartha, Nemik, and Cassian Andor their brief window to slip a stolen Imperial freighter straight through the firestorm.",
+    "keyFigures": [
+      "Cassian Andor",
+      "Vel Sartha",
+      "Karis Nemik"
+    ]
+  },
+  {
+    "id": "lore_world_narkina_5",
+    "title": "Narkina 5 — Prison Complex",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Narkina System · Prison Complex",
+    "planetIds": [
+      "narkina_5"
+    ],
+    "summary": "\"One Way Out.\" Endless white-walled assembly floors suspended over freezing alien waters.",
+    "body": "Thousands of prisoners trapped without release dates assembled inexplicable metal hubs on electrified floors until Kino Loy and Cassian Andor shattered Unit 5-2-D's shift control.",
+    "keyFigures": [
+      "Kino Loy",
+      "Cassian Andor",
+      "Ruescott Melshi"
+    ]
+  },
+  {
+    "id": "lore_world_bracca",
+    "title": "Bracca — Scrapper Guild Shipbreaking Yards",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Scrapper Guild Shipbreaking Yards",
+    "planetIds": [
+      "bracca"
+    ],
+    "summary": "Ibdis maw flames and towering Venator skeletons where Padawan survivor Cal Kestis lived in hiding.",
+    "body": "After the Clone Wars, thousands of scarred Republic and Separatist warships were dragged into Bracca's muddy graveyards for torch-cutting—until the Second Sister hunted Cal Kestis across the rails.",
+    "keyFigures": [
+      "Cal Kestis",
+      "Prauf",
+      "Second Sister Trilla"
+    ]
+  },
+  {
+    "id": "lore_world_bogano",
+    "title": "Bogano — Ancient Vault",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Bogano System · Ancient Vault",
+    "planetIds": [
+      "bogano"
+    ],
+    "summary": "Home to boglings and Jedi Master Eno Cordova's sanctuary guarding the Force-sensitive children registry.",
+    "body": "Unmapped on most Imperial charts, Bogano's wind-carved mesas sheltered BD-1 and Cal Kestis as they decoded the Zeffo Sage astrium vaults.",
+    "keyFigures": [
+      "Cal Kestis",
+      "BD-1",
+      "Eno Cordova",
+      "Cere Junda"
+    ]
+  },
+  {
+    "id": "lore_world_zeffo",
+    "title": "Zeffo — Sage Tombs",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Zeffo Sector · Sage Tombs",
+    "planetIds": [
+      "zeffo"
+    ],
+    "summary": "Echoes of Eilram and Miktrull linger inside gale-carved crypts beneath crashed Venator wrecks.",
+    "body": "Millennia before the Republic, the Zeffo mastered the \"Life Wind\" before arrogance led to ruin—leaving behind colossal guardian tombs guarded by Imperial Purge Troopers.",
+    "keyFigures": [
+      "Sage Eilram",
+      "Sage Miktrull",
+      "Second Sister"
+    ]
+  },
+  {
+    "id": "lore_world_koboh",
+    "title": "Koboh — Rambler's Reach",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Koboh System · Rambler's Reach",
+    "planetIds": [
+      "koboh"
+    ],
+    "summary": "Pyloon's Saloon welcomes prospectors and Jedi fugitives beside shattered High Republic observatory arrays.",
+    "body": "Once a jewel of Santari Khri and Dagan Gera's High Republic expansion, Koboh became a dusty prospector hub contested by the Bedlam Raiders and Imperial garrisons.",
+    "keyFigures": [
+      "Cal Kestis",
+      "Greez Dritus",
+      "Dagan Gera",
+      "Rayvis"
+    ]
+  },
+  {
+    "id": "lore_world_tanalorr",
+    "title": "Tanalorr — Beyond the Koboh Abyss",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Beyond the Koboh Abyss",
+    "planetIds": [
+      "tanalorr"
+    ],
+    "summary": "A tranquil Force-steeped temple world reachable only with rare High Republic abyss compasses.",
+    "body": "Discovered by Jedi Knight Dagan Gera and later defended by Cal Kestis and Merrin, Tanalorr offered the Hidden Path a world beyond the reach of Imperial charts.",
+    "keyFigures": [
+      "Santari Khri",
+      "Dagan Gera",
+      "Merrin",
+      "Cal Kestis"
+    ]
+  },
+  {
+    "id": "lore_world_crait",
+    "title": "Crait — Rebel Outpost",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Crait System · Rebel Outpost",
+    "planetIds": [
+      "crait"
+    ],
+    "summary": "Salt flat ski-speeder trenches guarding an old Rebel vault door against First Order siege cannons.",
+    "body": "Abandoned since the early Rebellion, Crait's fortified mountain base sheltered the battered Resistance while Luke Skywalker projected himself across the stars to buy the spark of hope its escape.",
+    "keyFigures": [
+      "Luke Skywalker",
+      "Kylo Ren",
+      "Leia Organa",
+      "Rey"
+    ]
+  },
+  {
+    "id": "lore_world_polis_massa",
+    "title": "Polis Massa — Asteroid Medbay",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Subterrel Sector · Asteroid Medbay",
+    "planetIds": [
+      "polis_massa"
+    ],
+    "summary": "Quiet domed research pods dug into a shattered world where twin destinies were whispered into secrecy.",
+    "body": "Following the tragedy on Mustafar, Bail Organa, Yoda, and Obi-Wan Kenobi rushed Padmé to the secluded Kallidahin medical digs of Polis Massa to safeguard the galaxy's last hope.",
+    "keyFigures": [
+      "Padmé Amidala",
+      "Bail Organa",
+      "Yoda",
+      "Obi-Wan Kenobi"
+    ]
+  },
+  {
+    "id": "lore_world_rattatak",
+    "title": "Rattatak — Warlord Arenas",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Warlord Arenas",
+    "planetIds": [
+      "rattatak"
+    ],
+    "summary": "Blood-stained stone cauldrons ruled by petty warlords until Count Dooku discovered a dark prodigy.",
+    "body": "Cut off from Republic law, Rattatak's endless civil wars turned children into survivors—forging Asajj Ventress long before she crossed blades with Anakin Skywalker and Obi-Wan.",
+    "keyFigures": [
+      "Asajj Ventress",
+      "Ky Narec",
+      "Osika Kirske"
+    ]
+  },
+  {
+    "id": "lore_world_telos_iv",
+    "title": "Telos IV — Citadel Station",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Kwymar Sector · Citadel Station",
+    "planetIds": [
+      "telos_iv"
+    ],
+    "summary": "Orbiting sky-modules and hidden polar Jedi academies rising from Jedi Civil War ashes.",
+    "body": "Carth Onasi's birthplace endured Darth Malak's devastation only to become a symbol of Republic rebirth under Ithorian terraforming and Atris's secluded Jedi archives.",
+    "keyFigures": [
+      "Carth Onasi",
+      "Bao-Dur",
+      "Atris",
+      "Meetra Surik"
+    ]
+  },
+  {
+    "id": "lore_world_wayland",
+    "title": "Wayland — Mount Tantiss Complex",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Mount Tantiss Complex",
+    "planetIds": [
+      "wayland"
+    ],
+    "summary": "Verdant peaks shielding top-secret Spaarti cloning chambers, Zillo Beast vaults, and Imperial experiments.",
+    "body": "Known first as Dr. Royce Hemlock's Advanced Science Division black-site after the Clone Wars, Mount Tantiss later armed Grand Admiral Thrawn's clone legions before its destruction.",
+    "keyFigures": [
+      "Royce Hemlock",
+      "Omega",
+      "Joruus C'baoth",
+      "Mara Jade"
+    ]
+  },
+  {
+    "id": "lore_world_boz_pity",
+    "title": "Boz Pity — Gargantuan Monoliths",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Gargantuan Monoliths",
+    "planetIds": [
+      "boz_pity"
+    ],
+    "summary": "Monumental stone tombs towering above green savannahs soaked by late Clone Wars sieges.",
+    "body": "Once home to gargantuan extinct Gargantelles, Boz Pity saw Obi-Wan Kenobi, Anakin Skywalker, and Mace Windu storm Asajj Ventress's fortified hospital in the final months of the Clone Wars.",
+    "keyFigures": [
+      "Mace Windu",
+      "Asajj Ventress",
+      "Adi Gallia"
+    ]
+  },
+  {
+    "id": "lore_world_kef_bir",
+    "title": "Kef Bir — Ocean Moon",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Endor System · Ocean Moon",
+    "planetIds": [
+      "kef_bir"
+    ],
+    "summary": "Roaring grey surf pounding against rusted superlaser battlements housing the Emperor's Sith Wayfinder.",
+    "body": "Jannah's Company 77 mutineers settled along Kef Bir's windswept pastures in sight of the sunken Death Star II—where Rey and Kylo Ren duelled atop waves haunted by the Force.",
+    "keyFigures": [
+      "Jannah",
+      "Rey",
+      "Kylo Ren"
+    ]
+  },
+  {
+    "id": "lore_world_pasaana",
+    "title": "Pasaana — Aki-Aki Dunes",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Forbidden Valley · Aki-Aki Dunes",
+    "planetIds": [
+      "pasaana"
+    ],
+    "summary": "Color-splashed desert kites soaring above shifting sands hiding Ochi of Bestoon's Sith dagger.",
+    "body": "Guided by Lando Calrissian's old trail, Rey, Finn, and Poe navigated Pasaana's quicksand caverns and vibrant festival to recover the lost clue toward Exegol.",
+    "keyFigures": [
+      "Lando Calrissian",
+      "Rey",
+      "Ochi of Bestoon"
+    ]
+  },
+  {
+    "id": "lore_world_at_attin",
+    "title": "At Attin — Republic Mint",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Behind the Barrier · Republic Mint",
+    "planetIds": [
+      "at_attin"
+    ],
+    "summary": "Quiet manicured suburbs and subterranean minting vaults printing untarnished Old Republic credits in total isolation.",
+    "body": "Believed by pirates like Tak Rennod to be pure myth, At Attin's Supervisor droid maintained strict planetary secrecy for centuries until four runaway kids accidentally jumped home with a pirate crew.",
+    "keyFigures": [
+      "Jod Na Nawood",
+      "SM-33",
+      "Wim",
+      "Neel"
+    ]
+  },
+  {
+    "id": "lore_world_seatos",
+    "title": "Seatos — Star-Whale Cliffs",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Denab Sector · Star-Whale Cliffs",
+    "planetIds": [
+      "seatos"
+    ],
+    "summary": "Autumn-red forests overlooking Morgan Elsbeth's colossal Eye of Sion hyperspace ring.",
+    "body": "Acting as the eastern embarkation point for ancient star-whale migrations to Peridea, Seatos's cliffside shrine gave Morgan Elsbeth the coordinates to rescue Grand Admiral Thrawn.",
+    "keyFigures": [
+      "Ahsoka Tano",
+      "Morgan Elsbeth",
+      "Baylan Skoll",
+      "Sabine Wren"
+    ]
+  },
+  {
+    "id": "lore_world_sernpidal",
+    "title": "Sernpidal — First Stand",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Dalonbian Sector · First Stand",
+    "planetIds": [
+      "sernpidal"
+    ],
+    "summary": "Remembered forever as the site where Chewbacca gave his life saving Anakin Solo under a falling moon.",
+    "body": "At the dawn of the Yuuzhan Vong invasion, Han Solo and Chewbacca mounted a desperate evacuation of Sernpidal City—forging one of the galaxy's most heartbreaking heroic sacrifices.",
+    "keyFigures": [
+      "Chewbacca",
+      "Han Solo",
+      "Anakin Solo"
+    ]
+  },
+  {
+    "id": "lore_world_muunilinst",
+    "title": "Muunilinst — Banking Clan Seat",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Braxant Sector · Banking Clan Seat",
+    "planetIds": [
+      "muunilinst"
+    ],
+    "summary": "Colossal skyscraper vaults underwriting the Republic datarie and Separatist droid legions alike.",
+    "body": "Perched atop floating ocean islands and soaring marble towers, Muunilinst's Banking Clan governors financed galactic wars until Obi-Wan and Captain Fordo stormed Harnaidan.",
+    "keyFigures": [
+      "San Hill",
+      "Captain Fordo",
+      "Durge"
+    ]
+  },
+  {
+    "id": "lore_world_hypori",
+    "title": "Hypori — Foundry Ruins",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Ferra Sector · Foundry Ruins",
+    "planetIds": [
+      "hypori"
+    ],
+    "summary": "Geonosian-built super-battle-droid foundries beneath red dust storms.",
+    "body": "During the opening months of the Clone Wars, Hypori's hidden droid factories became the bloody stage where General Grievous shattered Jedi Masters until ARC Troopers extracted the survivors.",
+    "keyFigures": [
+      "General Grievous",
+      "Ki-Adi-Mundi",
+      "Shaak Ti"
+    ]
+  },
+  {
+    "id": "lore_world_zygerria",
+    "title": "Zygerria — Royal Citadel",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Chorlian Sector · Royal Citadel",
+    "planetIds": [
+      "zygerria"
+    ],
+    "summary": "High limestone mesa palaces propped up by illicit slave auctions suppressed by the Old Republic.",
+    "body": "Re-emboldened under the Separatist banner during the Clone Wars, Queen Miraj Scintel's royal slave guilds ensnared Togruta colonists from Kiros until Anakin, Obi-Wan, and Ahsoka smashed the auction rings.",
+    "keyFigures": [
+      "Queen Miraj Scintel",
+      "Anakin Skywalker",
+      "Rex"
+    ]
+  },
+  {
+    "id": "lore_world_ossus",
+    "title": "Ossus — Great Jedi Library",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Adega System · Great Jedi Library",
+    "planetIds": [
+      "ossus"
+    ],
+    "summary": "Golden savanna ruins holding Jedi holocrons through four millennia—from Odan-Urr to Luke Skywalker's New Jedi Order.",
+    "body": "Devastated by the Cron Supernova ignited during Exar Kun's Great Sith War, Ossus preserved priceless Force texts inside shielded mountain vaults until Luke Skywalker restored its stone groves for a new Jedi age.",
+    "keyFigures": [
+      "Odan-Urr",
+      "Luke Skywalker",
+      "Tionne Solusar",
+      "Kam Solusar"
+    ]
+  },
+  {
+    "id": "lore_world_pantora",
+    "title": "Pantora — Frozen Moon",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Sujimis Sector · Frozen Moon",
+    "planetIds": [
+      "pantora"
+    ],
+    "summary": "Tinted neon plaza domes warm beneath alpine frosts where Clone rights found their fiercest Senate defender.",
+    "body": "Having survived a Clone Wars Trade Federation blockade and Talz treaty crisis, Pantora's Riyo Chuchi championed clone trooper pensions and citizenship in the early Imperial Senate.",
+    "keyFigures": [
+      "Senator Riyo Chuchi",
+      "Chairman Chi Cho",
+      "Ahsoka Tano"
+    ]
+  },
+  {
+    "id": "lore_world_eadu",
+    "title": "Eadu — Eadu Kyber Refinery",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Eadu Kyber Refinery",
+    "planetIds": [
+      "eadu"
+    ],
+    "summary": "Perpetual monsoon storms cloak jagged basalt ledges where Galen Erso forged the Death Star's fatal flaw.",
+    "body": "Hidden beneath electrical cloudbanks along the western Rim, Eadu's Kyber refinery drew Rebel Y-wing strikes and Cassian Andor's fateful mercy mission.",
+    "keyFigures": [
+      "Galen Erso",
+      "Jyn Erso",
+      "Orson Krennic"
+    ]
+  },
+  {
+    "id": "lore_world_lahmu",
+    "title": "Lahmu — Erso Homestead",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Raioballo Sector · Erso Homestead",
+    "planetIds": [
+      "lahmu"
+    ],
+    "summary": "Mineral-rich dark dunes beneath pale green skies where Saw Gerrera rescued orphaned Jyn from an underground hatch.",
+    "body": "Far from Imperial lanes, Lahmu offered the Erso family four brief years of quiet moisture farming until Project Stardust reclaimed its chief architect.",
+    "keyFigures": [
+      "Jyn Erso",
+      "Galen Erso",
+      "Lyra Erso",
+      "Saw Gerrera"
+    ]
+  },
+  {
+    "id": "lore_world_jabiim",
+    "title": "Jabiim — Rain-Swept Bunker World",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Rain-Swept Bunker World",
+    "planetIds": [
+      "jabiim"
+    ],
+    "summary": "Relentless torrential rain hiding underground shelters from both Separatist AT-AT walkers and Imperial Inquisitors.",
+    "body": "Devastated during the forty-day Clone Wars Battle of Jabiim, the world later became Roken's nerve center smuggling Force-sensitive fugitives toward safety.",
+    "keyFigures": [
+      "Kawlan Roken",
+      "Obi-Wan Kenobi",
+      "Anakin Skywalker"
+    ]
+  },
+  {
+    "id": "lore_world_arvala_7",
+    "title": "Arvala-7 — Vapor Farm",
+    "category": "worlds",
+    "subtitle": "Outer Rim · Arvala Sector · Vapor Farm",
+    "planetIds": [
+      "arvala_7"
+    ],
+    "summary": "Sun-baked buttes sheltering Nikto compounds, blurrg pens, and Mudhorn caves. \"I have spoken.\"",
+    "body": "Once stripped of bounty value and haunted only by scavengers and blurrg herders, Arvala-7 witnessed the unlikely partnership of Din Djarin and IG-11.",
+    "keyFigures": [
+      "Kuiil",
+      "Din Djarin",
+      "Grogu",
+      "IG-11"
+    ]
+  },
+  {
+    "id": "lore_world_mortis",
+    "title": "Mortis — Force Monolith",
+    "category": "worlds",
+    "subtitle": "Wild Space · Chrelythiumn · Force Monolith",
+    "planetIds": [
+      "mortis"
+    ],
+    "summary": "Seasons shift from spring to dead winter daily around the Monastery of the Father and the Well of the Dark Side.",
+    "body": "Acting as a living conduit for the entire galaxy's Force balance, Mortis tested Anakin Skywalker's destiny as the Chosen One alongside Obi-Wan and Ahsoka—and later echoed across Peridea.",
+    "keyFigures": [
+      "The Father",
+      "The Daughter",
+      "The Son",
+      "Anakin Skywalker"
+    ]
+  },
+  {
+    "id": "lore_world_rishi",
+    "title": "Rishi — Rishi Moon",
+    "category": "worlds",
+    "subtitle": "Wild Space · Abrion Sector · Rishi Moon",
+    "planetIds": [
+      "rishi"
+    ],
+    "summary": "Jungle trade stations and remote clone listening posts defending Kamino's cloning vats.",
+    "body": "Domino Squad—Hevy, Fives, and Echo—earned their place in Clone lore sacrificing their outpost on the Rishi Moon to warn Republic cruisers of Grievous's invasion.",
+    "keyFigures": [
+      "Hevy",
+      "CT-5555 Fives",
+      "CT-1409 Echo",
+      "Captain Rex"
+    ]
+  },
+  {
+    "id": "lore_world_lira_san",
+    "title": "Lira San — Imploded Star Cluster",
+    "category": "worlds",
+    "subtitle": "Wild Space · Imploded Star Cluster",
+    "planetIds": [
+      "lira_san"
+    ],
+    "summary": "Long whispered as legend until Zeb Orrelios guided two survivors and the Ghost crew through the anomaly with his bo-rifle.",
+    "body": "After the Empire devastated Lasan, surviving Lasat pilgrims discovered their true ancestral cradle flourishing safely inside an impossible gravitational vortex.",
+    "keyFigures": [
+      "Garazeb \"Zeb\" Orrelios",
+      "Chava",
+      "Gron"
+    ]
+  },
+  {
+    "id": "lore_world_zakuul",
+    "title": "Zakuul — Eternal Throne Spire",
+    "category": "worlds",
+    "subtitle": "Wild Space · Eternal Throne Spire",
+    "planetIds": [
+      "zakuul"
+    ],
+    "summary": "Soaring golden arcologies powered by the Endless Swamp's droid-tended underworld and Knights of Zakuul.",
+    "body": "Emerging centuries after the Sith-Republic Cold War with automated Eternal Fleet warships, Zakuul brought both Core Republic and Sith Empire to their knees before the Eternal Alliance seized the Spire.",
+    "keyFigures": [
+      "Valkorion",
+      "Arcann",
+      "Vaylin",
+      "Senya Tirall"
+    ]
+  },
+  {
+    "id": "lore_world_bakura",
+    "title": "Bakura — Truce World",
+    "category": "worlds",
+    "subtitle": "Wild Space · Bakura Sector · Truce World",
+    "planetIds": [
+      "bakura"
+    ],
+    "summary": "Orchards and repulsor plants along the outer void where Luke, Leia, and Imperial defenders united days after Endor.",
+    "body": "Receiving a desperate Imperial distress call one day after destroying Death Star II, the Rebel Alliance forged an unprecedented temporary alliance on Bakura to repel the reptilian Ssi-ruuvi Imperium.",
+    "keyFigures": [
+      "Gaeriel Captison",
+      "Luke Skywalker",
+      "Pter Thanas"
+    ]
+  },
+  {
+    "id": "lore_world_peridea",
+    "title": "Peridea — Pathway to Peridea",
+    "category": "worlds",
+    "subtitle": "Companion Galaxy · Pathway to Peridea",
+    "planetIds": [
+      "peridea"
+    ],
+    "summary": "Towering Nightsister fortress-towers, Noti shell-villages, and colossal Mortis statues overlooking desolate steppes.",
+    "body": "Across an intergalactic void bridged only by migrating purrgil and the Eye of Sion, Peridea preserved the oldest Nightsister magick—and sheltered Ezra Bridger and Thrawn's battered Chimaera for a decade.",
+    "keyFigures": [
+      "Grand Admiral Thrawn",
+      "Ezra Bridger",
+      "Sabine Wren",
+      "Baylan Skoll"
+    ]
+  },
+  {
+    "id": "lore_world_kalee",
+    "title": "Kalee — Kaleesh Crags",
+    "category": "worlds",
+    "subtitle": "Wild Space · Kalee System · Kaleesh Crags",
+    "planetIds": [
+      "kalee"
+    ],
+    "summary": "Canyon temples honoring carved skull-mask heroes hardened by bitter wars against the Huk.",
+    "body": "Devastated by Republic economic sanctions following the Huk War, Kalee's desperate plight drove warlord Qymaen jai Sheelal into Dooku's cybernetic reconstruction.",
+    "keyFigures": [
+      "Qymaen jai Sheelal / Grievous",
+      "Ronderu lij Kummar"
+    ]
+  },
+  {
+    "id": "lore_world_atollon",
+    "title": "Atollon — Chopper Base",
+    "category": "worlds",
+    "subtitle": "Wild Space · Lothal Sector · Chopper Base",
+    "planetIds": [
+      "atollon"
+    ],
+    "summary": "Blaster-proof krykna spiders prowl beneath glowing coral mesas where Grand Admiral Thrawn cornered early Rebel fleets.",
+    "body": "Chosen by Hera Syndulla for its treacherous isolation, Atollon sheltered Rebel cells—and taught Kanan Jarrus deeper Force balance through the Bendu—until Thrawn's blockade ignited.",
+    "keyFigures": [
+      "The Bendu",
+      "Hera Syndulla",
+      "Grand Admiral Thrawn"
+    ]
+  },
+  {
+    "id": "lore_world_teth",
+    "title": "Teth — Vertical Cliff Monastery",
+    "category": "worlds",
+    "subtitle": "Wild Space · Vertical Cliff Monastery",
+    "planetIds": [
+      "teth"
+    ],
+    "summary": "Dense rainforest canopies below sheer spire mesas stormed by Anakin and Ahsoka to rescue Jabba's kidnapped son.",
+    "body": "During the opening crisis of the Clone Wars, Anakin Skywalker and newly assigned Padawan Ahsoka Tano scaled Teth's vertical cliffs under heavy battle-droid fire.",
+    "keyFigures": [
+      "Ahsoka Tano",
+      "Anakin Skywalker",
+      "Asajj Ventress"
+    ]
+  },
+  {
+    "id": "lore_world_ahch_to",
+    "title": "Ahch-To — First Jedi Temple",
+    "category": "worlds",
+    "subtitle": "Unknown Regions · First Jedi Temple",
+    "planetIds": [
+      "ahch_to"
+    ],
+    "summary": "Mossy beehive stone huts, Caretakers, porgs, and a Balance mirror-cavern beneath crashing gray waves.",
+    "body": "Millennia before Coruscant's grand Temple existed, the Prime Jedi meditated at Ahch-To—and centuries later Luke Skywalker sought its ancient texts before passing the flame to Rey.",
+    "keyFigures": [
+      "Luke Skywalker",
+      "Rey",
+      "Prime Jedi",
+      "Master Yoda"
+    ]
+  },
+  {
+    "id": "lore_world_rakata_prime",
+    "title": "Rakata Prime — Infinite Empire",
+    "category": "worlds",
+    "subtitle": "Unknown Regions · Lehon · Infinite Empire",
+    "planetIds": [
+      "rakata_prime"
+    ],
+    "summary": "Wrecked starships litter tropical coral beaches around the dark monoliths where Revan forged his fate.",
+    "body": "Ruled thirty thousand years before the Battle of Yavin by the Force-conquering Rakata, Lehon retained a planet-wide disruptor field that stranded Jedi and Sith ships until Darth Revan reclaimed the final Star Map.",
+    "keyFigures": [
+      "Revan",
+      "Bastila Shan",
+      "Malak",
+      "The One"
+    ]
+  },
+  {
+    "id": "lore_world_zonama_sekot",
+    "title": "Zonama Sekot — Living Rogue Planet",
+    "category": "worlds",
+    "subtitle": "Unknown Regions · Living Rogue Planet",
+    "planetIds": [
+      "zonama_sekot"
+    ],
+    "summary": "Sentient fungal forests and boras pods that bond organically with worthy pilots such as Anakin Skywalker and Vergere.",
+    "body": "Discovered by Jedi Master Qui-Gon Jinn's apprentices and later located deep inside the Unknown Regions by Luke Skywalker and Jacen Solo, Zonama Sekot became the key to ending the Yuuzhan Vong War.",
+    "keyFigures": [
+      "Vergere",
+      "Jabitha",
+      "Anakin Skywalker",
+      "Jacen Solo"
+    ]
+  },
+  {
+    "id": "lore_world_nirauan",
+    "title": "Nirauan — Hand of Thrawn Spire",
+    "category": "worlds",
+    "subtitle": "Unknown Regions · Hand of Thrawn Spire",
+    "planetIds": [
+      "nirauan"
+    ],
+    "summary": "Five-pronged obsidian citadel guarding hidden sleeper cells and ancient Chiss crisis protocols.",
+    "body": "Constructed by Grand Admiral Thrawn as the Empire of the Hand's nerve center, Nirauan concealed TIE clawcraft squadrons and Chiss phalanxes before Luke Skywalker and Mara Jade unlocked its secrets.",
+    "keyFigures": [
+      "Grand Admiral Thrawn",
+      "Baron Soontir Fel",
+      "Mara Jade"
+    ]
   }
 ]
-

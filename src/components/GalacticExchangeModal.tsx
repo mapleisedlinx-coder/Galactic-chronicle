@@ -12,22 +12,24 @@ import {
 } from '../engine/engine';
 import { playDatapadTone } from '../engine/sound';
 
-interface GalacticExchangeModalProps {
-  open: boolean;
+interface GalacticExchangeViewProps {
   state: CharacterState;
   catalog: GameCatalog;
+  inline?: boolean;
   onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
   onOpenGalaxyMap?: () => void;
-  onClose: () => void;
+  onClose?: () => void;
+  breadcrumbBar?: React.ReactNode;
 }
 
-export const GalacticExchangeModal: React.FC<GalacticExchangeModalProps> = ({
-  open,
+export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
   state,
   catalog,
+  inline = false,
   onCommitState,
   onOpenGalaxyMap,
   onClose,
+  breadcrumbBar,
 }) => {
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -39,8 +41,6 @@ export const GalacticExchangeModal: React.FC<GalacticExchangeModalProps> = ({
   const portfolio = useMemo(() => ensureGalacticMarketPortfolio(state), [state]);
   const hold = useMemo(() => getCargoHoldCapacity(state), [state]);
   const quotes = useMemo(() => getGalacticMarketQuotes(state, catalog), [state, catalog]);
-
-  if (!open) return null;
 
   const handleBuy = (commodityId: string, qty: number) => {
     const res = buyGalacticCommodity(state, catalog, commodityId, qty);
@@ -66,43 +66,44 @@ export const GalacticExchangeModal: React.FC<GalacticExchangeModalProps> = ({
 
   return (
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Galactic Commodities Exchange"
-      data-testid="galactic-exchange-modal"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#04070C]/85 sm:p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      data-testid={inline ? 'galactic-exchange-inline' : undefined}
+      className={
+        inline
+          ? 'w-full flex flex-col rounded-2xl border border-[#243449] bg-[#0B111A] text-white overflow-hidden'
+          : 'w-full max-w-4xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#243449] bg-[#0B111A] text-white overflow-hidden'
+      }
     >
-      <div className="w-full max-w-4xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#243449] bg-[#0B111A] text-white overflow-hidden">
+      {!inline && (
         <div className="sm:hidden pt-2.5 pb-1 flex justify-center bg-[#0F1622]">
           <div className="w-10 h-1.5 rounded-full bg-[#334155]" aria-hidden="true" />
         </div>
+      )}
+      {breadcrumbBar}
 
-        <header className="shrink-0 border-b border-[#1C2736] bg-[#0F1622] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="font-mono-tabular text-[11px] text-[#94A3B8] truncate">
-              {planet?.name ?? state.homeworld} · {biome.toUpperCase()} Port · {state.credits.toLocaleString()} cr
-            </div>
-            <h2 className="text-base sm:text-lg font-bold text-white truncate">
-              Galactic Commodities Exchange
-            </h2>
+      <header className="shrink-0 border-b border-[#1C2736] bg-[#0F1622] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="font-mono-tabular text-[11px] text-[#94A3B8] truncate">
+            {planet?.name ?? state.homeworld} · {biome.toUpperCase()} Port · {state.credits.toLocaleString()} cr
           </div>
-          <div className="flex items-center gap-2 shrink-0">
-            {onOpenGalaxyMap && (
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenGalaxyMap();
-                }}
-                className="min-h-[44px] px-3 rounded-lg border border-[#2B4360] bg-[#101C2C] text-xs font-semibold text-[#7DD3FC] hover:text-white inline-flex items-center gap-1.5 whitespace-nowrap"
-              >
-                <Compass className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Jump Planet</span>
-              </button>
-            )}
+          <h2 className="text-base sm:text-lg font-bold text-white truncate">
+            Galactic Commodities Exchange
+          </h2>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          {onOpenGalaxyMap && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose?.();
+                onOpenGalaxyMap();
+              }}
+              className="min-h-[44px] px-3 rounded-lg border border-[#2B4360] bg-[#101C2C] text-xs font-semibold text-[#7DD3FC] hover:text-white inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Compass className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Jump Planet</span>
+            </button>
+          )}
+          {!inline && onClose && (
             <button
               type="button"
               onClick={onClose}
@@ -111,31 +112,32 @@ export const GalacticExchangeModal: React.FC<GalacticExchangeModalProps> = ({
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
-          </div>
-        </header>
-
-        {/* Cargo Hold & Profit Summary */}
-        <div className="shrink-0 border-b border-[#1A2433] bg-[#0D131D] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tabular">
-          <div className="flex items-center gap-2 text-[#CBD5E1]">
-            <Package className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
-            <span>
-              Cargo Hold <strong className="text-white">{hold.used}/{hold.capacity}</strong> crates
-              {!hold.hasStarship ? ' (Buy a ship or Hidden Hold for 22+ crates)' : ''}
-            </span>
-          </div>
-          <div className="text-[#94A3B8]">
-            Lifetime Profit{' '}
-            <strong className={portfolio.totalProfitEarned >= 0 ? 'text-[#6EE7B7]' : 'text-[#FCA5A5]'}>
-              {portfolio.totalProfitEarned >= 0
-                ? `+${portfolio.totalProfitEarned.toLocaleString()}`
-                : portfolio.totalProfitEarned.toLocaleString()}{' '}
-              cr
-            </strong>{' '}
-            · {portfolio.tradesCompleted} trades
-          </div>
+          )}
         </div>
+      </header>
 
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3">
+      {/* Cargo Hold & Profit Summary */}
+      <div className="shrink-0 border-b border-[#1A2433] bg-[#0D131D] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tabular">
+        <div className="flex items-center gap-2 text-[#CBD5E1]">
+          <Package className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
+          <span>
+            Cargo Hold <strong className="text-white">{hold.used}/{hold.capacity}</strong> crates
+            {!hold.hasStarship ? ' (Buy a ship or Hidden Hold for 22+ crates)' : ''}
+          </span>
+        </div>
+        <div className="text-[#94A3B8]">
+          Lifetime Profit{' '}
+          <strong className={portfolio.totalProfitEarned >= 0 ? 'text-[#6EE7B7]' : 'text-[#FCA5A5]'}>
+            {portfolio.totalProfitEarned >= 0
+              ? `+${portfolio.totalProfitEarned.toLocaleString()}`
+              : portfolio.totalProfitEarned.toLocaleString()}{' '}
+            cr
+          </strong>{' '}
+          · {portfolio.tradesCompleted} trades
+        </div>
+      </div>
+
+      <div className={inline ? 'p-4 sm:p-5 space-y-3' : 'flex-1 overflow-y-auto p-4 sm:p-5 space-y-3'}>
           {feedback && (
             <div className="rounded-xl border border-[#2B4360] bg-[#101B2A] px-3.5 py-2.5 text-xs text-[#E6EDF5]">
               {feedback}
@@ -250,6 +252,48 @@ export const GalacticExchangeModal: React.FC<GalacticExchangeModalProps> = ({
           </div>
         </div>
       </div>
+  );
+};
+
+interface GalacticExchangeModalProps {
+  open: boolean;
+  state: CharacterState;
+  catalog: GameCatalog;
+  onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
+  onOpenGalaxyMap?: () => void;
+  onClose: () => void;
+  breadcrumbBar?: React.ReactNode;
+}
+
+export const GalacticExchangeModal: React.FC<GalacticExchangeModalProps> = ({
+  open,
+  state,
+  catalog,
+  onCommitState,
+  onOpenGalaxyMap,
+  onClose,
+  breadcrumbBar,
+}) => {
+  if (!open) return null;
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Galactic Commodities Exchange"
+      data-testid="galactic-exchange-modal"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#04070C]/85 sm:p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <GalacticExchangeView
+        state={state}
+        catalog={catalog}
+        onCommitState={onCommitState}
+        onOpenGalaxyMap={onOpenGalaxyMap}
+        onClose={onClose}
+        breadcrumbBar={breadcrumbBar}
+      />
     </div>
   );
 };

@@ -9,6 +9,7 @@ import {
   ensureSenateChamberState,
   evaluateLifeRibbons,
   executeFactionDiplomacy,
+  getCanonFlashpointsForCharacter,
   executeSenateLobbyAction,
   formatGalacticYear,
   getActiveFactionsForEra,
@@ -30,10 +31,18 @@ import { SubTabBar, type SubTabItem } from './SubTabBar';
 import { CinematicHubBanner } from './AtmosphereBackdrop';
 import { CINEMATIC_SCENES, resolveGalacticAtmosphere } from '../engine/visualAtmosphere';
 import { ActionLauncherGrid, type GameActionId } from './ActionLauncherGrid';
+import { CanonDivergenceView } from './CanonDivergenceModal';
+
+export type FactionsSubTabId = 'galaxy_sieges' | 'senate_factions' | 'timeline';
 
 interface FactionsPanelProps {
   state: CharacterState;
   catalog: GameCatalog;
+  requestedSubTab?: { tab: FactionsSubTabId; nonce: number } | null;
+  activeSubTab?: FactionsSubTabId;
+  onSubTabChange?: (tab: FactionsSubTabId) => void;
+  pinnedActionIds?: string[];
+  onTogglePin?: (actionId: GameActionId) => void;
   onDefect: (targetFactionId: string) => void;
   onTravelPlanet?: (planetId: string) => void;
   onCommitState?: ExpansionCommitFn;
@@ -54,8 +63,33 @@ const FORCE_POLICY_LABEL: Record<string, string> = {
   dark_preferred: 'Dark Side Advantageous',
 };
 
-export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, catalog, onDefect, onTravelPlanet, onCommitState, onSelectAction, onLaunchHyperlaneConvoy, onLaunchFrontLineOp, onLaunchPlanetaryConquest }) => {
-  const [activeSubTab, setActiveSubTab] = useState<'galaxy_sieges' | 'senate_factions' | 'timeline'>('galaxy_sieges');
+export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({
+  state,
+  catalog,
+  requestedSubTab,
+  activeSubTab: controlledSubTab,
+  onSubTabChange,
+  pinnedActionIds = [],
+  onTogglePin,
+  onDefect,
+  onTravelPlanet,
+  onCommitState,
+  onSelectAction,
+  onLaunchHyperlaneConvoy,
+  onLaunchFrontLineOp,
+  onLaunchPlanetaryConquest,
+}) => {
+  const [localSubTab, setLocalSubTab] = useState<FactionsSubTabId>('galaxy_sieges');
+  const activeSubTab = controlledSubTab ?? localSubTab;
+  const handleSelectSubTab = (tab: FactionsSubTabId) => {
+    setLocalSubTab(tab);
+    onSubTabChange?.(tab);
+  };
+  React.useEffect(() => {
+    if (requestedSubTab?.tab) {
+      setLocalSubTab(requestedSubTab.tab);
+    }
+  }, [requestedSubTab]);
   const [openEraOverview, setOpenEraOverview] = useState(true);
   const [openSenate, setOpenSenate] = useState(true);
   const [openSieges, setOpenSieges] = useState(true);
@@ -132,7 +166,12 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
     ? era.galacticMilestones.filter((m) => state.currentYear >= m.year).length
     : 0;
 
-  const factionSubTabs: SubTabItem<'galaxy_sieges' | 'senate_factions' | 'timeline'>[] = [
+  const openFlashpointsCount = React.useMemo(
+    () => getCanonFlashpointsForCharacter(state, catalog).filter((fp) => fp.eligible && !fp.enacted).length,
+    [state, catalog]
+  );
+
+  const factionSubTabs: SubTabItem<FactionsSubTabId>[] = [
     {
       id: 'galaxy_sieges',
       label: 'Galaxy Map & Wars',
@@ -150,7 +189,13 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
       id: 'timeline',
       label: 'Galactic Timeline',
       icon: History,
-      badge: era ? `${reachedMilestones}/${era.galacticMilestones.length}` : undefined,
+      badge:
+        openFlashpointsCount > 0
+          ? `${openFlashpointsCount} Open`
+          : era
+            ? `${reachedMilestones}/${era.galacticMilestones.length}`
+            : undefined,
+      alert: openFlashpointsCount > 0,
     },
   ];
 
@@ -181,7 +226,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
         testIdPrefix="factions-subtab"
         items={factionSubTabs}
         activeId={activeSubTab}
-        onChange={setActiveSubTab}
+        onChange={handleSelectSubTab}
         summary={
           <>
             Faction:{' '}
@@ -214,6 +259,8 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
           state={state}
           catalog={catalog}
           onSelectAction={onSelectAction}
+          pinnedActionIds={pinnedActionIds}
+          onTogglePin={onTogglePin}
         />
       )}
 
@@ -821,17 +868,27 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
       </CollapsibleSection>
       )}
 
-      {/* 3. Galactic Historical Timeline */}
-      {activeSubTab === 'timeline' && era && (
-        <CollapsibleSection
-          testId="factions-timeline-section"
-          title="Era Historical Timeline"
-          subtitle="Canonical turning points across your current galactic epoch"
-          meta={`${era.galacticMilestones.filter((m) => state.currentYear >= m.year).length}/${era.galacticMilestones.length} Reached`}
-          icon={<History className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
-          open={openTimeline}
-          onToggle={() => setOpenTimeline((v) => !v)}
-        >
+      {/* 3. Canon Divergence Flashpoints & Galactic Historical Timeline */}
+      {activeSubTab === 'timeline' && (
+        <div id="galaxy-canon-divergence" className="space-y-4">
+          <CanonDivergenceView
+            inline
+            state={state}
+            catalog={catalog}
+            onCommitState={(next, msg) => {
+              onCommitState?.(next, msg ?? 'Canon timeline diverged.', 'hyperspace');
+            }}
+          />
+          {era && (
+            <CollapsibleSection
+              testId="factions-timeline-section"
+              title="Era Historical Timeline"
+              subtitle="Canonical turning points across your current galactic epoch"
+              meta={`${era.galacticMilestones.filter((m) => state.currentYear >= m.year).length}/${era.galacticMilestones.length} Reached`}
+              icon={<History className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
+              open={openTimeline}
+              onToggle={() => setOpenTimeline((v) => !v)}
+            >
           <div className="px-4 sm:px-5 divide-y divide-[#1E2937]">
             {era.galacticMilestones.map((ms, idx) => {
               const reached = state.currentYear >= ms.year;
@@ -859,8 +916,10 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({ state, 
                 </div>
               );
             })}
-          </div>
-        </CollapsibleSection>
+            </div>
+          </CollapsibleSection>
+          )}
+        </div>
       )}
     </div>
   );

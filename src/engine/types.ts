@@ -3550,6 +3550,16 @@ export interface DynastyVaultState {
   ancestors: DynastyAncestorSummary[];
 }
 
+export interface TravelLogRecord {
+  planetId: string;
+  fromPlanetId?: string | null;
+  year: number;
+  age: number;
+  eraId: string;
+  mode: 'birth' | 'ship' | 'commercial' | 'convoy' | 'blockade' | 'stationed';
+  controllerId: string;
+}
+
 export interface GalacticExpansionState {
   crew: CompanionRosterMember[];
   strongholdSafeHouseActive: boolean;
@@ -3564,6 +3574,7 @@ export interface GalacticExpansionState {
   proxyEspionage: ProxyEspionageState;
   dynastyVault: DynastyVaultState;
   visitedPlanetIds: string[];
+  travelHistory?: TravelLogRecord[];
   factionsServed: string[];
   factionsBetrayed: string[];
 }

@@ -45,6 +45,7 @@ interface BountyHuntModalProps {
   catalog: GameCatalog;
   onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
   onClose: () => void;
+  breadcrumbBar?: React.ReactNode;
 }
 
 interface RadarNode {
@@ -65,6 +66,7 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
   catalog,
   onCommitState,
   onClose,
+  breadcrumbBar,
 }) => {
   const lore = useMemo(
     () => getEraCombatLore(state.eraId, state.factionId),
@@ -376,6 +378,7 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
       className="fixed inset-0 z-50 flex flex-col bg-[#05080F] text-white h-[100dvh] w-full overflow-hidden"
     >
       <div className="w-full max-w-6xl mx-auto h-full flex flex-col bg-[#080D16] sm:border-x sm:border-[#1E2B3D] overflow-hidden">
+        {breadcrumbBar}
         {/* Compact Top Header */}
         <header className="shrink-0 border-b border-[#1C2736] bg-[#0C1320] px-3.5 py-2.5 sm:px-5 flex items-center justify-between gap-2.5">
           <div className="min-w-0">

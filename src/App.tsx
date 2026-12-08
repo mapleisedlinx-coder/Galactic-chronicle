@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   BookOpen,
@@ -155,6 +155,28 @@ import {
   GAME_ACTION_CATEGORIES,
 } from './components/ActionLauncherGrid';
 import { completeTutorialStep } from './components/HolocronGuideModal';
+import { ModalBreadcrumbBar } from './components/ModalBreadcrumbBar';
+import type { ChronicleSubTabId } from './components/ChroniclePanel';
+import type { CareerSubTabId } from './components/CareerPanel';
+import type { ActivitiesSubTabId } from './components/ActivitiesPanel';
+import type { FactionsSubTabId } from './components/FactionsPanel';
+import type { LifeSubTabId } from './components/LifePanel';
+import {
+  PRIMARY_TAB_LABELS,
+  buildBreadcrumbTrail,
+  computeTabBadges,
+  detectHorizontalSwipe,
+  getAdjacentTab,
+  loadNavigationPrefs,
+  popNavFrame,
+  pushNavFrame,
+  recordRecentAction,
+  saveLastSubTab,
+  togglePinnedAction,
+  type NavFrame,
+  type NavigationPrefs,
+  type PrimaryTabId,
+} from './engine/navigation';
 
 const TitleScreen = lazy(() =>
   import('./components/TitleScreen').then((m) => ({ default: m.TitleScreen }))
@@ -281,7 +303,7 @@ const PromotionOfferModal = lazy(() =>
 );
 
 type GamePhase = 'title' | 'playing' | 'paused' | 'gameover';
-type ActiveTab = 'chronicle' | 'career' | 'activities' | 'factions' | 'life';
+type ActiveTab = PrimaryTabId;
 
 export default function App() {
   const [savedState, setSavedState] = useState<CharacterState | null>(() => loadGameState());
@@ -298,12 +320,27 @@ export default function App() {
     useState<WartimeSurpriseEngagement | null>(null);
   const [phase, setPhase] = useState<GamePhase>('title');
   const [activeTab, setActiveTab] = useState<ActiveTab>('chronicle');
+  const [navPrefs, setNavPrefs] = useState<NavigationPrefs>(() => loadNavigationPrefs());
+  const [navStack, setNavStack] = useState<NavFrame[]>([]);
+  const [inlineJumpLabel, setInlineJumpLabel] = useState<string | null>(null);
+  const [chronicleSubTabRequest, setChronicleSubTabRequest] = useState<{
+    tab: ChronicleSubTabId;
+    nonce: number;
+  } | null>(null);
+  const [careerSubTabRequest, setCareerSubTabRequest] = useState<{
+    tab: CareerSubTabId;
+    nonce: number;
+  } | null>(null);
+  const [factionsSubTabRequest, setFactionsSubTabRequest] = useState<{
+    tab: FactionsSubTabId;
+    nonce: number;
+  } | null>(null);
   const [lifeSubTabRequest, setLifeSubTabRequest] = useState<{
-    tab: 'family_daily' | 'travel_fleet' | 'trade_market' | 'gear_force_crime' | 'fame_legacy';
+    tab: LifeSubTabId;
     nonce: number;
   } | null>(null);
   const [activitiesSubTabRequest, setActivitiesSubTabRequest] = useState<{
-    tab: 'planet' | 'racing_guild' | 'force_stories' | 'unknown_regions';
+    tab: ActivitiesSubTabId;
     nonce: number;
   } | null>(null);
   const [focusCodexSignal, setFocusCodexSignal] = useState(0);
@@ -367,6 +404,8 @@ export default function App() {
   latestStateRef.current = state;
   const burstSeqRef = useRef(0);
   const burstTimerRef = useRef<number | null>(null);
+  const scrollCacheRef = useRef<Record<string, number>>({});
+  const swipeTouchRef = useRef<{ x: number; y: number; t: number; ignore: boolean } | null>(null);
 
   const triggerOutcomeBurst = useCallback(
     (burst: Omit<OutcomeBurstConfig, 'id'> | null) => {
@@ -498,21 +537,19 @@ export default function App() {
     document.body.dataset.state = phase;
   }, [phase]);
 
-  const scrollToTopOfPage = useCallback(() => {
+  const restoreScrollForPosition = useCallback((targetY: number) => {
     if (typeof window === 'undefined') return;
-    try {
-      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-    } catch {
-      window.scrollTo(0, 0);
-    }
-    if (document.scrollingElement) {
-      document.scrollingElement.scrollTop = 0;
-    }
+    window.requestAnimationFrame(() => {
+      try {
+        window.scrollTo({ top: targetY, left: 0, behavior: 'auto' });
+      } catch {
+        window.scrollTo(0, targetY);
+      }
+      if (document.scrollingElement) {
+        document.scrollingElement.scrollTop = targetY;
+      }
+    });
   }, []);
-
-  useLayoutEffect(() => {
-    scrollToTopOfPage();
-  }, [activeTab, phase, scrollToTopOfPage]);
 
   // Ensure every interactive button, toggle, filter, select, and slider produces audio
   // and keep Reduce Motion state synchronized with document root & canvas minigames
@@ -733,38 +770,7 @@ export default function App() {
     [catalog]
   );
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      if (activeMinigame) {
-        playDatapadTone('nav');
-        setActiveMinigame(null);
-        return;
-      }
-      if (
-        state?.pendingEventId ||
-        state?.pendingTransitionId ||
-        state?.pendingCareerMilestoneId
-      ) {
-        return;
-      }
-      if (phase === 'playing') {
-        playDatapadTone('nav');
-        setPhase('paused');
-      } else if (phase === 'paused') {
-        playDatapadTone('nav');
-        setPhase('playing');
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [
-    phase,
-    activeMinigame,
-    state?.pendingEventId,
-    state?.pendingTransitionId,
-    state?.pendingCareerMilestoneId,
-  ]);
+  // Unified Escape and quick-jump key handling lives below after modal states are declared.
 
   const handleStartNew = useCallback(
     async (options: CreateCharacterOptions) => {
@@ -774,6 +780,9 @@ export default function App() {
       saveGameState(fresh);
       setSavedState(fresh);
       setState(fresh);
+      scrollCacheRef.current = {};
+      setNavStack([]);
+      setInlineJumpLabel(null);
       setActiveTab('chronicle');
       setFeedback(null);
       setActiveEventSignal(null);
@@ -792,6 +801,9 @@ export default function App() {
     playDatapadTone('confirm');
     registerProceduralStateContent(target);
     await ensureEraDataLoaded(target.eraId);
+    scrollCacheRef.current = {};
+    setNavStack([]);
+    setInlineJumpLabel(null);
     setSavedState(target);
     setState(target);
     setActiveTab('chronicle');
@@ -1101,54 +1113,7 @@ export default function App() {
     [state, catalog, commitState, showFeedback]
   );
 
-  // Desktop keyboard shortcuts: [Space] to advance +1 year, [1]-[5] to switch Datapad tabs
-  useEffect(() => {
-    const onGlobalShortcut = (e: KeyboardEvent) => {
-      if (phase !== 'playing' || activeMinigame || !state?.alive) return;
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const el = document.activeElement as HTMLElement | null;
-      const tag = el?.tagName;
-      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
-
-      if (e.key >= '1' && e.key <= '5') {
-        const tabOrder: ActiveTab[] = ['chronicle', 'career', 'activities', 'factions', 'life'];
-        const target = tabOrder[Number(e.key) - 1];
-        if (target && target !== activeTab) {
-          e.preventDefault();
-          playDatapadTone('nav');
-          setActiveTab(target);
-          if (target === 'chronicle') {
-            setUnreadEventNotice(null);
-          }
-        }
-        return;
-      }
-
-      if (e.key !== ' ') return;
-      if (state.pendingEventId || state.pendingTransitionId || state.pendingCareerMilestoneId) return;
-      if (
-        tag === 'BUTTON' ||
-        tag === 'A' ||
-        el?.getAttribute('role') === 'button' ||
-        el?.getAttribute('role') === 'tab'
-      ) {
-        return;
-      }
-      e.preventDefault();
-      handleAgeUp();
-    };
-    window.addEventListener('keydown', onGlobalShortcut);
-    return () => window.removeEventListener('keydown', onGlobalShortcut);
-  }, [
-    phase,
-    activeMinigame,
-    activeTab,
-    state?.alive,
-    state?.pendingEventId,
-    state?.pendingTransitionId,
-    state?.pendingCareerMilestoneId,
-    handleAgeUp,
-  ]);
+  // Desktop Space shortcut is combined with tab switcher below handleSwitchTab declaration
 
   const handleResolveCareerMilestone = useCallback(
     (choiceId: string) => {
@@ -1603,6 +1568,9 @@ export default function App() {
         return;
       }
       playDatapadTone('victory');
+      scrollCacheRef.current = {};
+      setNavStack([]);
+      setInlineJumpLabel(null);
       commitState(res.state);
       setActiveTab('chronicle');
       setPhase('playing');
@@ -1818,6 +1786,9 @@ export default function App() {
     }
     pendingSaveStateRef.current = null;
     clearGameState();
+    scrollCacheRef.current = {};
+    setNavStack([]);
+    setInlineJumpLabel(null);
     setSavedState(null);
     setState(null);
     setActiveMinigame(null);
@@ -1853,15 +1824,44 @@ export default function App() {
     relevantLoreDispatches.length > 0 ? dispatchIndex % relevantLoreDispatches.length : 0;
   const topLoreDispatch = relevantLoreDispatches[activeDispatchIndex];
 
-  const handleOpenLoreInCodex = useCallback((loreId: string) => {
-    playDatapadTone('tap');
-    setFocusedLoreId(loreId);
-    setActiveTab('chronicle');
-    setFocusCodexSignal((n) => n + 1);
+  const closeAllNavigationModals = useCallback((clearTrail = false) => {
+    setQuickJumpOpen(false);
+    setLegacyPosterOpen(false);
+    setGalacticHubOpen(false);
+    setCrewModalOpen(false);
+    setSabaccModalOpen(false);
+    setForgeModalOpen(false);
+    setTacticalShowdownModalOpen(false);
+    setCanonDivergenceModalOpen(false);
+    setLivingCompanionsModalOpen(false);
+    setGalacticExchangeModalOpen(false);
+    setSagaCrawlModalOpen(false);
+    setForceDuelModalOpen(false);
+    setBountyHuntModalOpen(false);
+    setConvoyOpsModal((prev) => ({ ...prev, open: false }));
+    setHallOfFameOpen(false);
+    setDynastyModal((prev) => ({ ...prev, open: false }));
+    setConquestModal((prev) => ({ ...prev, open: false }));
+    setUnderworldModalOpen(false);
+    setForceMandoModal((prev) => ({ ...prev, open: false }));
+    setStoryEngineModalOpen(false);
+    setHolocronGuideOpen(false);
+    if (clearTrail) {
+      setNavStack([]);
+      setInlineJumpLabel(null);
+    }
   }, []);
 
   const handleSwitchTab = useCallback(
-    (tab: ActiveTab) => {
+    (
+      tab: ActiveTab,
+      options?: {
+        preserveNavStack?: boolean;
+        targetSubTab?: string;
+        scrollY?: number;
+        scrollTargetId?: string;
+      }
+    ) => {
       playDatapadTone('nav');
       if (
         document.activeElement instanceof HTMLElement &&
@@ -1869,76 +1869,220 @@ export default function App() {
       ) {
         document.activeElement.blur();
       }
+      if (typeof window !== 'undefined') {
+        const curSub = navPrefs.lastSubTabs[activeTab] ?? 'default';
+        scrollCacheRef.current[`${activeTab}:${curSub}`] = window.scrollY;
+      }
+      if (!options?.preserveNavStack) {
+        setNavStack([]);
+        setInlineJumpLabel(null);
+      }
+      if (options?.targetSubTab) {
+        setNavPrefs((prev) => saveLastSubTab(prev, tab, options.targetSubTab!));
+        if (tab === 'chronicle') {
+          setChronicleSubTabRequest({ tab: options.targetSubTab as ChronicleSubTabId, nonce: Date.now() });
+        } else if (tab === 'career') {
+          setCareerSubTabRequest({ tab: options.targetSubTab as CareerSubTabId, nonce: Date.now() });
+        } else if (tab === 'activities') {
+          setActivitiesSubTabRequest({ tab: options.targetSubTab as ActivitiesSubTabId, nonce: Date.now() });
+        } else if (tab === 'factions') {
+          setFactionsSubTabRequest({ tab: options.targetSubTab as FactionsSubTabId, nonce: Date.now() });
+        } else if (tab === 'life') {
+          setLifeSubTabRequest({ tab: options.targetSubTab as LifeSubTabId, nonce: Date.now() });
+        }
+      }
       setActiveTab(tab);
       if (tab === 'chronicle') {
         setUnreadEventNotice(null);
       }
-      scrollToTopOfPage();
+      if (options?.scrollTargetId) {
+        const targetId = options.scrollTargetId;
+        window.setTimeout(() => {
+          document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 140);
+      } else {
+        const destSub = options?.targetSubTab ?? navPrefs.lastSubTabs[tab] ?? 'default';
+        const targetY = options?.scrollY ?? scrollCacheRef.current[`${tab}:${destSub}`] ?? 0;
+        restoreScrollForPosition(targetY);
+      }
     },
-    [scrollToTopOfPage]
+    [activeTab, navPrefs.lastSubTabs, restoreScrollForPosition]
   );
 
+  const handleSubTabChange = useCallback(
+    (tab: PrimaryTabId, nextSubTab: string) => {
+      const prevSubTab = navPrefs.lastSubTabs[tab] ?? 'default';
+      if (typeof window !== 'undefined') {
+        scrollCacheRef.current[`${tab}:${prevSubTab}`] = window.scrollY;
+      }
+      setNavPrefs((prev) => saveLastSubTab(prev, tab, nextSubTab));
+      const targetY = scrollCacheRef.current[`${tab}:${nextSubTab}`] ?? 0;
+      restoreScrollForPosition(targetY);
+    },
+    [navPrefs.lastSubTabs, restoreScrollForPosition]
+  );
+
+  const handleTogglePin = useCallback((actionId: GalacticHubActionId | string) => {
+    playDatapadTone('tap');
+    setNavPrefs((prev) => togglePinnedAction(prev, actionId));
+  }, []);
+
+  const handleOpenLoreInCodex = useCallback(
+    (loreId: string) => {
+      playDatapadTone('tap');
+      setFocusedLoreId(loreId);
+      setFocusCodexSignal((n) => n + 1);
+      handleSwitchTab('chronicle', { targetSubTab: 'lore_codex' });
+    },
+    [handleSwitchTab]
+  );
+
+  // Desktop keyboard shortcuts: [Space] to advance +1 year, [1]-[5] to switch Datapad tabs
+  useEffect(() => {
+    const onGlobalShortcut = (e: KeyboardEvent) => {
+      if (phase !== 'playing' || activeMinigame || !state?.alive) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const el = document.activeElement as HTMLElement | null;
+      const tag = el?.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+      if (e.key >= '1' && e.key <= '5') {
+        const tabOrder: ActiveTab[] = ['chronicle', 'career', 'activities', 'factions', 'life'];
+        const target = tabOrder[Number(e.key) - 1];
+        if (target && target !== activeTab) {
+          e.preventDefault();
+          handleSwitchTab(target);
+        }
+        return;
+      }
+
+      if (e.key !== ' ') return;
+      if (state.pendingEventId || state.pendingTransitionId || state.pendingCareerMilestoneId) return;
+      if (
+        tag === 'BUTTON' ||
+        tag === 'A' ||
+        el?.getAttribute('role') === 'button' ||
+        el?.getAttribute('role') === 'tab'
+      ) {
+        return;
+      }
+      e.preventDefault();
+      handleAgeUp();
+    };
+    window.addEventListener('keydown', onGlobalShortcut);
+    return () => window.removeEventListener('keydown', onGlobalShortcut);
+  }, [
+    phase,
+    activeMinigame,
+    activeTab,
+    state?.alive,
+    state?.pendingEventId,
+    state?.pendingTransitionId,
+    state?.pendingCareerMilestoneId,
+    handleAgeUp,
+    handleSwitchTab,
+  ]);
+
   const handleOpenTravel = useCallback(() => {
-    setLifeSubTabRequest({ tab: 'travel_fleet', nonce: Date.now() });
-    handleSwitchTab('life');
+    handleSwitchTab('life', { targetSubTab: 'travel_fleet' });
   }, [handleSwitchTab]);
 
   const handleOpenVenues = useCallback(() => {
-    setLifeSubTabRequest({ tab: 'trade_market', nonce: Date.now() });
-    handleSwitchTab('life');
+    handleSwitchTab('life', { targetSubTab: 'trade_market' });
   }, [handleSwitchTab]);
 
   const handleJumpToLifeSection = useCallback(
     (
-      subTab: 'family_daily' | 'travel_fleet' | 'trade_market' | 'gear_force_crime' | 'fame_legacy',
-      elementId?: string
+      subTab: LifeSubTabId,
+      elementId?: string,
+      preserveNavStack = false
     ) => {
-      setLifeSubTabRequest({ tab: subTab, nonce: Date.now() });
-      handleSwitchTab('life');
-      if (elementId) {
-        window.setTimeout(() => {
-          document.getElementById(elementId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 140);
-      }
+      handleSwitchTab('life', {
+        preserveNavStack,
+        targetSubTab: subTab,
+        scrollTargetId: elementId,
+      });
     },
     [handleSwitchTab]
   );
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (phase !== 'playing') return;
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase() ?? '';
       const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable;
-      if (e.key === '/' && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (phase === 'playing' && e.key === '/' && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey) {
         e.preventDefault();
         setQuickJumpOpen((prev) => !prev);
-      } else if (e.key === 'Escape') {
-        if (quickJumpOpen) setQuickJumpOpen(false);
-        else if (legacyPosterOpen) setLegacyPosterOpen(false);
-        else if (galacticHubOpen) setGalacticHubOpen(false);
-        else if (crewModalOpen) setCrewModalOpen(false);
-        else if (sabaccModalOpen) setSabaccModalOpen(false);
-        else if (forgeModalOpen) setForgeModalOpen(false);
-        else if (tacticalShowdownModalOpen) setTacticalShowdownModalOpen(false);
-        else if (canonDivergenceModalOpen) setCanonDivergenceModalOpen(false);
-        else if (livingCompanionsModalOpen) setLivingCompanionsModalOpen(false);
-        else if (galacticExchangeModalOpen) setGalacticExchangeModalOpen(false);
-        else if (sagaCrawlModalOpen) setSagaCrawlModalOpen(false);
-        else if (forceDuelModalOpen) setForceDuelModalOpen(false);
-        else if (bountyHuntModalOpen) setBountyHuntModalOpen(false);
-        else if (convoyOpsModal.open) setConvoyOpsModal((prev) => ({ ...prev, open: false }));
-        else if (hallOfFameOpen) setHallOfFameOpen(false);
-        else if (dynastyModal.open) setDynastyModal((prev) => ({ ...prev, open: false }));
-        else if (conquestModal.open) setConquestModal((prev) => ({ ...prev, open: false }));
-        else if (underworldModalOpen) setUnderworldModalOpen(false);
-        else if (forceMandoModal.open) setForceMandoModal((prev) => ({ ...prev, open: false }));
+        return;
       }
+      if (e.key !== 'Escape') return;
+
+      if (phase === 'paused') {
+        playDatapadTone('nav');
+        setPhase('playing');
+        return;
+      }
+      if (phase !== 'playing') return;
+
+      if (activeMinigame) {
+        playDatapadTone('nav');
+        setActiveMinigame(null);
+        return;
+      }
+      if (
+        state?.pendingEventId ||
+        state?.pendingTransitionId ||
+        state?.pendingCareerMilestoneId
+      ) {
+        return;
+      }
+
+      if (quickJumpOpen) {
+        playDatapadTone('nav');
+        setQuickJumpOpen(false);
+        return;
+      }
+
+      const anyNavModalOpen =
+        legacyPosterOpen ||
+        galacticHubOpen ||
+        crewModalOpen ||
+        sabaccModalOpen ||
+        forgeModalOpen ||
+        tacticalShowdownModalOpen ||
+        canonDivergenceModalOpen ||
+        livingCompanionsModalOpen ||
+        galacticExchangeModalOpen ||
+        sagaCrawlModalOpen ||
+        forceDuelModalOpen ||
+        bountyHuntModalOpen ||
+        convoyOpsModal.open ||
+        hallOfFameOpen ||
+        dynastyModal.open ||
+        conquestModal.open ||
+        underworldModalOpen ||
+        forceMandoModal.open ||
+        storyEngineModalOpen ||
+        holocronGuideOpen;
+
+      if (anyNavModalOpen) {
+        playDatapadTone('nav');
+        closeAllNavigationModals(true);
+        return;
+      }
+
+      playDatapadTone('nav');
+      setPhase('paused');
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
     phase,
+    activeMinigame,
+    state?.pendingEventId,
+    state?.pendingTransitionId,
+    state?.pendingCareerMilestoneId,
     quickJumpOpen,
     legacyPosterOpen,
     galacticHubOpen,
@@ -1959,104 +2103,220 @@ export default function App() {
     underworldModalOpen,
     forceMandoModal.open,
     storyEngineModalOpen,
+    holocronGuideOpen,
+    closeAllNavigationModals,
   ]);
+
+  const handleNavBack = useCallback(() => {
+    const { popped, nextStack } = popNavFrame(navStack);
+    setNavStack(nextStack);
+    if (!popped) {
+      closeAllNavigationModals(true);
+      return;
+    }
+    if (popped.kind === 'hub') {
+      closeAllNavigationModals(false);
+      setInlineJumpLabel(null);
+      setGalacticHubOpen(true);
+      return;
+    }
+    if (popped.kind === 'tab') {
+      closeAllNavigationModals(false);
+      setInlineJumpLabel(null);
+      handleSwitchTab(popped.tab, {
+        preserveNavStack: nextStack.length > 0,
+        targetSubTab: popped.subTab,
+        scrollY: popped.scrollY,
+      });
+      return;
+    }
+    closeAllNavigationModals(false);
+    setInlineJumpLabel(null);
+  }, [navStack, closeAllNavigationModals, handleSwitchTab]);
+
+  const renderModalBreadcrumb = useCallback(
+    (currentTitle: string) => {
+      if (navStack.length === 0) return null;
+      return (
+        <ModalBreadcrumbBar
+          trail={buildBreadcrumbTrail(navStack, currentTitle)}
+          canGoBack={navStack.length > 0}
+          onBack={handleNavBack}
+        />
+      );
+    },
+    [navStack, handleNavBack]
+  );
 
   const handleGalacticHubAction = useCallback(
     (action: GalacticHubActionId) => {
+      setNavPrefs((prev) => recordRecentAction(prev, action));
+      const wasHubOpen = galacticHubOpen;
+      const originScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
+      const originSubTab = navPrefs.lastSubTabs[activeTab];
+      let nextStack = pushNavFrame(navStack, {
+        kind: 'tab',
+        tab: activeTab,
+        subTab: originSubTab,
+        scrollY: originScrollY,
+        label: PRIMARY_TAB_LABELS[activeTab],
+      });
+      if (wasHubOpen) {
+        nextStack = pushNavFrame(nextStack, {
+          kind: 'hub',
+          category: 'all',
+          label: 'All Actions',
+        });
+      }
+      setNavStack(nextStack);
+      setGalacticHubOpen(false);
+      setQuickJumpOpen(false);
+
+      const actionTitle = GAME_ACTION_CATALOG[action]?.title ?? action;
+
       switch (action) {
         case 'story_engine':
           completeTutorialStep('step_story_ops');
+          setInlineJumpLabel(null);
           setStoryEngineModalOpen(true);
           break;
         case 'holocron_guide':
+          setInlineJumpLabel(null);
           setHolocronGuideOpen(true);
           break;
         case 'planetary_conquest':
+          setInlineJumpLabel(null);
           setConquestModal({ open: true, tab: 'conquest' });
           break;
         case 'underworld_heists':
+          setInlineJumpLabel(null);
           setUnderworldModalOpen(true);
           break;
         case 'force_mando_paths':
+          setInlineJumpLabel(null);
           setForceMandoModal({ open: true, tab: 'mandalorian' });
           break;
         case 'dynasty_tree':
+          setInlineJumpLabel(null);
           setDynastyModal({ open: true, tab: 'tree' });
           break;
         case 'crew_stronghold':
+          setInlineJumpLabel(null);
           setCrewModalOpen(true);
           break;
         case 'cantina_sabacc':
+          setInlineJumpLabel(null);
           setSabaccModalOpen(true);
           break;
         case 'lightsaber_forge':
+          setInlineJumpLabel(null);
           setForgeModalOpen(true);
           break;
         case 'tactical_showdowns':
+          setInlineJumpLabel(null);
           setTacticalShowdownModalOpen(true);
           break;
         case 'canon_divergence':
-          setCanonDivergenceModalOpen(true);
+          setInlineJumpLabel(actionTitle);
+          handleSwitchTab('factions', {
+            preserveNavStack: true,
+            targetSubTab: 'timeline',
+            scrollTargetId: 'galaxy-canon-divergence',
+          });
           break;
         case 'living_companions':
-          setLivingCompanionsModalOpen(true);
+          setInlineJumpLabel(actionTitle);
+          handleJumpToLifeSection('family_daily', 'life-living-companions', true);
           break;
         case 'galactic_exchange':
-          setGalacticExchangeModalOpen(true);
+          setInlineJumpLabel(actionTitle);
+          handleJumpToLifeSection('trade_market', 'life-galactic-exchange', true);
           break;
         case 'saga_crawl':
-          setSagaCrawlModalOpen(true);
+          setInlineJumpLabel(actionTitle);
+          handleSwitchTab('chronicle', {
+            preserveNavStack: true,
+            targetSubTab: 'saga_crawl',
+            scrollTargetId: 'story-saga-holocron',
+          });
           break;
         case 'force_duel':
+          setInlineJumpLabel(null);
           setForceDuelModalOpen(true);
           break;
         case 'bounty_hunt':
+          setInlineJumpLabel(null);
           setBountyHuntModalOpen(true);
           break;
         case 'galaxy_map':
-          handleSwitchTab('factions');
+          setInlineJumpLabel(actionTitle);
+          handleSwitchTab('factions', {
+            preserveNavStack: true,
+            targetSubTab: 'galaxy_sieges',
+          });
           break;
         case 'hyperlane_convoy':
+          setInlineJumpLabel(null);
           setConvoyOpsModal({ open: true, mode: 'convoy', hyperlaneId: null, targetPlanetId: null });
           break;
         case 'proxy_espionage':
+          setInlineJumpLabel(null);
           setConvoyOpsModal({ open: true, mode: 'espionage', hyperlaneId: null, targetPlanetId: null });
           break;
         case 'dynasty_vault':
+          setInlineJumpLabel(null);
           setDynastyModal({ open: true, tab: 'vault' });
           break;
         case 'holo_biography':
+          setInlineJumpLabel(null);
           setDynastyModal({ open: true, tab: 'biography' });
           break;
         case 'smuggling_runs':
-          handleJumpToLifeSection('trade_market', 'frontier-smuggling-board');
+          setInlineJumpLabel(actionTitle);
+          handleJumpToLifeSection('trade_market', 'frontier-smuggling-board', true);
           break;
         case 'black_market_auction':
-          handleJumpToLifeSection('trade_market', 'frontier-shadow-auction');
+          setInlineJumpLabel(actionTitle);
+          handleJumpToLifeSection('trade_market', 'frontier-shadow-auction', true);
           break;
         case 'planet_travel':
-          handleJumpToLifeSection('travel_fleet', 'life-travel');
+          setInlineJumpLabel(actionTitle);
+          handleJumpToLifeSection('travel_fleet', 'life-travel', true);
           break;
         case 'ship_quarters':
-          handleJumpToLifeSection('travel_fleet', 'frontier-starship-quarters');
+          setInlineJumpLabel(actionTitle);
+          handleJumpToLifeSection('travel_fleet', 'frontier-starship-quarters', true);
           break;
         case 'personal_stories':
-          handleJumpToLifeSection('family_daily', 'frontier-personal-arcs');
+          setInlineJumpLabel(actionTitle);
+          handleJumpToLifeSection('family_daily', 'frontier-personal-arcs', true);
           break;
         case 'swoop_racing':
-          handleSwitchTab('activities');
-          setActivitiesSubTabRequest({ tab: 'racing_guild', nonce: Date.now() });
+          setInlineJumpLabel(actionTitle);
+          handleSwitchTab('activities', {
+            preserveNavStack: true,
+            targetSubTab: 'racing_guild',
+          });
           break;
         case 'legacy_poster':
+          setInlineJumpLabel(null);
           setLegacyPosterOpen(true);
           break;
         case 'hall_of_fame':
+          setInlineJumpLabel(null);
           setHallOfFameEntries(loadHallOfFame());
           setHallOfFameOpen(true);
           break;
       }
     },
-    [handleSwitchTab, handleJumpToLifeSection]
+    [
+      galacticHubOpen,
+      activeTab,
+      navPrefs.lastSubTabs,
+      navStack,
+      handleSwitchTab,
+      handleJumpToLifeSection,
+    ]
   );
 
   const handleLaunchHyperlaneConvoy = useCallback((hyperlaneId: string) => {
@@ -2167,6 +2427,9 @@ export default function App() {
       setActiveMilitaryBattle(null);
       setPendingSurpriseBattle(null);
       setActiveMinigame(null);
+      scrollCacheRef.current = {};
+      setNavStack([]);
+      setInlineJumpLabel(null);
       commitState(heirState);
       setActiveTab('chronicle');
       setPhase('playing');
@@ -2185,6 +2448,7 @@ export default function App() {
       const meta = GAME_ACTION_CATALOG[actionId];
       return {
         id: `jump-${actionId}`,
+        actionId,
         label: meta.title,
         hint: meta.hint,
         category: categoryLabelById[meta.category] ?? 'All Actions',
@@ -2197,7 +2461,7 @@ export default function App() {
       {
         id: 'jump-galactic-hub',
         label: 'All Actions Quick Menu',
-        hint: 'Browse all 18 major activities, battles, ships, and legacy options',
+        hint: 'Browse all 29 major activities, battles, ships, and legacy options',
         category: 'Quick Menu',
         keywords: 'all actions menu hub crew lightsaber forge duel bounty sabacc convoy spy dynasty',
         action: () => setGalacticHubOpen(true),
@@ -2320,6 +2584,11 @@ export default function App() {
     [state]
   );
 
+  const tabBadges = useMemo(
+    () => (state ? computeTabBadges(state, catalog, unreadEventNotice) : null),
+    [state, catalog, unreadEventNotice]
+  );
+
   if (phase === 'title' || !state || !atmosphere) {
     return (
       <>
@@ -2388,8 +2657,8 @@ export default function App() {
       <div className="datapad-corner-bracket datapad-corner-bl z-20" aria-hidden="true" />
       <div className="datapad-corner-bracket datapad-corner-br z-20" aria-hidden="true" />
 
-      {/* Compact Sticky Top Datapad Bar (Android status-banner & cutout safe) */}
-      <header className={`sticky top-0 z-30 android-top-bar border-b ${headerBorderClass} holo-glass-bar transition-colors`}>
+      {/* Compact Top Datapad Bar (Scrolls naturally on mobile to preserve 15% sticky chrome budget, sticky on desktop) */}
+      <header className={`relative lg:sticky lg:top-0 z-30 android-top-bar border-b ${headerBorderClass} holo-glass-bar transition-colors`}>
         <div className="mx-auto flex h-13 lg:h-14 w-full max-w-7xl items-center justify-between gap-2 sm:gap-3 px-2.5 sm:px-6">
           <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
             <DatapadEmblem className="w-7 h-7 shrink-0 hidden sm:block" />
@@ -2560,8 +2829,38 @@ export default function App() {
             />
           </aside>
 
-          {/* Center Primary Workspace */}
-          <div className="lg:col-span-8 xl:col-span-6 space-y-4 min-w-0">
+          {/* Center Primary Workspace (supports mobile horizontal swipe between tabs) */}
+          <div
+            className="lg:col-span-8 xl:col-span-6 space-y-4 min-w-0"
+            onTouchStart={(e) => {
+              if (e.touches.length !== 1) {
+                swipeTouchRef.current = null;
+                return;
+              }
+              const target = e.target as HTMLElement | null;
+              const ignore = Boolean(
+                target?.closest('input, select, textarea, pre, canvas, [data-no-swipe], .overflow-x-auto')
+              );
+              const t = e.touches[0];
+              swipeTouchRef.current = { x: t.clientX, y: t.clientY, t: Date.now(), ignore };
+            }}
+            onTouchEnd={(e) => {
+              const start = swipeTouchRef.current;
+              swipeTouchRef.current = null;
+              if (!start || start.ignore || e.changedTouches.length !== 1) return;
+              const t = e.changedTouches[0];
+              const dir = detectHorizontalSwipe(
+                t.clientX - start.x,
+                t.clientY - start.y,
+                Date.now() - start.t
+              );
+              if (!dir) return;
+              const nextTab = getAdjacentTab(activeTab, dir);
+              if (nextTab) {
+                handleSwitchTab(nextTab);
+              }
+            }}
+          >
             <nav
               aria-label="Datapad sections"
               className="hidden lg:grid grid-cols-5 gap-1 rounded-xl border border-white/10 holo-glass-bar p-1"
@@ -2575,11 +2874,12 @@ export default function App() {
               ].map((tab) => {
                 const Icon = tab.icon;
                 const active = activeTab === tab.id;
-                const hasUnread = tab.id === 'chronicle' && Boolean(unreadEventNotice);
+                const badge = tabBadges?.[tab.id as ActiveTab];
                 return (
                   <button
                     key={tab.id}
                     type="button"
+                    data-testid={`desktop-tab-${tab.id}`}
                     onClick={() => handleSwitchTab(tab.id as ActiveTab)}
                     aria-current={active ? 'page' : undefined}
                     className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${
@@ -2590,20 +2890,31 @@ export default function App() {
                   >
                     <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>{tab.label}</span>
-                    {hasUnread && (
+                    {badge && badge.count > 0 && badge.label && (
                       <span
-                        data-testid="chronicle-unread-indicator"
-                        className={`font-mono-tabular text-[10px] font-bold ${
-                          unreadEventNotice === 'galactic' ? 'text-[#F87171]' : 'text-[#E0A43E]'
+                        data-testid={`desktop-tab-badge-${tab.id}`}
+                        className={`font-mono-tabular text-[10px] font-bold leading-none ${
+                          badge.alert ? 'text-[#F87171]' : 'text-[#E0A43E]'
                         }`}
                       >
-                        · New
+                        · {badge.label}
                       </span>
                     )}
                   </button>
                 );
               })}
             </nav>
+
+            {/* Cross-tab / Hub Return Breadcrumb */}
+            {navStack.length > 0 && inlineJumpLabel && (
+              <ModalBreadcrumbBar
+                testId="inline-return-breadcrumb"
+                trail={buildBreadcrumbTrail(navStack, inlineJumpLabel)}
+                canGoBack
+                onBack={handleNavBack}
+                className="rounded-xl border border-[#223144]"
+              />
+            )}
 
             {/* Incarceration Alert Strip */}
             {state.prison && activeTab !== 'life' && (
@@ -2646,6 +2957,13 @@ export default function App() {
               <ChroniclePanel
                 state={state}
                 catalog={catalog}
+                requestedSubTab={chronicleSubTabRequest}
+                activeSubTab={navPrefs.lastSubTabs.chronicle as ChronicleSubTabId | undefined}
+                onSubTabChange={(sub) => handleSubTabChange('chronicle', sub)}
+                pinnedActionIds={navPrefs.pinnedActionIds}
+                recentActionIds={navPrefs.recentActionIds}
+                onTogglePin={handleTogglePin}
+                onOpenHub={() => setGalacticHubOpen(true)}
                 onAgeUp={handleAgeUp}
                 onFastForward={handleFastForward}
                 onResolveOpportunity={handleResolveOpportunity}
@@ -2659,6 +2977,7 @@ export default function App() {
                 onOpenLegacyPoster={() => setLegacyPosterOpen(true)}
                 onOpenGuideModal={() => setHolocronGuideOpen(true)}
                 recentEventSignal={activeEventSignal}
+                onTravelPlanet={handleTravelPlanet}
               />
             )}
             <Suspense
@@ -2672,6 +2991,11 @@ export default function App() {
                 <CareerPanel
                   state={state}
                   catalog={catalog}
+                  requestedSubTab={careerSubTabRequest}
+                  activeSubTab={navPrefs.lastSubTabs.career as CareerSubTabId | undefined}
+                  onSubTabChange={(sub) => handleSubTabChange('career', sub)}
+                  pinnedActionIds={navPrefs.pinnedActionIds}
+                  onTogglePin={handleTogglePin}
                   jobsLoading={eraLoading}
                   onApplyJob={handleApplyJob}
                   onPromote={handlePromote}
@@ -2694,6 +3018,10 @@ export default function App() {
                   state={state}
                   catalog={catalog}
                   requestedSubTab={activitiesSubTabRequest}
+                  activeSubTab={navPrefs.lastSubTabs.activities as ActivitiesSubTabId | undefined}
+                  onSubTabChange={(sub) => handleSubTabChange('activities', sub)}
+                  pinnedActionIds={navPrefs.pinnedActionIds}
+                  onTogglePin={handleTogglePin}
                   onPerformGalacticActivity={handlePerformGalacticActivity}
                   onOpenTravel={handleOpenTravel}
                   onSelectAction={handleGalacticHubAction}
@@ -2704,6 +3032,11 @@ export default function App() {
                 <FactionsPanel
                   state={state}
                   catalog={catalog}
+                  requestedSubTab={factionsSubTabRequest}
+                  activeSubTab={navPrefs.lastSubTabs.factions as FactionsSubTabId | undefined}
+                  onSubTabChange={(sub) => handleSubTabChange('factions', sub)}
+                  pinnedActionIds={navPrefs.pinnedActionIds}
+                  onTogglePin={handleTogglePin}
                   onDefect={handleDefect}
                   onTravelPlanet={handleTravelPlanet}
                   onCommitState={handleCommitExpansionState}
@@ -2718,6 +3051,11 @@ export default function App() {
                   state={state}
                   catalog={catalog}
                   requestedSubTab={lifeSubTabRequest}
+                  activeSubTab={navPrefs.lastSubTabs.life as LifeSubTabId | undefined}
+                  onSubTabChange={(sub) => handleSubTabChange('life', sub)}
+                  pinnedActionIds={navPrefs.pinnedActionIds}
+                  onTogglePin={handleTogglePin}
+                  onOpenGalaxyMap={() => handleSwitchTab('factions', { targetSubTab: 'galaxy_sieges' })}
                   onPerformActivity={handlePerformActivity}
                   onBondRelationship={handleBondRelationship}
                   onCourtCompanion={handleCourtCompanion}
@@ -2956,14 +3294,15 @@ export default function App() {
       {/* Mobile Fixed Thumb-Zone Navigation & Center Age-Up CTA */}
       <nav
         aria-label="Mobile navigation and age up"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 pb-safe border-t border-white/10 holo-glass-bar"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-15 pb-safe border-t border-white/10 holo-glass-bar"
       >
         <div className="grid h-full grid-cols-6 items-center px-1">
           <button
             type="button"
+            data-testid="mobile-tab-chronicle"
             onClick={() => handleSwitchTab('chronicle')}
             aria-current={activeTab === 'chronicle' ? 'page' : undefined}
-            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
+            className={`min-h-[46px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
               activeTab === 'chronicle'
                 ? 'text-[#E0A43E]'
                 : unreadEventNotice === 'galactic'
@@ -2973,19 +3312,44 @@ export default function App() {
                     : 'text-[#8FA0B5]'
             }`}
           >
-            <BookOpen className="w-4 h-4" aria-hidden="true" />
-            <span className="whitespace-nowrap">{unreadEventNotice ? 'New Story' : 'Story'}</span>
+            <span className="relative inline-flex items-center justify-center">
+              <BookOpen className="w-4 h-4" aria-hidden="true" />
+              {tabBadges?.chronicle && tabBadges.chronicle.count > 0 && (
+                <span
+                  data-testid="mobile-tab-badge-chronicle"
+                  className={`absolute -top-1.5 -right-3 font-mono-tabular text-[9px] font-bold leading-none ${
+                    tabBadges.chronicle.alert ? 'text-[#F87171]' : 'text-[#E0A43E]'
+                  }`}
+                >
+                  {tabBadges.chronicle.count > 9 ? '9+' : tabBadges.chronicle.count}
+                </span>
+              )}
+            </span>
+            <span className="whitespace-nowrap">{unreadEventNotice ? 'New' : 'Story'}</span>
           </button>
 
           <button
             type="button"
+            data-testid="mobile-tab-career"
             onClick={() => handleSwitchTab('career')}
             aria-current={activeTab === 'career' ? 'page' : undefined}
-            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
+            className={`min-h-[46px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
               activeTab === 'career' ? 'text-[#E0A43E]' : 'text-[#8FA0B5]'
             }`}
           >
-            <Briefcase className="w-4 h-4" aria-hidden="true" />
+            <span className="relative inline-flex items-center justify-center">
+              <Briefcase className="w-4 h-4" aria-hidden="true" />
+              {tabBadges?.career && tabBadges.career.count > 0 && (
+                <span
+                  data-testid="mobile-tab-badge-career"
+                  className={`absolute -top-1.5 -right-3 font-mono-tabular text-[9px] font-bold leading-none ${
+                    tabBadges.career.alert ? 'text-[#F87171]' : 'text-[#E0A43E]'
+                  }`}
+                >
+                  {tabBadges.career.count > 9 ? '9+' : tabBadges.career.count}
+                </span>
+              )}
+            </span>
             <span className="whitespace-nowrap">Jobs</span>
           </button>
 
@@ -3007,37 +3371,76 @@ export default function App() {
 
           <button
             type="button"
+            data-testid="mobile-tab-activities"
             onClick={() => handleSwitchTab('activities')}
             aria-current={activeTab === 'activities' ? 'page' : undefined}
-            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
+            className={`min-h-[46px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
               activeTab === 'activities' ? 'text-[#E0A43E]' : 'text-[#8FA0B5]'
             }`}
           >
-            <Activity className="w-4 h-4" aria-hidden="true" />
+            <span className="relative inline-flex items-center justify-center">
+              <Activity className="w-4 h-4" aria-hidden="true" />
+              {tabBadges?.activities && tabBadges.activities.count > 0 && (
+                <span
+                  data-testid="mobile-tab-badge-activities"
+                  className={`absolute -top-1.5 -right-3 font-mono-tabular text-[9px] font-bold leading-none ${
+                    tabBadges.activities.alert ? 'text-[#F87171]' : 'text-[#E0A43E]'
+                  }`}
+                >
+                  {tabBadges.activities.count > 9 ? '9+' : tabBadges.activities.count}
+                </span>
+              )}
+            </span>
             <span className="whitespace-nowrap">Actions</span>
           </button>
 
           <button
             type="button"
+            data-testid="mobile-tab-factions"
             onClick={() => handleSwitchTab('factions')}
             aria-current={activeTab === 'factions' ? 'page' : undefined}
-            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
+            className={`min-h-[46px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
               activeTab === 'factions' ? 'text-[#E0A43E]' : 'text-[#8FA0B5]'
             }`}
           >
-            <Compass className="w-4 h-4" aria-hidden="true" />
+            <span className="relative inline-flex items-center justify-center">
+              <Compass className="w-4 h-4" aria-hidden="true" />
+              {tabBadges?.factions && tabBadges.factions.count > 0 && (
+                <span
+                  data-testid="mobile-tab-badge-factions"
+                  className={`absolute -top-1.5 -right-3 font-mono-tabular text-[9px] font-bold leading-none ${
+                    tabBadges.factions.alert ? 'text-[#F87171]' : 'text-[#E0A43E]'
+                  }`}
+                >
+                  {tabBadges.factions.count > 9 ? '9+' : tabBadges.factions.count}
+                </span>
+              )}
+            </span>
             <span className="whitespace-nowrap">Galaxy</span>
           </button>
 
           <button
             type="button"
+            data-testid="mobile-tab-life"
             onClick={() => handleSwitchTab('life')}
             aria-current={activeTab === 'life' ? 'page' : undefined}
-            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
+            className={`min-h-[46px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
               activeTab === 'life' ? 'text-[#E0A43E]' : 'text-[#8FA0B5]'
             }`}
           >
-            <Heart className="w-4 h-4" aria-hidden="true" />
+            <span className="relative inline-flex items-center justify-center">
+              <Heart className="w-4 h-4" aria-hidden="true" />
+              {tabBadges?.life && tabBadges.life.count > 0 && (
+                <span
+                  data-testid="mobile-tab-badge-life"
+                  className={`absolute -top-1.5 -right-3 font-mono-tabular text-[9px] font-bold leading-none ${
+                    tabBadges.life.alert ? 'text-[#F87171]' : 'text-[#E0A43E]'
+                  }`}
+                >
+                  {tabBadges.life.count > 9 ? '9+' : tabBadges.life.count}
+                </span>
+              )}
+            </span>
             <span className="whitespace-nowrap">Life</span>
           </button>
         </div>
@@ -3122,7 +3525,8 @@ export default function App() {
             open={hallOfFameOpen}
             entries={hallOfFameEntries}
             onEntriesChange={setHallOfFameEntries}
-            onClose={() => setHallOfFameOpen(false)}
+            breadcrumbBar={renderModalBreadcrumb('Hall of Fame')}
+            onClose={() => closeAllNavigationModals(true)}
           />
         )}
       </Suspense>
@@ -3168,6 +3572,9 @@ export default function App() {
           <DatapadQuickJumpModal
             open={quickJumpOpen}
             destinations={quickJumpDestinations}
+            pinnedActionIds={navPrefs.pinnedActionIds}
+            recentActionIds={navPrefs.recentActionIds}
+            onTogglePin={handleTogglePin}
             onClose={() => setQuickJumpOpen(false)}
           />
         )}
@@ -3177,6 +3584,9 @@ export default function App() {
             open={galacticHubOpen}
             state={state}
             catalog={catalog}
+            pinnedActionIds={navPrefs.pinnedActionIds}
+            recentActionIds={navPrefs.recentActionIds}
+            onTogglePin={handleTogglePin}
             onSelectAction={handleGalacticHubAction}
             onOpenSearch={() => setQuickJumpOpen(true)}
             onOpenMenu={() => setPhase('paused')}
@@ -3189,7 +3599,8 @@ export default function App() {
             open={crewModalOpen}
             state={state}
             onCommitState={handleExpansionCommit}
-            onClose={() => setCrewModalOpen(false)}
+            breadcrumbBar={renderModalBreadcrumb('Crew & Safe-House')}
+            onClose={() => closeAllNavigationModals(true)}
           />
         )}
 
@@ -3198,7 +3609,8 @@ export default function App() {
             open={sabaccModalOpen}
             state={state}
             onCommitState={handleExpansionCommit}
-            onClose={() => setSabaccModalOpen(false)}
+            breadcrumbBar={renderModalBreadcrumb('Kessel Sabacc & Fathier')}
+            onClose={() => closeAllNavigationModals(true)}
           />
         )}
 
@@ -3207,7 +3619,8 @@ export default function App() {
             open={forgeModalOpen}
             state={state}
             onCommitState={handleExpansionCommit}
-            onClose={() => setForgeModalOpen(false)}
+            breadcrumbBar={renderModalBreadcrumb('Lightsaber & Beskar Forge')}
+            onClose={() => closeAllNavigationModals(true)}
           />
         )}
 
@@ -3217,7 +3630,8 @@ export default function App() {
             state={state}
             catalog={catalog}
             onCommitState={handleExpansionCommit}
-            onClose={() => setTacticalShowdownModalOpen(false)}
+            breadcrumbBar={renderModalBreadcrumb('Tactical Showdown Arena')}
+            onClose={() => closeAllNavigationModals(true)}
           />
         )}
 
@@ -3227,7 +3641,8 @@ export default function App() {
             state={state}
             catalog={catalog}
             onCommitState={handleExpansionCommit}
-            onClose={() => setCanonDivergenceModalOpen(false)}
+            breadcrumbBar={renderModalBreadcrumb('Canon Divergence Matrix')}
+            onClose={() => closeAllNavigationModals(true)}
           />
         )}
 
@@ -3236,7 +3651,8 @@ export default function App() {
             open={livingCompanionsModalOpen}
             state={state}
             onCommitState={handleExpansionCommit}
-            onClose={() => setLivingCompanionsModalOpen(false)}
+            breadcrumbBar={renderModalBreadcrumb('Companion Loyalty Arcs')}
+            onClose={() => closeAllNavigationModals(true)}
           />
         )}
 
@@ -3246,8 +3662,9 @@ export default function App() {
             state={state}
             catalog={catalog}
             onCommitState={handleExpansionCommit}
-            onOpenGalaxyMap={() => handleSwitchTab('factions')}
-            onClose={() => setGalacticExchangeModalOpen(false)}
+            onOpenGalaxyMap={() => handleSwitchTab('factions', { targetSubTab: 'galaxy_sieges' })}
+            breadcrumbBar={renderModalBreadcrumb('Galactic Exchange')}
+            onClose={() => closeAllNavigationModals(true)}
           />
         )}
 
@@ -3256,7 +3673,8 @@ export default function App() {
             open={sagaCrawlModalOpen}
             state={state}
             catalog={catalog}
-            onClose={() => setSagaCrawlModalOpen(false)}
+            breadcrumbBar={renderModalBreadcrumb('Saga Holocron Crawl')}
+            onClose={() => closeAllNavigationModals(true)}
           />
         )}
 
@@ -3265,7 +3683,8 @@ export default function App() {
             open={forceDuelModalOpen}
             state={state}
             onCommitState={handleExpansionCommit}
-            onClose={() => setForceDuelModalOpen(false)}
+            breadcrumbBar={renderModalBreadcrumb('Force & Lightsaber Duel')}
+            onClose={() => closeAllNavigationModals(true)}
           />
         )}
 
@@ -3275,7 +3694,8 @@ export default function App() {
             state={state}
             catalog={catalog}
             onCommitState={handleExpansionCommit}
-            onClose={() => setBountyHuntModalOpen(false)}
+            breadcrumbBar={renderModalBreadcrumb('Bounty Contracts')}
+            onClose={() => closeAllNavigationModals(true)}
           />
         )}
 
@@ -3288,9 +3708,10 @@ export default function App() {
             initialHyperlaneId={convoyOpsModal.hyperlaneId}
             initialTargetPlanetId={convoyOpsModal.targetPlanetId}
             onCommitState={handleExpansionCommit}
-            onClose={() =>
-              setConvoyOpsModal((prev) => ({ ...prev, open: false }))
-            }
+            breadcrumbBar={renderModalBreadcrumb(
+              convoyOpsModal.mode === 'espionage' ? 'Syndicate Espionage' : 'Hyperlane Convoys'
+            )}
+            onClose={() => closeAllNavigationModals(true)}
           />
         )}
 
@@ -3302,7 +3723,8 @@ export default function App() {
             initialTab={dynastyModal.tab}
             onCommitState={handleExpansionCommit}
             onStartHeir={handleStartDynastyHeir}
-            onClose={() => setDynastyModal((prev) => ({ ...prev, open: false }))}
+            breadcrumbBar={renderModalBreadcrumb('Dynasty Vault & Bio')}
+            onClose={() => closeAllNavigationModals(true)}
           />
         )}
 
@@ -3316,7 +3738,8 @@ export default function App() {
             onLaunchConquestBattle={(stage, planetId) =>
               handleLaunchConquestBattle(stage, planetId)
             }
-            onClose={() => setConquestModal((prev) => ({ ...prev, open: false }))}
+            breadcrumbBar={renderModalBreadcrumb('Planetary Conquest')}
+            onClose={() => closeAllNavigationModals(true)}
           />
         )}
 
@@ -3325,7 +3748,8 @@ export default function App() {
             open={underworldModalOpen}
             state={state}
             onCommitState={handleExpansionCommit}
-            onClose={() => setUnderworldModalOpen(false)}
+            breadcrumbBar={renderModalBreadcrumb('Underworld Syndicate')}
+            onClose={() => closeAllNavigationModals(true)}
           />
         )}
 
@@ -3336,7 +3760,8 @@ export default function App() {
             catalog={catalog}
             initialTab={forceMandoModal.tab}
             onCommitState={handleExpansionCommit}
-            onClose={() => setForceMandoModal((prev) => ({ ...prev, open: false }))}
+            breadcrumbBar={renderModalBreadcrumb('Force & Mandalorian Paths')}
+            onClose={() => closeAllNavigationModals(true)}
           />
         )}
 
@@ -3346,7 +3771,8 @@ export default function App() {
             state={state}
             catalog={catalog}
             onCommitState={handleExpansionCommit}
-            onClose={() => setStoryEngineModalOpen(false)}
+            breadcrumbBar={renderModalBreadcrumb('Living Story Engine')}
+            onClose={() => closeAllNavigationModals(true)}
           />
         )}
 
@@ -3354,9 +3780,10 @@ export default function App() {
           <HolocronGuideModal
             open={holocronGuideOpen}
             catalog={catalog}
-            onClose={() => setHolocronGuideOpen(false)}
+            breadcrumbBar={renderModalBreadcrumb('Holocron Guide')}
+            onClose={() => closeAllNavigationModals(true)}
             onStartInteractiveTutorial={() => {
-              setHolocronGuideOpen(false);
+              closeAllNavigationModals(true);
               handleSwitchTab('chronicle');
             }}
           />
@@ -3366,7 +3793,8 @@ export default function App() {
           <HolocronLegacyPosterModal
             state={state}
             catalog={catalog}
-            onClose={() => setLegacyPosterOpen(false)}
+            breadcrumbBar={renderModalBreadcrumb('Legacy Poster')}
+            onClose={() => closeAllNavigationModals(true)}
           />
         )}
       </Suspense>

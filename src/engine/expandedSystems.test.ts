@@ -50,13 +50,13 @@ function fixedRng(val: number): () => number {
   return () => val;
 }
 
-test('73 charted worlds have unique galactic coordinates, 11-era controllers, and pass catalog validation', async () => {
+test('178 charted worlds have unique galactic coordinates, 15-era controllers, and pass catalog validation', async () => {
   clearEraDataCaches();
   const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', {
     fetcher: createLocalFileFetcher(),
   });
 
-  assert.equal(catalog.planets.length, 73);
+  assert.equal(catalog.planets.length, 178);
   const validationErrors = validateCatalog(catalog);
   assert.deepEqual(validationErrors, []);
 
@@ -88,9 +88,9 @@ test('73 charted worlds have unique galactic coordinates, 11-era controllers, an
     fixedRng(0.5)
   );
   const wealthy = { ...hero, credits: 10000 };
-  const travelRes = travelToPlanet(wealthy, 'tython', catalog);
+  const travelRes = travelToPlanet(wealthy, 'utapau', catalog);
   assert.equal(travelRes.success, true);
-  assert.equal(travelRes.state.currentPlanetId, 'tython');
+  assert.equal(travelRes.state.currentPlanetId, 'utapau');
 });
 
 test('Starship Crew Roster scales berths per ship, applies passive stat checks & annual income, and unlocks Crew Captain ribbon', async () => {

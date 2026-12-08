@@ -124,6 +124,8 @@ test('matchesGalaxyMapFilter evaluates region, Force Nexus, siege, and flipped s
   });
 
   const coruscant = mkEntry('coruscant', 'Core Worlds', false);
+  const fondor = mkEntry('fondor', 'Colonies', false);
+  const mimban = mkEntry('mimban', 'Expansion Region', false);
   const tython = mkEntry('tython', 'Deep Core', true);
   const csilla = mkEntry('csilla', 'Unknown Regions', false);
   const tatooine = mkEntry('tatooine', 'Outer Rim', false);
@@ -132,6 +134,9 @@ test('matchesGalaxyMapFilter evaluates region, Force Nexus, siege, and flipped s
   const besieged = new Set(['coruscant']);
 
   assert.equal(matchesGalaxyMapFilter(coruscant, 'core', flipped, besieged), true);
+  assert.equal(matchesGalaxyMapFilter(fondor, 'core', flipped, besieged), true);
+  assert.equal(matchesGalaxyMapFilter(tython, 'core', flipped, besieged), true);
+  assert.equal(matchesGalaxyMapFilter(mimban, 'mid', flipped, besieged), true);
   assert.equal(matchesGalaxyMapFilter(tython, 'force_nexus', flipped, besieged), true);
   assert.equal(matchesGalaxyMapFilter(csilla, 'unknown', flipped, besieged), true);
   assert.equal(matchesGalaxyMapFilter(tatooine, 'outer', flipped, besieged), true);

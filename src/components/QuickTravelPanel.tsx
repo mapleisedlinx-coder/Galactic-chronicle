@@ -6,8 +6,10 @@ import {
   Lock,
   Navigation,
   Rocket,
+  Search,
   Sparkles,
   TrendingUp,
+  X,
 } from 'lucide-react';
 import type {
   CharacterState,
@@ -101,6 +103,7 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
   const [selectedPlanetId, setSelectedPlanetId] = useState<string | null>(null);
   const [showAllCards, setShowAllCards] = useState(false);
   const [showPlanetLore, setShowPlanetLore] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const galacticState = ensureGalacticTimelineState(state, catalog);
   const flippedMap = galacticState.planetControlOverrides ?? {};
@@ -132,6 +135,7 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
     );
   }, [selectedPlanetId, summary.entries]);
 
+  const searchNorm = searchQuery.trim().toLowerCase();
   const filteredEntries = useMemo(() => {
     const statusOrder: Record<QuickTravelReachStatus, number> = {
       home_base: 0,
@@ -141,16 +145,23 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
       locked_ship: 4,
     };
     return summary.entries
-      .filter((entry) =>
-        matchesGalaxyMapFilter(entry, mapFilter, flippedMap, besiegedIdSet)
-      )
+      .filter((entry) => {
+        if (!matchesGalaxyMapFilter(entry, mapFilter, flippedMap, besiegedIdSet)) return false;
+        if (!searchNorm) return true;
+        return (
+          entry.planet.name.toLowerCase().includes(searchNorm) ||
+          entry.planet.region.toLowerCase().includes(searchNorm) ||
+          (entry.planet.gridCoord ?? '').toLowerCase().includes(searchNorm) ||
+          entry.controllerName.toLowerCase().includes(searchNorm)
+        );
+      })
       .sort((a, b) => statusOrder[a.status] - statusOrder[b.status]);
-  }, [summary.entries, mapFilter, flippedMap, besiegedIdSet]);
+  }, [summary.entries, mapFilter, flippedMap, besiegedIdSet, searchNorm]);
 
   if (summary.entries.length === 0) return null;
 
   const visibleCards =
-    mapFilter === 'all' && !showAllCards
+    mapFilter === 'all' && !showAllCards && !searchNorm
       ? filteredEntries.slice(0, 6)
       : filteredEntries;
 
@@ -551,13 +562,42 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
           <span className="font-semibold text-white">
             Charted Destinations ({filteredEntries.length})
           </span>
-          {mapFilter !== 'all' && (
+          {(mapFilter !== 'all' || searchQuery) && (
             <button
               type="button"
-              onClick={() => setMapFilter('all')}
+              onClick={() => {
+                setMapFilter('all');
+                setSearchQuery('');
+              }}
               className="text-xs font-semibold text-[#4EA8DE] hover:underline"
             >
               Show All Worlds
+            </button>
+          )}
+        </div>
+
+        <div className="relative">
+          <Search
+            className="w-3.5 h-3.5 text-[#7F92A8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            aria-hidden="true"
+          />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            data-testid="quick-travel-search-input"
+            aria-label="Filter destination worlds"
+            placeholder={`Filter ${summary.entries.length} destination worlds by name, region, faction, or grid...`}
+            className="w-full min-h-[40px] rounded-xl border border-[#233246] bg-[#0B111A] pl-9 pr-8 text-xs text-white placeholder-[#64748B] focus:border-[#4EA8DE] focus:outline-none"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear destination filter"
+              className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[28px] min-w-[28px] inline-flex items-center justify-center text-[#94A3B8] hover:text-white"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           )}
         </div>

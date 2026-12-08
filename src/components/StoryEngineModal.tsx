@@ -59,6 +59,7 @@ interface StoryEngineModalProps {
   initialTab?: StoryEngineModalTab;
   onCommitState: ExpansionCommitFn;
   onClose: () => void;
+  breadcrumbBar?: React.ReactNode;
 }
 
 const MODAL_TABS: Array<{
@@ -152,6 +153,7 @@ export const StoryEngineModal: React.FC<StoryEngineModalProps> = ({
   initialTab = 'director',
   onCommitState,
   onClose,
+  breadcrumbBar,
 }) => {
   const [activeTab, setActiveTab] = useState<StoryEngineModalTab>(initialTab);
   const [memoryFilter, setMemoryFilter] = useState<'all' | LivingMemoryKind>('all');
@@ -288,6 +290,7 @@ export const StoryEngineModal: React.FC<StoryEngineModalProps> = ({
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#04070D]/82 backdrop-blur-md sm:p-4"
     >
       <div className="modal-cinema-enter w-full max-w-4xl max-h-[92dvh] flex flex-col overflow-hidden rounded-t-2xl sm:rounded-2xl border border-[#2A3B52] bg-[#0B111A] text-[#E6EDF5] shadow-2xl">
+        {breadcrumbBar}
         {/* Header */}
         <div className="shrink-0 flex items-center justify-between gap-3 border-b border-[#1E2B3D] bg-[#0E1622] px-4 py-3.5 sm:px-5">
           <div className="min-w-0 space-y-0.5">

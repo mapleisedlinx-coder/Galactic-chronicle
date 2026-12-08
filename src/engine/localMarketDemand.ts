@@ -154,14 +154,23 @@ const SHIPYARD_PLANETS = new Set([
   'corellia',
   'mon_cala',
   'fondor',
-  'sullust',
   'rothana',
   'bilbringi',
+  'rendili',
+  'humbarine',
+  'nubia',
+  'sullust',
+  'anaxes',
+  'balmorra',
+  'bracca',
+  'ojom',
+  'gyndine',
   'ring_of_kafrene',
 ]);
 
 const UNDERWORLD_GAMING_PLANETS = new Set([
   'nar_shaddaa',
+  'nal_hutta',
   'cantonica',
   'canto_bight',
   'tatooine',
@@ -169,6 +178,11 @@ const UNDERWORLD_GAMING_PLANETS = new Set([
   'nevarro',
   'takodana',
   'batuu',
+  'florrum',
+  'daiyu',
+  'toydaria',
+  'zeltros',
+  'trandosha',
 ]);
 
 const MEDICAL_SPICE_PLANETS = new Set([
@@ -179,6 +193,13 @@ const MEDICAL_SPICE_PLANETS = new Set([
   'felucia',
   'kamino',
   'polus',
+  'khomm',
+  'arkania',
+  'polis_massa',
+  'waylands',
+  'wayland',
+  'cerea',
+  'ithor',
 ]);
 
 const UNDERWORLD_CONTROLLER_FACTIONS = new Set([

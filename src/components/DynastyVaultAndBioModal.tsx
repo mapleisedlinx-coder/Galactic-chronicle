@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Check, Copy, Crown, Download, Globe2, Lock, Sparkles, Vault, X } from 'lucide-react';
+import { BookOpen, Check, Copy, Crown, Download, ExternalLink, Globe2, Lock, Sparkles, Vault, X } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import { checkDynastyHeirAccess } from '../engine/ageAndRoleGates';
 import { getPlayableChildren } from '../engine/engine';
@@ -24,6 +24,7 @@ import {
   canShareTextFile,
   downloadTextFile,
   shareTextFile,
+  type DownloadTextFileResult,
 } from '../engine/fileDownload';
 import { DynastyFamilyTreeSvg } from './DynastyFamilyTreeSvg';
 
@@ -35,6 +36,7 @@ interface DynastyVaultAndBioModalProps {
   onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
   onStartHeir: (heirState: CharacterState, targetEraId: string) => void;
   onClose: () => void;
+  breadcrumbBar?: React.ReactNode;
 }
 
 export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = ({
@@ -45,11 +47,13 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
   onCommitState,
   onStartHeir,
   onClose,
+  breadcrumbBar,
 }) => {
   const [tab, setTab] = useState<'vault' | 'tree' | 'heirlooms' | 'biography'>(initialTab);
   const [heirName, setHeirName] = useState('Kaelen');
   const [targetEraId, setTargetEraId] = useState<string>(state.eraId);
   const [copied, setCopied] = useState(false);
+  const [downloadResult, setDownloadResult] = useState<DownloadTextFileResult | null>(null);
   const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
   const [heirloomNotice, setHeirloomNotice] = useState<string | null>(null);
 
@@ -70,6 +74,7 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
     setTab(initialTab);
     setTargetEraId(state.eraId);
     setCopied(false);
+    setDownloadResult(null);
     setDownloadNotice(null);
     if (livingChildren.length > 0) {
       const firstWord = livingChildren[0].name.trim().split(/\s+/)[0];
@@ -97,6 +102,7 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
   const handleDownloadBio = async () => {
     playDatapadTone('victory');
     const result = await downloadTextFile(storyFilename, lifeStoryTxt);
+    setDownloadResult(result);
     setDownloadNotice(result.locationHint);
   };
 
@@ -131,6 +137,7 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
       }}
     >
       <div className="w-full max-w-3xl max-h-[93dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#243449] bg-[#0B111A] text-white overflow-hidden">
+        {breadcrumbBar}
         {/* Header */}
         <header className="shrink-0 border-b border-[#1C2736] bg-[#0F1622] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -565,18 +572,32 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
               {downloadNotice && (
                 <div
                   data-testid="download-holo-bio-status"
-                  className="rounded-xl border border-[#2B435E] bg-[#0F1B2B] px-3.5 py-2.5 text-xs text-[#E2E8F0] flex flex-wrap items-center justify-between gap-2"
+                  className="rounded-xl border border-[#2B435E] bg-[#0F1B2B] px-3.5 py-2.5 text-xs text-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                 >
-                  <span>{downloadNotice}</span>
-                  {canShareTextFile() && (
-                    <button
-                      type="button"
-                      onClick={handleShareBio}
-                      className="min-h-[36px] px-2.5 rounded-lg border border-[#38BDF8]/50 bg-[#0F2030] text-[11px] font-semibold text-[#9ED8FF]"
-                    >
-                      Share / Save As
-                    </button>
-                  )}
+                  <span className="leading-relaxed break-words sm:flex-1">{downloadNotice}</span>
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                    {canShareTextFile() && (
+                      <button
+                        type="button"
+                        onClick={handleShareBio}
+                        className="min-h-[36px] px-2.5 rounded-lg border border-[#38BDF8]/50 bg-[#0F2030] text-[11px] font-semibold text-[#9ED8FF]"
+                      >
+                        Share / Save As
+                      </button>
+                    )}
+                    {downloadResult && (
+                      <a
+                        href={downloadResult.dataUrl}
+                        download={downloadResult.filename}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="min-h-[36px] px-2.5 rounded-lg border border-[#E0A43E]/55 bg-[#1B1710] text-[11px] font-semibold text-[#F4D18C] hover:border-[#E0A43E] inline-flex items-center gap-1"
+                      >
+                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                        <span>Save in New Tab</span>
+                      </a>
+                    )}
+                  </div>
                 </div>
               )}
             </div>

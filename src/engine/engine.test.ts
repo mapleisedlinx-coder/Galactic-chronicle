@@ -241,7 +241,7 @@ test('hydrateCatalogForEra fetches ONLY the requested era jobs & events plus sha
   assert.equal(cw.jobs.length, ERA_JOB_COUNTS.clone_wars);
   assert.equal(cw.events.length, 43);
   assert.equal(cw.transitions.length, 7);
-  assert.equal(cw.planets.length, 73);
+  assert.equal(cw.planets.length, 178);
   assert.equal(cw.starships.length, 40);
   assert.equal(cw.forcePowers.length, 24);
   assert.equal(cw.careerMilestones.length, 28);
@@ -697,7 +697,7 @@ test('Expansion Part A: planets travel, starship hangar & hyperdrive discount, a
   const fetcher = createLocalFileFetcher();
   const gcwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'age_of_rebellion', { fetcher });
 
-  assert.equal(gcwCatalog.planets.length, 73);
+  assert.equal(gcwCatalog.planets.length, 178);
   assert.equal(gcwCatalog.starships.length, 40);
   assert.equal(gcwCatalog.forcePowers.length, 24);
   assert.equal(gcwCatalog.forcePowers.filter((p) => p.alignment === 'light').length, 8);
@@ -913,14 +913,20 @@ test('Quick-Travel Astrogation summary accurately distinguishes Home Base, comme
   pilot.currentPlanetId = 'corellia';
   pilot.credits = 2000;
 
-  // 1) No starships: Corellia is Home Base, 69 known-galaxy planets are commercial (650 cr), Csilla, Exegol & Ilum (Unknown Regions) are locked_ship
+  const unknownCount = gcwCatalog.planets.filter((p) =>
+    p.region.toLowerCase().includes('unknown')
+  ).length;
+  const knownOtherCount = gcwCatalog.planets.length - 1 - unknownCount;
+  assert.equal(unknownCount, 7);
+
+  // 1) No starships: Corellia is Home Base, known-galaxy planets are commercial (650 cr), Unknown Regions are locked_ship
   const noShipSummary = getQuickTravelSummary(pilot, gcwCatalog);
   assert.equal(noShipSummary.homeBasePlanet?.id, 'corellia');
   assert.equal(noShipSummary.hasHyperdrive, false);
   assert.equal(noShipSummary.canReachUnknownRegions, false);
-  assert.equal(noShipSummary.commercialCount, 69);
+  assert.equal(noShipSummary.commercialCount, knownOtherCount);
   assert.equal(noShipSummary.shipDirectCount, 0);
-  assert.equal(noShipSummary.lockedCount, 3);
+  assert.equal(noShipSummary.lockedCount, unknownCount);
   assert.equal(noShipSummary.entries.find((e) => e.planet.id === 'corellia')?.status, 'home_base');
   assert.equal(noShipSummary.entries.find((e) => e.planet.id === 'coruscant')?.status, 'commercial');
   assert.equal(noShipSummary.entries.find((e) => e.planet.id === 'csilla')?.status, 'locked_ship');
@@ -931,7 +937,7 @@ test('Quick-Travel Astrogation summary accurately distinguishes Home Base, comme
   assert.equal(getBestHyperdriveShip(pilot, gcwCatalog), null);
   const sublightSummary = getQuickTravelSummary(pilot, gcwCatalog);
   assert.equal(sublightSummary.hasHyperdrive, false);
-  assert.equal(sublightSummary.lockedCount, 3);
+  assert.equal(sublightSummary.lockedCount, unknownCount);
   assert.equal(sublightSummary.entries.find((e) => e.planet.id === 'naboo')?.fare, 650);
 
   // 3) Class 3.0 Hyperdrive (Z-95 Headhunter): unlocks 150 cr personal jumps across Core/Rim, but Unknown Regions stay ship-locked (> Class 1.8)
@@ -940,19 +946,19 @@ test('Quick-Travel Astrogation summary accurately distinguishes Home Base, comme
   assert.equal(slowShipSummary.bestHyperdriveShip?.id, 'ship_z95_headhunter');
   assert.equal(slowShipSummary.hasHyperdrive, true);
   assert.equal(slowShipSummary.canReachUnknownRegions, false);
-  assert.equal(slowShipSummary.shipDirectCount, 69);
-  assert.equal(slowShipSummary.lockedCount, 3);
+  assert.equal(slowShipSummary.shipDirectCount, knownOtherCount);
+  assert.equal(slowShipSummary.lockedCount, unknownCount);
   assert.equal(slowShipSummary.entries.find((e) => e.planet.id === 'naboo')?.status, 'ship_direct');
   assert.equal(slowShipSummary.entries.find((e) => e.planet.id === 'naboo')?.fare, 150);
   assert.equal(slowShipSummary.entries.find((e) => e.planet.id === 'csilla')?.status, 'locked_ship');
   assert.equal(travelToPlanet(pilot, 'csilla', gcwCatalog).success, false);
 
-  // 4) Class 0.5 Hyperdrive (YT-1300): bestHyperdriveShip upgrades to YT-1300, ALL 72 non-home worlds including Unknown Regions become ship_direct @ 150 cr
+  // 4) Class 0.5 Hyperdrive (YT-1300): bestHyperdriveShip upgrades to YT-1300, ALL non-home worlds including Unknown Regions become ship_direct @ 150 cr
   pilot.ownedStarshipIds = ['ship_z95_headhunter', 'ship_yt1300_freighter'];
   const fastShipSummary = getQuickTravelSummary(pilot, gcwCatalog);
   assert.equal(fastShipSummary.bestHyperdriveShip?.id, 'ship_yt1300_freighter');
   assert.equal(fastShipSummary.canReachUnknownRegions, true);
-  assert.equal(fastShipSummary.shipDirectCount, 72);
+  assert.equal(fastShipSummary.shipDirectCount, gcwCatalog.planets.length - 1);
   assert.equal(fastShipSummary.lockedCount, 0);
   assert.equal(fastShipSummary.entries.find((e) => e.planet.id === 'csilla')?.status, 'ship_direct');
   assert.equal(fastShipSummary.entries.find((e) => e.planet.id === 'csilla')?.fare, 150);
@@ -2340,8 +2346,12 @@ test('Galactic Codex lore covers all 10 eras, core factions/planets, and filters
     );
   }
 
-  // 100% planetary coverage: all 73 charted worlds have a dedicated 'worlds' dossier sorted first
-  assert.equal(cwCatalog.planets.length, 73, 'Expected 73 charted worlds');
+  // 100% planetary coverage: all 178 charted worlds across 9 canonical regions have a dedicated 'worlds' dossier sorted first
+  assert.equal(cwCatalog.planets.length, 178, 'Expected 178 charted worlds');
+  const regionsSeen = new Set(cwCatalog.planets.map((p) => p.region));
+  for (const reg of ['Deep Core', 'Core Worlds', 'Colonies', 'Inner Rim', 'Expansion Region', 'Mid Rim', 'Outer Rim', 'Wild Space', 'Unknown Regions']) {
+    assert.ok(regionsSeen.has(reg), `Expected region coverage for ${reg}`);
+  }
   for (const planet of cwCatalog.planets) {
     const pLore = getLoreForPlanet(planet.id, cwCatalog);
     assert.ok(pLore.length >= 1, `Missing planetary lore for ${planet.id}`);

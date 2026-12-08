@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Clock, Search, SlidersHorizontal, Star, X } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import { ensureGalacticExpansionState } from '../engine/galacticExpansion';
 import { playDatapadTone } from '../engine/sound';
@@ -14,10 +14,15 @@ import {
 
 export type GalacticHubActionId = GameActionId;
 
+type HubFilterId = 'all' | 'pinned' | 'recent' | GameActionCategory;
+
 interface GalacticHubDrawerProps {
   open: boolean;
   state: CharacterState;
   catalog: GameCatalog;
+  pinnedActionIds?: string[];
+  recentActionIds?: string[];
+  onTogglePin?: (actionId: GalacticHubActionId) => void;
   onSelectAction: (action: GalacticHubActionId) => void;
   onOpenSearch?: () => void;
   onOpenMenu?: () => void;
@@ -28,13 +33,23 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
   open,
   state,
   catalog,
+  pinnedActionIds = [],
+  recentActionIds = [],
+  onTogglePin,
   onSelectAction,
   onOpenSearch,
   onOpenMenu,
   onClose,
 }) => {
-  const [selectedCategory, setSelectedCategory] = useState<'all' | GameActionCategory>('all');
+  const [selectedCategory, setSelectedCategory] = useState<HubFilterId>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const exp = useMemo(() => ensureGalacticExpansionState(state, catalog), [state, catalog]);
+
+  useEffect(() => {
+    if (open) {
+      setSearchQuery('');
+    }
+  }, [open]);
 
   if (!open) return null;
 
@@ -43,10 +58,28 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
     onSelectAction(action);
   };
 
+  const validPinned = pinnedActionIds.filter((id): id is GameActionId => id in GAME_ACTION_CATALOG);
+  const validRecent = recentActionIds.filter((id): id is GameActionId => id in GAME_ACTION_CATALOG);
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const matchesQuery = (id: GameActionId) => {
+    if (!normalizedQuery) return true;
+    const meta = GAME_ACTION_CATALOG[id];
+    return (
+      meta.title.toLowerCase().includes(normalizedQuery) ||
+      meta.hint.toLowerCase().includes(normalizedQuery) ||
+      meta.keywords.toLowerCase().includes(normalizedQuery)
+    );
+  };
+
+  const searchMatches = normalizedQuery ? ALL_GAME_ACTION_IDS.filter(matchesQuery) : [];
+
   const visibleCategories =
     selectedCategory === 'all'
       ? GAME_ACTION_CATEGORIES
-      : GAME_ACTION_CATEGORIES.filter((cat) => cat.id === selectedCategory);
+      : selectedCategory === 'pinned' || selectedCategory === 'recent'
+        ? []
+        : GAME_ACTION_CATEGORIES.filter((cat) => cat.id === selectedCategory);
 
   return (
     <div
@@ -73,11 +106,8 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
               {state.credits.toLocaleString()} cr
             </div>
             <h2 className="text-base sm:text-lg font-bold text-white truncate">
-              All Actions Quick Menu
+              Command Deck · All Actions
             </h2>
-            <p className="text-xs text-[#8FA0B5] truncate">
-              Every major activity, battle, ship tool, and legacy option in plain English
-            </p>
           </div>
           <button
             type="button"
@@ -90,11 +120,34 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
           </button>
         </header>
 
+        {/* Instant Filter Bar */}
+        <div className="shrink-0 border-b border-[#1C2736] bg-[#0D1520] px-4 py-2.5 flex items-center gap-2">
+          <Search className="w-4 h-4 text-[#4EA8DE] shrink-0" aria-hidden="true" />
+          <input
+            type="text"
+            data-testid="hub-search-input"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Instant filter: Forge, Exchange, Companions, Sabacc, Conquest..."
+            className="flex-1 min-h-[38px] bg-transparent text-xs sm:text-sm text-white placeholder-[#64748B] outline-none"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear filter"
+              className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg text-[#94A3B8] hover:text-white"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
         {/* Category Filter Strip */}
         <div
           role="tablist"
           aria-label="Filter actions by category"
-          className="shrink-0 border-b border-[#1C2736] bg-[#0D141F] px-3 sm:px-5 py-2 flex items-center gap-1.5 overflow-x-auto"
+          className="shrink-0 border-b border-[#1C2736] bg-[#0D141F] px-3 sm:px-5 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
         >
           <button
             type="button"
@@ -112,6 +165,42 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
             }`}
           >
             All ({ALL_GAME_ACTION_IDS.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={selectedCategory === 'pinned'}
+            data-testid="hub-filter-pinned"
+            onClick={() => {
+              playDatapadTone('nav');
+              setSelectedCategory('pinned');
+            }}
+            className={`min-h-[40px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors ${
+              selectedCategory === 'pinned'
+                ? 'bg-[#E0A43E] text-[#0B0F14] font-bold'
+                : 'border border-[#243449] bg-[#101824] text-[#CBD5E1] hover:text-white'
+            }`}
+          >
+            <Star className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Pinned ({validPinned.length})</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={selectedCategory === 'recent'}
+            data-testid="hub-filter-recent"
+            onClick={() => {
+              playDatapadTone('nav');
+              setSelectedCategory('recent');
+            }}
+            className={`min-h-[40px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors ${
+              selectedCategory === 'recent'
+                ? 'bg-[#E0A43E] text-[#0B0F14] font-bold'
+                : 'border border-[#243449] bg-[#101824] text-[#CBD5E1] hover:text-white'
+            }`}
+          >
+            <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Recent ({validRecent.length})</span>
           </button>
           {GAME_ACTION_CATEGORIES.map((cat) => {
             const count = ALL_GAME_ACTION_IDS.filter(
@@ -141,24 +230,25 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
           })}
         </div>
 
-        {/* Categorized Plain-English Action Buttons */}
-        <div className="flex-1 min-h-0 max-h-[calc(92dvh-12rem)] overflow-y-auto overscroll-y-contain touch-pan-y p-4 sm:p-5 space-y-5">
-          {visibleCategories.map((cat) => {
-            const ids = ALL_GAME_ACTION_IDS.filter(
-              (id) => GAME_ACTION_CATALOG[id].category === cat.id
-            );
-            return (
-              <section key={cat.id} className="space-y-2.5">
-                <div className="flex items-baseline justify-between gap-2">
-                  <h3 className={`text-xs font-bold uppercase tracking-wider ${cat.accentClass}`}>
-                    {cat.label}
-                  </h3>
-                  <span className="font-mono-tabular text-[11px] text-[#64748B]">
-                    {ids.length} actions
-                  </span>
+        {/* Categorized & Filtered Action Buttons */}
+        <div className="flex-1 min-h-0 max-h-[calc(92dvh-14.5rem)] overflow-y-auto overscroll-y-contain touch-pan-y p-4 sm:p-5 space-y-5">
+          {normalizedQuery ? (
+            <section className="space-y-2.5">
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#7DD3FC]">
+                  Matching Actions
+                </h3>
+                <span className="font-mono-tabular text-[11px] text-[#64748B]">
+                  {searchMatches.length} found
+                </span>
+              </div>
+              {searchMatches.length === 0 ? (
+                <div className="rounded-xl border border-[#1E2B3B] bg-[#0D141F] p-5 text-center text-xs text-[#94A3B8]">
+                  No action matches &ldquo;{searchQuery}&rdquo;. Try clearing the filter or searching tabs via Search Everything.
                 </div>
+              ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                  {ids.map((actionId) => (
+                  {searchMatches.map((actionId) => (
                     <ActionLauncherButton
                       key={actionId}
                       actionId={actionId}
@@ -166,12 +256,116 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
                       catalog={catalog}
                       onSelect={trigger}
                       testId={GAME_ACTION_CATALOG[actionId].drawerTestId}
+                      pinned={validPinned.includes(actionId)}
+                      onTogglePin={onTogglePin}
                     />
                   ))}
                 </div>
-              </section>
-            );
-          })}
+              )}
+            </section>
+          ) : (
+            <>
+              {(selectedCategory === 'all' || selectedCategory === 'pinned') && validPinned.length > 0 && (
+                <section data-testid="hub-section-pinned" className="space-y-2.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#E0A43E] inline-flex items-center gap-1.5">
+                      <Star className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                      <span>Pinned Favorites</span>
+                    </h3>
+                    <span className="font-mono-tabular text-[11px] text-[#64748B]">
+                      {validPinned.length} pinned
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    {validPinned.map((actionId) => (
+                      <ActionLauncherButton
+                        key={`pinned-${actionId}`}
+                        actionId={actionId}
+                        state={state}
+                        catalog={catalog}
+                        onSelect={trigger}
+                        testId={`hub-pinned-${actionId}`}
+                        pinned
+                        onTogglePin={onTogglePin}
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {selectedCategory === 'pinned' && validPinned.length === 0 && (
+                <div className="rounded-xl border border-[#1E2B3B] bg-[#0D141F] p-5 text-center text-xs text-[#94A3B8]">
+                  Tap the star icon beside any tool to pin it here for 1-tap access.
+                </div>
+              )}
+
+              {(selectedCategory === 'all' || selectedCategory === 'recent') && validRecent.length > 0 && (
+                <section data-testid="hub-section-recent" className="space-y-2.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#7DD3FC] inline-flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Recently Used</span>
+                    </h3>
+                    <span className="font-mono-tabular text-[11px] text-[#64748B]">
+                      Last {validRecent.length}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    {validRecent.map((actionId) => (
+                      <ActionLauncherButton
+                        key={`recent-${actionId}`}
+                        actionId={actionId}
+                        state={state}
+                        catalog={catalog}
+                        onSelect={trigger}
+                        testId={`hub-recent-${actionId}`}
+                        pinned={validPinned.includes(actionId)}
+                        onTogglePin={onTogglePin}
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {selectedCategory === 'recent' && validRecent.length === 0 && (
+                <div className="rounded-xl border border-[#1E2B3B] bg-[#0D141F] p-5 text-center text-xs text-[#94A3B8]">
+                  Actions you launch will appear here automatically in most-recent order.
+                </div>
+              )}
+
+              {visibleCategories.map((cat) => {
+                const ids = ALL_GAME_ACTION_IDS.filter(
+                  (id) => GAME_ACTION_CATALOG[id].category === cat.id
+                );
+                return (
+                  <section key={cat.id} className="space-y-2.5">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className={`text-xs font-bold uppercase tracking-wider ${cat.accentClass}`}>
+                        {cat.label}
+                      </h3>
+                      <span className="font-mono-tabular text-[11px] text-[#64748B]">
+                        {ids.length} actions
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                      {ids.map((actionId) => (
+                        <ActionLauncherButton
+                          key={actionId}
+                          actionId={actionId}
+                          state={state}
+                          catalog={catalog}
+                          onSelect={trigger}
+                          testId={GAME_ACTION_CATALOG[actionId].drawerTestId}
+                          pinned={validPinned.includes(actionId)}
+                          onTogglePin={onTogglePin}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                );
+              })}
+            </>
+          )}
         </div>
 
         {/* Footer Utility Buttons */}
@@ -188,7 +382,7 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
                 className="min-h-[44px] flex-1 rounded-lg border border-[#243449] bg-[#101824] hover:border-[#38BDF8] px-3 text-xs font-semibold text-[#CBD5E1] hover:text-white inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
                 <Search className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" aria-hidden="true" />
-                <span>Search Everything</span>
+                <span>Search Tabs &amp; Sub-Tabs</span>
               </button>
             )}
             {onOpenMenu && (

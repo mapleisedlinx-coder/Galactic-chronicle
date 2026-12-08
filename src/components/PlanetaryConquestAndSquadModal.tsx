@@ -33,6 +33,7 @@ interface PlanetaryConquestAndSquadModalProps {
   onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
   onLaunchConquestBattle: (stage: 'orbital_blockade' | 'ground_assault', planetId: string) => void;
   onClose: () => void;
+  breadcrumbBar?: React.ReactNode;
 }
 
 export const PlanetaryConquestAndSquadModal: React.FC<PlanetaryConquestAndSquadModalProps> = ({
@@ -43,6 +44,7 @@ export const PlanetaryConquestAndSquadModal: React.FC<PlanetaryConquestAndSquadM
   onCommitState,
   onLaunchConquestBattle,
   onClose,
+  breadcrumbBar,
 }) => {
   const [tab, setTab] = useState<'conquest' | 'squad'>(initialTab);
   const [notice, setNotice] = useState<string | null>(null);
@@ -100,6 +102,7 @@ export const PlanetaryConquestAndSquadModal: React.FC<PlanetaryConquestAndSquadM
         <div className="sm:hidden pt-2.5 pb-1 flex justify-center bg-[#0F1622]">
           <div className="w-10 h-1.5 rounded-full bg-[#334155]" aria-hidden="true" />
         </div>
+        {breadcrumbBar}
 
         <header className="shrink-0 border-b border-[#1C2736] bg-[#0F1622] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3">
           <div className="min-w-0">
