@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -57,7 +57,6 @@ import {
 } from '../engine/engine';
 import { CollapsibleSection } from './CollapsibleSection';
 import { HoloNetNewsFeed } from './HoloNetNewsFeed';
-import { LoreCodexSection } from './LoreCodexSection';
 import { PlanetaryLivingAlmanacCard } from './PlanetaryLivingAlmanacCard';
 import { NetWorthSparklineCard } from './EconomySparklineAndLegacyModal';
 import { VitalsSidebar } from './VitalsSidebar';
@@ -66,8 +65,14 @@ import type { GameActionId } from './ActionLauncherGrid';
 import { SAGA_EXPANSION_CATALOG } from '../engine/sagaExpansionEngine';
 import { TutorialCoachStrip } from './HolocronGuideModal';
 import { SubTabBar, type SubTabItem } from './SubTabBar';
-import { SagaHolocronView } from './SagaHolocronCrawlModal';
 import { exportLifeStoryText } from '../engine/galacticExpansion';
+
+const LoreCodexSection = lazy(() =>
+  import('./LoreCodexSection').then((m) => ({ default: m.LoreCodexSection }))
+);
+const SagaHolocronView = lazy(() =>
+  import('./SagaHolocronCrawlModal').then((m) => ({ default: m.SagaHolocronView }))
+);
 import {
   buildLifeStoryFilename,
   canShareTextFile,
@@ -1508,7 +1513,15 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
 
       {activeSubTab === 'saga_crawl' && (
         <div id="story-saga-holocron" className="space-y-4">
-          <SagaHolocronView inline state={state} catalog={catalog} />
+          <Suspense
+            fallback={
+              <div className="holo-glass rounded-xl border border-white/10 p-6 text-center text-xs text-[#94A3B8]">
+                Loading Saga Holocron…
+              </div>
+            }
+          >
+            <SagaHolocronView inline state={state} catalog={catalog} />
+          </Suspense>
         </div>
       )}
 
@@ -1619,15 +1632,23 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
       </CollapsibleSection>
 
       {/* 3. Full Galactic Codex Lore Archive */}
-      <LoreCodexSection
-        state={state}
-        catalog={catalog}
-        open={openCodex}
-        onToggle={() => setOpenCodex((v) => !v)}
-        focusedLoreId={activeFocusedLoreId}
-        focusSignal={activeFocusSignal}
-        onTravelPlanet={onTravelPlanet}
-      />
+      <Suspense
+        fallback={
+          <div className="holo-glass rounded-xl border border-white/10 p-5 text-center text-xs text-[#94A3B8]">
+            Loading Galactic Codex…
+          </div>
+        }
+      >
+        <LoreCodexSection
+          state={state}
+          catalog={catalog}
+          open={openCodex}
+          onToggle={() => setOpenCodex((v) => !v)}
+          focusedLoreId={activeFocusedLoreId}
+          focusSignal={activeFocusSignal}
+          onTravelPlanet={onTravelPlanet}
+        />
+      </Suspense>
       </div>
       )}
     </div>

@@ -82,7 +82,8 @@ interface CinematicHubBannerProps {
  */
 export const CinematicHubBanner: React.FC<CinematicHubBannerProps> = React.memo(
   ({ imageSrc, imageAlt, kicker, title, meta, accentHex }) => {
-    const [failed, setFailed] = useState(false);
+    const [failedSrc, setFailedSrc] = useState<string | null>(null);
+    const failed = failedSrc === imageSrc;
 
     return (
       <div className="relative min-h-[7.75rem] sm:h-32 w-full overflow-hidden rounded-2xl border border-white/12 bg-[#0B111A] shadow-[0_8px_28px_rgba(0,0,0,0.48)]">
@@ -90,8 +91,10 @@ export const CinematicHubBanner: React.FC<CinematicHubBannerProps> = React.memo(
           <img
             src={imageSrc}
             alt={imageAlt}
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
-            onError={() => setFailed(true)}
+            onError={() => setFailedSrc(imageSrc)}
             className="absolute inset-0 h-full w-full object-cover object-center opacity-95"
           />
         ) : (

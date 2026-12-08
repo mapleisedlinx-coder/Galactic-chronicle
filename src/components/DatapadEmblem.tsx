@@ -66,7 +66,8 @@ export const EraBackdropImage: React.FC<{
   title: string;
   className?: string;
 }> = ({ src, alt, title, className = 'h-32 w-full' }) => {
-  const [failed, setFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const failed = failedSrc === src;
 
   if (failed) {
     return (
@@ -83,8 +84,10 @@ export const EraBackdropImage: React.FC<{
     <img
       src={src}
       alt={alt}
+      loading="lazy"
+      decoding="async"
       referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
+      onError={() => setFailedSrc(src)}
       className={`${className} object-cover`}
     />
   );

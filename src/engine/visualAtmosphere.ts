@@ -5,27 +5,28 @@ import { getCurrentPlanet, getEffectiveEraData, getFactionById } from './engine'
 import hubCareersBridge from '../assets/images/hub_careers_bridge_1796242961513.jpg';
 import hubActivitiesSpaceport from '../assets/images/hub_activities_spaceport_1796242960150.jpg';
 import hubLifeHangar from '../assets/images/hub_life_hangar_1796242959630.jpg';
-import sceneEventForce from '../assets/images/scene_event_force_1796242964058.jpg';
 import sceneEventUnderworld from '../assets/images/scene_event_underworld_1796242961225.jpg';
-import sceneEventGalactic from '../assets/images/scene_event_galactic_1796242962270.jpg';
 import sceneWarFleetClash from '../assets/images/scene_war_fleet_clash_1796680597855.jpg';
 import sceneEraTransitionDawn from '../assets/images/scene_era_transition_dawn_1796680598275.jpg';
-import sceneGroundWarAssault from '../assets/images/era_clone_wars_1795898382835.jpg';
-import sceneCareerCharterSpire from '../assets/images/era_high_republic_1795899566823.jpg';
-import sceneCareerSenateChamber from '../assets/images/era_late_republic_1796146397498.jpg';
+
+const SCENE_EVENT_FORCE_SRC = './src/assets/images/scene_event_force_1796242964058.jpg';
+const SCENE_EVENT_GALACTIC_SRC = './src/assets/images/scene_event_galactic_1796242962270.jpg';
+const SCENE_GROUND_WAR_SRC = './src/assets/images/era_clone_wars_1795898382835.jpg';
+const SCENE_CHARTER_SPIRE_SRC = './src/assets/images/era_high_republic_1795899566823.jpg';
+const SCENE_SENATE_CHAMBER_SRC = './src/assets/images/era_late_republic_1796146397498.jpg';
 
 export const CINEMATIC_SCENES = {
   careersBridge: hubCareersBridge,
   activitiesSpaceport: hubActivitiesSpaceport,
   lifeHangar: hubLifeHangar,
-  eventForce: sceneEventForce,
+  eventForce: SCENE_EVENT_FORCE_SRC,
   eventUnderworld: sceneEventUnderworld,
-  eventGalactic: sceneEventGalactic,
+  eventGalactic: SCENE_EVENT_GALACTIC_SRC,
   warFleetClash: sceneWarFleetClash,
   eraTransitionDawn: sceneEraTransitionDawn,
-  groundWarAssault: sceneGroundWarAssault,
-  careerCharterSpire: sceneCareerCharterSpire,
-  careerSenateChamber: sceneCareerSenateChamber,
+  groundWarAssault: SCENE_GROUND_WAR_SRC,
+  careerCharterSpire: SCENE_CHARTER_SPIRE_SRC,
+  careerSenateChamber: SCENE_SENATE_CHAMBER_SRC,
 } as const;
 
 export function resolveAnimatedSceneImageUrl(

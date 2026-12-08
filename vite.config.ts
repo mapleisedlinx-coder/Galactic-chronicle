@@ -47,14 +47,15 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          cacheId: 'galactic-chronicle-v4-ota',
+          cacheId: 'galactic-chronicle-v5-opt',
           cleanupOutdatedCaches: true,
           clientsClaim: true,
           maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,json,woff,woff2}'],
+          // Precache only the lightweight app shell and PWA icons; era JSON and scene art cache on demand.
+          globPatterns: ['**/*.{js,css,html,ico,svg,woff,woff2}', 'pwa-*.png', 'apple-touch-icon.png'],
           runtimeCaching: [
             {
-              urlPattern: /\/src\/assets\/.*\.(?:png|jpg|jpeg|svg|webp)$/i,
+              urlPattern: /\/(?:src\/)?assets\/.*\.(?:png|jpg|jpeg|svg|webp)$/i,
               handler: 'CacheFirst',
               options: {
                 cacheName: 'galactic-chronicle-art-cache',
@@ -67,12 +68,11 @@ export default defineConfig(() => {
             },
             {
               urlPattern: /\/data\/.*\.json$/i,
-              handler: 'NetworkFirst',
+              handler: 'StaleWhileRevalidate',
               options: {
                 cacheName: 'galactic-chronicle-data-cache',
-                networkTimeoutSeconds: 3,
                 expiration: {
-                  maxEntries: 40,
+                  maxEntries: 60,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
                 },
                 cacheableResponse: { statuses: [0, 200] },
@@ -111,10 +111,11 @@ export default defineConfig(() => {
           type: 'module',
         },
       }),
-      // Copies unbundled runtime-referenced src/assets (era banners & title backdrop)
-      // into dist/ while skipping images already hashed by Vite or unused legacy portraits.
+      // Copies unbundled runtime-referenced src/assets (era banners, title backdrop,
+      // tutorial & shared scene banners) into dist/ and minifies dist/data/*.json
+      // to shrink OTA bundles and speed up mobile JSON parsing.
       {
-        name: 'copy-unbundled-src-assets',
+        name: 'optimize-dist-assets-and-data',
         apply: 'build',
         closeBundle(error?: Error): void {
           if (error) {
@@ -130,9 +131,27 @@ export default defineConfig(() => {
               filter: (srcPath: string) => {
                 if (fs.statSync(srcPath).isDirectory()) return true;
                 const fileName = path.basename(srcPath);
-                return /^(era_|title_bg_)/.test(fileName);
+                return /^(era_|title_bg_|scene_holocron_tutorial_|scene_event_force_|scene_event_galactic_)/.test(
+                  fileName
+                );
               },
             });
+          }
+
+          // Minify copied public/data/*.json inside dist/data/ without modifying source files
+          const distDataDir = path.resolve(distDir, 'data');
+          if (fs.existsSync(distDataDir)) {
+            for (const entry of fs.readdirSync(distDataDir)) {
+              if (!entry.endsWith('.json')) continue;
+              const fullPath = path.join(distDataDir, entry);
+              if (!fs.statSync(fullPath).isFile()) continue;
+              try {
+                const parsed = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+                fs.writeFileSync(fullPath, JSON.stringify(parsed));
+              } catch {
+                // Keep original file if non-standard JSON
+              }
+            }
           }
         },
       },
@@ -151,6 +170,9 @@ export default defineConfig(() => {
             }
             if (id.includes('node_modules/lucide-react/')) {
               return 'vendor-icons';
+            }
+            if (id.includes('/src/data/') && id.endsWith('.json')) {
+              return 'catalog-data';
             }
             return undefined;
           },
