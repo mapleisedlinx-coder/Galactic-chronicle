@@ -67,21 +67,43 @@ jobs:
             gradle = gradle.replace(/versionName\s+"[^"]+"/, `versionName "${versionName}"`);
             fs.writeFileSync(gradlePath, gradle, "utf8");
 
+            const rootGradlePath = "android/build.gradle";
+            let rootGradle = fs.readFileSync(rootGradlePath, "utf8");
+            if (!rootGradle.includes("maven-central.storage-download.googleapis.com")) {
+              rootGradle = rootGradle.replace(
+                /mavenCentral\(\)/g,
+                "mavenCentral()\n        maven { url \"https://maven-central.storage-download.googleapis.com/maven2/\" }\n        gradlePluginPortal()"
+              );
+              fs.writeFileSync(rootGradlePath, rootGradle, "utf8");
+            }
+
             const propsPath = "android/gradle.properties";
             let props = fs.readFileSync(propsPath, "utf8");
             if (/^org\.gradle\.jvmargs=/m.test(props)) {
-              props = props.replace(/^org\.gradle\.jvmargs=.*$/m, "org.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=512m");
+              props = props.replace(/^org\.gradle\.jvmargs=.*$/m, "org.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=512m -Djava.net.preferIPv4Stack=true");
             } else {
-              props += "\norg.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=512m\n";
+              props += "\norg.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=512m -Djava.net.preferIPv4Stack=true\n";
             }
-            fs.writeFileSync(propsPath, props, "utf8");
+            const extraProps = [
+              "systemProp.org.gradle.internal.http.connectionTimeout=60000",
+              "systemProp.org.gradle.internal.http.socketTimeout=60000",
+              "systemProp.org.gradle.internal.repository.max.tentatives=5",
+              "systemProp.org.gradle.internal.repository.initial.backoff=1000"
+            ];
+            for (const line of extraProps) {
+              const key = line.split("=")[0];
+              if (!props.includes(key)) {
+                props += `\n${line}`;
+              }
+            }
+            fs.writeFileSync(propsPath, props + "\n", "utf8");
           '
 
       - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleDebug --no-daemon --stacktrace || ./gradlew assembleDebug --no-daemon --refresh-dependencies --stacktrace
 
       - name: Verify and stage APK
         run: |
