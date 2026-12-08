@@ -6,6 +6,7 @@ import {
   formatBuildKey,
   isTrustedGitHubAssetUrl,
   normalizeGitHubRepoSlug,
+  normalizeSha256Checksum,
   parseGitHubReleaseResponse,
   type LocalBuildInfo,
 } from './appUpdater';
@@ -57,6 +58,7 @@ describe('appUpdater', () => {
       assets: [
         {
           name: 'galactic-chronicle-bundle.zip',
+          digest: 'sha256:D981EDF76D221BB3651C7DC4F1EAAEBF05FB401C8271632074968CD0BE494487',
           browser_download_url:
             'https://github.com/user/sw-sim/releases/download/ota-latest/galactic-chronicle-bundle.zip',
         },
@@ -76,7 +78,37 @@ describe('appUpdater', () => {
     assert.equal(parsed.minNativeVersion, 1);
     assert.equal(parsed.notes, 'Added collapsible menus and 8 faction color schemes.');
     assert.ok(parsed.bundleUrl?.endsWith('galactic-chronicle-bundle.zip'));
+    assert.equal(
+      parsed.bundleChecksum,
+      'd981edf76d221bb3651c7dc4f1eaaebf05fb401c8271632074968cd0be494487'
+    );
     assert.ok(parsed.apkUrl?.endsWith('galactic-chronicle-debug.apk'));
+  });
+
+  it('normalizes SHA-256 checksums and falls back to embedded manifest checksum when asset digest is absent', () => {
+    const sampleHash = 'a'.repeat(64);
+    assert.equal(normalizeSha256Checksum(`sha256:${sampleHash.toUpperCase()}`), sampleHash);
+    assert.equal(normalizeSha256Checksum(sampleHash), sampleHash);
+    assert.equal(normalizeSha256Checksum('deadbeef'), null);
+    assert.equal(normalizeSha256Checksum('not-a-hash'), null);
+
+    const parsed = parseGitHubReleaseResponse({
+      name: 'Galactic Chronicle v2.0.0 (Build 65)',
+      body: `<!-- OTA_MANIFEST_START\n${JSON.stringify({
+        version: '2.0.0',
+        buildNumber: 65,
+        bundleChecksum: sampleHash.toUpperCase(),
+      })}\nOTA_MANIFEST_END -->`,
+      assets: [
+        {
+          name: 'galactic-chronicle-bundle.zip',
+          browser_download_url:
+            'https://github.com/user/sw-sim/releases/download/ota-latest/galactic-chronicle-bundle.zip',
+        },
+      ],
+    });
+    assert.ok(parsed);
+    assert.equal(parsed.bundleChecksum, sampleHash);
   });
 
   it('rejects untrusted asset URLs inside malformed release payloads', () => {
@@ -109,6 +141,7 @@ describe('appUpdater', () => {
       publishedAt: '2026-12-08T16:00:00Z',
       notes: 'Update',
       bundleUrl: 'https://github.com/user/sw-sim/releases/download/ota-latest/galactic-chronicle-bundle.zip',
+      bundleChecksum: 'a'.repeat(64),
       apkUrl: null,
       releasePageUrl: 'https://github.com/user/sw-sim/releases/tag/ota-latest',
     };

@@ -28,6 +28,7 @@ export interface RemoteReleaseInfo {
   publishedAt: string;
   notes: string;
   bundleUrl: string | null;
+  bundleChecksum: string | null;
   apkUrl: string | null;
   releasePageUrl: string;
 }
@@ -125,6 +126,12 @@ export function isTrustedGitHubAssetUrl(rawUrl: string): boolean {
   }
 }
 
+export function normalizeSha256Checksum(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const cleaned = raw.trim().replace(/^sha256:/i, '').trim().toLowerCase();
+  return /^[0-9a-f]{64}$/.test(cleaned) ? cleaned : null;
+}
+
 export function extractBuildNumberFromVersionKey(versionKey: string | null | undefined): number {
   if (!versionKey) return 0;
   const match = versionKey.match(/(?:-b|build[.\-_ ]?)(\d+)/i);
@@ -219,6 +226,7 @@ export function parseGitHubReleaseResponse(payload: unknown): RemoteReleaseInfo 
 
   const assets = Array.isArray(rec.assets) ? rec.assets : [];
   let bundleUrl: string | null = null;
+  let bundleChecksum: string | null = null;
   let apkUrl: string | null = null;
 
   for (const item of assets) {
@@ -229,10 +237,17 @@ export function parseGitHubReleaseResponse(payload: unknown): RemoteReleaseInfo 
     if (!isTrustedGitHubAssetUrl(dl)) continue;
     if (!bundleUrl && (name === 'galactic-chronicle-bundle.zip' || name.endsWith('.zip'))) {
       bundleUrl = dl;
+      bundleChecksum = normalizeSha256Checksum(asset.digest);
     }
     if (!apkUrl && name.endsWith('.apk')) {
       apkUrl = dl;
     }
+  }
+
+  if (!bundleChecksum) {
+    bundleChecksum =
+      normalizeSha256Checksum(embedded.bundleChecksum) ??
+      normalizeSha256Checksum(embedded.checksum);
   }
 
   if (!bundleUrl && !apkUrl) {
@@ -247,6 +262,7 @@ export function parseGitHubReleaseResponse(payload: unknown): RemoteReleaseInfo 
     publishedAt,
     notes,
     bundleUrl,
+    bundleChecksum,
     apkUrl,
     releasePageUrl,
   };
@@ -430,6 +446,10 @@ export async function downloadAndApplyNativeOta(
   if (!remote.bundleUrl || !isTrustedGitHubAssetUrl(remote.bundleUrl)) {
     throw new Error('Update bundle URL is missing or untrusted.');
   }
+  const checksum = normalizeSha256Checksum(remote.bundleChecksum);
+  if (!checksum) {
+    throw new Error('Update bundle SHA-256 checksum is missing from this release.');
+  }
 
   let listenerHandle: { remove: () => Promise<void> } | null = null;
   try {
@@ -443,6 +463,7 @@ export async function downloadAndApplyNativeOta(
     const bundle = await CapacitorUpdater.download({
       url: remote.bundleUrl,
       version: remote.buildKey,
+      checksum,
     });
 
     onProgress?.(100);

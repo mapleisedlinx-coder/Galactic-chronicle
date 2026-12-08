@@ -68,6 +68,9 @@ jobs:
           (cd dist && zip -qr ../dist-apk/galactic-chronicle-bundle.zip .)
           node -e '
             const fs = require("fs");
+            const crypto = require("crypto");
+            const zipBytes = fs.readFileSync("dist-apk/galactic-chronicle-bundle.zip");
+            const bundleChecksum = crypto.createHash("sha256").update(zipBytes).digest("hex");
             const manifest = {
               version: process.env.APP_VERSION || "2.0.0",
               buildNumber: Number(process.env.BUILD_NUMBER) || 1,
@@ -75,6 +78,7 @@ jobs:
               publishedAt: new Date().toISOString(),
               notes: process.env.COMMIT_MSG || "Latest Galactic Chronicle update.",
               bundleUrl: `https://github.com/${process.env.REPO}/releases/download/ota-latest/galactic-chronicle-bundle.zip`,
+              bundleChecksum,
               apkUrl: `https://github.com/${process.env.REPO}/releases/download/ota-latest/galactic-chronicle-debug.apk`
             };
             fs.writeFileSync("dist-apk/update-manifest.json", JSON.stringify(manifest, null, 2));
