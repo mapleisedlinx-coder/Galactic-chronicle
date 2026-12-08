@@ -559,6 +559,10 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
             <DynastyFamilyTreeSvg
               dynastyName={preview.dynastyName}
               nodes={saga.dynastyTreeNodes}
+              canonDivergences={state.canonDivergences ?? []}
+              bloodFeudRivals={(state.shadowRivals?.rivals ?? []).filter((r) =>
+                Boolean(r.bloodFeudGeneration)
+              )}
             />
           )}
 

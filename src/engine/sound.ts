@@ -70,6 +70,9 @@ export function isSoundMuted(): boolean {
 
 export function setSoundMuted(next: boolean): void {
   muted = next;
+  if (next) {
+    stopPlanetaryAmbience();
+  }
   try {
     if (typeof window !== 'undefined' && typeof window.localStorage !== 'undefined') {
       window.localStorage.setItem(MUTE_STORAGE_KEY, next ? '1' : '0');
@@ -113,6 +116,8 @@ export type DatapadToneKind =
   | 'laser'
   | 'hit'
   | 'sabacc'
+  | 'holonet'
+  | 'beskar'
   | 'victory';
 
 interface ToneLayer {
@@ -475,6 +480,52 @@ export function playDatapadTone(kind: DatapadToneKind): void {
       });
       break;
 
+    case 'holonet':
+      scheduleTone(ctx, now, {
+        type: 'sine',
+        startFreq: 784,
+        steps: [
+          { freq: 1046, at: 0.06 },
+          { freq: 1318, at: 0.12 },
+          { freq: 1046, at: 0.2 },
+        ],
+        duration: 0.3,
+        gainPeak: 0.045,
+      });
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: 392,
+        endFreq: 523,
+        duration: 0.26,
+        gainPeak: 0.022,
+      });
+      break;
+
+    case 'beskar':
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: 1320,
+        endFreq: 988,
+        duration: 0.32,
+        gainPeak: 0.055,
+      });
+      scheduleTone(ctx, now, {
+        type: 'sine',
+        startFreq: 2217,
+        endFreq: 1760,
+        delay: 0.015,
+        duration: 0.34,
+        gainPeak: 0.03,
+      });
+      scheduleTone(ctx, now, {
+        type: 'square',
+        startFreq: 165,
+        endFreq: 72,
+        duration: 0.09,
+        gainPeak: 0.035,
+      });
+      break;
+
     case 'defect':
       scheduleTone(ctx, now, {
         type: 'sawtooth',
@@ -492,6 +543,115 @@ export function playDatapadTone(kind: DatapadToneKind): void {
         gainPeak: 0.024,
       });
       break;
+  }
+}
+
+export type PlanetaryAmbienceBiome =
+  | 'core'
+  | 'desert'
+  | 'ice'
+  | 'forest'
+  | 'volcanic'
+  | 'unknown'
+  | 'bridge'
+  | 'cantina';
+
+const AMBIENCE_STORAGE_KEY = 'galactic_chronicle_ambience';
+let ambienceEnabled = (() => {
+  try {
+    if (typeof window !== 'undefined' && typeof window.localStorage !== 'undefined') {
+      return window.localStorage.getItem(AMBIENCE_STORAGE_KEY) === '1';
+    }
+  } catch {
+    // ignore
+  }
+  return false;
+})();
+let activeAmbienceBiome: PlanetaryAmbienceBiome | null = null;
+let ambienceOscA: OscillatorNode | null = null;
+let ambienceOscB: OscillatorNode | null = null;
+let ambienceGain: GainNode | null = null;
+
+const BIOME_DRONE_FREQ: Record<PlanetaryAmbienceBiome, [number, number]> = {
+  core: [92, 138],
+  desert: [110, 165],
+  ice: [146, 220],
+  forest: [130, 196],
+  volcanic: [65, 98],
+  unknown: [123, 185],
+  bridge: [73, 110],
+  cantina: [138, 207],
+};
+
+export function isAmbienceEnabled(): boolean {
+  return ambienceEnabled;
+}
+
+export function stopPlanetaryAmbience(): void {
+  try {
+    ambienceOscA?.stop();
+    ambienceOscB?.stop();
+    ambienceOscA?.disconnect();
+    ambienceOscB?.disconnect();
+    ambienceGain?.disconnect();
+  } catch {
+    // ignore
+  }
+  ambienceOscA = null;
+  ambienceOscB = null;
+  ambienceGain = null;
+}
+
+export function setPlanetaryAmbience(biome: PlanetaryAmbienceBiome): void {
+  activeAmbienceBiome = biome;
+  if (!ambienceEnabled || muted) {
+    stopPlanetaryAmbience();
+    return;
+  }
+  const ctx = getContext();
+  if (!ctx) return;
+
+  stopPlanetaryAmbience();
+  try {
+    const [f1, f2] = BIOME_DRONE_FREQ[biome] ?? BIOME_DRONE_FREQ.core;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0005, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.012, ctx.currentTime + 0.8);
+    gain.connect(ctx.destination);
+
+    const oscA = ctx.createOscillator();
+    oscA.type = biome === 'bridge' || biome === 'volcanic' ? 'triangle' : 'sine';
+    oscA.frequency.setValueAtTime(f1, ctx.currentTime);
+    oscA.connect(gain);
+
+    const oscB = ctx.createOscillator();
+    oscB.type = 'sine';
+    oscB.frequency.setValueAtTime(f2, ctx.currentTime);
+    oscB.connect(gain);
+
+    oscA.start();
+    oscB.start();
+    ambienceOscA = oscA;
+    ambienceOscB = oscB;
+    ambienceGain = gain;
+  } catch {
+    stopPlanetaryAmbience();
+  }
+}
+
+export function setAmbienceEnabled(next: boolean): void {
+  ambienceEnabled = next;
+  try {
+    if (typeof window !== 'undefined' && typeof window.localStorage !== 'undefined') {
+      window.localStorage.setItem(AMBIENCE_STORAGE_KEY, next ? '1' : '0');
+    }
+  } catch {
+    // ignore
+  }
+  if (!next) {
+    stopPlanetaryAmbience();
+  } else if (activeAmbienceBiome) {
+    setPlanetaryAmbience(activeAmbienceBiome);
   }
 }
 

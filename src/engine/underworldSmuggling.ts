@@ -1,5 +1,8 @@
 import underworldRoutesJson from '../data/underworld_routes.json';
 import { makeMonotonicChronicleId } from './chronicleIds';
+import { getCanonDivergenceBonusSummary } from './canonDivergence';
+import { getStarshipDeckBonuses } from './forgeAndShowdowns';
+import { getLivingCompanionBonuses } from './livingCompanions';
 import type {
   CharacterState,
   EligibilityResult,
@@ -353,11 +356,26 @@ function computeRouteAnnualDividend(
         : 0.92;
   const rankTier = currentJob?.rankTier ?? state.highestRankTier ?? 1;
   const apexMult = rankTier >= 16 ? 1.4 : rankTier >= 12 ? 1.2 : 1.0;
-  const heatDrag = routeState.customsHeat >= 75 ? 0.72 : routeState.customsHeat >= 55 ? 0.88 : 1.0;
+  const shipDeck = getStarshipDeckBonuses(state);
+  const canonBonus = getCanonDivergenceBonusSummary(state);
+  const companionBonus = getLivingCompanionBonuses(state);
+  const effectiveHeat = Math.max(0, routeState.customsHeat - shipDeck.heatReduction - companionBonus.heatReduction);
+  const heatDrag = effectiveHeat >= 75 ? 0.72 : effectiveHeat >= 55 ? 0.88 : 1.0;
+  const expansionMult =
+    1 + (shipDeck.smugglingYieldBonusPct + canonBonus.smugglingYieldBonusPct + companionBonus.smugglingYieldBonusPct) / 100;
 
   return Math.max(
     0,
-    Math.round(def.baseAnnualYield * eraMult * tierFactor * influenceFactor * vigoBonus * apexMult * heatDrag)
+    Math.round(
+      def.baseAnnualYield *
+        eraMult *
+        tierFactor *
+        influenceFactor *
+        vigoBonus *
+        apexMult *
+        heatDrag *
+        expansionMult
+    )
   );
 }
 

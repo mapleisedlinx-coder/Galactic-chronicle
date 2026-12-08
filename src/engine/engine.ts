@@ -149,6 +149,85 @@ import {
   inheritUnderworldNetworkForHeir,
 } from './underworldSmuggling';
 import {
+  getAllCanonFlashpoints,
+  getCanonFlashpointsForCharacter,
+  triggerCanonDivergence,
+  getCanonDivergenceBonusSummary,
+  advanceCanonDivergencesOnAgeUp,
+  inheritCanonDivergencesForHeir,
+} from './canonDivergence';
+import {
+  ensureShadowGalaxyRivals,
+  exportCharacterAsShadowRivalCode,
+  importShadowRivalCode,
+  recordShadowRivalShowdownResult,
+  inheritShadowRivalsForHeir,
+} from './shadowGalaxyRivals';
+import {
+  BESKAR_ALLOYS,
+  CLAN_SIGNETS,
+  BESKAR_TACTICAL_MODULES,
+  STARSHIP_DECK_MODULES,
+  TACTICAL_SHOWDOWN_MOVES,
+  forgeBeskarArmorSet,
+  installStarshipDeckModule,
+  getStarshipDeckBonuses,
+  createTacticalShowdownSession,
+  resolveTacticalShowdownRound,
+  applyTacticalShowdownOutcome,
+  inheritForgeAssetsForHeir,
+} from './forgeAndShowdowns';
+import {
+  getAllLivingCompanions,
+  getLivingCompanionDef,
+  ensureLivingCompanionState,
+  getCompanionLoyaltyTier,
+  getLivingCompanionBonuses,
+  pickCompanionBanter,
+  recruitLivingCompanion,
+  dismissLivingCompanion,
+  bondWithLivingCompanion,
+  resolveLivingCompanionQuest,
+  advanceLivingCompanionsOnAgeUp,
+  tryConsumeBloodOathShield,
+  inheritLivingCompanionsForHeir,
+} from './livingCompanions';
+import {
+  getAllGalacticCommodities,
+  ensureGalacticMarketPortfolio,
+  getCargoHoldCapacity,
+  resolvePlanetMarketBiome,
+  getGalacticMarketQuotes,
+  buyGalacticCommodity,
+  sellGalacticCommodity,
+  inheritGalacticMarketForHeir,
+} from './galacticMarket';
+import { compileSagaHolocron } from './sagaChapters';
+export {
+  getAllLivingCompanions,
+  getLivingCompanionDef,
+  ensureLivingCompanionState,
+  getCompanionLoyaltyTier,
+  getLivingCompanionBonuses,
+  pickCompanionBanter,
+  recruitLivingCompanion,
+  dismissLivingCompanion,
+  bondWithLivingCompanion,
+  resolveLivingCompanionQuest,
+  advanceLivingCompanionsOnAgeUp,
+  tryConsumeBloodOathShield,
+  inheritLivingCompanionsForHeir,
+  getAllGalacticCommodities,
+  ensureGalacticMarketPortfolio,
+  getCargoHoldCapacity,
+  resolvePlanetMarketBiome,
+  getGalacticMarketQuotes,
+  buyGalacticCommodity,
+  sellGalacticCommodity,
+  inheritGalacticMarketForHeir,
+  compileSagaHolocron,
+};
+import {
   COMMAND_POLICY_CATALOG,
   CONFLICT_INSTIGATION_CATALOG,
   MAX_ACTIVE_COMMAND_POLICIES,
@@ -6904,6 +6983,11 @@ export function ageUpYear(
     nextState = tickSystems2To7Year(nextState, catalog, rng);
     nextState = tickFrontierYear(nextState, netCredits, catalog);
     nextState = advanceUnderworldRoutesOnAgeUp(nextState, catalog, rng);
+    nextState = advanceCanonDivergencesOnAgeUp(nextState);
+    nextState = advanceLivingCompanionsOnAgeUp(nextState);
+  }
+  if (!nextState.alive) {
+    nextState = tryConsumeBloodOathShield(nextState);
   }
 
   nextState.holoNetNews = stepTurnHoloNetNews(state, nextState, catalog, rng);
@@ -7686,19 +7770,24 @@ export function resolveEraTransition(
     chronicle: [entry, ...state.chronicle].slice(0, 120),
   };
 
-  if (alive && nextJobId) {
+  const guardedTransitionState = !transitionedState.alive
+    ? tryConsumeBloodOathShield(transitionedState)
+    : transitionedState;
+  const survivedTransition = guardedTransitionState.alive;
+
+  if (survivedTransition && nextJobId) {
     const nextJob = continuation.job ?? getJobById(catalog, nextJobId);
-    const ms = findTriggeredCareerMilestone(transitionedState, nextJob, catalog);
-    if (ms && !transitionedState.pendingCareerMilestoneId) {
-      transitionedState.pendingCareerMilestoneId = ms.id;
+    const ms = findTriggeredCareerMilestone(guardedTransitionState, nextJob, catalog);
+    if (ms && !guardedTransitionState.pendingCareerMilestoneId) {
+      guardedTransitionState.pendingCareerMilestoneId = ms.id;
     }
   }
 
   return {
     success: true,
-    message: alive ? resolvedNarrative : causeOfDeath ?? resolvedNarrative,
+    message: survivedTransition ? resolvedNarrative : causeOfDeath ?? resolvedNarrative,
     nextEraId: transition.to_era,
-    state: transitionedState,
+    state: guardedTransitionState,
   };
 }
 
@@ -8020,6 +8109,9 @@ export function resolveEventChoice(
     );
 
     if (state.alive && !nextState.alive) {
+      nextState = tryConsumeBloodOathShield(nextState);
+    }
+    if (state.alive && !nextState.alive) {
       recordCharacterToHallOfLegends(nextState, catalog, getLegacyScore(nextState, catalog));
     }
 
@@ -8134,6 +8226,9 @@ export function resolveEventChoice(
     rng
   );
 
+  if (state.alive && !legacyNextState.alive) {
+    legacyNextState = tryConsumeBloodOathShield(legacyNextState);
+  }
   if (state.alive && !legacyNextState.alive) {
     recordCharacterToHallOfLegends(
       legacyNextState,
@@ -9679,6 +9774,11 @@ export function continueAsChild(
     underworldNetwork: isPosthumous
       ? inheritUnderworldNetworkForHeir(parentState, catalog)
       : undefined,
+    canonDivergences: inheritCanonDivergencesForHeir(parentState),
+    shadowRivals: inheritShadowRivalsForHeir(parentState),
+    ...inheritForgeAssetsForHeir(parentState),
+    livingCompanions: inheritLivingCompanionsForHeir(parentState),
+    galacticMarket: inheritGalacticMarketForHeir(parentState),
     housingTierId: 'spacer_berth',
     youthTrackId: null,
     activeInjury: null,
@@ -10587,7 +10687,10 @@ export function evaluateLifeRibbons(
       0
     ) + (state.currentJobId ? state.yearsInCurrentJob : 0);
   const endgameCount = state.ownedEndgameProjectIds?.length ?? 0;
-  const divergenceCount = state.galacticState?.divergenceCount ?? 0;
+  const divergenceCount = Math.max(
+    state.galacticState?.divergenceCount ?? 0,
+    (state.canonDivergences ?? []).length
+  );
   const directiveCount = state.galacticState?.activeGalacticDecrees?.length ?? 0;
 
   const checks: Record<string, boolean> = {
@@ -10602,7 +10705,10 @@ export function evaluateLifeRibbons(
       state.forceLevel >= 85 &&
       state.forceAlignment >= -20 &&
       state.forceAlignment <= 20,
-    rib_kingpin: (state.crimeNotoriety ?? 0) >= 80 || state.criminalRecord >= 8,
+    rib_kingpin:
+      (state.crimeNotoriety ?? 0) >= 80 ||
+      state.criminalRecord >= 8 ||
+      (state.underworldNetwork?.routesControlledCount ?? 0) >= 3,
     rib_prison_legend: state.prison !== null || (state.crimeNotoriety ?? 0) >= 35,
     rib_war_hero: state.stats.combat >= 90 && tier >= 4,
     rib_supreme_politician: state.stats.charisma >= 90 && tier >= 4,
@@ -10624,11 +10730,13 @@ export function evaluateLifeRibbons(
     rib_mega_architect: endgameCount >= 5,
     rib_force_ascendant: (state.learnedForcePowerIds?.length ?? 0) >= 6,
     rib_retired_legend: Boolean(state.retirement),
-    rib_market_shark: marketCount >= 3,
+    rib_market_shark:
+      marketCount >= 3 || (state.galacticMarket?.tradesCompleted ?? 0) >= 5,
     rib_milestone_hunter: (state.unlockedMilestoneIds?.length ?? 0) >= 2,
     rib_survivor: (state.triggeredTransitions?.length ?? 0) >= 1,
     rib_story_weaver: (state.completedStoryArcIds?.length ?? 0) >= 1,
-    rib_crew_captain: (state.shipCrew?.length ?? 0) >= 3,
+    rib_crew_captain:
+      (state.shipCrew?.length ?? 0) + (state.livingCompanions?.roster?.length ?? 0) >= 3,
     rib_rival_bane:
       (state.rivals ?? []).filter((r) => r.status === 'defeated' || r.status === 'allied').length >= 2,
     rib_hyperspace_pioneer:
@@ -10699,7 +10807,8 @@ export function getLegacyScore(state: CharacterState, catalog: GameCatalog): num
   score += (state.ownedStarshipIds?.length ?? 0) * 60;
   score += (state.ownedAssetIds?.length ?? 0) * 40;
   score += (state.generation ?? 1) * 100;
-  score += (state.galacticState?.divergenceCount ?? 0) * 250;
+  score +=
+    Math.max(state.galacticState?.divergenceCount ?? 0, (state.canonDivergences ?? []).length) * 250;
   score += (state.completedStoryArcIds?.length ?? 0) * 180;
   score +=
     (state.rivals ?? []).filter((r) => r.status === 'defeated' || r.status === 'allied').length * 60;
@@ -10709,7 +10818,18 @@ export function getLegacyScore(state: CharacterState, catalog: GameCatalog): num
     score += 180 + wingsTotal * 70;
   }
   score += Math.floor((state.tradeManifest?.totalProfitEarned ?? 0) / 1000) * 15;
+  score += Math.floor(Math.max(0, state.galacticMarket?.totalProfitEarned ?? 0) / 1000) * 15;
+  score += (state.tacticalShowdownStats?.totalWins ?? 0) * 35;
+  score += (state.shadowRivals?.totalRivalsDefeated ?? 0) * 75;
+  if (state.beskarArmorForge) score += 180;
+  score += (state.starshipDeckModules?.length ?? 0) * 60;
+  score += (state.underworldNetwork?.routesControlledCount ?? 0) * 120;
+  score += (state.underworldNetwork?.monopolyCount ?? 0) * 200;
+  const companionRoster = state.livingCompanions?.roster ?? [];
+  score += companionRoster.length * 40;
+  score += companionRoster.filter((c) => c.bloodOathActive).length * 150;
   if (tier >= 11) score += 300;
+  if (tier >= 16) score += 400;
   for (const pid of state.ownedEndgameProjectIds ?? []) {
     const p = (catalog.life.endgameProjects ?? []).find((x) => x.id === pid);
     if (p) score += p.legacyPoints;
@@ -12862,6 +12982,25 @@ export {
   getUnderworldPromotionBonuses,
   executeSmugglingRouteAction,
   advanceUnderworldRoutesOnAgeUp,
+  getAllCanonFlashpoints,
+  getCanonFlashpointsForCharacter,
+  triggerCanonDivergence,
+  getCanonDivergenceBonusSummary,
+  ensureShadowGalaxyRivals,
+  exportCharacterAsShadowRivalCode,
+  importShadowRivalCode,
+  recordShadowRivalShowdownResult,
+  BESKAR_ALLOYS,
+  CLAN_SIGNETS,
+  BESKAR_TACTICAL_MODULES,
+  STARSHIP_DECK_MODULES,
+  TACTICAL_SHOWDOWN_MOVES,
+  forgeBeskarArmorSet,
+  installStarshipDeckModule,
+  getStarshipDeckBonuses,
+  createTacticalShowdownSession,
+  resolveTacticalShowdownRound,
+  applyTacticalShowdownOutcome,
 };
 
 /**

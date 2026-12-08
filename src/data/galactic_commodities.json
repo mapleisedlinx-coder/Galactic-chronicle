@@ -1,0 +1,100 @@
+{
+  "commodities": [
+    {
+      "id": "coaxium_hyperfuel",
+      "name": "Refined Coaxium",
+      "category": "Fuel",
+      "basePrice": 4200,
+      "volatility": 0.36,
+      "illegal": false,
+      "warMultiplier": 1.38,
+      "cheapBiomes": ["volcanic", "desert", "unknown"],
+      "expensiveBiomes": ["core", "bridge", "ice"],
+      "loreSummary": "Volatile hypermatter refined from Kessel mines—prized by blockade runners and Core shipyards alike."
+    },
+    {
+      "id": "bacta_vials",
+      "name": "Thyferran Bacta Crates",
+      "category": "Medical",
+      "basePrice": 2400,
+      "volatility": 0.28,
+      "illegal": false,
+      "warMultiplier": 1.52,
+      "cheapBiomes": ["forest"],
+      "expensiveBiomes": ["volcanic", "desert", "ice"],
+      "loreSummary": "Synthetic healing gelatin indispensable during planetary sieges, plagues, and front-line campaigns."
+    },
+    {
+      "id": "tibanna_gas",
+      "name": "Spin-Sealed Tibanna Gas",
+      "category": "Munitions",
+      "basePrice": 1850,
+      "volatility": 0.25,
+      "illegal": false,
+      "warMultiplier": 1.34,
+      "cheapBiomes": ["unknown", "bridge"],
+      "expensiveBiomes": ["core", "volcanic"],
+      "loreSummary": "High-grade hyperdrive coolant and turbolaser plasma medium harvested from Bespin cloud platforms."
+    },
+    {
+      "id": "beskar_ingots",
+      "name": "Smelted Beskar Ingots",
+      "category": "Rare Alloy",
+      "basePrice": 6800,
+      "volatility": 0.32,
+      "illegal": false,
+      "warMultiplier": 1.28,
+      "cheapBiomes": ["desert", "volcanic"],
+      "expensiveBiomes": ["core", "cantina"],
+      "loreSummary": "Lightsaber-resistant Mandalorian iron traded in discreet camtonos across the Outer Rim and Core."
+    },
+    {
+      "id": "kyber_shards",
+      "name": "Resonant Kyber Shards",
+      "category": "Artifact",
+      "basePrice": 8400,
+      "volatility": 0.42,
+      "illegal": true,
+      "warMultiplier": 1.45,
+      "cheapBiomes": ["ice", "unknown"],
+      "expensiveBiomes": ["core", "volcanic"],
+      "loreSummary": "Force-attuned crystal splinters fiercely restricted by Imperial and Republic authorities alike."
+    },
+    {
+      "id": "ryll_spice",
+      "name": "Grade-A Ryll Spice",
+      "category": "Contraband",
+      "basePrice": 3100,
+      "volatility": 0.40,
+      "illegal": true,
+      "warMultiplier": 1.18,
+      "cheapBiomes": ["desert", "cantina"],
+      "expensiveBiomes": ["core", "forest"],
+      "loreSummary": "Pharmaceutical mineral and black-market favorite moving along the Kessel and Corellian corridors."
+    },
+    {
+      "id": "doonium_plates",
+      "name": "Doonium Hull Plating",
+      "category": "Industrial",
+      "basePrice": 1500,
+      "volatility": 0.22,
+      "illegal": false,
+      "warMultiplier": 1.42,
+      "cheapBiomes": ["volcanic", "ice"],
+      "expensiveBiomes": ["core", "forest"],
+      "loreSummary": "Heavy capital-ship armor alloy devoured by Kuat, Mon Cala, and Corellian orbital drydocks."
+    },
+    {
+      "id": "aurodium_bullion",
+      "name": "Core Aurodium Bullion",
+      "category": "Luxury",
+      "basePrice": 5200,
+      "volatility": 0.24,
+      "illegal": false,
+      "warMultiplier": 0.92,
+      "cheapBiomes": ["core", "forest"],
+      "expensiveBiomes": ["cantina", "desert", "unknown"],
+      "loreSummary": "Precious gold-toned metal used by Hutt kajidics, Canto Bight banks, and noble Core dynasties."
+    }
+  ]
+}

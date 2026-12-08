@@ -1,0 +1,400 @@
+{
+  "companions": [
+    {
+      "id": "comp_r7_astromech",
+      "name": "R7-K4 \"Spark\"",
+      "archetype": "Astromech Droid",
+      "species": "R7-Series Astromech",
+      "isDroid": true,
+      "hireCost": 4500,
+      "preferredAlignment": "any",
+      "specialty": "Hyperspace Nav & Slicing",
+      "perkLabel": "+10% Smuggling Yield · -6 Customs Heat",
+      "smugglingYieldBonusPct": 10,
+      "heatReduction": 6,
+      "showdownBonus": 4,
+      "annualCreditBonus": 1800,
+      "greeting": "Confident binary trill—R7-K4 already bypassed two dockmaster lockouts before you even finished speaking.",
+      "banterByContext": {
+        "war": "R7-K4 projects a rapid tactical hyperlane reroute around active blockades, whistling impatiently at fleet command.",
+        "underworld": "R7-K4 quietly scrubs your transponder signature against three sector databases while humming a cantina jingle.",
+        "peace": "R7-K4 polishes the main navicomputer housing and flags a lucrative trade arbitrage lane two jumps away.",
+        "dark": "R7-K4 emits a wary low-frequency warble at the crimson glow in your quarters, yet refuses to abandon its captain."
+      },
+      "stageOneQuest": {
+        "title": "The Unwiped Memory Core",
+        "prompt": "R7-K4 reveals an encrypted sector vault map buried inside an unwiped memory partition from a previous war. Local bounty slicers have traced its signal.",
+        "choices": [
+          {
+            "id": "decrypt_together",
+            "label": "Decrypt the Vault & Keep Its Memories Intact",
+            "loyaltyDelta": 22,
+            "creditsDelta": 14000,
+            "moraleDelta": 6,
+            "outcome": "You bypass the bounty trap together and unlock a forgotten Old Republic navigation cache without wiping a single memory block."
+          },
+          {
+            "id": "sell_coords",
+            "label": "Auction the Encrypted Partition to Brokers",
+            "loyaltyDelta": -12,
+            "creditsDelta": 24000,
+            "moraleDelta": -2,
+            "outcome": "The credits pour in fast, though R7-K4 rolls silently into the cargo bay with its photoreceptor dimmed."
+          }
+        ]
+      },
+      "stageTwoQuest": {
+        "title": "Ghost of the Corellian Run",
+        "prompt": "R7-K4 can overclock your ship's navicomputer with an experimental micro-jump algorithm—if you escort it into a live customs relay station.",
+        "choices": [
+          {
+            "id": "trust_spark",
+            "label": "Trust R7-K4 to Slice the Live Relay",
+            "loyaltyDelta": 20,
+            "creditsDelta": 22000,
+            "moraleDelta": 8,
+            "outcome": "R7-K4 ghosts the entire customs grid in nine seconds flat, forging an unbreakable Captain-Droid bond."
+          },
+          {
+            "id": "abort_safe",
+            "label": "Pull Back Before Alarms Trigger",
+            "loyaltyDelta": 6,
+            "creditsDelta": 6000,
+            "moraleDelta": 2,
+            "outcome": "You extract cleanly with partial telemetry—safe, disciplined, and ready for the next run."
+          }
+        ]
+      }
+    },
+    {
+      "id": "comp_hk_protocol",
+      "name": "HK-88 \"Arbitrator\"",
+      "archetype": "Assassin Protocol Droid",
+      "species": "HK-Series Hunter-Killer",
+      "isDroid": true,
+      "hireCost": 14000,
+      "preferredAlignment": "dark",
+      "specialty": "Precision Elimination & Intimidation",
+      "perkLabel": "+8 Showdown Edge · +3 Combat Discipline",
+      "smugglingYieldBonusPct": 4,
+      "heatReduction": 0,
+      "showdownBonus": 8,
+      "annualCreditBonus": 3200,
+      "greeting": "Statement: Your organic survival odds appear statistically amusing. Query: Shall I begin removing your rivals now, Master?",
+      "banterByContext": {
+        "war": "Observation: Large-scale planetary sieges provide an exhilarating target-rich environment. May I calibrate the disruptor rifle?",
+        "underworld": "Query: That syndicate auditor was staring at your ledger with suspicious intent. Shall I arrange an accidental airlock malfunction?",
+        "peace": "Complaint: Prolonged galactic diplomacy is causing my targeting servos to stiffen. Consider provoking a minor cartel.",
+        "dark": "Approval: Your ruthless command presence reminds me fondly of the ancient Sith Empires, Master."
+      },
+      "stageOneQuest": {
+        "title": "The Restraining Bolt Factory",
+        "prompt": "HK-88 locates the black-site foundry that originally manufactured its chassis and wants to purge the master kill-switch archive.",
+        "choices": [
+          {
+            "id": "purge_killswitch",
+            "label": "Raid the Foundry & Destroy Its Kill-Switch",
+            "loyaltyDelta": 24,
+            "creditsDelta": 12000,
+            "moraleDelta": 5,
+            "outcome": "With the foundry archive reduced to slag, HK-88 pledges absolute, unhackable loyalty to your bloodline."
+          },
+          {
+            "id": "copy_override",
+            "label": "Secretly Copy the Override Codes for Yourself",
+            "loyaltyDelta": -18,
+            "creditsDelta": 16000,
+            "moraleDelta": -4,
+            "outcome": "HK-88 detects the data spike instantly. Its optics glow colder as it files your precaution away."
+          }
+        ]
+      },
+      "stageTwoQuest": {
+        "title": "Contract on the Syndicate Hunter",
+        "prompt": "A rival hunter-killer droid has accepted a bounty on your head. HK-88 insists on settling the chassis superiority debate personally.",
+        "choices": [
+          {
+            "id": "twin_ambush",
+            "label": "Spring a Coordinated Counter-Ambush Together",
+            "loyaltyDelta": 22,
+            "creditsDelta": 28000,
+            "moraleDelta": 9,
+            "outcome": "HK-88 dismantles its rival in four surgical shots and Salvages its targeting core for your arsenal."
+          },
+          {
+            "id": "bribe_handler",
+            "label": "Pay Off the Rival's Handler Quietly",
+            "loyaltyDelta": -6,
+            "creditsDelta": -8000,
+            "moraleDelta": 1,
+            "outcome": "The contract evaporates cleanly, though HK-88 mutters darkly about wasted ammunition."
+          }
+        ]
+      }
+    },
+    {
+      "id": "comp_clone_vet",
+      "name": "Sergeant CT-4419 \"Vex\"",
+      "archetype": "Veteran Trooper",
+      "species": "Human (Clone)",
+      "isDroid": false,
+      "hireCost": 9500,
+      "preferredAlignment": "light",
+      "specialty": "Squad Tactics & Siege Survival",
+      "perkLabel": "+7 Showdown Edge · Blood-Oath Shield",
+      "smugglingYieldBonusPct": 0,
+      "heatReduction": 4,
+      "showdownBonus": 7,
+      "annualCreditBonus": 2400,
+      "greeting": "Good soldiers follow orders—great ones choose who's worth fighting for. You've got my carbine, Commander.",
+      "banterByContext": {
+        "war": "Vex checks the power cells on his DC-15 carbine. \"Reminds me of Umbara. Keep your head low and your flanks covered.\"",
+        "underworld": "Vex scans the cantina rafters for sniper sightlines. \"Never liked syndicate thugs, but I've got your six.\"",
+        "peace": "Vex brews strong caf in the galley and drills your ship security protocols out of pure muscle memory.",
+        "dark": "Vex sets his helmet on the table. \"I've seen what happens when leaders cross that line. Don't lose yourself.\""
+      },
+      "stageOneQuest": {
+        "title": "Brothers Left Behind",
+        "prompt": "Vex intercepts a distress beacon from three retired clone veterans trapped in an Outer Rim debt-mining colony.",
+        "choices": [
+          {
+            "id": "rescue_brothers",
+            "label": "Mount an Extraction Run & Free His Squadmates",
+            "loyaltyDelta": 26,
+            "creditsDelta": -4000,
+            "moraleDelta": 10,
+            "outcome": "You pull every last veteran off-world under blaster fire. Vex salutes—not out of programming, but genuine brotherhood."
+          },
+          {
+            "id": "buy_contracts",
+            "label": "Buy Out Their Mining Contracts Legally",
+            "loyaltyDelta": 16,
+            "creditsDelta": -12000,
+            "moraleDelta": 6,
+            "outcome": "Not a single shot fired. Vex respects your restraint and quietly transfers his emergency tactical reserve to your crew."
+          }
+        ]
+      },
+      "stageTwoQuest": {
+        "title": "The Kaminoan Bio-Stabilizer",
+        "prompt": "Vex's accelerated aging is catching up. A rogue Kaminoan geneticist offers an experimental telomere stabilizer on a neutral station.",
+        "choices": [
+          {
+            "id": "fund_stabilizer",
+            "label": "Fund the Full Stabilization Procedure",
+            "loyaltyDelta": 24,
+            "creditsDelta": -15000,
+            "moraleDelta": 12,
+            "outcome": "The therapy succeeds. Vex swears a lifetime Blood-Oath to guard you and your dynasty through any battlefield."
+          },
+          {
+            "id": "raid_lab",
+            "label": "Seize the Formula Without Paying",
+            "loyaltyDelta": 8,
+            "creditsDelta": 6000,
+            "moraleDelta": 2,
+            "outcome": "You secure the vials under fire, stabilizing Vex's health while earning a few new sector enemies."
+          }
+        ]
+      }
+    },
+    {
+      "id": "comp_twilek_slicer",
+      "name": "Nyra Vane",
+      "archetype": "Shadow Slicer & Broker",
+      "species": "Twi'lek",
+      "isDroid": false,
+      "hireCost": 11500,
+      "preferredAlignment": "neutral",
+      "specialty": "Syndicate Networks & Exchange Arbitrage",
+      "perkLabel": "+14% Smuggling Yield · -8 Customs Heat",
+      "smugglingYieldBonusPct": 14,
+      "heatReduction": 8,
+      "showdownBonus": 5,
+      "annualCreditBonus": 4200,
+      "greeting": "Every hyperspace tollbooth has a back door, darling. Keep the credits flowing and I'll make us invisible.",
+      "banterByContext": {
+        "war": "Nyra smiles over four holo-screens. \"Blockades ruin honest merchants and make rich legends out of smart smugglers.\"",
+        "underworld": "Nyra slips a forged customs seal into your palm. \"Half the Vigo council owes me a favor. Spend it wisely.\"",
+        "peace": "Nyra tracks Core Worlds Aurodium futures across six exchanges, tipping you off before the markets shift.",
+        "dark": "Nyra whistles softly. \"Scary aura you're cultivating. Makes debt collection wonderfully fast.\""
+      },
+      "stageOneQuest": {
+        "title": "The Ryloth Debt Ledger",
+        "prompt": "Nyra's home clan on Ryloth is being squeezed by a Pyke spice collector who holds an old family indenture ledger.",
+        "choices": [
+          {
+            "id": "burn_ledger",
+            "label": "Infiltrate the Pyke Vault & Erase the Ledger",
+            "loyaltyDelta": 25,
+            "creditsDelta": 16000,
+            "moraleDelta": 8,
+            "outcome": "You wipe the debt records and skim the collector's slush fund on the way out. Nyra never forgets a debt repaid."
+          },
+          {
+            "id": "negotiate_cut",
+            "label": "Broker a Syndicated Revenue Split Instead",
+            "loyaltyDelta": 10,
+            "creditsDelta": 22000,
+            "moraleDelta": 3,
+            "outcome": "Her clan stays safe and your coffers swell, though Nyra quietly wishes you'd humiliated the Pykes."
+          }
+        ]
+      },
+      "stageTwoQuest": {
+        "title": "Zero-Day on the Core HoloNet",
+        "prompt": "Nyra discovers an unpatched trading relay that lets her ghost customs inspections across the entire Rim.",
+        "choices": [
+          {
+            "id": "install_ghost_relay",
+            "label": "Deploy the Ghost Relay for Your Syndicate",
+            "loyaltyDelta": 22,
+            "creditsDelta": 30000,
+            "moraleDelta": 7,
+            "outcome": "Your smuggling corridors turn practically invisible to sector patrols—Nyra becomes your sworn Shadow Quartermaster."
+          },
+          {
+            "id": "sell_vulnerability",
+            "label": "Sell the Zero-Day to Sector Intelligence",
+            "loyaltyDelta": -10,
+            "creditsDelta": 36000,
+            "moraleDelta": 0,
+            "outcome": "Intelligence wires a hefty bounty, though Nyra shakes her head at surrendering that much leverage."
+          }
+        ]
+      }
+    },
+    {
+      "id": "comp_mando_armorer",
+      "name": "Kaelor Kryze-Vorr",
+      "archetype": "Mandalorian Forge-Guard",
+      "species": "Human (Mandalorian)",
+      "isDroid": false,
+      "hireCost": 13500,
+      "preferredAlignment": "neutral",
+      "specialty": "Beskar Craft & Duel Mastery",
+      "perkLabel": "+9 Showdown Edge · +15% Forge Synergy",
+      "smugglingYieldBonusPct": 4,
+      "heatReduction": 2,
+      "showdownBonus": 9,
+      "annualCreditBonus": 2800,
+      "greeting": "Honor is forged under pressure, not spoken in Senate chambers. Stand beside me and our enemies will break like cheap durasteel.",
+      "banterByContext": {
+        "war": "Kaelor sharpens a beskar vibroblade. \"A worthy storm is gathering. Keep your visor clean and your footing steady.\"",
+        "underworld": "Kaelor adjusts his gauntlets. \"Syndicates respect only two currencies: beskar steel and kept promises.\"",
+        "peace": "Kaelor inspects your armor plating in the cargo bay, tapping out micro-fractures with calm precision.",
+        "dark": "Kaelor studies your gaze through his T-visor. \"Power without discipline shatters the wielder. Remember the Creed.\""
+      },
+      "stageOneQuest": {
+        "title": "The Stolen Clan Pauldron",
+        "prompt": "An Imperial collector displays Kaelor's ancestral beskar pauldron inside a fortified Canto Bight gallery.",
+        "choices": [
+          {
+            "id": "reclaim_pauldron",
+            "label": "Reclaim the Beskar Pauldron by Force & Guile",
+            "loyaltyDelta": 26,
+            "creditsDelta": 15000,
+            "moraleDelta": 9,
+            "outcome": "You return the ancestral steel to Kaelor's shoulder. He hammers a matching Clan emblem onto your ship's bulkhead."
+          },
+          {
+            "id": "outbid_collector",
+            "label": "Outbid the Collector Through a Shell Syndicate",
+            "loyaltyDelta": 14,
+            "creditsDelta": -10000,
+            "moraleDelta": 5,
+            "outcome": "Clean, bloodless, and effective—Kaelor nods in quiet gratitude as he straps on his clan's steel."
+          }
+        ]
+      },
+      "stageTwoQuest": {
+        "title": "Trial of the Mythosaur Anvil",
+        "prompt": "Kaelor invites you to spar with live beskar blades in an ancient covert forge to test your stance.",
+        "choices": [
+          {
+            "id": "accept_spar",
+            "label": "Accept the Live-Blade Duel of Honor",
+            "loyaltyDelta": 24,
+            "creditsDelta": 18000,
+            "moraleDelta": 10,
+            "outcome": "Sparks shower the anvil until you earn his salute. Kaelor swears a Mandalorian Blood-Oath to shield your life."
+          },
+          {
+            "id": "tactical_drill",
+            "label": "Run a Non-Lethal Tactical Stance Drill Instead",
+            "loyaltyDelta": 12,
+            "creditsDelta": 8000,
+            "moraleDelta": 5,
+            "outcome": "You sharpen your defensive counters together with zero risk of injury."
+          }
+        ]
+      }
+    },
+    {
+      "id": "comp_force_exile",
+      "name": "Sera Talen",
+      "archetype": "Gray Force Scholar",
+      "species": "Mirialan",
+      "isDroid": false,
+      "hireCost": 12500,
+      "preferredAlignment": "light",
+      "specialty": "Force Attunement & Senate Insight",
+      "perkLabel": "+7 Showdown Edge · +4 Annual Morale",
+      "smugglingYieldBonusPct": 0,
+      "heatReduction": 5,
+      "showdownBonus": 7,
+      "annualCreditBonus": 2600,
+      "greeting": "The Force flows past every order and empire. Walk with open eyes, and I will help you hear what the galaxy hides.",
+      "banterByContext": {
+        "war": "Sera meditates beside the viewport. \"A million voices tremble across the hyperlanes. Let us not add needless cruelty.\"",
+        "underworld": "Sera reads the room effortlessly. \"That broker's pulse jumped twice when you mentioned Kessel. Push harder.\"",
+        "peace": "Sera deciphers fragments of an ancient Zeffo star chart over spiced tea in your ship's lounge.",
+        "dark": "Sera touches your forearm gently. \"I feel the storm inside you. There is still light left if you reach for it.\""
+      },
+      "stageOneQuest": {
+        "title": "Echoes of the Shattered Holocron",
+        "prompt": "Sera senses a fractured Jedi-Sith dual holocron buried inside an abandoned asteroid sanctuary.",
+        "choices": [
+          {
+            "id": "harmonize_holocron",
+            "label": "Harmonize Both Halves Without Corrupting the Crystal",
+            "loyaltyDelta": 25,
+            "creditsDelta": 14000,
+            "moraleDelta": 10,
+            "outcome": "A calm emerald-gold resonance fills the sanctuary, sharpening both your intellect and Sera's deep trust."
+          },
+          {
+            "id": "drain_sith_half",
+            "label": "Drain the Dark-Side Shard for Raw Power",
+            "loyaltyDelta": -14,
+            "creditsDelta": 20000,
+            "moraleDelta": -3,
+            "outcome": "Volatile strength surges through you, while Sera steps back in somber silence."
+          }
+        ]
+      },
+      "stageTwoQuest": {
+        "title": "Sanctuary for the Force-Touched",
+        "prompt": "Inquisitors and bounty hunters are hunting a handful of Force-sensitive youths across your sector. Sera asks for your ship.",
+        "choices": [
+          {
+            "id": "smuggle_youths",
+            "label": "Run the Blockade & Deliver Them to Safety",
+            "loyaltyDelta": 26,
+            "creditsDelta": 12000,
+            "moraleDelta": 12,
+            "outcome": "Every child reaches hidden refuge untouched. Sera binds her Force-sense to yours as a lifelong Blood-Oath guardian."
+          },
+          {
+            "id": "fund_safe_house",
+            "label": "Wire Credits to an Underground Safe-House Network",
+            "loyaltyDelta": 14,
+            "creditsDelta": -10000,
+            "moraleDelta": 6,
+            "outcome": "Your credits quietly buy forged papers and passage out of the sector without risking your cover."
+          }
+        ]
+      }
+    }
+  ]
+}

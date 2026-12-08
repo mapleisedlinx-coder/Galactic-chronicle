@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, ChevronDown, ChevronUp, Newspaper } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronUp, GitBranch, Newspaper, Radio, Volume2, VolumeX } from 'lucide-react';
 import type {
   CharacterState,
   GameCatalog,
@@ -11,6 +11,11 @@ import {
   formatTurnsAgoLabel,
   getHoloNetNewsHistory,
 } from '../engine/engine';
+import {
+  isAmbienceEnabled,
+  playDatapadTone,
+  setAmbienceEnabled,
+} from '../engine/sound';
 
 interface HoloNetNewsFeedProps {
   state: CharacterState;
@@ -44,6 +49,23 @@ export const HoloNetNewsFeed: React.FC<HoloNetNewsFeedProps> = React.memo(({
 }) => {
   const [deskFilter, setDeskFilter] = useState<DeskFilter>('all');
   const [showAllHistory, setShowAllHistory] = useState(false);
+  const [ambienceOn, setAmbienceOn] = useState<boolean>(() => isAmbienceEnabled());
+
+  const eraBroadcastNetwork = useMemo(() => {
+    switch (state.eraId) {
+      case 'high_republic':
+        return { name: 'Starlight Beacon Wire', toneClass: 'text-[#FDE68A]' };
+      case 'reign_of_empire':
+      case 'age_of_rebellion':
+        return { name: 'Imperial COMPNOR / Rebel Intercept', toneClass: 'text-[#FCA5A5]' };
+      case 'clone_wars':
+        return { name: 'Republic HoloNet Frontline', toneClass: 'text-[#7DD3FC]' };
+      case 'new_republic':
+        return { name: 'New Republic NewsNet', toneClass: 'text-[#6EE7B7]' };
+      default:
+        return { name: 'Galactic Subspace Relay', toneClass: 'text-[#56CCF2]' };
+    }
+  }, [state.eraId]);
 
   const allPastTurnDispatches = useMemo(
     () => getHoloNetNewsHistory(state, catalog),
@@ -61,6 +83,7 @@ export const HoloNetNewsFeed: React.FC<HoloNetNewsFeedProps> = React.memo(({
   );
 
   const hiddenCount = Math.max(0, filteredDispatches.length - visibleDispatches.length);
+  const divergences = state.canonDivergences ?? [];
 
   return (
     <section
@@ -73,16 +96,58 @@ export const HoloNetNewsFeed: React.FC<HoloNetNewsFeedProps> = React.memo(({
         <div className="flex items-center gap-2.5 min-w-0">
           <Newspaper className="w-5 h-5 text-[#56CCF2] shrink-0" aria-hidden="true" />
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-white">Holo-Net News</h3>
+            <div className="flex flex-wrap items-center gap-x-2">
+              <h3 className="text-sm font-semibold text-white">Holo-Net News</h3>
+              <span className={`font-mono-tabular text-[10px] font-semibold uppercase ${eraBroadcastNetwork.toneClass}`}>
+                {eraBroadcastNetwork.name}
+              </span>
+            </div>
             <p className="text-xs text-[#9FB0C3]">
-              Galactic dispatches &amp; random sector headlines recorded across previous turns
+              Era-adaptive galactic broadcasts &amp; canon divergence dispatches
             </p>
           </div>
         </div>
-        <span className="font-mono-tabular text-xs text-[#9FB0C3] whitespace-nowrap shrink-0">
-          {filteredDispatches.length} Past-Turn {filteredDispatches.length === 1 ? 'Dispatch' : 'Dispatches'}
-        </span>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            data-testid="holonet-ambience-toggle"
+            aria-pressed={ambienceOn}
+            onClick={() => {
+              const next = !ambienceOn;
+              setAmbienceEnabled(next);
+              setAmbienceOn(next);
+              playDatapadTone(next ? 'holonet' : 'nav');
+            }}
+            className={`min-h-[34px] inline-flex items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-semibold transition-colors whitespace-nowrap ${
+              ambienceOn
+                ? 'border-[#38BDF8]/60 bg-[#0D2336] text-[#7DD3FC]'
+                : 'border-[#253142] bg-[#111720] text-[#94A3B8] hover:text-white'
+            }`}
+          >
+            {ambienceOn ? <Volume2 className="w-3.5 h-3.5" aria-hidden="true" /> : <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />}
+            <span>{ambienceOn ? 'Ambience On' : 'Ambience'}</span>
+          </button>
+          <span className="font-mono-tabular text-xs text-[#9FB0C3] whitespace-nowrap">
+            {filteredDispatches.length} {filteredDispatches.length === 1 ? 'Dispatch' : 'Dispatches'}
+          </span>
+        </div>
       </div>
+
+      {divergences.length > 0 && (
+        <div
+          data-testid="holonet-canon-divergence-banner"
+          className="px-4 sm:px-5 py-2 border-b border-[#38BDF8]/25 bg-[#0A1929] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#BAE6FD]"
+        >
+          <span className="inline-flex items-center gap-1.5 font-semibold">
+            <GitBranch className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" aria-hidden="true" />
+            <span>Divergent Timeline Active: {divergences.map((d) => d.shortLabel).join(' · ')}</span>
+          </span>
+          <span className="inline-flex items-center gap-1 font-mono-tabular text-[10px] text-[#7DD3FC]">
+            <Radio className="w-3 h-3" aria-hidden="true" />
+            Live Rewrite
+          </span>
+        </div>
+      )}
 
       {/* Desk Filter Controls */}
       <div

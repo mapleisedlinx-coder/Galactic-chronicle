@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, Hammer, Lock, Shield, Sparkles, Vault, X } from 'lucide-react';
-import type { CharacterState } from '../engine/types';
+import { Check, Hammer, Lock, Rocket, Shield, Sparkles, Vault, X } from 'lucide-react';
+import type { CharacterState, StarshipDeckModuleId } from '../engine/types';
 import { checkGearForgeAccess } from '../engine/ageAndRoleGates';
 import {
   ensureGalacticExpansionState,
@@ -10,6 +10,15 @@ import {
   forgeNonForceGear,
   toggleVaultHeirloom,
 } from '../engine/galacticExpansion';
+import {
+  BESKAR_ALLOYS,
+  BESKAR_TACTICAL_MODULES,
+  CLAN_SIGNETS,
+  forgeBeskarArmorSet,
+  getStarshipDeckBonuses,
+  installStarshipDeckModule,
+  STARSHIP_DECK_MODULES,
+} from '../engine/forgeAndShowdowns';
 import { playDatapadTone } from '../engine/sound';
 
 interface LightsaberForgeModalProps {
@@ -114,19 +123,149 @@ const LightsaberSvgPreview: React.FC<{
   );
 };
 
+const BeskarCuirassSvgPreview: React.FC<{
+  plateHex: string;
+  sheenHex: string;
+  accentHex: string;
+  signetName: string;
+}> = ({ plateHex, sheenHex, accentHex, signetName }) => (
+  <div className="rounded-xl border border-[#1E2C3E] bg-[#060A11] p-3">
+    <svg
+      viewBox="0 0 360 120"
+      className="w-full h-28 block"
+      role="img"
+      aria-label={`Beskar Armor blueprint with ${signetName}`}
+    >
+      <line x1="0" y1="60" x2="360" y2="60" stroke="#132032" strokeWidth="1" strokeDasharray="4 4" />
+      <line x1="180" y1="8" x2="180" y2="112" stroke="#132032" strokeWidth="1" />
+      {/* Left: Beskar T-Visor Helm */}
+      <g transform="translate(52, 14)">
+        <path
+          d="M16 42 C16 10, 80 10, 80 42 L78 72 C78 82, 64 88, 48 88 C32 88, 18 82, 18 72 Z"
+          fill={plateHex}
+          stroke={sheenHex}
+          strokeWidth="1.6"
+        />
+        <path d="M18 39 Q48 33 78 39 L78 44 Q48 38 18 44 Z" fill={accentHex} opacity="0.92" />
+        <path d="M24 44 H72 L69 53 H54 V84 H42 V53 H27 Z" fill="#05090E" stroke={accentHex} strokeWidth="1.2" />
+      </g>
+      {/* Right: Sculpted Cuirass & Clan Signet */}
+      <g transform="translate(196, 14)">
+        <path d="M8 22 L44 8 L76 22 L112 8 L148 22 L134 86 L76 98 L18 86 Z" fill="#0F1724" stroke="#334155" strokeWidth="1.2" />
+        <path d="M20 26 L70 36 L66 78 L28 70 Z" fill={plateHex} stroke={sheenHex} strokeWidth="1.2" />
+        <path d="M132 26 L82 36 L86 78 L124 70 Z" fill={plateHex} stroke={sheenHex} strokeWidth="1.2" />
+        <polygon points="76,40 86,52 76,64 66,52" fill={accentHex} stroke={sheenHex} strokeWidth="1" />
+        <text x="76" y="108" textAnchor="middle" fill={accentHex} fontSize="8.5" fontFamily="monospace">
+          {signetName.toUpperCase()}
+        </text>
+      </g>
+    </svg>
+  </div>
+);
+
+const StarshipDeckSvgPreview: React.FC<{ installed: StarshipDeckModuleId[] }> = ({ installed }) => {
+  const has = (id: StarshipDeckModuleId) => installed.includes(id);
+  return (
+    <div className="rounded-xl border border-[#1E2C3E] bg-[#060A11] p-3">
+      <svg viewBox="0 0 420 120" className="w-full h-28 block" role="img" aria-label="Starship Deck Cutaway Blueprint">
+        {/* Freighter Hull Silhouette */}
+        <path
+          d="M36 60 L110 22 L310 18 L384 48 L384 72 L310 102 L110 98 Z"
+          fill="#0D1624"
+          stroke="#38BDF8"
+          strokeWidth="1.4"
+          strokeOpacity="0.65"
+        />
+        {/* Cockpit / Stealth Transponder */}
+        <rect
+          x="306"
+          y="42"
+          width="66"
+          height="36"
+          rx="6"
+          fill={has('stealth_transponder_suite') ? '#0E2D3D' : '#111A29'}
+          stroke={has('stealth_transponder_suite') ? '#38BDF8' : '#334155'}
+          strokeWidth="1.5"
+        />
+        <text x="339" y="63" textAnchor="middle" fill={has('stealth_transponder_suite') ? '#7DD3FC' : '#64748B'} fontSize="8" fontFamily="monospace">
+          COMMS
+        </text>
+        {/* Gunnery Well */}
+        <circle
+          cx="256"
+          cy="60"
+          r="20"
+          fill={has('quad_turbolaser_bay') ? '#2C181C' : '#111A29'}
+          stroke={has('quad_turbolaser_bay') ? '#F87171' : '#334155'}
+          strokeWidth="1.5"
+        />
+        <text x="256" y="63" textAnchor="middle" fill={has('quad_turbolaser_bay') ? '#FCA5A5' : '#64748B'} fontSize="7.5" fontFamily="monospace">
+          TURRET
+        </text>
+        {/* Cargo Hold */}
+        <rect
+          x="156"
+          y="26"
+          width="74"
+          height="30"
+          rx="5"
+          fill={has('hidden_smuggling_hold') ? '#261F10' : '#111A29'}
+          stroke={has('hidden_smuggling_hold') ? '#E0A43E' : '#334155'}
+          strokeWidth="1.5"
+        />
+        <text x="193" y="44" textAnchor="middle" fill={has('hidden_smuggling_hold') ? '#FDE68A' : '#64748B'} fontSize="7.5" fontFamily="monospace">
+          CARGO BAY
+        </text>
+        {/* Medbay */}
+        <rect
+          x="156"
+          y="64"
+          width="74"
+          height="30"
+          rx="5"
+          fill={has('automated_bacta_medbay') ? '#0F2A22' : '#111A29'}
+          stroke={has('automated_bacta_medbay') ? '#4EBA87' : '#334155'}
+          strokeWidth="1.5"
+        />
+        <text x="193" y="82" textAnchor="middle" fill={has('automated_bacta_medbay') ? '#86EFAC' : '#64748B'} fontSize="7.5" fontFamily="monospace">
+          MEDBAY
+        </text>
+        {/* Hyperdrive Core */}
+        <rect
+          x="66"
+          y="38"
+          width="74"
+          height="44"
+          rx="6"
+          fill={has('class_05_hyperdrive') ? '#1D1838' : '#111A29'}
+          stroke={has('class_05_hyperdrive') ? '#A78BFA' : '#334155'}
+          strokeWidth="1.5"
+        />
+        <text x="103" y="63" textAnchor="middle" fill={has('class_05_hyperdrive') ? '#DDD6FE' : '#64748B'} fontSize="7.5" fontFamily="monospace">
+          HYPERDRIVE
+        </text>
+      </svg>
+    </div>
+  );
+};
+
 export const LightsaberForgeModal: React.FC<LightsaberForgeModalProps> = ({
   open,
   state,
   onCommitState,
   onClose,
 }) => {
-  const [tab, setTab] = useState<'lightsaber' | 'gear' | 'arsenal'>('lightsaber');
+  const [tab, setTab] = useState<'lightsaber' | 'beskar' | 'starship' | 'gear' | 'arsenal'>('lightsaber');
   const [kyberId, setKyberId] = useState(EXPANSION_CATALOG.forgeCatalog.kyberCrystals[0].id);
   const [hiltFormId, setHiltFormId] = useState(EXPANSION_CATALOG.forgeCatalog.hiltForms[0].id);
   const [emitterId, setEmitterId] = useState(EXPANSION_CATALOG.forgeCatalog.emitters[0].id);
   const [powerCellId, setPowerCellId] = useState(EXPANSION_CATALOG.forgeCatalog.powerCells[0].id);
   const [customName, setCustomName] = useState('');
   const [gearName, setGearName] = useState('');
+  const [beskarAlloyId, setBeskarAlloyId] = useState(BESKAR_ALLOYS[0].id);
+  const [beskarSignetId, setBeskarSignetId] = useState(CLAN_SIGNETS[0].id);
+  const [beskarModId, setBeskarModId] = useState(BESKAR_TACTICAL_MODULES[0].id);
+  const [beskarName, setBeskarName] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
 
   const exp = useMemo(() => ensureGalacticExpansionState(state), [state]);
@@ -228,9 +367,11 @@ export const LightsaberForgeModal: React.FC<LightsaberForgeModalProps> = ({
         {/* Sub-Tabs */}
         <div className="shrink-0 px-4 py-3 sm:px-5 border-b border-[#182230] flex flex-wrap items-center gap-2">
           {[
-            { id: 'lightsaber' as const, label: 'Lightsaber Forge' },
-            { id: 'gear' as const, label: 'Beskar, Blaster & Ship Mod' },
-            { id: 'arsenal' as const, label: `My Arsenal (${exp.forgedArsenal.length})` },
+            { id: 'lightsaber' as const, label: 'Lightsaber' },
+            { id: 'beskar' as const, label: 'Beskar Armor' },
+            { id: 'starship' as const, label: `Ship Deck (${(state.starshipDeckModules ?? []).length}/5)` },
+            { id: 'gear' as const, label: 'Blasters & Gear' },
+            { id: 'arsenal' as const, label: `Arsenal (${exp.forgedArsenal.length})` },
           ].map((t) => (
             <button
               key={t.id}
@@ -240,7 +381,7 @@ export const LightsaberForgeModal: React.FC<LightsaberForgeModalProps> = ({
                 playDatapadTone('nav');
                 setTab(t.id);
               }}
-              className={`min-h-[40px] px-3.5 rounded-lg text-xs font-semibold whitespace-nowrap ${
+              className={`min-h-[40px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap ${
                 tab === t.id
                   ? 'bg-[#E0A43E] text-[#0B0F14]'
                   : 'border border-[#233246] bg-[#101824] text-[#9FB0C3] hover:text-white'
@@ -544,6 +685,210 @@ export const LightsaberForgeModal: React.FC<LightsaberForgeModalProps> = ({
               )}
             </div>
           )}
+
+          {tab === 'beskar' && (() => {
+            const alloy = BESKAR_ALLOYS.find((a) => a.id === beskarAlloyId) ?? BESKAR_ALLOYS[0];
+            const signet = CLAN_SIGNETS.find((s) => s.id === beskarSignetId) ?? CLAN_SIGNETS[0];
+            const mod = BESKAR_TACTICAL_MODULES.find((m) => m.id === beskarModId) ?? BESKAR_TACTICAL_MODULES[0];
+            const beskarCost = alloy.cost + signet.cost + mod.cost;
+            return (
+              <div className="space-y-4" data-testid="beskar-armor-forge">
+                <BeskarCuirassSvgPreview
+                  plateHex={alloy.plateHex}
+                  sheenHex={alloy.sheenHex}
+                  accentHex={signet.accentHex}
+                  signetName={signet.name}
+                />
+
+                {state.beskarArmorForge && (
+                  <div className="rounded-xl border border-[#4EBA87]/40 bg-[#0D1F1A] px-3.5 py-2.5 text-xs text-[#A7F3D0]">
+                    Active Armor: <strong>{state.beskarArmorForge.customName}</strong> ({state.beskarArmorForge.alloyName} · {state.beskarArmorForge.signetName} · +{state.beskarArmorForge.showdownBonus} Showdown Edge)
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <div className="text-xs font-semibold text-white">1. Beskar Alloy Purity</div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {BESKAR_ALLOYS.map((a) => (
+                      <button
+                        key={a.id}
+                        type="button"
+                        onClick={() => setBeskarAlloyId(a.id)}
+                        className={`min-h-[54px] p-2.5 rounded-xl border text-left ${
+                          beskarAlloyId === a.id
+                            ? 'border-[#E0A43E] bg-[#1A1A14]'
+                            : 'border-[#1E2C3E] bg-[#101824]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 text-xs font-bold text-white">
+                          <span>{a.name}</span>
+                          <span className="font-mono-tabular text-[#E0A43E]">{a.cost.toLocaleString()} cr</span>
+                        </div>
+                        <div className="text-[11px] text-[#94A3B8] mt-0.5">
+                          +{a.combatBonus} Combat · +{a.defenseBonus} Defense
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="text-xs font-semibold text-white">2. Clan &amp; Syndicate Signet</div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {CLAN_SIGNETS.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => setBeskarSignetId(s.id)}
+                        className={`min-h-[52px] p-2.5 rounded-xl border text-left ${
+                          beskarSignetId === s.id
+                            ? 'border-[#E0A43E] bg-[#1A1A14]'
+                            : 'border-[#1E2C3E] bg-[#101824]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 text-xs font-bold text-white">
+                          <span>{s.name}</span>
+                          <span className="font-mono-tabular text-[#E0A43E]">{s.cost.toLocaleString()} cr</span>
+                        </div>
+                        <div className="text-[11px] text-[#94A3B8] mt-0.5">+{s.charismaBonus} Charisma Presence</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="text-xs font-semibold text-white">3. Vambrace &amp; Jetpack Tactical Module</div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {BESKAR_TACTICAL_MODULES.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setBeskarModId(m.id)}
+                        className={`min-h-[52px] p-2.5 rounded-xl border text-left ${
+                          beskarModId === m.id
+                            ? 'border-[#E0A43E] bg-[#1A1A14]'
+                            : 'border-[#1E2C3E] bg-[#101824]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 text-xs font-bold text-white">
+                          <span>{m.name}</span>
+                          <span className="font-mono-tabular text-[#E0A43E]">{m.cost.toLocaleString()} cr</span>
+                        </div>
+                        <div className="text-[11px] text-[#94A3B8] mt-0.5">+{m.showdownBonus} Tactical Showdown Edge</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    value={beskarName}
+                    onChange={(e) => setBeskarName(e.target.value)}
+                    placeholder="Custom Armor Name (optional)..."
+                    className="flex-1 min-h-[44px] rounded-xl border border-[#243449] bg-[#0B121D] px-3 text-xs text-white"
+                  />
+                  <button
+                    type="button"
+                    data-testid="forge-beskar-submit"
+                    disabled={state.credits < beskarCost || !state.alive}
+                    onClick={() => {
+                      const res = forgeBeskarArmorSet(state, {
+                        alloyId: alloy.id,
+                        signetId: signet.id,
+                        moduleId: mod.id,
+                        customName: beskarName,
+                      });
+                      setNotice(res.message);
+                      if (res.success) {
+                        playDatapadTone('beskar');
+                        setBeskarName('');
+                        onCommitState(res.state, res.message);
+                      } else {
+                        playDatapadTone('alert');
+                      }
+                    }}
+                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#E0A43E] px-5 text-xs font-bold text-[#090D12] disabled:opacity-45"
+                  >
+                    <Hammer className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Forge Beskar ({beskarCost.toLocaleString()} cr)</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
+
+          {tab === 'starship' && (() => {
+            const deck = getStarshipDeckBonuses(state);
+            const hasShip = (state.ownedStarshipIds ?? []).length > 0;
+            return (
+              <div className="space-y-4" data-testid="starship-deck-forge">
+                <StarshipDeckSvgPreview installed={deck.installedIds} />
+
+                <div className="rounded-xl border border-[#1E2C3E] bg-[#0F1622] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
+                  <span className="text-[#CBD5E1]">
+                    Smuggling Yield <strong className="text-[#6EE7B7]">+{deck.smugglingYieldBonusPct}%</strong> · Customs Heat <strong className="text-[#7DD3FC]">-{deck.heatReduction}</strong>
+                  </span>
+                  <span className="text-[#E0A43E] font-bold">
+                    Blockade/Showdown +{deck.showdownBonus}
+                  </span>
+                </div>
+
+                {!hasShip && (
+                  <div className="rounded-xl border border-[#7F2929] bg-[#211116] px-3.5 py-2.5 text-xs text-[#FCA5A5]">
+                    Acquire a personal starship in the Shipyard first to install custom deck modules.
+                  </div>
+                )}
+
+                <div className="space-y-2.5">
+                  {STARSHIP_DECK_MODULES.map((mod) => {
+                    const installed = deck.installedIds.includes(mod.id);
+                    return (
+                      <div
+                        key={mod.id}
+                        data-testid={`ship-mod-${mod.id}`}
+                        className={`rounded-xl border p-3.5 flex flex-wrap items-center justify-between gap-3 ${
+                          installed
+                            ? 'border-[#4EBA87]/55 bg-[#0D1E19]'
+                            : 'border-[#202F42] bg-[#0F1724]'
+                        }`}
+                      >
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <div className="font-mono-tabular text-[10px] uppercase text-[#7DD3FC]">
+                            {mod.deckZone} · Smuggling +{mod.smugglingYieldBonusPct}% · Heat -{mod.heatReduction} · Showdown +{mod.showdownBonus}
+                          </div>
+                          <div className="text-sm font-bold text-white">{mod.name}</div>
+                          <div className="text-xs text-[#94A3B8]">{mod.summary}</div>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={installed || !hasShip || state.credits < mod.cost || !state.alive}
+                          onClick={() => {
+                            const res = installStarshipDeckModule(state, mod.id);
+                            setNotice(res.message);
+                            if (res.success) {
+                              playDatapadTone('forge');
+                              onCommitState(res.state, res.message);
+                            } else {
+                              playDatapadTone('alert');
+                            }
+                          }}
+                          className={`min-h-[44px] inline-flex items-center gap-1.5 rounded-lg px-4 text-xs font-bold shrink-0 ${
+                            installed
+                              ? 'border border-[#4EBA87]/40 bg-[#122B22] text-[#6EE7B7]'
+                              : 'bg-[#E0A43E] text-[#090D12] disabled:opacity-40'
+                          }`}
+                        >
+                          {installed ? <Check className="w-3.5 h-3.5" /> : <Rocket className="w-3.5 h-3.5" />}
+                          <span>{installed ? 'Installed' : `Install (${mod.cost.toLocaleString()} cr)`}</span>
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
         </div>
       </div>
     </div>

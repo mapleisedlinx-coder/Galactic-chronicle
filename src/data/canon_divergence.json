@@ -1,0 +1,205 @@
+{
+  "flashpoints": [
+    {
+      "id": "stop_order_66",
+      "title": "Expose Darth Sidious & Prevent Order 66",
+      "shortLabel": "Order 66 Averted",
+      "eraIds": ["late_republic", "clone_wars"],
+      "minRankTier": 6,
+      "minStat": { "stat": "intellect", "threshold": 68 },
+      "costCredits": 35000,
+      "summary": "Leak the biochip conspiracy and the Chancellor's Sith identity to the Jedi High Council and Senate floor before Contingency Order 66 can be transmitted.",
+      "butterflyEffects": [
+        "The Jedi Order survives intact into future eras (+18 Jedi & Republic standing across generations)",
+        "Clone legions reject inhibitor overrides and transition into a constitutional Peacekeeper Corps",
+        "HoloNet broadcasts shift permanently from Imperial propaganda to Republic Reform Dispatches"
+      ],
+      "repBonuses": {
+        "jedi_order": 22,
+        "galactic_republic": 18,
+        "sith_empire": -35
+      },
+      "annualCreditDividend": 8500,
+      "meritBonus": 20,
+      "holoNetBureau": "Coruscant Emergency Constitutional Wire",
+      "holoNetHeadline": "BREAKING: Chancellor Unmasked as Sith Lord — Order 66 Aborted Across All Clone Fleets!",
+      "holoNetSummary": "In a seismic twist of galactic history orchestrated by {player} ({title}), encrypted biochip schematics were aired live to the Galactic Senate, halting the purge and preserving the Jedi Order."
+    },
+    {
+      "id": "shadow_syndicate_supremacy",
+      "title": "Crown Black Sun as Shadow Directorate",
+      "shortLabel": "Shadow Directorate",
+      "eraIds": ["old_republic", "high_republic", "late_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic"],
+      "minRankTier": 7,
+      "minStat": { "stat": "charisma", "threshold": 66 },
+      "costCredits": 45000,
+      "summary": "Unite the Five Syndicates behind the Vigo Council, turning Corellian and Outer Rim hyperlanes into an untouchable shadow trade federation.",
+      "butterflyEffects": [
+        "All smuggling corridors yield +25% permanent tariff dividends across your dynasty",
+        "Underworld syndicates honor your bloodline with +20 standing across eras",
+        "Customs agencies quietly settle for tribute rather than interdiction"
+      ],
+      "repBonuses": {
+        "black_sun": 24,
+        "hutt_cartel": 16,
+        "crimson_dawn": 16,
+        "pyke_syndicate": 14
+      },
+      "annualCreditDividend": 14000,
+      "meritBonus": 18,
+      "holoNetBureau": "Nar Shaddaa Shadow Finance Wire",
+      "holoNetHeadline": "GALACTIC SHIFT: Five Syndicates Pledge Tribute to Shadow Directorate Under {player}",
+      "holoNetSummary": "Trade ministries from Coruscant to Nal Hutta concede de facto hyperlane toll authority to the Shadow Vigo Directorate forged by {player}, redrawing Outer Rim commerce for generations."
+    },
+    {
+      "id": "save_alderaan_fracture_tarkin",
+      "title": "Sabotage the Death Star & Save Alderaan",
+      "shortLabel": "Alderaan Preserved",
+      "eraIds": ["reign_of_empire", "age_of_rebellion"],
+      "minRankTier": 5,
+      "minStat": { "stat": "combat", "threshold": 64 },
+      "costCredits": 30000,
+      "summary": "Infiltrate Scarif and Despayre supply chains to cripple the superlaser kyber array before Tarkin can target Alderaan.",
+      "butterflyEffects": [
+        "Alderaan remains a thriving Core World cultural hub and rebel sanctuary",
+        "Imperial Senate refuses dissolution, splitting Moffs into rival civil war blocs",
+        "Rebel Alliance and New Republic charters gain +20 standing and trade resilience"
+      ],
+      "repBonuses": {
+        "rebel_alliance": 26,
+        "new_republic": 20,
+        "galactic_empire": -35
+      },
+      "annualCreditDividend": 9000,
+      "meritBonus": 22,
+      "holoNetBureau": "Alderaanian Free Subspace Beacon",
+      "holoNetHeadline": "HISTORIC DIVERGENCE: Superlaser Sabotaged in Orbit — Alderaan Stands Unbroken!",
+      "holoNetSummary": "Intelligence linked to {player} ({title}) crippled the Imperial battlestation's kyber core before firing clearance, sparking open mutiny among Core World governors."
+    },
+    {
+      "id": "unite_mandalore_beskar_pact",
+      "title": "Unite the Clans Under the Darksaber Pact",
+      "shortLabel": "United Mandalore",
+      "eraIds": ["mandalorian_wars", "old_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic"],
+      "minRankTier": 6,
+      "minStat": { "stat": "combat", "threshold": 70 },
+      "costCredits": 32000,
+      "summary": "End centuries of clan civil wars by binding House Vizsla, Kryze, Wren, and Saxon under a unified Mand'alor charter and protected Beskar foundries.",
+      "butterflyEffects": [
+        "Mandalore avoids the Great Purge and becomes an armored third galactic superpower",
+        "Beskar forge upgrades and clan warriors bolster your dynasty in every showdown",
+        "Mandalorian standing gains +28 across generations"
+      ],
+      "repBonuses": {
+        "mandalorians": 28,
+        "bounty_hunters_guild": 12
+      },
+      "annualCreditDividend": 11000,
+      "meritBonus": 20,
+      "holoNetBureau": "Sundari Clan War-Drum Relay",
+      "holoNetHeadline": "THE WAY REBORN: All Mandalorian Clans Swear Fealty to {player}'s Darksaber Pact",
+      "holoNetSummary": "Standing beneath the Great Forge of Mandalore, {player} united rival houses into a single armored bastion, permanently altering the balance of Outer Rim warfare."
+    },
+    {
+      "id": "collapse_empire_early",
+      "title": "Trigger the Coruscant Constitutional Coup",
+      "shortLabel": "Early Imperial Collapse",
+      "eraIds": ["reign_of_empire", "age_of_rebellion"],
+      "minRankTier": 8,
+      "minStat": { "stat": "charisma", "threshold": 72 },
+      "costCredits": 50000,
+      "summary": "Rally disillusioned Fleet Admirals, Coruscant Senators, and Rebel commanders to depose the Imperial Ruling Council years ahead of Endor.",
+      "butterflyEffects": [
+        "Imperial garrisons stand down across the Core, preventing Operation Cinder",
+        "A Constitutional Galactic Commonwealth replaces military occupation",
+        "Massive reconstruction contracts pay permanent annual stipends"
+      ],
+      "repBonuses": {
+        "rebel_alliance": 22,
+        "new_republic": 24,
+        "galactic_empire": -28
+      },
+      "annualCreditDividend": 15000,
+      "meritBonus": 25,
+      "holoNetBureau": "Coruscant Free Senate Network",
+      "holoNetHeadline": "REGIME TOPPLED: Provisional Galactic Commonwealth Declared on Coruscant!",
+      "holoNetSummary": "Backed by coalition fleets assembled by {player} ({title}), Imperial Palace banners fell without a single planetary glassing, ushering in an early era of constitutional rule."
+    },
+    {
+      "id": "reform_old_republic_charter",
+      "title": "Enact the Great Rim & Core Concordat",
+      "shortLabel": "Republic Reform Concordat",
+      "eraIds": ["dawn_of_jedi", "mandalorian_wars", "old_republic", "high_republic", "late_republic"],
+      "minRankTier": 6,
+      "minStat": { "stat": "charisma", "threshold": 65 },
+      "costCredits": 28000,
+      "summary": "Strip mega-corporations of Senate voting seats and grant Outer Rim worlds equal trade protection, starving future separatist movements of grievance.",
+      "butterflyEffects": [
+        "Corporate guilds lose private droid-army charters across the Mid and Outer Rim",
+        "Galactic economy enters a sustained golden age with higher career payouts",
+        "Republic and Jedi institutions gain enduring stability across future eras"
+      ],
+      "repBonuses": {
+        "galactic_republic": 24,
+        "jedi_order": 14,
+        "separatist_alliance": -20
+      },
+      "annualCreditDividend": 10000,
+      "meritBonus": 18,
+      "holoNetBureau": "Galactic Senate Charter Desk",
+      "holoNetHeadline": "GOLDEN CHARTER: Rim & Core Concordat Ratified — Mega-Corp Armies Outlawed",
+      "holoNetSummary": "Championed by {player} ({title}), the Concordat swept aside corporate monopolies and rebalanced hyperspace tariffs from Coruscant to Eriadu."
+    },
+    {
+      "id": "shatter_exegol_cult_early",
+      "title": "Purge the Exegol Sith Eternal Fleet",
+      "shortLabel": "Exegol Fleet Broken",
+      "eraIds": ["new_republic", "rise_of_first_order", "resistance_war", "new_jedi_order"],
+      "minRankTier": 6,
+      "minStat": { "stat": "intellect", "threshold": 68 },
+      "costCredits": 38000,
+      "summary": "Decode ancient Sith Wayfinders early and guide an allied task force through the Red Honeycomb to dismantle the Xyston fleet before launch.",
+      "butterflyEffects": [
+        "The First Order loses its hidden Sith Eternal reserves in the Unknown Regions",
+        "Hosnian Prime and New Republic shipyards remain untouched",
+        "Unknown Regions hyperlanes open safely to explorers and trade guilds"
+      ],
+      "repBonuses": {
+        "new_republic": 24,
+        "resistance": 22,
+        "jedi_order": 18,
+        "first_order": -35
+      },
+      "annualCreditDividend": 12500,
+      "meritBonus": 22,
+      "holoNetBureau": "Unknown Regions Recon Relay",
+      "holoNetHeadline": "SHADOW FLEET ANNIHILATED: Wayfinder Strike Ends Sith Eternal Threat on Exegol!",
+      "holoNetSummary": "Guided by hyperspace coordinates decrypted by {player}, an allied strike group destroyed the secret drydocks of Exegol before a single planet-killer could leave orbit."
+    },
+    {
+      "id": "hutt_rim_trade_federation",
+      "title": "Legitimize the Outer Rim Free Trade League",
+      "shortLabel": "Rim Trade League",
+      "eraIds": ["old_republic", "high_republic", "late_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order"],
+      "minRankTier": 5,
+      "minStat": { "stat": "intellect", "threshold": 62 },
+      "costCredits": 30000,
+      "summary": "Convert Tatooine, Nar Shaddaa, and Kessel smuggling syndicates into a sovereign Outer Rim customs bank backed by privateer fleets.",
+      "butterflyEffects": [
+        "Outer Rim black-market goods trade openly at high margins with lower customs heat",
+        "Hutt Space and independent spacers enjoy +20 standing and steady dividends",
+        "Core World tariffs can no longer strangle Rim starports"
+      ],
+      "repBonuses": {
+        "hutt_cartel": 22,
+        "black_sun": 14,
+        "bounty_hunters_guild": 14
+      },
+      "annualCreditDividend": 12000,
+      "meritBonus": 16,
+      "holoNetBureau": "Outer Rim Commerce Exchange",
+      "holoNetHeadline": "ECONOMIC QUAKE: Outer Rim Free Trade League Launches Independent Credit Reserve",
+      "holoNetSummary": "Architect {player} brokered an unprecedented customs pact across Hutt Space and the Triellus Run, challenging Core World banking dominance."
+    }
+  ]
+}

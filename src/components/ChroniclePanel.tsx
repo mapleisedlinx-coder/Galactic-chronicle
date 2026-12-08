@@ -25,9 +25,11 @@ import {
   ADULT_AGE,
   actOnCountdownClock,
   checkPromotionEligibility,
+  compileSagaHolocron,
   ensureStoryEngineState,
   formatGalacticYear,
   formatTempEraEventEffectSummary,
+  getCargoHoldCapacity,
   getCurrentPlanet,
   getEraById,
   getEraHorizonForecast,
@@ -44,6 +46,7 @@ import {
   getTurnAdvisorHint,
   getYearlyGalacticOpportunity,
   getYouthTrackById,
+  pickCompanionBanter,
 } from '../engine/engine';
 import { CollapsibleSection } from './CollapsibleSection';
 import { HoloNetNewsFeed } from './HoloNetNewsFeed';
@@ -199,6 +202,9 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
     () => getStressStatusInfo(storyEngine.stress),
     [storyEngine.stress]
   );
+  const sagaHolocron = useMemo(() => compileSagaHolocron(state, catalog), [state, catalog]);
+  const companionBanter = useMemo(() => pickCompanionBanter(state), [state]);
+  const cargoHold = useMemo(() => getCargoHoldCapacity(state), [state]);
   const activeClocks = useMemo(
     () => storyEngine.clocks.filter((c) => c.status === 'active').slice(0, 3),
     [storyEngine.clocks]
@@ -268,6 +274,55 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
           recentEventSignal={recentEventSignal}
         />
       </div>
+
+      {/* Saga Episode & Shipboard Companion Pulse Strip */}
+      {onSelectAction && (
+        <section
+          data-testid="saga-companion-pulse-strip"
+          aria-label="Current Saga Episode and Shipboard Crew"
+          className="rounded-xl border border-[#223042] bg-[#0D131B]/95 px-4 py-3.5 space-y-2.5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="font-mono-tabular text-[11px] text-[#E0A43E] truncate">
+                {sagaHolocron.sagaHeader} · Cargo {cargoHold.used}/{cargoHold.capacity}
+              </div>
+              <h3 className="text-sm font-bold text-white truncate">
+                {sagaHolocron.currentEpisodeTitle}
+              </h3>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => onSelectAction('living_companions')}
+                className="min-h-[40px] px-3 rounded-lg border border-[#263850] bg-[#101A28] text-xs font-semibold text-[#6EE7B7] hover:border-[#6EE7B7] whitespace-nowrap"
+              >
+                Companions ({(state.livingCompanions?.roster ?? []).length}/4)
+              </button>
+              <button
+                type="button"
+                onClick={() => onSelectAction('galactic_exchange')}
+                className="min-h-[40px] px-3 rounded-lg border border-[#263850] bg-[#101A28] text-xs font-semibold text-[#E0A43E] hover:border-[#E0A43E] whitespace-nowrap"
+              >
+                Exchange
+              </button>
+              <button
+                type="button"
+                onClick={() => onSelectAction('saga_crawl')}
+                className="min-h-[40px] px-3 rounded-lg border border-[#263850] bg-[#101A28] text-xs font-semibold text-[#F4D18C] hover:border-[#F4D18C] whitespace-nowrap"
+              >
+                Opening Crawl
+              </button>
+            </div>
+          </div>
+          {companionBanter && (
+            <p className="text-xs text-[#CBD5E1] leading-relaxed italic border-t border-[#1A2535] pt-2">
+              <span className="not-italic font-semibold text-[#E2E8F0]">{companionBanter.companionName}:</span>{' '}
+              “{companionBanter.line}”
+            </p>
+          )}
+        </section>
+      )}
 
       {/* Compact Quick-Command & Turn Readiness Strip */}
       {state.alive && (

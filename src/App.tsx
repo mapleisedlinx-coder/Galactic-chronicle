@@ -83,10 +83,13 @@ import {
 } from './engine/engine';
 import {
   type DatapadToneKind,
+  type PlanetaryAmbienceBiome,
   installGlobalActionSounds,
   isSoundMuted,
   playDatapadTone,
+  setPlanetaryAmbience,
   setSoundMuted,
+  stopPlanetaryAmbience,
   subscribeSoundMute,
 } from './engine/sound';
 import { installMusicAutoStart, setMusicContext } from './engine/music';
@@ -188,6 +191,21 @@ const CantinaSabaccModal = lazy(() =>
 );
 const LightsaberForgeModal = lazy(() =>
   import('./components/LightsaberForgeModal').then((m) => ({ default: m.LightsaberForgeModal }))
+);
+const TacticalShowdownModal = lazy(() =>
+  import('./components/TacticalShowdownModal').then((m) => ({ default: m.TacticalShowdownModal }))
+);
+const CanonDivergenceModal = lazy(() =>
+  import('./components/CanonDivergenceModal').then((m) => ({ default: m.CanonDivergenceModal }))
+);
+const LivingCompanionsModal = lazy(() =>
+  import('./components/LivingCompanionsModal').then((m) => ({ default: m.LivingCompanionsModal }))
+);
+const GalacticExchangeModal = lazy(() =>
+  import('./components/GalacticExchangeModal').then((m) => ({ default: m.GalacticExchangeModal }))
+);
+const SagaHolocronCrawlModal = lazy(() =>
+  import('./components/SagaHolocronCrawlModal').then((m) => ({ default: m.SagaHolocronCrawlModal }))
 );
 const ForceDuelModal = lazy(() =>
   import('./components/ForceDuelModal').then((m) => ({ default: m.ForceDuelModal }))
@@ -306,6 +324,11 @@ export default function App() {
   const [crewModalOpen, setCrewModalOpen] = useState(false);
   const [sabaccModalOpen, setSabaccModalOpen] = useState(false);
   const [forgeModalOpen, setForgeModalOpen] = useState(false);
+  const [tacticalShowdownModalOpen, setTacticalShowdownModalOpen] = useState(false);
+  const [canonDivergenceModalOpen, setCanonDivergenceModalOpen] = useState(false);
+  const [livingCompanionsModalOpen, setLivingCompanionsModalOpen] = useState(false);
+  const [galacticExchangeModalOpen, setGalacticExchangeModalOpen] = useState(false);
+  const [sagaCrawlModalOpen, setSagaCrawlModalOpen] = useState(false);
   const [forceDuelModalOpen, setForceDuelModalOpen] = useState(false);
   const [bountyHuntModalOpen, setBountyHuntModalOpen] = useState(false);
   const [convoyOpsModal, setConvoyOpsModal] = useState<{
@@ -1897,6 +1920,11 @@ export default function App() {
         else if (crewModalOpen) setCrewModalOpen(false);
         else if (sabaccModalOpen) setSabaccModalOpen(false);
         else if (forgeModalOpen) setForgeModalOpen(false);
+        else if (tacticalShowdownModalOpen) setTacticalShowdownModalOpen(false);
+        else if (canonDivergenceModalOpen) setCanonDivergenceModalOpen(false);
+        else if (livingCompanionsModalOpen) setLivingCompanionsModalOpen(false);
+        else if (galacticExchangeModalOpen) setGalacticExchangeModalOpen(false);
+        else if (sagaCrawlModalOpen) setSagaCrawlModalOpen(false);
         else if (forceDuelModalOpen) setForceDuelModalOpen(false);
         else if (bountyHuntModalOpen) setBountyHuntModalOpen(false);
         else if (convoyOpsModal.open) setConvoyOpsModal((prev) => ({ ...prev, open: false }));
@@ -1917,6 +1945,11 @@ export default function App() {
     crewModalOpen,
     sabaccModalOpen,
     forgeModalOpen,
+    tacticalShowdownModalOpen,
+    canonDivergenceModalOpen,
+    livingCompanionsModalOpen,
+    galacticExchangeModalOpen,
+    sagaCrawlModalOpen,
     forceDuelModalOpen,
     bountyHuntModalOpen,
     convoyOpsModal.open,
@@ -1958,6 +1991,21 @@ export default function App() {
           break;
         case 'lightsaber_forge':
           setForgeModalOpen(true);
+          break;
+        case 'tactical_showdowns':
+          setTacticalShowdownModalOpen(true);
+          break;
+        case 'canon_divergence':
+          setCanonDivergenceModalOpen(true);
+          break;
+        case 'living_companions':
+          setLivingCompanionsModalOpen(true);
+          break;
+        case 'galactic_exchange':
+          setGalacticExchangeModalOpen(true);
+          break;
+        case 'saga_crawl':
+          setSagaCrawlModalOpen(true);
           break;
         case 'force_duel':
           setForceDuelModalOpen(true);
@@ -2108,6 +2156,11 @@ export default function App() {
       setCrewModalOpen(false);
       setSabaccModalOpen(false);
       setForgeModalOpen(false);
+      setTacticalShowdownModalOpen(false);
+      setCanonDivergenceModalOpen(false);
+      setLivingCompanionsModalOpen(false);
+      setGalacticExchangeModalOpen(false);
+      setSagaCrawlModalOpen(false);
       setForceDuelModalOpen(false);
       setBountyHuntModalOpen(false);
       setConvoyOpsModal((prev) => ({ ...prev, open: false }));
@@ -2215,6 +2268,34 @@ export default function App() {
     () => (state ? resolveGalacticAtmosphere(state, catalog) : null),
     [state, catalog]
   );
+
+  useEffect(() => {
+    if (phase !== 'playing' || !atmosphere) {
+      stopPlanetaryAmbience();
+      return;
+    }
+    const label = (atmosphere.biomeName || '').toLowerCase();
+    let biome: PlanetaryAmbienceBiome = 'bridge';
+    if (label.includes('desert') || label.includes('dune') || label.includes('arid') || label.includes('tatooine')) {
+      biome = 'desert';
+    } else if (label.includes('ice') || label.includes('glacial') || label.includes('frost') || label.includes('hoth')) {
+      biome = 'ice';
+    } else if (label.includes('forest') || label.includes('jungle') || label.includes('swamp') || label.includes('meadow')) {
+      biome = 'forest';
+    } else if (label.includes('volcan') || label.includes('lava') || label.includes('forge') || label.includes('mustafar')) {
+      biome = 'volcanic';
+    } else if (label.includes('unknown') || label.includes('deep space') || label.includes('void') || label.includes('nebula')) {
+      biome = 'unknown';
+    } else if (label.includes('cantina') || label.includes('underworld') || label.includes('smuggl') || label.includes('shadow')) {
+      biome = 'cantina';
+    } else if (label.includes('core') || label.includes('ecumenopolis') || label.includes('city') || label.includes('metropolis')) {
+      biome = 'core';
+    }
+    setPlanetaryAmbience(biome);
+    return () => {
+      stopPlanetaryAmbience();
+    };
+  }, [phase, atmosphere]);
 
   const themeStyle = useMemo(
     () =>
@@ -2339,6 +2420,10 @@ export default function App() {
                 unlockedMilestoneCount={state.unlockedMilestoneIds.length}
                 unlockedRibbonCount={(state.unlockedRibbonIds ?? []).length}
                 hasActiveInjury={Boolean(state.activeInjury)}
+                battleScarsCount={(state.storyEngine?.scars ?? []).length}
+                cyberneticCount={state.loadout?.equippedBySlot?.cyber_implant ? 1 : 0}
+                beskarPlateHex={state.beskarArmorForge?.plateHex ?? null}
+                beskarAccentHex={state.beskarArmorForge?.accentHex ?? null}
                 size="sm"
                 className="border-0"
                 dataTestId="header-character-avatar"
@@ -3123,6 +3208,55 @@ export default function App() {
             state={state}
             onCommitState={handleExpansionCommit}
             onClose={() => setForgeModalOpen(false)}
+          />
+        )}
+
+        {tacticalShowdownModalOpen && (
+          <TacticalShowdownModal
+            open={tacticalShowdownModalOpen}
+            state={state}
+            catalog={catalog}
+            onCommitState={handleExpansionCommit}
+            onClose={() => setTacticalShowdownModalOpen(false)}
+          />
+        )}
+
+        {canonDivergenceModalOpen && (
+          <CanonDivergenceModal
+            open={canonDivergenceModalOpen}
+            state={state}
+            catalog={catalog}
+            onCommitState={handleExpansionCommit}
+            onClose={() => setCanonDivergenceModalOpen(false)}
+          />
+        )}
+
+        {livingCompanionsModalOpen && (
+          <LivingCompanionsModal
+            open={livingCompanionsModalOpen}
+            state={state}
+            onCommitState={handleExpansionCommit}
+            onClose={() => setLivingCompanionsModalOpen(false)}
+          />
+        )}
+
+        {galacticExchangeModalOpen && (
+          <GalacticExchangeModal
+            open={galacticExchangeModalOpen}
+            state={state}
+            catalog={catalog}
+            onCommitState={handleExpansionCommit}
+            onOpenGalaxyMap={() => handleSwitchTab('factions')}
+            onClose={() => setGalacticExchangeModalOpen(false)}
+          />
+        )}
+
+        {sagaCrawlModalOpen && (
+          <SagaHolocronCrawlModal
+            open={sagaCrawlModalOpen}
+            state={state}
+            catalog={catalog}
+            onClose={() => setSagaCrawlModalOpen(false)}
           />
         )}
 

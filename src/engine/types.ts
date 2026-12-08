@@ -1288,6 +1288,20 @@ export interface CharacterState {
   debtState?: DebtAndCreditSinkState;
   /** Dynamic Underworld syndicate smuggling route control & Vigo council standing */
   underworldNetwork?: UnderworldSmugglingState;
+  /** Permanent butterfly-effect Star Wars canon divergences enacted by this character or dynasty */
+  canonDivergences?: CanonDivergenceRecord[];
+  /** Custom forged Mandalorian Beskar Armor set */
+  beskarArmorForge?: BeskarArmorBuild | null;
+  /** Installed Starship Deck Modules unlocking smuggling, travel, and showdown advantages */
+  starshipDeckModules?: StarshipDeckModuleId[];
+  /** Lifetime record of 30-second tactical showdowns (Duels, Senate, Blockade Runs, Sabacc) */
+  tacticalShowdownStats?: TacticalShowdownStats;
+  /** Asynchronous Shadow Galaxy Rivals & imported player legends */
+  shadowRivals?: ShadowGalaxyRivalState;
+  /** Living Star Wars Companions & Droid Bond system (loyalty, banter, quests, blood-oath shield) */
+  livingCompanions?: LivingCompanionSystemState;
+  /** Galactic Commodities Exchange cargo hold & lifetime trading stats */
+  galacticMarket?: GalacticMarketPortfolio;
   chronicle: ChronicleEntry[];
 }
 
@@ -4296,6 +4310,188 @@ export interface FactionApexLadderGroup {
     requiredStatsSummary: string;
   }>;
 }
+
+// ============================================================================
+// BUTTERFLY-EFFECT CANON DIVERGENCE, BESKAR/SHIP FORGE, SHOWDOWNS & SHADOW RIVALS
+// ============================================================================
+
+export interface CanonDivergenceFlashpointDef {
+  id: string;
+  title: string;
+  shortLabel: string;
+  eraIds: string[];
+  minRankTier: number;
+  minStat: { stat: 'intellect' | 'combat' | 'charisma'; threshold: number };
+  costCredits: number;
+  summary: string;
+  butterflyEffects: string[];
+  repBonuses: Record<string, number>;
+  annualCreditDividend: number;
+  meritBonus: number;
+  holoNetBureau: string;
+  holoNetHeadline: string;
+  holoNetSummary: string;
+}
+
+export interface CanonDivergenceRecord {
+  flashpointId: string;
+  title: string;
+  shortLabel: string;
+  enactedYear: number;
+  enactedEraId: string;
+  enactedByName: string;
+  enactedByGeneration: number;
+  annualCreditDividend: number;
+  butterflyEffects: string[];
+  holoNetBureau: string;
+  holoNetHeadline: string;
+  holoNetSummary: string;
+}
+
+export type StarshipDeckModuleId =
+  | 'hidden_smuggling_hold'
+  | 'class_05_hyperdrive'
+  | 'automated_bacta_medbay'
+  | 'stealth_transponder_suite'
+  | 'quad_turbolaser_bay';
+
+export interface BeskarArmorBuild {
+  id: string;
+  customName: string;
+  alloyId: string;
+  alloyName: string;
+  signetId: string;
+  signetName: string;
+  moduleId: string;
+  moduleName: string;
+  plateHex: string;
+  accentHex: string;
+  combatBonus: number;
+  defenseBonus: number;
+  charismaBonus: number;
+  showdownBonus: number;
+  forgedYear: number;
+  forgedByName: string;
+  inheritedFromGeneration?: number;
+}
+
+export type TacticalShowdownMode = 'duel' | 'senate' | 'blockade' | 'sabacc';
+
+export interface TacticalShowdownStats {
+  totalWins: number;
+  totalLosses: number;
+  winsByMode: Record<TacticalShowdownMode, number>;
+  lastShowdownYear?: number;
+}
+
+export interface ShadowRivalDossier {
+  id: string;
+  name: string;
+  title: string;
+  factionId: string;
+  eraId: string;
+  rankTier: number;
+  specialty: TacticalShowdownMode;
+  powerRating: number;
+  taunt: string;
+  bountyReward: number;
+  source: 'curated' | 'hall_of_legends' | 'imported';
+  defeatedCount: number;
+  bloodFeudGeneration?: number;
+}
+
+export interface ShadowGalaxyRivalState {
+  rivals: ShadowRivalDossier[];
+  activeNemesisId: string | null;
+  totalRivalsDefeated: number;
+}
+
+export interface LivingCompanionQuestChoice {
+  id: string;
+  label: string;
+  loyaltyDelta: number;
+  creditsDelta: number;
+  moraleDelta: number;
+  outcome: string;
+}
+
+export interface LivingCompanionQuestDef {
+  title: string;
+  prompt: string;
+  choices: LivingCompanionQuestChoice[];
+}
+
+export interface LivingCompanionDef {
+  id: string;
+  name: string;
+  archetype: string;
+  species: string;
+  isDroid: boolean;
+  hireCost: number;
+  preferredAlignment: 'light' | 'dark' | 'neutral' | 'any';
+  specialty: string;
+  perkLabel: string;
+  smugglingYieldBonusPct: number;
+  heatReduction: number;
+  showdownBonus: number;
+  annualCreditBonus: number;
+  greeting: string;
+  banterByContext: {
+    war: string;
+    underworld: string;
+    peace: string;
+    dark: string;
+  };
+  stageOneQuest: LivingCompanionQuestDef;
+  stageTwoQuest: LivingCompanionQuestDef;
+}
+
+export interface RecruitedLivingCompanion {
+  companionId: string;
+  recruitedYear: number;
+  loyalty: number; // -100..100
+  stageOneCompleted: boolean;
+  stageTwoCompleted: boolean;
+  bloodOathActive: boolean;
+  bloodOathUsed?: boolean;
+  inheritedFromGeneration?: number;
+  lastBanterYear?: number;
+  lastInteractionYear?: number;
+}
+
+export interface LivingCompanionSystemState {
+  roster: RecruitedLivingCompanion[];
+  featuredCompanionId: string | null;
+  lastBanterLine: string | null;
+}
+
+export interface GalacticCommodityDef {
+  id: string;
+  name: string;
+  category: string;
+  basePrice: number;
+  volatility: number;
+  illegal: boolean;
+  warMultiplier: number;
+  cheapBiomes: string[];
+  expensiveBiomes: string[];
+  loreSummary: string;
+}
+
+export interface CargoHoldEntry {
+  commodityId: string;
+  units: number;
+  avgCostBasis: number;
+}
+
+export interface GalacticMarketPortfolio {
+  cargo: Record<string, CargoHoldEntry>;
+  totalProfitEarned: number;
+  tradesCompleted: number;
+  lastTradeYear?: number;
+}
+
+
 
 
 

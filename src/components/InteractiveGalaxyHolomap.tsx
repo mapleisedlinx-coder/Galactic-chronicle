@@ -324,6 +324,7 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
   const [showFrontLines, setShowFrontLines] = useState<boolean>(true);
   const [showGrid, setShowGrid] = useState<boolean>(true);
   const [showHyperlanes, setShowHyperlanes] = useState<boolean>(true);
+  const [showSmugglingLanes, setShowSmugglingLanes] = useState<boolean>(true);
   const [viewport, setViewport] = useState<MapViewportState>(DEFAULT_MAP_VIEWPORT);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -794,6 +795,24 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
 
         <button
           type="button"
+          data-testid="holomap-toggle-smuggling"
+          aria-pressed={showSmugglingLanes}
+          onClick={() => {
+            playDatapadTone('nav');
+            setShowSmugglingLanes((v) => !v);
+          }}
+          className={`min-h-[36px] px-2.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+            showSmugglingLanes
+              ? 'border-[#E07A3E]/60 bg-[#26160D] text-[#FDBA74]'
+              : 'border-[#233246] bg-[#0D141F] text-[#7F92A8] hover:text-white'
+          }`}
+        >
+          <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          Smuggling Lanes
+        </button>
+
+        <button
+          type="button"
           data-testid="holomap-fullscreen-btn"
           onClick={() => {
             playDatapadTone('nav');
@@ -1173,6 +1192,56 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
                     </text>
                   )}
                 </g>
+              );
+            })}
+          </g>
+        )}
+
+        {/* Layer 4B: Dynamic Underworld Smuggling Corridors colored by live Control Tier */}
+        {showSmugglingLanes && (
+          <g data-testid="holomap-smuggling-lanes-layer">
+            {(
+              [
+                { id: 'route_kessel_run', from: 'kessel', to: 'tatooine', label: 'Kessel Run' },
+                { id: 'route_triellus_spice', from: 'nar_shaddaa', to: 'tatooine', label: 'Triellus Spice' },
+                { id: 'route_corellian_shadow', from: 'corellia', to: 'coruscant', label: 'Corellian Shadow' },
+                { id: 'route_canto_bight_vault', from: 'cantonica', to: 'ord_mantell', label: 'Canto Vault' },
+                { id: 'route_mandalore_beskar', from: 'mandalore', to: 'dathomir', label: 'Beskar Conduit' },
+                { id: 'route_hutt_bootana', from: 'nar_shaddaa', to: 'ryloth', label: 'Bootana Ring' },
+                { id: 'route_unknown_kyber', from: 'ilum', to: 'csilla', label: 'Kyber Drift' },
+                { id: 'route_lothal_black_rail', from: 'lothal', to: 'mon_cala', label: 'Lothal Rail' },
+              ] as const
+            ).map((lane) => {
+              const a = entryById.get(lane.from);
+              const b = entryById.get(lane.to);
+              if (!a?.planet.mapX || !a.planet.mapY || !b?.planet.mapX || !b.planet.mapY) {
+                return null;
+              }
+              const rState = state.underworldNetwork?.routes?.[lane.id];
+              const tier = rState?.controlTier ?? 'outsider';
+              const strokeColor =
+                tier === 'monopoly'
+                  ? '#FDE68A'
+                  : tier === 'dominant'
+                    ? '#4EBA87'
+                    : tier === 'contested'
+                      ? '#E0A43E'
+                      : tier === 'foothold'
+                        ? '#38BDF8'
+                        : '#E07A3E';
+              const strokeWidth = (tier === 'monopoly' ? 2.6 : tier === 'dominant' ? 2.1 : 1.45) * invScale;
+              const d = buildCurvedHyperlaneArc(a.planet.mapX, a.planet.mapY, b.planet.mapX, b.planet.mapY);
+              return (
+                <path
+                  key={lane.id}
+                  data-testid={`holomap-smuggling-${lane.id}`}
+                  d={d}
+                  fill="none"
+                  stroke={strokeColor}
+                  strokeWidth={strokeWidth}
+                  strokeDasharray={tier === 'monopoly' || tier === 'dominant' ? undefined : '5 4'}
+                  strokeOpacity={tier === 'outsider' ? 0.42 : 0.85}
+                />
               );
             })}
           </g>

@@ -1094,6 +1094,82 @@ const HighDetailPortraitSvg: React.FC<{
               <path d="M81 64 Q79 71 75 74" fill="none" />
             </g>
           )}
+
+          {/* Mature silvered temple evolution */}
+          {profile.hasSilveredTemples && (
+            <g stroke="#CBD5E1" strokeWidth="1.6" strokeLinecap="round" opacity="0.58">
+              <path d="M41 43 Q43 48 42 54" fill="none" />
+              <path d="M87 43 Q85 48 86 54" fill="none" />
+            </g>
+          )}
+
+          {/* Dark Side Sith golden-crimson iris corruption */}
+          {profile.hasSithEyes && profile.headFeature !== 'kel_dor_mask' && profile.headFeature !== 'miraluka_blindfold' && (
+            <g data-portrait-evolution="sith-eyes">
+              <circle cx="54" cy="54" r="3.4" fill="#DC2626" opacity="0.45" />
+              <circle cx="74" cy="54" r="3.4" fill="#DC2626" opacity="0.45" />
+              <circle cx="54" cy="54" r="2.2" fill="#F59E0B" />
+              <circle cx="74" cy="54" r="2.2" fill="#F59E0B" />
+              <circle cx="54" cy="54" r="0.9" fill="#18080A" />
+              <circle cx="74" cy="54" r="0.9" fill="#18080A" />
+            </g>
+          )}
+
+          {/* Authentic battle scar across cheek & brow */}
+          {profile.hasBattleScar && profile.headFeature !== 'kel_dor_mask' && (
+            <g data-portrait-evolution="battle-scar">
+              <path
+                d="M71 45 L77 52 L75 64"
+                fill="none"
+                stroke="#8F3B42"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                opacity="0.72"
+              />
+              <path
+                d="M72 45 L78 52 L76 64"
+                fill="none"
+                stroke="#F1C2C6"
+                strokeWidth="0.6"
+                strokeLinecap="round"
+                opacity="0.4"
+              />
+            </g>
+          )}
+
+          {/* Sleek cybernetic ocular visor implant */}
+          {profile.hasCyberneticOptic && profile.headFeature !== 'kel_dor_mask' && (
+            <g data-portrait-evolution="cybernetic-optic">
+              <rect
+                x="47"
+                y="49.5"
+                width="13.5"
+                height="8.5"
+                rx="2.6"
+                fill="#1E293B"
+                stroke="#38BDF8"
+                strokeWidth="1.1"
+                opacity="0.92"
+              />
+              <circle cx="54" cy="53.8" r="2.1" fill="#38BDF8" />
+              <circle cx="54" cy="53.8" r="0.8" fill="#E0F2FE" />
+              <line x1="41" y1="53.5" x2="47" y2="53.5" stroke="#64748B" strokeWidth="1.6" />
+            </g>
+          )}
+
+          {/* Ornate Vigo / Shadow Vigo high-collar mantle & signet clasp */}
+          {profile.hasVigoMantle && (
+            <g data-portrait-evolution="vigo-mantle">
+              <path
+                d="M36 92 L50 84 L64 98 L78 84 L92 92 L84 114 L64 106 L44 114 Z"
+                fill="#241219"
+                stroke="#E0A43E"
+                strokeWidth="1.2"
+                opacity="0.92"
+              />
+              <polygon points="64,95 69,101 64,107 59,101" fill="#E07A3E" stroke="#FDE68A" strokeWidth="0.9" />
+            </g>
+          )}
         </g>
       )}
 
@@ -1139,12 +1215,24 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
         visualInput.unlockedMilestoneCount,
         visualInput.unlockedRibbonCount,
         visualInput.hasActiveInjury,
+        visualInput.battleScarsCount,
+        visualInput.cyberneticCount,
+        visualInput.beskarPlateHex,
+        visualInput.beskarAccentHex,
         visualInput.showFaceInPreview,
       ]
     );
 
     const badgeSummary = profile.statusBadges.map((b) => b.label).join('; ');
     const badgeKinds = profile.statusBadges.map((b) => b.kind).join(',');
+    const evolutionFlags = [
+      profile.hasSithEyes ? 'sith-eyes' : '',
+      profile.hasVigoMantle ? 'vigo-mantle' : '',
+      profile.hasBattleScar ? 'battle-scar' : '',
+      profile.hasCyberneticOptic ? 'cybernetic' : '',
+    ]
+      .filter(Boolean)
+      .join(',');
     const ariaLabel = `${visualInput.name || 'Citizen'} portrait (${profile.speciesId.replace(/_/g, ' ')}, ${profile.gender}, ${profile.ageStage}${profile.wearsMandoHelmet ? ', Mandalorian helmet' : ''}${badgeSummary ? `, ${badgeSummary}` : ''})`;
 
     return (
@@ -1155,6 +1243,7 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
         data-species={profile.speciesId}
         data-gender={profile.gender}
         data-attire={profile.attireStyle}
+        data-evolution={evolutionFlags}
         data-portrait-mode="svg128"
         data-status-badges={badgeKinds}
         className={`relative shrink-0 select-none ${SIZE_CLASSES[size]} ${className}`}

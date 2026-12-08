@@ -1,0 +1,230 @@
+{
+  "beskarAlloys": [
+    {
+      "id": "durasteel_clad",
+      "name": "Durasteel-Beskar Blend",
+      "cost": 6500,
+      "combatBonus": 5,
+      "defenseBonus": 6,
+      "plateHex": "#64748B",
+      "sheenHex": "#CBD5E1",
+      "summary": "Lightweight alloy plates reinforced with reclaimed beskar ingots."
+    },
+    {
+      "id": "pure_beskar_ingot",
+      "name": "Pure Mandalore Beskar",
+      "cost": 18500,
+      "combatBonus": 10,
+      "defenseBonus": 14,
+      "plateHex": "#94A3B8",
+      "sheenHex": "#F8FAFC",
+      "summary": "Lightsaber-resistant pure beskar hammered at the Great Forge."
+    },
+    {
+      "id": "obsidian_night_beskar",
+      "name": "Shadow-Tempered Obsidian Beskar",
+      "cost": 29000,
+      "combatBonus": 14,
+      "defenseBonus": 16,
+      "plateHex": "#1E293B",
+      "sheenHex": "#94A3B8",
+      "summary": "Sensor-absorbent dark beskar favored by Shadow Vigos and Death Watch commandos."
+    },
+    {
+      "id": "aurum_sovereign_beskar",
+      "name": "Mand'alor Aurum Beskar",
+      "cost": 42000,
+      "combatBonus": 16,
+      "defenseBonus": 20,
+      "plateHex": "#B47B2B",
+      "sheenHex": "#FDE68A",
+      "summary": "Ceremonial sovereign-grade beskar inlaid with electrum clan filigree."
+    }
+  ],
+  "clanSignets": [
+    {
+      "id": "mythosaur",
+      "name": "Ancient Mythosaur Skull",
+      "cost": 3500,
+      "charismaBonus": 6,
+      "accentHex": "#E0A43E",
+      "summary": "Commands instant reverence across Mandalorian clans and Rim warriors."
+    },
+    {
+      "id": "mudhorn",
+      "name": "Clan of Two Mudhorn",
+      "cost": 2500,
+      "charismaBonus": 4,
+      "accentHex": "#4EBA87",
+      "summary": "Honors resilience, foundling oaths, and unbreakable bond loyalty."
+    },
+    {
+      "id": "nite_owl",
+      "name": "Nite Owl Crest",
+      "cost": 4000,
+      "charismaBonus": 5,
+      "accentHex": "#38BDF8",
+      "summary": "Precision strike emblem of airborne recon squadrons and house nobles."
+    },
+    {
+      "id": "jaig_eyes",
+      "name": "Jaig Eyes War Honors",
+      "cost": 5500,
+      "charismaBonus": 7,
+      "accentHex": "#F87171",
+      "summary": "Awarded for extraordinary valor under fire; intimidates duelists."
+    },
+    {
+      "id": "shadow_vigo_sigil",
+      "name": "Black Sun Vigo Fang",
+      "cost": 6000,
+      "charismaBonus": 8,
+      "accentHex": "#E07A3E",
+      "summary": "Marks sovereign syndicate authority across every smuggling corridor."
+    }
+  ],
+  "tacticalModules": [
+    {
+      "id": "whistling_birds",
+      "name": "Whistling Birds Micro-Munitions",
+      "cost": 9500,
+      "showdownBonus": 10,
+      "summary": "Guided beskar micro-darts that devastate ambushes and duel counters."
+    },
+    {
+      "id": "z6_jetpack",
+      "name": "Z-6 Vector Jetpack Thruster",
+      "cost": 8000,
+      "showdownBonus": 8,
+      "summary": "Grants aerial high-ground advantage and rapid extraction from blockades."
+    },
+    {
+      "id": "wrist_flamethrower",
+      "name": "ZX Miniature Flame Projector",
+      "cost": 6000,
+      "showdownBonus": 7,
+      "summary": "Counters Force push momentum and breaks close-quarters stances."
+    },
+    {
+      "id": "personal_ray_shield",
+      "name": "Vambrace Deflector Shield",
+      "cost": 12000,
+      "showdownBonus": 11,
+      "summary": "Projects a curved energy barrier capable of parrying blaster volleys and sabers."
+    }
+  ],
+  "starshipDeckModules": [
+    {
+      "id": "hidden_smuggling_hold",
+      "name": "Sensor-Proof Smuggling Hold",
+      "deckZone": "Cargo Deck",
+      "cost": 11000,
+      "smugglingYieldBonusPct": 18,
+      "heatReduction": 10,
+      "showdownBonus": 8,
+      "summary": "Lead-lined sub-floor deck plates defeat customs sweeps and boost illicit cargo payouts."
+    },
+    {
+      "id": "class_05_hyperdrive",
+      "name": "Class 0.5 Hyperdrive Motivator",
+      "deckZone": "Engineering Core",
+      "cost": 16000,
+      "smugglingYieldBonusPct": 12,
+      "heatReduction": 8,
+      "showdownBonus": 12,
+      "summary": "Outruns Imperial Star Destroyers and cuts hyperspace blockade run hazards."
+    },
+    {
+      "id": "automated_bacta_medbay",
+      "name": "Automated 2-1B Bacta Medbay",
+      "deckZone": "Crew Quarters",
+      "cost": 13500,
+      "smugglingYieldBonusPct": 4,
+      "heatReduction": 0,
+      "showdownBonus": 7,
+      "summary": "Rapidly stabilizes combat wounds, raising health resilience after every mission."
+    },
+    {
+      "id": "stealth_transponder_suite",
+      "name": "Rotating Stealth Transponder Suite",
+      "deckZone": "Cockpit & Comms",
+      "cost": 14500,
+      "smugglingYieldBonusPct": 10,
+      "heatReduction": 14,
+      "showdownBonus": 11,
+      "summary": "Cycles forged planetary registry codes mid-flight to slip past orbital picket lines."
+    },
+    {
+      "id": "quad_turbolaser_bay",
+      "name": "Ventral & Dorsal Quad-Laser Bay",
+      "deckZone": "Gunnery Well",
+      "cost": 18000,
+      "smugglingYieldBonusPct": 8,
+      "heatReduction": 2,
+      "showdownBonus": 14,
+      "summary": "Heavy gunnery wells shred interceptors during blockade runs and cartel raids."
+    }
+  ],
+  "curatedShadowRivals": [
+    {
+      "id": "rival_vigo_xizor_echo",
+      "name": "Vigo Kaelor Xizor",
+      "title": "High Shadow Vigo of Coruscant",
+      "factionId": "black_sun",
+      "eraId": "age_of_rebellion",
+      "rankTier": 17,
+      "specialty": "sabacc",
+      "powerRating": 82,
+      "taunt": "Every credit flowing past the Core passes through my ledger first.",
+      "bountyReward": 26000
+    },
+    {
+      "id": "rival_inquisitor_malakor",
+      "name": "Third Brother Malakor",
+      "title": "Imperial Inquisitor Blade",
+      "factionId": "galactic_empire",
+      "eraId": "reign_of_empire",
+      "rankTier": 12,
+      "specialty": "duel",
+      "powerRating": 78,
+      "taunt": "Your stance betrays old Jedi arrogance. Let us see if your guard holds.",
+      "bountyReward": 22000
+    },
+    {
+      "id": "rival_senator_voss",
+      "name": "Arch-Senator Valen Voss",
+      "title": "Core Worlds Majority Whip",
+      "factionId": "galactic_republic",
+      "eraId": "clone_wars",
+      "rankTier": 15,
+      "specialty": "senate",
+      "powerRating": 75,
+      "taunt": "Ideals are charming, friend, until the Appropriations Committee cuts your sector off.",
+      "bountyReward": 20000
+    },
+    {
+      "id": "rival_admiral_krenna",
+      "name": "Grand Admiral Sorin Krenna",
+      "title": "Outer Rim Blockade Sovereign",
+      "factionId": "galactic_empire",
+      "eraId": "new_republic",
+      "rankTier": 18,
+      "specialty": "blockade",
+      "powerRating": 85,
+      "taunt": "Three Interdictors wait on your exit vector. Try running my cordon.",
+      "bountyReward": 30000
+    },
+    {
+      "id": "rival_darth_vyrix",
+      "name": "Darth Vyrix the Undying",
+      "title": "Dark Council Warmaster",
+      "factionId": "sith_empire",
+      "eraId": "old_republic",
+      "rankTier": 19,
+      "specialty": "duel",
+      "powerRating": 88,
+      "taunt": "Centuries of Sith alchemy forged my blade. Come test your bloodline.",
+      "bountyReward": 35000
+    }
+  ]
+}

@@ -216,7 +216,32 @@ export function parseImportedSaveJson(rawJson: string): {
         error: 'Invalid save format: missing required character fields.',
       };
     }
-    return { success: true, state: candidate, error: null };
+    const sanitized: CharacterState = {
+      ...candidate,
+      canonDivergences: Array.isArray(candidate.canonDivergences)
+        ? candidate.canonDivergences.filter((d) => d && typeof d.flashpointId === 'string')
+        : undefined,
+      starshipDeckModules: Array.isArray(candidate.starshipDeckModules)
+        ? candidate.starshipDeckModules.filter((m) => typeof m === 'string')
+        : undefined,
+      livingCompanions:
+        candidate.livingCompanions && typeof candidate.livingCompanions === 'object' && Array.isArray(candidate.livingCompanions.roster)
+          ? candidate.livingCompanions
+          : undefined,
+      galacticMarket:
+        candidate.galacticMarket && typeof candidate.galacticMarket === 'object' && candidate.galacticMarket.cargo && typeof candidate.galacticMarket.cargo === 'object'
+          ? candidate.galacticMarket
+          : undefined,
+      shadowRivals:
+        candidate.shadowRivals && typeof candidate.shadowRivals === 'object' && Array.isArray(candidate.shadowRivals.rivals)
+          ? candidate.shadowRivals
+          : undefined,
+      tacticalShowdownStats:
+        candidate.tacticalShowdownStats && typeof candidate.tacticalShowdownStats === 'object'
+          ? candidate.tacticalShowdownStats
+          : undefined,
+    };
+    return { success: true, state: sanitized, error: null };
   } catch {
     return { success: false, state: null, error: 'Could not parse JSON. Verify the save file is intact.' };
   }

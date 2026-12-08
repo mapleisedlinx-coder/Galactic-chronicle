@@ -1,15 +1,19 @@
 import React, { useMemo, useState } from 'react';
-import { Crown, Sparkles, ZoomIn, ZoomOut } from 'lucide-react';
-import type { DynastyTreeNode } from '../engine/types';
+import { Crown, Flame, GitBranch, Sparkles, ZoomIn, ZoomOut } from 'lucide-react';
+import type { CanonDivergenceRecord, DynastyTreeNode, ShadowRivalDossier } from '../engine/types';
 
 interface DynastyFamilyTreeSvgProps {
   dynastyName: string;
   nodes: DynastyTreeNode[];
+  canonDivergences?: CanonDivergenceRecord[];
+  bloodFeudRivals?: ShadowRivalDossier[];
 }
 
 export const DynastyFamilyTreeSvg: React.FC<DynastyFamilyTreeSvgProps> = ({
   dynastyName,
   nodes,
+  canonDivergences = [],
+  bloodFeudRivals = [],
 }) => {
   const [selectedId, setSelectedId] = useState<string | null>(nodes[0]?.id ?? null);
   const [zoom, setZoom] = useState<number>(1);
@@ -205,6 +209,34 @@ export const DynastyFamilyTreeSvg: React.FC<DynastyFamilyTreeSvgProps> = ({
             {selectedNode.creditsPeak > 0 ? ` · Peak ${selectedNode.creditsPeak.toLocaleString()} cr` : ''}
           </div>
           <p className="text-[#CBD5E1]">{selectedNode.notableDeed}</p>
+        </div>
+      )}
+
+      {(canonDivergences.length > 0 || bloodFeudRivals.length > 0) && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          {canonDivergences.length > 0 && (
+            <div className="rounded-xl border border-[#38BDF8]/35 bg-[#0A1826] p-3 space-y-1">
+              <div className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-bold text-[#7DD3FC]">
+                <GitBranch className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Dynasty Canon Divergences ({canonDivergences.length})</span>
+              </div>
+              <div className="text-[#CBD5E1] leading-snug">
+                {canonDivergences.map((d) => `${d.shortLabel} (Gen ${d.enactedByGeneration})`).join(' · ')}
+              </div>
+            </div>
+          )}
+
+          {bloodFeudRivals.length > 0 && (
+            <div className="rounded-xl border border-[#F87171]/35 bg-[#231015] p-3 space-y-1">
+              <div className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-bold text-[#FCA5A5]">
+                <Flame className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Inherited Blood Feuds ({bloodFeudRivals.length})</span>
+              </div>
+              <div className="text-[#FECACA] leading-snug">
+                {bloodFeudRivals.map((r) => `${r.name} (Gen ${r.bloodFeudGeneration})`).join(' · ')}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import {
   Award,
   BookOpen,
+  Bot,
   ChevronRight,
   Compass,
   Crosshair,
@@ -9,6 +10,7 @@ import {
   Dices,
   Eye,
   FileBadge2,
+  Film,
   Flame,
   Gauge,
   Gavel,
@@ -23,6 +25,7 @@ import {
   Route,
   ShieldAlert,
   Swords,
+  TrendingUp,
   Users,
 } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
@@ -79,6 +82,11 @@ export type GameActionId =
   | 'underworld_heists'
   | 'force_mando_paths'
   | 'story_engine'
+  | 'tactical_showdowns'
+  | 'canon_divergence'
+  | 'living_companions'
+  | 'galactic_exchange'
+  | 'saga_crawl'
   | 'holocron_guide';
 
 export type GameActionCategory = 'combat' | 'crew_life' | 'galaxy' | 'money' | 'legacy';
@@ -501,9 +509,87 @@ export const GAME_ACTION_CATALOG: Record<GameActionId, GameActionMeta> = {
     drawerTestId: 'hub-card-holocron-guide',
     getLiveStat: () => '6-step coach',
   },
+  tactical_showdowns: {
+    id: 'tactical_showdowns',
+    category: 'combat',
+    title: '30-Sec Tactical Showdowns & Shadow Rivals',
+    hint: 'Play Stance Duels, Senate Debates, Blockade Runs, Sabacc & challenge Shadow Rivals',
+    keywords: 'tactical showdown duel senate debate blockade run sabacc shadow rival nemesis import export',
+    icon: Swords,
+    iconColorClass: 'text-[#E07A3E]',
+    hoverBorderClass: 'hover:border-[#E07A3E]',
+    highlight: true,
+    drawerTestId: 'hub-card-tactical-showdowns',
+    getLiveStat: (state) => {
+      const wins = state.tacticalShowdownStats?.totalWins ?? 0;
+      const defeated = state.shadowRivals?.totalRivalsDefeated ?? 0;
+      return `${wins}W · ${defeated} rivals`;
+    },
+  },
+  canon_divergence: {
+    id: 'canon_divergence',
+    category: 'galaxy',
+    title: 'Canon Divergence Flashpoints',
+    hint: 'Stop Order 66, save Alderaan, crown Black Sun & permanently rewrite Star Wars eras',
+    keywords: 'canon divergence butterfly effect order 66 alderaan mandalore rewrite history timeline',
+    icon: GitBranch,
+    iconColorClass: 'text-[#38BDF8]',
+    hoverBorderClass: 'hover:border-[#38BDF8]',
+    highlight: true,
+    drawerTestId: 'hub-card-canon-divergence',
+    getLiveStat: (state) => `${(state.canonDivergences ?? []).length} rewritten`,
+  },
+  living_companions: {
+    id: 'living_companions',
+    category: 'crew_life',
+    title: 'Shipboard Companions & Droids',
+    hint: 'Recruit iconic Star Wars allies & droids, build loyalty, complete personal quests & unlock Blood-Oath shields',
+    keywords: 'companions droid astromech hk clone mandalorian loyalty quest blood oath banter crew',
+    icon: Bot,
+    iconColorClass: 'text-[#6EE7B7]',
+    hoverBorderClass: 'hover:border-[#6EE7B7]',
+    highlight: true,
+    drawerTestId: 'hub-card-living-companions',
+    getLiveStat: (state) => `${(state.livingCompanions?.roster ?? []).length}/4 aboard`,
+  },
+  galactic_exchange: {
+    id: 'galactic_exchange',
+    category: 'money',
+    title: 'Galactic Commodities Exchange',
+    hint: 'Trade Coaxium, Bacta, Beskar, Tibanna & Kyber across planetary biomes and wartime shortages',
+    keywords: 'commodities market trade exchange coaxium bacta beskar tibanna kyber spice cargo profit',
+    icon: TrendingUp,
+    iconColorClass: 'text-[#E0A43E]',
+    hoverBorderClass: 'hover:border-[#E0A43E]',
+    highlight: true,
+    drawerTestId: 'hub-card-galactic-exchange',
+    getLiveStat: (state) => {
+      const cargo = state.galacticMarket?.cargo ?? {};
+      const units = Object.values(cargo).reduce((s, c) => s + (c?.units ?? 0), 0);
+      return `${units} crates held`;
+    },
+  },
+  saga_crawl: {
+    id: 'saga_crawl',
+    category: 'legacy',
+    title: 'Saga Opening Crawl & Timeline',
+    hint: 'Watch your dynamic Star Wars Opening Crawl, read auto-compiled Saga Chapters & scrub your Life Timeline',
+    keywords: 'saga crawl opening episode chapters biography timeline holocron export story',
+    icon: Film,
+    iconColorClass: 'text-[#F4D18C]',
+    hoverBorderClass: 'hover:border-[#F4D18C]',
+    highlight: true,
+    drawerTestId: 'hub-card-saga-crawl',
+    getLiveStat: (state) => `Gen ${state.generation ?? 1} · Age ${state.age}`,
+  },
 };
 
 export const ALL_GAME_ACTION_IDS: GameActionId[] = [
+  'living_companions',
+  'galactic_exchange',
+  'saga_crawl',
+  'tactical_showdowns',
+  'canon_divergence',
   'story_engine',
   'holocron_guide',
   'planetary_conquest',

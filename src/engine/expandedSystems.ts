@@ -1706,11 +1706,15 @@ export function buildHallOfFameEntry(
     state.galacticState?.activeAlternateEra?.crisisCampaign?.status === 'resolved'
       ? state.galacticState.activeAlternateEra.crisisCampaign.rewardTitle
       : undefined;
+  const totalDivergences = Math.max(
+    state.galacticState?.divergenceCount ?? 0,
+    (state.canonDivergences ?? []).length
+  );
   const derivedOutcome: HallOfFameEntry['outcome'] =
     outcome ??
     (!state.alive
       ? 'fallen'
-      : (state.galacticState?.divergenceCount ?? 0) > 0 || (state.highestRankTier ?? 1) >= 10
+      : totalDivergences > 0 || (state.highestRankTier ?? 1) >= 10
         ? 'ascended'
         : 'retired');
 
@@ -1738,7 +1742,7 @@ export function buildHallOfFameEntry(
     legacyScore,
     ribbonsCount: (state.unlockedRibbonIds ?? []).length,
     completedArcsCount: (state.completedStoryArcIds ?? []).length,
-    divergenceCount: state.galacticState?.divergenceCount ?? 0,
+    divergenceCount: totalDivergences,
     outcome: derivedOutcome,
     recordedAt: formatYear(state.currentYear),
   };

@@ -73,6 +73,13 @@ export interface CharacterVisualInput {
   unlockedRibbonCount?: number;
   /** Active organic injury awaiting med-bay treatment */
   hasActiveInjury?: boolean;
+  /** Battle scars accumulated from wars/story engine */
+  battleScarsCount?: number;
+  /** Equipped cybernetic augmentations count */
+  cyberneticCount?: number;
+  /** Custom forged Beskar armor alloy & signet hex overrides */
+  beskarPlateHex?: string | null;
+  beskarAccentHex?: string | null;
   /** When true (e.g. Character Creator preview), keeps species face uncovered even for helmeted factions */
   showFaceInPreview?: boolean;
 }
@@ -97,6 +104,11 @@ export interface CharacterVisualProfile {
   forceAuraColor: string | null;
   isDeceased: boolean;
   isIncarcerated: boolean;
+  hasSithEyes: boolean;
+  hasVigoMantle: boolean;
+  hasBattleScar: boolean;
+  hasCyberneticOptic: boolean;
+  hasSilveredTemples: boolean;
   variantIndex: number;
   statusBadges: AvatarStatusBadge[];
 }
@@ -429,6 +441,42 @@ export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVis
   const isDeceased = input.alive === false;
   const isIncarcerated = Boolean(input.incarcerated);
   const statusBadges = deriveAvatarStatusBadges(input);
+  const alignment = input.forceAlignment ?? 0;
+  const titleLower = (input.jobTitle ?? '').toLowerCase();
+  const rankTier = input.highestRankTier ?? 1;
+
+  const hasSithEyes = Boolean(input.forceSensitive && alignment <= -45 && !input.showFaceInPreview);
+  const hasVigoMantle =
+    !isIncarcerated &&
+    !input.showFaceInPreview &&
+    (ageStage === 'adult' || ageStage === 'elder') &&
+    (/\bvigo\b|shadow\s+sovereign|syndicate\s+lord/i.test(titleLower) ||
+      (input.factionId === 'black_sun' && rankTier >= 7));
+  const hasBattleScar =
+    !input.showFaceInPreview &&
+    ((input.battleScarsCount ?? 0) >= 1 ||
+      Boolean(input.hasActiveInjury) ||
+      (rankTier >= 12 && input.age >= 32));
+  const hasCyberneticOptic =
+    !input.showFaceInPreview &&
+    ((input.cyberneticCount ?? 0) >= 1 || (Boolean(input.hasActiveInjury) && input.age >= 38));
+  const hasSilveredTemples = input.age >= 46 && ageStage !== 'elder';
+
+  const resolvedEyeColor = hasSithEyes ? '#F59E0B' : eyeColor;
+  const resolvedOutfitPrimary = isIncarcerated
+    ? '#7C4324'
+    : input.beskarPlateHex && (attire.wearsMandoHelmet || attire.attireStyle === 'mandalorian_armor')
+      ? input.beskarPlateHex
+      : hasVigoMantle
+        ? '#2B171D'
+        : attire.outfitPrimary;
+  const resolvedOutfitTrim = isIncarcerated
+    ? '#D97736'
+    : input.beskarAccentHex && (attire.wearsMandoHelmet || attire.attireStyle === 'mandalorian_armor')
+      ? input.beskarAccentHex
+      : hasVigoMantle
+        ? '#E0A43E'
+        : attire.outfitTrim;
 
   return {
     speciesId: input.speciesId,
@@ -436,24 +484,29 @@ export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVis
     headFeature,
     ageStage,
     attireStyle: attire.attireStyle,
-    wearsMandoHelmet: attire.wearsMandoHelmet,
+    wearsMandoHelmet: attire.wearsMandoHelmet || Boolean(input.beskarPlateHex && !input.showFaceInPreview && input.factionId === 'mandalorians'),
     skinPrimary,
     skinShadow,
     accentFeatureColor,
-    eyeColor,
+    eyeColor: resolvedEyeColor,
     hairColor,
-    outfitPrimary: isIncarcerated ? '#7C4324' : attire.outfitPrimary,
-    outfitTrim: isIncarcerated ? '#D97736' : attire.outfitTrim,
+    outfitPrimary: resolvedOutfitPrimary,
+    outfitTrim: resolvedOutfitTrim,
     backdropStart: '#16202E',
     backdropEnd: '#0D131C',
     frameRingColor: isDeceased
       ? '#64748B'
       : isIncarcerated
         ? '#D97736'
-        : forceAuraColor ?? attire.frameRingColor,
+        : forceAuraColor ?? (hasVigoMantle ? '#E07A3E' : attire.frameRingColor),
     forceAuraColor,
     isDeceased,
     isIncarcerated,
+    hasSithEyes,
+    hasVigoMantle,
+    hasBattleScar,
+    hasCyberneticOptic,
+    hasSilveredTemples,
     variantIndex: seed % 4,
     statusBadges,
   };
