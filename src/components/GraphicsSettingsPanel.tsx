@@ -1,0 +1,302 @@
+import React from 'react';
+import { Check, Layers, Palette, RotateCcw, Sparkles, Stars, Zap, ZapOff } from 'lucide-react';
+import {
+  GRAPHICS_ACCENT_PRESETS,
+  GRAPHICS_COLOR_SCHEMES,
+  type GraphicsLayoutDensity,
+  type GraphicsPreferences,
+  type GraphicsSurfaceStyle,
+  type GraphicsVfxQuality,
+} from '../engine/graphicsPreferences';
+import { playDatapadTone } from '../engine/sound';
+
+interface GraphicsSettingsPanelProps {
+  prefs: GraphicsPreferences;
+  reduceMotion: boolean;
+  activePlanetName?: string;
+  onChangePrefs: (next: GraphicsPreferences) => void;
+  onResetPrefs: () => void;
+  onToggleReduceMotion: () => void;
+}
+
+const DENSITY_OPTIONS: { id: GraphicsLayoutDensity; label: string; hint: string }[] = [
+  { id: 'compact', label: 'Compact', hint: 'More on screen' },
+  { id: 'balanced', label: 'Balanced', hint: 'Default rhythm' },
+  { id: 'spacious', label: 'Spacious', hint: 'Extra breathing room' },
+];
+
+const SURFACE_OPTIONS: { id: GraphicsSurfaceStyle; label: string; hint: string }[] = [
+  { id: 'glass', label: 'Holo Glass', hint: 'Translucent sheen' },
+  { id: 'solid', label: 'Solid', hint: 'Opaque matte' },
+  { id: 'minimal', label: 'Minimal', hint: 'Flat hairline' },
+];
+
+const VFX_OPTIONS: { id: GraphicsVfxQuality; label: string; hint: string }[] = [
+  { id: 'high', label: 'High', hint: 'Full holo VFX' },
+  { id: 'medium', label: 'Medium', hint: 'Balanced glow' },
+  { id: 'performance', label: 'Perf', hint: 'Battery saver' },
+];
+
+export const GraphicsSettingsPanel: React.FC<GraphicsSettingsPanelProps> = ({
+  prefs,
+  reduceMotion,
+  activePlanetName,
+  onChangePrefs,
+  onResetPrefs,
+  onToggleReduceMotion,
+}) => {
+  const update = (patch: Partial<GraphicsPreferences>) => {
+    playDatapadTone('nav');
+    onChangePrefs({ ...prefs, ...patch });
+  };
+
+  return (
+    <div data-testid="graphics-settings-panel" className="p-4 space-y-4">
+      {/* Color Scheme Picker */}
+      <div className="space-y-2">
+        <div className="flex items-baseline justify-between gap-2">
+          <div className="text-xs font-bold uppercase tracking-wider text-white inline-flex items-center gap-1.5">
+            <Palette className="w-3.5 h-3.5 text-[var(--theme-accent,#E0A43E)]" aria-hidden="true" />
+            <span>Color Scheme</span>
+          </div>
+          {prefs.colorScheme === 'auto' && activePlanetName && (
+            <span className="font-mono-tabular text-[11px] text-[#94A6BA] truncate">
+              Tint: {activePlanetName}
+            </span>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {GRAPHICS_COLOR_SCHEMES.map((scheme) => {
+            const active = prefs.colorScheme === scheme.id;
+            return (
+              <button
+                key={scheme.id}
+                type="button"
+                data-testid={`color-scheme-${scheme.id}`}
+                aria-pressed={active}
+                onClick={() => update({ colorScheme: scheme.id })}
+                className={`min-h-[56px] w-full rounded-xl border p-2.5 text-left transition-colors flex items-center gap-2.5 ${
+                  active
+                    ? 'border-[var(--theme-accent,#E0A43E)] bg-white/[0.06]'
+                    : 'border-white/10 bg-[#0A1019]/75 hover:border-white/25'
+                }`}
+              >
+                {/* Live Dual-Swatch Mini Preview */}
+                <span
+                  aria-hidden="true"
+                  className="w-9 h-9 rounded-lg border border-white/15 shrink-0 flex flex-col overflow-hidden"
+                  style={{ backgroundColor: scheme.canvasHex }}
+                >
+                  <span
+                    className="h-1/2 w-full"
+                    style={{
+                      background: `linear-gradient(135deg, ${scheme.surfaceHex} 55%, ${scheme.accentHex} 55%)`,
+                    }}
+                  />
+                  <span
+                    className="h-1/2 w-full flex items-center justify-end pr-1"
+                    style={{ backgroundColor: scheme.canvasHex }}
+                  >
+                    <span
+                      className="w-2.5 h-2.5 rounded-full"
+                      style={{ backgroundColor: scheme.secondaryHex }}
+                    />
+                  </span>
+                </span>
+
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center justify-between gap-1.5">
+                    <span className="text-xs font-bold text-white truncate">{scheme.name}</span>
+                    {active && (
+                      <Check
+                        className="w-3.5 h-3.5 text-[var(--theme-accent,#E0A43E)] shrink-0"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </span>
+                  <span className="block text-[11px] text-[#94A6BA] leading-tight line-clamp-1 mt-0.5">
+                    {scheme.tagline}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Accent Highlight Override */}
+      <div className="space-y-2">
+        <div className="text-xs font-bold uppercase tracking-wider text-white">Accent Trim</div>
+        <div className="flex flex-wrap gap-1.5">
+          {GRAPHICS_ACCENT_PRESETS.map((preset) => {
+            const active = prefs.accentOverride === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                data-testid={`accent-preset-${preset.id}`}
+                aria-pressed={active}
+                onClick={() => update({ accentOverride: preset.id })}
+                className={`min-h-[40px] px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+                  active
+                    ? 'border-[var(--theme-accent,#E0A43E)] bg-white/[0.08] text-white'
+                    : 'border-white/10 bg-[#0A1019]/75 text-[#CBD5E1] hover:border-white/25'
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="w-2.5 h-2.5 rounded-full shrink-0 border border-white/20"
+                  style={{
+                    backgroundColor: preset.hex ?? 'var(--theme-accent, #E0A43E)',
+                  }}
+                />
+                <span>{preset.name}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Layout Density */}
+      <div className="space-y-2">
+        <div className="text-xs font-bold uppercase tracking-wider text-white inline-flex items-center gap-1.5">
+          <Layers className="w-3.5 h-3.5 text-[var(--theme-secondary,#4EA8DE)]" aria-hidden="true" />
+          <span>Layout Density</span>
+        </div>
+        <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Layout Density">
+          {DENSITY_OPTIONS.map((opt) => {
+            const active = prefs.layoutDensity === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                data-testid={`density-${opt.id}`}
+                aria-pressed={active}
+                onClick={() => update({ layoutDensity: opt.id })}
+                className={`min-h-[48px] px-2 py-1.5 rounded-xl border text-center transition-colors ${
+                  active
+                    ? 'border-[var(--theme-accent,#E0A43E)] bg-white/[0.08] text-white'
+                    : 'border-white/10 bg-[#0A1019]/75 text-[#CBD5E1] hover:border-white/25'
+                }`}
+              >
+                <span className="block text-xs font-bold whitespace-nowrap">{opt.label}</span>
+                <span className="block text-[10px] text-[#8FA0B5] truncate">{opt.hint}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Card Surface Style */}
+      <div className="space-y-2">
+        <div className="text-xs font-bold uppercase tracking-wider text-white">Card Surface Style</div>
+        <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Card Surface Style">
+          {SURFACE_OPTIONS.map((opt) => {
+            const active = prefs.surfaceStyle === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                data-testid={`surface-${opt.id}`}
+                aria-pressed={active}
+                onClick={() => update({ surfaceStyle: opt.id })}
+                className={`min-h-[48px] px-2 py-1.5 rounded-xl border text-center transition-colors ${
+                  active
+                    ? 'border-[var(--theme-accent,#E0A43E)] bg-white/[0.08] text-white'
+                    : 'border-white/10 bg-[#0A1019]/75 text-[#CBD5E1] hover:border-white/25'
+                }`}
+              >
+                <span className="block text-xs font-bold whitespace-nowrap">{opt.label}</span>
+                <span className="block text-[10px] text-[#8FA0B5] truncate">{opt.hint}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Visual Effects Quality */}
+      <div className="space-y-2">
+        <div className="text-xs font-bold uppercase tracking-wider text-white inline-flex items-center gap-1.5">
+          <Sparkles className="w-3.5 h-3.5 text-[var(--theme-accent,#E0A43E)]" aria-hidden="true" />
+          <span>Visual Effects Quality</span>
+        </div>
+        <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Visual Effects Quality">
+          {VFX_OPTIONS.map((opt) => {
+            const active = prefs.vfxQuality === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                data-testid={`vfx-${opt.id}`}
+                aria-pressed={active}
+                onClick={() => update({ vfxQuality: opt.id })}
+                className={`min-h-[48px] px-2 py-1.5 rounded-xl border text-center transition-colors ${
+                  active
+                    ? 'border-[var(--theme-accent,#E0A43E)] bg-white/[0.08] text-white'
+                    : 'border-white/10 bg-[#0A1019]/75 text-[#CBD5E1] hover:border-white/25'
+                }`}
+              >
+                <span className="block text-xs font-bold whitespace-nowrap">{opt.label}</span>
+                <span className="block text-[10px] text-[#8FA0B5] truncate">{opt.hint}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Starfield & Reduce Motion Toggles */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <button
+          type="button"
+          data-testid="toggle-starfield-btn"
+          aria-pressed={prefs.starfieldEnabled}
+          onClick={() => update({ starfieldEnabled: !prefs.starfieldEnabled })}
+          className={`min-h-[44px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors ${
+            prefs.starfieldEnabled && prefs.vfxQuality !== 'performance'
+              ? 'border-[var(--theme-secondary,#4EA8DE)]/65 bg-white/[0.06] text-white'
+              : 'border-white/10 bg-[#0A1019]/75 text-[#94A6BA]'
+          }`}
+        >
+          <Stars className="w-4 h-4 text-[var(--theme-secondary,#4EA8DE)] shrink-0" aria-hidden="true" />
+          <span>
+            Starfield: {prefs.vfxQuality === 'performance' ? 'Off (Perf)' : prefs.starfieldEnabled ? 'On' : 'Off'}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          data-testid="toggle-reduce-motion-btn"
+          aria-pressed={reduceMotion}
+          onClick={onToggleReduceMotion}
+          className={`min-h-[44px] px-3 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors ${
+            reduceMotion
+              ? 'border-[#38BDF8]/65 bg-[#102033] text-[#BAE6FD]'
+              : 'border-white/10 bg-[#0A1019]/75 text-[#CBD5E1] hover:border-white/25'
+          }`}
+        >
+          {reduceMotion ? (
+            <ZapOff className="w-4 h-4 text-[#38BDF8] shrink-0" aria-hidden="true" />
+          ) : (
+            <Zap className="w-4 h-4 text-[var(--theme-accent,#E0A43E)] shrink-0" aria-hidden="true" />
+          )}
+          <span>Reduce Motion: {reduceMotion ? 'On' : 'Off'}</span>
+        </button>
+      </div>
+
+      {/* Reset Visual Defaults */}
+      <button
+        type="button"
+        data-testid="reset-graphics-prefs-btn"
+        onClick={() => {
+          playDatapadTone('nav');
+          onResetPrefs();
+        }}
+        className="w-full min-h-[44px] rounded-xl border border-white/12 bg-[#0A1019]/70 hover:border-white/25 text-xs font-semibold text-[#CBD5E1] hover:text-white inline-flex items-center justify-center gap-2"
+      >
+        <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+        <span>Reset Visual Defaults</span>
+      </button>
+    </div>
+  );
+};

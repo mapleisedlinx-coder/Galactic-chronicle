@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Search, SlidersHorizontal, X } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import { ensureGalacticExpansionState } from '../engine/galacticExpansion';
 import { playDatapadTone } from '../engine/sound';
@@ -26,6 +26,8 @@ interface GalacticHubDrawerProps {
   onClose: () => void;
 }
 
+const DEFAULT_HUB_OPEN_CATEGORY: GameActionCategory = GAME_ACTION_CATEGORIES[0].id;
+
 export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
   open,
   state,
@@ -37,11 +39,15 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<HubFilterId>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({
+    [DEFAULT_HUB_OPEN_CATEGORY]: true,
+  });
   const exp = useMemo(() => ensureGalacticExpansionState(state, catalog), [state, catalog]);
 
   useEffect(() => {
     if (open) {
       setSearchQuery('');
+      setExpandedCategories({ [DEFAULT_HUB_OPEN_CATEGORY]: true });
     }
   }, [open]);
 
@@ -70,6 +76,24 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
       ? GAME_ACTION_CATEGORIES
       : GAME_ACTION_CATEGORIES.filter((cat) => cat.id === selectedCategory);
 
+  const allExpandedInAllMode = GAME_ACTION_CATEGORIES.every((cat) => Boolean(expandedCategories[cat.id]));
+
+  const toggleCategory = (catId: GameActionCategory) => {
+    playDatapadTone('nav');
+    setExpandedCategories((prev) => ({ ...prev, [catId]: !prev[catId] }));
+  };
+
+  const toggleExpandAllCategories = () => {
+    playDatapadTone('nav');
+    if (allExpandedInAllMode) {
+      setExpandedCategories({ [DEFAULT_HUB_OPEN_CATEGORY]: true });
+    } else {
+      const next: Record<string, boolean> = {};
+      for (const cat of GAME_ACTION_CATEGORIES) next[cat.id] = true;
+      setExpandedCategories(next);
+    }
+  };
+
   return (
     <div
       role="dialog"
@@ -81,14 +105,14 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-4xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#243449] bg-[#0B111A] text-white overflow-hidden">
+      <div className="w-full max-w-4xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-white/12 holo-glass text-white overflow-hidden">
         {/* Mobile Grab Handle Affordance */}
-        <div className="sm:hidden pt-2.5 pb-1 flex justify-center bg-[#0F1622]">
+        <div className="sm:hidden pt-2.5 pb-1 flex justify-center bg-[#0F1622]/70">
           <div className="w-10 h-1.5 rounded-full bg-[#334155]" aria-hidden="true" />
         </div>
 
         {/* Header */}
-        <header className="shrink-0 border-b border-[#1C2736] bg-[#0F1622] px-4 py-3 sm:px-5 flex items-center justify-between gap-3">
+        <header className="shrink-0 border-b border-white/10 bg-[#0F1622]/80 px-4 py-3 sm:px-5 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="font-mono-tabular text-[11px] text-[#94A3B8] truncate">
               {state.name} · Gen {state.generation ?? exp.dynastyVault.generationNumber} ·{' '}
@@ -98,20 +122,32 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
               Command Deck · All Actions
             </h2>
           </div>
-          <button
-            type="button"
-            data-testid="close-galactic-hub-btn"
-            onClick={onClose}
-            aria-label="Close All Actions Menu"
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-[#243449] bg-[#101824] text-[#94A3B8] hover:text-white shrink-0"
-          >
-            <X className="w-4 h-4" aria-hidden="true" />
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {selectedCategory === 'all' && !normalizedQuery && (
+              <button
+                type="button"
+                data-testid="hub-expand-all-btn"
+                onClick={toggleExpandAllCategories}
+                className="min-h-[40px] px-2.5 rounded-lg border border-white/12 bg-[#101824] text-[11px] font-semibold text-[#CBD5E1] hover:text-white whitespace-nowrap"
+              >
+                {allExpandedInAllMode ? 'Collapse Others' : 'Expand All'}
+              </button>
+            )}
+            <button
+              type="button"
+              data-testid="close-galactic-hub-btn"
+              onClick={onClose}
+              aria-label="Close All Actions Menu"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-[#243449] bg-[#101824] text-[#94A3B8] hover:text-white shrink-0"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
         </header>
 
         {/* Instant Filter Bar */}
-        <div className="shrink-0 border-b border-[#1C2736] bg-[#0D1520] px-4 py-2.5 flex items-center gap-2">
-          <Search className="w-4 h-4 text-[#4EA8DE] shrink-0" aria-hidden="true" />
+        <div className="shrink-0 border-b border-white/10 bg-[#0D1520]/80 px-4 py-2.5 flex items-center gap-2">
+          <Search className="w-4 h-4 text-[var(--theme-secondary,#4EA8DE)] shrink-0" aria-hidden="true" />
           <input
             type="text"
             data-testid="hub-search-input"
@@ -136,7 +172,7 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
         <div
           role="tablist"
           aria-label="Filter actions by category"
-          className="shrink-0 border-b border-[#1C2736] bg-[#0D141F] px-3 sm:px-5 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+          className="shrink-0 border-b border-white/10 bg-[#0D141F]/80 px-3 sm:px-5 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
         >
           <button
             type="button"
@@ -149,9 +185,14 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
             }}
             className={`min-h-[40px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
               selectedCategory === 'all'
-                ? 'bg-[#E0A43E] text-[#0B0F14] font-bold'
-                : 'border border-[#243449] bg-[#101824] text-[#CBD5E1] hover:text-white'
+                ? 'text-[#0B0F14] font-bold'
+                : 'border border-white/10 bg-[#101824]/80 text-[#CBD5E1] hover:text-white'
             }`}
+            style={
+              selectedCategory === 'all'
+                ? { backgroundColor: 'var(--theme-accent, #E0A43E)' }
+                : undefined
+            }
           >
             All ({ALL_GAME_ACTION_IDS.length})
           </button>
@@ -173,9 +214,12 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
                 }}
                 className={`min-h-[40px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                   active
-                    ? 'bg-[#E0A43E] text-[#0B0F14] font-bold'
-                    : 'border border-[#243449] bg-[#101824] text-[#CBD5E1] hover:text-white'
+                    ? 'text-[#0B0F14] font-bold'
+                    : 'border border-white/10 bg-[#101824]/80 text-[#CBD5E1] hover:text-white'
                 }`}
+                style={
+                  active ? { backgroundColor: 'var(--theme-accent, #E0A43E)' } : undefined
+                }
               >
                 {cat.shortLabel} ({count})
               </button>
@@ -184,7 +228,7 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
         </div>
 
         {/* Categorized & Filtered Action Buttons */}
-        <div className="flex-1 min-h-0 max-h-[calc(92dvh-14.5rem)] overflow-y-auto overscroll-y-contain touch-pan-y p-4 sm:p-5 space-y-5">
+        <div className="flex-1 min-h-0 max-h-[calc(92dvh-14.5rem)] overflow-y-auto overscroll-y-contain touch-pan-y p-4 sm:p-5 space-y-2.5">
           {normalizedQuery ? (
             <section className="space-y-2.5">
               <div className="flex items-baseline justify-between gap-2">
@@ -220,28 +264,57 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
                 const ids = ALL_GAME_ACTION_IDS.filter(
                   (id) => GAME_ACTION_CATALOG[id].category === cat.id
                 );
+                const isOpen = selectedCategory !== 'all' || Boolean(expandedCategories[cat.id]);
                 return (
-                  <section key={cat.id} className="space-y-2.5">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <h3 className={`text-xs font-bold uppercase tracking-wider ${cat.accentClass}`}>
-                        {cat.label}
-                      </h3>
-                      <span className="font-mono-tabular text-[11px] text-[#64748B]">
-                        {ids.length} actions
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                      {ids.map((actionId) => (
-                        <ActionLauncherButton
-                          key={actionId}
-                          actionId={actionId}
-                          state={state}
-                          catalog={catalog}
-                          onSelect={trigger}
-                          testId={GAME_ACTION_CATALOG[actionId].drawerTestId}
-                        />
-                      ))}
-                    </div>
+                  <section
+                    key={cat.id}
+                    data-testid={`hub-category-section-${cat.id}`}
+                    className="rounded-xl border border-white/10 bg-[#0D1520]/85 overflow-hidden"
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      data-testid={`hub-category-toggle-${cat.id}`}
+                      onClick={() => {
+                        if (selectedCategory === 'all') toggleCategory(cat.id);
+                      }}
+                      className="w-full min-h-[48px] px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.03]"
+                    >
+                      <div className="min-w-0 flex items-baseline gap-2.5">
+                        <h3 className={`text-xs font-bold uppercase tracking-wider truncate ${cat.accentClass}`}>
+                          {cat.label}
+                        </h3>
+                        <span className="font-mono-tabular text-[11px] text-[#8FA0B5] shrink-0">
+                          {ids.length} actions
+                        </span>
+                      </div>
+                      {selectedCategory === 'all' && (
+                        <span
+                          aria-hidden="true"
+                          className="w-7 h-7 rounded-lg border border-white/10 bg-[#0A1019]/80 flex items-center justify-center text-[#9FB0C3] shrink-0"
+                        >
+                          {isOpen ? (
+                            <ChevronUp className="w-3.5 h-3.5" />
+                          ) : (
+                            <ChevronDown className="w-3.5 h-3.5" />
+                          )}
+                        </span>
+                      )}
+                    </button>
+                    {isOpen && (
+                      <div className="border-t border-white/[0.07] p-3 grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {ids.map((actionId) => (
+                          <ActionLauncherButton
+                            key={actionId}
+                            actionId={actionId}
+                            state={state}
+                            catalog={catalog}
+                            onSelect={trigger}
+                            testId={GAME_ACTION_CATALOG[actionId].drawerTestId}
+                          />
+                        ))}
+                      </div>
+                    )}
                   </section>
                 );
               })}

@@ -1,9 +1,11 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Award,
   BookOpen,
   Bot,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   Compass,
   Crosshair,
   Crown,
@@ -790,6 +792,10 @@ interface ActionLauncherGridProps {
   columns?: 1 | 2;
   testId?: string;
   useDrawerTestIds?: boolean;
+  collapsible?: boolean;
+  defaultOpen?: boolean;
+  open?: boolean;
+  onToggle?: () => void;
 }
 
 export const ActionLauncherGrid: React.FC<ActionLauncherGridProps> = ({
@@ -802,13 +808,84 @@ export const ActionLauncherGrid: React.FC<ActionLauncherGridProps> = ({
   columns = 2,
   testId,
   useDrawerTestIds = false,
+  collapsible = true,
+  defaultOpen = false,
+  open: controlledOpen,
+  onToggle,
 }) => {
+  const [localOpen, setLocalOpen] = useState(defaultOpen);
   if (actionIds.length === 0) return null;
+
+  const isCollapsible = collapsible && Boolean(heading);
+  const isOpen = isCollapsible ? (controlledOpen ?? localOpen) : true;
+  const handleToggle = () => {
+    playDatapadTone('nav');
+    if (onToggle) {
+      onToggle();
+    } else {
+      setLocalOpen((prev) => !prev);
+    }
+  };
+
+  if (isCollapsible) {
+    return (
+      <section
+        data-testid={testId}
+        data-collapsed={isOpen ? 'false' : 'true'}
+        className="rounded-2xl border border-white/10 holo-glass overflow-hidden transition-colors"
+      >
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          onClick={handleToggle}
+          className="w-full datapad-collapsible-header flex items-center justify-between gap-3 text-left hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--theme-accent,#E0A43E)]"
+        >
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+              <h3 className="text-xs sm:text-sm font-bold text-white leading-snug truncate">
+                {heading}
+              </h3>
+              <span className="font-mono-tabular text-[11px] font-semibold text-[var(--theme-accent,#E0A43E)] whitespace-nowrap shrink-0">
+                {actionIds.length} {actionIds.length === 1 ? 'Tool' : 'Tools'}
+              </span>
+            </div>
+            {subtitle && (
+              <p className="text-[11px] text-[#8FA0B5] leading-snug line-clamp-1">{subtitle}</p>
+            )}
+          </div>
+          <span
+            aria-hidden="true"
+            className="w-8 h-8 rounded-lg border border-white/10 bg-[#0A1019]/80 flex items-center justify-center text-[#9FB0C3] shrink-0"
+          >
+            {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </span>
+        </button>
+        {isOpen && (
+          <div
+            className={`border-t border-white/[0.07] datapad-card-body grid gap-2 ${
+              columns === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
+            }`}
+          >
+            {actionIds.map((id) => (
+              <ActionLauncherButton
+                key={id}
+                actionId={id}
+                state={state}
+                catalog={catalog}
+                onSelect={onSelectAction}
+                testId={useDrawerTestIds ? GAME_ACTION_CATALOG[id].drawerTestId : undefined}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    );
+  }
 
   return (
     <section
       data-testid={testId}
-      className="rounded-xl border border-[#223042] bg-[#0C121B]/95 p-3.5 sm:p-4 space-y-2.5"
+      className="rounded-xl border border-white/10 holo-glass p-3.5 sm:p-4 space-y-2.5"
     >
       {(heading || subtitle) && (
         <div className="space-y-0.5">

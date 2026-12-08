@@ -86,8 +86,8 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({
       setLocalSubTab(requestedSubTab.tab);
     }
   }, [requestedSubTab]);
-  const [openEraOverview, setOpenEraOverview] = useState(true);
-  const [openSenate, setOpenSenate] = useState(true);
+  const [openEraOverview, setOpenEraOverview] = useState(false);
+  const [openSenate, setOpenSenate] = useState(false);
   const [openSieges, setOpenSieges] = useState(true);
   const [openFactions, setOpenFactions] = useState(true);
   const [openTimeline, setOpenTimeline] = useState(true);
@@ -198,7 +198,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({
   const atmosphere = resolveGalacticAtmosphere(state, catalog);
 
   return (
-    <div className="space-y-4">
+    <div className="datapad-stack">
       <CinematicHubBanner
         imageSrc={CINEMATIC_SCENES.eventGalactic}
         imageAlt="Orbital starships arrayed above a twilight planetary horizon"
@@ -245,6 +245,32 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({
           </>
         }
       />
+
+      {(activeSubTab === 'galaxy_sieges' || activeSubTab === 'senate_factions') && (
+        <div className="flex items-center justify-end px-1">
+          <button
+            type="button"
+            data-testid="factions-toggle-all-btn"
+            onClick={() => {
+              if (activeSubTab === 'galaxy_sieges') {
+                const allOpen = openEraOverview && openSieges;
+                setOpenSieges(true);
+                setOpenEraOverview(!allOpen);
+              } else {
+                const allOpen = openSenate && openFactions;
+                setOpenFactions(true);
+                setOpenSenate(!allOpen);
+              }
+            }}
+            className="min-h-[34px] rounded-lg border border-white/10 bg-[#101722]/85 px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[var(--theme-accent,#E0A43E)] hover:text-white whitespace-nowrap transition-colors"
+          >
+            {(activeSubTab === 'galaxy_sieges' && openEraOverview && openSieges) ||
+            (activeSubTab === 'senate_factions' && openSenate && openFactions)
+              ? 'Collapse Others'
+              : 'Expand All'}
+          </button>
+        </div>
+      )}
 
       {onSelectAction && (
         <ActionLauncherGrid

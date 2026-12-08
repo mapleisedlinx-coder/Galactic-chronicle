@@ -184,7 +184,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
                 </span>
               </div>
               <p className="leading-relaxed">
-                Android Capacitor APK builds automatically via GitHub Actions (<code className="text-[#CBD5E1]">build-apk.yml</code>) or locally with <code className="text-[#CBD5E1]">npm run build &amp;&amp; npx cap sync android</code>.
+                Install the Android APK once from GitHub Releases (<code className="text-[#CBD5E1]">ota-latest</code>)—future gameplay, lore, and UI updates download automatically inside the app without redownloading the APK.
               </p>
             </div>
 

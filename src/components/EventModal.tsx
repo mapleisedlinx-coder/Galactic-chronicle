@@ -7,7 +7,10 @@ import {
   ChevronUp,
   Globe2,
   Heart,
+  Palette,
+  RefreshCw,
   RotateCcw,
+  Save,
   Skull,
   Sparkles,
   Trophy,
@@ -15,10 +18,17 @@ import {
   Volume2,
   VolumeX,
   X,
-  Zap,
-  ZapOff,
 } from 'lucide-react';
 import type { CharacterState, EventCategory, EventData, GameCatalog } from '../engine/types';
+import {
+  DEFAULT_GRAPHICS_PREFS,
+  getColorSchemeById,
+  type GraphicsPreferences,
+} from '../engine/graphicsPreferences';
+import type { AppUpdaterController } from '../hooks/useAppUpdater';
+import { AppUpdatesSettingsPanel } from './AppUpdateUI';
+import { CollapsibleSection } from './CollapsibleSection';
+import { GraphicsSettingsPanel } from './GraphicsSettingsPanel';
 import {
   calculateChildInheritance,
   checkEventChoiceAvailable,
@@ -404,6 +414,11 @@ interface PauseModalProps {
   open: boolean;
   muted: boolean;
   reduceMotion: boolean;
+  graphicsPrefs?: GraphicsPreferences;
+  activePlanetName?: string;
+  updater?: AppUpdaterController;
+  onChangeGraphicsPrefs?: (next: GraphicsPreferences) => void;
+  onResetGraphicsPrefs?: () => void;
   onToggleMute: () => void;
   onToggleReduceMotion: () => void;
   onOpenHallOfFame?: () => void;
@@ -416,6 +431,11 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   open,
   muted,
   reduceMotion,
+  graphicsPrefs = DEFAULT_GRAPHICS_PREFS,
+  activePlanetName,
+  updater,
+  onChangeGraphicsPrefs,
+  onResetGraphicsPrefs,
   onToggleMute,
   onToggleReduceMotion,
   onOpenHallOfFame,
@@ -423,100 +443,199 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   onReturnTitle,
   onResetSave,
 }) => {
+  const [openGraphics, setOpenGraphics] = useState(true);
+  const [openAudio, setOpenAudio] = useState(false);
+  const [openUpdates, setOpenUpdates] = useState(false);
+  const [openSystem, setOpenSystem] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setOpenGraphics(true);
+      setOpenAudio(false);
+      setOpenUpdates(false);
+      setOpenSystem(false);
+    }
+  }, [open]);
+
   if (!open) return null;
+
+  const activeScheme = getColorSchemeById(graphicsPrefs.colorScheme);
+  const densityLabel =
+    graphicsPrefs.layoutDensity.charAt(0).toUpperCase() + graphicsPrefs.layoutDensity.slice(1);
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="pause-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4"
+      data-testid="pause-modal"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-3 sm:p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onResume();
+      }}
     >
-      <div className="modal-cinema-enter w-full max-w-sm max-h-[90dvh] flex flex-col overflow-hidden rounded-2xl border border-white/12 holo-glass text-[#E6EDF5] shadow-2xl">
-        <div className="shrink-0 flex items-center justify-between gap-4 border-b border-[#1E2937] px-5 py-3.5">
-          <h2 id="pause-modal-title" className="font-display text-2xl font-bold tracking-wide text-white">
-            Datapad Menu
-          </h2>
+      <div className="modal-cinema-enter w-full max-w-lg max-h-[90dvh] flex flex-col overflow-hidden rounded-2xl border border-white/12 holo-glass text-[#E6EDF5] shadow-2xl">
+        <div className="shrink-0 flex items-center justify-between gap-4 border-b border-white/10 px-4 sm:px-5 py-3">
+          <div className="min-w-0">
+            <h2 id="pause-modal-title" className="font-display text-2xl font-bold tracking-wide text-white truncate">
+              Datapad Menu
+            </h2>
+            <p className="font-mono-tabular text-[11px] text-[#94A6BA] truncate">
+              {activeScheme.name} · {densityLabel} · {graphicsPrefs.surfaceStyle}
+            </p>
+          </div>
           <button
             type="button"
             aria-label="Close menu"
             onClick={onResume}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#94A3B8] hover:bg-[#19222E] hover:text-white"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#94A3B8] hover:bg-white/[0.06] hover:text-white shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="flex-1 min-h-0 max-h-[calc(90dvh-4.75rem)] overflow-y-auto overscroll-y-contain touch-pan-y p-5 pt-4 space-y-2.5">
+        <div className="flex-1 min-h-0 max-h-[calc(90dvh-4.75rem)] overflow-y-auto overscroll-y-contain touch-pan-y p-4 space-y-2.5">
           <button
             type="button"
             onClick={onResume}
-            className="w-full min-h-[44px] rounded-lg bg-[#E0A43E] text-sm font-bold text-[#0B0F14] hover:bg-[#EBBA61]"
+            className="w-full min-h-[44px] rounded-xl text-sm font-bold text-[#0B0F14] transition-opacity hover:opacity-95"
+            style={{ backgroundColor: 'var(--theme-accent, #E0A43E)' }}
           >
             Resume Life
           </button>
 
-          <MusicPlayerControl variant="panel" />
-
-          <button
-            type="button"
-            onClick={onToggleMute}
-            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg border border-[#253142] bg-[#161F2B] text-sm font-medium text-[#E6EDF5] hover:border-[#3A4C66]"
+          {/* Main Section: Graphics & Display Settings (Starts Open) */}
+          <CollapsibleSection
+            title="Graphics & Display"
+            meta={`${activeScheme.name.split(' ')[0]} · ${densityLabel}`}
+            icon={<Palette className="w-4 h-4 text-[var(--theme-accent,#E0A43E)]" aria-hidden="true" />}
+            open={openGraphics}
+            onToggle={() => setOpenGraphics((prev) => !prev)}
+            compact
+            testId="menu-section-graphics"
           >
-            {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-            {muted ? 'Unmute All Datapad Audio' : 'Mute All Datapad Audio'}
-          </button>
+            <GraphicsSettingsPanel
+              prefs={graphicsPrefs}
+              reduceMotion={reduceMotion}
+              activePlanetName={activePlanetName}
+              onChangePrefs={(next) => onChangeGraphicsPrefs?.(next)}
+              onResetPrefs={() => onResetGraphicsPrefs?.()}
+              onToggleReduceMotion={onToggleReduceMotion}
+            />
+          </CollapsibleSection>
 
-          <button
-            type="button"
-            data-testid="toggle-reduce-motion-btn"
-            aria-pressed={reduceMotion}
-            onClick={onToggleReduceMotion}
-            className={`w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg border text-sm font-medium transition-colors ${
-              reduceMotion
-                ? 'border-[#38BDF8]/65 bg-[#102033] text-[#BAE6FD]'
-                : 'border-[#253142] bg-[#161F2B] text-[#E6EDF5] hover:border-[#3A4C66]'
-            }`}
+          {/* Secondary Section: Audio & Soundtrack (Starts Collapsed) */}
+          <CollapsibleSection
+            title="Audio & Soundtrack"
+            meta={muted ? 'Muted' : 'Active'}
+            metaAccentClass={muted ? 'text-[#F2A0A5]' : 'text-[#4EBA87]'}
+            icon={
+              muted ? (
+                <VolumeX className="w-4 h-4 text-[#F2A0A5]" aria-hidden="true" />
+              ) : (
+                <Volume2 className="w-4 h-4 text-[#4EBA87]" aria-hidden="true" />
+              )
+            }
+            open={openAudio}
+            onToggle={() => setOpenAudio((prev) => !prev)}
+            compact
+            testId="menu-section-audio"
           >
-            {reduceMotion ? (
-              <ZapOff className="w-4 h-4 text-[#38BDF8]" aria-hidden="true" />
-            ) : (
-              <Zap className="w-4 h-4 text-[#E0A43E]" aria-hidden="true" />
-            )}
-            <span>Reduce Motion: {reduceMotion ? 'On' : 'Off'}</span>
-          </button>
+            <div className="p-3.5 space-y-2.5">
+              <MusicPlayerControl variant="panel" />
+              <button
+                type="button"
+                onClick={onToggleMute}
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg border border-white/12 bg-[#0A1019]/75 text-sm font-medium text-[#E6EDF5] hover:border-white/25"
+              >
+                {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                {muted ? 'Unmute All Datapad Audio' : 'Mute All Datapad Audio'}
+              </button>
+            </div>
+          </CollapsibleSection>
 
-          {onOpenHallOfFame && (
-            <button
-              type="button"
-              onClick={onOpenHallOfFame}
-              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg border border-[#253142] bg-[#161F2B] text-sm font-medium text-[#F4D18C] hover:border-[#E0A43E]"
+          {/* Secondary Section: App Updates (Starts Collapsed) */}
+          {updater && (
+            <CollapsibleSection
+              title="App Updates"
+              meta={
+                updater.status === 'available' || updater.status === 'native_required'
+                  ? 'Update Ready'
+                  : updater.status === 'downloading'
+                    ? `${updater.downloadProgress}%`
+                    : updater.status === 'checking'
+                      ? 'Checking...'
+                      : `v${updater.localBuild.appVersion}`
+              }
+              metaAccentClass={
+                updater.status === 'available' || updater.status === 'native_required'
+                  ? 'text-[var(--theme-accent,#E0A43E)]'
+                  : updater.status === 'up_to_date'
+                    ? 'text-[#67D69F]'
+                    : 'text-[#94A6BA]'
+              }
+              icon={
+                <RefreshCw
+                  className={`w-4 h-4 text-[var(--theme-accent,#E0A43E)] ${
+                    updater.status === 'checking' ? 'animate-spin' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              }
+              open={openUpdates}
+              onToggle={() => setOpenUpdates((prev) => !prev)}
+              compact
+              testId="menu-section-updates"
             >
-              <Trophy className="w-4 h-4 text-[#E0A43E]" aria-hidden="true" />
-              Dynasty Hall of Fame
-            </button>
+              <AppUpdatesSettingsPanel updater={updater} />
+            </CollapsibleSection>
           )}
 
-          <div className="flex justify-center">
-            <PWAInstallButton />
-          </div>
-
-          <button
-            type="button"
-            onClick={onReturnTitle}
-            className="w-full min-h-[44px] rounded-lg border border-[#253142] bg-[#161F2B] text-sm font-medium text-[#CBD5E1] hover:border-[#3A4C66]"
+          {/* Secondary Section: Save, Hall of Fame & System (Starts Collapsed) */}
+          <CollapsibleSection
+            title="Save, Hall of Fame & System"
+            meta="Data & App"
+            metaAccentClass="text-[#94A6BA]"
+            icon={<Save className="w-4 h-4 text-[#94A6BA]" aria-hidden="true" />}
+            open={openSystem}
+            onToggle={() => setOpenSystem((prev) => !prev)}
+            compact
+            testId="menu-section-system"
           >
-            Title Screen
-          </button>
+            <div className="p-3.5 space-y-2.5">
+              {onOpenHallOfFame && (
+                <button
+                  type="button"
+                  onClick={onOpenHallOfFame}
+                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg border border-white/12 bg-[#0A1019]/75 text-sm font-medium text-[#F4D18C] hover:border-[var(--theme-accent,#E0A43E)]"
+                >
+                  <Trophy className="w-4 h-4 text-[var(--theme-accent,#E0A43E)]" aria-hidden="true" />
+                  Dynasty Hall of Fame
+                </button>
+              )}
 
-          <button
-            type="button"
-            onClick={onResetSave}
-            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg border border-[#4D262A] bg-[#211317] text-sm font-medium text-[#F2A0A5] hover:bg-[#2C181D]"
-          >
-            <RotateCcw className="w-4 h-4" />
-            Erase Save & Start Fresh
-          </button>
+              <div className="flex justify-center">
+                <PWAInstallButton />
+              </div>
+
+              <button
+                type="button"
+                onClick={onReturnTitle}
+                className="w-full min-h-[44px] rounded-lg border border-white/12 bg-[#0A1019]/75 text-sm font-medium text-[#CBD5E1] hover:border-white/25"
+              >
+                Title Screen
+              </button>
+
+              <button
+                type="button"
+                onClick={onResetSave}
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg border border-[#4D262A] bg-[#211317] text-sm font-medium text-[#F2A0A5] hover:bg-[#2C181D]"
+              >
+                <RotateCcw className="w-4 h-4" />
+                Erase Save & Start Fresh
+              </button>
+            </div>
+          </CollapsibleSection>
         </div>
       </div>
     </div>

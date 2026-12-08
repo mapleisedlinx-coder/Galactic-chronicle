@@ -128,9 +128,18 @@ import {
   type OutcomeBurstConfig,
 } from './engine/eventAnimations';
 import { resolveGalacticAtmosphere } from './engine/visualAtmosphere';
+import {
+  applyGraphicsPrefsToDocument,
+  buildEffectiveAtmosphere,
+  loadGraphicsPrefs,
+  resetGraphicsPrefs,
+  saveGraphicsPrefs,
+  type GraphicsPreferences,
+} from './engine/graphicsPreferences';
 import { AtmosphereBackdrop } from './components/AtmosphereBackdrop';
 import { CharacterAvatar } from './components/CharacterAvatar';
 import { ChroniclePanel } from './components/ChroniclePanel';
+import { CollapsibleSection } from './components/CollapsibleSection';
 import { DatapadEmblem, EraBackdropImage } from './components/DatapadEmblem';
 import { EventModal, GameOverModal, PauseModal } from './components/EventModal';
 import { EventSignalBanner } from './components/EventSignalBanner';
@@ -139,6 +148,8 @@ import type { PromotionShowcaseData } from './components/PromotionCommendationMo
 import type { ActiveMinigameConfig } from './components/MinigameModal';
 import { MusicPlayerControl } from './components/MusicPlayerControl';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstall';
+import { AppUpdateBanner } from './components/AppUpdateUI';
+import { useAppUpdater } from './hooks/useAppUpdater';
 import { VitalsSidebar } from './components/VitalsSidebar';
 import type { QuickJumpDestination } from './components/DatapadQuickJumpModal';
 import { executeFrontLineBlockadeRun } from './engine/galacticExpansion';
@@ -346,6 +357,11 @@ export default function App() {
   const [dispatchIndex, setDispatchIndex] = useState(0);
   const [muted, setMuted] = useState(() => isSoundMuted());
   const [reduceMotion, setReduceMotion] = useState(() => isReduceMotionEnabled());
+  const [graphicsPrefs, setGraphicsPrefs] = useState<GraphicsPreferences>(() => loadGraphicsPrefs());
+  const appUpdater = useAppUpdater();
+  const [openRightEra, setOpenRightEra] = useState(true);
+  const [openRightLegacy, setOpenRightLegacy] = useState(false);
+  const [openRightLore, setOpenRightLore] = useState(false);
   const [activeBurst, setActiveBurst] = useState<OutcomeBurstConfig | null>(null);
   const [pendingPromotionShowcase, setPendingPromotionShowcase] =
     useState<PromotionShowcaseData | null>(null);
@@ -2500,6 +2516,22 @@ export default function App() {
         action: () => handleSwitchTab('life'),
       },
       {
+        id: 'jump-graphics-settings',
+        label: 'Graphics Settings & Color Schemes',
+        hint: 'Switch Star Wars color palettes, accents, layout density, card style, and visual effects',
+        category: 'System',
+        keywords: 'graphics display theme color scheme palette sith jedi imperial mandalorian density compact glass solid minimal starfield vfx appearance',
+        action: () => setPhase('paused'),
+      },
+      {
+        id: 'jump-app-updates',
+        label: 'Check for App Updates',
+        hint: 'Download over-the-air updates from GitHub Releases or refresh your PWA',
+        category: 'System',
+        keywords: 'update ota download version github release refresh pwa apk upgrade',
+        action: () => setPhase('paused'),
+      },
+      {
         id: 'jump-menu-settings',
         label: 'Save, Load & Settings Menu',
         hint: 'Manage save slots, audio controls, or start a new character',
@@ -2553,17 +2585,37 @@ export default function App() {
     };
   }, [phase, atmosphere]);
 
+  const effectiveAtmosphere = useMemo(
+    () => (atmosphere ? buildEffectiveAtmosphere(atmosphere, graphicsPrefs) : null),
+    [atmosphere, graphicsPrefs]
+  );
+
+  useEffect(() => {
+    applyGraphicsPrefsToDocument(graphicsPrefs, atmosphere);
+  }, [graphicsPrefs, atmosphere]);
+
+  const handleChangeGraphicsPrefs = useCallback(
+    (patch: Partial<GraphicsPreferences>) => {
+      setGraphicsPrefs((prev) => saveGraphicsPrefs({ ...prev, ...patch }));
+    },
+    []
+  );
+
+  const handleResetGraphicsPrefs = useCallback(() => {
+    setGraphicsPrefs(resetGraphicsPrefs());
+  }, []);
+
   const themeStyle = useMemo(
     () =>
-      atmosphere
+      effectiveAtmosphere
         ? ({
-            '--theme-accent': atmosphere.accentHex,
-            '--theme-accent-rgb': atmosphere.accentRgb,
-            '--theme-secondary': atmosphere.secondaryHex,
-            '--theme-secondary-rgb': atmosphere.secondaryRgb,
+            '--theme-accent': effectiveAtmosphere.accentHex,
+            '--theme-accent-rgb': effectiveAtmosphere.accentRgb,
+            '--theme-secondary': effectiveAtmosphere.secondaryHex,
+            '--theme-secondary-rgb': effectiveAtmosphere.secondaryRgb,
           } as React.CSSProperties)
         : undefined,
-    [atmosphere]
+    [effectiveAtmosphere]
   );
 
   const legacyScore = useMemo(
@@ -2584,6 +2636,11 @@ export default function App() {
   if (phase === 'title' || !state || !atmosphere) {
     return (
       <>
+        {appUpdater.showBanner && (
+          <div className="fixed top-3 left-3 right-3 z-50 mx-auto max-w-2xl">
+            <AppUpdateBanner updater={appUpdater} />
+          </div>
+        )}
         <Suspense
           fallback={
             <div className="min-h-screen bg-[#060A12] flex items-center justify-center text-xs font-mono text-[#94A3B8]">
@@ -2635,15 +2692,22 @@ export default function App() {
               ? 'border-[#E0A43E]/60'
               : 'border-[#1E2937]';
 
+  const activeAtmosphere = effectiveAtmosphere ?? atmosphere;
+
   return (
     <div
       data-testid="datapad-shell"
       data-datapad-mode={datapadMode}
-      data-theme-biome={atmosphere.biomeName}
+      data-theme-biome={activeAtmosphere.biomeName}
+      data-color-scheme={graphicsPrefs.colorScheme}
       style={themeStyle}
       className={`relative min-h-[100dvh] w-full text-[#E6EDF5] overflow-x-clip flex flex-col datapad-shell m-0 sm:m-2 rounded-none sm:rounded-2xl ${datapadModeClass}`}
     >
-      <AtmosphereBackdrop atmosphere={atmosphere} />
+      <AtmosphereBackdrop
+        atmosphere={activeAtmosphere}
+        starfieldEnabled={graphicsPrefs.starfieldEnabled}
+        vfxQuality={graphicsPrefs.vfxQuality}
+      />
       <div className="datapad-corner-bracket datapad-corner-tl z-20" aria-hidden="true" />
       <div className="datapad-corner-bracket datapad-corner-tr z-20" aria-hidden="true" />
       <div className="datapad-corner-bracket datapad-corner-bl z-20" aria-hidden="true" />
@@ -2657,8 +2721,8 @@ export default function App() {
             <div
               className="shrink-0 rounded-[10px] p-[1.5px]"
               style={{
-                background: `linear-gradient(135deg, ${atmosphere.portraitRingColor}DD, rgba(255,255,255,0.16) 55%, ${atmosphere.portraitRingColor}50)`,
-                boxShadow: `0 0 12px ${atmosphere.portraitGlowRgba}`,
+                background: `linear-gradient(135deg, ${activeAtmosphere.portraitRingColor}DD, rgba(255,255,255,0.16) 55%, ${activeAtmosphere.portraitRingColor}50)`,
+                boxShadow: `0 0 12px ${activeAtmosphere.portraitGlowRgba}`,
               }}
             >
               <CharacterAvatar
@@ -2807,6 +2871,7 @@ export default function App() {
 
       {/* Main Responsive Datapad Grid */}
       <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-3.5 sm:px-6 pt-4 pb-24 lg:pb-8">
+        <AppUpdateBanner updater={appUpdater} className="mb-4" />
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
           {/* Desktop Left Rail */}
           <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 lg:sticky lg:top-20">
@@ -2823,7 +2888,7 @@ export default function App() {
 
           {/* Center Primary Workspace (supports mobile horizontal swipe between tabs) */}
           <div
-            className="lg:col-span-8 xl:col-span-6 space-y-4 min-w-0"
+            className="lg:col-span-8 xl:col-span-6 datapad-stack min-w-0"
             onTouchStart={(e) => {
               if (e.touches.length !== 1) {
                 swipeTouchRef.current = null;
@@ -3060,10 +3125,18 @@ export default function App() {
           </div>
 
           {/* Wide Desktop Right Context Rail */}
-          <aside className="hidden xl:block xl:col-span-3 xl:sticky xl:top-20 space-y-5">
+          <aside className="hidden xl:block xl:col-span-3 xl:sticky xl:top-20 datapad-stack">
             {currentEra && (
-              <section className="rounded-2xl border border-white/10 holo-glass overflow-hidden">
-                <div className="relative h-36 w-full">
+              <CollapsibleSection
+                testId="right-rail-era-card"
+                title={currentEra.name}
+                subtitle={`${formatGalacticYear(state.currentYear)} · ${activeAtmosphere.biomeName}`}
+                meta={currentFaction?.shortName ?? state.factionId}
+                open={openRightEra}
+                onToggle={() => setOpenRightEra((v) => !v)}
+                compact
+              >
+                <div className="relative h-32 w-full">
                   <EraBackdropImage
                     src={currentEra.bannerImage}
                     alt={currentEra.name}
@@ -3074,12 +3147,9 @@ export default function App() {
                   <div className="absolute bottom-2.5 left-4 right-4">
                     <div
                       className="font-mono-tabular text-[11px] font-semibold drop-shadow"
-                      style={{ color: atmosphere.accentHex }}
+                      style={{ color: activeAtmosphere.accentHex }}
                     >
-                      {formatGalacticYear(state.currentYear)} · {atmosphere.biomeName}
-                    </div>
-                    <div className="font-display text-xl font-bold tracking-wide text-white drop-shadow">
-                      {currentEra.name}
+                      {formatGalacticYear(state.currentYear)} · {activeAtmosphere.biomeName}
                     </div>
                   </div>
                 </div>
@@ -3133,19 +3203,19 @@ export default function App() {
                     </div>
                   )}
                 </div>
-              </section>
+              </CollapsibleSection>
             )}
 
-            <section className="rounded-2xl border border-white/10 holo-glass p-4 space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="font-display text-lg font-bold tracking-wide text-white">
-                  Legacy &amp; Circle
-                </h3>
-                <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E]">
-                  {legacyScore.toLocaleString()} pts
-                </span>
-              </div>
-              <div className="space-y-1.5 text-xs text-[#9FB0C3]">
+            <CollapsibleSection
+              testId="right-rail-legacy-card"
+              title="Legacy & Circle"
+              subtitle={`${(state.ownedStarshipIds ?? []).length} ships · ${state.relationships.length} companions`}
+              meta={`${legacyScore.toLocaleString()} pts`}
+              open={openRightLegacy}
+              onToggle={() => setOpenRightLegacy((v) => !v)}
+              compact
+            >
+              <div className="p-4 space-y-1.5 text-xs text-[#9FB0C3]">
                 <div>
                   Quarters:{' '}
                   <span className="text-white font-medium">
@@ -3215,57 +3285,61 @@ export default function App() {
                   </span>
                 </div>
               </div>
-            </section>
+            </CollapsibleSection>
 
             {topLoreDispatch && (
-              <section
-                data-testid="lore-dispatch-card"
-                className="rounded-2xl border border-white/10 holo-glass p-4 space-y-2.5"
+              <CollapsibleSection
+                testId="lore-dispatch-card"
+                title="Galactic Lore Dispatch"
+                subtitle={topLoreDispatch.title}
+                meta={
+                  relevantLoreDispatches.length > 1
+                    ? `${activeDispatchIndex + 1}/${relevantLoreDispatches.length}`
+                    : `${catalog.lore?.length ?? 0} Lore`
+                }
+                metaAccentClass="text-[#4EA8DE]"
+                icon={<BookOpen className="w-4 h-4 text-[#4EA8DE] shrink-0" aria-hidden="true" />}
+                open={openRightLore}
+                onToggle={() => setOpenRightLore((v) => !v)}
+                compact
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono-tabular text-[11px] uppercase tracking-wider text-[#4EA8DE]">
-                    Galactic Lore Dispatch
-                    {relevantLoreDispatches.length > 1
-                      ? ` · ${activeDispatchIndex + 1}/${relevantLoreDispatches.length}`
-                      : ''}
-                  </span>
-                  <BookOpen className="w-4 h-4 text-[#4EA8DE] shrink-0" aria-hidden="true" />
-                </div>
-                <div className="space-y-0.5">
-                  <div className="text-sm font-semibold text-white" data-testid="lore-dispatch-title">
-                    {topLoreDispatch.title}
+                <div className="p-4 space-y-2.5">
+                  <div className="space-y-0.5">
+                    <div className="text-sm font-semibold text-white" data-testid="lore-dispatch-title">
+                      {topLoreDispatch.title}
+                    </div>
+                    <div className="font-mono-tabular text-[11px] text-[#7B8BA0]">
+                      {topLoreDispatch.subtitle}
+                    </div>
                   </div>
-                  <div className="font-mono-tabular text-[11px] text-[#7B8BA0]">
-                    {topLoreDispatch.subtitle}
-                  </div>
-                </div>
-                <p className="text-xs text-[#9FB0C3] leading-relaxed">
-                  {topLoreDispatch.summary}
-                </p>
-                <div className="flex items-center gap-2 pt-0.5">
-                  <button
-                    type="button"
-                    data-testid="lore-dispatch-open"
-                    onClick={() => handleOpenLoreInCodex(topLoreDispatch.id)}
-                    className="min-h-[38px] flex-1 rounded-lg border border-white/15 bg-white/[0.05] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#4EA8DE] hover:text-white transition-colors whitespace-nowrap"
-                  >
-                    Read in Codex ({catalog.lore?.length ?? 0})
-                  </button>
-                  {relevantLoreDispatches.length > 1 && (
+                  <p className="text-xs text-[#9FB0C3] leading-relaxed">
+                    {topLoreDispatch.summary}
+                  </p>
+                  <div className="flex items-center gap-2 pt-0.5">
                     <button
                       type="button"
-                      data-testid="lore-dispatch-next"
-                      onClick={() => {
-                        playDatapadTone('nav');
-                        setDispatchIndex((n) => (n + 1) % relevantLoreDispatches.length);
-                      }}
-                      className="min-h-[38px] rounded-lg border border-white/10 bg-[#0A1019]/75 px-3 text-xs font-semibold text-[#94A3B8] hover:border-[#E0A43E] hover:text-white transition-colors whitespace-nowrap shrink-0"
+                      data-testid="lore-dispatch-open"
+                      onClick={() => handleOpenLoreInCodex(topLoreDispatch.id)}
+                      className="min-h-[38px] flex-1 rounded-lg border border-white/15 bg-white/[0.05] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#4EA8DE] hover:text-white transition-colors whitespace-nowrap"
                     >
-                      Next
+                      Read in Codex ({catalog.lore?.length ?? 0})
                     </button>
-                  )}
+                    {relevantLoreDispatches.length > 1 && (
+                      <button
+                        type="button"
+                        data-testid="lore-dispatch-next"
+                        onClick={() => {
+                          playDatapadTone('nav');
+                          setDispatchIndex((n) => (n + 1) % relevantLoreDispatches.length);
+                        }}
+                        className="min-h-[38px] rounded-lg border border-white/10 bg-[#0A1019]/75 px-3 text-xs font-semibold text-[#94A3B8] hover:border-[#E0A43E] hover:text-white transition-colors whitespace-nowrap shrink-0"
+                      >
+                        Next
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </section>
+              </CollapsibleSection>
             )}
           </aside>
         </div>
@@ -3837,6 +3911,13 @@ export default function App() {
         open={phase === 'paused'}
         muted={muted}
         reduceMotion={reduceMotion}
+        graphicsPrefs={graphicsPrefs}
+        activePlanetName={
+          catalog.planets?.find((p) => p.id === state.currentPlanetId)?.name ?? state.homeworld
+        }
+        updater={appUpdater}
+        onChangeGraphicsPrefs={handleChangeGraphicsPrefs}
+        onResetGraphicsPrefs={handleResetGraphicsPrefs}
         onToggleMute={handleToggleMute}
         onToggleReduceMotion={handleToggleReduceMotion}
         onOpenHallOfFame={() => {

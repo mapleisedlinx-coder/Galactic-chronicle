@@ -208,11 +208,11 @@ const SUBTAB_SECTIONS: Record<LifeSubTabId, LifeSectionId[]> = {
 };
 
 const PRIMARY_OPEN_BY_SUBTAB: Record<LifeSubTabId, LifeSectionId[]> = {
-  family_daily: ['social', 'daily'],
-  travel_fleet: ['travel', 'shipyard'],
-  trade_market: ['trade', 'exchange'],
-  gear_force_crime: ['prison', 'loadout', 'force', 'crime'],
-  fame_legacy: ['celebrity_fame', 'endgame'],
+  family_daily: ['social'],
+  travel_fleet: ['travel'],
+  trade_market: ['trade'],
+  gear_force_crime: ['prison', 'loadout'],
+  fame_legacy: ['celebrity_fame'],
 };
 
 export const LifePanel: React.FC<LifePanelProps> = React.memo(({
@@ -257,17 +257,17 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
     stronghold: false,
     loadout: true,
     education: false,
-    exchange: true,
+    exchange: false,
     pets: false,
     social: true,
-    daily: true,
+    daily: false,
     minigames: false,
-    force: true,
-    shipyard: true,
+    force: false,
+    shipyard: false,
     shop: false,
-    crime: true,
+    crime: false,
     celebrity_fame: true,
-    endgame: true,
+    endgame: false,
   });
 
   const [crimeTierFilter, setCrimeTierFilter] = useState<'all' | 'petty' | 'mid' | 'major' | 'legendary'>('all');
@@ -287,8 +287,8 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
     setActiveSubTab(tab);
     setOpenMap((prev) => {
       const next = { ...prev };
-      for (const sec of PRIMARY_OPEN_BY_SUBTAB[tab]) {
-        next[sec] = true;
+      for (const sec of SUBTAB_SECTIONS[tab]) {
+        next[sec] = PRIMARY_OPEN_BY_SUBTAB[tab].includes(sec);
       }
       return next;
     });
@@ -495,7 +495,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   );
 
   return (
-    <div className="space-y-4" data-testid="life-hub">
+    <div className="datapad-stack" data-testid="life-hub">
       <CinematicHubBanner
         imageSrc={CINEMATIC_SCENES.lifeHangar}
         imageAlt="Private starship hangar overlooking a twilight skyline"
@@ -529,6 +529,33 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
           </>
         }
       />
+
+      <div className="flex items-center justify-end px-1">
+        <button
+          type="button"
+          data-testid="life-toggle-all-btn"
+          onClick={() => {
+            const sections = SUBTAB_SECTIONS[activeSubTab].filter(
+              (sec) => sec !== 'prison' || Boolean(state.prison)
+            );
+            const allOpen = sections.every((sec) => openMap[sec]);
+            setOpenMap((prev) => {
+              const next = { ...prev };
+              for (const sec of sections) {
+                next[sec] = allOpen ? PRIMARY_OPEN_BY_SUBTAB[activeSubTab].includes(sec) : true;
+              }
+              return next;
+            });
+          }}
+          className="min-h-[34px] rounded-lg border border-white/10 bg-[#101722]/85 px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[var(--theme-accent,#E0A43E)] hover:text-white whitespace-nowrap transition-colors"
+        >
+          {SUBTAB_SECTIONS[activeSubTab]
+            .filter((sec) => sec !== 'prison' || Boolean(state.prison))
+            .every((sec) => openMap[sec])
+            ? 'Collapse Others'
+            : 'Expand All'}
+        </button>
+      </div>
 
       {onSelectAction && (
         <ActionLauncherGrid

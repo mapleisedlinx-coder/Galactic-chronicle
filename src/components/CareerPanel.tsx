@@ -205,20 +205,20 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   }, [state.id, state.eraId]);
   const [openSovereignty, setOpenSovereignty] = useState(true);
   const [openSupremacy, setOpenSupremacy] = useState(true);
-  const [openCareerPath, setOpenCareerPath] = useState(true);
+  const [openCareerPath, setOpenCareerPath] = useState(false);
   const [selectedMilestoneTier, setSelectedMilestoneTier] =
     useState<CareerPathMilestoneTier | null>(null);
   const [sovereigntyFilter, setSovereigntyFilter] = useState<'all' | 'unlocked' | 'locked'>('all');
   const [openAssignment, setOpenAssignment] = useState(true);
-  const [openMilestones, setOpenMilestones] = useState(true);
+  const [openMilestones, setOpenMilestones] = useState(false);
   const [openRegistry, setOpenRegistry] = useState(true);
-  const [openHistory, setOpenHistory] = useState(true);
+  const [openHistory, setOpenHistory] = useState(false);
   const [selectedAnnexPlanetId, setSelectedAnnexPlanetId] = useState<string>('');
   const [selectedDoctrineId, setSelectedDoctrineId] = useState<string>('');
   const [replaceDecreeId, setReplaceDecreeId] = useState<string>('');
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>('');
   const [selectedConflictPlanetId, setSelectedConflictPlanetId] = useState<string>('');
-  const [openCommandHierarchy, setOpenCommandHierarchy] = useState(true);
+  const [openCommandHierarchy, setOpenCommandHierarchy] = useState(false);
 
   const currentJob = getJobById(catalog, state.currentJobId);
   const militaryBranch = useMemo(() => classifyMilitaryCareer(currentJob), [currentJob]);
@@ -585,7 +585,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   );
 
   return (
-    <div className="space-y-4">
+    <div className="datapad-stack">
       <CinematicHubBanner
         imageSrc={CINEMATIC_SCENES.careersBridge}
         imageAlt="Starship command bridge overlooking a deep starfield"
@@ -631,6 +631,38 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
           </>
         }
       />
+
+      {(activeSubTab === 'duty' || activeSubTab === 'jobs' || activeSubTab === 'sovereignty') && (
+        <div className="flex items-center justify-end px-1">
+          <button
+            type="button"
+            data-testid="career-toggle-all-btn"
+            onClick={() => {
+              if (activeSubTab === 'duty') {
+                const allOpen = openAssignment && openCareerPath && openMilestones;
+                setOpenAssignment(true);
+                setOpenCareerPath(!allOpen);
+                setOpenMilestones(!allOpen);
+              } else if (activeSubTab === 'jobs') {
+                const allOpen = openRegistry && openHistory;
+                setOpenRegistry(true);
+                setOpenHistory(!allOpen);
+              } else if (activeSubTab === 'sovereignty') {
+                const allOpen = openSovereignty && openCommandHierarchy;
+                setOpenSovereignty(true);
+                setOpenCommandHierarchy(!allOpen);
+              }
+            }}
+            className="min-h-[34px] rounded-lg border border-white/10 bg-[#101722]/85 px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[var(--theme-accent,#E0A43E)] hover:text-white whitespace-nowrap transition-colors"
+          >
+            {(activeSubTab === 'duty' && openAssignment && openCareerPath && openMilestones) ||
+            (activeSubTab === 'jobs' && openRegistry && openHistory) ||
+            (activeSubTab === 'sovereignty' && openSovereignty && openCommandHierarchy)
+              ? 'Collapse Others'
+              : 'Expand All'}
+          </button>
+        </div>
+      )}
 
       {onSelectAction && (
         <ActionLauncherGrid

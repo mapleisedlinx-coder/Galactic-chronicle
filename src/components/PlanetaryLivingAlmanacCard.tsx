@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { CloudSun, ShieldAlert, Sparkles, Utensils } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import {
@@ -10,12 +10,16 @@ import {
   resolveSliceOfLifeScene,
 } from '../engine/engine';
 import type { ExpansionCommitFn } from './ExpansionPanels';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface PlanetaryLivingAlmanacCardProps {
   state: CharacterState;
   catalog: GameCatalog;
   onCommitExpansionState?: ExpansionCommitFn;
   onOpenDailyLife?: () => void;
+  open?: boolean;
+  onToggle?: () => void;
+  defaultOpen?: boolean;
 }
 
 const CURFEW_TONE: Record<string, string> = {
@@ -30,7 +34,11 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
   catalog,
   onCommitExpansionState,
   onOpenDailyLife,
+  open: controlledOpen,
+  onToggle,
+  defaultOpen = false,
 }) => {
+  const [localOpen, setLocalOpen] = useState(defaultOpen);
   const almanac = useMemo(
     () => getPlanetaryLivingAlmanac(state, catalog),
     [state, catalog]
@@ -42,6 +50,12 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
   );
 
   if (!state.alive) return null;
+
+  const isOpen = controlledOpen ?? localOpen;
+  const handleToggle = () => {
+    if (onToggle) onToggle();
+    else setLocalOpen((prev) => !prev);
+  };
 
   const isLocked = Boolean(state.prison) || !state.alive;
   const mealDoneThisYear = daily.lastMealYear === state.currentYear;
@@ -71,30 +85,20 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
   };
 
   return (
-    <section
-      data-testid="planetary-living-almanac"
-      aria-label={`Living on ${almanac.planetName}`}
-      className="rounded-2xl border border-[#223042] bg-[#111720] p-4 sm:p-5 space-y-3.5"
+    <CollapsibleSection
+      testId="planetary-living-almanac"
+      title={`Living on ${almanac.planetName}`}
+      subtitle={`${almanac.weather} · ${almanac.curfewLabel} · ${almanac.housingName}`}
+      meta={activeScene ? 'Scene Ready' : almanac.curfewLabel}
+      metaAccentClass={activeScene ? 'text-[var(--theme-accent,#E0A43E)]' : curfewTone}
+      icon={<CloudSun className="w-5 h-5 text-[#7DD3FC]" aria-hidden="true" />}
+      open={isOpen}
+      onToggle={handleToggle}
     >
+      <div className="datapad-card-body space-y-3.5">
       {/* Header & Planetary Climate Telemetry */}
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0 space-y-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono-tabular text-[11px] text-[#94A3B8]">
-            <span className="inline-flex items-center gap-1 text-[#7DD3FC]">
-              <CloudSun className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              {almanac.weather}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className={`font-semibold ${curfewTone}`}>
-              {almanac.curfewLabel}
-            </span>
-          </div>
-          <h3 className="font-display text-lg sm:text-xl font-bold tracking-wide text-white">
-            Living on {almanac.planetName}
-          </h3>
-        </div>
-
-        <div className="font-mono-tabular text-[11px] text-[#94A3B8] text-left sm:text-right">
+        <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
           <div className="text-[#E2E8F0] font-semibold">{almanac.housingName}</div>
           <div>
             {almanac.roommate
@@ -104,6 +108,9 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
               : `${almanac.region} · ${almanac.effectiveAnnualRent.toLocaleString()} cr/yr rent`}
           </div>
         </div>
+        <span className={`font-mono-tabular text-[11px] font-semibold ${curfewTone}`}>
+          {almanac.weather} · {almanac.curfewLabel}
+        </span>
       </div>
 
       {/* Sensory Dispatch */}
@@ -223,6 +230,7 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
           {daily.lastSceneSummary}
         </div>
       ) : null}
-    </section>
+      </div>
+    </CollapsibleSection>
   );
 };

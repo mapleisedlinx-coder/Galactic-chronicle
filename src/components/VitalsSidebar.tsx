@@ -115,6 +115,9 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
 }) => {
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [aptitudeOpen, setAptitudeOpen] = useState(false);
+  const [attributesOpen, setAttributesOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
   const [portraitModalOpen, setPortraitModalOpen] = useState(false);
   const deltas = recentEventSignal?.statDeltas;
   const creditsDelta = recentEventSignal?.creditsDelta ?? 0;
@@ -479,95 +482,136 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
           delta={deltas?.morale ?? 0}
           dataTestId="stat-row-morale"
         />
-        <StatBarRow
-          label="Intellect"
-          value={state.stats.intellect}
-          barColor="#4EA8DE"
-          cap={intellectEff.cap}
-          growthRate={intellectEff.multiplier}
-          delta={deltas?.intellect ?? 0}
-          dataTestId="stat-row-intellect"
-        />
-        <StatBarRow
-          label="Combat"
-          value={state.stats.combat}
-          barColor="#D97736"
-          cap={combatEff.cap}
-          growthRate={combatEff.multiplier}
-          delta={deltas?.combat ?? 0}
-          dataTestId="stat-row-combat"
-        />
-        <StatBarRow
-          label="Charisma"
-          value={state.stats.charisma}
-          barColor="#A78BFA"
-          cap={charismaEff.cap}
-          growthRate={charismaEff.multiplier}
-          delta={deltas?.charisma ?? 0}
-          dataTestId="stat-row-charisma"
-        />
-      </div>
 
-      {/* Force Attunement Section (if Force Sensitive) */}
-      {state.forceSensitive && (
-        <div className="relative space-y-2.5 border-t border-white/[0.08] pt-3.5" data-testid="stat-row-force">
-          <div className="space-y-0.5 text-xs">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="font-medium text-[#CBD5E1] inline-flex items-baseline gap-1.5">
-                <span>Force Attunement</span>
-                {(deltas?.forceLevel ?? 0) !== 0 && (
-                  <span
-                    data-testid="stat-row-force-delta"
-                    className={`font-mono-tabular text-[11px] font-semibold ${
-                      (deltas?.forceLevel ?? 0) > 0 ? 'text-[#6EE7B7]' : 'text-[#FCA5A5]'
-                    }`}
-                  >
-                    {(deltas?.forceLevel ?? 0) > 0
-                      ? `▲+${deltas?.forceLevel}`
-                      : `▼${deltas?.forceLevel}`}
-                  </span>
+        {/* Collapsible Detailed Attributes & Force Menu */}
+        <div className="border-t border-white/[0.08] pt-2.5 space-y-2.5">
+          <button
+            type="button"
+            onClick={() => setAttributesOpen((v) => !v)}
+            aria-expanded={attributesOpen}
+            data-testid="toggle-vitals-attributes"
+            className="w-full min-h-[36px] flex flex-col gap-1 text-left text-xs hover:text-white group"
+          >
+            <div className="w-full flex items-center justify-between gap-2">
+              <span className="font-medium text-[#CBD5E1] group-hover:text-white">
+                Attributes{state.forceSensitive ? ' & Force' : ''}
+              </span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-[#7B8BA0] shrink-0 transition-transform ${attributesOpen ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
+            </div>
+            {!attributesOpen && (
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono-tabular text-[11px] text-[#9FB0C3]">
+                <span>INT {state.stats.intellect}</span>
+                <span className="text-[#4E6075]">·</span>
+                <span>CMB {state.stats.combat}</span>
+                <span className="text-[#4E6075]">·</span>
+                <span>CHR {state.stats.charisma}</span>
+                {state.forceSensitive && (
+                  <>
+                    <span className="text-[#4E6075]">·</span>
+                    <span className="text-[#56CCF2]">FRC {state.forceLevel}</span>
+                  </>
                 )}
-              </span>
-              <span className="font-mono-tabular text-[#56CCF2] font-medium whitespace-nowrap">
-                {state.forceLevel}/{forceEff.cap} · {forceEff.atCap ? 'Cap' : `${forceEff.multiplier.toFixed(2)}x`}
-              </span>
-            </div>
-            <div className="flex items-baseline justify-between gap-2 text-[11px] font-mono-tabular text-[#8A9BB0]">
-              <span>Alignment</span>
-              <span className="text-[#7DD3FC]">{getForceAlignmentLabel(state.forceAlignment)}</span>
-            </div>
-          </div>
-          {(() => {
-            const kyberColor =
-              state.forceAlignment >= 20
-                ? '#56CCF2'
-                : state.forceAlignment <= -20
-                  ? '#F06464'
-                  : '#E0A43E';
-            return (
-              <div className="relative h-2.5 w-full rounded-full bg-[#090F18] ring-1 ring-inset ring-white/[0.07] overflow-hidden">
-                <div
-                  className="absolute top-0 bottom-0 left-1/2 z-10 w-px bg-white/35"
-                  aria-hidden="true"
-                />
-                <div
-                  className="h-full rounded-full transition-[width] duration-300"
-                  style={{
-                    width: `${Math.round(((state.forceAlignment + 100) / 200) * 100)}%`,
-                    background: `linear-gradient(90deg, ${kyberColor}AA 0%, ${kyberColor} 100%)`,
-                    boxShadow: `0 0 12px ${kyberColor}66`,
-                  }}
-                />
               </div>
-            );
-          })()}
-          <div className="flex justify-between text-[11px] text-[#8A9BB0]">
-            <span>Dark Side</span>
-            <span>{(state.learnedForcePowerIds ?? []).length} Powers</span>
-            <span>Light Side</span>
-          </div>
+            )}
+          </button>
+
+          {attributesOpen && (
+            <div className="space-y-3 pt-0.5">
+              <StatBarRow
+                label="Intellect"
+                value={state.stats.intellect}
+                barColor="#4EA8DE"
+                cap={intellectEff.cap}
+                growthRate={intellectEff.multiplier}
+                delta={deltas?.intellect ?? 0}
+                dataTestId="stat-row-intellect"
+              />
+              <StatBarRow
+                label="Combat"
+                value={state.stats.combat}
+                barColor="#D97736"
+                cap={combatEff.cap}
+                growthRate={combatEff.multiplier}
+                delta={deltas?.combat ?? 0}
+                dataTestId="stat-row-combat"
+              />
+              <StatBarRow
+                label="Charisma"
+                value={state.stats.charisma}
+                barColor="#A78BFA"
+                cap={charismaEff.cap}
+                growthRate={charismaEff.multiplier}
+                delta={deltas?.charisma ?? 0}
+                dataTestId="stat-row-charisma"
+              />
+
+              {/* Force Attunement Section (if Force Sensitive) */}
+              {state.forceSensitive && (
+                <div className="relative space-y-2.5 border-t border-white/[0.08] pt-3" data-testid="stat-row-force">
+                  <div className="space-y-0.5 text-xs">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="font-medium text-[#CBD5E1] inline-flex items-baseline gap-1.5">
+                        <span>Force Attunement</span>
+                        {(deltas?.forceLevel ?? 0) !== 0 && (
+                          <span
+                            data-testid="stat-row-force-delta"
+                            className={`font-mono-tabular text-[11px] font-semibold ${
+                              (deltas?.forceLevel ?? 0) > 0 ? 'text-[#6EE7B7]' : 'text-[#FCA5A5]'
+                            }`}
+                          >
+                            {(deltas?.forceLevel ?? 0) > 0
+                              ? `▲+${deltas?.forceLevel}`
+                              : `▼${deltas?.forceLevel}`}
+                          </span>
+                        )}
+                      </span>
+                      <span className="font-mono-tabular text-[#56CCF2] font-medium whitespace-nowrap">
+                        {state.forceLevel}/{forceEff.cap} · {forceEff.atCap ? 'Cap' : `${forceEff.multiplier.toFixed(2)}x`}
+                      </span>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-2 text-[11px] font-mono-tabular text-[#8A9BB0]">
+                      <span>Alignment</span>
+                      <span className="text-[#7DD3FC]">{getForceAlignmentLabel(state.forceAlignment)}</span>
+                    </div>
+                  </div>
+                  {(() => {
+                    const kyberColor =
+                      state.forceAlignment >= 20
+                        ? '#56CCF2'
+                        : state.forceAlignment <= -20
+                          ? '#F06464'
+                          : '#E0A43E';
+                    return (
+                      <div className="relative h-2.5 w-full rounded-full bg-[#090F18] ring-1 ring-inset ring-white/[0.07] overflow-hidden">
+                        <div
+                          className="absolute top-0 bottom-0 left-1/2 z-10 w-px bg-white/35"
+                          aria-hidden="true"
+                        />
+                        <div
+                          className="h-full rounded-full transition-[width] duration-300"
+                          style={{
+                            width: `${Math.round(((state.forceAlignment + 100) / 200) * 100)}%`,
+                            background: `linear-gradient(90deg, ${kyberColor}AA 0%, ${kyberColor} 100%)`,
+                            boxShadow: `0 0 12px ${kyberColor}66`,
+                          }}
+                        />
+                      </div>
+                    );
+                  })()}
+                  <div className="flex justify-between text-[11px] text-[#8A9BB0]">
+                    <span>Dark Side</span>
+                    <span>{(state.learnedForcePowerIds ?? []).length} Powers</span>
+                    <span>Light Side</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
-      )}
+      </div>
 
       {/* Collapsible Innate Aptitude & Caps Breakdown */}
       <div className="relative border-t border-white/[0.08] pt-3 space-y-2">

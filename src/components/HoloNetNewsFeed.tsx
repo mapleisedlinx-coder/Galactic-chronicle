@@ -21,6 +21,9 @@ interface HoloNetNewsFeedProps {
   state: CharacterState;
   catalog: GameCatalog;
   onOpenLoreInCodex?: (loreId: string) => void;
+  open?: boolean;
+  onToggle?: () => void;
+  defaultOpen?: boolean;
 }
 
 type DeskFilter = 'all' | HoloNetNewsCategory;
@@ -46,10 +49,20 @@ export const HoloNetNewsFeed: React.FC<HoloNetNewsFeedProps> = React.memo(({
   state,
   catalog,
   onOpenLoreInCodex,
+  open: controlledOpen,
+  onToggle,
+  defaultOpen = false,
 }) => {
+  const [localOpen, setLocalOpen] = useState(defaultOpen);
   const [deskFilter, setDeskFilter] = useState<DeskFilter>('all');
   const [showAllHistory, setShowAllHistory] = useState(false);
   const [ambienceOn, setAmbienceOn] = useState<boolean>(() => isAmbienceEnabled());
+  const isOpen = controlledOpen ?? localOpen;
+  const handleToggle = () => {
+    playDatapadTone('nav');
+    if (onToggle) onToggle();
+    else setLocalOpen((prev) => !prev);
+  };
 
   const eraBroadcastNetwork = useMemo(() => {
     switch (state.eraId) {
@@ -88,49 +101,67 @@ export const HoloNetNewsFeed: React.FC<HoloNetNewsFeedProps> = React.memo(({
   return (
     <section
       data-testid="holonet-news-feed"
+      data-collapsed={isOpen ? 'false' : 'true'}
       aria-label="Holo-Net News"
       className="rounded-2xl border border-white/10 holo-glass text-[#E6EDF5] overflow-hidden"
     >
-      {/* Header */}
-      <div className="px-4 sm:px-5 py-3.5 border-b border-white/[0.08] bg-white/[0.02] flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <Newspaper className="w-5 h-5 text-[#56CCF2] shrink-0" aria-hidden="true" />
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2">
-              <h3 className="text-sm font-semibold text-white">Holo-Net News</h3>
-              <span className={`font-mono-tabular text-[10px] font-semibold uppercase ${eraBroadcastNetwork.toneClass}`}>
-                {eraBroadcastNetwork.name}
-              </span>
-            </div>
-            <p className="text-xs text-[#9FB0C3]">
-              Era-adaptive galactic broadcasts &amp; canon divergence dispatches
-            </p>
+      {/* Collapsible Header */}
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        onClick={handleToggle}
+        className="w-full datapad-collapsible-header flex items-center justify-between gap-3 text-left transition-colors hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--theme-accent,#E0A43E)]"
+      >
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+            <h3 className="font-display text-lg sm:text-xl font-bold tracking-wide text-white inline-flex items-center gap-2 min-w-0">
+              <Newspaper className="w-5 h-5 text-[#56CCF2] shrink-0" aria-hidden="true" />
+              <span className="truncate">Holo-Net News</span>
+            </h3>
+            <span className="font-mono-tabular text-[11px] sm:text-xs font-semibold text-[#56CCF2] whitespace-nowrap shrink-0">
+              {filteredDispatches.length} {filteredDispatches.length === 1 ? 'Dispatch' : 'Dispatches'}
+            </span>
           </div>
+          <p className="text-xs text-[#9FB0C3] truncate">
+            <span className={`font-mono-tabular font-semibold uppercase ${eraBroadcastNetwork.toneClass}`}>
+              {eraBroadcastNetwork.name}
+            </span>{' '}
+            · Era broadcasts &amp; galactic dispatches
+          </p>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            data-testid="holonet-ambience-toggle"
-            aria-pressed={ambienceOn}
-            onClick={() => {
-              const next = !ambienceOn;
-              setAmbienceEnabled(next);
-              setAmbienceOn(next);
-              playDatapadTone(next ? 'holonet' : 'nav');
-            }}
-            className={`min-h-[34px] inline-flex items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-semibold transition-colors whitespace-nowrap ${
-              ambienceOn
-                ? 'border-[#38BDF8]/60 bg-[#0D2336] text-[#7DD3FC]'
-                : 'border-[#253142] bg-[#111720] text-[#94A3B8] hover:text-white'
-            }`}
-          >
-            {ambienceOn ? <Volume2 className="w-3.5 h-3.5" aria-hidden="true" /> : <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />}
-            <span>{ambienceOn ? 'Ambience On' : 'Ambience'}</span>
-          </button>
-          <span className="font-mono-tabular text-xs text-[#9FB0C3] whitespace-nowrap">
-            {filteredDispatches.length} {filteredDispatches.length === 1 ? 'Dispatch' : 'Dispatches'}
-          </span>
-        </div>
+        <span
+          aria-hidden="true"
+          className="w-8 h-8 rounded-lg border border-white/10 bg-[#0A1019]/80 flex items-center justify-center text-[#9FB0C3] shrink-0"
+        >
+          {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        </span>
+      </button>
+
+      {isOpen && (
+      <div className="border-t border-white/[0.07]">
+      <div className="px-4 sm:px-5 py-2 border-b border-white/[0.06] bg-white/[0.02] flex items-center justify-between gap-2">
+        <span className="font-mono-tabular text-[11px] text-[#9FB0C3]">
+          Subspace Receiver Audio
+        </span>
+        <button
+          type="button"
+          data-testid="holonet-ambience-toggle"
+          aria-pressed={ambienceOn}
+          onClick={() => {
+            const next = !ambienceOn;
+            setAmbienceEnabled(next);
+            setAmbienceOn(next);
+            playDatapadTone(next ? 'holonet' : 'nav');
+          }}
+          className={`min-h-[34px] inline-flex items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-semibold transition-colors whitespace-nowrap ${
+            ambienceOn
+              ? 'border-[#38BDF8]/60 bg-[#0D2336] text-[#7DD3FC]'
+              : 'border-[#253142] bg-[#111720] text-[#94A3B8] hover:text-white'
+          }`}
+        >
+          {ambienceOn ? <Volume2 className="w-3.5 h-3.5" aria-hidden="true" /> : <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />}
+          <span>{ambienceOn ? 'Ambience On' : 'Ambience'}</span>
+        </button>
       </div>
 
       {divergences.length > 0 && (
@@ -267,6 +298,8 @@ export const HoloNetNewsFeed: React.FC<HoloNetNewsFeedProps> = React.memo(({
             )}
           </button>
         </div>
+      )}
+      </div>
       )}
     </section>
   );

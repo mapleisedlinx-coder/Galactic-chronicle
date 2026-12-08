@@ -167,13 +167,19 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
     onSubTabChange?.(tab);
     if (tab === 'lore_codex') {
       setOpenCodex(true);
-      setOpenEraBriefing(true);
     }
   };
 
   const [openLog, setOpenLog] = useState(true);
-  const [openEraBriefing, setOpenEraBriefing] = useState(true);
+  const [openEraBriefing, setOpenEraBriefing] = useState(false);
   const [openCodex, setOpenCodex] = useState(true);
+  const [openSagaPulse, setOpenSagaPulse] = useState(false);
+  const [openStoryDirector, setOpenStoryDirector] = useState(false);
+  const [openAlmanac, setOpenAlmanac] = useState(false);
+  const [openNetWorth, setOpenNetWorth] = useState(false);
+  const [openEraForecast, setOpenEraForecast] = useState(false);
+  const [openQuickPulse, setOpenQuickPulse] = useState(false);
+  const [openHoloNet, setOpenHoloNet] = useState(false);
   const [logFilter, setLogFilter] = useState<ChronicleFilter>('all');
   const [showAllChronicleEntries, setShowAllChronicleEntries] = useState(false);
   const [expandedArchiveNotes, setExpandedArchiveNotes] = useState<Record<string, boolean>>({});
@@ -214,7 +220,6 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
       setLocalSubTab(requestedSubTab.tab);
       if (requestedSubTab.tab === 'lore_codex') {
         setOpenCodex(true);
-        setOpenEraBriefing(true);
       }
     }
   }, [requestedSubTab]);
@@ -356,15 +361,30 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
     },
   ];
 
-  const allExpanded = openLog && openEraBriefing && openCodex;
+  const allExpanded =
+    openLog &&
+    openSagaPulse &&
+    openStoryDirector &&
+    openAlmanac &&
+    openNetWorth &&
+    openQuickPulse &&
+    openHoloNet;
+
   const setAll = (next: boolean) => {
-    setOpenLog(next);
+    setOpenLog(true);
+    setOpenSagaPulse(next);
+    setOpenStoryDirector(next);
+    setOpenAlmanac(next);
+    setOpenNetWorth(next);
+    setOpenEraForecast(next);
+    setOpenQuickPulse(next);
+    setOpenHoloNet(next);
     setOpenEraBriefing(next);
-    setOpenCodex(next);
+    setOpenCodex(true);
   };
 
   return (
-    <div className="space-y-4">
+    <div className="datapad-stack">
       {/* Mobile-only Vitals Summary directly at top of Chronicle tab */}
       <div className="lg:hidden">
         <VitalsSidebar
@@ -397,53 +417,51 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
       {activeSubTab === 'feed' && (
       <>
 
-      {/* Saga Episode & Shipboard Companion Pulse Strip */}
+      {/* Saga Episode & Shipboard Companion Pulse Strip (Collapsible, Starts Collapsed) */}
       {onSelectAction && (
-        <section
-          data-testid="saga-companion-pulse-strip"
-          aria-label="Current Saga Episode and Shipboard Crew"
-          className="rounded-xl border border-[#223042] bg-[#0D131B]/95 px-4 py-3.5 space-y-2.5"
+        <CollapsibleSection
+          testId="saga-companion-pulse-strip"
+          title={sagaHolocron.currentEpisodeTitle}
+          subtitle={`${sagaHolocron.sagaHeader} · Cargo ${cargoHold.used}/${cargoHold.capacity}`}
+          meta={`${(state.livingCompanions?.roster ?? []).length}/4 Crew`}
+          metaAccentClass="text-[#6EE7B7]"
+          icon={<Film className="w-4 h-4 text-[var(--theme-accent,#E0A43E)]" aria-hidden="true" />}
+          open={openSagaPulse}
+          onToggle={() => setOpenSagaPulse((v) => !v)}
+          compact
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="min-w-0">
-              <div className="font-mono-tabular text-[11px] text-[#E0A43E] truncate">
-                {sagaHolocron.sagaHeader} · Cargo {cargoHold.used}/{cargoHold.capacity}
-              </div>
-              <h3 className="text-sm font-bold text-white truncate">
-                {sagaHolocron.currentEpisodeTitle}
-              </h3>
-            </div>
+          <div className="datapad-card-body space-y-2.5">
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => onSelectAction('living_companions')}
-                className="min-h-[40px] px-3 rounded-lg border border-[#263850] bg-[#101A28] text-xs font-semibold text-[#6EE7B7] hover:border-[#6EE7B7] whitespace-nowrap"
+                className="min-h-[44px] px-3 rounded-lg border border-[#263850] bg-[#101A28] text-xs font-semibold text-[#6EE7B7] hover:border-[#6EE7B7] whitespace-nowrap"
               >
                 Companions ({(state.livingCompanions?.roster ?? []).length}/4)
               </button>
               <button
                 type="button"
                 onClick={() => onSelectAction('galactic_exchange')}
-                className="min-h-[40px] px-3 rounded-lg border border-[#263850] bg-[#101A28] text-xs font-semibold text-[#E0A43E] hover:border-[#E0A43E] whitespace-nowrap"
+                className="min-h-[44px] px-3 rounded-lg border border-[#263850] bg-[#101A28] text-xs font-semibold text-[#E0A43E] hover:border-[#E0A43E] whitespace-nowrap"
               >
                 Exchange
               </button>
               <button
                 type="button"
                 onClick={() => onSelectAction('saga_crawl')}
-                className="min-h-[40px] px-3 rounded-lg border border-[#263850] bg-[#101A28] text-xs font-semibold text-[#F4D18C] hover:border-[#F4D18C] whitespace-nowrap"
+                className="min-h-[44px] px-3 rounded-lg border border-[#263850] bg-[#101A28] text-xs font-semibold text-[#F4D18C] hover:border-[#F4D18C] whitespace-nowrap"
               >
                 Opening Crawl
               </button>
             </div>
+            {companionBanter && (
+              <p className="text-xs text-[#CBD5E1] leading-relaxed italic border-t border-white/[0.07] pt-2">
+                <span className="not-italic font-semibold text-[#E2E8F0]">{companionBanter.companionName}:</span>{' '}
+                “{companionBanter.line}”
+              </p>
+            )}
           </div>
-          {companionBanter && (
-            <p className="text-xs text-[#CBD5E1] leading-relaxed italic border-t border-[#1A2535] pt-2">
-              <span className="not-italic font-semibold text-[#E2E8F0]">{companionBanter.companionName}:</span>{' '}
-              “{companionBanter.line}”
-            </p>
-          )}
-        </section>
+        </CollapsibleSection>
       )}
 
       {/* Compact Quick-Command & Turn Readiness Strip */}
@@ -780,136 +798,150 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
           </section>
         )}
 
-      {/* Living Story Engine: Storyteller Director, Stress & Active Clocks Strip */}
+      {/* Living Story Engine: Storyteller Director, Stress & Active Clocks Strip (Collapsible) */}
       {state.alive && (
-        <section
-          data-testid="story-director-clocks-strip"
-          aria-label="Storyteller director, stress, and active clocks"
-          className="rounded-xl border border-[#26364B] bg-[#0C131E]/95 p-3.5 space-y-3"
+        <CollapsibleSection
+          testId="story-director-clocks-strip"
+          title="Storyteller & Countdown Clocks"
+          subtitle={`${storyDirector.name} · ${storyEngine.pacingPhase.toUpperCase()} · Tension ${storyEngine.dramaticTension}/100`}
+          meta={`Stress ${storyEngine.stress}/100${activeClocks.length > 0 ? ` · ${activeClocks.length} Clocks` : ''}`}
+          metaAccentClass={
+            stressInfo.level === 'critical'
+              ? 'text-[#FCA5A5]'
+              : stressInfo.level === 'strained'
+                ? 'text-[#FDE68A]'
+                : 'text-[#CBD5E1]'
+          }
+          icon={<Zap className="w-4 h-4 text-[var(--theme-accent,#E0A43E)]" aria-hidden="true" />}
+          open={openStoryDirector}
+          onToggle={() => setOpenStoryDirector((v) => !v)}
+          compact
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="min-w-0 space-y-0.5">
-              <div className="font-mono-tabular text-[11px] font-semibold text-[#E0A43E] truncate">
-                {storyDirector.name} · {storyEngine.pacingPhase.toUpperCase()} · Tension {storyEngine.dramaticTension}/100
+          <div className="datapad-card-body space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0 space-y-0.5">
+                <div className="font-mono-tabular text-[11px] font-semibold text-[#E0A43E] truncate">
+                  {storyDirector.name} · {storyEngine.pacingPhase.toUpperCase()} · Tension {storyEngine.dramaticTension}/100
+                </div>
+                <div className="font-mono-tabular text-[11px] text-[#94A3B8] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span>
+                    Traits:{' '}
+                    <strong className="text-[#E6EDF5]">
+                      {storyEngine.traits
+                        .map((id) => getPersonalityTrait(id)?.name ?? id)
+                        .join(' · ')}
+                    </strong>
+                  </span>
+                  {activeSchemeCount > 0 && (
+                    <>
+                      <span className="text-[#475569]" aria-hidden="true">·</span>
+                      <span className="text-[#7DD3FC]">
+                        {activeSchemeCount} NPC Scheme{activeSchemeCount === 1 ? '' : 's'}
+                      </span>
+                    </>
+                  )}
+                </div>
               </div>
-              <div className="font-mono-tabular text-[11px] text-[#94A3B8] flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span>
-                  Traits:{' '}
-                  <strong className="text-[#E6EDF5]">
-                    {storyEngine.traits
-                      .map((id) => getPersonalityTrait(id)?.name ?? id)
-                      .join(' · ')}
-                  </strong>
+              {onSelectAction && (
+                <button
+                  type="button"
+                  data-testid="open-story-engine-strip-btn"
+                  onClick={() => onSelectAction('story_engine')}
+                  className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg border border-[#354962] bg-[#131F2E] px-3 text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] hover:text-white whitespace-nowrap shrink-0"
+                >
+                  <span>Open Story Engine</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            {/* Stress Meter */}
+            <div className="space-y-1">
+              <div className="flex items-baseline justify-between gap-2 font-mono-tabular text-[11px]">
+                <span className="text-[#94A3B8]">Psychological Stress</span>
+                <span
+                  className={
+                    stressInfo.level === 'critical'
+                      ? 'text-[#FCA5A5] font-semibold'
+                      : stressInfo.level === 'strained'
+                        ? 'text-[#FDE68A] font-semibold'
+                        : 'text-[#CBD5E1]'
+                  }
+                >
+                  {storyEngine.stress}/100 · {stressInfo.label}
                 </span>
-                {activeSchemeCount > 0 && (
-                  <>
-                    <span className="text-[#475569]" aria-hidden="true">·</span>
-                    <span className="text-[#7DD3FC]">
-                      {activeSchemeCount} NPC Scheme{activeSchemeCount === 1 ? '' : 's'}
-                    </span>
-                  </>
-                )}
+              </div>
+              <div className="h-1.5 w-full rounded-full bg-[#192434] overflow-hidden">
+                <div
+                  className="h-full rounded-full transition-all"
+                  style={{
+                    width: `${Math.min(100, Math.max(3, storyEngine.stress))}%`,
+                    background:
+                      storyEngine.stress >= 80
+                        ? '#F87171'
+                        : storyEngine.stress >= 55
+                          ? '#E0A43E'
+                          : '#4EBA87',
+                  }}
+                />
               </div>
             </div>
-            {onSelectAction && (
-              <button
-                type="button"
-                data-testid="open-story-engine-strip-btn"
-                onClick={() => onSelectAction('story_engine')}
-                className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg border border-[#354962] bg-[#131F2E] px-3 text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] hover:text-white whitespace-nowrap shrink-0"
-              >
-                <span>Open Story Engine</span>
-                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              </button>
+
+            {/* Up to 3 Active Countdown Clocks with 1-tap Act/Defuse */}
+            {activeClocks.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                {activeClocks.map((clock) => {
+                  const isThreat = clock.kind === 'threat';
+                  const pct = Math.min(100, Math.round((clock.segments / Math.max(1, clock.maxSegments)) * 100));
+                  return (
+                    <div
+                      key={clock.id}
+                      className="rounded-lg border border-[#223144] bg-[#0A1018] p-2.5 flex flex-col justify-between gap-2"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-baseline justify-between gap-1 font-mono-tabular text-[10px]">
+                          <span className={isThreat ? 'text-[#FCA5A5] font-semibold' : 'text-[#7DD3FC] font-semibold'}>
+                            {isThreat ? 'Threat' : 'Opportunity'}
+                          </span>
+                          <span className="text-white font-bold">
+                            {clock.segments}/{clock.maxSegments}
+                          </span>
+                        </div>
+                        <div className="text-xs font-semibold text-white leading-tight line-clamp-1">
+                          {clock.title}
+                        </div>
+                        <div className="h-1 w-full rounded-full bg-[#192434] overflow-hidden">
+                          <div
+                            className="h-full rounded-full"
+                            style={{
+                              width: `${pct}%`,
+                              background: isThreat ? '#F87171' : '#38BDF8',
+                            }}
+                          />
+                        </div>
+                      </div>
+                      {onCommitExpansionState && (
+                        <button
+                          type="button"
+                          disabled={Boolean(state.prison) || state.actionsRemaining <= 0}
+                          onClick={() => {
+                            const res = actOnCountdownClock(state, clock.id);
+                            if (res.success) {
+                              onCommitExpansionState(res.state, res.message, 'confirm');
+                            }
+                          }}
+                          className="min-h-[36px] w-full rounded-md border border-[#2C3F57] bg-[#132030] px-2 text-[11px] font-semibold text-[#E6EDF5] hover:border-[#E0A43E] hover:text-[#F4D18C] disabled:opacity-40 whitespace-nowrap"
+                        >
+                          {isThreat ? 'Defuse (-1)' : 'Advance (+1)'}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </div>
-
-          {/* Stress Meter */}
-          <div className="space-y-1">
-            <div className="flex items-baseline justify-between gap-2 font-mono-tabular text-[11px]">
-              <span className="text-[#94A3B8]">Psychological Stress</span>
-              <span
-                className={
-                  stressInfo.level === 'critical'
-                    ? 'text-[#FCA5A5] font-semibold'
-                    : stressInfo.level === 'strained'
-                      ? 'text-[#FDE68A] font-semibold'
-                      : 'text-[#CBD5E1]'
-                }
-              >
-                {storyEngine.stress}/100 · {stressInfo.label}
-              </span>
-            </div>
-            <div className="h-1.5 w-full rounded-full bg-[#192434] overflow-hidden">
-              <div
-                className="h-full rounded-full transition-all"
-                style={{
-                  width: `${Math.min(100, Math.max(3, storyEngine.stress))}%`,
-                  background:
-                    storyEngine.stress >= 80
-                      ? '#F87171'
-                      : storyEngine.stress >= 55
-                        ? '#E0A43E'
-                        : '#4EBA87',
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Up to 3 Active Countdown Clocks with 1-tap Act/Defuse */}
-          {activeClocks.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-              {activeClocks.map((clock) => {
-                const isThreat = clock.kind === 'threat';
-                const pct = Math.min(100, Math.round((clock.segments / Math.max(1, clock.maxSegments)) * 100));
-                return (
-                  <div
-                    key={clock.id}
-                    className="rounded-lg border border-[#223144] bg-[#0A1018] p-2.5 flex flex-col justify-between gap-2"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex items-baseline justify-between gap-1 font-mono-tabular text-[10px]">
-                        <span className={isThreat ? 'text-[#FCA5A5] font-semibold' : 'text-[#7DD3FC] font-semibold'}>
-                          {isThreat ? 'Threat' : 'Opportunity'}
-                        </span>
-                        <span className="text-white font-bold">
-                          {clock.segments}/{clock.maxSegments}
-                        </span>
-                      </div>
-                      <div className="text-xs font-semibold text-white leading-tight line-clamp-1">
-                        {clock.title}
-                      </div>
-                      <div className="h-1 w-full rounded-full bg-[#192434] overflow-hidden">
-                        <div
-                          className="h-full rounded-full"
-                          style={{
-                            width: `${pct}%`,
-                            background: isThreat ? '#F87171' : '#38BDF8',
-                          }}
-                        />
-                      </div>
-                    </div>
-                    {onCommitExpansionState && (
-                      <button
-                        type="button"
-                        disabled={Boolean(state.prison) || state.actionsRemaining <= 0}
-                        onClick={() => {
-                          const res = actOnCountdownClock(state, clock.id);
-                          if (res.success) {
-                            onCommitExpansionState(res.state, res.message, 'confirm');
-                          }
-                        }}
-                        className="min-h-[36px] w-full rounded-md border border-[#2C3F57] bg-[#132030] px-2 text-[11px] font-semibold text-[#E6EDF5] hover:border-[#E0A43E] hover:text-[#F4D18C] disabled:opacity-40 whitespace-nowrap"
-                      >
-                        {isThreat ? 'Defuse (-1)' : 'Advance (+1)'}
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
+        </CollapsibleSection>
       )}
 
       {/* Living in the Galaxy: Planetary Almanac & Interactive Annual Slice-of-Life Scene */}
@@ -919,6 +951,8 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
           catalog={catalog}
           onCommitExpansionState={onCommitExpansionState}
           onOpenDailyLife={onSelectTab ? () => onSelectTab('life') : undefined}
+          open={openAlmanac}
+          onToggle={() => setOpenAlmanac((v) => !v)}
         />
       )}
 
@@ -927,61 +961,66 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
         <NetWorthSparklineCard
           state={state}
           onOpenLegacyPoster={onOpenLegacyPoster}
+          open={openNetWorth}
+          onToggle={() => setOpenNetWorth((v) => !v)}
         />
       )}
 
       {/* Galactic Horizon Forecast (when within 5 years of an era shift or divergent timeline active) */}
       {state.alive && eraForecast && (eraForecast.withinWarningWindow || eraForecast.isDivergentTimeline) && (
-        <section
-          data-testid="era-horizon-forecast"
-          className={`rounded-xl border p-4 space-y-2.5 ${
+        <CollapsibleSection
+          testId="era-horizon-forecast"
+          title={eraForecast.isDivergentTimeline ? eraForecast.currentEraName : eraForecast.transitionTitle}
+          subtitle={
             eraForecast.isDivergentTimeline
-              ? 'border-[#38BDF8]/45 bg-[#0E1A28]'
-              : 'border-[#E0A43E]/55 bg-[#1B150E]'
-          }`}
+              ? `Divergent Timeline Active · ${eraForecast.currentEraName}`
+              : `Approaching Era Shift · ${formatGalacticYear(eraForecast.triggerYear)}`
+          }
+          meta={
+            eraForecast.isDivergentTimeline
+              ? 'Divergent'
+              : `${eraForecast.yearsRemaining} yr${eraForecast.yearsRemaining === 1 ? '' : 's'} left`
+          }
+          metaAccentClass={eraForecast.isDivergentTimeline ? 'text-[#38BDF8]' : 'text-[#E0A43E]'}
+          icon={<Compass className="w-4 h-4 text-[#E0A43E]" aria-hidden="true" />}
+          open={openEraForecast}
+          onToggle={() => setOpenEraForecast((v) => !v)}
+          compact
         >
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div className="min-w-0 space-y-0.5">
-              <div className="font-mono-tabular text-[11px] font-semibold text-[#E0A43E]">
-                {eraForecast.isDivergentTimeline
-                  ? `Divergent Timeline Active · ${eraForecast.currentEraName}`
-                  : `Approaching Era Shift · ${eraForecast.yearsRemaining} yr${eraForecast.yearsRemaining === 1 ? '' : 's'} left · ${formatGalacticYear(eraForecast.triggerYear)}`}
+          <div className="datapad-card-body space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs text-[#E2E8F0] flex-1 min-w-0">
+                {eraForecast.factionTransitionSummary}
               </div>
-              <h3 className="text-sm font-bold text-white leading-snug">
-                {eraForecast.isDivergentTimeline ? eraForecast.currentEraName : eraForecast.transitionTitle}
-              </h3>
+              {onSelectTab && (
+                <button
+                  type="button"
+                  onClick={() => onSelectTab('career')}
+                  className="min-h-[44px] px-3 rounded-lg border border-[#38BDF8]/50 bg-[#0F2233] text-xs font-semibold text-[#7DD3FC] hover:bg-[#16314A] whitespace-nowrap shrink-0"
+                >
+                  Open Jobs
+                </button>
+              )}
             </div>
-            {onSelectTab && (
-              <button
-                type="button"
-                onClick={() => onSelectTab('career')}
-                className="min-h-[44px] px-3 rounded-lg border border-[#38BDF8]/50 bg-[#0F2233] text-xs font-semibold text-[#7DD3FC] hover:bg-[#16314A] whitespace-nowrap shrink-0"
-              >
-                Open Jobs
-              </button>
-            )}
-          </div>
-          <div className="text-xs text-[#E2E8F0]">
-            {eraForecast.factionTransitionSummary}
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono-tabular text-[11px]">
-            <div className="rounded-lg border border-white/10 bg-black/25 px-3 py-2">
-              <span className={eraForecast.canPreserveFaction ? 'text-[#4EBA87] font-semibold' : 'text-[#F4A6A6] font-semibold'}>
-                Faction Survival (Tier 6+):
-              </span>{' '}
-              <span className="text-[#CBD5E1]">{eraForecast.survivalReadinessLabel}</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono-tabular text-[11px]">
+              <div className="rounded-lg border border-white/10 bg-black/25 px-3 py-2">
+                <span className={eraForecast.canPreserveFaction ? 'text-[#4EBA87] font-semibold' : 'text-[#F4A6A6] font-semibold'}>
+                  Faction Survival (Tier 6+):
+                </span>{' '}
+                <span className="text-[#CBD5E1]">{eraForecast.survivalReadinessLabel}</span>
+              </div>
+              <div className="rounded-lg border border-white/10 bg-black/25 px-3 py-2">
+                <span className={eraForecast.canClaimSupremeThrone ? 'text-[#38BDF8] font-semibold' : 'text-[#F4D18C] font-semibold'}>
+                  Supreme Throne (Tier 12+):
+                </span>{' '}
+                <span className="text-[#CBD5E1]">{eraForecast.throneReadinessLabel}</span>
+              </div>
             </div>
-            <div className="rounded-lg border border-white/10 bg-black/25 px-3 py-2">
-              <span className={eraForecast.canClaimSupremeThrone ? 'text-[#38BDF8] font-semibold' : 'text-[#F4D18C] font-semibold'}>
-                Supreme Throne (Tier 12+):
-              </span>{' '}
-              <span className="text-[#CBD5E1]">{eraForecast.throneReadinessLabel}</span>
-            </div>
+            <p className="text-xs text-[#9FB0C3] leading-snug">
+              {eraForecast.recommendedStep}
+            </p>
           </div>
-          <p className="text-xs text-[#9FB0C3] leading-snug">
-            {eraForecast.recommendedStep}
-          </p>
-        </section>
+        </CollapsibleSection>
       )}
 
       {/* Turn Advisor Tactical Recommendation */}
@@ -1038,12 +1077,20 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
         </div>
       )}
 
-      {/* Year-at-a-Glance Quick Pulse Navigation Strip */}
+      {/* Year-at-a-Glance Quick Pulse Navigation Strip (Collapsible) */}
       {onSelectTab && state.alive && (
-        <div
-          data-testid="chronicle-quick-pulse"
-          className="grid grid-cols-2 sm:grid-cols-4 gap-2"
+        <CollapsibleSection
+          testId="chronicle-quick-pulse"
+          title="Status Shortcuts"
+          subtitle={`${activeJob ? activeJob.title : state.retirement ? 'Retired' : state.age < ADULT_AGE ? 'Youth' : 'No Job'} · ${planet?.name ?? state.homeworld} · ${activeFaction?.shortName ?? state.factionId}`}
+          meta={promoEligible ? 'PROMO READY' : state.activeInjury ? 'INJURED' : housing.name}
+          metaAccentClass={promoEligible ? 'text-[#6EE7B7]' : state.activeInjury ? 'text-[#F07171]' : 'text-[#9FB0C3]'}
+          icon={<Compass className="w-4 h-4 text-[#56CCF2]" aria-hidden="true" />}
+          open={openQuickPulse}
+          onToggle={() => setOpenQuickPulse((v) => !v)}
+          compact
         >
+        <div className="datapad-card-body grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button
             type="button"
             onClick={() => onSelectTab('career')}
@@ -1126,6 +1173,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
             </div>
           </button>
         </div>
+        </CollapsibleSection>
       )}
 
       {/* Yearly Galactic Opportunity Micro-Encounter */}
@@ -1185,11 +1233,13 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
         </section>
       )}
 
-      {/* Holo-Net News Feed: Short flavor-text headlines about random galactic events from previous turns */}
+      {/* Holo-Net News Feed: Collapsible, starts collapsed */}
       <HoloNetNewsFeed
         state={state}
         catalog={catalog}
         onOpenLoreInCodex={handleJumpToCodex}
+        open={openHoloNet}
+        onToggle={() => setOpenHoloNet((v) => !v)}
       />
 
       {/* Category Controls Strip */}
@@ -1221,10 +1271,11 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
           )}
           <button
             type="button"
+            data-testid="chronicle-toggle-all-btn"
             onClick={() => setAll(!allExpanded)}
-            className="min-h-[36px] rounded-lg border border-white/10 bg-[#101722]/85 px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white whitespace-nowrap transition-colors"
+            className="min-h-[36px] rounded-lg border border-white/10 bg-[#101722]/85 px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[var(--theme-accent,#E0A43E)] hover:text-white whitespace-nowrap transition-colors"
           >
-            {allExpanded ? 'Collapse All' : 'Expand All Categories'}
+            {allExpanded ? 'Collapse Others' : 'Expand All'}
           </button>
         </div>
       </div>

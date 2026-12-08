@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
 import type { GalacticAtmosphere } from '../engine/visualAtmosphere';
 
+import type { GraphicsVfxQuality } from '../engine/graphicsPreferences';
+
 interface AtmosphereBackdropProps {
   atmosphere: GalacticAtmosphere;
+  starfieldEnabled?: boolean;
+  vfxQuality?: GraphicsVfxQuality;
 }
 
 /**
@@ -10,7 +14,11 @@ interface AtmosphereBackdropProps {
  * Pure CSS transform/opacity animations only; disabled automatically under prefers-reduced-motion.
  */
 export const AtmosphereBackdrop: React.FC<AtmosphereBackdropProps> = React.memo(
-  ({ atmosphere }) => {
+  ({ atmosphere, starfieldEnabled = true, vfxQuality = 'high' }) => {
+    const showEraWash = vfxQuality !== 'performance' && Boolean(atmosphere.eraBannerImage);
+    const showStars = starfieldEnabled && vfxQuality !== 'performance';
+    const glowOpacity = vfxQuality === 'performance' ? 0.45 : vfxQuality === 'medium' ? 0.72 : 1;
+
     return (
       <div
         aria-hidden="true"
@@ -18,7 +26,7 @@ export const AtmosphereBackdrop: React.FC<AtmosphereBackdropProps> = React.memo(
         style={{ contain: 'strict' }}
       >
         {/* Subtle Era Horizon Silhouette Wash */}
-        {atmosphere.eraBannerImage && (
+        {showEraWash && atmosphere.eraBannerImage && (
           <img
             src={atmosphere.eraBannerImage}
             alt=""
@@ -33,13 +41,18 @@ export const AtmosphereBackdrop: React.FC<AtmosphereBackdropProps> = React.memo(
         <div
           className="absolute inset-0"
           style={{
+            opacity: glowOpacity,
             background: `radial-gradient(ellipse 80% 55% at 18% 0%, ${atmosphere.biomeGlowTop}, transparent 65%), radial-gradient(ellipse 70% 50% at 88% 100%, ${atmosphere.biomeGlowBottom}, transparent 68%), radial-gradient(ellipse 50% 40% at 50% 25%, rgba(${atmosphere.accentRgb}, 0.06), transparent 70%)`,
           }}
         />
 
         {/* Multi-Depth Starfield Layers (Compositor-Only) */}
-        <div className="starfield-layer starfield-layer-far" />
-        <div className="starfield-layer starfield-layer-near" />
+        {showStars && (
+          <>
+            <div className="starfield-layer starfield-layer-far" />
+            {vfxQuality === 'high' && <div className="starfield-layer starfield-layer-near" />}
+          </>
+        )}
 
         {/* Subtle Vignette for Focus & Legibility */}
         <div

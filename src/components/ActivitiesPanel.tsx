@@ -143,7 +143,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
     setLocalSubTab(tab);
     onSubTabChange?.(tab);
   };
-  const [openOverview, setOpenOverview] = useState(true);
+  const [openOverview, setOpenOverview] = useState(false);
   const [openForcePath, setOpenForcePath] = useState(true);
 
   useEffect(() => {
@@ -251,7 +251,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
   );
 
   return (
-    <div className="space-y-4" data-testid="activities-panel">
+    <div className="datapad-stack" data-testid="activities-panel">
       <CinematicHubBanner
         imageSrc={CINEMATIC_SCENES.activitiesSpaceport}
         imageAlt="Dusk spaceport promenade and cantina terrace"
@@ -305,6 +305,42 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
           </>
         }
       />
+
+      {activeSubTab === 'planet' && (
+        <div className="flex items-center justify-end px-1">
+          <button
+            type="button"
+            data-testid="activities-toggle-all-btn"
+            onClick={() => {
+              const allOpen =
+                openOverview &&
+                CATEGORY_ORDER.every((cat) => openCategories[cat.id]);
+              if (allOpen) {
+                setOpenOverview(false);
+                setOpenCategories({
+                  mind_body: true,
+                  cantina_gambling: false,
+                  underworld_heat: false,
+                  social_status: false,
+                });
+              } else {
+                setOpenOverview(true);
+                setOpenCategories({
+                  mind_body: true,
+                  cantina_gambling: true,
+                  underworld_heat: true,
+                  social_status: true,
+                });
+              }
+            }}
+            className="min-h-[34px] rounded-lg border border-white/10 bg-[#101722]/85 px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[var(--theme-accent,#E0A43E)] hover:text-white whitespace-nowrap transition-colors"
+          >
+            {openOverview && CATEGORY_ORDER.every((cat) => openCategories[cat.id])
+              ? 'Collapse Others'
+              : 'Expand All'}
+          </button>
+        </div>
+      )}
 
       {onSelectAction && (
         <ActionLauncherGrid
@@ -825,7 +861,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
           Loading galactic activities registry (<span className="font-mono-tabular">data/activities.json</span>)...
         </div>
       ) : (
-        <div className="space-y-3.5">
+        <div className="datapad-stack">
           {CATEGORY_ORDER.map((cat) => {
             const items = grouped[cat.id] ?? [];
             const isOpen = openCategories[cat.id];
@@ -838,7 +874,8 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
               <section
                 key={cat.id}
                 data-testid={`activity-category-${cat.id}`}
-                className={`rounded-2xl border ${cat.borderClass} bg-[#111720] overflow-hidden`}
+                data-collapsed={isOpen ? 'false' : 'true'}
+                className={`rounded-2xl border ${cat.borderClass} holo-glass overflow-hidden`}
               >
                 <button
                   type="button"

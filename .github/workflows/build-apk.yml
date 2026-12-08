@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Android APK & Publish OTA Update
 
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
     branches: [main, master]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-apk:
@@ -37,12 +37,65 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps
 
-      - name: Build web app
+      - name: Resolve release metadata
+        id: meta
+        run: |
+          APP_VERSION=$(node -p "require('./package.json').version || '2.0.0'")
+          BUILD_NUMBER="${{ github.run_number }}"
+          SHORT_SHA="${GITHUB_SHA::7}"
+          COMMIT_MSG=$(git log -1 --pretty=%s | tr '\n' ' ' | cut -c1-140)
+          echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
+          echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
+          echo "commit_msg=$COMMIT_MSG" >> "$GITHUB_OUTPUT"
+
+      - name: Build web app with embedded OTA metadata
+        env:
+          VITE_APP_VERSION: ${{ steps.meta.outputs.app_version }}
+          VITE_BUILD_NUMBER: ${{ steps.meta.outputs.build_number }}
+          VITE_UPDATE_REPO: ${{ github.repository }}
+          VITE_COMMIT_SHA: ${{ steps.meta.outputs.short_sha }}
         run: npm run build
+
+      - name: Package OTA web bundle zip & manifest
+        env:
+          APP_VERSION: ${{ steps.meta.outputs.app_version }}
+          BUILD_NUMBER: ${{ steps.meta.outputs.build_number }}
+          COMMIT_MSG: ${{ steps.meta.outputs.commit_msg }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p dist-apk
+          (cd dist && zip -qr ../dist-apk/galactic-chronicle-bundle.zip .)
+          node -e '
+            const fs = require("fs");
+            const manifest = {
+              version: process.env.APP_VERSION || "2.0.0",
+              buildNumber: Number(process.env.BUILD_NUMBER) || 1,
+              minNativeVersion: 1,
+              publishedAt: new Date().toISOString(),
+              notes: process.env.COMMIT_MSG || "Latest Galactic Chronicle update.",
+              bundleUrl: `https://github.com/${process.env.REPO}/releases/download/ota-latest/galactic-chronicle-bundle.zip`,
+              apkUrl: `https://github.com/${process.env.REPO}/releases/download/ota-latest/galactic-chronicle-debug.apk`
+            };
+            fs.writeFileSync("dist-apk/update-manifest.json", JSON.stringify(manifest, null, 2));
+            const body = [
+              `### Galactic Chronicle v${manifest.version} (Build ${manifest.buildNumber})`,
+              "",
+              manifest.notes,
+              "",
+              "Installed Android APKs automatically detect and apply this over-the-air bundle inside the app—no APK reinstall needed.",
+              "",
+              "<!-- OTA_MANIFEST_START",
+              JSON.stringify(manifest),
+              "OTA_MANIFEST_END -->"
+            ].join("\n");
+            fs.writeFileSync("dist-apk/release-notes.md", body);
+          '
+          ls -lh dist-apk/galactic-chronicle-bundle.zip dist-apk/update-manifest.json
 
       - name: Set up Capacitor Android project
         run: |
-          npm install --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/status-bar@7
+          npm install --legacy-peer-deps @capacitor/cli@7 @capacitor/android@7 @capacitor/status-bar@7
           if [ ! -d "android" ]; then
             npx cap add android
           fi
@@ -60,7 +113,7 @@ jobs:
             const fs = require("fs");
             const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
             const versionCode = Number(process.env.BUILD_NUMBER) || 1;
-            const versionName = pkg.version || "1.0.0";
+            const versionName = pkg.version || "2.0.0";
             const gradlePath = "android/app/build.gradle";
             let gradle = fs.readFileSync(gradlePath, "utf8");
             gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${versionCode}`);
@@ -112,9 +165,36 @@ jobs:
             echo "Error: APK was not generated at $APK_PATH"
             exit 1
           fi
-          mkdir -p dist-apk
           cp "$APK_PATH" dist-apk/galactic-chronicle-debug.apk
           ls -lh dist-apk/galactic-chronicle-debug.apk
+
+      - name: Publish rolling OTA GitHub Release (ota-latest)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APP_VERSION: ${{ steps.meta.outputs.app_version }}
+          BUILD_NUMBER: ${{ steps.meta.outputs.build_number }}
+        run: |
+          TAG="ota-latest"
+          TITLE="Galactic Chronicle v${APP_VERSION} (Build ${BUILD_NUMBER})"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" \
+              --title "$TITLE" \
+              --notes-file dist-apk/release-notes.md \
+              --latest
+            gh release upload "$TAG" \
+              dist-apk/galactic-chronicle-bundle.zip \
+              dist-apk/update-manifest.json \
+              dist-apk/galactic-chronicle-debug.apk \
+              --clobber
+          else
+            gh release create "$TAG" \
+              dist-apk/galactic-chronicle-bundle.zip \
+              dist-apk/update-manifest.json \
+              dist-apk/galactic-chronicle-debug.apk \
+              --title "$TITLE" \
+              --notes-file dist-apk/release-notes.md \
+              --latest
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7

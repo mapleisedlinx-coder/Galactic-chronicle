@@ -14,6 +14,7 @@ export interface CollapsibleSectionProps {
   borderClass?: string;
   bgClass?: string;
   headerBgClass?: string;
+  compact?: boolean;
   testId?: string;
   children: React.ReactNode;
 }
@@ -23,13 +24,14 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
   title,
   subtitle,
   meta,
-  metaAccentClass = 'text-[#E0A43E]',
+  metaAccentClass = 'text-[var(--theme-accent,#E0A43E)]',
   icon,
   open,
   onToggle,
   borderClass = 'border-[#29384D]/85',
   bgClass = 'holo-glass',
   headerBgClass = '',
+  compact = false,
   testId,
   children,
 }) => {
@@ -37,6 +39,7 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
     <section
       id={id}
       data-testid={testId}
+      data-collapsed={open ? 'false' : 'true'}
       className={`rounded-2xl border ${borderClass} ${bgClass} overflow-hidden scroll-mt-20 transition-colors`}
     >
       <button
@@ -46,16 +49,24 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
           onToggle();
         }}
         aria-expanded={open}
-        className={`w-full min-h-[52px] flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 text-left transition-colors hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--theme-accent,#E0A43E)] ${headerBgClass}`}
+        className={`w-full ${
+          compact ? 'min-h-[44px] px-3.5 py-2.5' : 'datapad-collapsible-header'
+        } flex items-center justify-between gap-3 text-left transition-colors hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--theme-accent,#E0A43E)] ${headerBgClass}`}
       >
         <div className="min-w-0 flex-1 space-y-0.5">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-            <h3 className="font-display text-lg sm:text-xl font-bold tracking-wide text-white inline-flex items-center gap-2 min-w-0">
+            <h3
+              className={`font-display ${
+                compact ? 'text-base' : 'text-lg sm:text-xl'
+              } font-bold tracking-wide text-white inline-flex items-center gap-2 min-w-0`}
+            >
               {icon && <span className="shrink-0 flex items-center">{icon}</span>}
               <span className="truncate">{title}</span>
             </h3>
             {meta && (
-              <span className={`font-mono-tabular text-xs font-semibold whitespace-nowrap shrink-0 ${metaAccentClass}`}>
+              <span
+                className={`font-mono-tabular text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 ${metaAccentClass}`}
+              >
                 {meta}
               </span>
             )}
