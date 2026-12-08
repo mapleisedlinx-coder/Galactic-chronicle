@@ -158,8 +158,6 @@ interface LifePanelProps {
   requestedSubTab?: { tab: LifeSubTabId; nonce: number } | null;
   activeSubTab?: LifeSubTabId;
   onSubTabChange?: (tab: LifeSubTabId) => void;
-  pinnedActionIds?: string[];
-  onTogglePin?: (actionId: GameActionId) => void;
   onOpenGalaxyMap?: () => void;
   onPerformActivity: (activityId: string) => void;
   onBondRelationship: (relationshipId: string) => void;
@@ -223,8 +221,6 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   requestedSubTab,
   activeSubTab: controlledSubTab,
   onSubTabChange,
-  pinnedActionIds = [],
-  onTogglePin,
   onOpenGalaxyMap,
   onPerformActivity,
   onBondRelationship,
@@ -543,8 +539,6 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
           state={state}
           catalog={catalog}
           onSelectAction={onSelectAction}
-          pinnedActionIds={pinnedActionIds}
-          onTogglePin={onTogglePin}
         />
       )}
 

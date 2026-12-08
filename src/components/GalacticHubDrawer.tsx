@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Clock, Search, SlidersHorizontal, Star, X } from 'lucide-react';
+import { Search, SlidersHorizontal, X } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import { ensureGalacticExpansionState } from '../engine/galacticExpansion';
 import { playDatapadTone } from '../engine/sound';
@@ -14,15 +14,12 @@ import {
 
 export type GalacticHubActionId = GameActionId;
 
-type HubFilterId = 'all' | 'pinned' | 'recent' | GameActionCategory;
+type HubFilterId = 'all' | GameActionCategory;
 
 interface GalacticHubDrawerProps {
   open: boolean;
   state: CharacterState;
   catalog: GameCatalog;
-  pinnedActionIds?: string[];
-  recentActionIds?: string[];
-  onTogglePin?: (actionId: GalacticHubActionId) => void;
   onSelectAction: (action: GalacticHubActionId) => void;
   onOpenSearch?: () => void;
   onOpenMenu?: () => void;
@@ -33,9 +30,6 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
   open,
   state,
   catalog,
-  pinnedActionIds = [],
-  recentActionIds = [],
-  onTogglePin,
   onSelectAction,
   onOpenSearch,
   onOpenMenu,
@@ -58,9 +52,6 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
     onSelectAction(action);
   };
 
-  const validPinned = pinnedActionIds.filter((id): id is GameActionId => id in GAME_ACTION_CATALOG);
-  const validRecent = recentActionIds.filter((id): id is GameActionId => id in GAME_ACTION_CATALOG);
-
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const matchesQuery = (id: GameActionId) => {
     if (!normalizedQuery) return true;
@@ -77,9 +68,7 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
   const visibleCategories =
     selectedCategory === 'all'
       ? GAME_ACTION_CATEGORIES
-      : selectedCategory === 'pinned' || selectedCategory === 'recent'
-        ? []
-        : GAME_ACTION_CATEGORIES.filter((cat) => cat.id === selectedCategory);
+      : GAME_ACTION_CATEGORIES.filter((cat) => cat.id === selectedCategory);
 
   return (
     <div
@@ -166,42 +155,6 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
           >
             All ({ALL_GAME_ACTION_IDS.length})
           </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={selectedCategory === 'pinned'}
-            data-testid="hub-filter-pinned"
-            onClick={() => {
-              playDatapadTone('nav');
-              setSelectedCategory('pinned');
-            }}
-            className={`min-h-[40px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors ${
-              selectedCategory === 'pinned'
-                ? 'bg-[#E0A43E] text-[#0B0F14] font-bold'
-                : 'border border-[#243449] bg-[#101824] text-[#CBD5E1] hover:text-white'
-            }`}
-          >
-            <Star className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Pinned ({validPinned.length})</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={selectedCategory === 'recent'}
-            data-testid="hub-filter-recent"
-            onClick={() => {
-              playDatapadTone('nav');
-              setSelectedCategory('recent');
-            }}
-            className={`min-h-[40px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors ${
-              selectedCategory === 'recent'
-                ? 'bg-[#E0A43E] text-[#0B0F14] font-bold'
-                : 'border border-[#243449] bg-[#101824] text-[#CBD5E1] hover:text-white'
-            }`}
-          >
-            <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Recent ({validRecent.length})</span>
-          </button>
           {GAME_ACTION_CATEGORIES.map((cat) => {
             const count = ALL_GAME_ACTION_IDS.filter(
               (id) => GAME_ACTION_CATALOG[id].category === cat.id
@@ -256,8 +209,6 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
                       catalog={catalog}
                       onSelect={trigger}
                       testId={GAME_ACTION_CATALOG[actionId].drawerTestId}
-                      pinned={validPinned.includes(actionId)}
-                      onTogglePin={onTogglePin}
                     />
                   ))}
                 </div>
@@ -265,74 +216,6 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
             </section>
           ) : (
             <>
-              {(selectedCategory === 'all' || selectedCategory === 'pinned') && validPinned.length > 0 && (
-                <section data-testid="hub-section-pinned" className="space-y-2.5">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#E0A43E] inline-flex items-center gap-1.5">
-                      <Star className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-                      <span>Pinned Favorites</span>
-                    </h3>
-                    <span className="font-mono-tabular text-[11px] text-[#64748B]">
-                      {validPinned.length} pinned
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    {validPinned.map((actionId) => (
-                      <ActionLauncherButton
-                        key={`pinned-${actionId}`}
-                        actionId={actionId}
-                        state={state}
-                        catalog={catalog}
-                        onSelect={trigger}
-                        testId={`hub-pinned-${actionId}`}
-                        pinned
-                        onTogglePin={onTogglePin}
-                      />
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {selectedCategory === 'pinned' && validPinned.length === 0 && (
-                <div className="rounded-xl border border-[#1E2B3B] bg-[#0D141F] p-5 text-center text-xs text-[#94A3B8]">
-                  Tap the star icon beside any tool to pin it here for 1-tap access.
-                </div>
-              )}
-
-              {(selectedCategory === 'all' || selectedCategory === 'recent') && validRecent.length > 0 && (
-                <section data-testid="hub-section-recent" className="space-y-2.5">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#7DD3FC] inline-flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Recently Used</span>
-                    </h3>
-                    <span className="font-mono-tabular text-[11px] text-[#64748B]">
-                      Last {validRecent.length}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    {validRecent.map((actionId) => (
-                      <ActionLauncherButton
-                        key={`recent-${actionId}`}
-                        actionId={actionId}
-                        state={state}
-                        catalog={catalog}
-                        onSelect={trigger}
-                        testId={`hub-recent-${actionId}`}
-                        pinned={validPinned.includes(actionId)}
-                        onTogglePin={onTogglePin}
-                      />
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {selectedCategory === 'recent' && validRecent.length === 0 && (
-                <div className="rounded-xl border border-[#1E2B3B] bg-[#0D141F] p-5 text-center text-xs text-[#94A3B8]">
-                  Actions you launch will appear here automatically in most-recent order.
-                </div>
-              )}
-
               {visibleCategories.map((cat) => {
                 const ids = ALL_GAME_ACTION_IDS.filter(
                   (id) => GAME_ACTION_CATALOG[id].category === cat.id
@@ -356,8 +239,6 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
                           catalog={catalog}
                           onSelect={trigger}
                           testId={GAME_ACTION_CATALOG[actionId].drawerTestId}
-                          pinned={validPinned.includes(actionId)}
-                          onTogglePin={onTogglePin}
                         />
                       ))}
                     </div>

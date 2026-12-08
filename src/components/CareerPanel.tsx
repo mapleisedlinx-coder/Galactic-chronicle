@@ -138,8 +138,6 @@ interface CareerPanelProps {
   requestedSubTab?: { tab: CareerSubTabId; nonce: number } | null;
   activeSubTab?: CareerSubTabId;
   onSubTabChange?: (tab: CareerSubTabId) => void;
-  pinnedActionIds?: string[];
-  onTogglePin?: (actionId: GameActionId) => void;
   jobsLoading?: boolean;
   onApplyJob: (jobId: string) => void;
   onPromote: (targetJobId?: string) => void;
@@ -173,8 +171,6 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   requestedSubTab,
   activeSubTab: controlledSubTab,
   onSubTabChange,
-  pinnedActionIds = [],
-  onTogglePin,
   jobsLoading = false,
   onApplyJob,
   onPromote,
@@ -645,8 +641,6 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
           state={state}
           catalog={catalog}
           onSelectAction={onSelectAction}
-          pinnedActionIds={pinnedActionIds}
-          onTogglePin={onTogglePin}
         />
       )}
 

@@ -170,9 +170,7 @@ import {
   loadNavigationPrefs,
   popNavFrame,
   pushNavFrame,
-  recordRecentAction,
   saveLastSubTab,
-  togglePinnedAction,
   type NavFrame,
   type NavigationPrefs,
   type PrimaryTabId,
@@ -1922,11 +1920,6 @@ export default function App() {
     [navPrefs.lastSubTabs, restoreScrollForPosition]
   );
 
-  const handleTogglePin = useCallback((actionId: GalacticHubActionId | string) => {
-    playDatapadTone('tap');
-    setNavPrefs((prev) => togglePinnedAction(prev, actionId));
-  }, []);
-
   const handleOpenLoreInCodex = useCallback(
     (loreId: string) => {
       playDatapadTone('tap');
@@ -2150,7 +2143,6 @@ export default function App() {
 
   const handleGalacticHubAction = useCallback(
     (action: GalacticHubActionId) => {
-      setNavPrefs((prev) => recordRecentAction(prev, action));
       const wasHubOpen = galacticHubOpen;
       const originScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
       const originSubTab = navPrefs.lastSubTabs[activeTab];
@@ -2960,10 +2952,6 @@ export default function App() {
                 requestedSubTab={chronicleSubTabRequest}
                 activeSubTab={navPrefs.lastSubTabs.chronicle as ChronicleSubTabId | undefined}
                 onSubTabChange={(sub) => handleSubTabChange('chronicle', sub)}
-                pinnedActionIds={navPrefs.pinnedActionIds}
-                recentActionIds={navPrefs.recentActionIds}
-                onTogglePin={handleTogglePin}
-                onOpenHub={() => setGalacticHubOpen(true)}
                 onAgeUp={handleAgeUp}
                 onFastForward={handleFastForward}
                 onResolveOpportunity={handleResolveOpportunity}
@@ -2994,8 +2982,6 @@ export default function App() {
                   requestedSubTab={careerSubTabRequest}
                   activeSubTab={navPrefs.lastSubTabs.career as CareerSubTabId | undefined}
                   onSubTabChange={(sub) => handleSubTabChange('career', sub)}
-                  pinnedActionIds={navPrefs.pinnedActionIds}
-                  onTogglePin={handleTogglePin}
                   jobsLoading={eraLoading}
                   onApplyJob={handleApplyJob}
                   onPromote={handlePromote}
@@ -3020,8 +3006,6 @@ export default function App() {
                   requestedSubTab={activitiesSubTabRequest}
                   activeSubTab={navPrefs.lastSubTabs.activities as ActivitiesSubTabId | undefined}
                   onSubTabChange={(sub) => handleSubTabChange('activities', sub)}
-                  pinnedActionIds={navPrefs.pinnedActionIds}
-                  onTogglePin={handleTogglePin}
                   onPerformGalacticActivity={handlePerformGalacticActivity}
                   onOpenTravel={handleOpenTravel}
                   onSelectAction={handleGalacticHubAction}
@@ -3035,8 +3019,6 @@ export default function App() {
                   requestedSubTab={factionsSubTabRequest}
                   activeSubTab={navPrefs.lastSubTabs.factions as FactionsSubTabId | undefined}
                   onSubTabChange={(sub) => handleSubTabChange('factions', sub)}
-                  pinnedActionIds={navPrefs.pinnedActionIds}
-                  onTogglePin={handleTogglePin}
                   onDefect={handleDefect}
                   onTravelPlanet={handleTravelPlanet}
                   onCommitState={handleCommitExpansionState}
@@ -3053,8 +3035,6 @@ export default function App() {
                   requestedSubTab={lifeSubTabRequest}
                   activeSubTab={navPrefs.lastSubTabs.life as LifeSubTabId | undefined}
                   onSubTabChange={(sub) => handleSubTabChange('life', sub)}
-                  pinnedActionIds={navPrefs.pinnedActionIds}
-                  onTogglePin={handleTogglePin}
                   onOpenGalaxyMap={() => handleSwitchTab('factions', { targetSubTab: 'galaxy_sieges' })}
                   onPerformActivity={handlePerformActivity}
                   onBondRelationship={handleBondRelationship}
@@ -3572,9 +3552,6 @@ export default function App() {
           <DatapadQuickJumpModal
             open={quickJumpOpen}
             destinations={quickJumpDestinations}
-            pinnedActionIds={navPrefs.pinnedActionIds}
-            recentActionIds={navPrefs.recentActionIds}
-            onTogglePin={handleTogglePin}
             onClose={() => setQuickJumpOpen(false)}
           />
         )}
@@ -3584,9 +3561,6 @@ export default function App() {
             open={galacticHubOpen}
             state={state}
             catalog={catalog}
-            pinnedActionIds={navPrefs.pinnedActionIds}
-            recentActionIds={navPrefs.recentActionIds}
-            onTogglePin={handleTogglePin}
             onSelectAction={handleGalacticHubAction}
             onOpenSearch={() => setQuickJumpOpen(true)}
             onOpenMenu={() => setPhase('paused')}

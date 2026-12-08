@@ -17,7 +17,6 @@ import {
   Film,
   Globe2,
   Home,
-  LayoutGrid,
   Radio,
   ScrollText,
   Share2,
@@ -63,7 +62,7 @@ import { PlanetaryLivingAlmanacCard } from './PlanetaryLivingAlmanacCard';
 import { NetWorthSparklineCard } from './EconomySparklineAndLegacyModal';
 import { VitalsSidebar } from './VitalsSidebar';
 import type { ExpansionCommitFn } from './ExpansionPanels';
-import { ActionLauncherGrid, ALL_GAME_ACTION_IDS, type GameActionId } from './ActionLauncherGrid';
+import type { GameActionId } from './ActionLauncherGrid';
 import { SAGA_EXPANSION_CATALOG } from '../engine/sagaExpansionEngine';
 import { TutorialCoachStrip } from './HolocronGuideModal';
 import { SubTabBar, type SubTabItem } from './SubTabBar';
@@ -86,10 +85,6 @@ interface ChroniclePanelProps {
   requestedSubTab?: { tab: ChronicleSubTabId; nonce: number } | null;
   activeSubTab?: ChronicleSubTabId;
   onSubTabChange?: (tab: ChronicleSubTabId) => void;
-  pinnedActionIds?: string[];
-  recentActionIds?: string[];
-  onTogglePin?: (actionId: GameActionId) => void;
-  onOpenHub?: () => void;
   onAgeUp: () => void;
   onFastForward?: (years: number) => void;
   onResolveOpportunity?: (opportunityId: string, choiceId: string) => void;
@@ -150,10 +145,6 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
   requestedSubTab,
   activeSubTab: controlledSubTab,
   onSubTabChange,
-  pinnedActionIds = [],
-  recentActionIds = [],
-  onTogglePin,
-  onOpenHub,
   onAgeUp,
   onFastForward,
   onResolveOpportunity,
@@ -343,35 +334,6 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
     }
     return map;
   }, [visibleEntries, state, catalog]);
-
-  const validActionSet = useMemo(() => new Set<string>(ALL_GAME_ACTION_IDS), []);
-  const quickLaunchActionIds = useMemo(() => {
-    const merged: GameActionId[] = [];
-    const seen = new Set<string>();
-    for (const id of [...pinnedActionIds, ...recentActionIds]) {
-      if (validActionSet.has(id) && !seen.has(id)) {
-        seen.add(id);
-        merged.push(id as GameActionId);
-      }
-      if (merged.length >= 6) break;
-    }
-    const defaults: GameActionId[] = [
-      'story_engine',
-      'planetary_conquest',
-      'underworld_heists',
-      'force_mando_paths',
-      'dynasty_tree',
-      'dynasty_vault',
-    ];
-    for (const defId of defaults) {
-      if (merged.length >= 6) break;
-      if (!seen.has(defId)) {
-        seen.add(defId);
-        merged.push(defId);
-      }
-    }
-    return merged;
-  }, [pinnedActionIds, recentActionIds, validActionSet]);
 
   const storySubTabs: SubTabItem<ChronicleSubTabId>[] = [
     {
@@ -948,37 +910,6 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
             </div>
           )}
         </section>
-      )}
-
-      {/* Embedded Pinned & Recent Quick Launch */}
-      {onSelectAction && (
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-            <span className="font-mono-tabular text-[11px] font-semibold uppercase tracking-wider text-[#9FB0C3]">
-              Pinned &amp; Recent Quick Launch ({pinnedActionIds.length} pinned)
-            </span>
-            {onOpenHub && (
-              <button
-                type="button"
-                data-testid="chronicle-open-all-tools-btn"
-                onClick={onOpenHub}
-                className="min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border border-[#2C3F57] bg-[#111A27] px-3 text-xs font-semibold text-[#FDE68A] hover:border-[#E0A43E] whitespace-nowrap"
-              >
-                <LayoutGrid className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>All 29 Tools</span>
-              </button>
-            )}
-          </div>
-          <ActionLauncherGrid
-            testId="story-quick-actions"
-            actionIds={quickLaunchActionIds}
-            state={state}
-            catalog={catalog}
-            onSelectAction={onSelectAction}
-            pinnedActionIds={pinnedActionIds}
-            onTogglePin={onTogglePin}
-          />
-        </div>
       )}
 
       {/* Living in the Galaxy: Planetary Almanac & Interactive Annual Slice-of-Life Scene */}

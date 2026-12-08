@@ -13,58 +13,17 @@ import {
   getAdjacentTab,
   popNavFrame,
   pushNavFrame,
-  recordRecentAction,
   saveLastSubTab,
-  togglePinnedAction,
   type NavFrame,
 } from './navigation';
 
-test('default navigation prefs seed 4 pinned actions cleanly', () => {
+test('default navigation prefs initialize cleanly with empty sub-tab history', () => {
   const prefs = createDefaultNavigationPrefs();
   assert.equal(prefs.initialized, true);
-  assert.equal(prefs.pinnedActionIds.length, 4);
-  assert.deepEqual(prefs.recentActionIds, []);
   assert.deepEqual(prefs.lastSubTabs, {});
 });
 
-test('togglePinnedAction pins, unpins, enforces max 8, and rejects unsafe keys', () => {
-  let prefs = createDefaultNavigationPrefs();
-  const initialCount = prefs.pinnedActionIds.length;
-
-  // Unpin an existing item
-  const unpinned = togglePinnedAction(prefs, 'lightsaber_forge');
-  assert.equal(unpinned.pinnedActionIds.includes('lightsaber_forge'), false);
-  assert.equal(unpinned.pinnedActionIds.length, initialCount - 1);
-
-  // Pin it back
-  const repinned = togglePinnedAction(unpinned, 'lightsaber_forge');
-  assert.equal(repinned.pinnedActionIds[0], 'lightsaber_forge');
-
-  // Enforce cap of 8
-  prefs = repinned;
-  for (let i = 1; i <= 10; i++) {
-    prefs = togglePinnedAction(prefs, `custom_action_${i}`);
-  }
-  assert.equal(prefs.pinnedActionIds.length, 8);
-
-  // Ignore unsafe prototype keys
-  const unchanged = togglePinnedAction(prefs, '__proto__');
-  assert.deepEqual(unchanged.pinnedActionIds, prefs.pinnedActionIds);
-});
-
-test('recordRecentAction deduplicates, prepends latest, and caps at 6', () => {
-  let prefs = createDefaultNavigationPrefs();
-  const actions = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a2'];
-  for (const id of actions) {
-    prefs = recordRecentAction(prefs, id);
-  }
-  assert.equal(prefs.recentActionIds.length, 6);
-  assert.equal(prefs.recentActionIds[0], 'a2');
-  assert.equal(prefs.recentActionIds.filter((id) => id === 'a2').length, 1);
-  assert.equal(prefs.recentActionIds.includes('a1'), false);
-});
-
-test('saveLastSubTab persists per-tab sub-tab without mutating unrelated tabs', () => {
+test('saveLastSubTab persists per-tab sub-tab without mutating unrelated tabs and rejects unsafe keys', () => {
   let prefs = createDefaultNavigationPrefs();
   prefs = saveLastSubTab(prefs, 'chronicle', 'saga_crawl');
   prefs = saveLastSubTab(prefs, 'life', 'trade_market');
@@ -72,9 +31,11 @@ test('saveLastSubTab persists per-tab sub-tab without mutating unrelated tabs', 
   assert.equal(prefs.lastSubTabs.life, 'trade_market');
   assert.equal(prefs.lastSubTabs.career, undefined);
 
-  // No-op if identical value
+  // No-op if identical value or unsafe prototype key
   const same = saveLastSubTab(prefs, 'life', 'trade_market');
   assert.equal(same, prefs);
+  const unsafe = saveLastSubTab(prefs, 'life', '__proto__');
+  assert.equal(unsafe, prefs);
 });
 
 test('computeTabBadges surfaces unread story, actions, and prison cell badges', () => {

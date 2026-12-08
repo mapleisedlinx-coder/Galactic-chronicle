@@ -41,8 +41,6 @@ interface FactionsPanelProps {
   requestedSubTab?: { tab: FactionsSubTabId; nonce: number } | null;
   activeSubTab?: FactionsSubTabId;
   onSubTabChange?: (tab: FactionsSubTabId) => void;
-  pinnedActionIds?: string[];
-  onTogglePin?: (actionId: GameActionId) => void;
   onDefect: (targetFactionId: string) => void;
   onTravelPlanet?: (planetId: string) => void;
   onCommitState?: ExpansionCommitFn;
@@ -69,8 +67,6 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({
   requestedSubTab,
   activeSubTab: controlledSubTab,
   onSubTabChange,
-  pinnedActionIds = [],
-  onTogglePin,
   onDefect,
   onTravelPlanet,
   onCommitState,
@@ -259,8 +255,6 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({
           state={state}
           catalog={catalog}
           onSelectAction={onSelectAction}
-          pinnedActionIds={pinnedActionIds}
-          onTogglePin={onTogglePin}
         />
       )}
 

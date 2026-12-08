@@ -53,8 +53,6 @@ interface ActivitiesPanelProps {
   requestedSubTab?: { tab: ActivitiesSubTabId; nonce: number } | null;
   activeSubTab?: ActivitiesSubTabId;
   onSubTabChange?: (tab: ActivitiesSubTabId) => void;
-  pinnedActionIds?: string[];
-  onTogglePin?: (actionId: GameActionId) => void;
   onPerformGalacticActivity: (activityId: string) => void;
   onOpenTravel: () => void;
   onSelectAction?: (actionId: GameActionId) => void;
@@ -134,8 +132,6 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
   requestedSubTab,
   activeSubTab: controlledSubTab,
   onSubTabChange,
-  pinnedActionIds = [],
-  onTogglePin,
   onPerformGalacticActivity,
   onOpenTravel,
   onSelectAction,
@@ -326,8 +322,6 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
           state={state}
           catalog={catalog}
           onSelectAction={onSelectAction}
-          pinnedActionIds={pinnedActionIds}
-          onTogglePin={onTogglePin}
         />
       )}
 
