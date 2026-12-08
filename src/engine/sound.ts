@@ -734,3 +734,258 @@ export function installGlobalActionSounds(): () => void {
     document.removeEventListener('change', onChange, false);
   };
 }
+
+export type EraCombatSfxKind =
+  | 'saber_ignite'
+  | 'saber_clash'
+  | 'saber_lock'
+  | 'blaster'
+  | 'turbolaser'
+  | 'force_surge'
+  | 'crit_finisher'
+  | 'hazard_blast'
+  | 'timing_perfect'
+  | 'loot_drop';
+
+/**
+ * Era-matched procedural Star Wars combat Web Audio synthesizer.
+ * Zero external MP3 dependencies (100% offline-ready in PWA/APK) and honors mute state.
+ */
+export function playEraCombatSfx(kind: EraCombatSfxKind, eraId = 'clone_wars'): void {
+  if (muted) return;
+  lastSoundAtMs = nowTimestamp();
+
+  const ctx = getContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  const isImperial =
+    eraId.includes('empire') ||
+    eraId.includes('civil_war') ||
+    eraId.includes('first_order');
+  const isAncientSith =
+    eraId.includes('old_republic') || eraId.includes('sith') || eraId.includes('dawn');
+
+  switch (kind) {
+    case 'saber_ignite': {
+      const humBase = isAncientSith ? 86 : isImperial ? 96 : 112;
+      scheduleTone(ctx, now, {
+        type: 'sawtooth',
+        startFreq: 520,
+        endFreq: humBase,
+        duration: 0.24,
+        gainPeak: 0.048,
+      });
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: humBase * 2.1,
+        endFreq: humBase * 1.5,
+        delay: 0.04,
+        duration: 0.26,
+        gainPeak: 0.035,
+      });
+      break;
+    }
+
+    case 'saber_clash': {
+      scheduleTone(ctx, now, {
+        type: 'sawtooth',
+        startFreq: isAncientSith ? 180 : 240,
+        steps: [
+          { freq: 980, at: 0.02 },
+          { freq: 310, at: 0.07 },
+          { freq: 145, at: 0.14 },
+        ],
+        duration: 0.2,
+        gainPeak: 0.06,
+      });
+      scheduleTone(ctx, now, {
+        type: 'square',
+        startFreq: 1320,
+        endFreq: 420,
+        duration: 0.085,
+        gainPeak: 0.032,
+      });
+      break;
+    }
+
+    case 'saber_lock': {
+      scheduleTone(ctx, now, {
+        type: 'sawtooth',
+        startFreq: 118,
+        steps: [
+          { freq: 148, at: 0.06 },
+          { freq: 122, at: 0.12 },
+          { freq: 162, at: 0.18 },
+        ],
+        duration: 0.24,
+        gainPeak: 0.046,
+      });
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: 420,
+        endFreq: 580,
+        duration: 0.22,
+        gainPeak: 0.028,
+      });
+      break;
+    }
+
+    case 'blaster': {
+      // Era-tuned blaster signature: crisp DC-15 clone pulse vs sharp E-11 imperial vs heavy ancient bolt
+      const startFreq = isImperial ? 1680 : isAncientSith ? 1120 : 1420;
+      const endFreq = isImperial ? 240 : isAncientSith ? 160 : 210;
+      scheduleTone(ctx, now, {
+        type: isImperial ? 'sawtooth' : 'square',
+        startFreq,
+        endFreq,
+        duration: 0.11,
+        gainPeak: 0.048,
+      });
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: startFreq * 0.65,
+        endFreq: endFreq * 0.7,
+        delay: 0.015,
+        duration: 0.095,
+        gainPeak: 0.03,
+      });
+      break;
+    }
+
+    case 'turbolaser': {
+      scheduleTone(ctx, now, {
+        type: 'sawtooth',
+        startFreq: isImperial ? 390 : 340,
+        endFreq: 58,
+        duration: 0.26,
+        gainPeak: 0.062,
+      });
+      scheduleTone(ctx, now, {
+        type: 'sine',
+        startFreq: 165,
+        endFreq: 42,
+        delay: 0.02,
+        duration: 0.28,
+        gainPeak: 0.055,
+      });
+      break;
+    }
+
+    case 'force_surge': {
+      scheduleTone(ctx, now, {
+        type: 'sine',
+        startFreq: 95,
+        endFreq: 48,
+        duration: 0.34,
+        gainPeak: 0.06,
+      });
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: isAncientSith ? 290 : 440,
+        steps: [
+          { freq: isAncientSith ? 349 : 554, at: 0.08 },
+          { freq: isAncientSith ? 440 : 659, at: 0.17 },
+        ],
+        duration: 0.3,
+        gainPeak: 0.038,
+      });
+      break;
+    }
+
+    case 'crit_finisher': {
+      // Dramatic hitstop bass boom + bright heroic slash chime
+      scheduleTone(ctx, now, {
+        type: 'sine',
+        startFreq: 140,
+        endFreq: 38,
+        duration: 0.36,
+        gainPeak: 0.075,
+      });
+      scheduleTone(ctx, now, {
+        type: 'sawtooth',
+        startFreq: 680,
+        endFreq: 190,
+        delay: 0.02,
+        duration: 0.2,
+        gainPeak: 0.044,
+      });
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: 880,
+        steps: [
+          { freq: 1175, at: 0.07 },
+          { freq: 1760, at: 0.14 },
+        ],
+        delay: 0.05,
+        duration: 0.26,
+        gainPeak: 0.04,
+      });
+      break;
+    }
+
+    case 'hazard_blast': {
+      scheduleTone(ctx, now, {
+        type: 'sawtooth',
+        startFreq: 210,
+        endFreq: 36,
+        duration: 0.32,
+        gainPeak: 0.068,
+      });
+      scheduleTone(ctx, now, {
+        type: 'square',
+        startFreq: 620,
+        steps: [
+          { freq: 290, at: 0.04 },
+          { freq: 110, at: 0.11 },
+        ],
+        duration: 0.22,
+        gainPeak: 0.04,
+      });
+      break;
+    }
+
+    case 'timing_perfect': {
+      scheduleTone(ctx, now, {
+        type: 'sine',
+        startFreq: 1046,
+        steps: [{ freq: 1568, at: 0.045 }],
+        duration: 0.15,
+        gainPeak: 0.05,
+      });
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: 2093,
+        endFreq: 2349,
+        delay: 0.04,
+        duration: 0.12,
+        gainPeak: 0.025,
+      });
+      break;
+    }
+
+    case 'loot_drop': {
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: 523,
+        steps: [
+          { freq: 659, at: 0.06 },
+          { freq: 784, at: 0.12 },
+          { freq: 1046, at: 0.19 },
+        ],
+        duration: 0.34,
+        gainPeak: 0.052,
+      });
+      scheduleTone(ctx, now, {
+        type: 'sine',
+        startFreq: 1046,
+        endFreq: 1568,
+        delay: 0.18,
+        duration: 0.22,
+        gainPeak: 0.032,
+      });
+      break;
+    }
+  }
+}
+

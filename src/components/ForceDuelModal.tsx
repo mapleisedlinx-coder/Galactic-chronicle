@@ -15,15 +15,43 @@ import {
   getEraDuelOpponents,
   resolveForceDuelRound,
 } from '../engine/galacticExpansion';
-import { playDatapadTone } from '../engine/sound';
+import { playDatapadTone, playEraCombatSfx } from '../engine/sound';
+import {
+  advanceMomentum,
+  applyCombatLootToCharacter,
+  consumeOverdriveMomentum,
+  createInitialMomentumState,
+  evaluateTimingStrike,
+  generateArenaHazards,
+  getCombatPhaseTwist,
+  isCombatTimingBarEnabled,
+  rollCombatLoot,
+  setCombatTimingBarEnabled,
+  type CombatArenaHazard,
+  type CombatLootDrop,
+  type CombatMomentumState,
+  type TimingStrikeResult,
+} from '../engine/combatOverhaul';
+import {
+  CombatArenaHazardStrip,
+  CombatClashCutIn,
+  CombatLootCard,
+  CombatMomentumBar,
+  CombatTimingBar,
+  phaseTwistToCutIn,
+  type ClashCutInBanner,
+} from './CombatOverhaulUI';
 import { createStarfield, drawGlowBolt, drawHoloScanlinesAndBrackets, prefersReducedMotion } from './minigames/shared';
 import {
+  drawArenaPropNode,
   drawDuelistSprite,
+  drawSlashArcs,
   drawTempleDuelBackdrop,
   spawnBurstParticles,
   updateAndDrawCombatVfx,
   type CombatParticle,
   type CombatShockwave,
+  type CombatSlashArc,
   type DuelAnimStance,
   type FloatingCanvasCallout,
 } from './minigames/combatCanvasShared';
@@ -75,10 +103,29 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
   const [shakeMode, setShakeMode] = useState<'crit' | 'heavy' | null>(null);
   const [saberLockActive, setSaberLockActive] = useState(false);
   const [saberLockProgress, setSaberLockProgress] = useState(50);
+  const [timingEnabled, setTimingEnabled] = useState<boolean>(() => isCombatTimingBarEnabled());
+  const [lastTiming, setLastTiming] = useState<TimingStrikeResult | null>(null);
+  const [momentum, setMomentum] = useState<CombatMomentumState>(() => createInitialMomentumState());
+  const [hazards, setHazards] = useState<CombatArenaHazard[]>([]);
+  const [nextHitBonusPct, setNextHitBonusPct] = useState(0);
+  const [cutIn, setCutIn] = useState<ClashCutInBanner | null>(null);
+  const [lootDrops, setLootDrops] = useState<CombatLootDrop[]>([]);
+  const [finisherFlash, setFinisherFlash] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const sessionRef = useRef<ForceDuelSession | null>(null);
   sessionRef.current = session;
+  const timingCursorRef = useRef<number>(50);
+  const timingEnabledRef = useRef<boolean>(timingEnabled);
+  timingEnabledRef.current = timingEnabled;
+  const momentumRef = useRef<CombatMomentumState>(momentum);
+  momentumRef.current = momentum;
+  const hazardsRef = useRef<CombatArenaHazard[]>(hazards);
+  hazardsRef.current = hazards;
+  const nextHitBonusRef = useRef<number>(nextHitBonusPct);
+  nextHitBonusRef.current = nextHitBonusPct;
+  const hitstopRef = useRef<number>(0);
+  const phaseTwistsRef = useRef<Set<number>>(new Set());
   const saberLockRef = useRef({ active: false, progress: 50, triggeredAtRound: -1 });
   saberLockRef.current.active = saberLockActive;
   saberLockRef.current.progress = saberLockProgress;
@@ -107,6 +154,7 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
     particles: CombatParticle[];
     shockwaves: CombatShockwave[];
     callouts: FloatingCanvasCallout[];
+    slashArcs: CombatSlashArc[];
   }>({
     playerStance: 'guard',
     clashTimer: 0,
@@ -115,6 +163,7 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
     particles: [],
     shockwaves: [],
     callouts: [],
+    slashArcs: [],
   });
 
   const fxSeqRef = useRef(0);
@@ -136,6 +185,14 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
       setShakeMode(null);
       setSaberLockActive(false);
       setSaberLockProgress(50);
+      setLastTiming(null);
+      setMomentum(createInitialMomentumState());
+      setHazards([]);
+      setNextHitBonusPct(0);
+      setCutIn(null);
+      setLootDrops([]);
+      setFinisherFlash(false);
+      phaseTwistsRef.current = new Set();
     }
   }, [open, state.id]);
 
@@ -173,9 +230,32 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
 
   const commitFinalSession = (completed: ForceDuelSession) => {
     const committed = commitForceDuelOutcome(state, completed);
-    setCommittedResultMsg(committed.message);
-    onCommitState(committed.state, committed.message);
-    playDatapadTone(completed.outcome === 'victory' ? 'victory' : 'alert');
+    let finalState = committed.state;
+    let finalMsg = committed.message;
+
+    if (completed.outcome === 'victory') {
+      const drops = rollCombatLoot({
+        mode: 'force_duel',
+        eraId: state.eraId,
+        enemyName: completed.opponentName,
+        crushingVictory: completed.playerHp >= completed.playerMaxHp * 0.6,
+        overdriveUsed: momentumRef.current.overdriveUsedCount > 0,
+        forceSensitive: state.forceSensitive,
+      });
+      const lootRes = applyCombatLootToCharacter(finalState, drops);
+      finalState = lootRes.state;
+      setLootDrops(drops);
+      if (lootRes.summary) {
+        finalMsg = `${committed.message} ${lootRes.summary}`;
+      }
+      playEraCombatSfx('loot_drop', state.eraId);
+    } else {
+      setLootDrops([]);
+      playDatapadTone('alert');
+    }
+
+    setCommittedResultMsg(finalMsg);
+    onCommitState(finalState, finalMsg);
   };
 
   const startDuel = (opponentId: string) => {
@@ -183,25 +263,273 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
       playDatapadTone('alert');
       return;
     }
-    playDatapadTone('confirm');
+    playEraCombatSfx('saber_ignite', state.eraId);
     setCommittedResultMsg(null);
     setSaberLockActive(false);
     setSaberLockProgress(50);
+    setLastTiming(null);
+    setMomentum(createInitialMomentumState());
+    setNextHitBonusPct(0);
+    setCutIn(null);
+    setLootDrops([]);
+    setFinisherFlash(false);
+    phaseTwistsRef.current = new Set();
+    setHazards(generateArenaHazards('force_duel', state.eraId, Date.now()));
     saberLockRef.current = { active: false, progress: 50, triggeredAtRound: -1 };
     animRef.current.particles = [];
     animRef.current.shockwaves = [];
     animRef.current.callouts = [];
+    animRef.current.slashArcs = [];
     setSession(createForceDuelSession(state, opponentId));
+  };
+
+  const triggerShake = (mode: 'crit' | 'heavy') => {
+    setShakeMode(null);
+    window.requestAnimationFrame(() => setShakeMode(mode));
+    if (shakeTimerRef.current !== null) window.clearTimeout(shakeTimerRef.current);
+    shakeTimerRef.current = window.setTimeout(() => setShakeMode(null), 460);
+  };
+
+  const checkBossPhaseTwists = (next: ForceDuelSession) => {
+    if (next.outcome !== 'ongoing') return;
+    const hpRatio = next.enemyHp / Math.max(1, next.enemyMaxHp);
+    if (hpRatio <= 0.65 && !phaseTwistsRef.current.has(2)) {
+      phaseTwistsRef.current.add(2);
+      const twist = getCombatPhaseTwist('force_duel', 2, next.opponentName, state.eraId);
+      setCutIn(phaseTwistToCutIn(twist));
+      setMomentum((prev) => advanceMomentum(prev, twist.playerBonusMomentum, true));
+      playEraCombatSfx('force_surge', state.eraId);
+    } else if (hpRatio <= 0.35 && !phaseTwistsRef.current.has(3)) {
+      phaseTwistsRef.current.add(3);
+      const twist = getCombatPhaseTwist('force_duel', 3, next.opponentName, state.eraId);
+      setCutIn(phaseTwistToCutIn(twist));
+      setMomentum((prev) => advanceMomentum(prev, twist.playerBonusMomentum, true));
+      playEraCombatSfx('force_surge', state.eraId);
+    }
+  };
+
+  const handleTriggerHazard = (hazard: CombatArenaHazard) => {
+    const cur = sessionRef.current;
+    if (!cur || cur.outcome !== 'ongoing' || hazard.used) return;
+
+    setHazards((prev) => prev.map((h) => (h.id === hazard.id ? { ...h, used: true } : h)));
+    playEraCombatSfx('hazard_blast', state.eraId);
+    hitstopRef.current = 0.08;
+    triggerShake('crit');
+
+    const canvas = canvasRef.current;
+    const W = canvas?.width ?? 680;
+    const H = canvas?.height ?? 300;
+    const hx = hazard.stageX * W;
+    const hy = hazard.stageY * H;
+
+    const anim = animRef.current;
+    spawnBurstParticles(anim.particles, hx, hy, hazard.accentHex, 26, 175);
+    anim.shockwaves.push({
+      x: hx,
+      y: hy,
+      radius: 10,
+      maxRadius: 72,
+      life: 0.42,
+      maxLife: 0.42,
+      color: hazard.accentHex,
+    });
+    anim.callouts.push({
+      x: hx,
+      y: Math.max(38, hy - 18),
+      vy: -28,
+      text: `${hazard.name.toUpperCase()}!`,
+      color: hazard.accentHex,
+      life: 1.15,
+      maxLife: 1.15,
+      scale: 1.25,
+    });
+
+    setMomentum((prev) => advanceMomentum(prev, hazard.momentumGain, true));
+    if (hazard.nextHitBonusPct > 0) {
+      setNextHitBonusPct((prev) => prev + hazard.nextHitBonusPct);
+    }
+
+    const nextEnemyHp = Math.max(0, cur.enemyHp - hazard.enemyDamage);
+    const nextPlayerHp = Math.min(cur.playerMaxHp, cur.playerHp + hazard.playerRestore);
+    const nextOutcome: ForceDuelSession['outcome'] = nextEnemyHp <= 0 ? 'victory' : cur.outcome;
+    const updated: ForceDuelSession = {
+      ...cur,
+      enemyHp: nextEnemyHp,
+      playerHp: nextPlayerHp,
+      totalDamageDealt: cur.totalDamageDealt + hazard.enemyDamage,
+      outcome: nextOutcome,
+      log: [
+        {
+          round: cur.round,
+          actionName: hazard.name,
+          enemyStanceLabel: cur.enemyStanceLabel,
+          damageDealt: hazard.enemyDamage,
+          damageTaken: 0,
+          countered: true,
+          playerCritical: false,
+          enemyCritical: false,
+          summary: `Triggered ${hazard.name}: ${hazard.enemyDamage > 0 ? `${hazard.enemyDamage} dmg` : ''}${hazard.playerRestore > 0 ? ` +${hazard.playerRestore} HP` : ''}${hazard.nextHitBonusPct > 0 ? ` (Next hit +${hazard.nextHitBonusPct}%)` : ''}.`,
+        },
+        ...cur.log,
+      ],
+    };
+
+    setSession(updated);
+    if (nextOutcome !== 'ongoing') {
+      setSaberLockActive(false);
+      commitFinalSession(updated);
+    } else {
+      checkBossPhaseTwists(updated);
+    }
+  };
+
+  const handleTriggerOverdrive = () => {
+    const cur = sessionRef.current;
+    if (!cur || cur.outcome !== 'ongoing' || !momentumRef.current.overdriveReady) return;
+
+    setMomentum((prev) => consumeOverdriveMomentum(prev));
+    playEraCombatSfx('crit_finisher', state.eraId);
+    hitstopRef.current = 0.16;
+    triggerShake('heavy');
+    setFinisherFlash(true);
+    window.setTimeout(() => setFinisherFlash(false), 620);
+
+    const dmg = Math.round(cur.enemyMaxHp * 0.28) + 14;
+    const anim = animRef.current;
+    anim.playerStance = 'whirl';
+    anim.clashTimer = 0.55;
+    for (let k = 0; k < 3; k++) {
+      anim.slashArcs.push({
+        x: 470,
+        y: 168 + (k - 1) * 18,
+        radius: 44 + k * 9,
+        startAngle: -Math.PI * 0.85 + k * 0.22,
+        endAngle: Math.PI * 0.4 + k * 0.18,
+        color: k === 1 ? '#FDE047' : cur.bladeHex || '#38BDF8',
+        life: 0.48,
+        maxLife: 0.48,
+        lineWidth: 7.5,
+      });
+    }
+    spawnBurstParticles(anim.particles, 470, 168, '#FDE047', 34, 210);
+    anim.shockwaves.push({
+      x: 470,
+      y: 168,
+      radius: 12,
+      maxRadius: 96,
+      life: 0.5,
+      maxLife: 0.5,
+      color: '#FDE047',
+    });
+    anim.callouts.push({
+      x: 460,
+      y: 95,
+      vy: -34,
+      text: `OVERDRIVE -${dmg}!`,
+      color: '#FDE047',
+      life: 1.3,
+      maxLife: 1.3,
+      scale: 1.45,
+    });
+
+    setCutIn({
+      id: `overdrive_${Date.now()}`,
+      headline: 'KYBER OVERDRIVE FINISHER!',
+      speaker: state.name,
+      narrative: `You channel maximum combo momentum into a blinding triple-arc kyber flourish that shatters ${cur.opponentName}’s guard for ${dmg} damage!`,
+      effectTag: '100% Momentum Unleashed',
+      accentHex: '#FDE047',
+    });
+
+    const nextEnemyHp = Math.max(0, cur.enemyHp - dmg);
+    const nextOutcome: ForceDuelSession['outcome'] = nextEnemyHp <= 0 ? 'victory' : cur.outcome;
+    const updated: ForceDuelSession = {
+      ...cur,
+      enemyHp: nextEnemyHp,
+      forcePool: Math.min(cur.maxForcePool, cur.forcePool + 12),
+      totalDamageDealt: cur.totalDamageDealt + dmg,
+      criticalHitsLanded: cur.criticalHitsLanded + 1,
+      outcome: nextOutcome,
+      log: [
+        {
+          round: cur.round,
+          actionName: 'Kyber Overdrive Finisher',
+          enemyStanceLabel: cur.enemyStanceLabel,
+          damageDealt: dmg,
+          damageTaken: 0,
+          countered: true,
+          playerCritical: true,
+          enemyCritical: false,
+          summary: `KYBER OVERDRIVE FINISHER cleaved through ${cur.opponentName} for ${dmg} critical damage!`,
+        },
+        ...cur.log,
+      ],
+    };
+    setSession(updated);
+
+    if (nextOutcome !== 'ongoing') {
+      setSaberLockActive(false);
+      commitFinalSession(updated);
+    } else {
+      checkBossPhaseTwists(updated);
+    }
   };
 
   const handleAction = (kind: 'form' | 'power', id: string) => {
     const cur = sessionRef.current;
     if (!cur || cur.outcome !== 'ongoing') return;
-    const next = resolveForceDuelRound(cur, kind, id);
-    if (next === cur) return;
+
+    const timing = timingEnabledRef.current
+      ? evaluateTimingStrike(timingCursorRef.current)
+      : null;
+    if (timing) {
+      setLastTiming(timing);
+    }
+
+    const baseNext = resolveForceDuelRound(cur, kind, id);
+    if (baseNext === cur) return;
+
+    // Apply Timing Bar & Arena Hazard next-hit bonuses cleanly
+    const baseLatest = baseNext.log[0];
+    let next = baseNext;
+    const hazardBonus = nextHitBonusRef.current;
+    if (hazardBonus > 0) setNextHitBonusPct(0);
+
+    if (baseLatest && baseLatest.damageDealt > 0 && (timing || hazardBonus > 0)) {
+      const mult = (timing?.multiplier ?? 1.0) + hazardBonus / 100;
+      const boostedDmg = Math.max(baseLatest.damageDealt, Math.round(baseLatest.damageDealt * mult));
+      const extraDmg = boostedDmg - baseLatest.damageDealt;
+      const becameCrit = baseLatest.playerCritical || Boolean(timing?.guaranteedCrit);
+
+      if (extraDmg > 0 || (becameCrit && !baseLatest.playerCritical)) {
+        const nextEnemyHp = Math.max(0, baseNext.enemyHp - extraDmg);
+        const nextOutcome: ForceDuelSession['outcome'] =
+          nextEnemyHp <= 0 ? 'victory' : baseNext.outcome;
+        const patchedLog = [
+          {
+            ...baseLatest,
+            damageDealt: boostedDmg,
+            playerCritical: becameCrit,
+            summary: `${baseLatest.summary}${timing && timing.grade !== 'standard' ? ` [${timing.label}]` : ''}${hazardBonus > 0 ? ` [+${hazardBonus}% Prop Bonus]` : ''}`,
+          },
+          ...baseNext.log.slice(1),
+        ];
+        next = {
+          ...baseNext,
+          enemyHp: nextEnemyHp,
+          totalDamageDealt: baseNext.totalDamageDealt + extraDmg,
+          criticalHitsLanded:
+            baseNext.criticalHitsLanded + (becameCrit && !baseLatest.playerCritical ? 1 : 0),
+          outcome: nextOutcome,
+          log: patchedLog,
+        };
+      }
+    }
+
     setSession(next);
 
-    // Update animated stance + VFX sparks
+    // Update animated stance + VFX sparks + slash arcs + hitstop
     const anim = animRef.current;
     anim.playerStance =
       kind === 'power'
@@ -213,36 +541,82 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
             : id === 'vaapad' || id === 'shien'
               ? 'whirl'
               : 'guard';
-    anim.clashTimer = 0.42;
-    anim.clashX = 340;
+    anim.clashTimer = 0.44;
+    anim.clashX = 360;
     anim.clashY = 160;
 
     const latest = next.log[0];
     if (latest) {
-      const sparkCol = kind === 'power' ? '#C084FC' : latest.playerCritical ? '#FDE047' : cur.bladeHex;
-      spawnBurstParticles(anim.particles, 340, 160, sparkCol, latest.playerCritical ? 28 : 18, 165);
+      const sparkCol =
+        timing?.grade === 'perfect'
+          ? '#FDE047'
+          : kind === 'power'
+            ? '#C084FC'
+            : latest.playerCritical
+              ? '#FDE047'
+              : cur.bladeHex;
+
+      if (latest.playerCritical || timing?.grade === 'perfect') {
+        hitstopRef.current = 0.085;
+      }
+
+      // Dynamic Glowing Saber Slash Arcs
+      anim.slashArcs.push({
+        x: 455,
+        y: 170,
+        radius: latest.playerCritical ? 46 : 36,
+        startAngle: -Math.PI * 0.78,
+        endAngle: Math.PI * 0.38,
+        color: sparkCol,
+        life: 0.34,
+        maxLife: 0.34,
+        lineWidth: latest.playerCritical ? 6.8 : 5.2,
+      });
+      if (latest.playerCritical || timing?.grade === 'perfect') {
+        anim.slashArcs.push({
+          x: 455,
+          y: 170,
+          radius: 52,
+          startAngle: Math.PI * 0.25,
+          endAngle: Math.PI * 1.15,
+          color: '#FFFFFF',
+          life: 0.3,
+          maxLife: 0.3,
+          lineWidth: 4.5,
+        });
+      }
+
+      spawnBurstParticles(anim.particles, 360, 160, sparkCol, latest.playerCritical ? 30 : 18, 175);
       anim.shockwaves.push({
-        x: 340,
+        x: 360,
         y: 160,
         radius: 10,
-        maxRadius: latest.playerCritical || kind === 'power' ? 54 : 34,
-        life: 0.36,
-        maxLife: 0.36,
+        maxRadius: latest.playerCritical || kind === 'power' ? 62 : 38,
+        life: 0.38,
+        maxLife: 0.38,
         color: sparkCol,
       });
       anim.callouts.push({
-        x: 345,
-        y: 86,
-        vy: -26,
+        x: 430,
+        y: 88,
+        vy: -28,
         text: latest.playerCritical
-          ? `CRITICAL -${latest.damageDealt}!`
+          ? `CRIT -${latest.damageDealt}!`
           : latest.countered
             ? `PARRY -${latest.damageDealt}`
             : `-${latest.damageDealt}`,
-        color: latest.playerCritical ? '#FDE68A' : latest.countered ? '#86EFAC' : '#BAE6FD',
-        life: 0.9,
-        maxLife: 0.9,
+        color: latest.playerCritical ? '#FDE047' : latest.countered ? '#86EFAC' : '#BAE6FD',
+        life: 1.0,
+        maxLife: 1.0,
+        scale: latest.playerCritical ? 1.32 : 1.08,
       });
+
+      // Advance Combo Momentum Meter
+      const momDelta =
+        (timing?.bonusMomentum ?? 14) +
+        (latest.countered ? 12 : 0) +
+        (latest.playerCritical ? 8 : 0);
+      setMomentum((prev) => advanceMomentum(prev, momDelta, latest.damageDealt > 0));
 
       fxSeqRef.current += 1;
       const seq = fxSeqRef.current;
@@ -259,22 +633,19 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
         setFx((prev) => (prev?.seq === seq ? null : prev));
       }, 760);
 
-      if (latest.playerCritical || latest.enemyCritical) {
-        const mode = latest.enemyCritical ? 'heavy' : 'crit';
-        setShakeMode(null);
-        window.requestAnimationFrame(() => setShakeMode(mode));
-        if (shakeTimerRef.current !== null) window.clearTimeout(shakeTimerRef.current);
-        shakeTimerRef.current = window.setTimeout(() => setShakeMode(null), 440);
+      if (latest.playerCritical || latest.enemyCritical || timing?.grade === 'perfect') {
+        triggerShake(latest.enemyCritical ? 'heavy' : 'crit');
       }
 
-      playDatapadTone(
-        latest.playerCritical || latest.countered
-          ? 'victory'
-          : latest.enemyCritical
-            ? 'alert'
-            : kind === 'power'
-              ? 'force'
-              : 'duel'
+      playEraCombatSfx(
+        timing?.grade === 'perfect'
+          ? 'timing_perfect'
+          : kind === 'power'
+            ? 'force_surge'
+            : latest.playerCritical
+              ? 'crit_finisher'
+              : 'saber_clash',
+        state.eraId
       );
     }
 
@@ -287,20 +658,24 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
       saberLockRef.current.triggeredAtRound = next.round;
       setSaberLockProgress(48);
       setSaberLockActive(true);
+      playEraCombatSfx('saber_lock', state.eraId);
       anim.callouts.push({
-        x: 260,
-        y: 66,
+        x: 340,
+        y: 64,
         vy: -14,
         text: 'SABER LOCK!',
-        color: '#E0A43E',
-        life: 1.0,
-        maxLife: 1.0,
+        color: '#FDE047',
+        life: 1.15,
+        maxLife: 1.15,
+        scale: 1.3,
       });
     }
 
     if (next.outcome !== 'ongoing') {
       setSaberLockActive(false);
       commitFinalSession(next);
+    } else {
+      checkBossPhaseTwists(next);
     }
   };
 
@@ -328,8 +703,13 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
     let rafId = 0;
 
     const loop = (now: number) => {
-      const dt = reduced ? 0.016 : Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
+      const rawDt = reduced ? 0.016 : Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
       lastNow = now;
+      let dt = rawDt;
+      if (hitstopRef.current > 0) {
+        hitstopRef.current = Math.max(0, hitstopRef.current - rawDt);
+        dt = rawDt * 0.16;
+      }
       time += dt;
 
       const cur = sessionRef.current;
@@ -445,6 +825,20 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
         }
       }
 
+      // Interactive Arena Props drawn directly on Duel Canvas
+      for (const hz of hazardsRef.current) {
+        drawArenaPropNode(
+          ctx,
+          hz.stageX * W,
+          hz.stageY * H,
+          hz.name.split(' ')[0].toUpperCase(),
+          hz.accentHex,
+          hz.used,
+          time
+        );
+      }
+
+      drawSlashArcs(ctx, dt, anim.slashArcs);
       updateAndDrawCombatVfx(ctx, dt, anim.particles, anim.shockwaves, anim.callouts);
       drawHoloScanlinesAndBrackets(
         ctx,
@@ -540,6 +934,19 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
       return;
     }
 
+    // Check if the player tapped directly on an unused Arena Prop on the Canvas
+    if (Math.hypot(dx, dy) < 22 && canvasRef.current) {
+      const nx = pt.x / canvasRef.current.width;
+      const ny = pt.y / canvasRef.current.height;
+      const tappedProp = hazardsRef.current.find(
+        (h) => !h.used && Math.hypot(nx - h.stageX, ny - h.stageY) <= 0.11
+      );
+      if (tappedProp) {
+        handleTriggerHazard(tappedProp);
+        return;
+      }
+    }
+
     const picked = classifyExpansionDuelSwipe(dx, dy, cur.enemyStance, cur.forcePool);
     handleAction(picked.kind, picked.id);
   };
@@ -562,6 +969,10 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
       data-cinema-theme="force_vision"
       className="fixed inset-0 z-50 flex flex-col bg-[#05080F] text-white h-[100dvh] w-full overflow-hidden"
     >
+      <CombatClashCutIn banner={cutIn} onDismiss={() => setCutIn(null)} />
+      {finisherFlash && (
+        <div className="combat-finisher-flash pointer-events-none fixed inset-0 z-[90] bg-amber-300/45" />
+      )}
       <div
         className={`cinema-enter-force w-full max-w-6xl mx-auto h-full flex flex-col bg-[#080D16] sm:border-x sm:border-[#1E2B3D] overflow-hidden transition-transform duration-150 ${containerShakeClass}`}
       >
@@ -805,6 +1216,34 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
 
               {session.outcome === 'ongoing' ? (
                 <>
+                  {/* Timing Bar, Combo Momentum / Overdrive & Interactive Arena Props */}
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <CombatTimingBar
+                        enabled={timingEnabled}
+                        onToggle={(next) => {
+                          setTimingEnabled(next);
+                          setCombatTimingBarEnabled(next);
+                        }}
+                        cursorRef={timingCursorRef}
+                        lastResult={lastTiming}
+                        paused={saberLockActive}
+                        label="Blade Timing"
+                      />
+                      <CombatMomentumBar
+                        momentum={momentum}
+                        onTriggerOverdrive={handleTriggerOverdrive}
+                        overdriveLabel="Kyber Overdrive Finisher"
+                        disabled={saberLockActive}
+                      />
+                    </div>
+                    <CombatArenaHazardStrip
+                      hazards={hazards}
+                      onTrigger={handleTriggerHazard}
+                      disabled={saberLockActive}
+                    />
+                  </div>
+
                   {/* Compact Forms I-VII Grid (Accessible Fallback) */}
                   <div className="space-y-1.5">
                     <div className="text-xs font-semibold text-white inline-flex items-center gap-1.5">
@@ -912,6 +1351,7 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
                         : `${session.alignmentShiftTotal} Dark`}
                     </span>
                   </div>
+                  {lootDrops.length > 0 && <CombatLootCard drops={lootDrops} />}
                   <div className="flex flex-wrap gap-2 pt-1">
                     <button
                       type="button"
@@ -937,9 +1377,9 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
               {/* Duel Log */}
               {session.log.length > 0 && (
                 <div className="rounded-xl border border-[#1B2635] bg-[#0E1520] p-2.5 space-y-1 max-h-24 overflow-y-auto overscroll-y-contain touch-pan-y">
-                  {session.log.slice(0, 4).map((entry) => (
+                  {session.log.slice(0, 4).map((entry, idx) => (
                     <div
-                      key={`duel-log-${entry.round}-${entry.actionName}`}
+                      key={`duel-log-${entry.round}-${entry.actionName}-${idx}`}
                       className="text-xs text-[#CBD5E1] border-b last:border-b-0 border-[#182230] pb-1 last:pb-0"
                     >
                       <span className="font-mono-tabular text-[11px] text-[#64748B] mr-1.5">

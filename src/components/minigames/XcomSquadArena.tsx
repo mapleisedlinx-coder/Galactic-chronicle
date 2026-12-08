@@ -11,7 +11,28 @@ import {
   Zap,
 } from 'lucide-react';
 import { getEraCombatLore, type ResolvedEraCombatLore } from '../../engine/eraLoreProfile';
-import { playDatapadTone } from '../../engine/sound';
+import { playDatapadTone, playEraCombatSfx } from '../../engine/sound';
+import {
+  advanceMomentum,
+  consumeOverdriveMomentum,
+  createInitialMomentumState,
+  evaluateTimingStrike,
+  generateArenaHazards,
+  getCombatPhaseTwist,
+  isCombatTimingBarEnabled,
+  setCombatTimingBarEnabled,
+  type CombatArenaHazard,
+  type CombatMomentumState,
+  type TimingStrikeResult,
+} from '../../engine/combatOverhaul';
+import {
+  CombatArenaHazardStrip,
+  CombatClashCutIn,
+  CombatMomentumBar,
+  CombatTimingBar,
+  phaseTwistToCutIn,
+  type ClashCutInBanner,
+} from '../CombatOverhaulUI';
 import {
   autoResolveXcomSquad,
   callGroundAssaultAirStrike,
@@ -142,6 +163,13 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
   );
   const [actionMode, setActionMode] = useState<'default' | 'grenade' | 'suppress' | 'air_strike'>('default');
   const [hoverTile, setHoverTile] = useState<{ x: number; y: number } | null>(null);
+  const [timingEnabled, setTimingEnabled] = useState<boolean>(() => isCombatTimingBarEnabled());
+  const [lastTiming, setLastTiming] = useState<TimingStrikeResult | null>(null);
+  const [momentum, setMomentum] = useState<CombatMomentumState>(() => createInitialMomentumState());
+  const [hazards, setHazards] = useState<CombatArenaHazard[]>(() =>
+    generateArenaHazards(mode === 'bounty' ? 'bounty_hunt' : 'ground_squad', lore.eraLabel, Date.now())
+  );
+  const [cutIn, setCutIn] = useState<ClashCutInBanner | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stateRef = useRef(state);
@@ -150,6 +178,13 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
   actionModeRef.current = actionMode;
   const hoverTileRef = useRef(hoverTile);
   hoverTileRef.current = hoverTile;
+  const timingCursorRef = useRef<number>(50);
+  const timingEnabledRef = useRef<boolean>(timingEnabled);
+  timingEnabledRef.current = timingEnabled;
+  const momentumRef = useRef<CombatMomentumState>(momentum);
+  momentumRef.current = momentum;
+  const twistFiredRef = useRef(false);
+  const shakeRef = useRef(0);
   const finishedReportedRef = useRef(false);
   const lastExternalQuickSignalRef = useRef(externalQuickPlaySignal);
 
@@ -204,15 +239,17 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
           maxLife: 0.34,
         });
         if (ev.hit) {
-          spawnBurstParticles(vfx.particles, p2.x, p2.y, ev.crit ? '#FDE047' : boltCol, ev.crit ? 22 : 12, 125);
+          if (ev.crit) shakeRef.current = Math.max(shakeRef.current, 7);
+          spawnBurstParticles(vfx.particles, p2.x, p2.y, ev.crit ? '#FDE047' : boltCol, ev.crit ? 26 : 14, 140);
           vfx.callouts.push({
             x: p2.x,
             y: p2.y - 18,
             vy: -26,
-            text: ev.crit ? `FLANK CRIT -${ev.damage}!` : `-${ev.damage}`,
-            color: ev.crit ? '#FDE68A' : '#FCA5A5',
-            life: 0.95,
-            maxLife: 0.95,
+            text: ev.crit ? `CRIT -${ev.damage}!` : `-${ev.damage}`,
+            color: ev.crit ? '#FDE047' : '#FCA5A5',
+            life: 1.0,
+            maxLife: 1.0,
+            scale: ev.crit ? 1.3 : 1.05,
           });
         } else if (ev.kind !== 'suppress') {
           vfx.callouts.push({
@@ -236,7 +273,8 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
           });
         }
       } else if (ev.kind === 'grenade') {
-        spawnBurstParticles(vfx.particles, p2.x, p2.y, '#FB923C', 32, 180);
+        shakeRef.current = Math.max(shakeRef.current, 8.5);
+        spawnBurstParticles(vfx.particles, p2.x, p2.y, '#FB923C', 34, 190);
         vfx.shockwaves.push({
           x: p2.x,
           y: p2.y,
@@ -251,13 +289,15 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
           y: p2.y - 20,
           vy: -24,
           text: 'THERMAL -4 AoE!',
-          color: '#FDE68A',
-          life: 1.05,
-          maxLife: 1.05,
+          color: '#FDE047',
+          life: 1.1,
+          maxLife: 1.1,
+          scale: 1.25,
         });
       } else if (ev.kind === 'air_strike') {
+        shakeRef.current = Math.max(shakeRef.current, 10.5);
         vfx.orbitalBeam = { x: p2.x, y: p2.y, timer: 1.0 };
-        spawnBurstParticles(vfx.particles, p2.x, p2.y, '#38BDF8', 38, 210);
+        spawnBurstParticles(vfx.particles, p2.x, p2.y, '#38BDF8', 40, 220);
         vfx.shockwaves.push({
           x: p2.x,
           y: p2.y,
@@ -273,8 +313,9 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
           vy: -26,
           text: 'ORBITAL STRIKE -6 AoE!',
           color: '#7DD3FC',
-          life: 1.15,
-          maxLife: 1.15,
+          life: 1.2,
+          maxLife: 1.2,
+          scale: 1.3,
         });
       } else if (ev.kind === 'medkit') {
         spawnBurstParticles(vfx.particles, p1.x, p1.y, '#4EBA87', 16, 85);
@@ -291,13 +332,73 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
     }
   };
 
-  const applyAndCheckFinish = (updater: (cur: XcomSquadState) => XcomSquadState, sound: 'laser' | 'nav' | 'victory' | 'alert' = 'laser') => {
+  const applyAndCheckFinish = (
+    updater: (cur: XcomSquadState) => XcomSquadState,
+    sound: 'laser' | 'nav' | 'victory' | 'alert' = 'laser',
+    isOffensiveShot = false
+  ) => {
     const prev = stateRef.current;
     const prevLen = prev.recentEvents.length;
+    const timing =
+      isOffensiveShot && timingEnabledRef.current
+        ? evaluateTimingStrike(timingCursorRef.current)
+        : null;
+    if (timing) setLastTiming(timing);
+
     let next = updater(prev);
     if (next === prev) return;
 
+    // Apply Precision Shot Timing bonus damage onto the last enemy hit!
+    if (timing && timing.grade !== 'standard') {
+      const bonusDmg = timing.grade === 'perfect' ? 2 : 1;
+      const latestEv = next.recentEvents[next.recentEvents.length - 1];
+      if (latestEv && latestEv.kind === 'fire' && latestEv.hit) {
+        const updatedUnits = next.units.map((u) => {
+          if (u.side === 'enemy' && u.alive && u.x === latestEv.toX && u.y === latestEv.toY) {
+            const hpLeft = Math.max(0, u.hp - bonusDmg);
+            return { ...u, hp: hpLeft, alive: hpLeft > 0 };
+          }
+          return u;
+        });
+        const anyEnemyLeft = updatedUnits.some((u) => u.side === 'enemy' && u.alive);
+        const patchedEvs = [...next.recentEvents];
+        patchedEvs[patchedEvs.length - 1] = {
+          ...latestEv,
+          damage: (latestEv.damage ?? 0) + bonusDmg,
+          crit: latestEv.crit || timing.guaranteedCrit,
+        };
+        next = {
+          ...next,
+          units: updatedUnits,
+          recentEvents: patchedEvs,
+          totalDamageDealt: next.totalDamageDealt + bonusDmg,
+          critsLanded: next.critsLanded + (timing.guaranteedCrit && !latestEv.crit ? 1 : 0),
+          finished: !anyEnemyLeft ? true : next.finished,
+          won: !anyEnemyLeft ? true : next.won,
+          lastNote: `${next.lastNote} [${timing.label} +${bonusDmg} DMG]`,
+        };
+      }
+    }
+
     pushEventsVfx(prevLen, next);
+
+    if (isOffensiveShot) {
+      const momDelta = timing?.bonusMomentum ?? 16;
+      setMomentum((m) => advanceMomentum(m, momDelta, true));
+    }
+
+    // Trigger Turn 2 Tactical Twist once
+    if (!next.finished && next.turnNumber >= 2 && !twistFiredRef.current) {
+      twistFiredRef.current = true;
+      const twist = getCombatPhaseTwist(
+        mode === 'bounty' ? 'bounty_hunt' : 'ground_squad',
+        2,
+        enemyForceName ?? quarryName ?? 'Hostile Garrison',
+        lore.eraLabel
+      );
+      setCutIn(phaseTwistToCutIn(twist));
+      setMomentum((m) => advanceMomentum(m, twist.playerBonusMomentum, true));
+    }
 
     // Auto-select next allied trooper with AP left if current trooper has 0 AP
     if (!next.finished) {
@@ -313,7 +414,18 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
     setState(next);
     onStateChange?.(next);
     setActionMode('default');
-    playDatapadTone(next.finished ? (next.won ? 'victory' : 'alert') : sound);
+
+    if (next.finished) {
+      playEraCombatSfx(next.won ? 'loot_drop' : 'blaster', lore.eraLabel);
+    } else if (timing?.grade === 'perfect') {
+      playEraCombatSfx('timing_perfect', lore.eraLabel);
+    } else if (sound === 'laser') {
+      playEraCombatSfx('blaster', lore.eraLabel);
+    } else if (sound === 'victory') {
+      playEraCombatSfx('hazard_blast', lore.eraLabel);
+    } else {
+      playDatapadTone(sound);
+    }
 
     if (next.finished && !finishedReportedRef.current) {
       finishedReportedRef.current = true;
@@ -325,6 +437,178 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
           summary: next.lastNote,
           state: next,
         });
+      }, 360);
+    }
+  };
+
+  const handleTriggerHazard = (hazard: CombatArenaHazard) => {
+    const cur = stateRef.current;
+    if (cur.finished || hazard.used) return;
+    setHazards((prev) => prev.map((h) => (h.id === hazard.id ? { ...h, used: true } : h)));
+    playEraCombatSfx('hazard_blast', lore.eraLabel);
+    shakeRef.current = 9;
+
+    const vfx = vfxRef.current;
+    const hx = hazard.stageX * CANVAS_W;
+    const hy = hazard.stageY * CANVAS_H;
+    spawnBurstParticles(vfx.particles, hx, hy, hazard.accentHex, 28, 175);
+    vfx.shockwaves.push({
+      x: hx,
+      y: hy,
+      radius: 10,
+      maxRadius: 90,
+      life: 0.48,
+      maxLife: 0.48,
+      color: hazard.accentHex,
+    });
+    vfx.callouts.push({
+      x: hx,
+      y: Math.max(30, hy - 16),
+      vy: -24,
+      text: `${hazard.name.toUpperCase()}!`,
+      color: hazard.accentHex,
+      life: 1.2,
+      maxLife: 1.2,
+      scale: 1.25,
+    });
+
+    setMomentum((m) => advanceMomentum(m, hazard.momentumGain, true));
+
+    let totalDmg = 0;
+    let totalHeal = 0;
+    const nextUnits = cur.units.map((u) => {
+      if (!u.alive) return u;
+      if (hazard.enemyDamage > 0 && u.side === 'enemy') {
+        const dmg = Math.min(4, Math.max(2, Math.round(hazard.enemyDamage / 4)));
+        totalDmg += dmg;
+        const hpLeft = Math.max(0, u.hp - dmg);
+        const c = tileCenter(u.x, u.y);
+        vfx.callouts.push({
+          x: c.x,
+          y: c.y - 20,
+          vy: -24,
+          text: `-${dmg} BLAST`,
+          color: '#FDE047',
+          life: 1.0,
+          maxLife: 1.0,
+          scale: 1.15,
+        });
+        return { ...u, hp: hpLeft, alive: hpLeft > 0 };
+      }
+      if (hazard.playerRestore > 0 && u.side === 'allied') {
+        const heal = 4;
+        const hpNext = Math.min(u.maxHp, u.hp + heal);
+        totalHeal += Math.max(0, hpNext - u.hp);
+        return { ...u, hp: hpNext, ap: Math.min(u.maxAp, u.ap + 1) };
+      }
+      return u;
+    });
+
+    const anyEnemyLeft = nextUnits.some((u) => u.side === 'enemy' && u.alive);
+    const updated: XcomSquadState = {
+      ...cur,
+      units: nextUnits,
+      totalDamageDealt: cur.totalDamageDealt + totalDmg,
+      totalRestored: cur.totalRestored + totalHeal,
+      finished: !anyEnemyLeft ? true : cur.finished,
+      won: !anyEnemyLeft ? true : cur.won,
+      lastNote: `Battlefield Prop triggered: ${hazard.name}!`,
+    };
+    setState(updated);
+    onStateChange?.(updated);
+
+    if (updated.finished && !finishedReportedRef.current) {
+      finishedReportedRef.current = true;
+      const score = scoreXcomSquadOutcome(updated);
+      window.setTimeout(() => {
+        onFinish({ won: updated.won, score, summary: updated.lastNote, state: updated });
+      }, 360);
+    }
+  };
+
+  const handleTriggerOverdrive = () => {
+    const cur = stateRef.current;
+    if (cur.finished || !momentumRef.current.overdriveReady) return;
+    const livingAllies = cur.units.filter((u) => u.side === 'allied' && u.alive);
+    const livingEnemies = cur.units.filter((u) => u.side === 'enemy' && u.alive);
+    if (!livingAllies.length || !livingEnemies.length) return;
+
+    setMomentum((m) => consumeOverdriveMomentum(m));
+    playEraCombatSfx('crit_finisher', lore.eraLabel);
+    shakeRef.current = 11;
+
+    const target = [...livingEnemies].sort((a, b) => b.hp - a.hp)[0];
+    const pTarget = tileCenter(target.x, target.y);
+    const vfx = vfxRef.current;
+
+    for (const ally of livingAllies) {
+      const pAlly = tileCenter(ally.x, ally.y);
+      vfx.tracers.push({
+        x1: pAlly.x,
+        y1: pAlly.y,
+        x2: pTarget.x,
+        y2: pTarget.y,
+        color: '#FDE047',
+        life: 0.45,
+        maxLife: 0.45,
+      });
+    }
+    const burstDmg = 5 + livingAllies.length * 2;
+    spawnBurstParticles(vfx.particles, pTarget.x, pTarget.y, '#FDE047', 36, 200);
+    vfx.shockwaves.push({
+      x: pTarget.x,
+      y: pTarget.y,
+      radius: 10,
+      maxRadius: 88,
+      life: 0.5,
+      maxLife: 0.5,
+      color: '#FDE047',
+    });
+    vfx.callouts.push({
+      x: pTarget.x,
+      y: pTarget.y - 24,
+      vy: -30,
+      text: `FOCUS OVERDRIVE -${burstDmg}!`,
+      color: '#FDE047',
+      life: 1.35,
+      maxLife: 1.35,
+      scale: 1.35,
+    });
+
+    setCutIn({
+      id: `squad_overdrive_${Date.now()}`,
+      headline: 'SQUAD FOCUS-FIRE OVERDRIVE!',
+      speaker: lore.allied.squadUnit,
+      narrative: `Every trooper locks onto ${target.name} in a synchronized volley for ${burstDmg} critical damage!`,
+      effectTag: '100% Squad Momentum',
+      accentHex: '#FDE047',
+    });
+
+    const nextUnits = cur.units.map((u) => {
+      if (u.id === target.id) {
+        const hpLeft = Math.max(0, u.hp - burstDmg);
+        return { ...u, hp: hpLeft, alive: hpLeft > 0 };
+      }
+      return u;
+    });
+    const anyEnemyLeft = nextUnits.some((u) => u.side === 'enemy' && u.alive);
+    const updated: XcomSquadState = {
+      ...cur,
+      units: nextUnits,
+      totalDamageDealt: cur.totalDamageDealt + burstDmg,
+      critsLanded: cur.critsLanded + 1,
+      finished: !anyEnemyLeft ? true : cur.finished,
+      won: !anyEnemyLeft ? true : cur.won,
+      lastNote: `SQUAD FOCUS-FIRE OVERDRIVE blasted ${target.name} for ${burstDmg} critical damage!`,
+    };
+    setState(updated);
+    onStateChange?.(updated);
+
+    if (updated.finished && !finishedReportedRef.current) {
+      finishedReportedRef.current = true;
+      const score = scoreXcomSquadOutcome(updated);
+      window.setTimeout(() => {
+        onFinish({ won: updated.won, score, summary: updated.lastNote, state: updated });
       }, 360);
     }
   };
@@ -384,6 +668,17 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
       const hover = hoverTileRef.current;
       const reach = reachableRef.current;
       const vfx = vfxRef.current;
+
+      ctx.save();
+      if (shakeRef.current > 0.15) {
+        ctx.translate(
+          (Math.random() - 0.5) * shakeRef.current * 2,
+          (Math.random() - 0.5) * shakeRef.current * 2
+        );
+        shakeRef.current *= Math.pow(0.03, dt);
+      } else {
+        shakeRef.current = 0;
+      }
 
       // Era Ground Biome Background
       const bg = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
@@ -533,6 +828,7 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
 
       updateAndDrawCombatVfx(ctx, dt, vfx.particles, vfx.shockwaves, vfx.callouts);
       drawHoloScanlinesAndBrackets(ctx, CANVAS_W, CANVAS_H, 'rgba(56, 189, 248, 0.36)');
+      ctx.restore();
       rafId = window.requestAnimationFrame(loop);
     };
 
@@ -594,9 +890,9 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
       // Enemy tapped -> Suppress or Fire!
       if (activeAlly && activeAlly.ap > 0) {
         if (actionModeRef.current === 'suppress') {
-          applyAndCheckFinish((s) => suppressTargetUnit(s, activeAlly.id, tappedUnit.id), 'laser');
+          applyAndCheckFinish((s) => suppressTargetUnit(s, activeAlly.id, tappedUnit.id), 'laser', true);
         } else {
-          applyAndCheckFinish((s) => fireSquadWeapon(s, activeAlly.id, tappedUnit.id), 'laser');
+          applyAndCheckFinish((s) => fireSquadWeapon(s, activeAlly.id, tappedUnit.id), 'laser', true);
         }
       }
       return;
@@ -617,6 +913,7 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
 
   return (
     <div className="space-y-2.5 w-full">
+      <CombatClashCutIn banner={cutIn} onDismiss={() => setCutIn(null)} />
       {/* Compact Turn & Lore Status Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#1F2F42] bg-[#0D1522] px-3 py-1.5 text-xs">
         <div className="font-mono-tabular text-[11px] text-[#E0A43E] font-semibold">
@@ -674,16 +971,17 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
                   type="button"
                   onClick={() => {
                     if (actionMode === 'suppress') {
-                      applyAndCheckFinish((s) => suppressTargetUnit(s, selectedUnit.id, enemy.id), 'laser');
+                      applyAndCheckFinish((s) => suppressTargetUnit(s, selectedUnit.id, enemy.id), 'laser', true);
                     } else if (actionMode === 'grenade' && selectedUnit.grenades > 0) {
-                      applyAndCheckFinish((s) => throwThermalDetonator(s, selectedUnit.id, enemy.x, enemy.y), 'victory');
+                      applyAndCheckFinish((s) => throwThermalDetonator(s, selectedUnit.id, enemy.x, enemy.y), 'victory', true);
                     } else if (actionMode === 'air_strike' && state.airStrikesRemaining > 0) {
                       applyAndCheckFinish(
                         (s) => callGroundAssaultAirStrike(s, selectedUnit.id, enemy.x, enemy.y, `${lore.allied.starfighter} Wing`),
-                        'victory'
+                        'victory',
+                        true
                       );
                     } else {
-                      applyAndCheckFinish((s) => fireSquadWeapon(s, selectedUnit.id, enemy.id), 'laser');
+                      applyAndCheckFinish((s) => fireSquadWeapon(s, selectedUnit.id, enemy.id), 'laser', true);
                     }
                   }}
                   className={`min-h-[34px] px-2.5 py-1 rounded-lg border text-[11px] font-mono-tabular font-semibold inline-flex items-center gap-1.5 transition-colors ${
@@ -703,6 +1001,33 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
           </div>
         )}
       </div>
+
+      {/* Precision Shot Timing, Squad Momentum Overdrive & Interactive Arena Props */}
+      {!state.finished && (
+        <div className="space-y-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <CombatTimingBar
+              enabled={timingEnabled}
+              onToggle={(next) => {
+                setTimingEnabled(next);
+                setCombatTimingBarEnabled(next);
+              }}
+              cursorRef={timingCursorRef}
+              lastResult={lastTiming}
+              label="Precision Shot"
+            />
+            <CombatMomentumBar
+              momentum={momentum}
+              onTriggerOverdrive={handleTriggerOverdrive}
+              overdriveLabel="Squad Focus-Fire Overdrive"
+            />
+          </div>
+          <CombatArenaHazardStrip
+            hazards={hazards}
+            onTrigger={handleTriggerHazard}
+          />
+        </div>
+      )}
 
       {/* Allied Squad Selector Strip */}
       <div className="grid grid-cols-3 gap-1.5">

@@ -14,7 +14,11 @@ import {
   getCommandScaleLabel,
   retreatFromMilitaryBattle,
 } from '../engine/militaryCombat';
-import { playDatapadTone } from '../engine/sound';
+import { playDatapadTone, playEraCombatSfx } from '../engine/sound';
+import {
+  rollCombatLoot,
+  type CombatLootDrop,
+} from '../engine/combatOverhaul';
 import {
   ensureSagaExpansionState,
   getSagaCombatBonuses,
@@ -29,6 +33,7 @@ import type {
 import type { VeteranDeploymentSpec, XcomSquadState } from '../engine/xcomSquadEngine';
 import { resolveMilitaryBattleScene } from '../engine/animatedEventScenes';
 import { AnimatedEventScene } from './AnimatedEventScene';
+import { CombatLootCard } from './CombatOverhaulUI';
 import { SpaceRtsArena } from './minigames/SpaceRtsArena';
 import { XcomSquadArena } from './minigames/XcomSquadArena';
 
@@ -39,7 +44,10 @@ interface MilitaryCombatModalProps {
   factionId?: string;
   conquestStage?: 'orbital_blockade' | 'ground_assault' | null;
   conquestPlanetName?: string | null;
-  onFinishBattle: (finalSession: MilitaryBattleSession) => MilitaryBattleCommitSummary;
+  onFinishBattle: (
+    finalSession: MilitaryBattleSession,
+    lootDrops?: CombatLootDrop[]
+  ) => MilitaryBattleCommitSummary;
   onSquadBattleReport?: (report: {
     won: boolean;
     deployedVeteranIds: string[];
@@ -103,6 +111,7 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
   const [xcomLiveState, setXcomLiveState] = useState<XcomSquadState | null>(null);
   const [rtsLiveState, setRtsLiveState] = useState<SpaceRtsState | null>(null);
   const [quickPlaySignal, setQuickPlaySignal] = useState(0);
+  const [lootDrops, setLootDrops] = useState<CombatLootDrop[]>([]);
 
   const sessionRef = useRef(session);
   sessionRef.current = session;
@@ -111,13 +120,31 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
   const scaleLabel = getCommandScaleLabel(session.scale, session.theater);
 
   const finalizeSession = (finalSession: MilitaryBattleSession) => {
-    const summary = onFinishBattle(finalSession);
+    const drops =
+      finalSession.outcome === 'victory'
+        ? rollCombatLoot({
+            mode: isSpace ? 'space_fleet' : 'ground_squad',
+            eraId: eraId ?? 'clone_wars',
+            enemyName: finalSession.deployment.enemyForceName,
+            crushingVictory:
+              finalSession.playerIntegrity >= finalSession.playerMaxIntegrity * 0.65,
+            overdriveUsed: finalSession.stats.criticalHitsLanded >= 2,
+            forceSensitive: characterState?.forceSensitive,
+          })
+        : [];
+    setLootDrops(drops);
+
+    const summary = onFinishBattle(finalSession, drops);
     if (conquestStage) {
       onConquestOutcome?.(conquestStage, finalSession.outcome === 'victory');
     }
     setCommitSummary(summary);
     setPhase('aar');
-    playDatapadTone(finalSession.outcome === 'victory' ? 'victory' : 'alert');
+    if (finalSession.outcome === 'victory') {
+      playEraCombatSfx('loot_drop', eraId ?? 'clone_wars');
+    } else {
+      playDatapadTone('alert');
+    }
   };
 
   const handleBeginBattle = () => {
@@ -633,6 +660,8 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                   </div>
                 </div>
               </div>
+
+              {lootDrops.length > 0 && <CombatLootCard drops={lootDrops} />}
 
               {commitSummary.newMedal && (
                 <div className="rounded-xl border border-[#8A6525] bg-[#1C160C] p-3.5 flex items-start gap-3">

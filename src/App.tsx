@@ -128,6 +128,7 @@ import {
   type OutcomeBurstConfig,
 } from './engine/eventAnimations';
 import { resolveGalacticAtmosphere } from './engine/visualAtmosphere';
+import { applyCombatLootToCharacter, type CombatLootDrop } from './engine/combatOverhaul';
 import {
   applyGraphicsPrefsToDocument,
   buildEffectiveAtmosphere,
@@ -898,7 +899,7 @@ export default function App() {
   );
 
   const handleFinishMilitaryBattle = useCallback(
-    (finalSession: MilitaryBattleSession) => {
+    (finalSession: MilitaryBattleSession, lootDrops?: CombatLootDrop[]) => {
       if (!state) {
         return {
           outcome: 'retreat' as const,
@@ -914,13 +915,21 @@ export default function App() {
       }
       const prevState = latestStateRef.current ?? state;
       const res = applyMilitaryBattleOutcome(prevState, finalSession, catalog);
-      triggerBurstFromDiff(prevState, res.state, {
+      const lootApplied =
+        lootDrops && lootDrops.length > 0
+          ? applyCombatLootToCharacter(res.state, lootDrops)
+          : { state: res.state, summary: '' };
+      triggerBurstFromDiff(prevState, lootApplied.state, {
         source: 'military',
         passed: finalSession.outcome === 'victory',
         labelOverride: res.summary.headline,
       });
-      commitState(res.state);
-      showFeedback(res.summary.headline);
+      commitState(lootApplied.state);
+      showFeedback(
+        lootApplied.summary
+          ? `${res.summary.headline} · ${lootApplied.summary}`
+          : res.summary.headline
+      );
       return res.summary;
     },
     [state, catalog, commitState, showFeedback, triggerBurstFromDiff]

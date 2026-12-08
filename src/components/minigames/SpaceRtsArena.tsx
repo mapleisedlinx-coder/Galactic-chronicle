@@ -13,7 +13,23 @@ import {
 } from 'lucide-react';
 import type { EawHardpointId, EawPowerMode } from '../../engine/empireAtWarEngine';
 import { getEraCombatLore, type ResolvedEraCombatLore } from '../../engine/eraLoreProfile';
-import { playDatapadTone } from '../../engine/sound';
+import { playDatapadTone, playEraCombatSfx } from '../../engine/sound';
+import {
+  advanceMomentum,
+  consumeOverdriveMomentum,
+  createInitialMomentumState,
+  generateArenaHazards,
+  getCombatPhaseTwist,
+  type CombatArenaHazard,
+  type CombatMomentumState,
+} from '../../engine/combatOverhaul';
+import {
+  CombatArenaHazardStrip,
+  CombatClashCutIn,
+  CombatMomentumBar,
+  phaseTwistToCutIn,
+  type ClashCutInBanner,
+} from '../CombatOverhaulUI';
 import {
   activateShieldOvercharge,
   autoResolveSpaceRts,
@@ -45,6 +61,7 @@ import {
   prefersReducedMotion,
 } from './shared';
 import {
+  drawArenaPropNode,
   drawEraCapitalShip,
   spawnBurstParticles,
   updateAndDrawCombatVfx,
@@ -148,10 +165,22 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
   // Live simulation runs in a ref at 60fps; HUD syncs cleanly at ~10Hz or immediately on commands
   const simRef = useRef<SpaceRtsState>(initialState);
   const [hudState, setHudState] = useState<SpaceRtsState>(initialState);
+  const [momentum, setMomentum] = useState<CombatMomentumState>(() => createInitialMomentumState());
+  const [hazards, setHazards] = useState<CombatArenaHazard[]>(() =>
+    generateArenaHazards('space_fleet', lore.eraLabel, Date.now())
+  );
+  const [cutIn, setCutIn] = useState<ClashCutInBanner | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const finishedReportedRef = useRef(false);
   const lastQuickSignalRef = useRef(externalQuickPlaySignal);
+  const hazardsRef = useRef<CombatArenaHazard[]>(hazards);
+  hazardsRef.current = hazards;
+  const momentumRef = useRef<CombatMomentumState>(momentum);
+  momentumRef.current = momentum;
+  const fleetTwistFiredRef = useRef(false);
+  const shakeRef = useRef(0);
+  const hitstopRef = useRef(0);
 
   const vfxRef = useRef<{
     particles: CombatParticle[];
@@ -167,6 +196,149 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
     simRef.current = next;
     setHudState(next);
     onStateChange?.(next);
+  };
+
+  const handleTriggerHazard = (hazard: CombatArenaHazard) => {
+    const cur = simRef.current;
+    if (cur.finished || hazard.used) return;
+    setHazards((prev) => prev.map((h) => (h.id === hazard.id ? { ...h, used: true } : h)));
+    playEraCombatSfx('hazard_blast', lore.eraLabel);
+    shakeRef.current = 9;
+    hitstopRef.current = 0.06;
+
+    const hx = hazard.stageX * RTS_WORLD_W;
+    const hy = hazard.stageY * RTS_WORLD_H;
+    const vfx = vfxRef.current;
+    spawnBurstParticles(vfx.particles, hx, hy, hazard.accentHex, 28, 190);
+    vfx.shockwaves.push({
+      x: hx,
+      y: hy,
+      radius: 12,
+      maxRadius: 92,
+      life: 0.48,
+      maxLife: 0.48,
+      color: hazard.accentHex,
+    });
+    vfx.callouts.push({
+      x: hx,
+      y: Math.max(30, hy - 18),
+      vy: -26,
+      text: `${hazard.name.toUpperCase()}!`,
+      color: hazard.accentHex,
+      life: 1.25,
+      maxLife: 1.25,
+      scale: 1.25,
+    });
+
+    setMomentum((prev) => advanceMomentum(prev, hazard.momentumGain, true));
+
+    let extraDmgDealt = 0;
+    let extraShieldRestored = 0;
+    const nextUnits = cur.units.map((u) => {
+      if (!u.alive) return u;
+      if (hazard.enemyDamage > 0 && u.side === 'enemy') {
+        const dmg = u.unitClass === 'capital' ? hazard.enemyDamage * 2.4 : hazard.enemyDamage * 1.4;
+        extraDmgDealt += dmg;
+        const shieldHit = Math.min(u.shield, dmg);
+        const hullHit = Math.max(0, dmg - shieldHit);
+        const nextHp = Math.max(1, u.hp - hullHit);
+        return { ...u, shield: Math.max(0, u.shield - shieldHit), hp: nextHp };
+      }
+      if (hazard.playerRestore > 0 && u.side === 'allied') {
+        const heal = u.unitClass === 'capital' ? hazard.playerRestore * 2.2 : hazard.playerRestore;
+        const nextShield = Math.min(u.maxShield, u.shield + heal);
+        extraShieldRestored += Math.max(0, nextShield - u.shield);
+        return { ...u, shield: nextShield };
+      }
+      return u;
+    });
+
+    syncHudNow({
+      ...cur,
+      units: nextUnits,
+      commandPoints: Math.min(cur.maxCommandPoints, cur.commandPoints + (hazard.playerRestore > 0 ? 18 : 10)),
+      totalDamageDealt: cur.totalDamageDealt + extraDmgDealt,
+      totalShieldsRestored: cur.totalShieldsRestored + extraShieldRestored,
+      lastCallout: `Tactical Prop: ${hazard.name} deployed across the sector!`,
+    });
+  };
+
+  const handleTriggerOverdrive = () => {
+    const cur = simRef.current;
+    if (cur.finished || !momentumRef.current.overdriveReady) return;
+    setMomentum((prev) => consumeOverdriveMomentum(prev));
+    playEraCombatSfx('crit_finisher', lore.eraLabel);
+    shakeRef.current = 12;
+    hitstopRef.current = 0.12;
+
+    const vfx = vfxRef.current;
+    const enemyCap = cur.units.find((u) => u.side === 'enemy' && u.unitClass === 'capital' && u.alive);
+    const tx = enemyCap?.x ?? RTS_WORLD_W * 0.78;
+    const ty = enemyCap?.y ?? RTS_WORLD_H * 0.5;
+
+    spawnBurstParticles(vfx.particles, tx, ty, '#FDE047', 40, 220);
+    vfx.shockwaves.push({
+      x: tx,
+      y: ty,
+      radius: 14,
+      maxRadius: 115,
+      life: 0.55,
+      maxLife: 0.55,
+      color: '#FDE047',
+    });
+    vfx.callouts.push({
+      x: tx,
+      y: Math.max(36, ty - 28),
+      vy: -30,
+      text: 'FLAGSHIP OVERDRIVE SALVO!',
+      color: '#FDE047',
+      life: 1.4,
+      maxLife: 1.4,
+      scale: 1.35,
+    });
+
+    setCutIn({
+      id: `fleet_overdrive_${Date.now()}`,
+      headline: 'FLAGSHIP OVERDRIVE SALVO!',
+      speaker: unitDesignation,
+      narrative: `All broadside turbolaser batteries and torpedo tubes lock onto ${enemyForceName} in a blinding synchronized volley!`,
+      effectTag: '100% Fleet Momentum Unleashed',
+      accentHex: '#FDE047',
+    });
+
+    let dealt = 0;
+    const nextUnits = cur.units.map((u) => {
+      if (!u.alive || u.side !== 'enemy') return u;
+      const dmg = u.unitClass === 'capital' ? 145 : 65;
+      dealt += dmg;
+      const sh = Math.min(u.shield, dmg);
+      const hull = Math.max(0, dmg - sh);
+      const hpLeft = Math.max(0, u.hp - hull);
+      return {
+        ...u,
+        shield: Math.max(0, u.shield - sh),
+        hp: hpLeft,
+        alive: hpLeft > 0,
+      };
+    });
+
+    const enemyCapAfter = nextUnits.find((u) => u.side === 'enemy' && u.unitClass === 'capital');
+    const victoryNow = Boolean(enemyCapAfter && !enemyCapAfter.alive);
+    const updated: SpaceRtsState = {
+      ...cur,
+      units: nextUnits,
+      totalDamageDealt: cur.totalDamageDealt + dealt,
+      highestSingleHit: Math.max(cur.highestSingleHit, 145),
+      finished: victoryNow ? true : cur.finished,
+      won: victoryNow ? true : cur.won,
+      lastCallout: victoryNow
+        ? `FLAGSHIP OVERDRIVE SALVO shattered ${enemyForceName}! Victory!`
+        : `FLAGSHIP OVERDRIVE SALVO hammered ${enemyForceName} for ${dealt} total damage!`,
+    };
+    syncHudNow(updated);
+    if (victoryNow) {
+      triggerFinishIfNeeded(updated);
+    }
   };
 
   const triggerFinishIfNeeded = (next: SpaceRtsState) => {
@@ -212,8 +384,13 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
     let rafId = 0;
 
     const loop = (now: number) => {
-      const dt = reduced ? 0.016 : Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
+      const rawDt = reduced ? 0.016 : Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
       lastNow = now;
+      let dt = rawDt;
+      if (hitstopRef.current > 0) {
+        hitstopRef.current = Math.max(0, hitstopRef.current - rawDt);
+        dt = rawDt * 0.2;
+      }
       time += dt;
 
       // Advance Real-Time Simulation
@@ -221,26 +398,46 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
       const next = stepSpaceRtsTick(prev, dt, lore);
       simRef.current = next;
 
+      // Check Mid-Battle Fleet Twist when enemy flagship <= 60% HP
+      if (!fleetTwistFiredRef.current && !next.finished) {
+        const eCap = next.units.find((u) => u.side === 'enemy' && u.unitClass === 'capital' && u.alive);
+        if (eCap && eCap.hp <= eCap.maxHp * 0.6) {
+          fleetTwistFiredRef.current = true;
+          const twist = getCombatPhaseTwist('space_fleet', 2, enemyForceName, lore.eraLabel);
+          setCutIn(phaseTwistToCutIn(twist));
+          setMomentum((m) => advanceMomentum(m, twist.playerBonusMomentum, true));
+          playEraCombatSfx('turbolaser', lore.eraLabel);
+        }
+      }
+
       // Consume pending simulation VFX events
       const vfx = vfxRef.current;
+      let momentumGainThisTick = 0;
       if (next.pendingEvents.length > 0) {
         for (const ev of next.pendingEvents) {
           if (ev.kind === 'hit') {
-            spawnBurstParticles(vfx.particles, ev.x, ev.y, ev.color, 5, 75);
+            spawnBurstParticles(vfx.particles, ev.x, ev.y, ev.color, 6, 85);
           } else if (ev.kind === 'explosion' || ev.kind === 'hardpoint_destroyed') {
+            shakeRef.current = Math.max(shakeRef.current, ev.kind === 'hardpoint_destroyed' ? 8.5 : 5);
+            if (ev.kind === 'hardpoint_destroyed') {
+              hitstopRef.current = 0.06;
+              momentumGainThisTick += 24;
+            } else {
+              momentumGainThisTick += 12;
+            }
             spawnBurstParticles(
               vfx.particles,
               ev.x,
               ev.y,
               ev.color,
-              ev.kind === 'hardpoint_destroyed' ? 30 : 22,
-              165
+              ev.kind === 'hardpoint_destroyed' ? 32 : 22,
+              175
             );
             vfx.shockwaves.push({
               x: ev.x,
               y: ev.y,
               radius: 8,
-              maxRadius: ev.kind === 'hardpoint_destroyed' ? 54 : 38,
+              maxRadius: ev.kind === 'hardpoint_destroyed' ? 62 : 42,
               life: 0.45,
               maxLife: 0.45,
               color: ev.color,
@@ -254,18 +451,23 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
                 color: ev.kind === 'hardpoint_destroyed' ? '#FDE047' : '#FCA5A5',
                 life: 1.2,
                 maxLife: 1.2,
+                scale: ev.kind === 'hardpoint_destroyed' ? 1.3 : 1.05,
               });
             }
             if (ev.kind === 'hardpoint_destroyed') {
-              playDatapadTone('victory');
+              playEraCombatSfx('crit_finisher', lore.eraLabel);
             }
           } else if (ev.kind === 'hyperspace' || ev.kind === 'barrage') {
-            spawnBurstParticles(vfx.particles, ev.x, ev.y, ev.color, 18, 125);
+            if (ev.kind === 'barrage') {
+              shakeRef.current = Math.max(shakeRef.current, 6);
+              momentumGainThisTick += 16;
+            }
+            spawnBurstParticles(vfx.particles, ev.x, ev.y, ev.color, 20, 135);
             vfx.shockwaves.push({
               x: ev.x,
               y: ev.y,
               radius: 10,
-              maxRadius: 48,
+              maxRadius: 52,
               life: 0.42,
               maxLife: 0.42,
               color: ev.color,
@@ -279,11 +481,16 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
                 color: ev.color,
                 life: 1.15,
                 maxLife: 1.15,
+                scale: 1.15,
               });
             }
           }
         }
         simRef.current = { ...next, pendingEvents: [] };
+      }
+
+      if (momentumGainThisTick > 0) {
+        setMomentum((m) => advanceMomentum(m, momentumGainThisTick, true));
       }
 
       // Sync React HUD cleanly at ~10Hz or immediately on finish
@@ -295,6 +502,17 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
       }
       if (next.finished) {
         triggerFinishIfNeeded(next);
+      }
+
+      ctx.save();
+      if (shakeRef.current > 0.15) {
+        ctx.translate(
+          (Math.random() - 0.5) * shakeRef.current * 2,
+          (Math.random() - 0.5) * shakeRef.current * 2
+        );
+        shakeRef.current *= Math.pow(0.03, rawDt);
+      } else {
+        shakeRef.current = 0;
       }
 
       // 1. Space Nebula & Drifting Starfield
@@ -524,6 +742,19 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
         );
       }
 
+      // 5b. Draw Interactive Orbital Arena Props on Canvas
+      for (const hz of hazardsRef.current) {
+        drawArenaPropNode(
+          ctx,
+          hz.stageX * RTS_WORLD_W,
+          hz.stageY * RTS_WORLD_H,
+          hz.name.split(' ')[0].toUpperCase(),
+          hz.accentHex,
+          hz.used,
+          time
+        );
+      }
+
       updateAndDrawCombatVfx(ctx, dt, vfx.particles, vfx.shockwaves, vfx.callouts);
       drawHoloScanlinesAndBrackets(ctx, RTS_WORLD_W, RTS_WORLD_H, 'rgba(56, 189, 248, 0.4)');
 
@@ -542,6 +773,7 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
         ctx.restore();
       }
 
+      ctx.restore();
       rafId = window.requestAnimationFrame(loop);
     };
 
@@ -557,6 +789,15 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
     const rect = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - rect.left) * RTS_WORLD_W) / Math.max(1, rect.width);
     const y = ((e.clientY - rect.top) * RTS_WORLD_H) / Math.max(1, rect.height);
+
+    // 0. Check if player tapped an unused Orbital Arena Prop on Canvas
+    const tappedProp = hazardsRef.current.find(
+      (h) => !h.used && Math.hypot(x - h.stageX * RTS_WORLD_W, y - h.stageY * RTS_WORLD_H) <= 28
+    );
+    if (tappedProp) {
+      handleTriggerHazard(tappedProp);
+      return;
+    }
 
     // 1. Check if player tapped a glowing Enemy Capital Hardpoint
     const enemyCap = cur.units.find((u) => u.side === 'enemy' && u.unitClass === 'capital' && u.alive);
@@ -639,7 +880,7 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
       playDatapadTone('alert');
       return;
     }
-    playDatapadTone('victory');
+    playEraCombatSfx('turbolaser', lore.eraLabel);
     syncHudNow(res.state);
   };
 
@@ -659,6 +900,7 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
 
   return (
     <div className="space-y-2.5 w-full">
+      <CombatClashCutIn banner={cutIn} onDismiss={() => setCutIn(null)} />
       {/* Live Dual Flagship Hull/Shield Telemetry */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <div
@@ -842,6 +1084,21 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
             );
           })}
         </div>
+      </div>
+
+      {/* Fleet Momentum Overdrive & Interactive Orbital Hazards */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+        <CombatMomentumBar
+          momentum={momentum}
+          onTriggerOverdrive={handleTriggerOverdrive}
+          overdriveLabel="Flagship Overdrive Salvo"
+          disabled={hudState.finished}
+        />
+        <CombatArenaHazardStrip
+          hazards={hazards}
+          onTrigger={handleTriggerHazard}
+          disabled={hudState.finished}
+        />
       </div>
 
       {/* RTS Tactical Command Deck: Hardpoints + Power + Barrage | Hyperspace Reinforcements */}

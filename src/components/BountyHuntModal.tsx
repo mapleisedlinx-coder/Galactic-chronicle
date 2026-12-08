@@ -23,7 +23,24 @@ import {
   submitBountyLocationGuess,
   unlockBountyClue,
 } from '../engine/galacticExpansion';
-import { playDatapadTone } from '../engine/sound';
+import { playDatapadTone, playEraCombatSfx } from '../engine/sound';
+import {
+  applyCombatLootToCharacter,
+  evaluateTimingStrike,
+  getCombatPhaseTwist,
+  isCombatTimingBarEnabled,
+  rollCombatLoot,
+  setCombatTimingBarEnabled,
+  type CombatLootDrop,
+  type TimingStrikeResult,
+} from '../engine/combatOverhaul';
+import {
+  CombatClashCutIn,
+  CombatLootCard,
+  CombatTimingBar,
+  phaseTwistToCutIn,
+  type ClashCutInBanner,
+} from './CombatOverhaulUI';
 import {
   createStarfield,
   drawHoloScanlinesAndBrackets,
@@ -76,10 +93,15 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
   const [session, setSession] = useState<BountyHuntSession | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [confrontTool, setConfrontTool] = useState<'carbonite' | 'eliminate'>('carbonite');
+  const [timingEnabled, setTimingEnabled] = useState<boolean>(() => isCombatTimingBarEnabled());
+  const [lastTiming, setLastTiming] = useState<TimingStrikeResult | null>(null);
+  const [cutIn, setCutIn] = useState<ClashCutInBanner | null>(null);
+  const [lootDrops, setLootDrops] = useState<CombatLootDrop[]>([]);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const sessionRef = useRef<BountyHuntSession | null>(null);
   sessionRef.current = session;
+  const timingCursorRef = useRef<number>(50);
 
   const simRef = useRef({
     probeX: RADAR_W / 2,
@@ -94,6 +116,9 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
     if (!open) {
       setSession(null);
       setNotice(null);
+      setCutIn(null);
+      setLootDrops([]);
+      setLastTiming(null);
     }
   }, [open, state.id]);
 
@@ -119,11 +144,34 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
   const radarNodesRef = useRef(radarNodes);
   radarNodesRef.current = radarNodes;
 
-  const commitFinalHunt = (resolved: BountyHuntSession) => {
+  const commitFinalHunt = (resolved: BountyHuntSession, perfectDraw = false) => {
     const committed = commitBountyHuntOutcome(state, resolved);
-    setNotice(committed.message);
-    onCommitState(committed.state, committed.message);
-    playDatapadTone(committed.success ? 'victory' : 'alert');
+    let finalState = committed.state;
+    let finalMsg = committed.message;
+
+    if (committed.success) {
+      const drops = rollCombatLoot({
+        mode: 'bounty_hunt',
+        eraId: state.eraId,
+        enemyName: resolved.targetName,
+        crushingVictory: perfectDraw || resolved.outcome === 'captured_alive',
+        overdriveUsed: perfectDraw,
+        forceSensitive: state.forceSensitive,
+      });
+      const lootRes = applyCombatLootToCharacter(finalState, drops);
+      finalState = lootRes.state;
+      setLootDrops(drops);
+      if (lootRes.summary) {
+        finalMsg = `${committed.message} ${lootRes.summary}`;
+      }
+      playEraCombatSfx('loot_drop', state.eraId);
+    } else {
+      setLootDrops([]);
+      playDatapadTone('alert');
+    }
+
+    setNotice(finalMsg);
+    onCommitState(finalState, finalMsg);
   };
 
   const handleAccept = (contractId: string) => {
@@ -134,6 +182,9 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
     }
     playDatapadTone('confirm');
     setNotice(null);
+    setCutIn(null);
+    setLootDrops([]);
+    setLastTiming(null);
     simRef.current.particles = [];
     simRef.current.shockwaves = [];
     simRef.current.callouts = [];
@@ -166,6 +217,11 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
     const next = submitBountyLocationGuess(cur, planetId);
     setSession(next);
     playDatapadTone(next.stage === 'confront' ? 'victory' : 'alert');
+    if (next.stage === 'confront') {
+      const twist = getCombatPhaseTwist('bounty_hunt', 2, next.targetName, state.eraId);
+      setCutIn(phaseTwistToCutIn(twist));
+      playEraCombatSfx('blaster', state.eraId);
+    }
     const node = radarNodesRef.current.find((n) => n.id === planetId);
     if (node) {
       spawnBurstParticles(
@@ -182,13 +238,19 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
   const handleConfront = (approach: 'carbonite' | 'eliminate' | 'counter_rival') => {
     const cur = sessionRef.current;
     if (!cur || cur.stage !== 'confront') return;
+    const timing = timingEnabled ? evaluateTimingStrike(timingCursorRef.current) : null;
+    if (timing) setLastTiming(timing);
+
     const next = resolveBountyConfrontation(cur, state, approach);
     setSession(next);
 
     if (next.stage === 'resolved') {
-      commitFinalHunt(next);
+      if (timing?.grade === 'perfect') {
+        playEraCombatSfx('timing_perfect', state.eraId);
+      }
+      commitFinalHunt(next, timing?.grade === 'perfect');
     } else {
-      playDatapadTone(next.rivalDefeated ? 'victory' : 'alert');
+      playEraCombatSfx(next.rivalDefeated ? 'crit_finisher' : 'blaster', state.eraId);
     }
   };
 
@@ -377,6 +439,7 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
       data-testid="bounty-hunt-modal"
       className="fixed inset-0 z-50 flex flex-col bg-[#05080F] text-white h-[100dvh] w-full overflow-hidden"
     >
+      <CombatClashCutIn banner={cutIn} onDismiss={() => setCutIn(null)} />
       <div className="w-full max-w-6xl mx-auto h-full flex flex-col bg-[#080D16] sm:border-x sm:border-[#1E2B3D] overflow-hidden">
         {breadcrumbBar}
         {/* Compact Top Header */}
@@ -661,6 +724,18 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
                     </div>
                   )}
 
+                  {/* Quick-Draw Timing Bar for Direct Standoff Buttons */}
+                  <CombatTimingBar
+                    enabled={timingEnabled}
+                    onToggle={(next) => {
+                      setTimingEnabled(next);
+                      setCombatTimingBarEnabled(next);
+                    }}
+                    cursorRef={timingCursorRef}
+                    lastResult={lastTiming}
+                    label="Quick-Draw Takedown Timing"
+                  />
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <button
                       type="button"
@@ -696,24 +771,27 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
               )}
 
               {session.stage === 'resolved' && (
-                <div className="flex flex-wrap gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setSession(null)}
-                    className="min-h-[46px] flex-1 rounded-xl bg-[#E0A43E] text-[#0B0F14] text-xs sm:text-sm font-bold"
-                  >
-                    Return to Bounty Board
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSession(null);
-                      onClose();
-                    }}
-                    className="min-h-[46px] px-4 rounded-xl border border-[#243449] bg-[#101824] text-xs font-semibold text-[#CBD5E1]"
-                  >
-                    Close
-                  </button>
+                <div className="space-y-3">
+                  {lootDrops.length > 0 && <CombatLootCard drops={lootDrops} />}
+                  <div className="flex flex-wrap gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setSession(null)}
+                      className="min-h-[46px] flex-1 rounded-xl bg-[#E0A43E] text-[#0B0F14] text-xs sm:text-sm font-bold"
+                    >
+                      Return to Bounty Board
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSession(null);
+                        onClose();
+                      }}
+                      className="min-h-[46px] px-4 rounded-xl border border-[#243449] bg-[#101824] text-xs font-semibold text-[#CBD5E1]"
+                    >
+                      Close
+                    </button>
+                  </div>
                 </div>
               )}
             </div>

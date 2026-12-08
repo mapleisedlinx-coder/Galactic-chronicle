@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Copy,
@@ -30,7 +30,35 @@ import {
   TACTICAL_SHOWDOWN_MOVES,
 } from '../engine/engine';
 import type { TacticalShowdownSession } from '../engine/forgeAndShowdowns';
-import { playDatapadTone } from '../engine/sound';
+import { playDatapadTone, playEraCombatSfx } from '../engine/sound';
+import {
+  advanceMomentum,
+  applyCombatLootToCharacter,
+  consumeOverdriveMomentum,
+  createInitialMomentumState,
+  evaluateTimingStrike,
+  generateArenaHazards,
+  getCombatPhaseTwist,
+  isCombatTimingBarEnabled,
+  rollCombatLoot,
+  setCombatTimingBarEnabled,
+  type CombatArenaHazard,
+  type CombatArenaMode,
+  type CombatLootDrop,
+  type CombatMomentumState,
+  type TimingStrikeResult,
+} from '../engine/combatOverhaul';
+import {
+  CombatArenaHazardStrip,
+  CombatClashCutIn,
+  CombatLootCard,
+  CombatMomentumBar,
+  CombatTimingBar,
+  phaseTwistToCutIn,
+  ShowdownBattleCanvas,
+  type ClashCutInBanner,
+  type ShowdownCanvasPulse,
+} from './CombatOverhaulUI';
 
 interface TacticalShowdownModalProps {
   open: boolean;
@@ -102,6 +130,20 @@ export const TacticalShowdownModal: React.FC<TacticalShowdownModalProps> = ({
   const [importInput, setImportInput] = useState('');
   const [copiedCode, setCopiedCode] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [timingEnabled, setTimingEnabled] = useState<boolean>(() => isCombatTimingBarEnabled());
+  const [lastTiming, setLastTiming] = useState<TimingStrikeResult | null>(null);
+  const [comboMomentum, setComboMomentum] = useState<CombatMomentumState>(() =>
+    createInitialMomentumState()
+  );
+  const [hazards, setHazards] = useState<CombatArenaHazard[]>([]);
+  const [cutIn, setCutIn] = useState<ClashCutInBanner | null>(null);
+  const [lootDrops, setLootDrops] = useState<CombatLootDrop[]>([]);
+  const [canvasPulse, setCanvasPulse] = useState<ShowdownCanvasPulse | null>(null);
+  const [shakeMode, setShakeMode] = useState<'crit' | 'heavy' | null>(null);
+
+  const timingCursorRef = useRef<number>(50);
+  const pulseSeqRef = useRef<number>(0);
+  const twistFiredRef = useRef<boolean>(false);
 
   const hofEntries: HallOfFameEntry[] = useMemo(() => (open ? loadHallOfFame() : []), [open]);
   const rivalState = useMemo(
@@ -119,10 +161,77 @@ export const TacticalShowdownModal: React.FC<TacticalShowdownModalProps> = ({
       setSession(null);
       setNotice(null);
       setCopiedCode(false);
+      setLastTiming(null);
+      setComboMomentum(createInitialMomentumState());
+      setHazards([]);
+      setCutIn(null);
+      setLootDrops([]);
+      setCanvasPulse(null);
+      setShakeMode(null);
+      twistFiredRef.current = false;
     }
   }, [open, initialMode, state.id]);
 
   if (!open) return null;
+
+  const toArenaMode = (m: TacticalShowdownMode): CombatArenaMode =>
+    m === 'duel'
+      ? 'showdown_duel'
+      : m === 'blockade'
+        ? 'showdown_blockade'
+        : m === 'senate'
+          ? 'showdown_senate'
+          : 'showdown_sabacc';
+
+  const firePulse = (p: Omit<ShowdownCanvasPulse, 'seq'>) => {
+    pulseSeqRef.current += 1;
+    setCanvasPulse({ ...p, seq: pulseSeqRef.current });
+  };
+
+  const triggerShake = (kind: 'crit' | 'heavy') => {
+    setShakeMode(null);
+    window.requestAnimationFrame(() => setShakeMode(kind));
+    window.setTimeout(() => setShakeMode(null), 440);
+  };
+
+  const finalizeShowdown = (completed: TacticalShowdownSession, usedOverdrive: boolean) => {
+    const applied = applyTacticalShowdownOutcome(state, completed);
+    let finalState = applied.state;
+    let finalSummary = applied.summary;
+
+    if (completed.rivalId) {
+      finalState = recordShadowRivalShowdownResult(
+        finalState,
+        completed.rivalId,
+        Boolean(completed.won),
+        hofEntries
+      );
+    }
+
+    if (completed.won) {
+      const drops = rollCombatLoot({
+        mode: toArenaMode(completed.mode),
+        eraId: state.eraId,
+        enemyName: completed.opponentName,
+        crushingVictory: completed.playerMomentum >= 72,
+        overdriveUsed: usedOverdrive || comboMomentum.overdriveUsedCount > 0,
+        forceSensitive: state.forceSensitive,
+      });
+      const lootRes = applyCombatLootToCharacter(finalState, drops);
+      finalState = lootRes.state;
+      setLootDrops(drops);
+      if (lootRes.summary) {
+        finalSummary = `${applied.summary} ${lootRes.summary}`;
+      }
+      playEraCombatSfx('loot_drop', state.eraId);
+    } else {
+      setLootDrops([]);
+      playDatapadTone('alert');
+    }
+
+    setNotice(finalSummary);
+    onCommitState(finalState, finalSummary);
+  };
 
   const startShowdown = (targetMode: TacticalShowdownMode, rival?: ShadowRivalDossier) => {
     if (!state.alive || state.prison) {
@@ -132,34 +241,192 @@ export const TacticalShowdownModal: React.FC<TacticalShowdownModalProps> = ({
     setMode(targetMode);
     setView('arena');
     setNotice(null);
-    playDatapadTone(targetMode === 'duel' ? 'duel' : targetMode === 'sabacc' ? 'sabacc' : 'confirm');
+    setLastTiming(null);
+    setComboMomentum(createInitialMomentumState());
+    setCutIn(null);
+    setLootDrops([]);
+    setCanvasPulse(null);
+    twistFiredRef.current = false;
+    setHazards(generateArenaHazards(toArenaMode(targetMode), state.eraId, Date.now()));
+    playEraCombatSfx(
+      targetMode === 'duel'
+        ? 'saber_ignite'
+        : targetMode === 'blockade'
+          ? 'turbolaser'
+          : 'force_surge',
+      state.eraId
+    );
     setSession(createTacticalShowdownSession(state, targetMode, rival ?? null));
+  };
+
+  const handleTriggerHazard = (hazard: CombatArenaHazard) => {
+    if (!session || session.finished || hazard.used) return;
+    setHazards((prev) => prev.map((h) => (h.id === hazard.id ? { ...h, used: true } : h)));
+    playEraCombatSfx('hazard_blast', state.eraId);
+    triggerShake('crit');
+
+    const boost = Math.max(10, Math.round((hazard.enemyDamage + hazard.playerRestore) * 0.65));
+    const nextMom = Math.min(100, session.playerMomentum + boost);
+    setComboMomentum((prev) => advanceMomentum(prev, hazard.momentumGain, true));
+    firePulse({
+      actor: 'hazard',
+      damage: boost,
+      label: `${hazard.name.split(' ')[0].toUpperCase()} +${boost}%`,
+      color: hazard.accentHex,
+      stageX: hazard.stageX,
+      stageY: hazard.stageY,
+    });
+
+    const updated: TacticalShowdownSession = {
+      ...session,
+      playerMomentum: nextMom,
+      roundLog: [
+        ...session.roundLog,
+        {
+          round: session.round,
+          playerMoveLabel: hazard.name,
+          enemyMoveLabel: 'Caught Off-Guard',
+          advantage: 'counter',
+          momentumDelta: boost,
+          narration: `Arena Prop triggered: ${hazard.name} shifted momentum by +${boost}%!`,
+        },
+      ],
+    };
+    setSession(updated);
+  };
+
+  const handleTriggerOverdrive = () => {
+    if (!session || session.finished || !comboMomentum.overdriveReady) return;
+    setComboMomentum((prev) => consumeOverdriveMomentum(prev));
+    playEraCombatSfx('crit_finisher', state.eraId);
+    triggerShake('heavy');
+
+    const swing = 26;
+    const nextMom = Math.min(100, session.playerMomentum + swing);
+    firePulse({
+      actor: 'overdrive',
+      damage: swing,
+      label: `OVERDRIVE +${swing}%!`,
+      color: '#FDE047',
+    });
+    setCutIn({
+      id: `showdown_overdrive_${Date.now()}`,
+      headline: 'ARENA OVERDRIVE FINISHER!',
+      speaker: state.name,
+      narrative: `You unleash 100% combo momentum in a decisive signature surge against ${session.opponentName}!`,
+      effectTag: `+${swing}% Momentum Surge`,
+      accentHex: '#FDE047',
+    });
+
+    const finishesNow = nextMom >= 90;
+    const updated: TacticalShowdownSession = {
+      ...session,
+      playerMomentum: nextMom,
+      finished: finishesNow ? true : session.finished,
+      won: finishesNow ? true : session.won,
+      roundLog: [
+        ...session.roundLog,
+        {
+          round: session.round,
+          playerMoveLabel: 'Arena Overdrive Finisher',
+          enemyMoveLabel: 'Staggered',
+          advantage: 'counter',
+          momentumDelta: swing,
+          narration: `OVERDRIVE FINISHER surged momentum by +${swing}%${finishesNow ? ' — decisive victory!' : '!'}`,
+        },
+      ],
+    };
+    setSession(updated);
+    if (finishesNow) {
+      finalizeShowdown(updated, true);
+    }
   };
 
   const handleChooseMove = (moveId: string) => {
     if (!session || session.finished) return;
-    const next = resolveTacticalShowdownRound(session, moveId);
-    setSession(next);
+    const timing = timingEnabled ? evaluateTimingStrike(timingCursorRef.current) : null;
+    if (timing) setLastTiming(timing);
+
+    let next = resolveTacticalShowdownRound(session, moveId);
     const latest = next.roundLog[next.roundLog.length - 1];
-    if (latest) {
-      playDatapadTone(
-        latest.advantage === 'counter' ? 'hit' : latest.advantage === 'countered' ? 'hazard' : 'tap'
+
+    // Apply Timing Bar momentum bonus
+    const timingSwing = timing?.grade === 'perfect' ? 12 : timing?.grade === 'focused' ? 6 : 0;
+    if (timingSwing > 0 && latest) {
+      const boostedMom = Math.min(100, next.playerMomentum + timingSwing);
+      const patchedLog = [...next.roundLog];
+      patchedLog[patchedLog.length - 1] = {
+        ...latest,
+        momentumDelta: latest.momentumDelta + timingSwing,
+        narration: `${latest.narration} [${timing?.label} +${timingSwing}%]`,
+      };
+      next = {
+        ...next,
+        playerMomentum: boostedMom,
+        won: next.finished ? boostedMom >= 50 : next.won,
+        roundLog: patchedLog,
+      };
+    }
+
+    setSession(next);
+
+    const finalLatest = next.roundLog[next.roundLog.length - 1];
+    if (finalLatest) {
+      const playerWonExchange = finalLatest.momentumDelta >= 0;
+      const momGain =
+        (timing?.bonusMomentum ?? 16) + (finalLatest.advantage === 'counter' ? 16 : 6);
+      setComboMomentum((prev) => advanceMomentum(prev, momGain, playerWonExchange));
+
+      firePulse({
+        actor: playerWonExchange ? 'player' : 'enemy',
+        damage: Math.abs(finalLatest.momentumDelta),
+        label:
+          timing?.grade === 'perfect'
+            ? `CRIT +${Math.abs(finalLatest.momentumDelta)}%`
+            : playerWonExchange
+              ? `+${finalLatest.momentumDelta}%`
+              : `${finalLatest.momentumDelta}%`,
+        color:
+          timing?.grade === 'perfect'
+            ? '#FDE047'
+            : playerWonExchange
+              ? '#38BDF8'
+              : '#EF4444',
+      });
+
+      if (timing?.grade === 'perfect' || finalLatest.advantage === 'counter') {
+        triggerShake('crit');
+      } else if (finalLatest.advantage === 'countered') {
+        triggerShake('heavy');
+      }
+
+      playEraCombatSfx(
+        timing?.grade === 'perfect'
+          ? 'timing_perfect'
+          : session.mode === 'duel'
+            ? 'saber_clash'
+            : session.mode === 'blockade'
+              ? 'turbolaser'
+              : 'blaster',
+        state.eraId
       );
     }
+
+    // Trigger Round 2 Mid-Match Story Twist once
+    if (!next.finished && next.round === 2 && !twistFiredRef.current) {
+      twistFiredRef.current = true;
+      const twist = getCombatPhaseTwist(
+        toArenaMode(next.mode),
+        2,
+        next.opponentName,
+        state.eraId
+      );
+      setCutIn(phaseTwistToCutIn(twist));
+      setComboMomentum((prev) => advanceMomentum(prev, twist.playerBonusMomentum, true));
+    }
+
     if (next.finished) {
-      const applied = applyTacticalShowdownOutcome(state, next);
-      let finalState = applied.state;
-      if (next.rivalId) {
-        finalState = recordShadowRivalShowdownResult(
-          finalState,
-          next.rivalId,
-          Boolean(next.won),
-          hofEntries
-        );
-      }
-      playDatapadTone(next.won ? 'victory' : 'alert');
-      setNotice(applied.summary);
-      onCommitState(finalState, applied.summary);
+      finalizeShowdown(next, false);
     }
   };
 
@@ -202,7 +469,16 @@ export const TacticalShowdownModal: React.FC<TacticalShowdownModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-2xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#243449] bg-[#0B111A] text-white overflow-hidden">
+      <CombatClashCutIn banner={cutIn} onDismiss={() => setCutIn(null)} />
+      <div
+        className={`w-full max-w-2xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#243449] bg-[#0B111A] text-white overflow-hidden ${
+          shakeMode === 'heavy'
+            ? 'combat-shake-heavy'
+            : shakeMode === 'crit'
+              ? 'combat-shake-crit'
+              : ''
+        }`}
+      >
         {breadcrumbBar}
         <header className="shrink-0 border-b border-[#1C2736] bg-[#0F1622] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -343,53 +619,92 @@ export const TacticalShowdownModal: React.FC<TacticalShowdownModalProps> = ({
                     {session.activeGearPerks.join(' · ')}
                   </div>
                 )}
+
+                {/* Animated 60fps Battle Stage Canvas */}
+                <ShowdownBattleCanvas
+                  mode={session.mode}
+                  playerName={state.name}
+                  enemyName={session.opponentName}
+                  playerHpPct={Math.max(0.15, session.playerMomentum / 100)}
+                  enemyHpPct={Math.max(0.15, (100 - session.playerMomentum) / 100)}
+                  hazards={hazards}
+                  pulse={canvasPulse}
+                  darkTheme={state.forceAlignment < -15}
+                  onHazardCanvasTap={handleTriggerHazard}
+                />
               </div>
 
               {!session.finished ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {activeMoves.map((mv) => (
-                    <button
-                      key={mv.id}
-                      type="button"
-                      data-testid={`showdown-move-${mv.id}`}
-                      onClick={() => handleChooseMove(mv.id)}
-                      className="min-h-[76px] rounded-xl border border-[#28394F] bg-[#101926] p-3 text-left hover:border-[#E0A43E] hover:bg-[#162235] transition-colors space-y-1"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-white">{mv.label}</span>
-                        <span className="font-mono-tabular text-[10px] text-[#E0A43E] uppercase">
-                          {mv.tag}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-[#94A3B8] leading-snug">{mv.summary}</p>
-                    </button>
-                  ))}
+                <div className="space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <CombatTimingBar
+                      enabled={timingEnabled}
+                      onToggle={(next) => {
+                        setTimingEnabled(next);
+                        setCombatTimingBarEnabled(next);
+                      }}
+                      cursorRef={timingCursorRef}
+                      lastResult={lastTiming}
+                      label="Action Timing"
+                    />
+                    <CombatMomentumBar
+                      momentum={comboMomentum}
+                      onTriggerOverdrive={handleTriggerOverdrive}
+                      overdriveLabel="Arena Overdrive Finisher"
+                    />
+                  </div>
+                  <CombatArenaHazardStrip
+                    hazards={hazards}
+                    onTrigger={handleTriggerHazard}
+                  />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {activeMoves.map((mv) => (
+                      <button
+                        key={mv.id}
+                        type="button"
+                        data-testid={`showdown-move-${mv.id}`}
+                        onClick={() => handleChooseMove(mv.id)}
+                        className="min-h-[76px] rounded-xl border border-[#28394F] bg-[#101926] p-3 text-left hover:border-[#E0A43E] hover:bg-[#162235] transition-colors space-y-1"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-white">{mv.label}</span>
+                          <span className="font-mono-tabular text-[10px] text-[#E0A43E] uppercase">
+                            {mv.tag}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[#94A3B8] leading-snug">{mv.summary}</p>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               ) : (
-                <div className="rounded-xl border border-[#2B435E] bg-[#0F1B2B] p-4 flex flex-wrap items-center justify-between gap-3">
-                  <div className="inline-flex items-center gap-2 text-sm font-bold text-white">
-                    <Trophy
-                      className={`w-5 h-5 ${session.won ? 'text-[#E0A43E]' : 'text-[#FCA5A5]'}`}
-                      aria-hidden="true"
-                    />
-                    <span>{session.won ? 'Showdown Victory!' : 'Showdown Defeat'}</span>
+                <div className="rounded-xl border border-[#2B435E] bg-[#0F1B2B] p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="inline-flex items-center gap-2 text-sm font-bold text-white">
+                      <Trophy
+                        className={`w-5 h-5 ${session.won ? 'text-[#E0A43E]' : 'text-[#FCA5A5]'}`}
+                        aria-hidden="true"
+                      />
+                      <span>{session.won ? 'Showdown Victory!' : 'Showdown Defeat'}</span>
+                    </div>
+                    <button
+                      type="button"
+                      data-testid="showdown-play-again"
+                      onClick={() => setSession(null)}
+                      className="min-h-[44px] rounded-lg bg-[#E0A43E] px-4 text-xs font-bold text-[#090D12]"
+                    >
+                      Choose Another Showdown
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    data-testid="showdown-play-again"
-                    onClick={() => setSession(null)}
-                    className="min-h-[44px] rounded-lg bg-[#E0A43E] px-4 text-xs font-bold text-[#090D12]"
-                  >
-                    Choose Another Showdown
-                  </button>
+                  {lootDrops.length > 0 && <CombatLootCard drops={lootDrops} />}
                 </div>
               )}
 
               {session.roundLog.length > 0 && (
                 <div className="space-y-2">
-                  {session.roundLog.map((entry) => (
+                  {session.roundLog.map((entry, idx) => (
                     <div
-                      key={entry.round}
+                      key={`${entry.round}-${idx}`}
                       className="rounded-lg border border-[#1E2C3E] bg-[#0B1018] px-3 py-2 text-xs text-[#CBD5E1]"
                     >
                       <span className="font-mono-tabular text-[#E0A43E] mr-2">R{entry.round}</span>
