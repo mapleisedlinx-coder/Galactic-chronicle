@@ -168,6 +168,9 @@ export function exportCharacterSaveJson(state: CharacterState): string {
   );
 }
 
+const MAX_IMPORT_JSON_CHARS = 2_000_000;
+const FORBIDDEN_IMPORT_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 export function parseImportedSaveJson(rawJson: string): {
   success: boolean;
   state: CharacterState | null;
@@ -178,17 +181,34 @@ export function parseImportedSaveJson(rawJson: string): {
     if (!trimmed) {
       return { success: false, state: null, error: 'Paste or select a valid Galactic Chronicle JSON save.' };
     }
-    const parsed = JSON.parse(trimmed) as { format?: string; state?: CharacterState } & Partial<CharacterState>;
+    if (trimmed.length > MAX_IMPORT_JSON_CHARS) {
+      return {
+        success: false,
+        state: null,
+        error: 'Save file exceeds the maximum supported size (2 MB).',
+      };
+    }
+    const parsed = JSON.parse(trimmed, (key, value) =>
+      FORBIDDEN_IMPORT_KEYS.has(key) ? undefined : value
+    ) as { format?: string; state?: CharacterState } & Partial<CharacterState>;
     const candidate =
       parsed && parsed.format === 'galactic-chronicle-save' && parsed.state
         ? parsed.state
         : (parsed as CharacterState);
     if (
       !candidate ||
+      typeof candidate !== 'object' ||
+      Array.isArray(candidate) ||
       typeof candidate.name !== 'string' ||
+      !candidate.name.trim() ||
       typeof candidate.eraId !== 'string' ||
+      !candidate.eraId.trim() ||
       typeof candidate.age !== 'number' ||
-      !candidate.stats
+      !Number.isFinite(candidate.age) ||
+      candidate.age < 0 ||
+      !candidate.stats ||
+      typeof candidate.stats !== 'object' ||
+      Array.isArray(candidate.stats)
     ) {
       return {
         success: false,

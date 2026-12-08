@@ -1,14 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowUpRight,
+  Award,
   BookOpen,
   Briefcase,
   ChevronDown,
   ChevronUp,
+  Coins,
   Compass,
   FastForward,
   Globe2,
   Home,
+  Radio,
   ScrollText,
   Shield,
   Sparkles,
@@ -23,6 +27,7 @@ import {
   checkPromotionEligibility,
   ensureStoryEngineState,
   formatGalacticYear,
+  formatTempEraEventEffectSummary,
   getCurrentPlanet,
   getEraById,
   getEraHorizonForecast,
@@ -322,6 +327,154 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
           </div>
         </section>
       )}
+
+      {/* Prominent Active Era & Faction Event Card */}
+      {state.alive && state.activeTempEvent && (() => {
+        const activeEvt = state.activeTempEvent;
+        const isFactionEvent = Boolean(activeEvt.factionMatched);
+        const creditsDelta = activeEvt.creditsDelta ?? 0;
+        const meritDelta = activeEvt.promotionMeritDelta ?? 0;
+        const fastTrack = Boolean(activeEvt.promotionFastTrack);
+        const riskDelta = activeEvt.riskLevelDelta ?? 0;
+        const heatDelta = activeEvt.heatDelta ?? 0;
+        const salaryPct = activeEvt.tempSalaryDeltaPct ?? 0;
+        const statEntries = Object.entries(activeEvt.appliedStatDeltas ?? {}).filter(
+          ([, v]) => typeof v === 'number' && v !== 0
+        );
+        const statLabels: Record<string, string> = {
+          intellect: 'INT',
+          combat: 'CMB',
+          charisma: 'CHR',
+          morale: 'MOR',
+          health: 'HP',
+        };
+        const borderTone =
+          riskDelta >= 2
+            ? 'border-[#D65A5A]/55 bg-gradient-to-br from-[#1C1016]/95 via-[#101624]/95 to-[#0B121D]/95'
+            : fastTrack || meritDelta > 0
+              ? 'border-[#38BDF8]/55 bg-gradient-to-br from-[#0D1E30]/95 via-[#0F1826]/95 to-[#0B121D]/95'
+              : 'border-[#E0A43E]/45 bg-gradient-to-br from-[#19160F]/95 via-[#101723]/95 to-[#0B121D]/95';
+
+        return (
+          <section
+            data-testid="chronicle-era-faction-event-card"
+            aria-label="Active era and faction event"
+            className={`rounded-2xl border p-4 space-y-3 shadow-[0_6px_24px_rgba(0,0,0,0.28)] ${borderTone}`}
+          >
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0 space-y-0.5">
+                <div className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-semibold text-[#7DD3FC]">
+                  <Radio className="w-3.5 h-3.5 shrink-0 text-[#E0A43E]" aria-hidden="true" />
+                  <span>
+                    {isFactionEvent
+                      ? `Faction Dispatch · ${activeFaction?.shortName ?? state.factionId}`
+                      : `Era Event · ${era?.shortName ?? era?.name ?? state.eraId}`}
+                  </span>
+                  <span className="text-[#475569]" aria-hidden="true">·</span>
+                  <span className="text-[#CBD5E1]">
+                    {activeEvt.yearsRemaining} yr{activeEvt.yearsRemaining === 1 ? '' : 's'} left
+                  </span>
+                </div>
+                <h3 className="font-display text-lg sm:text-xl font-bold tracking-wide text-white leading-snug">
+                  {activeEvt.title}
+                </h3>
+              </div>
+              {promoEligible && onSelectTab && (
+                <button
+                  type="button"
+                  onClick={() => onSelectTab('career')}
+                  data-testid="chronicle-event-promotion-btn"
+                  className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg border border-[#4EBA87]/70 bg-[#10241C] px-3 text-xs font-semibold text-[#9BEBC5] hover:border-[#6EE7B7] whitespace-nowrap shrink-0"
+                >
+                  <Award className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Review Promotion</span>
+                </button>
+              )}
+            </div>
+
+            <p className="text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">
+              {activeEvt.description}
+            </p>
+
+            <div
+              data-testid="chronicle-era-faction-event-effects"
+              className="border-t border-white/[0.08] pt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono-tabular text-[11px]"
+            >
+              {creditsDelta !== 0 && (
+                <span
+                  className={`inline-flex items-center gap-1 font-semibold ${
+                    creditsDelta > 0 ? 'text-[#6EE7B7]' : 'text-[#FCA5A5]'
+                  }`}
+                >
+                  <Coins className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    Credits {creditsDelta > 0 ? '+' : ''}
+                    {creditsDelta.toLocaleString()} cr
+                  </span>
+                </span>
+              )}
+              {meritDelta !== 0 && (
+                <span
+                  className={`inline-flex items-center gap-1 font-semibold ${
+                    meritDelta > 0 ? 'text-[#7DD3FC]' : 'text-[#FCA5A5]'
+                  }`}
+                >
+                  <Award className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    Promotion Merit {meritDelta > 0 ? '+' : ''}
+                    {meritDelta}
+                  </span>
+                </span>
+              )}
+              {fastTrack && (
+                <span className="inline-flex items-center gap-1 font-semibold text-[#F4D18C]">
+                  <FastForward className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Promotion Fast-Track Active</span>
+                </span>
+              )}
+              {riskDelta !== 0 && (
+                <span
+                  className={`inline-flex items-center gap-1 font-semibold ${
+                    riskDelta > 0 ? 'text-[#FCA5A5]' : 'text-[#6EE7B7]'
+                  }`}
+                >
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    Risk {riskDelta > 0 ? `+${riskDelta} Elevated` : `${riskDelta} Reduced`}
+                    {heatDelta !== 0 ? ` (Heat ${heatDelta > 0 ? `+${heatDelta}` : heatDelta})` : ''}
+                  </span>
+                </span>
+              )}
+              {salaryPct !== 0 && (
+                <span className={salaryPct > 0 ? 'text-[#86EFAC]' : 'text-[#FCA5A5]'}>
+                  Salary {salaryPct > 0 ? `+${salaryPct}%` : `${salaryPct}%`}
+                </span>
+              )}
+              {statEntries.length > 0 && (
+                <span className="text-[#CBD5E1]">
+                  {statEntries
+                    .map(([k, v]) => `${(v as number) > 0 ? '+' : ''}${v} ${statLabels[k] ?? k.toUpperCase()}`)
+                    .join(' · ')}
+                </span>
+              )}
+              {creditsDelta === 0 &&
+                meritDelta === 0 &&
+                !fastTrack &&
+                riskDelta === 0 &&
+                salaryPct === 0 &&
+                statEntries.length === 0 && (
+                  <span className="text-[#9FB0C3]">
+                    {formatTempEraEventEffectSummary(
+                      activeEvt.appliedStatDeltas,
+                      activeEvt.tempSalaryDeltaPct,
+                      activeEvt.yearsRemaining
+                    )}
+                  </span>
+                )}
+            </div>
+          </section>
+        );
+      })()}
 
       {/* Interactive 6-Step Holocron Tutorial Coach (docked when active) */}
       {state.alive && onOpenGuideModal && (

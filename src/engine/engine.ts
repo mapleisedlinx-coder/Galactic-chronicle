@@ -123,7 +123,31 @@ import type {
   PromotionGapAnalysis,
   PromotionGapEntry,
   RegimeStabilitySummary,
+  FactionApexLadderGroup,
+  UnderworldRouteActionId,
+  UnderworldRouteActionResult,
+  UnderworldRouteControlTier,
+  UnderworldRouteDef,
+  UnderworldRouteState,
+  UnderworldRouteSummary,
+  UnderworldSmugglingState,
+  UnderworldSyndicateSummary,
+  UnderworldVigoStep,
 } from './types';
+import {
+  UNDERWORLD_FACTION_IDS,
+  isUnderworldFaction,
+  isVigoJobTitle,
+  isShadowVigoJobTitle,
+  ensureUnderworldSmugglingState,
+  getUnderworldRouteControlTier,
+  getUnderworldControlTierLabel,
+  getUnderworldPromotionBonuses,
+  buildUnderworldSyndicateSummary,
+  executeSmugglingRouteAction,
+  advanceUnderworldRoutesOnAgeUp,
+  inheritUnderworldNetworkForHeir,
+} from './underworldSmuggling';
 import {
   COMMAND_POLICY_CATALOG,
   CONFLICT_INSTIGATION_CATALOG,
@@ -153,22 +177,42 @@ export {
 };
 import {
   AGE_UP_ERA_EVENTS,
+  applyAgeUpPromotionCheck,
+  composeApexAscensionSummary,
+  composeCharacterChronicleSynopsis,
+  composeEraDispatchNarrative,
+  composePromotionNarrative,
+  evaluateAgeUpPromotionCheck,
   formatTempEraEventEffectSummary,
+  getActiveEventRiskLevelDelta,
   getActiveTempSalaryMultiplier,
   getEffectiveJobSalaryWithTempEvent,
   getEraCycleEventsForEra,
+  getEraCycleEventsForEraAndFaction,
+  getFactionSagaEpigraph,
   handleAgeUpEraEvent,
+  isEventPromotionFastTrackActive,
   revertActiveTempEventStats,
   selectRandomEraCycleEvent,
   stepActiveTempEraEventAtCycleStart,
 } from '../engine.js';
 export {
   AGE_UP_ERA_EVENTS,
+  applyAgeUpPromotionCheck,
+  composeApexAscensionSummary,
+  composeCharacterChronicleSynopsis,
+  composeEraDispatchNarrative,
+  composePromotionNarrative,
+  evaluateAgeUpPromotionCheck,
   formatTempEraEventEffectSummary,
+  getActiveEventRiskLevelDelta,
   getActiveTempSalaryMultiplier,
   getEffectiveJobSalaryWithTempEvent,
   getEraCycleEventsForEra,
+  getEraCycleEventsForEraAndFaction,
+  getFactionSagaEpigraph,
   handleAgeUpEraEvent,
+  isEventPromotionFastTrackActive,
   revertActiveTempEventStats,
   selectRandomEraCycleEvent,
   stepActiveTempEraEventAtCycleStart,
@@ -2665,6 +2709,7 @@ export function createCharacter(
     currentYear: startYear,
     age: startingAge,
     activeTempEvent: null,
+    pendingPromotionOffer: null,
     lifespanMin: species.lifespanMin,
     lifespanMax: species.lifespanMax,
     alive: true,
@@ -3088,6 +3133,7 @@ export function applyForJob(
     highestRankTier: Math.max(unlockedTier, job.rankTier),
     retirement: null,
     politicalPromotionBoost: 0,
+    pendingPromotionOffer: null,
     forcePathState: syncedForcePath ?? state.forcePathState,
     careerHistory: updatedHistory,
     chronicle: [finalEntry, ...state.chronicle].slice(0, 120),
@@ -3129,6 +3175,7 @@ export function resignFromJob(
     currentJobId: null,
     yearsInCurrentJob: 0,
     politicalPromotionBoost: 0,
+    pendingPromotionOffer: null,
     careerHistory: updatedHistory,
     chronicle: [entry, ...state.chronicle].slice(0, 120),
   };
@@ -3247,6 +3294,7 @@ export function retireFromCareer(
     highestRankTier: Math.max(state.highestRankTier ?? 1, formerRankTier),
     retirement,
     politicalPromotionBoost: 0,
+    pendingPromotionOffer: null,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
     stats: {
@@ -3400,24 +3448,38 @@ function evaluateSinglePromotionTarget(
     state.forceSensitive ? state.forceLevel : 0
   );
   // Exceptional Mastery (80+ primary stat & 80+ rep) or high Duty Merit (40/80+) trims tenure without trivializing the climb
+  const eventFastTrack = isEventPromotionFastTrackActive(state);
   const hasHeroicMastery = maxPrimaryStat >= 80 && rawRep >= 80;
   const meritDiscount = Math.min(2, Math.floor(meritPoints / 40));
   const politicalDiscount =
     promoBoost >= 40 ? baseYearsRequired : Math.min(2, Math.floor(promoBoost / 20));
   const masteryDiscount = hasHeroicMastery ? 1 : 0;
+  const eventFastTrackDiscount = eventFastTrack ? 1 : 0;
+  const underworldBonus = isUnderworldFaction(targetJob.faction)
+    ? getUnderworldPromotionBonuses(state)
+    : null;
+  const underworldTenureDiscount = underworldBonus?.tenureDiscount ?? 0;
 
-  const totalDiscount = meritDiscount + politicalDiscount + masteryDiscount;
+  const totalDiscount =
+    meritDiscount +
+    politicalDiscount +
+    masteryDiscount +
+    eventFastTrackDiscount +
+    underworldTenureDiscount;
   const minFloorYears =
     promoBoost >= 40
       ? 0
       : isJediYounglingToPadawan
         ? 1
-        : Math.max(2, currentJob.promotionPath.yearsRequired, Math.ceil(baseYearsRequired * 0.5));
+        : eventFastTrack || underworldTenureDiscount > 0
+          ? Math.max(1, currentJob.promotionPath.yearsRequired - 1, Math.ceil(baseYearsRequired * 0.5) - 1)
+          : Math.max(2, currentJob.promotionPath.yearsRequired, Math.ceil(baseYearsRequired * 0.5));
   const effectiveYearsRequired = Math.max(
     minFloorYears,
     baseYearsRequired - totalDiscount
   );
-  const fastTrackActive = effectiveYearsRequired < baseYearsRequired;
+  const fastTrackActive =
+    effectiveYearsRequired < baseYearsRequired || eventFastTrack || underworldTenureDiscount > 0;
 
   if (state.yearsInCurrentJob < effectiveYearsRequired) {
     const left = effectiveYearsRequired - state.yearsInCurrentJob;
@@ -3427,7 +3489,7 @@ function evaluateSinglePromotionTarget(
   }
 
   // Proven on-the-job excellence (Duty Merit) required from Tier 3 onward unless bypassed by political coup
-  const requiredMerit =
+  const baseRequiredMerit =
     promoBoost >= 40
       ? 0
       : targetTier >= 13
@@ -3443,6 +3505,11 @@ function evaluateSinglePromotionTarget(
                 : targetTier >= 3
                   ? 20
                   : 0;
+  const underworldMeritDiscount = underworldBonus?.promotionMeritBonus ?? 0;
+  const requiredMerit = Math.max(
+    0,
+    baseRequiredMerit - (eventFastTrack ? 5 : 0) - underworldMeritDiscount
+  );
   if (requiredMerit > 0 && meritPoints < requiredMerit) {
     reasons.push(
       `Requires ${requiredMerit}+ Duty Merit (${meritPoints}/${requiredMerit} — run Duty Minigames or Active Operations)`
@@ -3467,7 +3534,8 @@ function evaluateSinglePromotionTarget(
     targetJob.requirements.minFactionRep ?? targetJob.requirements.reputation ?? -100,
     tierRepFloor
   );
-  const effectiveFactionRep = rawRep + Math.floor(promoBoost / 4) + Math.floor(meritPoints / 15);
+  const effectiveFactionRep =
+    rawRep + Math.floor(promoBoost / 4) + Math.floor(meritPoints / 15) + (eventFastTrack ? 5 : 0);
   if (reqRep > -100 && effectiveFactionRep < reqRep) {
     reasons.push(`Requires ${reqRep}+ faction standing (Current: ${effectiveFactionRep})`);
   }
@@ -3763,6 +3831,7 @@ export function promoteCharacter(
       nextJob.rankTier
     ),
     retirement: null,
+    pendingPromotionOffer: null,
     politicalPromotionBoost: 0,
     promotionMerit: 0,
     credits: nextCredits,
@@ -6498,13 +6567,21 @@ export function ageUpYear(
           getMilestonePassiveBonusTotal(state, 'combat_survival')) /
           100 +
         bestShipCombat * 0.001;
+      const eventRiskShift = getActiveEventRiskLevelDelta(baseCycleState);
+      const eventRiskMultiplier = clamp(1 + eventRiskShift * 0.25, 0.55, 1.75);
       const fatalityChance = Math.max(
         0.0008,
-        activeJob.riskLevel.annualFatalityChance * 0.28 * (1 - Math.min(0.82, survivalBonus))
+        activeJob.riskLevel.annualFatalityChance *
+          0.28 *
+          eventRiskMultiplier *
+          (1 - Math.min(0.82, survivalBonus))
       );
       const injuryChance = Math.max(
         0.008,
-        activeJob.riskLevel.annualInjuryChance * 0.65 * (1 - Math.min(0.65, survivalBonus))
+        activeJob.riskLevel.annualInjuryChance *
+          0.65 *
+          eventRiskMultiplier *
+          (1 - Math.min(0.65, survivalBonus))
       );
 
       if (rng() < fatalityChance) {
@@ -6826,6 +6903,7 @@ export function ageUpYear(
   if (alive) {
     nextState = tickSystems2To7Year(nextState, catalog, rng);
     nextState = tickFrontierYear(nextState, netCredits, catalog);
+    nextState = advanceUnderworldRoutesOnAgeUp(nextState, catalog, rng);
   }
 
   nextState.holoNetNews = stepTurnHoloNetNews(state, nextState, catalog, rng);
@@ -6847,12 +6925,13 @@ export function ageUpYear(
     ].slice(0, 120);
   }
 
-  // Randomly select an era-matched event from events.json at the end of every age-up cycle
-  // to temporarily modify player stats or current job salary based on the active era.
+  // Randomly select an era- and faction-matched event from events.json at the end of every age-up cycle
+  // to affect credits, promotion eligibility, risk level, stats, and current job salary.
   if (alive) {
     nextState = handleAgeUpEraEvent(nextState, {
       rng,
       eraId: nextEraId,
+      factionId: nextState.factionId,
       events: AGE_UP_ERA_EVENTS as unknown as EraCycleTempEventDef[],
     }) as CharacterState;
   }
@@ -6921,6 +7000,16 @@ export function ageUpYear(
         pendingProceduralEvent: seStep.emergentEvent,
       };
     }
+  }
+
+  // Run automatic Age-Up Promotion Check after stats, tenure, and era/faction event resolve
+  if (alive && !nextPrison) {
+    nextState = applyAgeUpPromotionCheck(nextState, catalog) as CharacterState;
+  } else {
+    nextState = {
+      ...nextState,
+      pendingPromotionOffer: null,
+    };
   }
 
   // Archive completed lives into the cross-run Galactic Hall of Legends
@@ -8183,6 +8272,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     pendingTransitionId: parsed.pendingTransitionId ?? null,
     pendingCareerMilestoneId: parsed.pendingCareerMilestoneId ?? null,
     pendingProceduralEvent: parsed.pendingProceduralEvent ?? null,
+    pendingPromotionOffer: parsed.pendingPromotionOffer ?? null,
     prison: parsed.prison ?? null,
     criminalRecord: typeof parsed.criminalRecord === 'number' ? parsed.criminalRecord : 0,
     politicalCorruption:
@@ -8248,6 +8338,9 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
       ? ensureCommandHierarchyState(parsed as CharacterState)
       : undefined,
     debtState: ensureDebtState({ debtState: parsed.debtState }),
+    underworldNetwork: parsed.underworldNetwork
+      ? ensureUnderworldSmugglingState(parsed as CharacterState)
+      : undefined,
     chronicle: Array.isArray(parsed.chronicle)
       ? dedupeChronicleEntries(parsed.chronicle)
       : [],
@@ -9476,6 +9569,7 @@ export function continueAsChild(
     currentYear: parentState.currentYear,
     age: childAge,
     activeTempEvent: null,
+    pendingPromotionOffer: null,
     lifespanMin: species.lifespanMin,
     lifespanMax: species.lifespanMax,
     alive: true,
@@ -9581,6 +9675,9 @@ export function continueAsChild(
             ? { ...parentState.galacticState.diplomaticPacts }
             : undefined,
         }
+      : undefined,
+    underworldNetwork: isPosthumous
+      ? inheritUnderworldNetworkForHeir(parentState, catalog)
       : undefined,
     housingTierId: 'spacer_berth',
     youthTrackId: null,
@@ -12479,6 +12576,293 @@ export function getEraHorizonForecast(
     recommendedStep,
   };
 }
+
+export interface ApexJobLadderStep {
+  job: JobData;
+  tier: number;
+  roman: string;
+  echelonLabel: string;
+  status: 'completed' | 'current' | 'next_eligible' | 'next_locked' | 'upcoming';
+  isDirectNext: boolean;
+  eligibleToPromote: boolean;
+  unmetReasons: string[];
+  requiredStatsSummary: string;
+}
+
+const APEX_TIER_ROMAN: Record<number, string> = {
+  16: 'XVI',
+  17: 'XVII',
+  18: 'XVIII',
+  19: 'XIX',
+  20: 'XX',
+};
+
+/**
+ * Resolves the character's Tier 16–20 Apex & Supremacy job ladder from the era's career data.
+ * Traces the active job's promotion chain first (both backward and forward across Tiers 16–20),
+ * falling back to the active faction's primary Tier 16–20 ladder when unassigned or on a standalone role.
+ */
+export function getApexJobLadderForCharacter(
+  state: CharacterState,
+  catalog: GameCatalog
+): ApexJobLadderStep[] {
+  const eraJobs = getJobsForEra(catalog, state.eraId);
+  if (eraJobs.length === 0) return [];
+
+  const byId = new Map<string, JobData>();
+  for (const job of catalog.jobs) {
+    byId.set(job.id, job);
+  }
+  const currentJob = getJobById(catalog, state.currentJobId);
+  const promoOptions = currentJob ? getPromotionOptions(state, catalog) : [];
+  const promoById = new Map(promoOptions.map((opt) => [opt.targetJob.id, opt]));
+
+  const getNextId = (job: JobData): string | null =>
+    job.promotionPath?.nextJobId ??
+    job.promotion_path ??
+    (Array.isArray(job.promotion_paths) && job.promotion_paths.length > 0
+      ? job.promotion_paths[0]
+      : null);
+
+  const collected = new Map<number, JobData>();
+
+  // 1. Trace forward from currentJob up through Tier 20
+  if (currentJob) {
+    let cursor: JobData | undefined = currentJob;
+    const visited = new Set<string>();
+    while (cursor && !visited.has(cursor.id)) {
+      visited.add(cursor.id);
+      if (cursor.rankTier >= 16 && cursor.rankTier <= 20 && !collected.has(cursor.rankTier)) {
+        collected.set(cursor.rankTier, cursor);
+      }
+      const nextId = getNextId(cursor);
+      cursor = nextId ? byId.get(nextId) : undefined;
+    }
+
+    // Also trace backward if currently inside Tier 17–20 so passed Tier 16–19 steps are shown
+    if (currentJob.rankTier >= 17) {
+      let backTargetId: string | null = currentJob.id;
+      let guard = 0;
+      while (backTargetId && guard < 10) {
+        guard += 1;
+        const parent = eraJobs.find((j) => {
+          const nid = getNextId(j);
+          return (
+            nid === backTargetId ||
+            (Array.isArray(j.promotion_paths) && j.promotion_paths.includes(backTargetId!))
+          );
+        });
+        if (!parent) break;
+        if (parent.rankTier >= 16 && parent.rankTier <= 20 && !collected.has(parent.rankTier)) {
+          collected.set(parent.rankTier, parent);
+        }
+        if (parent.rankTier <= 16) break;
+        backTargetId = parent.id;
+      }
+    }
+  }
+
+  // 2. If active career doesn't reach Tier 16–20 (e.g. unassigned or Business Owner),
+  // resolve the primary Tier 16→20 chain for the player's current faction in this era.
+  if (collected.size < 5) {
+    const factionT16 = eraJobs.filter(
+      (j) => j.rankTier === 16 && j.faction === state.factionId
+    );
+    const poolT16 =
+      factionT16.length > 0
+        ? factionT16
+        : eraJobs.filter((j) => j.rankTier === 16);
+
+    const preferredSeed =
+      poolT16.find((j) => Boolean(j.requirements?.force_sensitivity) === Boolean(state.forceSensitive)) ??
+      poolT16[0];
+
+    if (preferredSeed) {
+      let cursor: JobData | undefined = preferredSeed;
+      const visited = new Set<string>();
+      while (cursor && !visited.has(cursor.id)) {
+        visited.add(cursor.id);
+        if (cursor.rankTier >= 16 && cursor.rankTier <= 20 && !collected.has(cursor.rankTier)) {
+          collected.set(cursor.rankTier, cursor);
+        }
+        const nextId = getNextId(cursor);
+        cursor = nextId ? byId.get(nextId) : undefined;
+      }
+    }
+  }
+
+  const currentTier = getCharacterCareerTier(state, catalog);
+  const steps: ApexJobLadderStep[] = [];
+  for (const tier of [16, 17, 18, 19, 20]) {
+    const job = collected.get(tier);
+    if (!job) continue;
+    const directOpt = promoById.get(job.id);
+    const isCurrent = currentJob?.id === job.id;
+    const isCompleted = !isCurrent && currentTier > tier;
+    const isDirectNext = Boolean(directOpt);
+    const eligibleToPromote = Boolean(directOpt?.eligible);
+
+    const status: ApexJobLadderStep['status'] = isCurrent
+      ? 'current'
+      : isCompleted
+        ? 'completed'
+        : isDirectNext
+          ? eligibleToPromote
+            ? 'next_eligible'
+            : 'next_locked'
+          : 'upcoming';
+
+    const minStats = job.requirements?.minStats ?? {};
+    const statParts: string[] = [];
+    if (minStats.intellect) statParts.push(`INT ${minStats.intellect}+`);
+    if (minStats.combat) statParts.push(`CMB ${minStats.combat}+`);
+    if (minStats.charisma) statParts.push(`CHR ${minStats.charisma}+`);
+    if (job.requirements?.force_sensitivity) {
+      statParts.push(`Force ${job.requirements.force?.minForceLevel ?? 60}+`);
+    }
+    const minRep = job.requirements?.minFactionRep ?? job.requirements?.reputation ?? 0;
+    if (minRep > 0) statParts.push(`Rep ${minRep}+`);
+
+    steps.push({
+      job,
+      tier,
+      roman: APEX_TIER_ROMAN[tier] ?? `${tier}`,
+      echelonLabel:
+        tier >= 18
+          ? 'Echelon VII · Eternal Cosmic Sovereignty'
+          : 'Echelon VI · Superweapon & Sector Hegemony',
+      status,
+      isDirectNext,
+      eligibleToPromote,
+      unmetReasons: directOpt?.reasons ?? [],
+      requiredStatsSummary: statParts.length > 0 ? statParts.join(' · ') : 'Sovereign Charter',
+    });
+  }
+
+  return steps;
+}
+
+/**
+ * Resolves all distinct Tier 16–20 Apex & Supremacy career ladders available across every
+ * active faction in the current era, ordered with the player's active faction first.
+ */
+export function getAllFactionApexLaddersForEra(
+  state: CharacterState,
+  catalog: GameCatalog
+): FactionApexLadderGroup[] {
+  const eraJobs = getJobsForEra(catalog, state.eraId);
+  if (eraJobs.length === 0) return [];
+
+  const byId = new Map<string, JobData>(catalog.jobs.map((j) => [j.id, j]));
+  const currentJob = getJobById(catalog, state.currentJobId);
+  const promoOptions = currentJob ? getPromotionOptions(state, catalog) : [];
+  const eligiblePromoIds = new Set(
+    promoOptions.filter((o) => o.eligible).map((o) => o.targetJob.id)
+  );
+
+  const getNextId = (job: JobData): string | null =>
+    job.promotionPath?.nextJobId ??
+    job.promotion_path ??
+    (Array.isArray(job.promotion_paths) && job.promotion_paths.length > 0
+      ? job.promotion_paths[0]
+      : null);
+
+  const tier16Seeds = eraJobs.filter((j) => j.rankTier === 16);
+  const groups: FactionApexLadderGroup[] = [];
+  const seenKeys = new Set<string>();
+
+  for (const seed of tier16Seeds) {
+    const chain: JobData[] = [];
+    let cursor: JobData | undefined = seed;
+    const visited = new Set<string>();
+    while (cursor && !visited.has(cursor.id)) {
+      visited.add(cursor.id);
+      if (cursor.rankTier >= 16 && cursor.rankTier <= 20) {
+        chain.push(cursor);
+      }
+      const nextId = getNextId(cursor);
+      cursor = nextId ? byId.get(nextId) : undefined;
+    }
+    if (chain.length === 0) continue;
+
+    const isShadowTrack = seed.id.includes('_uw_shadow_vigo_');
+    const isForceTrack = Boolean(seed.requirements?.force_sensitivity);
+    const trackLabel = isShadowTrack
+      ? 'Shadow Vigo Syndicate'
+      : isForceTrack
+        ? 'Force Apex Order'
+        : 'Sovereign Command';
+    const dedupeKey = `${seed.faction}:${trackLabel}`;
+    if (seenKeys.has(dedupeKey)) continue;
+    seenKeys.add(dedupeKey);
+
+    const faction = getFactionById(catalog, seed.faction);
+    groups.push({
+      factionId: seed.faction,
+      factionName: faction?.name ?? seed.faction,
+      factionShortName: faction?.shortName ?? seed.faction,
+      isPlayerFaction: seed.faction === state.factionId,
+      trackLabel,
+      steps: chain
+        .sort((a, b) => a.rankTier - b.rankTier)
+        .map((job) => {
+          const minStats = job.requirements?.minStats ?? {};
+          const parts: string[] = [];
+          if (minStats.intellect) parts.push(`INT ${minStats.intellect}+`);
+          if (minStats.combat) parts.push(`CMB ${minStats.combat}+`);
+          if (minStats.charisma) parts.push(`CHR ${minStats.charisma}+`);
+          if (job.requirements?.force_sensitivity) {
+            parts.push(`Force ${job.requirements.force?.minForceLevel ?? 60}+`);
+          }
+          const minRep = job.requirements?.minFactionRep ?? job.requirements?.reputation ?? 0;
+          if (minRep > 0) parts.push(`Rep ${minRep}+`);
+          return {
+            job,
+            tier: job.rankTier,
+            roman: APEX_TIER_ROMAN[job.rankTier] ?? `${job.rankTier}`,
+            echelonLabel:
+              job.rankTier >= 18
+                ? 'Echelon VII · Eternal Sovereignty'
+                : 'Echelon VI · Sector Hegemony',
+            isCurrent: currentJob?.id === job.id,
+            isEligibleNext: eligiblePromoIds.has(job.id),
+            requiredStatsSummary: parts.length > 0 ? parts.join(' · ') : 'Sovereign Charter',
+          };
+        }),
+    });
+  }
+
+  return groups.sort((a, b) => {
+    if (a.isPlayerFaction !== b.isPlayerFaction) return a.isPlayerFaction ? -1 : 1;
+    return a.factionName.localeCompare(b.factionName) || a.trackLabel.localeCompare(b.trackLabel);
+  });
+}
+
+export function getUnderworldSyndicateSummary(
+  state: CharacterState,
+  catalog: GameCatalog
+): UnderworldSyndicateSummary {
+  return buildUnderworldSyndicateSummary(state, catalog, {
+    getJobById,
+    getJobsForEra,
+    getFactionById,
+    getPromotionOptions,
+    checkJobEligibility,
+  });
+}
+
+export {
+  UNDERWORLD_FACTION_IDS,
+  isUnderworldFaction,
+  isVigoJobTitle,
+  isShadowVigoJobTitle,
+  ensureUnderworldSmugglingState,
+  getUnderworldRouteControlTier,
+  getUnderworldControlTierLabel,
+  getUnderworldPromotionBonuses,
+  executeSmugglingRouteAction,
+  advanceUnderworldRoutesOnAgeUp,
+};
 
 /**
  * Analyzes exact gaps between the character's current stats/merit/rep/tenure/planet

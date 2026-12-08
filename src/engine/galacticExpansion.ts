@@ -2108,6 +2108,7 @@ export function createHeirFromDynastyVault(
     causeOfDeath: null,
     factionId: heirFactionId,
     activeTempEvent: null,
+    pendingPromotionOffer: null,
     credits: preview.inheritedCredits,
     peakCredits: preview.inheritedCredits,
     stats: {

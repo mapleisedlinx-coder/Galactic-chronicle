@@ -399,21 +399,34 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
         {state.activeTempEvent && (
           <div
             data-testid="active-temp-era-event"
-            className="rounded-lg border border-[#38BDF8]/40 bg-[#0A1724]/90 px-2.5 py-2 text-[11px] space-y-0.5"
+            className={`rounded-lg border px-2.5 py-2 text-[11px] space-y-1 ${
+              (state.activeTempEvent.riskLevelDelta ?? 0) >= 2
+                ? 'border-[#D65A5A]/50 bg-[#211017]/90'
+                : state.activeTempEvent.promotionFastTrack
+                  ? 'border-[#E0A43E]/50 bg-[#1B170E]/90'
+                  : 'border-[#38BDF8]/40 bg-[#0A1724]/90'
+            }`}
           >
             <div className="flex items-baseline justify-between gap-2">
               <span className="font-semibold text-[#7DD3FC] truncate">
-                Era Cycle: {state.activeTempEvent.title}
+                {state.activeTempEvent.factionMatched ? 'Faction Dispatch' : 'Era Event'}:{' '}
+                {state.activeTempEvent.title}
               </span>
               <span className="font-mono-tabular text-[10px] text-[#9FB0C3] shrink-0">
                 {state.activeTempEvent.yearsRemaining} yr{state.activeTempEvent.yearsRemaining === 1 ? '' : 's'}
               </span>
             </div>
-            <div className="font-mono-tabular text-[10px] text-[#F4D18C]">
+            <div className="font-mono-tabular text-[10px] text-[#F4D18C] leading-snug">
               {formatTempEraEventEffectSummary(
                 state.activeTempEvent.appliedStatDeltas,
                 state.activeTempEvent.tempSalaryDeltaPct,
-                state.activeTempEvent.yearsRemaining
+                state.activeTempEvent.yearsRemaining,
+                {
+                  creditsDelta: state.activeTempEvent.creditsDelta,
+                  promotionMeritDelta: state.activeTempEvent.promotionMeritDelta,
+                  promotionFastTrack: state.activeTempEvent.promotionFastTrack,
+                  riskLevelDelta: state.activeTempEvent.riskLevelDelta,
+                }
               )}
             </div>
           </div>

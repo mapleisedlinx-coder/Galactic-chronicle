@@ -7,6 +7,7 @@ import loreJson from '../data/lore.json';
 import dailyLifeJson from '../data/daily_life.json';
 import frontierContentJson from '../data/frontier_content.json';
 import decreeDoctrinesJson from '../data/decree_doctrines.json';
+import underworldRoutesJson from '../data/underworld_routes.json';
 import type {
   CrimeSidegig,
   DailyLifeCatalogData,
@@ -19,24 +20,25 @@ import type {
   LoreEntry,
   MinigameCatalogData,
   PrisonFacility,
+  UnderworldRouteDef,
 } from './types';
 
 export const ERA_JOB_COUNTS: Record<string, number> = {
-  dawn_of_jedi: 122,
-  great_hyperspace_war: 161,
-  mandalorian_wars: 121,
-  jedi_civil_war: 161,
-  old_republic: 290,
-  new_sith_wars: 161,
-  high_republic: 237,
-  late_republic: 174,
-  clone_wars: 301,
-  reign_of_empire: 282,
-  age_of_rebellion: 291,
-  new_republic: 241,
-  new_jedi_order: 174,
-  rise_of_first_order: 252,
-  legacy_era: 197,
+  dawn_of_jedi: 142,
+  great_hyperspace_war: 181,
+  mandalorian_wars: 141,
+  jedi_civil_war: 181,
+  old_republic: 310,
+  new_sith_wars: 181,
+  high_republic: 257,
+  late_republic: 194,
+  clone_wars: 321,
+  reign_of_empire: 302,
+  age_of_rebellion: 311,
+  new_republic: 261,
+  new_jedi_order: 194,
+  rise_of_first_order: 272,
+  legacy_era: 217,
 };
 
 export const TOTAL_PLAYABLE_JOBS = Object.values(ERA_JOB_COUNTS).reduce(
@@ -103,6 +105,7 @@ export const BASE_CATALOG: GameCatalog = {
   dailyLife: dailyLifeJson as DailyLifeCatalogData,
   frontier: frontierContentJson as FrontierCatalogData,
   decreeDoctrines: decreeDoctrinesJson as DecreeDoctrineDef[],
+  underworldRoutes: (underworldRoutesJson as unknown as { routes: UnderworldRouteDef[] }).routes,
 };
 
 export const GAME_CATALOG: GameCatalog = BASE_CATALOG;

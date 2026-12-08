@@ -256,6 +256,11 @@ const PromotionCommendationModal = lazy(() =>
     default: m.PromotionCommendationModal,
   }))
 );
+const PromotionOfferModal = lazy(() =>
+  import('./components/PromotionOfferModal').then((m) => ({
+    default: m.PromotionOfferModal,
+  }))
+);
 
 type GamePhase = 'title' | 'playing' | 'paused' | 'gameover';
 type ActiveTab = 'chronicle' | 'career' | 'activities' | 'factions' | 'life';
@@ -813,9 +818,11 @@ export default function App() {
             ? 'promote'
             : next.pendingEventId || surpriseAlert
               ? 'alert'
-              : ageSignal?.kind === 'galactic'
-                ? 'alert'
-                : 'age'
+              : next.pendingPromotionOffer
+                ? 'promote'
+                : ageSignal?.kind === 'galactic'
+                  ? 'alert'
+                  : 'age'
     );
     const ribbonsUnlocked =
       (next.unlockedRibbonIds?.length ?? 0) > (state.unlockedRibbonIds?.length ?? 0);
@@ -1030,9 +1037,11 @@ export default function App() {
             ? 'hyperspace'
             : ff.state.pendingCareerMilestoneId
               ? 'promote'
-              : ff.stoppedEarly
-                ? 'alert'
-                : 'age'
+              : ff.state.pendingPromotionOffer
+                ? 'promote'
+                : ff.stoppedEarly
+                  ? 'alert'
+                  : 'age'
       );
       if ((ff.state.unlockedRibbonIds?.length ?? 0) > (state.unlockedRibbonIds?.length ?? 0)) {
         triggerBurstFromDiff(state, ff.state, { source: 'activity' });
@@ -1303,6 +1312,15 @@ export default function App() {
     },
     [state, catalog, commitState, showFeedback, triggerBurstFromDiff]
   );
+
+  const handleDismissPromotionOffer = useCallback(() => {
+    if (!state || !state.pendingPromotionOffer) return;
+    playDatapadTone('nav');
+    commitState({
+      ...state,
+      pendingPromotionOffer: null,
+    });
+  }, [state, commitState]);
 
   const handleResign = useCallback(() => {
     if (!state) return;
@@ -2982,6 +3000,22 @@ export default function App() {
             <PromotionCommendationModal
               showcase={pendingPromotionShowcase}
               onClose={() => setPendingPromotionShowcase(null)}
+            />
+          )}
+
+        {/* Priority 5: Age-Up Automatic Promotion Eligibility Offer Prompt */}
+        {!pendingTransition &&
+          !pendingCareerMilestone &&
+          !pendingEvent &&
+          !pendingPromotionShowcase &&
+          state.pendingPromotionOffer &&
+          phase === 'playing' && (
+            <PromotionOfferModal
+              state={state}
+              catalog={catalog}
+              offer={state.pendingPromotionOffer}
+              onPromote={handlePromote}
+              onDismiss={handleDismissPromotionOffer}
             />
           )}
 

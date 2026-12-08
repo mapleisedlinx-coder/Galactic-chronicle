@@ -8,7 +8,12 @@ import type {
   PersonalityTraitId,
   RivalRecord,
 } from './types';
-import { formatGalacticYear, getForceAlignmentLabel } from './engine';
+import {
+  composeApexAscensionSummary,
+  formatGalacticYear,
+  getFactionSagaEpigraph,
+  getForceAlignmentLabel,
+} from './engine';
 import type { HoloBiographyReport } from './galacticExpansion';
 import { PERSONALITY_TRAITS } from './storyEngine';
 
@@ -280,13 +285,22 @@ function getEraForYear(year: number, catalog: GameCatalog, fallbackEraId: string
 function detectWarTitleForEra(era: EraData | undefined): string {
   if (!era) return 'Galactic Crucible';
   const id = era.id.toLowerCase();
+  if (id.includes('dawn_of_jedi')) return "Dawn of the Je'daii";
+  if (id.includes('great_hyperspace_war')) return 'The Great Hyperspace War';
+  if (id.includes('mandalorian_wars')) return 'Crucible of the Mandalorian Wars';
+  if (id.includes('jedi_civil_war')) return 'Storm of the Jedi Civil War';
   if (id.includes('old_republic')) return 'The Great Galactic Wars';
+  if (id.includes('new_sith_wars')) return 'Shadows of the New Sith Wars';
   if (id.includes('high_republic')) return 'Frontiers of the High Republic';
+  if (id.includes('late_republic')) return 'Twilight of the Late Republic';
   if (id.includes('clone_wars') || id.includes('fall_of_the_jedi')) return 'Crucible of the Clone Wars';
-  if (id.includes('reign_of_the_empire') || id.includes('dark_times')) return 'Under the Shadow of the Empire';
+  if (id.includes('reign_of_empire') || id.includes('reign_of_the_empire') || id.includes('dark_times'))
+    return 'Under the Shadow of the Empire';
   if (id.includes('rebellion') || id.includes('galactic_civil_war')) return 'Flames of the Galactic Civil War';
   if (id.includes('new_republic')) return 'Rebuilding in the New Republic';
   if (id.includes('first_order') || id.includes('resistance')) return 'The First Order-Resistance War';
+  if (id.includes('new_jedi_order')) return 'Trials of the New Jedi Order';
+  if (id.includes('legacy_era')) return 'The Legacy of the Force';
   return era.name;
 }
 
@@ -336,7 +350,7 @@ function formatChronicleBeatAsProse(
   isFirstInParagraph: boolean
 ): string {
   const yearLabel = formatGalacticYear(entry.year);
-  const title = stripMarkdownAndNoise(entry.title).replace(/^Era Shift:\s*/i, '');
+  const title = stripMarkdownAndNoise(entry.title).replace(/^(?:Era Shift|Faction Dispatch|Era Event):\s*/i, '');
   const rawBody = stripMarkdownAndNoise(entry.body);
   const body = convertSecondPersonToThirdPerson(rawBody, p, state.name);
 
@@ -393,7 +407,7 @@ function segmentEntriesIntoChapters(
   const meaningful = entries.filter((e) => {
     if (isBirthOrPrologueEntry(e)) return false;
     const titleTrim = e.title.trim();
-    if (/^Era Shift:/i.test(titleTrim)) {
+    if (/^(?:Era Shift|Faction Dispatch|Era Event):/i.test(titleTrim)) {
       if (seenAmbientTitles.has(titleTrim.toLowerCase())) return false;
       seenAmbientTitles.add(titleTrim.toLowerCase());
     }
@@ -572,7 +586,8 @@ function buildChapterSupplements(
   usedRivalIds: Set<string>,
   mentionedCompanionBlock: { done: boolean },
   mentionedForceBlock: { done: boolean },
-  mentionedCanonBlock: { done: boolean }
+  mentionedCanonBlock: { done: boolean },
+  mentionedSupremacyBlock: { done: boolean } = { done: false }
 ): string[] {
   const extraParagraphs: string[] = [];
   const minY = bucket.minYear;
@@ -759,6 +774,15 @@ function buildChapterSupplements(
     if (forceParts.length > 0) {
       mentionedForceBlock.done = true;
       extraParagraphs.push(`${forceParts.join('. ')}.`);
+    }
+  }
+
+  // 5b. Leadership Council, Doctrines & Tier 16–20 Cosmic Supremacy Ascendancy
+  if ((bucket.id.startsWith('war_') || isLastChapter) && !mentionedSupremacyBlock.done) {
+    const apexProse = composeApexAscensionSummary(state, catalog);
+    if (apexProse) {
+      mentionedSupremacyBlock.done = true;
+      extraParagraphs.push(apexProse);
     }
   }
 
@@ -962,6 +986,24 @@ function buildEpilogue(
     paragraphs.push(`Honors inscribed in the family ledger: ${formatNameList(ribbons)}.`);
   }
 
+  const peakTier = Math.max(
+    state.highestRankTier ?? 1,
+    ...(state.careerHistory ?? []).map((h) => h.rankTier ?? 1)
+  );
+  const epitaphLine =
+    peakTier >= 20
+      ? `Archivists across the Core and Unknown Regions closed the record with a single verdict: ${state.name} reached Tier XX Eternal Cosmic Sovereignty, leaving an age forever measured by their name.`
+      : peakTier >= 18
+        ? `In the dynastic ledgers of the high capitals, ${state.name} is remembered as a Tier ${peakTier} Sovereign Regent whose house shaped galactic succession.`
+        : peakTier >= 16
+          ? `Historians recorded ${state.name} among the rare Tier ${peakTier} Hegemons whose fleets and decrees redrew entire sectors.`
+          : peakTier >= 12
+            ? `Chroniclers remembered ${state.name} as a Tier ${peakTier} Supreme Officeholder whose hand steadied—or shattered—the balance of the era.`
+            : '';
+  if (epitaphLine) {
+    paragraphs.push(epitaphLine);
+  }
+
   return {
     epilogue: paragraphs.join('\n\n'),
     dramatisPersonae: dramatis,
@@ -1070,6 +1112,7 @@ export function composeLifeStory(
   const mentionedCompanionBlock = { done: false };
   const mentionedForceBlock = { done: false };
   const mentionedCanonBlock = { done: false };
+  const mentionedSupremacyBlock = { done: false };
 
   let chapters: AuthoredChapter[];
 
@@ -1109,7 +1152,8 @@ export function composeLifeStory(
         usedRivalIds,
         mentionedCompanionBlock,
         mentionedForceBlock,
-        mentionedCanonBlock
+        mentionedCanonBlock,
+        mentionedSupremacyBlock
       );
       paragraphs.push(...supplements);
 
@@ -1131,6 +1175,7 @@ export function composeLifeStory(
   }
 
   const { epilogue, dramatisPersonae } = buildEpilogue(state, catalog, report);
+  const sagaEpigraph = getFactionSagaEpigraph(state.factionId, state.forceAlignment);
 
   const rulerLine = '==================================';
   const sectionLine = '----------------------------------';
@@ -1142,6 +1187,8 @@ export function composeLifeStory(
     title,
     subtitle,
     rulerLine,
+    '',
+    sagaEpigraph,
     '',
     'PROLOGUE',
     sectionLine,

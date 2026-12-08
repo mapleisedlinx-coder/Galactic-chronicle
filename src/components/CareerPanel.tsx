@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -19,6 +19,7 @@ import {
   Lock,
   Megaphone,
   Rocket,
+  Route,
   Scale,
   ShieldCheck,
   Sparkles,
@@ -52,10 +53,13 @@ import {
   evaluateStatCheck,
   formatGalacticYear,
   formatMarketMultiplierPct,
+  getAllFactionApexLaddersForEra,
+  getApexJobLadderForCharacter,
   getAvailableDecreeDoctrines,
   getAvailableDivergenceScenarios,
   getAvailableJobOperations,
   getBusinessOwnerPortfolioSummary,
+  getUnderworldSyndicateSummary,
   getVenueMarketDemandMultiplier,
   getCareerPathSummary,
   getCareerStandingLabel,
@@ -117,6 +121,7 @@ import type { ExpansionCommitFn } from './ExpansionPanels';
 import { CareerFleetAndEspionageSections } from './GalacticSystems2To7Panels';
 import { MilitaryOperationsDesk } from './MilitaryOperationsDesk';
 import { SovereigntyStatecraftDeck } from './SovereigntyStatecraftDeck';
+import { UnderworldSyndicateTab } from './UnderworldSyndicateTab';
 import { ActionLauncherGrid, type GameActionId } from './ActionLauncherGrid';
 
 interface CareerPanelProps {
@@ -169,8 +174,13 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   onLaunchMilitaryDeployment,
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<
-    'duty' | 'sovereignty' | 'supremacy' | 'fleet_covert' | 'jobs'
+    'duty' | 'sovereignty' | 'supremacy' | 'syndicate' | 'fleet_covert' | 'jobs'
   >('duty');
+  const [apexExplorerKey, setApexExplorerKey] = useState<string>('mine');
+
+  useEffect(() => {
+    setApexExplorerKey('mine');
+  }, [state.id, state.eraId]);
   const [openSovereignty, setOpenSovereignty] = useState(true);
   const [openSupremacy, setOpenSupremacy] = useState(true);
   const [openCareerPath, setOpenCareerPath] = useState(true);
@@ -208,6 +218,18 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   );
   const careerPath = useMemo(
     () => getCareerPathSummary(state, catalog),
+    [state, catalog]
+  );
+  const apexJobLadder = useMemo(
+    () => getApexJobLadderForCharacter(state, catalog),
+    [state, catalog]
+  );
+  const allFactionApexLadders = useMemo(
+    () => getAllFactionApexLaddersForEra(state, catalog),
+    [state, catalog]
+  );
+  const underworldSummary = useMemo(
+    () => getUnderworldSyndicateSummary(state, catalog),
     [state, catalog]
   );
   const activeMilestoneTier: CareerPathMilestoneTier =
@@ -476,7 +498,9 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   }, [sovereigntySummary.tierActions, sovereigntyFilter]);
   const currentMerit = state.promotionMerit ?? 0;
 
-  const careerSubTabs: SubTabItem<'duty' | 'sovereignty' | 'supremacy' | 'fleet_covert' | 'jobs'>[] = [
+  const careerSubTabs: SubTabItem<
+    'duty' | 'sovereignty' | 'supremacy' | 'syndicate' | 'fleet_covert' | 'jobs'
+  >[] = [
     {
       id: 'duty',
       label: 'Current Job',
@@ -494,9 +518,26 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
       label: 'Supremacy',
       icon: Crown,
       badge:
-        sovereigntySummary.sovereigntyLevel > 0
-          ? `Ech ${sovereigntySummary.sovereigntyRoman}`
-          : undefined,
+        sovereigntySummary.rankTier >= 16
+          ? `T${sovereigntySummary.rankTier}/20`
+          : sovereigntySummary.sovereigntyLevel > 0
+            ? `Ech ${sovereigntySummary.sovereigntyRoman}`
+            : 'T16–20',
+      alert: apexJobLadder.some((step) => step.eligibleToPromote),
+    },
+    {
+      id: 'syndicate',
+      label: 'Syndicate',
+      icon: Route,
+      badge:
+        underworldSummary.routesControlledCount > 0
+          ? `${underworldSummary.routesControlledCount}/${underworldSummary.routes.length}`
+          : underworldSummary.currentRoleIsShadowVigo
+            ? 'Shadow Vigo'
+            : underworldSummary.currentRoleIsVigo
+              ? 'Vigo'
+              : 'Routes',
+      alert: underworldSummary.vigoLadder.some((step) => step.status === 'next_eligible'),
     },
     {
       id: 'fleet_covert',
@@ -556,7 +597,13 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
         summary={
           <>
             <span className="text-[#E0A43E] font-semibold">
-              {sovereigntySummary.sovereigntyTitle}
+              {activeSubTab === 'sovereignty'
+                ? 'Leadership · Command & Cabinet'
+                : activeSubTab === 'supremacy'
+                  ? 'Supremacy · Apex & Galaxy'
+                  : activeSubTab === 'syndicate'
+                    ? 'Syndicate · Underworld & Smuggling'
+                    : sovereigntySummary.sovereigntyTitle}
             </span>{' '}
             · Rank Tier {sovereigntySummary.rankTierRoman} · Merit {currentMerit}/100
           </>
@@ -664,6 +711,29 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                 </div>
               </div>
             </div>
+
+            {apexJobLadder.length > 0 && (
+              <div
+                data-testid="leadership-apex-preview-strip"
+                className="mt-3 pt-3 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+              >
+                <div className="min-w-0 font-mono-tabular text-[11px] text-[#CBD5E1] space-y-0.5">
+                  <div className="text-[#F4D18C] font-semibold">
+                    Tier XVI–XX Supremacy Track · {currentFaction?.name ?? state.factionId}
+                  </div>
+                  <div className="text-[#94A3B8] truncate">
+                    {apexJobLadder.map((s) => `${s.roman}: ${s.job.title}`).join(' → ')}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveSubTab('supremacy')}
+                  className="min-h-[40px] px-3 rounded-lg border border-[#E0A43E]/55 bg-[#1B170F] text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] hover:text-white whitespace-nowrap shrink-0"
+                >
+                  Inspect Tier XVI–XX Ladder
+                </button>
+              </div>
+            )}
           </div>
 
           {/* 1. Expanded Subordinate Council & Delegation Desk (Up to 6 Seats at Tier 18–20) */}
@@ -1741,6 +1811,215 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
             </div>
           </div>
 
+          {/* Tier 16–20 Apex & Cosmic Sovereignty Job Ladder */}
+          {apexJobLadder.length > 0 && (
+            <div
+              data-testid="supremacy-apex-job-ladder"
+              className="rounded-xl border border-[#E0A43E]/40 bg-[#0B121C] p-4 space-y-3"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 font-mono-tabular text-xs font-bold text-[#F4D18C]">
+                    <Crown className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                    <span>Tier XVI–XX Apex Career Ladder</span>
+                  </div>
+                  <p className="text-xs text-[#94A3B8] mt-0.5">
+                    Ascend from Sector Hegemon (Tier XVI) to Eternal Cosmic Sovereign (Tier XX) along your{' '}
+                    {currentFaction?.name ?? state.factionId} command lineage.
+                  </p>
+                </div>
+                <span className="font-mono-tabular text-[11px] text-[#7DD3FC]">
+                  Current: Tier {sovereigntySummary.rankTierRoman} ({sovereigntySummary.rankTier}/20)
+                </span>
+              </div>
+
+              <div className="space-y-2.5">
+                {apexJobLadder.map((step) => {
+                  const effectiveSalary = getEffectiveJobSalaryWithTempEvent(
+                    step.job.salary,
+                    state
+                  );
+                  const isCurrent = step.status === 'current';
+                  const isCompleted = step.status === 'completed';
+                  const isReady = step.status === 'next_eligible';
+                  const isNextLocked = step.status === 'next_locked';
+                  const cardClasses = isCurrent
+                    ? 'border-[#E0A43E] bg-[#1C160E]/90'
+                    : isReady
+                      ? 'border-[#4EBA87] bg-[#0F231B]/90'
+                      : isCompleted
+                        ? 'border-[#38BDF8]/45 bg-[#0D1A28]/85'
+                        : 'border-[#212E40] bg-[#0A1018]/90';
+                  const statusLabel = isCurrent
+                    ? 'Active Office'
+                    : isCompleted
+                      ? 'Surpassed'
+                      : isReady
+                        ? 'Promotion Ready'
+                        : isNextLocked
+                          ? 'Next Rank'
+                          : 'Locked Tier';
+                  const statusClass = isCurrent
+                    ? 'text-[#F4D18C]'
+                    : isReady
+                      ? 'text-[#6EE7B7]'
+                      : isCompleted
+                        ? 'text-[#7DD3FC]'
+                        : 'text-[#8C9BAE]';
+
+                  return (
+                    <div
+                      key={step.job.id}
+                      data-testid={`apex-ladder-tier-${step.tier}`}
+                      className={`rounded-xl border p-3.5 space-y-2 transition-colors ${cardClasses}`}
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="font-mono-tabular text-[11px] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <span className="font-bold text-[#E0A43E]">
+                              Tier {step.roman} ({step.tier}/20)
+                            </span>
+                            <span className="text-[#475569]" aria-hidden="true">·</span>
+                            <span className={`font-semibold ${statusClass}`}>{statusLabel}</span>
+                            <span className="text-[#475569]" aria-hidden="true">·</span>
+                            <span className="text-[#94A3B8]">{step.job.rankLabel}</span>
+                          </div>
+                          <h5 className="font-display text-base sm:text-lg font-bold tracking-wide text-white leading-snug">
+                            {step.job.title}
+                          </h5>
+                        </div>
+                        <div className="text-right font-mono-tabular shrink-0">
+                          <div className="text-sm font-bold text-[#6EE7B7]">
+                            {effectiveSalary.toLocaleString()} cr/yr
+                          </div>
+                          <div className="text-[10px] text-[#8C9BAE]">
+                            {step.tier >= 18 ? 'Echelon VII' : 'Echelon VI'}
+                          </div>
+                        </div>
+                      </div>
+
+                      <p className="text-xs text-[#CBD5E1] leading-relaxed">
+                        {step.job.description}
+                      </p>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/[0.06]">
+                        <span className="font-mono-tabular text-[11px] text-[#9FB0C3]">
+                          Requirements: {step.requiredStatsSummary}
+                        </span>
+                        {step.eligibleToPromote && (
+                          <button
+                            type="button"
+                            disabled={dutyDisabled}
+                            data-testid={`apex-ladder-promote-${step.job.id}`}
+                            onClick={() => onPromote(step.job.id)}
+                            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#E0A43E] px-3.5 text-xs font-bold text-[#090D12] hover:bg-[#EBBA61] disabled:opacity-45 whitespace-nowrap"
+                          >
+                            <span>Promote to Tier {step.roman}</span>
+                            <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+
+                      {isNextLocked && step.unmetReasons.length > 0 && (
+                        <div className="font-mono-tabular text-[11px] text-[#FCA5A5]">
+                          Remaining: {step.unmetReasons.slice(0, 2).join(' · ')}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* All-Faction Era Tier XVI–XX Apex Ladder Explorer */}
+          {allFactionApexLadders.length > 0 && (
+            <div
+              data-testid="supremacy-era-apex-explorer"
+              className="rounded-xl border border-[#222D3D] bg-[#0B111B] p-4 space-y-3"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <div className="font-mono-tabular text-xs font-bold text-[#CBD5E1]">
+                    Era Tier XVI–XX Faction Apex Explorer ({allFactionApexLadders.length} Paths)
+                  </div>
+                  <p className="text-xs text-[#8C9BAE] mt-0.5">
+                    Inspect every faction&apos;s Echelon VI–VII apex progression in this era, including Sovereign Command, Force Orders, and Shadow Vigo Syndicates.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveSubTab('syndicate')}
+                  className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg border border-[#E07A3E]/45 bg-[#E07A3E]/12 px-3 text-xs font-semibold text-[#FDBA74] hover:bg-[#E07A3E] hover:text-[#090D12] whitespace-nowrap"
+                >
+                  <Route className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Open Syndicate Routes</span>
+                </button>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {allFactionApexLadders.map((group) => {
+                  const key = `${group.factionId}:${group.trackLabel}`;
+                  const active =
+                    apexExplorerKey === key ||
+                    (apexExplorerKey === 'mine' && group === allFactionApexLadders[0]);
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      data-testid={`apex-explorer-filter-${group.factionId}`}
+                      onClick={() => setApexExplorerKey(key)}
+                      className={`min-h-[40px] rounded-lg px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
+                        active
+                          ? 'bg-[#E0A43E] text-[#090D12]'
+                          : 'border border-[#243245] bg-[#111927] text-[#CBD5E1] hover:border-[#E0A43E]/60 hover:text-white'
+                      }`}
+                    >
+                      {group.factionShortName} · {group.trackLabel}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {(() => {
+                const selectedGroup =
+                  allFactionApexLadders.find(
+                    (g) => `${g.factionId}:${g.trackLabel}` === apexExplorerKey
+                  ) ?? allFactionApexLadders[0];
+                if (!selectedGroup) return null;
+                return (
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+                    {selectedGroup.steps.map((step) => (
+                      <div
+                        key={step.job.id}
+                        className={`rounded-lg border p-2.5 space-y-1 ${
+                          step.isCurrent
+                            ? 'border-[#E0A43E] bg-[#E0A43E]/12'
+                            : step.isEligibleNext
+                              ? 'border-[#4EBA87]/70 bg-[#4EBA87]/10'
+                              : 'border-[#1E2A3A] bg-[#0F1622]'
+                        }`}
+                      >
+                        <div className="font-mono-tabular text-[10px] font-bold text-[#E0A43E]">
+                          Tier {step.roman} · {step.tier >= 18 ? 'Ech VII' : 'Ech VI'}
+                        </div>
+                        <div className="text-xs font-bold text-white leading-snug">
+                          {step.job.title}
+                        </div>
+                        <div className="font-mono-tabular text-[11px] text-[#6EE7B7]">
+                          {step.job.salary.toLocaleString()} cr/yr
+                        </div>
+                        <div className="font-mono-tabular text-[10px] text-[#8C9BAE]">
+                          {step.requiredStatsSummary}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+
           {/* 7-Stage Sovereignty Echelon Matrix (Tiers I–XX) */}
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -2153,6 +2432,19 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
           )}
         </div>
       </CollapsibleSection>
+      )}
+
+      {/* SYNDICATE TAB (Underworld & Smuggling: Vigo / Shadow Vigo Ladders & Dynamic Influence-Based Smuggling Route Control) */}
+      {activeSubTab === 'syndicate' && (
+        <UnderworldSyndicateTab
+          state={state}
+          catalog={catalog}
+          dutyDisabled={dutyDisabled}
+          onApplyJob={onApplyJob}
+          onPromote={onPromote}
+          onCommitExpansionState={onCommitExpansionState}
+          onOpenSupremacy={() => setActiveSubTab('supremacy')}
+        />
       )}
 
       {/* Active Assignment Panel, Visual Career Path & Career Milestones */}

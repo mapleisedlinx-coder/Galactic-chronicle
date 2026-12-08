@@ -1924,5 +1924,291 @@
         "extra_reputation": {}
       }
     ]
+  },
+  {
+    "id": "ms_apex_t16_galactic_hegemon",
+    "path": "military",
+    "title": "Mandate of the Galactic Hegemon (Tier XVI)",
+    "min_rank_tier": 16,
+    "trigger_job_ids": [],
+    "eras": [
+      "dawn_of_jedi",
+      "great_hyperspace_war",
+      "mandalorian_wars",
+      "jedi_civil_war",
+      "old_republic",
+      "new_sith_wars",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order",
+      "legacy_era"
+    ],
+    "required_faction_ids": null,
+    "event_headline": "Echelon VI Supremacy Charter Ratified — Sector Armadas Bow to Your Seal",
+    "narrative": "As you ascend into Tier XVI command, sector fleets and orbital garrisons across dozens of star systems synchronize their transponders to your flagship's encrypted sovereign key. High Command formally ratifies your Echelon VI Supremacy Charter.",
+    "reward": {
+      "reward_type": "command_ship",
+      "item_id": "apex_dreadnought_citadel",
+      "item_name": "Sovereign Dreadnought Command Citadel",
+      "item_description": "A mobile orbital battle-citadel housing your Subordinate Council war room, long-range hyperwave arrays, and elite honor guard.",
+      "grant_starship_id": null,
+      "credits_bonus": 45000,
+      "annual_stipend": 12500,
+      "stat_bonuses": {
+        "combat": 10,
+        "intellect": 8,
+        "charisma": 8,
+        "morale": 15
+      },
+      "reputation_bonuses": {},
+      "passive_bonus": {
+        "type": "combat_check",
+        "value": 15,
+        "summary": "+15 Combat on fleet & siege checks; +12,500 cr/yr hegemony stipend"
+      }
+    },
+    "choices": [
+      {
+        "id": "t16_armada_parade",
+        "label": "Review the Combined Sector Armada",
+        "outcome_text": "Hundreds of capital ships dip their prows in formation above the Core, broadcasting your Supremacy across the HoloNet.",
+        "extra_credits": 0,
+        "extra_stats": {
+          "charisma": 8,
+          "morale": 10
+        },
+        "extra_reputation": {}
+      },
+      {
+        "id": "t16_fortress_refit",
+        "label": "Fortify Orbital Bastion & Intelligence Relays",
+        "outcome_text": "Engineers reinforce your flagship's battle-command lattice and cryptographic uplink.",
+        "extra_credits": -8000,
+        "extra_stats": {
+          "combat": 8,
+          "intellect": 8
+        },
+        "extra_reputation": {}
+      }
+    ]
+  },
+  {
+    "id": "ms_apex_t18_dynastic_charter",
+    "path": "political",
+    "title": "Echelon VII Dynastic Regency Seal (Tier XVIII)",
+    "min_rank_tier": 18,
+    "trigger_job_ids": [],
+    "eras": [
+      "dawn_of_jedi",
+      "great_hyperspace_war",
+      "mandalorian_wars",
+      "jedi_civil_war",
+      "old_republic",
+      "new_sith_wars",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order",
+      "legacy_era"
+    ],
+    "required_faction_ids": null,
+    "event_headline": "Dynastic Succession & Full 6-Seat Inner Circle Unlocked",
+    "narrative": "Before an assembly of sector governors, admirals, and high chancellors, your Tier XVIII Dynastic Regency Seal is carved into the constitutional ledger. Your full six-seat Subordinate Council and five-slot Doctrine Chamber now stand at maximum capacity.",
+    "reward": {
+      "reward_type": "estate",
+      "item_id": "apex_dynastic_citadel",
+      "item_name": "Sovereign Palace & Constitutional Vault",
+      "item_description": "An unassailable capital spire safeguarding your house's succession charters, treasury reserves, and diplomatic archives.",
+      "grant_starship_id": null,
+      "credits_bonus": 65000,
+      "annual_stipend": 18000,
+      "stat_bonuses": {
+        "intellect": 10,
+        "charisma": 12,
+        "morale": 15
+      },
+      "reputation_bonuses": {},
+      "passive_bonus": {
+        "type": "political_influence",
+        "value": 18,
+        "summary": "+18 political & doctrine influence; +18,000 cr/yr dynastic endowment"
+      }
+    },
+    "choices": [
+      {
+        "id": "t18_constitutional_accord",
+        "label": "Inscribe the Eternal House Charter",
+        "outcome_text": "Future heirs of your bloodline are permanently recognized in the high archives of state.",
+        "extra_credits": 0,
+        "extra_stats": {
+          "charisma": 10,
+          "intellect": 6
+        },
+        "extra_reputation": {}
+      },
+      {
+        "id": "t18_treasury_reserve",
+        "label": "Establish a Sovereign Stabilization Reserve",
+        "outcome_text": "Sector treasuries pledge direct tribute into your personal war chest.",
+        "extra_credits": 35000,
+        "extra_stats": {
+          "intellect": 6
+        },
+        "extra_reputation": {}
+      }
+    ]
+  },
+  {
+    "id": "ms_apex_t18_cosmic_force_conclave",
+    "path": "force",
+    "title": "Conclave of the Cosmic Force (Tier XVIII)",
+    "min_rank_tier": 18,
+    "trigger_job_ids": [],
+    "eras": [
+      "dawn_of_jedi",
+      "great_hyperspace_war",
+      "mandalorian_wars",
+      "jedi_civil_war",
+      "old_republic",
+      "new_sith_wars",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order",
+      "legacy_era"
+    ],
+    "required_faction_ids": null,
+    "event_headline": "Ancient Nexuses Awaken to Your Tier XVIII Force Mastery",
+    "narrative": "Across Ilum, Tython, Korriban, and Mortis, kyber veins hum in resonance as your mastery reaches Tier XVIII. Initiates, masters, and rival Force orders alike recognize your name as a living fulcrum of the Cosmic Force.",
+    "reward": {
+      "reward_type": "holocron",
+      "item_id": "apex_cosmic_whills_holocron",
+      "item_name": "Grand Holocron of the Cosmic Continuum",
+      "item_description": "A crystalline apex holocron inscribed with millennia of Force meditations, battle-meld techniques, and visions across eras.",
+      "grant_starship_id": null,
+      "credits_bonus": 40000,
+      "annual_stipend": 14000,
+      "stat_bonuses": {
+        "intellect": 12,
+        "combat": 10,
+        "charisma": 10,
+        "morale": 18
+      },
+      "reputation_bonuses": {},
+      "passive_bonus": {
+        "type": "force_mastery",
+        "value": 20,
+        "summary": "+20 Force mastery & duel resonance; +14,000 cr/yr sanctum endowment"
+      }
+    },
+    "choices": [
+      {
+        "id": "t18_force_sanctum",
+        "label": "Open the Sanctum to Future Generations",
+        "outcome_text": "Pilgrims and prodigies travel from across the galaxy to study your teachings.",
+        "extra_credits": 0,
+        "extra_stats": {
+          "charisma": 8,
+          "morale": 12
+        },
+        "extra_reputation": {}
+      },
+      {
+        "id": "t18_force_meditation",
+        "label": "Channel the Nexus Into Pure Martial Focus",
+        "outcome_text": "Your reflexes and foresight sharpen to near-prescient clarity.",
+        "extra_credits": 0,
+        "extra_stats": {
+          "combat": 10,
+          "intellect": 8
+        },
+        "extra_reputation": {}
+      }
+    ]
+  },
+  {
+    "id": "ms_apex_t20_eternal_sovereign",
+    "path": "civilian",
+    "title": "Apotheosis of the Eternal Sovereign (Tier XX)",
+    "min_rank_tier": 20,
+    "trigger_job_ids": [],
+    "eras": [
+      "dawn_of_jedi",
+      "great_hyperspace_war",
+      "mandalorian_wars",
+      "jedi_civil_war",
+      "old_republic",
+      "new_sith_wars",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order",
+      "legacy_era"
+    ],
+    "required_faction_ids": null,
+    "event_headline": "Tier XX Cosmic Apex Reached — Your Name Enters Eternal Galactic Myth",
+    "narrative": "You have climbed all twenty tiers of galactic power. Trade leagues, frontier syndicates, grand fleets, and ancient capitals alike measure the age by your reign. Archivists across the Core begin inscribing your legend in the Eternal Chronicle.",
+    "reward": {
+      "reward_type": "title_honor",
+      "item_id": "apex_eternal_sovereign_crest",
+      "item_name": "Eternal Cosmic Sovereign Signet",
+      "item_description": "The highest emblem attainable in the galaxy, symbolizing mastery of every trade lane, court, and horizon.",
+      "grant_starship_id": null,
+      "credits_bonus": 125000,
+      "annual_stipend": 30000,
+      "stat_bonuses": {
+        "intellect": 12,
+        "combat": 12,
+        "charisma": 15,
+        "morale": 20
+      },
+      "reputation_bonuses": {},
+      "passive_bonus": {
+        "type": "galactic_prestige",
+        "value": 25,
+        "summary": "+25 Galactic Prestige across all checks; +30,000 cr/yr eternal sovereign dividend"
+      }
+    },
+    "choices": [
+      {
+        "id": "t20_golden_age",
+        "label": "Proclaim a Galactic Golden Age",
+        "outcome_text": "Celebrations ignite across a thousand star systems as your Tier XX reign begins.",
+        "extra_credits": 25000,
+        "extra_stats": {
+          "charisma": 12,
+          "morale": 15
+        },
+        "extra_reputation": {}
+      },
+      {
+        "id": "t20_iron_monolith",
+        "label": "Consolidate Unbreakable Eternal Hegemony",
+        "outcome_text": "Every hyperlane beacon and orbital garrison locks to your sovereign command code.",
+        "extra_credits": 50000,
+        "extra_stats": {
+          "intellect": 10,
+          "combat": 10
+        },
+        "extra_reputation": {}
+      }
+    ]
   }
 ]

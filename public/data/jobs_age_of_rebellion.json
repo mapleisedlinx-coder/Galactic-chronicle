@@ -12639,13 +12639,13 @@
   },
   {
     "id": "age_of_rebellion_rebel_alliance_tier12_sovereign_t16",
-    "title": "Pacifier-General of Vassal Provinces",
+    "title": "Supreme Liberator of Free Sectors",
     "era": [
       "age_of_rebellion"
     ],
     "faction": "rebel_alliance",
     "rankTier": 16,
-    "rankLabel": "Tier XVI · Galactic Military Hegemon",
+    "rankLabel": "Tier XVI · Alliance High Liberation",
     "salary": 101000,
     "risk_level": 30,
     "promotion_path": "age_of_rebellion_rebel_alliance_tier12_sovereign_t17",
@@ -12686,17 +12686,17 @@
       "forceLevel": 0,
       "factionRep": 5
     },
-    "description": "Enforcer of Sector Peace & Garrison Rule (Tier XVI Sovereign Appointment of Supreme Chancellor & Alliance High Commander)."
+    "description": "Commander of Joint Rebel Sector Armadas liberating entire star clusters."
   },
   {
     "id": "age_of_rebellion_rebel_alliance_tier12_sovereign_t17",
-    "title": "Warden of Planetary Siege Super-Batteries",
+    "title": "Fleet-Architect of the Mon Calamari Armada",
     "era": [
       "age_of_rebellion"
     ],
     "faction": "rebel_alliance",
     "rankTier": 17,
-    "rankLabel": "Tier XVII · Galactic Military Hegemon",
+    "rankLabel": "Tier XVII · Alliance Super-Fleet Apex",
     "salary": 121000,
     "risk_level": 30,
     "promotion_path": "age_of_rebellion_rebel_alliance_tier12_sovereign_t18",
@@ -12737,17 +12737,17 @@
       "forceLevel": 0,
       "factionRep": 5
     },
-    "description": "Commander of Orbital-to-Surface Deterrence (Tier XVII Sovereign Appointment of Supreme Chancellor & Alliance High Commander)."
+    "description": "Master of Hidden Deep-Space Shipyards and Capital Star Cruiser Fleets."
   },
   {
     "id": "age_of_rebellion_rebel_alliance_tier12_sovereign_t18",
-    "title": "Dynastic Marshal-Regent of High Command",
+    "title": "High Chancellor of the Alliance Restoration",
     "era": [
       "age_of_rebellion"
     ],
     "faction": "rebel_alliance",
     "rankTier": 18,
-    "rankLabel": "Tier XVIII · Dynastic Command",
+    "rankLabel": "Tier XVIII · Alliance Constitutional Regency",
     "salary": 150000,
     "risk_level": 30,
     "promotion_path": "age_of_rebellion_rebel_alliance_tier12_sovereign_t19",
@@ -12788,17 +12788,17 @@
       "forceLevel": 0,
       "factionRep": 5
     },
-    "description": "Codifier of Immortal Martial Academies (Tier XVIII Sovereign Appointment of Supreme Chancellor & Alliance High Commander)."
+    "description": "Dynastic Guardian of the Declaration of Rebellion and Free World Charters."
   },
   {
     "id": "age_of_rebellion_rebel_alliance_tier12_sovereign_t19",
-    "title": "Grand Strategos of All Planetary Fronts",
+    "title": "Grand Sentinel of the Free Galaxy",
     "era": [
       "age_of_rebellion"
     ],
     "faction": "rebel_alliance",
     "rankTier": 19,
-    "rankLabel": "Tier XIX · Transcendent Command",
+    "rankLabel": "Tier XIX · Cosmic Liberation Sovereign",
     "salary": 186000,
     "risk_level": 30,
     "promotion_path": "age_of_rebellion_rebel_alliance_tier12_sovereign_t20",
@@ -12839,17 +12839,17 @@
       "forceLevel": 0,
       "factionRep": 5
     },
-    "description": "Master of Continental & Orbital Conquest (Tier XIX Sovereign Appointment of Supreme Chancellor & Alliance High Commander)."
+    "description": "Unrivaled Defender of Galactic Liberty uniting Core and Rim coalitions."
   },
   {
     "id": "age_of_rebellion_rebel_alliance_tier12_sovereign_t20",
-    "title": "Eternal Supreme Generalissimo of the Galaxy",
+    "title": "Eternal Champion of the Free Galaxy",
     "era": [
       "age_of_rebellion"
     ],
     "faction": "rebel_alliance",
     "rankTier": 20,
-    "rankLabel": "Tier XX · Apex Cosmic Sovereign",
+    "rankLabel": "Tier XX · Apex Cosmic Liberation Sovereign",
     "salary": 230500,
     "risk_level": 30,
     "promotion_path": null,
@@ -12890,7 +12890,7 @@
       "forceLevel": 0,
       "factionRep": 5
     },
-    "description": "Immortal Shield & Sword of the Galactic Pax (Tier XX Sovereign Appointment of Supreme Chancellor & Alliance High Commander)."
+    "description": "Immortal Icon of the Rebellion whose legacy secures freedom across every star."
   },
   {
     "id": "age_of_rebellion_mandalorians_tier12_sovereign_t13",
@@ -15339,5 +15339,1141 @@
       "factionRep": 5
     },
     "description": "Immortal Guardian of Universal Galactic Accord (Tier XX Sovereign Appointment of Supreme Arbiter of the Free Galactic League)."
+  },
+  {
+    "id": "age_of_rebellion_uw_shadow_vigo_t1",
+    "title": "Syndicate Spice Runner",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "black_sun",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Street Smuggler",
+    "salary": 6500,
+    "risk_level": 18,
+    "promotion_path": "age_of_rebellion_uw_shadow_vigo_t2",
+    "promotion_paths": [
+      "age_of_rebellion_uw_shadow_vigo_t2"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 18,
+        "intellect": 18,
+        "combat": 16
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "age_of_rebellion_uw_shadow_vigo_t2",
+      "yearsRequired": 1,
+      "minFactionRep": 5,
+      "minPerformanceStats": {
+        "charisma": 24,
+        "intellect": 24,
+        "combat": 20
+      },
+      "branchJobIds": [
+        "age_of_rebellion_uw_shadow_vigo_t2"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.069,
+      "annualFatalityChance": 0.01,
+      "notes": "Black Sun smuggling corridor enforcement, customs evasion, and rival Vigo intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 2,
+      "intellect": 2,
+      "combat": 1,
+      "factionRep": 4
+    },
+    "description": "Slip unregistered coaxium canisters and black-market parts past local customs pickets along outer spaceport alleys. (Rebellion · Black Sun Shadow Syndicate)."
+  },
+  {
+    "id": "age_of_rebellion_uw_shadow_vigo_t2",
+    "title": "Contraband Route Broker",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "black_sun",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Shadow Broker",
+    "salary": 9800,
+    "risk_level": 22,
+    "promotion_path": "age_of_rebellion_uw_shadow_vigo_t3",
+    "promotion_paths": [
+      "age_of_rebellion_uw_shadow_vigo_t3"
+    ],
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 5,
+      "reputation": 5,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 24,
+        "intellect": 24,
+        "combat": 20
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "age_of_rebellion_uw_shadow_vigo_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "charisma": 30,
+        "intellect": 30,
+        "combat": 26
+      },
+      "branchJobIds": [
+        "age_of_rebellion_uw_shadow_vigo_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.078,
+      "annualFatalityChance": 0.012,
+      "notes": "Black Sun smuggling corridor enforcement, customs evasion, and rival Vigo intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 2,
+      "intellect": 2,
+      "combat": 1,
+      "factionRep": 4
+    },
+    "description": "Negotiate transponder swaps, cantina dead-drops, and dockmaster bribes across local smuggling spurs. (Rebellion · Black Sun Shadow Syndicate)."
+  },
+  {
+    "id": "age_of_rebellion_uw_shadow_vigo_t3",
+    "title": "Hyperlane Smuggler Captain",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "black_sun",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Blockade Runner",
+    "salary": 14500,
+    "risk_level": 26,
+    "promotion_path": "age_of_rebellion_uw_shadow_vigo_t4",
+    "promotion_paths": [
+      "age_of_rebellion_uw_shadow_vigo_t4"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 12,
+      "reputation": 12,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 30,
+        "intellect": 30,
+        "combat": 26
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "age_of_rebellion_uw_shadow_vigo_t4",
+      "yearsRequired": 1,
+      "minFactionRep": 18,
+      "minPerformanceStats": {
+        "charisma": 36,
+        "intellect": 36,
+        "combat": 32
+      },
+      "branchJobIds": [
+        "age_of_rebellion_uw_shadow_vigo_t4"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.087,
+      "annualFatalityChance": 0.015,
+      "notes": "Black Sun smuggling corridor enforcement, customs evasion, and rival Vigo intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 3,
+      "intellect": 3,
+      "combat": 2,
+      "factionRep": 5
+    },
+    "description": "Captain modified light freighters through customs cordons and contested Rim hyperlanes under syndicate seal. (Rebellion · Black Sun Shadow Syndicate)."
+  },
+  {
+    "id": "age_of_rebellion_uw_shadow_vigo_t4",
+    "title": "Underworld Shadow Factor",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "black_sun",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Syndicate Factor",
+    "salary": 20500,
+    "risk_level": 28,
+    "promotion_path": "age_of_rebellion_uw_shadow_vigo_t5",
+    "promotion_paths": [
+      "age_of_rebellion_uw_shadow_vigo_t5"
+    ],
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 36,
+        "intellect": 36,
+        "combat": 32
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "age_of_rebellion_uw_shadow_vigo_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 25,
+      "minPerformanceStats": {
+        "charisma": 42,
+        "intellect": 42,
+        "combat": 38
+      },
+      "branchJobIds": [
+        "age_of_rebellion_uw_shadow_vigo_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.096,
+      "annualFatalityChance": 0.017,
+      "notes": "Black Sun smuggling corridor enforcement, customs evasion, and rival Vigo intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 3,
+      "intellect": 3,
+      "combat": 2,
+      "factionRep": 5
+    },
+    "description": "Launder contraband ledgers, recruit slicing cells, and manage off-the-books shadow warehouses across three star systems. (Rebellion · Black Sun Shadow Syndicate)."
+  },
+  {
+    "id": "age_of_rebellion_uw_shadow_vigo_t5",
+    "title": "Sector Syndicate Capo",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "black_sun",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Sector Capo",
+    "salary": 28000,
+    "risk_level": 30,
+    "promotion_path": "age_of_rebellion_uw_shadow_vigo_t6",
+    "promotion_paths": [
+      "age_of_rebellion_uw_shadow_vigo_t6"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 25,
+      "reputation": 25,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 42,
+        "intellect": 42,
+        "combat": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "age_of_rebellion_uw_shadow_vigo_t6",
+      "yearsRequired": 1,
+      "minFactionRep": 32,
+      "minPerformanceStats": {
+        "charisma": 48,
+        "intellect": 48,
+        "combat": 46
+      },
+      "branchJobIds": [
+        "age_of_rebellion_uw_shadow_vigo_t6"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.105,
+      "annualFatalityChance": 0.019,
+      "notes": "Black Sun smuggling corridor enforcement, customs evasion, and rival Vigo intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 3,
+      "intellect": 3,
+      "combat": 2,
+      "factionRep": 5
+    },
+    "description": "Command regional spice runners, enforcer skiffs, and spaceport extortion rings across a full sector. (Rebellion · Black Sun Shadow Syndicate)."
+  },
+  {
+    "id": "age_of_rebellion_uw_shadow_vigo_t6",
+    "title": "Cartel Route Enforcer",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "black_sun",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Route Commander",
+    "salary": 36000,
+    "risk_level": 33,
+    "promotion_path": "age_of_rebellion_uw_shadow_vigo_t7",
+    "promotion_paths": [
+      "age_of_rebellion_uw_shadow_vigo_t7"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 48,
+        "intellect": 48,
+        "combat": 46
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "age_of_rebellion_uw_shadow_vigo_t7",
+      "yearsRequired": 1,
+      "minFactionRep": 39,
+      "minPerformanceStats": {
+        "charisma": 55,
+        "intellect": 54,
+        "combat": 52
+      },
+      "branchJobIds": [
+        "age_of_rebellion_uw_shadow_vigo_t7"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.114,
+      "annualFatalityChance": 0.021,
+      "notes": "Black Sun smuggling corridor enforcement, customs evasion, and rival Vigo intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 4,
+      "combat": 3,
+      "factionRep": 6
+    },
+    "description": "Secure syndicate hyperspace beacons, intercept rival cargo convoys, and enforce contraband tariffs by blaster or bribe. (Rebellion · Black Sun Shadow Syndicate)."
+  },
+  {
+    "id": "age_of_rebellion_uw_shadow_vigo_t7",
+    "title": "Vigo of the Smuggling Lanes",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "black_sun",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Syndicate Vigo",
+    "salary": 46000,
+    "risk_level": 36,
+    "promotion_path": "age_of_rebellion_uw_shadow_vigo_t8",
+    "promotion_paths": [
+      "age_of_rebellion_uw_shadow_vigo_t8"
+    ],
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "minFactionRep": 39,
+      "reputation": 39,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 55,
+        "intellect": 54,
+        "combat": 52
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "age_of_rebellion_uw_shadow_vigo_t8",
+      "yearsRequired": 1,
+      "minFactionRep": 46,
+      "minPerformanceStats": {
+        "charisma": 62,
+        "intellect": 62,
+        "combat": 56
+      },
+      "branchJobIds": [
+        "age_of_rebellion_uw_shadow_vigo_t8"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.123,
+      "annualFatalityChance": 0.023,
+      "notes": "Black Sun smuggling corridor enforcement, customs evasion, and rival Vigo intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 4,
+      "combat": 3,
+      "factionRep": 6
+    },
+    "description": "Ascend to the prestigious rank of Vigo, steering multi-sector smuggling corridors, black-market auctions, and cartel tribute. (Rebellion · Black Sun Shadow Syndicate)."
+  },
+  {
+    "id": "age_of_rebellion_uw_shadow_vigo_t8",
+    "title": "Shadow Vigo of the Rim",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "black_sun",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Shadow Vigo",
+    "salary": 58000,
+    "risk_level": 39,
+    "promotion_path": "age_of_rebellion_uw_shadow_vigo_t9",
+    "promotion_paths": [
+      "age_of_rebellion_uw_shadow_vigo_t9"
+    ],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 46,
+      "reputation": 46,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 62,
+        "intellect": 62,
+        "combat": 56
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "age_of_rebellion_uw_shadow_vigo_t9",
+      "yearsRequired": 2,
+      "minFactionRep": 53,
+      "minPerformanceStats": {
+        "charisma": 68,
+        "intellect": 68,
+        "combat": 60
+      },
+      "branchJobIds": [
+        "age_of_rebellion_uw_shadow_vigo_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.132,
+      "annualFatalityChance": 0.026,
+      "notes": "Black Sun smuggling corridor enforcement, customs evasion, and rival Vigo intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 4,
+      "combat": 3,
+      "factionRep": 6
+    },
+    "description": "Operate as a covert Shadow Vigo—masked behind shell guilds and compromised customs admirals while quietly seizing whole hyperlanes. (Rebellion · Black Sun Shadow Syndicate)."
+  },
+  {
+    "id": "age_of_rebellion_uw_shadow_vigo_t9",
+    "title": "High Shadow Vigo",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "black_sun",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · High Shadow Vigo",
+    "salary": 74000,
+    "risk_level": 41,
+    "promotion_path": "age_of_rebellion_uw_shadow_vigo_t10",
+    "promotion_paths": [
+      "age_of_rebellion_uw_shadow_vigo_t10"
+    ],
+    "requirements": {
+      "minAge": 25,
+      "min_age": 25,
+      "minFactionRep": 53,
+      "reputation": 53,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 68,
+        "intellect": 68,
+        "combat": 60
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "age_of_rebellion_uw_shadow_vigo_t10",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "charisma": 74,
+        "intellect": 74,
+        "combat": 64
+      },
+      "branchJobIds": [
+        "age_of_rebellion_uw_shadow_vigo_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.141,
+      "annualFatalityChance": 0.028,
+      "notes": "Black Sun smuggling corridor enforcement, customs evasion, and rival Vigo intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 5,
+      "combat": 4,
+      "factionRep": 7
+    },
+    "description": "Sit atop the covert Vigo directorate, orchestrating simultaneous ghost convoys, syndicate assassinations, and Coreward blackmail. (Rebellion · Black Sun Shadow Syndicate)."
+  },
+  {
+    "id": "age_of_rebellion_uw_shadow_vigo_t10",
+    "title": "Vigo Council Spymaster",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "black_sun",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Council Spymaster",
+    "salary": 94000,
+    "risk_level": 42,
+    "promotion_path": "age_of_rebellion_uw_shadow_vigo_t11",
+    "promotion_paths": [
+      "age_of_rebellion_uw_shadow_vigo_t11"
+    ],
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 74,
+        "intellect": 74,
+        "combat": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "age_of_rebellion_uw_shadow_vigo_t11",
+      "yearsRequired": 2,
+      "minFactionRep": 66,
+      "minPerformanceStats": {
+        "charisma": 78,
+        "intellect": 78,
+        "combat": 68
+      },
+      "branchJobIds": [
+        "age_of_rebellion_uw_shadow_vigo_t11"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.15,
+      "annualFatalityChance": 0.03,
+      "notes": "Black Sun smuggling corridor enforcement, customs evasion, and rival Vigo intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 5,
+      "combat": 4,
+      "factionRep": 7
+    },
+    "description": "Direct the syndicate’s galaxy-wide informant web, buying senators, sector governors, and fleet quartermasters from the shadows. (Rebellion · Black Sun Shadow Syndicate)."
+  },
+  {
+    "id": "age_of_rebellion_uw_shadow_vigo_t11",
+    "title": "Grand Shadow Vigo of the Core",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "black_sun",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Grand Shadow Vigo",
+    "salary": 120000,
+    "risk_level": 43,
+    "promotion_path": "age_of_rebellion_uw_shadow_vigo_t12",
+    "promotion_paths": [
+      "age_of_rebellion_uw_shadow_vigo_t12"
+    ],
+    "requirements": {
+      "minAge": 27,
+      "min_age": 27,
+      "minFactionRep": 66,
+      "reputation": 66,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 78,
+        "intellect": 78,
+        "combat": 68
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "age_of_rebellion_uw_shadow_vigo_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "charisma": 82,
+        "intellect": 82,
+        "combat": 72
+      },
+      "branchJobIds": [
+        "age_of_rebellion_uw_shadow_vigo_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.159,
+      "annualFatalityChance": 0.032,
+      "notes": "Black Sun smuggling corridor enforcement, customs evasion, and rival Vigo intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 5,
+      "combat": 4,
+      "factionRep": 7
+    },
+    "description": "Project Shadow Vigo authority directly into Coruscant, Corellia, and Kuat, bending legitimate megacorporations to underworld ledgers. (Rebellion · Black Sun Shadow Syndicate)."
+  },
+  {
+    "id": "age_of_rebellion_uw_shadow_vigo_t12",
+    "title": "Supreme Shadow Underlord",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "black_sun",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Supreme Underlord",
+    "salary": 155000,
+    "risk_level": 44,
+    "promotion_path": "age_of_rebellion_uw_shadow_vigo_t13",
+    "promotion_paths": [
+      "age_of_rebellion_uw_shadow_vigo_t13"
+    ],
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 82,
+        "intellect": 82,
+        "combat": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "age_of_rebellion_uw_shadow_vigo_t13",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "charisma": 84,
+        "intellect": 84,
+        "combat": 74
+      },
+      "branchJobIds": [
+        "age_of_rebellion_uw_shadow_vigo_t13"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.168,
+      "annualFatalityChance": 0.034,
+      "notes": "Black Sun smuggling corridor enforcement, customs evasion, and rival Vigo intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "combat": 5,
+      "factionRep": 8
+    },
+    "description": "Claim Supreme Office over the syndicate’s covert fleets, smuggling monopolies, and rival cartel non-aggression treaties. (Rebellion · Black Sun Shadow Syndicate)."
+  },
+  {
+    "id": "age_of_rebellion_uw_shadow_vigo_t13",
+    "title": "Arch-Vigo of the Starlanes",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "black_sun",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Arch-Vigo",
+    "salary": 205000,
+    "risk_level": 45,
+    "promotion_path": "age_of_rebellion_uw_shadow_vigo_t14",
+    "promotion_paths": [
+      "age_of_rebellion_uw_shadow_vigo_t14"
+    ],
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 76,
+      "reputation": 76,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 84,
+        "intellect": 84,
+        "combat": 74
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "age_of_rebellion_uw_shadow_vigo_t14",
+      "yearsRequired": 2,
+      "minFactionRep": 80,
+      "minPerformanceStats": {
+        "charisma": 86,
+        "intellect": 86,
+        "combat": 76
+      },
+      "branchJobIds": [
+        "age_of_rebellion_uw_shadow_vigo_t14"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.177,
+      "annualFatalityChance": 0.037,
+      "notes": "Black Sun smuggling corridor enforcement, customs evasion, and rival Vigo intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "combat": 5,
+      "factionRep": 8
+    },
+    "description": "Preside over the combined Vigo tribunals, taxing illicit trade across the Hydian Way, Kessel Run, and Perlemian corridors. (Rebellion · Black Sun Shadow Syndicate)."
+  },
+  {
+    "id": "age_of_rebellion_uw_shadow_vigo_t14",
+    "title": "Lord of the Smuggling Syndicates",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "black_sun",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Syndicate Lord",
+    "salary": 275000,
+    "risk_level": 46,
+    "promotion_path": "age_of_rebellion_uw_shadow_vigo_t15",
+    "promotion_paths": [
+      "age_of_rebellion_uw_shadow_vigo_t15"
+    ],
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 86,
+        "intellect": 86,
+        "combat": 76
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "age_of_rebellion_uw_shadow_vigo_t15",
+      "yearsRequired": 2,
+      "minFactionRep": 84,
+      "minPerformanceStats": {
+        "charisma": 88,
+        "intellect": 88,
+        "combat": 78
+      },
+      "branchJobIds": [
+        "age_of_rebellion_uw_shadow_vigo_t15"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.186,
+      "annualFatalityChance": 0.039,
+      "notes": "Black Sun smuggling corridor enforcement, customs evasion, and rival Vigo intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "combat": 5,
+      "factionRep": 8
+    },
+    "description": "Unite rival cartels, pirate armadas, and spice barons beneath one shadow banner capable of starving entire star sectors. (Rebellion · Black Sun Shadow Syndicate)."
+  },
+  {
+    "id": "age_of_rebellion_uw_shadow_vigo_t15",
+    "title": "Shadow Prince of the Underworld",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "black_sun",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Shadow Prince",
+    "salary": 360000,
+    "risk_level": 47,
+    "promotion_path": "age_of_rebellion_uw_shadow_vigo_t16",
+    "promotion_paths": [
+      "age_of_rebellion_uw_shadow_vigo_t16"
+    ],
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 88,
+        "intellect": 88,
+        "combat": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "age_of_rebellion_uw_shadow_vigo_t16",
+      "yearsRequired": 2,
+      "minFactionRep": 86,
+      "minPerformanceStats": {
+        "charisma": 90,
+        "intellect": 90,
+        "combat": 80
+      },
+      "branchJobIds": [
+        "age_of_rebellion_uw_shadow_vigo_t16"
+      ]
+    },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.195,
+      "annualFatalityChance": 0.041,
+      "notes": "Black Sun smuggling corridor enforcement, customs evasion, and rival Vigo intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 7,
+      "combat": 6,
+      "factionRep": 9
+    },
+    "description": "Wield wealth and espionage rivaling galactic sovereigns from an untraceable orbital pleasure-citadel. (Rebellion · Black Sun Shadow Syndicate)."
+  },
+  {
+    "id": "age_of_rebellion_uw_shadow_vigo_t16",
+    "title": "Hegemon of the Black Hyperlanes",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "black_sun",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Echelon VI Hegemon",
+    "salary": 480000,
+    "risk_level": 48,
+    "promotion_path": "age_of_rebellion_uw_shadow_vigo_t17",
+    "promotion_paths": [
+      "age_of_rebellion_uw_shadow_vigo_t17"
+    ],
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 90,
+        "intellect": 90,
+        "combat": 80
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "age_of_rebellion_uw_shadow_vigo_t17",
+      "yearsRequired": 2,
+      "minFactionRep": 88,
+      "minPerformanceStats": {
+        "charisma": 91,
+        "intellect": 91,
+        "combat": 82
+      },
+      "branchJobIds": [
+        "age_of_rebellion_uw_shadow_vigo_t17"
+      ]
+    },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.204,
+      "annualFatalityChance": 0.043,
+      "notes": "Black Sun smuggling corridor enforcement, customs evasion, and rival Vigo intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 7,
+      "combat": 6,
+      "factionRep": 9
+    },
+    "description": "Enter Echelon VI Supremacy by locking every major Outer and Mid Rim smuggling corridor under an unbreakable shadow tariff network. (Rebellion · Black Sun Shadow Syndicate)."
+  },
+  {
+    "id": "age_of_rebellion_uw_shadow_vigo_t17",
+    "title": "Master of the Shadow Armada",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "black_sun",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Echelon VI Master",
+    "salary": 640000,
+    "risk_level": 49,
+    "promotion_path": "age_of_rebellion_uw_shadow_vigo_t18",
+    "promotion_paths": [
+      "age_of_rebellion_uw_shadow_vigo_t18"
+    ],
+    "requirements": {
+      "minAge": 33,
+      "min_age": 33,
+      "minFactionRep": 88,
+      "reputation": 88,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 91,
+        "intellect": 91,
+        "combat": 82
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "age_of_rebellion_uw_shadow_vigo_t18",
+      "yearsRequired": 2,
+      "minFactionRep": 90,
+      "minPerformanceStats": {
+        "charisma": 92,
+        "intellect": 92,
+        "combat": 84
+      },
+      "branchJobIds": [
+        "age_of_rebellion_uw_shadow_vigo_t18"
+      ]
+    },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.213,
+      "annualFatalityChance": 0.045,
+      "notes": "Black Sun smuggling corridor enforcement, customs evasion, and rival Vigo intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 7,
+      "combat": 6,
+      "factionRep": 9
+    },
+    "description": "Deploy cloaked dreadnoughts, phantom interdictors, and privateer battle groups to enforce underworld sovereignty in open space. (Rebellion · Black Sun Shadow Syndicate)."
+  },
+  {
+    "id": "age_of_rebellion_uw_shadow_vigo_t18",
+    "title": "Dynastic Shadow Vigo Sovereign",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "black_sun",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Echelon VII Regent",
+    "salary": 860000,
+    "risk_level": 50,
+    "promotion_path": "age_of_rebellion_uw_shadow_vigo_t19",
+    "promotion_paths": [
+      "age_of_rebellion_uw_shadow_vigo_t19"
+    ],
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "minFactionRep": 90,
+      "reputation": 90,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 92,
+        "intellect": 92,
+        "combat": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "age_of_rebellion_uw_shadow_vigo_t19",
+      "yearsRequired": 2,
+      "minFactionRep": 92,
+      "minPerformanceStats": {
+        "charisma": 94,
+        "intellect": 94,
+        "combat": 86
+      },
+      "branchJobIds": [
+        "age_of_rebellion_uw_shadow_vigo_t19"
+      ]
+    },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.222,
+      "annualFatalityChance": 0.048,
+      "notes": "Black Sun smuggling corridor enforcement, customs evasion, and rival Vigo intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 8,
+      "combat": 7,
+      "factionRep": 10
+    },
+    "description": "Inscribe your house into Echelon VII Dynastic Regency, making your Shadow Vigo bloodline the permanent shadow court behind galactic thrones. (Rebellion · Black Sun Shadow Syndicate)."
+  },
+  {
+    "id": "age_of_rebellion_uw_shadow_vigo_t19",
+    "title": "Omniscient Architect of the Cartels",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "black_sun",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Echelon VII Architect",
+    "salary": 1180000,
+    "risk_level": 51,
+    "promotion_path": "age_of_rebellion_uw_shadow_vigo_t20",
+    "promotion_paths": [
+      "age_of_rebellion_uw_shadow_vigo_t20"
+    ],
+    "requirements": {
+      "minAge": 35,
+      "min_age": 35,
+      "minFactionRep": 92,
+      "reputation": 92,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 94,
+        "intellect": 94,
+        "combat": 86
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "age_of_rebellion_uw_shadow_vigo_t20",
+      "yearsRequired": 2,
+      "minFactionRep": 95,
+      "minPerformanceStats": {
+        "charisma": 95,
+        "intellect": 95,
+        "combat": 88
+      },
+      "branchJobIds": [
+        "age_of_rebellion_uw_shadow_vigo_t20"
+      ]
+    },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.231,
+      "annualFatalityChance": 0.05,
+      "notes": "Black Sun smuggling corridor enforcement, customs evasion, and rival Vigo intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 8,
+      "combat": 7,
+      "factionRep": 10
+    },
+    "description": "Orchestrate galactic finance, black-market shipyards, and puppet sector governments across both Known and Unknown Space. (Rebellion · Black Sun Shadow Syndicate)."
+  },
+  {
+    "id": "age_of_rebellion_uw_shadow_vigo_t20",
+    "title": "Eternal Shadow Vigo of the Galaxy",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "black_sun",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Eternal Shadow Sovereign",
+    "salary": 1650000,
+    "risk_level": 52,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 36,
+      "min_age": 36,
+      "minFactionRep": 95,
+      "reputation": 95,
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 95,
+        "intellect": 95,
+        "combat": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 2,
+      "minFactionRep": 95,
+      "minPerformanceStats": {
+        "charisma": 95,
+        "intellect": 95,
+        "combat": 88
+      },
+      "branchJobIds": []
+    },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.24,
+      "annualFatalityChance": 0.052,
+      "notes": "Black Sun smuggling corridor enforcement, customs evasion, and rival Vigo intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 8,
+      "combat": 7,
+      "factionRep": 10
+    },
+    "description": "Stand at Tier XX—the supreme, untouchable Shadow Vigo whose syndicate empire outlives empires, republics, and Jedi orders alike. (Rebellion · Black Sun Shadow Syndicate)."
   }
 ]

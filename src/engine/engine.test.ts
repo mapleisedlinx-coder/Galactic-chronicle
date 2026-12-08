@@ -208,7 +208,7 @@ test('all 11 per-era job & event files and transitions.json pass full cross-refe
   }
 
   assert.equal(totalJobs, TOTAL_PLAYABLE_JOBS);
-  assert.equal(totalJobs, 3165);
+  assert.equal(totalJobs, 3465);
 
   // Verify transitions.json covers all 7 fixed trigger years and valid target job IDs
   const cwHydrated = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
@@ -244,7 +244,7 @@ test('hydrateCatalogForEra fetches ONLY the requested era jobs & events plus sha
   assert.equal(cw.planets.length, 73);
   assert.equal(cw.starships.length, 40);
   assert.equal(cw.forcePowers.length, 24);
-  assert.equal(cw.careerMilestones.length, 24);
+  assert.equal(cw.careerMilestones.length, 28);
   assert.equal(cw.activities.length, 32);
   assert.deepEqual(calls.sort(), [
     './data/activities.json',
@@ -767,11 +767,11 @@ test('career_milestones.json validates all trigger job IDs across all 7 eras and
   }
 
   const empCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'reign_of_empire', { fetcher });
-  assert.equal(empCatalog.careerMilestones.length, 24);
-  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'military').length, 6);
-  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'civilian').length, 6);
-  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'political').length, 6);
-  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'force').length, 6);
+  assert.equal(empCatalog.careerMilestones.length, 28);
+  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'military').length, 7);
+  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'civilian').length, 7);
+  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'political').length, 7);
+  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'force').length, 7);
 
   for (const ms of empCatalog.careerMilestones) {
     for (const jid of ms.trigger_job_ids) {
