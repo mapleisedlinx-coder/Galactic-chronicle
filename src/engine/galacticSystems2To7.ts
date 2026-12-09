@@ -29,6 +29,7 @@ import {
   checkRacingCircuitAccess,
 } from './ageAndRoleGates';
 import { getCrewPassiveBonuses } from './expandedSystems';
+import { getActiveFleetFormationBonuses } from './frontier';
 import { getLoadoutCheckBonuses } from './sandboxFeatures';
 import { applyScaledStatMods } from './statGrowth';
 
@@ -615,13 +616,15 @@ export function computeFleetCombatPower(state: CharacterState): number {
     if (upgs.includes('deflector_plating')) shipRefitBonus += 4;
     if (upgs.includes('quad_turrets')) shipRefitBonus += 4;
   }
+  const formationBonuses = getActiveFleetFormationBonuses(state);
   return Math.round(
     base +
       fc.wingmenCount * 4 +
       (fc.upgradeLevel - 1) * 14 +
       effCombat * 0.25 +
       effIntellect * 0.15 +
-      Math.min(12, shipRefitBonus)
+      Math.min(12, shipRefitBonus) +
+      formationBonuses.fleetCombatPowerBonus
   );
 }
 
@@ -813,25 +816,34 @@ export function executeFleetOperation(
   };
 
   const op = config[opId];
+  const formationBonuses = getActiveFleetFormationBonuses(state);
   const won = power + rng() * 35 >= op.difficulty;
-  const creditsGain = won ? op.reward : Math.round(op.reward * 0.25);
+  const baseReward = Math.round(op.reward * formationBonuses.fleetRewardMultiplier);
+  const creditsGain = won ? baseReward : Math.round(baseReward * 0.25);
   const nextCredits = state.credits + creditsGain;
   const nextRep = {
     ...state.factionRep,
     [state.factionId]: clamp((state.factionRep[state.factionId] ?? 0) + (won ? op.rep : -3), -100, 100),
   };
 
+  const formationTag = formationBonuses.formation ? ` (${formationBonuses.formation.name})` : '';
   const headline = won
     ? `Fleet Victory: ${op.label}`
     : `Contested Action: ${op.label}`;
   const body = won
-    ? `${fc.callsign} executed ${op.label} with precision (+${creditsGain.toLocaleString()} cr stipend, +${op.rep} faction standing).`
-    : `${fc.callsign} met heavy turbolaser resistance during ${op.label} and withdrew for repairs (+${creditsGain.toLocaleString()} cr salvage).`;
+    ? `${fc.callsign} executed ${op.label}${formationTag} with precision (+${creditsGain.toLocaleString()} cr stipend, +${op.rep} faction standing).`
+    : `${fc.callsign} met heavy turbolaser resistance during ${op.label}${formationTag} and withdrew for repairs (+${creditsGain.toLocaleString()} cr salvage).`;
 
   const scaled = applyScaledStatMods(state, {
     combat: won ? 2 : 1,
     morale: won ? 5 : -4,
   });
+
+  const rawReadinessDrain = won ? op.readinessCost : op.readinessCost + 14;
+  const readinessDrain = Math.max(
+    4,
+    Math.round(rawReadinessDrain * formationBonuses.readinessDrainMultiplier)
+  );
 
   const nextState: CharacterState = {
     ...state,
@@ -843,7 +855,7 @@ export function executeFleetOperation(
     statProgress: scaled.statProgress,
     fleetCommand: {
       ...fc,
-      readiness: clamp(fc.readiness - (won ? op.readinessCost : op.readinessCost + 14), 10, 100),
+      readiness: clamp(fc.readiness - readinessDrain, 10, 100),
       missionsCompleted: fc.missionsCompleted + (won ? 1 : 0),
       lastMissionYear: state.currentYear,
     },

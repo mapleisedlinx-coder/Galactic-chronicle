@@ -130,6 +130,7 @@ import {
 } from '../engine/engine';
 import { type DatapadToneKind } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
+import { getCollapsiblePref, setCollapsiblePref } from '../engine/collapsiblePrefs';
 import { type ExpansionCommitFn } from './ExpansionPanels';
 import { QuickTravelPanel } from './QuickTravelPanel';
 import { SandboxSystemsPanel, type SandboxSectionId } from './SandboxSystemsPanel';
@@ -138,20 +139,30 @@ import { EverydayLifeHubSection } from './EverydayLifeHubSection';
 import { StarshipQuartersSection } from './StarshipQuartersAndTransitPanel';
 import { SmugglingAndAuctionSection } from './SmugglingAndAuctionSection';
 import { PersonalStoryArcsSection } from './PersonalStoryArcsSection';
-import { SubTabBar, type SubTabItem } from './SubTabBar';
-import { CinematicHubBanner } from './AtmosphereBackdrop';
-import { CINEMATIC_SCENES, resolveGalacticAtmosphere } from '../engine/visualAtmosphere';
-import { ActionLauncherGrid, type GameActionId } from './ActionLauncherGrid';
+import { TabActionGrid, type TabActionTile } from './TabActionGrid';
+import type { GameActionId } from './ActionLauncherGrid';
 import { LivingCompanionsView } from './LivingCompanionsModal';
 import { GalacticExchangeView } from './GalacticExchangeModal';
 import { YouthHubCard } from './YouthHubCard';
+
+export type SelfTileId =
+  | 'family'
+  | 'daily'
+  | 'travel'
+  | 'ships'
+  | 'shop'
+  | 'pets'
+  | 'gear'
+  | 'crime'
+  | 'legacy';
 
 export type LifeSubTabId =
   | 'family_daily'
   | 'travel_fleet'
   | 'trade_market'
   | 'gear_force_crime'
-  | 'fame_legacy';
+  | 'fame_legacy'
+  | SelfTileId;
 
 interface LifePanelProps {
   state: CharacterState;
@@ -202,21 +213,71 @@ type LifeSectionId =
   | 'celebrity_fame'
   | 'endgame';
 
-const SUBTAB_SECTIONS: Record<LifeSubTabId, LifeSectionId[]> = {
-  family_daily: ['youth', 'social', 'daily', 'minigames', 'pets'],
-  travel_fleet: ['travel', 'shipyard', 'stronghold'],
-  trade_market: ['trade', 'exchange', 'shop', 'education'],
-  gear_force_crime: ['prison', 'loadout', 'force', 'lineage', 'crime'],
-  fame_legacy: ['celebrity_fame', 'endgame'],
+const SELF_TILE_SECTIONS: Record<SelfTileId, LifeSectionId[]> = {
+  family: ['youth', 'social'],
+  daily: ['daily', 'education', 'minigames'],
+  travel: ['travel'],
+  ships: ['shipyard', 'stronghold'],
+  shop: ['shop', 'exchange', 'trade'],
+  pets: ['pets'],
+  gear: ['loadout', 'force', 'lineage'],
+  crime: ['prison', 'crime'],
+  legacy: ['endgame', 'celebrity_fame'],
 };
 
-const PRIMARY_OPEN_BY_SUBTAB: Record<LifeSubTabId, LifeSectionId[]> = {
-  family_daily: ['youth', 'social'],
-  travel_fleet: ['travel'],
-  trade_market: ['trade'],
-  gear_force_crime: ['prison', 'loadout'],
-  fame_legacy: ['celebrity_fame'],
+const SELF_TILE_PRIMARY_OPEN: Record<SelfTileId, LifeSectionId[]> = {
+  family: ['youth', 'social'],
+  daily: ['daily', 'education'],
+  travel: ['travel'],
+  ships: ['shipyard'],
+  shop: ['shop'],
+  pets: ['pets'],
+  gear: ['loadout', 'force'],
+  crime: ['prison', 'crime'],
+  legacy: ['endgame', 'celebrity_fame'],
 };
+
+const SELF_TILE_TO_BUCKET: Record<
+  SelfTileId,
+  'family_daily' | 'travel_fleet' | 'trade_market' | 'gear_force_crime' | 'fame_legacy'
+> = {
+  family: 'family_daily',
+  daily: 'family_daily',
+  pets: 'family_daily',
+  travel: 'travel_fleet',
+  ships: 'travel_fleet',
+  shop: 'trade_market',
+  gear: 'gear_force_crime',
+  crime: 'gear_force_crime',
+  legacy: 'fame_legacy',
+};
+
+function resolveSelfTileId(tab: LifeSubTabId | undefined, isPrison: boolean): SelfTileId {
+  if (isPrison) return 'crime';
+  switch (tab) {
+    case 'family':
+    case 'daily':
+    case 'travel':
+    case 'ships':
+    case 'shop':
+    case 'pets':
+    case 'gear':
+    case 'crime':
+    case 'legacy':
+      return tab;
+    case 'travel_fleet':
+      return 'ships';
+    case 'trade_market':
+      return 'shop';
+    case 'gear_force_crime':
+      return 'gear';
+    case 'fame_legacy':
+      return 'legacy';
+    case 'family_daily':
+    default:
+      return 'family';
+  }
+}
 
 export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   state,
@@ -242,42 +303,63 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   onServePrisonLabor,
   onAttemptEscape,
   onLaunchEscapeSlice,
-  onSelectAction,
   onCommitExpansionState,
 }) => {
-  const [localSubTab, setLocalSubTab] = useState<LifeSubTabId>(() =>
-    state.prison ? 'gear_force_crime' : 'family_daily'
+  const [localTile, setLocalTile] = useState<SelfTileId>(() =>
+    resolveSelfTileId(controlledSubTab, Boolean(state.prison))
   );
-  const rawSubTab = state.prison ? 'gear_force_crime' : (controlledSubTab ?? localSubTab);
-  const activeSubTab: LifeSubTabId =
-    visibleSubTabs && visibleSubTabs.length > 0 && !visibleSubTabs.includes(rawSubTab)
-      ? visibleSubTabs[0]
-      : rawSubTab;
-  const setActiveSubTab = (tab: LifeSubTabId) => {
-    setLocalSubTab(tab);
-    onSubTabChange?.(tab);
-  };
-  const [openMap, setOpenMap] = useState<Record<LifeSectionId, boolean>>({
-    youth: true,
-    prison: true,
-    travel: true,
-    lineage: false,
-    trade: true,
-    stronghold: false,
-    loadout: true,
-    education: false,
-    exchange: false,
-    pets: false,
-    social: true,
-    daily: false,
-    minigames: false,
-    force: false,
-    shipyard: false,
-    shop: false,
-    crime: false,
-    celebrity_fame: true,
-    endgame: false,
-  });
+
+  const visibleTileIds = useMemo<SelfTileId[]>(() => {
+    const all: SelfTileId[] = [
+      'family',
+      'daily',
+      'travel',
+      'ships',
+      'shop',
+      'pets',
+      'gear',
+      'crime',
+      'legacy',
+    ];
+    if (!visibleSubTabs || visibleSubTabs.length === 0) return all;
+    const allowedBuckets = new Set<string>(visibleSubTabs);
+    return all.filter((tile) => {
+      if (tile === 'crime' && state.prison) return true;
+      if (tile === 'crime' && state.age < 13 && !allowedBuckets.has('trade_market')) return false;
+      return allowedBuckets.has(SELF_TILE_TO_BUCKET[tile]) || allowedBuckets.has(tile);
+    });
+  }, [visibleSubTabs, state.prison, state.age]);
+
+  const rawTile: SelfTileId = state.prison
+    ? 'crime'
+    : controlledSubTab
+      ? resolveSelfTileId(controlledSubTab, false)
+      : localTile;
+
+  const activeTile: SelfTileId =
+    visibleTileIds.length > 0 && !visibleTileIds.includes(rawTile) ? visibleTileIds[0] : rawTile;
+
+  const [openMap, setOpenMap] = useState<Record<LifeSectionId, boolean>>(() => ({
+    youth: getCollapsiblePref('self_sec_youth', true),
+    prison: getCollapsiblePref('self_sec_prison', true),
+    travel: getCollapsiblePref('self_sec_travel', true),
+    lineage: getCollapsiblePref('self_sec_lineage', false),
+    trade: getCollapsiblePref('self_sec_trade', false),
+    stronghold: getCollapsiblePref('self_sec_stronghold', false),
+    loadout: getCollapsiblePref('self_sec_loadout', true),
+    education: getCollapsiblePref('self_sec_education', true),
+    exchange: getCollapsiblePref('self_sec_exchange', false),
+    pets: getCollapsiblePref('self_sec_pets', true),
+    social: getCollapsiblePref('self_sec_social', true),
+    daily: getCollapsiblePref('self_sec_daily', true),
+    minigames: getCollapsiblePref('self_sec_minigames', false),
+    force: getCollapsiblePref('self_sec_force', true),
+    shipyard: getCollapsiblePref('self_sec_shipyard', true),
+    shop: getCollapsiblePref('self_sec_shop', true),
+    crime: getCollapsiblePref('self_sec_crime', true),
+    celebrity_fame: getCollapsiblePref('self_sec_celebrity_fame', true),
+    endgame: getCollapsiblePref('self_sec_endgame', true),
+  }));
 
   const [crimeTierFilter, setCrimeTierFilter] = useState<'all' | 'petty' | 'mid' | 'major' | 'legendary'>('all');
   const [shopCatFilter, setShopCatFilter] = useState<'all' | LifeAssetType>('all');
@@ -292,42 +374,51 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
     setVisibleShopCount(24);
   }, [shopCatFilter, shopOwnedOnly]);
 
-  const handleSelectSubTab = (tab: LifeSubTabId) => {
-    setActiveSubTab(tab);
-    setOpenMap((prev) => {
-      const next = { ...prev };
-      for (const sec of SUBTAB_SECTIONS[tab]) {
-        next[sec] = PRIMARY_OPEN_BY_SUBTAB[tab].includes(sec);
-      }
-      return next;
-    });
+  const handleSelectTile = (tile: SelfTileId, autoExpandPrimary = false) => {
+    setLocalTile(tile);
+    onSubTabChange?.(tile);
+    if (autoExpandPrimary) {
+      setOpenMap((prev) => {
+        const next = { ...prev };
+        for (const sec of SELF_TILE_PRIMARY_OPEN[tile]) {
+          next[sec] = true;
+          setCollapsiblePref(`self_sec_${sec}`, true);
+        }
+        return next;
+      });
+    }
   };
 
+  const lastHandledReqNonceRef = React.useRef<number>(requestedSubTab?.nonce ?? 0);
   useEffect(() => {
-    if (requestedSubTab) {
-      handleSelectSubTab(requestedSubTab.tab);
-      if (requestedSubTab.tab === 'trade_market') {
-        setOpenMap((prev) => ({ ...prev, shop: true }));
-      }
+    if (requestedSubTab && requestedSubTab.nonce !== lastHandledReqNonceRef.current) {
+      lastHandledReqNonceRef.current = requestedSubTab.nonce;
+      const mapped = resolveSelfTileId(requestedSubTab.tab, Boolean(state.prison));
+      handleSelectTile(mapped, true);
     }
-  }, [requestedSubTab]);
+  }, [requestedSubTab, state.prison]);
 
   const isIncarcerated = Boolean(state.prison);
   useEffect(() => {
     if (isIncarcerated) {
-      setActiveSubTab('gear_force_crime');
+      setLocalTile('crime');
       setOpenMap((prev) => ({ ...prev, prison: true }));
+      setCollapsiblePref('self_sec_prison', true);
     }
   }, [isIncarcerated]);
 
   const toggleSection = (id: LifeSectionId) => {
-    setOpenMap((prev) => ({ ...prev, [id]: !prev[id] }));
+    setOpenMap((prev) => {
+      const nextVal = !prev[id];
+      setCollapsiblePref(`self_sec_${id}`, nextVal);
+      return { ...prev, [id]: nextVal };
+    });
   };
 
   const isSectionVisible = (id: LifeSectionId) => {
     if (id === 'prison' && !state.prison) return false;
     if (id === 'youth' && (!state.alive || state.age > 16)) return false;
-    return SUBTAB_SECTIONS[activeSubTab].includes(id);
+    return SELF_TILE_SECTIONS[activeTile].includes(id);
   };
 
   const isSectionOpen = (id: LifeSectionId) => {
@@ -423,159 +514,105 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   );
 
   const handleOpenShipyard = () => {
-    setActiveSubTab('travel_fleet');
+    handleSelectTile('ships');
     setOpenMap((prev) => ({ ...prev, shipyard: true }));
     window.setTimeout(() => {
       document.getElementById('era-shipyard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 60);
   };
 
-  const lifeSubTabs: SubTabItem<LifeSubTabId>[] = [
-    {
-      id: 'family_daily',
-      label: 'Family & Crew',
-      icon: Users,
-      badge: state.relationships.length > 0 ? state.relationships.length : undefined,
-    },
-    {
-      id: 'travel_fleet',
-      label: 'Ships & Travel',
-      icon: Rocket,
-      badge: state.ownedStarshipIds.length > 0 ? state.ownedStarshipIds.length : undefined,
-    },
-    {
-      id: 'trade_market',
-      label: 'Trade & Market',
-      icon: ShoppingBag,
-      badge: totalSharesOwned > 0 ? `${totalSharesOwned} sh` : undefined,
-    },
-    {
-      id: 'gear_force_crime',
-      label: 'Gear, Force & Crime',
-      icon: state.prison ? ShieldAlert : Sparkles,
-      badge: state.prison ? 'Prison' : notoriety > 0 ? `${notoriety}%` : undefined,
-      alert: Boolean(state.prison),
-    },
-    {
-      id: 'fame_legacy',
-      label: 'Legacy & Heirs',
-      icon: Crown,
-      badge: `${unlockedRibbons.size}/${ribbons.length}`,
-    },
-  ];
-
-  const lifeSubTabActionConfig: Record<
-    LifeSubTabId,
-    { heading: string; subtitle: string; actionIds: GameActionId[] }
-  > = {
-    family_daily: {
-      heading: 'Crew, Safe-House & Cantina',
-      subtitle: 'Manage crewmates, cool bounty heat at your safe-house, play Sabacc, or continue family stories',
-      actionIds: ['crew_stronghold', 'cantina_sabacc', 'personal_stories', 'dynasty_vault'],
-    },
-    travel_fleet: {
-      heading: 'Starship & Hyperlane Shortcuts',
-      subtitle: 'Customize ship quarters, jump planets, send escorted trade convoys, or open the live galaxy map',
-      actionIds: ['ship_quarters', 'planet_travel', 'hyperlane_convoy', 'galaxy_map'],
-    },
-    trade_market: {
-      heading: 'Credits, Convoys & Underworld Trade',
-      subtitle: 'Take smuggling contracts, bid in black-market auctions, run convoys, or gamble at Sabacc',
-      actionIds: ['smuggling_runs', 'black_market_auction', 'hyperlane_convoy', 'cantina_sabacc'],
-    },
-    gear_force_crime: {
-      heading: 'Crafting, Duels & Bounties',
-      subtitle: 'Forge custom lightsabers and Beskar armor, duel rivals, hunt bounties, or lay low at your safe-house',
-      actionIds: ['lightsaber_forge', 'force_duel', 'bounty_hunt', 'crew_stronghold'],
-    },
-    fame_legacy: {
-      heading: 'Dynasty, Biography & Records',
-      subtitle: 'Pass your gear to a next-generation heir, export your life story, view your stat poster, or check the Hall of Fame',
-      actionIds: ['dynasty_vault', 'holo_biography', 'legacy_poster', 'hall_of_fame'],
-    },
-  };
-
-  const atmosphere = useMemo(
-    () => resolveGalacticAtmosphere(state, catalog),
-    [state, catalog]
-  );
+  const petCompanionCount =
+    (state.ownedPets?.length ?? 0) +
+    (state.customDroids?.length ?? 0) +
+    (state.tamedCreatures?.length ?? 0);
+  const eduPct = Math.round((eduMult - 1) * 100);
   const housingTier = useMemo(
     () => getHousingTierById(state.housingTierId),
     [state.housingTierId]
   );
 
+  const allSelfTiles: Array<TabActionTile<SelfTileId>> = [
+    {
+      id: 'family',
+      label: 'Family',
+      icon: Users,
+      badge: state.relationships.length > 0 ? state.relationships.length : undefined,
+    },
+    {
+      id: 'daily',
+      label: isYouth ? 'School' : 'Daily',
+      icon: GraduationCap,
+      badge: eduPct > 0 ? `+${eduPct}%` : undefined,
+    },
+    {
+      id: 'travel',
+      label: 'Travel',
+      icon: Compass,
+    },
+    {
+      id: 'ships',
+      label: 'Ships',
+      icon: Rocket,
+      badge: state.ownedStarshipIds.length > 0 ? state.ownedStarshipIds.length : undefined,
+    },
+    {
+      id: 'shop',
+      label: 'Shop',
+      icon: ShoppingBag,
+      badge:
+        state.ownedAssetIds.length + totalSharesOwned > 0
+          ? state.ownedAssetIds.length + totalSharesOwned
+          : undefined,
+    },
+    {
+      id: 'pets',
+      label: 'Pets',
+      icon: PawPrint,
+      badge: petCompanionCount > 0 ? petCompanionCount : undefined,
+    },
+    {
+      id: 'gear',
+      label: state.forceSensitive ? 'Force' : 'Gear',
+      icon: Sparkles,
+      badge:
+        (state.learnedForcePowerIds?.length ?? 0) > 0
+          ? state.learnedForcePowerIds.length
+          : undefined,
+    },
+    {
+      id: 'crime',
+      label: state.prison ? 'Cell' : 'Crime',
+      icon: state.prison ? ShieldAlert : Skull,
+      badge: state.prison ? `${state.prison.yearsRemaining}y` : notoriety > 0 ? `${notoriety}%` : undefined,
+      alert: Boolean(state.prison),
+    },
+    {
+      id: 'legacy',
+      label: 'Legacy',
+      icon: Crown,
+      badge: `${unlockedRibbons.size}/${ribbons.length}`,
+    },
+  ];
+
+  const selfTiles = allSelfTiles.filter((t) => visibleTileIds.includes(t.id));
+
   return (
     <div className="datapad-stack" data-testid="life-hub">
-      <CinematicHubBanner
-        imageSrc={CINEMATIC_SCENES.lifeHangar}
-        imageAlt="Private starship hangar overlooking a twilight skyline"
-        kicker={`${housingTier.name} · Gen ${state.generation ?? 1}`}
-        title="Life, Ships & Legacy"
-        accentHex={atmosphere.accentHex}
-        meta={
-          <>
-            <div className="font-semibold text-[#F4D18C]">
-              {legacyScore.toLocaleString()} Legacy
-            </div>
-            <div className="text-[10px] text-[#9FB0C3]">
-              {state.ownedStarshipIds.length} Ship{state.ownedStarshipIds.length === 1 ? '' : 's'} · {unlockedRibbons.size}/{ribbons.length} Honors
-            </div>
-          </>
-        }
-      />
-
-      <SubTabBar
+      <TabActionGrid
         ariaLabel="Self sections"
         testIdPrefix="life-subtab"
-        items={
-          visibleSubTabs && visibleSubTabs.length > 0
-            ? lifeSubTabs.filter((item) => visibleSubTabs.includes(item.id))
-            : lifeSubTabs
-        }
-        activeId={activeSubTab}
-        onChange={handleSelectSubTab}
+        items={selfTiles}
+        activeId={activeTile}
+        onChange={handleSelectTile}
+        columns={3}
         summary={
           <>
-            Legacy{' '}
-            <span className="text-[#D98A2B] font-semibold">{legacyScore.toLocaleString()}</span> ·
-            Honors {unlockedRibbons.size}/{ribbons.length} · Crime Heat {notoriety}/100 · Edu +
-            {Math.round((eduMult - 1) * 100)}%
+            {housingTier.name} · Legacy{' '}
+            <span className="text-[#D98A2B] font-semibold">{legacyScore.toLocaleString()}</span> ·{' '}
+            {state.ownedStarshipIds.length} ship{state.ownedStarshipIds.length === 1 ? '' : 's'}
           </>
         }
       />
-
-      <div className="flex items-center justify-end px-1">
-        <button
-          type="button"
-          data-testid="life-toggle-all-btn"
-          onClick={() => {
-            const sections = SUBTAB_SECTIONS[activeSubTab].filter(
-              (sec) =>
-                (sec !== 'prison' || Boolean(state.prison)) &&
-                (sec !== 'youth' || (state.alive && state.age <= 16))
-            );
-            const allOpen = sections.every((sec) => openMap[sec]);
-            setOpenMap((prev) => {
-              const next = { ...prev };
-              for (const sec of sections) {
-                next[sec] = allOpen ? PRIMARY_OPEN_BY_SUBTAB[activeSubTab].includes(sec) : true;
-              }
-              return next;
-            });
-          }}
-          className="min-h-[34px] rounded-md border border-white/[0.11] bg-[#11151B] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#D98A2B] hover:text-white whitespace-nowrap transition-colors"
-        >
-          {SUBTAB_SECTIONS[activeSubTab]
-            .filter(
-              (sec) =>
-                (sec !== 'prison' || Boolean(state.prison)) &&
-                (sec !== 'youth' || (state.alive && state.age <= 16))
-            )
-            .every((sec) => openMap[sec])
-            ? 'Collapse Others'
-            : 'Expand All'}
-        </button>
-      </div>
 
       {isSectionVisible('youth') && (
         <YouthHubCard
@@ -723,7 +760,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
       )}
 
       {/* 1.9 Starship Home Quarters, Crew Banter & Hyperlane Routes */}
-      {isSectionVisible('travel') && onCommitExpansionState && (
+      {isSectionVisible('shipyard') && onCommitExpansionState && (
         <StarshipQuartersSection
           state={state}
           catalog={catalog}
@@ -934,41 +971,33 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
       )}
 
       {/* 3.95 IGBC Credit, Debt & High-Stakes Spending (Age 18+) */}
-      {isSectionVisible('exchange') && state.age >= ADULT_AGE && onCommitExpansionState && (
-        <section
-          data-testid="adult-credit-sinks-panel"
-          className="rounded-2xl border border-[#2A394D] bg-[#0B111A] p-4 sm:p-5 space-y-4"
-        >
-          {(() => {
-            const debtState = ensureDebtState(state);
-            const activeLoans = debtState.activeLoans;
-            const loanOffers = getLoanOffersForCharacter(state);
-            const adultSinks = getCreditSinkActionsForCharacter(state);
-            return (
-              <>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                      <Coins className="w-4 h-4 text-[#E0A43E]" aria-hidden="true" />
-                      <span>IGBC Credit, Debt &amp; High-Stakes Spending</span>
-                    </h3>
-                    <p className="text-xs text-[#94A3B8] mt-0.5">
-                      Borrow capital from Banking Clan or Hutt syndicates, service existing notes, or risk liquid credits on volatile ventures.
-                    </p>
-                  </div>
-                  <div className="text-left sm:text-right font-mono-tabular text-[11px] text-[#9FB0C3]">
-                    <div>
-                      Active Loans: <span className="text-[#E0A43E] font-semibold">{activeLoans.length}/3</span>
-                    </div>
-                    {debtState.totalCreditsLostToSinks > 0 && (
-                      <div className="text-[#F07171]">
-                        Lifetime Tax &amp; Sinks: -{debtState.totalCreditsLostToSinks.toLocaleString()} cr
-                      </div>
-                    )}
-                  </div>
+      {isSectionVisible('exchange') && state.age >= ADULT_AGE && onCommitExpansionState && (() => {
+        const debtState = ensureDebtState(state);
+        const activeLoans = debtState.activeLoans;
+        const loanOffers = getLoanOffersForCharacter(state);
+        const adultSinks = getCreditSinkActionsForCharacter(state);
+        return (
+          <CollapsibleSection
+            id="life-credit-sinks"
+            sectionKey="self_igbc_credit_sinks"
+            defaultOpen
+            testId="adult-credit-sinks-panel"
+            title="IGBC Credit, Debt & High-Stakes Spending"
+            subtitle="Borrow capital from Banking Clan or Hutt syndicates, service existing notes, or risk liquid credits on volatile ventures."
+            meta={`Loans: ${activeLoans.length}/3`}
+            metaAccentClass="text-[#D98A2B]"
+            icon={<Coins className="w-4 h-4 text-[#D98A2B]" aria-hidden="true" />}
+            borderClass="border-[#2A394D]"
+            bgClass="bg-[#0B111A]"
+          >
+            <div className="p-4 sm:p-5 space-y-4">
+              {debtState.totalCreditsLostToSinks > 0 && (
+                <div className="font-mono-tabular text-[11px] text-[#F07171]">
+                  Lifetime Tax &amp; Sinks: -{debtState.totalCreditsLostToSinks.toLocaleString()} cr
                 </div>
+              )}
 
-                {activeLoans.length > 0 && (
+              {activeLoans.length > 0 && (
                   <div className="space-y-2" data-testid="active-loans-list">
                     <div className="text-xs font-semibold text-[#FCA5A5]">Active Credit Notes</div>
                     <div className="grid grid-cols-1 gap-2.5">
@@ -1114,11 +1143,10 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                     ))}
                   </div>
                 </div>
-              </>
-            );
-          })()}
-        </section>
-      )}
+            </div>
+          </CollapsibleSection>
+        );
+      })()}
 
       {/* 4. Galactic Exchange (Stocks & Commodities) */}
       {isSectionVisible('exchange') && (

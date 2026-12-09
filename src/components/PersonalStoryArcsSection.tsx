@@ -15,6 +15,7 @@ import {
   startMultiYearSaga,
 } from '../engine/sagaExpansionEngine';
 import type { DatapadToneKind } from '../engine/sound';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface PersonalStoryArcsSectionProps {
   state: CharacterState;
@@ -45,28 +46,19 @@ export const PersonalStoryArcsSection: React.FC<PersonalStoryArcsSectionProps> =
   const locked = !state.alive || Boolean(state.prison);
 
   return (
-    <section
+    <CollapsibleSection
       id="frontier-personal-arcs"
-      data-testid="personal-arcs-section"
-      className="rounded-2xl border border-[#223042] bg-[#111720] overflow-hidden"
+      sectionKey="self_personal_arcs"
+      defaultOpen
+      testId="personal-arcs-section"
+      title="Personal & Family Story Arcs"
+      subtitle="Multi-year 3-chapter sagas dynamically starring your real parents, partner, roommate, crew, and rivals"
+      meta={`Active: ${activeViews.length}/2 · Done: ${frontier.completedPersonalArcIds.length}`}
+      metaAccentClass="text-[#7DD3FC]"
+      icon={<BookMarked className="w-4 h-4 text-[#D98A2B]" aria-hidden="true" />}
+      borderClass="border-[#223042]"
+      bgClass="bg-[#111720]"
     >
-      <div className="px-4 py-3.5 sm:px-5 border-b border-[#1E2937] flex flex-wrap items-center justify-between gap-2">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <BookMarked className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
-            <h3 className="text-sm sm:text-base font-bold text-white">
-              Personal &amp; Family Story Arcs
-            </h3>
-          </div>
-          <p className="text-xs text-[#94A3B8] mt-0.5">
-            Multi-year 3-chapter sagas dynamically starring your real parents, partner, roommate, crew, and rivals
-          </p>
-        </div>
-        <span className="font-mono-tabular text-[11px] text-[#7DD3FC] whitespace-nowrap">
-          Active: {activeViews.length}/2 · Completed: {frontier.completedPersonalArcIds.length}
-        </span>
-      </div>
-
       <div className="p-4 sm:p-5 space-y-4">
         {/* Active Personal Story Arcs */}
         {activeViews.map((arc) => (
@@ -286,6 +278,6 @@ export const PersonalStoryArcsSection: React.FC<PersonalStoryArcsSectionProps> =
           </div>
         </div>
       </div>
-    </section>
+    </CollapsibleSection>
   );
 };

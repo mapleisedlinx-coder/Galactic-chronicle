@@ -3109,6 +3109,35 @@ export interface CabinAmenityDef {
   cargoBonus: number;
 }
 
+export type FleetFormationId =
+  | 'solo_outrider'
+  | 'vanguard_wedge'
+  | 'convoy_escort_diamond'
+  | 'shadow_picket_echelon'
+  | 'ackbar_slash'
+  | 'marg_sabl_closure';
+
+export interface FleetFormationDef {
+  id: FleetFormationId;
+  name: string;
+  doctrineTag: string;
+  subtitle: string;
+  effectSummary: string;
+  minFleetUnits: number;
+  requiresCapitalFlagship?: boolean;
+  fleetCombatPowerBonus: number;
+  readinessDrainMultiplier: number;
+  fleetRewardMultiplier: number;
+  fuelFareMultiplier: number;
+  encounterChanceDelta: number;
+  smugglingPayoutBonusPct: number;
+  smugglingEvadeBonus: number;
+  transitCombatBonus: number;
+  transitDiplomacyBonus: number;
+  transitManeuverBonus: number;
+  heatDeltaOnRun: number;
+}
+
 export interface HyperlaneRouteDef {
   id: HyperlaneRouteId;
   name: string;
@@ -3263,6 +3292,7 @@ export interface EconomyHistoryPoint {
 export interface FrontierCatalogData {
   cabinAmenities: CabinAmenityDef[];
   routeProfiles: HyperlaneRouteDef[];
+  fleetFormations: FleetFormationDef[];
   crewBanterTemplates: string[];
   hyperspaceEncounters: HyperspaceEncounterDef[];
   smugglingTemplates: SmugglingContractTemplate[];
@@ -3275,6 +3305,7 @@ export interface FrontierState {
   flagshipName: string;
   cabinAmenityId: CabinAmenityId | null;
   selectedRouteId: HyperlaneRouteId;
+  selectedFormationId: FleetFormationId;
   lastCrewBanterYear: number | null;
   lastBanterLine: string | null;
   pendingTransit: PendingHyperspaceTransit | null;

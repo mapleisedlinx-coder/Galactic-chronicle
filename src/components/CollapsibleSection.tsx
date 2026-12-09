@@ -1,16 +1,23 @@
 import React from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { playDatapadTone } from '../engine/sound';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 
 export interface CollapsibleSectionProps {
   id?: string;
+  /** Optional persistent localStorage key so the section remembers its open/collapsed state. */
+  sectionKey?: string;
+  /** Initial open state when using uncontrolled `sectionKey` mode (defaults to true). */
+  defaultOpen?: boolean;
   title: string;
   subtitle?: string;
   meta?: string;
   metaAccentClass?: string;
   icon?: React.ReactNode;
-  open: boolean;
-  onToggle: () => void;
+  /** Controlled open state. When omitted alongside `sectionKey`, state persists automatically. */
+  open?: boolean;
+  /** Controlled toggle callback. */
+  onToggle?: () => void;
   borderClass?: string;
   bgClass?: string;
   headerBgClass?: string;
@@ -21,6 +28,8 @@ export interface CollapsibleSectionProps {
 
 export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
   id,
+  sectionKey,
+  defaultOpen = true,
   title,
   subtitle,
   meta,
@@ -35,22 +44,33 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
   testId,
   children,
 }) => {
+  const isControlled = open !== undefined && onToggle !== undefined;
+  const resolvedKey = !isControlled ? (sectionKey ?? id ?? title) : undefined;
+  const [persistedOpen, togglePersisted] = useCollapsiblePreference(resolvedKey, defaultOpen);
+
+  const isOpen = isControlled ? open : persistedOpen;
+  const handleToggle = () => {
+    playDatapadTone('nav');
+    if (isControlled) {
+      onToggle();
+    } else {
+      togglePersisted();
+    }
+  };
+
   return (
     <section
       id={id}
       data-testid={testId}
-      data-collapsed={open ? 'false' : 'true'}
+      data-collapsed={isOpen ? 'false' : 'true'}
       className={`rounded-lg border ${borderClass} ${bgClass} overflow-hidden scroll-mt-20 transition-colors`}
     >
       <button
         type="button"
-        onClick={() => {
-          playDatapadTone('nav');
-          onToggle();
-        }}
-        aria-expanded={open}
+        onClick={handleToggle}
+        aria-expanded={isOpen}
         className={`w-full ${
-          compact ? 'min-h-[44px] px-3.5 py-2.5' : 'datapad-collapsible-header'
+          compact ? 'min-h-[44px] px-3.5 py-2.5' : 'datapad-collapsible-header min-h-[48px]'
         } flex items-center justify-between gap-3 text-left transition-colors hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--theme-accent,#D98A2B)] ${headerBgClass}`}
       >
         <div className="min-w-0 flex-1 space-y-0.5">
@@ -80,11 +100,15 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
           className="w-7 h-7 rounded-md border border-white/10 bg-[#090B0E] flex items-center justify-center text-[#96A3B3] shrink-0"
           aria-hidden="true"
         >
-          {open ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          <ChevronDown
+            className={`w-3.5 h-3.5 transition-transform duration-150 ${
+              isOpen ? 'rotate-180' : 'rotate-0'
+            }`}
+          />
         </span>
       </button>
 
-      {open && <div className="border-t border-white/[0.08]">{children}</div>}
+      {isOpen && <div className="border-t border-white/[0.08]">{children}</div>}
     </section>
   );
 };

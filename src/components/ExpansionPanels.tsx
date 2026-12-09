@@ -48,6 +48,7 @@ import {
 } from '../engine/engine';
 
 import { type DatapadToneKind } from '../engine/sound';
+import { CollapsibleSection } from './CollapsibleSection';
 
 export type ExpansionCommitFn = (
   next: CharacterState,
@@ -109,32 +110,20 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
   ];
 
   return (
-    <section
-      className="rounded-2xl border border-[#2C3A4F] bg-[#111720] overflow-hidden"
-      data-testid="expansion-hub"
+    <CollapsibleSection
+      id="expansion-hub"
+      sectionKey="path_expansion_hub"
+      defaultOpen
+      testId="expansion-hub"
+      title="Galactic Life & Endgame Hub"
+      subtitle="Academies, Pets, Exchange, Underworld & Legacy"
+      meta={`Legacy ${legacyScore.toLocaleString()} · ${unlockedRibbons.size}/${ribbons.length} Ribbons`}
+      metaAccentClass="text-[#D98A2B]"
+      icon={<Sparkles className="w-4 h-4 text-[#D98A2B]" aria-hidden="true" />}
+      borderClass="border-[#2C3A4F]"
+      bgClass="bg-[#111720]"
     >
-      {/* Top Banner */}
-      <div className="p-4 sm:p-5 border-b border-[#1E2937] flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-[#111720] via-[#151F2E] to-[#111720]">
-        <div>
-          <div className="font-mono-tabular text-[11px] uppercase tracking-wider text-[#E0A43E] inline-flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" />
-            Galactic Life &amp; Endgame Hub
-          </div>
-          <h3 className="font-display text-xl font-bold tracking-wide text-white">
-            Academies, Pets, Exchange, Underworld &amp; Legacy
-          </h3>
-        </div>
-        <div className="flex items-center gap-3 font-mono-tabular text-xs">
-          <span className="rounded-lg border border-[#3C3222] bg-[#1D1912] px-2.5 py-1 text-[#F4D18C]">
-            Legacy: <strong>{legacyScore.toLocaleString()}</strong>
-          </span>
-          <span className="rounded-lg border border-[#233447] bg-[#101C28] px-2.5 py-1 text-[#7DD3FC]">
-            Ribbons: <strong>{unlockedRibbons.size}/{ribbons.length}</strong>
-          </span>
-        </div>
-      </div>
-
-      {/* Sub-Navigation Pills */}
+      {/* Sub-Navigation Tabs */}
       <div className="flex flex-wrap gap-1.5 p-3 border-b border-[#1E2937] bg-[#0D131B]">
         {tabs.map((t) => {
           const active = tab === t.id;
@@ -704,6 +693,6 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
           </div>
         )}
       </div>
-    </section>
+    </CollapsibleSection>
   );
 };

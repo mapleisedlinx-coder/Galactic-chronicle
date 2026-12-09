@@ -4,6 +4,7 @@ import type {
   SovereigntyStatecraftActionId,
   SovereigntyStatecraftOption,
 } from '../engine/types';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface SovereigntyStatecraftDeckProps {
   options: SovereigntyStatecraftOption[];
@@ -56,32 +57,26 @@ export const SovereigntyStatecraftDeck: React.FC<SovereigntyStatecraftDeckProps>
   }, [options, filter]);
 
   return (
-    <section
-      data-testid="sovereignty-statecraft-section"
-      aria-labelledby="sovereignty-statecraft-heading"
-      className="rounded-xl border border-[#243449] bg-[#0B111A] p-4 space-y-3.5"
+    <CollapsibleSection
+      id="sovereignty-statecraft-deck"
+      sectionKey="path_sovereignty_deck"
+      defaultOpen
+      testId="sovereignty-statecraft-section"
+      title="Sovereign Statecraft Prerogatives"
+      subtitle="Exclusive galactic governance actions reserved for the Sovereignty chamber."
+      meta={`${readyCount} Ready / ${options.length}`}
+      metaAccentClass="text-[#D98A2B]"
+      icon={<Scale className="h-4 w-4 text-[#D98A2B] shrink-0" aria-hidden="true" />}
+      borderClass="border-[#243449]"
+      bgClass="bg-[#0B111A]"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#1A2636] pb-3">
-        <div className="min-w-0 space-y-1">
-          <div className="flex items-center gap-2">
-            <Scale className="h-4 w-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
-            <h4
-              id="sovereignty-statecraft-heading"
-              className="text-sm font-semibold text-white"
-            >
-              Sovereign Statecraft Prerogatives
-            </h4>
-          </div>
-          <p className="text-xs text-[#94A3B8] leading-relaxed">
-            Exclusive galactic governance actions reserved for the Sovereignty chamber. Manage sector stability, war bonds, orbital defense, and diplomatic leverage.
-          </p>
-        </div>
-
-        <div
-          role="tablist"
-          aria-label="Filter statecraft prerogatives"
-          className="flex items-center gap-1 rounded-lg bg-[#111926] p-1 shrink-0"
-        >
+      <div className="p-4 space-y-3.5">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-b border-[#1A2636] pb-3">
+          <div
+            role="tablist"
+            aria-label="Filter statecraft prerogatives"
+            className="flex items-center gap-1 rounded-lg bg-[#111926] p-1 shrink-0"
+          >
           <button
             type="button"
             role="tab"
@@ -237,6 +232,7 @@ export const SovereigntyStatecraftDeck: React.FC<SovereigntyStatecraftDeckProps>
           })}
         </div>
       )}
-    </section>
+      </div>
+    </CollapsibleSection>
   );
 };

@@ -15,6 +15,7 @@ import type {
   MilitaryDeploymentOption,
   MilitaryTheater,
 } from '../engine/types';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface MilitaryOperationsDeskProps {
   state: CharacterState;
@@ -65,42 +66,28 @@ export const MilitaryOperationsDesk: React.FC<MilitaryOperationsDeskProps> = ({
       : 0;
 
   return (
-    <section
-      data-testid="military-operations-desk"
-      aria-labelledby="military-ops-heading"
-      className="rounded-xl border border-[#243449] bg-[#0B111A] p-4 space-y-3.5"
+    <CollapsibleSection
+      id="military-ops-desk"
+      sectionKey="path_military_ops_desk"
+      defaultOpen
+      testId="military-operations-desk"
+      title={isSpace ? 'Naval Space Combat Deployments' : 'Army Ground Combat Deployments'}
+      subtitle={`${scaleLabel} · ${mc.battlesWon}W / ${mc.battlesLost}L${mc.battlesRetreated > 0 ? ` / ${mc.battlesRetreated}R` : ''} · ${mc.medals.length} Medals`}
+      meta={`${remainingDeployments}/${MAX_MILITARY_DEPLOYMENTS_PER_YEAR} Left`}
+      metaAccentClass="text-[#D98A2B]"
+      icon={
+        isSpace ? (
+          <Rocket className="h-4 w-4 text-[#38BDF8] shrink-0" aria-hidden="true" />
+        ) : (
+          <Swords className="h-4 w-4 text-[#4EBA87] shrink-0" aria-hidden="true" />
+        )
+      }
+      borderClass="border-[#243449]"
+      bgClass="bg-[#0B111A]"
     >
-      {/* Header & Combined-Arms Theater Toggle */}
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#1A2636] pb-3">
-        <div className="min-w-0 space-y-1">
-          <div className="flex items-center gap-2">
-            {isSpace ? (
-              <Rocket className="h-4 w-4 text-[#38BDF8] shrink-0" aria-hidden="true" />
-            ) : (
-              <Swords className="h-4 w-4 text-[#4EBA87] shrink-0" aria-hidden="true" />
-            )}
-            <h4 id="military-ops-heading" className="text-sm font-semibold text-white">
-              {isSpace ? 'Naval Space Combat Deployments' : 'Army Ground Combat Deployments'}
-            </h4>
-          </div>
-          <div className="font-mono-tabular text-[11px] text-[#94A3B8] flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className={isSpace ? 'text-[#38BDF8]' : 'text-[#4EBA87]'}>
-              {scaleLabel}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>
-              {mc.battlesWon}W / {mc.battlesLost}L{mc.battlesRetreated > 0 ? ` / ${mc.battlesRetreated}R` : ''}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>{mc.medals.length} Medals</span>
-            <span aria-hidden="true">·</span>
-            <span className="text-[#E0A43E]">
-              {remainingDeployments}/{MAX_MILITARY_DEPLOYMENTS_PER_YEAR} Deployments Left
-            </span>
-          </div>
-        </div>
-
+      <div className="p-4 space-y-3.5">
         {branch === 'combined' && (
+          <div className="flex justify-end border-b border-[#1A2636] pb-3">
           <div
             role="tablist"
             aria-label="Select combat theater"
@@ -135,8 +122,8 @@ export const MilitaryOperationsDesk: React.FC<MilitaryOperationsDeskProps> = ({
               Ground (Army)
             </button>
           </div>
+          </div>
         )}
-      </div>
 
       {/* Persistent Career Military Statistics */}
       <div
@@ -293,6 +280,7 @@ export const MilitaryOperationsDesk: React.FC<MilitaryOperationsDeskProps> = ({
           );
         })}
       </div>
-    </section>
+      </div>
+    </CollapsibleSection>
   );
 };

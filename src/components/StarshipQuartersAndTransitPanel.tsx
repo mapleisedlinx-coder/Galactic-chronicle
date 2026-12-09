@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import {
   Compass,
+  Crosshair,
   Edit3,
+  Lock,
   MessageSquare,
   Package,
   Rocket,
@@ -13,20 +15,28 @@ import type { CharacterState, GameCatalog } from '../engine/types';
 import {
   abandonSmugglingContract,
   checkStarshipHomeAccess,
+  computeFleetCombatPower,
+  computeFleetComplementCount,
   ensureFrontierState,
   getActiveCabinAmenity,
+  getActiveFleetFormation,
+  getActiveFleetFormationBonuses,
   getActiveHyperspaceEncounterView,
   getCabinAmenities,
   getCrewBanterDispatch,
+  getFleetFormations,
   getHyperlaneRoutes,
   getMaxActiveContracts,
   hostCrewLoungeEvening,
   installCabinAmenity,
+  isFleetFormationUnlocked,
   renameFlagship,
   resolveHyperspaceEncounter,
+  selectFleetFormation,
   selectHyperlaneRoute,
 } from '../engine/engine';
 import type { DatapadToneKind } from '../engine/sound';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface StarshipQuartersSectionProps {
   state: CharacterState;
@@ -46,7 +56,15 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
   const frontier = useMemo(() => ensureFrontierState(state), [state]);
   const amenities = useMemo(() => getCabinAmenities(catalog), [catalog]);
   const routes = useMemo(() => getHyperlaneRoutes(catalog), [catalog]);
+  const formations = useMemo(() => getFleetFormations(catalog), [catalog]);
   const activeAmenity = useMemo(() => getActiveCabinAmenity(state, catalog), [state, catalog]);
+  const activeFormation = useMemo(() => getActiveFleetFormation(state, catalog), [state, catalog]);
+  const formationBonuses = useMemo(
+    () => getActiveFleetFormationBonuses(state, catalog),
+    [state, catalog]
+  );
+  const fleetComplement = useMemo(() => computeFleetComplementCount(state), [state]);
+  const fleetCombatPower = useMemo(() => computeFleetCombatPower(state), [state]);
   const banterLine = useMemo(() => getCrewBanterDispatch(state, catalog), [state, catalog]);
   const maxContracts = useMemo(() => getMaxActiveContracts(state, catalog), [state, catalog]);
   const starshipGate = useMemo(() => checkStarshipHomeAccess(state), [state]);
@@ -55,8 +73,12 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
   const [nameDraft, setNameDraft] = useState(frontier.flagshipName);
 
   const ownsShip = (state.ownedStarshipIds ?? []).length > 0;
+  const hasFleetUnits = fleetComplement > 0;
   const locked = !state.alive || Boolean(state.prison) || !starshipGate.allowed;
   const loungeDone = frontier.lastCrewBanterYear === state.currentYear;
+
+  const activeRouteName =
+    routes.find((r) => r.id === frontier.selectedRouteId)?.name ?? 'Safe Core';
 
   const handleSaveName = () => {
     const res = renameFlagship(state, nameDraft);
@@ -64,31 +86,42 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
     if (res.success) setEditingName(false);
   };
 
+  const sectionSubtitle = ownsShip
+    ? `${(state.shipCrew ?? []).length} Crew · ${fleetComplement} Fleet Unit${fleetComplement === 1 ? '' : 's'} · ${activeAmenity ? activeAmenity.name : 'Standard Cabin'} · ${frontier.activeContracts.length}/${maxContracts} Manifests`
+    : 'Acquire a personal starship or commission a squadron to configure quarters and fleet formations';
+
   return (
-    <section
+    <CollapsibleSection
       id="frontier-starship-quarters"
-      data-testid="starship-quarters-section"
-      className="rounded-2xl border border-[#223042] bg-[#111720] overflow-hidden"
+      sectionKey="self_ship_quarters"
+      defaultOpen
+      testId="starship-quarters-section"
+      title={ownsShip ? `Ship Quarters: ${frontier.flagshipName}` : 'Ship Quarters & Fleet Formation'}
+      subtitle={sectionSubtitle}
+      meta={activeFormation ? activeFormation.name : activeRouteName}
+      metaAccentClass="text-[#D98A2B]"
+      icon={<Rocket className="w-4 h-4 text-[#4EA8DE]" aria-hidden="true" />}
+      borderClass="border-[#223042]"
+      bgClass="bg-[#111720]"
     >
-      {/* Header */}
-      <div className="px-4 py-3.5 sm:px-5 border-b border-[#1E2937] flex flex-wrap items-center justify-between gap-2">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <Rocket className="w-4 h-4 text-[#4EA8DE] shrink-0" aria-hidden="true" />
+      <div className="p-4 sm:p-5 space-y-5">
+        {/* Flagship Transponder & Complement Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#1E2937]">
+          <div className="min-w-0 flex-1">
             {editingName ? (
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <input
                   type="text"
                   value={nameDraft}
                   maxLength={36}
                   onChange={(e) => setNameDraft(e.target.value)}
                   aria-label="Flagship Name"
-                  className="min-h-[38px] rounded-lg border border-[#38BDF8] bg-[#0B0F14] px-2.5 text-sm font-semibold text-white outline-none w-44 sm:w-56"
+                  className="min-h-[40px] rounded-lg border border-[#38BDF8] bg-[#0B0F14] px-2.5 text-sm font-semibold text-white outline-none w-44 sm:w-56"
                 />
                 <button
                   type="button"
                   onClick={handleSaveName}
-                  className="min-h-[38px] px-3 rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14] whitespace-nowrap"
+                  className="min-h-[40px] px-3 rounded-lg bg-[#D98A2B] text-xs font-bold text-[#090B0E] whitespace-nowrap"
                 >
                   Save
                 </button>
@@ -98,46 +131,160 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                     setNameDraft(frontier.flagshipName);
                     setEditingName(false);
                   }}
-                  className="min-h-[38px] px-2.5 rounded-lg border border-[#2C3A4F] text-xs text-[#94A3B8] whitespace-nowrap"
+                  className="min-h-[40px] px-2.5 rounded-lg border border-[#2C3A4F] text-xs text-[#94A3B8] whitespace-nowrap"
                 >
                   Cancel
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-2 min-w-0">
-                <h3 className="text-sm sm:text-base font-bold text-white truncate">
-                  {ownsShip ? `Flagship Home: ${frontier.flagshipName}` : 'Starship Living & Astrogation'}
-                </h3>
-                {ownsShip && (
-                  <button
-                    type="button"
-                    data-testid="rename-flagship-btn"
-                    onClick={() => {
-                      setNameDraft(frontier.flagshipName);
-                      setEditingName(true);
-                    }}
-                    className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#253142] bg-[#0D131B] text-[#94A3B8] hover:text-[#E0A43E] hover:border-[#E0A43E]"
-                    title="Rename Flagship"
-                  >
-                    <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
-                  </button>
-                )}
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#CBD5E1]">
+                <span className="font-semibold text-white">
+                  {ownsShip ? frontier.flagshipName : 'No Flagship Registered'}
+                </span>
+                <span className="text-[#64748B]" aria-hidden="true">·</span>
+                <span className="font-mono-tabular text-[#94A3B8]">
+                  {(state.ownedStarshipIds ?? []).length} Ship{(state.ownedStarshipIds ?? []).length === 1 ? '' : 's'}
+                  {state.fleetCommand
+                    ? ` · ${state.fleetCommand.wingmenCount} Wingmen · Power ${fleetCombatPower}`
+                    : ''}
+                </span>
+                <span className="text-[#64748B]" aria-hidden="true">·</span>
+                <span className="font-mono-tabular text-[#7DD3FC]">
+                  Route: {activeRouteName}
+                </span>
               </div>
             )}
           </div>
-          <p className="text-xs text-[#94A3B8] mt-0.5">
-            {ownsShip
-              ? `${(state.shipCrew ?? []).length} Crew Aboard · ${activeAmenity ? activeAmenity.name : 'Standard Bulkhead Cabin'} · ${frontier.activeContracts.length}/${maxContracts} Cargo Manifests`
-              : 'Purchase any personal starship in the Shipyard below to customize onboard quarters and haul contraband'}
-          </p>
+          {ownsShip && !editingName && (
+            <button
+              type="button"
+              data-testid="rename-flagship-btn"
+              onClick={() => {
+                setNameDraft(frontier.flagshipName);
+                setEditingName(true);
+              }}
+              className="min-h-[40px] px-3 inline-flex items-center gap-1.5 rounded-lg border border-[#253142] bg-[#0D131B] text-xs font-medium text-[#CBD5E1] hover:text-[#D98A2B] hover:border-[#D98A2B] whitespace-nowrap shrink-0"
+              title="Rename Flagship"
+            >
+              <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Rename</span>
+            </button>
+          )}
         </div>
-        <div className="font-mono-tabular text-[11px] text-[#7DD3FC] whitespace-nowrap">
-          Route: {routes.find((r) => r.id === frontier.selectedRouteId)?.name ?? 'Safe Core'}
-        </div>
-      </div>
 
-      <div className="p-4 sm:p-5 space-y-5">
-        {/* 1. Crew Banter & Ship Lounge Dispatch */}
+        {/* 1. Fleet Formation Tactical Bonus Selector */}
+        <div data-testid="fleet-formation-selector" className="space-y-2.5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#ECEFF4]">
+              <Crosshair className="w-4 h-4 text-[#D98A2B] shrink-0" aria-hidden="true" />
+              Fleet Formation Tactical Bonus
+            </span>
+            <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+              {activeFormation
+                ? `Active: ${activeFormation.name} · ${fleetComplement} Fleet Unit${fleetComplement === 1 ? '' : 's'}`
+                : 'Acquire a ship to deploy formations'}
+            </span>
+          </div>
+
+          {activeFormation ? (
+            <div
+              data-testid="active-formation-summary"
+              className="rounded-lg border border-[#D98A2B]/35 bg-[#15120D] px-3.5 py-2.5 flex flex-col gap-1"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <span className="text-xs font-bold text-white">
+                  {activeFormation.name}
+                </span>
+                <span className="font-mono-tabular text-[11px] text-[#D98A2B]">
+                  {activeFormation.doctrineTag}
+                </span>
+              </div>
+              <div className="font-mono-tabular text-[11px] text-[#E6DFD3] leading-relaxed">
+                +{formationBonuses.fleetCombatPowerBonus} Fleet Power
+                <span className="text-[#64748B] mx-1.5" aria-hidden="true">·</span>
+                {Math.round((1 - formationBonuses.readinessDrainMultiplier) * 100)}% Readiness Saved
+                <span className="text-[#64748B] mx-1.5" aria-hidden="true">·</span>
+                {formationBonuses.fuelFareMultiplier < 1
+                  ? `-${Math.round((1 - formationBonuses.fuelFareMultiplier) * 100)}% Jump Fuel`
+                  : 'Standard Fuel'}
+                {formationBonuses.smugglingPayoutBonusPct > 0 && (
+                  <>
+                    <span className="text-[#64748B] mx-1.5" aria-hidden="true">·</span>
+                    +{formationBonuses.smugglingPayoutBonusPct}% Cargo Payout
+                  </>
+                )}
+              </div>
+            </div>
+          ) : (
+            <p className="text-xs text-[#94A3B8]">
+              Purchase a personal starship in the Shipyard or commission a squadron in Fleet Command to unlock tactical formations.
+            </p>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            {formations.map((formation) => {
+              const unlock = isFleetFormationUnlocked(state, formation);
+              const active = Boolean(activeFormation && activeFormation.id === formation.id);
+              const disabled = locked || !hasFleetUnits || !unlock.unlocked || active;
+
+              return (
+                <button
+                  key={formation.id}
+                  type="button"
+                  data-testid={`select-formation-${formation.id}`}
+                  disabled={disabled}
+                  onClick={() =>
+                    onRunExpansion(selectFleetFormation(state, formation.id, catalog), 'confirm')
+                  }
+                  className={`min-h-[48px] rounded-xl border p-3 text-left transition-colors ${
+                    active
+                      ? 'border-[#D98A2B] bg-[#1A150E] text-white'
+                      : unlock.unlocked && hasFleetUnits
+                        ? 'border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:border-[#D98A2B]/80 disabled:opacity-50'
+                        : 'border-[#1C2532] bg-[#0A0E14] text-[#7D8A9A] opacity-70 cursor-not-allowed'
+                  }`}
+                >
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-xs font-bold text-white inline-flex items-center gap-1.5 min-w-0">
+                      {!unlock.unlocked && (
+                        <Lock className="w-3 h-3 text-[#7D8A9A] shrink-0" aria-hidden="true" />
+                      )}
+                      <span className="truncate">{formation.name}</span>
+                    </span>
+                    <span
+                      className={`font-mono-tabular text-[10px] whitespace-nowrap shrink-0 ${
+                        active
+                          ? 'text-[#D98A2B] font-semibold'
+                          : unlock.unlocked
+                            ? 'text-[#7DD3FC]'
+                            : 'text-[#64748B]'
+                      }`}
+                    >
+                      {active
+                        ? 'Active'
+                        : unlock.unlocked
+                          ? formation.doctrineTag
+                          : `${formation.minFleetUnits}+ Units`}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#94A3B8] mt-0.5 leading-snug">
+                    {formation.subtitle}
+                  </p>
+                  <div className="font-mono-tabular text-[10px] text-[#D98A2B] mt-1">
+                    {formation.effectSummary}
+                  </div>
+                  {!unlock.unlocked && unlock.reason && (
+                    <div className="font-mono-tabular text-[10px] text-[#7D8A9A] mt-0.5">
+                      {unlock.reason}
+                    </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 2. Crew Banter & Ship Lounge Dispatch */}
         <div className="rounded-xl border border-[#243449] bg-[#0D131B] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1 min-w-0">
             <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#7DD3FC]">
@@ -159,11 +306,11 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
           )}
         </div>
 
-        {/* 2. Hyperlane Route Profile Selector (Affects Travel Cost, Encounter Odds & Smuggling Bonus) */}
-        <div data-testid="hyperlane-route-selector" className="space-y-2">
+        {/* 3. Hyperlane Route Profile Selector (Affects Travel Cost, Encounter Odds & Smuggling Bonus) */}
+        <div data-testid="hyperlane-route-selector" className="space-y-2 pt-2 border-t border-[#1E2937]">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
-              <Compass className="w-3.5 h-3.5 text-[#E0A43E]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#ECEFF4]">
+              <Compass className="w-3.5 h-3.5 text-[#D98A2B]" aria-hidden="true" />
               Active Hyperlane Route Profile
             </span>
             <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
@@ -185,7 +332,7 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                   className={`min-h-[44px] rounded-xl border p-3 text-left transition-colors ${
                     active
                       ? 'border-[#4EA8DE] bg-[#0F2133] text-white'
-                      : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:border-[#E0A43E] disabled:opacity-50'
+                      : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:border-[#D98A2B] disabled:opacity-50'
                   }`}
                 >
                   <div className="flex items-baseline justify-between gap-2">
@@ -201,7 +348,7 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                   <p className="text-[11px] text-[#94A3B8] mt-0.5 leading-snug">
                     {route.subtitle}
                   </p>
-                  <div className="font-mono-tabular text-[10px] text-[#E0A43E] mt-1">
+                  <div className="font-mono-tabular text-[10px] text-[#D98A2B] mt-1">
                     {Math.round(route.encounterChance * 100)}% Encounter ·{' '}
                     {route.smugglingBonusPct > 0
                       ? `+${route.smugglingBonusPct}% Contraband`
@@ -213,11 +360,11 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
           </div>
         </div>
 
-        {/* 3. Active Cargo Manifests in Hold */}
+        {/* 4. Active Cargo Manifests in Hold */}
         {frontier.activeContracts.length > 0 && (
           <div className="space-y-2 pt-2 border-t border-[#1E2937]">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
+              <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#ECEFF4]">
                 <Package className="w-3.5 h-3.5 text-[#4EBA87]" aria-hidden="true" />
                 Loaded Cargo Manifests ({frontier.activeContracts.length}/{maxContracts})
               </span>
@@ -234,7 +381,7 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                   <div className="min-w-0">
                     <div className="text-xs font-semibold text-white truncate">
                       {c.cargoName}{' '}
-                      <span className="font-mono-tabular text-[#E0A43E]">
+                      <span className="font-mono-tabular text-[#D98A2B]">
                         → {c.destinationPlanetName}
                       </span>
                     </div>
@@ -246,7 +393,7 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                   <button
                     type="button"
                     onClick={() => onRunExpansion(abandonSmugglingContract(state, c.id), 'alert')}
-                    className="min-h-[38px] px-3 rounded-lg border border-[#5A2D35] bg-[#1D1114] text-[11px] font-semibold text-[#F4A6A6] hover:border-[#E05A6D] whitespace-nowrap shrink-0"
+                    className="min-h-[40px] px-3 rounded-lg border border-[#5A2D35] bg-[#1D1114] text-[11px] font-semibold text-[#F4A6A6] hover:border-[#E05A6D] whitespace-nowrap shrink-0"
                   >
                     Jettison
                   </button>
@@ -256,11 +403,11 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
           </div>
         )}
 
-        {/* 4. Onboard Ship Cabin Amenities */}
+        {/* 5. Onboard Ship Cabin Amenities */}
         <div className="space-y-2 pt-2 border-t border-[#1E2937]">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
-              <Wrench className="w-3.5 h-3.5 text-[#E0A43E]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#ECEFF4]">
+              <Wrench className="w-3.5 h-3.5 text-[#D98A2B]" aria-hidden="true" />
               Onboard Living Quarters Outfit
             </span>
             <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
@@ -283,14 +430,14 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                   className={`min-h-[44px] rounded-xl border p-3 text-left transition-colors ${
                     installed
                       ? 'border-[#4EBA87] bg-[#10241C] text-white'
-                      : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:border-[#E0A43E] disabled:opacity-45'
+                      : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:border-[#D98A2B] disabled:opacity-45'
                   }`}
                 >
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="text-xs font-bold text-white truncate">{am.name}</span>
                     <span
                       className={`font-mono-tabular text-[11px] whitespace-nowrap ${
-                        installed ? 'text-[#86EFAC] font-semibold' : 'text-[#E0A43E]'
+                        installed ? 'text-[#86EFAC] font-semibold' : 'text-[#D98A2B]'
                       }`}
                     >
                       {installed ? 'Installed' : `${am.cost.toLocaleString()} cr`}
@@ -306,7 +453,7 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
           </div>
         </div>
       </div>
-    </section>
+    </CollapsibleSection>
   );
 };
 

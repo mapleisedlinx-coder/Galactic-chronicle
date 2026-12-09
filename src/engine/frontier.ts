@@ -1,3 +1,4 @@
+import frontierContentJson from '../data/frontier_content.json';
 import { makeUniqueChronicleId } from './chronicleIds';
 import type {
   ActivePersonalArcRecord,
@@ -8,6 +9,8 @@ import type {
   CharacterState,
   ChronicleEntry,
   EconomyHistoryPoint,
+  FleetFormationDef,
+  FleetFormationId,
   FrontierCatalogData,
   FrontierChoiceEffects,
   FrontierState,
@@ -39,6 +42,7 @@ const DEFAULT_FRONTIER_STATE: FrontierState = {
   flagshipName: 'Starlight Runner',
   cabinAmenityId: null,
   selectedRouteId: 'safe_core',
+  selectedFormationId: 'solo_outrider',
   lastCrewBanterYear: null,
   lastBanterLine: null,
   pendingTransit: null,
@@ -96,7 +100,7 @@ function applyFactionRepDelta(
 }
 
 function getFrontierData(catalog?: GameCatalog): FrontierCatalogData | null {
-  return catalog?.frontier ?? null;
+  return catalog?.frontier ?? (frontierContentJson as FrontierCatalogData);
 }
 
 function resolveCurrentPlanet(state: CharacterState, catalog?: GameCatalog): PlanetData | null {
@@ -132,6 +136,7 @@ export function ensureFrontierState(state: CharacterState): FrontierState {
     flagshipName: existing.flagshipName?.trim() || DEFAULT_FRONTIER_STATE.flagshipName,
     cabinAmenityId: existing.cabinAmenityId ?? null,
     selectedRouteId: existing.selectedRouteId ?? 'safe_core',
+    selectedFormationId: existing.selectedFormationId ?? 'solo_outrider',
     lastCrewBanterYear: existing.lastCrewBanterYear ?? null,
     lastBanterLine: existing.lastBanterLine ?? null,
     pendingTransit: existing.pendingTransit ?? null,
@@ -167,6 +172,113 @@ export function getCabinAmenities(catalog?: GameCatalog): CabinAmenityDef[] {
 
 export function getHyperlaneRoutes(catalog?: GameCatalog): HyperlaneRouteDef[] {
   return getFrontierData(catalog)?.routeProfiles ?? [];
+}
+
+export function getFleetFormations(catalog?: GameCatalog): FleetFormationDef[] {
+  return getFrontierData(catalog)?.fleetFormations ?? [];
+}
+
+export function computeFleetComplementCount(state: CharacterState): number {
+  const ownedShips = (state.ownedStarshipIds ?? []).length;
+  const fc = state.fleetCommand;
+  const commissionedUnits = fc ? 1 + Math.max(0, fc.wingmenCount ?? 0) : 0;
+  return ownedShips + commissionedUnits;
+}
+
+export function isFleetFormationUnlocked(
+  state: CharacterState,
+  formation: FleetFormationDef
+): { unlocked: boolean; reason?: string } {
+  const fleetUnits = computeFleetComplementCount(state);
+  if (fleetUnits < formation.minFleetUnits) {
+    return {
+      unlocked: false,
+      reason: `Requires ${formation.minFleetUnits}+ fleet vessels/wingmen (currently ${fleetUnits}).`,
+    };
+  }
+  if (
+    formation.requiresCapitalFlagship &&
+    state.fleetCommand?.category !== 'capital_flagship' &&
+    fleetUnits < formation.minFleetUnits + 1
+  ) {
+    return {
+      unlocked: false,
+      reason: `Requires a Capital Flagship or ${formation.minFleetUnits + 1}+ vessels.`,
+    };
+  }
+  return { unlocked: true };
+}
+
+export function getActiveFleetFormation(
+  state: CharacterState,
+  catalog?: GameCatalog
+): FleetFormationDef | null {
+  const formations = getFleetFormations(catalog);
+  if (formations.length === 0) return null;
+  const fleetUnits = computeFleetComplementCount(state);
+  if (fleetUnits <= 0) return null;
+  const frontier = ensureFrontierState(state);
+  const chosen = formations.find((f) => f.id === frontier.selectedFormationId);
+  if (chosen && isFleetFormationUnlocked(state, chosen).unlocked) {
+    return chosen;
+  }
+  return formations.find((f) => isFleetFormationUnlocked(state, f).unlocked) ?? formations[0];
+}
+
+export interface ActiveFleetFormationBonuses {
+  formation: FleetFormationDef | null;
+  fleetUnits: number;
+  fleetCombatPowerBonus: number;
+  readinessDrainMultiplier: number;
+  fleetRewardMultiplier: number;
+  fuelFareMultiplier: number;
+  encounterChanceDelta: number;
+  smugglingPayoutBonusPct: number;
+  smugglingEvadeBonus: number;
+  transitCombatBonus: number;
+  transitDiplomacyBonus: number;
+  transitManeuverBonus: number;
+  heatDeltaOnRun: number;
+}
+
+export function getActiveFleetFormationBonuses(
+  state: CharacterState,
+  catalog?: GameCatalog
+): ActiveFleetFormationBonuses {
+  const fleetUnits = computeFleetComplementCount(state);
+  const formation = getActiveFleetFormation(state, catalog);
+  if (!formation) {
+    return {
+      formation: null,
+      fleetUnits,
+      fleetCombatPowerBonus: 0,
+      readinessDrainMultiplier: 1,
+      fleetRewardMultiplier: 1,
+      fuelFareMultiplier: 1,
+      encounterChanceDelta: 0,
+      smugglingPayoutBonusPct: 0,
+      smugglingEvadeBonus: 0,
+      transitCombatBonus: 0,
+      transitDiplomacyBonus: 0,
+      transitManeuverBonus: 0,
+      heatDeltaOnRun: 0,
+    };
+  }
+  return {
+    formation,
+    fleetUnits,
+    fleetCombatPowerBonus: formation.fleetCombatPowerBonus,
+    readinessDrainMultiplier: formation.readinessDrainMultiplier,
+    fleetRewardMultiplier: formation.fleetRewardMultiplier,
+    fuelFareMultiplier: formation.fuelFareMultiplier,
+    encounterChanceDelta: formation.encounterChanceDelta,
+    smugglingPayoutBonusPct: formation.smugglingPayoutBonusPct,
+    smugglingEvadeBonus: formation.smugglingEvadeBonus,
+    transitCombatBonus: formation.transitCombatBonus,
+    transitDiplomacyBonus: formation.transitDiplomacyBonus,
+    transitManeuverBonus: formation.transitManeuverBonus,
+    heatDeltaOnRun: formation.heatDeltaOnRun,
+  };
 }
 
 export function getShadowRelics(catalog?: GameCatalog): ShadowRelicDef[] {
@@ -303,6 +415,54 @@ export function selectHyperlaneRoute(
     },
     success: true,
     message: `Astrogation route set to ${route.name}.`,
+  };
+}
+
+export function selectFleetFormation(
+  state: CharacterState,
+  formationId: FleetFormationId,
+  catalog?: GameCatalog
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || state.prison) {
+    return { state, success: false, message: 'Cannot issue fleet formation orders right now.' };
+  }
+  const gate = checkStarshipHomeAccess(state);
+  if (!gate.allowed) {
+    return { state, success: false, message: gate.reason! };
+  }
+  if (computeFleetComplementCount(state) <= 0) {
+    return {
+      state,
+      success: false,
+      message: 'Purchase a personal starship or commission a squadron before setting a fleet formation.',
+    };
+  }
+  const formation = getFleetFormations(catalog).find((f) => f.id === formationId);
+  if (!formation) {
+    return { state, success: false, message: 'Fleet formation doctrine not found.' };
+  }
+  const unlock = isFleetFormationUnlocked(state, formation);
+  if (!unlock.unlocked) {
+    return { state, success: false, message: unlock.reason ?? 'Formation locked.' };
+  }
+  const frontier = ensureFrontierState(state);
+  if (frontier.selectedFormationId === formationId) {
+    return {
+      state,
+      success: true,
+      message: `${formation.name} is already active (${formation.effectSummary}).`,
+    };
+  }
+  return {
+    state: {
+      ...state,
+      frontier: {
+        ...frontier,
+        selectedFormationId: formationId,
+      },
+    },
+    success: true,
+    message: `Fleet formation set to ${formation.name} (${formation.effectSummary}).`,
   };
 }
 
@@ -538,6 +698,7 @@ export function settleArrivingSmugglingContracts(
 
   const route = getHyperlaneRoutes(catalog).find((r) => r.id === routeId);
   const amenity = getActiveCabinAmenity(state, catalog);
+  const formationBonuses = getActiveFleetFormationBonuses(state, catalog);
   const ownedVenues = state.ownedVenues ?? [];
   const hasSmugglingBaffles = (state.ownedStarshipIds ?? []).some((sid) =>
     (state.shipUpgradesByShipId?.[sid] ?? []).includes('smuggling_baffles')
@@ -558,6 +719,9 @@ export function settleArrivingSmugglingContracts(
     if (c.isContraband && hasSmugglingBaffles) {
       mult += 0.1;
     }
+    if (formationBonuses.smugglingPayoutBonusPct > 0) {
+      mult += formationBonuses.smugglingPayoutBonusPct / 100;
+    }
     const venueMatch = ownedVenues.some(
       (v) =>
         (v.planet === c.destinationPlanetName || v.planet === destinationPlanetId) &&
@@ -568,10 +732,13 @@ export function settleArrivingSmugglingContracts(
     }
     const earned = Math.round(c.payoutCredits * mult);
     totalEarned += earned;
-    const contractHeat =
+    let contractHeat =
       c.isContraband && hasSmugglingBaffles
         ? Math.max(0, c.heatOnComplete - 2)
         : c.heatOnComplete;
+    if (formationBonuses.heatDeltaOnRun !== 0) {
+      contractHeat = Math.max(0, contractHeat + formationBonuses.heatDeltaOnRun);
+    }
     totalHeat += contractHeat;
     notes.push(
       `${c.cargoName} (+${earned.toLocaleString()} cr${venueMatch ? ' · Venue Synergy' : ''})`
@@ -623,13 +790,17 @@ export function computeRouteAdjustedFare(
 ): number {
   const route = getHyperlaneRoutes(catalog).find((r) => r.id === routeId);
   const amenity = getActiveCabinAmenity(state, catalog);
+  const formationBonuses = getActiveFleetFormationBonuses(state, catalog);
   const routeMult = route?.fareMultiplier ?? 1;
   const tinkerDiscount = amenity?.id === 'tinker_bench' ? 0.85 : 1;
   const hasCoaxiumCoils = (state.ownedStarshipIds ?? []).some((sid) =>
     (state.shipUpgradesByShipId?.[sid] ?? []).includes('hyperdrive_coils')
   );
   const coilsDiscount = hasCoaxiumCoils ? 0.85 : 1;
-  return Math.max(0, Math.round(baseFare * routeMult * tinkerDiscount * coilsDiscount));
+  return Math.max(
+    0,
+    Math.round(baseFare * routeMult * tinkerDiscount * coilsDiscount * formationBonuses.fuelFareMultiplier)
+  );
 }
 
 export interface ResolvedHyperspaceEncounterView {
@@ -689,6 +860,7 @@ export function initiateHyperspaceVoyage(
 
   const frontier = ensureFrontierState(state);
   const route = getHyperlaneRoutes(catalog).find((r) => r.id === routeId);
+  const formationBonuses = getActiveFleetFormationBonuses(state, catalog);
   const hasContraband = frontier.activeContracts.some((c) => c.isContraband);
   const hasSmugglingBaffles = (state.ownedStarshipIds ?? []).some((sid) =>
     (state.shipUpgradesByShipId?.[sid] ?? []).includes('smuggling_baffles')
@@ -701,6 +873,7 @@ export function initiateHyperspaceVoyage(
   const chance = clamp(
     Math.round(
       ((route?.encounterChance ?? 0.3) +
+        formationBonuses.encounterChanceDelta +
         (hasContraband ? (hasSmugglingBaffles ? 0.05 : 0.15) : 0)) *
         100
     ),
@@ -738,7 +911,11 @@ export function initiateHyperspaceVoyage(
     ...state,
     currentPlanetId: dest.id,
     credits: state.credits - fare,
-    galactic_heat: clamp(state.galactic_heat + (route?.heatDeltaOnRun ?? 0), 0, 100),
+    galactic_heat: clamp(
+      state.galactic_heat + (route?.heatDeltaOnRun ?? 0) + formationBonuses.heatDeltaOnRun,
+      0,
+      100
+    ),
     stats: { ...state.stats, morale: clamp(state.stats.morale + 3, 0, 100) },
     frontier: {
       ...frontier,
@@ -785,6 +962,7 @@ export function getActiveHyperspaceEncounterView(
 
   const route = data?.routeProfiles.find((r) => r.id === pending.routeId);
   const amenity = getActiveCabinAmenity(state, catalog);
+  const formationBonuses = getActiveFleetFormationBonuses(state, catalog);
   const hasAstrolabe = frontier.ownedRelicIds.includes('relic_rakata_astrolabe');
   const crewList = state.shipCrew ?? [];
   const crewName = crewList[0]?.name ?? getActiveRoommate(state)?.name ?? 'your co-pilot';
@@ -834,14 +1012,21 @@ export function getActiveHyperspaceEncounterView(
                 : 0);
         let bonus = crewBonus;
         if (choice.usesSmugglerHold) {
-          bonus += (amenity?.smugglingEvadeBonus ?? 0) + (hasSmugglingBaffles ? 12 : 0);
+          bonus +=
+            (amenity?.smugglingEvadeBonus ?? 0) +
+            (hasSmugglingBaffles ? 12 : 0) +
+            formationBonuses.smugglingEvadeBonus;
         }
-        if (choice.usesDiplomacy) bonus += amenity?.transitDiplomacyBonus ?? 0;
+        if (choice.usesDiplomacy) {
+          bonus += (amenity?.transitDiplomacyBonus ?? 0) + formationBonuses.transitDiplomacyBonus;
+        }
         if (statKey === 'intellect' && hasAstrolabe) bonus += 10;
         if (statKey === 'intellect' && amenity?.id === 'tinker_bench') bonus += 10;
         if (statKey === 'intellect' && hasCoaxiumCoils) bonus += 10;
+        if (statKey === 'intellect') bonus += formationBonuses.transitManeuverBonus;
         if (statKey === 'combat' && hasDeflectorPlating) bonus += 8;
         if (statKey === 'combat' && hasQuadTurrets) bonus += 10;
+        if (statKey === 'combat') bonus += formationBonuses.transitCombatBonus;
         checkChancePct = clamp(54 + (statVal - choice.statCheck.threshold) * 2 + bonus, 20, 96);
       }
       return {

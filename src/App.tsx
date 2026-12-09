@@ -1954,7 +1954,18 @@ export default function App() {
         setNavPrefs((prev) => saveLastSubTab(prev, tab, options.targetSubTab!));
         if (tab === 'chronicle') {
           setChronicleSubTabRequest({ tab: options.targetSubTab as ChronicleSubTabId, nonce: Date.now() });
-        } else if (tabInput === 'career' || (tab === 'path' && (options.targetSubTab === 'duty' || options.targetSubTab === 'jobs' || options.targetSubTab === 'sovereignty' || options.targetSubTab === 'active' || options.targetSubTab === 'market'))) {
+        } else if (
+          tabInput === 'career' ||
+          (tab === 'path' &&
+            (options.targetSubTab === 'duty' ||
+              options.targetSubTab === 'jobs' ||
+              options.targetSubTab === 'sovereignty' ||
+              options.targetSubTab === 'supremacy' ||
+              options.targetSubTab === 'syndicate' ||
+              options.targetSubTab === 'fleet_covert' ||
+              options.targetSubTab === 'active' ||
+              options.targetSubTab === 'market'))
+        ) {
           const mappedCareerTab: CareerSubTabId =
             options.targetSubTab === 'active'
               ? 'duty'
@@ -2005,6 +2016,16 @@ export default function App() {
 
   const handleChronicleSubTabChange = useCallback(
     (sub: ChronicleSubTabId) => handleSubTabChange('chronicle', sub),
+    [handleSubTabChange]
+  );
+
+  const handleLifeSubTabChange = useCallback(
+    (sub: LifeSubTabId) => handleSubTabChange('self', sub),
+    [handleSubTabChange]
+  );
+
+  const handleFactionsSubTabChange = useCallback(
+    (sub: FactionsSubTabId) => handleSubTabChange('galaxy', sub),
     [handleSubTabChange]
   );
 
@@ -2065,11 +2086,11 @@ export default function App() {
   ]);
 
   const handleOpenTravel = useCallback(() => {
-    handleSwitchTab('life', { targetSubTab: 'travel_fleet' });
+    handleSwitchTab('life', { targetSubTab: 'travel' });
   }, [handleSwitchTab]);
 
   const handleOpenVenues = useCallback(() => {
-    handleSwitchTab('life', { targetSubTab: 'trade_market' });
+    handleSwitchTab('life', { targetSubTab: 'shop' });
   }, [handleSwitchTab]);
 
   const handleJumpToLifeSection = useCallback(
@@ -3124,8 +3145,8 @@ export default function App() {
                   visibleSubTabs={
                     getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)).visibleSelfSubTabs
                   }
-                  onSubTabChange={(sub) => handleSubTabChange('self', sub)}
-                  onOpenGalaxyMap={() => handleSwitchTab('galaxy', { targetSubTab: 'galaxy_sieges' })}
+                  onSubTabChange={handleLifeSubTabChange}
+                  onOpenGalaxyMap={() => handleSwitchTab('galaxy', { targetSubTab: 'holomap' })}
                   onPerformActivity={handlePerformActivity}
                   onBondRelationship={handleBondRelationship}
                   onCourtCompanion={handleCourtCompanion}
@@ -3194,7 +3215,7 @@ export default function App() {
                       ? ['galaxy_sieges', 'senate_factions']
                       : ['galaxy_sieges', 'senate_factions', 'timeline']
                   }
-                  onSubTabChange={(sub) => handleSubTabChange('galaxy', sub)}
+                  onSubTabChange={handleFactionsSubTabChange}
                   onDefect={handleDefect}
                   onTravelPlanet={handleTravelPlanet}
                   onCommitState={handleCommitExpansionState}

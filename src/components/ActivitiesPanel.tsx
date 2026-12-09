@@ -38,12 +38,11 @@ import {
 } from '../engine/engine';
 import type { ForcePathActionId, HolocronActionId, JediTrialId } from '../engine/types';
 import { CollapsibleSection } from './CollapsibleSection';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import { RivalsAndStoriesSection, type RivalsStoriesCommitFn } from './RivalsAndStoriesSection';
 import { ActivitiesRacingBountyExploreSections } from './GalacticSystems2To7Panels';
 import { SubTabBar, type SubTabItem } from './SubTabBar';
-import { CinematicHubBanner } from './AtmosphereBackdrop';
-import { CINEMATIC_SCENES, resolveGalacticAtmosphere } from '../engine/visualAtmosphere';
-import { ActionLauncherGrid, type GameActionId } from './ActionLauncherGrid';
+import type { GameActionId } from './ActionLauncherGrid';
 import { YouthHubCard } from './YouthHubCard';
 
 export type ActivitiesSubTabId = 'planet' | 'racing_guild' | 'force_stories' | 'unknown_regions';
@@ -51,6 +50,7 @@ export type ActivitiesSubTabId = 'planet' | 'racing_guild' | 'force_stories' | '
 interface ActivitiesPanelProps {
   state: CharacterState;
   catalog: GameCatalog;
+  hideHeaderNav?: boolean;
   requestedSubTab?: { tab: ActivitiesSubTabId; nonce: number } | null;
   activeSubTab?: ActivitiesSubTabId;
   onSubTabChange?: (tab: ActivitiesSubTabId) => void;
@@ -130,6 +130,7 @@ function summarizeEffects(act: ActivityData, isForceSensitive: boolean): string 
 export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
   state,
   catalog,
+  hideHeaderNav = false,
   requestedSubTab,
   activeSubTab: controlledSubTab,
   onSubTabChange,
@@ -144,21 +145,15 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
     setLocalSubTab(tab);
     onSubTabChange?.(tab);
   };
-  const [openOverview, setOpenOverview] = useState(false);
-  const [openForcePath, setOpenForcePath] = useState(true);
-  const [openYouthHub, setOpenYouthHub] = useState(true);
+  const [openForcePath, toggleForcePath] = useCollapsiblePreference('path_force_trials', true);
+  const [openYouthHub, toggleYouthHub] = useCollapsiblePreference('path_youth_hub', true);
+  const [activeCategory, setActiveCategory] = useState<ActivityCategory>('mind_body');
 
   useEffect(() => {
     if (requestedSubTab?.tab) {
       setLocalSubTab(requestedSubTab.tab);
     }
   }, [requestedSubTab]);
-  const [openCategories, setOpenCategories] = useState<Record<ActivityCategory, boolean>>({
-    mind_body: true,
-    cantina_gambling: false,
-    underworld_heat: false,
-    social_status: false,
-  });
 
   const forcePath = ensureForcePathState(state);
   const holocronLegacy = ensureHolocronLegacyState(state);
@@ -209,10 +204,6 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
     return stageActivities.filter((a) => (used[a.id] ?? 0) >= Math.max(1, a.max_per_year)).length;
   }, [stageActivities, state.activities_this_year]);
 
-  const toggleCategory = (catId: ActivityCategory) => {
-    setOpenCategories((prev) => ({ ...prev, [catId]: !prev[catId] }));
-  };
-
   const activeRivalsCount = (state.rivals ?? []).filter((r) => r.status === 'active').length;
   const activeStoriesCount = (state.activeStoryArcs ?? []).length;
   const forceStoryBadge = activeRivalsCount + activeStoriesCount;
@@ -247,223 +238,77 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
     },
   ];
 
-  const atmosphere = useMemo(
-    () => resolveGalacticAtmosphere(state, catalog),
-    [state, catalog]
-  );
-
   return (
     <div className="datapad-stack" data-testid="activities-panel">
-      <CinematicHubBanner
-        imageSrc={CINEMATIC_SCENES.activitiesSpaceport}
-        imageAlt="Dusk spaceport promenade and cantina terrace"
-        kicker={`${currentPlanet?.region ?? 'Outer Rim'} · ${atmosphere.biomeName}`}
-        title={currentPlanet?.name ?? state.homeworld}
-        accentHex={atmosphere.accentHex}
-        meta={
-          <>
-            <div className="font-semibold text-white">
-              {completedTotal}/{activities.length} Done
-            </div>
-            <div
-              className={`text-[10px] ${
-                heat >= 65
-                  ? 'text-[#F87171]'
-                  : heat >= 30
-                    ? 'text-[#E0A43E]'
-                    : 'text-[#6EE7B7]'
-              }`}
-            >
-              Heat {heat}%
-            </div>
-          </>
-        }
-      />
-
-      <SubTabBar
-        ariaLabel="Action sections"
-        testIdPrefix="activities-subtab"
-        items={activitySubTabs}
-        activeId={activeSubTab}
-        onChange={handleSelectSubTab}
-        summary={
-          <>
-            Planet:{' '}
-            <span className="text-[#E6EDF5] font-semibold">
-              {currentPlanet?.name ?? state.homeworld}
-            </span>{' '}
-            · Done {completedTotal}/{activities.length} ·{' '}
-            <span
-              className={
-                heat >= 65
-                  ? 'text-[#F07171] font-semibold'
-                  : heat >= 30
-                    ? 'text-[#E0A43E]'
-                    : 'text-[#4EBA87]'
-              }
-            >
-              Heat {heat}%
-            </span>
-          </>
-        }
-      />
+      {!hideHeaderNav && (
+        <SubTabBar
+          ariaLabel="Action sections"
+          testIdPrefix="activities-subtab"
+          items={activitySubTabs}
+          activeId={activeSubTab}
+          onChange={handleSelectSubTab}
+          summary={
+            <>
+              {currentPlanet?.name ?? state.homeworld} · {completedTotal}/{stageActivities.length}{' '}
+              done · Heat {heat}%
+            </>
+          }
+        />
+      )}
 
       {activeSubTab === 'planet' && state.alive && state.age <= 16 && (
         <YouthHubCard
           state={state}
           onCommitExpansionState={onCommitState}
           open={openYouthHub}
-          onToggle={() => setOpenYouthHub((v) => !v)}
+          onToggle={toggleYouthHub}
         />
       )}
 
+      {/* Slim Single-Line World & Heat Strip (Replaces Bulky Banner & Overview Accordion) */}
       {activeSubTab === 'planet' && (
-        <div className="flex items-center justify-end px-1">
-          <button
-            type="button"
-            data-testid="activities-toggle-all-btn"
-            onClick={() => {
-              const allOpen =
-                openOverview &&
-                CATEGORY_ORDER.every((cat) => openCategories[cat.id]);
-              if (allOpen) {
-                setOpenOverview(false);
-                setOpenCategories({
-                  mind_body: true,
-                  cantina_gambling: false,
-                  underworld_heat: false,
-                  social_status: false,
-                });
-              } else {
-                setOpenOverview(true);
-                setOpenCategories({
-                  mind_body: true,
-                  cantina_gambling: true,
-                  underworld_heat: true,
-                  social_status: true,
-                });
-              }
-            }}
-            className="min-h-[34px] rounded-lg border border-white/10 bg-[#101722]/85 px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[var(--theme-accent,#E0A43E)] hover:text-white whitespace-nowrap transition-colors"
-          >
-            {openOverview && CATEGORY_ORDER.every((cat) => openCategories[cat.id])
-              ? 'Collapse Others'
-              : 'Expand All'}
-          </button>
-        </div>
-      )}
-
-      {/* Collapsible Header: Planetary Services, Sector Lore & Galactic Heat */}
-      {activeSubTab === 'planet' && (
-      <CollapsibleSection
-        testId="activities-overview-section"
-        title="Planet Services & Local Heat"
-        subtitle={`On ${currentPlanet?.name ?? state.homeworld} · Daily activities reset each year`}
-        meta={`${completedTotal}/${activities.length} Done`}
-        icon={<Activity className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
-        open={openOverview}
-        onToggle={() => setOpenOverview((v) => !v)}
-      >
-        <div className="p-4 sm:p-5 space-y-4">
-          {/* Current Planet & Services Summary */}
-          <div className="rounded-xl border border-[#1E2937] bg-[#0D131B] p-3.5 space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
-                <MapPin className="w-3.5 h-3.5 text-[#4EBA87] shrink-0" aria-hidden="true" />
-                <span>{currentPlanet?.name ?? state.homeworld}</span>
-                {currentPlanet?.region && (
-                  <span className="text-[#7B8BA0] font-normal">· {currentPlanet.region}</span>
-                )}
-                {currentPlanet?.force_nexus && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-mono-tabular text-[#93D5FF]">
-                    <Sparkles className="w-3 h-3" aria-hidden="true" />
-                    Force Nexus
-                  </span>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={onOpenTravel}
-                className="inline-flex items-center gap-1.5 min-h-[44px] rounded-lg border border-[#2C3A4F] bg-[#151F2C] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white whitespace-nowrap"
-              >
-                <Compass className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
-                Travel to Another Planet
-              </button>
-            </div>
-
-            <div className="text-[11px] leading-relaxed text-[#7B8BA0]">
-              <span>Local Facilities: </span>
-              <span className="font-mono-tabular text-[#B8C7D9]">
-                {(currentPlanet?.available_services ?? [])
-                  .map((svc) => formatPlanetServiceLabel(svc))
-                  .join(' · ') || 'Frontier Outpost'}
+        <section
+          data-testid="activities-overview-section"
+          className="rounded-lg border border-white/[0.11] bg-[#11151B] px-3.5 py-2.5 space-y-2"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#ECEFF4]">
+                <MapPin className="w-3.5 h-3.5 text-[#3FA372] shrink-0" aria-hidden="true" />
+                {currentPlanet?.name ?? state.homeworld}
               </span>
-            </div>
-
-            {planetLore[0] && (
-              <div className="border-t border-[#182230] pt-2 text-[11px] text-[#9FB0C3] leading-relaxed flex items-start gap-2">
-                <BookOpen className="w-3.5 h-3.5 text-[#4EA8DE] shrink-0 mt-0.5" aria-hidden="true" />
-                <span>{planetLore[0].summary}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Galactic Heat Meter */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#CBD5E1]">
-                <Flame
-                  className={`w-3.5 h-3.5 shrink-0 ${
-                    heat >= 65
-                      ? 'text-[#F07171]'
-                      : heat >= 30
-                        ? 'text-[#E0A43E]'
-                        : 'text-[#4EBA87]'
-                  }`}
-                  aria-hidden="true"
-                />
-                Galactic Heat
+              <span className="font-mono-tabular text-[11px] text-[#96A3B3]">
+                · {completedTotal}/{stageActivities.length} done
               </span>
               <span
                 data-testid="galactic-heat-value"
-                className={`font-mono-tabular font-semibold ${
+                className={`font-mono-tabular text-[11px] font-semibold ${
                   heat >= 65
-                    ? 'text-[#F07171]'
+                    ? 'text-[#F5A3A3]'
                     : heat >= 30
-                      ? 'text-[#E0A43E]'
-                      : 'text-[#4EBA87]'
+                      ? 'text-[#D98A2B]'
+                      : 'text-[#3FA372]'
                 }`}
               >
-                {heat}%{' '}
-                {heat >= 70
-                  ? '· Bounty Warrant Risk!'
-                  : heat >= 35
-                    ? '· Patrol Scrutiny'
-                    : '· Low Profile'}
+                · Heat {heat}%
               </span>
             </div>
-            <div className="h-2 w-full rounded-full bg-[#18212E] overflow-hidden">
-              <div
-                className={`h-full transition-all duration-300 ${
-                  heat >= 65
-                    ? 'bg-[#D65A5A]'
-                    : heat >= 30
-                      ? 'bg-[#E0A43E]'
-                      : 'bg-[#4EBA87]'
-                }`}
-                style={{ width: `${heat}%` }}
-              />
-            </div>
+            <button
+              type="button"
+              onClick={onOpenTravel}
+              className="min-h-[34px] inline-flex items-center gap-1.5 rounded border border-white/[0.12] bg-[#0D1117] px-2.5 text-xs font-semibold text-[#CBD5E1] hover:border-[#D98A2B] hover:text-white whitespace-nowrap shrink-0"
+            >
+              <Compass className="w-3.5 h-3.5 text-[#D98A2B] shrink-0" aria-hidden="true" />
+              <span>Travel</span>
+            </button>
           </div>
-
           {state.prison && (
-            <div className="rounded-xl border border-[#6E292E] bg-[#211115] p-3 text-xs text-[#F4B0B0]">
+            <div className="border-t border-white/[0.08] pt-2 text-xs text-[#F5A3A3]">
               Incarcerated at <strong>{state.prison.facilityName}</strong>. Sector activities are
-              suspended until your release or escape.
+              suspended until release or escape.
             </div>
           )}
-        </div>
-      </CollapsibleSection>
+        </section>
       )}
 
       {/* Jedi Trials, Sith Rule of Two & Inquisitorius Survival (Force-Sensitive) */}
@@ -479,7 +324,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
           meta={`Scrutiny ${forcePath.inquisitorScrutiny}/100`}
           icon={<Sparkles className="w-5 h-5 text-[#38BDF8]" aria-hidden="true" />}
           open={openForcePath}
-          onToggle={() => setOpenForcePath((v) => !v)}
+          onToggle={toggleForcePath}
         >
           <div className="p-4 sm:p-5 space-y-4">
             {/* Inquisitorius / Force Hunter Scrutiny & Hidden Path */}
@@ -847,184 +692,156 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
         />
       )}
 
-      {/* 4 Categorized Accordions */}
-      {activeSubTab === 'planet' && (activities.length === 0 ? (
-        <div className="rounded-2xl border border-[#253142] bg-[#111720] p-6 text-sm text-[#94A3B8]">
-          Loading galactic activities registry (<span className="font-mono-tabular">data/activities.json</span>)...
-        </div>
-      ) : (
-        <div className="datapad-stack">
-          {CATEGORY_ORDER.map((cat) => {
-            const items = grouped[cat.id] ?? [];
-            const isOpen = openCategories[cat.id];
-            const Icon = cat.icon;
-            const catDone = items.filter(
-              (a) => ((state.activities_this_year ?? {})[a.id] ?? 0) >= Math.max(1, a.max_per_year)
-            ).length;
+      {/* Single-Surface Category-Filtered Activity List (Replaces 4 Stacked Accordions) */}
+      {activeSubTab === 'planet' &&
+        (activities.length === 0 ? (
+          <div className="rounded-lg border border-white/[0.11] bg-[#11151B] p-5 text-xs text-[#96A3B3]">
+            Loading galactic activities registry...
+          </div>
+        ) : (
+          <CollapsibleSection
+            id="planet-activities-workspace"
+            sectionKey="path_planet_activities"
+            defaultOpen
+            testId={`activity-category-${activeCategory}`}
+            title={`Local Activities on ${currentPlanet?.name ?? state.homeworld}`}
+            subtitle="Mind & Body, Cantina, Underworld and Social operations"
+            meta={`${completedTotal}/${stageActivities.length} Done`}
+            metaAccentClass="text-[#D98A2B]"
+            icon={<Compass className="w-4 h-4 text-[#D98A2B]" aria-hidden="true" />}
+            borderClass="border-white/[0.11]"
+            bgClass="bg-[#11151B]"
+          >
+            {/* Flat Category Filter Bar */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 border-b border-white/[0.08] bg-[#0D1117]">
+              {CATEGORY_ORDER.map((cat) => {
+                const items = grouped[cat.id] ?? [];
+                const active = activeCategory === cat.id;
+                const Icon = cat.icon;
+                const shortLabel =
+                  cat.id === 'mind_body'
+                    ? 'Mind & Body'
+                    : cat.id === 'cantina_gambling'
+                      ? 'Cantina'
+                      : cat.id === 'underworld_heat'
+                        ? 'Underworld'
+                        : 'Social';
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setActiveCategory(cat.id)}
+                    data-testid={`activity-filter-${cat.id}`}
+                    className={`min-h-[42px] px-2.5 py-2 flex items-center justify-center gap-1.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap ${
+                      active
+                        ? 'border-[#D98A2B] text-[#ECEFF4] bg-[#11151B]'
+                        : 'border-transparent text-[#96A3B3] hover:text-[#ECEFF4]'
+                    }`}
+                  >
+                    <Icon className={`w-3.5 h-3.5 shrink-0 ${cat.accentClass}`} aria-hidden="true" />
+                    <span className="truncate">{shortLabel}</span>
+                    <span className="font-mono-tabular text-[10px] text-[#7D8B9D]">
+                      {items.length}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
 
-            return (
-              <section
-                key={cat.id}
-                data-testid={`activity-category-${cat.id}`}
-                data-collapsed={isOpen ? 'false' : 'true'}
-                className={`rounded-2xl border ${cat.borderClass} holo-glass overflow-hidden`}
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleCategory(cat.id)}
-                  aria-expanded={isOpen}
-                  className="w-full flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 text-left hover:bg-[#151E2A] transition-colors"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <Icon className={`w-4 h-4 shrink-0 ${cat.accentClass}`} aria-hidden="true" />
-                      <h3 className="font-display text-lg font-bold tracking-wide text-white">
-                        {cat.label}
-                      </h3>
-                      <span className="font-mono-tabular text-[11px] text-[#7B8BA0]">
-                        ({catDone}/{items.length})
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-[#8FA0B5] mt-0.5 leading-snug">{cat.subtitle}</p>
-                  </div>
-                  {isOpen ? (
-                    <ChevronUp className="w-4 h-4 text-[#94A3B8] shrink-0" aria-hidden="true" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4 text-[#94A3B8] shrink-0" aria-hidden="true" />
-                  )}
-                </button>
+            {/* Clean Hairline Activity Rows */}
+            <div className="divide-y divide-white/[0.07]">
+              {(grouped[activeCategory] ?? []).map((act) => {
+                const check = checkGalacticActivityEligibility(state, act, catalog);
+                const serviceWorlds =
+                  !check.serviceAvailable && check.missingService
+                    ? getPlanetsWithService(catalog, check.missingService)
+                        .slice(0, 2)
+                        .map((p) => p.name)
+                    : [];
 
-                {isOpen && (
-                  <div className="divide-y divide-[#1E2937] border-t border-[#1E2937]">
-                    {items.map((act) => {
-                      const check = checkGalacticActivityEligibility(state, act, catalog);
-                      const serviceWorlds =
-                        !check.serviceAvailable && check.missingService
-                          ? getPlanetsWithService(catalog, check.missingService)
-                              .slice(0, 3)
-                              .map((p) => p.name)
-                          : [];
-
-                      return (
-                        <article
-                          key={act.id}
-                          data-testid={`activity-card-${act.id}`}
-                          data-completed={check.completedThisYear ? 'true' : 'false'}
-                          className={`p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-opacity ${
-                            check.completedThisYear ? 'opacity-50 bg-[#0C1118]' : ''
+                return (
+                  <article
+                    key={act.id}
+                    data-testid={`activity-card-${act.id}`}
+                    data-completed={check.completedThisYear ? 'true' : 'false'}
+                    className={`px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-opacity ${
+                      check.completedThisYear ? 'opacity-50' : ''
+                    }`}
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <h4
+                          className={`text-sm font-semibold ${
+                            check.completedThisYear ? 'text-[#8FA0B5] line-through' : 'text-[#ECEFF4]'
                           }`}
                         >
-                          <div className="min-w-0 space-y-1.5">
-                            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                              <h4
-                                className={`text-sm font-semibold ${
-                                  check.completedThisYear ? 'text-[#8FA0B5] line-through' : 'text-white'
-                                }`}
-                              >
-                                {act.name}
-                              </h4>
-                              <span className="font-mono-tabular text-xs font-medium text-[#E0A43E]">
-                                {act.cost > 0 ? `${act.cost.toLocaleString()} cr` : 'Free'}
-                              </span>
-                              <span className="font-mono-tabular text-[11px] text-[#7B8BA0]">
-                                {check.usedThisYear}/{check.maxPerYear} this yr
-                              </span>
-                            </div>
+                          {act.name}
+                        </h4>
+                        <span className="font-mono-tabular text-xs font-medium text-[#D98A2B]">
+                          {act.cost > 0 ? `${act.cost.toLocaleString()} cr` : 'Free'}
+                        </span>
+                        <span className="font-mono-tabular text-[11px] text-[#7D8B9D]">
+                          · {check.usedThisYear}/{check.maxPerYear}
+                        </span>
+                      </div>
 
-                            <p className="text-xs text-[#A5B4C6] leading-relaxed">
-                              {act.description}
-                            </p>
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-mono-tabular text-[11px]">
+                        <span className="text-[#3FA372]">
+                          {summarizeEffects(act, state.forceSensitive)}
+                        </span>
+                        {act.risk_chance > 0 && (
+                          <span className="text-[#D98A2B]">· {act.risk_chance}% Risk</span>
+                        )}
+                        {!check.serviceAvailable && (
+                          <span className="text-[#F5A3A3]">
+                            · Needs {formatPlanetServiceLabel(check.missingService ?? '')}
+                            {serviceWorlds.length > 0 ? ` (${serviceWorlds.join(', ')})` : ''}
+                          </span>
+                        )}
+                        {check.ageLocked && (
+                          <span className="text-[#F5A3A3]">
+                            · {typeof act.max_age === 'number' && state.age > act.max_age
+                              ? `Ages ${act.min_age ?? 0}–${act.max_age}`
+                              : `Age ${act.min_age}+`}
+                          </span>
+                        )}
+                      </div>
+                    </div>
 
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-tabular text-[11px]">
-                              <span className="text-[#4EBA87]">
-                                {summarizeEffects(act, state.forceSensitive)}
-                              </span>
-                              {act.risk_chance > 0 && (
-                                <span className="inline-flex items-center gap-1 text-[#E0A43E]">
-                                  <ShieldAlert className="w-3 h-3 shrink-0" aria-hidden="true" />
-                                  {act.risk_chance}% Risk
-                                  {act.risk_credits_loss
-                                    ? ` · Up to -${act.risk_credits_loss.toLocaleString()} cr`
-                                    : ''}
-                                </span>
-                              )}
-                            </div>
-
-                            {/* Planet Service Availability / Lock Hints */}
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
-                              {check.serviceAvailable ? (
-                                <span className="inline-flex items-center gap-1 text-[#4EBA87]">
-                                  <CheckCircle2 className="w-3 h-3 shrink-0" aria-hidden="true" />
-                                  {act.required_service
-                                    ? `${formatPlanetServiceLabel(act.required_service)} available on ${check.currentPlanetName}`
-                                    : `Available on ${check.currentPlanetName}`}
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 text-[#D68989]">
-                                  <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />
-                                  Needs {formatPlanetServiceLabel(check.missingService ?? '')}
-                                  {serviceWorlds.length > 0
-                                    ? ` (e.g. ${serviceWorlds.join(', ')})`
-                                    : ''}
-                                </span>
-                              )}
-
-                              {check.ageLocked && (
-                                <span className="text-[#D68989]">
-                                  {typeof act.max_age === 'number' && state.age > act.max_age
-                                    ? `Ages ${act.min_age ?? 0}–${act.max_age} only`
-                                    : `Age ${act.min_age}+`}
-                                </span>
-                              )}
-                              {!check.completedThisYear &&
-                                check.serviceAvailable &&
-                                !check.ageLocked &&
-                                check.insufficientCredits && (
-                                  <span className="text-[#D68989]">
-                                    Need {act.cost.toLocaleString()} cr
-                                  </span>
-                                )}
-                            </div>
-                          </div>
-
-                          <button
-                            type="button"
-                            disabled={!check.eligible}
-                            onClick={() => onPerformGalacticActivity(act.id)}
-                            className={`min-h-[44px] px-4 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
-                              check.completedThisYear
-                                ? 'border border-[#253142] bg-[#141C26] text-[#7B8BA0] cursor-not-allowed'
-                                : check.eligible
-                                  ? 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
-                                  : 'border border-[#253142] bg-[#141C26] text-[#64748B] cursor-not-allowed'
-                            }`}
-                          >
-                            {check.completedThisYear ? (
-                              <>
-                                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                                <span>Completed</span>
-                              </>
-                            ) : !check.serviceAvailable ? (
-                              <>
-                                <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                                <span>Off-World</span>
-                              </>
-                            ) : act.gambling ? (
-                              'Wager'
-                            ) : (
-                              'Do Activity'
-                            )}
-                          </button>
-                        </article>
-                      );
-                    })}
-                  </div>
-                )}
-              </section>
-            );
-          })}
-        </div>
-      ))}
+                    <button
+                      type="button"
+                      disabled={!check.eligible}
+                      onClick={() => onPerformGalacticActivity(act.id)}
+                      className={`min-h-[40px] px-3.5 rounded-md text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                        check.completedThisYear
+                          ? 'border border-white/[0.08] bg-[#0D1117] text-[#7D8B9D] cursor-not-allowed'
+                          : check.eligible
+                            ? 'bg-[#D98A2B] text-[#090B0E] hover:bg-[#E89D40]'
+                            : 'border border-white/[0.08] bg-[#0D1117] text-[#64748B] cursor-not-allowed'
+                      }`}
+                    >
+                      {check.completedThisYear ? (
+                        <>
+                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>Done</span>
+                        </>
+                      ) : !check.serviceAvailable ? (
+                        <>
+                          <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>Off-World</span>
+                        </>
+                      ) : act.gambling ? (
+                        'Wager'
+                      ) : (
+                        'Run'
+                      )}
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+          </CollapsibleSection>
+        ))}
     </div>
   );
 });

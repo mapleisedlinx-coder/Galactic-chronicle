@@ -28,8 +28,7 @@ import {
 } from 'lucide-react';
 import { CollapsibleSection } from './CollapsibleSection';
 import { SubTabBar, type SubTabItem } from './SubTabBar';
-import { CinematicHubBanner } from './AtmosphereBackdrop';
-import { CINEMATIC_SCENES, resolveGalacticAtmosphere } from '../engine/visualAtmosphere';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import { MobileJobBoardView } from '../ui.js';
 import type {
   CareerPathMilestone,
@@ -135,6 +134,7 @@ export type CareerSubTabId =
 interface CareerPanelProps {
   state: CharacterState;
   catalog: GameCatalog;
+  hideHeaderNav?: boolean;
   requestedSubTab?: { tab: CareerSubTabId; nonce: number } | null;
   activeSubTab?: CareerSubTabId;
   onSubTabChange?: (tab: CareerSubTabId) => void;
@@ -168,6 +168,7 @@ const RISK_LABEL: Record<string, { text: string; colorClass: string }> = {
 export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   state,
   catalog,
+  hideHeaderNav = false,
   requestedSubTab,
   activeSubTab: controlledSubTab,
   onSubTabChange,
@@ -203,22 +204,22 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   useEffect(() => {
     setApexExplorerKey('mine');
   }, [state.id, state.eraId]);
-  const [openSovereignty, setOpenSovereignty] = useState(true);
-  const [openSupremacy, setOpenSupremacy] = useState(true);
-  const [openCareerPath, setOpenCareerPath] = useState(false);
+  const [openSovereignty, toggleSovereignty] = useCollapsiblePreference('path_career_sovereignty', true);
+  const [openSupremacy, toggleSupremacy] = useCollapsiblePreference('path_career_supremacy', true);
+  const [openCareerPath, toggleCareerPath] = useCollapsiblePreference('path_career_path', false);
   const [selectedMilestoneTier, setSelectedMilestoneTier] =
     useState<CareerPathMilestoneTier | null>(null);
   const [sovereigntyFilter, setSovereigntyFilter] = useState<'all' | 'unlocked' | 'locked'>('all');
-  const [openAssignment, setOpenAssignment] = useState(true);
-  const [openMilestones, setOpenMilestones] = useState(false);
-  const [openRegistry, setOpenRegistry] = useState(true);
-  const [openHistory, setOpenHistory] = useState(false);
+  const [openAssignment, toggleAssignment] = useCollapsiblePreference('path_career_assignment', true);
+  const [openMilestones, toggleMilestones] = useCollapsiblePreference('path_career_milestones', false);
+  const [openRegistry, toggleRegistry] = useCollapsiblePreference('path_career_registry', true);
+  const [openHistory, toggleHistory] = useCollapsiblePreference('path_career_history', false);
   const [selectedAnnexPlanetId, setSelectedAnnexPlanetId] = useState<string>('');
   const [selectedDoctrineId, setSelectedDoctrineId] = useState<string>('');
   const [replaceDecreeId, setReplaceDecreeId] = useState<string>('');
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>('');
   const [selectedConflictPlanetId, setSelectedConflictPlanetId] = useState<string>('');
-  const [openCommandHierarchy, setOpenCommandHierarchy] = useState(false);
+  const [openCommandHierarchy, toggleCommandHierarchy] = useCollapsiblePreference('path_career_command_hierarchy', false);
 
   const currentJob = getJobById(catalog, state.currentJobId);
   const militaryBranch = useMemo(() => classifyMilitaryCareer(currentJob), [currentJob]);
@@ -579,89 +580,30 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
     },
   ];
 
-  const atmosphere = useMemo(
-    () => resolveGalacticAtmosphere(state, catalog),
-    [state, catalog]
-  );
-
   return (
     <div className="datapad-stack">
-      <CinematicHubBanner
-        imageSrc={CINEMATIC_SCENES.careersBridge}
-        imageAlt="Starship command bridge overlooking a deep starfield"
-        kicker={currentFaction?.name ?? 'Jobs & Leadership'}
-        title={
-          currentJob
-            ? currentJob.title
-            : state.retirement
-              ? 'Retired Veteran'
-              : 'Jobs & Career'
-        }
-        accentHex={atmosphere.accentHex}
-        meta={
-          <>
-            <div className="font-semibold text-white">
-              Echelon {sovereigntySummary.sovereigntyRoman} · {sovereigntySummary.sovereigntyTitle}
-            </div>
-            <div className="text-[10px] text-[#9FB0C3]">
-              Rank Tier {sovereigntySummary.rankTierRoman} ({sovereigntySummary.rankTier}/20) · {sovereigntySummary.impactPct}% Impact
-            </div>
-          </>
-        }
-      />
-
-      <SubTabBar
-        ariaLabel="Job sections"
-        testIdPrefix="career-subtab"
-        items={careerSubTabs}
-        activeId={activeSubTab}
-        onChange={setActiveSubTab}
-        summary={
-          <>
-            <span className="text-[#E0A43E] font-semibold">
-              {activeSubTab === 'sovereignty'
-                ? 'Leadership · Command & Cabinet'
-                : activeSubTab === 'supremacy'
-                  ? 'Supremacy · Apex & Galaxy'
-                  : activeSubTab === 'syndicate'
-                    ? 'Syndicate · Underworld & Smuggling'
-                    : sovereigntySummary.sovereigntyTitle}
-            </span>{' '}
-            · Rank Tier {sovereigntySummary.rankTierRoman} · Merit {currentMerit}/100
-          </>
-        }
-      />
-
-      {(activeSubTab === 'duty' || activeSubTab === 'jobs' || activeSubTab === 'sovereignty') && (
-        <div className="flex items-center justify-end px-1">
-          <button
-            type="button"
-            data-testid="career-toggle-all-btn"
-            onClick={() => {
-              if (activeSubTab === 'duty') {
-                const allOpen = openAssignment && openCareerPath && openMilestones;
-                setOpenAssignment(true);
-                setOpenCareerPath(!allOpen);
-                setOpenMilestones(!allOpen);
-              } else if (activeSubTab === 'jobs') {
-                const allOpen = openRegistry && openHistory;
-                setOpenRegistry(true);
-                setOpenHistory(!allOpen);
-              } else if (activeSubTab === 'sovereignty') {
-                const allOpen = openSovereignty && openCommandHierarchy;
-                setOpenSovereignty(true);
-                setOpenCommandHierarchy(!allOpen);
-              }
-            }}
-            className="min-h-[34px] rounded-lg border border-white/10 bg-[#101722]/85 px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[var(--theme-accent,#E0A43E)] hover:text-white whitespace-nowrap transition-colors"
-          >
-            {(activeSubTab === 'duty' && openAssignment && openCareerPath && openMilestones) ||
-            (activeSubTab === 'jobs' && openRegistry && openHistory) ||
-            (activeSubTab === 'sovereignty' && openSovereignty && openCommandHierarchy)
-              ? 'Collapse Others'
-              : 'Expand All'}
-          </button>
-        </div>
+      {!hideHeaderNav && (
+        <SubTabBar
+          ariaLabel="Job sections"
+          testIdPrefix="career-subtab"
+          items={careerSubTabs}
+          activeId={activeSubTab}
+          onChange={setActiveSubTab}
+          summary={
+            <>
+              <span className="text-[#D98A2B] font-semibold">
+                {activeSubTab === 'sovereignty'
+                  ? 'Leadership · Command & Cabinet'
+                  : activeSubTab === 'supremacy'
+                    ? 'Supremacy · Apex & Galaxy'
+                    : activeSubTab === 'syndicate'
+                      ? 'Syndicate · Underworld & Smuggling'
+                      : sovereigntySummary.sovereigntyTitle}
+              </span>{' '}
+              · Tier {sovereigntySummary.rankTierRoman} · Merit {currentMerit}/100
+            </>
+          }
+        />
       )}
 
       {/* LEADERSHIP TAB (Command & Cabinet: Subordinate Council, 5-Slot Doctrine Chamber, Policy Charters & Directives) */}
@@ -673,7 +615,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
         meta={`${sovereigntySummary.unlockedCount}/${sovereigntySummary.totalDirectives} Directives`}
         icon={<ShieldCheck className="h-4 w-4 text-[#E0A43E]" />}
         open={openSovereignty}
-        onToggle={() => setOpenSovereignty((v) => !v)}
+        onToggle={toggleSovereignty}
       >
         <div className="space-y-4" data-testid="sovereignty-visual-summary">
           {/* Leadership Overview Banner & 4 Command Telemetry Cards */}
@@ -796,7 +738,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                 </div>
                 <button
                   type="button"
-                  onClick={() => setOpenCommandHierarchy((v) => !v)}
+                  onClick={toggleCommandHierarchy}
                   className="min-h-[36px] rounded-lg border border-[#2C3A4F] bg-[#131C28] px-2.5 py-1 font-mono-tabular text-[11px] font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white"
                 >
                   {openCommandHierarchy ? 'Collapse Council' : 'Expand Council'} ({commandHierarchy.subordinates.length}/{maxSubordinates})
@@ -1705,7 +1647,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
         meta={`Echelon ${sovereigntySummary.sovereigntyLevel}/7 · ${sovereigntySummary.impactPct}% Impact`}
         icon={<Crown className="h-4 w-4 text-[#E0A43E]" />}
         open={openSupremacy}
-        onToggle={() => setOpenSupremacy((v) => !v)}
+        onToggle={toggleSupremacy}
       >
         <div className="space-y-4" data-testid="supremacy-visual-summary">
           {/* Top Supremacy Level Banner & 4 Telemetry Cards */}
@@ -2547,40 +2489,43 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
 
       {/* Business Owner Portfolio & Venue Operations Hub */}
       {businessPortfolio.isBusinessOwner && (
-        <section
-          data-testid="business-owner-portfolio-hub"
-          className="rounded-2xl border border-[#3B3021] bg-[#111720] p-4 sm:p-5 space-y-4"
+        <CollapsibleSection
+          id="career-business-portfolio"
+          sectionKey="path_career_business_portfolio"
+          defaultOpen
+          testId="business-owner-portfolio-hub"
+          title={
+            businessPortfolio.isUnderworldFront
+              ? 'Business Owner · Underworld Front Operations'
+              : 'Business Owner · Cantina & Venue Portfolio'
+          }
+          subtitle={
+            businessPortfolio.isUnderworldFront
+              ? 'Your legitimate establishments double as syndicate fronts and unlock ledger heat laundering.'
+              : 'Hands-on proprietorship boosts net profit across your Cantinas, Casinos, Drydocks, and Refineries (15% off new deeds).'
+          }
+          meta={`${businessPortfolio.ownedCount} Venue${businessPortfolio.ownedCount === 1 ? '' : 's'}`}
+          metaAccentClass="text-[#D98A2B]"
+          icon={<Store className="w-4 h-4 text-[#D98A2B] shrink-0" aria-hidden="true" />}
+          borderClass="border-[#3B3021]"
+          bgClass="bg-[#111720]"
         >
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="space-y-1 min-w-0">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#E0A43E]">
-                <Store className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>
-                  {businessPortfolio.isUnderworldFront
-                    ? 'Business Owner · Underworld Front Operations'
-                    : 'Business Owner · Cantina & Venue Portfolio'}
-                </span>
-              </div>
-              <p className="text-xs text-[#94A3B8] leading-relaxed">
-                {businessPortfolio.isUnderworldFront
-                  ? 'Your legitimate establishments double as syndicate fronts—multiplying Shadow Front margins while unlocking front-ledger heat laundering in Duty Operations.'
-                  : 'Your hands-on proprietorship boosts net profit across every Cantina, Casino, Orbital Drydock, and Bacta/Spice Refinery you own, with 15% off new venue deeds.'}
-              </p>
-            </div>
+          <div className="p-4 sm:p-5 space-y-4">
             {onOpenVenues && (
-              <button
-                type="button"
-                data-testid="career-open-venues-btn"
-                onClick={onOpenVenues}
-                className="min-h-[44px] px-4 rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
-              >
-                <span>
-                  {businessPortfolio.ownedCount > 0 ? 'Acquire New Venues' : 'Open First Cantina (15% Off)'}
-                </span>
-                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              </button>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  data-testid="career-open-venues-btn"
+                  onClick={onOpenVenues}
+                  className="min-h-[44px] px-4 rounded-lg bg-[#D98A2B] text-xs font-bold text-[#090B0E] hover:bg-[#EBBA61] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+                >
+                  <span>
+                    {businessPortfolio.ownedCount > 0 ? 'Acquire New Venues' : 'Open First Cantina (15% Off)'}
+                  </span>
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                </button>
+              </div>
             )}
-          </div>
 
           {/* 4 Tabular KPI Readouts */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -2791,7 +2736,8 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
               })}
             </div>
           )}
-        </section>
+          </div>
+        </CollapsibleSection>
       )}
 
       <CollapsibleSection
@@ -2814,7 +2760,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
         }
         icon={<Crown className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
         open={openCareerPath}
-        onToggle={() => setOpenCareerPath((v) => !v)}
+        onToggle={toggleCareerPath}
       >
         <div className="p-4 sm:p-5 space-y-4" data-testid="career-path-container">
           {/* Top Progression Summary */}
@@ -3145,7 +3091,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
         metaAccentClass={state.retirement && !currentJob ? 'text-[#4EBA87]' : 'text-[#E0A43E]'}
         icon={<Briefcase className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
         open={openAssignment}
-        onToggle={() => setOpenAssignment((v) => !v)}
+        onToggle={toggleAssignment}
       >
         <div className="p-4 sm:p-5 space-y-4">
 
@@ -3877,7 +3823,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
         meta={`${(state.ownedUniqueGear ?? []).length} Unlocked`}
         icon={<Award className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
         open={openMilestones}
-        onToggle={() => setOpenMilestones((v) => !v)}
+        onToggle={toggleMilestones}
       >
         <div className="p-4 sm:p-5 space-y-4">
 
@@ -3950,7 +3896,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
         meta={`Tier ${playerTier} Max`}
         icon={<Landmark className="w-5 h-5 text-[#4EA8DE]" aria-hidden="true" />}
         open={openRegistry}
-        onToggle={() => setOpenRegistry((v) => !v)}
+        onToggle={toggleRegistry}
       >
         <MobileJobBoardView
           state={state}
@@ -3970,7 +3916,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
           meta={`${state.careerHistory.length} Roles`}
           icon={<History className="w-5 h-5 text-[#94A3B8]" aria-hidden="true" />}
           open={openHistory}
-          onToggle={() => setOpenHistory((v) => !v)}
+          onToggle={toggleHistory}
         >
           <div className="px-4 sm:px-5 divide-y divide-[#1E2937]">
             {[...state.careerHistory].reverse().map((item, idx) => {

@@ -20,6 +20,7 @@ import {
   getShadowRelics,
 } from '../engine/engine';
 import type { DatapadToneKind } from '../engine/sound';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface SmugglingAndAuctionSectionProps {
   state: CharacterState;
@@ -199,28 +200,19 @@ export const SmugglingAndAuctionSection: React.FC<SmugglingAndAuctionSectionProp
   return (
     <div className="space-y-4">
       {/* 1. Smuggling & Live Freight Contracts */}
-      <section
+      <CollapsibleSection
         id="frontier-smuggling-board"
-        data-testid="smuggling-contracts-section"
-        className="rounded-2xl border border-[#223042] bg-[#111720] overflow-hidden"
+        sectionKey="self_smuggling_contracts"
+        defaultOpen
+        testId="smuggling-contracts-section"
+        title="Smuggling & Live Freight Contracts"
+        subtitle="Payouts scale live with destination Local Market Demand · Deliver via Holomap jump"
+        meta={`Active: ${frontier.activeContracts.length}/${maxContracts} · Done: ${frontier.completedContractsCount}`}
+        metaAccentClass="text-[#7DD3FC]"
+        icon={<Package className="w-4 h-4 text-[#D98A2B]" aria-hidden="true" />}
+        borderClass="border-[#223042]"
+        bgClass="bg-[#111720]"
       >
-        <div className="px-4 py-3.5 sm:px-5 border-b border-[#1E2937] flex flex-wrap items-center justify-between gap-2">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <Package className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
-              <h3 className="text-sm sm:text-base font-bold text-white">
-                Smuggling &amp; Live Freight Contracts
-              </h3>
-            </div>
-            <p className="text-xs text-[#94A3B8] mt-0.5">
-              Payouts scale live with destination Local Market Demand · Deliver via Holomap jump
-            </p>
-          </div>
-          <span className="font-mono-tabular text-[11px] text-[#7DD3FC] whitespace-nowrap">
-            Active: {frontier.activeContracts.length}/{maxContracts} · Completed: {frontier.completedContractsCount}
-          </span>
-        </div>
-
         <div className="p-4 sm:p-5 space-y-4">
           {frontier.activeContracts.length > 0 && (
             <div className="space-y-2">
@@ -315,31 +307,22 @@ export const SmugglingAndAuctionSection: React.FC<SmugglingAndAuctionSectionProp
             })}
           </div>
         </div>
-      </section>
+      </CollapsibleSection>
 
       {/* 2. Shadow Relic Auction House */}
-      <section
+      <CollapsibleSection
         id="frontier-shadow-auction"
-        data-testid="shadow-auction-section"
-        className="rounded-2xl border border-[#223042] bg-[#111720] overflow-hidden"
+        sectionKey="self_shadow_auction"
+        defaultOpen
+        testId="shadow-auction-section"
+        title="Shadow Market Relic Auction"
+        subtitle="Outbid syndicate proxies for rare Star Wars relics granting permanent bonuses & Legacy prestige"
+        meta={`Vault: ${ownedRelics.length}/${allRelics.length} Relics`}
+        metaAccentClass="text-[#D8B4FE]"
+        icon={<Gavel className="w-4 h-4 text-[#C084FC]" aria-hidden="true" />}
+        borderClass="border-[#223042]"
+        bgClass="bg-[#111720]"
       >
-        <div className="px-4 py-3.5 sm:px-5 border-b border-[#1E2937] flex flex-wrap items-center justify-between gap-2">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <Gavel className="w-4 h-4 text-[#C084FC] shrink-0" aria-hidden="true" />
-              <h3 className="text-sm sm:text-base font-bold text-white">
-                Shadow Market Relic Auction
-              </h3>
-            </div>
-            <p className="text-xs text-[#94A3B8] mt-0.5">
-              Outbid syndicate proxies for rare Star Wars relics granting permanent bonuses &amp; Legacy prestige
-            </p>
-          </div>
-          <span className="font-mono-tabular text-[11px] text-[#D8B4FE] whitespace-nowrap">
-            Vault: {ownedRelics.length}/{allRelics.length} Relics
-          </span>
-        </div>
-
         <div className="p-4 sm:p-5 space-y-4">
           {auctionLot ? (
             liveAuction ? (
@@ -471,7 +454,7 @@ export const SmugglingAndAuctionSection: React.FC<SmugglingAndAuctionSectionProp
             </div>
           )}
         </div>
-      </section>
+      </CollapsibleSection>
     </div>
   );
 };

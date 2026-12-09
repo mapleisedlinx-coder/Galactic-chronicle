@@ -16,6 +16,7 @@ import {
   playDatapadTone,
   setAmbienceEnabled,
 } from '../engine/sound';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 
 interface HoloNetNewsFeedProps {
   state: CharacterState;
@@ -53,7 +54,7 @@ export const HoloNetNewsFeed: React.FC<HoloNetNewsFeedProps> = React.memo(({
   onToggle,
   defaultOpen = false,
 }) => {
-  const [localOpen, setLocalOpen] = useState(defaultOpen);
+  const [localOpen, toggleLocalOpen] = useCollapsiblePreference('story_holonet_news', defaultOpen);
   const [deskFilter, setDeskFilter] = useState<DeskFilter>('all');
   const [showAllHistory, setShowAllHistory] = useState(false);
   const [ambienceOn, setAmbienceOn] = useState<boolean>(() => isAmbienceEnabled());
@@ -61,7 +62,7 @@ export const HoloNetNewsFeed: React.FC<HoloNetNewsFeedProps> = React.memo(({
   const handleToggle = () => {
     playDatapadTone('nav');
     if (onToggle) onToggle();
-    else setLocalOpen((prev) => !prev);
+    else toggleLocalOpen();
   };
 
   const eraBroadcastNetwork = useMemo(() => {

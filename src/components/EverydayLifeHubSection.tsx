@@ -29,6 +29,7 @@ import {
   CorellianSabaccModal,
   SwoopCanyonSprintModal,
 } from './FrontierPlayableModals';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface EverydayLifeHubSectionProps {
   state: CharacterState;
@@ -78,31 +79,19 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
   const [activePlayModal, setActivePlayModal] = useState<'sabacc' | 'swoop' | null>(null);
 
   return (
-    <section
+    <CollapsibleSection
       id="everyday-life-hub"
-      data-testid="everyday-life-hub"
-      className="rounded-2xl border border-[#223042] bg-[#111720] overflow-hidden"
+      sectionKey="self_everyday_rhythm"
+      defaultOpen
+      testId="everyday-life-hub"
+      title={`Everyday Rhythm & Pastimes on ${almanac.planetName}`}
+      subtitle={`${lifeStage.label} (Age ${state.age}) · ${almanac.weather} · ${almanac.curfewLabel}`}
+      meta={activeRoutine ? activeRoutine.name : undefined}
+      metaAccentClass="text-[#D98A2B]"
+      icon={<Coffee className="w-4 h-4 text-[#D98A2B]" aria-hidden="true" />}
+      borderClass="border-[#223042]"
+      bgClass="bg-[#111720]"
     >
-      {/* Header */}
-      <div className="px-4 py-3.5 sm:px-5 border-b border-[#1E2937] flex flex-wrap items-center justify-between gap-2">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <Coffee className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
-            <h3 className="text-sm sm:text-base font-bold text-white">
-              Everyday Rhythm &amp; Pastimes on {almanac.planetName}
-            </h3>
-          </div>
-          <p className="text-xs text-[#94A3B8] mt-0.5">
-            {lifeStage.label} (Age {state.age}) · {almanac.weather} · {almanac.curfewLabel}
-          </p>
-        </div>
-        {activeRoutine && (
-          <div className="font-mono-tabular text-[11px] text-[#E0A43E] whitespace-nowrap">
-            Rhythm: {activeRoutine.name}
-          </div>
-        )}
-      </div>
-
       <div className="p-4 sm:p-5 space-y-5">
         {/* 1. Daily Routine Selector */}
         <div data-testid="daily-routine-selector" className="space-y-2.5">
@@ -382,6 +371,6 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
           onCommit={onRunExpansion}
         />
       )}
-    </section>
+    </CollapsibleSection>
   );
 };

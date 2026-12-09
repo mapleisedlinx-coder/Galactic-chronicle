@@ -1,5 +1,16 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
-import { Briefcase, Compass, Sparkles } from 'lucide-react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Activity,
+  Briefcase,
+  Compass,
+  Crown,
+  Gauge,
+  Landmark,
+  Rocket,
+  Route,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
 import type {
   CharacterState,
   GalacticDirectiveExecutionOptions,
@@ -9,12 +20,19 @@ import type {
   MilitaryDeploymentOption,
   PoliticalActionId,
 } from '../engine/types';
+import {
+  checkPromotionEligibility,
+  getCharacterCareerTier,
+  getJobById,
+  getJobsForEra,
+  getUnderworldSyndicateSummary,
+} from '../engine/engine';
 import { getLifeStageProfile } from '../engine/navigation';
-import { playDatapadTone } from '../engine/sound';
 import type { CareerSubTabId } from './CareerPanel';
 import type { ActivitiesSubTabId } from './ActivitiesPanel';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import type { GameActionId } from './ActionLauncherGrid';
+import { TabActionGrid, type TabActionTile } from './TabActionGrid';
 import { YouthHubCard } from './YouthHubCard';
 
 const CareerPanel = lazy(() =>
@@ -25,6 +43,41 @@ const ActivitiesPanel = lazy(() =>
 );
 
 export type PathHubMode = 'career' | 'ops';
+
+type PathTileId =
+  | CareerSubTabId
+  | ActivitiesSubTabId;
+
+const CAREER_TILE_SET = new Set<string>([
+  'duty',
+  'jobs',
+  'sovereignty',
+  'supremacy',
+  'syndicate',
+  'fleet_covert',
+]);
+
+const OPS_TILE_SET = new Set<string>([
+  'planet',
+  'racing_guild',
+  'force_stories',
+  'unknown_regions',
+]);
+
+function normalizePathTile(
+  subTab: string | undefined,
+  mode: PathHubMode | undefined,
+  fallback: PathTileId
+): PathTileId {
+  if (subTab === 'active') return 'duty';
+  if (subTab === 'market') return 'jobs';
+  if (subTab && (CAREER_TILE_SET.has(subTab) || OPS_TILE_SET.has(subTab))) {
+    return subTab as PathTileId;
+  }
+  if (mode === 'ops') return 'planet';
+  if (mode === 'career') return 'duty';
+  return fallback;
+}
 
 interface PathHubPanelProps {
   state: CharacterState;
@@ -60,145 +113,297 @@ interface PathHubPanelProps {
 }
 
 export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
-  const { state, catalog, showAllUnlocked, requestedMode } = props;
+  const { state, catalog, showAllUnlocked, requestedMode, careerSubTabRequest, activitiesSubTabRequest } =
+    props;
   const stage = getLifeStageProfile(state, showAllUnlocked);
   const canShowCareer = stage.visiblePathModes.includes('career');
-  const defaultMode: PathHubMode = state.age <= 15 && !showAllUnlocked ? 'ops' : 'career';
+  const isYouthView = state.age <= 15 && !showAllUnlocked;
+  const defaultTile: PathTileId = isYouthView
+    ? 'planet'
+    : state.currentJobId
+      ? 'duty'
+      : 'jobs';
 
-  const [mode, setMode] = useState<PathHubMode>(defaultMode);
+  const [activeTile, setActiveTile] = useState<PathTileId>(() => {
+    if (requestedMode) {
+      return normalizePathTile(requestedMode.subTab, requestedMode.mode, defaultTile);
+    }
+    return defaultTile;
+  });
   const [openYouth, setOpenYouth] = useState(true);
 
-  useEffect(() => {
-    if (requestedMode) {
-      setMode(requestedMode.mode);
-    }
-  }, [requestedMode]);
+  const lastModeNonceRef = useRef<number>(requestedMode?.nonce ?? 0);
+  const lastCareerNonceRef = useRef<number>(careerSubTabRequest?.nonce ?? 0);
+  const lastOpsNonceRef = useRef<number>(activitiesSubTabRequest?.nonce ?? 0);
 
   useEffect(() => {
-    if (!canShowCareer && mode === 'career') {
-      setMode('ops');
+    if (requestedMode && requestedMode.nonce !== lastModeNonceRef.current) {
+      lastModeNonceRef.current = requestedMode.nonce;
+      setActiveTile(normalizePathTile(requestedMode.subTab, requestedMode.mode, defaultTile));
     }
-  }, [canShowCareer, mode]);
+  }, [requestedMode, defaultTile]);
 
-  const effectiveMode: PathHubMode = !canShowCareer ? 'ops' : mode;
+  useEffect(() => {
+    if (careerSubTabRequest && careerSubTabRequest.nonce !== lastCareerNonceRef.current) {
+      lastCareerNonceRef.current = careerSubTabRequest.nonce;
+      setActiveTile(careerSubTabRequest.tab);
+    }
+  }, [careerSubTabRequest]);
+
+  useEffect(() => {
+    if (activitiesSubTabRequest && activitiesSubTabRequest.nonce !== lastOpsNonceRef.current) {
+      lastOpsNonceRef.current = activitiesSubTabRequest.nonce;
+      setActiveTile(activitiesSubTabRequest.tab);
+    }
+  }, [activitiesSubTabRequest]);
+
+  useEffect(() => {
+    if (!canShowCareer && CAREER_TILE_SET.has(activeTile)) {
+      setActiveTile('planet');
+    }
+  }, [canShowCareer, activeTile]);
+
+  const currentJob = useMemo(
+    () => getJobById(catalog, state.currentJobId),
+    [catalog, state.currentJobId]
+  );
+  const promoEligible = useMemo(
+    () => (state.currentJobId ? checkPromotionEligibility(state, catalog).eligible : false),
+    [state, catalog]
+  );
+  const playerTier = useMemo(
+    () => getCharacterCareerTier(state, catalog),
+    [state, catalog]
+  );
+  const eraJobCount = useMemo(
+    () => getJobsForEra(catalog, state.eraId).length,
+    [catalog, state.eraId]
+  );
+  const underworldSummary = useMemo(
+    () => getUnderworldSyndicateSummary(state, catalog),
+    [state, catalog]
+  );
+
+  const activeRivalsStories =
+    (state.rivals ?? []).filter((r) => r.status === 'active').length +
+    (state.activeStoryArcs ?? []).length;
+  const relicCount = state.archaeology?.ownedRelics?.length ?? 0;
+  const fleetSpyCount = (state.fleetCommand ? 1 : 0) + (state.espionage?.active ? 1 : 0);
+
+  const pathTiles: Array<TabActionTile<PathTileId>> = isYouthView
+    ? [
+        {
+          id: 'planet',
+          label: 'Youth',
+          icon: Sparkles,
+          badge: `Age ${state.age}`,
+        },
+        {
+          id: 'jobs',
+          label: 'Careers',
+          icon: Landmark,
+          badge: eraJobCount,
+        },
+        {
+          id: 'racing_guild',
+          label: 'Racing',
+          icon: Gauge,
+        },
+        {
+          id: 'force_stories',
+          label: 'Force',
+          icon: Activity,
+          badge: activeRivalsStories > 0 ? activeRivalsStories : undefined,
+        },
+      ]
+    : [
+        {
+          id: 'duty',
+          label: 'My Role',
+          icon: Briefcase,
+          badge: promoEligible ? 'Promo' : currentJob ? `T${currentJob.rankTier}` : undefined,
+          alert: promoEligible,
+        },
+        {
+          id: 'jobs',
+          label: 'Jobs',
+          icon: Landmark,
+          badge: eraJobCount,
+        },
+        {
+          id: 'planet',
+          label: 'Local Ops',
+          icon: Activity,
+          badge: `${state.actionsRemaining}/${state.maxActionsPerYear}`,
+        },
+        {
+          id: 'sovereignty',
+          label: 'Command',
+          icon: ShieldCheck,
+          badge: playerTier >= 6 ? `T${playerTier}` : undefined,
+        },
+        {
+          id: 'supremacy',
+          label: 'Apex',
+          icon: Crown,
+          badge: playerTier >= 16 ? `T${playerTier}` : 'T16+',
+        },
+        {
+          id: 'syndicate',
+          label: 'Syndicate',
+          icon: Route,
+          badge:
+            underworldSummary.routesControlledCount > 0
+              ? underworldSummary.routesControlledCount
+              : undefined,
+        },
+        {
+          id: 'fleet_covert',
+          label: 'Fleet',
+          icon: Rocket,
+          badge: fleetSpyCount > 0 ? fleetSpyCount : undefined,
+          alert: Boolean(state.espionage?.active && state.espionage.coverIntegrity <= 30),
+        },
+        {
+          id: 'racing_guild',
+          label: 'Bounties',
+          icon: Gauge,
+          badge: state.bountyGuild?.activeContract ? '1' : undefined,
+          alert: Boolean(state.bountyGuild?.activeContract),
+        },
+        {
+          id: 'force_stories',
+          label: 'Force',
+          icon: Sparkles,
+          badge: activeRivalsStories > 0 ? activeRivalsStories : undefined,
+        },
+        {
+          id: 'unknown_regions',
+          label: 'Explore',
+          icon: Compass,
+          badge: relicCount > 0 ? relicCount : undefined,
+        },
+      ];
+
+  const handleSelectTile = (tile: PathTileId) => {
+    setActiveTile(tile);
+    if (CAREER_TILE_SET.has(tile)) {
+      props.onCareerSubTabChange?.(tile as CareerSubTabId);
+    } else if (OPS_TILE_SET.has(tile)) {
+      props.onActivitiesSubTabChange?.(tile as ActivitiesSubTabId);
+    }
+  };
+
+  const validTile: PathTileId = pathTiles.some((t) => t.id === activeTile)
+    ? activeTile
+    : pathTiles[0].id;
+  const isCareerTile = CAREER_TILE_SET.has(validTile);
 
   return (
     <div className="datapad-stack" data-testid="path-hub-panel">
-      {/* Stage-Aware Top Switcher (hidden for Ages 0-5 where only Youth & Local Ops are active) */}
-      {canShowCareer ? (
-        <div
-          role="tablist"
-          aria-label="Path mode"
-          className="grid grid-cols-2 gap-1 rounded-lg border border-white/[0.11] bg-[#0F1319] p-1"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={effectiveMode === 'career'}
-            data-testid="path-mode-career"
-            onClick={() => {
-              if (effectiveMode !== 'career') {
-                playDatapadTone('nav');
-                setMode('career');
-              }
-            }}
-            className={`min-h-[44px] rounded-md inline-flex items-center justify-center gap-2 text-xs font-bold transition-colors ${
-              effectiveMode === 'career'
-                ? 'bg-[#D98A2B] text-[#090B0E]'
-                : 'text-[#96A3B3] hover:text-[#ECEFF4] hover:bg-white/[0.04]'
-            }`}
-          >
-            <Briefcase className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>{state.age <= 16 ? 'Apprentice & Careers' : 'Career & Ranks'}</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={effectiveMode === 'ops'}
-            data-testid="path-mode-ops"
-            onClick={() => {
-              if (effectiveMode !== 'ops') {
-                playDatapadTone('nav');
-                setMode('ops');
-              }
-            }}
-            className={`min-h-[44px] rounded-md inline-flex items-center justify-center gap-2 text-xs font-bold transition-colors ${
-              effectiveMode === 'ops'
-                ? 'bg-[#D98A2B] text-[#090B0E]'
-                : 'text-[#96A3B3] hover:text-[#ECEFF4] hover:bg-white/[0.04]'
-            }`}
-          >
-            <Compass className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>{state.age <= 16 ? 'Youth & Activities' : 'Operations & Ops'}</span>
-          </button>
-        </div>
-      ) : (
-        <div className="rounded-lg border border-white/[0.1] bg-[#11151B] px-3.5 py-2.5 flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <div className="font-mono-tabular text-[10px] text-[#D98A2B]">
-              EARLY CHILDHOOD PATH · AGE {state.age}
-            </div>
-            <div className="text-xs text-[#96A3B3]">
-              Careers unlock at Age 16. Focus on childhood keepsakes, drills, and capers to build early stats.
-            </div>
-          </div>
-          <Sparkles className="w-4 h-4 text-[#D98A2B] shrink-0" aria-hidden="true" />
-        </div>
-      )}
-
       {/* Ages 0–5: Direct Youth Hub without locked adult operations clutter */}
       {state.age <= 5 && !showAllUnlocked ? (
-        <YouthHubCard
-          state={state}
-          onCommitExpansionState={props.onCommitExpansionState}
-          open={openYouth}
-          onToggle={() => setOpenYouth((v) => !v)}
-        />
-      ) : (
-        <Suspense
-          fallback={
-            <div className="rounded-lg border border-white/[0.1] bg-[#11151B] p-6 font-mono-tabular text-xs text-[#96A3B3]">
-              Loading path module...
+        <>
+          <div className="rounded-lg border border-white/[0.1] bg-[#11151B] px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="font-mono-tabular text-[10px] text-[#D98A2B]">
+                EARLY CHILDHOOD · AGE {state.age}
+              </div>
+              <div className="text-xs text-[#96A3B3]">
+                Careers unlock at Age 16. Build early stats with keepsakes, drills, and capers.
+              </div>
             </div>
-          }
-        >
-          {effectiveMode === 'career' ? (
-            <CareerPanel
-              state={state}
-              catalog={catalog}
-              requestedSubTab={props.careerSubTabRequest}
-              activeSubTab={props.lastCareerSubTab}
-              onSubTabChange={props.onCareerSubTabChange}
-              jobsLoading={props.jobsLoading}
-              onApplyJob={props.onApplyJob}
-              onPromote={props.onPromote}
-              onResign={props.onResign}
-              onRetire={props.onRetire}
-              onEndRetirement={props.onEndRetirement}
-              onLaunchJobMinigame={props.onLaunchJobMinigame}
-              onExecuteJobOperation={props.onExecuteJobOperation}
-              onPoliticalAction={props.onPoliticalAction}
-              onExecuteDirective={props.onExecuteDirective}
-              onTravelPlanet={props.onTravelPlanet}
-              onOpenVenues={props.onOpenVenues}
-              onSelectAction={props.onSelectAction}
-              onCommitExpansionState={props.onCommitExpansionState}
-              onLaunchMilitaryDeployment={props.onLaunchMilitaryDeployment}
-            />
-          ) : (
-            <ActivitiesPanel
-              state={state}
-              catalog={catalog}
-              requestedSubTab={props.activitiesSubTabRequest}
-              activeSubTab={props.lastActivitiesSubTab}
-              onSubTabChange={props.onActivitiesSubTabChange}
-              onPerformGalacticActivity={props.onPerformGalacticActivity}
-              onOpenTravel={props.onOpenTravel}
-              onSelectAction={props.onSelectAction}
-              onCommitState={props.onCommitExpansionState}
-            />
-          )}
-        </Suspense>
+            <Sparkles className="w-4 h-4 text-[#D98A2B] shrink-0" aria-hidden="true" />
+          </div>
+          <YouthHubCard
+            state={state}
+            onCommitExpansionState={props.onCommitExpansionState}
+            open={openYouth}
+            onToggle={() => setOpenYouth((v) => !v)}
+          />
+        </>
+      ) : (
+        <>
+          {/* Single Unified Compact Action Grid (Replaces Double-Nested Tab Bars) */}
+          <TabActionGrid
+            ariaLabel="Path sections"
+            testIdPrefix="path-subtab"
+            items={pathTiles}
+            activeId={validTile}
+            onChange={handleSelectTile}
+            columns={isYouthView ? 4 : 5}
+            summary={
+              <>
+                <span className="text-[#ECEFF4] font-semibold">
+                  {currentJob
+                    ? currentJob.title
+                    : state.retirement
+                      ? 'Retired'
+                      : isYouthView
+                        ? 'Youth Path'
+                        : 'Unassigned'}
+                </span>
+                {currentJob ? ` · Tier ${currentJob.rankTier}` : ''} ·{' '}
+                <span className="text-[#D98A2B] font-semibold">
+                  {state.actionsRemaining}/{state.maxActionsPerYear} actions
+                </span>
+              </>
+            }
+          />
+
+          <Suspense
+            fallback={
+              <div className="rounded-lg border border-white/[0.1] bg-[#11151B] p-6 font-mono-tabular text-xs text-[#96A3B3]">
+                Loading path module...
+              </div>
+            }
+          >
+            {isCareerTile ? (
+              <CareerPanel
+                state={state}
+                catalog={catalog}
+                hideHeaderNav
+                requestedSubTab={props.careerSubTabRequest}
+                activeSubTab={validTile as CareerSubTabId}
+                onSubTabChange={(sub) => {
+                  setActiveTile(sub);
+                  props.onCareerSubTabChange?.(sub);
+                }}
+                jobsLoading={props.jobsLoading}
+                onApplyJob={props.onApplyJob}
+                onPromote={props.onPromote}
+                onResign={props.onResign}
+                onRetire={props.onRetire}
+                onEndRetirement={props.onEndRetirement}
+                onLaunchJobMinigame={props.onLaunchJobMinigame}
+                onExecuteJobOperation={props.onExecuteJobOperation}
+                onPoliticalAction={props.onPoliticalAction}
+                onExecuteDirective={props.onExecuteDirective}
+                onTravelPlanet={props.onTravelPlanet}
+                onOpenVenues={props.onOpenVenues}
+                onSelectAction={props.onSelectAction}
+                onCommitExpansionState={props.onCommitExpansionState}
+                onLaunchMilitaryDeployment={props.onLaunchMilitaryDeployment}
+              />
+            ) : (
+              <ActivitiesPanel
+                state={state}
+                catalog={catalog}
+                hideHeaderNav
+                requestedSubTab={props.activitiesSubTabRequest}
+                activeSubTab={validTile as ActivitiesSubTabId}
+                onSubTabChange={(sub) => {
+                  setActiveTile(sub);
+                  props.onActivitiesSubTabChange?.(sub);
+                }}
+                onPerformGalacticActivity={props.onPerformGalacticActivity}
+                onOpenTravel={props.onOpenTravel}
+                onSelectAction={props.onSelectAction}
+                onCommitState={props.onCommitExpansionState}
+              />
+            )}
+          </Suspense>
+        </>
       )}
     </div>
   );

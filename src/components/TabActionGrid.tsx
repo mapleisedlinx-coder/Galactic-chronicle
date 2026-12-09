@@ -1,0 +1,142 @@
+import React from 'react';
+import { Lock } from 'lucide-react';
+import { playDatapadTone } from '../engine/sound';
+
+export interface TabActionTile<T extends string = string> {
+  id: T;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  badge?: string | number;
+  alert?: boolean;
+  locked?: boolean;
+  title?: string;
+}
+
+interface TabActionGridProps<T extends string> {
+  ariaLabel: string;
+  testIdPrefix: string;
+  items: Array<TabActionTile<T>>;
+  activeId: T;
+  onChange: (id: T) => void;
+  summary?: React.ReactNode;
+  rightSlot?: React.ReactNode;
+  columns?: 3 | 4 | 5;
+}
+
+const GRID_COL_CLASSES: Record<3 | 4 | 5, string> = {
+  3: 'grid-cols-3',
+  4: 'grid-cols-3 sm:grid-cols-4',
+  5: 'grid-cols-3 min-[360px]:grid-cols-5',
+};
+
+export function TabActionGrid<T extends string>({
+  ariaLabel,
+  testIdPrefix,
+  items,
+  activeId,
+  onChange,
+  summary,
+  rightSlot,
+  columns = 4,
+}: TabActionGridProps<T>) {
+  const effectiveCols: 3 | 4 | 5 =
+    items.length <= 3 ? 3 : items.length === 5 && columns === 5 ? 5 : columns;
+
+  return (
+    <section
+      aria-label={ariaLabel}
+      data-testid={`${testIdPrefix}-grid`}
+      className="rounded-lg border border-white/[0.11] bg-[#0D1117] p-2 space-y-2"
+    >
+      {(summary || rightSlot) && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          {summary ? (
+            <div className="min-w-0 font-mono-tabular text-[11px] text-[#96A3B3] truncate">
+              {summary}
+            </div>
+          ) : (
+            <span />
+          )}
+          {rightSlot && <div className="shrink-0 flex items-center gap-1.5">{rightSlot}</div>}
+        </div>
+      )}
+
+      <div
+        role="tablist"
+        aria-label={ariaLabel}
+        className={`grid ${GRID_COL_CLASSES[effectiveCols]} gap-1.5`}
+      >
+        {items.map((item) => {
+          const Icon = item.icon;
+          const active = item.id === activeId;
+          const hasBadge =
+            item.badge !== undefined && item.badge !== null && String(item.badge) !== '';
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              title={item.title ?? item.label}
+              data-testid={`${testIdPrefix}-${item.id}`}
+              onClick={() => {
+                if (!active) {
+                  playDatapadTone('nav');
+                  onChange(item.id);
+                }
+              }}
+              className={`relative min-h-[52px] px-2 py-2 rounded-md border flex flex-col items-center justify-center gap-1 text-center transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#D98A2B] ${
+                active
+                  ? 'border-[#D98A2B] bg-[#1A150E] text-[#ECEFF4]'
+                  : item.locked
+                    ? 'border-white/[0.06] bg-[#0B0E13] text-[#64748B] hover:border-white/[0.12] hover:text-[#96A3B3]'
+                    : 'border-white/[0.08] bg-[#11151B] text-[#96A3B3] hover:border-white/[0.18] hover:text-[#ECEFF4]'
+              }`}
+            >
+              {/* Top-right quiet tabular counter or urgent dot (zero pill clutter) */}
+              {hasBadge ? (
+                <span
+                  className={`absolute top-1 right-1.5 font-mono-tabular text-[10px] font-bold leading-none ${
+                    item.alert
+                      ? 'text-[#F5A3A3]'
+                      : active
+                        ? 'text-[#D98A2B]'
+                        : 'text-[#8FA0B5]'
+                  }`}
+                >
+                  {item.badge}
+                </span>
+              ) : item.alert ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#DC4C4C]"
+                />
+              ) : item.locked ? (
+                <Lock
+                  aria-hidden="true"
+                  className="absolute top-1.5 right-1.5 w-2.5 h-2.5 text-[#64748B]"
+                />
+              ) : null}
+
+              <Icon
+                aria-hidden="true"
+                className={`w-4 h-4 shrink-0 ${
+                  active
+                    ? 'text-[#D98A2B]'
+                    : item.alert
+                      ? 'text-[#F5A3A3]'
+                      : item.locked
+                        ? 'text-[#526074]'
+                        : 'text-[#8FA0B5]'
+                }`}
+              />
+              <span className="w-full text-[11px] font-semibold leading-tight truncate">
+                {item.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
