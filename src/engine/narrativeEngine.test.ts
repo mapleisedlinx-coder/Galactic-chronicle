@@ -431,3 +431,154 @@ test('composeLifeStory strips mechanical bracket tags, deduplicates Era Shift bl
   assert.equal(matches.length, 1);
 });
 
+test('composeLifeStory weaves Story Engine clocks, schemes, hooks, ripples, fleet armada, and structured appendix without second-person leaks', () => {
+  const base = makeRichTestCharacter();
+  const state: CharacterState = {
+    ...base,
+    fleetCommand: {
+      hullId: 'mc80_liberty',
+      hullName: 'MC80 Liberty Star Cruiser',
+      callsign: 'Home One',
+      category: 'capital_flagship',
+      wingmenCount: 4,
+      maxWingmen: 6,
+      upgradeLevel: 3,
+      readiness: 92,
+      annualUpkeep: 4200,
+      missionsCompleted: 7,
+      eraCommissioned: 'age_of_rebellion',
+      escortShips: [
+        {
+          id: 'esc_1',
+          hullId: 'nebulon_b',
+          name: 'Redemption',
+          hullName: 'EF76 Nebulon-B Escort Frigate',
+          shipClass: 'frigate',
+          category: 'capital_flagship',
+          power: 52,
+          integrity: 94,
+          annualUpkeep: 1800,
+          acquiredVia: 'captured',
+          eraAcquired: 'age_of_rebellion',
+        },
+      ],
+      officers: [
+        {
+          id: 'off_1',
+          templateId: 'admiral_tactician',
+          name: 'Commander Valek Sorn',
+          species: 'Mon Calamari',
+          role: 'tactician',
+          roleLabel: 'Fleet Tactician',
+          traitName: 'Cool Under Broadsides',
+          rank: 3,
+          xp: 120,
+          battlesFought: 6,
+          hireCost: 3000,
+          annualSalary: 900,
+          combatPowerBonus: 8,
+          tacticalEdgeBonus: 6,
+          readinessRetentionPct: 10,
+          repairDiscountPct: 5,
+          captureChanceBonus: 8,
+          patrolIncomePct: 5,
+          upkeepDiscountPct: 5,
+        },
+      ],
+      patrol: {
+        directiveId: 'trade_guard',
+        sectorName: 'Corellian Run',
+      },
+      battleStats: {
+        sortiesWon: 7,
+        majorBattlesWon: 3,
+        shipsCaptured: 1,
+      },
+    },
+    storyEngine: {
+      ...(base.storyEngine!),
+      directorId: 'outer_rim_chaos',
+      pacingPhase: 'climax',
+      dramaticTension: 84,
+      stress: 62,
+      stressBreaksCount: 2,
+      clocks: [
+        {
+          id: 'clk_1',
+          templateId: 'isb_manhunt',
+          title: 'ISB Sector Manhunt',
+          kind: 'threat',
+          segments: 3,
+          maxSegments: 6,
+          tickPerYear: 1,
+          actionLabel: 'Scramble beacons',
+          summary: 'Imperial Security agents tighten your trail across core hyperlanes.',
+          completionSummary: 'Your cover collapsed under Imperial scrutiny.',
+          defuseSummary: 'Planted false transponder logs that sent Imperial cruisers to the Outer Rim.',
+          startedYear: -14,
+          status: 'defused',
+          resolvedYear: -11,
+        },
+      ],
+      npcSchemes: [
+        {
+          id: 'sch_1',
+          templateId: 'syndicate_squeeze',
+          actorName: 'Vigo Zarek',
+          actorRole: 'Black Sun Sub-Vigo',
+          factionId: 'hutt_cartel',
+          planetName: 'Nar Shaddaa',
+          agendaTitle: 'Dockyard Extortion Ring',
+          stance: 'hostile',
+          progress: 4,
+          maxProgress: 6,
+          summary: 'Squeezing Rebel supply freighters at Nar Shaddaa.',
+          completionEffect: 'Supply lines choked.',
+          startedYear: -15,
+          status: 'foiled',
+        },
+      ],
+      hooks: [
+        {
+          id: 'hk_1',
+          targetName: 'Captain Merrick',
+          strength: 'strong',
+          reason: 'Intercepted your sector customs ledger with Imperial kickbacks.',
+          acquiredYear: -13,
+          used: false,
+        },
+      ],
+      pendingRipples: [
+        {
+          id: 'rip_1',
+          originYear: -10,
+          originTitle: 'Corellian Shipyard Breakout',
+          triggerYear: 1,
+          title: 'Bounty Syndicate Retaliation',
+          narrative: 'A surviving shipyard foreman is hiring trackers to hunt you down.',
+        },
+      ],
+    },
+  };
+
+  const story = composeLifeStory(state, BASE_CATALOG);
+
+  assert.ok(story.directorLabel.includes('Outer Rim Wildcard'));
+  assert.ok(story.appendixSections.length >= 5);
+  assert.ok(story.text.includes('STORY ENGINE & ARCHIVE APPENDIX'));
+  assert.ok(story.text.includes('Outer Rim Wildcard'));
+  assert.ok(story.text.includes('ISB Sector Manhunt'));
+  assert.ok(story.text.includes('Vigo Zarek'));
+  assert.ok(story.text.includes('Dockyard Extortion Ring'));
+  assert.ok(story.text.includes('Captain Merrick'));
+  assert.ok(story.text.includes('Bounty Syndicate Retaliation'));
+  assert.ok(story.text.includes('Home One'));
+  assert.ok(story.text.includes('Redemption'));
+  assert.ok(story.text.includes('Commander Valek Sorn'));
+  assert.ok(story.text.includes('Captured Prize'));
+  assert.ok(!/\byour\b/i.test(story.text), 'Expected zero second-person "your" leaks in full story + appendix');
+  assert.ok(!/\byou\b/i.test(story.text), 'Expected zero second-person "you" leaks in full story + appendix');
+  assert.equal(exportLifeStoryText(state, BASE_CATALOG), story.text);
+});
+
+

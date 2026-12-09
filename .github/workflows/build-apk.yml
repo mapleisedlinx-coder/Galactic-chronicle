@@ -99,7 +99,7 @@ jobs:
 
       - name: Set up Capacitor Android project
         run: |
-          npm install --legacy-peer-deps @capacitor/cli@7 @capacitor/android@7 @capacitor/status-bar@7
+          npm install --legacy-peer-deps @capacitor/cli@7 @capacitor/android@7 @capacitor/status-bar@7 @capacitor/filesystem@7 @capacitor/share@7
           if [ ! -d "android" ]; then
             npx cap add android
           fi

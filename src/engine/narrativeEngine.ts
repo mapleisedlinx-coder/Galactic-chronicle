@@ -1,12 +1,18 @@
 import type {
+  AutonomousNpcSchemeRecord,
   CharacterGender,
   CharacterState,
   ChronicleEntry,
+  CountdownClockRecord,
   EraData,
   GameCatalog,
+  LeverageHookRecord,
   LivingMemoryRecord,
   PersonalityTraitId,
   RivalRecord,
+  StoryEngineState,
+  StorytellerDirectorId,
+  StorytellerPacingPhase,
 } from './types';
 import {
   composeApexAscensionSummary,
@@ -15,7 +21,13 @@ import {
   getForceAlignmentLabel,
 } from './engine';
 import type { HoloBiographyReport } from './galacticExpansion';
-import { PERSONALITY_TRAITS } from './storyEngine';
+import {
+  ensureStoryEngineState,
+  getStorytellerDirector,
+  getStressStatusInfo,
+  loadHallOfLegends,
+  PERSONALITY_TRAITS,
+} from './storyEngine';
 
 export interface AuthoredChapter {
   id: string;
@@ -27,13 +39,22 @@ export interface AuthoredChapter {
   wordCount: number;
 }
 
+export interface AuthoredAppendixSection {
+  id: string;
+  title: string;
+  lines: string[];
+}
+
 export interface AuthoredLifeStory {
   title: string;
   subtitle: string;
+  directorLabel: string;
+  epigraph: string;
   prologue: string;
   chapters: AuthoredChapter[];
   epilogue: string;
   dramatisPersonae: string[];
+  appendixSections: AuthoredAppendixSection[];
   wordCount: number;
   readingMinutes: number;
   chapterCount: number;
@@ -153,6 +174,51 @@ function ensureSentenceEnding(text: string): string {
   const cleaned = stripMarkdownAndNoise(text);
   if (!cleaned) return '';
   return /[.!?]$/.test(cleaned) ? cleaned : `${cleaned}.`;
+}
+
+function sanitizeThirdPerson(text: string, p: PronounSet, name: string): string {
+  if (!text) return '';
+  return convertSecondPersonToThirdPerson(stripMarkdownAndNoise(text), p, name);
+}
+
+const DIRECTOR_VOICE_PROFILES: Record<
+  StorytellerDirectorId,
+  { chronicleStyle: string; framingNote: string; closingNote: string }
+> = {
+  archivist_classic: {
+    chronicleStyle: 'Classical Three-Act Holocron',
+    framingNote:
+      'Recorded in the Classical Three-Act Tradition, where quiet seasons gather toward decisive turning points that echo across generations.',
+    closingNote:
+      'Sealed in the Holocron Archives as a balanced testament of rise, crucible, and legacy.',
+  },
+  outer_rim_chaos: {
+    chronicleStyle: 'Fringe Sector Wildcard Chronicle',
+    framingNote:
+      'Compiled from Fringe Sector Transmissions — an unforgiving saga of sudden windfalls, rival conspiracies, and razor-edge survival.',
+    closingNote:
+      'Logged in the Rimward Cantina Annals as proof that fortune favors only those who endure the storm.',
+  },
+  core_relaxed: {
+    chronicleStyle: 'Core Worlds Salon Memoir',
+    framingNote:
+      'Inscribed in the Measured Salon Style, lingering upon enduring bonds, hard-won craft, and the quieter currents of galactic life.',
+    closingNote:
+      'Preserved in Core Worlds libraries as an intimate portrait of a life richly lived among the stars.',
+  },
+};
+
+function formatPacingPhaseLabel(phase: StorytellerPacingPhase): string {
+  switch (phase) {
+    case 'calm':
+      return 'Quiet Prelude';
+    case 'rising':
+      return 'Rising Tension';
+    case 'climax':
+      return 'Crucible Climax';
+    case 'recovery':
+      return 'Aftermath & Recovery';
+  }
 }
 
 function hashSeed(input: string): number {
@@ -494,7 +560,8 @@ function buildPrologue(
   state: CharacterState,
   catalog: GameCatalog,
   report: HoloBiographyReport,
-  p: PronounSet
+  p: PronounSet,
+  storyEngine: StoryEngineState
 ): string {
   const era = catalog.eras.find((e) => e.id === state.eraId);
   const currentFaction = catalog.factions.find((f) => f.id === state.factionId);
@@ -502,8 +569,11 @@ function buildPrologue(
   const homeworld = state.homeworld || 'Coruscant';
   const birthYear = state.currentYear - state.age;
   const birthYearStr = formatGalacticYear(birthYear);
+  const director = getStorytellerDirector(storyEngine.directorId);
+  const directorVoice =
+    DIRECTOR_VOICE_PROFILES[director.id] ?? DIRECTOR_VOICE_PROFILES.archivist_classic;
 
-  const eraSummary = era?.summary ? ` ${ensureSentenceEnding(stripMarkdownAndNoise(era.summary))}` : '';
+  const eraSummary = era?.summary ? ` ${ensureSentenceEnding(sanitizeThirdPerson(era.summary, p, state.name))}` : '';
 
   const parents = state.relationships.filter(
     (r) =>
@@ -517,7 +587,7 @@ function buildPrologue(
 
   let familySentence = '';
   if (state.familyPrologue) {
-    familySentence = ` ${ensureSentenceEnding(state.familyPrologue)}`;
+    familySentence = ` ${ensureSentenceEnding(sanitizeThirdPerson(state.familyPrologue, p, state.name))}`;
   } else if (parents.length > 0) {
     const parentDesc = parents
       .map((par) => `${par.name}${par.occupation ? ` (${par.occupation})` : ''}`)
@@ -529,12 +599,19 @@ function buildPrologue(
     ? ` Known among peers as a ${state.originName},`
     : '';
 
-  const traitTone = resolveTraitTone(state.storyEngine?.traits);
+  const traitTone = resolveTraitTone(storyEngine.traits);
   const traitSentence =
     traitTone.adjectives.length > 0
       ? ` Those who crossed paths with ${p.object} quickly recognized a soul ${formatNameList(
           traitTone.adjectives
         )}—someone who ${traitTone.summaryClause}.`
+      : '';
+
+  const stressBreaksSentence =
+    storyEngine.stressBreaksCount > 0
+      ? ` Across years of galactic pressure, ${p.subject} weathered ${storyEngine.stressBreaksCount} harrowing stress break${
+          storyEngine.stressBreaksCount === 1 ? '' : 's'
+        } yet refused to vanish into obscurity.`
       : '';
 
   let dynastySentence = '';
@@ -567,9 +644,41 @@ function buildPrologue(
     `${originClause ? `${originClause.trim()} ${p.subject}` : capFirst(p.subject)} grew into a figure bound to the ${
       currentFaction?.name ?? state.factionId
     }, eventually holding the standing of ${report.currentCareerTitle}.` +
-    `${traitSentence}${dynastySentence}${forceSparkSentence}`;
+    `${traitSentence}${stressBreaksSentence}${dynastySentence}${forceSparkSentence} ${directorVoice.framingNote}`;
 
   return [introParagraph.trim(), destinyParagraph.trim()].filter(Boolean).join('\n\n');
+}
+
+interface SupplementTracker {
+  usedCareerKeys: Set<string>;
+  usedScarIds: Set<string>;
+  usedMemoryIds: Set<string>;
+  usedRivalIds: Set<string>;
+  usedClockIds: Set<string>;
+  usedSchemeIds: Set<string>;
+  usedHookIds: Set<string>;
+  mentionedCompanionBlock: boolean;
+  mentionedForceBlock: boolean;
+  mentionedFleetBlock: boolean;
+  mentionedCanonBlock: boolean;
+  mentionedSupremacyBlock: boolean;
+}
+
+function createSupplementTracker(): SupplementTracker {
+  return {
+    usedCareerKeys: new Set<string>(),
+    usedScarIds: new Set<string>(),
+    usedMemoryIds: new Set<string>(),
+    usedRivalIds: new Set<string>(),
+    usedClockIds: new Set<string>(),
+    usedSchemeIds: new Set<string>(),
+    usedHookIds: new Set<string>(),
+    mentionedCompanionBlock: false,
+    mentionedForceBlock: false,
+    mentionedFleetBlock: false,
+    mentionedCanonBlock: false,
+    mentionedSupremacyBlock: false,
+  };
 }
 
 function buildChapterSupplements(
@@ -580,17 +689,10 @@ function buildChapterSupplements(
   catalog: GameCatalog,
   report: HoloBiographyReport,
   p: PronounSet,
-  usedCareerKeys: Set<string>,
-  usedScarIds: Set<string>,
-  usedMemoryIds: Set<string>,
-  usedRivalIds: Set<string>,
-  mentionedCompanionBlock: { done: boolean },
-  mentionedForceBlock: { done: boolean },
-  mentionedCanonBlock: { done: boolean },
-  mentionedSupremacyBlock: { done: boolean } = { done: false }
+  storyEngine: StoryEngineState,
+  tracker: SupplementTracker
 ): string[] {
   const extraParagraphs: string[] = [];
-  const minY = bucket.minYear;
   const maxY = bucket.maxYear;
 
   // 1. Career progression in this timeframe
@@ -598,12 +700,12 @@ function buildChapterSupplements(
     .sort((a, b) => a.startYear - b.startYear)
     .filter((job) => {
       const key = `${job.jobId}:${job.startYear}`;
-      if (usedCareerKeys.has(key)) return false;
+      if (tracker.usedCareerKeys.has(key)) return false;
       return job.startYear <= maxY + 1 || isLastChapter;
     });
 
   if (matchingJobs.length > 0) {
-    for (const j of matchingJobs) usedCareerKeys.add(`${j.jobId}:${j.startYear}`);
+    for (const j of matchingJobs) tracker.usedCareerKeys.add(`${j.jobId}:${j.startYear}`);
     const jobSegments = matchingJobs.map((j) => {
       const fac = catalog.factions.find((f) => f.id === j.factionId)?.shortName ?? j.factionId;
       const span =
@@ -619,18 +721,18 @@ function buildChapterSupplements(
     );
   }
 
-  // 2. Scars & stress breaks acquired in this timeframe
-  const matchingScars = (state.storyEngine?.scars ?? []).filter((scar) => {
-    if (usedScarIds.has(scar.id)) return false;
+  // 2. Scars & reputation marks acquired in this timeframe
+  const matchingScars = (storyEngine.scars ?? []).filter((scar) => {
+    if (tracker.usedScarIds.has(scar.id)) return false;
     return scar.acquiredYear <= maxY + 1 || isLastChapter;
   });
 
   if (matchingScars.length > 0) {
-    for (const s of matchingScars) usedScarIds.add(s.id);
+    for (const s of matchingScars) tracker.usedScarIds.add(s.id);
     const scarTexts = matchingScars.map(
       (s) =>
         `${s.name} on ${s.planetName} in ${formatGalacticYear(s.acquiredYear)}${
-          s.originNote ? ` (${stripMarkdownAndNoise(s.originNote)})` : ''
+          s.originNote ? ` (${sanitizeThirdPerson(s.originNote, p, state.name)})` : ''
         }`
     );
     extraParagraphs.push(
@@ -640,23 +742,21 @@ function buildChapterSupplements(
     );
   }
 
-  // 3. Living memories & secrets from this timeframe
-  const matchingMemories = (state.storyEngine?.memories ?? []).filter((m: LivingMemoryRecord) => {
-    if (usedMemoryIds.has(m.id)) return false;
-    if (m.kind === 'origin' && bucket.id !== 'youth' && !isLastChapter) return false;
-    return m.year <= maxY + 1 || isLastChapter;
-  });
+  // 3. Living memories from this timeframe (prioritize highest emotional weight)
+  const matchingMemories = (storyEngine.memories ?? [])
+    .filter((m: LivingMemoryRecord) => {
+      if (tracker.usedMemoryIds.has(m.id)) return false;
+      if (m.kind === 'origin' && bucket.id !== 'youth' && !isLastChapter) return false;
+      return m.year <= maxY + 1 || isLastChapter;
+    })
+    .sort((a, b) => (b.emotionalWeight ?? 5) - (a.emotionalWeight ?? 5));
 
   if (matchingMemories.length > 0) {
-    const picked = matchingMemories.slice(0, 3);
-    for (const m of matchingMemories) usedMemoryIds.add(m.id);
+    const picked = matchingMemories.slice(0, 5);
+    for (const m of matchingMemories) tracker.usedMemoryIds.add(m.id);
     const memoryPhrases = picked.map((m) => {
       const npcClause = m.npcName ? ` alongside ${m.npcName}` : '';
-      const cleanSummary = convertSecondPersonToThirdPerson(
-        stripMarkdownAndNoise(m.summary).replace(/\.+$/, ''),
-        p,
-        state.name
-      );
+      const cleanSummary = sanitizeThirdPerson(m.summary, p, state.name).replace(/\.+$/, '');
       return `"${stripMarkdownAndNoise(m.title)}" on ${m.planetName}${npcClause} (${cleanSummary})`;
     });
     extraParagraphs.push(
@@ -666,8 +766,82 @@ function buildChapterSupplements(
     );
   }
 
+  // 3b. Story Engine Countdown Clocks in this timeframe
+  const matchingClocks = (storyEngine.clocks ?? []).filter((c: CountdownClockRecord) => {
+    if (tracker.usedClockIds.has(c.id)) return false;
+    const anchorYear = c.resolvedYear ?? c.startedYear;
+    if (c.status === 'active') return isLastChapter;
+    return anchorYear <= maxY + 1 || isLastChapter;
+  });
+
+  if (matchingClocks.length > 0) {
+    for (const c of matchingClocks) tracker.usedClockIds.add(c.id);
+    const clockClauses = matchingClocks.slice(0, 4).map((c) => {
+      const title = stripMarkdownAndNoise(c.title);
+      if (c.status === 'defused') {
+        const note = sanitizeThirdPerson(c.defuseSummary || c.summary, p, state.name).replace(/\.+$/, '');
+        return `the ticking ${c.kind} "${title}" was defused before catastrophe struck (${note})`;
+      }
+      if (c.status === 'completed') {
+        const note = sanitizeThirdPerson(c.completionSummary || c.summary, p, state.name).replace(/\.+$/, '');
+        return `the countdown of "${title}" reached its climax (${note})`;
+      }
+      const note = sanitizeThirdPerson(c.summary, p, state.name).replace(/\.+$/, '');
+      return `"${title}" remained an active ${c.kind} at ${c.segments}/${c.maxSegments} segments (${note})`;
+    });
+    extraParagraphs.push(
+      `Behind closed doors, shifting galactic clocks measured the stakes: ${clockClauses.join('; ')}.`
+    );
+  }
+
+  // 3c. Autonomous NPC Schemes & Leverage Hooks
+  const matchingSchemes = (storyEngine.npcSchemes ?? []).filter((sc: AutonomousNpcSchemeRecord) => {
+    if (tracker.usedSchemeIds.has(sc.id)) return false;
+    return sc.startedYear <= maxY + 2 || isLastChapter;
+  });
+  const matchingHooks = (storyEngine.hooks ?? []).filter((hk: LeverageHookRecord) => {
+    if (tracker.usedHookIds.has(hk.id)) return false;
+    return hk.acquiredYear <= maxY + 2 || isLastChapter;
+  });
+
+  if (matchingSchemes.length > 0 || matchingHooks.length > 0) {
+    for (const sc of matchingSchemes) tracker.usedSchemeIds.add(sc.id);
+    for (const hk of matchingHooks) tracker.usedHookIds.add(hk.id);
+    const intrigueParts: string[] = [];
+
+    if (matchingSchemes.length > 0) {
+      const schemeDescriptions = matchingSchemes.slice(0, 3).map((sc) => {
+        const outcome =
+          sc.status === 'foiled'
+            ? 'outmaneuvered and foiled'
+            : sc.status === 'completed'
+              ? 'carried to completion'
+              : `still unfolding (${sc.progress}/${sc.maxProgress})`;
+        return `${sc.actorName} (${sc.actorRole}) pursued "${stripMarkdownAndNoise(sc.agendaTitle)}" on ${sc.planetName} — ${outcome}`;
+      });
+      intrigueParts.push(
+        `In the shadows of sector politics, ${formatNameList(schemeDescriptions)}`
+      );
+    }
+
+    if (matchingHooks.length > 0) {
+      const hookDescriptions = matchingHooks.slice(0, 3).map((hk) => {
+        const reason = sanitizeThirdPerson(hk.reason, p, state.name).replace(/\.+$/, '');
+        const stateTag = hk.used ? 'cashed in' : 'held in reserve';
+        return `${hk.strength} leverage over ${hk.targetName} (${reason}, ${stateTag})`;
+      });
+      intrigueParts.push(
+        `${state.name} also navigated the currency of secrets through ${formatNameList(hookDescriptions)}`
+      );
+    }
+
+    if (intrigueParts.length > 0) {
+      extraParagraphs.push(`${intrigueParts.join('. ')}.`);
+    }
+  }
+
   // 4. Companions, romance, children & rivals
-  if ((isFirstAdultChapter || isLastChapter) && !mentionedCompanionBlock.done) {
+  if ((isFirstAdultChapter || isLastChapter) && !tracker.mentionedCompanionBlock) {
     const spouse = state.relationships.find((r) => r.married || r.role === 'Spouse');
     const children = state.relationships.filter((r) => r.isChild);
     const allies = state.relationships.filter(
@@ -680,6 +854,13 @@ function buildChapterSupplements(
     );
     const crewNames = (state.shipCrew ?? []).map((c) => `${c.name} (${c.role})`);
     const squadNames = (state.sagaExpansion?.veteranSquad ?? []).map((t) => `${t.callsign} (${t.rankLabel})`);
+    const livingCompanionNames = (state.livingCompanions?.roster ?? []).map(
+      (c) =>
+        `${c.companionId
+          .split('_')
+          .map((part) => capFirst(part))
+          .join(' ')} (${c.bloodOathActive ? 'Blood-Oath Companion' : 'Companion'})`
+    );
 
     const clauses: string[] = [];
     if (spouse) {
@@ -693,9 +874,10 @@ function buildChapterSupplements(
         )}`
       );
     }
-    if (allies.length > 0 || crewNames.length > 0 || squadNames.length > 0) {
+    if (allies.length > 0 || crewNames.length > 0 || squadNames.length > 0 || livingCompanionNames.length > 0) {
       const roster = [
         ...allies.slice(0, 3).map((a) => `${a.name} (${a.relationTitle || a.role})`),
+        ...livingCompanionNames.slice(0, 2),
         ...crewNames.slice(0, 2),
         ...squadNames.slice(0, 2),
       ];
@@ -707,18 +889,18 @@ function buildChapterSupplements(
     }
 
     if (clauses.length > 0) {
-      mentionedCompanionBlock.done = true;
+      tracker.mentionedCompanionBlock = true;
       extraParagraphs.push(`${clauses.join(', ')}.`);
     }
   }
 
   // Rivals in this window
   const activeRivals = (state.rivals ?? []).filter((riv: RivalRecord) => {
-    if (usedRivalIds.has(riv.id)) return false;
+    if (tracker.usedRivalIds.has(riv.id)) return false;
     return riv.spawnYear <= maxY + 2 || isLastChapter;
   });
   if (activeRivals.length > 0) {
-    for (const r of activeRivals) usedRivalIds.add(r.id);
+    for (const r of activeRivals) tracker.usedRivalIds.add(r.id);
     const rivalLines = activeRivals.slice(0, 3).map((r) => {
       const outcome =
         r.status === 'defeated'
@@ -736,7 +918,7 @@ function buildChapterSupplements(
   }
 
   // 5. Force powers, lightsaber duels & medals
-  if ((bucket.id.startsWith('war_') || isLastChapter) && !mentionedForceBlock.done) {
+  if ((bucket.id.startsWith('war_') || isLastChapter) && !tracker.mentionedForceBlock) {
     const learnedPowers = (state.learnedForcePowerIds ?? [])
       .map((pid) => catalog.forcePowers.find((fp) => fp.id === pid)?.name ?? pid)
       .filter(Boolean);
@@ -772,41 +954,96 @@ function buildChapterSupplements(
     }
 
     if (forceParts.length > 0) {
-      mentionedForceBlock.done = true;
+      tracker.mentionedForceBlock = true;
       extraParagraphs.push(`${forceParts.join('. ')}.`);
     }
   }
 
+  // 5a. Naval Fleet Command, Armada Escorts, Bridge Officers & Captures
+  if ((bucket.id.startsWith('war_') || isLastChapter) && !tracker.mentionedFleetBlock && state.fleetCommand) {
+    tracker.mentionedFleetBlock = true;
+    const fc = state.fleetCommand;
+    const escorts = fc.escortShips ?? [];
+    const officers = fc.officers ?? [];
+    const stats = fc.battleStats;
+    const capturedEscorts = escorts.filter((s) => s.acquiredVia === 'captured');
+
+    const armadaParts: string[] = [
+      `In deep space, ${state.name} commanded the ${fc.hullName} "${fc.callsign}" (Mark ${fc.upgradeLevel})`,
+    ];
+    if (escorts.length > 0) {
+      const escortList = escorts.slice(0, 3).map((e) => `${e.name} (${e.hullName})`);
+      armadaParts.push(
+        `flanked by ${escorts.length} escort vessel${escorts.length === 1 ? '' : 's'} including ${formatNameList(
+          escortList
+        )}${capturedEscorts.length > 0 ? ` — ${capturedEscorts.length} claimed as combat prizes` : ''}`
+      );
+    }
+    if (officers.length > 0) {
+      armadaParts.push(
+        `supported on the bridge by ${formatNameList(
+          officers.slice(0, 3).map((o) => `${o.name} (${o.roleLabel})`)
+        )}`
+      );
+    }
+    const fleetRecordBits: string[] = [];
+    if (fc.missionsCompleted > 0) fleetRecordBits.push(`${fc.missionsCompleted} naval sorties`);
+    if (stats?.majorBattlesWon) fleetRecordBits.push(`${stats.majorBattlesWon} major fleet battles won`);
+    if (stats?.shipsCaptured) fleetRecordBits.push(`${stats.shipsCaptured} enemy hulls captured`);
+    if (fc.patrol?.sectorName && fc.patrol.directiveId !== 'standby_reserve') {
+      fleetRecordBits.push(`patrolling the ${fc.patrol.sectorName}`);
+    }
+    const fleetTail =
+      fleetRecordBits.length > 0 ? `, logging ${formatNameList(fleetRecordBits)}` : '';
+
+    extraParagraphs.push(`${armadaParts.join(', ')}${fleetTail}.`);
+  }
+
   // 5b. Leadership Council, Doctrines & Tier 16–20 Cosmic Supremacy Ascendancy
-  if ((bucket.id.startsWith('war_') || isLastChapter) && !mentionedSupremacyBlock.done) {
+  if ((bucket.id.startsWith('war_') || isLastChapter) && !tracker.mentionedSupremacyBlock) {
     const apexProse = composeApexAscensionSummary(state, catalog);
     if (apexProse) {
-      mentionedSupremacyBlock.done = true;
-      extraParagraphs.push(apexProse);
+      tracker.mentionedSupremacyBlock = true;
+      extraParagraphs.push(sanitizeThirdPerson(apexProse, p, state.name));
     }
   }
 
-  // 6. Secrets, Prison & Canon Divergence in late/last chapters
-  if (isLastChapter && !mentionedCanonBlock.done) {
-    mentionedCanonBlock.done = true;
+  // 6. Secrets, Pending Ripples, Defections & Canon Divergence in late/last chapters
+  if (isLastChapter && !tracker.mentionedCanonBlock) {
+    tracker.mentionedCanonBlock = true;
 
-    const secrets = state.storyEngine?.secrets ?? [];
+    const secrets = storyEngine.secrets ?? [];
     if (secrets.length > 0) {
       const exposed = secrets.filter((s) => s.exposed);
       const buried = secrets.filter((s) => !s.exposed);
       if (exposed.length > 0) {
         extraParagraphs.push(
           `Not every shadow stayed concealed: the revelation of ${formatNameList(
-            exposed.map((s) => `"${s.title}"`)
+            exposed.map((s) => `"${stripMarkdownAndNoise(s.title)}"`)
           )} shook ${p.possessive} standing across the sector.`
         );
       } else if (buried.length > 0) {
         extraParagraphs.push(
           `Even at the end, ${state.name} carried unspoken secrets to ${p.possessive} quiet keeping, chief among them ${formatNameList(
-            buried.slice(0, 2).map((s) => `"${s.title}"`)
+            buried.slice(0, 2).map((s) => `"${stripMarkdownAndNoise(s.title)}"`)
           )}.`
         );
       }
+    }
+
+    const pendingRipples = storyEngine.pendingRipples ?? [];
+    if (pendingRipples.length > 0) {
+      const rippleList = pendingRipples.slice(0, 3).map((rp) => {
+        const origin = stripMarkdownAndNoise(rp.originTitle);
+        return `"${stripMarkdownAndNoise(rp.title)}" (seeded by ${origin}, bound to surface near ${formatGalacticYear(
+          rp.triggerYear
+        )})`;
+      });
+      extraParagraphs.push(
+        `Farther down the hyperlanes, delayed ripples of earlier deeds were still gathering momentum: ${formatNameList(
+          rippleList
+        )}.`
+      );
     }
 
     if (report.factionsBetrayed.length > 0) {
@@ -830,7 +1067,7 @@ function buildChapterSupplements(
 
     if (!state.alive) {
       const deathText = state.causeOfDeath
-        ? stripMarkdownAndNoise(state.causeOfDeath)
+        ? sanitizeThirdPerson(state.causeOfDeath, p, state.name)
         : 'the natural turning of years';
       extraParagraphs.push(
         `In ${formatGalacticYear(state.currentYear)}, at age ${state.age}, ${
@@ -853,7 +1090,8 @@ function buildFallbackMainChapter(
   state: CharacterState,
   catalog: GameCatalog,
   report: HoloBiographyReport,
-  p: PronounSet
+  p: PronounSet,
+  storyEngine: StoryEngineState
 ): AuthoredChapter {
   const faction = catalog.factions.find((f) => f.id === state.factionId)?.name ?? state.factionId;
   const planet = catalog.planets.find((pl) => pl.id === state.currentPlanetId)?.name ?? state.homeworld;
@@ -875,13 +1113,8 @@ function buildFallbackMainChapter(
     catalog,
     report,
     p,
-    new Set(),
-    new Set(),
-    new Set(),
-    new Set(),
-    { done: false },
-    { done: false },
-    { done: false }
+    storyEngine,
+    createSupplementTracker()
   );
   paras.push(...supplements);
   const fullText = paras.join(' ');
@@ -1004,10 +1237,222 @@ function buildEpilogue(
     paragraphs.push(epitaphLine);
   }
 
+  // Fleet Officers in Dramatis Personae
+  for (const off of state.fleetCommand?.officers ?? []) {
+    dramatis.push(`${off.name} — ${off.roleLabel} (${off.species}, Rank ${off.rank}, ${off.traitName})`);
+  }
+
+  // Storyteller closing note & Hall of Legends echoes
+  const storyEngine = ensureStoryEngineState(state);
+  const director = getStorytellerDirector(storyEngine.directorId);
+  const directorVoice =
+    DIRECTOR_VOICE_PROFILES[director.id] ?? DIRECTOR_VOICE_PROFILES.archivist_classic;
+  const hallLegends = loadHallOfLegends();
+  if (storyEngine.lastLegendCameoId) {
+    const matchedLegend = hallLegends.find((l) => l.id === storyEngine.lastLegendCameoId);
+    if (matchedLegend) {
+      paragraphs.push(
+        `In the wider tapestry of the Hall of Legends, ${state.name}'s story crossed echoes left behind by ${matchedLegend.name} (${matchedLegend.finalTitle}, ${matchedLegend.eraLabel}).`
+      );
+    }
+  }
+  paragraphs.push(directorVoice.closingNote);
+
   return {
     epilogue: paragraphs.join('\n\n'),
     dramatisPersonae: dramatis,
   };
+}
+
+function buildStoryEngineAppendix(
+  state: CharacterState,
+  catalog: GameCatalog,
+  report: HoloBiographyReport,
+  p: PronounSet,
+  storyEngine: StoryEngineState,
+  chronologicalEntries: ChronicleEntry[]
+): AuthoredAppendixSection[] {
+  const sections: AuthoredAppendixSection[] = [];
+  const director = getStorytellerDirector(storyEngine.directorId);
+  const directorVoice =
+    DIRECTOR_VOICE_PROFILES[director.id] ?? DIRECTOR_VOICE_PROFILES.archivist_classic;
+  const stressInfo = getStressStatusInfo(storyEngine.stress);
+  const factionName = catalog.factions.find((f) => f.id === state.factionId)?.name ?? state.factionId;
+  const currentPlanet = catalog.planets.find((pl) => pl.id === state.currentPlanetId)?.name ?? state.homeworld;
+
+  // 1. Character Dossier & Storyteller Profile
+  const dossierLines: string[] = [
+    `Subject: ${report.characterName} (House ${report.dynastyName}, Generation ${report.generation})`,
+    `Species & Origin: ${report.speciesName} from ${state.homeworld || 'Coruscant'}${state.originName ? ` · ${state.originName}` : ''}`,
+    `Era & Current Standing: ${report.eraName} · ${formatGalacticYear(state.currentYear)} (Age ${state.age}, ${state.alive ? 'Active' : 'Deceased'})`,
+    `Allegiance & Title: ${factionName} — ${report.currentCareerTitle} · Stationed on ${currentPlanet}`,
+    `Force Profile: ${state.forceSensitive ? `${getForceAlignmentLabel(state.forceAlignment)} (Level ${state.forceLevel}/100)` : 'Non-Force Sensitive'}`,
+    `Treasury: ${state.credits.toLocaleString()} credits (Peak: ${(state.peakCredits ?? state.credits).toLocaleString()} credits)`,
+    `Storyteller Director: ${director.name} (${directorVoice.chronicleStyle}) · Pacing: ${formatPacingPhaseLabel(storyEngine.pacingPhase)} (Tension ${storyEngine.dramaticTension}/100)`,
+    `Psychological Profile: ${stressInfo.label} (Stress ${storyEngine.stress}/100 · Stress Breaks Endured: ${storyEngine.stressBreaksCount})`,
+  ];
+  sections.push({
+    id: 'appendix_dossier',
+    title: 'Character Dossier & Storyteller Profile',
+    lines: dossierLines,
+  });
+
+  // 2. Personality Traits & Battle Scars
+  const traitScarLines: string[] = [];
+  for (const tid of storyEngine.traits ?? []) {
+    const def = PERSONALITY_TRAITS.find((t) => t.id === tid);
+    if (def) {
+      traitScarLines.push(
+        `Trait — ${def.name}: ${sanitizeThirdPerson(def.summary, p, state.name)}`
+      );
+    }
+  }
+  for (const scar of storyEngine.scars ?? []) {
+    const kindLabel = scar.kind === 'physical_scar' ? 'Battle Scar' : 'Reputation Mark';
+    const note = scar.originNote ? ` — ${sanitizeThirdPerson(scar.originNote, p, state.name)}` : '';
+    traitScarLines.push(
+      `${kindLabel} — ${scar.name} (${formatGalacticYear(scar.acquiredYear)}, Age ${scar.acquiredAge}, ${scar.planetName})${note}`
+    );
+  }
+  if (traitScarLines.length > 0) {
+    sections.push({
+      id: 'appendix_traits_scars',
+      title: 'Personality Traits & Battle Scars',
+      lines: traitScarLines,
+    });
+  }
+
+  // 3. Living Memories Ledger
+  const sortedMemories = [...(storyEngine.memories ?? [])].sort((a, b) => a.year - b.year);
+  if (sortedMemories.length > 0) {
+    const memoryLines = sortedMemories.map((m) => {
+      const npcTag = m.npcName ? ` · With ${m.npcName}` : '';
+      const cleanSummary = sanitizeThirdPerson(m.summary, p, state.name);
+      return `[${formatGalacticYear(m.year)} · Age ${m.age} · ${m.planetName}${npcTag} · Weight ${m.emotionalWeight}/10] ${stripMarkdownAndNoise(m.title)} — ${cleanSummary}`;
+    });
+    sections.push({
+      id: 'appendix_memories',
+      title: 'Living Memories Ledger',
+      lines: memoryLines,
+    });
+  }
+
+  // 4. Countdown Clocks, Autonomous Schemes, Hooks, Secrets & Ripples
+  const intrigueLines: string[] = [];
+  for (const clock of storyEngine.clocks ?? []) {
+    const statusLabel = clock.status.toUpperCase();
+    const detail =
+      clock.status === 'defused'
+        ? clock.defuseSummary || clock.summary
+        : clock.status === 'completed'
+          ? clock.completionSummary || clock.summary
+          : clock.summary;
+    intrigueLines.push(
+      `Clock [${statusLabel} · ${clock.segments}/${clock.maxSegments}] ${stripMarkdownAndNoise(clock.title)} (${clock.kind}, started ${formatGalacticYear(clock.startedYear)}) — ${sanitizeThirdPerson(detail, p, state.name)}`
+    );
+  }
+  for (const scheme of storyEngine.npcSchemes ?? []) {
+    intrigueLines.push(
+      `NPC Scheme [${scheme.status.toUpperCase()} · ${scheme.progress}/${scheme.maxProgress}] ${scheme.actorName} (${scheme.actorRole}, ${scheme.stance}): ${stripMarkdownAndNoise(scheme.agendaTitle)} on ${scheme.planetName}`
+    );
+  }
+  for (const hook of storyEngine.hooks ?? []) {
+    intrigueLines.push(
+      `Leverage Hook [${hook.strength.toUpperCase()} · ${hook.used ? 'USED' : 'HELD'}] Over ${hook.targetName} (${formatGalacticYear(hook.acquiredYear)}) — ${sanitizeThirdPerson(hook.reason, p, state.name)}`
+    );
+  }
+  for (const secret of storyEngine.secrets ?? []) {
+    intrigueLines.push(
+      `Secret [${secret.exposed ? 'EXPOSED' : 'CONCEALED'} · ${secret.severity.toUpperCase()}] ${stripMarkdownAndNoise(secret.title)} (${formatGalacticYear(secret.discoveredYear)}) — ${sanitizeThirdPerson(secret.summary, p, state.name)}`
+    );
+  }
+  for (const ripple of storyEngine.pendingRipples ?? []) {
+    intrigueLines.push(
+      `Pending Ripple [Due ~${formatGalacticYear(ripple.triggerYear)}] ${stripMarkdownAndNoise(ripple.title)} (from ${stripMarkdownAndNoise(ripple.originTitle)}) — ${sanitizeThirdPerson(ripple.narrative, p, state.name)}`
+    );
+  }
+  if (intrigueLines.length > 0) {
+    sections.push({
+      id: 'appendix_clocks_schemes',
+      title: 'Countdown Clocks, Schemes, Hooks & Secrets',
+      lines: intrigueLines,
+    });
+  }
+
+  // 5. Naval Armada, Bridge Officers & Relics
+  const armadaLines: string[] = [];
+  if (state.fleetCommand) {
+    const fc = state.fleetCommand;
+    armadaLines.push(
+      `Flagship: ${fc.callsign} — ${fc.hullName} (Mark ${fc.upgradeLevel} · Readiness ${fc.readiness}% · ${fc.missionsCompleted} Sorties)`
+    );
+    if (fc.battleStats) {
+      armadaLines.push(
+        `Naval Record: ${fc.battleStats.sortiesWon} Sorties Won · ${fc.battleStats.majorBattlesWon} Major Fleet Victories · ${fc.battleStats.shipsCaptured} Prize Vessels Captured`
+      );
+    }
+    if (fc.patrol?.sectorName) {
+      armadaLines.push(
+        `Active Patrol: ${fc.patrol.directiveId.replace(/_/g, ' ')} in ${fc.patrol.sectorName}`
+      );
+    }
+    for (const esc of fc.escortShips ?? []) {
+      const originLabel =
+        esc.acquiredVia === 'captured'
+          ? 'Captured Prize'
+          : esc.acquiredVia === 'requisitioned'
+            ? 'Requisitioned'
+            : 'Purchased';
+      armadaLines.push(
+        `Escort Vessel: ${esc.name} — ${esc.hullName} (${esc.shipClass}, Power ${esc.power}, Integrity ${esc.integrity}%, ${originLabel})`
+      );
+    }
+    for (const off of fc.officers ?? []) {
+      armadaLines.push(
+        `Bridge Officer: ${off.name} (${off.species}) — ${off.roleLabel} · Rank ${off.rank} · ${off.traitName} (${off.battlesFought} battles)`
+      );
+    }
+  }
+  for (const item of report.forgedHeirlooms) {
+    armadaLines.push(
+      `Forged Relic: ${item.customName} (${item.category.replace(/_/g, ' ')}${item.vaultedAsHeirloom ? ', Vaulted Dynasty Heirloom' : ''})`
+    );
+  }
+  for (const lh of state.sagaExpansion?.livingHeirlooms ?? []) {
+    armadaLines.push(`Living Heirloom: ${lh.customName} (Tier ${lh.tier} · ${lh.renownXp} Renown)`);
+  }
+  for (const relic of state.archaeology?.ownedRelics ?? []) {
+    armadaLines.push(`Archaeological Relic: ${relic.name}`);
+  }
+  if (armadaLines.length > 0) {
+    sections.push({
+      id: 'appendix_armada_relics',
+      title: 'Naval Armada, Bridge Officers & Relics',
+      lines: armadaLines,
+    });
+  }
+
+  // 6. Chronological Milestone Index (major non-ambient beats, deduplicated)
+  const seenMilestoneTitles = new Set<string>();
+  const milestoneLines: string[] = [];
+  for (const entry of chronologicalEntries) {
+    const rawTitle = stripMarkdownAndNoise(entry.title);
+    if (/^(?:Era Shift|Faction Dispatch|Era Event):/i.test(rawTitle)) continue;
+    if (entry.type === 'life' && !isBirthOrPrologueEntry(entry)) continue;
+    const normKey = `${entry.year}:${rawTitle.toLowerCase()}`;
+    if (seenMilestoneTitles.has(normKey)) continue;
+    seenMilestoneTitles.add(normKey);
+    milestoneLines.push(`[${formatGalacticYear(entry.year)} · Age ${entry.age}] ${rawTitle}`);
+  }
+  if (milestoneLines.length > 0) {
+    sections.push({
+      id: 'appendix_milestones',
+      title: 'Chronological Milestone Index',
+      lines: milestoneLines.slice(0, 25),
+    });
+  }
+
+  return sections;
 }
 
 function buildFallbackReport(
@@ -1100,24 +1545,18 @@ export function composeLifeStory(
 ): AuthoredLifeStory {
   const report = reportArg ?? buildFallbackReport(state, catalog);
   const p = getPronouns(state.gender);
+  const storyEngine = ensureStoryEngineState(state);
+  const director = getStorytellerDirector(storyEngine.directorId);
   const chronologicalEntries = normalizeChronologicalEntries(state);
   const buckets = segmentEntriesIntoChapters(state, catalog, chronologicalEntries);
 
-  const prologue = buildPrologue(state, catalog, report, p);
-
-  const usedCareerKeys = new Set<string>();
-  const usedScarIds = new Set<string>();
-  const usedMemoryIds = new Set<string>();
-  const usedRivalIds = new Set<string>();
-  const mentionedCompanionBlock = { done: false };
-  const mentionedForceBlock = { done: false };
-  const mentionedCanonBlock = { done: false };
-  const mentionedSupremacyBlock = { done: false };
+  const prologue = buildPrologue(state, catalog, report, p, storyEngine);
+  const tracker = createSupplementTracker();
 
   let chapters: AuthoredChapter[];
 
   if (buckets.length === 0) {
-    chapters = [buildFallbackMainChapter(state, catalog, report, p)];
+    chapters = [buildFallbackMainChapter(state, catalog, report, p, storyEngine)];
   } else {
     chapters = buckets.map((bucket, bIdx) => {
       const roman = toRoman(bIdx + 1);
@@ -1146,14 +1585,8 @@ export function composeLifeStory(
         catalog,
         report,
         p,
-        usedCareerKeys,
-        usedScarIds,
-        usedMemoryIds,
-        usedRivalIds,
-        mentionedCompanionBlock,
-        mentionedForceBlock,
-        mentionedCanonBlock,
-        mentionedSupremacyBlock
+        storyEngine,
+        tracker
       );
       paragraphs.push(...supplements);
 
@@ -1175,7 +1608,20 @@ export function composeLifeStory(
   }
 
   const { epilogue, dramatisPersonae } = buildEpilogue(state, catalog, report);
-  const sagaEpigraph = getFactionSagaEpigraph(state.factionId, state.forceAlignment);
+  const appendixSections = buildStoryEngineAppendix(
+    state,
+    catalog,
+    report,
+    p,
+    storyEngine,
+    chronologicalEntries
+  );
+  const sagaEpigraph = sanitizeThirdPerson(
+    getFactionSagaEpigraph(state.factionId, state.forceAlignment),
+    p,
+    state.name
+  );
+  const directorLabel = `${director.name} (${director.shortLabel})`;
 
   const rulerLine = '==================================';
   const sectionLine = '----------------------------------';
@@ -1186,6 +1632,7 @@ export function composeLifeStory(
     rulerLine,
     title,
     subtitle,
+    `Story Engine Director: ${directorLabel}`,
     rulerLine,
     '',
     sagaEpigraph,
@@ -1214,6 +1661,16 @@ export function composeLifeStory(
     }
   }
 
+  if (appendixSections.length > 0) {
+    lines.push('', rulerLine, 'STORY ENGINE & ARCHIVE APPENDIX', rulerLine);
+    for (const section of appendixSections) {
+      lines.push('', section.title.toUpperCase(), sectionLine);
+      for (const line of section.lines) {
+        lines.push(`  - ${line}`);
+      }
+    }
+  }
+
   lines.push(
     '',
     rulerLine,
@@ -1228,10 +1685,13 @@ export function composeLifeStory(
   return {
     title,
     subtitle,
+    directorLabel,
+    epigraph: sagaEpigraph,
     prologue,
     chapters,
     epilogue,
     dramatisPersonae,
+    appendixSections,
     wordCount,
     readingMinutes,
     chapterCount: chapters.length,

@@ -6,24 +6,19 @@ import {
   Award,
   BookOpen,
   Briefcase,
-  Check,
   ChevronDown,
   ChevronUp,
   Coins,
   Compass,
-  Copy,
   Download,
-  ExternalLink,
   FastForward,
   Film,
   Globe2,
   Home,
   Radio,
   ScrollText,
-  Share2,
   Shield,
   Sparkles,
-  X,
   Zap,
 } from 'lucide-react';
 import type { CharacterState, ChronicleEntry, GameCatalog } from '../engine/types';
@@ -65,17 +60,12 @@ import type { GameActionId } from './ActionLauncherGrid';
 import { SAGA_EXPANSION_CATALOG } from '../engine/sagaExpansionEngine';
 import { TutorialCoachStrip } from './HolocronGuideModal';
 import { TabActionGrid, type TabActionTile } from './TabActionGrid';
-import { exportLifeStoryText } from '../engine/galacticExpansion';
-import {
-  buildLifeStoryFilename,
-  canShareTextFile,
-  downloadTextFile,
-  shareTextFile,
-  type DownloadTextFileResult,
-} from '../engine/fileDownload';
+import { composeLifeStory, type AuthoredLifeStory } from '../engine/narrativeEngine';
+import { buildLifeStoryFilename } from '../engine/fileDownload';
 import { playDatapadTone } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
+import { StoryExportReaderModal } from './StoryExportReaderModal';
 
 const LoreCodexSection = lazy(() =>
   import('./LoreCodexSection').then((m) => ({ default: m.LoreCodexSection }))
@@ -192,36 +182,21 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     const [expandedArchiveNotes, setExpandedArchiveNotes] = useState<Record<string, boolean>>({});
     const [localFocusedLoreId, setLocalFocusedLoreId] = useState<string | null>(null);
     const [localFocusSignal, setLocalFocusSignal] = useState(0);
-    const [storyDownloadResult, setStoryDownloadResult] = useState<DownloadTextFileResult | null>(
-      null
-    );
-    const [copiedFeedTxt, setCopiedFeedTxt] = useState(false);
+    const [storyReaderState, setStoryReaderState] = useState<{
+      open: boolean;
+      story: AuthoredLifeStory | null;
+      filename: string;
+    }>({ open: false, story: null, filename: '' });
 
-    const handleDownloadFeedStory = async () => {
-      const storyTxt = exportLifeStoryText(state, catalog);
+    const handleDownloadFeedStory = () => {
+      const composed = composeLifeStory(state, catalog);
       const filename = buildLifeStoryFilename(state.name, Math.max(1, state.generation ?? 1));
-      const result = await downloadTextFile(filename, storyTxt);
-      playDatapadTone('victory');
-      setStoryDownloadResult(result);
-    };
-
-    const handleCopyFeedStory = async () => {
-      try {
-        const storyTxt = exportLifeStoryText(state, catalog);
-        await navigator.clipboard.writeText(storyTxt);
-        setCopiedFeedTxt(true);
-        playDatapadTone('confirm');
-        window.setTimeout(() => setCopiedFeedTxt(false), 2200);
-      } catch {
-        setCopiedFeedTxt(false);
-      }
-    };
-
-    const handleShareFeedStory = async () => {
-      const storyTxt = exportLifeStoryText(state, catalog);
-      const filename = buildLifeStoryFilename(state.name, Math.max(1, state.generation ?? 1));
-      const shared = await shareTextFile(filename, storyTxt, `${state.name} — Galactic Chronicle`);
-      if (shared) playDatapadTone('confirm');
+      playDatapadTone('holonet');
+      setStoryReaderState({
+        open: true,
+        story: composed,
+        filename,
+      });
     };
 
     // Guard against re-triggering on tab switches or re-renders (preserves Codex tab-switch fix)
@@ -637,15 +612,18 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
               bgClass="bg-[#11151B]"
             >
               {/* Export Row */}
-              <div className="px-3.5 py-2 border-b border-white/[0.08] flex flex-wrap items-center justify-end gap-2 bg-[#0D1117]">
+              <div className="px-3.5 py-2 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2 bg-[#0D1117]">
+                <span className="font-mono-tabular text-[11px] text-[#7D8B9D] truncate">
+                  Story Engine: {storyDirector.name}
+                </span>
                 <button
                   type="button"
                   data-testid="chronicle-download-txt-btn"
                   onClick={handleDownloadFeedStory}
-                  className="min-h-[32px] inline-flex items-center gap-1.5 rounded border border-white/[0.12] bg-[#0D1117] px-2.5 text-[11px] font-semibold text-[#CBD5E1] hover:border-[#D98A2B] hover:text-[#ECEFF4] whitespace-nowrap transition-colors"
+                  className="min-h-[36px] inline-flex items-center gap-1.5 rounded border border-[#D98A2B]/45 bg-[#19150E] px-3 text-[11px] font-semibold text-[#F4D18C] hover:border-[#D98A2B] hover:text-white whitespace-nowrap transition-colors"
                 >
-                  <Download className="w-3 h-3 text-[#D98A2B]" aria-hidden="true" />
-                  <span>Export .txt</span>
+                  <Download className="w-3.5 h-3.5 text-[#D98A2B]" aria-hidden="true" />
+                  <span>Download .txt</span>
                 </button>
               </div>
 
@@ -671,60 +649,6 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                   <span className="text-[#96A3B3] truncate">
                     · {state.sagaExpansion.lastYearDigest.headline}
                   </span>
-                </div>
-              )}
-
-              {/* Export confirmation bar */}
-              {storyDownloadResult && (
-                <div
-                  data-testid="chronicle-download-status"
-                  className="px-3.5 py-2.5 border-b border-white/[0.08] bg-[#0E1621] text-xs text-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                >
-                  <span className="leading-relaxed break-words sm:flex-1">
-                    {storyDownloadResult.locationHint}
-                  </span>
-                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={handleCopyFeedStory}
-                      className="min-h-[32px] px-2.5 rounded border border-white/[0.12] bg-[#11151B] text-[11px] font-semibold text-[#ECEFF4] hover:border-[#D98A2B] inline-flex items-center gap-1"
-                    >
-                      {copiedFeedTxt ? (
-                        <Check className="w-3 h-3 text-[#3FA372]" aria-hidden="true" />
-                      ) : (
-                        <Copy className="w-3 h-3 text-[#D98A2B]" aria-hidden="true" />
-                      )}
-                      <span>{copiedFeedTxt ? 'Copied' : 'Copy'}</span>
-                    </button>
-                    {canShareTextFile() && (
-                      <button
-                        type="button"
-                        onClick={handleShareFeedStory}
-                        className="min-h-[32px] px-2.5 rounded border border-white/[0.12] bg-[#11151B] text-[11px] font-semibold text-[#6BA8D9] inline-flex items-center gap-1"
-                      >
-                        <Share2 className="w-3 h-3" aria-hidden="true" />
-                        <span>Share</span>
-                      </button>
-                    )}
-                    <a
-                      href={storyDownloadResult.dataUrl}
-                      download={storyDownloadResult.filename}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="min-h-[32px] px-2.5 rounded border border-[#D98A2B]/50 bg-[#1A150E] text-[11px] font-semibold text-[#F4D18C] inline-flex items-center gap-1"
-                    >
-                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                      <span>Save</span>
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => setStoryDownloadResult(null)}
-                      aria-label="Dismiss download notice"
-                      className="min-h-[32px] min-w-[32px] inline-flex items-center justify-center rounded border border-white/[0.1] bg-[#11151B] text-[#96A3B3] hover:text-white"
-                    >
-                      <X className="w-3.5 h-3.5" aria-hidden="true" />
-                    </button>
-                  </div>
                 </div>
               )}
 
@@ -1526,6 +1450,15 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
             </Suspense>
           </div>
         )}
+
+        <StoryExportReaderModal
+          open={storyReaderState.open}
+          story={storyReaderState.story}
+          filename={storyReaderState.filename}
+          characterName={state.name}
+          autoDownload
+          onClose={() => setStoryReaderState((prev) => ({ ...prev, open: false }))}
+        />
       </div>
     );
   }
