@@ -181,7 +181,7 @@ export const MinigameModal: React.FC<MinigameModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="minigame-modal-title"
-      className="fixed inset-0 z-50 flex flex-col bg-[#05080F] text-[#E6EDF5] h-[100dvh] w-full overflow-hidden"
+      className="fixed inset-0 z-50 pt-safe-top flex flex-col bg-[#05080F] text-[#E6EDF5] h-[100dvh] w-full overflow-hidden"
     >
       <div className="w-full max-w-5xl mx-auto h-full flex flex-col bg-[#0B111B] sm:border-x sm:border-[#1E2C3E] overflow-hidden">
         {/* Compact Full-Viewport Arena Top Bar */}

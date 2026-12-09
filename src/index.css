@@ -23,6 +23,10 @@
   --card-pad-x: 0.9375rem;
   --card-pad-y: 0.8125rem;
   --collapsible-min-h: 48px;
+  --native-status-bar-fallback: 0px;
+  --native-nav-bar-fallback: 0px;
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--native-status-bar-fallback, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--native-nav-bar-fallback, 0px));
 }
 
 :root[data-layout-density='compact'] {
@@ -442,13 +446,13 @@ nav button[aria-current='page'] svg {
 }
 
 .datapad-corner-tl {
-  top: 4px;
+  top: calc(var(--safe-top, 0px) + 4px);
   left: 4px;
   border-width: 2px 0 0 2px;
 }
 
 .datapad-corner-tr {
-  top: 4px;
+  top: calc(var(--safe-top, 0px) + 4px);
   right: 4px;
   border-width: 2px 2px 0 0;
 }
@@ -466,19 +470,34 @@ nav button[aria-current='page'] svg {
 }
 
 .pb-safe {
-  padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+  padding-bottom: max(0.35rem, var(--safe-bottom, 0px));
 }
 
 .pt-safe-top {
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: var(--safe-top, 0px);
 }
 
 .android-top-bar {
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: var(--safe-top, 0px);
+}
+
+.sticky-safe-top {
+  top: var(--safe-top, 0px);
 }
 
 .pt-safe-page {
-  padding-top: max(1.25rem, calc(env(safe-area-inset-top, 0px) + 0.75rem));
+  padding-top: max(1.25rem, calc(var(--safe-top, 0px) + 0.75rem));
+}
+
+.status-bar-shield {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--safe-top, 0px);
+  background-color: #0B0E12;
+  pointer-events: none;
+  z-index: 60;
 }
 
 .datapad-range {

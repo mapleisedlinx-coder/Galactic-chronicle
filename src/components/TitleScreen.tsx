@@ -589,8 +589,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         <div className="absolute inset-0 bg-gradient-to-b from-[#090B0E]/80 via-[#090B0E]/92 to-[#090B0E]" />
       </div>
 
+      <div className="status-bar-shield" aria-hidden="true" />
+
       {/* Top Navigation Bar — Clean 3-Zone Contract */}
-      <header className="relative z-20 border-b border-white/[0.1] bg-[#0B0E12]/95">
+      <header className="relative z-20 android-top-bar border-b border-white/[0.1] bg-[#0B0E12]/95">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2.5 sm:gap-4 px-3.5 sm:px-6">
           <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
             {viewMode !== 'landing' ? (

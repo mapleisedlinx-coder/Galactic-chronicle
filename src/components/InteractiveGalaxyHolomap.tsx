@@ -2080,7 +2080,7 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
         role="dialog"
         aria-modal="true"
         aria-label="Fullscreen Galactic Astrogation Map"
-        className="fixed inset-0 z-50 h-[100dvh] overflow-y-auto overscroll-y-contain bg-[#060A11] flex flex-col p-3 sm:p-4 gap-2.5"
+        className="fixed inset-0 z-50 h-[100dvh] overflow-y-auto overscroll-y-contain bg-[#060A11] flex flex-col p-3 sm:p-4 pt-safe-page gap-2.5"
       >
         {/* Top Fullscreen Controls */}
         <div className="shrink-0 space-y-2 border-b border-[#1A2534] pb-2.5">

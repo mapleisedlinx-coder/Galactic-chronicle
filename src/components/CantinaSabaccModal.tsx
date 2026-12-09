@@ -525,7 +525,7 @@ export const CantinaSabaccModal: React.FC<CantinaSabaccModalProps> = ({
       aria-modal="true"
       aria-label="Cantina Sabacc Table, Fathier Track and Rumor Broker"
       data-testid="cantina-sabacc-modal"
-      className="fixed inset-0 z-50 flex flex-col bg-[#05080F] text-white h-[100dvh] w-full overflow-hidden"
+      className="fixed inset-0 z-50 pt-safe-top flex flex-col bg-[#05080F] text-white h-[100dvh] w-full overflow-hidden"
     >
       <div className="w-full max-w-6xl mx-auto h-full flex flex-col bg-[#080D16] sm:border-x sm:border-[#1E2B3D] overflow-hidden">
         {breadcrumbBar}

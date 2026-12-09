@@ -2775,6 +2775,7 @@ export default function App() {
         starfieldEnabled={graphicsPrefs.starfieldEnabled}
         vfxQuality={graphicsPrefs.vfxQuality}
       />
+      <div className="status-bar-shield" aria-hidden="true" />
       <div className="datapad-corner-bracket datapad-corner-tl z-20" aria-hidden="true" />
       <div className="datapad-corner-bracket datapad-corner-tr z-20" aria-hidden="true" />
       <div className="datapad-corner-bracket datapad-corner-bl z-20" aria-hidden="true" />

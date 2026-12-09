@@ -36,7 +36,7 @@ export function SubTabBar<T extends string>({
 
   return (
     <div className="space-y-1.5">
-      <div className="sticky top-0 lg:top-[56px] z-20 -mx-1 px-1 py-1 bg-[#090B0E]/95">
+      <div className="sticky sticky-safe-top lg:top-[calc(var(--safe-top,0px)+56px)] z-20 -mx-1 px-1 py-1 bg-[#090B0E]/95">
         <div
           role="tablist"
           aria-label={ariaLabel}

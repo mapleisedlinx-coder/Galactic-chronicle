@@ -6,13 +6,14 @@
     "androidScheme": "https"
   },
   "android": {
-    "backgroundColor": "#0D131B",
-    "allowMixedContent": false
+    "backgroundColor": "#0B0E12",
+    "allowMixedContent": false,
+    "adjustMarginsForEdgeToEdge": "force"
   },
   "plugins": {
     "StatusBar": {
       "style": "DARK",
-      "backgroundColor": "#0D131B",
+      "backgroundColor": "#0B0E12",
       "overlaysWebView": false
     },
     "CapacitorUpdater": {

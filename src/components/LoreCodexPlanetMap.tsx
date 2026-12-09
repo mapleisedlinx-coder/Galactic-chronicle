@@ -1472,7 +1472,7 @@ export const LoreCodexPlanetMap: React.FC<LoreCodexPlanetMapProps> = ({
           aria-modal="true"
           aria-label="Expanded Galactic Codex Atlas"
           data-testid="codex-atlas-fullscreen-modal"
-          className="fixed inset-0 z-50 bg-[#070B11]/95 backdrop-blur-md p-3 sm:p-5 flex flex-col gap-3 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-[#070B11]/95 backdrop-blur-md p-3 sm:p-5 pt-safe-page flex flex-col gap-3 overflow-y-auto"
         >
           <div className="flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2 min-w-0">

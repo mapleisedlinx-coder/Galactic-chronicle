@@ -437,7 +437,7 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
       aria-modal="true"
       aria-label="Interactive Bounty Hunting Contracts"
       data-testid="bounty-hunt-modal"
-      className="fixed inset-0 z-50 flex flex-col bg-[#05080F] text-white h-[100dvh] w-full overflow-hidden"
+      className="fixed inset-0 z-50 pt-safe-top flex flex-col bg-[#05080F] text-white h-[100dvh] w-full overflow-hidden"
     >
       <CombatClashCutIn banner={cutIn} onDismiss={() => setCutIn(null)} />
       <div className="w-full max-w-6xl mx-auto h-full flex flex-col bg-[#080D16] sm:border-x sm:border-[#1E2B3D] overflow-hidden">

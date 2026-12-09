@@ -117,12 +117,12 @@ export const TacticalCommandSheet: React.FC<TacticalCommandSheetProps> = ({
       aria-modal="true"
       aria-label="Tactical Command Sheet"
       data-testid="tactical-command-sheet"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 sm:p-4"
+      className="fixed inset-0 z-50 pt-safe-top flex items-end sm:items-center justify-center bg-black/80 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal-cinema-enter w-full sm:max-w-2xl max-h-[90dvh] flex flex-col rounded-t-2xl sm:rounded-lg border border-white/[0.14] bg-[#0F1319] text-[#ECEFF4] overflow-hidden shadow-2xl">
+      <div className="modal-cinema-enter w-full sm:max-w-2xl max-h-[calc(100dvh-var(--safe-top,0px)-0.5rem)] sm:max-h-[90dvh] flex flex-col rounded-t-2xl sm:rounded-lg border border-white/[0.14] bg-[#0F1319] text-[#ECEFF4] overflow-hidden shadow-2xl">
         {/* Mobile drag affordance */}
         <div className="sm:hidden pt-2.5 pb-1 flex justify-center bg-[#0B0E12]">
           <div className="w-10 h-1 rounded-full bg-white/20" aria-hidden="true" />
