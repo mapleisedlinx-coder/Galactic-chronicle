@@ -7,10 +7,13 @@ import { ensureLivingCompanionState, getAllLivingCompanions } from './livingComp
 import {
   PRIMARY_TAB_ORDER,
   buildBreadcrumbTrail,
+  computeNextTurnDirective,
   computeTabBadges,
   createDefaultNavigationPrefs,
   detectHorizontalSwipe,
   getAdjacentTab,
+  getLifeStageProfile,
+  migrateLegacyTabId,
   popNavFrame,
   pushNavFrame,
   saveLastSubTab,
@@ -21,24 +24,137 @@ test('default navigation prefs initialize cleanly with empty sub-tab history', (
   const prefs = createDefaultNavigationPrefs();
   assert.equal(prefs.initialized, true);
   assert.deepEqual(prefs.lastSubTabs, {});
+  assert.equal(prefs.showAllUnlocked, false);
+});
+
+test('migrateLegacyTabId maps legacy 5-tab IDs cleanly to the 4-tab layout', () => {
+  assert.equal(migrateLegacyTabId('chronicle'), 'chronicle');
+  assert.equal(migrateLegacyTabId('life'), 'self');
+  assert.equal(migrateLegacyTabId('self'), 'self');
+  assert.equal(migrateLegacyTabId('career'), 'path');
+  assert.equal(migrateLegacyTabId('activities'), 'path');
+  assert.equal(migrateLegacyTabId('path'), 'path');
+  assert.equal(migrateLegacyTabId('factions'), 'galaxy');
+  assert.equal(migrateLegacyTabId('galaxy'), 'galaxy');
+  assert.equal(migrateLegacyTabId('unknown_tab'), 'chronicle');
+  assert.equal(migrateLegacyTabId(null), 'chronicle');
 });
 
 test('saveLastSubTab persists per-tab sub-tab without mutating unrelated tabs and rejects unsafe keys', () => {
   let prefs = createDefaultNavigationPrefs();
   prefs = saveLastSubTab(prefs, 'chronicle', 'saga_crawl');
-  prefs = saveLastSubTab(prefs, 'life', 'trade_market');
+  prefs = saveLastSubTab(prefs, 'self', 'trade_market');
   assert.equal(prefs.lastSubTabs.chronicle, 'saga_crawl');
-  assert.equal(prefs.lastSubTabs.life, 'trade_market');
-  assert.equal(prefs.lastSubTabs.career, undefined);
+  assert.equal(prefs.lastSubTabs.self, 'trade_market');
+  assert.equal(prefs.lastSubTabs.path, undefined);
 
   // No-op if identical value or unsafe prototype key
-  const same = saveLastSubTab(prefs, 'life', 'trade_market');
+  const same = saveLastSubTab(prefs, 'self', 'trade_market');
   assert.equal(same, prefs);
-  const unsafe = saveLastSubTab(prefs, 'life', '__proto__');
+  const unsafe = saveLastSubTab(prefs, 'self', '__proto__');
   assert.equal(unsafe, prefs);
 });
 
-test('computeTabBadges surfaces unread story, actions, and prison cell badges', () => {
+test('getLifeStageProfile adapts tabs and sub-tabs across childhood, teen, adult, prison, and override', () => {
+  const catalog = BASE_CATALOG;
+  const child = createCharacter(catalog, {
+    name: 'Kaelen Young',
+    eraId: 'clone_wars',
+    startingAge: 3,
+    forceSensitive: false,
+  });
+
+  const earlyProfile = getLifeStageProfile(child, false);
+  assert.equal(earlyProfile.id, 'early_childhood');
+  assert.equal(earlyProfile.isYouth, true);
+  assert.equal(earlyProfile.tabLabels.path, 'Grow');
+  assert.deepEqual(earlyProfile.visiblePathModes, ['ops']);
+  assert.deepEqual(earlyProfile.visibleSelfSubTabs, ['family_daily', 'fame_legacy']);
+
+  // Veteran override reveals all menus regardless of age
+  const unlockedEarly = getLifeStageProfile(child, true);
+  assert.equal(unlockedEarly.id, 'early_childhood');
+  assert.ok(unlockedEarly.visiblePathModes.includes('career'));
+  assert.ok(unlockedEarly.visibleSelfSubTabs.includes('trade_market'));
+
+  // Youth (6-12) unlocks gear/force and career preview
+  const youthProfile = getLifeStageProfile({ ...child, age: 9 }, false);
+  assert.equal(youthProfile.id, 'youth');
+  assert.equal(youthProfile.tabLabels.path, 'Youth');
+  assert.ok(youthProfile.visibleSelfSubTabs.includes('gear_force_crime'));
+
+  // Teen (13-16) unlocks career preview
+  const teenProfile = getLifeStageProfile({ ...child, age: 15 }, false);
+  assert.equal(teenProfile.id, 'teen');
+  assert.ok(teenProfile.visiblePathModes.includes('career'));
+
+  // Adult (17+) unlocks full galaxy
+  const adultProfile = getLifeStageProfile({ ...child, age: 22 }, false);
+  assert.equal(adultProfile.id, 'adult');
+  assert.equal(adultProfile.isYouth, false);
+  assert.equal(adultProfile.tabLabels.path, 'Path');
+  assert.equal(adultProfile.tabLabels.galaxy, 'Galaxy');
+
+  // Imprisoned flags incarceration and relabels Self tab to Cell
+  const prisonProfile = getLifeStageProfile(
+    {
+      ...child,
+      age: 22,
+      prison: {
+        facilityName: 'Narkina 5',
+        rulingFactionId: 'galactic_empire',
+        yearsRemaining: 3,
+        totalSentence: 3,
+        securityLevel: 5,
+        crimeReason: 'Sedition',
+        escapeAttempts: 0,
+      },
+    },
+    false
+  );
+  assert.equal(prisonProfile.isIncarcerated, true);
+  assert.equal(prisonProfile.tabLabels.self, 'Cell');
+});
+
+test('computeNextTurnDirective prioritizes prison, critical health, youth activities, and adult path', () => {
+  const catalog = BASE_CATALOG;
+  const kid = createCharacter(catalog, {
+    name: 'Cassian Kid',
+    eraId: 'galactic_civil_war',
+    startingAge: 8,
+    forceSensitive: false,
+  });
+
+  const kidDirective = computeNextTurnDirective(kid, catalog);
+  assert.ok(kidDirective);
+  assert.equal(kidDirective.actionKind, 'switch_tab');
+
+  const injuredAdult = createCharacter(catalog, {
+    name: 'Bix Adult',
+    eraId: 'galactic_civil_war',
+    startingAge: 24,
+    forceSensitive: false,
+  });
+  injuredAdult.stats.health = 20;
+  const healthDirective = computeNextTurnDirective(injuredAdult, catalog);
+  assert.ok(healthDirective);
+  assert.equal(healthDirective.id, 'medical_alert');
+  assert.equal(healthDirective.tone, 'red');
+
+  const healthyUnemployed = createCharacter(catalog, {
+    name: 'Luthen Free',
+    eraId: 'galactic_civil_war',
+    startingAge: 24,
+    forceSensitive: false,
+  });
+  healthyUnemployed.currentJobId = null;
+  const jobDirective = computeNextTurnDirective(healthyUnemployed, catalog);
+  assert.ok(jobDirective);
+  assert.equal(jobDirective.id, 'select_career');
+  assert.equal(jobDirective.targetTab, 'path');
+});
+
+test('computeTabBadges surfaces unread story, path actions, and prison cell badges', () => {
   const catalog = BASE_CATALOG;
   let char = createCharacter(catalog, {
     name: 'Navigation Test Jedi',
@@ -50,9 +166,9 @@ test('computeTabBadges surfaces unread story, actions, and prison cell badges', 
   const baseBadges = computeTabBadges(char, catalog, 'galactic');
   assert.equal(baseBadges.chronicle.alert, true);
   assert.equal(baseBadges.chronicle.label, 'New');
-  assert.ok(baseBadges.activities.count >= char.actionsRemaining);
+  assert.ok(baseBadges.path.count >= char.actionsRemaining);
 
-  // Imprisoned character shows Cell alert on Life tab and 0 open actions
+  // Imprisoned character shows Cell alert on Self tab and 0 open actions on Path tab
   char = {
     ...char,
     prison: {
@@ -66,8 +182,8 @@ test('computeTabBadges surfaces unread story, actions, and prison cell badges', 
     },
   };
   const prisonBadges = computeTabBadges(char, catalog, null);
-  assert.equal(prisonBadges.life.alert, true);
-  assert.equal(prisonBadges.life.label, 'Cell');
+  assert.equal(prisonBadges.self.alert, true);
+  assert.equal(prisonBadges.self.label, 'Cell');
 
   // Urgent clock and companion quest-ready alerts surface cleanly
   const baseStoryEngine = ensureStoryEngineState(char);
@@ -114,7 +230,7 @@ test('computeTabBadges surfaces unread story, actions, and prison cell badges', 
   const urgentBadges = computeTabBadges(withClockAndCompanion, catalog, null);
   assert.equal(urgentBadges.chronicle.alert, true);
   assert.equal(urgentBadges.chronicle.count, 1);
-  assert.equal(urgentBadges.life.count, 1);
+  assert.equal(urgentBadges.self.count, 1);
 
   // Deceased character with living child shows Heir badge
   const deadWithHeir = {
@@ -139,8 +255,8 @@ test('computeTabBadges surfaces unread story, actions, and prison cell badges', 
     ],
   };
   const deadBadges = computeTabBadges(deadWithHeir, catalog, null);
-  assert.equal(deadBadges.life.label, 'Heir');
-  assert.equal(deadBadges.activities.count, 0);
+  assert.equal(deadBadges.self.label, 'Heir');
+  assert.equal(deadBadges.path.count, 0);
 });
 
 test('navigation frame stack pushes, deduplicates, pops, and builds breadcrumb trails', () => {
@@ -155,7 +271,7 @@ test('navigation frame stack pushes, deduplicates, pops, and builds breadcrumb t
   const f2: NavFrame = {
     kind: 'hub',
     category: 'all',
-    label: 'All Actions',
+    label: 'Commands',
   };
 
   stack = pushNavFrame(stack, f1);
@@ -167,7 +283,7 @@ test('navigation frame stack pushes, deduplicates, pops, and builds breadcrumb t
   assert.equal(stack.length, 2);
 
   const trail = buildBreadcrumbTrail(stack, 'Lightsaber Forge');
-  assert.deepEqual(trail, ['Story', 'All Actions', 'Lightsaber Forge']);
+  assert.deepEqual(trail, ['Story', 'Commands', 'Lightsaber Forge']);
 
   const firstPop = popNavFrame(stack);
   assert.equal(firstPop.popped?.kind, 'hub');
@@ -193,8 +309,9 @@ test('detectHorizontalSwipe and getAdjacentTab enforce distance, vertical domina
   // Too slow
   assert.equal(detectHorizontalSwipe(-120, 0, 900), null);
 
+  assert.equal(PRIMARY_TAB_ORDER.length, 4);
   assert.equal(getAdjacentTab(PRIMARY_TAB_ORDER[0], 'prev'), null);
-  assert.equal(getAdjacentTab(PRIMARY_TAB_ORDER[0], 'next'), 'career');
-  assert.equal(getAdjacentTab(PRIMARY_TAB_ORDER[4], 'next'), null);
-  assert.equal(getAdjacentTab(PRIMARY_TAB_ORDER[4], 'prev'), 'factions');
+  assert.equal(getAdjacentTab(PRIMARY_TAB_ORDER[0], 'next'), 'self');
+  assert.equal(getAdjacentTab(PRIMARY_TAB_ORDER[3], 'next'), null);
+  assert.equal(getAdjacentTab(PRIMARY_TAB_ORDER[3], 'prev'), 'path');
 });

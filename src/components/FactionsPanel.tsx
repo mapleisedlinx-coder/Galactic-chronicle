@@ -40,6 +40,7 @@ interface FactionsPanelProps {
   catalog: GameCatalog;
   requestedSubTab?: { tab: FactionsSubTabId; nonce: number } | null;
   activeSubTab?: FactionsSubTabId;
+  visibleSubTabs?: FactionsSubTabId[];
   onSubTabChange?: (tab: FactionsSubTabId) => void;
   onDefect: (targetFactionId: string) => void;
   onTravelPlanet?: (planetId: string) => void;
@@ -66,6 +67,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({
   catalog,
   requestedSubTab,
   activeSubTab: controlledSubTab,
+  visibleSubTabs,
   onSubTabChange,
   onDefect,
   onTravelPlanet,
@@ -76,7 +78,11 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({
   onLaunchPlanetaryConquest,
 }) => {
   const [localSubTab, setLocalSubTab] = useState<FactionsSubTabId>('galaxy_sieges');
-  const activeSubTab = controlledSubTab ?? localSubTab;
+  const rawSubTab = controlledSubTab ?? localSubTab;
+  const activeSubTab: FactionsSubTabId =
+    visibleSubTabs && visibleSubTabs.length > 0 && !visibleSubTabs.includes(rawSubTab)
+      ? visibleSubTabs[0]
+      : rawSubTab;
   const handleSelectSubTab = (tab: FactionsSubTabId) => {
     setLocalSubTab(tab);
     onSubTabChange?.(tab);
@@ -220,21 +226,25 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({
       <SubTabBar
         ariaLabel="Galaxy sections"
         testIdPrefix="factions-subtab"
-        items={factionSubTabs}
+        items={
+          visibleSubTabs && visibleSubTabs.length > 0
+            ? factionSubTabs.filter((item) => visibleSubTabs.includes(item.id))
+            : factionSubTabs
+        }
         activeId={activeSubTab}
         onChange={handleSelectSubTab}
         summary={
           <>
             Faction:{' '}
-            <span className="text-[#E6EDF5] font-semibold">
+            <span className="text-[#ECEFF4] font-semibold">
               {currentFaction?.shortName ?? state.factionId}
             </span>{' '}
             ·{' '}
             <span
               className={
                 galacticState.timelineMode === 'divergent'
-                  ? 'text-[#38BDF8] font-semibold'
-                  : 'text-[#E0A43E]'
+                  ? 'text-[#6BA8D9] font-semibold'
+                  : 'text-[#D98A2B]'
               }
             >
               {galacticState.timelineMode === 'divergent'
@@ -262,7 +272,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({
                 setOpenSenate(!allOpen);
               }
             }}
-            className="min-h-[34px] rounded-lg border border-white/10 bg-[#101722]/85 px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[var(--theme-accent,#E0A43E)] hover:text-white whitespace-nowrap transition-colors"
+            className="min-h-[34px] rounded-md border border-white/[0.11] bg-[#11151B] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#D98A2B] hover:text-white whitespace-nowrap transition-colors"
           >
             {(activeSubTab === 'galaxy_sieges' && openEraOverview && openSieges) ||
             (activeSubTab === 'senate_factions' && openSenate && openFactions)
@@ -270,18 +280,6 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(({
               : 'Expand All'}
           </button>
         </div>
-      )}
-
-      {onSelectAction && (
-        <ActionLauncherGrid
-          testId="galaxy-quick-actions"
-          heading="Galactic Operations & Conquest"
-          subtitle="Launch Space→Ground planetary invasions, escort trade convoys, flip worlds with coups, or hunt targets"
-          actionIds={['planetary_conquest', 'hyperlane_convoy', 'proxy_espionage', 'planet_travel']}
-          state={state}
-          catalog={catalog}
-          onSelectAction={onSelectAction}
-        />
       )}
 
       {/* 1. Current Era Overview & Lore Briefing */}

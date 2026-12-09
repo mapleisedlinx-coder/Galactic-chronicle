@@ -144,6 +144,7 @@ import { CINEMATIC_SCENES, resolveGalacticAtmosphere } from '../engine/visualAtm
 import { ActionLauncherGrid, type GameActionId } from './ActionLauncherGrid';
 import { LivingCompanionsView } from './LivingCompanionsModal';
 import { GalacticExchangeView } from './GalacticExchangeModal';
+import { YouthHubCard } from './YouthHubCard';
 
 export type LifeSubTabId =
   | 'family_daily'
@@ -157,6 +158,7 @@ interface LifePanelProps {
   catalog: GameCatalog;
   requestedSubTab?: { tab: LifeSubTabId; nonce: number } | null;
   activeSubTab?: LifeSubTabId;
+  visibleSubTabs?: LifeSubTabId[];
   onSubTabChange?: (tab: LifeSubTabId) => void;
   onOpenGalaxyMap?: () => void;
   onPerformActivity: (activityId: string) => void;
@@ -180,6 +182,7 @@ interface LifePanelProps {
 }
 
 type LifeSectionId =
+  | 'youth'
   | 'prison'
   | 'travel'
   | 'lineage'
@@ -200,7 +203,7 @@ type LifeSectionId =
   | 'endgame';
 
 const SUBTAB_SECTIONS: Record<LifeSubTabId, LifeSectionId[]> = {
-  family_daily: ['social', 'daily', 'minigames', 'pets'],
+  family_daily: ['youth', 'social', 'daily', 'minigames', 'pets'],
   travel_fleet: ['travel', 'shipyard', 'stronghold'],
   trade_market: ['trade', 'exchange', 'shop', 'education'],
   gear_force_crime: ['prison', 'loadout', 'force', 'lineage', 'crime'],
@@ -208,7 +211,7 @@ const SUBTAB_SECTIONS: Record<LifeSubTabId, LifeSectionId[]> = {
 };
 
 const PRIMARY_OPEN_BY_SUBTAB: Record<LifeSubTabId, LifeSectionId[]> = {
-  family_daily: ['social'],
+  family_daily: ['youth', 'social'],
   travel_fleet: ['travel'],
   trade_market: ['trade'],
   gear_force_crime: ['prison', 'loadout'],
@@ -220,6 +223,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   catalog,
   requestedSubTab,
   activeSubTab: controlledSubTab,
+  visibleSubTabs,
   onSubTabChange,
   onOpenGalaxyMap,
   onPerformActivity,
@@ -244,12 +248,17 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   const [localSubTab, setLocalSubTab] = useState<LifeSubTabId>(() =>
     state.prison ? 'gear_force_crime' : 'family_daily'
   );
-  const activeSubTab = state.prison ? 'gear_force_crime' : (controlledSubTab ?? localSubTab);
+  const rawSubTab = state.prison ? 'gear_force_crime' : (controlledSubTab ?? localSubTab);
+  const activeSubTab: LifeSubTabId =
+    visibleSubTabs && visibleSubTabs.length > 0 && !visibleSubTabs.includes(rawSubTab)
+      ? visibleSubTabs[0]
+      : rawSubTab;
   const setActiveSubTab = (tab: LifeSubTabId) => {
     setLocalSubTab(tab);
     onSubTabChange?.(tab);
   };
   const [openMap, setOpenMap] = useState<Record<LifeSectionId, boolean>>({
+    youth: true,
     prison: true,
     travel: true,
     lineage: false,
@@ -317,6 +326,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
 
   const isSectionVisible = (id: LifeSectionId) => {
     if (id === 'prison' && !state.prison) return false;
+    if (id === 'youth' && (!state.alive || state.age > 16)) return false;
     return SUBTAB_SECTIONS[activeSubTab].includes(id);
   };
 
@@ -515,15 +525,19 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
       />
 
       <SubTabBar
-        ariaLabel="Life sections"
+        ariaLabel="Self sections"
         testIdPrefix="life-subtab"
-        items={lifeSubTabs}
+        items={
+          visibleSubTabs && visibleSubTabs.length > 0
+            ? lifeSubTabs.filter((item) => visibleSubTabs.includes(item.id))
+            : lifeSubTabs
+        }
         activeId={activeSubTab}
         onChange={handleSelectSubTab}
         summary={
           <>
             Legacy{' '}
-            <span className="text-[#E0A43E] font-semibold">{legacyScore.toLocaleString()}</span> ·
+            <span className="text-[#D98A2B] font-semibold">{legacyScore.toLocaleString()}</span> ·
             Honors {unlockedRibbons.size}/{ribbons.length} · Crime Heat {notoriety}/100 · Edu +
             {Math.round((eduMult - 1) * 100)}%
           </>
@@ -536,7 +550,9 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
           data-testid="life-toggle-all-btn"
           onClick={() => {
             const sections = SUBTAB_SECTIONS[activeSubTab].filter(
-              (sec) => sec !== 'prison' || Boolean(state.prison)
+              (sec) =>
+                (sec !== 'prison' || Boolean(state.prison)) &&
+                (sec !== 'youth' || (state.alive && state.age <= 16))
             );
             const allOpen = sections.every((sec) => openMap[sec]);
             setOpenMap((prev) => {
@@ -547,25 +563,26 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
               return next;
             });
           }}
-          className="min-h-[34px] rounded-lg border border-white/10 bg-[#101722]/85 px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[var(--theme-accent,#E0A43E)] hover:text-white whitespace-nowrap transition-colors"
+          className="min-h-[34px] rounded-md border border-white/[0.11] bg-[#11151B] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#D98A2B] hover:text-white whitespace-nowrap transition-colors"
         >
           {SUBTAB_SECTIONS[activeSubTab]
-            .filter((sec) => sec !== 'prison' || Boolean(state.prison))
+            .filter(
+              (sec) =>
+                (sec !== 'prison' || Boolean(state.prison)) &&
+                (sec !== 'youth' || (state.alive && state.age <= 16))
+            )
             .every((sec) => openMap[sec])
             ? 'Collapse Others'
             : 'Expand All'}
         </button>
       </div>
 
-      {onSelectAction && (
-        <ActionLauncherGrid
-          testId={`life-quick-actions-${activeSubTab}`}
-          heading={lifeSubTabActionConfig[activeSubTab].heading}
-          subtitle={lifeSubTabActionConfig[activeSubTab].subtitle}
-          actionIds={lifeSubTabActionConfig[activeSubTab].actionIds}
+      {isSectionVisible('youth') && (
+        <YouthHubCard
           state={state}
-          catalog={catalog}
-          onSelectAction={onSelectAction}
+          onCommitExpansionState={onCommitExpansionState}
+          open={isSectionOpen('youth')}
+          onToggle={() => toggleSection('youth')}
         />
       )}
 

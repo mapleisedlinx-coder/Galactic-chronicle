@@ -176,17 +176,26 @@ import type { LifeSubTabId } from './components/LifePanel';
 import {
   PRIMARY_TAB_LABELS,
   buildBreadcrumbTrail,
+  computeNextTurnDirective,
   computeTabBadges,
   detectHorizontalSwipe,
   getAdjacentTab,
+  getLifeStageProfile,
   loadNavigationPrefs,
+  migrateLegacyTabId,
   popNavFrame,
   pushNavFrame,
   saveLastSubTab,
+  saveNavigationPrefs,
+  type LegacyTabId,
   type NavFrame,
   type NavigationPrefs,
   type PrimaryTabId,
+  type TurnDirective,
 } from './engine/navigation';
+import { TacticalVitalsRibbon } from './components/TacticalVitalsRibbon';
+import { TurnDirectiveBar } from './components/TurnDirectiveBar';
+import { PathHubPanel, type PathHubMode } from './components/PathHubPanel';
 
 const TitleScreen = lazy(() =>
   import('./components/TitleScreen').then((m) => ({ default: m.TitleScreen }))
@@ -194,8 +203,8 @@ const TitleScreen = lazy(() =>
 const HallOfFameModal = lazy(() =>
   import('./components/HallOfFameModal').then((m) => ({ default: m.HallOfFameModal }))
 );
-const DatapadQuickJumpModal = lazy(() =>
-  import('./components/DatapadQuickJumpModal').then((m) => ({ default: m.DatapadQuickJumpModal }))
+const TacticalCommandSheet = lazy(() =>
+  import('./components/TacticalCommandSheet').then((m) => ({ default: m.TacticalCommandSheet }))
 );
 const HolocronLegacyPosterModal = lazy(() =>
   import('./components/EconomySparklineAndLegacyModal').then((m) => ({
@@ -209,9 +218,6 @@ const HyperspaceEncounterModal = lazy(() =>
   import('./components/StarshipQuartersAndTransitPanel').then((m) => ({
     default: m.HyperspaceEncounterModal,
   }))
-);
-const GalacticHubDrawer = lazy(() =>
-  import('./components/GalacticHubDrawer').then((m) => ({ default: m.GalacticHubDrawer }))
 );
 const CrewAndStrongholdModal = lazy(() =>
   import('./components/CrewAndStrongholdModal').then((m) => ({
@@ -353,6 +359,15 @@ export default function App() {
     tab: ActivitiesSubTabId;
     nonce: number;
   } | null>(null);
+  const [pathModeRequest, setPathModeRequest] = useState<{
+    mode: PathHubMode;
+    subTab?: string;
+    nonce: number;
+  } | null>(null);
+  const [lastCareerSubTab, setLastCareerSubTab] = useState<CareerSubTabId | undefined>(undefined);
+  const [lastActivitiesSubTab, setLastActivitiesSubTab] = useState<ActivitiesSubTabId | undefined>(
+    undefined
+  );
   const [focusCodexSignal, setFocusCodexSignal] = useState(0);
   const [focusedLoreId, setFocusedLoreId] = useState<string | null>(null);
   const [dispatchIndex, setDispatchIndex] = useState(0);
@@ -420,6 +435,7 @@ export default function App() {
   const burstSeqRef = useRef(0);
   const burstTimerRef = useRef<number | null>(null);
   const scrollCacheRef = useRef<Record<string, number>>({});
+  const prevPhaseRef = useRef<GamePhase | null>(null);
   const swipeTouchRef = useRef<{ x: number; y: number; t: number; ignore: boolean } | null>(null);
 
   const triggerOutcomeBurst = useCallback(
@@ -548,13 +564,9 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [feedback]);
 
-  useEffect(() => {
-    document.body.dataset.state = phase;
-  }, [phase]);
-
   const restoreScrollForPosition = useCallback((targetY: number) => {
     if (typeof window === 'undefined') return;
-    window.requestAnimationFrame(() => {
+    const applyScroll = () => {
       try {
         window.scrollTo({ top: targetY, left: 0, behavior: 'auto' });
       } catch {
@@ -563,8 +575,30 @@ export default function App() {
       if (document.scrollingElement) {
         document.scrollingElement.scrollTop = targetY;
       }
+      if (document.documentElement) {
+        document.documentElement.scrollTop = targetY;
+      }
+      if (document.body) {
+        document.body.scrollTop = targetY;
+      }
+    };
+    applyScroll();
+    window.requestAnimationFrame(() => {
+      applyScroll();
+      window.requestAnimationFrame(applyScroll);
     });
   }, []);
+
+  useEffect(() => {
+    document.body.dataset.state = phase;
+    const prev = prevPhaseRef.current;
+    prevPhaseRef.current = phase;
+    // Start at top on initial page load and major screen transitions (title <-> playing <-> gameover),
+    // while keeping scroll position intact when opening/closing the pause menu overlay.
+    if (prev === null || (phase !== 'paused' && prev !== 'paused' && prev !== phase)) {
+      restoreScrollForPosition(0);
+    }
+  }, [phase, restoreScrollForPosition]);
 
   // Ensure every interactive button, toggle, filter, select, and slider produces audio
   // and keep Reduce Motion state synchronized with document root & canvas minigames
@@ -652,7 +686,8 @@ export default function App() {
       const requestedJob = params.get('job') || undefined;
       const requestedCredits = params.get('credits') ? Number(params.get('credits')) : undefined;
       const requestedYear = params.get('year') ? Number(params.get('year')) : undefined;
-      const requestedTab = params.get('tab') as ActiveTab | null;
+      const requestedTabParam = params.get('tab');
+      const requestedTab = requestedTabParam ? migrateLegacyTabId(requestedTabParam) : null;
       const existing = loadGameState();
       if (
         existing &&
@@ -1875,9 +1910,18 @@ export default function App() {
     }
   }, []);
 
+  const handleToggleShowAllUnlocked = useCallback(() => {
+    playDatapadTone('nav');
+    setNavPrefs((prev) => {
+      const next: NavigationPrefs = { ...prev, showAllUnlocked: !prev.showAllUnlocked };
+      saveNavigationPrefs(next);
+      return next;
+    });
+  }, []);
+
   const handleSwitchTab = useCallback(
     (
-      tab: ActiveTab,
+      tabInput: PrimaryTabId | LegacyTabId,
       options?: {
         preserveNavStack?: boolean;
         targetSubTab?: string;
@@ -1885,6 +1929,7 @@ export default function App() {
         scrollTargetId?: string;
       }
     ) => {
+      const tab = migrateLegacyTabId(tabInput);
       playDatapadTone('nav');
       if (
         document.activeElement instanceof HTMLElement &&
@@ -1900,17 +1945,32 @@ export default function App() {
         setNavStack([]);
         setInlineJumpLabel(null);
       }
+      if (tabInput === 'career') {
+        setPathModeRequest({ mode: 'career', subTab: options?.targetSubTab, nonce: Date.now() });
+      } else if (tabInput === 'activities') {
+        setPathModeRequest({ mode: 'ops', subTab: options?.targetSubTab, nonce: Date.now() });
+      }
       if (options?.targetSubTab) {
         setNavPrefs((prev) => saveLastSubTab(prev, tab, options.targetSubTab!));
         if (tab === 'chronicle') {
           setChronicleSubTabRequest({ tab: options.targetSubTab as ChronicleSubTabId, nonce: Date.now() });
-        } else if (tab === 'career') {
-          setCareerSubTabRequest({ tab: options.targetSubTab as CareerSubTabId, nonce: Date.now() });
-        } else if (tab === 'activities') {
+        } else if (tabInput === 'career' || (tab === 'path' && (options.targetSubTab === 'duty' || options.targetSubTab === 'jobs' || options.targetSubTab === 'sovereignty' || options.targetSubTab === 'active' || options.targetSubTab === 'market'))) {
+          const mappedCareerTab: CareerSubTabId =
+            options.targetSubTab === 'active'
+              ? 'duty'
+              : options.targetSubTab === 'market'
+                ? 'jobs'
+                : (options.targetSubTab as CareerSubTabId);
+          setPathModeRequest({ mode: 'career', subTab: mappedCareerTab, nonce: Date.now() });
+          setCareerSubTabRequest({ tab: mappedCareerTab, nonce: Date.now() });
+          setLastCareerSubTab(mappedCareerTab);
+        } else if (tabInput === 'activities' || tab === 'path') {
+          setPathModeRequest({ mode: 'ops', subTab: options.targetSubTab, nonce: Date.now() });
           setActivitiesSubTabRequest({ tab: options.targetSubTab as ActivitiesSubTabId, nonce: Date.now() });
-        } else if (tab === 'factions') {
+          setLastActivitiesSubTab(options.targetSubTab as ActivitiesSubTabId);
+        } else if (tab === 'galaxy') {
           setFactionsSubTabRequest({ tab: options.targetSubTab as FactionsSubTabId, nonce: Date.now() });
-        } else if (tab === 'life') {
+        } else if (tab === 'self') {
           setLifeSubTabRequest({ tab: options.targetSubTab as LifeSubTabId, nonce: Date.now() });
         }
       }
@@ -1924,8 +1984,7 @@ export default function App() {
           document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 140);
       } else {
-        const destSub = options?.targetSubTab ?? navPrefs.lastSubTabs[tab] ?? 'default';
-        const targetY = options?.scrollY ?? scrollCacheRef.current[`${tab}:${destSub}`] ?? 0;
+        const targetY = options?.scrollY ?? 0;
         restoreScrollForPosition(targetY);
       }
     },
@@ -1939,8 +1998,7 @@ export default function App() {
         scrollCacheRef.current[`${tab}:${prevSubTab}`] = window.scrollY;
       }
       setNavPrefs((prev) => saveLastSubTab(prev, tab, nextSubTab));
-      const targetY = scrollCacheRef.current[`${tab}:${nextSubTab}`] ?? 0;
-      restoreScrollForPosition(targetY);
+      restoreScrollForPosition(0);
     },
     [navPrefs.lastSubTabs, restoreScrollForPosition]
   );
@@ -1955,7 +2013,7 @@ export default function App() {
     [handleSwitchTab]
   );
 
-  // Desktop keyboard shortcuts: [Space] to advance +1 year, [1]-[5] to switch Datapad tabs
+  // Desktop keyboard shortcuts: [Space] to advance +1 year, [1]-[4] to switch Datapad tabs
   useEffect(() => {
     const onGlobalShortcut = (e: KeyboardEvent) => {
       if (phase !== 'playing' || activeMinigame || !state?.alive) return;
@@ -1964,8 +2022,8 @@ export default function App() {
       const tag = el?.tagName;
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
 
-      if (e.key >= '1' && e.key <= '5') {
-        const tabOrder: ActiveTab[] = ['chronicle', 'career', 'activities', 'factions', 'life'];
+      if (e.key >= '1' && e.key <= '4') {
+        const tabOrder: ActiveTab[] = ['chronicle', 'self', 'path', 'galaxy'];
         const target = tabOrder[Number(e.key) - 1];
         if (target && target !== activeTab) {
           e.preventDefault();
@@ -2722,16 +2780,15 @@ export default function App() {
       <div className="datapad-corner-bracket datapad-corner-bl z-20" aria-hidden="true" />
       <div className="datapad-corner-bracket datapad-corner-br z-20" aria-hidden="true" />
 
-      {/* Compact Top Datapad Bar (Scrolls naturally on mobile to preserve 15% sticky chrome budget, sticky on desktop) */}
-      <header className={`relative lg:sticky lg:top-0 z-30 android-top-bar border-b ${headerBorderClass} holo-glass-bar transition-colors`}>
-        <div className="mx-auto flex h-13 lg:h-14 w-full max-w-7xl items-center justify-between gap-2 sm:gap-3 px-2.5 sm:px-6">
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-            <DatapadEmblem className="w-7 h-7 shrink-0 hidden sm:block" />
+      {/* Clean Andor Tactical Top Bar (≤52px height, passive telemetry + single Menu trigger on mobile) */}
+      <header className={`relative lg:sticky lg:top-0 z-30 android-top-bar border-b ${headerBorderClass} bg-[#0B0E12]/96 transition-colors`}>
+        <div className="mx-auto flex h-[52px] w-full max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <DatapadEmblem className="w-6 h-6 shrink-0 hidden sm:block" />
             <div
-              className="shrink-0 rounded-[10px] p-[1.5px]"
+              className="shrink-0 rounded-md p-[1px]"
               style={{
-                background: `linear-gradient(135deg, ${activeAtmosphere.portraitRingColor}DD, rgba(255,255,255,0.16) 55%, ${activeAtmosphere.portraitRingColor}50)`,
-                boxShadow: `0 0 12px ${activeAtmosphere.portraitGlowRgba}`,
+                background: `linear-gradient(135deg, ${activeAtmosphere.portraitRingColor}CC, rgba(255,255,255,0.12))`,
               }}
             >
               <CharacterAvatar
@@ -2763,127 +2820,76 @@ export default function App() {
                 dataTestId="header-character-avatar"
               />
             </div>
-            <div className="min-w-0 flex flex-col sm:flex-row sm:items-baseline sm:gap-2">
-              <span className="font-display text-sm sm:text-lg font-bold tracking-wider text-white truncate leading-tight">
-                {state.name}
-              </span>
-              <span className="sm:hidden font-mono-tabular text-[10px] text-[#CBD5E1] truncate leading-tight">
-                <span className="text-[#E0A43E] font-semibold">{formatGalacticYear(state.currentYear)}</span>
+            <div className="min-w-0 flex flex-col">
+              <div className="flex items-baseline gap-2 min-w-0">
+                <span className="font-display text-base sm:text-lg font-bold tracking-wide text-[#ECEFF4] truncate leading-tight">
+                  {state.name}
+                </span>
+                <span className="font-mono-tabular text-[11px] text-[#96A3B3] whitespace-nowrap shrink-0">
+                  Age {state.age}
+                </span>
+              </div>
+              <span className="font-mono-tabular text-[10px] text-[#96A3B3] truncate leading-tight">
+                <span className="text-[#D98A2B] font-semibold">
+                  {formatGalacticYear(state.currentYear)}
+                </span>
                 {' · '}
                 {state.credits.toLocaleString()} cr
+                <span className="hidden sm:inline"> · {currentEra?.name}</span>
               </span>
-              <span className="hidden sm:inline text-xs text-[#94A3B8] whitespace-nowrap">
-                {currentEra?.name}
-              </span>
-              {datapadMode !== 'normal' && (
-                <span
-                  data-testid="header-event-indicator"
-                  className={`hidden md:inline-flex items-center gap-1 font-mono-tabular text-[11px] font-semibold whitespace-nowrap ${
-                    datapadMode === 'galactic'
-                      ? 'text-[#F8B4B4]'
-                      : datapadMode === 'character_force'
-                        ? 'text-[#7DD3FC]'
-                        : datapadMode === 'character_underworld'
-                          ? 'text-[#FDBA74]'
-                          : datapadMode === 'character_career'
-                            ? 'text-[#86EFAC]'
-                            : 'text-[#F4D18C]'
-                  }`}
-                >
-                  <span aria-hidden="true">·</span>
-                  {datapadMode === 'galactic' ? (
-                    <Globe2 className="w-3 h-3 shrink-0" aria-hidden="true" />
-                  ) : (
-                    <Zap className="w-3 h-3 shrink-0" aria-hidden="true" />
-                  )}
-                  <span>{datapadMode === 'galactic' ? 'Galactic Event' : 'Character Event'}</span>
-                </span>
-              )}
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            <span className="hidden sm:inline font-mono-tabular text-xs sm:text-sm font-semibold text-[#E0A43E] whitespace-nowrap">
-              {formatGalacticYear(state.currentYear)}
-            </span>
-            <span className="hidden sm:inline text-[#334155]" aria-hidden="true">·</span>
-            <span className="hidden sm:inline font-mono-tabular text-xs sm:text-sm font-semibold text-[#E6EDF5] whitespace-nowrap">
-              {state.credits.toLocaleString()} cr
-            </span>
-
-            <div className="hidden lg:flex items-center gap-2 pl-1">
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="hidden lg:flex items-center gap-2">
               <MusicPlayerControl variant="compact" />
               <PWAInstallButton compact />
               <button
                 type="button"
                 onClick={handleToggleMute}
                 aria-label={muted ? 'Unmute audio' : 'Mute audio'}
-                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-[#253142] bg-[#131A23] text-[#94A3B8] hover:text-white"
+                className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-md border border-white/[0.12] bg-[#11151B] text-[#96A3B3] hover:text-white"
               >
                 {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+              </button>
+              <button
+                type="button"
+                data-testid="open-quick-jump-btn"
+                onClick={() => {
+                  playDatapadTone('nav');
+                  setQuickJumpOpen(true);
+                }}
+                aria-label="Open Command Sheet"
+                className="min-h-[38px] px-3 inline-flex items-center justify-center gap-1.5 rounded-md border border-white/[0.14] bg-[#11151B] text-[#ECEFF4] hover:border-[#D98A2B] text-xs font-semibold whitespace-nowrap shrink-0"
+              >
+                <Search className="w-3.5 h-3.5 text-[#D98A2B] shrink-0" aria-hidden="true" />
+                <span>Commands</span>
               </button>
             </div>
 
             <button
               type="button"
-              data-testid="open-galactic-hub-btn"
+              data-testid="open-system-menu-btn"
               onClick={() => {
                 playDatapadTone('nav');
-                setGalacticHubOpen(true);
+                setPhase('paused');
               }}
-              aria-label="Open All Actions Quick Menu"
-              className="min-h-[44px] px-2 sm:px-3 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E0A43E]/55 bg-[#20190D] text-[#FDE68A] hover:border-[#E0A43E] hover:bg-[#2A2010] text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-colors"
+              aria-label="Open Tactical System Menu"
+              className="min-h-[42px] px-3 inline-flex items-center justify-center gap-1.5 rounded-md border border-white/[0.14] bg-[#11151B] text-[#ECEFF4] hover:border-[#D98A2B] text-xs font-semibold whitespace-nowrap shrink-0"
             >
-              <LayoutGrid className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
-              <span>All Actions</span>
-            </button>
-
-            <button
-              type="button"
-              data-testid="open-holocron-guide-btn"
-              onClick={() => {
-                playDatapadTone('nav');
-                setHolocronGuideOpen(true);
-              }}
-              aria-label="Open Holocron Field Guide and Tutorial"
-              title="Holocron Field Guide & Tutorial"
-              className="min-h-[44px] px-2 sm:px-2.5 inline-flex items-center justify-center gap-1 rounded-lg border border-[#2C3F57] bg-[#111C2B] text-[#93D5FF] hover:border-[#38BDF8] hover:text-white text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
-            >
-              <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#38BDF8] shrink-0" aria-hidden="true" />
-              <span>Guide</span>
-            </button>
-
-            <button
-              type="button"
-              data-testid="open-quick-jump-btn"
-              onClick={() => setQuickJumpOpen(true)}
-              aria-label="Search all features"
-              title="Search everything (/)"
-              className="min-h-[44px] px-2 sm:px-2.5 inline-flex items-center justify-center gap-1 rounded-lg border border-[#253142] bg-[#131A23] text-[#93D5FF] hover:border-[#4EA8DE] hover:text-white text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
-            >
-              <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
-              <span>Search</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setPhase('paused')}
-              aria-label="Open Save and Settings Menu"
-              className="min-h-[44px] px-2 sm:px-2.5 inline-flex items-center justify-center gap-1 rounded-lg border border-[#253142] bg-[#131A23] text-[#CBD5E1] hover:border-[#E0A43E]/60 hover:text-white text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
-            >
-              <Menu className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
+              <Menu className="w-4 h-4 text-[#D98A2B] shrink-0" aria-hidden="true" />
               <span>Menu</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main Responsive Datapad Grid */}
-      <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-3.5 sm:px-6 pt-4 pb-24 lg:pb-8">
-        <AppUpdateBanner updater={appUpdater} className="mb-4" />
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+      {/* Main Responsive Tactical Grid */}
+      <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-3 sm:px-6 pt-3 pb-28 lg:pb-8">
+        <AppUpdateBanner updater={appUpdater} className="mb-3" />
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
           {/* Desktop Left Rail */}
-          <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 lg:sticky lg:top-20">
+          <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 lg:sticky lg:top-16">
             <VitalsSidebar
               state={state}
               catalog={catalog}
@@ -2895,7 +2901,7 @@ export default function App() {
             />
           </aside>
 
-          {/* Center Primary Workspace (supports mobile horizontal swipe between tabs) */}
+          {/* Center Primary Workspace (supports mobile horizontal swipe between 4 tabs) */}
           <div
             className="lg:col-span-8 xl:col-span-6 datapad-stack min-w-0"
             onTouchStart={(e) => {
@@ -2927,31 +2933,60 @@ export default function App() {
               }
             }}
           >
+            {/* Mobile Compact Collapsible Vitals Ribbon */}
+            <TacticalVitalsRibbon
+              state={state}
+              catalog={catalog}
+              showAllUnlocked={Boolean(navPrefs.showAllUnlocked)}
+              onAgeUp={handleAgeUp}
+              onFastForward={handleFastForward}
+              onMedbayTreat={handleMedbayTreat}
+              recentEventSignal={activeEventSignal}
+            />
+
+            {/* Desktop 4-Tab Tactical Navigation */}
             <nav
-              aria-label="Datapad sections"
-              className="hidden lg:grid grid-cols-5 gap-1 rounded-xl border border-white/10 holo-glass-bar p-1"
+              aria-label="Primary tactical sections"
+              className="hidden lg:grid grid-cols-4 gap-1 rounded-lg border border-white/[0.11] bg-[#0F1319] p-1"
             >
-              {[
-                { id: 'chronicle', label: 'Story', icon: BookOpen },
-                { id: 'career', label: 'Jobs', icon: Briefcase },
-                { id: 'activities', label: 'Actions', icon: Activity },
-                { id: 'factions', label: 'Galaxy', icon: Compass },
-                { id: 'life', label: 'Life', icon: Heart },
-              ].map((tab) => {
+              {(
+                [
+                  {
+                    id: 'chronicle',
+                    label: getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)).tabLabels.chronicle,
+                    icon: BookOpen,
+                  },
+                  {
+                    id: 'self',
+                    label: getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)).tabLabels.self,
+                    icon: Heart,
+                  },
+                  {
+                    id: 'path',
+                    label: getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)).tabLabels.path,
+                    icon: Briefcase,
+                  },
+                  {
+                    id: 'galaxy',
+                    label: getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)).tabLabels.galaxy,
+                    icon: Compass,
+                  },
+                ] as Array<{ id: PrimaryTabId; label: string; icon: React.ComponentType<{ className?: string }> }>
+              ).map((tab) => {
                 const Icon = tab.icon;
                 const active = activeTab === tab.id;
-                const badge = tabBadges?.[tab.id as ActiveTab];
+                const badge = tabBadges?.[tab.id];
                 return (
                   <button
                     key={tab.id}
                     type="button"
                     data-testid={`desktop-tab-${tab.id}`}
-                    onClick={() => handleSwitchTab(tab.id as ActiveTab)}
+                    onClick={() => handleSwitchTab(tab.id)}
                     aria-current={active ? 'page' : undefined}
-                    className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${
+                    className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-md text-sm font-semibold transition-colors whitespace-nowrap ${
                       active
-                        ? 'bg-white/[0.09] text-[var(--theme-accent,#E0A43E)] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
-                        : 'text-[#9FB0C3] hover:text-white hover:bg-white/[0.04]'
+                        ? 'bg-[#D98A2B] text-[#090B0E]'
+                        : 'text-[#96A3B3] hover:text-[#ECEFF4] hover:bg-white/[0.04]'
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -2959,8 +2994,12 @@ export default function App() {
                     {badge && badge.count > 0 && badge.label && (
                       <span
                         data-testid={`desktop-tab-badge-${tab.id}`}
-                        className={`font-mono-tabular text-[10px] font-bold leading-none ${
-                          badge.alert ? 'text-[#F87171]' : 'text-[#E0A43E]'
+                        className={`font-mono-tabular text-[11px] font-bold leading-none ${
+                          active
+                            ? 'text-[#090B0E]/75'
+                            : badge.alert
+                              ? 'text-[#F5A3A3]'
+                              : 'text-[#D98A2B]'
                         }`}
                       >
                         · {badge.label}
@@ -2983,14 +3022,14 @@ export default function App() {
             )}
 
             {/* Incarceration Alert Strip */}
-            {state.prison && activeTab !== 'life' && (
+            {state.prison && activeTab !== 'self' && (
               <button
                 type="button"
-                onClick={() => handleSwitchTab('life')}
-                className="w-full text-left rounded-xl border border-[#A8383B] bg-[#241015] px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm text-[#FFB4B4]"
+                onClick={() => handleSwitchTab('self', { targetSubTab: 'gear_force_crime' })}
+                className="w-full text-left rounded-lg border border-[#DC4C4C]/60 bg-[#231215] px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm text-[#F5A3A3]"
               >
                 <span className="inline-flex items-center gap-2 font-semibold">
-                  <ShieldAlert className="w-4 h-4 text-[#FF6B6B] shrink-0" />
+                  <ShieldAlert className="w-4 h-4 text-[#DC4C4C] shrink-0" />
                   Incarcerated at {state.prison.facilityName} ({state.prison.yearsRemaining} yr left)
                 </span>
                 <span className="font-mono-tabular text-xs underline shrink-0">Open Cell</span>
@@ -3006,19 +3045,40 @@ export default function App() {
               />
             )}
 
+            {/* Contextual Stage-Aware Next-Step Turn Directive (shown on Chronicle) */}
+            {activeTab === 'chronicle' && (
+              <TurnDirectiveBar
+                directive={computeNextTurnDirective(state, catalog)}
+                disabled={turnBlocked}
+                onExecute={(directive: TurnDirective) => {
+                  if (directive.actionKind === 'age_up') {
+                    handleAgeUp();
+                  } else if (directive.actionKind === 'medbay') {
+                    handleMedbayTreat();
+                  } else if (directive.actionKind === 'open_command') {
+                    setQuickJumpOpen(true);
+                  } else if (directive.targetTab) {
+                    handleSwitchTab(directive.targetTab, {
+                      targetSubTab: directive.targetSubTab,
+                    });
+                  }
+                }}
+              />
+            )}
+
             {/* Transient Action Feedback Strip */}
             {feedback && (
               <div
                 key={feedback}
                 role="status"
                 aria-live="polite"
-                className="feedback-burst-enter rounded-xl border border-[#E0A43E]/40 bg-[#171E28] px-4 py-2.5 text-xs sm:text-sm text-[#F4D18C]"
+                className="feedback-burst-enter rounded-lg border border-[#D98A2B]/45 bg-[#14171D] px-4 py-2.5 text-xs sm:text-sm text-[#F4D18C]"
               >
                 {feedback}
               </div>
             )}
 
-            {/* Active Tab Panel */}
+            {/* Active 4-Tab Hub Panel */}
             {activeTab === 'chronicle' && (
               <ChroniclePanel
                 state={state}
@@ -3044,72 +3104,22 @@ export default function App() {
             )}
             <Suspense
               fallback={
-                <div className="rounded-2xl border border-[#253142] bg-[#111720] p-6 text-xs font-mono-tabular text-[#94A3B8]">
-                  Loading section...
+                <div className="rounded-lg border border-white/[0.1] bg-[#11151B] p-6 text-xs font-mono-tabular text-[#96A3B3]">
+                  Loading tactical module...
                 </div>
               }
             >
-              {activeTab === 'career' && (
-                <CareerPanel
-                  state={state}
-                  catalog={catalog}
-                  requestedSubTab={careerSubTabRequest}
-                  activeSubTab={navPrefs.lastSubTabs.career as CareerSubTabId | undefined}
-                  onSubTabChange={(sub) => handleSubTabChange('career', sub)}
-                  jobsLoading={eraLoading}
-                  onApplyJob={handleApplyJob}
-                  onPromote={handlePromote}
-                  onResign={handleResign}
-                  onRetire={handleRetire}
-                  onEndRetirement={handleEndRetirement}
-                  onLaunchJobMinigame={handleLaunchJobMinigame}
-                  onExecuteJobOperation={handleExecuteJobOperation}
-                  onPoliticalAction={handlePoliticalAction}
-                  onExecuteDirective={handleExecuteDirective}
-                  onTravelPlanet={handleTravelPlanet}
-                  onOpenVenues={handleOpenVenues}
-                  onSelectAction={handleGalacticHubAction}
-                  onCommitExpansionState={handleCommitExpansionState}
-                  onLaunchMilitaryDeployment={handleLaunchMilitaryDeployment}
-                />
-              )}
-              {activeTab === 'activities' && (
-                <ActivitiesPanel
-                  state={state}
-                  catalog={catalog}
-                  requestedSubTab={activitiesSubTabRequest}
-                  activeSubTab={navPrefs.lastSubTabs.activities as ActivitiesSubTabId | undefined}
-                  onSubTabChange={(sub) => handleSubTabChange('activities', sub)}
-                  onPerformGalacticActivity={handlePerformGalacticActivity}
-                  onOpenTravel={handleOpenTravel}
-                  onSelectAction={handleGalacticHubAction}
-                  onCommitState={handleCommitExpansionState}
-                />
-              )}
-              {activeTab === 'factions' && (
-                <FactionsPanel
-                  state={state}
-                  catalog={catalog}
-                  requestedSubTab={factionsSubTabRequest}
-                  activeSubTab={navPrefs.lastSubTabs.factions as FactionsSubTabId | undefined}
-                  onSubTabChange={(sub) => handleSubTabChange('factions', sub)}
-                  onDefect={handleDefect}
-                  onTravelPlanet={handleTravelPlanet}
-                  onCommitState={handleCommitExpansionState}
-                  onSelectAction={handleGalacticHubAction}
-                  onLaunchHyperlaneConvoy={handleLaunchHyperlaneConvoy}
-                  onLaunchFrontLineOp={handleLaunchFrontLineOp}
-                  onLaunchPlanetaryConquest={handleLaunchPlanetaryConquestFromMap}
-                />
-              )}
-              {activeTab === 'life' && (
+              {activeTab === 'self' && (
                 <LifePanel
                   state={state}
                   catalog={catalog}
                   requestedSubTab={lifeSubTabRequest}
-                  activeSubTab={navPrefs.lastSubTabs.life as LifeSubTabId | undefined}
-                  onSubTabChange={(sub) => handleSubTabChange('life', sub)}
-                  onOpenGalaxyMap={() => handleSwitchTab('factions', { targetSubTab: 'galaxy_sieges' })}
+                  activeSubTab={navPrefs.lastSubTabs.self as LifeSubTabId | undefined}
+                  visibleSubTabs={
+                    getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)).visibleSelfSubTabs
+                  }
+                  onSubTabChange={(sub) => handleSubTabChange('self', sub)}
+                  onOpenGalaxyMap={() => handleSwitchTab('galaxy', { targetSubTab: 'galaxy_sieges' })}
                   onPerformActivity={handlePerformActivity}
                   onBondRelationship={handleBondRelationship}
                   onCourtCompanion={handleCourtCompanion}
@@ -3128,6 +3138,64 @@ export default function App() {
                   onLaunchEscapeSlice={handleLaunchEscapeSlice}
                   onSelectAction={handleGalacticHubAction}
                   onCommitExpansionState={handleCommitExpansionState}
+                />
+              )}
+              {activeTab === 'path' && (
+                <PathHubPanel
+                  state={state}
+                  catalog={catalog}
+                  showAllUnlocked={Boolean(navPrefs.showAllUnlocked)}
+                  requestedMode={pathModeRequest}
+                  careerSubTabRequest={careerSubTabRequest}
+                  activitiesSubTabRequest={activitiesSubTabRequest}
+                  lastCareerSubTab={lastCareerSubTab}
+                  lastActivitiesSubTab={lastActivitiesSubTab}
+                  onCareerSubTabChange={(sub) => {
+                    setLastCareerSubTab(sub);
+                    handleSubTabChange('path', sub);
+                  }}
+                  onActivitiesSubTabChange={(sub) => {
+                    setLastActivitiesSubTab(sub);
+                    handleSubTabChange('path', sub);
+                  }}
+                  jobsLoading={eraLoading}
+                  onApplyJob={handleApplyJob}
+                  onPromote={handlePromote}
+                  onResign={handleResign}
+                  onRetire={handleRetire}
+                  onEndRetirement={handleEndRetirement}
+                  onLaunchJobMinigame={handleLaunchJobMinigame}
+                  onExecuteJobOperation={handleExecuteJobOperation}
+                  onPoliticalAction={handlePoliticalAction}
+                  onExecuteDirective={handleExecuteDirective}
+                  onTravelPlanet={handleTravelPlanet}
+                  onOpenVenues={handleOpenVenues}
+                  onLaunchMilitaryDeployment={handleLaunchMilitaryDeployment}
+                  onPerformGalacticActivity={handlePerformGalacticActivity}
+                  onOpenTravel={handleOpenTravel}
+                  onSelectAction={handleGalacticHubAction}
+                  onCommitExpansionState={handleCommitExpansionState}
+                />
+              )}
+              {activeTab === 'galaxy' && (
+                <FactionsPanel
+                  state={state}
+                  catalog={catalog}
+                  requestedSubTab={factionsSubTabRequest}
+                  activeSubTab={navPrefs.lastSubTabs.galaxy as FactionsSubTabId | undefined}
+                  visibleSubTabs={
+                    state.age <= 12 && !navPrefs.showAllUnlocked
+                      ? ['galaxy_sieges', 'senate_factions']
+                      : ['galaxy_sieges', 'senate_factions', 'timeline']
+                  }
+                  onSubTabChange={(sub) => handleSubTabChange('galaxy', sub)}
+                  onDefect={handleDefect}
+                  onTravelPlanet={handleTravelPlanet}
+                  onCommitState={handleCommitExpansionState}
+                  onSelectAction={handleGalacticHubAction}
+                  onLaunchHyperlaneConvoy={handleLaunchHyperlaneConvoy}
+                  onLaunchFrontLineOp={handleLaunchFrontLineOp}
+                  onLaunchPlanetaryConquest={handleLaunchPlanetaryConquestFromMap}
                 />
               )}
             </Suspense>
@@ -3354,157 +3422,164 @@ export default function App() {
         </div>
       </main>
 
-      {/* Mobile Fixed Thumb-Zone Navigation & Center Age-Up CTA */}
+      {/* Floating Thumb-Zone Command Sheet Trigger (Mobile) */}
+      <button
+        type="button"
+        data-testid="mobile-command-sheet-fab"
+        onClick={() => {
+          playDatapadTone('nav');
+          setQuickJumpOpen(true);
+        }}
+        aria-label="Open Quick Actions and Search"
+        className="lg:hidden fixed right-3 bottom-[70px] z-35 min-h-[42px] px-3 rounded-md border border-[#D98A2B]/55 bg-[#11151B]/95 text-[#ECEFF4] shadow-lg inline-flex items-center gap-1.5 text-xs font-bold hover:border-[#D98A2B]"
+      >
+        <Search className="w-3.5 h-3.5 text-[#D98A2B]" aria-hidden="true" />
+        <span>Commands</span>
+      </button>
+
+      {/* Mobile 5-Slot Thumb-Zone Navigation Dock (2 left · Hero +1 Year center · 2 right) */}
       <nav
         aria-label="Mobile navigation and age up"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-15 pb-safe border-t border-white/10 holo-glass-bar"
+        data-testid="mobile-bottom-dock"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-[60px] pb-safe border-t border-white/[0.12] bg-[#0B0E12]/96"
       >
-        <div className="grid h-full grid-cols-6 items-center px-1">
+        <div className="grid h-full grid-cols-5 items-center px-1.5 gap-1">
+          {/* 1. Story / Chronicle */}
           <button
             type="button"
             data-testid="mobile-tab-chronicle"
             onClick={() => handleSwitchTab('chronicle')}
             aria-current={activeTab === 'chronicle' ? 'page' : undefined}
-            className={`min-h-[46px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
+            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
               activeTab === 'chronicle'
-                ? 'text-[#E0A43E]'
+                ? 'text-[#D98A2B]'
                 : unreadEventNotice === 'galactic'
-                  ? 'text-[#F87171]'
-                  : unreadEventNotice === 'character'
-                    ? 'text-[#F4D18C]'
-                    : 'text-[#8FA0B5]'
+                  ? 'text-[#F5A3A3]'
+                  : 'text-[#8E9CAD]'
             }`}
           >
             <span className="relative inline-flex items-center justify-center">
-              <BookOpen className="w-4 h-4" aria-hidden="true" />
+              <BookOpen className="w-[18px] h-[18px]" aria-hidden="true" />
               {tabBadges?.chronicle && tabBadges.chronicle.count > 0 && (
                 <span
                   data-testid="mobile-tab-badge-chronicle"
                   className={`absolute -top-1.5 -right-3 font-mono-tabular text-[9px] font-bold leading-none ${
-                    tabBadges.chronicle.alert ? 'text-[#F87171]' : 'text-[#E0A43E]'
+                    tabBadges.chronicle.alert ? 'text-[#F5A3A3]' : 'text-[#D98A2B]'
                   }`}
                 >
                   {tabBadges.chronicle.count > 9 ? '9+' : tabBadges.chronicle.count}
                 </span>
               )}
             </span>
-            <span className="whitespace-nowrap">{unreadEventNotice ? 'New' : 'Story'}</span>
+            <span className="whitespace-nowrap">
+              {unreadEventNotice
+                ? 'New'
+                : getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)).tabLabels.chronicle}
+            </span>
           </button>
 
+          {/* 2. Self / Life */}
           <button
             type="button"
-            data-testid="mobile-tab-career"
-            onClick={() => handleSwitchTab('career')}
-            aria-current={activeTab === 'career' ? 'page' : undefined}
-            className={`min-h-[46px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
-              activeTab === 'career' ? 'text-[#E0A43E]' : 'text-[#8FA0B5]'
+            data-testid="mobile-tab-self"
+            onClick={() => handleSwitchTab('self')}
+            aria-current={activeTab === 'self' ? 'page' : undefined}
+            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
+              activeTab === 'self' ? 'text-[#D98A2B]' : 'text-[#8E9CAD]'
             }`}
           >
             <span className="relative inline-flex items-center justify-center">
-              <Briefcase className="w-4 h-4" aria-hidden="true" />
-              {tabBadges?.career && tabBadges.career.count > 0 && (
+              <Heart className="w-[18px] h-[18px]" aria-hidden="true" />
+              {tabBadges?.self && tabBadges.self.count > 0 && (
                 <span
-                  data-testid="mobile-tab-badge-career"
+                  data-testid="mobile-tab-badge-self"
                   className={`absolute -top-1.5 -right-3 font-mono-tabular text-[9px] font-bold leading-none ${
-                    tabBadges.career.alert ? 'text-[#F87171]' : 'text-[#E0A43E]'
+                    tabBadges.self.alert ? 'text-[#F5A3A3]' : 'text-[#D98A2B]'
                   }`}
                 >
-                  {tabBadges.career.count > 9 ? '9+' : tabBadges.career.count}
+                  {tabBadges.self.count > 9 ? '9+' : tabBadges.self.count}
                 </span>
               )}
             </span>
-            <span className="whitespace-nowrap">Jobs</span>
+            <span className="whitespace-nowrap">
+              {getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)).tabLabels.self}
+            </span>
           </button>
 
-          <div className="flex items-center justify-center px-0.5">
+          {/* 3. Center Hero CTA: +1 Year */}
+          <div className="flex items-center justify-center">
             <button
               type="button"
               disabled={!state.alive || turnBlocked}
               onClick={handleAgeUp}
               aria-label="Advance 1 Year"
+              data-testid="mobile-ageup-btn"
               data-eligible-ageup={state.alive && !turnBlocked ? 'true' : 'false'}
-              className={`w-full min-h-[46px] flex flex-col items-center justify-center rounded-xl bg-[#E0A43E] text-[#0B0F14] font-bold disabled:opacity-45 ${
+              className={`w-full min-h-[48px] flex flex-col items-center justify-center rounded-md bg-[#D98A2B] text-[#090B0E] font-bold disabled:opacity-45 ${
                 state.alive && !turnBlocked ? 'btn-age-breathe' : ''
               }`}
             >
               <FastForward className="w-4 h-4 relative z-10" aria-hidden="true" />
-              <span className="text-[10px] leading-tight whitespace-nowrap relative z-10">+1 Year</span>
+              <span className="text-[10px] leading-tight whitespace-nowrap relative z-10">
+                +1 Year
+              </span>
             </button>
           </div>
 
+          {/* 4. Path (Youth / Career & Ops) */}
           <button
             type="button"
-            data-testid="mobile-tab-activities"
-            onClick={() => handleSwitchTab('activities')}
-            aria-current={activeTab === 'activities' ? 'page' : undefined}
-            className={`min-h-[46px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
-              activeTab === 'activities' ? 'text-[#E0A43E]' : 'text-[#8FA0B5]'
+            data-testid="mobile-tab-path"
+            onClick={() => handleSwitchTab('path')}
+            aria-current={activeTab === 'path' ? 'page' : undefined}
+            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
+              activeTab === 'path' ? 'text-[#D98A2B]' : 'text-[#8E9CAD]'
             }`}
           >
             <span className="relative inline-flex items-center justify-center">
-              <Activity className="w-4 h-4" aria-hidden="true" />
-              {tabBadges?.activities && tabBadges.activities.count > 0 && (
+              <Briefcase className="w-[18px] h-[18px]" aria-hidden="true" />
+              {tabBadges?.path && tabBadges.path.count > 0 && (
                 <span
-                  data-testid="mobile-tab-badge-activities"
+                  data-testid="mobile-tab-badge-path"
                   className={`absolute -top-1.5 -right-3 font-mono-tabular text-[9px] font-bold leading-none ${
-                    tabBadges.activities.alert ? 'text-[#F87171]' : 'text-[#E0A43E]'
+                    tabBadges.path.alert ? 'text-[#F5A3A3]' : 'text-[#D98A2B]'
                   }`}
                 >
-                  {tabBadges.activities.count > 9 ? '9+' : tabBadges.activities.count}
+                  {tabBadges.path.count > 9 ? '9+' : tabBadges.path.count}
                 </span>
               )}
             </span>
-            <span className="whitespace-nowrap">Actions</span>
+            <span className="whitespace-nowrap">
+              {getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)).tabLabels.path}
+            </span>
           </button>
 
+          {/* 5. Galaxy / World */}
           <button
             type="button"
-            data-testid="mobile-tab-factions"
-            onClick={() => handleSwitchTab('factions')}
-            aria-current={activeTab === 'factions' ? 'page' : undefined}
-            className={`min-h-[46px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
-              activeTab === 'factions' ? 'text-[#E0A43E]' : 'text-[#8FA0B5]'
+            data-testid="mobile-tab-galaxy"
+            onClick={() => handleSwitchTab('galaxy')}
+            aria-current={activeTab === 'galaxy' ? 'page' : undefined}
+            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
+              activeTab === 'galaxy' ? 'text-[#D98A2B]' : 'text-[#8E9CAD]'
             }`}
           >
             <span className="relative inline-flex items-center justify-center">
-              <Compass className="w-4 h-4" aria-hidden="true" />
-              {tabBadges?.factions && tabBadges.factions.count > 0 && (
+              <Compass className="w-[18px] h-[18px]" aria-hidden="true" />
+              {tabBadges?.galaxy && tabBadges.galaxy.count > 0 && (
                 <span
-                  data-testid="mobile-tab-badge-factions"
+                  data-testid="mobile-tab-badge-galaxy"
                   className={`absolute -top-1.5 -right-3 font-mono-tabular text-[9px] font-bold leading-none ${
-                    tabBadges.factions.alert ? 'text-[#F87171]' : 'text-[#E0A43E]'
+                    tabBadges.galaxy.alert ? 'text-[#F5A3A3]' : 'text-[#D98A2B]'
                   }`}
                 >
-                  {tabBadges.factions.count > 9 ? '9+' : tabBadges.factions.count}
+                  {tabBadges.galaxy.count > 9 ? '9+' : tabBadges.galaxy.count}
                 </span>
               )}
             </span>
-            <span className="whitespace-nowrap">Galaxy</span>
-          </button>
-
-          <button
-            type="button"
-            data-testid="mobile-tab-life"
-            onClick={() => handleSwitchTab('life')}
-            aria-current={activeTab === 'life' ? 'page' : undefined}
-            className={`min-h-[46px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
-              activeTab === 'life' ? 'text-[#E0A43E]' : 'text-[#8FA0B5]'
-            }`}
-          >
-            <span className="relative inline-flex items-center justify-center">
-              <Heart className="w-4 h-4" aria-hidden="true" />
-              {tabBadges?.life && tabBadges.life.count > 0 && (
-                <span
-                  data-testid="mobile-tab-badge-life"
-                  className={`absolute -top-1.5 -right-3 font-mono-tabular text-[9px] font-bold leading-none ${
-                    tabBadges.life.alert ? 'text-[#F87171]' : 'text-[#E0A43E]'
-                  }`}
-                >
-                  {tabBadges.life.count > 9 ? '9+' : tabBadges.life.count}
-                </span>
-              )}
+            <span className="whitespace-nowrap">
+              {getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)).tabLabels.galaxy}
             </span>
-            <span className="whitespace-nowrap">Life</span>
           </button>
         </div>
       </nav>
@@ -3631,23 +3706,20 @@ export default function App() {
           />
         )}
 
-        {quickJumpOpen && (
-          <DatapadQuickJumpModal
-            open={quickJumpOpen}
-            destinations={quickJumpDestinations}
-            onClose={() => setQuickJumpOpen(false)}
-          />
-        )}
-
-        {galacticHubOpen && (
-          <GalacticHubDrawer
-            open={galacticHubOpen}
+        {(quickJumpOpen || galacticHubOpen) && (
+          <TacticalCommandSheet
+            open={quickJumpOpen || galacticHubOpen}
             state={state}
             catalog={catalog}
+            destinations={quickJumpDestinations}
+            showAllUnlocked={Boolean(navPrefs.showAllUnlocked)}
+            onToggleShowAllUnlocked={handleToggleShowAllUnlocked}
             onSelectAction={handleGalacticHubAction}
-            onOpenSearch={() => setQuickJumpOpen(true)}
-            onOpenMenu={() => setPhase('paused')}
-            onClose={() => setGalacticHubOpen(false)}
+            onOpenSystemMenu={() => setPhase('paused')}
+            onClose={() => {
+              setQuickJumpOpen(false);
+              setGalacticHubOpen(false);
+            }}
           />
         )}
 
@@ -3915,7 +3987,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Pause / Menu Modal */}
+      {/* Tactical System Menu Drawer */}
       <PauseModal
         open={phase === 'paused'}
         muted={muted}
@@ -3925,6 +3997,10 @@ export default function App() {
           catalog.planets?.find((p) => p.id === state.currentPlanetId)?.name ?? state.homeworld
         }
         updater={appUpdater}
+        showAllUnlocked={Boolean(navPrefs.showAllUnlocked)}
+        onToggleShowAllUnlocked={handleToggleShowAllUnlocked}
+        onOpenCommandSheet={() => setQuickJumpOpen(true)}
+        onOpenGuide={() => setHolocronGuideOpen(true)}
         onChangeGraphicsPrefs={handleChangeGraphicsPrefs}
         onResetGraphicsPrefs={handleResetGraphicsPrefs}
         onToggleMute={handleToggleMute}

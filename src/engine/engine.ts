@@ -15,6 +15,7 @@ import {
   recordLivingMemory,
   tickStoryEngineYear,
 } from './storyEngine';
+import { getAnnualYouthClubProgression } from './youthEngine';
 import {
   MAX_ACTIVE_LOANS,
   OVERDRAFT_MIN_FEE,
@@ -6331,6 +6332,17 @@ export function ageUpYear(
       if (activeYouth.annualCreditsDelta !== 0) {
         credits += activeYouth.annualCreditsDelta;
       }
+    }
+    const youthProg = getAnnualYouthClubProgression(state, nextAge);
+    applyYearScaled(youthProg.statDelta, 1);
+    if (youthProg.creditsDelta !== 0) {
+      credits += youthProg.creditsDelta;
+    }
+    if (youthProg.forceDelta > 0 && state.forceSensitive) {
+      applyYearScaled({ forceLevel: youthProg.forceDelta }, 1);
+    }
+    if (youthProg.milestoneEntry) {
+      pushLog('milestone', youthProg.milestoneEntry.title, youthProg.milestoneEntry.text);
     }
   }
 

@@ -1230,6 +1230,19 @@ export interface CharacterState {
   frontier?: FrontierState;
   /** Selected youth / academy study focus during ages 6-17 */
   youthTrackId?: YouthTrackId | null;
+  /** Interactive Ages 0-16 childhood & coming-of-age journey state (keepsakes, clubs, capers, reflex drills, rites) */
+  youthJourney?: {
+    firstKeepsakeId: string | null;
+    clubId: string | null;
+    treasures: string[];
+    completedCaperIds: string[];
+    caperPlayedAge: number | null;
+    drillPlayedAge: number | null;
+    drillBestTier: 'none' | 'standard' | 'silver' | 'gold';
+    drillWins: number;
+    riteCompletedId: string | null;
+    riteBadgeTitle: string | null;
+  };
   /** Spouse occupation & annual household income contribution */
   spouseCareer?: SpouseCareerInfo | null;
   /** Active organic injury or chronic wound eligible for Bacta Therapy or Cybernetic Prosthetic */

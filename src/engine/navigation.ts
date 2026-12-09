@@ -1,31 +1,388 @@
 import type { CharacterState, GameCatalog } from './types';
-import { checkPromotionEligibility, getPlayableChildren } from './engine';
+import {
+  checkPromotionEligibility,
+  getPlayableChildren,
+  MEDBAY_PATCH_COST,
+} from './engine';
 import { ensureStoryEngineState } from './storyEngine';
 import { ensureSagaExpansionState } from './sagaExpansionEngine';
 import { ensureLivingCompanionState } from './livingCompanions';
 import { getCanonFlashpointsForCharacter } from './canonDivergence';
+import { ensureYouthJourneyState, getYouthStageForAge } from './youthEngine';
 
-export type PrimaryTabId = 'chronicle' | 'career' | 'activities' | 'factions' | 'life';
+export type PrimaryTabId = 'chronicle' | 'self' | 'path' | 'galaxy';
+
+export type LegacyTabId = PrimaryTabId | 'career' | 'activities' | 'factions' | 'life';
 
 export const PRIMARY_TAB_ORDER: PrimaryTabId[] = [
   'chronicle',
-  'career',
-  'activities',
-  'factions',
-  'life',
+  'self',
+  'path',
+  'galaxy',
 ];
 
 export const PRIMARY_TAB_LABELS: Record<PrimaryTabId, string> = {
   chronicle: 'Story',
-  career: 'Jobs',
-  activities: 'Actions',
-  factions: 'Galaxy',
-  life: 'Life',
+  self: 'Self',
+  path: 'Path',
+  galaxy: 'Galaxy',
 };
+
+export function migrateLegacyTabId(tab: string | null | undefined): PrimaryTabId {
+  switch (tab) {
+    case 'chronicle':
+      return 'chronicle';
+    case 'self':
+    case 'life':
+      return 'self';
+    case 'path':
+    case 'career':
+    case 'activities':
+      return 'path';
+    case 'galaxy':
+    case 'factions':
+      return 'galaxy';
+    default:
+      return 'chronicle';
+  }
+}
+
+export type LifeStageId = 'early_childhood' | 'youth' | 'teen' | 'adult';
+
+export interface LifeStageProfile {
+  id: LifeStageId;
+  label: string;
+  shortLabel: string;
+  ageRangeLabel: string;
+  isIncarcerated: boolean;
+  isYouth: boolean;
+  tabLabels: Record<PrimaryTabId, string>;
+  visibleSelfSubTabs: Array<
+    'family_daily' | 'travel_fleet' | 'trade_market' | 'gear_force_crime' | 'fame_legacy'
+  >;
+  visiblePathModes: Array<'career' | 'ops'>;
+  visibleGalaxySubTabs: Array<'factions' | 'galaxy_sieges' | 'canon_arcs' | 'sovereignty'>;
+  nextUnlockAge: number | null;
+  nextUnlockSummary: string | null;
+}
+
+export function getLifeStageProfile(
+  state: CharacterState,
+  showAllUnlocked = false
+): LifeStageProfile {
+  const isIncarcerated = Boolean(state.prison);
+  const age = state.age;
+
+  let id: LifeStageId = 'adult';
+  let label = 'Galactic Citizen';
+  let shortLabel = 'Adult';
+  let ageRangeLabel = 'Age 17+';
+  let nextUnlockAge: number | null = null;
+  let nextUnlockSummary: string | null = null;
+
+  if (age <= 5) {
+    id = 'early_childhood';
+    label = 'Early Childhood';
+    shortLabel = 'Cradle';
+    ageRangeLabel = 'Ages 0–5';
+    nextUnlockAge = 6;
+    nextUnlockSummary = 'Age 6 unlocks Youth Crews, Schooling & Local Districts';
+  } else if (age <= 12) {
+    id = 'youth';
+    label = 'Youth & Crew';
+    shortLabel = 'Youth';
+    ageRangeLabel = 'Ages 6–12';
+    nextUnlockAge = 13;
+    nextUnlockSummary = 'Age 13 unlocks Teen Hustles, Force Focus & Rites of Passage';
+  } else if (age <= 16) {
+    id = 'teen';
+    label = 'Coming of Age';
+    shortLabel = 'Teen';
+    ageRangeLabel = 'Ages 13–16';
+    nextUnlockAge = 17;
+    nextUnlockSummary = 'Age 17 unlocks Full Galactic Careers, Starships & Faction Power';
+  }
+
+  const isYouth = age <= 16;
+
+  if (showAllUnlocked || id === 'adult') {
+    return {
+      id,
+      label: isIncarcerated ? 'Detention Lockdown' : label,
+      shortLabel: isIncarcerated ? 'Cell' : shortLabel,
+      ageRangeLabel,
+      isIncarcerated,
+      isYouth,
+      tabLabels: {
+        chronicle: 'Story',
+        self: isIncarcerated ? 'Cell' : 'Self',
+        path: isYouth ? 'Youth' : 'Path',
+        galaxy: 'Galaxy',
+      },
+      visibleSelfSubTabs: [
+        'family_daily',
+        'gear_force_crime',
+        'trade_market',
+        'travel_fleet',
+        'fame_legacy',
+      ],
+      visiblePathModes: ['career', 'ops'],
+      visibleGalaxySubTabs: ['factions', 'galaxy_sieges', 'canon_arcs', 'sovereignty'],
+      nextUnlockAge,
+      nextUnlockSummary,
+    };
+  }
+
+  if (id === 'early_childhood') {
+    return {
+      id,
+      label: isIncarcerated ? 'Detention Lockdown' : label,
+      shortLabel: isIncarcerated ? 'Cell' : shortLabel,
+      ageRangeLabel,
+      isIncarcerated,
+      isYouth: true,
+      tabLabels: {
+        chronicle: 'Story',
+        self: 'Self',
+        path: 'Grow',
+        galaxy: 'World',
+      },
+      visibleSelfSubTabs: isIncarcerated
+        ? ['gear_force_crime', 'family_daily']
+        : ['family_daily', 'fame_legacy'],
+      visiblePathModes: ['ops'],
+      visibleGalaxySubTabs: ['factions', 'galaxy_sieges'],
+      nextUnlockAge,
+      nextUnlockSummary,
+    };
+  }
+
+  if (id === 'youth') {
+    return {
+      id,
+      label: isIncarcerated ? 'Detention Lockdown' : label,
+      shortLabel: isIncarcerated ? 'Cell' : shortLabel,
+      ageRangeLabel,
+      isIncarcerated,
+      isYouth: true,
+      tabLabels: {
+        chronicle: 'Story',
+        self: 'Self',
+        path: 'Youth',
+        galaxy: 'World',
+      },
+      visibleSelfSubTabs: isIncarcerated
+        ? ['gear_force_crime', 'family_daily']
+        : ['family_daily', 'gear_force_crime', 'fame_legacy'],
+      visiblePathModes: ['ops', 'career'],
+      visibleGalaxySubTabs: ['factions', 'galaxy_sieges'],
+      nextUnlockAge,
+      nextUnlockSummary,
+    };
+  }
+
+  // Teen (Ages 13–16)
+  return {
+    id,
+    label: isIncarcerated ? 'Detention Lockdown' : label,
+    shortLabel: isIncarcerated ? 'Cell' : shortLabel,
+    ageRangeLabel,
+    isIncarcerated,
+    isYouth: true,
+    tabLabels: {
+      chronicle: 'Story',
+      self: isIncarcerated ? 'Cell' : 'Self',
+      path: 'Path',
+      galaxy: 'Galaxy',
+    },
+    visibleSelfSubTabs: isIncarcerated
+      ? ['gear_force_crime', 'family_daily']
+      : ['family_daily', 'gear_force_crime', 'trade_market', 'fame_legacy'],
+    visiblePathModes: ['ops', 'career'],
+    visibleGalaxySubTabs: ['factions', 'galaxy_sieges', 'canon_arcs'],
+    nextUnlockAge,
+    nextUnlockSummary,
+  };
+}
+
+export interface TurnDirective {
+  id: string;
+  kicker: string;
+  title: string;
+  detail: string;
+  ctaLabel: string;
+  tone: 'amber' | 'red' | 'sage' | 'ice';
+  actionKind: 'switch_tab' | 'age_up' | 'open_command' | 'medbay' | 'promote';
+  targetTab?: PrimaryTabId;
+  targetSubTab?: string;
+}
+
+export function computeNextTurnDirective(
+  state: CharacterState,
+  catalog: GameCatalog
+): TurnDirective {
+  if (!state.alive) {
+    return {
+      id: 'life_concluded',
+      kicker: 'RECORD CLOSED',
+      title: 'Chronicle Complete',
+      detail: 'Review your legacy dossier or continue your bloodline through a living heir.',
+      ctaLabel: 'Open Legacy',
+      tone: 'amber',
+      actionKind: 'switch_tab',
+      targetTab: 'self',
+      targetSubTab: 'fame_legacy',
+    };
+  }
+
+  if (state.prison) {
+    return {
+      id: 'detention_lockdown',
+      kicker: 'DETENTION ALERT',
+      title: `Incarcerated at ${state.prison.facilityName}`,
+      detail: `${state.prison.yearsRemaining} yr remaining · Serve labor, bribe guards, or attempt a breakout.`,
+      ctaLabel: 'Open Cell',
+      tone: 'red',
+      actionKind: 'switch_tab',
+      targetTab: 'self',
+      targetSubTab: 'gear_force_crime',
+    };
+  }
+
+  if (state.activeInjury || state.stats.health <= 28) {
+    const canAffordMed = state.credits >= MEDBAY_PATCH_COST;
+    return {
+      id: 'medical_alert',
+      kicker: 'VITALS CRITICAL',
+      title: state.activeInjury ? `Injury: ${state.activeInjury.name}` : 'Health Critically Low',
+      detail: canAffordMed
+        ? `Health at ${state.stats.health}/100. Visit Medbay (${MEDBAY_PATCH_COST} cr) before advancing.`
+        : `Health at ${state.stats.health}/100. Rest or recover before taking risky missions.`,
+      ctaLabel: canAffordMed ? 'Medbay Patch' : 'Open Self',
+      tone: 'red',
+      actionKind: canAffordMed ? 'medbay' : 'switch_tab',
+      targetTab: 'self',
+      targetSubTab: 'family_daily',
+    };
+  }
+
+  if (state.currentJobId && checkPromotionEligibility(state, catalog).eligible) {
+    return {
+      id: 'promotion_ready',
+      kicker: 'CAREER ADVANCEMENT',
+      title: 'Promotion Available',
+      detail: 'You meet all requirements for the next rank tier and higher annual pay.',
+      ctaLabel: 'Claim Rank',
+      tone: 'sage',
+      actionKind: 'switch_tab',
+      targetTab: 'path',
+      targetSubTab: 'active',
+    };
+  }
+
+  // Childhood & Youth loop priority (Ages 0–16)
+  if (state.age <= 16) {
+    const journey = ensureYouthJourneyState(state);
+    const stage = getYouthStageForAge(state.age);
+    const needsKeepsake = !journey.firstKeepsakeId;
+    const needsDrill = journey.drillPlayedAge !== state.age;
+    const needsCaper = journey.caperPlayedAge !== state.age;
+    const needsRite = state.age >= 15 && !journey.riteCompletedId;
+    const youthPending =
+      (needsKeepsake ? 1 : 0) +
+      (needsDrill ? 1 : 0) +
+      (needsCaper ? 1 : 0) +
+      (needsRite ? 1 : 0);
+
+    if (youthPending > 0) {
+      const nextTask = needsKeepsake
+        ? 'Choose your first childhood keepsake'
+        : needsRite
+          ? 'Complete your Coming-of-Age Rite of Passage'
+          : needsDrill
+            ? `Run the ${stage.drillTitle} timing drill`
+            : `Play an Age ${state.age} childhood adventure`;
+      return {
+        id: 'youth_milestone',
+        kicker: `${stage.title.toUpperCase()} · AGE ${state.age}`,
+        title: `${youthPending} Childhood ${youthPending === 1 ? 'Activity' : 'Activities'} Ready`,
+        detail: nextTask,
+        ctaLabel: 'Open Youth Hub',
+        tone: 'amber',
+        actionKind: 'switch_tab',
+        targetTab: 'chronicle',
+      };
+    }
+
+    if (state.age >= 6 && !journey.clubId) {
+      return {
+        id: 'youth_club',
+        kicker: 'YOUTH PROGRESSION',
+        title: 'Join a Youth Crew',
+        detail: 'Pick an after-hours crew for annual stat bonuses and pocket credits.',
+        ctaLabel: 'Pick Crew',
+        tone: 'ice',
+        actionKind: 'switch_tab',
+        targetTab: 'chronicle',
+      };
+    }
+
+    return {
+      id: 'youth_advance',
+      kicker: `AGE ${state.age} COMPLETE`,
+      title: 'Ready for the Next Year',
+      detail:
+        state.age === 16
+          ? 'Adulthood begins next year—careers, starships, and galactic politics unlock.'
+          : 'All childhood actions for this year are done. Advance to unlock new capers.',
+      ctaLabel: 'Advance +1 Year',
+      tone: 'sage',
+      actionKind: 'age_up',
+    };
+  }
+
+  // Adult flow (Ages 17+)
+  if (!state.currentJobId && !state.retirement && state.age < 65) {
+    return {
+      id: 'select_career',
+      kicker: 'CAREER UNASSIGNED',
+      title: 'Choose Your Galactic Path',
+      detail: 'Enlist in a faction career, freelance in the Rim, or build a business.',
+      ctaLabel: 'Browse Paths',
+      tone: 'amber',
+      actionKind: 'switch_tab',
+      targetTab: 'path',
+      targetSubTab: 'market',
+    };
+  }
+
+  if (state.actionsRemaining > 0) {
+    return {
+      id: 'actions_ready',
+      kicker: 'TURN OPERATIONS',
+      title: `${state.actionsRemaining} Action${state.actionsRemaining === 1 ? '' : 's'} Remaining`,
+      detail: 'Train skills, run operations, build bonds, or launch a quick action.',
+      ctaLabel: 'Quick Actions',
+      tone: 'ice',
+      actionKind: 'open_command',
+    };
+  }
+
+  return {
+    id: 'turn_complete',
+    kicker: 'CYCLE COMPLETE',
+    title: 'All Annual Actions Used',
+    detail: 'Advance the galactic calendar to collect income and trigger new events.',
+    ctaLabel: 'Advance +1 Year',
+    tone: 'sage',
+    actionKind: 'age_up',
+  };
+}
 
 export interface NavigationPrefs {
   initialized?: boolean;
   lastSubTabs: Partial<Record<PrimaryTabId, string>>;
+  showAllUnlocked?: boolean;
 }
 
 export interface TabBadgeInfo {
@@ -54,7 +411,7 @@ export type NavFrame =
       label: string;
     };
 
-export const NAV_PREFS_STORAGE_KEY = 'gc_nav_prefs_v1';
+export const NAV_PREFS_STORAGE_KEY = 'gc_nav_prefs_v2';
 
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -62,10 +419,10 @@ function sanitizeSubTabs(raw: unknown): Partial<Record<PrimaryTabId, string>> {
   const out: Partial<Record<PrimaryTabId, string>> = {};
   if (!raw || typeof raw !== 'object') return out;
   const obj = raw as Record<string, unknown>;
-  for (const tab of PRIMARY_TAB_ORDER) {
-    const val = obj[tab];
+  for (const [k, val] of Object.entries(obj)) {
     if (typeof val === 'string' && val.trim() && !UNSAFE_KEYS.has(val.trim())) {
-      out[tab] = val.trim();
+      const migrated = migrateLegacyTabId(k);
+      out[migrated] = val.trim();
     }
   }
   return out;
@@ -75,6 +432,7 @@ export function createDefaultNavigationPrefs(): NavigationPrefs {
   return {
     initialized: true,
     lastSubTabs: {},
+    showAllUnlocked: false,
   };
 }
 
@@ -83,13 +441,16 @@ export function loadNavigationPrefs(): NavigationPrefs {
     if (typeof window === 'undefined' || !window.localStorage) {
       return createDefaultNavigationPrefs();
     }
-    const raw = window.localStorage.getItem(NAV_PREFS_STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(NAV_PREFS_STORAGE_KEY) ??
+      window.localStorage.getItem('gc_nav_prefs_v1');
     if (!raw) return createDefaultNavigationPrefs();
     const parsed = JSON.parse(raw) as Partial<NavigationPrefs> | null;
     if (!parsed || typeof parsed !== 'object') return createDefaultNavigationPrefs();
     return {
       initialized: true,
       lastSubTabs: sanitizeSubTabs(parsed.lastSubTabs),
+      showAllUnlocked: Boolean(parsed.showAllUnlocked),
     };
   } catch {
     return createDefaultNavigationPrefs();
@@ -102,6 +463,7 @@ export function saveNavigationPrefs(prefs: NavigationPrefs): void {
     const payload: NavigationPrefs = {
       initialized: true,
       lastSubTabs: sanitizeSubTabs(prefs.lastSubTabs),
+      showAllUnlocked: Boolean(prefs.showAllUnlocked),
     };
     window.localStorage.setItem(NAV_PREFS_STORAGE_KEY, JSON.stringify(payload));
   } catch {
@@ -137,15 +499,14 @@ export function computeTabBadges(
     const hasLivingHeir = getPlayableChildren(state).some((c) => c.alive !== false);
     return {
       chronicle: { id: 'chronicle', count: 0, alert: false, label: null },
-      career: { id: 'career', count: 0, alert: false, label: null },
-      activities: { id: 'activities', count: 0, alert: false, label: null },
-      factions: { id: 'factions', count: 0, alert: false, label: null },
-      life: {
-        id: 'life',
+      self: {
+        id: 'self',
         count: hasLivingHeir ? 1 : 0,
         alert: false,
         label: hasLivingHeir ? 'Heir' : null,
       },
+      path: { id: 'path', count: 0, alert: false, label: null },
+      galaxy: { id: 'galaxy', count: 0, alert: false, label: null },
     };
   }
 
@@ -153,31 +514,42 @@ export function computeTabBadges(
   const urgentClocks = storyEngine.clocks.filter(
     (c) => c.status === 'active' && c.maxSegments - c.segments <= 2
   ).length;
-  const chronicleCount = (unreadEventNotice ? 1 : 0) + urgentClocks;
+  let youthReady = 0;
+  if (state.age <= 16) {
+    const journey = ensureYouthJourneyState(state);
+    if (!journey.firstKeepsakeId) youthReady += 1;
+    if (journey.drillPlayedAge !== state.age) youthReady += 1;
+    if (journey.caperPlayedAge !== state.age) youthReady += 1;
+    if (state.age >= 15 && !journey.riteCompletedId) youthReady += 1;
+  }
+  const chronicleCount = (unreadEventNotice ? 1 : 0) + urgentClocks + youthReady;
   const chronicleAlert = unreadEventNotice === 'galactic' || urgentClocks > 0;
 
   const promoEligible = state.currentJobId
     ? checkPromotionEligibility(state, catalog).eligible
     : false;
   const espionageCritical = Boolean(state.espionage?.active && state.espionage.coverIntegrity <= 30);
-  const careerCount =
-    (promoEligible ? 1 : 0) +
-    (state.pendingPromotionOffer ? 1 : 0) +
-    (state.pendingCareerMilestoneId ? 1 : 0) +
-    (espionageCritical ? 1 : 0);
-
   const saga = ensureSagaExpansionState(state, catalog);
   const activeBounty = state.bountyGuild?.activeContract ? 1 : 0;
   const activeHeist = saga.underworldEmpire?.activeHeist ? 1 : 0;
-  const actionsReady = !state.prison ? Math.max(0, state.actionsRemaining) : 0;
-  const activitiesCount = actionsReady + activeBounty + activeHeist;
+  const actionsReady = !state.prison && state.age >= 17 ? Math.max(0, state.actionsRemaining) : 0;
+  const pathCount =
+    (promoEligible ? 1 : 0) +
+    (state.pendingPromotionOffer ? 1 : 0) +
+    (state.pendingCareerMilestoneId ? 1 : 0) +
+    (espionageCritical ? 1 : 0) +
+    activeBounty +
+    activeHeist +
+    actionsReady;
 
   const activeSiegesCount = (state.activeSieges ?? []).length;
   const activeConquestCount = saga.activeConquest ? 1 : 0;
-  const openFlashpointsCount = getCanonFlashpointsForCharacter(state, catalog).filter(
-    (fp) => fp.eligible && !fp.enacted
-  ).length;
-  const factionsCount = activeSiegesCount + activeConquestCount + openFlashpointsCount;
+  const openFlashpointsCount =
+    state.age >= 13
+      ? getCanonFlashpointsForCharacter(state, catalog).filter((fp) => fp.eligible && !fp.enacted)
+          .length
+      : 0;
+  const galaxyCount = activeSiegesCount + activeConquestCount + openFlashpointsCount;
 
   const companions = ensureLivingCompanionState(state);
   const questReadyCount = companions.roster.filter(
@@ -186,38 +558,32 @@ export function computeTabBadges(
       (c.stageOneCompleted && !c.stageTwoCompleted && c.loyalty >= 65)
   ).length;
   const prisonAlert = Boolean(state.prison);
-  const lifeCount = (prisonAlert ? 1 : 0) + questReadyCount;
+  const selfCount = (prisonAlert ? 1 : 0) + questReadyCount;
 
   return {
     chronicle: {
       id: 'chronicle',
       count: chronicleCount,
       alert: chronicleAlert,
-      label: unreadEventNotice ? 'New' : urgentClocks > 0 ? String(urgentClocks) : null,
+      label: unreadEventNotice ? 'New' : chronicleCount > 0 ? String(chronicleCount) : null,
     },
-    career: {
-      id: 'career',
-      count: careerCount,
-      alert: espionageCritical || promoEligible,
-      label: promoEligible ? 'Promote' : careerCount > 0 ? String(careerCount) : null,
-    },
-    activities: {
-      id: 'activities',
-      count: activitiesCount,
-      alert: activeBounty > 0 || activeHeist > 0,
-      label: activitiesCount > 0 ? String(activitiesCount) : null,
-    },
-    factions: {
-      id: 'factions',
-      count: factionsCount,
-      alert: activeSiegesCount > 0 || activeConquestCount > 0,
-      label: factionsCount > 0 ? String(factionsCount) : null,
-    },
-    life: {
-      id: 'life',
-      count: lifeCount,
+    self: {
+      id: 'self',
+      count: selfCount,
       alert: prisonAlert,
-      label: prisonAlert ? 'Cell' : lifeCount > 0 ? String(lifeCount) : null,
+      label: prisonAlert ? 'Cell' : selfCount > 0 ? String(selfCount) : null,
+    },
+    path: {
+      id: 'path',
+      count: pathCount,
+      alert: espionageCritical || promoEligible || activeBounty > 0 || activeHeist > 0,
+      label: promoEligible ? 'Rank' : pathCount > 0 ? String(pathCount) : null,
+    },
+    galaxy: {
+      id: 'galaxy',
+      count: galaxyCount,
+      alert: activeSiegesCount > 0 || activeConquestCount > 0,
+      label: galaxyCount > 0 ? String(galaxyCount) : null,
     },
   };
 }

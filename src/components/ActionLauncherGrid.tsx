@@ -626,7 +626,7 @@ interface ActionLauncherButtonProps {
   testId?: string;
 }
 
-function getActionLockTag(actionId: GameActionId, state: CharacterState): string | null {
+export function getActionLockTag(actionId: GameActionId, state: CharacterState): string | null {
   const formatGate = (gate: { allowed: boolean; minAge?: number }) => {
     if (gate.allowed) return null;
     if (!state.alive) return 'Deceased';

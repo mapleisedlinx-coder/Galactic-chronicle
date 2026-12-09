@@ -26,13 +26,21 @@ export function SubTabBar<T extends string>({
   summary,
   testIdPrefix,
 }: SubTabBarProps<T>) {
+  if (items.length <= 1) {
+    return summary ? (
+      <div className="px-1 font-mono-tabular text-[11px] text-[#96A3B3] leading-relaxed">
+        {summary}
+      </div>
+    ) : null;
+  }
+
   return (
     <div className="space-y-1.5">
-      <div className="sticky top-0 lg:top-[64px] z-20 -mx-1 px-1 py-1 bg-[#0B0F14]/92 backdrop-blur-md">
+      <div className="sticky top-0 lg:top-[56px] z-20 -mx-1 px-1 py-1 bg-[#090B0E]/95">
         <div
           role="tablist"
           aria-label={ariaLabel}
-          className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-visible no-scrollbar rounded-xl border border-white/10 holo-glass-bar p-1 shadow-[0_6px_18px_rgba(4,8,15,0.55)]"
+          className="flex items-center gap-1 overflow-x-auto sm:flex-wrap sm:overflow-visible no-scrollbar rounded-lg border border-white/[0.11] bg-[#0F1319] p-1"
         >
           {items.map((item) => {
             const Icon = item.icon;
@@ -50,27 +58,27 @@ export function SubTabBar<T extends string>({
                     onChange(item.id);
                   }
                 }}
-                className={`min-h-[44px] px-2 sm:px-3 rounded-lg inline-flex items-center justify-center gap-1 sm:gap-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-all focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--theme-accent,#E0A43E)] ${
+                className={`min-h-[40px] px-2 sm:px-3 rounded-md inline-flex items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--theme-accent,#D98A2B)] ${
                   isActive
-                    ? 'bg-gradient-to-b from-[#EDC064] to-[#D6962F] text-[#080C12] shadow-[0_2px_14px_rgba(224,164,62,0.34)]'
+                    ? 'bg-[#D98A2B] text-[#090B0E]'
                     : item.alert
-                      ? 'text-[#FCA5A5] bg-[#29141A]/90 border border-[#F07171]/25 hover:bg-[#381B22]'
-                      : 'text-[#A2B3C6] hover:text-white hover:bg-white/[0.06]'
+                      ? 'text-[#F5A3A3] bg-[#241215] border border-[#DC4C4C]/35 hover:bg-[#2F161A]'
+                      : 'text-[#96A3B3] hover:text-[#ECEFF4] hover:bg-white/[0.05]'
                 }`}
               >
                 {Icon && <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
                 <span>{item.label}</span>
                 {item.badge !== undefined && item.badge !== '' && (
                   <span
-                    className={`font-mono-tabular text-[11px] ${
+                    className={`font-mono-tabular text-[10px] sm:text-[11px] ${
                       isActive
-                        ? 'text-[#080C12]/75'
+                        ? 'text-[#090B0E]/80'
                         : item.alert
-                          ? 'text-[#FCA5A5]'
-                          : 'text-[#6E8096]'
+                          ? 'text-[#F5A3A3]'
+                          : 'text-[#64748B]'
                     }`}
                   >
-                    ({item.badge})
+                    · {item.badge}
                   </span>
                 )}
               </button>
@@ -79,7 +87,7 @@ export function SubTabBar<T extends string>({
         </div>
       </div>
       {summary && (
-        <div className="px-1 font-mono-tabular text-[11px] text-[#96A8BC] leading-relaxed">
+        <div className="px-1 font-mono-tabular text-[11px] text-[#96A3B3] leading-relaxed">
           {summary}
         </div>
       )}

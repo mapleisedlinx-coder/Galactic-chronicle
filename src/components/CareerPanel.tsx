@@ -664,18 +664,6 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
         </div>
       )}
 
-      {onSelectAction && (
-        <ActionLauncherGrid
-          testId="jobs-quick-actions"
-          heading="Side Income, Trade & Spy Ops"
-          subtitle="Earn extra credits with trade convoys, smuggling runs, auctions, or covert espionage"
-          actionIds={['hyperlane_convoy', 'proxy_espionage', 'smuggling_runs', 'black_market_auction']}
-          state={state}
-          catalog={catalog}
-          onSelectAction={onSelectAction}
-        />
-      )}
-
       {/* LEADERSHIP TAB (Command & Cabinet: Subordinate Council, 5-Slot Doctrine Chamber, Policy Charters & Directives) */}
       {activeSubTab === 'sovereignty' && (
       <CollapsibleSection

@@ -1,0 +1,665 @@
+{
+  "stages": [
+    {
+      "id": "cradle",
+      "minAge": 0,
+      "maxAge": 3,
+      "title": "Cradle & Early Sparks",
+      "tagline": "First steps, glowing holoblocks, and early glimmers of who you will become.",
+      "accentHex": "#38BDF8",
+      "drillTitle": "Catch the Hover-Orb",
+      "drillSubtitle": "Tap when the glowing nursery holo-orb crosses the golden ring!",
+      "drillSpeed": 0.72,
+      "drillStat": "health",
+      "drillCredits": 25
+    },
+    {
+      "id": "youngling",
+      "minAge": 4,
+      "maxAge": 7,
+      "title": "Youngling & Spaceport Kid",
+      "tagline": "Scrapyard tinkering, playground rivals, cantina stories, and bold mischief.",
+      "accentHex": "#4EBA87",
+      "drillTitle": "Training Stick Spar",
+      "drillSubtitle": "Snap your strike when the practice remote aligns in the gold zone!",
+      "drillSpeed": 0.92,
+      "drillStat": "combat",
+      "drillCredits": 75
+    },
+    {
+      "id": "padawan_crew",
+      "minAge": 8,
+      "maxAge": 12,
+      "title": "Academy, Crew & First Hustles",
+      "tagline": "Join a youth crew, build junk droids, run canyon sims, and collect keepsakes.",
+      "accentHex": "#E0A43E",
+      "drillTitle": "Beggar's Canyon Sim Boost",
+      "drillSubtitle": "Hit the gold thrusters to thread the canyon needle at full speed!",
+      "drillSpeed": 1.15,
+      "drillStat": "intellect",
+      "drillCredits": 180
+    },
+    {
+      "id": "coming_of_age",
+      "minAge": 13,
+      "maxAge": 16,
+      "title": "Teen Rebel & Coming-of-Age",
+      "tagline": "Underground swoop sprints, first crushes, era defiance, and your Rite of Passage.",
+      "accentHex": "#C084FC",
+      "drillTitle": "Midnight Swoop Sprint",
+      "drillSubtitle": "Trigger overdrive inside the gold apex to beat the sector youth record!",
+      "drillSpeed": 1.38,
+      "drillStat": "combat",
+      "drillCredits": 380
+    }
+  ],
+  "keepsakes": [
+    {
+      "id": "mini_starfighter",
+      "name": "Carved Starfighter Model",
+      "icon": "rocket",
+      "tagline": "A battered toy starfighter with humming wing-tips.",
+      "bonusSummary": "+3 Combat · +2 Intellect",
+      "statBonus": { "combat": 3, "intellect": 2, "morale": 3 }
+    },
+    {
+      "id": "loth_cat_plush",
+      "name": "Patchwork Loth-Cat Plush",
+      "icon": "heart",
+      "tagline": "Stitched together by family hands; always steadies your nerves.",
+      "bonusSummary": "+5 Morale · +3 Charisma",
+      "statBonus": { "morale": 5, "charisma": 3, "health": 2 }
+    },
+    {
+      "id": "droid_motivator",
+      "name": "Tinkered Droid Motivator",
+      "icon": "wrench",
+      "tagline": "You took it apart and rebuilt it twice before age four.",
+      "bonusSummary": "+4 Intellect · +120 cr",
+      "statBonus": { "intellect": 4, "morale": 2 },
+      "creditsBonus": 120
+    },
+    {
+      "id": "training_sphere",
+      "name": "Mini Marksman Remote",
+      "icon": "sparkles",
+      "tagline": "Hovers lazily and zaps slow fingers—great for reflexes.",
+      "bonusSummary": "+4 Combat · +2 Health",
+      "statBonus": { "combat": 4, "health": 2 },
+      "forceBonus": 2
+    },
+    {
+      "id": "beskar_locket",
+      "name": "Stamped Alloy Locket",
+      "icon": "shield",
+      "tagline": "Cold, heavy, and engraved with an ancient spacer crest.",
+      "bonusSummary": "+3 Health · +3 Charisma",
+      "statBonus": { "health": 3, "charisma": 3, "morale": 2 }
+    }
+  ],
+  "clubs": [
+    {
+      "id": "junkyard_builders",
+      "name": "Junkyard Droid-Builders",
+      "subtitle": "Weld scrap astromechs & flip salvaged parts for pocket credits",
+      "minAge": 6,
+      "accentHex": "#38BDF8",
+      "annualStats": { "intellect": 2, "morale": 1 },
+      "annualCredits": 220
+    },
+    {
+      "id": "junior_pilot_wing",
+      "name": "Junior Canyon Pilot Sim Wing",
+      "subtitle": "After-school T-16 skyhopper & starfighter holo-sim tournaments",
+      "minAge": 6,
+      "accentHex": "#E0A43E",
+      "annualStats": { "combat": 2, "intellect": 1 },
+      "annualCredits": 140
+    },
+    {
+      "id": "temple_study_circle",
+      "name": "Kyber Meditation & Lore Circle",
+      "subtitle": "Quiet katas, blindfolded deflection drills, and ancient Force fables",
+      "minAge": 6,
+      "requiresForceSensitive": true,
+      "accentHex": "#60A5FA",
+      "annualStats": { "intellect": 1, "combat": 1, "morale": 2 },
+      "annualForce": 2,
+      "annualCredits": 0
+    },
+    {
+      "id": "spaceport_runners",
+      "name": "Spaceport Courier Pack",
+      "subtitle": "Deliver dockside datachips, dodge grumpy droids, learn street smarts",
+      "minAge": 6,
+      "accentHex": "#4EBA87",
+      "annualStats": { "charisma": 2, "health": 1 },
+      "annualCredits": 300
+    },
+    {
+      "id": "cadet_drill_squad",
+      "name": "Sector Youth Cadet Drill Squad",
+      "subtitle": "Obstacle courses, sparring mats, and disciplined squad tactics",
+      "minAge": 6,
+      "accentHex": "#F87171",
+      "annualStats": { "combat": 2, "health": 2 },
+      "annualCredits": 120
+    },
+    {
+      "id": "holo_debate_troupe",
+      "name": "Holo-Drama & Young Envoys Club",
+      "subtitle": "Debate galactic history, perform cantina skits, win over crowds",
+      "minAge": 6,
+      "accentHex": "#C084FC",
+      "annualStats": { "charisma": 3, "morale": 1 },
+      "annualCredits": 160
+    }
+  ],
+  "capers": [
+    {
+      "id": "cradle_holoblocks",
+      "minAge": 0,
+      "maxAge": 3,
+      "title": "The Floating Holoblock Tower",
+      "category": "Wonder",
+      "prompt": "A set of humming glowing holoblocks sits on the floor beside a sleepy household astromech.",
+      "choices": [
+        {
+          "id": "stack_high",
+          "label": "Stack a towering spire",
+          "hint": "+Intellect & focus",
+          "successText": "Your tower glows three feet tall before chiming a happy chord—your family cheers!",
+          "statDelta": { "intellect": 3, "morale": 3 }
+        },
+        {
+          "id": "bonk_droid",
+          "label": "Tap the astromech's dome",
+          "hint": "+Charisma & giggles",
+          "successText": "The droid spins its head, projects dancing holographic starfighters, and makes you laugh for an hour.",
+          "statDelta": { "charisma": 3, "morale": 4 }
+        },
+        {
+          "id": "reach_spark",
+          "label": "Reach out without touching it",
+          "hint": "Curious Force spark",
+          "successText": "For a split second, the top cube wobbles in midair before clicking neatly into place!",
+          "statDelta": { "intellect": 2, "morale": 3 },
+          "forceBonus": 2
+        }
+      ]
+    },
+    {
+      "id": "cradle_blue_milk",
+      "minAge": 0,
+      "maxAge": 3,
+      "title": "The Forbidden Blue Milk Pitchers",
+      "category": "Mischief",
+      "prompt": "Freshly chilled Bantha blue milk and sweet jogan-fruit biscuits sit just within climbing reach on the galley counter.",
+      "choices": [
+        {
+          "id": "climb_bold",
+          "label": "Climb the crate like a tiny climber",
+          "hint": "+Health & agility",
+          "successText": "You snag two biscuits and hop down cleanly—blue milk mustache and all!",
+          "statDelta": { "health": 3, "combat": 1, "morale": 3 }
+        },
+        {
+          "id": "share_family",
+          "label": "Offer a biscuit to your guardian",
+          "hint": "+Charisma & bond",
+          "successText": "Your guardian laughs, lifts you onto their shoulders, and tells you stories of distant star systems.",
+          "statDelta": { "charisma": 3, "morale": 4 }
+        }
+      ]
+    },
+    {
+      "id": "cradle_viewport_stars",
+      "minAge": 0,
+      "maxAge": 3,
+      "title": "Starships Across the Night Sky",
+      "category": "Wonder",
+      "prompt": "A convoy of glowing cruisers and freighters streaks across the twilight sky above your home.",
+      "choices": [
+        {
+          "id": "trace_hyperlanes",
+          "label": "Trace their engine trails on the glass",
+          "hint": "+Intellect & wonder",
+          "successText": "You memorize the colors of every ion drive—already dreaming of the cockpit.",
+          "statDelta": { "intellect": 3, "morale": 3 }
+        },
+        {
+          "id": "wave_pilots",
+          "label": "Wave frantically at the starships",
+          "hint": "+Morale & lucky keepsake",
+          "successText": "A passing shuttle flashes its landing strobes back! Later you find a shiny starfighter pin on the porch.",
+          "statDelta": { "morale": 5, "charisma": 2 },
+          "treasure": "Pilot's Brass Wing Pin"
+        }
+      ]
+    },
+    {
+      "id": "youngling_scrapyard",
+      "minAge": 4,
+      "maxAge": 7,
+      "title": "Secret Scrapyard Expedition",
+      "category": "Adventure",
+      "prompt": "Behind the local speeder repair bay lies a glittering mountain of discarded droid limbs, hydrospanners, and old starship panels.",
+      "choices": [
+        {
+          "id": "build_minidroid",
+          "label": "Wire up a sputtering mini-droid",
+          "hint": "Intellect check · +Credits & Intellect",
+          "checkStat": "intellect",
+          "difficulty": 22,
+          "successText": "It rolls three meters, beeps proudly, and the mechanic buys your spare coil for 160 credits!",
+          "failText": "The capacitor pops in a harmless puff of blue smoke—everyone laughs, and you learn what NOT to cross-wire.",
+          "statDelta": { "intellect": 4, "morale": 3 },
+          "failStatDelta": { "intellect": 2, "morale": 1 },
+          "creditsDelta": 160,
+          "treasure": "Sputtering Mini-Servo"
+        },
+        {
+          "id": "trade_jawa",
+          "label": "Haggle with a visiting scrap trader",
+          "hint": "+Charisma & pocket credits",
+          "successText": "You trade a shiny fuse relay for 110 credits and a handful of spiced muja candies!",
+          "statDelta": { "charisma": 3, "morale": 3 },
+          "creditsDelta": 110
+        },
+        {
+          "id": "play_fort",
+          "label": "Turn a wrecked cockpit into a secret fort",
+          "hint": "+Morale & make a childhood friend",
+          "successText": "Another neighborhood kid crawls into the co-pilot seat—instant best friends for life!",
+          "statDelta": { "morale": 5, "charisma": 2 },
+          "makeFriend": true
+        }
+      ]
+    },
+    {
+      "id": "youngling_dejarik_match",
+      "minAge": 4,
+      "maxAge": 7,
+      "title": "Holo-Dejarik for Candy Stakes",
+      "category": "Social",
+      "prompt": "Kids gather around a flickering courtyard holotable where tiny Mantellian Savrips stomp across a glowing circular board.",
+      "choices": [
+        {
+          "id": "clever_gambit",
+          "label": "Pull off a sneaky Kintan Strider trap",
+          "hint": "Intellect check · Big candy & credit pot",
+          "checkStat": "intellect",
+          "difficulty": 24,
+          "successText": "Checkmate in four moves! You sweep the table and win 140 credits in shiny arcade tokens.",
+          "failText": "Your opponent's Ng'ok crushes your flank, but you study their opening move for next time.",
+          "statDelta": { "intellect": 4, "charisma": 2, "morale": 4 },
+          "failStatDelta": { "intellect": 2, "morale": 1 },
+          "creditsDelta": 140
+        },
+        {
+          "id": "team_up",
+          "label": "Coach a shy younger kid to win",
+          "hint": "+Charisma & lifelong friend",
+          "successText": "Together you beat the courtyard champion—your new best friend won't stop grinning!",
+          "statDelta": { "charisma": 4, "morale": 4 },
+          "makeFriend": true
+        }
+      ]
+    },
+    {
+      "id": "youngling_wooden_spar",
+      "minAge": 4,
+      "maxAge": 7,
+      "title": "Courtyard Training Stick Duel",
+      "category": "Action",
+      "prompt": "A loud neighborhood rival waves a painted training stick and challenges you to a sunset duel behind the moisture vaporators.",
+      "choices": [
+        {
+          "id": "duel_boldly",
+          "label": "Accept and test your footwork",
+          "hint": "Combat check · +Combat & Courage",
+          "checkStat": "combat",
+          "difficulty": 20,
+          "successText": "Clack-clack-disarm! You tap their shoulder cleanly and earn the whole block's respect.",
+          "failText": "You take a sting to the knuckles and tumble into the dust, but you bounce right back up tougher.",
+          "statDelta": { "combat": 4, "health": 2, "morale": 4 },
+          "failStatDelta": { "combat": 2, "health": 1 },
+          "treasure": "Carved Practice Hilt"
+        },
+        {
+          "id": "bluff_move",
+          "label": "Spin the stick dramatically & bluff",
+          "hint": "+Charisma & Morale",
+          "successText": "Your flashy spin convinces them you've been secretly trained by a master—they call a truce and share snacks!",
+          "statDelta": { "charisma": 4, "morale": 3 }
+        }
+      ]
+    },
+    {
+      "id": "youngling_landing_deck",
+      "minAge": 4,
+      "maxAge": 7,
+      "title": "Sneaking Onto Docking Bay 94",
+      "category": "Mischief",
+      "prompt": "A gleaming silver starship just touched down at the local spaceport, and the maintenance gate was left ajar.",
+      "choices": [
+        {
+          "id": "peek_cockpit",
+          "label": "Peek up the boarding ramp",
+          "hint": "Bold move · Spacer gift or scolding",
+          "checkStat": "charisma",
+          "difficulty": 22,
+          "successText": "The amused captain spots you, lets you sit in the pilot's chair, and slips you 150 credits for your 'inspection'!",
+          "failText": "A stern dock droid shoos you back to the fence—thrilling heart-pounding escape anyway!",
+          "statDelta": { "morale": 5, "charisma": 3, "intellect": 2 },
+          "failStatDelta": { "morale": 2, "combat": 1 },
+          "creditsDelta": 150
+        },
+        {
+          "id": "sketch_ship",
+          "label": "Sketch its engines from the railing",
+          "hint": "+Intellect & zero risk",
+          "successText": "Your detailed blueprint sketch impresses an engineer who explains how hyperdrive motivators work.",
+          "statDelta": { "intellect": 4, "morale": 3 }
+        }
+      ]
+    },
+    {
+      "id": "crew_junk_droid_derby",
+      "minAge": 8,
+      "maxAge": 12,
+      "title": "The Backyard Junk-Droid Derby",
+      "category": "Competition",
+      "prompt": "Local kids are racing cobbled-together pit droids through an obstacle course of crates, puddles, and blinking traffic cones.",
+      "choices": [
+        {
+          "id": "overclock_servo",
+          "label": "Overclock the leg actuators",
+          "hint": "Intellect check · 320 cr prize & keepsake",
+          "checkStat": "intellect",
+          "difficulty": 34,
+          "successText": "Your junk-droid blasts past the finish line on one wheel—FIRST PLACE and 320 credits!",
+          "failText": "It spins in wild circles spraying sparks, winning 'Most Dramatic Explosion' and plenty of laughs.",
+          "statDelta": { "intellect": 5, "morale": 5 },
+          "failStatDelta": { "intellect": 2, "morale": 2 },
+          "creditsDelta": 320,
+          "treasure": "Derby Gold Hydrospanner"
+        },
+        {
+          "id": "pit_crew",
+          "label": "Run pit-crew repairs for your friend",
+          "hint": "+Charisma, +Credits & strong friendship",
+          "successText": "Your lightning-fast patch saves their run—you split 200 credits and celebrate with fizz-pop!",
+          "statDelta": { "charisma": 4, "intellect": 2, "morale": 4 },
+          "creditsDelta": 200,
+          "makeFriend": true
+        }
+      ]
+    },
+    {
+      "id": "crew_midnight_podrace",
+      "minAge": 8,
+      "maxAge": 12,
+      "title": "Sneaking Out to the Canyon Podraces",
+      "category": "Adventure",
+      "prompt": "Engine thunder shakes the night air from the ridge—an exhibition podrace is roaring under floodlights two clicks away.",
+      "choices": [
+        {
+          "id": "ridge_climb",
+          "label": "Climb the canyon ridge for front-row seats",
+          "hint": "+Health, +Combat & keepsake",
+          "successText": "Turbine plasma lights up the sky inches below your boots! You pocket a fallen racer decal.",
+          "statDelta": { "health": 3, "combat": 3, "morale": 5 },
+          "treasure": "Signed Podracer Wing Decal"
+        },
+        {
+          "id": "pick_winner",
+          "label": "Spot the underdog engine & bet allowance",
+          "hint": "Intellect check · Win 380 cr",
+          "checkStat": "intellect",
+          "difficulty": 36,
+          "successText": "You noticed the cleaner intake vents—your underdog surges across the line for a 380 credit win!",
+          "failText": "The twin engines stall on lap two—tough break, but the race was unforgettable.",
+          "statDelta": { "intellect": 3, "morale": 5 },
+          "failStatDelta": { "morale": 2 },
+          "creditsDelta": 380
+        }
+      ]
+    },
+    {
+      "id": "crew_defend_friend",
+      "minAge": 8,
+      "maxAge": 12,
+      "title": "Stand-Off in the Market Alley",
+      "category": "Courage",
+      "prompt": "A trio of older toughs corners your friend near the market stalls, demanding their newly traded holo-disc.",
+      "choices": [
+        {
+          "id": "step_between",
+          "label": "Step right between them and hold your ground",
+          "hint": "Combat check · +Combat & Loyalty",
+          "checkStat": "combat",
+          "difficulty": 32,
+          "successText": "You dodge a wild shove, trip their leader into a crate of soft melons, and they bolt!",
+          "failText": "You take a bruised shoulder, but your grit makes them back off—your friend never forgets it.",
+          "statDelta": { "combat": 5, "morale": 5, "charisma": 2 },
+          "failStatDelta": { "combat": 3, "health": -2, "morale": 3 },
+          "makeFriend": true
+        },
+        {
+          "id": "outsmart_crowd",
+          "label": "Yell that a patrol droid is rounding the corner",
+          "hint": "Charisma check · Zero bruises",
+          "checkStat": "charisma",
+          "difficulty": 30,
+          "successText": "Your deadpan warning sends them scattering in two seconds flat—pure quick-thinking!",
+          "failText": "They hesitate just long enough for a nearby merchant to shoo them away with a broom.",
+          "statDelta": { "charisma": 5, "intellect": 2, "morale": 4 },
+          "failStatDelta": { "charisma": 2, "morale": 2 }
+        }
+      ]
+    },
+    {
+      "id": "crew_hidden_stash",
+      "minAge": 8,
+      "maxAge": 12,
+      "title": "The Whispering Old Ruin",
+      "category": "Mystery",
+      "prompt": "Exploring beyond the town beacon, you uncover a half-buried durasteel hatch etched with faded symbols from an older galactic age.",
+      "choices": [
+        {
+          "id": "pry_hatch",
+          "label": "Pry open the rusted lockbox",
+          "hint": "+Credits & Rare Keepsake",
+          "successText": "Inside sits an antique Republic credit ingot worth 420 credits and a pulsing shard of translucent crystal!",
+          "statDelta": { "intellect": 3, "morale": 5 },
+          "creditsDelta": 420,
+          "forceBonus": 3,
+          "treasure": "Cracked Kyber Shard"
+        },
+        {
+          "id": "study_glyphs",
+          "label": "Copy the ancient star-glyphs into your datapad",
+          "hint": "+Intellect & +Force resonance",
+          "successText": "Deciphering the star-chart sharpens your mind and sends a chill of ancient history down your spine.",
+          "statDelta": { "intellect": 5, "morale": 4 },
+          "forceBonus": 3
+        }
+      ]
+    },
+    {
+      "id": "teen_swoop_sprint",
+      "minAge": 13,
+      "maxAge": 16,
+      "title": "Underground Youth Swoop Sprint",
+      "category": "Thrill",
+      "prompt": "Neon flares mark a canyon hairpin track outside town. Teen mechanics are lining up stripped-down swoop bikes for a twilight sprint.",
+      "choices": [
+        {
+          "id": "ride_apex",
+          "label": "Take the tight canyon apex at full burn",
+          "hint": "Combat check · 650 cr pot & legend rep",
+          "checkStat": "combat",
+          "difficulty": 44,
+          "successText": "Your repulsors graze sandstone sparks as you rocket into first place—650 credits and roaring cheers!",
+          "failText": "You fishtail through a sandbank and finish fourth—scuffed knees, grinning ear to ear.",
+          "statDelta": { "combat": 5, "morale": 6, "charisma": 3 },
+          "failStatDelta": { "combat": 3, "health": -2, "morale": 2 },
+          "creditsDelta": 650,
+          "treasure": "Chrome Swoop Ignition Key"
+        },
+        {
+          "id": "tune_rivals",
+          "label": "Tune engine fuel ratios for a flat fee",
+          "hint": "Intellect check · Safe 450 cr payout",
+          "checkStat": "intellect",
+          "difficulty": 40,
+          "successText": "Three racers shave a full second off their laps—they gladly pay you 450 credits!",
+          "failText": "One bike coughs black smoke, but you still earn 180 credits for solid wrench-work.",
+          "statDelta": { "intellect": 5, "morale": 4 },
+          "failStatDelta": { "intellect": 2, "morale": 2 },
+          "creditsDelta": 450
+        }
+      ]
+    },
+    {
+      "id": "teen_holofilm_crush",
+      "minAge": 13,
+      "maxAge": 16,
+      "title": "Twilight Rooftop Holofilm & First Crush",
+      "category": "Romance",
+      "prompt": "Someone your age from the local quarter invites you to watch a classic star-opera projected against the water tower at dusk.",
+      "choices": [
+        {
+          "id": "heartfelt_night",
+          "label": "Bring spiced hot caf & speak from the heart",
+          "hint": "+Charisma, +Morale & First Romance",
+          "successText": "Under two glowing moons, sparks fly—you share your first unforgettable romance!",
+          "statDelta": { "charisma": 5, "morale": 7 },
+          "makeCrush": true
+        },
+        {
+          "id": "witty_banter",
+          "label": "Joke about the dramatic lightsaber scenes",
+          "hint": "+Charisma & close bond",
+          "successText": "You spend the whole evening laughing until the projector shuts off—an instant close confidant.",
+          "statDelta": { "charisma": 4, "intellect": 2, "morale": 5 },
+          "makeFriend": true
+        }
+      ]
+    },
+    {
+      "id": "teen_apprentice_gig",
+      "minAge": 13,
+      "maxAge": 16,
+      "title": "Secret Dockside Apprentice Shift",
+      "category": "Hustle",
+      "prompt": "A veteran quartermaster is short-handed during a massive starship cargo rush and offers off-the-books apprentice pay to sharp teens.",
+      "choices": [
+        {
+          "id": "manifest_slice",
+          "label": "Reorganize the chaotic cargo manifests",
+          "hint": "+Intellect & 580 cr savings",
+          "successText": "You clear a three-day freight bottleneck in four hours—580 credits and a glowing recommendation!",
+          "statDelta": { "intellect": 5, "charisma": 2, "morale": 3 },
+          "creditsDelta": 580
+        },
+        {
+          "id": "heavy_loader",
+          "label": "Haul repulsor crates & calibrate docking clamps",
+          "hint": "+Health, +Combat & 520 cr",
+          "successText": "Hard dock work builds real spacer muscle and pads your adulthood launch fund by 520 credits.",
+          "statDelta": { "health": 4, "combat": 3, "morale": 3 },
+          "creditsDelta": 520
+        }
+      ]
+    },
+    {
+      "id": "teen_era_defiance",
+      "minAge": 13,
+      "maxAge": 16,
+      "title": "Curfew Patrol at the Plaza",
+      "category": "Galactic",
+      "prompt": "Armored sector patrols sweep the evening plaza checking youth chain-codes as political tensions ripple across the era.",
+      "choices": [
+        {
+          "id": "talk_smooth",
+          "label": "Fast-talk the patrol officer with cool poise",
+          "hint": "Charisma check · +Charisma & Courage",
+          "checkStat": "charisma",
+          "difficulty": 42,
+          "successText": "Your calm, confident answer gets your whole group waved through without a single question!",
+          "failText": "They lecture you for twenty minutes about curfew, but nobody gets cited.",
+          "statDelta": { "charisma": 5, "morale": 5, "intellect": 2 },
+          "failStatDelta": { "charisma": 2, "morale": 1 }
+        },
+        {
+          "id": "rooftop_shortcut",
+          "label": "Lead your crew across the neon awnings",
+          "hint": "Combat check · Thrilling escape & keepsake",
+          "checkStat": "combat",
+          "difficulty": 42,
+          "successText": "You vault the rooftop conduit cleanly and vanish into the market lanterns—pure adrenaline!",
+          "failText": "You scrape a knee dropping into an alley, laughing once the patrol boots fade.",
+          "statDelta": { "combat": 5, "health": 3, "morale": 5 },
+          "failStatDelta": { "combat": 3, "health": -2, "morale": 2 },
+          "treasure": "Stolen Holo-Beacon Tag"
+        }
+      ]
+    }
+  ],
+  "ritesOfPassage": [
+    {
+      "id": "verd_goten",
+      "title": "Trial of Grit (Verd'goten)",
+      "badge": "Iron-Forged Youth",
+      "subtitle": "Survive a solo wilderness trek & sparring crucible to prove adult resilience.",
+      "accentHex": "#F87171",
+      "statBonus": { "combat": 7, "health": 6, "morale": 5 },
+      "creditsBonus": 900,
+      "treasure": "Hand-Forged Rite Medallion"
+    },
+    {
+      "id": "kyber_gathering",
+      "title": "The Kyber Gathering Trial",
+      "badge": "Force-Touched Prodigy",
+      "subtitle": "Face your inner fear in quiet meditation and attune to a living crystal's song.",
+      "requiresForceSensitive": true,
+      "accentHex": "#38BDF8",
+      "statBonus": { "intellect": 6, "combat": 5, "morale": 7 },
+      "forceBonus": 6,
+      "creditsBonus": 600,
+      "treasure": "Attuned Youth Kyber Crystal"
+    },
+    {
+      "id": "academy_honors",
+      "title": "Core Academy Honors Capstone",
+      "badge": "Academy Valedictorian",
+      "subtitle": "Defend an original astrogation & strategy thesis before senior sector examiners.",
+      "accentHex": "#60A5FA",
+      "statBonus": { "intellect": 8, "charisma": 5, "morale": 5 },
+      "creditsBonus": 1200,
+      "treasure": "Honors Laureate Datacard"
+    },
+    {
+      "id": "solo_freighter_run",
+      "title": "First Solo Hyperlane Run",
+      "badge": "Born Star-Pilot",
+      "subtitle": "Pilot a borrowed light shuttle through an asteroid belt and stick a flawless landing.",
+      "accentHex": "#E0A43E",
+      "statBonus": { "combat": 5, "intellect": 5, "charisma": 4, "morale": 6 },
+      "creditsBonus": 1400,
+      "treasure": "Solo Wings Flight Patch"
+    },
+    {
+      "id": "street_initiation",
+      "title": "Underworld Cantina Initiation",
+      "badge": "Street-Wise Hustler",
+      "subtitle": "Out-bluff veteran spacers in a high-stakes favor run and walk away with their respect.",
+      "accentHex": "#C084FC",
+      "statBonus": { "charisma": 8, "combat": 4, "morale": 5 },
+      "creditsBonus": 1600,
+      "treasure": "Lucky Sabacc Shift-Chip"
+    }
+  ]
+}

@@ -44,6 +44,7 @@ import { SubTabBar, type SubTabItem } from './SubTabBar';
 import { CinematicHubBanner } from './AtmosphereBackdrop';
 import { CINEMATIC_SCENES, resolveGalacticAtmosphere } from '../engine/visualAtmosphere';
 import { ActionLauncherGrid, type GameActionId } from './ActionLauncherGrid';
+import { YouthHubCard } from './YouthHubCard';
 
 export type ActivitiesSubTabId = 'planet' | 'racing_guild' | 'force_stories' | 'unknown_regions';
 
@@ -145,6 +146,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
   };
   const [openOverview, setOpenOverview] = useState(false);
   const [openForcePath, setOpenForcePath] = useState(true);
+  const [openYouthHub, setOpenYouthHub] = useState(true);
 
   useEffect(() => {
     if (requestedSubTab?.tab) {
@@ -306,6 +308,15 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
         }
       />
 
+      {activeSubTab === 'planet' && state.alive && state.age <= 16 && (
+        <YouthHubCard
+          state={state}
+          onCommitExpansionState={onCommitState}
+          open={openYouthHub}
+          onToggle={() => setOpenYouthHub((v) => !v)}
+        />
+      )}
+
       {activeSubTab === 'planet' && (
         <div className="flex items-center justify-end px-1">
           <button
@@ -340,25 +351,6 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
               : 'Expand All'}
           </button>
         </div>
-      )}
-
-      {onSelectAction && (
-        <ActionLauncherGrid
-          testId="actions-hub-grid"
-          heading="Interactive Combat, Crafting & Cantina"
-          subtitle="Forge custom gear, duel rivals, hunt bounties, play Sabacc, or continue personal stories"
-          actionIds={[
-            'lightsaber_forge',
-            'force_duel',
-            'bounty_hunt',
-            'cantina_sabacc',
-            'swoop_racing',
-            'personal_stories',
-          ]}
-          state={state}
-          catalog={catalog}
-          onSelectAction={onSelectAction}
-        />
       )}
 
       {/* Collapsible Header: Planetary Services, Sector Lore & Galactic Heat */}

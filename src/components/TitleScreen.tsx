@@ -1,5 +1,26 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Crown, Dice5, Download, Edit3, HelpCircle, Minus, Plus, RotateCcw, Shuffle, Trash2, Trophy, Upload, Users } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Crown,
+  Dice5,
+  Download,
+  Edit3,
+  FolderOpen,
+  HelpCircle,
+  Minus,
+  Play,
+  Plus,
+  RotateCcw,
+  Shuffle,
+  Trash2,
+  Trophy,
+  Upload,
+  Users,
+  X,
+  Zap,
+} from 'lucide-react';
 import type {
   CharacterGender,
   CharacterOriginId,
@@ -13,7 +34,6 @@ import type {
 } from '../engine/types';
 import {
   TOTAL_CHARTED_WORLDS,
-  TOTAL_MINIGAME_TYPES,
   TOTAL_PLAYABLE_EVENTS,
   TOTAL_PLAYABLE_JOBS,
 } from '../engine/catalog';
@@ -57,6 +77,8 @@ import { PWAInstallButton } from './PWAInstall';
 
 const TITLE_BG_SRC = './src/assets/images/title_bg_1795898379941.jpg';
 
+type TitleViewMode = 'landing' | 'step1' | 'step2' | 'step3';
+
 interface TitleScreenProps {
   catalog: GameCatalog;
   savedState: CharacterState | null;
@@ -65,6 +87,12 @@ interface TitleScreenProps {
   onSaveSlotChanged?: (nextState: CharacterState | null) => void;
 }
 
+const STEP_META: Array<{ id: Exclude<TitleViewMode, 'landing'>; num: string; label: string }> = [
+  { id: 'step1', num: '01', label: 'Era & Origin' },
+  { id: 'step2', num: '02', label: 'Identity' },
+  { id: 'step3', num: '03', label: 'Family & Launch' },
+];
+
 export const TitleScreen: React.FC<TitleScreenProps> = ({
   catalog,
   savedState,
@@ -72,13 +100,20 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onContinue,
   onSaveSlotChanged,
 }) => {
+  const [viewMode, setViewMode] = useState<TitleViewMode>('landing');
+  const [slotsOpen, setSlotsOpen] = useState(false);
+
   const [selectedEraId, setSelectedEraId] = useState<string>(catalog.eras[0]?.id ?? 'clone_wars');
   const [startingYear, setStartingYear] = useState<number>(catalog.eras[0]?.startYear ?? -22);
-  const [speciesId, setSpeciesId] = useState<string>(catalog.eras[0]?.speciesPool[0]?.id ?? 'human');
+  const [speciesId, setSpeciesId] = useState<string>(
+    catalog.eras[0]?.speciesPool[0]?.id ?? 'human'
+  );
   const [homeworld, setHomeworld] = useState<string>(
     catalog.eras[0]?.speciesPool[0]?.homeworlds[0] ?? 'Coruscant'
   );
-  const [factionId, setFactionId] = useState<string>(catalog.eras[0]?.defaultFactionId ?? 'galactic_republic');
+  const [factionId, setFactionId] = useState<string>(
+    catalog.eras[0]?.defaultFactionId ?? 'galactic_republic'
+  );
   const [nameStyle, setNameStyle] = useState<NameGenerationStyle>('species_era');
   const [name, setName] = useState<string>(() =>
     generateRandomCitizenName(undefined, Math.random, {
@@ -115,6 +150,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       forceSensitive: false,
     })
   );
+
   const [hallOfFameEntries, setHallOfFameEntries] = useState<HallOfFameEntry[]>(() =>
     loadHallOfFame()
   );
@@ -133,64 +169,18 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     return listSaveSlots(catalog);
   }, [catalog, slotTick, savedState]);
 
-  const handleSelectSlot = (slotId: SaveSlotId) => {
-    playDatapadTone('nav');
-    setActiveSaveSlotId(slotId);
-    setActiveSlotId(slotId);
-    const loaded = loadGameState(slotId);
-    onSaveSlotChanged?.(loaded);
-  };
+  const populatedSlotCount = useMemo(
+    () => saveSlots.filter((s) => !s.isEmpty).length,
+    [saveSlots]
+  );
 
-  const handleLoadAndPlaySlot = (slotId: SaveSlotId) => {
-    playDatapadTone('confirm');
-    setActiveSaveSlotId(slotId);
-    setActiveSlotId(slotId);
-    const loaded = loadGameState(slotId);
-    if (loaded) {
-      onSaveSlotChanged?.(loaded);
-      onContinue(loaded);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    window.scrollTo(0, 0);
+    if (document.scrollingElement) {
+      document.scrollingElement.scrollTop = 0;
     }
-  };
-
-  const handleDeleteSlot = (slotId: SaveSlotId) => {
-    playDatapadTone('alert');
-    deleteSaveSlot(slotId);
-    setSlotTick((n) => n + 1);
-    if (slotId === activeSlotId) {
-      onSaveSlotChanged?.(null);
-    }
-    setBackupFeedback(`Cleared ${slotId.replace('_', ' ').toUpperCase()}.`);
-  };
-
-  const handleExportActiveSlot = async () => {
-    const current = loadGameState(activeSlotId) ?? savedState;
-    if (!current) {
-      setBackupFeedback('Select a populated slot to export.');
-      return;
-    }
-    const json = exportCharacterSaveJson(current);
-    const filename = `galactic-chronicle-${current.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'save'}.json`;
-    const result = await downloadTextFile(filename, json, 'application/json;charset=utf-8');
-    if (result.success) {
-      setBackupFeedback(`Exported ${filename} to your Downloads folder.`);
-    } else {
-      setImportText(json);
-      setBackupFeedback('Save JSON placed in box below for copying.');
-    }
-  };
-
-  const handleImportJson = () => {
-    const res = importGameStateFromJson(importText, activeSlotId);
-    setBackupFeedback(res.message);
-    if (res.success && res.state) {
-      playDatapadTone('promote');
-      setImportText('');
-      setSlotTick((n) => n + 1);
-      onSaveSlotChanged?.(res.state);
-    } else {
-      playDatapadTone('alert');
-    }
-  };
+  }, [viewMode]);
 
   const originTraits = useMemo(() => getOriginTraits(), []);
   const heirloomStatuses = useMemo(
@@ -241,6 +231,18 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     [selectedEra.speciesPool, speciesId]
   );
 
+  const selectedFaction = useMemo(
+    () =>
+      activeFactions.find((f) => f.id === factionId) ??
+      catalog.factions.find((f) => f.id === factionId),
+    [activeFactions, catalog.factions, factionId]
+  );
+
+  const selectedOrigin = useMemo(
+    () => originTraits.find((o) => o.id === originId) ?? originTraits[0],
+    [originTraits, originId]
+  );
+
   useEffect(() => {
     if (!selectedEra.speciesPool.some((s) => s.id === speciesId)) {
       const fallbackSpecies = selectedEra.speciesPool[0];
@@ -257,20 +259,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       setFactionId(selectedEra.defaultFactionId);
     }
   }, [selectedEra, selectedSpecies, activeFactions, speciesId, factionId, homeworld]);
-
-  const handleSelectEra = (eraId: string) => {
-    playDatapadTone('hyperspace');
-    const nextEra = catalog.eras.find((e) => e.id === eraId);
-    setSelectedEraId(eraId);
-    if (nextEra) {
-      setStartingYear(nextEra.startYear);
-    }
-  };
-
-  const handleStepYear = (delta: number) => {
-    playDatapadTone('nav');
-    setStartingYear(clampStartYearForEra(selectedEra, clampedStartYear + delta));
-  };
 
   useEffect(() => {
     setSuggestedNames(
@@ -314,6 +302,80 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     isFamilyCustomEdited,
   ]);
 
+  const handleSelectSlot = (slotId: SaveSlotId) => {
+    playDatapadTone('nav');
+    setActiveSaveSlotId(slotId);
+    setActiveSlotId(slotId);
+    const loaded = loadGameState(slotId);
+    onSaveSlotChanged?.(loaded);
+  };
+
+  const handleLoadAndPlaySlot = (slotId: SaveSlotId) => {
+    playDatapadTone('confirm');
+    setActiveSaveSlotId(slotId);
+    setActiveSlotId(slotId);
+    const loaded = loadGameState(slotId);
+    if (loaded) {
+      onSaveSlotChanged?.(loaded);
+      setSlotsOpen(false);
+      onContinue(loaded);
+    }
+  };
+
+  const handleDeleteSlot = (slotId: SaveSlotId) => {
+    playDatapadTone('alert');
+    deleteSaveSlot(slotId);
+    setSlotTick((n) => n + 1);
+    if (slotId === activeSlotId) {
+      onSaveSlotChanged?.(null);
+    }
+    setBackupFeedback(`Cleared ${slotId.replace('_', ' ').toUpperCase()}.`);
+  };
+
+  const handleExportActiveSlot = async () => {
+    const current = loadGameState(activeSlotId) ?? savedState;
+    if (!current) {
+      setBackupFeedback('Select a populated slot to export.');
+      return;
+    }
+    const json = exportCharacterSaveJson(current);
+    const filename = `galactic-chronicle-${current.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'save'}.json`;
+    const result = await downloadTextFile(filename, json, 'application/json;charset=utf-8');
+    if (result.success) {
+      setBackupFeedback(`Exported ${filename}.`);
+    } else {
+      setImportText(json);
+      setBackupFeedback('Save JSON placed below for copying.');
+    }
+  };
+
+  const handleImportJson = () => {
+    const res = importGameStateFromJson(importText, activeSlotId);
+    setBackupFeedback(res.message);
+    if (res.success && res.state) {
+      playDatapadTone('promote');
+      setImportText('');
+      setSlotTick((n) => n + 1);
+      onSaveSlotChanged?.(res.state);
+    } else {
+      playDatapadTone('alert');
+    }
+  };
+
+  const handleSelectEra = (eraId: string) => {
+    playDatapadTone('hyperspace');
+    const nextEra = catalog.eras.find((e) => e.id === eraId);
+    setSelectedEraId(eraId);
+    if (nextEra) {
+      setStartingYear(nextEra.startYear);
+    }
+  };
+
+  const handleStepYear = (delta: number) => {
+    playDatapadTone('nav');
+    setStartingYear(clampStartYearForEra(selectedEra, clampedStartYear + delta));
+  };
+
   const handleRerollFamily = (forcedStructure?: FamilyStructureType) => {
     playDatapadTone(forcedStructure ? 'nav' : 'sabacc');
     setIsFamilyCustomEdited(Boolean(forcedStructure));
@@ -337,11 +399,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     patch: { name?: string; occupation?: string; alive?: boolean }
   ) => {
     setIsFamilyCustomEdited(true);
-    const activeFac =
-      activeFactions.find((f) => f.id === factionId) ??
-      catalog.factions.find((f) => f.id === factionId);
-    const activeOriginName =
-      originTraits.find((t) => t.id === originId)?.name ?? 'Core World Aristocrat';
     setFamilySeed((prev) => {
       const nextParents = prev.parents.map((p) =>
         p.id === parentId
@@ -366,8 +423,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             characterName: name.trim() || 'Kaelen Vey',
             homeworld: homeworld || selectedSpecies?.homeworlds[0] || 'Coruscant',
             eraName: selectedEra.name,
-            factionName: activeFac?.name ?? 'Galactic Citizens',
-            originName: activeOriginName,
+            factionName: selectedFaction?.name ?? 'Galactic Citizens',
+            originName: selectedOrigin?.name ?? 'Core World Aristocrat',
           }
         ),
       };
@@ -395,24 +452,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         [nextName, ...suggestedNames]
       )
     );
-  };
-
-  const handleCreateMoreNames = () => {
-    playDatapadTone('nav');
-    const freshBatch = generateRandomNameBatch(
-      4,
-      {
-        speciesId,
-        factionId,
-        eraId: selectedEra.id,
-        style: nameStyle,
-      },
-      [name, ...suggestedNames]
-    );
-    setSuggestedNames(freshBatch);
-    if (freshBatch[0]) {
-      setName(freshBatch[0]);
-    }
   };
 
   const handleSelectNameStyle = (nextStyle: NameGenerationStyle) => {
@@ -456,8 +495,61 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     setIsFamilyCustomEdited(false);
   };
 
+  const handleQuickRandomStart = () => {
+    playDatapadTone('confirm');
+    const next = generateRandomCharacterSetup(catalog, {
+      eraId: selectedEraId,
+      startingYear: clampedStartYear,
+      name,
+      gender,
+      speciesId,
+      factionId,
+      forceMode,
+      originId,
+    });
+    const nextEraObj = catalog.eras.find((e) => e.id === next.eraId) ?? selectedEra;
+    const nextSpeciesObj = nextEraObj.speciesPool.find((s) => s.id === next.speciesId);
+    const homePool = nextSpeciesObj?.homeworlds ?? [];
+    const chosenHomeworld =
+      homePool.length > 0 ? homePool[Math.floor(Math.random() * homePool.length)] : undefined;
+    const seed = generateFamilyBackgroundSeed(catalog, {
+      characterName: next.name,
+      eraId: next.eraId,
+      speciesId: next.speciesId,
+      homeworld: chosenHomeworld || 'Coruscant',
+      factionId: next.factionId,
+      originId: next.originId,
+      startingAge: 0,
+      forceSensitive: next.forceMode === 'yes',
+    });
+    onStartNew({
+      name: next.name,
+      gender: next.gender,
+      eraId: next.eraId,
+      startingYear: next.startingYear,
+      speciesId: next.speciesId,
+      homeworld: chosenHomeworld,
+      factionId: next.factionId,
+      originId: next.originId,
+      forceSensitive: next.forceMode === 'random' ? undefined : next.forceMode === 'yes',
+      familySeed: seed,
+      storytellerId,
+    });
+  };
+
   const handleSubmit = (e?: React.FormEvent) => {
     e?.preventDefault();
+    if (viewMode === 'step1') {
+      playDatapadTone('nav');
+      setViewMode('step2');
+      return;
+    }
+    if (viewMode === 'step2') {
+      playDatapadTone('nav');
+      setViewMode('step3');
+      return;
+    }
+    playDatapadTone('confirm');
     onStartNew({
       name: name.trim() || 'Kaelen Vey',
       gender,
@@ -474,1044 +566,1151 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     });
   };
 
-  // Support Enter / Space start handshake while on title screen outside form inputs
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        handleSubmit();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  });
+  const savedEra = savedState
+    ? catalog.eras.find((e) => e.id === savedState.eraId)
+    : undefined;
 
   return (
-    <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#070A0F] text-[#E6EDF5] datapad-shell m-0 sm:m-2 rounded-none sm:rounded-2xl">
-      <div className="datapad-corner-bracket datapad-corner-tl z-20"></div>
-      <div className="datapad-corner-bracket datapad-corner-tr z-20"></div>
-      <div className="datapad-corner-bracket datapad-corner-bl z-20"></div>
-      <div className="datapad-corner-bracket datapad-corner-br z-20"></div>
-      {/* Key-Art Backdrop + Deep-Space Starfield & Measured Negative-Space Scrim */}
-      <div className="fixed inset-0 pointer-events-none select-none overflow-hidden">
-        {!bgFailed ? (
+    <div
+      className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#090B0E] text-[#ECEFF4] flex flex-col"
+      data-testid="title-screen"
+    >
+      {/* Subtle atmospheric backdrop with measured dark carbon scrim */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+        {!bgFailed && (
           <img
             src={TITLE_BG_SRC}
-            alt="Galactic capital orbital horizon"
+            alt=""
             referrerPolicy="no-referrer"
             onError={() => setBgFailed(true)}
-            className="h-full w-full object-cover object-right opacity-50"
+            className="h-full w-full object-cover opacity-20"
           />
-        ) : (
-          <div className="h-full w-full bg-gradient-to-br from-[#0E1520] via-[#0B0F14] to-[#080B0F]" />
         )}
-        <div className="starfield-layer starfield-layer-far" aria-hidden="true" />
-        <div className="starfield-layer starfield-layer-near" aria-hidden="true" />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 opacity-60"
-          style={{
-            background:
-              'radial-gradient(ellipse 65% 50% at 80% 18%, rgba(78, 168, 222, 0.2), transparent 70%), radial-gradient(ellipse 55% 45% at 14% 85%, rgba(224, 164, 62, 0.14), transparent 70%)',
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#070B11] via-[#070B11]/82 to-[#070B11]/38" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#070B11] via-transparent to-[#070B11]/65" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#090B0E]/80 via-[#090B0E]/92 to-[#090B0E]" />
       </div>
 
-      {/* Main Content Layout (Android status-banner safe top padding) */}
-      <main className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-6xl flex-col justify-between px-4 pb-6 pt-safe-page sm:px-6 lg:px-10 lg:py-10">
-        {/* Top Utility Row */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <DatapadEmblem className="w-8 h-8 sm:w-9 sm:h-9 shrink-0" />
-            <span className="font-display text-xl font-bold tracking-wider text-[#F8FAFC] whitespace-nowrap">
-              GALACTIC CHRONICLE
+      {/* Top Navigation Bar — Clean 3-Zone Contract */}
+      <header className="relative z-20 border-b border-white/[0.1] bg-[#0B0E12]/95">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2.5 sm:gap-4 px-3.5 sm:px-6">
+          <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
+            {viewMode !== 'landing' ? (
+              <button
+                type="button"
+                onClick={() => {
+                  playDatapadTone('nav');
+                  setViewMode(
+                    viewMode === 'step1'
+                      ? 'landing'
+                      : viewMode === 'step2'
+                        ? 'step1'
+                        : 'step2'
+                  );
+                }}
+                className="min-h-[38px] px-2.5 inline-flex items-center gap-1.5 rounded-md border border-white/[0.12] bg-[#11151B] text-xs font-semibold text-[#ECEFF4] hover:border-[#D98A2B] whitespace-nowrap shrink-0"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Back</span>
+              </button>
+            ) : (
+              <DatapadEmblem className="w-6 h-6 shrink-0" />
+            )}
+            <span className="font-display text-base sm:text-xl font-bold tracking-[0.06em] text-[#ECEFF4] truncate">
+              {viewMode === 'landing' ? 'GALACTIC CHRONICLE' : 'NEW CITIZEN'}
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <MusicPlayerControl variant="compact" />
+
+          <div className="hidden md:flex items-center gap-6 text-xs font-medium text-[#96A3B3]">
             <button
               type="button"
-              data-testid="open-how-to-play-btn"
               onClick={() => {
                 playDatapadTone('nav');
-                setGuideOpen(true);
+                setSlotsOpen(true);
               }}
-              className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg border border-[#2C3F57] bg-[#111C2B]/90 px-3 text-xs font-semibold text-[#93D5FF] hover:border-[#38BDF8] hover:text-white whitespace-nowrap shrink-0"
+              className="hover:text-[#ECEFF4] transition-colors whitespace-nowrap shrink-0"
             >
-              <HelpCircle className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" aria-hidden="true" />
-              <span>How to Play</span>
+              Save Slots ({populatedSlotCount}/{saveSlots.length})
             </button>
             <button
               type="button"
-              data-testid="open-hall-of-fame-btn"
               onClick={() => {
                 playDatapadTone('nav');
                 setHallOfFameEntries(loadHallOfFame());
                 setHallOfFameOpen(true);
               }}
-              className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg border border-[#283548] bg-[#111720]/90 px-3 text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] hover:text-white whitespace-nowrap shrink-0"
+              className="hover:text-[#ECEFF4] transition-colors whitespace-nowrap shrink-0"
             >
-              <Trophy className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
-              <span>
-                Hall of Fame{hallOfFameEntries.length > 0 ? ` (${hallOfFameEntries.length})` : ''}
-              </span>
+              Hall of Fame
             </button>
-            <PWAInstallButton compact />
+            <button
+              type="button"
+              onClick={() => {
+                playDatapadTone('nav');
+                setGuideOpen(true);
+              }}
+              className="hover:text-[#ECEFF4] transition-colors whitespace-nowrap shrink-0"
+            >
+              Field Guide
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <MusicPlayerControl variant="compact" />
+            <div className="hidden sm:block">
+              <PWAInstallButton compact />
+            </div>
           </div>
         </div>
+      </header>
 
-        {/* Asymmetric Split: Title & Era Choice + Origin Configuration */}
-        <div className="my-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-          {/* Left Column: Title Lockup & Era Selection */}
-          <div className="lg:col-span-6 space-y-6">
-            <div className="space-y-3">
-              <p className="font-mono-tabular text-xs font-medium tracking-widest text-[#E0A43E] uppercase">
-                Star Wars Life Simulator · Data-Driven Datapad
-              </p>
-              <h1
-                className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.03] tracking-tight text-[#F8FAFC]"
-                style={{ textWrap: 'balance' }}
-              >
-                Chart a Life Across a Divided Galaxy
-              </h1>
-              <p className="max-w-lg text-sm sm:text-base leading-relaxed text-[#B2C0D0]">
-                Choose your era and origin across {catalog.planets.length || TOTAL_CHARTED_WORLDS} charted worlds, command flagship crews, pursue multi-year story arcs, confront bounty rivals, and build a multi-generation dynasty.
-              </p>
-            </div>
-
-            {/* 5-Slot Save Profile Manager & JSON Backup */}
-            <div
-              data-testid="save-slots-manager"
-              className="rounded-xl border border-white/10 holo-glass p-4 space-y-3"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div className="text-xs font-semibold text-[#E0A43E]">
-                    Datapad Save Profiles (5 Slots)
-                  </div>
-                  <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                    Active Target: {activeSlotId.replace('_', ' ').toUpperCase()} · Switch lives or export JSON backups
-                  </div>
+      {/* LANDING VIEW */}
+      {viewMode === 'landing' && (
+        <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-8 sm:px-6 lg:py-12">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+            {/* Left Primary Launch Column */}
+            <div className="lg:col-span-7 space-y-6">
+              <div className="space-y-3">
+                <div className="font-mono-tabular text-xs text-[#D98A2B] tracking-[0.08em]">
+                  STAR WARS LIFE SIMULATOR · {catalog.eras.length} ERAS · {TOTAL_CHARTED_WORLDS}+ WORLDS
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={handleExportActiveSlot}
-                    className="min-h-[36px] inline-flex items-center gap-1 rounded-lg border border-[#283548] bg-[#16202C] px-2.5 text-[11px] font-semibold text-[#CBD5E1] hover:border-[#38BDF8] hover:text-white"
-                  >
-                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                    Export
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowBackupBox((v) => !v)}
-                    className="min-h-[36px] inline-flex items-center gap-1 rounded-lg border border-[#283548] bg-[#16202C] px-2.5 text-[11px] font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white"
-                  >
-                    <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-                    Import
-                  </button>
-                </div>
+                <h1 className="font-display text-4xl sm:text-6xl font-bold tracking-tight text-[#ECEFF4] leading-[1.03] [text-wrap:balance]">
+                  Chart a Life Across a Galaxy at War
+                </h1>
+                <p className="max-w-xl text-sm sm:text-base text-[#96A3B3] leading-relaxed">
+                  Begin at age zero in any era from the Old Republic to the New Jedi Order. Grow through childhood crews and coming-of-age rites, forge careers or syndicates, pilot starships, and pass your dynasty to the next generation.
+                </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {saveSlots.map((slot) => {
-                  const sid = slot.slotId as SaveSlotId;
-                  const isActive = sid === activeSlotId;
-                  return (
-                    <div
-                      key={slot.slotId}
-                      className={`rounded-lg border p-2.5 flex items-center justify-between gap-2 transition-colors ${
-                        isActive
-                          ? 'border-[#E0A43E]/70 bg-[#191F2B]'
-                          : 'border-[#1E2937] bg-[#0D131B]'
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => handleSelectSlot(sid)}
-                        className="min-w-0 flex-1 text-left"
-                      >
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="font-mono-tabular text-[10px] font-bold uppercase text-[#E0A43E]">
-                            {slot.label}
-                          </span>
-                          <span className="text-xs font-semibold text-white truncate">
-                            {slot.isEmpty ? 'Empty Slot' : slot.characterName}
-                          </span>
-                        </div>
-                        <div className="font-mono-tabular text-[10px] text-[#94A3B8] truncate">
-                          {slot.isEmpty
-                            ? 'Click to target for new character'
-                            : `${formatGalacticYear(slot.currentYear ?? 0)} · Age ${slot.age} · Tier ${slot.rankTier ?? 1} · ${(slot.credits ?? 0).toLocaleString()} cr`}
-                        </div>
-                      </button>
-                      {!slot.isEmpty && (
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => handleLoadAndPlaySlot(sid)}
-                            className="min-h-[36px] rounded-md bg-[#E0A43E] px-2.5 text-[11px] font-bold text-[#0B0F14] hover:bg-[#EBBA61]"
-                          >
-                            Play
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={`Delete ${slot.label}`}
-                            onClick={() => handleDeleteSlot(sid)}
-                            className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-md border border-[#3B262B] bg-[#1C1216] text-[#F4A6A6] hover:border-[#F87171]"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              {showBackupBox && (
-                <div className="space-y-2 border-t border-[#1E2937] pt-2.5">
-                  <textarea
-                    value={importText}
-                    onChange={(e) => setImportText(e.target.value)}
-                    rows={3}
-                    placeholder="Paste exported Galactic Chronicle JSON save here to restore into the active slot..."
-                    className="w-full rounded-lg border border-[#283548] bg-[#0B1017] p-2 font-mono-tabular text-[11px] text-[#E6EDF5] placeholder:text-[#64748B]"
-                  />
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-[#94A3B8]">
-                      Restores into {activeSlotId.replace('_', ' ').toUpperCase()}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleImportJson}
-                      className="min-h-[36px] rounded-lg bg-[#38BDF8] px-3 text-xs font-bold text-[#0B0F14] hover:bg-[#7DD3FC]"
-                    >
-                      Restore Save JSON
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {backupFeedback && (
-                <p className="font-mono-tabular text-[11px] text-[#7DD3FC]">{backupFeedback}</p>
-              )}
-
+              {/* Active Save Resume Card */}
               {savedState && (
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-[#1E2937] pt-2.5">
-                  <div className="text-xs text-[#CBD5E1] truncate">
-                    Active Profile: <strong className="text-white">{savedState.name}</strong> ·{' '}
-                    <span className="font-mono-tabular text-[#94A3B8]">
-                      {formatGalacticYear(savedState.currentYear)} · Age {savedState.age} · Tier {savedState.highestRankTier ?? 1}
-                    </span>
+                <section
+                  data-testid="title-continue-card"
+                  className="rounded-lg border border-[#D98A2B]/45 bg-[#11151B] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <CharacterAvatar
+                      name={savedState.name}
+                      gender={savedState.gender}
+                      speciesId={savedState.speciesId}
+                      factionId={savedState.factionId}
+                      age={savedState.age}
+                      forceSensitive={savedState.forceSensitive}
+                      forceAlignment={savedState.forceAlignment}
+                      forceLevel={savedState.forceLevel}
+                      currentJobId={savedState.currentJobId}
+                      alive={savedState.alive}
+                      size="md"
+                    />
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="font-mono-tabular text-[11px] text-[#D98A2B]">
+                        ACTIVE RECORD · {activeSlotId.replace('_', ' ').toUpperCase()}
+                      </div>
+                      <div className="font-display text-xl font-bold text-[#ECEFF4] truncate">
+                        {savedState.name}
+                      </div>
+                      <div className="font-mono-tabular text-xs text-[#96A3B3] truncate">
+                        Age {savedState.age} · {savedEra?.name ?? savedState.eraId} ·{' '}
+                        {formatGalacticYear(savedState.currentYear)} ·{' '}
+                        {savedState.credits.toLocaleString()} cr
+                      </div>
+                    </div>
                   </div>
                   <button
                     type="button"
+                    data-testid="title-continue-btn"
                     onClick={() => {
                       playDatapadTone('confirm');
-                      onContinue(savedState);
+                      onContinue();
                     }}
-                    className="inline-flex items-center justify-center gap-2 min-h-[42px] rounded-lg bg-[#E0A43E] px-4 text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] transition-colors whitespace-nowrap shrink-0"
+                    className="min-h-[48px] px-5 rounded-md bg-[#D98A2B] text-[#090B0E] text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#E59B3E] whitespace-nowrap shrink-0"
                   >
-                    <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                    Continue Saved Life
+                    <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                    <span>Continue Life</span>
                   </button>
-                </div>
+                </section>
               )}
-            </div>
 
-            {/* 7-Era Selector: Featured Preview + Compact Grid */}
-            <div className="space-y-2.5">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-xs font-semibold text-[#94A3B8]">
-                  Select Starting Era ({catalog.eras.length} Eras)
-                </span>
-                <span className="font-mono-tabular text-[11px] text-[#E0A43E] whitespace-nowrap">
-                  {formatGalacticYear(selectedEra.startYear)} – {formatGalacticYear(selectedEra.endYear)}
-                </span>
+              {/* Primary Launch Buttons */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  data-testid="title-new-life-btn"
+                  onClick={() => {
+                    playDatapadTone('confirm');
+                    setViewMode('step1');
+                  }}
+                  className={`min-h-[52px] px-5 rounded-md text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap ${
+                    savedState
+                      ? 'border border-white/[0.16] bg-[#171D26] text-[#ECEFF4] hover:border-[#D98A2B]'
+                      : 'bg-[#D98A2B] text-[#090B0E] hover:bg-[#E59B3E]'
+                  }`}
+                >
+                  <span>Begin New Life</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="title-quick-start-btn"
+                  onClick={handleQuickRandomStart}
+                  className="min-h-[52px] px-5 rounded-md border border-white/[0.14] bg-[#11151B] text-[#ECEFF4] text-sm font-semibold inline-flex items-center justify-center gap-2 hover:border-[#6BA8D9] hover:bg-[#171D26] whitespace-nowrap"
+                >
+                  <Zap className="w-4 h-4 text-[#D98A2B]" aria-hidden="true" />
+                  <span>Quick Random Start</span>
+                </button>
               </div>
 
-              {/* Featured Selected Era Preview */}
-              <div className="rounded-xl border border-white/10 holo-glass overflow-hidden">
-                <div className="relative h-32 sm:h-36 w-full overflow-hidden">
+              {/* Clean Mobile Utility Strip */}
+              <div className="grid grid-cols-3 gap-2 pt-1 md:hidden">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playDatapadTone('nav');
+                    setSlotsOpen(true);
+                  }}
+                  className="min-h-[44px] rounded-md border border-white/[0.1] bg-[#11151B] px-2 text-xs font-semibold text-[#CBD5E1] inline-flex items-center justify-center gap-1.5"
+                >
+                  <FolderOpen className="w-3.5 h-3.5 text-[#96A3B3]" aria-hidden="true" />
+                  <span>Slots ({populatedSlotCount})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playDatapadTone('nav');
+                    setHallOfFameEntries(loadHallOfFame());
+                    setHallOfFameOpen(true);
+                  }}
+                  className="min-h-[44px] rounded-md border border-white/[0.1] bg-[#11151B] px-2 text-xs font-semibold text-[#CBD5E1] inline-flex items-center justify-center gap-1.5"
+                >
+                  <Trophy className="w-3.5 h-3.5 text-[#D98A2B]" aria-hidden="true" />
+                  <span>Legacy</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playDatapadTone('nav');
+                    setGuideOpen(true);
+                  }}
+                  className="min-h-[44px] rounded-md border border-white/[0.1] bg-[#11151B] px-2 text-xs font-semibold text-[#CBD5E1] inline-flex items-center justify-center gap-1.5"
+                >
+                  <HelpCircle className="w-3.5 h-3.5 text-[#6BA8D9]" aria-hidden="true" />
+                  <span>Guide</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Right Tactical Telemetry Dossier (Desktop + Compact Mobile Summary) */}
+            <div className="lg:col-span-5">
+              <div className="rounded-lg border border-white/[0.12] bg-[#11151B] overflow-hidden">
+                <div className="relative h-40 w-full">
                   <EraBackdropImage
                     src={selectedEra.bannerImage}
                     alt={selectedEra.name}
                     title={selectedEra.name}
                     className="h-full w-full"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B111A] via-[#0B111A]/45 to-transparent" />
-                  <div className="absolute bottom-2.5 left-3.5 right-3.5 flex items-baseline justify-between gap-2">
-                    <span className="font-display text-xl sm:text-2xl font-bold tracking-wide text-white drop-shadow truncate">
-                      {selectedEra.name}
-                    </span>
-                    <span className="font-mono-tabular text-xs font-semibold text-[#F4CA74] whitespace-nowrap shrink-0">
-                      {formatGalacticYear(selectedEra.startYear)}
-                    </span>
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#11151B] via-[#11151B]/50 to-transparent" />
+                  <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
+                    <div>
+                      <div className="font-mono-tabular text-[10px] text-[#D98A2B]">
+                        FEATURED ERA · {formatGalacticYear(selectedEra.startYear)}
+                      </div>
+                      <div className="font-display text-2xl font-bold text-[#ECEFF4]">
+                        {selectedEra.name}
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <div className="px-3.5 py-2.5">
-                  <p className="text-xs leading-relaxed text-[#A5B4C6] line-clamp-2">
-                    {selectedEra.summary}
-                  </p>
+                <div className="p-4 space-y-3">
+                  <p className="text-xs text-[#96A3B3] leading-relaxed">{selectedEra.summary}</p>
+                  <div className="grid grid-cols-3 gap-2 border-t border-white/[0.08] pt-3 font-mono-tabular">
+                    <div>
+                      <div className="text-[10px] text-[#64748B]">CAREERS</div>
+                      <div className="text-base font-bold text-[#ECEFF4]">
+                        {TOTAL_PLAYABLE_JOBS}+
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] text-[#64748B]">EVENTS</div>
+                      <div className="text-base font-bold text-[#ECEFF4]">
+                        {TOTAL_PLAYABLE_EVENTS}+
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] text-[#64748B]">WORLDS</div>
+                      <div className="text-base font-bold text-[#ECEFF4]">
+                        {TOTAL_CHARTED_WORLDS}+
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
-
-              {/* Compact Multi-Era Selection Buttons */}
-              <div
-                className="grid grid-cols-2 sm:grid-cols-3 gap-2"
-                role="radiogroup"
-                aria-label="Galactic Era Selection"
-              >
-                {catalog.eras.map((era) => {
-                  const selected = era.id === selectedEra.id;
-                  return (
-                    <button
-                      key={era.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() => handleSelectEra(era.id)}
-                      className={`min-h-[46px] text-left rounded-lg border px-2.5 py-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] ${
-                        selected
-                          ? 'border-[#E0A43E] bg-[#192433] text-white'
-                          : 'border-[#253142] bg-[#111720]/85 text-[#CBD5E1] hover:border-[#3A4D66] hover:text-white'
-                      }`}
-                    >
-                      <div className="text-xs font-semibold leading-tight truncate">
-                        {era.name}
-                      </div>
-                      <div
-                        className={`font-mono-tabular text-[11px] mt-0.5 ${
-                          selected ? 'text-[#E0A43E]' : 'text-[#7B8BA0]'
-                        }`}
-                      >
-                        {formatGalacticYear(era.startYear)}
-                      </div>
-                    </button>
-                  );
-                })}
               </div>
             </div>
           </div>
+        </main>
+      )}
 
-          {/* Right Column: Character Dossier Form */}
-          <form
-            onSubmit={handleSubmit}
-            className="lg:col-span-6 relative overflow-hidden rounded-2xl border border-white/10 holo-glass p-5 sm:p-6 space-y-5 shadow-2xl"
-          >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-24 opacity-60"
-              style={{
-                background:
-                  factionId === 'sith_empire' || factionId === 'first_order'
-                    ? 'radial-gradient(ellipse 85% 90% at 18% 0%, rgba(214, 90, 90, 0.28), transparent 72%)'
-                    : forceMode === 'yes' || factionId === 'jedi_order'
-                      ? 'radial-gradient(ellipse 85% 90% at 18% 0%, rgba(78, 168, 222, 0.28), transparent 72%)'
-                      : 'radial-gradient(ellipse 85% 90% at 18% 0%, rgba(224, 164, 62, 0.24), transparent 72%)',
-              }}
-            />
-            <div className="relative flex items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
-              <div className="flex items-center gap-4 min-w-0">
-                {(() => {
-                  const previewAccent =
-                    factionId === 'sith_empire' || factionId === 'first_order'
-                      ? '#E05252'
-                      : forceMode === 'yes' || factionId === 'jedi_order'
-                        ? '#56CCF2'
-                        : '#E0A43E';
-                  return (
-                    <div
-                      className="shrink-0 rounded-[18px] p-[2.5px]"
-                      style={{
-                        background: `linear-gradient(135deg, ${previewAccent}, rgba(255,255,255,0.2) 50%, ${previewAccent}55)`,
-                        boxShadow: `0 0 24px ${previewAccent}45`,
-                      }}
-                    >
-                      <div className="holo-portrait-frame rounded-[15px] bg-[#0B111A]">
-                        <CharacterAvatar
-                          name={name || 'Kaelen Vey'}
-                          gender={gender}
-                          speciesId={speciesId}
-                          factionId={factionId}
-                          age={20}
-                          forceSensitive={forceMode === 'yes'}
-                          forceAlignment={
-                            factionId === 'sith_empire' || factionId === 'first_order'
-                              ? -40
-                              : factionId === 'jedi_order' || factionId === 'rebel_alliance' || factionId === 'resistance'
-                                ? 40
-                                : 0
-                          }
-                          showFaceInPreview
-                          size="xl"
-                          className="border-0"
-                          dataTestId="creator-character-avatar"
-                        />
-                      </div>
-                    </div>
-                  );
-                })()}
-                <div className="min-w-0 space-y-0.5">
-                  <div className="font-mono-tabular text-[11px] uppercase tracking-wider text-[#E0A43E]">
-                    Live Holographic Preview
-                  </div>
-                  <h2 className="font-display text-2xl sm:text-[26px] font-bold tracking-wide text-white leading-tight truncate">
-                    New Citizen Dossier
-                  </h2>
-                  <span
-                    data-testid="creator-birth-summary"
-                    className="font-mono-tabular text-xs text-[#9FB0C3] whitespace-nowrap"
+      {/* 3-STEP GUIDED CHARACTER CREATOR */}
+      {viewMode !== 'landing' && (
+        <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pt-5 pb-28 sm:px-6">
+          {/* Clean 3-Step Indicator + Quick Randomize */}
+          <div className="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-white/[0.1] pb-4">
+            <div className="grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-2">
+              {STEP_META.map((step, idx) => {
+                const isActive = viewMode === step.id;
+                const stepOrder = viewMode === 'step1' ? 0 : viewMode === 'step2' ? 1 : 2;
+                const isComplete = idx < stepOrder;
+                const shortLabel =
+                  step.id === 'step1' ? 'Era' : step.id === 'step2' ? 'Identity' : 'Launch';
+                return (
+                  <button
+                    key={step.id}
+                    type="button"
+                    onClick={() => {
+                      playDatapadTone('nav');
+                      setViewMode(step.id);
+                    }}
+                    className={`min-h-[40px] px-2 sm:px-3 rounded-md inline-flex items-center justify-center gap-1.5 text-xs font-semibold whitespace-nowrap border transition-colors ${
+                      isActive
+                        ? 'border-[#D98A2B] bg-[#D98A2B]/15 text-[#F4D18C]'
+                        : isComplete
+                          ? 'border-[#3FA372]/40 bg-[#0F1B16] text-[#7FE0AE]'
+                          : 'border-white/[0.1] bg-[#11151B] text-[#96A3B3] hover:text-white'
+                    }`}
                   >
-                    Born Age 0 · {getGenderLabel(gender)} · {formatGalacticYear(clampedStartYear)} · {homeworld || selectedSpecies?.homeworlds[0] || 'Coruscant'}
-                  </span>
-                </div>
-              </div>
+                    <span className="font-mono-tabular text-[11px]">
+                      {isComplete ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : step.num}
+                    </span>
+                    <span className="sm:hidden">{shortLabel}</span>
+                    <span className="hidden sm:inline">{step.label}</span>
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Name & Name Generator Studio */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <label htmlFor="citizen-name" className="block text-xs font-medium text-[#CBD5E1]">
-                  Character Name
-                </label>
-                <div
-                  className="inline-flex items-center gap-1"
-                  role="group"
-                  aria-label="Name generator mode"
-                >
-                  {(
-                    [
-                      { id: 'species_era', label: 'Species' },
-                      { id: 'curated', label: 'Archive' },
-                      { id: 'synthesized', label: 'Forged' },
-                      { id: 'callsign', label: 'Callsign' },
-                    ] as const
-                  ).map((mode) => {
-                    const active = nameStyle === mode.id;
+            <button
+              type="button"
+              onClick={handleRandomizeCharacter}
+              className="min-h-[40px] px-3 rounded-md border border-white/[0.12] bg-[#11151B] text-xs font-semibold text-[#ECEFF4] inline-flex items-center justify-center gap-1.5 hover:border-[#D98A2B] whitespace-nowrap self-start sm:self-auto"
+            >
+              <Shuffle className="w-3.5 h-3.5 text-[#D98A2B]" aria-hidden="true" />
+              <span>Randomize All</span>
+            </button>
+          </div>
+
+          {/* STEP 1: ERA, TIMELINE, FACTION & ORIGIN */}
+          {viewMode === 'step1' && (
+            <div className="space-y-6" data-testid="creator-step-1">
+              <section className="space-y-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h2 className="font-display text-2xl font-bold text-[#ECEFF4]">
+                    01. Select Galactic Era
+                  </h2>
+                  <span className="font-mono-tabular text-xs text-[#D98A2B]">
+                    {formatGalacticYear(clampedStartYear)}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  {catalog.eras.map((era) => {
+                    const active = era.id === selectedEra.id;
                     return (
                       <button
-                        key={mode.id}
+                        key={era.id}
                         type="button"
-                        onClick={() => handleSelectNameStyle(mode.id)}
-                        className={`px-2 py-0.5 rounded text-[11px] font-mono-tabular transition-colors whitespace-nowrap ${
+                        data-testid={`era-card-${era.id}`}
+                        onClick={() => handleSelectEra(era.id)}
+                        className={`text-left rounded-lg border p-3.5 transition-colors ${
                           active
-                            ? 'bg-[#E0A43E]/20 text-[#E0A43E] border border-[#E0A43E]/60'
-                            : 'bg-[#0B0F14] text-[#94A3B8] border border-[#1E293B] hover:text-white'
+                            ? 'border-[#D98A2B] bg-[#171D26]'
+                            : 'border-white/[0.1] bg-[#11151B] hover:border-white/[0.24]'
                         }`}
                       >
-                        {mode.label}
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="font-display text-lg font-bold text-[#ECEFF4] truncate">
+                            {era.name}
+                          </span>
+                          <span className="font-mono-tabular text-[11px] text-[#D98A2B] shrink-0">
+                            {formatGalacticYear(era.startYear)}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-[#96A3B3] line-clamp-2 leading-snug">
+                          {era.summary}
+                        </p>
                       </button>
                     );
                   })}
                 </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <input
-                  id="citizen-name"
-                  type="text"
-                  maxLength={36}
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Enter character name"
-                  className="w-full min-h-[44px] rounded-lg border border-[#283548] bg-[#0B0F14] px-3.5 text-sm text-white placeholder-[#64748B] focus:border-[#E0A43E] focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={handleRandomizeName}
-                  aria-label="Randomize character name"
-                  title="Roll a random name"
-                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg border border-[#283548] bg-[#161F2B] text-[#CBD5E1] hover:border-[#E0A43E] hover:text-[#E0A43E] shrink-0"
-                >
-                  <Dice5 className="w-5 h-5" />
-                </button>
-                <button
-                  type="button"
-                  data-testid="create-more-names-btn"
-                  onClick={handleCreateMoreNames}
-                  aria-label="Create more random names"
-                  title="Create 4 new random names"
-                  className="min-h-[44px] px-3 flex items-center justify-center gap-1.5 rounded-lg border border-[#283548] bg-[#161F2B] text-xs font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-[#E0A43E] shrink-0 whitespace-nowrap"
-                >
-                  <Shuffle className="w-3.5 h-3.5 text-[#E0A43E]" aria-hidden="true" />
-                  <span>More Names</span>
-                </button>
-              </div>
-              <div
-                data-testid="random-name-suggestions"
-                className="grid grid-cols-2 gap-1.5 pt-0.5"
-              >
-                {suggestedNames.map((suggestion) => {
-                  const isSelected = name === suggestion;
-                  return (
-                    <button
-                      key={suggestion}
-                      type="button"
-                      onClick={() => {
-                        playDatapadTone('nav');
-                        setName(suggestion);
-                      }}
-                      className={`min-h-[32px] px-2.5 py-1 rounded-md border text-left text-xs font-mono-tabular truncate transition-colors ${
-                        isSelected
-                          ? 'border-[#E0A43E] bg-[#E0A43E]/15 text-[#F6C86E]'
-                          : 'border-[#1E293B] bg-[#0B0F14]/80 text-[#94A3B8] hover:border-[#3B4C63] hover:text-white'
-                      }`}
-                    >
-                      {suggestion}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
 
-            {/* Gender Identity Selector */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="block text-xs font-medium text-[#CBD5E1]">
-                  Gender Identity
-                </span>
-                <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
-                  {getGenderLabel(gender)}
-                </span>
-              </div>
-              <div
-                role="radiogroup"
-                aria-label="Character gender"
-                data-testid="gender-selector"
-                className="grid grid-cols-3 gap-2"
-              >
-                {CHARACTER_GENDERS.map((gOption) => {
-                  const selected = gender === gOption;
-                  return (
-                    <button
-                      key={gOption}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      data-testid={`gender-btn-${gOption}`}
-                      onClick={() => {
-                        playDatapadTone('nav');
-                        setGender(gOption);
-                      }}
-                      className={`min-h-[44px] rounded-lg border px-3 text-xs font-semibold transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] ${
-                        selected
-                          ? 'border-[#E0A43E] bg-[#192433] text-white shadow-[0_0_12px_rgba(224,164,62,0.18)]'
-                          : 'border-[#283548] bg-[#0B0F14] text-[#94A3B8] hover:border-[#3A4D66] hover:text-white'
-                      }`}
-                    >
-                      {getGenderLabel(gOption)}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+                {/* Starting Year Control */}
+                {hasYearRange && (
+                  <div className="rounded-lg border border-white/[0.1] bg-[#11151B] p-3.5 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div className="text-xs font-semibold text-[#ECEFF4]">Starting Year</div>
+                        <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
+                          {activeMilestoneAtYear
+                            ? `Flashpoint: ${activeMilestoneAtYear.title}`
+                            : `${formatGalacticYear(minEraYear)} to ${formatGalacticYear(maxEraYear)}`}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleStepYear(-5)}
+                          className="min-h-[38px] px-2.5 rounded-md border border-white/[0.12] bg-[#090B0E] font-mono-tabular text-xs text-[#CBD5E1]"
+                        >
+                          -5
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleStepYear(-1)}
+                          aria-label="Decrease starting year"
+                          className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-md border border-white/[0.12] bg-[#090B0E] text-[#CBD5E1]"
+                        >
+                          <Minus className="w-3.5 h-3.5" />
+                        </button>
+                        <span className="min-w-[78px] text-center font-mono-tabular text-sm font-bold text-[#D98A2B]">
+                          {formatGalacticYear(clampedStartYear)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleStepYear(1)}
+                          aria-label="Increase starting year"
+                          className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-md border border-white/[0.12] bg-[#090B0E] text-[#CBD5E1]"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleStepYear(5)}
+                          className="min-h-[38px] px-2.5 rounded-md border border-white/[0.12] bg-[#090B0E] font-mono-tabular text-xs text-[#CBD5E1]"
+                        >
+                          +5
+                        </button>
+                      </div>
+                    </div>
+                    {yearMilestoneShortcuts.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1 border-t border-white/[0.06]">
+                        {yearMilestoneShortcuts.map((ms) => (
+                          <button
+                            key={ms.year}
+                            type="button"
+                            onClick={() => {
+                              playDatapadTone('nav');
+                              setStartingYear(ms.year);
+                            }}
+                            className={`min-h-[34px] px-2.5 rounded-md border text-[11px] font-medium ${
+                              clampedStartYear === ms.year
+                                ? 'border-[#D98A2B] bg-[#D98A2B]/15 text-[#F4D18C]'
+                                : 'border-white/[0.08] bg-[#090B0E] text-[#96A3B3] hover:text-white'
+                            }`}
+                          >
+                            {formatGalacticYear(ms.year)} · {ms.title}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </section>
 
-            {/* Species, Birth Homeworld & Faction */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <div className="space-y-1.5">
-                <label htmlFor="citizen-species" className="block text-xs font-medium text-[#CBD5E1]">
-                  Species
-                </label>
-                <select
-                  id="citizen-species"
-                  value={speciesId}
-                  onChange={(e) => {
-                    const nextSpId = e.target.value;
-                    setSpeciesId(nextSpId);
-                    const nextSp = selectedEra.speciesPool.find((sp) => sp.id === nextSpId);
-                    if (nextSp?.homeworlds[0]) {
-                      setHomeworld(nextSp.homeworlds[0]);
-                    }
-                  }}
-                  className="w-full min-h-[44px] rounded-lg border border-[#283548] bg-[#0B0F14] pl-3 pr-8 text-sm text-white focus:border-[#E0A43E] focus:outline-none truncate"
-                >
-                  {selectedEra.speciesPool.map((sp) => (
-                    <option key={sp.id} value={sp.id}>
-                      {sp.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                <label htmlFor="citizen-homeworld" className="block text-xs font-medium text-[#CBD5E1]">
-                  Birth Planet
-                </label>
-                <select
-                  id="citizen-homeworld"
-                  data-testid="citizen-homeworld-select"
-                  value={homeworld}
-                  onChange={(e) => {
-                    playDatapadTone('nav');
-                    setHomeworld(e.target.value);
-                  }}
-                  className="w-full min-h-[44px] rounded-lg border border-[#283548] bg-[#0B0F14] pl-3 pr-8 text-sm text-white focus:border-[#E0A43E] focus:outline-none truncate"
-                >
-                  {(selectedSpecies?.homeworlds ?? ['Coruscant']).map((hw) => (
-                    <option key={hw} value={hw}>
-                      {hw}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                <label htmlFor="citizen-faction" className="block text-xs font-medium text-[#CBD5E1]">
+              {/* Starting Faction */}
+              <section className="space-y-2.5">
+                <h3 className="font-display text-xl font-bold text-[#ECEFF4]">
                   Starting Allegiance
-                </label>
-                <select
-                  id="citizen-faction"
-                  value={factionId}
-                  onChange={(e) => setFactionId(e.target.value)}
-                  className="w-full min-h-[44px] rounded-lg border border-[#283548] bg-[#0B0F14] pl-3 pr-8 text-sm text-white focus:border-[#E0A43E] focus:outline-none truncate"
-                >
-                  {activeFactions.map((fac) => (
-                    <option key={fac.id} value={fac.id}>
-                      {fac.shortName} — {fac.headquarters}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* Starting Year Selector */}
-            <div className="space-y-2 rounded-xl border border-[#253142] bg-[#0B0F14]/90 p-3.5">
-              <div className="flex items-baseline justify-between gap-2">
-                <label htmlFor="citizen-start-year" className="text-xs font-medium text-[#CBD5E1]">
-                  Starting Year
-                </label>
-                <span
-                  data-testid="start-year-display"
-                  className="font-mono-tabular text-xs font-semibold text-[#E0A43E] whitespace-nowrap"
-                >
-                  {formatGalacticYear(clampedStartYear)}
-                </span>
-              </div>
-
-              {hasYearRange && (
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleStepYear(-1)}
-                    disabled={clampedStartYear <= minEraYear}
-                    aria-label="Earlier start year"
-                    className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-[#283548] bg-[#161F2B] text-[#CBD5E1] hover:border-[#E0A43E] hover:text-[#E0A43E] disabled:opacity-40 shrink-0"
-                  >
-                    <Minus className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                  <input
-                    id="citizen-start-year"
-                    type="range"
-                    min={minEraYear}
-                    max={maxEraYear}
-                    step={1}
-                    value={clampedStartYear}
-                    onChange={(e) => setStartingYear(Number(e.target.value))}
-                    aria-label="Starting year"
-                    className="datapad-range w-full h-6"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => handleStepYear(1)}
-                    disabled={clampedStartYear >= maxEraYear}
-                    aria-label="Later start year"
-                    className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-[#283548] bg-[#161F2B] text-[#CBD5E1] hover:border-[#E0A43E] hover:text-[#E0A43E] disabled:opacity-40 shrink-0"
-                  >
-                    <Plus className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                </div>
-              )}
-
-              <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#7B8BA0]">
-                <span>{formatGalacticYear(minEraYear)}</span>
-                <span className="truncate px-2 text-center text-[#94A3B8]">
-                  {activeMilestoneAtYear ? activeMilestoneAtYear.title : selectedEra.shortName}
-                </span>
-                <span>{formatGalacticYear(maxEraYear)}</span>
-              </div>
-
-              {yearMilestoneShortcuts.length > 1 && (
-                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                  {yearMilestoneShortcuts.map((ms) => {
-                    const isActive = clampedStartYear === ms.year;
+                </h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {activeFactions.map((fac) => {
+                    const active = fac.id === factionId;
                     return (
                       <button
-                        key={ms.year}
+                        key={fac.id}
                         type="button"
                         onClick={() => {
                           playDatapadTone('nav');
-                          setStartingYear(ms.year);
+                          setFactionId(fac.id);
                         }}
-                        className={`min-h-[32px] rounded-md border px-2 text-[11px] font-mono-tabular transition-colors ${
-                          isActive
-                            ? 'border-[#E0A43E] bg-[#192433] text-[#E0A43E]'
-                            : 'border-[#253142] bg-[#111720] text-[#94A3B8] hover:border-[#3A4D66] hover:text-white'
+                        className={`min-h-[48px] text-left rounded-lg border px-3 py-2.5 transition-colors ${
+                          active
+                            ? 'border-[#D98A2B] bg-[#171D26] text-[#ECEFF4]'
+                            : 'border-white/[0.1] bg-[#11151B] text-[#96A3B3] hover:text-white'
                         }`}
                       >
-                        {formatGalacticYear(ms.year)}
+                        <div className="text-xs font-bold text-[#ECEFF4] truncate">{fac.name}</div>
+                        <div className="text-[11px] text-[#96A3B3] truncate">{fac.shortName}</div>
                       </button>
                     );
                   })}
                 </div>
-              )}
-            </div>
+              </section>
 
-            {/* Character Origin Background Selector */}
-            <div className="space-y-1.5">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-xs font-medium text-[#CBD5E1]">Origin Background</span>
-                <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
-                  {originTraits.find((t) => t.id === originId)?.summary}
-                </span>
+              {/* Origin Background */}
+              <section className="space-y-2.5">
+                <h3 className="font-display text-xl font-bold text-[#ECEFF4]">Origin Background</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {originTraits.map((origin) => {
+                    const active = origin.id === originId;
+                    return (
+                      <button
+                        key={origin.id}
+                        type="button"
+                        onClick={() => {
+                          playDatapadTone('nav');
+                          setOriginId(origin.id);
+                        }}
+                        className={`text-left rounded-lg border p-3 transition-colors ${
+                          active
+                            ? 'border-[#D98A2B] bg-[#171D26]'
+                            : 'border-white/[0.1] bg-[#11151B] hover:border-white/[0.22]'
+                        }`}
+                      >
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="text-sm font-bold text-[#ECEFF4]">{origin.name}</span>
+                          <span className="font-mono-tabular text-[11px] text-[#D98A2B]">
+                            {origin.startingCreditsBonus >= 0 ? '+' : ''}
+                            {origin.startingCreditsBonus.toLocaleString()} cr
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-xs text-[#96A3B3] leading-snug">
+                          {origin.summary}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            </div>
+          )}
+
+          {/* STEP 2: IDENTITY, SPECIES, HOMEWORLD & FORCE */}
+          {viewMode === 'step2' && (
+            <div className="space-y-6" data-testid="creator-step-2">
+              {/* Live Portrait Dossier Header */}
+              <div className="rounded-lg border border-white/[0.12] bg-[#11151B] p-4 flex items-center gap-4">
+                <CharacterAvatar
+                  name={name || 'Citizen'}
+                  gender={gender}
+                  speciesId={speciesId}
+                  factionId={factionId}
+                  age={18}
+                  forceSensitive={forceMode === 'yes'}
+                  forceAlignment={0}
+                  forceLevel={forceMode === 'yes' ? 35 : 0}
+                  size="lg"
+                />
+                <div className="min-w-0 space-y-1">
+                  <div className="font-mono-tabular text-[11px] text-[#D98A2B]">
+                    CITIZEN DOSSIER · {selectedEra.name}
+                  </div>
+                  <div className="font-display text-2xl font-bold text-[#ECEFF4] truncate">
+                    {name.trim() || 'Unnamed Citizen'}
+                  </div>
+                  <div className="font-mono-tabular text-xs text-[#96A3B3]">
+                    {selectedSpecies?.name} · {homeworld} · {getGenderLabel(gender)}
+                  </div>
+                </div>
               </div>
-              <div
-                className="grid grid-cols-2 sm:grid-cols-3 gap-1.5"
-                role="radiogroup"
-                aria-label="Character origin background"
-              >
-                {originTraits.map((trait) => {
-                  const selected = originId === trait.id;
-                  return (
+
+              {/* Name & Generator */}
+              <section className="rounded-lg border border-white/[0.1] bg-[#11151B] p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="character-name-input" className="text-sm font-bold text-[#ECEFF4]">
+                    Character Name
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleRandomizeName}
+                    className="min-h-[38px] px-3 rounded-md border border-white/[0.12] bg-[#090B0E] text-xs font-semibold text-[#D98A2B] inline-flex items-center gap-1.5"
+                  >
+                    <Dice5 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Reroll Name</span>
+                  </button>
+                </div>
+                <input
+                  id="character-name-input"
+                  data-testid="character-name-input"
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  maxLength={40}
+                  placeholder="Enter character name"
+                  className="w-full min-h-[46px] rounded-md border border-white/[0.15] bg-[#090B0E] px-3.5 text-sm font-medium text-[#ECEFF4] focus:border-[#D98A2B] focus:outline-none"
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      { id: 'species_era', label: 'Lore Matched' },
+                      { id: 'core_world', label: 'Core World' },
+                      { id: 'outer_rim', label: 'Outer Rim' },
+                      { id: 'force_mystic', label: 'Force Mystic' },
+                    ] as Array<{ id: NameGenerationStyle; label: string }>
+                  ).map((st) => (
                     <button
-                      key={trait.id}
+                      key={st.id}
                       type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      data-testid={`origin-opt-${trait.id}`}
-                      onClick={() => {
-                        playDatapadTone('nav');
-                        setOriginId(trait.id);
-                      }}
-                      className={`min-h-[44px] rounded-lg border px-2.5 py-1.5 text-left transition-colors ${
-                        selected
-                          ? 'border-[#E0A43E] bg-[#192433] text-white'
-                          : 'border-[#253142] bg-[#0B0F14] text-[#94A3B8] hover:border-[#3A4D66] hover:text-white'
+                      onClick={() => handleSelectNameStyle(st.id)}
+                      className={`min-h-[34px] px-2.5 rounded-md border text-[11px] font-semibold ${
+                        nameStyle === st.id
+                          ? 'border-[#D98A2B] bg-[#D98A2B]/15 text-[#F4D18C]'
+                          : 'border-white/[0.08] bg-[#090B0E] text-[#96A3B3]'
                       }`}
                     >
-                      <div className="text-[11px] font-semibold leading-tight truncate">
-                        {trait.name}
-                      </div>
-                      <div className="font-mono-tabular text-[10px] text-[#7B8BA0] truncate mt-0.5">
-                        +{trait.startingCreditsBonus} cr
-                      </div>
+                      {st.label}
                     </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Force Sensitivity Selector */}
-            <div className="space-y-1.5">
-              <span className="block text-xs font-medium text-[#CBD5E1]">Force Sensitivity</span>
-              <div className="grid grid-cols-3 gap-1.5 rounded-lg bg-[#0B0F14] p-1 border border-[#253142]">
-                {[
-                  { id: 'random', label: 'Chance Roll' },
-                  { id: 'yes', label: 'Sensitive' },
-                  { id: 'no', label: 'Standard' },
-                ].map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => {
-                      playDatapadTone(opt.id === 'yes' ? 'force' : 'nav');
-                      setForceMode(opt.id as 'random' | 'yes' | 'no');
-                    }}
-                    aria-pressed={forceMode === opt.id}
-                    className={`min-h-[40px] rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
-                      forceMode === opt.id
-                        ? 'bg-[#253142] text-white'
-                        : 'text-[#94A3B8] hover:text-white'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Dynasty Heirloom Perk Selector */}
-            <div className="space-y-1.5" data-testid="heirloom-selector-block">
-              <div className="flex items-baseline justify-between gap-2">
-                <label htmlFor="citizen-heirloom" className="text-xs font-medium text-[#CBD5E1] inline-flex items-center gap-1.5">
-                  <Crown className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
-                  <span>Dynasty Heirloom Perk</span>
-                </label>
-                <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                  {unlockedHeirlooms.length}/{heirloomStatuses.length} Unlocked
-                </span>
-              </div>
-              {unlockedHeirlooms.length > 0 ? (
-                <select
-                  id="citizen-heirloom"
-                  value={selectedHeirloomId}
-                  onChange={(e) => {
-                    playDatapadTone('nav');
-                    setSelectedHeirloomId(e.target.value);
-                  }}
-                  className="w-full min-h-[42px] rounded-lg border border-[#283548] bg-[#0B0F14] pl-3 pr-8 text-xs text-white focus:border-[#E0A43E] focus:outline-none truncate"
-                >
-                  <option value="">None (Standard Start)</option>
-                  {unlockedHeirlooms.map(({ heirloom }) => (
-                    <option key={heirloom.id} value={heirloom.id}>
-                      {heirloom.name} — {heirloom.summary}
-                    </option>
                   ))}
-                </select>
-              ) : (
-                <div className="rounded-lg border border-[#1E2937] bg-[#0B0F14]/80 px-3 py-2 text-[11px] text-[#8FA0B5]">
-                  Complete a chronicle to unlock permanent Dynasty Heirloom Perks for future lives.
                 </div>
-              )}
-            </div>
-
-            {/* Family & Pre-Game Lore Dossier */}
-            <div
-              data-testid="creator-family-card"
-              className="rounded-xl border border-[#233246] bg-[#0B1018]/90 p-3.5 space-y-2.5"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
-                    <Users className="w-3.5 h-3.5 text-[#4EA8DE] shrink-0" aria-hidden="true" />
-                    <span>Family & Pre-Game Lore</span>
-                  </div>
-                  <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                    {familySeed.structureLabel} · {homeworld || selectedSpecies?.homeworlds[0] || 'Coruscant'}
-                  </div>
+                <div className="flex flex-wrap gap-1.5 pt-1 border-t border-white/[0.06]">
+                  {suggestedNames.map((sug) => (
+                    <button
+                      key={sug}
+                      type="button"
+                      onClick={() => {
+                        playDatapadTone('nav');
+                        setName(sug);
+                      }}
+                      className="min-h-[34px] px-2.5 rounded-md border border-white/[0.08] bg-[#090B0E] text-xs text-[#CBD5E1] hover:border-[#D98A2B]"
+                    >
+                      {sug}
+                    </button>
+                  ))}
                 </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    data-testid="reroll-family-btn"
-                    onClick={() => handleRerollFamily()}
-                    className="min-h-[40px] px-2.5 rounded-lg border border-[#283548] bg-[#131C28] text-[11px] font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-[#E0A43E] inline-flex items-center gap-1 whitespace-nowrap"
-                  >
-                    <Dice5 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    Reroll
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="edit-family-btn"
-                    aria-expanded={editFamilyOpen}
-                    onClick={() => {
-                      playDatapadTone('nav');
-                      setEditFamilyOpen((v) => !v);
-                    }}
-                    className="min-h-[40px] px-2.5 rounded-lg border border-[#283548] bg-[#131C28] text-[11px] font-semibold text-[#CBD5E1] hover:border-[#4EA8DE] hover:text-white inline-flex items-center gap-1 whitespace-nowrap"
-                  >
-                    <Edit3 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    {editFamilyOpen ? 'Done' : 'Edit'}
-                  </button>
-                </div>
-              </div>
+              </section>
 
-              <div className="space-y-1.5 divide-y divide-[#182230]">
-                {familySeed.parents.map((p) => (
-                  <div key={p.id} className="pt-1.5 first:pt-0 text-xs">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                      <span className="font-semibold text-white">{p.name}</span>
-                      <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                        {p.roleLabel} · {p.occupation} ·{' '}
-                        {p.alive ? `Living, Age ${p.age}` : 'Deceased'}
-                      </span>
-                    </div>
+              {/* Gender & Force Sensitivity */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <section className="rounded-lg border border-white/[0.1] bg-[#11151B] p-4 space-y-2.5">
+                  <div className="text-sm font-bold text-[#ECEFF4]">Gender</div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {CHARACTER_GENDERS.map((g) => (
+                      <button
+                        key={g}
+                        type="button"
+                        onClick={() => {
+                          playDatapadTone('nav');
+                          setGender(g);
+                        }}
+                        className={`min-h-[44px] rounded-md border text-xs font-semibold ${
+                          gender === g
+                            ? 'border-[#D98A2B] bg-[#D98A2B]/15 text-[#F4D18C]'
+                            : 'border-white/[0.1] bg-[#090B0E] text-[#96A3B3]'
+                        }`}
+                      >
+                        {getGenderLabel(g)}
+                      </button>
+                    ))}
                   </div>
-                ))}
-              </div>
+                </section>
 
-              <p
-                data-testid="creator-family-prologue"
-                className="text-xs text-[#B2C0D0] leading-relaxed border-t border-[#182230] pt-2"
-              >
-                {familySeed.familyPrologue}
-              </p>
-
-              {editFamilyOpen && (
-                <div
-                  data-testid="creator-family-editor"
-                  className="border-t border-[#233246] pt-2.5 space-y-2.5"
-                >
-                  <div className="flex flex-wrap items-center gap-1.5">
+                <section className="rounded-lg border border-white/[0.1] bg-[#11151B] p-4 space-y-2.5">
+                  <div className="text-sm font-bold text-[#ECEFF4]">Force Sensitivity</div>
+                  <div className="grid grid-cols-3 gap-2">
                     {(
                       [
-                        'two_parents',
-                        'single_parent',
-                        'adoptive_guardians',
-                        'orphan',
-                      ] as FamilyStructureType[]
-                    ).map((st) => {
-                      const active = familySeed.structure === st;
-                      return (
+                        { id: 'random', label: 'Chance' },
+                        { id: 'yes', label: 'Force-Attuned' },
+                        { id: 'no', label: 'Non-Force' },
+                      ] as Array<{ id: ForceSensitivityMode; label: string }>
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          playDatapadTone('nav');
+                          setForceMode(opt.id);
+                        }}
+                        className={`min-h-[44px] px-2 rounded-md border text-xs font-semibold ${
+                          forceMode === opt.id
+                            ? 'border-[#6BA8D9] bg-[#6BA8D9]/15 text-[#BAE6FD]'
+                            : 'border-white/[0.1] bg-[#090B0E] text-[#96A3B3]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              </div>
+
+              {/* Species & Homeworld */}
+              <section className="rounded-lg border border-white/[0.1] bg-[#11151B] p-4 space-y-3">
+                <div className="text-sm font-bold text-[#ECEFF4]">Species</div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {selectedEra.speciesPool.map((sp) => {
+                    const active = sp.id === speciesId;
+                    return (
+                      <button
+                        key={sp.id}
+                        type="button"
+                        onClick={() => {
+                          playDatapadTone('nav');
+                          setSpeciesId(sp.id);
+                          if (sp.homeworlds[0]) setHomeworld(sp.homeworlds[0]);
+                        }}
+                        className={`min-h-[46px] text-left rounded-md border px-3 py-2 ${
+                          active
+                            ? 'border-[#D98A2B] bg-[#171D26] text-[#ECEFF4]'
+                            : 'border-white/[0.1] bg-[#090B0E] text-[#96A3B3] hover:text-white'
+                        }`}
+                      >
+                        <div className="text-xs font-bold text-[#ECEFF4] truncate">{sp.name}</div>
+                        <div className="font-mono-tabular text-[10px] text-[#96A3B3]">
+                          Lifespan {sp.lifespanMin}–{sp.lifespanMax} yrs
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {selectedSpecies && selectedSpecies.homeworlds.length > 0 && (
+                  <div className="pt-2 border-t border-white/[0.07] space-y-2">
+                    <div className="text-xs font-semibold text-[#96A3B3]">Birth Homeworld</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {selectedSpecies.homeworlds.map((hw) => (
                         <button
-                          key={st}
+                          key={hw}
                           type="button"
-                          data-testid={`family-structure-${st}`}
-                          onClick={() => handleRerollFamily(st)}
-                          className={`min-h-[36px] px-2.5 rounded-md border text-[11px] font-semibold transition-colors whitespace-nowrap ${
-                            active
-                              ? 'border-[#E0A43E] bg-[#1D1810] text-[#F4D18C]'
-                              : 'border-[#253142] bg-[#0B0F14] text-[#94A3B8] hover:text-white'
+                          onClick={() => {
+                            playDatapadTone('nav');
+                            setHomeworld(hw);
+                          }}
+                          className={`min-h-[38px] px-3 rounded-md border text-xs font-semibold ${
+                            homeworld === hw
+                              ? 'border-[#D98A2B] bg-[#D98A2B]/15 text-[#F4D18C]'
+                              : 'border-white/[0.1] bg-[#090B0E] text-[#96A3B3]'
                           }`}
                         >
-                          {getFamilyStructureLabel(st)}
+                          {hw}
                         </button>
-                      );
-                    })}
+                      ))}
+                    </div>
                   </div>
+                )}
+              </section>
+            </div>
+          )}
 
-                  <div className="space-y-2">
+          {/* STEP 3: FAMILY, STORYTELLER, HEIRLOOM & FINAL SUMMARY */}
+          {viewMode === 'step3' && (
+            <div className="space-y-5" data-testid="creator-step-3">
+              {/* Family Background */}
+              <section className="rounded-lg border border-white/[0.12] bg-[#11151B] p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-sm font-bold text-[#ECEFF4] inline-flex items-center gap-2">
+                      <Users className="w-4 h-4 text-[#D98A2B]" aria-hidden="true" />
+                      <span>Family Background</span>
+                    </div>
+                    <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
+                      {getFamilyStructureLabel(familySeed.structure)}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleRerollFamily()}
+                      className="min-h-[38px] px-2.5 rounded-md border border-white/[0.12] bg-[#090B0E] text-xs font-semibold text-[#D98A2B]"
+                    >
+                      Reroll
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditFamilyOpen((v) => !v)}
+                      className="min-h-[38px] px-2.5 rounded-md border border-white/[0.12] bg-[#090B0E] text-xs font-semibold text-[#CBD5E1] inline-flex items-center gap-1"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{editFamilyOpen ? 'Done' : 'Edit'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <p className="text-xs text-[#CBD5E1] leading-relaxed">
+                  {familySeed.familyPrologue}
+                </p>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      { id: 'two_parent', label: 'Two Parents' },
+                      { id: 'single_parent', label: 'Single Parent' },
+                      { id: 'orphan', label: 'Orphan / Foundling' },
+                    ] as Array<{ id: FamilyStructureType; label: string }>
+                  ).map((st) => (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => handleRerollFamily(st.id)}
+                      className={`min-h-[36px] px-2.5 rounded-md border text-[11px] font-semibold ${
+                        familySeed.structure === st.id
+                          ? 'border-[#D98A2B] bg-[#D98A2B]/15 text-[#F4D18C]'
+                          : 'border-white/[0.08] bg-[#090B0E] text-[#96A3B3]'
+                      }`}
+                    >
+                      {st.label}
+                    </button>
+                  ))}
+                </div>
+
+                {editFamilyOpen && familySeed.parents.length > 0 && (
+                  <div className="space-y-2.5 border-t border-white/[0.08] pt-3">
                     {familySeed.parents.map((p) => (
                       <div
                         key={p.id}
-                        className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-1.5 items-center"
+                        className="grid grid-cols-1 sm:grid-cols-3 gap-2 rounded-md border border-white/[0.08] bg-[#090B0E] p-2.5"
                       >
                         <input
                           type="text"
                           value={p.name}
-                          aria-label={`${p.roleLabel} name`}
                           onChange={(e) =>
                             handleUpdateParentField(p.id, { name: e.target.value })
                           }
-                          placeholder={`${p.roleLabel} name`}
-                          className="min-h-[40px] rounded-lg border border-[#283548] bg-[#0B0F14] px-2.5 text-xs text-white focus:border-[#E0A43E] focus:outline-none"
+                          aria-label="Parent name"
+                          className="min-h-[38px] rounded border border-white/[0.1] bg-[#11151B] px-2.5 text-xs text-white"
                         />
                         <input
                           type="text"
                           value={p.occupation}
-                          aria-label={`${p.roleLabel} occupation`}
                           onChange={(e) =>
                             handleUpdateParentField(p.id, { occupation: e.target.value })
                           }
-                          placeholder="Occupation"
-                          className="min-h-[40px] rounded-lg border border-[#283548] bg-[#0B0F14] px-2.5 text-xs text-white focus:border-[#E0A43E] focus:outline-none"
+                          aria-label="Parent occupation"
+                          className="min-h-[38px] rounded border border-white/[0.1] bg-[#11151B] px-2.5 text-xs text-white"
                         />
                         <button
                           type="button"
-                          onClick={() =>
-                            handleUpdateParentField(p.id, { alive: !p.alive })
-                          }
-                          className={`min-h-[40px] px-3 rounded-lg border text-[11px] font-semibold whitespace-nowrap ${
+                          onClick={() => handleUpdateParentField(p.id, { alive: !p.alive })}
+                          className={`min-h-[38px] rounded border text-xs font-semibold ${
                             p.alive
-                              ? 'border-[#2B664E] bg-[#10241C] text-[#9BEBC5]'
-                              : 'border-[#5A2D35] bg-[#221316] text-[#F4A6A6]'
+                              ? 'border-[#3FA372]/50 bg-[#102019] text-[#7FE0AE]'
+                              : 'border-[#DC4C4C]/50 bg-[#231215] text-[#F5A3A3]'
                           }`}
                         >
-                          {p.alive ? 'Living' : 'Deceased'}
+                          {p.alive ? 'Status: Living' : 'Status: Deceased'}
                         </button>
                       </div>
                     ))}
                   </div>
-                </div>
-              )}
-            </div>
+                )}
+              </section>
 
-            {/* Storyteller AI Director Selector */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="block text-xs font-medium text-[#CBD5E1]">
-                  Storyteller AI Director
-                </span>
-                <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
-                  Switchable mid-run
-                </span>
-              </div>
-              <div
-                role="radiogroup"
-                aria-label="Storyteller AI Director"
-                data-testid="storyteller-selector"
-                className="grid grid-cols-1 sm:grid-cols-3 gap-2"
-              >
-                {STORYTELLER_DIRECTORS.map((dir) => {
-                  const selected = storytellerId === dir.id;
-                  return (
+              {/* Storyteller Director */}
+              <section className="rounded-lg border border-white/[0.12] bg-[#11151B] p-4 space-y-2.5">
+                <div className="text-sm font-bold text-[#ECEFF4]">Storyteller Director</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {STORYTELLER_DIRECTORS.map((dir) => {
+                    const active = dir.id === storytellerId;
+                    return (
+                      <button
+                        key={dir.id}
+                        type="button"
+                        onClick={() => {
+                          playDatapadTone('nav');
+                          setStorytellerId(dir.id);
+                        }}
+                        className={`text-left rounded-md border p-3 ${
+                          active
+                            ? 'border-[#D98A2B] bg-[#171D26]'
+                            : 'border-white/[0.08] bg-[#090B0E] hover:border-white/[0.2]'
+                        }`}
+                      >
+                        <div className="text-xs font-bold text-[#ECEFF4]">{dir.name}</div>
+                        <div className="text-[11px] text-[#96A3B3] mt-0.5 leading-snug">
+                          {dir.tagline}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* Dynasty Heirlooms (if unlocked) */}
+              {unlockedHeirlooms.length > 0 && (
+                <section className="rounded-lg border border-white/[0.12] bg-[#11151B] p-4 space-y-2.5">
+                  <div className="text-sm font-bold text-[#ECEFF4] inline-flex items-center gap-1.5">
+                    <Crown className="w-4 h-4 text-[#D98A2B]" aria-hidden="true" />
+                    <span>Dynasty Heirloom</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
                     <button
-                      key={dir.id}
                       type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      data-testid={`storyteller-btn-${dir.id}`}
-                      onClick={() => {
-                        playDatapadTone('nav');
-                        setStorytellerId(dir.id);
-                      }}
-                      className={`min-h-[52px] rounded-lg border px-3 py-2 text-left transition-colors ${
-                        selected
-                          ? 'border-[#E0A43E] bg-[#192433] text-white'
-                          : 'border-[#283548] bg-[#0B0F14] text-[#94A3B8] hover:border-[#3A4D66] hover:text-white'
+                      onClick={() => setSelectedHeirloomId('')}
+                      className={`min-h-[38px] px-3 rounded-md border text-xs font-semibold ${
+                        selectedHeirloomId === ''
+                          ? 'border-[#D98A2B] bg-[#D98A2B]/15 text-[#F4D18C]'
+                          : 'border-white/[0.08] bg-[#090B0E] text-[#96A3B3]'
                       }`}
                     >
-                      <div className="text-xs font-semibold leading-tight">{dir.shortLabel}</div>
-                      <div className="text-[10px] text-[#8FA0B5] leading-snug mt-0.5 line-clamp-1">
-                        {dir.name}
-                      </div>
+                      None
                     </button>
-                  );
-                })}
-              </div>
+                    {unlockedHeirlooms.map((h) => (
+                      <button
+                        key={h.heirloom.id}
+                        type="button"
+                        onClick={() => setSelectedHeirloomId(h.heirloom.id)}
+                        className={`min-h-[38px] px-3 rounded-md border text-xs font-semibold ${
+                          selectedHeirloomId === h.heirloom.id
+                            ? 'border-[#D98A2B] bg-[#D98A2B]/15 text-[#F4D18C]'
+                            : 'border-white/[0.08] bg-[#090B0E] text-[#96A3B3]'
+                        }`}
+                      >
+                        {h.heirloom.name}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Final Launch Dossier Summary */}
+              <section className="rounded-lg border border-[#D98A2B]/40 bg-[#14181F] p-4">
+                <div className="font-mono-tabular text-[11px] text-[#D98A2B] mb-2">
+                  DEPLOYMENT BRIEF · READY FOR LAUNCH
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                  <div>
+                    <div className="text-[#64748B]">Citizen</div>
+                    <div className="font-semibold text-[#ECEFF4] truncate">
+                      {name.trim() || 'Kaelen Vey'}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[#64748B]">Era & Year</div>
+                    <div className="font-mono-tabular font-semibold text-[#ECEFF4] truncate">
+                      {formatGalacticYear(clampedStartYear)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[#64748B]">World & Species</div>
+                    <div className="font-semibold text-[#ECEFF4] truncate">
+                      {selectedSpecies?.name} · {homeworld}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[#64748B]">Allegiance</div>
+                    <div className="font-semibold text-[#ECEFF4] truncate">
+                      {selectedFaction?.shortName ?? factionId}
+                    </div>
+                  </div>
+                </div>
+              </section>
             </div>
+          )}
 
-            <p data-testid="creator-aptitude-note" className="text-[11px] leading-snug text-[#8FA0B5]">
-              Birth rolls a random Aptitude Archetype, upbringing, and genetic variance combined with Species, Origin, Homeworld, and Heirloom to set unique stat growth rates (0.45x–1.85x) and ceilings (62–100).
-            </p>
-
-            {/* Randomize & Primary Start CTAs */}
-            <div className="flex items-stretch gap-2.5">
+          {/* Sticky Bottom Step Action Bar (Thumb Zone) */}
+          <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-white/[0.12] bg-[#0B0E12]/96 px-4 py-3 pb-safe">
+            <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
               <button
                 type="button"
-                onClick={handleRandomizeCharacter}
-                aria-label="Randomize character"
-                data-testid="randomize-character-btn"
-                className="min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl border border-[#2E3D52] bg-[#161F2B] px-4 py-3 text-sm font-semibold text-[#E6EDF5] hover:border-[#E0A43E] hover:text-[#E0A43E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] whitespace-nowrap shrink-0"
+                onClick={() => {
+                  playDatapadTone('nav');
+                  setViewMode(
+                    viewMode === 'step1'
+                      ? 'landing'
+                      : viewMode === 'step2'
+                        ? 'step1'
+                        : 'step2'
+                  );
+                }}
+                className="min-h-[48px] px-4 rounded-md border border-white/[0.14] bg-[#11151B] text-sm font-semibold text-[#CBD5E1] inline-flex items-center gap-1.5"
               >
-                <Shuffle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Randomize</span>
+                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                <span>{viewMode === 'step1' ? 'Title' : 'Previous'}</span>
               </button>
 
+              {viewMode !== 'step3' ? (
+                <button
+                  key="creator-next-step-btn"
+                  type="button"
+                  data-testid="creator-next-step-btn"
+                  onClick={() => {
+                    playDatapadTone('nav');
+                    setViewMode(viewMode === 'step1' ? 'step2' : 'step3');
+                  }}
+                  className="flex-1 sm:flex-initial sm:min-w-[220px] min-h-[48px] px-6 rounded-md bg-[#D98A2B] text-[#090B0E] text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#E59B3E]"
+                >
+                  <span>
+                    {viewMode === 'step1' ? 'Next: Identity' : 'Next: Family & Launch'}
+                  </span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              ) : (
+                <button
+                  key="creator-launch-btn"
+                  type="button"
+                  data-testid="creator-launch-btn"
+                  data-start="true"
+                  onClick={() => handleSubmit()}
+                  className="flex-1 sm:flex-initial sm:min-w-[240px] min-h-[48px] px-6 rounded-md bg-[#D98A2B] text-[#090B0E] text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#E59B3E]"
+                >
+                  <span>Enter the Galaxy</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Save Slots & JSON Backup Drawer */}
+      {slotsOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Save Slots and Backup"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 sm:p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSlotsOpen(false);
+          }}
+        >
+          <div className="w-full max-w-lg max-h-[88dvh] flex flex-col rounded-t-2xl sm:rounded-lg border border-white/[0.14] bg-[#11151B] overflow-hidden">
+            <div className="shrink-0 flex items-center justify-between border-b border-white/[0.1] px-4 py-3.5">
+              <div>
+                <h2 className="font-display text-xl font-bold text-[#ECEFF4]">
+                  Chronicle Save Slots
+                </h2>
+                <p className="font-mono-tabular text-[11px] text-[#96A3B3]">
+                  Select active slot or export/import JSON backup
+                </p>
+              </div>
               <button
-                type="submit"
-                data-start="true"
-                data-no-global-sound="true"
-                className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#F0C468] to-[#D6942B] px-5 py-3 text-sm font-bold text-[#0B0F14] shadow-[0_4px_18px_rgba(224,164,62,0.3)] hover:from-[#F6D282] hover:to-[#E0A23A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] whitespace-nowrap"
+                type="button"
+                aria-label="Close save slots"
+                onClick={() => setSlotsOpen(false)}
+                className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-md border border-white/[0.12] text-[#96A3B3] hover:text-white"
               >
-                <span>Start Life</span>
-                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-          </form>
+
+            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              {saveSlots.map((slot) => {
+                const slotId = slot.slotId as SaveSlotId;
+                const isSelected = slotId === activeSlotId;
+                return (
+                  <div
+                    key={slot.slotId}
+                    className={`rounded-lg border p-3.5 space-y-2.5 ${
+                      isSelected
+                        ? 'border-[#D98A2B] bg-[#171D26]'
+                        : 'border-white/[0.1] bg-[#0D1015]'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-mono-tabular text-[10px] text-[#D98A2B]">
+                          {slot.label.toUpperCase()} {isSelected ? '· ACTIVE' : ''}
+                        </div>
+                        {!slot.isEmpty ? (
+                          <>
+                            <div className="text-sm font-bold text-[#ECEFF4] truncate">
+                              {slot.characterName ?? 'Saved Citizen'}
+                            </div>
+                            <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
+                              Age {slot.age ?? 0} · {slot.eraName ?? 'Unknown Era'} ·{' '}
+                              {formatGalacticYear(slot.currentYear ?? 0)}
+                            </div>
+                          </>
+                        ) : (
+                          <div className="text-xs text-[#64748B]">Empty Save Slot</div>
+                        )}
+                      </div>
+                      {!isSelected && (
+                        <button
+                          type="button"
+                          onClick={() => handleSelectSlot(slotId)}
+                          className="min-h-[36px] px-2.5 rounded border border-white/[0.12] text-xs font-semibold text-[#CBD5E1]"
+                        >
+                          Select
+                        </button>
+                      )}
+                    </div>
+                    {!slot.isEmpty && (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleLoadAndPlaySlot(slotId)}
+                          className="flex-1 min-h-[40px] rounded-md bg-[#D98A2B] text-[#090B0E] text-xs font-bold"
+                        >
+                          Load & Resume
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteSlot(slotId)}
+                          aria-label={`Clear ${slot.label}`}
+                          className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-md border border-[#DC4C4C]/40 bg-[#231215] text-[#F5A3A3]"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              {/* JSON Backup Toggle */}
+              <div className="border-t border-white/[0.08] pt-3 space-y-2.5">
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={handleExportActiveSlot}
+                    className="flex-1 min-h-[42px] rounded-md border border-white/[0.12] bg-[#0D1015] text-xs font-semibold text-[#ECEFF4] inline-flex items-center justify-center gap-1.5"
+                  >
+                    <Download className="w-3.5 h-3.5 text-[#D98A2B]" />
+                    <span>Export Active Save</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowBackupBox((v) => !v)}
+                    className="flex-1 min-h-[42px] rounded-md border border-white/[0.12] bg-[#0D1015] text-xs font-semibold text-[#ECEFF4] inline-flex items-center justify-center gap-1.5"
+                  >
+                    <Upload className="w-3.5 h-3.5 text-[#6BA8D9]" />
+                    <span>Import JSON</span>
+                  </button>
+                </div>
+
+                {showBackupBox && (
+                  <div className="space-y-2">
+                    <textarea
+                      value={importText}
+                      onChange={(e) => setImportText(e.target.value)}
+                      rows={4}
+                      placeholder="Paste exported Galactic Chronicle save JSON..."
+                      className="w-full rounded-md border border-white/[0.12] bg-[#090B0E] p-2.5 font-mono-tabular text-xs text-[#ECEFF4]"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleImportJson}
+                      className="w-full min-h-[42px] rounded-md bg-[#6BA8D9] text-[#090B0E] text-xs font-bold inline-flex items-center justify-center gap-1.5"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>Restore Into Active Slot</span>
+                    </button>
+                  </div>
+                )}
+
+                {backupFeedback && (
+                  <div className="font-mono-tabular text-xs text-[#D98A2B]">{backupFeedback}</div>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
+      )}
 
-        {/* Quiet Flat Footer Hint */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-[#7B8BA0]">
-          <span>Auto-saved locally on your device · Works offline</span>
-          <span className="font-mono-tabular">
-            {catalog.eras.length} Eras · {catalog.planets.length || TOTAL_CHARTED_WORLDS} Worlds · {TOTAL_PLAYABLE_JOBS} Careers · {TOTAL_PLAYABLE_EVENTS} Events · {TOTAL_MINIGAME_TYPES} Minigames · {catalog.crimes.length} Crimes · {catalog.life.assets.length} Shop Assets · {(catalog.life.ribbons ?? []).length} Ribbons
-          </span>
-        </div>
-      </main>
+      {hallOfFameOpen && (
+        <HallOfFameModal
+          open={hallOfFameOpen}
+          entries={hallOfFameEntries}
+          onEntriesChange={setHallOfFameEntries}
+          onClose={() => setHallOfFameOpen(false)}
+        />
+      )}
 
-      <HallOfFameModal
-        open={hallOfFameOpen}
-        entries={hallOfFameEntries}
-        onEntriesChange={(next) => {
-          setHallOfFameEntries(next);
-          if (!next.some((e) => e.legacyScore >= 0) && selectedHeirloomId) {
-            setSelectedHeirloomId('');
-          }
-        }}
-        onClose={() => setHallOfFameOpen(false)}
-      />
-
-      <HolocronGuideModal
-        open={guideOpen}
-        catalog={catalog}
-        onClose={() => setGuideOpen(false)}
-      />
+      {guideOpen && (
+        <HolocronGuideModal
+          open={guideOpen}
+          onClose={() => setGuideOpen(false)}
+          catalog={catalog}
+        />
+      )}
     </div>
   );
 };

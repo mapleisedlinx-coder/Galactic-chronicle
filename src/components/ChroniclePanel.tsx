@@ -58,6 +58,7 @@ import {
 import { CollapsibleSection } from './CollapsibleSection';
 import { HoloNetNewsFeed } from './HoloNetNewsFeed';
 import { PlanetaryLivingAlmanacCard } from './PlanetaryLivingAlmanacCard';
+import { YouthHubCard } from './YouthHubCard';
 import { NetWorthSparklineCard } from './EconomySparklineAndLegacyModal';
 import { VitalsSidebar } from './VitalsSidebar';
 import type { ExpansionCommitFn } from './ExpansionPanels';
@@ -94,7 +95,7 @@ interface ChroniclePanelProps {
   onFastForward?: (years: number) => void;
   onResolveOpportunity?: (opportunityId: string, choiceId: string) => void;
   onMedbayTreat?: () => void;
-  onSelectTab?: (tab: 'chronicle' | 'career' | 'activities' | 'factions' | 'life') => void;
+  onSelectTab?: (tab: 'chronicle' | 'self' | 'path' | 'galaxy' | 'career' | 'activities' | 'factions' | 'life') => void;
   onSelectAction?: (actionId: GameActionId) => void;
   onCommitExpansionState?: ExpansionCommitFn;
   focusCodexSignal?: number;
@@ -176,6 +177,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
   };
 
   const [openLog, setOpenLog] = useState(true);
+  const [openYouthHub, setOpenYouthHub] = useState(true);
   const [openEraBriefing, setOpenEraBriefing] = useState(false);
   const [openCodex, setOpenCodex] = useState(true);
   const [openSagaPulse, setOpenSagaPulse] = useState(false);
@@ -390,19 +392,6 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
 
   return (
     <div className="datapad-stack">
-      {/* Mobile-only Vitals Summary directly at top of Chronicle tab */}
-      <div className="lg:hidden">
-        <VitalsSidebar
-          state={state}
-          catalog={catalog}
-          onAgeUp={onAgeUp}
-          onFastForward={onFastForward}
-          onMedbayTreat={onMedbayTreat}
-          showDesktopAgeButton={false}
-          recentEventSignal={recentEventSignal}
-        />
-      </div>
-
       <SubTabBar
         ariaLabel="Story sections"
         testIdPrefix="story-subtab"
@@ -802,6 +791,16 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
             </div>
           </section>
         )}
+
+      {/* Ages 0-16 Interactive Childhood & Coming-of-Age Playground */}
+      {state.alive && state.age <= 16 && (
+        <YouthHubCard
+          state={state}
+          onCommitExpansionState={onCommitExpansionState}
+          open={openYouthHub}
+          onToggle={() => setOpenYouthHub((v) => !v)}
+        />
+      )}
 
       {/* Living Story Engine: Storyteller Director, Stress & Active Clocks Strip (Collapsible) */}
       {state.alive && (
