@@ -30,6 +30,18 @@ import {
 } from './ageAndRoleGates';
 import { getCrewPassiveBonuses } from './expandedSystems';
 import { getActiveFleetFormationBonuses } from './frontier';
+import {
+  checkFactionRequisitionEligibility,
+  computeFleetAggregateModifiers,
+  generateOfficerRecruitPool,
+  getEffectiveMaxWingmen,
+  getFleetCatalogData,
+  getFleetHullById,
+  getFleetHullCatalogForEra,
+  getFleetPatrolDirectives,
+  getFleetQuickSorties,
+  grantFleetOfficersXp,
+} from './fleetExpansion';
 import { getLoadoutCheckBonuses } from './sandboxFeatures';
 import { applyScaledStatMods } from './statGrowth';
 
@@ -492,119 +504,36 @@ export interface FleetHullDef {
   flavor: string;
 }
 
-export const FLEET_HULLS_CATALOG: FleetHullDef[] = [
-  {
-    id: 'aurek_striker_wing',
-    name: 'Aurek-Class Tactical Striker Wing',
-    category: 'starfighter_squadron',
-    cost: 16000,
-    annualUpkeep: 1100,
-    maxWingmen: 6,
-    basePower: 58,
-    eraIds: ['dawn_of_jedi', 'old_republic', 'mandalorian_wars', 'high_republic'],
-    flavor: 'Ancient Republic heavy strike fighters forged to hold the Outer Rim frontier.',
-  },
-  {
-    id: 'n1_royal_flight',
-    name: 'Naboo N-1 Royal Starfighter Flight',
-    category: 'starfighter_squadron',
-    cost: 18500,
-    annualUpkeep: 1200,
-    maxWingmen: 6,
-    basePower: 64,
-    eraIds: ['high_republic', 'late_republic', 'clone_wars', 'new_republic'],
-    flavor: 'Chromium-plated precision interceptors prized for speed and diplomatic escort.',
-  },
-  {
-    id: 'arc170_clone_wing',
-    name: 'ARC-170 Heavy Reconnaissance Squadron',
-    category: 'starfighter_squadron',
-    cost: 24000,
-    annualUpkeep: 1600,
-    maxWingmen: 8,
-    basePower: 74,
-    eraIds: ['late_republic', 'clone_wars', 'reign_of_empire'],
-    flavor: 'Three-crew heavy Republic fighters equipped with long-range hyperdrives and tail gunners.',
-  },
-  {
-    id: 'xwing_rogue_squadron',
-    name: 'T-65B / T-70 X-Wing Starfighter Squadron',
-    category: 'starfighter_squadron',
-    cost: 26000,
-    annualUpkeep: 1700,
-    maxWingmen: 8,
-    basePower: 78,
-    eraIds: ['reign_of_empire', 'galactic_civil_war', 'age_of_rebellion', 'new_republic', 'rise_of_first_order', 'new_jedi_order'],
-    flavor: 'Iconic S-foil space superiority wing capable of proton torpedo trench runs.',
-  },
-  {
-    id: 'tie_interceptor_wing',
-    name: 'TIE/IN Interceptor Elite Wing',
-    category: 'starfighter_squadron',
-    cost: 23000,
-    annualUpkeep: 1500,
-    maxWingmen: 8,
-    basePower: 76,
-    eraIds: ['reign_of_empire', 'galactic_civil_war', 'age_of_rebellion', 'new_republic', 'rise_of_first_order'],
-    flavor: 'Dagger-winged Imperial pursuit fighters with four wingtip laser cannons.',
-  },
-  {
-    id: 'hammerhead_dreadnaught',
-    name: 'Hammerhead-Class Capital Cruiser',
-    category: 'capital_flagship',
-    cost: 55000,
-    annualUpkeep: 3400,
-    maxWingmen: 10,
-    basePower: 84,
-    eraIds: ['dawn_of_jedi', 'old_republic', 'mandalorian_wars', 'high_republic'],
-    flavor: 'Venerable Republic cruiser hull capable of anchoring an entire sector battle group.',
-  },
-  {
-    id: 'venator_flagship',
-    name: 'Venator-Class Star Destroyer',
-    category: 'capital_flagship',
-    cost: 78000,
-    annualUpkeep: 4600,
-    maxWingmen: 12,
-    basePower: 92,
-    eraIds: ['late_republic', 'clone_wars', 'reign_of_empire'],
-    flavor: 'Dorsal flight-deck Republic carrier launching squadrons into contested planetary orbits.',
-  },
-  {
-    id: 'imperial_star_destroyer',
-    name: 'Imperial-II Class Star Destroyer',
-    category: 'capital_flagship',
-    cost: 95000,
-    annualUpkeep: 5600,
-    maxWingmen: 12,
-    basePower: 98,
-    eraIds: ['reign_of_empire', 'galactic_civil_war', 'age_of_rebellion', 'new_republic', 'rise_of_first_order'],
-    flavor: 'Wedge-shaped 1,600-meter symbol of sector supremacy bristling with heavy turbolasers.',
-  },
-  {
-    id: 'mc80_mon_cal_cruiser',
-    name: 'MC80 Mon Calamari Star Cruiser',
-    category: 'capital_flagship',
-    cost: 88000,
-    annualUpkeep: 4800,
-    maxWingmen: 12,
-    basePower: 95,
-    eraIds: ['galactic_civil_war', 'age_of_rebellion', 'new_republic', 'rise_of_first_order', 'new_jedi_order'],
-    flavor: 'Organic-hulled Mon Cala flagship renowned for redundant deflector shields.',
-  },
-];
+export const FLEET_HULLS_CATALOG: FleetHullDef[] = getFleetCatalogData().hulls.map((h) => ({
+  id: h.id,
+  name: h.name,
+  category: h.category,
+  cost: h.cost,
+  annualUpkeep: h.annualUpkeep,
+  maxWingmen: h.maxWingmen,
+  basePower: h.basePower,
+  eraIds: h.eraIds,
+  flavor: h.flavor,
+}));
 
 export function getAvailableFleetHullsForEra(eraId: string): FleetHullDef[] {
-  const matched = FLEET_HULLS_CATALOG.filter(
-    (h) => h.eraIds.length === 0 || h.eraIds.includes(eraId)
-  );
-  return matched.length > 0 ? matched : FLEET_HULLS_CATALOG.slice(0, 4);
+  return getFleetHullCatalogForEra(eraId).map((h) => ({
+    id: h.id,
+    name: h.name,
+    category: h.category,
+    cost: h.cost,
+    annualUpkeep: h.annualUpkeep,
+    maxWingmen: h.maxWingmen,
+    basePower: h.basePower,
+    eraIds: h.eraIds,
+    flavor: h.flavor,
+  }));
 }
 
 export function computeFleetCombatPower(state: CharacterState): number {
   const fc = state.fleetCommand;
   if (!fc) return 0;
-  const def = FLEET_HULLS_CATALOG.find((h) => h.id === fc.hullId);
+  const def = getFleetHullById(fc.hullId);
   const base = def?.basePower ?? 65;
   const bonuses = getLoadoutCheckBonuses(state);
   const crew = getCrewPassiveBonuses(state);
@@ -617,6 +546,7 @@ export function computeFleetCombatPower(state: CharacterState): number {
     if (upgs.includes('quad_turrets')) shipRefitBonus += 4;
   }
   const formationBonuses = getActiveFleetFormationBonuses(state);
+  const agg = computeFleetAggregateModifiers(state);
   return Math.round(
     base +
       fc.wingmenCount * 4 +
@@ -624,14 +554,18 @@ export function computeFleetCombatPower(state: CharacterState): number {
       effCombat * 0.25 +
       effIntellect * 0.15 +
       Math.min(12, shipRefitBonus) +
-      formationBonuses.fleetCombatPowerBonus
+      formationBonuses.fleetCombatPowerBonus +
+      agg.escortPowerTotal +
+      agg.officerPowerTotal +
+      agg.loadoutPowerTotal
   );
 }
 
 export function commissionFleetCommand(
   state: CharacterState,
   hullId: string,
-  customCallsign?: string
+  customCallsign?: string,
+  method: 'purchased' | 'requisitioned' = 'purchased'
 ): SystemActionResult {
   if (!state.alive) {
     return { state, success: false, message: 'Character is deceased.' };
@@ -643,12 +577,22 @@ export function commissionFleetCommand(
   if (state.prison) {
     return { state, success: false, message: 'Cannot commission vessels while incarcerated.' };
   }
-  const def = FLEET_HULLS_CATALOG.find((h) => h.id === hullId);
+  const def = getFleetHullById(hullId);
   if (!def) {
     return { state, success: false, message: 'Unknown fleet vessel hull.' };
   }
-  if (state.credits < def.cost) {
-    return { state, success: false, message: `Requires ${def.cost.toLocaleString()} credits.` };
+  let cost = def.cost;
+  let repCost = 0;
+  if (method === 'requisitioned') {
+    const req = checkFactionRequisitionEligibility(state, def);
+    if (!req.eligible) {
+      return { state, success: false, message: req.reason ?? 'Not eligible for faction requisition.' };
+    }
+    cost = req.cost;
+    repCost = 8;
+  }
+  if (state.credits < cost) {
+    return { state, success: false, message: `Requires ${cost.toLocaleString()} credits.` };
   }
   const callsign =
     (customCallsign ?? '').trim() ||
@@ -666,19 +610,38 @@ export function commissionFleetCommand(
     annualUpkeep: def.annualUpkeep,
     missionsCompleted: 0,
     eraCommissioned: state.eraId,
+    escortShips: [],
+    officers: [],
+    loadouts: { weapons: null, defenses: null, flightDeck: null, ownedIds: [] },
+    patrol: {
+      directiveId: 'standby_reserve',
+      sectorName: state.homeworld || 'Local Sector',
+    },
+    activeBattle: null,
+    battleStats: { sortiesWon: 0, majorBattlesWon: 0, shipsCaptured: 0 },
   };
 
+  const nextRep =
+    repCost > 0
+      ? {
+          ...state.factionRep,
+          [state.factionId]: clamp((state.factionRep[state.factionId] ?? 0) - repCost, -100, 100),
+        }
+      : state.factionRep;
+
+  const verb = method === 'requisitioned' ? 'Requisitioned' : 'Commissioned';
   const nextState: CharacterState = {
     ...state,
-    credits: state.credits - def.cost,
+    credits: state.credits - cost,
+    factionRep: nextRep,
     fleetCommand: nextFleet,
     chronicle: [
       makeChronicle(
         state,
         'fleet_comm',
         'milestone',
-        `Commissioned ${callsign}`,
-        `Took command of ${callsign} (${def.name}) for ${def.cost.toLocaleString()} credits.`
+        `${verb} ${callsign}`,
+        `Took command of ${callsign} (${def.name}) for ${cost.toLocaleString()} credits${repCost > 0 ? ` via faction requisition` : ''}.`
       ),
       ...state.chronicle,
     ].slice(0, 120),
@@ -687,7 +650,7 @@ export function commissionFleetCommand(
   return {
     state: nextState,
     success: true,
-    message: `Commissioned ${callsign} (${def.name}).`,
+    message: `${verb} ${callsign} (${def.name}).`,
   };
 }
 
@@ -700,7 +663,8 @@ export function recruitSquadronWingman(state: CharacterState): SystemActionResul
   }
   const fc = state.fleetCommand;
   if (!fc) return { state, success: false, message: 'Commission a squadron or flagship first.' };
-  if (fc.wingmenCount >= fc.maxWingmen) {
+  const effectiveMax = getEffectiveMaxWingmen(fc);
+  if (fc.wingmenCount >= effectiveMax) {
     return { state, success: false, message: 'Roster is at full complement.' };
   }
   const cost = 2400;
@@ -719,7 +683,7 @@ export function recruitSquadronWingman(state: CharacterState): SystemActionResul
   return {
     state: nextState,
     success: true,
-    message: `Recruited veteran pilot/officer to ${fc.callsign} (${fc.wingmenCount + 1}/${fc.maxWingmen}).`,
+    message: `Recruited veteran pilot/officer to ${fc.callsign} (${fc.wingmenCount + 1}/${effectiveMax}).`,
   };
 }
 
@@ -788,36 +752,11 @@ export function executeFleetOperation(
   }
 
   const power = computeFleetCombatPower(state);
-  const config: Record<
-    FleetOperationId,
-    { label: string; difficulty: number; reward: number; rep: number; readinessCost: number }
-  > = {
-    sector_patrol: {
-      label: 'Hyperlane Sector Patrol',
-      difficulty: 65,
-      reward: 5800,
-      rep: 6,
-      readinessCost: 14,
-    },
-    convoy_escort: {
-      label: 'Blockade Convoy Escort',
-      difficulty: 82,
-      reward: 11500,
-      rep: 10,
-      readinessCost: 22,
-    },
-    fleet_strike: {
-      label: 'Tactical Orbital Strike',
-      difficulty: 100,
-      reward: 21000,
-      rep: 16,
-      readinessCost: 34,
-    },
-  };
-
-  const op = config[opId];
+  const sorties = getFleetQuickSorties();
+  const op = sorties.find((s) => s.id === opId) ?? sorties[0];
   const formationBonuses = getActiveFleetFormationBonuses(state);
-  const won = power + rng() * 35 >= op.difficulty;
+  const agg = computeFleetAggregateModifiers(state);
+  const won = power + Math.round(agg.tacticalEdgeBonus * 0.4) + rng() * 35 >= op.difficulty;
   const baseReward = Math.round(op.reward * formationBonuses.fleetRewardMultiplier);
   const creditsGain = won ? baseReward : Math.round(baseReward * 0.25);
   const nextCredits = state.credits + creditsGain;
@@ -827,12 +766,17 @@ export function executeFleetOperation(
   };
 
   const formationTag = formationBonuses.formation ? ` (${formationBonuses.formation.name})` : '';
+  const { officers: nextOfficers, promotions } = grantFleetOfficersXp(
+    fc.officers,
+    won ? op.xpReward : Math.round(op.xpReward * 0.45)
+  );
+  const promoNote = promotions.length > 0 ? ` ${promotions.join('; ')}.` : '';
   const headline = won
-    ? `Fleet Victory: ${op.label}`
-    : `Contested Action: ${op.label}`;
+    ? `Fleet Victory: ${op.title}`
+    : `Contested Action: ${op.title}`;
   const body = won
-    ? `${fc.callsign} executed ${op.label}${formationTag} with precision (+${creditsGain.toLocaleString()} cr stipend, +${op.rep} faction standing).`
-    : `${fc.callsign} met heavy turbolaser resistance during ${op.label}${formationTag} and withdrew for repairs (+${creditsGain.toLocaleString()} cr salvage).`;
+    ? `${fc.callsign} (Power ${power}) executed ${op.title}${formationTag} cleanly (+${creditsGain.toLocaleString()} cr stipend, +${op.rep} faction standing).${promoNote}`
+    : `${fc.callsign} (Power ${power}) met heavy resistance during ${op.title}${formationTag} and withdrew for repairs (+${creditsGain.toLocaleString()} cr salvage).${promoNote}`;
 
   const scaled = applyScaledStatMods(state, {
     combat: won ? 2 : 1,
@@ -842,8 +786,9 @@ export function executeFleetOperation(
   const rawReadinessDrain = won ? op.readinessCost : op.readinessCost + 14;
   const readinessDrain = Math.max(
     4,
-    Math.round(rawReadinessDrain * formationBonuses.readinessDrainMultiplier)
+    Math.round(rawReadinessDrain * formationBonuses.readinessDrainMultiplier * agg.readinessDrainMultiplier)
   );
+  const prevStats = fc.battleStats ?? { sortiesWon: 0, majorBattlesWon: 0, shipsCaptured: 0 };
 
   const nextState: CharacterState = {
     ...state,
@@ -858,6 +803,12 @@ export function executeFleetOperation(
       readiness: clamp(fc.readiness - readinessDrain, 10, 100),
       missionsCompleted: fc.missionsCompleted + (won ? 1 : 0),
       lastMissionYear: state.currentYear,
+      officers: nextOfficers,
+      battleStats: {
+        sortiesWon: prevStats.sortiesWon + (won ? 1 : 0),
+        majorBattlesWon: prevStats.majorBattlesWon,
+        shipsCaptured: prevStats.shipsCaptured,
+      },
     },
     chronicle: [
       makeChronicle(state, 'fleet_op', won ? 'milestone' : 'warning', headline, body),
@@ -2340,9 +2291,10 @@ export function getAnnualSystems2To7Economy(state: CharacterState): {
   sponsorshipIncome: number;
   hyperlaneRoyalties: number;
   fleetUpkeep: number;
+  fleetPatrolIncome: number;
 } {
   if (state.prison) {
-    return { sponsorshipIncome: 0, hyperlaneRoyalties: 0, fleetUpkeep: 0 };
+    return { sponsorshipIncome: 0, hyperlaneRoyalties: 0, fleetUpkeep: 0, fleetPatrolIncome: 0 };
   }
   const sponId = state.celebrity?.activeSponsorshipId ?? null;
   const sponDef =
@@ -2354,12 +2306,17 @@ export function getAnnualSystems2To7Economy(state: CharacterState): {
     state.age >= AGE_GATES.ARCHAEOLOGY_EXPEDITION
       ? (state.archaeology?.chartedHyperlanes ?? 0) * 1800
       : 0;
-  // Inherited flagships/squadrons are held in orbital family trust with 0 upkeep until Age 18+
+  // Inherited flagships/escorts are held in orbital family trust with 0 upkeep until Age 18+
+  const fleetAgg = computeFleetAggregateModifiers(state);
   const fleetUpkeep =
     state.fleetCommand && state.age >= AGE_GATES.FLEET_COMMAND
-      ? state.fleetCommand.annualUpkeep
+      ? fleetAgg.netAnnualFleetUpkeep
       : 0;
-  return { sponsorshipIncome, hyperlaneRoyalties, fleetUpkeep };
+  const fleetPatrolIncome =
+    state.fleetCommand && state.age >= AGE_GATES.FLEET_COMMAND
+      ? fleetAgg.annualPatrolIncome
+      : 0;
+  return { sponsorshipIncome, hyperlaneRoyalties, fleetUpkeep, fleetPatrolIncome };
 }
 
 export function tickSystems2To7Year(
@@ -2371,10 +2328,34 @@ export function tickSystems2To7Year(
 
   const hangarLv = state.stronghold?.wingLevels?.orbital_hangar ?? 0;
   let nextFleet = state.fleetCommand;
+  let nextFactionRep = state.factionRep;
+  let patrolHeatDelta = 0;
   if (nextFleet && !state.prison && state.age >= AGE_GATES.FLEET_COMMAND) {
+    const patrolId = nextFleet.patrol?.directiveId ?? 'standby_reserve';
+    const patrolDef = getFleetPatrolDirectives().find((p) => p.id === patrolId);
+    const readinessDelta = 22 + hangarLv * 4 + (patrolDef?.annualReadinessDelta ?? 0);
+    const escortRecovery = 18 + hangarLv * 4;
+    if (patrolDef && patrolDef.annualRepDelta !== 0 && state.factionId !== 'independent_civilian') {
+      nextFactionRep = {
+        ...nextFactionRep,
+        [state.factionId]: clamp(
+          (nextFactionRep[state.factionId] ?? 0) + patrolDef.annualRepDelta,
+          -100,
+          100
+        ),
+      };
+    }
+    if (patrolDef && patrolDef.annualHeatDelta !== 0) {
+      patrolHeatDelta = patrolDef.annualHeatDelta;
+    }
     nextFleet = {
       ...nextFleet,
-      readiness: clamp(nextFleet.readiness + 22 + hangarLv * 4, 0, 100),
+      readiness: clamp(nextFleet.readiness + readinessDelta, 15, 100),
+      escortShips: (nextFleet.escortShips ?? []).map((e) => ({
+        ...e,
+        integrity: clamp(e.integrity + escortRecovery, 15, 100),
+      })),
+      officerRecruitPool: generateOfficerRecruitPool(state.currentYear, rng),
     };
   }
 
@@ -2440,7 +2421,8 @@ export function tickSystems2To7Year(
 
   return {
     ...state,
-    galactic_heat: nextHeat,
+    galactic_heat: clamp(nextHeat + patrolHeatDelta, 0, 100),
+    factionRep: nextFactionRep,
     fleetCommand: nextFleet,
     bountyGuild: nextBounty,
     espionage: nextEspionage,
@@ -2451,8 +2433,8 @@ export function tickSystems2To7Year(
 
 /**
  * STRICT PHYSICAL-ONLY DYNASTY INHERITANCE (per user preference):
- * - Transfers ONLY physical vehicles, commissioned ship hulls, and physical excavated relics.
- * - Resets non-physical status: racing trophies/wins, wingmen/missions, Bounty Guild rank/contracts,
+ * - Transfers ONLY physical vehicles, commissioned flagship + physical escort hulls & installed hardware, and physical excavated relics.
+ * - Resets non-physical status: racing trophies/wins, wingmen/missions, living officers, patrol orders, battle logs, Bounty Guild rank/contracts,
  *   Espionage covert identity, Celebrity Fame/sponsorships, and charted hyperlane royalties.
  */
 export function buildInheritedSystems2To7ForChild(parentState: CharacterState): {
@@ -2484,6 +2466,20 @@ export function buildInheritedSystems2To7ForChild(parentState: CharacterState): 
         readiness: 100,
         missionsCompleted: 0,
         lastMissionYear: undefined,
+        lastMajorBattleYear: undefined,
+        escortShips: (parentState.fleetCommand.escortShips ?? []).map((e) => ({
+          ...e,
+          integrity: 100,
+        })),
+        officers: [],
+        officerRecruitPool: undefined,
+        lastOfficerRefreshYear: undefined,
+        patrol: {
+          directiveId: 'standby_reserve',
+          sectorName: parentState.homeworld || 'Local Sector',
+        },
+        activeBattle: null,
+        battleStats: { sortiesWon: 0, majorBattlesWon: 0, shipsCaptured: 0 },
         inheritedFromGeneration:
           parentState.fleetCommand.inheritedFromGeneration ?? parentState.generation,
       }

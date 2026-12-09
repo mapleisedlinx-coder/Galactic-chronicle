@@ -609,6 +609,51 @@ import {
   upgradeFleetHull,
   upgradeRacerPart,
 } from './galacticSystems2To7';
+export {
+  OFFICER_RANK_LABELS,
+  acquireTaskForceShip,
+  checkFactionRequisitionEligibility,
+  clearResolvedBattle,
+  computeFleetAggregateModifiers,
+  computeFleetRepairCost,
+  dismissFleetOfficer,
+  generateOfficerRecruitPool,
+  getAvailableOfficerCandidates,
+  getEffectiveMaxWingmen,
+  getFleetCatalogData,
+  getFleetHullById,
+  getFleetHullCatalogForEra,
+  getFleetLoadouts,
+  getFleetPatrolDirectives,
+  getFleetQuickSorties,
+  getFleetTacticalTheaters,
+  getTacticalPhaseOptions,
+  installFleetLoadout,
+  normalizeFleetLoadouts,
+  promoteEscortToFlagship,
+  recruitFleetOfficer,
+  refreshOfficerRecruitPool,
+  renameFleetCallsign,
+  repairFleetDrydock,
+  repairSingleEscortHull,
+  resolveBattlePrizeDecision,
+  resolveTacticalBattlePhase,
+  scrapTaskForceEscort,
+  setFleetPatrolDirective,
+  startTacticalNavalBattle,
+} from './fleetExpansion';
+export type {
+  FleetActionResult,
+  FleetAggregateModifiers,
+  FleetCommandCatalogData,
+  FleetHullCatalogEntry,
+  FleetLoadoutCatalogEntry,
+  FleetOfficerTemplateEntry,
+  FleetPatrolDirectiveEntry,
+  FleetQuickSortieEntry,
+  FleetTacticalTheaterEntry,
+  TacticalPhaseOptionDef,
+} from './fleetExpansion';
 import {
   AGE_GATES,
   checkCharityEndowmentAccess,
@@ -6547,7 +6592,7 @@ export function ageUpYear(
     ? { venueIncome: 0, droidIncome: 0, creatureUpkeep: 0, venueHeatDelta: 0 }
     : getAnnualVenueAndDroidEconomy(state, catalog);
   const systems27Eco = nextPrison
-    ? { sponsorshipIncome: 0, hyperlaneRoyalties: 0, fleetUpkeep: 0 }
+    ? { sponsorshipIncome: 0, hyperlaneRoyalties: 0, fleetUpkeep: 0, fleetPatrolIncome: 0 }
     : getAnnualSystems2To7Economy(state);
   assetUpkeep +=
     strongholdEco.upkeep +
@@ -6559,7 +6604,8 @@ export function ageUpYear(
     venueDroidEco.venueIncome +
     venueDroidEco.droidIncome +
     systems27Eco.sponsorshipIncome +
-    systems27Eco.hyperlaneRoyalties;
+    systems27Eco.hyperlaneRoyalties +
+    systems27Eco.fleetPatrolIncome;
   if (venueDroidEco.venueHeatDelta > 0) {
     galacticHeat = clamp(galacticHeat + venueDroidEco.venueHeatDelta, 0, 100);
   }
@@ -11248,7 +11294,8 @@ export function getAnnualEconomyBreakdown(
     venueDroidEco.venueIncome +
     venueDroidEco.droidIncome +
     systems27Eco.sponsorshipIncome +
-    systems27Eco.hyperlaneRoyalties;
+    systems27Eco.hyperlaneRoyalties +
+    systems27Eco.fleetPatrolIncome;
 
   for (const pet of state.ownedPets ?? []) {
     assetUpkeep += pet.annualUpkeep;

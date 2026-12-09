@@ -19,7 +19,6 @@ import type {
   CelebrityVentureId,
   CharacterState,
   EspionageOpId,
-  FleetOperationId,
   GameCatalog,
   RacerUpgradePart,
   SecretHandlerId,
@@ -31,8 +30,6 @@ import {
   RACING_CIRCUITS_CATALOG,
   UNKNOWN_REGIONS_SECTORS_CATALOG,
   acceptBountyContract,
-  commissionFleetCommand,
-  computeFleetCombatPower,
   computeRacerRating,
   disposeExcavatedRelic,
   ensureArchaeologyState,
@@ -42,23 +39,21 @@ import {
   enterCircuitRace,
   establishSecretIdentity,
   executeEspionageOp,
-  executeFleetOperation,
-  getAvailableFleetHullsForEra,
   getEraAccurateSecretHandlers,
   joinBountyGuild,
   launchUnknownRegionsExpedition,
   performCelebrityVenture,
   purchaseRacerChassis,
-  recruitSquadronWingman,
   resolveBountyContract,
   retireSecretIdentity,
   signCelebritySponsorship,
   trackBountyQuarry,
-  upgradeFleetHull,
   upgradeRacerPart,
 } from '../engine/engine';
 import type { DatapadToneKind } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
+import { FleetCommandDeck } from './FleetCommandDeck';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 
 export type Systems2To7CommitFn = (
   next: CharacterState,
@@ -88,48 +83,17 @@ interface CareerFleetAndEspionageProps {
 }
 
 export const CareerFleetAndEspionageSections: React.FC<CareerFleetAndEspionageProps> = React.memo(
-  ({ state, onCommitState, defaultOpen = true }) => {
-    const [openFleet, setOpenFleet] = useState(defaultOpen);
-    const [openEspionage, setOpenEspionage] = useState(defaultOpen);
-    const [callsignInput, setCallsignInput] = useState('');
+  ({ state, catalog, onCommitState, defaultOpen = true }) => {
+    const [openEspionage, toggleEspionage] = useCollapsiblePreference(
+      'path_career_espionage',
+      defaultOpen
+    );
     const [selectedHandlerId, setSelectedHandlerId] = useState<SecretHandlerId>('rebel_fulcrum');
     const [codenameInput, setCodenameInput] = useState('');
 
-    const availableHulls = useMemo(
-      () => getAvailableFleetHullsForEra(state.eraId),
-      [state.eraId]
-    );
-    const fleet = state.fleetCommand;
-    const fleetPower = computeFleetCombatPower(state);
     const esp = state.espionage;
     const locked = !state.alive || Boolean(state.prison);
     const noActions = state.actionsRemaining <= 0;
-
-    const fleetOps: Array<{
-      id: FleetOperationId;
-      title: string;
-      detail: string;
-      reward: string;
-    }> = [
-      {
-        id: 'sector_patrol',
-        title: 'Hyperlane Sector Patrol',
-        detail: 'Low risk · -14% Readiness · +6 Faction Rep',
-        reward: '5,800 cr',
-      },
-      {
-        id: 'convoy_escort',
-        title: 'Blockade Convoy Escort',
-        detail: 'Medium risk · -22% Readiness · +10 Faction Rep',
-        reward: '11,500 cr',
-      },
-      {
-        id: 'fleet_strike',
-        title: 'Tactical Orbital Strike',
-        detail: 'High risk · -32% Readiness · +16 Faction Rep',
-        reward: '21,000 cr',
-      },
-    ];
 
     const espOps: Array<{
       id: EspionageOpId;
@@ -162,284 +126,13 @@ export const CareerFleetAndEspionageSections: React.FC<CareerFleetAndEspionagePr
 
     return (
       <>
-        {/* #3 STARFIGHTER SQUADRON & CAPITAL FLAGSHIP COMMAND */}
-        <CollapsibleSection
-          testId="career-fleet-command-section"
-          title="Squadron & Flagship"
-          subtitle="Commission era-authentic wings or capital ships, recruit wingmen, and execute fleet operations"
-          meta={
-            fleet
-              ? `${fleet.callsign} · Power ${fleetPower}`
-              : `${availableHulls.length} Era Hulls`
-          }
-          metaAccentClass={fleet ? 'text-[#7DD3FC]' : 'text-[#94A3B8]'}
-          icon={<Rocket className="w-5 h-5 text-[#4EA8DE]" aria-hidden="true" />}
-          open={openFleet}
-          onToggle={() => setOpenFleet((v) => !v)}
-        >
-          <div className="p-4 sm:p-5 space-y-4">
-            {fleet ? (
-              <div className="space-y-4">
-                {state.age < 18 && (
-                  <div
-                    data-testid="fleet-family-trust-banner"
-                    className="rounded-xl border border-[#38BDF8]/40 bg-[#0F2030] px-3.5 py-2.5 text-xs text-[#93D5FF]"
-                  >
-                    Held in Orbital Family Trust until Age 18 · <strong>0 cr/yr Upkeep</strong> while in trust. Wingman recruitment, hull refits, and combat sorties unlock at Age 18.
-                  </div>
-                )}
-                <div className="rounded-xl border border-[#233447] bg-[#0D131B] p-4 space-y-3">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <div>
-                      <div className="font-display text-lg font-bold text-white tracking-wide">
-                        {fleet.callsign}
-                      </div>
-                      <div className="text-xs text-[#94A3B8]">
-                        {fleet.hullName} ·{' '}
-                        {fleet.category === 'capital_flagship'
-                          ? 'Capital Flagship'
-                          : 'Starfighter Squadron'}
-                        {fleet.inheritedFromGeneration
-                          ? ` · Gen ${fleet.inheritedFromGeneration} Heirloom Hull`
-                          : ''}
-                      </div>
-                    </div>
-                    <div className="font-mono-tabular text-xs font-semibold text-[#7DD3FC]">
-                      Combat Power {fleetPower}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono-tabular">
-                    <div className="rounded-lg border border-[#1E2937] bg-[#0A0F16] px-3 py-2">
-                      <div className="text-[10px] uppercase text-[#7B8BA0]">Roster</div>
-                      <div className="text-white font-semibold mt-0.5">
-                        {fleet.wingmenCount}/{fleet.maxWingmen} Pilots
-                      </div>
-                    </div>
-                    <div className="rounded-lg border border-[#1E2937] bg-[#0A0F16] px-3 py-2">
-                      <div className="text-[10px] uppercase text-[#7B8BA0]">Hull Refit</div>
-                      <div className="text-[#E0A43E] font-semibold mt-0.5">
-                        Mk {fleet.upgradeLevel} / III
-                      </div>
-                    </div>
-                    <div className="rounded-lg border border-[#1E2937] bg-[#0A0F16] px-3 py-2">
-                      <div className="text-[10px] uppercase text-[#7B8BA0]">Readiness</div>
-                      <div
-                        className={`font-semibold mt-0.5 ${
-                          fleet.readiness >= 60
-                            ? 'text-[#4EBA87]'
-                            : fleet.readiness >= 35
-                              ? 'text-[#E0A43E]'
-                              : 'text-[#F07171]'
-                        }`}
-                      >
-                        {fleet.readiness}%
-                      </div>
-                    </div>
-                    <div className="rounded-lg border border-[#1E2937] bg-[#0A0F16] px-3 py-2">
-                      <div className="text-[10px] uppercase text-[#7B8BA0]">Upkeep</div>
-                      <div
-                        className={`font-semibold mt-0.5 ${
-                          state.age < 18 ? 'text-[#4EBA87]' : 'text-[#D68989]'
-                        }`}
-                      >
-                        {state.age < 18
-                          ? '0 cr/yr (In Trust)'
-                          : `-${fleet.annualUpkeep.toLocaleString()} cr/yr`}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    <button
-                      type="button"
-                      disabled={
-                        locked ||
-                        state.age < 18 ||
-                        fleet.wingmenCount >= fleet.maxWingmen ||
-                        state.credits < 2400
-                      }
-                      onClick={() =>
-                        commitSystemAction(onCommitState, recruitSquadronWingman(state))
-                      }
-                      className={`min-h-[44px] flex-1 sm:flex-none rounded-lg px-3.5 text-xs font-semibold transition-colors whitespace-nowrap ${
-                        locked ||
-                        state.age < 18 ||
-                        fleet.wingmenCount >= fleet.maxWingmen ||
-                        state.credits < 2400
-                          ? 'border border-[#253142] bg-[#141C26] text-[#64748B] cursor-not-allowed'
-                          : 'border border-[#4EA8DE]/60 bg-[#0F2233] text-[#7DD3FC] hover:bg-[#16314A]'
-                      }`}
-                    >
-                      {state.age < 18
-                        ? 'Recruit Wingman (Age 18+)'
-                        : fleet.wingmenCount >= fleet.maxWingmen
-                          ? 'Full Wing Roster'
-                          : 'Recruit Wingman (2,400 cr)'}
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={
-                        locked ||
-                        state.age < 18 ||
-                        fleet.upgradeLevel >= 3 ||
-                        state.credits < (fleet.upgradeLevel === 1 ? 12000 : 26000)
-                      }
-                      onClick={() =>
-                        commitSystemAction(onCommitState, upgradeFleetHull(state), 'victory')
-                      }
-                      className={`min-h-[44px] flex-1 sm:flex-none rounded-lg px-3.5 text-xs font-semibold transition-colors whitespace-nowrap ${
-                        locked ||
-                        state.age < 18 ||
-                        fleet.upgradeLevel >= 3 ||
-                        state.credits < (fleet.upgradeLevel === 1 ? 12000 : 26000)
-                          ? 'border border-[#253142] bg-[#141C26] text-[#64748B] cursor-not-allowed'
-                          : 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
-                      }`}
-                    >
-                      {fleet.upgradeLevel >= 3
-                        ? 'Hull Maxed (Mk III)'
-                        : state.age < 18
-                          ? `Refit Mk ${fleet.upgradeLevel + 1} (Age 18+)`
-                          : `Refit Mk ${fleet.upgradeLevel + 1} (${(
-                              fleet.upgradeLevel === 1 ? 12000 : 26000
-                            ).toLocaleString()} cr)`}
-                    </button>
-                  </div>
-                </div>
-
-                {/* Operational Sorties */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs font-mono-tabular">
-                    <span className="uppercase tracking-wider text-[#94A3B8]">
-                      Sector Fleet Operations (1/yr)
-                    </span>
-                    <span className="text-[#7B8BA0]">
-                      {fleet.missionsCompleted} Sorties Completed
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    {fleetOps.map((op) => {
-                      const usedThisYear = fleet.lastMissionYear === state.currentYear;
-                      const lowReady = fleet.readiness < 35;
-                      const ageLocked = state.age < 18;
-                      const disabled = locked || ageLocked || noActions || usedThisYear || lowReady;
-                      return (
-                        <div
-                          key={op.id}
-                          className="rounded-xl border border-[#223042] bg-[#0D131B] p-3.5 flex flex-col justify-between gap-2.5"
-                        >
-                          <div className="space-y-1">
-                            <div className="text-sm font-semibold text-white">{op.title}</div>
-                            <div className="text-xs text-[#8FA0B5] leading-snug">{op.detail}</div>
-                            <div className="font-mono-tabular text-xs text-[#4EBA87]">
-                              Bounty {op.reward}
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            disabled={disabled}
-                            onClick={() =>
-                              commitSystemAction(
-                                onCommitState,
-                                executeFleetOperation(state, op.id),
-                                'victory'
-                              )
-                            }
-                            className={`min-h-[44px] w-full rounded-lg px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
-                              disabled
-                                ? 'border border-[#253142] bg-[#141C26] text-[#64748B] cursor-not-allowed'
-                                : 'bg-[#4EA8DE] text-[#0B0F14] hover:bg-[#7DD3FC]'
-                            }`}
-                          >
-                            {ageLocked
-                              ? 'Requires Age 18+'
-                              : usedThisYear
-                                ? 'Sortie Logged'
-                                : lowReady
-                                  ? 'Needs Repairs'
-                                  : 'Launch Sortie'}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                  <label htmlFor="fleet-callsign-input" className="sr-only">
-                    Squadron or Flagship Callsign
-                  </label>
-                  <input
-                    id="fleet-callsign-input"
-                    type="text"
-                    maxLength={28}
-                    value={callsignInput}
-                    onChange={(e) => setCallsignInput(e.target.value)}
-                    placeholder="Optional Callsign (e.g. Rogue Squadron, Resolute)"
-                    className="min-h-[44px] flex-1 rounded-lg border border-[#253142] bg-[#0A0F16] px-3 text-sm text-white placeholder-[#64748B] focus:border-[#4EA8DE] focus:outline-none"
-                  />
-                </div>
-                <p className="text-xs text-[#8FA0B5]">
-                  Era-authentic hulls available for Age 18+. Physical commissioned hulls transfer to your heir on succession.
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {availableHulls.map((hull) => {
-                    const cantAfford = state.credits < hull.cost;
-                    const ageLocked = state.age < 18;
-                    const disabled = locked || cantAfford || ageLocked;
-                    return (
-                      <div
-                        key={hull.id}
-                        className="rounded-xl border border-[#223042] bg-[#0D131B] p-3.5 flex flex-col justify-between gap-2.5"
-                      >
-                        <div className="space-y-1">
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="text-sm font-semibold text-white">{hull.name}</div>
-                            <span className="font-mono-tabular text-[11px] text-[#7DD3FC] shrink-0">
-                              Power {hull.basePower}
-                            </span>
-                          </div>
-                          <div className="text-[11px] font-mono-tabular text-[#94A3B8]">
-                            {hull.category === 'capital_flagship'
-                              ? 'Capital Flagship'
-                              : 'Starfighter Wing'}{' '}
-                            · Max {hull.maxWingmen} Pilots · -{hull.annualUpkeep.toLocaleString()}{' '}
-                            cr/yr
-                          </div>
-                          <p className="text-xs text-[#8FA0B5] leading-snug">{hull.flavor}</p>
-                        </div>
-                        <button
-                          type="button"
-                          disabled={disabled}
-                          onClick={() =>
-                            commitSystemAction(
-                              onCommitState,
-                              commissionFleetCommand(state, hull.id, callsignInput),
-                              'victory'
-                            )
-                          }
-                          className={`min-h-[44px] w-full rounded-lg px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
-                            disabled
-                              ? 'border border-[#253142] bg-[#141C26] text-[#64748B] cursor-not-allowed'
-                              : 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
-                          }`}
-                        >
-                          {ageLocked
-                            ? 'Requires Age 18+'
-                            : `Commission (${hull.cost.toLocaleString()} cr)`}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-        </CollapsibleSection>
+        {/* #3 EXPANDED NAVAL FLEET COMMAND DECK */}
+        <FleetCommandDeck
+          state={state}
+          catalog={catalog}
+          onCommitState={onCommitState}
+          defaultOpen={defaultOpen}
+        />
 
         {/* #5 SECRET IDENTITY, DOUBLE-AGENT ESPIONAGE & FULCRUM NETWORK */}
         <CollapsibleSection
@@ -462,7 +155,7 @@ export const CareerFleetAndEspionageSections: React.FC<CareerFleetAndEspionagePr
           }
           icon={<EyeOff className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
           open={openEspionage}
-          onToggle={() => setOpenEspionage((v) => !v)}
+          onToggle={toggleEspionage}
         >
           <div className="p-4 sm:p-5 space-y-4">
             {esp?.active ? (

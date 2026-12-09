@@ -181,7 +181,9 @@ export function getFleetFormations(catalog?: GameCatalog): FleetFormationDef[] {
 export function computeFleetComplementCount(state: CharacterState): number {
   const ownedShips = (state.ownedStarshipIds ?? []).length;
   const fc = state.fleetCommand;
-  const commissionedUnits = fc ? 1 + Math.max(0, fc.wingmenCount ?? 0) : 0;
+  const commissionedUnits = fc
+    ? 1 + Math.max(0, fc.wingmenCount ?? 0) + (fc.escortShips?.length ?? 0)
+    : 0;
   return ownedShips + commissionedUnits;
 }
 
