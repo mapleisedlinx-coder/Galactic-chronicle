@@ -2003,6 +2003,11 @@ export default function App() {
     [navPrefs.lastSubTabs, restoreScrollForPosition]
   );
 
+  const handleChronicleSubTabChange = useCallback(
+    (sub: ChronicleSubTabId) => handleSubTabChange('chronicle', sub),
+    [handleSubTabChange]
+  );
+
   const handleOpenLoreInCodex = useCallback(
     (loreId: string) => {
       playDatapadTone('tap');
@@ -3086,7 +3091,7 @@ export default function App() {
                 catalog={catalog}
                 requestedSubTab={chronicleSubTabRequest}
                 activeSubTab={navPrefs.lastSubTabs.chronicle as ChronicleSubTabId | undefined}
-                onSubTabChange={(sub) => handleSubTabChange('chronicle', sub)}
+                onSubTabChange={handleChronicleSubTabChange}
                 onAgeUp={handleAgeUp}
                 onFastForward={handleFastForward}
                 onResolveOpportunity={handleResolveOpportunity}

@@ -222,8 +222,14 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
     if (shared) playDatapadTone('confirm');
   };
 
+  const onSubTabChangeRef = React.useRef(onSubTabChange);
+  onSubTabChangeRef.current = onSubTabChange;
+  const lastHandledSubTabNonceRef = React.useRef<number>(requestedSubTab?.nonce ?? 0);
+  const lastHandledFocusSignalRef = React.useRef<number>(focusCodexSignal);
+
   React.useEffect(() => {
-    if (requestedSubTab?.tab) {
+    if (requestedSubTab?.tab && requestedSubTab.nonce !== lastHandledSubTabNonceRef.current) {
+      lastHandledSubTabNonceRef.current = requestedSubTab.nonce;
       setLocalSubTab(requestedSubTab.tab);
       if (requestedSubTab.tab === 'lore_codex') {
         setOpenCodex(true);
@@ -232,12 +238,13 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(({
   }, [requestedSubTab]);
 
   React.useEffect(() => {
-    if (focusCodexSignal > 0) {
+    if (focusCodexSignal > 0 && focusCodexSignal !== lastHandledFocusSignalRef.current) {
+      lastHandledFocusSignalRef.current = focusCodexSignal;
       setLocalSubTab('lore_codex');
-      onSubTabChange?.('lore_codex');
+      onSubTabChangeRef.current?.('lore_codex');
       setOpenCodex(true);
     }
-  }, [focusCodexSignal, onSubTabChange]);
+  }, [focusCodexSignal]);
 
   const handleJumpToCodex = (loreId: string) => {
     setLocalSubTab('lore_codex');
