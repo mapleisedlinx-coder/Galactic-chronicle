@@ -128,6 +128,8 @@ test('computeNextTurnDirective prioritizes prison, critical health, youth activi
   const kidDirective = computeNextTurnDirective(kid, catalog);
   assert.ok(kidDirective);
   assert.equal(kidDirective.actionKind, 'switch_tab');
+  assert.equal(kidDirective.targetTab, 'path');
+  assert.equal(kidDirective.targetSubTab, 'planet');
 
   const injuredAdult = createCharacter(catalog, {
     name: 'Bix Adult',

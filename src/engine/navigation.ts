@@ -310,7 +310,8 @@ export function computeNextTurnDirective(
         ctaLabel: 'Open Youth Hub',
         tone: 'amber',
         actionKind: 'switch_tab',
-        targetTab: 'chronicle',
+        targetTab: 'path',
+        targetSubTab: 'planet',
       };
     }
 
@@ -323,7 +324,8 @@ export function computeNextTurnDirective(
         ctaLabel: 'Pick Crew',
         tone: 'ice',
         actionKind: 'switch_tab',
-        targetTab: 'chronicle',
+        targetTab: 'path',
+        targetSubTab: 'planet',
       };
     }
 
