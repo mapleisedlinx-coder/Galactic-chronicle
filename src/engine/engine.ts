@@ -525,11 +525,18 @@ import {
   resolvePersonalArcChapter,
   selectFleetFormation,
   selectHyperlaneRoute,
+  setShipReactorFocus,
   settleArrivingSmugglingContracts,
   startPersonalStoryArc,
   tickFrontierYear,
   unequipShipModularUpgrade,
 } from './frontier';
+export {
+  SHIP_REACTOR_FOCUS_MODES,
+  computeShieldBayTelemetry,
+  computeShipPowerAllocation,
+  computeWeaponBayTelemetry,
+} from './shipPowerTelemetry';
 import {
   LOADOUT_CATALOG,
   MASTER_CANDIDATES,
@@ -910,6 +917,7 @@ export {
   resolvePersonalArcChapter,
   selectFleetFormation,
   selectHyperlaneRoute,
+  setShipReactorFocus,
   settleArrivingSmugglingContracts,
   startPersonalStoryArc,
   tickFrontierYear,

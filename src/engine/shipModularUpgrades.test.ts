@@ -5,6 +5,9 @@ import path from 'node:path';
 import { BASE_CATALOG } from './catalog';
 import {
   computeFleetCombatPower,
+  computeShieldBayTelemetry,
+  computeShipPowerAllocation,
+  computeWeaponBayTelemetry,
   continueAsChild,
   createCharacter,
   ensureFrontierState,
@@ -20,6 +23,7 @@ import {
   initiateHyperspaceVoyage,
   installShipModularUpgrade,
   purchaseStarship,
+  setShipReactorFocus,
   tickFrontierYear,
   unequipShipModularUpgrade,
 } from './engine';
@@ -423,3 +427,85 @@ test('Ship Modular Upgrades: gameplay integration across shipyard stats, fleet p
   assert.equal(heirLoadout.weaponSlots[0], 'wep_seismic_rack');
   assert.equal(heirLoadout.shieldSlots[0], 'shd_beskar_hull');
 });
+
+test('Ship Power Allocation & Weapon Status Telemetry: normalization, focus presets, and bay indicators', async () => {
+  const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'age_of_rebellion', {
+    fetcher: createLocalFileFetcher(),
+  });
+
+  let pilot = createCharacter(
+    catalog,
+    {
+      name: 'Nien Nunb',
+      eraId: 'age_of_rebellion',
+      speciesId: 'human',
+      factionId: 'rebel_alliance',
+      startingAge: 28,
+      homeworld: 'Corellia',
+    },
+    fixedRng(0.45)
+  );
+  pilot = { ...pilot, credits: 150000 };
+
+  // Without owning a ship, reactor focus cannot be changed
+  const blockedFocus = setShipReactorFocus(pilot, 'weapons');
+  assert.equal(blockedFocus.success, false);
+
+  const ships = getAvailableStarshipsForEra(catalog, 'age_of_rebellion');
+  const ship = ships[0];
+  pilot = purchaseStarship(pilot, ship.id, catalog).state;
+  pilot = installShipModularUpgrade(pilot, ship.id, 'weapon', 'wep_quad_turbolaser', 0, catalog).state;
+  pilot = installShipModularUpgrade(pilot, ship.id, 'shield', 'shd_moncal_redundant', 0, catalog).state;
+
+  const baseBonuses = getActiveModularShipBonuses(pilot, catalog, ship.id);
+  const balSnapshot = computeShipPowerAllocation({
+    weaponModules: baseBonuses.weaponModules,
+    shieldModules: baseBonuses.shieldModules,
+    ship,
+    routeId: 'safe_core',
+    reactorFocus: 'balanced',
+  });
+  assert.equal(
+    balSnapshot.weapons.pct + balSnapshot.shields.pct + balSnapshot.engines.pct,
+    100,
+    'Balanced power allocation must sum to 100%'
+  );
+
+  // Switch reactor focus to Weapons -> shifts power share & boosts firepower/space combat
+  const wepFocusRes = setShipReactorFocus(pilot, 'weapons');
+  assert.equal(wepFocusRes.success, true);
+  pilot = wepFocusRes.state;
+  assert.equal(ensureFrontierState(pilot).reactorFocus, 'weapons');
+
+  const wepBonuses = getActiveModularShipBonuses(pilot, catalog, ship.id);
+  assert.equal(wepBonuses.firepowerBonus, baseBonuses.firepowerBonus + 4);
+  assert.equal(wepBonuses.spaceCombatBonus, baseBonuses.spaceCombatBonus + 3);
+
+  const wepSnapshot = computeShipPowerAllocation({
+    weaponModules: wepBonuses.weaponModules,
+    shieldModules: wepBonuses.shieldModules,
+    ship,
+    routeId: 'safe_core',
+    reactorFocus: 'weapons',
+  });
+  assert.equal(wepSnapshot.weapons.pct + wepSnapshot.shields.pct + wepSnapshot.engines.pct, 100);
+  assert.ok(wepSnapshot.weapons.pct > balSnapshot.weapons.pct);
+  assert.equal(wepSnapshot.weapons.overcharged, true);
+
+  // Bay status telemetry: Bay 1 armed/overcharged, Bay 2 standby
+  const bay1Telemetry = computeWeaponBayTelemetry(0, wepBonuses.weaponModules[0], 'weapons');
+  const bay2Telemetry = computeWeaponBayTelemetry(1, null, 'weapons');
+  assert.equal(bay1Telemetry.armed, true);
+  assert.equal(bay1Telemetry.statusCode, 'overcharged');
+  assert.ok(bay1Telemetry.chargePct >= 85);
+  assert.equal(bay2Telemetry.armed, false);
+  assert.equal(bay2Telemetry.statusCode, 'standby');
+  assert.equal(bay2Telemetry.chargePct, 0);
+
+  // Shield bay telemetry responds to shields focus
+  const shdTelemetry = computeShieldBayTelemetry(0, wepBonuses.shieldModules[0], 'shields');
+  assert.equal(shdTelemetry.armed, true);
+  assert.equal(shdTelemetry.statusCode, 'overcharged');
+  assert.equal(shdTelemetry.statusLabel, 'Reinforced');
+});
+

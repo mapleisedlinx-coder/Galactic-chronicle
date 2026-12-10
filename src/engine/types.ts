@@ -3557,6 +3557,8 @@ export interface EconomyHistoryPoint {
 
 export type ShipModuleCategory = 'weapon' | 'shield';
 
+export type ShipReactorFocus = 'balanced' | 'weapons' | 'shields' | 'engines';
+
 export interface ShipWeaponModuleDef {
   id: string;
   name: string;
@@ -3633,6 +3635,7 @@ export interface FrontierState {
   cabinAmenityId: CabinAmenityId | null;
   selectedRouteId: HyperlaneRouteId;
   selectedFormationId: FleetFormationId;
+  reactorFocus?: ShipReactorFocus;
   ownedShipModules?: string[];
   modularLoadoutsByShipId?: Record<string, ShipModularLoadout>;
   lastCrewBanterYear: number | null;

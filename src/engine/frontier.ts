@@ -27,6 +27,7 @@ import type {
   ShadowRelicDef,
   ShipModularLoadout,
   ShipModuleCategory,
+  ShipReactorFocus,
   ShipShieldModuleDef,
   ShipWeaponModuleDef,
 } from './types';
@@ -48,6 +49,7 @@ const DEFAULT_FRONTIER_STATE: FrontierState = {
   cabinAmenityId: null,
   selectedRouteId: 'safe_core',
   selectedFormationId: 'solo_outrider',
+  reactorFocus: 'balanced',
   ownedShipModules: [],
   modularLoadoutsByShipId: {},
   lastCrewBanterYear: null,
@@ -156,6 +158,12 @@ export function ensureFrontierState(state: CharacterState): FrontierState {
     cabinAmenityId: existing.cabinAmenityId ?? null,
     selectedRouteId: existing.selectedRouteId ?? 'safe_core',
     selectedFormationId: existing.selectedFormationId ?? 'solo_outrider',
+    reactorFocus:
+      existing.reactorFocus === 'weapons' ||
+      existing.reactorFocus === 'shields' ||
+      existing.reactorFocus === 'engines'
+        ? existing.reactorFocus
+        : 'balanced',
     ownedShipModules: Array.isArray(existing.ownedShipModules) ? existing.ownedShipModules : [],
     modularLoadoutsByShipId: normalizedLoadouts,
     lastCrewBanterYear: existing.lastCrewBanterYear ?? null,
@@ -431,6 +439,21 @@ export function getActiveModularShipBonuses(
     totals.annualHealthDelta += s.annualHealthDelta;
   }
 
+  const frontier = ensureFrontierState(state);
+  if ((state.ownedStarshipIds ?? []).length > 0) {
+    if (frontier.reactorFocus === 'weapons') {
+      totals.firepowerBonus += 4;
+      totals.spaceCombatBonus += 3;
+      totals.encounterCombatBonus += 5;
+    } else if (frontier.reactorFocus === 'shields') {
+      totals.shieldCapacityBonus += 10;
+      totals.mitigationPct += 3;
+      totals.shieldRegenBonusPct += 8;
+    } else if (frontier.reactorFocus === 'engines') {
+      totals.encounterChanceDelta -= 0.05;
+    }
+  }
+
   return totals;
 }
 
@@ -600,6 +623,44 @@ export function unequipShipModularUpgrade(
     },
     success: true,
     message: `Unmounted ${modName} from ${category === 'weapon' ? 'Weapon' : 'Shield'} Bay ${slotIndex + 1} (stored in your ship armory).`,
+  };
+}
+
+export function setShipReactorFocus(
+  state: CharacterState,
+  focus: ShipReactorFocus
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || state.prison) {
+    return { state, success: false, message: 'Cannot adjust reactor bus allocation right now.' };
+  }
+  const gate = checkStarshipHomeAccess(state);
+  if (!gate.allowed) {
+    return { state, success: false, message: gate.reason! };
+  }
+  if ((state.ownedStarshipIds ?? []).length === 0) {
+    return {
+      state,
+      success: false,
+      message: 'Purchase a personal starship before tuning reactor bus allocation.',
+    };
+  }
+  const frontier = ensureFrontierState(state);
+  const labelMap: Record<ShipReactorFocus, string> = {
+    balanced: 'Balanced Reactor Split (even distribution across all ship buses)',
+    weapons: 'Weapons Overcharge (+4 Firepower · +3 Space Combat · +5% Encounter Strike)',
+    shields: 'Deflector Grid Focus (+10 Shield Cap · +3% Mitigation · +8% Shield Regen)',
+    engines: 'Sublight & Hyper Overdrive (-10% Jump Fuel Fare · -5% Patrol Risk)',
+  };
+  return {
+    state: {
+      ...state,
+      frontier: {
+        ...frontier,
+        reactorFocus: focus,
+      },
+    },
+    success: true,
+    message: `Power converter set to ${labelMap[focus]}.`,
   };
 }
 
@@ -1093,9 +1154,20 @@ export function computeRouteAdjustedFare(
     (state.shipUpgradesByShipId?.[sid] ?? []).includes('hyperdrive_coils')
   );
   const coilsDiscount = hasCoaxiumCoils ? 0.85 : 1;
+  const engineFocusDiscount =
+    (state.ownedStarshipIds ?? []).length > 0 && ensureFrontierState(state).reactorFocus === 'engines'
+      ? 0.9
+      : 1;
   return Math.max(
     0,
-    Math.round(baseFare * routeMult * tinkerDiscount * coilsDiscount * formationBonuses.fuelFareMultiplier)
+    Math.round(
+      baseFare *
+        routeMult *
+        tinkerDiscount *
+        coilsDiscount *
+        engineFocusDiscount *
+        formationBonuses.fuelFareMultiplier
+    )
   );
 }
 

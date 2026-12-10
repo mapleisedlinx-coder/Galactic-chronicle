@@ -11,13 +11,18 @@ import {
   ShieldAlert,
   Sparkles,
   Wrench,
+  Zap,
 } from 'lucide-react';
 import type { CharacterState, GameCatalog, ShipModuleCategory } from '../engine/types';
 import {
+  SHIP_REACTOR_FOCUS_MODES,
   abandonSmugglingContract,
   checkStarshipHomeAccess,
   computeFleetCombatPower,
   computeFleetComplementCount,
+  computeShieldBayTelemetry,
+  computeShipPowerAllocation,
+  computeWeaponBayTelemetry,
   ensureFrontierState,
   getActiveCabinAmenity,
   getActiveFleetFormation,
@@ -40,6 +45,7 @@ import {
   resolveHyperspaceEncounter,
   selectFleetFormation,
   selectHyperlaneRoute,
+  setShipReactorFocus,
   unequipShipModularUpgrade,
 } from '../engine/engine';
 import type { DatapadToneKind } from '../engine/sound';
@@ -100,6 +106,10 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
     ownedShips[0]?.id ??
     state.ownedStarshipIds?.[0] ??
     null;
+  const activeShipObj = useMemo(
+    () => ownedShips.find((s) => s.id === activeShipId) ?? null,
+    [ownedShips, activeShipId]
+  );
   const activeShipLoadout = useMemo(
     () => getShipModularLoadout(state, activeShipId),
     [state, activeShipId]
@@ -107,6 +117,24 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
   const activeShipBonuses = useMemo(
     () => getActiveModularShipBonuses(state, catalog, activeShipId),
     [state, catalog, activeShipId]
+  );
+  const reactorFocus = frontier.reactorFocus ?? 'balanced';
+  const powerAllocation = useMemo(
+    () =>
+      computeShipPowerAllocation({
+        weaponModules: activeShipBonuses.weaponModules,
+        shieldModules: activeShipBonuses.shieldModules,
+        ship: activeShipObj,
+        routeId: frontier.selectedRouteId,
+        reactorFocus,
+      }),
+    [
+      activeShipBonuses.weaponModules,
+      activeShipBonuses.shieldModules,
+      activeShipObj,
+      frontier.selectedRouteId,
+      reactorFocus,
+    ]
   );
   const ownedModuleSet = useMemo(
     () => new Set(frontier.ownedShipModules ?? []),
@@ -262,6 +290,132 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                 </div>
               )}
 
+              {/* Ship Reactor Power Allocation Matrix */}
+              <div
+                data-testid="ship-power-allocation"
+                className="rounded-xl border border-[#223042] bg-[#0B1017] p-3.5 space-y-3"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#ECEFF4]">
+                    <Zap className="w-3.5 h-3.5 text-[#D98A2B] shrink-0" aria-hidden="true" />
+                    <span>Reactor Power Allocation</span>
+                  </span>
+                  <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                    {powerAllocation.totalOutputMw} MW Output
+                  </span>
+                </div>
+
+                {/* 4-Way Interactive Bus Focus Switcher */}
+                <div
+                  className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-xl bg-[#070A0F] border border-[#1B2533]"
+                  role="group"
+                  aria-label="Reactor Power Allocation Focus"
+                >
+                  {SHIP_REACTOR_FOCUS_MODES.map((mode) => {
+                    const active = reactorFocus === mode.id;
+                    const activeStyle =
+                      mode.id === 'weapons'
+                        ? 'bg-[#D98A2B] text-[#090B0E]'
+                        : mode.id === 'shields'
+                          ? 'bg-[#4EA8DE] text-[#090B0E]'
+                          : mode.id === 'engines'
+                            ? 'bg-[#4EBA87] text-[#090B0E]'
+                            : 'bg-[#28364A] text-white';
+                    return (
+                      <button
+                        key={mode.id}
+                        type="button"
+                        data-testid={`reactor-focus-${mode.id}`}
+                        disabled={locked || active}
+                        onClick={() => onRunExpansion(setShipReactorFocus(state, mode.id), 'nav')}
+                        className={`min-h-[44px] px-2.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                          active
+                            ? activeStyle
+                            : 'text-[#CBD5E1] hover:text-white hover:bg-white/[0.04] disabled:opacity-45'
+                        }`}
+                      >
+                        {mode.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* 3 Animated Compositor Power Bars (Weapons / Shields / Engines) */}
+                <div className="space-y-2.5">
+                  {(
+                    [
+                      {
+                        bus: powerAllocation.weapons,
+                        barClass: 'bg-gradient-to-r from-[#C26D1F] via-[#E09B3D] to-[#F4D18C]',
+                        textClass: powerAllocation.weapons.overcharged
+                          ? 'text-[#F4D18C] font-semibold'
+                          : 'text-[#D98A2B]',
+                      },
+                      {
+                        bus: powerAllocation.shields,
+                        barClass: 'bg-gradient-to-r from-[#2E7EB5] via-[#4EA8DE] to-[#93D5FF]',
+                        textClass: powerAllocation.shields.overcharged
+                          ? 'text-[#93D5FF] font-semibold'
+                          : 'text-[#7DD3FC]',
+                      },
+                      {
+                        bus: powerAllocation.engines,
+                        barClass: 'bg-gradient-to-r from-[#2E9165] via-[#4EBA87] to-[#86EFAC]',
+                        textClass: powerAllocation.engines.overcharged
+                          ? 'text-[#86EFAC] font-semibold'
+                          : 'text-[#6EE7B7]',
+                      },
+                    ] as const
+                  ).map(({ bus, barClass, textClass }) => (
+                    <div
+                      key={bus.key}
+                      data-testid={`power-bar-${bus.key}`}
+                      data-pct={bus.pct}
+                      className="space-y-1"
+                    >
+                      <div className="flex items-baseline justify-between gap-2 text-[11px]">
+                        <span className="font-semibold text-[#E2E8F0] truncate">
+                          {bus.label}
+                          <span className="text-[#64748B] mx-1.5" aria-hidden="true">·</span>
+                          <span className={textClass}>{bus.stateLabel}</span>
+                        </span>
+                        <span className="font-mono-tabular text-[#CBD5E1] whitespace-nowrap shrink-0">
+                          {bus.pct}% · {bus.megawatts} MW
+                        </span>
+                      </div>
+                      <div
+                        className="relative h-2.5 w-full rounded-full bg-[#151E2B] border border-[#233143] overflow-hidden"
+                        role="progressbar"
+                        aria-label={`${bus.label} allocation`}
+                        aria-valuenow={bus.pct}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                      >
+                        <div
+                          className={`h-full w-full rounded-full ship-power-fill ship-power-fill-active ${
+                            bus.overcharged ? 'ship-power-fill-overcharged' : ''
+                          } ${barClass}`}
+                          style={{ transform: `scaleX(${Math.max(0.05, bus.pct / 100)})` }}
+                        />
+                        <div
+                          className="pointer-events-none absolute inset-0 grid grid-cols-4"
+                          aria-hidden="true"
+                        >
+                          <span className="border-r border-[#0B1017]/65" />
+                          <span className="border-r border-[#0B1017]/65" />
+                          <span className="border-r border-[#0B1017]/65" />
+                          <span />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <p className="text-[11px] text-[#94A3B8] leading-snug">
+                  {SHIP_REACTOR_FOCUS_MODES.find((m) => m.id === reactorFocus)?.bonusSummary}
+                </p>
+              </div>
+
               {/* Active Bay Loadout Slots (2 Weapon Bays + 2 Shield Bays) */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {([0, 1] as const).map((slotIdx) => {
@@ -269,6 +423,7 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                   const mountedDef = mountedId
                     ? weaponModules.find((w) => w.id === mountedId)
                     : null;
+                  const bayStatus = computeWeaponBayTelemetry(slotIdx, mountedDef, reactorFocus);
                   const isTarget = moduleTab === 'weapon' && targetWeaponSlot === slotIdx;
                   return (
                     <div
@@ -286,10 +441,34 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                           setModuleTab('weapon');
                           setTargetWeaponSlot(slotIdx);
                         }}
-                        className="min-h-[44px] flex-1 min-w-0 text-left"
+                        className="min-h-[44px] flex-1 min-w-0 text-left space-y-1"
                       >
-                        <div className="font-mono-tabular text-[10px] text-[#D98A2B]">
-                          Weapon Bay {slotIdx + 1} {isTarget ? '· Target' : ''}
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono-tabular text-[10px] text-[#D98A2B] whitespace-nowrap">
+                            Weapon Bay {slotIdx + 1} {isTarget ? '· Target' : ''}
+                          </span>
+                          <span
+                            data-testid={`weapon-bay-status-${slotIdx}`}
+                            className={`inline-flex items-center gap-1 font-mono-tabular text-[10px] font-semibold whitespace-nowrap ${
+                              bayStatus.statusCode === 'overcharged'
+                                ? 'text-[#FDE68A]'
+                                : bayStatus.armed
+                                  ? 'text-[#86EFAC]'
+                                  : 'text-[#7D8A9A]'
+                            }`}
+                          >
+                            <Crosshair
+                              className={`w-3 h-3 shrink-0 ${
+                                bayStatus.statusCode === 'overcharged'
+                                  ? 'weapon-reticle-overcharged text-[#FBBF24]'
+                                  : bayStatus.armed
+                                    ? 'weapon-reticle-active text-[#4EBA87]'
+                                    : 'text-[#64748B]'
+                              }`}
+                              aria-hidden="true"
+                            />
+                            <span>{bayStatus.statusLabel}</span>
+                          </span>
                         </div>
                         <div className="text-xs font-semibold text-white truncate">
                           {mountedDef ? mountedDef.name : 'Empty Hardpoint'}
@@ -299,6 +478,24 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                             {mountedDef.effectSummary}
                           </div>
                         )}
+                        <div
+                          className="h-1.5 w-full rounded-full bg-[#161F2C] overflow-hidden"
+                          aria-hidden="true"
+                        >
+                          <div
+                            data-testid={`weapon-bay-charge-${slotIdx}`}
+                            className={`h-full w-full rounded-full ${
+                              bayStatus.armed
+                                ? `weapon-rail-sweep ${
+                                    bayStatus.statusCode === 'overcharged'
+                                      ? 'weapon-rail-sweep-overcharged bg-gradient-to-r from-[#D98A2B] via-[#FBBF24] to-[#FEF08A]'
+                                      : 'bg-gradient-to-r from-[#2E9165] via-[#4EBA87] to-[#86EFAC]'
+                                  }`
+                                : 'bg-[#2A374A] transition-transform duration-300'
+                            }`}
+                            style={{ transform: `scaleX(${bayStatus.chargePct / 100})` }}
+                          />
+                        </div>
                       </button>
                       {mountedDef && activeShipId && (
                         <button
@@ -311,7 +508,7 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                               'nav'
                             )
                           }
-                          className="min-h-[40px] px-2.5 rounded-lg border border-[#3B4657] bg-[#121923] text-[11px] font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white disabled:opacity-45 whitespace-nowrap shrink-0"
+                          className="min-h-[44px] px-2.5 rounded-lg border border-[#3B4657] bg-[#121923] text-[11px] font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white disabled:opacity-45 whitespace-nowrap shrink-0"
                         >
                           Remove
                         </button>
@@ -325,6 +522,7 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                   const mountedDef = mountedId
                     ? shieldModules.find((s) => s.id === mountedId)
                     : null;
+                  const bayStatus = computeShieldBayTelemetry(slotIdx, mountedDef, reactorFocus);
                   const isTarget = moduleTab === 'shield' && targetShieldSlot === slotIdx;
                   return (
                     <div
@@ -342,10 +540,34 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                           setModuleTab('shield');
                           setTargetShieldSlot(slotIdx);
                         }}
-                        className="min-h-[44px] flex-1 min-w-0 text-left"
+                        className="min-h-[44px] flex-1 min-w-0 text-left space-y-1"
                       >
-                        <div className="font-mono-tabular text-[10px] text-[#7DD3FC]">
-                          Shield Bay {slotIdx + 1} {isTarget ? '· Target' : ''}
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono-tabular text-[10px] text-[#7DD3FC] whitespace-nowrap">
+                            Shield Bay {slotIdx + 1} {isTarget ? '· Target' : ''}
+                          </span>
+                          <span
+                            data-testid={`shield-bay-status-${slotIdx}`}
+                            className={`inline-flex items-center gap-1 font-mono-tabular text-[10px] font-semibold whitespace-nowrap ${
+                              bayStatus.statusCode === 'overcharged'
+                                ? 'text-[#BAE6FD]'
+                                : bayStatus.armed
+                                  ? 'text-[#7DD3FC]'
+                                  : 'text-[#7D8A9A]'
+                            }`}
+                          >
+                            <Shield
+                              className={`w-3 h-3 shrink-0 ${
+                                bayStatus.statusCode === 'overcharged'
+                                  ? 'weapon-reticle-overcharged text-[#7DD3FC]'
+                                  : bayStatus.armed
+                                    ? 'weapon-reticle-active text-[#4EA8DE]'
+                                    : 'text-[#64748B]'
+                              }`}
+                              aria-hidden="true"
+                            />
+                            <span>{bayStatus.statusLabel}</span>
+                          </span>
                         </div>
                         <div className="text-xs font-semibold text-white truncate">
                           {mountedDef ? mountedDef.name : 'Empty Emitter'}
@@ -355,6 +577,24 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                             {mountedDef.effectSummary}
                           </div>
                         )}
+                        <div
+                          className="h-1.5 w-full rounded-full bg-[#161F2C] overflow-hidden"
+                          aria-hidden="true"
+                        >
+                          <div
+                            data-testid={`shield-bay-charge-${slotIdx}`}
+                            className={`h-full w-full rounded-full ${
+                              bayStatus.armed
+                                ? `shield-rail-sweep ${
+                                    bayStatus.statusCode === 'overcharged'
+                                      ? 'shield-rail-sweep-overcharged bg-gradient-to-r from-[#2E7EB5] via-[#4EA8DE] to-[#BAE6FD]'
+                                      : 'bg-gradient-to-r from-[#26648E] via-[#4EA8DE] to-[#7DD3FC]'
+                                  }`
+                                : 'bg-[#2A374A] transition-transform duration-300'
+                            }`}
+                            style={{ transform: `scaleX(${bayStatus.chargePct / 100})` }}
+                          />
+                        </div>
                       </button>
                       {mountedDef && activeShipId && (
                         <button
@@ -367,7 +607,7 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                               'nav'
                             )
                           }
-                          className="min-h-[40px] px-2.5 rounded-lg border border-[#3B4657] bg-[#121923] text-[11px] font-semibold text-[#CBD5E1] hover:border-[#4EA8DE] hover:text-white disabled:opacity-45 whitespace-nowrap shrink-0"
+                          className="min-h-[44px] px-2.5 rounded-lg border border-[#3B4657] bg-[#121923] text-[11px] font-semibold text-[#CBD5E1] hover:border-[#4EA8DE] hover:text-white disabled:opacity-45 whitespace-nowrap shrink-0"
                         >
                           Remove
                         </button>
