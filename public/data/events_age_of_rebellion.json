@@ -1400,5 +1400,247 @@
         }
       }
     ]
+  },
+  {
+    "id": "aor_hist_alderaan_echoes",
+    "title": "Echoes of Alderaan Across the HoloNet",
+    "category": "galactic",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 18,
+    "prompt": "The Imperial HoloNet claims Alderaan suffered a 'mining disaster,' yet sobbing spacers whisper the horrific truth: a planet-killing battlestation erased a peaceful Core World in one flash.",
+    "choices": [
+      {
+        "id": "aor_ald_sanctuary",
+        "label": "Shelter Stranded Alderaanian Survivors in Secret",
+        "risk_hint": "Charisma 48+ check · Lore bonus from Galactic Society",
+        "lore_insight_category": "galactic_society",
+        "lore_insight_label": "Alderaan Network",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 48
+        },
+        "personal_ripple": {
+          "title": "Alderaan Remnant Bond",
+          "summary": "Surviving Alderaanians hold your name sacred for sheltering them while ISB hunted their kinsfolk.",
+          "delayYears": 2,
+          "tone": "alliance",
+          "followUpHeadline": "Alderaanian Survivors' Gratitude",
+          "followUpText": "Offworld Alderaanian banking stewards quietly honored your courage with an emergency trust payout.",
+          "creditsDelta": 1500,
+          "moraleDelta": 10,
+          "factionRepDelta": {
+            "rebel_alliance": 12
+          }
+        },
+        "success_outcome": {
+          "text": "You forge new identities for grieving Alderaanian students before Imperial arrest squads sweep the starport.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 10
+          },
+          "credits_delta": -250,
+          "reputation_delta": {
+            "rebel_alliance": 20,
+            "galactic_empire": -16
+          },
+          "force_alignment_delta": 14,
+          "heat_delta": 8,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Stormtroopers raid your block—you barely slip out a back alley with a bounty mark on your ID.",
+          "stat_changes": {
+            "health": -12,
+            "morale": -10
+          },
+          "credits_delta": -600,
+          "reputation_delta": {
+            "galactic_empire": -22,
+            "rebel_alliance": 10
+          },
+          "heat_delta": 14,
+          "death_chance": 3
+        }
+      },
+      {
+        "id": "aor_ald_silence",
+        "label": "Keep Quiet & Heed the Imperial Curfew",
+        "risk_hint": "Safe · Avoids ISB retaliation",
+        "success_outcome": {
+          "text": "You grieve behind shuttered blinds while TIE fighters shriek overhead, surviving another dark night under the Empire.",
+          "stat_changes": {
+            "morale": -6,
+            "intellect": 2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_empire": 4
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "aor_hist_hoth_evac",
+    "title": "Hoth System Blockade & Rendezvous",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 16,
+    "prompt": "Darth Vader's Death Squadron besieges the frozen rebel base on Hoth. Scattered Alliance transports limp toward outer rendezvous points needing repairs and forged transponders.",
+    "choices": [
+      {
+        "id": "aor_hoth_repair",
+        "label": "Refit a Damaged GR-75 Rebel Transport in Secret",
+        "risk_hint": "Intellect 50+ check · Lore bonus from Battles & Legends",
+        "lore_insight_category": "battles_legends",
+        "lore_insight_label": "Ion Cannon Protocol",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "Patching their hyperdrive motivator inside an asteroid bay, you send sixty rebel personnel safely to the fleet rendezvous.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 10
+          },
+          "credits_delta": 1300,
+          "reputation_delta": {
+            "rebel_alliance": 18,
+            "galactic_empire": -14
+          },
+          "heat_delta": 8,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "An Imperial Viper probe droid spots your repair skiff—you blast clear under fire.",
+          "stat_changes": {
+            "health": -14,
+            "morale": -6
+          },
+          "credits_delta": -400,
+          "reputation_delta": {
+            "galactic_empire": -16
+          },
+          "heat_delta": 12,
+          "death_chance": 4
+        }
+      },
+      {
+        "id": "aor_hoth_tip",
+        "label": "Sell the Rebel Transport's Vector to an Imperial Bounty Hunter",
+        "risk_hint": "High Imperial payout · Severe Dark Side fallout",
+        "success_outcome": {
+          "text": "A Mandalorian-armored hunter wires you 2,500 credits on the spot before banking toward the asteroid belt.",
+          "stat_changes": {
+            "morale": -10
+          },
+          "credits_delta": 2500,
+          "reputation_delta": {
+            "galactic_empire": 18,
+            "bounty_hunters_guild": 14,
+            "rebel_alliance": -26
+          },
+          "force_alignment_delta": -16,
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "aor_hist_endor_blackout",
+    "title": "The Endor News Blackout & Uprising",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 16,
+    "prompt": "Imperial broadcasts abruptly cut to static as wild rumors explode through every cantina: the second Death Star is gone, and the Emperor is dead above Endor!",
+    "choices": [
+      {
+        "id": "aor_end_rally",
+        "label": "Tear Down Imperial Propaganda & Rally the Plaza",
+        "risk_hint": "Charisma 50+ check · Historic liberation moment",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 50
+        },
+        "personal_ripple": {
+          "title": "Voice of Liberation Day",
+          "summary": "Citizens remember who led the celebration when the Empire's iron grip finally cracked.",
+          "delayYears": 2,
+          "tone": "boon",
+          "followUpHeadline": "New Republic Civic Honor",
+          "followUpText": "The provisional New Republic council recognized your leadership on Liberation Day with a civic stipend.",
+          "creditsDelta": 1400,
+          "moraleDelta": 10
+        },
+        "success_outcome": {
+          "text": "Fireworks erupt above the skyline as stormtroopers lay down their rifles before a cheering sea of citizens!",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 14
+          },
+          "credits_delta": 800,
+          "reputation_delta": {
+            "rebel_alliance": 20,
+            "new_republic": 18,
+            "galactic_empire": -18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Hardline garrison troopers open fire with stun cannons—you drag yourself into an alley bruised but unbroken.",
+          "stat_changes": {
+            "health": -16,
+            "morale": -4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "rebel_alliance": 10,
+            "galactic_empire": -20
+          },
+          "death_chance": 4
+        }
+      },
+      {
+        "id": "aor_end_order",
+        "label": "Secure Essential Starport Warehouses Against Looting",
+        "risk_hint": "Combat 46+ check · Practical stability & pay",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Your disciplined watch protects food and medical depots through the chaotic regime transition.",
+          "stat_changes": {
+            "combat": 5,
+            "morale": 7
+          },
+          "credits_delta": 1450,
+          "reputation_delta": {
+            "independent_civilian": 14,
+            "galactic_empire": 6,
+            "new_republic": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Rioters overrun the outer fence, leaving you battered.",
+          "stat_changes": {
+            "health": -10,
+            "morale": -5
+          },
+          "credits_delta": 200,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

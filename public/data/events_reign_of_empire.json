@@ -1544,5 +1544,610 @@
         }
       }
     ]
+  },
+  {
+    "id": "re_hist_ghorman_protest",
+    "title": "The Ghorman Plaza Stand (Tarkin Doctrine)",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 18,
+    "prompt": "Hundreds of unarmed Ghorman citizens block a landing pad in protest of Imperial taxation. Above the plaza, a Governor's cruiser lowers its landing struts directly over the crowd to enforce the Tarkin Doctrine.",
+    "choices": [
+      {
+        "id": "re_ghor_evac",
+        "label": "Cite Imperial Transit Law & Pull Families Clear",
+        "risk_hint": "Charisma 48+ check · Lore bonus from Faction Doctrine · Heroic rescue",
+        "lore_insight_category": "factions",
+        "lore_insight_label": "Imperial Charter",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 48
+        },
+        "personal_ripple": {
+          "title": "Survivors of Ghorman",
+          "summary": "Families you dragged clear of the landing pad spread your name through underground relief networks.",
+          "delayYears": 2,
+          "tone": "alliance",
+          "followUpHeadline": "Ghorman Survivors Remember Your Courage",
+          "followUpText": "A merchant whose family you pulled from Ghorman Plaza discreetly wired gratitude funds and rebel safe-passage codes.",
+          "creditsDelta": 1100,
+          "moraleDelta": 6,
+          "factionRepDelta": {
+            "rebel_alliance": 10
+          }
+        },
+        "success_outcome": {
+          "text": "Using formal Imperial protocol to stall the troopers for thirty crucial seconds, you shepherd dozens of civilians into a drainage arcade before the cruiser's jets ignite.",
+          "stat_changes": {
+            "charisma": 5,
+            "morale": 10
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "rebel_alliance": 16,
+            "galactic_empire": -12
+          },
+          "heat_delta": 6,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Shocktroopers shove you aside with riot batons as repulsorwash scorches the square. You survive bruised, haunted, and flagged by ISB cameras.",
+          "stat_changes": {
+            "health": -14,
+            "morale": -10
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_empire": -18,
+            "rebel_alliance": 8
+          },
+          "heat_delta": 10,
+          "death_chance": 3
+        }
+      },
+      {
+        "id": "re_ghor_record",
+        "label": "Smuggle Encrypted Holo-Footage Offworld",
+        "risk_hint": "Intellect 52+ check · Lore bonus from Era History · High ISB heat",
+        "lore_insight_category": "eras",
+        "lore_insight_label": "HoloNet Slicing",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 52
+        },
+        "personal_ripple": {
+          "title": "ISB Slicing Dossier",
+          "summary": "Imperial intelligence traced fragments of the Ghorman broadcast back toward your sector.",
+          "delayYears": 2,
+          "tone": "notoriety",
+          "followUpHeadline": "ISB Sweep Traces Ghorman Broadcast",
+          "followUpText": "Plainclothes ISB auditors froze one of your local accounts while hunting the source of the Ghorman holo-leak.",
+          "creditsDelta": -600,
+          "heatDelta": 6,
+          "moraleDelta": -3
+        },
+        "success_outcome": {
+          "text": "You bounce the raw footage through three commercial buoy relays before Imperial jammers lock the grid. Outraged senators cite your recording in whispered corridors.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 8
+          },
+          "credits_delta": 800,
+          "reputation_delta": {
+            "rebel_alliance": 18,
+            "galactic_empire": -16
+          },
+          "heat_delta": 10,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "An Imperial probe droid intercepts your transmission burst—you smash your datapad and flee through the spaceport sewers.",
+          "stat_changes": {
+            "health": -8,
+            "morale": -8
+          },
+          "credits_delta": -400,
+          "reputation_delta": {
+            "galactic_empire": -20
+          },
+          "heat_delta": 14,
+          "death_chance": 2
+        }
+      },
+      {
+        "id": "re_ghor_comply",
+        "label": "Hold the Imperial Perimeter & File a Loyalty Report",
+        "risk_hint": "Safe financially · Gains Imperial standing at a moral cost",
+        "personal_ripple": {
+          "title": "Imperial Commendation Ledger",
+          "summary": "Your obedience during the Ghorman incident earned an Imperial governor's quiet favor.",
+          "delayYears": 2,
+          "tone": "boon",
+          "followUpHeadline": "Imperial Governor's Patronage Stipend",
+          "followUpText": "A sector prefect cited your Ghorman loyalty file, clearing a lucrative Imperial supply stipend.",
+          "creditsDelta": 1400,
+          "moraleDelta": -2,
+          "factionRepDelta": {
+            "galactic_empire": 8
+          }
+        },
+        "success_outcome": {
+          "text": "You keep your head down, obey stormtrooper directives, and submit a clean loyalty statement. The Empire rewards compliance with hazard pay, though locals avoid your eyes.",
+          "stat_changes": {
+            "morale": -6,
+            "charisma": 2
+          },
+          "credits_delta": 950,
+          "reputation_delta": {
+            "galactic_empire": 14,
+            "rebel_alliance": -14
+          },
+          "force_alignment_delta": -6,
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "re_hist_compnor_tribunal",
+    "title": "COMPNOR Loyalty & Thought Tribunal",
+    "category": "faction",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 16,
+    "prompt": "Commission for the Preservation of the New Order (COMPNOR) officers summon your workplace and neighborhood for mandatory ideological vetting. A colleague who once praised the Old Republic is trembling beside you.",
+    "choices": [
+      {
+        "id": "re_compnor_defend",
+        "label": "Vouch for Your Colleague Using Old Senate Precedent",
+        "risk_hint": "Charisma 54+ check · Lore bonus from Galactic Society",
+        "lore_insight_category": "galactic_society",
+        "lore_insight_label": "Civic Law",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 54
+        },
+        "personal_ripple": {
+          "title": "Owed a Life-Debt",
+          "summary": "Your colleague escaped a Narkina labor sentence because you spoke up at the tribunal.",
+          "delayYears": 2,
+          "tone": "alliance",
+          "followUpHeadline": "Saved Colleague Sends Secret Dividend",
+          "followUpText": "Your former colleague, now running a legitimate Mid Rim freight outfit, quietly settled your debt with credits and glowing references.",
+          "creditsDelta": 1250,
+          "moraleDelta": 6,
+          "statBonus": {
+            "charisma": 2
+          }
+        },
+        "success_outcome": {
+          "text": "You frame your colleague's past remarks as harmless historical scholarship, citing Imperial civic statutes so smoothly the COMPNOR auditor signs off both files.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 9
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "rebel_alliance": 10,
+            "independent_civilian": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The auditor sneers at your defense and places a yellow loyalty mark on your chain code—costing you a steep administrative fine.",
+          "stat_changes": {
+            "morale": -10
+          },
+          "credits_delta": -650,
+          "reputation_delta": {
+            "galactic_empire": -14
+          },
+          "heat_delta": 8,
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "re_compnor_inform",
+        "label": "Quietly Confirm COMPNOR's Suspicions for Bounty Pay",
+        "risk_hint": "Guaranteed Imperial credits & rep · Dark moral fallout",
+        "personal_ripple": {
+          "title": "Whispered Informant",
+          "summary": "Neighbors suspect who turned in their coworker at the COMPNOR vetting.",
+          "delayYears": 1,
+          "tone": "burden",
+          "followUpHeadline": "Cold Shoulders in Your District",
+          "followUpText": "Local merchants quietly jacked up prices on you after word leaked of your COMPNOR testimony.",
+          "creditsDelta": -350,
+          "moraleDelta": -6
+        },
+        "success_outcome": {
+          "text": "Stormtroopers escort your colleague out the side door while the tribunal chair slides an Imperial loyalty bonus across the desk.",
+          "stat_changes": {
+            "morale": -8
+          },
+          "credits_delta": 1300,
+          "reputation_delta": {
+            "galactic_empire": 15,
+            "independent_civilian": -14,
+            "rebel_alliance": -16
+          },
+          "force_alignment_delta": -10,
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "re_compnor_grey",
+        "label": "Recite Standard Imperial Slogans & Stay Invisible",
+        "risk_hint": "Low risk · Survive scrutiny cleanly",
+        "success_outcome": {
+          "text": "You deliver textbook New Order platitudes with practiced boredom. The auditor stamps your clearance and moves to the next desk.",
+          "stat_changes": {
+            "intellect": 2,
+            "morale": -2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_empire": 4
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "re_hist_kyber_convoy",
+    "title": "Jedha Kyber Supply Convoy",
+    "category": "galactic",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 16,
+    "prompt": "An Imperial Star Destroyer hovers above Jedha City, stripping ancient temple kyber veins into heavily guarded hovertanks bound for a classified project codenamed 'Stardust'.",
+    "choices": [
+      {
+        "id": "re_kyber_leak",
+        "label": "Copy the Stardust Manifest for Partisan Contacts",
+        "risk_hint": "Intellect 56+ check · Lore bonus from Battles & Legends",
+        "lore_insight_category": "battles_legends",
+        "lore_insight_label": "Tactical Recon",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 56
+        },
+        "personal_ripple": {
+          "title": "Stardust Intelligence Lead",
+          "summary": "Your leaked kyber shipping schedules gave rebel analysts a crucial puzzle piece.",
+          "delayYears": 2,
+          "tone": "boon",
+          "followUpHeadline": "Alliance Intelligence Commendation",
+          "followUpText": "Fulcrum couriers slipped a coded credit voucher under your door—your Jedha cargo manifests helped pinpoint Imperial weapons depots.",
+          "creditsDelta": 1800,
+          "moraleDelta": 8,
+          "factionRepDelta": {
+            "rebel_alliance": 14
+          }
+        },
+        "success_outcome": {
+          "text": "Slicing a port manifest terminal during a sandstorm, you transmit the kyber tonnage logs to offworld cells before Imperial patrols sweep the square.",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 8
+          },
+          "credits_delta": 600,
+          "reputation_delta": {
+            "rebel_alliance": 18,
+            "galactic_empire": -15
+          },
+          "heat_delta": 10,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Partisan explosives rock the street mid-slice—shrapnel grazes your shoulder as stormtroopers seal the bazaar.",
+          "stat_changes": {
+            "health": -16,
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_empire": -16
+          },
+          "heat_delta": 12,
+          "death_chance": 5
+        }
+      },
+      {
+        "id": "re_kyber_escort",
+        "label": "Contract as Convoy Logistics & Escort Specialist",
+        "risk_hint": "Combat 50+ check · High Imperial hazard pay",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "You guide the armored hovertank through Saw Gerrera's ambush lanes intact, earning a crisp Imperial logistics payout.",
+          "stat_changes": {
+            "combat": 5,
+            "morale": 4
+          },
+          "credits_delta": 2200,
+          "reputation_delta": {
+            "galactic_empire": 16,
+            "rebel_alliance": -14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "An insurgent thermal detonator disables the lead tread—you drag yourself clear of the wreckage with smoke-seared lungs.",
+          "stat_changes": {
+            "health": -20,
+            "morale": -8
+          },
+          "credits_delta": 400,
+          "reputation_delta": {
+            "galactic_empire": 4
+          },
+          "death_chance": 7
+        }
+      }
+    ]
+  },
+  {
+    "id": "re_hist_narkina_quota",
+    "title": "Public Order Resentencing Directive",
+    "category": "galactic",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Following a daring rebel payroll heist on Aldhani, the Imperial Senate passes the Public Order Resentencing Directive (PORD)—tripling sentences for minor infractions and imposing emergency factory quotas across every sector.",
+    "choices": [
+      {
+        "id": "re_pord_blackmarket",
+        "label": "Supply Forged Work Permits Through Syndicate Channels",
+        "risk_hint": "Intellect 48+ check · Lore bonus from Underworld",
+        "lore_insight_category": "underworld",
+        "lore_insight_label": "Shadow Forgery",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 48
+        },
+        "personal_ripple": {
+          "title": "Underground Forger Reputation",
+          "summary": "Spacers and dockworkers remember who kept them out of Narkina 5.",
+          "delayYears": 2,
+          "tone": "boon",
+          "followUpHeadline": "Forged Permit Network Pays Out",
+          "followUpText": "A grateful spacer guild routed clean smuggling margins your way in thanks for your PORD paperwork.",
+          "creditsDelta": 1500,
+          "factionRepDelta": {
+            "crimson_dawn": 8,
+            "independent_civilian": 6
+          }
+        },
+        "success_outcome": {
+          "text": "Your forged transit permits pass Imperial sector scans cleanly, saving desperate workers from labor camps and netting a tidy broker fee.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 4
+          },
+          "credits_delta": 1400,
+          "reputation_delta": {
+            "crimson_dawn": 10,
+            "independent_civilian": 8,
+            "galactic_empire": -10
+          },
+          "heat_delta": 8,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "An ISB sting operation flags one of your duplicate serial numbers—you dump the slicer rig and pay a heavy hush bribe.",
+          "stat_changes": {
+            "morale": -9
+          },
+          "credits_delta": -900,
+          "reputation_delta": {
+            "galactic_empire": -16
+          },
+          "heat_delta": 14,
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "re_pord_overtime",
+        "label": "Work Double Shifts to Meet the Imperial Quota",
+        "risk_hint": "Safe from arrest · Drains health for steady pay",
+        "success_outcome": {
+          "text": "You endure grueling twelve-hour shifts under Imperial overseers, keeping your record spotless and your pantry stocked.",
+          "stat_changes": {
+            "health": -6,
+            "morale": -4,
+            "intellect": 2
+          },
+          "credits_delta": 750,
+          "reputation_delta": {
+            "galactic_empire": 6
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "re_hist_hidden_path_refugee",
+    "title": "The Hidden Path Safehouse",
+    "category": "force",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 16,
+    "prompt": "Late at night, a battered freighter pilot knocks on your door sheltering a frightened Force-sensitive child fleeing an Inquisitorius sweep. The Hidden Path needs one safe night before a hyperspace pickup.",
+    "choices": [
+      {
+        "id": "re_path_shelter",
+        "label": "Hide Them Behind Shielded Bulkheads Until Dawn",
+        "risk_hint": "Intellect 46+ check · Lore bonus from Force Lore",
+        "lore_insight_category": "force_traditions",
+        "lore_insight_label": "Hidden Path Lore",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "personal_ripple": {
+          "title": "Friend of the Hidden Path",
+          "summary": "The underground Jedi rescue network marked your callsign as a trusted ally.",
+          "delayYears": 3,
+          "tone": "alliance",
+          "followUpHeadline": "A Token from the Hidden Path",
+          "followUpText": "Years later, a courier delivers an antique Jedi wayfinding charm and a note thanking you—the child you sheltered survived and grew strong.",
+          "creditsDelta": 900,
+          "moraleDelta": 12,
+          "statBonus": {
+            "charisma": 2,
+            "intellect": 2
+          }
+        },
+        "success_outcome": {
+          "text": "You mask their biosigns behind a humming coolant manifold. When Purge Troopers scan the block at dawn, they walk straight past.",
+          "stat_changes": {
+            "morale": 12,
+            "intellect": 4
+          },
+          "credits_delta": -150,
+          "reputation_delta": {
+            "rebel_alliance": 14,
+            "jedi_order": 16,
+            "galactic_empire": -10
+          },
+          "force_alignment_delta": 14,
+          "heat_delta": 6,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A probe droid spots the shuttle takeoff—you escape arrest only by burning through emergency bribes.",
+          "stat_changes": {
+            "health": -10,
+            "morale": -6
+          },
+          "credits_delta": -750,
+          "reputation_delta": {
+            "galactic_empire": -22,
+            "rebel_alliance": 10
+          },
+          "heat_delta": 15,
+          "death_chance": 3
+        }
+      },
+      {
+        "id": "re_path_report",
+        "label": "Signal the Local Imperial Garrison for the Bounty",
+        "risk_hint": "High Imperial payout · Severe Dark Side & personal guilt",
+        "personal_ripple": {
+          "title": "Blood Money of the Purge",
+          "summary": "The Inquisitorius bounty paid well, but nightmares and rebel blacklists follow.",
+          "delayYears": 2,
+          "tone": "notoriety",
+          "followUpHeadline": "Rebel Cell Marks Your Name",
+          "followUpText": "Underground partisans sabotaged a shipment linked to your name in retaliation for the Hidden Path betrayal.",
+          "creditsDelta": -800,
+          "moraleDelta": -10
+        },
+        "success_outcome": {
+          "text": "Black-armored troopers storm the alley within minutes. An ISB paymaster credits your account without meeting your gaze.",
+          "stat_changes": {
+            "morale": -12
+          },
+          "credits_delta": 2600,
+          "reputation_delta": {
+            "galactic_empire": 20,
+            "rebel_alliance": -28,
+            "jedi_order": -30
+          },
+          "force_alignment_delta": -20,
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "re_hist_imperial_academy_draft",
+    "title": "Imperial Academy Recruitment & Conscription Blitz",
+    "category": "career",
+    "min_age": 17,
+    "max_age": 34,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Holo-posters flash across every spaceport plaza: 'Serve the Empire—See the Galaxy!' Imperial recruitment officers offer fast-track citizenship and academy stipends while quietly drafting unassigned youths.",
+    "choices": [
+      {
+        "id": "re_acad_train",
+        "label": "Attend Imperial Technical & Flight Orientation",
+        "risk_hint": "Intellect 42+ check · Boosts skills & Imperial standing",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "You top the simulator scores in orbital mechanics and tactical logistics, earning a commendation voucher without surrendering your independence.",
+          "stat_changes": {
+            "intellect": 6,
+            "combat": 4,
+            "morale": 4
+          },
+          "credits_delta": 700,
+          "reputation_delta": {
+            "galactic_empire": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A harsh drill sergeant washes you out after grueling endurance marches.",
+          "stat_changes": {
+            "health": -8,
+            "morale": -5,
+            "combat": 2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_empire": -4
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "re_acad_slip",
+        "label": "Slip Past Conscription onto an Outer Rim Freighter",
+        "risk_hint": "Charisma 40+ check · Preserve your freedom",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 40
+        },
+        "success_outcome": {
+          "text": "A sympathetic freighter captain lists you as essential cargo crew, keeping you clear of Imperial draft quotas.",
+          "stat_changes": {
+            "charisma": 4,
+            "morale": 6
+          },
+          "credits_delta": 300,
+          "reputation_delta": {
+            "independent_civilian": 10,
+            "rebel_alliance": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You spend 450 credits bribing a port clerk to misfile your conscription notice.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": -450,
+          "reputation_delta": {
+            "galactic_empire": -6
+          },
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

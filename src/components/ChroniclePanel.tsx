@@ -29,12 +29,16 @@ import {
   actOnCountdownClock,
   checkPromotionEligibility,
   compileSagaHolocron,
+  computeLoreMasterySummary,
   ensureStoryEngineState,
   formatGalacticYear,
   formatTempEraEventEffectSummary,
   getCargoHoldCapacity,
+  getCharacterRankTier,
   getCurrentPlanet,
+  getDecisionImpactScope,
   getEraById,
+  getEraClimateProfile,
   getEraHorizonForecast,
   getFactionById,
   getHousingTierById,
@@ -98,6 +102,7 @@ interface ChroniclePanelProps {
   onOpenGuideModal?: () => void;
   recentEventSignal?: EventImpactSignal | null;
   onTravelPlanet?: (planetId: string) => void;
+  onStudyLore?: (loreId: string) => void;
 }
 
 type ChronicleFilter = 'all' | 'events' | 'career' | 'faction' | 'life' | 'warning';
@@ -157,6 +162,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     onOpenLegacyPoster,
     onOpenGuideModal,
     onTravelPlanet,
+    onStudyLore,
   }) => {
     const [localSubTab, setLocalSubTab] = useState<ChronicleSubTabId>('feed');
     const rawSubTab = controlledSubTab ?? localSubTab;
@@ -240,6 +246,18 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     const activeFocusSignal = onOpenLoreInCodex ? focusCodexSignal : localFocusSignal;
 
     const era = getEraById(catalog, state.eraId);
+    const eraClimate = useMemo(() => getEraClimateProfile(state.eraId), [state.eraId]);
+    const currentRankTier = useMemo(() => getCharacterRankTier(state, catalog), [state, catalog]);
+    const impactScope = useMemo(() => getDecisionImpactScope(currentRankTier), [currentRankTier]);
+    const loreMastery = useMemo(() => computeLoreMasterySummary(state, catalog), [state, catalog]);
+    const activeRipples = useMemo(
+      () => (state.decisionRipples ?? []).filter((r) => r.status === 'pending').slice(0, 4),
+      [state.decisionRipples]
+    );
+    const resolvedRipples = useMemo(
+      () => (state.decisionRipples ?? []).filter((r) => r.status === 'resolved').slice(0, 2),
+      [state.decisionRipples]
+    );
     const planet = getCurrentPlanet(state, catalog);
     const eraLore = useMemo(() => getLoreForEra(state.eraId, catalog), [state.eraId, catalog]);
     const eraMainLore = useMemo(
@@ -420,6 +438,136 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
            ============================================================ */}
         {activeSubTab === 'feed' && (
           <div className="space-y-3">
+            {/* Compact Era Climate, Decision Scope & Pending Consequence Ripples */}
+            {state.alive && (
+              <CollapsibleSection
+                id="story-era-climate"
+                sectionKey="story_era_climate"
+                defaultOpen={false}
+                compact
+                testId="chronicle-era-climate-card"
+                title={eraClimate.activeConditionTitle}
+                subtitle={`${eraClimate.shortStatusLine} · ${impactScope.label}`}
+                meta={
+                  activeRipples.length > 0
+                    ? `${activeRipples.length} Pending Ripple${activeRipples.length === 1 ? '' : 's'}`
+                    : `${loreMastery.unlockedPerks.length}/5 Lore Perks`
+                }
+                metaAccentClass={
+                  eraClimate.forcePressure === 'hunted' || eraClimate.policingHeatMultiplier >= 1.25
+                    ? 'text-[#F5A3A3]'
+                    : 'text-[#6BA8D9]'
+                }
+                icon={<Globe2 className="w-4 h-4 text-[#6BA8D9]" aria-hidden="true" />}
+                borderClass="border-white/[0.11]"
+                bgClass="bg-[#11151B]"
+              >
+                <div className="px-3.5 py-3 space-y-2.5 text-xs">
+                  <p className="text-[#B8C4D4] leading-relaxed">{eraClimate.activeConditionSummary}</p>
+
+                  <div className="font-mono-tabular text-[11px] text-[#96A3B3] flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-white/[0.08] pt-2">
+                    <span>
+                      Living{' '}
+                      <strong className="text-[#ECEFF4]">
+                        {Math.round(eraClimate.livingCostMultiplier * 100)}%
+                      </strong>
+                    </span>
+                    <span>
+                      · Travel{' '}
+                      <strong className="text-[#ECEFF4]">
+                        {Math.round(eraClimate.travelFareMultiplier * 100)}%
+                      </strong>
+                    </span>
+                    <span>
+                      · Policing Heat{' '}
+                      <strong className="text-[#ECEFF4]">
+                        {Math.round(eraClimate.policingHeatMultiplier * 100)}%
+                      </strong>
+                    </span>
+                    <span>
+                      · Force Policy{' '}
+                      <strong
+                        className={
+                          eraClimate.forcePressure === 'hunted'
+                            ? 'text-[#FCA5A5]'
+                            : eraClimate.forcePressure === 'sanctuary'
+                              ? 'text-[#7DD3FC]'
+                              : 'text-[#ECEFF4]'
+                        }
+                      >
+                        {eraClimate.forcePressure.toUpperCase()}
+                      </strong>
+                    </span>
+                  </div>
+
+                  {eraClimate.dailyLifeEffects.length > 0 && (
+                    <ul className="space-y-1 text-[11px] text-[#96A3B3] list-disc pl-4">
+                      {eraClimate.dailyLifeEffects.map((effect, idx) => (
+                        <li key={idx}>{effect}</li>
+                      ))}
+                    </ul>
+                  )}
+
+                  <div className="border-t border-white/[0.08] pt-2 flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#D98A2B]">
+                        Decision Reach · Tier {currentRankTier} ({impactScope.label})
+                      </div>
+                      <p className="text-[11px] text-[#96A3B3] leading-snug">{impactScope.hint}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectSubTab('lore_codex')}
+                      className="min-h-[34px] px-2.5 rounded border border-[#6BA8D9]/45 bg-[#0E1722] text-[11px] font-semibold text-[#9ED8FF] hover:border-[#6BA8D9] whitespace-nowrap shrink-0"
+                    >
+                      Lore Perks ({loreMastery.unlockedPerks.length}/5)
+                    </button>
+                  </div>
+
+                  {(activeRipples.length > 0 || resolvedRipples.length > 0) && (
+                    <div
+                      data-testid="chronicle-decision-ripples"
+                      className="border-t border-white/[0.08] pt-2 space-y-1.5"
+                    >
+                      <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#C4B5FD]">
+                        Active Consequences From Your Decisions
+                      </div>
+                      {activeRipples.map((ripple) => {
+                        const yrs = Math.max(1, ripple.triggerYear - state.currentYear);
+                        return (
+                          <div
+                            key={ripple.id}
+                            className="rounded border border-white/[0.08] bg-[#0D1117] px-2.5 py-2 flex items-start justify-between gap-2"
+                          >
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold text-[#ECEFF4]">
+                                {ripple.title}
+                              </div>
+                              <div className="text-[11px] text-[#96A3B3] leading-snug">
+                                {ripple.summary}
+                              </div>
+                            </div>
+                            <span className="font-mono-tabular text-[10px] text-[#F4D18C] whitespace-nowrap shrink-0">
+                              In {yrs}y
+                            </span>
+                          </div>
+                        );
+                      })}
+                      {resolvedRipples.map((ripple) => (
+                        <div
+                          key={ripple.id}
+                          className="rounded border border-white/[0.06] bg-[#0D1117]/60 px-2.5 py-1.5 text-[11px] text-[#8A9BB0]"
+                        >
+                          <span className="font-semibold text-[#CBD5E1]">{ripple.title}:</span>{' '}
+                          {ripple.summary}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </CollapsibleSection>
+            )}
+
             {/* Compact Active Story Threads Strip (Clocks, Schemes & Arcs) */}
             {state.alive &&
               (activeClocks.length > 0 || activeSchemeCount > 0 || (state.activeStoryArcs?.length ?? 0) > 0) && (
@@ -1489,6 +1637,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                 focusedLoreId={activeFocusedLoreId}
                 focusSignal={activeFocusSignal}
                 onTravelPlanet={onTravelPlanet}
+                onStudyLore={onStudyLore}
               />
             </Suspense>
           </div>

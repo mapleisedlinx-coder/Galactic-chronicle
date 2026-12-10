@@ -572,5 +572,428 @@
         }
       }
     ]
+  },
+  {
+    "id": "ghw_hist_koros_siege",
+    "title": "Sith Siege of Empress Teta (Koros Major)",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 18,
+    "prompt": "Massassi war-ships darken the skies of Cinnagar as Naga Sadow's armada strikes the Koros system. Empress Teta calls every able spacer and citizen to defend the capital.",
+    "choices": [
+      {
+        "id": "ghw_koros_defend",
+        "label": "Man the Planetary Defense Batteries",
+        "risk_hint": "Combat 48+ check · Lore bonus from Battles & Legends",
+        "lore_insight_category": "battles_legends",
+        "lore_insight_label": "Siege Tactics",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 48
+        },
+        "personal_ripple": {
+          "title": "Defender of Cinnagar",
+          "summary": "Empress Teta's court recorded your valor during the Sith bombardment.",
+          "delayYears": 2,
+          "tone": "boon",
+          "followUpHeadline": "Empress Teta's War Pension",
+          "followUpText": "The Koros Crown awarded veterans of Cinnagar a rebuilding grant and honorary civic status.",
+          "creditsDelta": 1400,
+          "moraleDelta": 8,
+          "factionRepDelta": {
+            "galactic_republic": 10
+          }
+        },
+        "success_outcome": {
+          "text": "Your volley shatters a wing of Sith blade-fighters diving on the carbonite foundries, turning the tide on your sector wall.",
+          "stat_changes": {
+            "combat": 7,
+            "morale": 10
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "galactic_republic": 18,
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A Sith alchemical bomb collapses your bastion parapet—you survive with scorched ribs.",
+          "stat_changes": {
+            "health": -20,
+            "morale": -8
+          },
+          "credits_delta": 200,
+          "reputation_delta": {
+            "galactic_republic": 6
+          },
+          "death_chance": 7
+        }
+      },
+      {
+        "id": "ghw_koros_evac",
+        "label": "Coordinate Civilian Shelter Convoys",
+        "risk_hint": "Charisma 44+ check · Lower casualty risk",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "You clear clogged airlanes and guide hundreds of miners into subterranean vaults before the bombardment peaks.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 8
+          },
+          "credits_delta": 600,
+          "reputation_delta": {
+            "galactic_republic": 12,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Panic slows the evacuation, leaving you exhausted from hours of crowd control.",
+          "stat_changes": {
+            "health": -8,
+            "morale": -4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "independent_civilian": 4
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ghw_hist_sadow_illusions",
+    "title": "Naga Sadow's Illusory Armada",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 16,
+    "prompt": "Sensor screens scream as hundreds of phantom Sith dreadnoughts appear around Coruscant—projected across light-years from Naga Sadow's meditation sphere. Panic sweeps the starports.",
+    "choices": [
+      {
+        "id": "ghw_ill_expose",
+        "label": "Cross-Check Sensor Telemetry to Expose the Phantoms",
+        "risk_hint": "Intellect 50+ check · Lore bonus from Force Lore",
+        "lore_insight_category": "force_traditions",
+        "lore_insight_label": "Sith Sorcery Insight",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 50
+        },
+        "personal_ripple": {
+          "title": "Breaker of Phantoms",
+          "summary": "Republic nav-officers copied your sensor-filtering algorithm across Core fleets.",
+          "delayYears": 2,
+          "tone": "boon",
+          "followUpHeadline": "Republic Astrogation Citation",
+          "followUpText": "Your anti-illusion telemetry patch earned royalties from the Coruscant Naval Guild.",
+          "creditsDelta": 1300,
+          "statBonus": {
+            "intellect": 2
+          }
+        },
+        "success_outcome": {
+          "text": "You notice zero gravitic mass readings behind half the enemy fleet and broadcast the truth, steadying terrified defenders.",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 9
+          },
+          "credits_delta": 950,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "jedi_order": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Sith battle-fear rattles your console crew before Jedi battle meditation clears the haze.",
+          "stat_changes": {
+            "morale": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": 2
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ghw_ill_exploit",
+        "label": "Buy Panicked Core Freighters at Fire-Sale Prices",
+        "risk_hint": "Intellect 44+ check · High profit, shady reputation",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "When the phantom ships vanish hours later, your newly bought cargo contracts triple in value.",
+          "stat_changes": {
+            "intellect": 4,
+            "morale": 3
+          },
+          "credits_delta": 1850,
+          "reputation_delta": {
+            "hutt_cartel": 10,
+            "galactic_republic": -8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A real Sith bomber wing strafes the shipyard you invested in, wiping out your deposit.",
+          "stat_changes": {
+            "morale": -8
+          },
+          "credits_delta": -700,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ghw_hist_kirrek_barricade",
+    "title": "The Kirrek Militia Barricade",
+    "category": "faction",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Rebel prisoners and Jedi defenders on Kirrek hold a crumbling cliffside fortress against Massassi shock troops. Supply barges are running out of blaster gas and medpacs.",
+    "choices": [
+      {
+        "id": "ghw_kirrek_run",
+        "label": "Run the Supply Barge Through Orbital Flak",
+        "risk_hint": "Combat 46+ check · Heroic supply run",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "You skim the canyon floor beneath Sith fire, delivering vital medpacs and plasma cells right to the barricade.",
+          "stat_changes": {
+            "combat": 6,
+            "morale": 9
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "jedi_order": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Flak rips your port stabilizer—you crash-land hard inside the perimeter, battered but alive.",
+          "stat_changes": {
+            "health": -16,
+            "morale": -5
+          },
+          "credits_delta": 200,
+          "reputation_delta": {
+            "galactic_republic": 6
+          },
+          "death_chance": 5
+        }
+      },
+      {
+        "id": "ghw_kirrek_treat",
+        "label": "Organize Field Triage for Wounded Militia",
+        "risk_hint": "Intellect 40+ check · Safe humanitarian stand",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 40
+        },
+        "success_outcome": {
+          "text": "Your disciplined triage saves dozens of militia fighters until Empress Teta's relief fleet arrives.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 8
+          },
+          "credits_delta": 500,
+          "reputation_delta": {
+            "jedi_order": 12,
+            "independent_civilian": 10
+          },
+          "force_alignment_delta": 8,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Exhaustion wears you down during the long siege night.",
+          "stat_changes": {
+            "health": -6,
+            "morale": -4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "independent_civilian": 4
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ghw_hist_sith_relic_salvage",
+    "title": "Derelict Sith Dreadnought Salvage",
+    "category": "underworld",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Following the Battle of Primus Goluud, a cracked Sith war-hulk drifts into the outer system loaded with alchemical gold and sealed holo-scrolls.",
+    "choices": [
+      {
+        "id": "ghw_salv_archive",
+        "label": "Turn the Sith Scrolls Over to Master Odan-Urr's Library",
+        "risk_hint": "Safe · Light Side standing & scholarly stipend",
+        "lore_insight_category": "eras",
+        "lore_insight_label": "Ossus Archive",
+        "success_outcome": {
+          "text": "Master Odan-Urr seals the dangerous scrolls within the Great Library of Ossus and rewards your wisdom.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 7
+          },
+          "credits_delta": 800,
+          "reputation_delta": {
+            "jedi_order": 18,
+            "galactic_republic": 8
+          },
+          "force_alignment_delta": 10,
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ghw_salv_auction",
+        "label": "Auction the Alchemical Artifacts on the Outer Rim",
+        "risk_hint": "Charisma 48+ check · High credits, dark taint",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Secretive collectors bid furiously for the ancient Korriban metalwork, filling your account with gold.",
+          "stat_changes": {
+            "charisma": 4,
+            "morale": 3
+          },
+          "credits_delta": 2400,
+          "reputation_delta": {
+            "sith_empire": 12,
+            "hutt_cartel": 12,
+            "jedi_order": -14
+          },
+          "force_alignment_delta": -12,
+          "heat_delta": 8,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A cursed Sith ward burns your hands during unloading—you dump the crates before patrol cutters arrive.",
+          "stat_changes": {
+            "health": -15,
+            "morale": -8
+          },
+          "credits_delta": -300,
+          "reputation_delta": {
+            "galactic_republic": -8
+          },
+          "heat_delta": 10,
+          "death_chance": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "ghw_hist_war_armistice",
+    "title": "Post-War Hyperspace Trade Charter",
+    "category": "galactic",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "With the Sith Empire driven back into deep space, the Republic drafts new hyperlane safety treaties and rebuilds scarred Core Worlds.",
+    "choices": [
+      {
+        "id": "ghw_arm_invest",
+        "label": "Back the New Republic Hyper-Beacon Consortium",
+        "risk_hint": "Intellect 45+ check · Long-term reconstruction payout",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 45
+        },
+        "personal_ripple": {
+          "title": "Core Reconstruction Dividend",
+          "summary": "Your early backing of post-war hyper-beacons pays off as trade rebounds.",
+          "delayYears": 2,
+          "tone": "boon",
+          "followUpHeadline": "Hyper-Beacon Consortium Dividend",
+          "followUpText": "Safe commercial shipping along newly buoyed lanes yielded a hefty return on your war-recovery bond.",
+          "creditsDelta": 1600,
+          "moraleDelta": 5
+        },
+        "success_outcome": {
+          "text": "Your technical proposal wins a seat on the Coruscant reconstruction board.",
+          "stat_changes": {
+            "intellect": 5,
+            "charisma": 4,
+            "morale": 6
+          },
+          "credits_delta": 900,
+          "reputation_delta": {
+            "galactic_republic": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Cost overruns eat your initial investment, though you gain respected civic contacts.",
+          "stat_changes": {
+            "charisma": 2,
+            "morale": -3
+          },
+          "credits_delta": -350,
+          "reputation_delta": {
+            "galactic_republic": 6
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ghw_arm_militia",
+        "label": "Petition for Permanent Frontier Early-Warning Fleets",
+        "risk_hint": "Charisma 44+ check · Strengthens Republic & Jedi ties",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Your testimony persuades wary senators to keep beacon scouts watching the Stygian Caldera.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 7
+          },
+          "credits_delta": 500,
+          "reputation_delta": {
+            "galactic_republic": 12,
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "War-weary senators table your petition for a future committee.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": 2
+          },
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

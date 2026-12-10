@@ -167,7 +167,7 @@ test('all 11 per-era job & event files and transitions.json pass full cross-refe
     assert.equal(hydrated.jobs.length, ERA_JOB_COUNTS[era.id], `Era ${era.id} job count mismatch`);
     assert.ok(hydrated.events.length >= 6, `Era ${era.id} should have rich era-specific events`);
     if (era.id === 'clone_wars') {
-      assert.equal(hydrated.events.length, 43, 'Clone Wars must have 43 expanded branching events');
+      assert.equal(hydrated.events.length, 46, 'Clone Wars must have 46 expanded branching events');
     }
 
     totalJobs += hydrated.jobs.length;
@@ -239,7 +239,7 @@ test('hydrateCatalogForEra fetches ONLY the requested era jobs & events plus sha
 
   const cw = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
   assert.equal(cw.jobs.length, ERA_JOB_COUNTS.clone_wars);
-  assert.equal(cw.events.length, 43);
+  assert.equal(cw.events.length, 46);
   assert.equal(cw.transitions.length, 7);
   assert.equal(cw.planets.length, 178);
   assert.equal(cw.starships.length, 40);
@@ -720,9 +720,9 @@ test('Expansion Part A: planets travel, starship hangar & hyperdrive discount, a
   hero.stats.charisma = 40;
   hero.currentPlanetId = 'tatooine';
 
-  // Commercial passage without hyperdrive costs 650 cr
-  assert.equal(getTravelCost(hero, 'coruscant', gcwCatalog), 650);
-  const travelRes = travelToPlanet(hero, 'coruscant', gcwCatalog);
+  // Commercial passage without hyperdrive uses Age of Rebellion era climate fare (650 * 1.38 = 897 cr)
+  assert.equal(getTravelCost(hero, 'coruscant', gcwCatalog), 897);
+  const travelRes = travelToPlanet(hero, 'coruscant', gcwCatalog, fixedRng(0.99));
   assert.equal(travelRes.success, true);
   assert.equal(travelRes.state.currentPlanetId, 'coruscant');
   hero = travelRes.state;
@@ -736,8 +736,8 @@ test('Expansion Part A: planets travel, starship hangar & hyperdrive discount, a
   assert.equal(xwingBuy.success, true);
   hero = xwingBuy.state;
 
-  // Owning a hyperdrive starship cuts travel fare from 650 cr down to 150 cr
-  assert.equal(getTravelCost(hero, 'naboo', gcwCatalog), 150);
+  // Owning a hyperdrive starship cuts travel fare from 650 cr base down to 150 cr base (era-adjusted 207 cr)
+  assert.equal(getTravelCost(hero, 'naboo', gcwCatalog), 207);
 
   // Train Jedi Mind Trick (+8 Charisma passive check bonus, +6 Light shift)
   const beforeAlign = hero.forceAlignment;
@@ -932,15 +932,15 @@ test('Quick-Travel Astrogation summary accurately distinguishes Home Base, comme
   assert.equal(noShipSummary.entries.find((e) => e.planet.id === 'csilla')?.status, 'locked_ship');
   assert.equal(travelToPlanet(pilot, 'csilla', gcwCatalog).success, false);
 
-  // 2) Sublight repulsorcraft only (X-34 Landspeeder): still no hyperdrive, commercial fares & Unknown Regions locked
+  // 2) Sublight repulsorcraft only (X-34 Landspeeder): still no hyperdrive, era-adjusted commercial fares & Unknown Regions locked
   pilot.ownedStarshipIds = ['ship_x34_landspeeder'];
   assert.equal(getBestHyperdriveShip(pilot, gcwCatalog), null);
   const sublightSummary = getQuickTravelSummary(pilot, gcwCatalog);
   assert.equal(sublightSummary.hasHyperdrive, false);
   assert.equal(sublightSummary.lockedCount, unknownCount);
-  assert.equal(sublightSummary.entries.find((e) => e.planet.id === 'naboo')?.fare, 650);
+  assert.equal(sublightSummary.entries.find((e) => e.planet.id === 'naboo')?.fare, 897);
 
-  // 3) Class 3.0 Hyperdrive (Z-95 Headhunter): unlocks 150 cr personal jumps across Core/Rim, but Unknown Regions stay ship-locked (> Class 1.8)
+  // 3) Class 3.0 Hyperdrive (Z-95 Headhunter): unlocks personal jumps (207 cr era-adjusted) across Core/Rim, Unknown Regions stay ship-locked (> Class 1.8)
   pilot.ownedStarshipIds = ['ship_x34_landspeeder', 'ship_z95_headhunter'];
   const slowShipSummary = getQuickTravelSummary(pilot, gcwCatalog);
   assert.equal(slowShipSummary.bestHyperdriveShip?.id, 'ship_z95_headhunter');
@@ -949,11 +949,11 @@ test('Quick-Travel Astrogation summary accurately distinguishes Home Base, comme
   assert.equal(slowShipSummary.shipDirectCount, knownOtherCount);
   assert.equal(slowShipSummary.lockedCount, unknownCount);
   assert.equal(slowShipSummary.entries.find((e) => e.planet.id === 'naboo')?.status, 'ship_direct');
-  assert.equal(slowShipSummary.entries.find((e) => e.planet.id === 'naboo')?.fare, 150);
+  assert.equal(slowShipSummary.entries.find((e) => e.planet.id === 'naboo')?.fare, 207);
   assert.equal(slowShipSummary.entries.find((e) => e.planet.id === 'csilla')?.status, 'locked_ship');
-  assert.equal(travelToPlanet(pilot, 'csilla', gcwCatalog).success, false);
+  assert.equal(travelToPlanet(pilot, 'csilla', gcwCatalog, fixedRng(0.99)).success, false);
 
-  // 4) Class 0.5 Hyperdrive (YT-1300): bestHyperdriveShip upgrades to YT-1300, ALL non-home worlds including Unknown Regions become ship_direct @ 150 cr
+  // 4) Class 0.5 Hyperdrive (YT-1300): bestHyperdriveShip upgrades to YT-1300, ALL non-home worlds including Unknown Regions become ship_direct @ 207 cr
   pilot.ownedStarshipIds = ['ship_z95_headhunter', 'ship_yt1300_freighter'];
   const fastShipSummary = getQuickTravelSummary(pilot, gcwCatalog);
   assert.equal(fastShipSummary.bestHyperdriveShip?.id, 'ship_yt1300_freighter');
@@ -961,13 +961,13 @@ test('Quick-Travel Astrogation summary accurately distinguishes Home Base, comme
   assert.equal(fastShipSummary.shipDirectCount, gcwCatalog.planets.length - 1);
   assert.equal(fastShipSummary.lockedCount, 0);
   assert.equal(fastShipSummary.entries.find((e) => e.planet.id === 'csilla')?.status, 'ship_direct');
-  assert.equal(fastShipSummary.entries.find((e) => e.planet.id === 'csilla')?.fare, 150);
+  assert.equal(fastShipSummary.entries.find((e) => e.planet.id === 'csilla')?.fare, 207);
 
   // Jumping to Csilla now succeeds and updates Home Base to Csilla
-  const jumpRes = travelToPlanet(pilot, 'csilla', gcwCatalog);
+  const jumpRes = travelToPlanet(pilot, 'csilla', gcwCatalog, fixedRng(0.99));
   assert.equal(jumpRes.success, true);
   assert.equal(jumpRes.state.currentPlanetId, 'csilla');
-  assert.equal(jumpRes.state.credits, 1850);
+  assert.equal(jumpRes.state.credits, 1793);
   const afterJumpSummary = getQuickTravelSummary(jumpRes.state, gcwCatalog);
   assert.equal(afterJumpSummary.homeBasePlanet?.id, 'csilla');
 });
@@ -2753,7 +2753,7 @@ test('Late Republic era spans 49 BBY to 22 BBY (30-18 years before 19 BBY), hydr
   assert.equal(lrEra.endYear, -22, 'Should span through 37 BBY (18 years before 19 BBY) up to 22 BBY');
   assert.equal(lrEra.nextEraId, 'clone_wars');
   assert.equal(lrCatalog.jobs.length, ERA_JOB_COUNTS.late_republic);
-  assert.equal(lrCatalog.events.length, 20);
+  assert.equal(lrCatalog.events.length, 23);
 
   // Starting at default 49 BBY (30 years before 19 BBY)
   const char49 = createCharacter(lrCatalog, {

@@ -70,111 +70,112 @@ function formatYear(year: number): string {
 }
 
 /**
- * Monotonic 20-Tier Galactic Impact Curve:
- * Entry tiers (1-2) hold local impact (5%-10%), planetary tiers (3-4) reach 15%-20%,
- * sector tiers (5-6) reach 25%-32%, High Command (7-11) scales 40%-70%,
- * Supreme Sovereign (12-15) scales 75%-88%, Galactic Hegemon (16-17) scales 91%-94%,
- * and Cosmic Apex (18-20) culminates at 96%-100%.
+ * Strict Very-High-Tier Galactic Impact Curve:
+ * - Tiers 0–11 hold 0% galactic-scale alteration: choices deeply affect personal survival,
+ *   family, crew, precinct, and local operations, never reshaping galactic canon.
+ * - Tiers 12–13 (Supreme Head of State / Conclave) unlock sector & warfront galactic impact (25%–38%).
+ * - Tiers 14–15 (Grand Imperial / Eternal Sovereign) unlock full Canon Divergence (52%–65%).
+ * - Tiers 16–20 (Hegemon & Cosmic Apex) culminate at 75%–100% Galactic Impact.
  */
 const TIER_IMPACT_TABLE: Record<number, { pct: number; scope: string; desc: string }> = {
   0: {
     pct: 0,
     scope: 'Unassigned Citizen (0% Galactic Impact)',
-    desc: 'You hold no commission or civic office. Your actions affect only your personal survival.',
+    desc: 'You hold no commission or civic office. Your actions affect only your personal survival and household.',
   },
   1: {
-    pct: 5,
-    scope: 'Tier 1 · Local Squad / Street Scope (5% Galactic Impact)',
-    desc: 'Entry-level rank. Your actions affect only immediate street blocks, patrol squads, or clerical desks with negligible galactic ripple.',
+    pct: 0,
+    scope: 'Tier 1 · Personal / Street Scope (0% Galactic Impact)',
+    desc: 'Entry-level rank. Your decisions shape your personal life, squad survival, and local debts—not galactic history.',
   },
   2: {
-    pct: 10,
-    scope: 'Tier 2 · District / Platoon Scope (10% Galactic Impact)',
-    desc: 'Junior operative rank. Influence is confined to local spaceport districts and minor garrison precincts.',
+    pct: 0,
+    scope: 'Tier 2 · District / Platoon Scope (0% Galactic Impact)',
+    desc: 'Junior operative rank. Influence stays confined to your crew, family, and spaceport district.',
   },
   3: {
-    pct: 15,
-    scope: 'Tier 3 · Planetary Outpost Scope (15% Galactic Impact)',
-    desc: 'Commissioned specialist. Unlocks Planetary Charters & Garrison Orders affecting a single world.',
+    pct: 0,
+    scope: 'Tier 3 · Outpost Specialist Scope (0% Galactic Impact)',
+    desc: 'Commissioned specialist. Unlocks local charters and outpost operations without altering galactic power.',
   },
   4: {
-    pct: 20,
-    scope: 'Tier 4 · Planetary Directorate Scope (20% Galactic Impact)',
-    desc: 'Mid-level command. Your decrees shift planetary trade tariffs, local defenses, and municipal stability.',
+    pct: 0,
+    scope: 'Tier 4 · Municipal Directorate Scope (0% Galactic Impact)',
+    desc: 'Mid-level officer. Your calls affect municipal logistics and personal career trajectory.',
   },
   5: {
-    pct: 25,
-    scope: 'Tier 5 · Star System / Battle Group Scope (25% Galactic Impact)',
-    desc: 'Senior command rank. Unlocks Sector Mobilization and Planetary Annexation / Liberation campaigns.',
+    pct: 0,
+    scope: 'Tier 5 · Local System Command (0% Galactic Impact)',
+    desc: 'Senior local commander. Operations remain tactical; true galactic impact unlocks at Tier 12+.',
   },
   6: {
-    pct: 32,
-    scope: 'Tier 6 · Sector Council / Fleet Scope (32% Galactic Impact)',
-    desc: 'Regional power broker (Senator, Fleet Commodore, Jedi Master, Kajidic Lord). Unlocks Command Policy Charters & Covert Black-Ops.',
+    pct: 0,
+    scope: 'Tier 6 · Regional Officer / Envoy (0% Galactic Impact)',
+    desc: 'Respected regional figure whose choices ripple locally while galactic history moves above your station.',
   },
   7: {
-    pct: 40,
-    scope: 'Tier 7 · Oversector High Command Scope (40% Galactic Impact)',
-    desc: 'Galactic High Command. Unlocks Supreme Galactic Decrees, Multi-System Theater Offensives, and Sovereign Mega-Projects.',
+    pct: 0,
+    scope: 'Tier 7 · Senior Theater Commander (0% Galactic Impact)',
+    desc: 'Senior command clearance with serious personal stakes; galactic-scale influence begins at Tier 12+.',
   },
   8: {
-    pct: 48,
-    scope: 'Tier 8 · Grand Theater Directorate (48% Galactic Impact)',
-    desc: 'Inner-circle leadership. Unlocks Sovereign Mega-Projects and expands Policy Charter & Subordinate Council capacity.',
+    pct: 0,
+    scope: 'Tier 8 · Inner-Circle Deputy (0% Galactic Impact)',
+    desc: 'Influential deputy inside high institutions, still bound by Supreme Command policy.',
   },
   9: {
-    pct: 56,
-    scope: 'Tier 9 · Supreme High Council / Grand Command (56% Galactic Impact)',
-    desc: 'Senior warlord, High Admiral, or Council elder shaping hyperlane alliances and core-world military balance.',
+    pct: 0,
+    scope: 'Tier 9 · High Council Elder / Admiral (0% Galactic Impact)',
+    desc: 'Formidable institutional voice nearing supreme rank; Tier 12+ unlocks true galactic impact.',
   },
   10: {
-    pct: 64,
-    scope: 'Tier 10 · Galactic Directorate Apex (64% Galactic Impact)',
-    desc: 'Senior Sector Moff, Council Marshal, or Syndicate Baron directing multi-sector treasuries and battlefleets.',
+    pct: 0,
+    scope: 'Tier 10 · Senior Moff / Directorate Chief (0% Galactic Impact)',
+    desc: 'Commands vast sector resources under executive authority; two ranks below galactic-altering power.',
   },
   11: {
-    pct: 70,
-    scope: 'Tier 11 · High Galactic Sovereign & Armada Command (70% Galactic Impact)',
-    desc: 'Chief of State, High General, Fleet Admiral, or High Protector standing on the threshold of Sovereign Throne authority.',
+    pct: 0,
+    scope: 'Tier 11 · High Sovereign Designate (0% Galactic Impact)',
+    desc: 'Standing at the threshold of supreme office. Reach Tier 12+ to bend galactic fronts and Tier 14+ to rewrite canon.',
   },
   12: {
-    pct: 75,
-    scope: 'Tier 12 · Supreme Galactic Head of State & Grand Command (75% Galactic Impact)',
-    desc: 'Supreme Chancellor, Head of State, Grand Vizier, Mand’alor, or Grand Master unlocking Timeline Divergence and Echelon V rule.',
+    pct: 25,
+    scope: 'Tier 12 · Supreme Galactic Head of State & Grand Command (25% Galactic Impact)',
+    desc: 'Supreme Chancellor, Grand Moff, Mand’alor, or Grand Master—the first rank with genuine galactic warfront impact.',
   },
   13: {
-    pct: 80,
-    scope: 'Tier 13 · Mythic Sovereign Conclave & Grand High Command (80% Galactic Impact)',
-    desc: 'High Syndic Prime or Sovereign Conclave leader unlocking Multi-System Sector Concords across contested worlds.',
+    pct: 38,
+    scope: 'Tier 13 · Mythic Sovereign Conclave & Grand High Command (38% Galactic Impact)',
+    desc: 'High Syndic Prime or Conclave leader forging multi-system concords across contested galactic fronts.',
   },
   14: {
-    pct: 84,
-    scope: 'Tier 14 · Grand Imperial & Ascendancy Armada Sovereign (84% Galactic Impact)',
-    desc: 'Grand Admiral or Eternal Alliance Sovereign unlocking 5 Subordinate Council seats and Dynastic Heir Investiture.',
+    pct: 52,
+    scope: 'Tier 14 · Grand Imperial & Ascendancy Sovereign (52% Galactic Impact)',
+    desc: 'Grand Admiral or Sovereign Apex—unlocks Canon Divergence flashpoints capable of rewriting galactic history.',
   },
   15: {
-    pct: 88,
-    scope: 'Tier 15 · Mythic Transcendent Galactic Apex Sovereign (88% Galactic Impact)',
-    desc: 'Eternal Emperor or Transcendent Grand Master unlocking Galactic Armada Mobilization and siege-shattering decrees.',
+    pct: 65,
+    scope: 'Tier 15 · Mythic Transcendent Galactic Apex Sovereign (65% Galactic Impact)',
+    desc: 'Eternal Emperor or Transcendent Grand Master mobilizing galactic armadas and siege-shattering decrees.',
   },
   16: {
-    pct: 91,
-    scope: 'Tier 16 · Oversector Vassal Suzerain & Hegemon (91% Galactic Impact)',
+    pct: 75,
+    scope: 'Tier 16 · Oversector Vassal Suzerain & Hegemon (75% Galactic Impact)',
     desc: 'Echelon VI Galactic Hegemon compelling rival star systems into tributary vassalage with 5 Policy Charter slots.',
   },
   17: {
-    pct: 94,
-    scope: 'Tier 17 · Orbital Superweapon & Deterrence Architect (94% Galactic Impact)',
-    desc: 'Commander of star-system superweapon arrays capable of shattering hostile coalitions and clearing sector blockades.',
+    pct: 84,
+    scope: 'Tier 17 · Orbital Superweapon & Deterrence Architect (84% Galactic Impact)',
+    desc: 'Commander of star-system deterrence arrays capable of shattering hostile coalitions across entire sectors.',
   },
   18: {
-    pct: 96,
-    scope: 'Tier 18 · Dynastic Sovereign-Regent & 5-Slot Cabinet (96% Galactic Impact)',
-    desc: 'Echelon VII Founder of binding Dynastic Succession Laws commanding 5 Doctrine Slots, 6 Council seats, and 6 Policy Charters.',
+    pct: 91,
+    scope: 'Tier 18 · Dynastic Sovereign-Regent & 5-Slot Cabinet (91% Galactic Impact)',
+    desc: 'Echelon VII Founder of binding Dynastic Succession Laws commanding 5 Doctrine Slots and 6 Council seats.',
   },
   19: {
-    pct: 98,
-    scope: 'Tier 19 · Transcendent Force & Galactic Conclave Sovereign (98% Galactic Impact)',
+    pct: 96,
+    scope: 'Tier 19 · Transcendent Force & Galactic Conclave Sovereign (96% Galactic Impact)',
     desc: 'Convener of pan-galactic Force and High-Command conclaves unifying entire quadrants under a single banner.',
   },
   20: {

@@ -1399,5 +1399,233 @@
         }
       }
     ]
+  },
+  {
+    "id": "doj_hist_force_storm",
+    "title": "Force Storm Over Tython's Tho Yor",
+    "category": "galactic",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 17,
+    "prompt": "An imbalance in the Force triggers violent lightning storms around Tython's ancient Tho Yor pyramid ships, threatening frontier homesteads and pilgrim convoys.",
+    "choices": [
+      {
+        "id": "doj_storm_guide",
+        "label": "Guide Pilgrims Into the Sheltered Temple Caverns",
+        "risk_hint": "Charisma 42+ check · Lore bonus from Force Lore",
+        "lore_insight_category": "force_traditions",
+        "lore_insight_label": "Tython Balance",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 42
+        },
+        "personal_ripple": {
+          "title": "Keeper of the Tython Trail",
+          "summary": "Je'daii Rangers and settlers praise your cool head during the Force Storm.",
+          "delayYears": 2,
+          "tone": "alliance",
+          "followUpHeadline": "Gratitude from Tython's Pilgrims",
+          "followUpText": "Pilgrims you guided out of the Tho Yor storm sent crafted supplies and glowing recommendations.",
+          "creditsDelta": 900,
+          "moraleDelta": 8
+        },
+        "success_outcome": {
+          "text": "Your steady voice calms panicked settlers as Force lightning cracks the ridges overhead, saving every soul.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 10
+          },
+          "credits_delta": 500,
+          "reputation_delta": {
+            "jedi_order": 16,
+            "independent_civilian": 14
+          },
+          "force_alignment_delta": 8,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Wind-lashed debris bruises your shoulder before Je'daii Rangers clear the pass.",
+          "stat_changes": {
+            "health": -12,
+            "morale": -4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "independent_civilian": 4
+          },
+          "death_chance": 2
+        }
+      },
+      {
+        "id": "doj_storm_crystal",
+        "label": "Harvest Storm-Charged Tythonian Crystals",
+        "risk_hint": "Combat 46+ check · Valuable relics, high storm danger",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Braving roaring static winds, you pry luminous Force-charged shards from the fissure walls.",
+          "stat_changes": {
+            "combat": 5,
+            "morale": 6
+          },
+          "credits_delta": 1450,
+          "reputation_delta": {
+            "jedi_order": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "An arc of Force lightning knocks you sprawling down the scree slope.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -7
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "doj_hist_rakatan_raid",
+    "title": "Rakatan Force Hound Raid",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 16,
+    "prompt": "An Infinite Empire scout vessel drops into the Tython system, unleashing cybernetic flesh-raiders led by a Rakatan Force Hound hunting slaves and Force-sensitives.",
+    "choices": [
+      {
+        "id": "doj_rak_fight",
+        "label": "Stand with Tythonian Rangers Against the Raiders",
+        "risk_hint": "Combat 50+ check · Lore bonus from Battles & Legends",
+        "lore_insight_category": "battles_legends",
+        "lore_insight_label": "Frontier Defense",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "You flank the flesh-raider pack and drive the Rakatan shuttle back into orbit, winning acclaim across the system.",
+          "stat_changes": {
+            "combat": 7,
+            "morale": 11
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "jedi_order": 18,
+            "galactic_republic": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A Rakatan forcesaber grazes your arm before Rangers force the raiders to retreat.",
+          "stat_changes": {
+            "health": -22,
+            "morale": -7
+          },
+          "credits_delta": 200,
+          "reputation_delta": {
+            "jedi_order": 8
+          },
+          "death_chance": 6
+        }
+      },
+      {
+        "id": "doj_rak_warn",
+        "label": "Light the Signal Beacons Across Adjacent Moons",
+        "risk_hint": "Intellect 42+ check · Lower danger",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "Your early warning lets frontier miners seal their dome bunkers before the raiders land.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 8
+          },
+          "credits_delta": 600,
+          "reputation_delta": {
+            "independent_civilian": 14,
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Relay lag delays your warning, though your settlement avoids direct harm.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "doj_hist_despot_hadiya",
+    "title": "Queen Hadiya's Despot War Embargo",
+    "category": "faction",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Shikaakwa's warlord Queen Hadiya mobilizes mercenary fleets against Tython's settled worlds, squeezing regional trade and hiring bold captains.",
+    "choices": [
+      {
+        "id": "doj_had_defy",
+        "label": "Break Hadiya's Trade Blockade with Relief Cargo",
+        "risk_hint": "Intellect 46+ check · Heroic spacer payout",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Skimming the sunlit rings of Ashla, you slip medicine and grain straight past Hadiya's corsairs.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 8
+          },
+          "credits_delta": 1250,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Mercenary frigates seize half your cargo as toll.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": -450,
+          "reputation_delta": {},
+          "death_chance": 2
+        }
+      },
+      {
+        "id": "doj_had_trade",
+        "label": "Sell Hull Plating to Shikaakwa's Brokers",
+        "risk_hint": "Safe credits · Strained ties with Tython",
+        "success_outcome": {
+          "text": "Despot quartermasters pay handsomely in raw silver ingots, no questions asked.",
+          "stat_changes": {
+            "morale": -2
+          },
+          "credits_delta": 1500,
+          "reputation_delta": {
+            "hutt_cartel": 10,
+            "jedi_order": -10
+          },
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

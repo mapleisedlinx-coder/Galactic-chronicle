@@ -1405,5 +1405,239 @@
         }
       }
     ]
+  },
+  {
+    "id": "mw_hist_cathar_refugees",
+    "title": "Refugee Ships from Fallen Cathar",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 18,
+    "prompt": "Charred escape pods from Cathar limp into orbit after Mandalorian Neo-Crusaders glassed the planet's tree-cities. The Jedi Council urges caution while outraged citizens demand action.",
+    "choices": [
+      {
+        "id": "mw_cath_aid",
+        "label": "Open Your Cargo Bay & Fund Cathar Medical Relief",
+        "risk_hint": "Costs 350 cr · Deep Light Side & civic honor",
+        "requirements": {
+          "minCredits": 350
+        },
+        "personal_ripple": {
+          "title": "Friend of Cathar",
+          "summary": "Cathar survivors swear an enduring bond of gratitude to your household.",
+          "delayYears": 2,
+          "tone": "alliance",
+          "followUpHeadline": "Cathar Scouts Return Your Kindness",
+          "followUpText": "A Cathar warrior whose clan you aided after the bombing tipped you off to a lucrative Republic salvage contract.",
+          "creditsDelta": 1400,
+          "moraleDelta": 10
+        },
+        "success_outcome": {
+          "text": "You shelter wounded Cathar families and supply clean bacta, earning lifelong loyalty from proud warriors.",
+          "stat_changes": {
+            "charisma": 5,
+            "morale": 11
+          },
+          "credits_delta": -350,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "independent_civilian": 16,
+            "mandalorians": -12
+          },
+          "force_alignment_delta": 14,
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "mw_cath_revanchist",
+        "label": "Sign the Revanchist Petition Demanding Intervention",
+        "risk_hint": "Charisma 46+ check · Lore bonus from Era History",
+        "lore_insight_category": "eras",
+        "lore_insight_label": "Crusade History",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Your fiery call to defend the Outer Rim swells Republic volunteer ranks, though Jedi elders frown at your haste.",
+          "stat_changes": {
+            "charisma": 6,
+            "combat": 4,
+            "morale": 8
+          },
+          "credits_delta": 500,
+          "reputation_delta": {
+            "galactic_republic": 18,
+            "jedi_order": -6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Bitter debate fractures the rally before volunteers organize.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": 4
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "mw_hist_basilisk_drop",
+    "title": "Basilisk War Droid Orbital Drop",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Screaming through the upper atmosphere, Mandalorian Neo-Crusaders ride armored Basilisk war droids straight into your starport's landing bays!",
+    "choices": [
+      {
+        "id": "mw_bas_stand",
+        "label": "Rally Local Defenders & Hold the Power Conduit",
+        "risk_hint": "Combat 52+ check · High courage & Mandalorian respect",
+        "lore_insight_category": "battles_legends",
+        "lore_insight_label": "Basilisk Weakpoints",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "Targeting the droids' repulsor joints, you down a Basilisk mid-charge—earning grudging respect even from Mandalorian raiders.",
+          "stat_changes": {
+            "combat": 8,
+            "morale": 10
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "mandalorians": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Shockwave cannon fire hurls you behind a cargo crate with broken ribs.",
+          "stat_changes": {
+            "health": -22,
+            "morale": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": 6
+          },
+          "death_chance": 8
+        }
+      },
+      {
+        "id": "mw_bas_evade",
+        "label": "Lead Civilians Into Shielded Maintenance Tunnels",
+        "risk_hint": "Intellect 42+ check · Safe survival choice",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "You seal the blast doors cleanly until Republic relief squadrons drive the raiders back to orbit.",
+          "stat_changes": {
+            "intellect": 4,
+            "morale": 6
+          },
+          "credits_delta": 300,
+          "reputation_delta": {
+            "independent_civilian": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Smoke fills the corridor, leaving you coughing and shaken.",
+          "stat_changes": {
+            "health": -8,
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "mw_hist_malachor_echo",
+    "title": "The Shadow of Malachor V",
+    "category": "galactic",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 16,
+    "prompt": "News reaches your world of the final, devastating battle above Malachor V—where Revan's Mass Shadow Generator crushed both Mandalorian and Republic fleets in one terrible stroke.",
+    "choices": [
+      {
+        "id": "mw_mal_memorial",
+        "label": "Speak at the Veterans' Memorial for Both Fleets",
+        "risk_hint": "Charisma 46+ check · Healing & moral strength",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Your solemn tribute bridges bitter divides among scarred soldiers returning from the Outer Rim.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 10
+          },
+          "credits_delta": 400,
+          "reputation_delta": {
+            "galactic_republic": 12,
+            "jedi_order": 10,
+            "mandalorians": 6
+          },
+          "force_alignment_delta": 10,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The war's trauma sits heavy on the crowd, leaving you somber.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "mw_mal_salvage",
+        "label": "Buy Surplus Republic Warships for Civilian Hauling",
+        "risk_hint": "Intellect 48+ check · Smart post-war business",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "You refit decommissioned troop transports into fast Rim freighters and flip them for strong profits.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 5
+          },
+          "credits_delta": 1750,
+          "reputation_delta": {
+            "independent_civilian": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Hidden battle damage drains your repair budget.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": -450,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

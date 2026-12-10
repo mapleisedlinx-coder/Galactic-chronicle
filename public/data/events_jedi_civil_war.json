@@ -592,5 +592,444 @@
         }
       }
     ]
+  },
+  {
+    "id": "jcw_hist_taris_quarantine",
+    "title": "Sith Orbital Quarantine of Taris",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 18,
+    "prompt": "Darth Malak's fleet locks Taris under a total orbital blockade to hunt a downed Republic Jedi. Sith troopers patrol Upper City walkways while swoop gangs war below.",
+    "choices": [
+      {
+        "id": "jcw_taris_smuggle",
+        "label": "Slice Sith Launch Codes to Slip Refugees Offworld",
+        "risk_hint": "Intellect 52+ check · Lore bonus from Worlds Atlas",
+        "lore_insight_category": "worlds",
+        "lore_insight_label": "Taris Undercity Map",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 52
+        },
+        "personal_ripple": {
+          "title": "Escaped Taris Before the Bombardment",
+          "summary": "Refugees you smuggled past Malak's blockade survived the planet's destruction.",
+          "delayYears": 2,
+          "tone": "alliance",
+          "followUpHeadline": "Taris Refugees Honor Their Lifesaver",
+          "followUpText": "Survivors who fled Taris aboard your spoofed transponder pooled credits and republic commendations in your name.",
+          "creditsDelta": 1500,
+          "moraleDelta": 10,
+          "factionRepDelta": {
+            "galactic_republic": 12
+          }
+        },
+        "success_outcome": {
+          "text": "Spoofing a Sith supply freighter's beacon, you lift off through the orbital grid with a hold full of grateful refugees.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 10
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "sith_empire": -16
+          },
+          "heat_delta": 8,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Sith patrol fighters clip your shields—you crash back into the Lower City with scorching burns.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -10
+          },
+          "credits_delta": -500,
+          "reputation_delta": {
+            "sith_empire": -20
+          },
+          "heat_delta": 12,
+          "death_chance": 6
+        }
+      },
+      {
+        "id": "jcw_taris_sith_pass",
+        "label": "Secure an Imperial-Style Sith Occupation Pass",
+        "risk_hint": "Charisma 44+ check · Survive the quarantine",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Your smooth compliance secures an Upper City transit writ from a Sith garrison officer.",
+          "stat_changes": {
+            "charisma": 5,
+            "morale": 3
+          },
+          "credits_delta": 750,
+          "reputation_delta": {
+            "sith_empire": 14,
+            "galactic_republic": -10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Sith troopers shake you down for 400 credits before stamping your pass.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": -400,
+          "reputation_delta": {
+            "sith_empire": -4
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "jcw_hist_manaan_kolto",
+    "title": "Manaan Kolto Neutrality Crisis",
+    "category": "faction",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 16,
+    "prompt": "Selkath judges in Ahto City threaten to embargo kolto healing shipments after Republic and Sith agents brawl outside the embassy plaza.",
+    "choices": [
+      {
+        "id": "jcw_manaan_mediate",
+        "label": "Testify Before the Selkath High Court",
+        "risk_hint": "Charisma 50+ check · Lore bonus from Faction Doctrine",
+        "lore_insight_category": "factions",
+        "lore_insight_label": "Treaty Protocol",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 50
+        },
+        "personal_ripple": {
+          "title": "Ahto City Kolto Favors",
+          "summary": "Selkath trade ministers granted you priority access to discounted kolto med-supplies.",
+          "delayYears": 2,
+          "tone": "boon",
+          "followUpHeadline": "Selkath Kolto Trade Bonus",
+          "followUpText": "Your balanced testimony in Ahto City unlocked a lucrative medical export commission.",
+          "creditsDelta": 1400,
+          "healthDelta": 8
+        },
+        "success_outcome": {
+          "text": "Your disciplined respect for Selkath law keeps the kolto pipelines flowing and wins diplomatic praise.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 8
+          },
+          "credits_delta": 1000,
+          "reputation_delta": {
+            "galactic_republic": 12,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The Selkath court fines all outsiders on the plaza—including you.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": -550,
+          "reputation_delta": {
+            "independent_civilian": -6
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "jcw_manaan_smuggle",
+        "label": "Skim Two Crates of Pure Kolto for Black-Market Buyers",
+        "risk_hint": "Intellect 48+ check · High profit, heavy fine risk",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "You swap two canisters under the submersible docks and sell pure kolto to desperate Rim medbays.",
+          "stat_changes": {
+            "intellect": 4
+          },
+          "credits_delta": 2200,
+          "reputation_delta": {
+            "hutt_cartel": 12,
+            "galactic_republic": -10
+          },
+          "heat_delta": 10,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Selkath security droids corner your skiff—you pay heavy restitution to avoid banishment.",
+          "stat_changes": {
+            "morale": -9
+          },
+          "credits_delta": -900,
+          "reputation_delta": {
+            "independent_civilian": -14
+          },
+          "heat_delta": 10,
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "jcw_hist_dantooine_evac",
+    "title": "Bombardment of the Dantooine Jedi Enclave",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 16,
+    "prompt": "Sith Leviathan cruisers drop from hyperspace above Dantooine's golden plains, raining turbolasers on the Jedi Enclave while Padawans and homesteaders race for the plains.",
+    "choices": [
+      {
+        "id": "jcw_dant_rescue",
+        "label": "Guide Surviving Apprentices & Holocrons to Shuttle Cover",
+        "risk_hint": "Combat 50+ check · Lore bonus from Force Lore",
+        "lore_insight_category": "force_traditions",
+        "lore_insight_label": "Enclave Passages",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "Weaving through falling masonry, you load precious training holocrons and three wounded Padawans onto the last shuttle out.",
+          "stat_changes": {
+            "combat": 6,
+            "morale": 12
+          },
+          "credits_delta": 600,
+          "reputation_delta": {
+            "jedi_order": 22,
+            "galactic_republic": 14,
+            "sith_empire": -18
+          },
+          "force_alignment_delta": 14,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A collapsing archway pins your leg until Republic troopers drag you aboard an evac craft.",
+          "stat_changes": {
+            "health": -22,
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 10
+          },
+          "death_chance": 7
+        }
+      },
+      {
+        "id": "jcw_dant_plunder",
+        "label": "Claim Fallen Jedi Artifacts Amid the Smoke",
+        "risk_hint": "Intellect 46+ check · High credits, Dark Side shift",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "You recover ancient lightsaber crystals and sell them quietly on Nar Shaddaa.",
+          "stat_changes": {
+            "intellect": 4,
+            "morale": -4
+          },
+          "credits_delta": 2100,
+          "reputation_delta": {
+            "sith_empire": 14,
+            "jedi_order": -24
+          },
+          "force_alignment_delta": -14,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Sith war-droids fire on looters indiscriminately—you flee empty-handed and bleeding.",
+          "stat_changes": {
+            "health": -16,
+            "morale": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": -12
+          },
+          "death_chance": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "jcw_hist_star_forge_surge",
+    "title": "The Star Forge Fleet Surge",
+    "category": "galactic",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Impossible numbers of freshly forged Sith Interdictors pour from unknown space, overwhelming Republic Core shipyards and sending supply prices soaring.",
+    "choices": [
+      {
+        "id": "jcw_sf_supply",
+        "label": "Organize Emergency Shipyard Logistics",
+        "risk_hint": "Intellect 48+ check · Wartime bonus pay",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Your streamlined refit schedules get four Republic Hammerhead cruisers back to the front ahead of deadline.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 7
+          },
+          "credits_delta": 1350,
+          "reputation_delta": {
+            "galactic_republic": 15
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Parts shortages stall the drydocks, leaving you drained.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": 250,
+          "reputation_delta": {
+            "galactic_republic": 3
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "jcw_sf_profiteer",
+        "label": "Speculate on Wartime Durasteel & Hyperfuel",
+        "risk_hint": "Intellect 52+ check · Big credit windfall",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "You corner a shipment of Corellian fuel cells before Sith raiders cut the route, earning a windfall.",
+          "stat_changes": {
+            "intellect": 4,
+            "morale": 4
+          },
+          "credits_delta": 2300,
+          "reputation_delta": {
+            "hutt_cartel": 8,
+            "galactic_republic": -6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Republic naval requisitions seize your stockpile at base cost.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": -500,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "jcw_hist_rakata_staging",
+    "title": "Staging for the Battle of Rakata Prime",
+    "category": "galactic",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 15,
+    "prompt": "Admiral Dodonna assembles the final Republic battle fleet to strike the mythical Star Forge. Volunteers, medics, and astrogators are called to the staging nexus.",
+    "choices": [
+      {
+        "id": "jcw_rak_join",
+        "label": "Volunteer for the Assault Screening Wing",
+        "risk_hint": "Combat 54+ check · High glory & risk",
+        "lore_insight_category": "battles_legends",
+        "lore_insight_label": "Fleet Formation",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 54
+        },
+        "personal_ripple": {
+          "title": "Veteran of the Star Forge",
+          "summary": "You flew in the decisive clash that shattered Darth Malak's armada.",
+          "delayYears": 2,
+          "tone": "boon",
+          "followUpHeadline": "Star Forge Victory Commendation",
+          "followUpText": "The post-war Senate granted Star Forge veterans lifetime respect and a reconstruction stipend.",
+          "creditsDelta": 1700,
+          "moraleDelta": 10,
+          "statBonus": {
+            "combat": 2
+          }
+        },
+        "success_outcome": {
+          "text": "As the Star Forge collapses into the sun, your wing clears enemy interceptors off the Jedi strike shuttles—etching your name into veteran lore.",
+          "stat_changes": {
+            "combat": 8,
+            "morale": 14
+          },
+          "credits_delta": 1600,
+          "reputation_delta": {
+            "galactic_republic": 22,
+            "jedi_order": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Sith fighters shred your cockpit canopy; you eject into a rescue tractor beam badly injured.",
+          "stat_changes": {
+            "health": -24,
+            "morale": -6
+          },
+          "credits_delta": 400,
+          "reputation_delta": {
+            "galactic_republic": 10
+          },
+          "death_chance": 9
+        }
+      },
+      {
+        "id": "jcw_rak_nav",
+        "label": "Chart Safe Exit Vectors for Returning Cruisers",
+        "risk_hint": "Intellect 46+ check · Lower danger",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Your hyperspace gravity-well calculations save three damaged Republic frigates from the dying star's pull.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 9
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "galactic_republic": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Gravity interference scrambles your relays, though most ships make it home.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": 200,
+          "reputation_delta": {
+            "galactic_republic": 4
+          },
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

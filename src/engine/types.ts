@@ -511,7 +511,17 @@ export interface EventChoice {
     minCredits?: number;
     requiresForceSensitive?: boolean;
     minStats?: Partial<Record<'intellect' | 'combat' | 'charisma', number>>;
+    minRankTier?: number;
+    requiresLoreCategory?: LoreCategory;
+    minLoreStudied?: number;
   };
+  /** Optional Lore Codex category or entry that grants a stat-check bonus or unlocks a tactical insight */
+  lore_insight_category?: LoreCategory;
+  lore_insight_label?: string;
+  /** Optional explicit personal ripple scheduled to resurface 1–3 years after this choice */
+  personal_ripple?: PersonalRippleTemplate;
+  /** Minimum rank tier required for this choice to leave a galactic/sector-scale historical mark (12+ sector, 14+ galactic) */
+  galactic_impact_min_tier?: number;
   outcomeText?: string;
   effects?: EventEffects;
 }
@@ -1315,6 +1325,10 @@ export interface CharacterState {
   livingCompanions?: LivingCompanionSystemState;
   /** Galactic Commodities Exchange cargo hold & lifetime trading stats */
   galacticMarket?: GalacticMarketPortfolio;
+  /** Active Lore Codex mastery & historical flashpoints lived through */
+  loreMastery?: LoreMasteryState;
+  /** Tracked multi-year personal & high-tier galactic decision consequences */
+  decisionRipples?: DecisionRippleRecord[];
   chronicle: ChronicleEntry[];
 }
 
@@ -3040,6 +3054,98 @@ export interface EventChoiceOutcomePreview {
   forceAlignmentLabel: string | null;
   fatalityRiskPct: number;
   specialFlags: string[];
+  loreBonusLabel?: string | null;
+  impactScopeLabel?: string | null;
+}
+
+export type EraForcePressure =
+  | 'sanctuary'
+  | 'neutral'
+  | 'watched'
+  | 'hunted'
+  | 'dark_ascendant';
+
+export interface EraClimateProfile {
+  eraId: string;
+  activeConditionTitle: string;
+  shortStatusLine: string;
+  activeConditionSummary: string;
+  livingCostMultiplier: number;
+  travelFareMultiplier: number;
+  policingHeatMultiplier: number;
+  checkpointInspectionChance: number;
+  warDraftChance: number;
+  forcePressure: EraForcePressure;
+  dailyLifeEffects: string[];
+}
+
+export interface LoreMasteryState {
+  studiedLoreIds: string[];
+  livedHistoricalEventIds: string[];
+}
+
+export interface LorePerkDefinition {
+  id: string;
+  title: string;
+  summary: string;
+  requirementLabel: string;
+  unlocked: boolean;
+  progressCurrent: number;
+  progressTarget: number;
+}
+
+export interface LoreMasterySummary {
+  studiedCount: number;
+  livedEventsCount: number;
+  totalMasteryPoints: number;
+  countsByCategory: Record<LoreCategory, number>;
+  perks: LorePerkDefinition[];
+  unlockedPerks: LorePerkDefinition[];
+  eventCheckBonusAll: number;
+  historicalCheckBonus: number;
+  diplomacyCheckBonus: number;
+  forceCheckBonus: number;
+  checkpointRiskReduction: number;
+  heatDampeningPct: number;
+}
+
+export type DecisionRippleScope = 'personal' | 'local' | 'sector' | 'galactic';
+export type DecisionRippleTone = 'boon' | 'burden' | 'debt' | 'notoriety' | 'alliance';
+
+export interface PersonalRippleTemplate {
+  title: string;
+  summary: string;
+  delayYears?: number;
+  tone: DecisionRippleTone;
+  followUpHeadline: string;
+  followUpText: string;
+  creditsDelta?: number;
+  moraleDelta?: number;
+  healthDelta?: number;
+  heatDelta?: number;
+  statBonus?: Partial<Record<'intellect' | 'combat' | 'charisma', number>>;
+  factionRepDelta?: Record<string, number>;
+}
+
+export interface DecisionRippleRecord {
+  id: string;
+  title: string;
+  summary: string;
+  sourceEventId: string;
+  sourceEventTitle: string;
+  createdYear: number;
+  triggerYear: number;
+  scope: DecisionRippleScope;
+  tone: DecisionRippleTone;
+  status: 'pending' | 'resolved';
+  followUpHeadline: string;
+  followUpText: string;
+  creditsDelta?: number;
+  moraleDelta?: number;
+  healthDelta?: number;
+  heatDelta?: number;
+  statBonus?: Partial<Record<'intellect' | 'combat' | 'charisma', number>>;
+  factionRepDelta?: Record<string, number>;
 }
 
 export type DailyRoutineId =

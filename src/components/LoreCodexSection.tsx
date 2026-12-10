@@ -1,7 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { BookOpen, ChevronDown, ChevronUp, Compass, Search, Sparkles } from 'lucide-react';
+import { BookOpen, CheckCircle2, ChevronDown, ChevronUp, Compass, Search, Sparkles } from 'lucide-react';
 import type { CharacterState, GameCatalog, LoreCategory, LoreEntry } from '../engine/types';
-import { filterLoreEntries, isLoreRelevantToCharacter } from '../engine/engine';
+import {
+  computeLoreMasterySummary,
+  filterLoreEntries,
+  isLoreRelevantToCharacter,
+} from '../engine/engine';
 import { buildCodexAtlasSnapshot } from '../engine/codexAtlas';
 import { CollapsibleSection } from './CollapsibleSection';
 import { LoreCodexPlanetMap } from './LoreCodexPlanetMap';
@@ -15,6 +19,7 @@ interface LoreCodexSectionProps {
   focusedLoreId?: string | null;
   focusSignal?: number;
   onTravelPlanet?: (planetId: string) => void;
+  onStudyLore?: (loreId: string) => void;
 }
 
 const CATEGORY_LABELS: Array<{ id: 'relevant' | 'all' | LoreCategory; label: string }> = [
@@ -50,6 +55,7 @@ export const LoreCodexSection: React.FC<LoreCodexSectionProps> = ({
   focusedLoreId = null,
   focusSignal = 0,
   onTravelPlanet,
+  onStudyLore,
 }) => {
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const [category, setCategory] = useState<'relevant' | 'all' | LoreCategory>('relevant');
@@ -61,6 +67,14 @@ export const LoreCodexSection: React.FC<LoreCodexSectionProps> = ({
   const handleToggle = controlledToggle ?? (() => setInternalOpen((v) => !v));
 
   const totalEntries = catalog.lore?.length ?? 0;
+  const loreMastery = useMemo(
+    () => computeLoreMasterySummary(state, catalog),
+    [state, catalog]
+  );
+  const studiedIdSet = useMemo(
+    () => new Set(state.loreMastery?.studiedLoreIds ?? []),
+    [state.loreMastery?.studiedLoreIds]
+  );
 
   const atlasLookup = useMemo(
     () => buildCodexAtlasSnapshot(state, catalog).recordByPlanetId,
@@ -135,6 +149,60 @@ export const LoreCodexSection: React.FC<LoreCodexSectionProps> = ({
       borderClass="border-[#24364B]"
     >
       <div className="p-4 sm:p-5 space-y-4">
+        {/* Active Lore Mastery & Perks Strip */}
+        <div
+          data-testid="lore-mastery-card"
+          className="rounded-xl border border-[#24364B] bg-[#0B121B] p-3.5 space-y-2.5"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <div className="text-xs font-bold text-[#ECEFF4]">
+                Lore Mastery &amp; Active Perks
+              </div>
+              <div className="font-mono-tabular text-[11px] text-[#8FA0B5]">
+                {loreMastery.studiedCount} Studied · {loreMastery.livedEventsCount} Lived Flashpoints ·{' '}
+                <span className="text-[#4EA8DE] font-semibold">
+                  {loreMastery.unlockedPerks.length}/{loreMastery.perks.length} Perks Active
+                </span>
+              </div>
+            </div>
+            <span className="font-mono-tabular text-[10px] text-[#E0A43E]">
+              Study entries below to unlock event bonuses
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            {loreMastery.perks.map((perk) => (
+              <div
+                key={perk.id}
+                data-testid={`lore-perk-${perk.id}`}
+                className={`rounded-lg border px-2.5 py-2 space-y-0.5 ${
+                  perk.unlocked
+                    ? 'border-[#3FA372]/55 bg-[#0F1E18]'
+                    : 'border-[#1E2937] bg-[#0E141E]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`text-xs font-semibold inline-flex items-center gap-1 ${
+                      perk.unlocked ? 'text-[#86EFAC]' : 'text-[#CBD5E1]'
+                    }`}
+                  >
+                    {perk.unlocked && (
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    )}
+                    <span>{perk.title}</span>
+                  </span>
+                  <span className="font-mono-tabular text-[10px] text-[#8FA0B5] whitespace-nowrap">
+                    {perk.unlocked ? 'Active' : `${perk.progressCurrent}/${perk.progressTarget}`}
+                  </span>
+                </div>
+                <p className="text-[11px] text-[#94A3B8] leading-snug">{perk.summary}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* Interactive Travel History & Planetary Control Codex Atlas */}
         <LoreCodexPlanetMap
           state={state}
@@ -251,24 +319,43 @@ export const LoreCodexSection: React.FC<LoreCodexSectionProps> = ({
                           <span className="text-[#E0A43E]">{entry.keyFigures.join(' · ')}</span>
                         </div>
                       )}
-                      {linkedRecords.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-2 pt-1">
-                          {linkedRecords.map((rec) => (
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        {studiedIdSet.has(entry.id) ? (
+                          <span
+                            data-testid={`lore-entry-mastered-${entry.id}`}
+                            className="min-h-[36px] px-2.5 rounded-lg border border-[#3FA372]/50 bg-[#0F1E18] text-xs font-semibold text-[#86EFAC] inline-flex items-center gap-1.5"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            <span>Mastered</span>
+                          </span>
+                        ) : (
+                          onStudyLore && (
                             <button
-                              key={rec.planet.id}
                               type="button"
-                              data-testid={`lore-entry-map-btn-${rec.planet.id}`}
-                              onClick={() => handleFocusPlanetOnAtlas(rec.planet.id)}
-                              className="min-h-[36px] px-2.5 rounded-lg border border-[#24364B] bg-[#101824] text-xs font-medium text-[#9ED8FF] hover:border-[#E0A43E] hover:text-white inline-flex items-center gap-1.5"
+                              data-testid={`lore-entry-study-btn-${entry.id}`}
+                              onClick={() => onStudyLore(entry.id)}
+                              className="min-h-[40px] px-3 rounded-lg border border-[#E0A43E]/60 bg-[#221A0E] text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] hover:text-white inline-flex items-center gap-1.5"
                             >
-                              <Compass className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                              <span>
-                                View {rec.planet.name} [{rec.planet.gridCoord ?? 'L-9'}] on Atlas
-                              </span>
+                              <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              <span>Study Entry</span>
                             </button>
-                          ))}
-                        </div>
-                      )}
+                          )
+                        )}
+                        {linkedRecords.map((rec) => (
+                          <button
+                            key={rec.planet.id}
+                            type="button"
+                            data-testid={`lore-entry-map-btn-${rec.planet.id}`}
+                            onClick={() => handleFocusPlanetOnAtlas(rec.planet.id)}
+                            className="min-h-[36px] px-2.5 rounded-lg border border-[#24364B] bg-[#101824] text-xs font-medium text-[#9ED8FF] hover:border-[#E0A43E] hover:text-white inline-flex items-center gap-1.5"
+                          >
+                            <Compass className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            <span>
+                              View {rec.planet.name} [{rec.planet.gridCoord ?? 'L-9'}] on Atlas
+                            </span>
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </article>

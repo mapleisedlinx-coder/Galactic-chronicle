@@ -1,4 +1,5 @@
 import type { GalacticAtmosphere } from './visualAtmosphere';
+import type { JobThemeProfile } from './jobTheme';
 
 export type GraphicsColorSchemeId =
   | 'auto'
@@ -30,6 +31,8 @@ export interface GraphicsPreferences {
   surfaceStyle: GraphicsSurfaceStyle;
   vfxQuality: GraphicsVfxQuality;
   starfieldEnabled: boolean;
+  /** When true and colorScheme is 'auto', active career job transforms Datapad UI palette & header identity */
+  jobThemeEnabled: boolean;
 }
 
 export interface ColorSchemeDefinition {
@@ -87,6 +90,7 @@ export const DEFAULT_GRAPHICS_PREFS: GraphicsPreferences = {
   surfaceStyle: 'solid',
   vfxQuality: 'high',
   starfieldEnabled: true,
+  jobThemeEnabled: true,
 };
 
 export const GRAPHICS_COLOR_SCHEMES: readonly ColorSchemeDefinition[] = [
@@ -282,6 +286,10 @@ export function sanitizeGraphicsPrefs(input: unknown): GraphicsPreferences {
       typeof rec.starfieldEnabled === 'boolean'
         ? rec.starfieldEnabled
         : DEFAULT_GRAPHICS_PREFS.starfieldEnabled,
+    jobThemeEnabled:
+      typeof rec.jobThemeEnabled === 'boolean'
+        ? rec.jobThemeEnabled
+        : DEFAULT_GRAPHICS_PREFS.jobThemeEnabled,
   };
 }
 
@@ -328,17 +336,58 @@ export function getColorSchemeById(id: GraphicsColorSchemeId): ColorSchemeDefini
 
 export function resolveActiveThemeTokens(
   prefs: GraphicsPreferences,
-  atmosphere?: GalacticAtmosphere | null
+  atmosphere?: GalacticAtmosphere | null,
+  jobTheme?: JobThemeProfile | null
 ): ResolvedGraphicsTheme {
   const scheme = getColorSchemeById(prefs.colorScheme);
   const isAuto = prefs.colorScheme === 'auto';
+  const useJobTheme =
+    isAuto && prefs.jobThemeEnabled && Boolean(jobTheme) && jobTheme?.id !== 'civilian_classic';
 
-  let accentHex = isAuto && atmosphere ? atmosphere.accentHex : scheme.accentHex;
-  let accentRgb = isAuto && atmosphere ? atmosphere.accentRgb : scheme.accentRgb;
-  const secondaryHex = isAuto && atmosphere ? atmosphere.secondaryHex : scheme.secondaryHex;
-  const secondaryRgb = isAuto && atmosphere ? atmosphere.secondaryRgb : scheme.secondaryRgb;
-  const glowTop = isAuto && atmosphere ? atmosphere.biomeGlowTop : scheme.glowTop;
-  const glowBottom = isAuto && atmosphere ? atmosphere.biomeGlowBottom : scheme.glowBottom;
+  const canvasHex = useJobTheme && jobTheme ? jobTheme.canvasHex : scheme.canvasHex;
+  const surfaceHex = useJobTheme && jobTheme ? jobTheme.surfaceHex : scheme.surfaceHex;
+  const surfaceRgb = useJobTheme && jobTheme ? jobTheme.surfaceRgb : scheme.surfaceRgb;
+  const surfaceAltHex = useJobTheme && jobTheme ? jobTheme.surfaceAltHex : scheme.surfaceAltHex;
+  const surfaceAltRgb = useJobTheme && jobTheme ? jobTheme.surfaceAltRgb : scheme.surfaceAltRgb;
+  const barRgb = useJobTheme && jobTheme ? jobTheme.barRgb : scheme.barRgb;
+  const borderRgba = useJobTheme && jobTheme ? jobTheme.borderRgba : scheme.borderRgba;
+
+  let accentHex =
+    useJobTheme && jobTheme
+      ? jobTheme.accentHex
+      : isAuto && atmosphere
+        ? atmosphere.accentHex
+        : scheme.accentHex;
+  let accentRgb =
+    useJobTheme && jobTheme
+      ? jobTheme.accentRgb
+      : isAuto && atmosphere
+        ? atmosphere.accentRgb
+        : scheme.accentRgb;
+  const secondaryHex =
+    useJobTheme && jobTheme
+      ? jobTheme.secondaryHex
+      : isAuto && atmosphere
+        ? atmosphere.secondaryHex
+        : scheme.secondaryHex;
+  const secondaryRgb =
+    useJobTheme && jobTheme
+      ? jobTheme.secondaryRgb
+      : isAuto && atmosphere
+        ? atmosphere.secondaryRgb
+        : scheme.secondaryRgb;
+  const glowTop =
+    useJobTheme && jobTheme
+      ? jobTheme.glowTop
+      : isAuto && atmosphere
+        ? atmosphere.biomeGlowTop
+        : scheme.glowTop;
+  const glowBottom =
+    useJobTheme && jobTheme
+      ? jobTheme.glowBottom
+      : isAuto && atmosphere
+        ? atmosphere.biomeGlowBottom
+        : scheme.glowBottom;
 
   if (prefs.accentOverride !== 'scheme') {
     const override = GRAPHICS_ACCENT_PRESETS.find((a) => a.id === prefs.accentOverride);
@@ -350,14 +399,14 @@ export function resolveActiveThemeTokens(
 
   return {
     schemeId: scheme.id,
-    schemeName: scheme.name,
-    canvasHex: scheme.canvasHex,
-    surfaceHex: scheme.surfaceHex,
-    surfaceRgb: scheme.surfaceRgb,
-    surfaceAltHex: scheme.surfaceAltHex,
-    surfaceAltRgb: scheme.surfaceAltRgb,
-    barRgb: scheme.barRgb,
-    borderRgba: scheme.borderRgba,
+    schemeName: useJobTheme && jobTheme ? `${jobTheme.label} (Job Theme)` : scheme.name,
+    canvasHex,
+    surfaceHex,
+    surfaceRgb,
+    surfaceAltHex,
+    surfaceAltRgb,
+    barRgb,
+    borderRgba,
     accentHex,
     accentRgb,
     secondaryHex,
@@ -371,9 +420,10 @@ export function resolveActiveThemeTokens(
 
 export function applyGraphicsPrefsToDocument(
   prefs: GraphicsPreferences,
-  atmosphere?: GalacticAtmosphere | null
+  atmosphere?: GalacticAtmosphere | null,
+  jobTheme?: JobThemeProfile | null
 ): ResolvedGraphicsTheme {
-  const theme = resolveActiveThemeTokens(prefs, atmosphere);
+  const theme = resolveActiveThemeTokens(prefs, atmosphere, jobTheme);
   if (typeof document !== 'undefined' && document.documentElement) {
     const root = document.documentElement;
     root.dataset.colorScheme = prefs.colorScheme;
@@ -381,6 +431,10 @@ export function applyGraphicsPrefsToDocument(
     root.dataset.layoutDensity = prefs.layoutDensity;
     root.dataset.surfaceStyle = prefs.surfaceStyle;
     root.dataset.vfxQuality = prefs.vfxQuality;
+    root.dataset.jobTheme =
+      prefs.colorScheme === 'auto' && prefs.jobThemeEnabled && jobTheme
+        ? jobTheme.id
+        : 'classic';
     root.dataset.starfield = prefs.starfieldEnabled && prefs.vfxQuality !== 'performance' ? 'true' : 'false';
 
     root.style.setProperty('--theme-canvas', theme.canvasHex);
@@ -400,9 +454,10 @@ export function applyGraphicsPrefsToDocument(
 
 export function buildEffectiveAtmosphere(
   atmosphere: GalacticAtmosphere,
-  prefs: GraphicsPreferences
+  prefs: GraphicsPreferences,
+  jobTheme?: JobThemeProfile | null
 ): GalacticAtmosphere {
-  const resolved = resolveActiveThemeTokens(prefs, atmosphere);
+  const resolved = resolveActiveThemeTokens(prefs, atmosphere, jobTheme);
   return {
     ...atmosphere,
     accentHex: resolved.accentHex,

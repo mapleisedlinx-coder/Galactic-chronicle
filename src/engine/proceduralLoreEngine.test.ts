@@ -66,7 +66,7 @@ test('Tier Authority Profile scales galactic impact monotonically from Tier 1 (5
   assert.equal(tier0.rankTier, 0);
   assert.equal(tier0.impactPct, 0);
 
-  // Tier 1 Clone Trooper -> 5% impact, only field_operation unlocked
+  // Tier 1 Clone Trooper -> 0% galactic impact (personal/local scope), only field_operation unlocked
   const tier1State = {
     ...unassigned,
     currentJobId: 'cw_rep_clone_trooper',
@@ -74,14 +74,14 @@ test('Tier Authority Profile scales galactic impact monotonically from Tier 1 (5
   };
   const tier1 = getTierAuthorityProfile(tier1State, catalog);
   assert.equal(tier1.rankTier, 1);
-  assert.equal(tier1.impactPct, 5);
+  assert.equal(tier1.impactPct, 0);
 
   const tier1Directives = getGalacticDirectivesForCharacter(tier1State, catalog);
   const unlockedTier1 = tier1Directives.filter((d) => d.unlocked);
   assert.equal(unlockedTier1.length, 1);
   assert.equal(unlockedTier1[0].id, 'field_operation');
 
-  // Tier 5 Sector Governor-General -> 25% impact, unlocks 6 directives through sector mobilization & planetary annexation
+  // Tier 5 Sector Governor-General -> 0% galactic impact (local/operational scope), unlocks 6 directives
   const tier5State = {
     ...unassigned,
     currentJobId: 'cw_rep_sector_governor',
@@ -89,7 +89,7 @@ test('Tier Authority Profile scales galactic impact monotonically from Tier 1 (5
   };
   const tier5 = getTierAuthorityProfile(tier5State, catalog);
   assert.equal(tier5.rankTier, 5);
-  assert.equal(tier5.impactPct, 25);
+  assert.equal(tier5.impactPct, 0);
 
   const tier5Directives = getGalacticDirectivesForCharacter(tier5State, catalog);
   const unlockedTier5Ids = tier5Directives.filter((d) => d.unlocked).map((d) => d.id);
@@ -102,7 +102,7 @@ test('Tier Authority Profile scales galactic impact monotonically from Tier 1 (5
     'annex_planet',
   ]);
 
-  // Tier 12 Supreme Chancellor -> 75% impact, all 13 core directives unlocked including Preserve Regime, Mega-Projects, Supreme Decrees & Timeline Divergence
+  // Tier 12 Supreme Chancellor -> 25% galactic impact (entry to high-tier galactic sway), all 13 core directives unlocked
   const chancellorState = {
     ...unassigned,
     currentJobId: 'cw_rep_supreme_chancellor',
@@ -110,7 +110,7 @@ test('Tier Authority Profile scales galactic impact monotonically from Tier 1 (5
   };
   const tier12 = getTierAuthorityProfile(chancellorState, catalog);
   assert.equal(tier12.rankTier, 12);
-  assert.equal(tier12.impactPct, 75);
+  assert.equal(tier12.impactPct, 25);
   assert.equal(tier12.trackCategory, 'political');
 
   const tier12Directives = getGalacticDirectivesForCharacter(chancellorState, catalog);
@@ -682,27 +682,27 @@ test('getSovereigntySummaryForCharacter computes visual Sovereignty Echelon (0-V
   assert.equal(lvl0.totalDirectives, 21);
   assert.equal(lvl0.nextUnlockTier, 1);
 
-  // Tier 1 Clone Trooper -> Sovereignty Level 1 (Echelon I), 1/21 objectives
+  // Tier 1 Clone Trooper -> Sovereignty Level 1 (Echelon I), 0% galactic impact, 1/21 objectives
   const lvl1 = getSovereigntySummaryForCharacter(
     { ...baseChar, currentJobId: 'cw_rep_clone_trooper', highestRankTier: 1 },
     catalog
   );
   assert.equal(lvl1.sovereigntyLevel, 1);
   assert.equal(lvl1.sovereigntyRoman, 'I');
-  assert.equal(lvl1.impactPct, 5);
+  assert.equal(lvl1.impactPct, 0);
   assert.equal(lvl1.unlockedCount, 1);
   assert.equal(lvl1.nextUnlockTier, 2);
   assert.equal(lvl1.echelons[0].status, 'active');
   assert.equal(lvl1.echelons[1].status, 'locked');
 
-  // Tier 5 Sector Governor-General -> Sovereignty Level 3 (Echelon III), 6/21 objectives
+  // Tier 5 Sector Governor-General -> Sovereignty Level 3 (Echelon III), 0% galactic impact, 6/21 objectives
   const lvl3 = getSovereigntySummaryForCharacter(
     { ...baseChar, currentJobId: 'cw_rep_sector_governor', highestRankTier: 5 },
     catalog
   );
   assert.equal(lvl3.sovereigntyLevel, 3);
   assert.equal(lvl3.sovereigntyRoman, 'III');
-  assert.equal(lvl3.impactPct, 25);
+  assert.equal(lvl3.impactPct, 0);
   assert.equal(lvl3.unlockedCount, 6);
   assert.equal(lvl3.nextUnlockTier, 6);
   assert.equal(lvl3.echelons[0].status, 'unlocked');
@@ -710,14 +710,14 @@ test('getSovereigntySummaryForCharacter computes visual Sovereignty Echelon (0-V
   assert.equal(lvl3.echelons[2].status, 'active');
   assert.equal(lvl3.echelons[3].status, 'locked');
 
-  // Supreme Chancellor (Tier 12) -> Sovereignty Level 5 (Echelon V), isSupreme: true, 13/21 objectives, next unlock Tier XIII
+  // Supreme Chancellor (Tier 12) -> Sovereignty Level 5 (Echelon V), 25% galactic impact, isSupreme: true, 13/21 objectives
   const lvl5 = getSovereigntySummaryForCharacter(
     { ...baseChar, currentJobId: 'cw_rep_supreme_chancellor', highestRankTier: 12 },
     catalog
   );
   assert.equal(lvl5.sovereigntyLevel, 5);
   assert.equal(lvl5.sovereigntyRoman, 'V');
-  assert.equal(lvl5.impactPct, 75);
+  assert.equal(lvl5.impactPct, 25);
   assert.equal(lvl5.echelons.length, 7);
   assert.equal(lvl5.isSupreme, true);
   assert.equal(lvl5.unlockedCount, 13);
@@ -727,7 +727,7 @@ test('getSovereigntySummaryForCharacter computes visual Sovereignty Echelon (0-V
   assert.equal(lvl5.echelons[4].status, 'active');
   assert.equal(lvl5.echelons[5].status, 'locked');
 
-  // Tier 16 -> Echelon VI (91% Impact), next unlock Tier XVII
+  // Tier 16 -> Echelon VI (75% Galactic Impact), next unlock Tier XVII
   const t16Job = catalog.jobs.find((j) => j.rankTier === 16)!;
   const lvl6 = getSovereigntySummaryForCharacter(
     { ...baseChar, currentJobId: t16Job.id, highestRankTier: 16 },
@@ -735,7 +735,7 @@ test('getSovereigntySummaryForCharacter computes visual Sovereignty Echelon (0-V
   );
   assert.equal(lvl6.sovereigntyLevel, 6);
   assert.equal(lvl6.sovereigntyRoman, 'VI');
-  assert.equal(lvl6.impactPct, 91);
+  assert.equal(lvl6.impactPct, 75);
   assert.equal(lvl6.nextUnlockTier, 17);
   assert.equal(lvl6.echelons[5].status, 'active');
 

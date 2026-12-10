@@ -17,6 +17,33 @@ import {
 } from './storyEngine';
 import { getAnnualYouthClubProgression } from './youthEngine';
 import {
+  GALACTIC_CANON_IMPACT_MIN_TIER,
+  GALACTIC_SECTOR_IMPACT_MIN_TIER,
+  buildDecisionRippleForChoice,
+  computeLoreMasterySummary,
+  evaluateAnnualEraPressure,
+  evaluateTravelEraCheckpoint,
+  getAllEraClimates,
+  getCharacterRankTier,
+  getDecisionImpactScope,
+  getEraAdjustedHeatDelta,
+  getEraAdjustedLivingCost,
+  getEraAdjustedTravelCost,
+  getEraClimateProfile,
+  getLoreStatBonusForEventChoice,
+  resolveDueDecisionRipples,
+  sanitizeDecisionRipples,
+  sanitizeLoreMasteryState,
+  studyLoreEntry,
+} from './livingHistory';
+import {
+  getAllJobThemes,
+  getJobThemeById,
+  resolveJobThemeProfile,
+  type JobThemeId,
+  type JobThemeProfile,
+} from './jobTheme';
+import {
   MAX_ACTIVE_LOANS,
   OVERDRAFT_MIN_FEE,
   OVERDRAFT_RATE,
@@ -1057,6 +1084,25 @@ export {
   getSovereigntyStatecraftOptions,
 } from './sovereigntyActions';
 export {
+  GALACTIC_CANON_IMPACT_MIN_TIER,
+  GALACTIC_SECTOR_IMPACT_MIN_TIER,
+  computeLoreMasterySummary,
+  getAllEraClimates,
+  getCharacterRankTier,
+  getDecisionImpactScope,
+  getEraAdjustedHeatDelta,
+  getEraAdjustedLivingCost,
+  getEraAdjustedTravelCost,
+  getEraClimateProfile,
+  getLoreStatBonusForEventChoice,
+  studyLoreEntry,
+  getAllJobThemes,
+  getJobThemeById,
+  resolveJobThemeProfile,
+  type JobThemeId,
+  type JobThemeProfile,
+};
+export {
   MAX_MILITARY_DEPLOYMENTS_PER_YEAR,
   applyMilitaryBattleOutcome,
   classifyMilitaryCareer,
@@ -2039,11 +2085,12 @@ export function getUpcomingCareerMilestonesForEra(
 export function evaluateStatCheck(
   state: CharacterState,
   check?: StatCheck,
-  catalog?: GameCatalog
+  catalog?: GameCatalog,
+  extraLoreBonus = 0
 ): { passed: boolean; current: number; threshold: number; bonus: number } {
   if (!check) return { passed: true, current: 100, threshold: 0, bonus: 0 };
   const base = getCharacterStatValue(state, check.stat);
-  let bonus = getMilestonePassiveBonusTotal(state, 'all_checks');
+  let bonus = getMilestonePassiveBonusTotal(state, 'all_checks') + extraLoreBonus;
   if (check.stat === 'combat') {
     bonus += getMilestonePassiveBonusTotal(state, 'combat_check');
   } else if (check.stat === 'charisma') {
@@ -2084,6 +2131,18 @@ export function evaluateStatCheck(
     const mappedStat = check.stat === 'intelligence' ? 'intellect' : check.stat;
     if (activeMaster.specialty === mappedStat) {
       bonus += Math.floor(activeMaster.bond / 20);
+    }
+  }
+
+  // Passive Lore Mastery bonus (if extraLoreBonus wasn't already explicitly computed for an event)
+  if (extraLoreBonus === 0 && (state.loreMastery?.studiedLoreIds?.length ?? 0) > 0) {
+    const loreSum = computeLoreMasterySummary(state, catalog);
+    bonus += loreSum.eventCheckBonusAll;
+    if (check.stat === 'charisma') bonus += loreSum.diplomacyCheckBonus;
+    else if (check.stat === 'intellect' || check.stat === 'intelligence') {
+      bonus += loreSum.historicalCheckBonus;
+    } else if (check.stat === 'forceLevel') {
+      bonus += loreSum.forceCheckBonus;
     }
   }
 
@@ -5678,7 +5737,7 @@ export function getQuickTravelSummary(
     const controllerId = getEffectivePlanetController(state, planet.id, catalog);
     const controllerName = getFactionById(catalog, controllerId)?.shortName ?? controllerId;
     const isUnknownRegion = planet.region.toLowerCase().includes('unknown');
-    const fare = isHomeBase ? 0 : hasHyperdrive ? 150 : 650;
+    const fare = isHomeBase ? 0 : getEraAdjustedTravelCost(hasHyperdrive ? 150 : 650, state.eraId);
 
     let status: QuickTravelReachStatus;
     let reachableByFleet = true;
@@ -5771,13 +5830,15 @@ export function getTravelCost(
 ): number {
   if (state.currentPlanetId === targetPlanetId) return 0;
   const hasHyperdriveShip = Boolean(getBestHyperdriveShip(state, catalog));
-  return hasHyperdriveShip ? 150 : 650;
+  const baseFare = hasHyperdriveShip ? 150 : 650;
+  return getEraAdjustedTravelCost(baseFare, state.eraId);
 }
 
 export function travelToPlanet(
   state: CharacterState,
   targetPlanetId: string,
-  catalog: GameCatalog
+  catalog: GameCatalog,
+  rng: () => number = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Cannot travel while incarcerated.' };
@@ -5923,13 +5984,39 @@ export function travelToPlanet(
   const activeRouteId = state.frontier?.selectedRouteId ?? 'safe_core';
   const settled = settleArrivingSmugglingContracts(landedState, planet.id, activeRouteId, catalog);
 
+  // Era-specific transit checkpoint / customs / purge patrol inspection
+  const checkpoint = evaluateTravelEraCheckpoint(settled.state, planet.name, catalog, rng);
+  let finalTravelState = settled.state;
+  let checkpointNote = '';
+  if (checkpoint.triggered) {
+    const checkpointLog: ChronicleEntry = {
+      id: makeLogId('chk', state.currentYear, state.age, settled.state.chronicle.length + 2),
+      year: state.currentYear,
+      age: state.age,
+      type: checkpoint.fineCredits > 0 || checkpoint.heatDelta > 0 ? 'warning' : 'life',
+      title: checkpoint.headline,
+      body: checkpoint.body,
+    };
+    finalTravelState = {
+      ...settled.state,
+      credits: Math.max(0, settled.state.credits - checkpoint.fineCredits),
+      galactic_heat: clamp((settled.state.galactic_heat ?? 0) + checkpoint.heatDelta, 0, 100),
+      stats: {
+        ...settled.state.stats,
+        morale: clamp(settled.state.stats.morale + checkpoint.moraleDelta, 0, 100),
+      },
+      chronicle: [checkpointLog, ...settled.state.chronicle].slice(0, 120),
+    };
+    checkpointNote = ` ${checkpoint.headline}.`;
+  }
+
   return {
     success: true,
     message:
       settled.deliveredCount > 0
-        ? `Arrived on ${planet.name} (-${cost.toLocaleString()} cr). ${settled.summaryNote}`
-        : `Arrived on ${planet.name} (-${cost.toLocaleString()} cr).`,
-    state: settled.state,
+        ? `Arrived on ${planet.name} (-${cost.toLocaleString()} cr). ${settled.summaryNote}${checkpointNote}`
+        : `Arrived on ${planet.name} (-${cost.toLocaleString()} cr).${checkpointNote}`,
+    state: finalTravelState,
   };
 }
 
@@ -6200,6 +6287,26 @@ export function checkEventChoiceAvailable(
             reasons.push(`${k[0].toUpperCase() + k.slice(1)} ${reqVal}+`);
           }
         }
+      }
+    }
+    if (typeof choice.requirements.minRankTier === 'number') {
+      const rankTier = getCharacterRankTier(state, catalog);
+      if (rankTier < choice.requirements.minRankTier) {
+        reasons.push(`Requires Rank Tier ${choice.requirements.minRankTier}+ (Current: Tier ${rankTier})`);
+      }
+    }
+    if (choice.requirements.requiresLoreCategory) {
+      const loreSum = computeLoreMasterySummary(state, catalog);
+      const count = loreSum.countsByCategory[choice.requirements.requiresLoreCategory] ?? 0;
+      if (count < 1) {
+        const catNice = choice.requirements.requiresLoreCategory.replace(/_/g, ' ');
+        reasons.push(`Requires studying 1 ${catNice} Codex entry`);
+      }
+    }
+    if (typeof choice.requirements.minLoreStudied === 'number') {
+      const loreSum = computeLoreMasterySummary(state, catalog);
+      if (loreSum.totalMasteryPoints < choice.requirements.minLoreStudied) {
+        reasons.push(`Requires Lore Mastery ${choice.requirements.minLoreStudied}+ (Current: ${loreSum.totalMasteryPoints})`);
       }
     }
   }
@@ -6647,7 +6754,8 @@ export function ageUpYear(
     (nextPrison ? 0 : procStep.decreeRevenue) +
     senateStipend;
   const planetLivingCost = currentPlanet ? currentPlanet.cost_of_living : era.costOfLivingBase;
-  const baseLivingCost = isNowAdult && !nextPrison ? planetLivingCost : 0;
+  const eraAdjustedLivingCost = getEraAdjustedLivingCost(planetLivingCost, nextEraId);
+  const baseLivingCost = isNowAdult && !nextPrison ? eraAdjustedLivingCost : 0;
   const taxAndInterest = calculateAnnualTaxAndInterest(
     { ...state, age: nextAge, credits },
     salaryEarned,
@@ -7093,6 +7201,45 @@ export function ageUpYear(
     }
   }
 
+  // Annual live era conditions (war drafts, Jedi Purge surveillance) & due personal decision ripples
+  const eraPressureTick = alive
+    ? evaluateAnnualEraPressure(
+        { ...state, eraId: nextEraId, credits, galactic_heat: galacticHeat, prison: nextPrison, chronicle },
+        nextYear,
+        nextAge,
+        catalog,
+        rng
+      )
+    : { creditsDelta: 0, moraleDelta: 0, heatDelta: 0, repDelta: {}, logs: [] };
+  if (eraPressureTick.creditsDelta !== 0) credits += eraPressureTick.creditsDelta;
+  if (eraPressureTick.moraleDelta !== 0) morale = clamp(morale + eraPressureTick.moraleDelta, 0, 100);
+  if (eraPressureTick.heatDelta !== 0) galacticHeat = clamp(galacticHeat + eraPressureTick.heatDelta, 0, 100);
+  for (const plog of eraPressureTick.logs) chronicle.unshift(plog);
+
+  const rippleTick = alive
+    ? resolveDueDecisionRipples({ ...state, chronicle }, nextYear, nextAge)
+    : {
+        nextRipples: sanitizeDecisionRipples(state.decisionRipples),
+        creditsDelta: 0,
+        moraleDelta: 0,
+        healthDelta: 0,
+        heatDelta: 0,
+        statBonuses: { intellect: 0, combat: 0, charisma: 0 },
+        repDeltas: {},
+        logs: [],
+      };
+  if (rippleTick.creditsDelta !== 0) credits += rippleTick.creditsDelta;
+  if (rippleTick.moraleDelta !== 0) morale = clamp(morale + rippleTick.moraleDelta, 0, 100);
+  if (rippleTick.healthDelta !== 0) health = clamp(health + rippleTick.healthDelta, 1, 100);
+  if (rippleTick.heatDelta !== 0) galacticHeat = clamp(galacticHeat + rippleTick.heatDelta, 0, 100);
+  if (rippleTick.statBonuses.intellect) intellect = clamp(intellect + rippleTick.statBonuses.intellect, 0, 100);
+  if (rippleTick.statBonuses.combat) combat = clamp(combat + rippleTick.statBonuses.combat, 0, 100);
+  if (rippleTick.statBonuses.charisma) charisma = clamp(charisma + rippleTick.statBonuses.charisma, 0, 100);
+  for (const [rfid, rdelta] of Object.entries(rippleTick.repDeltas)) {
+    nextRep[rfid] = clamp((nextRep[rfid] ?? 0) + rdelta, -100, 100);
+  }
+  for (const rlog of rippleTick.logs) chronicle.unshift(rlog);
+
   let nextState: CharacterState = {
     ...state,
     eraId: nextEraId,
@@ -7147,6 +7294,7 @@ export function ageUpYear(
       memoryYearsIntact: d.memoryYearsIntact + 1,
     })),
     debtState: debtTick.debtState,
+    decisionRipples: rippleTick.nextRipples,
     chronicle: chronicle.slice(0, 120),
   };
 
@@ -7987,14 +8135,15 @@ export function resolveEventChoice(
   const choice = event.choices.find((c) => c.id === choiceId);
   if (!choice) return { state, success: false, message: 'Invalid choice.' };
 
-  const check = checkEventChoiceAvailable(state, choice);
+  const check = checkEventChoiceAvailable(state, choice, catalog);
   if (!check.eligible) {
     return { state, success: false, message: check.reasons[0] ?? 'Choice unavailable.' };
   }
 
   // Step 4B Branching Event format
   if (choice.success_outcome) {
-    const statEval = evaluateStatCheck(state, choice.stat_check, catalog);
+    const loreBonus = getLoreStatBonusForEventChoice(state, event, choice, catalog);
+    const statEval = evaluateStatCheck(state, choice.stat_check, catalog, loreBonus.bonus);
     const outcome: BranchingEventOutcome = statEval.passed
       ? choice.success_outcome
       : choice.fail_outcome ?? choice.success_outcome;
@@ -8021,7 +8170,8 @@ export function resolveEventChoice(
       0,
       100
     );
-    let galacticHeat = clamp((state.galactic_heat ?? 0) + (outcome.heat_delta ?? 0), 0, 100);
+    const adjustedHeatDelta = getEraAdjustedHeatDelta(outcome.heat_delta ?? 0, state, catalog);
+    let galacticHeat = clamp((state.galactic_heat ?? 0) + adjustedHeatDelta, 0, 100);
     let promotionMerit = state.promotionMerit ?? 0;
 
     if (outcome.grant_faction && getFactionById(catalog, outcome.grant_faction)) {
@@ -8091,6 +8241,9 @@ export function resolveEventChoice(
       }
     }
 
+    // Strict Very-High-Tier Gate: only Tier 12+ characters can alter galactic stability, power balance, or planetary control via event outcomes.
+    const actorRankTier = getCharacterRankTier(state, catalog);
+    const canMutateGalaxy = actorRankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER;
     let nextGalacticState = state.galacticState
       ? {
           ...state.galacticState,
@@ -8098,14 +8251,15 @@ export function resolveEventChoice(
           factionPowerBalance: { ...state.galacticState.factionPowerBalance },
           activeGalacticDecrees: [...state.galacticState.activeGalacticDecrees],
         }
-      : outcome.stability_delta ||
-          outcome.rival_power_shift ||
-          outcome.rival_seize_planets ||
-          outcome.repeal_newest_decree
+      : canMutateGalaxy &&
+          (outcome.stability_delta ||
+            outcome.rival_power_shift ||
+            outcome.rival_seize_planets ||
+            outcome.repeal_newest_decree)
         ? ensureGalacticTimelineState(state, catalog)
         : undefined;
 
-    if (nextGalacticState) {
+    if (nextGalacticState && canMutateGalaxy) {
       if (outcome.stability_delta) {
         nextGalacticState.galacticStability = clamp(
           nextGalacticState.galacticStability + outcome.stability_delta,
@@ -8225,6 +8379,31 @@ export function resolveEventChoice(
         : `${checkPrefix}${outcome.text} ${causeOfDeath}`,
     };
 
+    // Record historical experience into Lore Mastery and schedule personal/high-tier decision ripples
+    const prevMastery = sanitizeLoreMasteryState(state.loreMastery);
+    const nextLoreMastery =
+      event.category === 'galactic' || event.category === 'faction'
+        ? {
+            ...prevMastery,
+            livedHistoricalEventIds: Array.from(
+              new Set([...prevMastery.livedHistoricalEventIds, event.id])
+            ),
+          }
+        : prevMastery;
+
+    const scheduledRipple = buildDecisionRippleForChoice(
+      state,
+      event,
+      choice,
+      outcome,
+      statEval.passed,
+      catalog
+    );
+    const existingRipples = sanitizeDecisionRipples(state.decisionRipples);
+    const nextDecisionRipples = scheduledRipple
+      ? [scheduledRipple, ...existingRipples].slice(0, 36)
+      : existingRipples;
+
     let nextState: CharacterState = {
       ...state,
       alive,
@@ -8247,6 +8426,8 @@ export function resolveEventChoice(
       triggeredUniqueEvents,
       pendingEventId: null,
       pendingProceduralEvent: null,
+      loreMastery: nextLoreMastery,
+      decisionRipples: nextDecisionRipples,
       chronicle: [...extraCrisisLogs, entry, ...state.chronicle].slice(0, 120),
     };
 
@@ -8611,6 +8792,8 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     underworldNetwork: parsed.underworldNetwork
       ? ensureUnderworldSmugglingState(parsed as CharacterState)
       : undefined,
+    loreMastery: sanitizeLoreMasteryState(parsed.loreMastery),
+    decisionRipples: sanitizeDecisionRipples(parsed.decisionRipples),
     chronicle: Array.isArray(parsed.chronicle)
       ? dedupeChronicleEntries(parsed.chronicle)
       : [],
@@ -13820,11 +14003,13 @@ export function relocateChildToParentPlanet(
 export function getEventChoiceOutcomePreview(
   state: CharacterState,
   choice: EventChoice,
-  catalog?: GameCatalog
+  catalog?: GameCatalog,
+  event?: EventData
 ): EventChoiceOutcomePreview {
+  const loreBonus = getLoreStatBonusForEventChoice(state, event, choice, catalog);
   let statCheck: EventChoiceOutcomePreview['statCheck'] = null;
   if (choice.stat_check) {
-    const evalRes = evaluateStatCheck(state, choice.stat_check, catalog);
+    const evalRes = evaluateStatCheck(state, choice.stat_check, catalog, loreBonus.bonus);
     const diff = evalRes.current - evalRes.threshold;
     const oddsPct = evalRes.passed ? 100 : clamp(Math.round(50 + diff * 3), 5, 95);
     statCheck = {
@@ -13916,6 +14101,12 @@ export function getEventChoiceOutcomePreview(
     if (eff.addRelationship) specialFlags.push(`Meets ${eff.addRelationship.name}`);
   }
 
+  const rankTier = getCharacterRankTier(state, catalog);
+  const scopeInfo = getDecisionImpactScope(rankTier);
+  if (choice.personal_ripple) {
+    specialFlags.push(`Lasting Ripple: ${choice.personal_ripple.title}`);
+  }
+
   return {
     statCheck,
     creditsDelta,
@@ -13924,6 +14115,8 @@ export function getEventChoiceOutcomePreview(
     forceAlignmentLabel,
     fatalityRiskPct,
     specialFlags,
+    loreBonusLabel: loreBonus.label,
+    impactScopeLabel: scopeInfo.label,
   };
 }
 

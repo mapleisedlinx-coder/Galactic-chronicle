@@ -1361,5 +1361,264 @@
         }
       }
     ]
+  },
+  {
+    "id": "fo_hist_hosnian_shockwave",
+    "title": "Crimson Sky Over Hosnian Prime",
+    "category": "galactic",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 18,
+    "prompt": "Impossible crimson beams tear across the daytime sky—visible across light-years through sub-hyperspace. Moments later, frantic relays confirm Starkiller Base has annihilated the Hosnian system and the New Republic Senate.",
+    "choices": [
+      {
+        "id": "fo_hos_resist",
+        "label": "Relay Emergency Coordinates to Resistance Evacuation Wings",
+        "risk_hint": "Intellect 48+ check · Lore bonus from Era History",
+        "lore_insight_category": "eras",
+        "lore_insight_label": "Emergency Subspace",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 48
+        },
+        "personal_ripple": {
+          "title": "First Responders of the Hosnian Crisis",
+          "summary": "General Organa's Resistance networks marked your callsign as a dependable ally.",
+          "delayYears": 2,
+          "tone": "alliance",
+          "followUpHeadline": "Resistance Supply Gratitude",
+          "followUpText": "Resistance couriers delivered salvaged credits and clean transponders in thanks for your Hosnian-day relays.",
+          "creditsDelta": 1400,
+          "moraleDelta": 8,
+          "factionRepDelta": {
+            "resistance": 12
+          }
+        },
+        "success_outcome": {
+          "text": "Working through shock and static, you link surviving New Republic defense cruisers with Resistance staging beacons.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 9
+          },
+          "credits_delta": 750,
+          "reputation_delta": {
+            "resistance": 20,
+            "new_republic": 14,
+            "first_order": -16
+          },
+          "heat_delta": 8,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "First Order jamming cuts your signal and flags your terminal for occupation patrols.",
+          "stat_changes": {
+            "morale": -8
+          },
+          "credits_delta": -350,
+          "reputation_delta": {
+            "first_order": -18
+          },
+          "heat_delta": 12,
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "fo_hos_bunker",
+        "label": "Secure Your Household & Liquidate Vulnerable Core Bonds",
+        "risk_hint": "Intellect 44+ check · Protects personal wealth",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "You convert vulnerable Hosnian credit notes into hard Rim trade goods before markets freeze.",
+          "stat_changes": {
+            "intellect": 4,
+            "morale": 3
+          },
+          "credits_delta": 1650,
+          "reputation_delta": {
+            "independent_civilian": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Banking relays crash before your transfer completes, costing you 600 credits.",
+          "stat_changes": {
+            "morale": -8
+          },
+          "credits_delta": -600,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "fo_hist_conscription_sweep",
+    "title": "First Order Occupation & Conscription Sweep",
+    "category": "faction",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Resurgent-class Star Destroyers enter orbit and white-armored First Order troopers seal the spaceport, enforcing martial curfews and seizing young recruits.",
+    "choices": [
+      {
+        "id": "fo_con_hide",
+        "label": "Smuggle Targeted Families Out Through Mining Tunnels",
+        "risk_hint": "Combat 48+ check · Heroic defiance",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "You outwit First Order patrol walkers and shepherd local families safely to an Outer Rim blockade runner.",
+          "stat_changes": {
+            "combat": 6,
+            "morale": 11
+          },
+          "credits_delta": 500,
+          "reputation_delta": {
+            "resistance": 18,
+            "independent_civilian": 14,
+            "first_order": -18
+          },
+          "force_alignment_delta": 12,
+          "heat_delta": 10,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Troopers clip your arm with a blaster bolt as you dive behind a freight container.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -7
+          },
+          "credits_delta": -300,
+          "reputation_delta": {
+            "first_order": -20
+          },
+          "heat_delta": 14,
+          "death_chance": 5
+        }
+      },
+      {
+        "id": "fo_con_comply",
+        "label": "Offer Essential Starport Logistics Under First Order Oversight",
+        "risk_hint": "Safe · Earns First Order credits & clearance",
+        "success_outcome": {
+          "text": "First Order quartermasters value efficiency—granting you transit clearance and steady hazard wages.",
+          "stat_changes": {
+            "morale": -4,
+            "intellect": 2
+          },
+          "credits_delta": 1450,
+          "reputation_delta": {
+            "first_order": 16,
+            "resistance": -14
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "fo_hist_exegol_beacon",
+    "title": "Lando's Citizens' Fleet Distress Call",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 16,
+    "prompt": "An open broadcast echoes across every starport in the galaxy: Resistance heroes are making a desperate stand at Exegol against a fleet of planet-killing Star Destroyers—and ordinary spacers are answering the call!",
+    "choices": [
+      {
+        "id": "fo_exe_fly",
+        "label": "Answer the Call & Join the Citizens' Fleet to Exegol",
+        "risk_hint": "Combat 52+ check · Lore bonus from Battles & Legends",
+        "lore_insight_category": "battles_legends",
+        "lore_insight_label": "Fleet Assault",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 52
+        },
+        "personal_ripple": {
+          "title": "Banner of the Citizens' Fleet",
+          "summary": "Across every Core and Rim cantina, people toast the ordinary spacers who broke the Final Order.",
+          "delayYears": 1,
+          "tone": "boon",
+          "followUpHeadline": "Galaxy-Wide Celebration of the Citizens' Fleet",
+          "followUpText": "Free worlds across your sector waived port fees and honored your courage at Exegol.",
+          "creditsDelta": 1800,
+          "moraleDelta": 12,
+          "statBonus": {
+            "charisma": 3
+          }
+        },
+        "success_outcome": {
+          "text": "Dropping out of the red lightning storm beside fourteen thousand civilian ships, you knock out a Xyston cruiser's dorsal cannon and live to tell the tale!",
+          "stat_changes": {
+            "combat": 8,
+            "charisma": 5,
+            "morale": 15
+          },
+          "credits_delta": 1500,
+          "reputation_delta": {
+            "resistance": 24,
+            "independent_civilian": 20,
+            "first_order": -24
+          },
+          "force_alignment_delta": 14,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Sith TIE daggers shred your deflector screens—you ride an escape pod into a friendly cruiser's hangar, scarred but victorious.",
+          "stat_changes": {
+            "health": -22,
+            "morale": 4
+          },
+          "credits_delta": 300,
+          "reputation_delta": {
+            "resistance": 14
+          },
+          "death_chance": 8
+        }
+      },
+      {
+        "id": "fo_exe_home",
+        "label": "Lead the Simultaneous Uprising Against Your Local Garrison",
+        "risk_hint": "Charisma 48+ check · Frees your home sector",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Inspired by the broadcast, citizens across your world topple the First Order garrison tower and reclaim the starport.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 12
+          },
+          "credits_delta": 1000,
+          "reputation_delta": {
+            "resistance": 18,
+            "independent_civilian": 18,
+            "first_order": -20
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Stormtrooper riot squads injure you in the plaza before news of Exegol finally breaks their morale.",
+          "stat_changes": {
+            "health": -14,
+            "morale": 2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "resistance": 10
+          },
+          "death_chance": 3
+        }
+      }
+    ]
   }
 ]

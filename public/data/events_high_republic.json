@@ -1313,5 +1313,238 @@
         }
       }
     ]
+  },
+  {
+    "id": "hr_hist_great_disaster",
+    "title": "The Great Hyperspace Disaster (Emergences)",
+    "category": "galactic",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 18,
+    "prompt": "The Legacy Run shatters inside hyperspace! Relativistic debris fragments tear back into realspace without warning across the Outer Rim—threatening entire farming moons.",
+    "choices": [
+      {
+        "id": "hr_dis_calc",
+        "label": "Link Nav-Computers to Predict the Next Emergence",
+        "risk_hint": "Intellect 50+ check · Lore bonus from Era History",
+        "lore_insight_category": "eras",
+        "lore_insight_label": "Hyperspace Mechanics",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 50
+        },
+        "personal_ripple": {
+          "title": "Hero of the Emergences",
+          "summary": "Chancellor Lina Soh's office commended citizens who helped compute debris trajectories.",
+          "delayYears": 2,
+          "tone": "boon",
+          "followUpHeadline": "Great Works Republic Citation",
+          "followUpText": "The Republic Nav-Guild awarded you a permanent honorarium for your Legacy Run trajectory work.",
+          "creditsDelta": 1500,
+          "moraleDelta": 9
+        },
+        "success_outcome": {
+          "text": "Your linked droid arrays flag an incoming hull fragment minutes early, giving Jedi Vector pilots time to deflect it clear of Hetzal.",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 11
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {
+            "galactic_republic": 18,
+            "jedi_order": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Overloaded relays spark in your face before Republic droids stabilize the grid.",
+          "stat_changes": {
+            "health": -10,
+            "morale": -5
+          },
+          "credits_delta": 150,
+          "reputation_delta": {
+            "galactic_republic": 6
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "hr_dis_shelter",
+        "label": "Evacuate Outer Settlements Before Debris Impact",
+        "risk_hint": "Charisma 44+ check · Safe humanitarian leadership",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "You marshal agricultural skiffs with calm precision, moving hundreds of colonists beneath planetary shields.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 9
+          },
+          "credits_delta": 700,
+          "reputation_delta": {
+            "independent_civilian": 16,
+            "galactic_republic": 10
+          },
+          "force_alignment_delta": 8,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Shockwaves rattle your skiff, bruising you during landing.",
+          "stat_changes": {
+            "health": -8,
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "independent_civilian": 4
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "hr_hist_starlight_gala",
+    "title": "Dedication of Starlight Beacon",
+    "category": "faction",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 16,
+    "prompt": "Chancellor Lina Soh unveils Starlight Beacon—a gleaming space station shining across the Outer Rim frontier as a symbol of unity, trade, and Jedi sanctuary.",
+    "choices": [
+      {
+        "id": "hr_star_network",
+        "label": "Forge Frontier Trade & Diplomatic Ties at the Gala",
+        "risk_hint": "Charisma 46+ check · High prestige & contacts",
+        "lore_insight_category": "galactic_society",
+        "lore_insight_label": "Republic Protocol",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "You impress Outer Rim senators and San Tekka navigators alike, returning with lucrative frontier charters.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 10
+          },
+          "credits_delta": 1500,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A rival diplomat monopolizes the podium, though you enjoy the luminous frontier view.",
+          "stat_changes": {
+            "morale": 2
+          },
+          "credits_delta": 200,
+          "reputation_delta": {
+            "galactic_republic": 4
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "hr_star_security",
+        "label": "Sweep the Docking Ring for Nihil Infiltrators",
+        "risk_hint": "Combat 46+ check · Protects the station",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "You spot a suspicious masked courier planting gas canisters and alert Starlight Marshal Avar Kriss's watch.",
+          "stat_changes": {
+            "combat": 6,
+            "morale": 9
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "jedi_order": 16,
+            "galactic_republic": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The saboteur slips into a maintenance chute after nicking you with a vibroblade.",
+          "stat_changes": {
+            "health": -12,
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 4
+          },
+          "death_chance": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "hr_hist_nihil_stormwall",
+    "title": "Nihil Stormwall Raiding Ambush",
+    "category": "underworld",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Painted Nihil raiders drop out of impossible 'Path' angles along your hyperlane, demanding half your ship's cargo under Marchion Ro's banner.",
+    "choices": [
+      {
+        "id": "hr_nih_outfly",
+        "label": "Slingshot Through a Gravity Shadow to Break Their Lock",
+        "risk_hint": "Intellect 50+ check · Lore bonus from Worlds Atlas",
+        "lore_insight_category": "worlds",
+        "lore_insight_label": "Frontier Charts",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "Your daring micro-jump leaves the Nihil stormships tumbling in debris wake while your cargo arrives intact.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 9
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {
+            "galactic_republic": 12,
+            "independent_civilian": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Nihil ion cannons disable your engines long enough to strip 700 credits in cargo.",
+          "stat_changes": {
+            "health": -10,
+            "morale": -8
+          },
+          "credits_delta": -700,
+          "reputation_delta": {},
+          "death_chance": 3
+        }
+      },
+      {
+        "id": "hr_nih_toll",
+        "label": "Pay the Nihil Storm-Toll & Protect Your Crew",
+        "risk_hint": "Costs 500 cr · Guaranteed survival",
+        "success_outcome": {
+          "text": "You jettison a crate of trade goods; the raiders cackle over comms and veer back into the dark.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": -500,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

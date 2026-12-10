@@ -20,8 +20,11 @@ import type {
 } from '../engine/types';
 import {
   computeAllPlanetsMarketDemand,
+  computeLoreMasterySummary,
   ensureGalacticTimelineState,
   formatMarketMultiplierPct,
+  getEraAdjustedTravelCost,
+  getEraClimateProfile,
   getFactionById,
   getLoreForPlanet,
   getQuickTravelSummary,
@@ -107,6 +110,14 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
     () => getQuickTravelSummary(state, catalog),
     [state, catalog]
   );
+  const eraClimate = useMemo(() => getEraClimateProfile(state.eraId), [state.eraId]);
+  const loreMastery = useMemo(() => computeLoreMasterySummary(state, catalog), [state, catalog]);
+  const shipFare = useMemo(() => getEraAdjustedTravelCost(150, state.eraId), [state.eraId]);
+  const linerFare = useMemo(() => getEraAdjustedTravelCost(650, state.eraId), [state.eraId]);
+  const effectiveCheckpointPct = Math.round(
+    Math.max(0.03, eraClimate.checkpointInspectionChance - loreMastery.checkpointRiskReduction) * 100
+  );
+  const fareDeltaPct = Math.round((eraClimate.travelFareMultiplier - 1) * 100);
 
   const [mapFilter, setMapFilter] = useState<GalaxyMapFilter>('all');
   const [selectedPlanetId, setSelectedPlanetId] = useState<string | null>(null);
@@ -280,7 +291,7 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
               {summary.reachableCount}/{summary.entries.length - 1} Worlds
             </div>
             <div className="font-mono-tabular text-[10px] text-[#88B2CC] truncate">
-              {summary.hasHyperdrive ? '150 cr Ship' : '650 cr Liner'}
+              {summary.hasHyperdrive ? `${shipFare} cr Ship` : `${linerFare} cr Liner`}
             </div>
           </div>
 
@@ -338,7 +349,7 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
                 </>
               ) : (
                 <>
-                  No personal hyperdrive starship owned. Traveling via commercial starliners (650 cr);
+                  No personal hyperdrive starship owned. Traveling via commercial starliners ({linerFare} cr);
                   Unknown Regions require a Class ≤ {UNKNOWN_REGIONS_MAX_HYPERDRIVE} ship.
                 </>
               )}
@@ -367,6 +378,26 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
               </button>
             )}
           </div>
+        </div>
+
+        {/* Concise Era Transit Advisory */}
+        <div
+          data-testid="quick-travel-era-advisory"
+          className="rounded-lg border border-white/[0.08] bg-[#0B111B] px-3 py-2 font-mono-tabular text-[11px] text-[#9FB0C3] flex flex-wrap items-center gap-x-2.5 gap-y-0.5"
+        >
+          <span className="text-[#E0A43E] font-semibold">{eraClimate.activeConditionTitle}</span>
+          <span>
+            · Fares{' '}
+            {fareDeltaPct === 0
+              ? 'Standard'
+              : fareDeltaPct > 0
+                ? `+${fareDeltaPct}%`
+                : `${fareDeltaPct}%`}
+          </span>
+          <span>· Checkpoint Sweep {effectiveCheckpointPct}%</span>
+          {eraClimate.forcePressure === 'hunted' && state.forceSensitive && (
+            <span className="text-[#FCA5A5]">· Inquisitor Port Patrols Active</span>
+          )}
         </div>
 
         {/* Bookmarked & Recent Worlds Quick-Pin Strip */}

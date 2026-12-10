@@ -1411,5 +1411,244 @@
         }
       }
     ]
+  },
+  {
+    "id": "njo_hist_peace_brigade",
+    "title": "Peace Brigade Collaborator Broadcast",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 18,
+    "prompt": "Collaborators calling themselves the Peace Brigade hijack local comms, offering Yuuzhan Vong immunity to any world that surrenders its Jedi Knights.",
+    "choices": [
+      {
+        "id": "njo_pb_jam",
+        "label": "Jam the Collaborator Beacon & Expose Their Lies",
+        "risk_hint": "Intellect 50+ check · Lore bonus from Faction Doctrine",
+        "lore_insight_category": "factions",
+        "lore_insight_label": "Vong Doctrine",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 50
+        },
+        "personal_ripple": {
+          "title": "Defied the Peace Brigade",
+          "summary": "New Jedi Order knights and defenders remember who shut down collaborator propaganda.",
+          "delayYears": 2,
+          "tone": "alliance",
+          "followUpHeadline": "Jedi Coalition Relief Dividend",
+          "followUpText": "Allied worlds rallied after your counter-broadcast, routing security contracts and medical aid your way.",
+          "creditsDelta": 1450,
+          "moraleDelta": 10
+        },
+        "success_outcome": {
+          "text": "You broadcast proof of Yuuzhan Vong slavery camps over the Peace Brigade feed, turning outraged crowds against the collaborators.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 11
+          },
+          "credits_delta": 950,
+          "reputation_delta": {
+            "jedi_order": 20,
+            "new_republic": 16
+          },
+          "force_alignment_delta": 12,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Peace Brigade thugs ambush your relay van—you fight clear with bruised ribs.",
+          "stat_changes": {
+            "health": -16,
+            "morale": -7
+          },
+          "credits_delta": -350,
+          "reputation_delta": {
+            "jedi_order": 8
+          },
+          "death_chance": 4
+        }
+      },
+      {
+        "id": "njo_pb_bribe",
+        "label": "Buy Safe-Passage Tokens to Evacuate Your Household",
+        "risk_hint": "Costs 600 cr · Safe survival pragmatism",
+        "requirements": {
+          "minCredits": 600
+        },
+        "success_outcome": {
+          "text": "Swallowing your disgust, you buy transit passes to move your loved ones away from the invasion corridor.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": -600,
+          "reputation_delta": {
+            "jedi_order": -6
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "njo_hist_coruscant_fall",
+    "title": "The Fall of Coruscant Evacuation",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 17,
+    "prompt": "Yuuzhan Vong worldships breach Coruscant's planetary shields! Millions surge toward emergency starports as coralskippers darken the ecumenopolis sky.",
+    "choices": [
+      {
+        "id": "njo_cor_shuttle",
+        "label": "Pilot an Overloaded Refugee Shuttle Through Coralskipper Fire",
+        "risk_hint": "Combat 54+ check · Lore bonus from Battles & Legends",
+        "lore_insight_category": "battles_legends",
+        "lore_insight_label": "Dovin Basal Counter",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 54
+        },
+        "success_outcome": {
+          "text": "Staggering your laser bursts to overwhelm their dovin basal singularities, you punch into hyperspace with two hundred survivors!",
+          "stat_changes": {
+            "combat": 8,
+            "morale": 12
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {
+            "new_republic": 20,
+            "jedi_order": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Plasma fire melts your aft thruster before an X-wing squadron escorts you to emergency jump coordinates.",
+          "stat_changes": {
+            "health": -22,
+            "morale": -8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "new_republic": 10
+          },
+          "death_chance": 8
+        }
+      },
+      {
+        "id": "njo_cor_archive",
+        "label": "Download Essential Senate & Medical Records Before Lift-Off",
+        "risk_hint": "Intellect 48+ check · Preserves civilization",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Your encrypted archive drives preserve thousands of planetary medical and financial records for the Galactic Alliance.",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 9
+          },
+          "credits_delta": 1350,
+          "reputation_delta": {
+            "new_republic": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Power collapses halfway through the copy, forcing a frantic sprint to the launch pad.",
+          "stat_changes": {
+            "health": -10,
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "new_republic": 4
+          },
+          "death_chance": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "njo_hist_zonama_sekot",
+    "title": "Whispers of Living World Zonama Sekot",
+    "category": "force",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Explorers returning from the Unknown Regions speak of a sentient, hyperspace-faring planet that may hold the peaceful key to ending the Yuuzhan Vong war.",
+    "choices": [
+      {
+        "id": "njo_zon_chart",
+        "label": "Compile Unknown Regions Scout Charts for the Expedition",
+        "risk_hint": "Intellect 48+ check · Lore bonus from Worlds Atlas",
+        "lore_insight_category": "worlds",
+        "lore_insight_label": "Unknown Regions Lore",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Your hyperspace triangulation shaves weeks off the Jedi search, earning Galactic Alliance gratitude.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 9
+          },
+          "credits_delta": 1150,
+          "reputation_delta": {
+            "jedi_order": 16,
+            "chiss_ascendancy": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The Unknown Regions anomalies defeat your models, though your notes still help Chiss scouts.",
+          "stat_changes": {
+            "intellect": 2,
+            "morale": -3
+          },
+          "credits_delta": 200,
+          "reputation_delta": {
+            "chiss_ascendancy": 4
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "njo_zon_hope",
+        "label": "Spread Hope Across Refugee Camps with Verified Dispatches",
+        "risk_hint": "Charisma 44+ check · Uplifts morale",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Word of a turning tide rekindles courage across cramped refugee fleets.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 10
+          },
+          "credits_delta": 400,
+          "reputation_delta": {
+            "independent_civilian": 14,
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Exhausted refugees struggle to believe in legends, yet appreciate your kindness.",
+          "stat_changes": {
+            "morale": -2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "independent_civilian": 4
+          },
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

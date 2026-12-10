@@ -1499,5 +1499,249 @@
         }
       }
     ]
+  },
+  {
+    "id": "lr_hist_naboo_blockade",
+    "title": "Trade Federation Blockade of Naboo",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 18,
+    "prompt": "Lucrehulk battleships encircle peaceful Naboo to protest Senate taxation of free trade zones. While the Senate debates endless committees, Naboo pleads for relief.",
+    "choices": [
+      {
+        "id": "lr_nab_run",
+        "label": "Run Medical & Food Crates Past the Lucrehulk Ring",
+        "risk_hint": "Combat 48+ check · Heroic blockade run",
+        "lore_insight_category": "battles_legends",
+        "lore_insight_label": "Blockade Evasion",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 48
+        },
+        "personal_ripple": {
+          "title": "Friend of Royal Naboo",
+          "summary": "Queen Amidala's court remembers independent pilots who broke the Trade Federation cordon.",
+          "delayYears": 2,
+          "tone": "alliance",
+          "followUpHeadline": "Naboo Royal Trade Patronage",
+          "followUpText": "Theed's trade guild awarded you a prestigious artistic export contract in gratitude for your blockade run.",
+          "creditsDelta": 1500,
+          "moraleDelta": 8
+        },
+        "success_outcome": {
+          "text": "Weaving past droid starfighters, you touch down outside Theed with vital supplies to thunderous cheers.",
+          "stat_changes": {
+            "combat": 6,
+            "morale": 10
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "jedi_order": 10,
+            "cis_separatists": -12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Droid fighters scorch your hull, forcing you to abort back to Mid Rim space.",
+          "stat_changes": {
+            "health": -14,
+            "morale": -6
+          },
+          "credits_delta": -350,
+          "reputation_delta": {
+            "galactic_republic": 4
+          },
+          "death_chance": 3
+        }
+      },
+      {
+        "id": "lr_nab_lobby",
+        "label": "Testify Before the Senate Commerce Subcommittee",
+        "risk_hint": "Charisma 46+ check · Political prestige",
+        "lore_insight_category": "factions",
+        "lore_insight_label": "Senate Procedure",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Your sharp testimony exposes Trade Federation tariff abuses, earning respect among reformist senators.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 7
+          },
+          "credits_delta": 750,
+          "reputation_delta": {
+            "galactic_republic": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Corporate lobbyists bury your testimony under procedural delays.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "lr_hist_military_act",
+    "title": "The Military Creation Act Controversy",
+    "category": "faction",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 16,
+    "prompt": "Count Dooku's Separatist movement spreads across thousands of systems. Coruscant is split over whether the Republic should raise a standing army for the first time in a millennium.",
+    "choices": [
+      {
+        "id": "lr_mil_peace",
+        "label": "Support Senator Amidala's Diplomatic Peace Coalition",
+        "risk_hint": "Charisma 48+ check · Light & civic standing",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Your measured speech wins applause from peaceful worlds hoping to avoid a galaxy-wide war.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 8
+          },
+          "credits_delta": 600,
+          "reputation_delta": {
+            "galactic_republic": 12,
+            "jedi_order": 10
+          },
+          "force_alignment_delta": 6,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "War hawks drown out the peaceful delegates, though your integrity remains intact.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "jedi_order": 4
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "lr_mil_defense",
+        "label": "Back Republic Rearmament & Shipyard Preparedness",
+        "risk_hint": "Intellect 46+ check · Defense industry profits",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Kuat and Rothana defense suppliers reward your strategic analysis with consulting fees.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 4
+          },
+          "credits_delta": 1600,
+          "reputation_delta": {
+            "galactic_republic": 12,
+            "corporate_sector_authority": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Your briefing is overshadowed by louder Senate factions.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 200,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "lr_hist_separatist_whispers",
+    "title": "Outer Rim Separatist Whispers",
+    "category": "faction",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Charismatic envoys citing Count Dooku's Raxus Address hold clandestine meetings in Outer Rim cantinas, promising freedom from corrupt Core taxation.",
+    "choices": [
+      {
+        "id": "lr_sep_sympathize",
+        "label": "Fund Outer Rim Trade Independence",
+        "risk_hint": "Charisma 44+ check · Builds CIS & Rim ties",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Local planetary governors welcome your backing, granting lucrative Outer Rim tariff waivers.",
+          "stat_changes": {
+            "charisma": 5,
+            "morale": 6
+          },
+          "credits_delta": 1350,
+          "reputation_delta": {
+            "cis_separatists": 16,
+            "galactic_republic": -10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Republic customs inspectors audit your shipping ledgers in retaliation.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": -400,
+          "reputation_delta": {
+            "galactic_republic": -8
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "lr_sep_report",
+        "label": "Alert Judicial Intelligence to Illegal Droid Shipments",
+        "risk_hint": "Intellect 44+ check · Builds Republic & Jedi trust",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Judicial peacekeepers intercept a freighter of contraband battle droids and pay you a quiet finder's fee.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 6
+          },
+          "credits_delta": 950,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "jedi_order": 8,
+            "cis_separatists": -14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The smugglers vanish before Judicial patrols arrive.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

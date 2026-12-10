@@ -3193,5 +3193,241 @@
         }
       }
     ]
+  },
+  {
+    "id": "cw_hist_christophsis_relief",
+    "title": "Blockade of Christophsis Relief Run",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 16,
+    "prompt": "Admiral Trench's Separatist fleet chokes Christophsis while Republic troops and civilians run low on rations beneath the crystal skyscrapers.",
+    "choices": [
+      {
+        "id": "cw_chr_run",
+        "label": "Slip a Stealth Relief Skiff Past Trench's Cruisers",
+        "risk_hint": "Intellect 52+ check · Lore bonus from Battles & Legends",
+        "lore_insight_category": "battles_legends",
+        "lore_insight_label": "Trench's Tactics",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 52
+        },
+        "personal_ripple": {
+          "title": "Christophsis Relief Citation",
+          "summary": "Clone troopers and Christophsian locals remember the supplies you delivered under fire.",
+          "delayYears": 2,
+          "tone": "boon",
+          "followUpHeadline": "Christophsis Gratitude Dividend",
+          "followUpText": "Rebuilt crystal-mining guilds on Christophsis sent a generous trade bonus to heroes of the blockade.",
+          "creditsDelta": 1500,
+          "moraleDelta": 8
+        },
+        "success_outcome": {
+          "text": "Anticipating Trench's tracking torpedoes, you mask your thermal signature and land crates of medicine in the square.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 10
+          },
+          "credits_delta": 1400,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "jedi_order": 10,
+            "cis_separatists": -14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Vulture droids clip your engines—you limp into orbit with expensive repairs.",
+          "stat_changes": {
+            "health": -14,
+            "morale": -6
+          },
+          "credits_delta": -550,
+          "reputation_delta": {
+            "galactic_republic": 4
+          },
+          "death_chance": 4
+        }
+      },
+      {
+        "id": "cw_chr_sell",
+        "label": "Auction Scarce Rations to the Highest Wartime Bidder",
+        "risk_hint": "High credits · Harms Republic reputation",
+        "success_outcome": {
+          "text": "War profiteering fills your vault quickly, though veterans spit at the mention of your name.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": 1900,
+          "reputation_delta": {
+            "hutt_cartel": 12,
+            "galactic_republic": -14
+          },
+          "force_alignment_delta": -8,
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_hist_coruscant_ration_riot",
+    "title": "Coruscant Wartime Power & Rationing Crisis",
+    "category": "faction",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Separatist saboteurs knock out Coruscant's central power grid while war taxes drain lower-level families. Crowds surge around Senate relief depots demanding peace.",
+    "choices": [
+      {
+        "id": "cw_rat_organize",
+        "label": "Restore Auxiliary Generators & Keep Distribution Orderly",
+        "risk_hint": "Intellect 46+ check · Lore bonus from Galactic Society",
+        "lore_insight_category": "galactic_society",
+        "lore_insight_label": "Civic Infrastructure",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "You bypass fried conduits and calm the plaza, earning praise from Coruscant Guard and residents alike.",
+          "stat_changes": {
+            "intellect": 5,
+            "charisma": 4,
+            "morale": 9
+          },
+          "credits_delta": 800,
+          "reputation_delta": {
+            "galactic_republic": 12,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "An electrical arc jolts your arm during the blackout before emergency crews arrive.",
+          "stat_changes": {
+            "health": -10,
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "cw_rat_protest",
+        "label": "Join the Anti-War March Toward the Senate Plaza",
+        "risk_hint": "Charisma 44+ check · Moral stand, draws security scrutiny",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Your impassioned call for ending emergency war powers goes viral on local HoloNet feeds.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 8
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "independent_civilian": 16,
+            "galactic_republic": -6
+          },
+          "force_alignment_delta": 6,
+          "heat_delta": 4,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Shocktroopers disperse the square with stun batons, bruising your ribs.",
+          "stat_changes": {
+            "health": -10,
+            "morale": -6
+          },
+          "credits_delta": -200,
+          "reputation_delta": {
+            "galactic_republic": -8
+          },
+          "heat_delta": 6,
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "cw_hist_umbara_supply",
+    "title": "The Shadow World of Umbara",
+    "category": "galactic",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 15,
+    "prompt": "In Umbara's perpetual twilight, fierce native militias armed with plasma-tech pin down clone battalions while orbital supply drops face brutal anti-air fire.",
+    "choices": [
+      {
+        "id": "cw_umb_drop",
+        "label": "Fly Low-Altitude Medical Evac Through Umbaran Fog",
+        "risk_hint": "Combat 50+ check · High honor & hazard pay",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "Skimming bioluminescent tree canopies, you pull an entire pinned squad clear of artillery fire.",
+          "stat_changes": {
+            "combat": 7,
+            "morale": 11
+          },
+          "credits_delta": 1450,
+          "reputation_delta": {
+            "galactic_republic": 18,
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Umbaran spider-tanks shred your landing skids—you limp back to orbit battered.",
+          "stat_changes": {
+            "health": -20,
+            "morale": -7
+          },
+          "credits_delta": 200,
+          "reputation_delta": {
+            "galactic_republic": 6
+          },
+          "death_chance": 6
+        }
+      },
+      {
+        "id": "cw_umb_intel",
+        "label": "Analyze Umbaran Sensor Spoofing from Orbit",
+        "risk_hint": "Intellect 46+ check · Safer tactical role",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Your frequency filter pierces Umbara's shadow jamming, saving countless ground patrols.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 7
+          },
+          "credits_delta": 950,
+          "reputation_delta": {
+            "galactic_republic": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Atmospheric interference scrambles your models all shift.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": 150,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

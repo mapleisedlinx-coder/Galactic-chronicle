@@ -1350,5 +1350,251 @@
         }
       }
     ]
+  },
+  {
+    "id": "nr_hist_jakku_salvage",
+    "title": "The Jakku Graveyard Salvage Rush",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 17,
+    "prompt": "Following the cataclysmic Battle of Jakku, crashed Star Destroyers and Super Star Destroyer hulls litter the dunes—drawing fortune hunters, New Republic auditors, and Imperial scavengers alike.",
+    "choices": [
+      {
+        "id": "nr_jak_dive",
+        "label": "Dive Into a Downed Star Destroyer Core for Hyper-Coils",
+        "risk_hint": "Combat 48+ check · Lore bonus from Species & Tech",
+        "lore_insight_category": "species_tech",
+        "lore_insight_label": "Imperial Hull Specs",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 48
+        },
+        "personal_ripple": {
+          "title": "Jakku Salvage Windfall",
+          "summary": "Your rare Imperial nav-core fetched top credits from Corellian rebuilders.",
+          "delayYears": 2,
+          "tone": "boon",
+          "followUpHeadline": "Corellian Salvage Royalty",
+          "followUpText": "Shipwrights who bought your Jakku nav-core shared a reconstruction dividend.",
+          "creditsDelta": 1500,
+          "moraleDelta": 6
+        },
+        "success_outcome": {
+          "text": "Navigating shifted decks and loose plasma conduits, you haul out pristine hyperdrive coils worth a fortune.",
+          "stat_changes": {
+            "combat": 5,
+            "intellect": 4,
+            "morale": 8
+          },
+          "credits_delta": 2100,
+          "reputation_delta": {
+            "independent_civilian": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A collapsing bulkhead traps your boot for hours before scavengers haul you free.",
+          "stat_changes": {
+            "health": -16,
+            "morale": -6
+          },
+          "credits_delta": -250,
+          "reputation_delta": {},
+          "death_chance": 4
+        }
+      },
+      {
+        "id": "nr_jak_intel",
+        "label": "Turn Recovered Imperial Data-Cores Over to New Republic Intelligence",
+        "risk_hint": "Intellect 46+ check · High New Republic standing",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Your recovered Imperial war-crimes logs help New Republic marshals track rogue warlords in the Rim.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 9
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {
+            "new_republic": 18,
+            "galactic_empire": -12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The data-core self-wipes mid-extraction, though New Republic officers thank you for trying.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 250,
+          "reputation_delta": {
+            "new_republic": 5
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nr_hist_thrawn_alert",
+    "title": "Grand Admiral Thrawn's Frontier Campaign",
+    "category": "galactic",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 16,
+    "prompt": "Chiss Grand Admiral Thrawn returns from the Unknown Regions, striking New Republic shipyards with dazzling tactical precision that shakes Core World confidence.",
+    "choices": [
+      {
+        "id": "nr_thr_convoy",
+        "label": "Escort Sluis Van & Bilbringi Defense Convoys",
+        "risk_hint": "Combat 52+ check · Lore bonus from Battles & Legends",
+        "lore_insight_category": "battles_legends",
+        "lore_insight_label": "Chiss Doctrine",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "Reading the Imperial feint in time, you shield vital shipyard tugs from cloaked mole-miners.",
+          "stat_changes": {
+            "combat": 7,
+            "intellect": 4,
+            "morale": 10
+          },
+          "credits_delta": 1650,
+          "reputation_delta": {
+            "new_republic": 18,
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Thrawn's TIE Defenders outmaneuver your wing, leaving your hull scorched.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -7
+          },
+          "credits_delta": 300,
+          "reputation_delta": {
+            "new_republic": 6
+          },
+          "death_chance": 6
+        }
+      },
+      {
+        "id": "nr_thr_art",
+        "label": "Sell Cultural Archives & Rare Art to Chiss Intermediaries",
+        "risk_hint": "Charisma 48+ check · High credits, gray morality",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Polite intermediaries pay astronomical sums for rare regional holo-sculptures, no questions asked.",
+          "stat_changes": {
+            "charisma": 5,
+            "morale": 3
+          },
+          "credits_delta": 2300,
+          "reputation_delta": {
+            "chiss_ascendancy": 16,
+            "new_republic": -8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "New Republic customs impounds the shipment under wartime export controls.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": -550,
+          "reputation_delta": {
+            "new_republic": -10
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nr_hist_demil_hearings",
+    "title": "Chandrila Demilitarization Hearings",
+    "category": "faction",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Chancellor Mon Mothma's Military Disarmament Act proposes reducing the New Republic Fleet by ninety percent to fund planetary reconstruction.",
+    "choices": [
+      {
+        "id": "nr_dem_support",
+        "label": "Back Reconstruction Grants & Local Defense Militias",
+        "risk_hint": "Charisma 46+ check · Economic boom & civic favor",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Your pragmatic reconstruction blueprint wins praise across Mid Rim worlds eager for peace.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 8
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "new_republic": 16,
+            "independent_civilian": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Factional bickering stalls your proposal in committee.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "new_republic": 3
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "nr_dem_caution",
+        "label": "Testify That Unknown Regions Threats Still Loom",
+        "risk_hint": "Intellect 48+ check · Builds intelligence & ranger ties",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "New Republic Rangers and Senator Organa quietly back your call to maintain deep-space recon patrols.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 7
+          },
+          "credits_delta": 800,
+          "reputation_delta": {
+            "new_republic": 10,
+            "resistance": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Centrist senators dismiss your warnings as outdated wartime paranoia.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

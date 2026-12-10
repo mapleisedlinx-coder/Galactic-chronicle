@@ -1,0 +1,259 @@
+{
+  "eras": {
+    "dawn_of_jedi": {
+      "eraId": "dawn_of_jedi",
+      "activeConditionTitle": "Tythonian Frontier & Rakatan Shadow",
+      "shortStatusLine": "Uncharted Frontier · -10% Living Costs · Force Sanctuary",
+      "activeConditionSummary": "Hyperspace lanes are fledgling Force-guided trails. Frontier living is inexpensive, policing is sparse, and Je'daii Rangers keep balance across Tython's moons while Rakatan raiders prowl the Deep Core.",
+      "livingCostMultiplier": 0.9,
+      "travelFareMultiplier": 1.2,
+      "policingHeatMultiplier": 0.85,
+      "checkpointInspectionChance": 0.08,
+      "warDraftChance": 0.03,
+      "forcePressure": "sanctuary",
+      "dailyLifeEffects": [
+        "Living costs -10% on frontier settlements",
+        "Travel fares +20% due to hazardous early hyperlanes",
+        "Low central policing (-15% heat gain); Force-sensitives welcomed"
+      ]
+    },
+    "great_hyperspace_war": {
+      "eraId": "great_hyperspace_war",
+      "activeConditionTitle": "Sith Armada Invasion & Core Mobilization",
+      "shortStatusLine": "Hyperspace War · +18% Living Costs · Fleet Mobilization",
+      "activeConditionSummary": "Naga Sadow's Sith dreadnoughts strike deep into the Core. Republic worlds impose emergency war levies, commercial liners face naval requisitions, and citizens face militia conscription.",
+      "livingCostMultiplier": 1.18,
+      "travelFareMultiplier": 1.3,
+      "policingHeatMultiplier": 1.15,
+      "checkpointInspectionChance": 0.24,
+      "warDraftChance": 0.14,
+      "forcePressure": "watched",
+      "dailyLifeEffects": [
+        "War levies raise living costs +18% and transit fares +30%",
+        "Republic naval checkpoints inspect 24% of jumps",
+        "Active war mobilization can draft unassigned adults"
+      ]
+    },
+    "old_republic": {
+      "eraId": "old_republic",
+      "activeConditionTitle": "Cold War Proxy Fronts & Treaty Tensions",
+      "shortStatusLine": "Galactic Cold War · +8% Living Costs · Border Checkpoints",
+      "activeConditionSummary": "The Republic and resurgent Sith Empire wage proxy wars across contested Mid Rim sectors. Intelligence agencies watch hyperlane traffic while guilds profit from uneasy peace.",
+      "livingCostMultiplier": 1.08,
+      "travelFareMultiplier": 1.15,
+      "policingHeatMultiplier": 1.12,
+      "checkpointInspectionChance": 0.18,
+      "warDraftChance": 0.07,
+      "forcePressure": "neutral",
+      "dailyLifeEffects": [
+        "Proxy conflict tariffs nudge living costs +8% and travel +15%",
+        "Border security scans 18% of hyperspace arrivals",
+        "Jedi and Sith recruiting runs openly in their respective sectors"
+      ]
+    },
+    "mandalorian_wars": {
+      "eraId": "mandalorian_wars",
+      "activeConditionTitle": "Neo-Crusader Blitz & Outer Rim Refugees",
+      "shortStatusLine": "Mandalorian Blitz · +20% Living Costs · Heavy War Draft",
+      "activeConditionSummary": "Mandalorian Neo-Crusader battle groups burn through the Outer Rim. Refugee convoys clog spaceports, war rationing drives up supplies, and Republic admirals call up volunteers and conscripts.",
+      "livingCostMultiplier": 1.2,
+      "travelFareMultiplier": 1.32,
+      "policingHeatMultiplier": 1.1,
+      "checkpointInspectionChance": 0.26,
+      "warDraftChance": 0.18,
+      "forcePressure": "watched",
+      "dailyLifeEffects": [
+        "Wartime rationing lifts living costs +20% and fares +32%",
+        "Naval blockades trigger inspections on 26% of jumps",
+        "High Outer Rim war draft pressure for able-bodied citizens"
+      ]
+    },
+    "jedi_civil_war": {
+      "eraId": "jedi_civil_war",
+      "activeConditionTitle": "Star Forge Armada & Martial Law",
+      "shortStatusLine": "Jedi Civil War · +22% Living Costs · Sith Blockades",
+      "activeConditionSummary": "Revan and Malak's endless Star Forge fleets fracture Republic trade lanes. Taris and Core shipyards endure martial lockouts, curfews, and ruthless loyalty screenings.",
+      "livingCostMultiplier": 1.22,
+      "travelFareMultiplier": 1.38,
+      "policingHeatMultiplier": 1.25,
+      "checkpointInspectionChance": 0.3,
+      "warDraftChance": 0.16,
+      "forcePressure": "watched",
+      "dailyLifeEffects": [
+        "Supply disruptions raise living costs +22% and transit +38%",
+        "Sith and Republic patrols raise heat +25% and inspect 30% of trips",
+        "Force-sensitives face intense scrutiny from both Orders"
+      ]
+    },
+    "new_sith_wars": {
+      "eraId": "new_sith_wars",
+      "activeConditionTitle": "Republic Dark Age & Warlord Fiefdoms",
+      "shortStatusLine": "Dark Age Scarcity · +26% Living Costs · Fractured Lanes",
+      "activeConditionSummary": "Centuries of Sith warfare shatter the HoloNet and starve Core supply chains. Jedi Lords govern local sectors while Sith warlords levy brutal tithes across the Rim.",
+      "livingCostMultiplier": 1.26,
+      "travelFareMultiplier": 1.45,
+      "policingHeatMultiplier": 0.95,
+      "checkpointInspectionChance": 0.22,
+      "warDraftChance": 0.15,
+      "forcePressure": "watched",
+      "dailyLifeEffects": [
+        "Collapsed infrastructure pushes living costs +26% and fares +45%",
+        "Fragmented warlord tolls inspect 22% of starlane crossings",
+        "Frequent regional levies conscript local defenders"
+      ]
+    },
+    "high_republic": {
+      "eraId": "high_republic",
+      "activeConditionTitle": "Golden Frontier Boom & Nihil Storm Lanes",
+      "shortStatusLine": "Golden Expansion · -10% Living Costs · Frontier Storms",
+      "activeConditionSummary": "Chancellor Lina Soh's Great Works fuel unprecedented prosperity across the Core and Mid Rim, even as Nihil Path-engine raiders strike Starlight frontier lanes without warning.",
+      "livingCostMultiplier": 0.9,
+      "travelFareMultiplier": 0.95,
+      "policingHeatMultiplier": 0.95,
+      "checkpointInspectionChance": 0.12,
+      "warDraftChance": 0.02,
+      "forcePressure": "sanctuary",
+      "dailyLifeEffects": [
+        "Great Works prosperity lowers living costs -10% and fares -5%",
+        "Light customs inspections (12%); Jedi Wayseekers aid travelers",
+        "Force-sensitives enjoy honored sanctuary across Republic space"
+      ]
+    },
+    "late_republic": {
+      "eraId": "late_republic",
+      "activeConditionTitle": "Corporate Tariff Deadlock & Trade Blockades",
+      "shortStatusLine": "Trade Gridlock · +10% Living Costs · Corporate Tariffs",
+      "activeConditionSummary": "Trade Federation taxation disputes stall the Senate. Mega-corporations hike shipping fees on Mid and Outer Rim worlds while Judicial Forces struggle to police rising unrest.",
+      "livingCostMultiplier": 1.1,
+      "travelFareMultiplier": 1.18,
+      "policingHeatMultiplier": 1.05,
+      "checkpointInspectionChance": 0.16,
+      "warDraftChance": 0.02,
+      "forcePressure": "sanctuary",
+      "dailyLifeEffects": [
+        "Corporate taxation lifts living costs +10% and travel +18%",
+        "Trade customs inspect 16% of commercial flights",
+        "Republic law remains stable, with rising Outer Rim discontent"
+      ]
+    },
+    "clone_wars": {
+      "eraId": "clone_wars",
+      "activeConditionTitle": "Galactic War Economy & Separatist Blockades",
+      "shortStatusLine": "Clone Wars Fronts · +20% Living Costs · Wartime Security",
+      "activeConditionSummary": "Republic and CIS fleets clash across thousands of systems. War bonds, rationing, emergency Senate security acts, and hyperspace convoy checkpoints touch every household.",
+      "livingCostMultiplier": 1.2,
+      "travelFareMultiplier": 1.35,
+      "policingHeatMultiplier": 1.25,
+      "checkpointInspectionChance": 0.3,
+      "warDraftChance": 0.12,
+      "forcePressure": "watched",
+      "dailyLifeEffects": [
+        "War rationing adds +20% to living expenses and +35% to transit",
+        "GAR & CIS security sweeps raise heat +25% and inspect 30% of jumps",
+        "Sector defense boards actively recruit and draft skilled adults"
+      ]
+    },
+    "reign_of_empire": {
+      "eraId": "reign_of_empire",
+      "activeConditionTitle": "Imperial Crackdown, COMPNOR & Great Jedi Purge",
+      "shortStatusLine": "Imperial Crackdown · +28% Living Costs · +45% Policing · Force Hunted",
+      "activeConditionSummary": "The Galactic Empire tightens its iron grip under the Tarkin Doctrine. Imperial taxes climb, stormtrooper checkpoints demand chain-code papers, COMPNOR monitors loyalty, and the Inquisitorius hunts every Force-sensitive.",
+      "livingCostMultiplier": 1.28,
+      "travelFareMultiplier": 1.4,
+      "policingHeatMultiplier": 1.45,
+      "checkpointInspectionChance": 0.44,
+      "warDraftChance": 0.14,
+      "forcePressure": "hunted",
+      "dailyLifeEffects": [
+        "Imperial war-machine taxes raise living costs +28% and transit +40%",
+        "ISB & stormtrooper checkpoints inspect 44% of trips (+45% heat gain)",
+        "Force-sensitives are actively hunted by Inquisitors; Imperial conscription active"
+      ]
+    },
+    "age_of_rebellion": {
+      "eraId": "age_of_rebellion",
+      "activeConditionTitle": "Galactic Civil War & Martial Lockdowns",
+      "shortStatusLine": "Civil War Lockdowns · +25% Living Costs · +40% Policing · Force Hunted",
+      "activeConditionSummary": "With the Senate dissolved and open rebellion aflame, Imperial Star Destroyers blockade suspect worlds, martial curfews squeeze civilians, and rebel cells operate from shadow corridors.",
+      "livingCostMultiplier": 1.25,
+      "travelFareMultiplier": 1.38,
+      "policingHeatMultiplier": 1.4,
+      "checkpointInspectionChance": 0.42,
+      "warDraftChance": 0.15,
+      "forcePressure": "hunted",
+      "dailyLifeEffects": [
+        "Civil war blockades lift living costs +25% and starport fares +38%",
+        "Imperial martial law adds +40% heat and 42% checkpoint inspection risk",
+        "Force users remain hunted while war drafts sweep Imperial sectors"
+      ]
+    },
+    "new_republic": {
+      "eraId": "new_republic",
+      "activeConditionTitle": "Post-War Reconstruction & Imperial Remnant Raids",
+      "shortStatusLine": "Reconstruction Boom · -5% Living Costs · Frontier Remnants",
+      "activeConditionSummary": "Demilitarization and trade deregulation revive Core and Mid Rim economies, though Outer Rim worlds still contend with Imperial warlord remnants and cartel resurgence.",
+      "livingCostMultiplier": 0.95,
+      "travelFareMultiplier": 0.95,
+      "policingHeatMultiplier": 0.9,
+      "checkpointInspectionChance": 0.14,
+      "warDraftChance": 0.02,
+      "forcePressure": "sanctuary",
+      "dailyLifeEffects": [
+        "Reconstruction relief lowers living costs -5% and transit -5%",
+        "Relaxed post-war policing (-10% heat, 14% customs scans)",
+        "New Jedi academies operate openly without state persecution"
+      ]
+    },
+    "new_jedi_order": {
+      "eraId": "new_jedi_order",
+      "activeConditionTitle": "Yuuzhan Vong Invasion & Bio-Quarantine",
+      "shortStatusLine": "Vong War Crisis · +35% Living Costs · Refugee Blockades",
+      "activeConditionSummary": "Extragalactic Yuuzhan Vong fleets terraform conquered worlds and sever hyperlanes. Refugee fleets overwhelm safe systems, bio-quarantine scans delay ships, and Peace Brigade collaborators betray Jedi.",
+      "livingCostMultiplier": 1.35,
+      "travelFareMultiplier": 1.5,
+      "policingHeatMultiplier": 1.2,
+      "checkpointInspectionChance": 0.36,
+      "warDraftChance": 0.2,
+      "forcePressure": "hunted",
+      "dailyLifeEffects": [
+        "Total war shortages surge living costs +35% and transit +50%",
+        "Bio-quarantine & Peace Brigade checkpoints scan 36% of jumps",
+        "Heavy planetary defense drafts; Jedi hunted by Peace Brigade bounties"
+      ]
+    },
+    "rise_of_first_order": {
+      "eraId": "rise_of_first_order",
+      "activeConditionTitle": "First Order Occupation & Cold-War Blitz",
+      "shortStatusLine": "First Order Blitz · +24% Living Costs · +35% Policing",
+      "activeConditionSummary": "First Order dreadnoughts seize starlanes after Hosnian Prime's shockwaves. Occupying garrisons enforce curfews, requisition shipyards, and conscript youth across frontier worlds.",
+      "livingCostMultiplier": 1.24,
+      "travelFareMultiplier": 1.36,
+      "policingHeatMultiplier": 1.35,
+      "checkpointInspectionChance": 0.38,
+      "warDraftChance": 0.16,
+      "forcePressure": "watched",
+      "dailyLifeEffects": [
+        "Occupation requisitions lift living costs +24% and travel +36%",
+        "First Order patrols increase heat +35% and inspect 38% of flights",
+        "Forced conscription sweeps threaten unassigned frontier citizens"
+      ]
+    },
+    "legacy_era": {
+      "eraId": "legacy_era",
+      "activeConditionTitle": "One Sith Usurpation & Triumvirate Insurgency",
+      "shortStatusLine": "One Sith Rule · +26% Living Costs · Dark Ascendant",
+      "activeConditionSummary": "Darth Krayt's One Sith seize the Fel Empire's throne from Coruscant. Imperial Knights, Galactic Alliance Remnant fleets, and hunted Jedi wage a three-way shadow war across every sector.",
+      "livingCostMultiplier": 1.26,
+      "travelFareMultiplier": 1.35,
+      "policingHeatMultiplier": 1.38,
+      "checkpointInspectionChance": 0.4,
+      "warDraftChance": 0.15,
+      "forcePressure": "dark_ascendant",
+      "dailyLifeEffects": [
+        "Imperial-Sith war taxes raise living costs +26% and fares +35%",
+        "Sith intelligence sweeps add +38% heat and 40% travel checkpoints",
+        "Dark-side authorities dominate Core worlds while Light Force users hide"
+      ]
+    }
+  }
+}

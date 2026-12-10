@@ -1367,5 +1367,254 @@
         }
       }
     ]
+  },
+  {
+    "id": "or_hist_coruscant_treaty",
+    "title": "Aftermath of the Treaty of Coruscant",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 17,
+    "prompt": "Following the Sacking of Coruscant, the controversial Treaty of Coruscant cedes dozens of Outer Rim worlds to the Sith Empire. Angry veterans and terrified colonists flood every Senate concourse.",
+    "choices": [
+      {
+        "id": "or_tr_aid",
+        "label": "Help Displaced Rim Colonists Resettle in the Core",
+        "risk_hint": "Charisma 46+ check · Lore bonus from Galactic Society",
+        "lore_insight_category": "galactic_society",
+        "lore_insight_label": "Treaty Clauses",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 46
+        },
+        "personal_ripple": {
+          "title": "Voice for the Rim",
+          "summary": "Displaced Rim families remember your tireless advocacy after the Treaty.",
+          "delayYears": 2,
+          "tone": "alliance",
+          "followUpHeadline": "Rim Exiles' Gratitude Grant",
+          "followUpText": "A coalition of resettled merchants rewarded your post-Treaty advocacy with contracts and backing.",
+          "creditsDelta": 1300,
+          "moraleDelta": 8
+        },
+        "success_outcome": {
+          "text": "Invoking treaty relocation clauses, you win housing vouchers and work permits for dozens of stranded families.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 10
+          },
+          "credits_delta": 500,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "independent_civilian": 16
+          },
+          "force_alignment_delta": 8,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Senate gridlock stalls your petition, leaving you weary and out of pocket.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": -250,
+          "reputation_delta": {
+            "independent_civilian": 4
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "or_tr_salvage",
+        "label": "Contract for Coruscant Temple Ruins Reconstruction",
+        "risk_hint": "Intellect 46+ check · High post-war pay",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Your engineering audit clears hazardous rubble zones swiftly, earning a hefty Republic reconstruction fee.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 5
+          },
+          "credits_delta": 1550,
+          "reputation_delta": {
+            "galactic_republic": 12,
+            "jedi_order": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A collapsing spire beam injures a crewman and delays your payout.",
+          "stat_changes": {
+            "health": -10,
+            "morale": -5
+          },
+          "credits_delta": 200,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "or_hist_dromund_intrigue",
+    "title": "Cold War Spy Ring in the Mid Rim",
+    "category": "faction",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Republic SIS agents and Imperial Intelligence cipher operatives wage a silent shadow war in your starport's luxury cantinas—and one handler tries to recruit you as a cut-out.",
+    "choices": [
+      {
+        "id": "or_spy_sis",
+        "label": "Pass Verified Sith Cipher Traffic to Republic SIS",
+        "risk_hint": "Intellect 50+ check · Republic standing, Imperial heat",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "Your clean dead-drop exposes a Sith sabotage cell without burning your cover.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 7
+          },
+          "credits_delta": 1400,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "sith_empire": -16
+          },
+          "heat_delta": 6,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "An Imperial Cipher spots your tail—you barely slip out the cantina's rear airlock.",
+          "stat_changes": {
+            "health": -14,
+            "morale": -7
+          },
+          "credits_delta": -300,
+          "reputation_delta": {
+            "sith_empire": -18
+          },
+          "heat_delta": 10,
+          "death_chance": 4
+        }
+      },
+      {
+        "id": "or_spy_imp",
+        "label": "Sell Republic Convoy Schedules to Imperial Intelligence",
+        "risk_hint": "Charisma 50+ check · High Sith credits",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "Imperial Intelligence wires untraceable credits and notes your usefulness in Dromund Kaas.",
+          "stat_changes": {
+            "charisma": 5,
+            "morale": 3
+          },
+          "credits_delta": 1950,
+          "reputation_delta": {
+            "sith_empire": 18,
+            "galactic_republic": -18
+          },
+          "heat_delta": 8,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "SIS counter-agents flag your data-spike, forcing an expensive bribe to clear your name.",
+          "stat_changes": {
+            "morale": -8
+          },
+          "credits_delta": -750,
+          "reputation_delta": {
+            "galactic_republic": -16
+          },
+          "heat_delta": 12,
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "or_hist_corellia_flashpoint",
+    "title": "Corellian Trade & Shipyard Standoff",
+    "category": "galactic",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Corellian shipwright guilds strike over wartime tariffs while Imperial infiltrators probe orbital drydocks.",
+    "choices": [
+      {
+        "id": "or_cor_broker",
+        "label": "Mediate a Fair Guild Wage & Defense Accord",
+        "risk_hint": "Charisma 48+ check · Lore bonus from Faction Doctrine",
+        "lore_insight_category": "factions",
+        "lore_insight_label": "Guild Charter",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Shipyards roar back to life under a balanced contract, earning gratitude from workers and admirals alike.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 8
+          },
+          "credits_delta": 1150,
+          "reputation_delta": {
+            "galactic_republic": 12,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Both sides walk out of negotiations, leaving you empty-handed.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "or_cor_security",
+        "label": "Hunt Down Saboteurs Inside Drydock Seven",
+        "risk_hint": "Combat 48+ check · Action & hazard pay",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "You disarm three thermal charges and capture the infiltrator before a cruiser keel can blow.",
+          "stat_changes": {
+            "combat": 6,
+            "morale": 8
+          },
+          "credits_delta": 1300,
+          "reputation_delta": {
+            "galactic_republic": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A stun mine blasts you across the catwalk while the saboteur flees.",
+          "stat_changes": {
+            "health": -16,
+            "morale": -6
+          },
+          "credits_delta": 200,
+          "reputation_delta": {
+            "galactic_republic": 4
+          },
+          "death_chance": 4
+        }
+      }
+    ]
   }
 ]

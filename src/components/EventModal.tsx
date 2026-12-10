@@ -151,7 +151,7 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
       if (idx === -1 || idx >= event.choices.length) return;
       const choice = event.choices[idx];
       if (!choice) return;
-      const check = checkEventChoiceAvailable(state, choice);
+      const check = checkEventChoiceAvailable(state, choice, catalog);
       if (check.eligible) {
         e.preventDefault();
         onChoose(choice.id);
@@ -159,7 +159,7 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [event, state, onChoose]);
+  }, [event, state, catalog, onChoose]);
 
   return (
     <div
@@ -298,15 +298,23 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
 
         <div className="space-y-2.5 pt-1">
           {event.choices.map((choice, idx) => {
-            const check = checkEventChoiceAvailable(state, choice);
-            const statCheckResult = choice.stat_check
-              ? evaluateStatCheck(state, choice.stat_check, catalog)
-              : null;
-            const preview = getEventChoiceOutcomePreview(state, choice, catalog);
+            const check = checkEventChoiceAvailable(state, choice, catalog);
+            const preview = getEventChoiceOutcomePreview(state, choice, catalog, event);
+            const statCheckResult = preview.statCheck
+              ? { passed: preview.statCheck.passed, current: preview.statCheck.current }
+              : choice.stat_check
+                ? evaluateStatCheck(state, choice.stat_check, catalog)
+                : null;
             const stressPreview = evaluateChoiceStressPreview(state, event, choice);
             const hint = choice.risk_hint ?? choice.riskHint ?? '';
 
             const previewTokens: Array<{ text: string; tone: string }> = [];
+            if (preview.loreBonusLabel) {
+              previewTokens.push({
+                text: preview.loreBonusLabel,
+                tone: 'text-[#56CCF2]',
+              });
+            }
             if (stressPreview.stressDelta !== 0 && stressPreview.label) {
               previewTokens.push({
                 text: stressPreview.label,
@@ -345,6 +353,9 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
             }
             for (const flag of preview.specialFlags) {
               previewTokens.push({ text: flag, tone: 'text-[#F4D18C]' });
+            }
+            if (preview.impactScopeLabel) {
+              previewTokens.push({ text: preview.impactScopeLabel, tone: 'text-[#94A3B8]' });
             }
 
             return (
@@ -416,6 +427,7 @@ interface PauseModalProps {
   reduceMotion: boolean;
   graphicsPrefs?: GraphicsPreferences;
   activePlanetName?: string;
+  activeJobThemeLabel?: string;
   updater?: AppUpdaterController;
   showAllUnlocked?: boolean;
   onToggleShowAllUnlocked?: () => void;
@@ -439,6 +451,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   reduceMotion,
   graphicsPrefs = DEFAULT_GRAPHICS_PREFS,
   activePlanetName,
+  activeJobThemeLabel,
   updater,
   showAllUnlocked = false,
   onToggleShowAllUnlocked,
@@ -577,6 +590,28 @@ export const PauseModal: React.FC<PauseModalProps> = ({
               </button>
             )}
 
+            {onChangeGraphicsPrefs && (
+              <button
+                type="button"
+                data-testid="menu-toggle-job-theme-btn"
+                onClick={() =>
+                  onChangeGraphicsPrefs({
+                    ...graphicsPrefs,
+                    jobThemeEnabled: !graphicsPrefs.jobThemeEnabled,
+                  })
+                }
+                className={`col-span-2 min-h-[44px] rounded-md border text-xs font-semibold px-3 ${
+                  graphicsPrefs.jobThemeEnabled
+                    ? 'border-[var(--theme-accent,#D98A2B)] bg-white/[0.06] text-white'
+                    : 'border-white/[0.12] bg-[#11151B] text-[#CBD5E1]'
+                }`}
+              >
+                {graphicsPrefs.jobThemeEnabled
+                  ? `Job UI Theme: Auto${activeJobThemeLabel ? ` (${activeJobThemeLabel})` : ''}`
+                  : 'Job UI Theme: Classic Datapad'}
+              </button>
+            )}
+
             {onToggleDisableTabSwipe && (
               <button
                 type="button"
@@ -607,6 +642,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
               prefs={graphicsPrefs}
               reduceMotion={reduceMotion}
               activePlanetName={activePlanetName}
+              activeJobThemeLabel={activeJobThemeLabel}
               onChangePrefs={(next) => onChangeGraphicsPrefs?.(next)}
               onResetPrefs={() => onResetGraphicsPrefs?.()}
               onToggleReduceMotion={onToggleReduceMotion}

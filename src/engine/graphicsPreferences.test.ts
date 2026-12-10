@@ -58,6 +58,7 @@ describe('graphicsPreferences', () => {
       surfaceStyle: 'solid',
       vfxQuality: 'performance',
       starfieldEnabled: false,
+      jobThemeEnabled: false,
     };
 
     assert.deepEqual(sanitizeGraphicsPrefs(custom), custom);

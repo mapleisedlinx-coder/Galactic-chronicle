@@ -70,9 +70,11 @@ import {
   resolveEraTransition,
   resolveEventChoice,
   resolveGalacticOpportunity,
+  resolveJobThemeProfile,
   saveGameState,
   saveHallOfFameEntry,
   servePrisonLabor,
+  studyLoreEntry,
   trainForcePower,
   travelToPlanet,
   treatWoundsMedbay,
@@ -2741,14 +2743,37 @@ export default function App() {
     };
   }, [phase, atmosphere]);
 
+  const activeJobTheme = useMemo(
+    () => resolveJobThemeProfile(state, catalog),
+    [state, catalog]
+  );
+
+  const effectiveJobTheme = graphicsPrefs.jobThemeEnabled ? activeJobTheme : null;
+
   const effectiveAtmosphere = useMemo(
-    () => (atmosphere ? buildEffectiveAtmosphere(atmosphere, graphicsPrefs) : null),
-    [atmosphere, graphicsPrefs]
+    () =>
+      atmosphere
+        ? buildEffectiveAtmosphere(atmosphere, graphicsPrefs, effectiveJobTheme)
+        : null,
+    [atmosphere, graphicsPrefs, effectiveJobTheme]
   );
 
   useEffect(() => {
-    applyGraphicsPrefsToDocument(graphicsPrefs, atmosphere);
-  }, [graphicsPrefs, atmosphere]);
+    applyGraphicsPrefsToDocument(graphicsPrefs, atmosphere, effectiveJobTheme);
+  }, [graphicsPrefs, atmosphere, effectiveJobTheme]);
+
+  const handleStudyLore = useCallback(
+    (loreId: string) => {
+      if (!state) return;
+      const res = studyLoreEntry(state, loreId, catalog);
+      playDatapadTone(res.success ? (res.newlyUnlockedPerks.length > 0 ? 'promote' : 'confirm') : 'alert');
+      if (res.success) {
+        commitState(res.state);
+      }
+      showFeedback(res.message);
+    },
+    [state, catalog, commitState, showFeedback]
+  );
 
   const handleChangeGraphicsPrefs = useCallback(
     (patch: Partial<GraphicsPreferences>) => {
@@ -2856,6 +2881,7 @@ export default function App() {
       data-datapad-mode={datapadMode}
       data-theme-biome={activeAtmosphere.biomeName}
       data-color-scheme={graphicsPrefs.colorScheme}
+      data-job-theme={effectiveJobTheme?.id ?? 'classic'}
       style={themeStyle}
       className={`relative min-h-[100dvh] w-full text-[#E6EDF5] overflow-x-clip flex flex-col datapad-shell m-0 sm:m-2 rounded-none sm:rounded-2xl ${datapadModeClass}`}
     >
@@ -2926,6 +2952,16 @@ export default function App() {
                 {' · '}
                 {state.credits.toLocaleString()} cr
                 <span className="hidden sm:inline"> · {currentEra?.name}</span>
+                {effectiveJobTheme && effectiveJobTheme.id !== 'civilian_classic' && (
+                  <span
+                    data-testid="header-job-theme-tag"
+                    className="hidden md:inline font-semibold"
+                    style={{ color: effectiveJobTheme.accentHex }}
+                  >
+                    {' · '}
+                    {effectiveJobTheme.terminalHeader}
+                  </span>
+                )}
               </span>
             </div>
           </div>
@@ -3187,6 +3223,7 @@ export default function App() {
                 onOpenGuideModal={() => setHolocronGuideOpen(true)}
                 recentEventSignal={activeEventSignal}
                 onTravelPlanet={handleTravelPlanet}
+                onStudyLore={handleStudyLore}
               />
             )}
             <Suspense
@@ -4103,6 +4140,7 @@ export default function App() {
         muted={muted}
         reduceMotion={reduceMotion}
         graphicsPrefs={graphicsPrefs}
+        activeJobThemeLabel={activeJobTheme.label}
         activePlanetName={
           catalog.planets?.find((p) => p.id === state.currentPlanetId)?.name ?? state.homeworld
         }

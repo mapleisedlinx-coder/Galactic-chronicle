@@ -442,5 +442,416 @@
         }
       }
     ]
+  },
+  {
+    "id": "nsw_hist_holonet_blackout",
+    "title": "Collapse of the Galactic HoloNet",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 18,
+    "prompt": "Centuries of Sith raids sever the Outer Rim HoloNet relays, plunging entire sectors into the Republic Dark Age. Isolated starports scramble for courier ships and physical data-tapes.",
+    "choices": [
+      {
+        "id": "nsw_holo_courier",
+        "label": "Run Physical Data-Tapes Between Cut-Off Sectors",
+        "risk_hint": "Intellect 46+ check · Lore bonus from Worlds Atlas",
+        "lore_insight_category": "worlds",
+        "lore_insight_label": "Lost Hyperlanes",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "personal_ripple": {
+          "title": "Dark Age Courier Reputation",
+          "summary": "Isolated governors rely on your hand-delivered dispatches.",
+          "delayYears": 2,
+          "tone": "boon",
+          "followUpHeadline": "Courier Guild Charter Payout",
+          "followUpText": "Merchants cut off from Coruscant paid a premium for your verified hyperspace mail routes.",
+          "creditsDelta": 1500,
+          "moraleDelta": 6
+        },
+        "success_outcome": {
+          "text": "Navigating dead beacons by star-chart alone, you reconnect three isolated worlds with Core dispatches.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 8
+          },
+          "credits_delta": 1300,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Sith privateers force you to jettison half your mail pods to escape.",
+          "stat_changes": {
+            "health": -10,
+            "morale": -6
+          },
+          "credits_delta": -350,
+          "reputation_delta": {
+            "independent_civilian": -4
+          },
+          "death_chance": 3
+        }
+      },
+      {
+        "id": "nsw_holo_hoard",
+        "label": "Stockpile Medicine & Fuel Ahead of Scarcity",
+        "risk_hint": "Safe · Protects your household",
+        "success_outcome": {
+          "text": "You quietly fortify your pantry and fuel reserves before dark-age inflation strikes the local market.",
+          "stat_changes": {
+            "intellect": 3,
+            "morale": 5
+          },
+          "credits_delta": 450,
+          "reputation_delta": {
+            "independent_civilian": 4
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nsw_hist_jedi_lord_levy",
+    "title": "Jedi Lord Feudal Defense Levy",
+    "category": "faction",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "With the Senate paralyzed, armored Jedi Lords rule local baronies to hold back Sith warlords. Lord Hoth's heralds ride into town requesting grain, steel, and militia spears.",
+    "choices": [
+      {
+        "id": "nsw_levy_rally",
+        "label": "March with the Army of Light Volunteers",
+        "risk_hint": "Combat 48+ check · High Jedi & Republic honor",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 48
+        },
+        "personal_ripple": {
+          "title": "Bannerman of the Army of Light",
+          "summary": "Veterans of Lord Hoth's campaigns treat you as sworn kin.",
+          "delayYears": 2,
+          "tone": "alliance",
+          "followUpHeadline": "Jedi Baron's Gratitude",
+          "followUpText": "A Jedi Lord's steward delivered tax exemptions and supplies in recognition of your militia service.",
+          "creditsDelta": 1100,
+          "moraleDelta": 8,
+          "factionRepDelta": {
+            "jedi_order": 10
+          }
+        },
+        "success_outcome": {
+          "text": "You hold a ridge against Brotherhood raiders alongside Jedi knights, earning lasting honor.",
+          "stat_changes": {
+            "combat": 7,
+            "morale": 9
+          },
+          "credits_delta": 800,
+          "reputation_delta": {
+            "jedi_order": 18,
+            "galactic_republic": 12
+          },
+          "force_alignment_delta": 8,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A Sith war-beast mauls your shield line—you limp home scarred.",
+          "stat_changes": {
+            "health": -18,
+            "morale": -6
+          },
+          "credits_delta": 150,
+          "reputation_delta": {
+            "jedi_order": 6
+          },
+          "death_chance": 6
+        }
+      },
+      {
+        "id": "nsw_levy_negotiate",
+        "label": "Negotiate a Fair Grain & Repair Tithe Instead",
+        "risk_hint": "Charisma 44+ check · Protects local families",
+        "lore_insight_category": "factions",
+        "lore_insight_label": "Baronial Charter",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "The Jedi Lord respects your frank accounting and accepts workshop repairs in place of drafting local youths.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 7
+          },
+          "credits_delta": 400,
+          "reputation_delta": {
+            "jedi_order": 10,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The tithe drains your savings, though your town stays intact.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": -500,
+          "reputation_delta": {
+            "jedi_order": 4
+          },
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nsw_hist_brotherhood_offer",
+    "title": "Brotherhood of Darkness Emissary",
+    "category": "faction",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 15,
+    "prompt": "Lord Kaan's charismatic Sith emissaries promise equality among all Dark Lords and lavish rewards for supply captains willing to feed the Brotherhood's war machine.",
+    "choices": [
+      {
+        "id": "nsw_bro_deal",
+        "label": "Broker Arms & Rations to Kaan's Brotherhood",
+        "risk_hint": "Charisma 48+ check · High Sith credits, Dark Side shift",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Lord Kaan's quartermasters pay in plundered Core bullion, opening doors inside Sith-held sectors.",
+          "stat_changes": {
+            "charisma": 5,
+            "morale": 3
+          },
+          "credits_delta": 2300,
+          "reputation_delta": {
+            "sith_empire": 20,
+            "jedi_order": -20,
+            "galactic_republic": -14
+          },
+          "force_alignment_delta": -14,
+          "heat_delta": 8,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A rival Sith Lord accuses you of short-weighting the crates—you escape with a scorched tunic.",
+          "stat_changes": {
+            "health": -14,
+            "morale": -8
+          },
+          "credits_delta": -400,
+          "reputation_delta": {
+            "sith_empire": -10
+          },
+          "death_chance": 4
+        }
+      },
+      {
+        "id": "nsw_bro_poison",
+        "label": "Feed False Star-Charts to Mislead Sith Raiders",
+        "risk_hint": "Intellect 50+ check · Heroic sabotage",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "Your doctored nav-charts strand a Brotherhood raiding wing in an empty asteroid belt, saving three frontier moons.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 10
+          },
+          "credits_delta": 900,
+          "reputation_delta": {
+            "jedi_order": 16,
+            "galactic_republic": 14,
+            "sith_empire": -22
+          },
+          "force_alignment_delta": 10,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Sith assassins uncover the ruse and torch your warehouse before you slip away.",
+          "stat_changes": {
+            "health": -12,
+            "morale": -8
+          },
+          "credits_delta": -700,
+          "reputation_delta": {
+            "sith_empire": -24
+          },
+          "death_chance": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "nsw_hist_ruusan_thought_bomb",
+    "title": "Echoes of the Ruusan Valley",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 16,
+    "prompt": "Word spreads across the battered Mid Rim of a cataclysmic battle on Ruusan—where Lord Kaan unleashed an ancient Sith Thought Bomb, entombing hundreds of Jedi and Sith alike.",
+    "choices": [
+      {
+        "id": "nsw_ruus_relief",
+        "label": "Fund Refugee & Orphan Relief Around Ruusan",
+        "risk_hint": "Costs 400 cr · Deep Light Side & civic legacy",
+        "requirements": {
+          "minCredits": 400
+        },
+        "personal_ripple": {
+          "title": "Ruusan Peace Builder",
+          "summary": "Your charity during the war's darkest hour is remembered in post-war chronicles.",
+          "delayYears": 2,
+          "tone": "alliance",
+          "followUpHeadline": "Post-Ruusan Civic Honors",
+          "followUpText": "Rebuilt Mid Rim guilds invited you to advise on post-war commerce, sending a generous honorarium.",
+          "creditsDelta": 1200,
+          "moraleDelta": 10
+        },
+        "success_outcome": {
+          "text": "Your relief shuttles bring clean water and blankets to shattered settlements, helping the galaxy breathe again.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 12
+          },
+          "credits_delta": -400,
+          "reputation_delta": {
+            "jedi_order": 16,
+            "galactic_republic": 14,
+            "independent_civilian": 16
+          },
+          "force_alignment_delta": 14,
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "nsw_ruus_study",
+        "label": "Document the Survivors' Accounts for Future Archives",
+        "risk_hint": "Intellect 46+ check · Lore bonus from Era History",
+        "lore_insight_category": "eras",
+        "lore_insight_label": "Historical Chronicle",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Your careful chronicle preserves vital warnings about Sith super-rituals and wins scholarly stipends.",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 6
+          },
+          "credits_delta": 850,
+          "reputation_delta": {
+            "jedi_order": 12,
+            "galactic_republic": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Grief-stricken witnesses refuse to speak, though your journey hardens your resolve.",
+          "stat_changes": {
+            "intellect": 2,
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nsw_hist_ruusan_reformation",
+    "title": "The Ruusan Reformation Debate",
+    "category": "galactic",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 15,
+    "prompt": "Supreme Chancellor Tarsus Valorum proposes the Ruusan Reformation—disbanding the Republic military and placing the Jedi Order under Senate oversight to secure a thousand years of peace.",
+    "choices": [
+      {
+        "id": "nsw_ref_support",
+        "label": "Champion Demilitarization & Judicial Reform",
+        "risk_hint": "Charisma 48+ check · Republic & Jedi standing",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Your civic address resonates across war-exhausted worlds, ushering in a new era of peace dividends.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 9
+          },
+          "credits_delta": 950,
+          "reputation_delta": {
+            "galactic_republic": 18,
+            "jedi_order": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Hawkish border governors shout down your speech, though citizens applaud your courage.",
+          "stat_changes": {
+            "morale": -4
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": 4
+          },
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "nsw_ref_warn",
+        "label": "Warn That Unseen Sith May Still Lurk in Shadow",
+        "risk_hint": "Intellect 50+ check · Prophetic insight",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 50
+        },
+        "success_outcome": {
+          "text": "Though the Senate celebrates total victory, quiet Jedi watchmen remember your warning about a hidden Rule of Two.",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 5
+          },
+          "credits_delta": 600,
+          "reputation_delta": {
+            "jedi_order": 14,
+            "galactic_republic": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Delegates dismiss you as an alarmist clinging to dark-age fears.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "galactic_republic": -4
+          },
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

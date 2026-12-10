@@ -14,6 +14,7 @@ interface GraphicsSettingsPanelProps {
   prefs: GraphicsPreferences;
   reduceMotion: boolean;
   activePlanetName?: string;
+  activeJobThemeLabel?: string;
   onChangePrefs: (next: GraphicsPreferences) => void;
   onResetPrefs: () => void;
   onToggleReduceMotion: () => void;
@@ -41,6 +42,7 @@ export const GraphicsSettingsPanel: React.FC<GraphicsSettingsPanelProps> = ({
   prefs,
   reduceMotion,
   activePlanetName,
+  activeJobThemeLabel,
   onChangePrefs,
   onResetPrefs,
   onToggleReduceMotion,
@@ -52,6 +54,33 @@ export const GraphicsSettingsPanel: React.FC<GraphicsSettingsPanelProps> = ({
 
   return (
     <div data-testid="graphics-settings-panel" className="p-4 space-y-4">
+      {/* Career Job-Reactive Theme Toggle */}
+      <div className="rounded-xl border border-white/10 bg-[#0A1019]/80 p-3 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-xs font-bold text-white">Career Datapad Theme</div>
+          <div className="text-[11px] text-[#94A6BA] leading-snug">
+            {prefs.jobThemeEnabled
+              ? activeJobThemeLabel
+                ? `Active: ${activeJobThemeLabel} (Auto adapts to job)`
+                : 'Adapts colors & console identity to your active job'
+              : 'Classic Datapad override active'}
+          </div>
+        </div>
+        <button
+          type="button"
+          data-testid="toggle-job-theme-btn"
+          aria-pressed={prefs.jobThemeEnabled}
+          onClick={() => update({ jobThemeEnabled: !prefs.jobThemeEnabled })}
+          className={`min-h-[40px] px-3 rounded-lg border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            prefs.jobThemeEnabled
+              ? 'border-[var(--theme-accent,#E0A43E)] bg-white/[0.08] text-white'
+              : 'border-white/15 bg-[#11151B] text-[#94A6BA] hover:text-white'
+          }`}
+        >
+          {prefs.jobThemeEnabled ? 'Auto (Job)' : 'Classic'}
+        </button>
+      </div>
+
       {/* Color Scheme Picker */}
       <div className="space-y-2">
         <div className="flex items-baseline justify-between gap-2">
@@ -61,7 +90,7 @@ export const GraphicsSettingsPanel: React.FC<GraphicsSettingsPanelProps> = ({
           </div>
           {prefs.colorScheme === 'auto' && activePlanetName && (
             <span className="font-mono-tabular text-[11px] text-[#94A6BA] truncate">
-              Tint: {activePlanetName}
+              Tint: {prefs.jobThemeEnabled && activeJobThemeLabel ? activeJobThemeLabel : activePlanetName}
             </span>
           )}
         </div>

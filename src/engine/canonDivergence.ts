@@ -1,5 +1,6 @@
 import canonDivergenceJson from '../data/canon_divergence.json';
 import { makeMonotonicChronicleId } from './chronicleIds';
+import { GALACTIC_CANON_IMPACT_MIN_TIER } from './livingHistory';
 import type {
   CanonDivergenceFlashpointDef,
   CanonDivergenceRecord,
@@ -43,12 +44,13 @@ export function getCanonFlashpointsForCharacter(
     const enacted = Boolean(enactedRecord);
     const eraMatches = def.eraIds.includes(state.eraId);
     const unmetReasons: string[] = [];
+    const requiredTier = Math.max(GALACTIC_CANON_IMPACT_MIN_TIER, def.minRankTier);
 
     if (!state.alive) unmetReasons.push('Character is deceased');
     if (state.prison) unmetReasons.push('Blocked while imprisoned');
     if (!eraMatches) unmetReasons.push('Only active in its historical era window');
-    if (rankTier < def.minRankTier) {
-      unmetReasons.push(`Requires Rank Tier ${def.minRankTier}+ (Current: ${rankTier})`);
+    if (rankTier < requiredTier) {
+      unmetReasons.push(`Requires Apex Rank Tier ${requiredTier}+ to alter galactic canon (Current: Tier ${rankTier})`);
     }
     const statVal = state.stats[def.minStat.stat] ?? 0;
     if (statVal < def.minStat.threshold) {

@@ -448,5 +448,392 @@
         }
       }
     ]
+  },
+  {
+    "id": "leg_hist_ossus_aftermath",
+    "title": "Aftermath of the Ossus Jedi Massacre",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 18,
+    "prompt": "Darth Krayt's One Sith have burned the Ossus Praxeum and seized Coruscant's throne. Bounties flood every cantina screen for surviving Jedi and loyalists of Emperor Roan Fel.",
+    "choices": [
+      {
+        "id": "leg_oss_shelter",
+        "label": "Smuggle a Wounded Ossus Survivor Past Sith Patrols",
+        "risk_hint": "Intellect 50+ check · Lore bonus from Force Lore",
+        "lore_insight_category": "force_traditions",
+        "lore_insight_label": "Ossus Lore",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 50
+        },
+        "personal_ripple": {
+          "title": "Ally of the Hidden Temple",
+          "summary": "Surviving Jedi remember the sanctuary you risked everything to provide.",
+          "delayYears": 2,
+          "tone": "alliance",
+          "followUpHeadline": "Gratitude from the Hidden Temple",
+          "followUpText": "A hooded courier delivered ancient healing salves and safe hyperlane coordinates from surviving Ossus masters.",
+          "creditsDelta": 1100,
+          "healthDelta": 8,
+          "moraleDelta": 8
+        },
+        "success_outcome": {
+          "text": "You hide the wounded Jedi inside a medical freighter and slip past Sith sensor buoys cleanly.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 10
+          },
+          "credits_delta": 400,
+          "reputation_delta": {
+            "jedi_order": 20,
+            "new_republic": 12,
+            "sith_empire": -18
+          },
+          "force_alignment_delta": 14,
+          "heat_delta": 8,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Red-tattooed Sith troopers intercept your airlock—you escape bleeding with heavy heat on your name.",
+          "stat_changes": {
+            "health": -20,
+            "morale": -9
+          },
+          "credits_delta": -500,
+          "reputation_delta": {
+            "sith_empire": -22
+          },
+          "heat_delta": 14,
+          "death_chance": 6
+        }
+      },
+      {
+        "id": "leg_oss_bounty",
+        "label": "Collect the One Sith Informant Bounty",
+        "risk_hint": "High credits · Dark Side & One Sith favor",
+        "success_outcome": {
+          "text": "Sith intelligence officers wire a substantial bounty and mark your chain code as favored by Coruscant.",
+          "stat_changes": {
+            "morale": -10
+          },
+          "credits_delta": 2400,
+          "reputation_delta": {
+            "sith_empire": 20,
+            "jedi_order": -26,
+            "new_republic": -18
+          },
+          "force_alignment_delta": -16,
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "leg_hist_bastion_knights",
+    "title": "The Bastion Imperial Knights Oath",
+    "category": "faction",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 16,
+    "prompt": "Exiled Emperor Roan Fel fortifies Bastion with crimson-armored Imperial Knights loyal to the Light Side of the Force—defying Darth Krayt's Sith usurpers.",
+    "choices": [
+      {
+        "id": "leg_bast_supply",
+        "label": "Run Munitions & Starfighter Parts to Bastion",
+        "risk_hint": "Combat 48+ check · Lore bonus from Faction Doctrine",
+        "lore_insight_category": "factions",
+        "lore_insight_label": "Fel Empire Protocol",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Your blockade runner touches down beneath Bastion's shields, earning a silver Fel loyalist stipend.",
+          "stat_changes": {
+            "combat": 6,
+            "morale": 8
+          },
+          "credits_delta": 1500,
+          "reputation_delta": {
+            "galactic_empire": 16,
+            "new_republic": 8,
+            "sith_empire": -14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Sith Predator fighters rake your hull before Bastion's turrets chase them off.",
+          "stat_changes": {
+            "health": -14,
+            "morale": -6
+          },
+          "credits_delta": -300,
+          "reputation_delta": {
+            "galactic_empire": 6
+          },
+          "death_chance": 4
+        }
+      },
+      {
+        "id": "leg_bast_broker",
+        "label": "Broker Back-Channel Talks Between Fel Loyalists & Alliance Remnants",
+        "risk_hint": "Charisma 52+ check · Forges Triumvirate goodwill",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 52
+        },
+        "personal_ripple": {
+          "title": "Triumvirate Envoy",
+          "summary": "Both Bastion officers and Alliance admirals respect your steady diplomacy.",
+          "delayYears": 2,
+          "tone": "boon",
+          "followUpHeadline": "Coalition Diplomatic Stipend",
+          "followUpText": "Envoys from Bastion and Admiral Stazi's fleet jointly rewarded your quiet mediation.",
+          "creditsDelta": 1600,
+          "moraleDelta": 8,
+          "statBonus": {
+            "charisma": 2
+          }
+        },
+        "success_outcome": {
+          "text": "Your careful cipher work opens a joint intelligence channel between former rivals against the One Sith.",
+          "stat_changes": {
+            "charisma": 7,
+            "intellect": 4,
+            "morale": 9
+          },
+          "credits_delta": 1000,
+          "reputation_delta": {
+            "galactic_empire": 12,
+            "new_republic": 14,
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Old grudges derail the meeting before a single accord is signed.",
+          "stat_changes": {
+            "morale": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "leg_hist_mon_cala_seas",
+    "title": "Poisoned Seas of Dac (Mon Calamari)",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 16,
+    "prompt": "In brutal reprisal for Admiral Gar Stazi's resistance, Darth Krayt orders Sith bioweapons released into Dac's oceans. Civilian relief arks race against time.",
+    "choices": [
+      {
+        "id": "leg_dac_evac",
+        "label": "Pilot a Relief Ark Out of Dac's Toxic Shallows",
+        "risk_hint": "Combat 50+ check · Heroic humanitarian rescue",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 50
+        },
+        "personal_ripple": {
+          "title": "Savior of Dac",
+          "summary": "Mon Calamari and Quarren refugees carry stories of your rescue flight.",
+          "delayYears": 2,
+          "tone": "alliance",
+          "followUpHeadline": "Mon Calamari Shipwrights' Gift",
+          "followUpText": "Grateful Mon Calamari engineers tuned your equipment and wired relief gratitude funds.",
+          "creditsDelta": 1450,
+          "moraleDelta": 10
+        },
+        "success_outcome": {
+          "text": "Dodging orbital interdictors, you lift hundreds of Mon Calamari families safely into hyperspace.",
+          "stat_changes": {
+            "combat": 6,
+            "morale": 12
+          },
+          "credits_delta": 600,
+          "reputation_delta": {
+            "new_republic": 20,
+            "jedi_order": 14,
+            "sith_empire": -18
+          },
+          "force_alignment_delta": 16,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Sith TIE-Predators scorch your stern; you limp to a safe moon coughing chemical fumes.",
+          "stat_changes": {
+            "health": -20,
+            "morale": -6
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "new_republic": 10
+          },
+          "death_chance": 6
+        }
+      },
+      {
+        "id": "leg_dac_cure",
+        "label": "Finance Antitoxin Research on Neutral Worlds",
+        "risk_hint": "Costs 500 cr · Safe Light Side support",
+        "requirements": {
+          "minCredits": 500
+        },
+        "success_outcome": {
+          "text": "Your funding keeps independent medical labs running round the clock for evacuated Mon Calamari.",
+          "stat_changes": {
+            "intellect": 4,
+            "morale": 9
+          },
+          "credits_delta": -500,
+          "reputation_delta": {
+            "new_republic": 14,
+            "independent_civilian": 14
+          },
+          "force_alignment_delta": 10,
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "leg_hist_coruscant_curfew",
+    "title": "One Sith Curfew on Coruscant",
+    "category": "underworld",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Darth Maladi's Sith Intelligence imposes midnight curfews across Coruscant's upper and middle levels. Black-market couriers pay triple for anyone who knows maintenance shafts.",
+    "choices": [
+      {
+        "id": "leg_curf_run",
+        "label": "Guide a Midnight Medicine Run Through Underlevel Shafts",
+        "risk_hint": "Intellect 46+ check · Lore bonus from Underworld",
+        "lore_insight_category": "underworld",
+        "lore_insight_label": "Underlevel Routes",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "You slip past Sith probe droids along forgotten republic steam conduits and collect a generous courier fee.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 6
+          },
+          "credits_delta": 1450,
+          "reputation_delta": {
+            "independent_civilian": 12,
+            "black_sun": 8,
+            "sith_empire": -6
+          },
+          "heat_delta": 5,
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A curfew patrol catches your shadow—you drop half your credits as a frantic bribe.",
+          "stat_changes": {
+            "health": -8,
+            "morale": -7
+          },
+          "credits_delta": -500,
+          "reputation_delta": {
+            "sith_empire": -10
+          },
+          "heat_delta": 10,
+          "death_chance": 2
+        }
+      },
+      {
+        "id": "leg_curf_wait",
+        "label": "Keep Doors Bolted & Wait Out the Patrol Sweep",
+        "risk_hint": "Zero risk · Preserves safety",
+        "success_outcome": {
+          "text": "You dim the viewport shutters and study star-charts by datapad glow until the morning siren clears.",
+          "stat_changes": {
+            "intellect": 2,
+            "morale": -2
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "leg_hist_taivas_signal",
+    "title": "Encrypted Signal from the Hidden Temple",
+    "category": "force",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "unique": true,
+    "weight": 15,
+    "prompt": "An archaic Jedi cipher pulses briefly across deep-space nav-buoys—a call to unite scattered Jedi, Alliance Remnants, and Imperial Knights for a final strike on Coruscant.",
+    "choices": [
+      {
+        "id": "leg_taiv_relay",
+        "label": "Boost the Hidden Temple Signal Across Three Sectors",
+        "risk_hint": "Intellect 52+ check · High Triumvirate honor",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 52
+        },
+        "success_outcome": {
+          "text": "Your clean relay bursts awaken dormant resistance cells across the Mid Rim without tripping Sith tracers.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 11
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "jedi_order": 18,
+            "new_republic": 16,
+            "galactic_empire": 10,
+            "sith_empire": -18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Sith slicers burn out your comm array—forcing you to relocate in a hurry.",
+          "stat_changes": {
+            "morale": -7
+          },
+          "credits_delta": -450,
+          "reputation_delta": {
+            "sith_empire": -16
+          },
+          "heat_delta": 10,
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "leg_taiv_scrub",
+        "label": "Scrub the Signal Logs & Stay Neutral",
+        "risk_hint": "Safe · Avoids Sith scrutiny",
+        "success_outcome": {
+          "text": "You purge the comm buffer cleanly before Sith listening stations notice your relay.",
+          "stat_changes": {
+            "intellect": 2,
+            "morale": 1
+          },
+          "credits_delta": 0,
+          "reputation_delta": {
+            "independent_civilian": 4
+          },
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]
