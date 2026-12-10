@@ -204,6 +204,24 @@ import {
   inheritGalacticMarketForHeir,
 } from './galacticMarket';
 import { compileSagaHolocron } from './sagaChapters';
+import {
+  getAllFactionDossierRecords,
+  getFactionDossierRecord,
+  getFactionTopLeadershipThreshold,
+  getPlayerActiveFactionRank,
+  resolveFactionDossier,
+} from './factionDossiers';
+export type {
+  FactionDossierRecord,
+  FactionEraLeadershipProfile,
+  FactionHighCommandMember,
+  FactionLeaderProfile,
+  PlayerFactionRankStatus,
+  ResolvedFactionDossier,
+  ResolvedFactionLeader,
+  ResolvedFactionRankItem,
+  ResolvedFactionRelation,
+} from './factionDossiers';
 export {
   getAllLivingCompanions,
   getLivingCompanionDef,
@@ -227,6 +245,11 @@ export {
   sellGalacticCommodity,
   inheritGalacticMarketForHeir,
   compileSagaHolocron,
+  getAllFactionDossierRecords,
+  getFactionDossierRecord,
+  getFactionTopLeadershipThreshold,
+  getPlayerActiveFactionRank,
+  resolveFactionDossier,
 };
 import {
   COMMAND_POLICY_CATALOG,

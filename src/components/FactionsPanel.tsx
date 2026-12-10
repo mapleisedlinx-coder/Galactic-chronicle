@@ -5,6 +5,7 @@ import {
   ChevronUp,
   Compass,
   Crosshair,
+  Crown,
   GitBranch,
   History,
   Landmark,
@@ -37,6 +38,7 @@ import {
   getLoreForFaction,
   getReputationStanding,
   getWarAndDiplomacyEconomyModifiers,
+  resolveFactionDossier,
 } from '../engine/engine';
 import { participateInSectorSiege } from '../engine/sandboxFeatures';
 import { type ExpansionCommitFn } from './ExpansionPanels';
@@ -45,6 +47,7 @@ import { TabActionGrid, type TabActionTile } from './TabActionGrid';
 import type { GameActionId } from './ActionLauncherGrid';
 import { CanonDivergenceView } from './CanonDivergenceModal';
 import { CollapsibleSection } from './CollapsibleSection';
+import { FactionDossierView } from './FactionDossierView';
 
 export type GalaxyTileId =
   | 'holomap'
@@ -78,14 +81,6 @@ interface FactionsPanelProps {
   ) => void;
   onLaunchPlanetaryConquest?: (planetId: string) => void;
 }
-
-const FORCE_POLICY_LABEL: Record<string, string> = {
-  encouraged: 'Force Welcomed',
-  restricted: 'Force Regulated',
-  hunted: 'Jedi Hunted',
-  neutral: 'Force Neutral',
-  dark_preferred: 'Dark Side Favored',
-};
 
 const POSTURE_LABELS: Record<DiplomaticPosture, string> = {
   neutral: 'Neutral',
@@ -477,7 +472,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
             defaultOpen
             testId="factions-list-section"
             title="Galactic Factions"
-            subtitle="Standing, hegemony balance, diplomacy and defection options"
+            subtitle="Leaders, intelligence dossiers, hegemony, diplomacy & defection"
             meta={`${activeFactions.length} Powers`}
             metaAccentClass="text-[#D98A2B]"
             icon={<Shield className="w-4 h-4 text-[#D98A2B]" aria-hidden="true" />}
@@ -498,6 +493,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                 const isExpanded = expandedFactionId === fac.id;
                 const facLore = getLoreForFaction(fac.id, catalog);
                 const loreOpen = Boolean(expandedFactionLore[fac.id]);
+                const dossier = resolveFactionDossier(fac, state.eraId, catalog, state);
                 const diplomacyOptions = !isAligned
                   ? getFactionDiplomacyOptions(state, fac.id, catalog)
                   : [];
@@ -527,6 +523,22 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                               Aligned
                             </span>
                           )}
+                        </div>
+                        <div
+                          className={`text-[11px] truncate flex items-center gap-1 ${
+                            dossier.playerIsLeader
+                              ? 'text-[#D98A2B] font-semibold'
+                              : 'text-[#B8C4D4]'
+                          }`}
+                        >
+                          {dossier.playerIsLeader && (
+                            <Crown className="w-3 h-3 shrink-0 text-[#D98A2B]" aria-hidden="true" />
+                          )}
+                          <span className="truncate">
+                            {dossier.playerIsLeader
+                              ? `Led by You · ${dossier.activeLeader.title}`
+                              : `Led by ${dossier.activeLeader.name} · ${dossier.activeLeader.title}`}
+                          </span>
                         </div>
                         <div className="font-mono-tabular text-[11px] text-[#96A3B3] flex flex-wrap items-center gap-x-2">
                           <span>
@@ -560,13 +572,13 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                         onClick={() =>
                           setExpandedFactionId((curr) => (curr === fac.id ? null : fac.id))
                         }
-                        className={`min-h-[38px] px-3 rounded border text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors ${
+                        className={`min-h-[40px] px-3 rounded border text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors ${
                           isExpanded
                             ? 'border-[#D98A2B] bg-[#1A150E] text-[#ECEFF4]'
                             : 'border-white/[0.12] bg-[#0D1117] text-[#CBD5E1] hover:border-white/25'
                         }`}
                       >
-                        <span>{isExpanded ? 'Close' : 'Manage'}</span>
+                        <span>{isExpanded ? 'Close' : 'Dossier'}</span>
                         {isExpanded ? (
                           <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
                         ) : (
@@ -575,122 +587,120 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                       </button>
                     </div>
 
-                    {/* Expanded Inline Controls (Diplomacy, Defection, Doctrine) */}
+                    {/* Expanded Intelligence Dossier + Diplomacy / Defection / Codex */}
                     {isExpanded && (
-                      <div className="pt-2.5 border-t border-white/[0.08] space-y-2.5 text-xs">
-                        <p className="text-[#B8C4D4] leading-relaxed">{fac.description}</p>
-                        <div className="font-mono-tabular text-[11px] text-[#96A3B3] space-y-0.5">
-                          <div>
-                            HQ: <span className="text-[#ECEFF4]">{fac.headquarters}</span> ·{' '}
-                            {FORCE_POLICY_LABEL[fac.forcePolicy] ?? fac.forcePolicy}
-                          </div>
-                          {fac.rivals.length > 0 && (
-                            <div>
-                              Rivals:{' '}
-                              <span className="text-[#ECEFF4]">
-                                {fac.rivals
-                                  .map((rid) => getFactionById(catalog, rid)?.shortName ?? rid)
-                                  .join(' · ')}
-                              </span>
-                            </div>
-                          )}
-                        </div>
-
-                        {!isAligned && (
-                          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                            <button
-                              type="button"
-                              disabled={!defectCheck.eligible}
-                              onClick={() => onDefect(fac.id)}
-                              aria-label={`Defect to ${fac.name}`}
-                              className={`min-h-[40px] px-3.5 rounded text-xs font-semibold transition-colors whitespace-nowrap ${
-                                defectCheck.eligible
-                                  ? 'bg-[#D98A2B] text-[#090B0E] hover:bg-[#E89D40]'
-                                  : 'border border-white/[0.1] text-[#64748B] cursor-not-allowed'
-                              }`}
-                            >
-                              Pledge / Defect
-                            </button>
-                            {!defectCheck.eligible && (
-                              <span className="text-[11px] text-[#F5A3A3]">
-                                {defectCheck.reasons[0]}
-                              </span>
-                            )}
-                          </div>
-                        )}
-
-                        {!isAligned && onCommitState && diplomacyOptions.length > 0 && (
-                          <div
-                            data-testid={`faction-diplomacy-${fac.id}`}
-                            className="space-y-1.5 pt-1"
-                          >
-                            <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#96A3B3]">
-                              Diplomatic Channels
-                            </div>
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                              {diplomacyOptions.map((opt) => {
-                                const disabled =
-                                  !opt.unlocked ||
-                                  siegeActionsLocked ||
-                                  state.credits < opt.costCredits;
-                                const shortLabel =
-                                  opt.id === 'trade_pact'
-                                    ? 'Trade Pact'
-                                    : opt.id === 'ceasefire'
-                                      ? 'Ceasefire'
-                                      : opt.id === 'coalition'
-                                        ? 'Coalition'
-                                        : 'Declare War';
-                                return (
-                                  <button
-                                    key={opt.id}
-                                    type="button"
-                                    disabled={disabled}
-                                    title={opt.lockReason ?? opt.description}
-                                    onClick={() => handleDiplomacyAction(fac.id, opt.id)}
-                                    className={`min-h-[38px] rounded border px-2 text-[11px] font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-                                      opt.id === 'declare_war'
-                                        ? 'border-[#DC4C4C]/45 bg-[#211115] text-[#F5A3A3] hover:border-[#DC4C4C]'
-                                        : 'border-white/[0.12] bg-[#0D1117] text-[#ECEFF4] hover:border-[#6BA8D9]'
-                                    }`}
-                                  >
-                                    {shortLabel} ({opt.costCredits.toLocaleString()} cr)
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        )}
-
-                        {facLore.length > 0 && (
-                          <div className="pt-0.5">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setExpandedFactionLore((prev) => ({
-                                  ...prev,
-                                  [fac.id]: !prev[fac.id],
-                                }))
-                              }
-                              aria-expanded={loreOpen}
-                              className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#6BA8D9] hover:text-white"
-                            >
-                              <BookOpen className="w-3 h-3 shrink-0" aria-hidden="true" />
-                              <span>{loreOpen ? 'Hide Doctrine' : `Doctrine & Lore (${facLore.length})`}</span>
-                            </button>
-                            {loreOpen && (
-                              <div className="mt-2 border-l-2 border-[#6BA8D9]/45 pl-3 space-y-2">
-                                {facLore.map((entry) => (
-                                  <div key={entry.id} className="space-y-0.5">
-                                    <div className="font-semibold text-[#ECEFF4]">{entry.title}</div>
-                                    <p className="text-[#96A3B3] leading-relaxed">{entry.body}</p>
-                                  </div>
-                                ))}
+                      <FactionDossierView
+                        faction={fac}
+                        dossier={dossier}
+                        eraName={era?.name}
+                        mode="full"
+                        pactSlot={
+                          <>
+                            {!isAligned && (
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <button
+                                  type="button"
+                                  disabled={!defectCheck.eligible}
+                                  onClick={() => onDefect(fac.id)}
+                                  aria-label={`Defect to ${fac.name}`}
+                                  className={`min-h-[42px] px-3.5 rounded text-xs font-semibold transition-colors whitespace-nowrap ${
+                                    defectCheck.eligible
+                                      ? 'bg-[#D98A2B] text-[#090B0E] hover:bg-[#E89D40]'
+                                      : 'border border-white/[0.1] text-[#64748B] cursor-not-allowed'
+                                  }`}
+                                >
+                                  Pledge / Defect
+                                </button>
+                                {!defectCheck.eligible && (
+                                  <span className="text-[11px] text-[#F5A3A3]">
+                                    {defectCheck.reasons[0]}
+                                  </span>
+                                )}
                               </div>
                             )}
-                          </div>
-                        )}
-                      </div>
+
+                            {!isAligned && onCommitState && diplomacyOptions.length > 0 && (
+                              <div
+                                data-testid={`faction-diplomacy-${fac.id}`}
+                                className="space-y-1.5"
+                              >
+                                <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#96A3B3]">
+                                  Diplomatic Channels
+                                </div>
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                                  {diplomacyOptions.map((opt) => {
+                                    const disabled =
+                                      !opt.unlocked ||
+                                      siegeActionsLocked ||
+                                      state.credits < opt.costCredits;
+                                    const shortLabel =
+                                      opt.id === 'trade_pact'
+                                        ? 'Trade Pact'
+                                        : opt.id === 'ceasefire'
+                                          ? 'Ceasefire'
+                                          : opt.id === 'coalition'
+                                            ? 'Coalition'
+                                            : 'Declare War';
+                                    return (
+                                      <button
+                                        key={opt.id}
+                                        type="button"
+                                        disabled={disabled}
+                                        title={opt.lockReason ?? opt.description}
+                                        onClick={() => handleDiplomacyAction(fac.id, opt.id)}
+                                        className={`min-h-[40px] rounded border px-2 text-[11px] font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                                          opt.id === 'declare_war'
+                                            ? 'border-[#DC4C4C]/45 bg-[#211115] text-[#F5A3A3] hover:border-[#DC4C4C]'
+                                            : 'border-white/[0.12] bg-[#0D1117] text-[#ECEFF4] hover:border-[#6BA8D9]'
+                                        }`}
+                                      >
+                                        {shortLabel} ({opt.costCredits.toLocaleString()} cr)
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            )}
+
+                            {facLore.length > 0 && (
+                              <div>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setExpandedFactionLore((prev) => ({
+                                      ...prev,
+                                      [fac.id]: !prev[fac.id],
+                                    }))
+                                  }
+                                  aria-expanded={loreOpen}
+                                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#6BA8D9] hover:text-white"
+                                >
+                                  <BookOpen className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                  <span>
+                                    {loreOpen
+                                      ? 'Hide Doctrine Codex'
+                                      : `Doctrine & Historical Codex (${facLore.length})`}
+                                  </span>
+                                </button>
+                                {loreOpen && (
+                                  <div className="mt-2 border-l-2 border-[#6BA8D9]/45 pl-3 space-y-2">
+                                    {facLore.map((entry) => (
+                                      <div key={entry.id} className="space-y-0.5">
+                                        <div className="font-semibold text-[#ECEFF4]">
+                                          {entry.title}
+                                        </div>
+                                        <p className="text-[#96A3B3] leading-relaxed">
+                                          {entry.body}
+                                        </p>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </>
+                        }
+                      />
                     )}
                   </article>
                 );

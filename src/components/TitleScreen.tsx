@@ -56,10 +56,12 @@ import {
   loadHallOfFame,
   STORYTELLER_DIRECTORS,
   rebuildFamilyPrologue,
+  resolveFactionDossier,
   setActiveSaveSlotId,
 } from '../engine/engine';
 import type { SaveSlotId } from '../engine/saveSlots';
 import { downloadTextFile } from '../engine/fileDownload';
+import { FactionDossierView } from './FactionDossierView';
 import {
   generateRandomCharacterSetup,
   generateRandomCitizenName,
@@ -236,6 +238,14 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       activeFactions.find((f) => f.id === factionId) ??
       catalog.factions.find((f) => f.id === factionId),
     [activeFactions, catalog.factions, factionId]
+  );
+
+  const selectedFactionDossier = useMemo(
+    () =>
+      selectedFaction
+        ? resolveFactionDossier(selectedFaction, selectedEra.id, catalog)
+        : null,
+    [selectedFaction, selectedEra.id, catalog]
   );
 
   const selectedOrigin = useMemo(
@@ -1024,6 +1034,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {activeFactions.map((fac) => {
                     const active = fac.id === factionId;
+                    const facDossier = resolveFactionDossier(fac, selectedEra.id, catalog);
                     return (
                       <button
                         key={fac.id}
@@ -1039,11 +1050,23 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                         }`}
                       >
                         <div className="text-xs font-bold text-[#ECEFF4] truncate">{fac.name}</div>
-                        <div className="text-[11px] text-[#96A3B3] truncate">{fac.shortName}</div>
+                        <div className="text-[11px] text-[#96A3B3] truncate">
+                          Led by {facDossier.activeLeader.name}
+                        </div>
                       </button>
                     );
                   })}
                 </div>
+
+                {selectedFaction && selectedFactionDossier && (
+                  <FactionDossierView
+                    key={`${selectedEra.id}-${selectedFaction.id}`}
+                    faction={selectedFaction}
+                    dossier={selectedFactionDossier}
+                    eraName={selectedEra.name}
+                    mode="creator"
+                  />
+                )}
               </section>
 
               {/* Origin Background */}

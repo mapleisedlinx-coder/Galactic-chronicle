@@ -1,0 +1,2747 @@
+{
+  "galactic_republic": {
+    "factionId": "galactic_republic",
+    "motto": "For Over a Thousand Generations, Peace Through Representative Law",
+    "governmentType": "Federal Parliamentary Republic",
+    "ideology": "A voluntary galactic federation uniting thousands of Core, Mid Rim, and Expansion Region worlds under the Galactic Senate, constitutionally committed to trade freedom, mutual defense, and diplomacy.",
+    "lawsAndJustice": "Statutes are ratified by the Galactic Senate and enforced by the Judicial Forces, Republic Navy, and sector courts. Citizens hold legal right of petition, though Core megacorporations frequently lobby exemptions.",
+    "dailyLife": "In the Core and Colonies, life hums with sky-lane commutes, university charters, bustling holo-markets, and civic festivals. Outward along the Rim, colonists juggle trade tariffs, freighter schedules, and reliance on distant Senate aid.",
+    "capitalWorld": "Coruscant",
+    "strongholds": ["Coruscant", "Corellia", "Kuat", "Anaxes", "Alderaan"],
+    "signatureFleets": [
+      "Venator-class & Valor-class Star Cruisers",
+      "Hammerhead & Consular-class Diplomatic Frigates",
+      "Republic Naval Starfighter Corps (ARC-170, Z-95, Liberator)"
+    ],
+    "groundForces": [
+      "Grand Army of the Republic / Republic Trooper Divisions",
+      "Judicial Forces & Planetary Security Garrisons"
+    ],
+    "specialUnits": [
+      "ARC Troopers & Republic Commandos",
+      "Senate Guard & Senate Commandos",
+      "Republic Strategic Information Service (SIS)"
+    ],
+    "defaultLeadership": {
+      "leader": {
+        "name": "Supreme Chancellor of the Senate",
+        "title": "Supreme Chancellor",
+        "species": "Human",
+        "reignNote": "Elected Head of State",
+        "bio": "Presides over the Galactic Senate from the Rotunda on Coruscant, balancing Core World interests, Outer Rim delegates, and Republic defense appropriations."
+      },
+      "highCommand": [
+        { "name": "Vice Chair of the Senate", "title": "Vice Chair", "species": "Chagrian", "specialty": "Legislative Floor & Treaties" },
+        { "name": "Fleet Admiral of the Core", "title": "Supreme Naval Commander", "species": "Human", "specialty": "Hyperlane Defense & Sector Fleets" },
+        { "name": "Director of Republic SIS", "title": "Intelligence Chief", "species": "Twi'lek", "specialty": "Counter-Espionage & Recon" }
+      ]
+    },
+    "leadershipByEra": {
+      "dawn_of_jedi": {
+        "leader": {
+          "name": "Chancellor Fillorean",
+          "title": "Founding Chancellor of the Core",
+          "species": "Human",
+          "reignNote": "Founding Charter of the Galactic Republic",
+          "bio": "Architect of the Unification Wars truce who bound the early Core Worlds into a shared hyperlane commonwealth."
+        },
+        "highCommand": [
+          { "name": "Navigator General Vael", "title": "Core Astrogation Marshal", "species": "Duros", "specialty": "Early Hyperdrive Routes" },
+          { "name": "Archon of Coruscant", "title": "Civic Magistrate", "species": "Human", "specialty": "Core Trade Accords" },
+          { "name": "Warden Korr", "title": "Peacekeeper Captain", "species": "Devaronian", "specialty": "Frontier Patrols" }
+        ],
+        "eraNote": "A fledgling coalition of Core human and Duros worlds forging the first charted hyperspace lanes."
+      },
+      "great_hyperspace_war": {
+        "leader": {
+          "name": "Supreme Chancellor Pultimo",
+          "title": "Supreme Chancellor",
+          "species": "Human",
+          "reignNote": "Defender of the Core during the Great Hyperspace War",
+          "bio": "Mobilized reluctant Senate houses alongside the Koros system armada to repel Naga Sadow's surprise Sith invasion of Coruscant."
+        },
+        "highCommand": [
+          { "name": "Empress Teta", "title": "Allied War Monarch of Koros", "species": "Human", "specialty": "Coalition Fleet Command" },
+          { "name": "Master Memit Nadill", "title": "Jedi Senate Advisor", "species": "Human", "specialty": "Coruscant Defense Coordination" },
+          { "name": "Admiral Ordo Teta", "title": "Core Fleet Marshal", "species": "Human", "specialty": "Blockade Relief Operations" }
+        ],
+        "eraNote": "Shocked by the sudden arrival of ancient Sith fleets, the Republic rallies every Core navy for survival."
+      },
+      "mandalorian_wars": {
+        "leader": {
+          "name": "Supreme Chancellor Tol Cressa",
+          "title": "Supreme Chancellor",
+          "species": "Human",
+          "reignNote": "Wartime Chancellor against the Neo-Crusaders",
+          "bio": "Struggled to hold Outer Rim sectors together against Mandalore the Ultimate until defiant Jedi generals rallied the Republic fleets."
+        },
+        "highCommand": [
+          { "name": "Admiral Saul Karath", "title": "Outer Rim Fleet Commander", "species": "Human", "specialty": "Cruiser Line Formations" },
+          { "name": "Commander Carth Onasi", "title": "Republic War Hero", "species": "Human", "specialty": "Fleet Escort & Tactical Evasion" },
+          { "name": "General Revan", "title": "Supreme Republic Strategist", "species": "Human", "specialty": "Asymmetric Counter-Offensives" }
+        ],
+        "eraNote": "Stretched thin across the Outer Rim while Mandalorian Neo-Crusaders burn border worlds."
+      },
+      "jedi_civil_war": {
+        "leader": {
+          "name": "Supreme Chancellor Tol Cressa",
+          "title": "Supreme Chancellor",
+          "species": "Human",
+          "reignNote": "Steward of the Republic in the Star Forge Crisis",
+          "bio": "Held the Senate together as Darth Malak's endless Star Forge fleets threatened to extinguish the Republic."
+        },
+        "highCommand": [
+          { "name": "Admiral Forn Dodonna", "title": "Commander of the Republic Navy", "species": "Human", "specialty": "Capital Ship Sieges" },
+          { "name": "Captain Carth Onasi", "title": "Veteran Flight Officer", "species": "Human", "specialty": "Strike Operations" },
+          { "name": "Bastila Shan", "title": "Jedi Battle Meditation Liaison", "species": "Human", "specialty": "Fleet-Wide Force Coordination" }
+        ],
+        "eraNote": "Fighting a desperate defensive war against former Republic heroes turned Sith conquerors."
+      },
+      "old_republic": {
+        "leader": {
+          "name": "Supreme Chancellor Leontyne Saresh",
+          "title": "Supreme Chancellor",
+          "species": "Twi'lek",
+          "reignNote": "Leader of the Republic Resurgence",
+          "bio": "Former Governor of Taris who rose to the Chancellery with fierce determination to push the reconstituted Sith Empire back to Dromund Kaas."
+        },
+        "highCommand": [
+          { "name": "Supreme Commander Jace Malcom", "title": "Head of Republic Military", "species": "Human", "specialty": "Havoc Squad & Frontline Warfare" },
+          { "name": "Grand Master Satele Shan", "title": "Jedi Strategic Liaison", "species": "Human", "specialty": "Force & War Council Strategy" },
+          { "name": "Director Jonas Balkar", "title": "SIS Chief of Operations", "species": "Human", "specialty": "Covert Intelligence Networks" }
+        ],
+        "eraNote": "Locked in a cold-turned-hot Great Galactic War with the resurgent Sith Empire."
+      },
+      "new_sith_wars": {
+        "leader": {
+          "name": "Supreme Chancellor Tarsus Valorum",
+          "title": "Supreme Chancellor",
+          "species": "Human",
+          "reignNote": "Architect of the Ruusan Reformation",
+          "bio": "First non-Jedi Chancellor in centuries, dedicated to demilitarizing the devastated galaxy and rebuilding constitutional democracy after Ruusan."
+        },
+        "highCommand": [
+          { "name": "Lord Hoth", "title": "Commander of the Army of Light", "species": "Human", "specialty": "Ruusan Frontline Leadership" },
+          { "name": "Master Valenthyne Farfalla", "title": "Jedi Fleet Commander", "species": "Bothan-Human Hybrid", "specialty": "Reinforcement Armadas" },
+          { "name": "Admiral Garm Bel Iblis I", "title": "Corellian Defense Liaison", "species": "Human", "specialty": "Core Trade Protection" }
+        ],
+        "eraNote": "Exhausted by a millennium of Sith wars, the Republic prepares for the historic Ruusan Reformation."
+      },
+      "high_republic": {
+        "leader": {
+          "name": "Supreme Chancellor Lina Soh",
+          "title": "Supreme Chancellor",
+          "species": "Human",
+          "reignNote": "Visionary of the Great Works",
+          "bio": "Championed the Starlight Beacon and Outer Rim frontier integration under the banner 'We are all the Republic', even as the Nihil struck."
+        },
+        "highCommand": [
+          { "name": "Admiral Pevel Kronara", "title": "Commander, Republic Defense Coalition", "species": "Human", "specialty": "Outer Rim Relief Fleets" },
+          { "name": "Marshal Avar Kriss", "title": "Starlight Beacon Liaison", "species": "Human", "specialty": "Frontier Crisis Response" },
+          { "name": "Senator Tia Toon", "title": "Senate Defense Committee", "species": "Sullustan", "specialty": "Naval Modernization" }
+        ],
+        "eraNote": "A golden age of exploration, Great Works, and hyperspace expansion tested by Nihil raiders."
+      },
+      "late_republic": {
+        "leader": {
+          "name": "Supreme Chancellor Finis Valorum",
+          "title": "Supreme Chancellor",
+          "species": "Human",
+          "reignNote": "Final Pre-War Chancellor",
+          "bio": "Well-intentioned Core statesman hamstrung by Senate gridlock, Trade Federation blockades, and unseen political machinations."
+        },
+        "highCommand": [
+          { "name": "Vice Chair Mas Amedda", "title": "Senate Vice Chair", "species": "Chagrian", "specialty": "Parliamentary Procedure" },
+          { "name": "Senator Sheev Palpatine", "title": "Naboo Delegation & Rising Power", "species": "Human", "specialty": "Backroom Coalitions" },
+          { "name": "Chief Judicial Officer Ranulph Tarkin", "title": "Judicial Forces Commander", "species": "Human", "specialty": "Outland Security Patrols" }
+        ],
+        "eraNote": "Prosperous on the surface, yet fracturing under megacorporation monopolies and Outer Rim resentment."
+      },
+      "clone_wars": {
+        "leader": {
+          "name": "Supreme Chancellor Sheev Palpatine",
+          "title": "Supreme Chancellor",
+          "species": "Human",
+          "reignNote": "Emergency Wartime Executive",
+          "bio": "Wields sweeping emergency war powers from Coruscant, directing the Grand Army of the Republic while quietly consolidating autocratic authority."
+        },
+        "highCommand": [
+          { "name": "Admiral Wullf Yularen", "title": "Republic Navy Fleet Admiral", "species": "Human", "specialty": "Open Circle Fleet Operations" },
+          { "name": "Vice Chair Mas Amedda", "title": "Executive Chief of Staff", "species": "Chagrian", "specialty": "Emergency Decrees" },
+          { "name": "Grand Master Yoda", "title": "Jedi General Liaison", "species": "Unknown", "specialty": "Grand Army Strategy" }
+        ],
+        "eraNote": "Mobilized on a galactic scale behind the Clone Army, trading democratic liberties for wartime survival."
+      }
+    }
+  },
+  "jedi_order": {
+    "factionId": "jedi_order",
+    "motto": "There Is No Emotion, There Is Peace — Guardians of the Living Force",
+    "governmentType": "Monastic Force Council",
+    "ideology": "Devoted to harmony with the Light Side of the Force, selfless service, diplomatic mediation, and safeguarding sentient life from Dark Side tyranny.",
+    "lawsAndJustice": "Governed by the Jedi High Council and the Jedi Code. Members renounce personal greed and attachment, answering to temple discipline while acting as neutral peacekeepers across allied worlds.",
+    "dailyLife": "Days flow between dawn lightsaber katas, archive study, meditation halls, diplomatic missions, and mentoring younglings—simple quarters balanced by galaxy-spanning voyages.",
+    "capitalWorld": "Coruscant",
+    "strongholds": ["Coruscant Jedi Temple", "Tython", "Ossus", "Ilum", "Dantooine Enclave"],
+    "signatureFleets": [
+      "Delta-7 Aethersprite & Eta-2 Actis Interceptors",
+      "Defender-class Light Corvettes",
+      "Jedi Diplomatic Shuttle Wings"
+    ],
+    "groundForces": [
+      "Jedi Guardian & Sentinel Task Forces",
+      "Temple Guard & Antarian Rangers"
+    ],
+    "specialUnits": [
+      "Jedi Shadows (Dark Side Artifact Hunters)",
+      "Jedi Battle Masters & Diplomatic Consulars",
+      "Jedi Service Corps (AgriCorps & ExplorCorps)"
+    ],
+    "defaultLeadership": {
+      "leader": {
+        "name": "Grand Master of the Order",
+        "title": "Grand Master",
+        "species": "Unknown",
+        "reignNote": "Head of the Jedi High Council",
+        "bio": "Guides the Order's spiritual balance, Padawan trials, and diplomatic standing across the galaxy."
+      },
+      "highCommand": [
+        { "name": "Master of the Order", "title": "Chair of the High Council", "species": "Human", "specialty": "Council Governance" },
+        { "name": "Chief Librarian", "title": "Keeper of the Jedi Archives", "species": "Human", "specialty": "Holocrons & Lore" },
+        { "name": "Battlemaster", "title": "Head of Lightsaber Instruction", "species": "Zabrak", "specialty": "Saber Forms I-VII" }
+      ]
+    },
+    "leadershipByEra": {
+      "dawn_of_jedi": {
+        "eraCapitalOverride": "Tython",
+        "leader": {
+          "name": "Temple Master Rajivari",
+          "title": "Senior Je'daii Master of Kaleth",
+          "species": "Human",
+          "reignNote": "Voice of the Nine Tho Yor Temples",
+          "bio": "Scholarly visionary on Tython guiding early Je'daii rangers through balance between Ashla (Light) and Bogan (Dark)."
+        },
+        "highCommand": [
+          { "name": "Master Quan-Jang", "title": "Master of Padawan Kesh", "species": "Human", "specialty": "Force Balance Philosophy" },
+          { "name": "Master Ketu", "title": "Master of Akar Kesh", "species": "Sith-Tythonian", "specialty": "Meditation & Harmony" },
+          { "name": "Ranger Lanoree Brock", "title": "Je'daii Ranger", "species": "Human", "specialty": "Tython System Patrols" }
+        ],
+        "eraNote": "Still the ancient Je'daii Order on Tython, walking the razor edge between Ashla and Bogan."
+      },
+      "great_hyperspace_war": {
+        "eraCapitalOverride": "Ossus",
+        "leader": {
+          "name": "Master Odan-Urr",
+          "title": "Keeper of the Great Jedi Library",
+          "species": "Draethos",
+          "reignNote": "Sage of Ossus & Chronicler",
+          "bio": "Ancient scholar-warrior who foresaw the Sith invasion and led Jedi defenders across Koros and Coruscant."
+        },
+        "highCommand": [
+          { "name": "Master Memit Nadill", "title": "Coruscant Jedi Envoy", "species": "Human", "specialty": "Senate Defense" },
+          { "name": "Master Ooroo", "title": "Senior Strategist", "species": "Celegian", "specialty": "Battlefield Tactics" },
+          { "name": "Master Thon", "title": "Ambria Guardian", "species": "Tchuukthai", "specialty": "Dark Side Containment" }
+        ]
+      },
+      "mandalorian_wars": {
+        "eraCapitalOverride": "Dantooine / Coruscant",
+        "leader": {
+          "name": "Master Vrook Lamar",
+          "title": "Senior High Council Master",
+          "species": "Human",
+          "reignNote": "Voice of Caution on the High Council",
+          "bio": "Advocated patience and meditation against the Mandalorian onslaught, clashing sharply with the young Jedi crusaders following Revan."
+        },
+        "highCommand": [
+          { "name": "Master Atris", "title": "Jedi Historian & Archivist", "species": "Human", "specialty": "Code Orthodoxy" },
+          { "name": "Master Vandar Tokare", "title": "Dantooine Enclave Master", "species": "Unknown", "specialty": "Initiate Training" },
+          { "name": "Revan", "title": "Leader of the Revanchists", "species": "Human", "specialty": "Frontline Intervention" }
+        ]
+      },
+      "jedi_civil_war": {
+        "eraCapitalOverride": "Dantooine / Coruscant",
+        "leader": {
+          "name": "Master Vandar Tokare",
+          "title": "Head of the Dantooine Council",
+          "species": "Unknown",
+          "reignNote": "Beacon of the Surviving Order",
+          "bio": "Steadied the fractured Order after Darth Revan and Darth Malak turned thousands of Jedi veterans to the Dark Side."
+        },
+        "highCommand": [
+          { "name": "Bastila Shan", "title": "Jedi Sentinel Prodigy", "species": "Human", "specialty": "Battle Meditation" },
+          { "name": "Master Zhar Lestin", "title": "Senior Council Instructor", "species": "Twi'lek", "specialty": "Force Mastery" },
+          { "name": "Master Dorak", "title": "Council Chronicler", "species": "Human", "specialty": "Saber & Lore Studies" }
+        ]
+      },
+      "old_republic": {
+        "eraCapitalOverride": "Tython",
+        "leader": {
+          "name": "Grand Master Satele Shan",
+          "title": "Grand Master of the Jedi Order",
+          "species": "Human",
+          "reignNote": "Rebuilder of the Order on Tython",
+          "bio": "Descendant of Revan and Bastila Shan who led the Order back to its ancestral homeworld of Tython after the Sacking of Coruscant."
+        },
+        "highCommand": [
+          { "name": "Master Syo Bakarn", "title": "Council Sage", "species": "Human", "specialty": "Diplomacy & Healing" },
+          { "name": "Master Jaric Kaedan", "title": "Wartime Strategist", "species": "Human", "specialty": "Frontline Counter-Sith Ops" },
+          { "name": "Master Bela Kiwiiks", "title": "Senior Jedi Master", "species": "Togruta", "specialty": "Padawan Mentorship" }
+        ]
+      },
+      "new_sith_wars": {
+        "eraCapitalOverride": "Coruscant / Ruusan",
+        "leader": {
+          "name": "Lord Hoth",
+          "title": "Supreme General, Army of Light",
+          "species": "Human",
+          "reignNote": "Crusader against the Brotherhood of Darkness",
+          "bio": "Reluctant Jedi warrior-lord who rallied the Order into open war on Ruusan to end a thousand years of Sith dominion."
+        },
+        "highCommand": [
+          { "name": "Master Valenthyne Farfalla", "title": "Jedi Lord & Fleet Commander", "species": "Human", "specialty": "Reinforcements & Logistics" },
+          { "name": "Master Kiel Charny", "title": "Frontline Sentinel", "species": "Human", "specialty": "Saber Duels" },
+          { "name": "Master Pernicar", "title": "Chief Healer & Confidant", "species": "Human", "specialty": "Battlefield Medicine" }
+        ]
+      },
+      "high_republic": {
+        "eraCapitalOverride": "Coruscant / Starlight Beacon",
+        "leader": {
+          "name": "Grand Master Yoda",
+          "title": "Grand Master (Co-Chair with Veter & Lahru)",
+          "species": "Unknown",
+          "reignNote": "Golden Age of the Jedi Order",
+          "bio": "Guides the Order alongside fellow Grand Masters as Jedi Knights illuminate the Outer Rim from Starlight Beacon."
+        },
+        "highCommand": [
+          { "name": "Marshal Avar Kriss", "title": "Marshal of Starlight Beacon", "species": "Human", "specialty": "Force Song Coordination" },
+          { "name": "Master Stellan Gios", "title": "High Council Master", "species": "Human", "specialty": "Diplomatic Leadership" },
+          { "name": "Master Elzar Mann", "title": "Jedi Master", "species": "Human", "specialty": "Creative Force Mastery" }
+        ]
+      },
+      "late_republic": {
+        "leader": {
+          "name": "Grand Master Yoda",
+          "title": "Grand Master of the Jedi Order",
+          "species": "Unknown",
+          "reignNote": "Eight Centuries of Wisdom",
+          "bio": "Most revered sage of the High Council, sensing a growing shroud of the Dark Side beneath the Senate's golden halls."
+        },
+        "highCommand": [
+          { "name": "Master Mace Windu", "title": "Master of the Order", "species": "Human", "specialty": "Vaapad & Council Chair" },
+          { "name": "Master Qui-Gon Jinn", "title": "Maverick Jedi Master", "species": "Human", "specialty": "The Living Force" },
+          { "name": "Master Plo Koon", "title": "High Council Master", "species": "Kel Dor", "specialty": "Starfighter Tactics & Justice" }
+        ]
+      },
+      "clone_wars": {
+        "leader": {
+          "name": "Grand Master Yoda",
+          "title": "Grand Master & High Jedi General",
+          "species": "Unknown",
+          "reignNote": "Keeper of Peace Turned Reluctant General",
+          "bio": "Leads ten thousand Jedi through the moral crucible of the Clone Wars while searching for the hidden Sith Lord in the Senate."
+        },
+        "highCommand": [
+          { "name": "Master Mace Windu", "title": "Master of the Order", "species": "Human", "specialty": "High Command & Shatterpoint" },
+          { "name": "Master Obi-Wan Kenobi", "title": "High Jedi General, 3rd Systems Army", "species": "Human", "specialty": "Soresu Defense & Negotiation" },
+          { "name": "Jedi Knight Anakin Skywalker", "title": "Hero With No Fear, 501st Legion", "species": "Human", "specialty": "Bold Assault Tactics" }
+        ]
+      },
+      "new_republic": {
+        "eraCapitalOverride": "Yavin IV",
+        "leader": {
+          "name": "Grand Master Luke Skywalker",
+          "title": "Founder of the Jedi Praxeum",
+          "species": "Human",
+          "reignNote": "Rebuilder of the Jedi Legacy",
+          "bio": "The last of the old Jedi who established the Praxeum inside the Great Temple of Yavin IV, welcoming adult trainees and married Knights."
+        },
+        "highCommand": [
+          { "name": "Master Kyle Katarn", "title": "Battlemaster of the Praxeum", "species": "Human", "specialty": "Combat & Recon Training" },
+          { "name": "Master Corran Horn", "title": "Jedi Investigator", "species": "Human", "specialty": "CorSec Tactics & Illusions" },
+          { "name": "Master Tionne Solusar", "title": "Archivist & Lorekeeper", "species": "Human", "specialty": "Recovered Jedi History" }
+        ]
+      },
+      "new_jedi_order": {
+        "eraCapitalOverride": "Ossus / Coruscant",
+        "leader": {
+          "name": "Grand Master Luke Skywalker",
+          "title": "Grand Master of the New Jedi Order",
+          "species": "Human",
+          "reignNote": "Guardian of a Reborn Order",
+          "bio": "Guides a mature, independent New Jedi Order rooted in family, compassion, and resilience against extragalactic and Dark Side crises."
+        },
+        "highCommand": [
+          { "name": "Master Mara Jade Skywalker", "title": "Jedi High Council Master", "species": "Human", "specialty": "Covert Ops & Lightsaber Mastery" },
+          { "name": "Master Kyp Durron", "title": "Council Master", "species": "Human", "specialty": "Proactive Defense & Starfighters" },
+          { "name": "Master Saba Sebatyne", "title": "Council Battlemaster", "species": "Barabel", "specialty": "Fierce Close Combat" }
+        ]
+      },
+      "legacy_era": {
+        "eraCapitalOverride": "Ossus / Hidden Temple",
+        "leader": {
+          "name": "Grand Master Kol Skywalker",
+          "title": "Head of the Jedi Council",
+          "species": "Human",
+          "reignNote": "Shepherd of the Ossus Project",
+          "bio": "Stoic defender of the Order's restoration programs who stood against the resurgence of Darth Krayt's One Sith."
+        },
+        "highCommand": [
+          { "name": "Master K'Kruhk", "title": "Senior Council Master", "species": "Whiphid", "specialty": "Surviving Ancient Wisdom" },
+          { "name": "Master Wolf Sazen", "title": "Jedi Guardian Master", "species": "Zabrak", "specialty": "Combat Mentorship" },
+          { "name": "Master T'ra Saa", "title": "Ancient Consular Master", "species": "Neti", "specialty": "Living Force Healing" }
+        ]
+      }
+    }
+  },
+  "sith_empire": {
+    "factionId": "sith_empire",
+    "motto": "Peace Is a Lie; Through Victory, Our Chains Are Broken",
+    "governmentType": "Dark Side Imperial Autocracy",
+    "ideology": "Power belongs to the strong. Fueled by the Sith Code, the Empire fuses Dark Side supremacy, ruthless meritocracy, and total military mobilization to conquer the galaxy.",
+    "lawsAndJustice": "Imperial edicts flow down from the Emperor and the Dark Council. Treason and weakness are punished without appeal, while decisive victories earn titles, estates, and command over fleets.",
+    "dailyLife": "Citizens of Dromund Kaas and Korriban live beneath towering obsidian spires, thunderous skies, and strict civic order—ambitious officers, technicians, and acolytes constantly vie for patronage and survival.",
+    "capitalWorld": "Dromund Kaas",
+    "strongholds": ["Dromund Kaas", "Korriban (Moraband)", "Ziost", "Vaiken Spacedock", "Belsavis"],
+    "signatureFleets": [
+      "Harrower-class Dreadnoughts & Centurion Battlecruisers",
+      "Fury-class Imperial Interceptors",
+      "Mark VI Supremacy Starfighter Wings"
+    ],
+    "groundForces": [
+      "Imperial Trooper Legions & Siege Walkers",
+      "Sith Marauder & Juggernaut Shock Corps"
+    ],
+    "specialUnits": [
+      "Imperial Intelligence Cipher Agents",
+      "Emperor's Wrath & Sith Inquisitors",
+      "Dark Honor Guard"
+    ],
+    "defaultLeadership": {
+      "leader": {
+        "name": "Dark Lord of the Sith",
+        "title": "Sith Emperor",
+        "species": "Sith Pureblood",
+        "reignNote": "Sovereign of the Dark Throne",
+        "bio": "Commands the Dark Council and Imperial war machine from the obsidian citadel."
+      },
+      "highCommand": [
+        { "name": "Dark Council Sphere of Defense", "title": "Dark Lord", "species": "Human", "specialty": "Fleet Conquest" },
+        { "name": "Minister of Intelligence", "title": "Keeper of Shadows", "species": "Chiss", "specialty": "Espionage & Assassination" },
+        { "name": "Grand Moff of the Armada", "title": "Supreme Admiral", "species": "Human", "specialty": "Sector Mobilization" }
+      ]
+    },
+    "leadershipByEra": {
+      "great_hyperspace_war": {
+        "eraCapitalOverride": "Korriban / Ziost",
+        "leader": {
+          "name": "Dark Lord Naga Sadow",
+          "title": "Dark Lord of the Sith",
+          "species": "Sith-Human Hybrid",
+          "reignNote": "Conqueror of the Great Hyperspace War",
+          "bio": "Master of Sith alchemy and illusions who launched the ancient Sith Empire's audacious strike directly into the Galactic Core."
+        },
+        "highCommand": [
+          { "name": "Lord Ludo Kressh", "title": "Conservative Sith Rival Lord", "species": "Sith Pureblood", "specialty": "Citadel Defense" },
+          { "name": "Lord Shar Dakhan", "title": "War Fleet Commander", "species": "Sith Pureblood", "specialty": "Koros Assaults" },
+          { "name": "Gav Daragon", "title": "Hyperspace Navigator Apprentice", "species": "Human", "specialty": "Core Route Mapping" }
+        ]
+      },
+      "jedi_civil_war": {
+        "eraCapitalOverride": "Korriban / Star Forge",
+        "leader": {
+          "name": "Darth Malak",
+          "title": "Dark Lord of the Sith",
+          "species": "Human",
+          "reignNote": "Usurper of Revan's Sith Armada",
+          "bio": "Former Republic Jedi turned brutal Sith conqueror who harnessed the ancient Rakatan Star Forge to flood the galaxy with warships."
+        },
+        "highCommand": [
+          { "name": "Admiral Saul Karath", "title": "Supreme Fleet Admiral", "species": "Human", "specialty": "Orbital Bombardment" },
+          { "name": "Darth Bandon", "title": "Sith Apprentice", "species": "Human", "specialty": "Jedi Assassination" },
+          { "name": "Master Uthar Wynn", "title": "Headmaster, Korriban Academy", "species": "Twi'lek", "specialty": "Acolyte Crucible Trials" }
+        ]
+      },
+      "old_republic": {
+        "eraCapitalOverride": "Dromund Kaas",
+        "leader": {
+          "name": "Sith Emperor Vitiate",
+          "title": "Immortal Emperor of the Sith",
+          "species": "Sith Pureblood",
+          "reignNote": "Ruler for Over a Millennium",
+          "bio": "Rebuilt the Sith Empire in hidden space for a thousand years before unleashing the Great Galactic War and sacking the Jedi Temple."
+        },
+        "highCommand": [
+          { "name": "Darth Marr", "title": "Head of the Sphere of Defense", "species": "Human", "specialty": "Pragmatic Imperial War Strategy" },
+          { "name": "Darth Malgus", "title": "Conqueror of Coruscant", "species": "Human", "specialty": "Frontline Shock Assaults" },
+          { "name": "Keeper", "title": "Director, Imperial Intelligence", "species": "Human", "specialty": "Cipher Covert Operations" }
+        ]
+      },
+      "new_sith_wars": {
+        "eraCapitalOverride": "Korriban / Ruusan",
+        "leader": {
+          "name": "Lord Skere Kaan",
+          "title": "Dark Lord of the Brotherhood of Darkness",
+          "species": "Human",
+          "reignNote": "Unifier of the Warring Sith Lords",
+          "bio": "Charismatic telepath who abolished the single Dark Lord title to unite hundreds of Sith warlords against the Army of Light—provoking Darth Bane's rebellion."
+        },
+        "highCommand": [
+          { "name": "Lord Qordis", "title": "Headmaster of the Korriban Academy", "species": "Human", "specialty": "Sith Lore & Indoctrination" },
+          { "name": "Lady Githany", "title": "Sith Sorceress & Duelist", "species": "Human", "specialty": "Lightwhip & Intrigue" },
+          { "name": "Darth Bane", "title": "Architect of the Rule of Two", "species": "Human", "specialty": "Ancient Sith Holocrons" }
+        ]
+      },
+      "legacy_era": {
+        "eraCapitalOverride": "Coruscant (One Sith Throne)",
+        "leader": {
+          "name": "Emperor Darth Krayt",
+          "title": "Dark Lord of the One Sith",
+          "species": "Human (Former Tusken Jedi)",
+          "reignNote": "Usurper of the Galactic Throne",
+          "bio": "Replaced the ancient Rule of Two with the Rule of One—thousands of loyal Sith warriors serving a single Dark Lord atop Coruscant."
+        },
+        "highCommand": [
+          { "name": "Darth Wyyrlok III", "title": "Voice of Darth Krayt", "species": "Chagrian", "specialty": "Sith Alchemy & Regency" },
+          { "name": "Darth Maladi", "title": "Head of Sith Intelligence", "species": "Devaronian", "specialty": "Sabotage & Bio-Warfare" },
+          { "name": "Darth Talon", "title": "Emperor's Hand", "species": "Twi'lek", "specialty": "Imperial Assassination" }
+        ]
+      }
+    }
+  },
+  "cis_separatists": {
+    "factionId": "cis_separatists",
+    "motto": "Independence for the Rim — Freedom From Core Corruption",
+    "governmentType": "Confederated Parliament & Corporate War Council",
+    "ideology": "Publicly champions Outer Rim self-determination against a bloated, corrupt Republic Senate; privately financed by megacorporations seeking deregulated galactic commerce.",
+    "lawsAndJustice": "Civilian worlds legislate in the Separatist Parliament on Raxus, while war zones answer to the Executive Separatist Council, tactical droid governors, and corporate charters.",
+    "dailyLife": "Citizens on Raxus and Serenno enjoy low taxes and proud local sovereignty without conscription—because automated droid factories bear the brunt of the fighting.",
+    "capitalWorld": "Raxus Secundus",
+    "strongholds": ["Raxus Secundus", "Geonosis", "Serenno", "Muunilinst", "Cato Neimoidia"],
+    "signatureFleets": [
+      "Providence-class Dreadnoughts & Lucrehulk Battleships",
+      "Munificent-class Star Frigates",
+      "Vulture Droid & Droid Tri-Fighter Swarms"
+    ],
+    "groundForces": [
+      "B1 & B2 Battle Droid Legions",
+      "AAT Hovertank & Hailfire Artillery Battalions"
+    ],
+    "specialUnits": [
+      "BX-series Commando Droids",
+      "IG-100 MagnaGuards",
+      "Super Tactical Droid Strategists"
+    ],
+    "defaultLeadership": {
+      "leader": {
+        "name": "Count Dooku (Darth Tyranus)",
+        "title": "Head of State of the Confederacy",
+        "species": "Human",
+        "reignNote": "Political Founder & Secret Sith Lord",
+        "bio": "Aristocratic former Jedi Master whose eloquent indictment of Senate corruption galvanized thousands of Rim worlds into secession."
+      },
+      "highCommand": [
+        { "name": "General Grievous", "title": "Supreme Martial Commander", "species": "Kaleesh Cyborg", "specialty": "Jedi Hunting & Droid Armadas" },
+        { "name": "Admiral Trench", "title": "Naval Blockade Strategist", "species": "Harch", "specialty": "Tactical Cloaking & Sieges" },
+        { "name": "Viceroy Nute Gunray", "title": "Trade Federation Chair", "species": "Neimoidian", "specialty": "Corporate War Financing" }
+      ],
+      "eraNote": "Waging a total industrial war across the Mid and Outer Rim with billions of battle droids."
+    },
+    "leadershipByEra": {
+      "clone_wars": {
+        "leader": {
+          "name": "Count Dooku (Darth Tyranus)",
+          "title": "Head of State of the Confederacy",
+          "species": "Human",
+          "reignNote": "Political Founder & Secret Sith Lord",
+          "bio": "Aristocratic former Jedi Master whose eloquent indictment of Senate corruption galvanized thousands of Rim worlds into secession while secretly serving Darth Sidious."
+        },
+        "highCommand": [
+          { "name": "General Grievous", "title": "Supreme Martial Commander", "species": "Kaleesh Cyborg", "specialty": "Jedi Hunting & Droid Armadas" },
+          { "name": "Admiral Trench", "title": "Naval Blockade Strategist", "species": "Harch", "specialty": "Tactical Cloaking & Sieges" },
+          { "name": "Viceroy Nute Gunray", "title": "Trade Federation Chair", "species": "Neimoidian", "specialty": "Corporate War Financing" },
+          { "name": "Senator Mina Bonteri", "title": "Separatist Parliament Moderate", "species": "Human", "specialty": "Civilian Sovereignty & Diplomacy" }
+        ],
+        "eraNote": "Waging a total industrial war across the Mid and Outer Rim with billions of battle droids."
+      }
+    }
+  },
+  "galactic_empire": {
+    "factionId": "galactic_empire",
+    "motto": "Order, Security, and Peace Across a Single Imperial Star",
+    "governmentType": "Autocratic Galactic Empire",
+    "ideology": "Built on the Tarkin Doctrine—ruling through overwhelming military presence, strict centralization, industrial might, and fear of swift reprisal against dissent.",
+    "lawsAndJustice": "Regional Moffs govern with near-absolute authority backed by the Imperial Security Bureau (ISB). Loyalty and efficiency earn generous stipends; sedition brings interrogation or orbital lockdown.",
+    "dailyLife": "Core citizens experience gleaming infrastructure, full military-industrial employment, and nightly COMPNOR broadcasts—while Outer Rim worlds endure resource strip-mining, curfews, and stormtrooper checkpoints.",
+    "capitalWorld": "Imperial Center (Coruscant)",
+    "strongholds": ["Imperial Center (Coruscant)", "Kuat Drive Yards", "Carida", "Scarif", "Bastion"],
+    "signatureFleets": [
+      "Imperial-class Star Destroyers & Executor Super Star Destroyers",
+      "Interdictor Gravity-Well Cruisers",
+      "TIE Fighter, TIE Interceptor & TIE Defender Squadrons"
+    ],
+    "groundForces": [
+      "Imperial Stormtrooper Corps & Imperial Army Regiments",
+      "AT-AT & AT-ST Armored Assault Walkers"
+    ],
+    "specialUnits": [
+      "Imperial Security Bureau (ISB) & Death Troopers",
+      "Inquisitorius (Force Hunters)",
+      "Inferno Squad & Royal Red Guard"
+    ],
+    "defaultLeadership": {
+      "leader": {
+        "name": "Emperor Sheev Palpatine",
+        "title": "Galactic Emperor",
+        "species": "Human",
+        "reignNote": "Sovereign of the First Galactic Empire",
+        "bio": "Reigns from the Imperial Palace on Coruscant, uniting absolute political power with hidden Sith mastery."
+      },
+      "highCommand": [
+        { "name": "Darth Vader", "title": "Supreme Commander of the Imperial Fleet", "species": "Human Cyborg", "specialty": "Enforcer & Jedi Purge" },
+        { "name": "Grand Moff Wilhuff Tarkin", "title": "Governor of the Outer Rim", "species": "Human", "specialty": "Tarkin Doctrine & Superweapons" },
+        { "name": "Grand Vizier Mas Amedda", "title": "Imperial Ruling Council Chair", "species": "Chagrian", "specialty": "Imperial Administration" }
+      ]
+    },
+    "leadershipByEra": {
+      "reign_of_empire": {
+        "leader": {
+          "name": "Emperor Sheev Palpatine",
+          "title": "Galactic Emperor",
+          "species": "Human",
+          "reignNote": "Architect of the New Order",
+          "bio": "Consolidating former Republic worlds into military sectors while constructing secret projects deep in the Rim."
+        },
+        "highCommand": [
+          { "name": "Darth Vader", "title": "Emperor's Enforcer", "species": "Human Cyborg", "specialty": "Inquisitorius & Tactical Strikes" },
+          { "name": "Grand Moff Wilhuff Tarkin", "title": "Governor of the Outer Rim", "species": "Human", "specialty": "Sector Pacification" },
+          { "name": "Director Orson Krennic", "title": "Advanced Weapons Research", "species": "Human", "specialty": "Project Stardust" }
+        ],
+        "eraNote": "Rapidly replacing Clone units with enlisted Stormtroopers and hunting surviving Jedi across the Rim."
+      },
+      "age_of_rebellion": {
+        "leader": {
+          "name": "Emperor Sheev Palpatine",
+          "title": "Galactic Emperor",
+          "species": "Human",
+          "reignNote": "Apex of Imperial Hegemony",
+          "bio": "Having dissolved the Imperial Senate, the Emperor rules directly through sector Moffs, Death Squadrons, and terror."
+        },
+        "highCommand": [
+          { "name": "Darth Vader", "title": "Supreme Commander, Death Squadron", "species": "Human Cyborg", "specialty": "Rebel Cell Eradication" },
+          { "name": "Grand Admiral Thrawn", "title": "Seventh Fleet Commander", "species": "Chiss", "specialty": "Art-Driven Grand Strategy" },
+          { "name": "Fleet Admiral Firmus Piett", "title": "Commander of the Executor", "species": "Human", "specialty": "Capital Fleet Operations" }
+        ],
+        "eraNote": "Engaged in open civil war against the Rebel Alliance after the destruction of Alderaan and the first Death Star."
+      },
+      "legacy_era": {
+        "eraCapitalOverride": "Bastion",
+        "leader": {
+          "name": "Emperor Roan Fel",
+          "title": "Emperor of the Fel Empire",
+          "species": "Human",
+          "reignNote": "Reformed Benevolent Imperial Dynasty",
+          "bio": "Head of the reformed Fel Empire who rejected Sith corruption, guarded by Force-using Imperial Knights sworn to serve the Light."
+        },
+        "highCommand": [
+          { "name": "Antares Draco", "title": "Leader of the Imperial Knights", "species": "Human", "specialty": "Silver-Blade Force Defense" },
+          { "name": "Princess Marasiah Fel", "title": "Imperial Knight & Heir", "species": "Human", "specialty": "Diplomatic Outreach" },
+          { "name": "Grand Admiral Morlish Veed", "title": "Regent of the Moff Council", "species": "Human", "specialty": "Political Intrigue" }
+        ],
+        "eraNote": "Split between Roan Fel's loyalist Bastion forces and Sith-backed Moffs on Coruscant."
+      }
+    }
+  },
+  "rebel_alliance": {
+    "factionId": "rebel_alliance",
+    "motto": "Rebellions Are Built on Hope — Restore the Republic",
+    "governmentType": "Coalition Resistance & Provisional High Command",
+    "ideology": "A decentralized coalition of freedom fighters, defected officers, and oppressed worlds fighting to overthrow Imperial tyranny and restore democratic constitutional rule.",
+    "lawsAndJustice": "Guided by the Declaration of Rebellion and cell operational security. Volunteers govern themselves by shared mission discipline rather than rigid hierarchy.",
+    "dailyLife": "Life unfolds inside camouflaged jungle temples, asteroid hangars, and mobile star cruiser fleets—repairing battered X-wings by night, sharing ration packs, and relying on tight-knit found families.",
+    "capitalWorld": "Yavin IV / Mobile Fleet",
+    "strongholds": ["Yavin IV", "Hoth (Echo Base)", "Mon Cala Shipyards", "Sullust", "Chandrila Cells"],
+    "signatureFleets": [
+      "MC80 Mon Calamari Star Cruisers & Nebulon-B Frigates",
+      "CR90 Corellian Corvettes",
+      "Red, Gold & Rogue Squadrons (X-wing, Y-wing, A-wing, B-wing)"
+    ],
+    "groundForces": [
+      "Alliance SpecForce Infantry & Fleet Troopers",
+      "Planetary Partisan Resistance Cells"
+    ],
+    "specialUnits": [
+      "Pathfinders (Endor & Scarif Strike Teams)",
+      "Fulcrum Intelligence Network",
+      "Bothan Spynet"
+    ],
+    "defaultLeadership": {
+      "leader": {
+        "name": "Mon Mothma",
+        "title": "Chancellor of the Alliance",
+        "species": "Human",
+        "reignNote": "Political Architect of the Rebellion",
+        "bio": "Former Chandrilan Senator who unified scattered insurgent cells into a disciplined galactic coalition."
+      },
+      "highCommand": [
+        { "name": "Admiral Gial Ackbar", "title": "Supreme Commander, Alliance Fleet", "species": "Mon Calamari", "specialty": "Capital Cruiser Warfare" },
+        { "name": "Princess Leia Organa", "title": "Alliance High Command Diplomat", "species": "Human", "specialty": "Coalition Building & Espionage" },
+        { "name": "General Crix Madine", "title": "Chief of Alliance SpecForce", "species": "Human", "specialty": "Covert Raids & Commando Ops" }
+      ]
+    },
+    "leadershipByEra": {
+      "reign_of_empire": {
+        "leader": {
+          "name": "Senator Mon Mothma",
+          "title": "Co-Founder of the Secret Rebel Network",
+          "species": "Human",
+          "reignNote": "Organizing the Underground Cells",
+          "bio": "Secretly funnels funds and intelligence from Coruscant alongside Bail Organa to unite isolated cells like Phoenix Squadron."
+        },
+        "highCommand": [
+          { "name": "Senator Bail Organa", "title": "Alderaanian Intelligence Patron", "species": "Human", "specialty": "Cell Funding & Sanctuary" },
+          { "name": "Ahsoka Tano (Fulcrum)", "title": "Chief Intelligence Coordinator", "species": "Togruta", "specialty": "Compartmentalized Spy Craft" },
+          { "name": "Captain Hera Syndulla", "title": "Phoenix Cell Wing Leader", "species": "Twi'lek", "specialty": "Blockade Running & Starfighter Ops" }
+        ],
+        "eraNote": "Operating in strict secrecy as loosely linked cells before open galactic war erupts."
+      },
+      "age_of_rebellion": {
+        "leader": {
+          "name": "Chancellor Mon Mothma",
+          "title": "Chief of State, Rebel Alliance",
+          "species": "Human",
+          "reignNote": "Leader of the Galactic Civil War",
+          "bio": "Commands the Alliance's civilian cabinet and military council from hidden bases and the Mon Calamari flagship Home One."
+        },
+        "highCommand": [
+          { "name": "Admiral Gial Ackbar", "title": "Supreme Fleet Commander", "species": "Mon Calamari", "specialty": "Cruiser Engagements" },
+          { "name": "Princess Leia Organa", "title": "General & Envoy", "species": "Human", "specialty": "Frontline Command & Diplomacy" },
+          { "name": "General Jan Dodonna", "title": "Massassi Group Commander", "species": "Human", "specialty": "Starfighter Strike Planning" }
+        ],
+        "eraNote": "Striking Imperial shipyards and superweapons in full-scale asymmetric warfare."
+      }
+    }
+  },
+  "new_republic": {
+    "factionId": "new_republic",
+    "motto": "A Free Galaxy, Rebuilt Together",
+    "governmentType": "Rotating-Capital Federal Republic",
+    "ideology": "Dedicated to demilitarization, regional self-governance, and repairing Imperial devastation—rotating its Senate capital across member worlds so no single core world dominates again.",
+    "lawsAndJustice": "Protected by the New Republic Charter and enforced by Sector Rangers and the New Republic Defense Fleet. Former Imperials face amnesty boards and war-crimes tribunals.",
+    "dailyLife": "A boom era of rebuilding, restored cultural festivals, free HoloNet journalism, and frontier homesteading—though Outer Rim worlds often complain the Senate moves too slowly against lingering warlords.",
+    "capitalWorld": "Chandrila",
+    "strongholds": ["Chandrila", "Hosnian Prime", "Nakadia", "Mon Cala", "Corellia"],
+    "signatureFleets": [
+      "Starhawk-class Battleships & MC85 Cruisers",
+      "Defender-class & Nebula-class Star Destroyers",
+      "T-70 & T-85 X-wing Defense Squadrons"
+    ],
+    "groundForces": [
+      "New Republic Defense Troopers",
+      "New Republic Sector Rangers"
+    ],
+    "specialUnits": [
+      "Alphabet & Rogue Squadron Veterans",
+      "New Republic Intelligence (NRI)",
+      "Adelphi Frontier Marshals"
+    ],
+    "defaultLeadership": {
+      "leader": {
+        "name": "Chancellor Mon Mothma",
+        "title": "First Chancellor of the New Republic",
+        "species": "Human",
+        "reignNote": "Founder of the Restored Senate",
+        "bio": "Guided the transition from wartime Rebellion into peaceful democratic governance."
+      },
+      "highCommand": [
+        { "name": "Admiral Gial Ackbar", "title": "Fleet Admiral", "species": "Mon Calamari", "specialty": "Naval Reconstruction" },
+        { "name": "Senator Leia Organa", "title": "Populist Bloc Leader", "species": "Human", "specialty": "Galactic Diplomacy" },
+        { "name": "General Wedge Antilles", "title": "Starfighter Command", "species": "Human", "specialty": "Ace Pilot Training" }
+      ]
+    },
+    "leadershipByEra": {
+      "new_republic": {
+        "eraCapitalOverride": "Chandrila",
+        "leader": {
+          "name": "Chancellor Mon Mothma",
+          "title": "Chancellor of the New Republic",
+          "species": "Human",
+          "reignNote": "Architect of the Military Disarmament Act",
+          "bio": "Guided the fledgling Senate on Chandrila through the Battle of Jakku and the Galactic Concordance."
+        },
+        "highCommand": [
+          { "name": "Admiral Gial Ackbar", "title": "Supreme Commander, Defense Fleet", "species": "Mon Calamari", "specialty": "Warlord Containment" },
+          { "name": "General Hera Syndulla", "title": "Fleet Battle Group Commander", "species": "Twi'lek", "specialty": "Outer Rim Patrols" },
+          { "name": "Captain Carson Teva", "title": "Adelphi Ranger Flight Lead", "species": "Human", "specialty": "Frontier Law Enforcement" }
+        ]
+      },
+      "rise_of_first_order": {
+        "eraCapitalOverride": "Hosnian Prime",
+        "leader": {
+          "name": "Chancellor Lanever Villecham",
+          "title": "Chancellor of the New Republic",
+          "species": "Tarsunt",
+          "reignNote": "Peacetime Steward on Hosnian Prime",
+          "bio": "Promoted Outer Rim trade treaties while underestimating the secretive military buildup of the First Order in the Unknown Regions."
+        },
+        "highCommand": [
+          { "name": "Senator Hamato Xiono", "title": "Defense Oversight Committee", "species": "Human", "specialty": "Treaty Compliance" },
+          { "name": "Admiral Ushos O. Statura", "title": "Defense Fleet Strategist", "species": "Human", "specialty": "Fleet Logistics" },
+          { "name": "Commander Iden Versio", "title": "Veteran Intelligence Advisor", "species": "Human", "specialty": "Imperial Remnant Tracking" }
+        ],
+        "eraNote": "Polarized between Populists and Centrists while the First Order prepares a devastating first strike."
+      },
+      "new_jedi_order": {
+        "eraCapitalOverride": "Coruscant / Denon",
+        "leader": {
+          "name": "Chief of State Cal Omas",
+          "title": "Chief of State, Galactic Alliance",
+          "species": "Human",
+          "reignNote": "Reformer of the Galactic Federation",
+          "bio": "Reorganized the New Republic into the resilient Galactic Federation of Free Alliances in close partnership with the New Jedi Order."
+        },
+        "highCommand": [
+          { "name": "Admiral Traest Kre'fey", "title": "Combined Defense Fleet Admiral", "species": "Bothan", "specialty": "Coalition Offensives" },
+          { "name": "General Wedge Antilles", "title": "Supreme Tactical Commander", "species": "Human", "specialty": "Deep-Space Counterstrikes" },
+          { "name": "Leia Organa Solo", "title": "Senior Ambassador", "species": "Human", "specialty": "Allied Treaties" }
+        ]
+      },
+      "legacy_era": {
+        "eraCapitalOverride": "Mobile Flagship Indomitable",
+        "leader": {
+          "name": "Admiral Gar Stazi",
+          "title": "Commander, Galactic Alliance Remnant",
+          "species": "Duros",
+          "reignNote": "Unbroken Banner of the Free Galaxy",
+          "bio": "Refused to surrender after the Sith-Imperial War, commanding the surviving Core Fleet in relentless hit-and-fade liberation campaigns."
+        },
+        "highCommand": [
+          { "name": "Captain Jaius Yorub", "title": "Executive Officer", "species": "Sullustan", "specialty": "Fleet Logistics & Refits" },
+          { "name": "Captain Jhoram Bey", "title": "Rogue Squadron Leader", "species": "Human", "specialty": "CF9 Crossfire Strikes" },
+          { "name": "Admiral Monia Gahan", "title": "Mon Calamari Liaison", "species": "Mon Calamari", "specialty": "Shipyard Resistance" }
+        ]
+      }
+    }
+  },
+  "first_order": {
+    "factionId": "first_order",
+    "motto": "From the Ashes of the Empire, Absolute Order",
+    "governmentType": "Militarized Neo-Imperial Junta",
+    "ideology": "Forged by surviving Imperial hardliners in the Unknown Regions, viewing the New Republic as weak and decadent—demanding total obedience, ideological purity, and technological supremacy.",
+    "lawsAndJustice": "Martial law without exception. Conscripted youth are conditioned from childhood into stormtrooper legions; dissent is erased by First Order Security Bureau sweeps.",
+    "dailyLife": "Aboard vast mobile Star Destroyers and frigid frontier bases, personnel follow rigorous drill schedules, sleek standardized quarters, and relentless propaganda glorifying the coming reclamation.",
+    "capitalWorld": "Supremacy / Starkiller Base",
+    "strongholds": ["Starkiller Base (Ilum)", "Mega-Class Supremacy", "Kijimi Garrison", "Unknown Regions Shipyards"],
+    "signatureFleets": [
+      "Resurgent-class Star Destroyers & Mandator IV Dreadnoughts",
+      "Mega-class Star Dreadnought Supremacy",
+      "TIE/fo, TIE/sf & TIE Silencer Wings"
+    ],
+    "groundForces": [
+      "First Order Stormtrooper Legions",
+      "AT-M6 Gorilla Walkers & Snowtrooper Divisions"
+    ],
+    "specialUnits": [
+      "Knights of Ren",
+      "Sith Troopers & Praetorian Guard",
+      "First Order Security Bureau (FOSB)"
+    ],
+    "defaultLeadership": {
+      "leader": {
+        "name": "Supreme Leader Snoke",
+        "title": "Supreme Leader of the First Order",
+        "species": "Strand-Cast",
+        "reignNote": "Dark Side Mastermind of the Unknown Regions",
+        "bio": "Commands the First Order from the throne room of the Supremacy, pitting ambitious generals and Dark Side enforcers against one another."
+      },
+      "highCommand": [
+        { "name": "Kylo Ren", "title": "Master of the Knights of Ren", "species": "Human", "specialty": "Dark Side Shock Enforcer" },
+        { "name": "General Armitage Hux", "title": "Commander of Starkiller Base", "species": "Human", "specialty": "Superweapons & Indoctrination" },
+        { "name": "Captain Phasma", "title": "Commander of the Stormtrooper Corps", "species": "Human", "specialty": "Trooper Conditioning" }
+      ]
+    },
+    "leadershipByEra": {
+      "new_republic": {
+        "eraCapitalOverride": "Unknown Regions Mobile Shipyards",
+        "leader": {
+          "name": "Grand Admiral Rae Sloane",
+          "title": "Architect of the First Order Remnant",
+          "species": "Human",
+          "reignNote": "Rebuilder Beyond the Rim",
+          "bio": "Led the surviving Imperial loyalists into the Unknown Regions after Jakku, laying the disciplined military foundation of the First Order."
+        },
+        "highCommand": [
+          { "name": "Commandant Brendol Hux", "title": "Director of Trooper Training", "species": "Human", "specialty": "Youth Conditioning Programs" },
+          { "name": "Captain Enric Pryde", "title": "Veteran Imperial Officer", "species": "Human", "specialty": "Secret Fleet Construction" },
+          { "name": "Armitage Hux", "title": "Rising Officer", "species": "Human", "specialty": "Tactical Doctrine" }
+        ],
+        "eraNote": "Building massive armadas in secret beyond charted hyperlanes while probing New Republic borders."
+      },
+      "rise_of_first_order": {
+        "leader": {
+          "name": "Supreme Leader Snoke",
+          "title": "Supreme Leader (Succeeded by Kylo Ren)",
+          "species": "Strand-Cast",
+          "reignNote": "Blitzkrieg Against the New Republic",
+          "bio": "Shattered the Hosnian System with Starkiller Base to plunge the galaxy into sudden military conquest."
+        },
+        "highCommand": [
+          { "name": "Kylo Ren", "title": "Supreme Enforcer & Heir", "species": "Human", "specialty": "Knights of Ren & Force Duels" },
+          { "name": "General Armitage Hux", "title": "Fleet Marshal", "species": "Human", "specialty": "Resurgent Armada Strikes" },
+          { "name": "Allegiant General Enric Pryde", "title": "Senior War Commander", "species": "Human", "specialty": "Total Sector Occupation" }
+        ]
+      }
+    }
+  },
+  "resistance": {
+    "factionId": "resistance",
+    "motto": "We Are the Spark That Will Light the Fire",
+    "governmentType": "Volunteer Military Vanguard",
+    "ideology": "Founded by General Leia Organa when the New Republic Senate refused to confront the First Order—driven by civic courage, rapid-response rescue, and rallying ordinary citizens across the galaxy.",
+    "lawsAndJustice": "Lean military command built on trust and volunteer oaths. Every pilot, mechanic, and spy serves by conviction rather than conscription.",
+    "dailyLife": "Cramped jungle bunkers and repurposed corvettes buzzing with droid maintenance, tactical briefings, and forged solidarity among veterans and idealistic new recruits.",
+    "capitalWorld": "D'Qar / Ajan Kloss",
+    "strongholds": ["D'Qar Base", "Ajan Kloss", "Raddus Command Cruiser", "Colossus Platform"],
+    "signatureFleets": [
+      "MC85 Star Cruiser Raddus & Bunkerbuster Corvettes",
+      "T-70 X-wing & RZ-2 A-wing Squadrons",
+      "MG-100 StarFortress Heavy Bombers"
+    ],
+    "groundForces": [
+      "Resistance Ground Troopers & Ski Speeder Recon",
+      "Allied Free Worlds Citizens' Militia"
+    ],
+    "specialUnits": [
+      "Black Squadron (Elite Starfighter Recon)",
+      "Cobalt Squadron Mechanics & Slicers",
+      "Resistance Spy Network"
+    ],
+    "defaultLeadership": {
+      "leader": {
+        "name": "General Leia Organa",
+        "title": "General & Founder of the Resistance",
+        "species": "Human",
+        "reignNote": "Voice of Galactic Conscience",
+        "bio": "Stepped down from Senate politics to build a lean volunteer vanguard capable of confronting the First Order before it was too late."
+      },
+      "highCommand": [
+        { "name": "Commander Poe Dameron", "title": "Starfighter Corps Leader", "species": "Human", "specialty": "Black Squadron Strikes" },
+        { "name": "Vice Admiral Amilyn Holdo", "title": "Fleet Strategist", "species": "Human", "specialty": "Cruiser Command & Evasion" },
+        { "name": "Admiral Gial Ackbar", "title": "Senior Naval Advisor", "species": "Mon Calamari", "specialty": "Fleet Defense" }
+      ]
+    },
+    "leadershipByEra": {
+      "rise_of_first_order": {
+        "leader": {
+          "name": "General Leia Organa",
+          "title": "Commander-in-Chief of the Resistance",
+          "species": "Human",
+          "reignNote": "Beacon Against the First Order",
+          "bio": "Rallies outnumbered pilots and spies from D'Qar to Crait, keeping hope alive after the fall of Hosnian Prime."
+        },
+        "highCommand": [
+          { "name": "Commander Poe Dameron", "title": "Black Leader", "species": "Human", "specialty": "Precision Starfighter Raids" },
+          { "name": "Vice Admiral Amilyn Holdo", "title": "Fleet Commander", "species": "Human", "specialty": "Strategic Withdrawals" },
+          { "name": "Lieutenant Kaydel Ko Connix", "title": "Operations Controller", "species": "Human", "specialty": "Base Coordination" }
+        ]
+      },
+      "new_jedi_order": {
+        "eraCapitalOverride": "Ajan Kloss",
+        "leader": {
+          "name": "General Poe Dameron",
+          "title": "Acting General of the Free Coalition",
+          "species": "Human",
+          "reignNote": "Post-Exegol Reconstruction Vanguard",
+          "bio": "Leads the veteran Resistance fleet in securing liberated Rim sectors alongside the reborn Jedi."
+        },
+        "highCommand": [
+          { "name": "General Finn", "title": "Co-General of Ground Forces", "species": "Human", "specialty": "Trooper Liberation & Assaults" },
+          { "name": "Commander Rose Tico", "title": "Engineering Corps Chief", "species": "Human", "specialty": "Fleet Systems & Logistics" },
+          { "name": "Rey Skywalker", "title": "Jedi Coalition Envoy", "species": "Human", "specialty": "Force Training & Diplomacy" }
+        ]
+      }
+    }
+  },
+  "mandalorians": {
+    "factionId": "mandalorians",
+    "motto": "This Is the Way — Strength, Honor, and Clan Above All",
+    "governmentType": "Confederated Warrior Clans",
+    "ideology": "Bound by the Resol'nare (Six Actions)—wearing armor, speaking Mando'a, defending family, raising children in the creed, contributing to the clan, and answering the Mandalore's call.",
+    "lawsAndJustice": "Disputes are settled by clan elders, covert armorers, or honorable single combat. Anyone of any species who upholds the Creed may be adopted as Mandalorian.",
+    "dailyLife": "From domed glass cities like Sundari to austere forge-bunkers on Concordia, daily life revolves around beskar smithing, jetpack drills, close-knit clan meals, and mercenary or guardian contracts.",
+    "capitalWorld": "Mandalore",
+    "strongholds": ["Mandalore (Keldabe / Sundari)", "Concordia", "Concord Dawn", "Kalevala", "Krownest"],
+    "signatureFleets": [
+      "Keldabe-class Battleships & Kandosii Dreadnoughts",
+      "Kom'rk-class Gauntlet Starfighters",
+      "Fang-class Protector Interceptors"
+    ],
+    "groundForces": [
+      "Mandalorian Clan Supercommandos",
+      "Basilisk War Droid Cavalry"
+    ],
+    "specialUnits": [
+      "Nite Owls & Clan Wren Strike Teams",
+      "Protectors of Concord Dawn",
+      "The Armorer's Beskar Forgemasters"
+    ],
+    "defaultLeadership": {
+      "leader": {
+        "name": "Mand'alor of the Clans",
+        "title": "Mandalore",
+        "species": "Human",
+        "reignNote": "Sovereign War Leader of the Clans",
+        "bio": "Unites rival Mandalorian houses through martial prowess, beskar tradition, and the sacred banner of Mandalore."
+      },
+      "highCommand": [
+        { "name": "High Armorer", "title": "Keeper of the Forge", "species": "Human", "specialty": "Beskar Metallurgy & Creed" },
+        { "name": "Clan Ordo Marshal", "title": "War Chief", "species": "Human", "specialty": "Shock Boarding Ops" },
+        { "name": "Protector Captain", "title": "Fleet Wing Leader", "species": "Human", "specialty": "Fang Fighter Defense" }
+      ]
+    },
+    "leadershipByEra": {
+      "dawn_of_jedi": {
+        "leader": {
+          "name": "Mandalore the First",
+          "title": "Founding Mand'alor",
+          "species": "Taung",
+          "reignNote": "Conqueror of the Mythosaur",
+          "bio": "Legendary Taung warlord who led his displaced people from Coruscant to claim the wild world they named Mandalore."
+        },
+        "highCommand": [
+          { "name": "Crusader Chief Vek", "title": "Taung Vanguard Leader", "species": "Taung", "specialty": "Mythosaur Hunts" },
+          { "name": "Forge-Mother Raal", "title": "First Beskar Smith", "species": "Taung", "specialty": "Ironworking" },
+          { "name": "Scout Captain Dral", "title": "Outer Rim Pathfinder", "species": "Taung", "specialty": "Sector Raids" }
+        ]
+      },
+      "great_hyperspace_war": {
+        "leader": {
+          "name": "Mandalore the Conqueror",
+          "title": "Mand'alor",
+          "species": "Taung",
+          "reignNote": "Crusader of the Early Rim",
+          "bio": "Expanded Mandalorian war clans across the Outer Rim while perfecting early Basilisk war mounts."
+        },
+        "highCommand": [
+          { "name": "Field Marshal Sharr", "title": "Crusader Chief", "species": "Taung", "specialty": "Orbital Drops" },
+          { "name": "Armorer Keldor", "title": "Beskar Master", "species": "Taung", "specialty": "Crusader Armor" },
+          { "name": "Clan Chief Ordo", "title": "Vanguard Captain", "species": "Human", "specialty": "Multi-Species Adoption" }
+        ]
+      },
+      "mandalorian_wars": {
+        "leader": {
+          "name": "Mandalore the Ultimate",
+          "title": "Mand'alor of the Neo-Crusaders",
+          "species": "Taung",
+          "reignNote": "Architect of the Mandalorian Wars",
+          "bio": "Reformed the clans into the disciplined Neo-Crusader war machine, conquering hundreds of Outer Rim worlds before meeting Revan at Malachor V."
+        },
+        "highCommand": [
+          { "name": "Cassus Fett", "title": "Chief Strategist & Field Marshal", "species": "Human", "specialty": "Neo-Crusader Logistics" },
+          { "name": "Canderous Ordo", "title": "Frontline Shock Commander", "species": "Human", "specialty": "Basilisk Assaults" },
+          { "name": "Rohlan Dyre", "title": "Veteran Crusader", "species": "Human", "specialty": "Tactical Inquiry" }
+        ]
+      },
+      "jedi_civil_war": {
+        "eraCapitalOverride": "Dxun / Mandalore",
+        "leader": {
+          "name": "Canderous Ordo (Mandalore the Preserver)",
+          "title": "Mand'alor the Preserver",
+          "species": "Human",
+          "reignNote": "Reunifier of the Scattered Clans",
+          "bio": "Reclaimed the Mask of Mandalore after Malachor V, rebuilding the shattered clans from the jungle moon of Dxun."
+        },
+        "highCommand": [
+          { "name": "Kelborn", "title": "Dxun Camp Scoutmaster", "species": "Human", "specialty": "Jungle Recon" },
+          { "name": "Zuka", "title": "Chief Quartermaster", "species": "Human", "specialty": "Salvage & Refits" },
+          { "name": "Bralor", "title": "Veteran Assault Captain", "species": "Human", "specialty": "Heavy Weapons" }
+        ]
+      },
+      "old_republic": {
+        "leader": {
+          "name": "Mandalore the Vindicated (Artus Lok)",
+          "title": "Mand'alor",
+          "species": "Human",
+          "reignNote": "Champion of the Great Hunt",
+          "bio": "Won the title by breaking the Republic blockade along the Hydian Way, guiding the clans through an uneasy alliance with the Sith Empire."
+        },
+        "highCommand": [
+          { "name": "Shae Vizla", "title": "Torchbearer & Elite Bounty Hunter", "species": "Human", "specialty": "Assault Raids" },
+          { "name": "Torian Cadera", "title": "Clan Cadera Warrior", "species": "Human", "specialty": "Honor Duels" },
+          { "name": "Jicoln Cadera", "title": "Traditionalist Elder", "species": "Human", "specialty": "Clan Independence" }
+        ]
+      },
+      "new_sith_wars": {
+        "leader": {
+          "name": "Mandalore the Uniter (Aga Awaud)",
+          "title": "Mand'alor",
+          "species": "Human",
+          "reignNote": "Guardian of Mandalorian Neutrality",
+          "bio": "Preserved Mandalorian autonomy amid a millennium of Jedi-Sith wars by turning Mandalore into a feared fortress-sector."
+        },
+        "highCommand": [
+          { "name": "Clan Leader Vizsla", "title": "Darksaber Keeper", "species": "Human", "specialty": "Jedi-Counter Combat" },
+          { "name": "Marshal Fett", "title": "Concord Dawn Protector", "species": "Human", "specialty": "Mercenary Contracts" },
+          { "name": "Master Smith Skirata", "title": "Keldabe Forgemaster", "species": "Human", "specialty": "Beskar Alloys" }
+        ]
+      },
+      "high_republic": {
+        "leader": {
+          "name": "Mandalore the Steadfast",
+          "title": "Mand'alor",
+          "species": "Human",
+          "reignNote": "Watchman of the Outer Rim Frontier",
+          "bio": "Kept the Mandalorian sector fiercely independent during the Republic's Great Works, trading beskar services while deterring Nihil raids."
+        },
+        "highCommand": [
+          { "name": "Chief Kryze of Kalevala", "title": "House Kryze Sovereign", "species": "Human", "specialty": "Civic Diplomacy" },
+          { "name": "War Chief Wren", "title": "Clan Wren Commander", "species": "Human", "specialty": "Starfighter Escorts" },
+          { "name": "Forgemaster Rook", "title": "Concordia Armorer", "species": "Human", "specialty": "Jetpack & Armor Craft" }
+        ]
+      },
+      "late_republic": {
+        "leader": {
+          "name": "Jaster Mereel",
+          "title": "Mand'alor of the True Mandalorians",
+          "species": "Human",
+          "reignNote": "Author of the Supercommando Codex",
+          "bio": "Reformed the clans into honorable professional soldiers under the Supercommando Codex, clashing with Death Watch extremists."
+        },
+        "highCommand": [
+          { "name": "Jango Fett", "title": "Adopted Heir & Commander", "species": "Human", "specialty": "Tactical Marksmanship" },
+          { "name": "Montross", "title": "Ruthless Lieutenant", "species": "Human", "specialty": "Heavy Assaults" },
+          { "name": "Duchess Satine Kryze", "title": "Rising New Mandalorian Reformer", "species": "Human", "specialty": "Pacifist Reconstruction" }
+        ]
+      },
+      "clone_wars": {
+        "leader": {
+          "name": "Duchess Satine Kryze",
+          "title": "Duchess of Mandalore & Neutral Systems Leader",
+          "species": "Human",
+          "reignNote": "Ruler of Sundari (Challenged by Death Watch)",
+          "bio": "Led the Council of Neutral Systems to keep Mandalore out of the Clone Wars while fending off Pre Vizsla's warrior insurgency."
+        },
+        "highCommand": [
+          { "name": "Pre Vizsla", "title": "Governor of Concordia & Death Watch Leader", "species": "Human", "specialty": "Darksaber Insurgency" },
+          { "name": "Bo-Katan Kryze", "title": "Nite Owls Commander", "species": "Human", "specialty": "Aerial Strike Tactics" },
+          { "name": "Prime Minister Almec", "title": "Head of Sundari Administration", "species": "Human", "specialty": "Supply Logistics" }
+        ]
+      },
+      "reign_of_empire": {
+        "leader": {
+          "name": "Bo-Katan Kryze",
+          "title": "Regent of the Free Clans",
+          "species": "Human",
+          "reignNote": "Resistance Against Imperial Occupation",
+          "bio": "Rallies House Kryze, Clan Wren, and the Protectors against Imperial viceroys occupying Mandalore."
+        },
+        "highCommand": [
+          { "name": "Fenn Rau", "title": "Leader of the Protectors", "species": "Human", "specialty": "Fang Fighter Aces" },
+          { "name": "Ursa Wren", "title": "Countess of Clan Wren", "species": "Human", "specialty": "Krownest Clan Politics" },
+          { "name": "Sabine Wren", "title": "Rebel Liaison & Explosives Artist", "species": "Human", "specialty": "Anti-Imperial Sabotage" }
+        ]
+      },
+      "age_of_rebellion": {
+        "leader": {
+          "name": "Lady Bo-Katan Kryze",
+          "title": "Mand'alor of the Resistance",
+          "species": "Human",
+          "reignNote": "Bearer of the Darksaber",
+          "bio": "United the clans under the Darksaber to drive Imperial garrisons from Mandalore before the tragic Night of a Thousand Tears."
+        },
+        "highCommand": [
+          { "name": "Fenn Rau", "title": "Chief Flight Commander", "species": "Human", "specialty": "Starfighter Tactics" },
+          { "name": "The Armorer", "title": "Tribe Forgemaster", "species": "Human", "specialty": "Covert Survival & Creed" },
+          { "name": "Paz Vizsla", "title": "Heavy Infantry Guardian", "species": "Human", "specialty": "Heavy Blaster Defense" }
+        ]
+      },
+      "new_republic": {
+        "leader": {
+          "name": "Lady Bo-Katan Kryze",
+          "title": "Reclaimer of Mandalore",
+          "species": "Human",
+          "reignNote": "Unifier of Nite Owls & Children of the Watch",
+          "bio": "United traditionalist coverts and fleet clans alongside Din Djarin to liberate the ruined surface of Mandalore and relight the Great Forge."
+        },
+        "highCommand": [
+          { "name": "Din Djarin", "title": "Clan Mudhorn Champion", "species": "Human", "specialty": "Bounty & Tactical Strikes" },
+          { "name": "The Armorer", "title": "Keeper of the Great Forge", "species": "Human", "specialty": "Creed & Beskar Forging" },
+          { "name": "Axe Woves", "title": "Fleet Mercenary Commander", "species": "Human", "specialty": "Cruiser Operations" }
+        ]
+      },
+      "rise_of_first_order": {
+        "leader": {
+          "name": "Mand'alor of the Rebuilt Forge",
+          "title": "Sovereign of Mandalore",
+          "species": "Human",
+          "reignNote": "Defender Against First Order Encroachment",
+          "bio": "Commands a resurgent, armored Mandalore patrolling its own border hyperlanes against First Order raids."
+        },
+        "highCommand": [
+          { "name": "Marshal Kryze-Wren", "title": "Fleet Warden", "species": "Human", "specialty": "Gauntlet Squadrons" },
+          { "name": "Armorer of Sundari", "title": "High Smith", "species": "Human", "specialty": "Foundling Training" },
+          { "name": "Captain Ordo", "title": "Sector Enforcer", "species": "Human", "specialty": "Anti-Piracy Sweeps" }
+        ]
+      },
+      "new_jedi_order": {
+        "leader": {
+          "name": "Boba Fett",
+          "title": "Mand'alor of the Rebuilt Clans",
+          "species": "Human (Clone)",
+          "reignNote": "Pragmatic Protector of Mandalore",
+          "bio": "Stepped into the mantle of Mandalore in his veteran years, turning the clans into an indispensable independent power during galactic crises."
+        },
+        "highCommand": [
+          { "name": "Goran Beviin", "title": "Senior War Chief", "species": "Human", "specialty": "Clan Coordination" },
+          { "name": "Mirta Gev", "title": "Envoy & Scout", "species": "Human", "specialty": "Recon & Diplomacy" },
+          { "name": "Baltan Carid", "title": "Commander, Mandalorian Protectors", "species": "Human", "specialty": "Strike Commando Ops" }
+        ]
+      },
+      "legacy_era": {
+        "leader": {
+          "name": "Chernan Ordo",
+          "title": "Mand'alor of the Legacy Clans",
+          "species": "Human",
+          "reignNote": "Defender Against Sith Intrigue",
+          "bio": "Led the Mandalorian warriors through the turmoil of the Sith-Imperial War, keeping clan honor fiercely guarded."
+        },
+        "highCommand": [
+          { "name": "Hondo Karr", "title": "Mandalorian Commando", "species": "Human", "specialty": "Anti-Sith Guerilla Ops" },
+          { "name": "Yaga Auchs", "title": "Rival Clan Claimant", "species": "Human", "specialty": "Political Maneuvering" },
+          { "name": "Tes Vevec", "title": "Vanguard Captain", "species": "Human", "specialty": "Heavy Boarding" }
+        ]
+      }
+    }
+  },
+  "hutt_cartel": {
+    "factionId": "hutt_cartel",
+    "motto": "Empires Rise and Fall; the Kajidics Endure",
+    "governmentType": "Grand Hutt Council (Syndicate Oligarchy)",
+    "ideology": "Pure mercantile pragmatism and family prestige. Every war is a market opportunity, every treaty a business contract, and every debt eventually collected with interest.",
+    "lawsAndJustice": "Hutt Space answers only to the Grand Hutt Council of the five ruling kajidics. Smuggling, gambling, and indenture are licensed enterprises; stealing from a Hutt triggers a sector-wide bounty.",
+    "dailyLife": "Beneath Nar Shaddaa's neon spires and Nal Hutta's humid palaces, life is a nonstop bazaar of cantina deals, swoop races, cargo auctions, and hired muscle earning fast credits.",
+    "capitalWorld": "Nal Hutta",
+    "strongholds": ["Nal Hutta", "Nar Shaddaa", "Tatooine", "Toyddaria", "Makeb"],
+    "signatureFleets": [
+      "Szajin-class & Chelandion Cruisers",
+      "M3-A Scyk & Dunelizard Mercenary Fighters",
+      "Armored Luxury Sail Barges"
+    ],
+    "groundForces": [
+      "Nikto, Weequay & Klatooinian Cartel Enforcers",
+      "Gamorrean Palace Guards"
+    ],
+    "specialUnits": [
+      "Hutt Syndicate Bounty Trackers",
+      "Kajidic Spice Smuggling Rings",
+      "Gladiator Pit Champions"
+    ],
+    "defaultLeadership": {
+      "leader": {
+        "name": "Grand Hutt Council",
+        "title": "Ruling Kajidic Elders",
+        "species": "Hutt",
+        "reignNote": "Millennia-Old Cartel Directorate",
+        "bio": "The five ancient Hutt crime families—Desilijic, Besadii, Jiramma, Qunaalac, and Anjiliac—governing Hutt Space by uneasy consensus."
+      },
+      "highCommand": [
+        { "name": "Head of the Desilijic Kajidic", "title": "Crime Lord", "species": "Hutt", "specialty": "Outer Rim Smuggling" },
+        { "name": "Head of the Besadii Kajidic", "title": "Syndicate Magnate", "species": "Hutt", "specialty": "Spice & Mining Monopolies" },
+        { "name": "Chief Majordomo", "title": "Cartel Chamberlain", "species": "Twi'lek", "specialty": "Contract Brokerage" }
+      ]
+    },
+    "leadershipByEra": {
+      "dawn_of_jedi": {
+        "eraCapitalOverride": "Varl / Nal Hutta",
+        "leader": {
+          "name": "Kossak Inijic Ar'durv",
+          "title": "Warlord of the Hutt Empire",
+          "species": "Hutt",
+          "reignNote": "Victor Over Xim the Despot",
+          "bio": "Ancient Hutt conqueror who shattered Xim the Despot's empire at the Third Battle of Vontor and bound the Nikto, Klatooinian, and Vodran worlds to Hutt service."
+        },
+        "highCommand": [
+          { "name": "Vontor Treaty Arbiters", "title": "Kajidic Envoys", "species": "Hutt", "specialty": "Vassal Species Pacts" },
+          { "name": "Clan Elder Besadii", "title": "Founding Magnate", "species": "Hutt", "specialty": "Rim Tribute Collection" },
+          { "name": "Warchief Klatooine", "title": "Treaty Vanguard", "species": "Klatooinian", "specialty": "Armored Enforcer Legions" }
+        ]
+      },
+      "great_hyperspace_war": {
+        "leader": {
+          "name": "Boonta Hestilic Shad'ruu",
+          "title": "Supreme Hutt Magnate",
+          "species": "Hutt",
+          "reignNote": "Legendary Patron of Boonta Eve",
+          "bio": "Famed Hutt ruler who transitioned the kajidics from brute conquest to untouchable commercial dominance while Republic and Sith armadas bled each other dry."
+        },
+        "highCommand": [
+          { "name": "Elder Desilijic", "title": "Trade Route Baron", "species": "Hutt", "specialty": "Neutral Arms Brokering" },
+          { "name": "Arch-Broker Jiramma", "title": "Spice & Salvage Lord", "species": "Hutt", "specialty": "Wartime Profiteering" },
+          { "name": "Captain Skarr", "title": "Mercenary Fleet Chief", "species": "Nikto", "specialty": "Convoy Raiding" }
+        ]
+      },
+      "mandalorian_wars": {
+        "leader": {
+          "name": "Grand Lord Popara Anjiliac Diresto",
+          "title": "Elder of the Grand Hutt Council",
+          "species": "Hutt",
+          "reignNote": "Borderland Arms Broker",
+          "bio": "Steered Hutt Space through Mandalorian Neo-Crusader border raids by selling starship fuel and mercenaries to both sides at ruinous wartime markups."
+        },
+        "highCommand": [
+          { "name": "Mika Anjiliac Chiera", "title": "Heir & Fleet Financier", "species": "Hutt", "specialty": "Outer Rim Smuggling" },
+          { "name": "Gorga Besadii", "title": "Nar Shaddaa Overseer", "species": "Hutt", "specialty": "Refugee Moon Rackets" },
+          { "name": "Commander Rusk", "title": "Cartel Guard Captain", "species": "Weequay", "specialty": "Palace Defense" }
+        ]
+      },
+      "jedi_civil_war": {
+        "leader": {
+          "name": "Vogga the Hutt",
+          "title": "Nar Shaddaa Fuel Baron",
+          "species": "Hutt",
+          "reignNote": "Kingpin of the Smuggler's Moon",
+          "bio": "Cornered Outer Rim starship fuel shipments from Nar Shaddaa during the devastating Jedi Civil War, outlasting both Republic patrols and Exchange rivals."
+        },
+        "highCommand": [
+          { "name": "Motta the Hutt", "title": "Tatooine Swoop Mogul", "species": "Hutt", "specialty": "Gambling & Racing Circuits" },
+          { "name": "Ajuur the Hutt", "title": "Taris Arena Promoter", "species": "Hutt", "specialty": "Gladiator Dueling Rings" },
+          { "name": "Goto Liaison", "title": "Underworld Broker", "species": "Human", "specialty": "Bounty Syndication" }
+        ]
+      },
+      "old_republic": {
+        "leader": {
+          "name": "Supreme Mogul Karagga the Unyielding",
+          "title": "Supreme Mogul of the Hutt Cartel",
+          "species": "Hutt",
+          "reignNote": "Expansionist Mogul of Nal Hutta",
+          "bio": "Ambitious Hutt warlord who leveraged the Republic-Sith war to annex neutral Outer Rim worlds and launch Isotope-5 ventures."
+        },
+        "highCommand": [
+          { "name": "Toborro the Hutt", "title": "Archon of Makeb", "species": "Hutt", "specialty": "Isotope-5 Extraction" },
+          { "name": "Nem'ro the Hutt", "title": "Jiguuna Crime Boss", "species": "Hutt", "specialty": "Cantina & Mercenary Trade" },
+          { "name": "Fa'athra the Hutt", "title": "Rival Industrialist", "species": "Hutt", "specialty": "Arms Manufacturing" }
+        ]
+      },
+      "new_sith_wars": {
+        "leader": {
+          "name": "Grand Lord Gorba the Elder",
+          "title": "Patriarch of the Hutt Council",
+          "species": "Hutt",
+          "reignNote": "Sovereign of the Dark Age Trade Lanes",
+          "bio": "When Republic HoloNet relays collapsed during the New Sith Wars, Hutt spice couriers became the only reliable cargo lifeline across half the Outer Rim."
+        },
+        "highCommand": [
+          { "name": "Lady Vess Besadii", "title": "Council Treasurer", "species": "Hutt", "specialty": "Hard-Currency Bullion" },
+          { "name": "Lord Drako Desilijic", "title": "Mercenary Contractor", "species": "Hutt", "specialty": "Privateer Flotillas" },
+          { "name": "Majordomo Kael", "title": "Court Factor", "species": "Twi'lek", "specialty": "Borderland Bribery" }
+        ]
+      },
+      "high_republic": {
+        "leader": {
+          "name": "Myarga the Hutt",
+          "title": "Council Matriarch of the Cartel",
+          "species": "Hutt",
+          "reignNote": "Shrewd Negotiator of the Frontier",
+          "bio": "Directed Hutt trade lanes across the Outer Rim, striking temporary alliances even with the Jedi when Drengir horrors threatened cartel profits."
+        },
+        "highCommand": [
+          { "name": "Skarabda the Hutt", "title": "Kajidic Enforcer", "species": "Hutt", "specialty": "Mercenary Fleets" },
+          { "name": "Jabba Desilijic Tiure (Young Heir)", "title": "Rising Desilijic Scion", "species": "Hutt", "specialty": "Tatooine Expansion" },
+          { "name": "Captain Vane", "title": "Cartel Privateer", "species": "Nikto", "specialty": "Shipping Protection" }
+        ]
+      },
+      "late_republic": {
+        "leader": {
+          "name": "Gardulla Besadii the Elder",
+          "title": "Outer Rim Cartel Matriarch",
+          "species": "Hutt",
+          "reignNote": "Ruler of Mos Espa & Boonta Eve",
+          "bio": "Dominated Tatooine's podracing spectacles and Outer Rim shipping monopolies before losing key territory to her rising rival Jabba Desilijic Tiure."
+        },
+        "highCommand": [
+          { "name": "Jabba Desilijic Tiure", "title": "Desilijic Crime Lord", "species": "Hutt", "specialty": "Spice & Smuggling Expansion" },
+          { "name": "Ziro Desilijic Tiure", "title": "Coruscant Underworld Envoy", "species": "Hutt", "specialty": "Senate Blackmail & Clubs" },
+          { "name": "Bib Fortuna", "title": "Rising Majordomo", "species": "Twi'lek", "specialty": "Tatooine Logistics" }
+        ]
+      },
+      "clone_wars": {
+        "leader": {
+          "name": "Jabba Desilijic Tiure",
+          "title": "Chief Spokesperson, Grand Hutt Council",
+          "species": "Hutt",
+          "reignNote": "Kingpin of the Outer Rim Hyperlanes",
+          "bio": "Controlled the vital Outer Rim hyperspace corridors coveted by both the Republic and Separatists during the Clone Wars."
+        },
+        "highCommand": [
+          { "name": "Gardulla the Elder", "title": "Besadii Matriarch", "species": "Hutt", "specialty": "Tatooine Podracing & Bets" },
+          { "name": "Oruba the Hutt", "title": "Council Diplomat", "species": "Hutt", "specialty": "Treaty Brokering" },
+          { "name": "Marlo the Hutt", "title": "Council Strategist", "species": "Hutt", "specialty": "Syndicate Security" }
+        ]
+      },
+      "reign_of_empire": {
+        "leader": {
+          "name": "Jabba Desilijic Tiure",
+          "title": "Daimyo of Tatooine & Council Titan",
+          "species": "Hutt",
+          "reignNote": "Imperially Tolerated Crime Sovereign",
+          "bio": "Struck lucrative raw-material treaties with Darth Vader and the Empire, cementing Desilijic dominance over the Rim."
+        },
+        "highCommand": [
+          { "name": "Bib Fortuna", "title": "Chief Majordomo", "species": "Twi'lek", "specialty": "Palace Intrigue" },
+          { "name": "Bokku the Hutt", "title": "Council Hardliner", "species": "Hutt", "specialty": "Crimson Dawn Rivalry" },
+          { "name": "Boba Fett", "title": "Preferred Contract Hunter", "species": "Human", "specialty": "High-Value Retrievals" }
+        ]
+      },
+      "age_of_rebellion": {
+        "leader": {
+          "name": "Jabba Desilijic Tiure",
+          "title": "Supreme Crime Lord of Tatooine",
+          "species": "Hutt",
+          "reignNote": "Apex of Desilijic Power",
+          "bio": "Held court in his Dune Sea palace over smugglers, bounty hunters, and corrupt Imperial governors alike."
+        },
+        "highCommand": [
+          { "name": "Bib Fortuna", "title": "Palace Majordomo", "species": "Twi'lek", "specialty": "Court Gatekeeping" },
+          { "name": "Ephant Mon", "title": "Head of Palace Security", "species": "Chevin", "specialty": "Smuggling Logistics" },
+          { "name": "Barada", "title": "Master of Skiff Hangars", "species": "Klatooinian", "specialty": "Fleet Maintenance" }
+        ]
+      },
+      "new_republic": {
+        "leader": {
+          "name": "Durga Besadii Tai",
+          "title": "Head of the Besadii Kajidic",
+          "species": "Hutt",
+          "reignNote": "Post-Jabba Cartel Reformer",
+          "bio": "Filled the power vacuum after Jabba's death on Tatooine, modernizing cartel intelligence and bidding for Black Sun assets."
+        },
+        "highCommand": [
+          { "name": "The Hutt Twins", "title": "Desilijic Claimants", "species": "Hutt", "specialty": "Outer Rim Territorial Claims" },
+          { "name": "Gorga Desilijic Aarrpo", "title": "Nal Hutta Councilor", "species": "Hutt", "specialty": "Council Finance" },
+          { "name": "Krrsantan", "title": "Syndicate Enforcer", "species": "Wookiee", "specialty": "Heavy Intimidation" }
+        ]
+      },
+      "rise_of_first_order": {
+        "leader": {
+          "name": "Lord Gorga Desilijic Aarrpo",
+          "title": "Senior Patriarch, Grand Hutt Council",
+          "species": "Hutt",
+          "reignNote": "Quietly Profiting From Cold War Rearmament",
+          "bio": "Kept Hutt Space officially neutral while funneling covert hyperdrive alloys and untraceable munitions to both First Order buyers and Resistance smugglers."
+        },
+        "highCommand": [
+          { "name": "Rotta Desilijic Tiure", "title": "Desilijic Heir", "species": "Hutt", "specialty": "Rim Territory Consolidation" },
+          { "name": "Lady Sola Besadii", "title": "Canto Bight Financier", "species": "Hutt", "specialty": "Casino & Arms Laundering" },
+          { "name": "Captain Sidon Ithano", "title": "Contract Corsair", "species": "Delphidian", "specialty": "Deep-Rim Salvage" }
+        ]
+      },
+      "new_jedi_order": {
+        "leader": {
+          "name": "Borga Besadii Diori",
+          "title": "Matriarch of the Hutt Council",
+          "species": "Hutt",
+          "reignNote": "Cunning Survivor of Galactic Upheaval",
+          "bio": "Guided the surviving kajidics through catastrophic Rim wars by rebuilding Nal Hutta's trade vaults and forging pragmatic deals with the Galactic Alliance."
+        },
+        "highCommand": [
+          { "name": "Randa Besadii Diori", "title": "Syndicate Envoy", "species": "Hutt", "specialty": "Covert Espionage" },
+          { "name": "Aruk's Remnant Factors", "title": "Spice Directors", "species": "Hutt", "specialty": "Ylesia Route Recovery" },
+          { "name": "Commander Vorr", "title": "Mercenary Defense Chief", "species": "Nikto", "specialty": "Hutt Space Patrols" }
+        ]
+      },
+      "legacy_era": {
+        "leader": {
+          "name": "Vedo Anjiliac Atirue",
+          "title": "Grand Council Spokesperson",
+          "species": "Hutt",
+          "reignNote": "Shadow Broker of the Legacy Era",
+          "bio": "Preserved Hutt independence amidst Darth Krayt's Sith Empire and the Fel Remnant by keeping Nar Shaddaa open to every exile, smuggler, and rogue agent."
+        },
+        "highCommand": [
+          { "name": "Queen Jool", "title": "Coruscant Underworld Hostess", "species": "Hutt", "specialty": "Bounty & Intel Cantinas" },
+          { "name": "Azzim Anjiliac Paan", "title": "Kajidic Enforcer", "species": "Hutt", "specialty": "Smuggling Escorts" },
+          { "name": "Rik Duel Liaison", "title": "Mercenary Recruiter", "species": "Human", "specialty": "Rim Contraband" }
+        ]
+      }
+    }
+  },
+  "crimson_dawn": {
+    "factionId": "crimson_dawn",
+    "motto": "In the Shadows, Everything Has a Price",
+    "governmentType": "Secretive Hierarchical Crime Syndicate",
+    "ideology": "Operates behind velvet high-society fronts, luxury yachts, and silent assassins—manipulating galactic wars from the dark to topple rival syndicates and empires alike.",
+    "lawsAndJustice": "Obedience is absolute and betrayal fatal. Operatives are branded with the crimson sigil and rewarded with wealth, luxury, and elite intel so long as they never question the hidden apex.",
+    "dailyLife": "A world of gilded star-yacht galas, black-market auctions, encrypted dead-drops, and razor-edged intrigue where a charming smile hides a vibroblade.",
+    "capitalWorld": "First Light / Dathomir Network",
+    "strongholds": ["First Light Flagship Yacht", "Dathomir", "Kessel Contacts", "Canto Bight Fronts"],
+    "signatureFleets": [
+      "Kalevala-class Yacht Flagship First Light",
+      "Modified Corvettes & Stealth Couriers"
+    ],
+    "groundForces": [
+      "Hylobon Enforcers",
+      "Crimson Dawn Mercenary Guard"
+    ],
+    "specialUnits": [
+      "Knights of Ren (Tactical Ties) & Elite Assassins",
+      "Teras Kasi Close-Combat Masters",
+      "Deep-Cover High Society Spies"
+    ],
+    "defaultLeadership": {
+      "leader": {
+        "name": "Dryden Vos",
+        "title": "Public Figurehead of Crimson Dawn",
+        "species": "Near-Human",
+        "reignNote": "Master of the First Light",
+        "bio": "Cultured, lethal syndicate boss who orchestrated coaxium heists and political blackmail while answering to Maul in the shadows."
+      },
+      "highCommand": [
+        { "name": "Qi'ra", "title": "Top Lieutenant", "species": "Human", "specialty": "Teras Kasi & High-Society Intrigue" },
+        { "name": "Margo", "title": "Operations Attendant", "species": "Imroosian", "specialty": "Vault Logistics" },
+        { "name": "Aemon Gremm", "title": "Enforcer Captain", "species": "Hylobon", "specialty": "Security & Extraction" }
+      ]
+    },
+    "leadershipByEra": {
+      "clone_wars": {
+        "eraCapitalOverride": "Dathomir / Mandalore Shadow Collective",
+        "leader": {
+          "name": "Maul",
+          "title": "Founder & Shadow Architect",
+          "species": "Dathomirian Zabrak",
+          "reignNote": "Architect of the Shadow Collective",
+          "bio": "Forged Crimson Dawn alongside Black Sun and the Pykes as his personal underworld empire to rival Darth Sidious."
+        },
+        "highCommand": [
+          { "name": "Dryden Vos", "title": "Syndicate Enforcer", "species": "Near-Human", "specialty": "Coaxium & Recruitment" },
+          { "name": "Gar Saxon", "title": "Shadow Collective Commando", "species": "Human", "specialty": "Mandalorian Shock Raids" },
+          { "name": "Rook Kast", "title": "Supercommando Captain", "species": "Human", "specialty": "Strike Operations" }
+        ]
+      },
+      "reign_of_empire": {
+        "leader": {
+          "name": "Dryden Vos (Answering to Maul)",
+          "title": "Syndicate Boss",
+          "species": "Near-Human",
+          "reignNote": "Height of the Coaxium Trade",
+          "bio": "Turned Crimson Dawn into the galaxy's slickest, most feared criminal syndicate from the decks of the First Light."
+        },
+        "highCommand": [
+          { "name": "Qi'ra", "title": "Executive Lieutenant", "species": "Human", "specialty": "Strategic Diplomacy & Combat" },
+          { "name": "Maul", "title": "Hidden True Master", "species": "Dathomirian Zabrak", "specialty": "Shadow Direction" },
+          { "name": "Tobias Beckett", "title": "Contract Crew Leader", "species": "Human", "specialty": "High-Risk Heists" }
+        ]
+      },
+      "age_of_rebellion": {
+        "leader": {
+          "name": "Lady Qi'ra",
+          "title": "Sovereign of Crimson Dawn",
+          "species": "Human",
+          "reignNote": "Mastermind of the Syndicate War",
+          "bio": "Claimed the throne after Dryden Vos and Maul, embedding spies inside the Empire, Rebellion, and Hutt Cartel to destabilize the Sith themselves."
+        },
+        "highCommand": [
+          { "name": "The Archivist (Sava Madelin Sun)", "title": "Lore & Relic Keeper", "species": "Human", "specialty": "Ancient Force Artifacts" },
+          { "name": "Ochi of Bestoon", "title": "Contract Assassin", "species": "Unknown", "specialty": "Sith Tracking" },
+          { "name": "Deathstick", "title": "Top Syndicate Assassin", "species": "Nightsister", "specialty": "Silent Eliminations" }
+        ]
+      }
+    }
+  },
+  "pyke_syndicate": {
+    "factionId": "pyke_syndicate",
+    "motto": "The Spice Must Flow Through Oba Diah",
+    "governmentType": "Family Cartel Directorate",
+    "ideology": "Controls the galaxy's premier spice-refining and distribution pipelines from Kessel through Oba Diah—prioritizing uninterrupted cargo routes over ideology or banners.",
+    "lawsAndJustice": "Oba Diah's citadel courts enforce strict cargo quotas and exclusivity contracts. Interlopers who skim spice shipments face swift assassination or blockaded ports.",
+    "dailyLife": "A disciplined logistics network of masked couriers, Kessel mine overseers, customs fixers, and guarded spice warehouses humming around the clock.",
+    "capitalWorld": "Oba Diah",
+    "strongholds": ["Oba Diah", "Kessel", "Mos Espa Outposts", "Coruscant Level 1313"],
+    "signatureFleets": [
+      "Armored Spice Freighters & Escort Corvettes",
+      "Custom Mercenary Starfighter Wings"
+    ],
+    "groundForces": [
+      "Pyke Syndicate Foot Soldiers",
+      "Kessel Mine Security Droids"
+    ],
+    "specialUnits": [
+      "Masked Pyke Enforcers",
+      "Kessel Run Astrogation Couriers",
+      "Hired Trandoshan & Klatooinian Shock Teams"
+    ],
+    "defaultLeadership": {
+      "leader": {
+        "name": "Minister Lom Pyke",
+        "title": "Head of the Pyke Syndicate",
+        "species": "Pyke",
+        "reignNote": "Master of Oba Diah",
+        "bio": "Expanded the Syndicate's monopoly over Kessel's spice mines while navigating shifting galactic wars."
+      },
+      "highCommand": [
+        { "name": "Marg Krim", "title": "Syndicate Minister", "species": "Pyke", "specialty": "Distribution Logistics" },
+        { "name": "Fife", "title": "Operations Majordomo", "species": "Pyke", "specialty": "Outer Rim Expansion" },
+        { "name": "Quay Tolsite", "title": "Kessel Operations Chief", "species": "Pyke", "specialty": "Mine Administration" }
+      ]
+    },
+    "leadershipByEra": {
+      "high_republic": {
+        "leader": {
+          "name": "Minister Toora Pyke",
+          "title": "Syndicate Director",
+          "species": "Pyke",
+          "reignNote": "Expansion Along Frontier Lanes",
+          "bio": "Turned Kessel's early boom into an entrenched spice empire supplying Core and Rim black markets alike."
+        },
+        "highCommand": [
+          { "name": "Envoy Vorr", "title": "Trade Broker", "species": "Pyke", "specialty": "Tariff Bribery" },
+          { "name": "Warden Skel", "title": "Kessel Overseer", "species": "Pyke", "specialty": "Mining Quotas" },
+          { "name": "Captain Rax", "title": "Convoy Guard", "species": "Weequay", "specialty": "Anti-Nihil Escorts" }
+        ]
+      },
+      "late_republic": {
+        "leader": {
+          "name": "Minister Lom Pyke",
+          "title": "Syndicate Director of Oba Diah",
+          "species": "Pyke",
+          "reignNote": "Consolidating the Kessel Monopoly",
+          "bio": "Secured exclusive off-world shipping rights from Kessel's royal house and embedded Pyke brokers deep inside Coruscant's lower levels."
+        },
+        "highCommand": [
+          { "name": "Marg Krim", "title": "Chief Logistics Minister", "species": "Pyke", "specialty": "Core World Distribution" },
+          { "name": "Fife", "title": "Operations Majordomo", "species": "Pyke", "specialty": "Smuggling Contracts" },
+          { "name": "Warden Vex", "title": "Kessel Dockmaster", "species": "Pyke", "specialty": "Bulk Cargo Security" }
+        ]
+      },
+      "clone_wars": {
+        "leader": {
+          "name": "Lom Pyke",
+          "title": "Minister of the Pyke Syndicate",
+          "species": "Pyke",
+          "reignNote": "Wartime Spice Baron",
+          "bio": "Balanced secret Separatist deals and Maul's Shadow Collective while keeping Oba Diah's vaults overflowing."
+        },
+        "highCommand": [
+          { "name": "Marg Krim", "title": "Second-in-Command", "species": "Pyke", "specialty": "Coruscant Underworld" },
+          { "name": "Fife", "title": "Chief Enforcer", "species": "Pyke", "specialty": "Territorial Deals" },
+          { "name": "Vigo Liaison", "title": "Shadow Collective Envoy", "species": "Pyke", "specialty": "Syndicate Coordination" }
+        ]
+      },
+      "reign_of_empire": {
+        "leader": {
+          "name": "Marg Krim",
+          "title": "Minister of Oba Diah",
+          "species": "Pyke",
+          "reignNote": "Imperial-Era Cartel Expansion",
+          "bio": "Protected Kessel's spice and coaxium infrastructure through ruthless deals with Imperial sector governors."
+        },
+        "highCommand": [
+          { "name": "Quay Tolsite", "title": "Kessel Mines Director", "species": "Pyke", "specialty": "Coaxium & Spice Refining" },
+          { "name": "Fife", "title": "Outer Rim Boss", "species": "Pyke", "specialty": "Tatooine Transit" },
+          { "name": "Enforcer Drell", "title": "Security Captain", "species": "Pyke", "specialty": "Shipment Protection" }
+        ]
+      },
+      "age_of_rebellion": {
+        "leader": {
+          "name": "Minister Marg Krim",
+          "title": "Supreme Director of the Pyke Syndicate",
+          "species": "Pyke",
+          "reignNote": "Shadow Syndicate War Belligerent",
+          "bio": "Navigated the bloody underworld conflict sparked by Crimson Dawn while keeping spice and coaxium convoys running past Imperial blockades."
+        },
+        "highCommand": [
+          { "name": "Fife", "title": "Senior Majordomo", "species": "Pyke", "specialty": "Outer Rim Expansion" },
+          { "name": "Director Gorak", "title": "Kessel Reconstruction Chief", "species": "Pyke", "specialty": "Post-Revolt Mine Recovery" },
+          { "name": "Enforcer Taan", "title": "Syndicate Security Chief", "species": "Pyke", "specialty": "Counter-Sabotage" }
+        ]
+      },
+      "new_republic": {
+        "leader": {
+          "name": "Oba Diah Syndicate Boss",
+          "title": "Supreme Pyke Minister",
+          "species": "Pyke",
+          "reignNote": "Post-Empire Rim Land Grab",
+          "bio": "Moved aggressively into former Hutt territories like Tatooine following the Empire's collapse."
+        },
+        "highCommand": [
+          { "name": "Mos Espa Pyke Boss", "title": "Tatooine Sector Commander", "species": "Pyke", "specialty": "Desert Rail Convoys" },
+          { "name": "Cad Bane", "title": "Contracted Enforcer", "species": "Duros", "specialty": "High-Stakes Duels" },
+          { "name": "Mayor Mok Shaiz Liaison", "title": "Civic Fixer", "species": "Ithorian", "specialty": "Municipal Influence" }
+        ]
+      }
+    }
+  },
+  "bounty_hunters_guild": {
+    "factionId": "bounty_hunters_guild",
+    "motto": "No Target Too Far; Always Honor the Puck",
+    "governmentType": "Chartered Professional Guild",
+    "ideology": "Strictly neutral contractors operating under the Bounty Hunters' Creed: never slay a fellow Guild member, honor the client's terms (warm or cold), and protect the Guild's legal charter.",
+    "lawsAndJustice": "Authorized by governments from the Republic to the Empire to pursue licensed warrants across jurisdictions. Violating the Creed revokes tracking fob access and puts a hunter on the board.",
+    "dailyLife": "Spacers trade intel in smoky Guild cantinas, tune personal gunships, check holopucks for fresh bounties, and balance dangerous solitary hunts with fat payout nights.",
+    "capitalWorld": "Nevarro / Sector Guildhouses",
+    "strongholds": ["Nevarro Cantina Guildhouse", "Nar Shaddaa Lodge", "Coruscant Lower Levels", "Kuat Warrant Office"],
+    "signatureFleets": [
+      "Firespray-31 & Razor Crest Gunships",
+      "IG-2000 & Hound's Tooth Custom Interceptors"
+    ],
+    "groundForces": [
+      "Licensed Guild Hunters & Trackers",
+      "Assassin Droid Partners"
+    ],
+    "specialUnits": [
+      "True Guild Elite Tier Hunters",
+      "Carbonite Retrieval Specialists",
+      "House Benelex & Sector Agents"
+    ],
+    "defaultLeadership": {
+      "leader": {
+        "name": "Guildmaster of the Grand Charter",
+        "title": "Supreme Guildmaster",
+        "species": "Trandoshan",
+        "reignNote": "Keeper of the Bounty Creed",
+        "bio": "Maintains warrant treaties with galactic capitals while keeping fiercely independent hunters aligned to the Guild Code."
+      },
+      "highCommand": [
+        { "name": "Sector Agent", "title": "Chief Contract Broker", "species": "Human", "specialty": "Puck Distribution & Escrow" },
+        { "name": "Arbiter of the Creed", "title": "Guild Adjudicator", "species": "Rodian", "specialty": "Dispute Settlement" },
+        { "name": "Master Tracker", "title": "Senior Hunter", "species": "Duros", "specialty": "Rimwide Pursuit" }
+      ]
+    },
+    "leadershipByEra": {
+      "dawn_of_jedi": {
+        "leader": {
+          "name": "First Warden Krell",
+          "title": "Charter Founder of the Trackers",
+          "species": "Duros",
+          "reignNote": "Early Hyperlane Warrant Compact",
+          "bio": "United independent frontier scouts into the first recognized bounty compact pursuing hyperlane pirates across the early Core and Colonies."
+        },
+        "highCommand": [
+          { "name": "Tracker-Captain Vess", "title": "Warrant Registrar", "species": "Human", "specialty": "Core Jurisdiction Pacts" },
+          { "name": "Korr the Hound", "title": "Senior Stalker", "species": "Trandoshan", "specialty": "Deep-Wilds Pursuit" },
+          { "name": "Broker Nala", "title": "Escrow Keeper", "species": "Devaronian", "specialty": "Payout Verification" }
+        ]
+      },
+      "great_hyperspace_war": {
+        "leader": {
+          "name": "Guildmaster Odan-Korr",
+          "title": "Wartime Charter Master",
+          "species": "Trandoshan",
+          "reignNote": "War-Warrant Broker of the Core",
+          "bio": "Capitalized on the chaos of the Great Hyperspace War by posting lucrative bounties on Sith raiders, deserters, and lost Koros war chests."
+        },
+        "highCommand": [
+          { "name": "Sera Teta", "title": "Core Escrow Agent", "species": "Human", "specialty": "Republic Warrant Clearance" },
+          { "name": "Vrax the Hunter", "title": "Lead Enforcer", "species": "Rodian", "specialty": "Sith Cultist Tracking" },
+          { "name": "Astrogator Dax", "title": "Hyperlane Scout", "species": "Duros", "specialty": "Uncharted Rim Pursuits" }
+        ]
+      },
+      "mandalorian_wars": {
+        "leader": {
+          "name": "Guildmaster Bendak",
+          "title": "Rim Warrant Director",
+          "species": "Human",
+          "reignNote": "Arena & Outer Rim Contract Master",
+          "bio": "Presided over a booming wartime Guild as frightened Outer Rim worlds hired independent hunters to intercept Mandalorian raiders and deserters."
+        },
+        "highCommand": [
+          { "name": "Mira's Mentor", "title": "Nar Shaddaa Broker", "species": "Human", "specialty": "Live-Capture Specialists" },
+          { "name": "Hanharr", "title": "Notorious Enforcer", "species": "Wookiee", "specialty": "Close-Quarters Takedowns" },
+          { "name": "Zax the Hutt Liaison", "title": "Bounty Board Factor", "species": "Hutt", "specialty": "Taris & Rim Escrow" }
+        ]
+      },
+      "jedi_civil_war": {
+        "leader": {
+          "name": "Calo Nord",
+          "title": "Premier Guild Legend & Arbiter",
+          "species": "Human",
+          "reignNote": "Most Feared Hunter of the Civil War",
+          "bio": "Cold-blooded perfectionist whose reputation set the gold standard for Guild contracts across Taris, Tatooine, and Nar Shaddaa during the Jedi Civil War."
+        },
+        "highCommand": [
+          { "name": "Mira", "title": "Master Live-Capture Tracker", "species": "Human", "specialty": "Non-Lethal Traps & Evasion" },
+          { "name": "G0-T0 Warrant Broker", "title": "Exchange Escrow Contact", "species": "Droid", "specialty": "High-Value Jedi Bounties" },
+          { "name": "Davik Kang's Factor", "title": "Taris Guild Agent", "species": "Human", "specialty": "Blockade Warrants" }
+        ]
+      },
+      "old_republic": {
+        "leader": {
+          "name": "Systech Guildmaster Braden",
+          "title": "Master of the Great Hunt",
+          "species": "Human",
+          "reignNote": "Patron of the Great Hunt",
+          "bio": "Veteran recruiter and contract broker preparing elite hunters for the prestigious Mandalorian-backed Great Hunt."
+        },
+        "highCommand": [
+          { "name": "Crysta Markon", "title": "Great Hunt Coordinator", "species": "Human", "specialty": "Target Verification" },
+          { "name": "Mako", "title": "Slicing & Intel Specialist", "species": "Human", "specialty": "HoloNet Tracking" },
+          { "name": "Tarro Blood", "title": "Rival Hunter Champion", "species": "Mandalorian", "specialty": "Ruthless Sabotage" }
+        ]
+      },
+      "new_sith_wars": {
+        "leader": {
+          "name": "Guildmaster Darvix",
+          "title": "Supreme Arbiter of the Dark Age Guild",
+          "species": "Duros",
+          "reignNote": "Enforcer of Neutral Law in a Broken Galaxy",
+          "bio": "Kept the Bounty Hunters' Creed intact through centuries of Republic collapse, offering the only reliable fugitive enforcement across warlord-held sectors."
+        },
+        "highCommand": [
+          { "name": "Warden Rask", "title": "Borderland Agent", "species": "Trandoshan", "specialty": "Sith Warlord Warrants" },
+          { "name": "Sable", "title": "Master Tracker", "species": "Twi'lek", "specialty": "Infiltration & Retrieval" },
+          { "name": "Broker Kel", "title": "Bullion Escrow Chief", "species": "Rodian", "specialty": "Non-Fiat Bounties" }
+        ]
+      },
+      "high_republic": {
+        "leader": {
+          "name": "Guildmaster Ssk",
+          "title": "Frontier Charter Master",
+          "species": "Trandoshan",
+          "reignNote": "Tracker of the Nihil Raiders",
+          "bio": "Expanded Guild lodges along the newly opened Outer Rim hyperlanes, brokering high-risk bounties on Nihil storm-captains and frontier monsters."
+        },
+        "highCommand": [
+          { "name": "Ty Yorrick", "title": "Independent Saber-for-Hire", "species": "Tholothian", "specialty": "Monster & Force-Threat Hunts" },
+          { "name": "Deva Lompop", "title": "Ancient Elite Hunter", "species": "Shani", "specialty": "High-Profile Contracts" },
+          { "name": "Agent Varro", "title": "Starlight Sector Broker", "species": "Human", "specialty": "Republic Marshals Liaison" }
+        ]
+      },
+      "late_republic": {
+        "leader": {
+          "name": "Cradossk (With Jango Fett as Top Hunter)",
+          "title": "Head of the Bounty Hunters' Guild",
+          "species": "Trandoshan",
+          "reignNote": "Golden Age of Rival Guild Houses",
+          "bio": "Consolidated the Guild's sector houses as legendary independent contractors like Jango Fett and Zam Wesell reshaped the trade."
+        },
+        "highCommand": [
+          { "name": "Jango Fett", "title": "Galaxy's Premier Hunter", "species": "Human", "specialty": "Mandalorian Armor & Precision Strikes" },
+          { "name": "Zam Wesell", "title": "Shapeshifting Assassin", "species": "Clawdite", "specialty": "Coruscant Infiltration" },
+          { "name": "Montross", "title": "Rival Veteran Hunter", "species": "Human", "specialty": "Brutal Heavy Takedowns" }
+        ]
+      },
+      "clone_wars": {
+        "leader": {
+          "name": "Cradossk",
+          "title": "Head of the Bounty Hunters' Guild",
+          "species": "Trandoshan",
+          "reignNote": "Ruler of the Wartime Guild",
+          "bio": "Fierce Trandoshan Guildmaster who profited handsomely by selling licensed tracking contracts to both sides of the Clone Wars."
+        },
+        "highCommand": [
+          { "name": "Cad Bane", "title": "Premier Freelance Legend", "species": "Duros", "specialty": "Jedi-Level Heists & Captures" },
+          { "name": "Embo", "title": "Top Guild Tracker", "species": "Kyuzo", "specialty": "Close-Quarters Precision" },
+          { "name": "Aurra Sing", "title": "Veteran Assassin", "species": "Palliduvan", "specialty": "Sniper Contracts" }
+        ]
+      },
+      "reign_of_empire": {
+        "leader": {
+          "name": "Cradossk",
+          "title": "Supreme Guildmaster",
+          "species": "Trandoshan",
+          "reignNote": "Imperial-Chartered Guild",
+          "bio": "Signed the Imperial Peace-Keeping Certificate, securing legal authority for Guild hunters to pursue Rebel fugitives."
+        },
+        "highCommand": [
+          { "name": "Bossk", "title": "Heir & Chief Hunter", "species": "Trandoshan", "specialty": "Wookiee & Fugitive Tracking" },
+          { "name": "Dengar", "title": "Veteran Enforcer", "species": "Human", "specialty": "Heavy Demolitions" },
+          { "name": "4-LOM & Zuckuss", "title": "Findsman Duo", "species": "Droid / Gand", "specialty": "Intuitive Tracking" }
+        ]
+      },
+      "age_of_rebellion": {
+        "leader": {
+          "name": "Bossk",
+          "title": "Guildmaster of the Hunters' Guild",
+          "species": "Trandoshan",
+          "reignNote": "Successor to Cradossk",
+          "bio": "Seized leadership of the Guild and commanded the elite roster summoned aboard Darth Vader's Executor."
+        },
+        "highCommand": [
+          { "name": "Boba Fett", "title": "Unmatched Solo Legend", "species": "Human", "specialty": "Carbonite Live Captures" },
+          { "name": "IG-88", "title": "Assassin Droid Hunter", "species": "Droid", "specialty": "Relentless Pursuit" },
+          { "name": "Beilert Valance", "title": "Cyborg Hunter", "species": "Human Cyborg", "specialty": "Frontline Firefights" }
+        ]
+      },
+      "new_republic": {
+        "eraCapitalOverride": "Nevarro",
+        "leader": {
+          "name": "Greef Karga",
+          "title": "Outer Rim Guild Agent & High Magistrate",
+          "species": "Human",
+          "reignNote": "Broker of the Nevarro Sector",
+          "bio": "Former disgraced magistrate turned savvy Guild broker who eventually transformed Nevarro into a thriving free trade hub."
+        },
+        "highCommand": [
+          { "name": "Din Djarin", "title": "Top Guild Contractor", "species": "Human", "specialty": "High-Risk Recoveries" },
+          { "name": "Fennec Shand", "title": "Master Assassin", "species": "Human", "specialty": "Long-Range Precision" },
+          { "name": "IG-11", "title": "Guild Hunter-Turned-Marshal", "species": "Droid", "specialty": "360-Degree Combat" }
+        ]
+      },
+      "rise_of_first_order": {
+        "leader": {
+          "name": "Guildmaster Bazine Netal",
+          "title": "Elite Mercenary & Guild Fixer",
+          "species": "Human",
+          "reignNote": "Broker of Cold War & First Order Pucks",
+          "bio": "Operates sleek, discreet hunter networks across Core and Rim cantinas, taking high-value intelligence and retrieval pucks from First Order officers and private patrons alike."
+        },
+        "highCommand": [
+          { "name": "Zorii Bliss", "title": "Kijimi Spice & Mercenary Broker", "species": "Human", "specialty": "Blockade Evasion" },
+          { "name": "Ochi's Remnant Trackers", "title": "Deep-Rim Hunters", "species": "Multi-Species", "specialty": "Relic & Fugitive Pursuit" },
+          { "name": "Ransolm's Factor", "title": "Escrow Agent", "species": "Rodian", "specialty": "Encrypted Credit Clearing" }
+        ]
+      },
+      "new_jedi_order": {
+        "leader": {
+          "name": "Dengar & Elder Guild Directorate",
+          "title": "Senior Guild Adjudicators",
+          "species": "Human",
+          "reignNote": "Post-Empire Bounty Reform",
+          "bio": "Rebuilt the Guild's standing under Galactic Alliance law while legends like Boba Fett served as mentors and unmatched independent contractors."
+        },
+        "highCommand": [
+          { "name": "Boba Fett", "title": "Elder Legend & Mandalore", "species": "Human", "specialty": "Strategic Strikes" },
+          { "name": "Mirta Gev", "title": "Rising Mandalorian Hunter", "species": "Human", "specialty": "Tactical Pursuits" },
+          { "name": "Bossk", "title": "Veteran Guild Enforcer", "species": "Trandoshan", "specialty": "High-Risk Warrants" }
+        ]
+      },
+      "legacy_era": {
+        "eraCapitalOverride": "The Wheel / Socorro Guildhouses",
+        "leader": {
+          "name": "Rav",
+          "title": "Outer Rim Bounty Broker & Pirate Lord",
+          "species": "Feeorin",
+          "reignNote": "Keeper of the Legacy-Era Bounty Boards",
+          "bio": "Runs the galaxy's fiercest hunter circuit from the shadows of Darth Krayt's Empire, posting sky-high payouts on fugitive Jedi and Imperial defectors."
+        },
+        "highCommand": [
+          { "name": "Cade Skywalker", "title": "Notorious Rogue Hunter", "species": "Human", "specialty": "Reluctant Force-Touched Tracker" },
+          { "name": "Jariah Syn", "title": "Demolitions & Partner", "species": "Human", "specialty": "Anti-Jedi Gadgets" },
+          { "name": "Deliah Blue", "title": "Chief Mechanic & Gunner", "species": "Zeltron", "specialty": "Starship Ops & Persuasion" }
+        ]
+      }
+    }
+  },
+  "independent_civilian": {
+    "factionId": "independent_civilian",
+    "motto": "No Banner, No Master — Just Open Sky and Honest Credits",
+    "governmentType": "Free Worlds, Civic Guilds & Independent Spacers",
+    "ideology": "Ordinary beings, independent freighter captains, doctors, scholars, farmers, and artisans trying to build a good life without swearing fealty to galactic war machines.",
+    "lawsAndJustice": "Governed by local planetary charters, port authorities, and merchant guilds. Neutrality offers freedom of movement, though free worlds must rely on local militias when wars spill over.",
+    "dailyLife": "Morning caf at the spaceport, haggling over freight manifests, tending moisture farms or urban clinics, cheering swoop races, and raising families far from Senate or Sith decrees.",
+    "capitalWorld": "Neutral Systems (Corellia / Bespin / Naboo Hubs)",
+    "strongholds": ["Cloud City (Bespin)", "Corellian Free Ports", "Canto Bight", "Takodana", "Lothal"],
+    "signatureFleets": [
+      "YT-1300 & VCX-100 Light Freighters",
+      "GR-75 Medium Transports & Merchant Convoys"
+    ],
+    "groundForces": [
+      "Local Planetary Militias & Spaceport Marshals",
+      "Private Corporate Security Guards"
+    ],
+    "specialUnits": [
+      "Independent Blockade Runners",
+      "Galactic Medical & Academic Fellowships",
+      "Free Trader Astrogation Guilds"
+    ],
+    "defaultLeadership": {
+      "leader": {
+        "name": "Free Worlds Trade Assembly",
+        "title": "Civic & Merchant Guild Council",
+        "species": "Multi-Species",
+        "reignNote": "Decentralized Neutral Communities",
+        "bio": "Rather than a single ruler, independent systems coordinate through port mayors, merchant exchanges, and mutual aid compacts."
+      },
+      "highCommand": [
+        { "name": "Baron Administrator of Cloud City", "title": "Free Port Executive", "species": "Human", "specialty": "Tibanna Gas & Neutral Trade" },
+        { "name": "Maz Kanata", "title": "Keeper of Takodana Castle", "species": "Unknown", "specialty": "Neutral Sanctuary & Lore" },
+        { "name": "Free Spacer Guild Rep", "title": "Freighter Union Chair", "species": "Sullustan", "specialty": "Hyperlane Safety" }
+      ]
+    },
+    "leadershipByEra": {
+      "dawn_of_jedi": {
+        "leader": {
+          "name": "Corellian & Deep Core Free Pioneers",
+          "title": "Independent Colonist Guilds",
+          "species": "Multi-Species",
+          "reignNote": "First Hyperdrive Explorers",
+          "bio": "Bold sleeper-ship descendants and early Corellian star-mariners charting wild hyperspace routes far ahead of official government fleets."
+        },
+        "highCommand": [
+          { "name": "Master Shipwright Vorn", "title": "Corellian Yard Elder", "species": "Human", "specialty": "Early Hyperdrive Hulls" },
+          { "name": "Navigator Sila", "title": "Duros Scout Captain", "species": "Duros", "specialty": "Beacon Charting" },
+          { "name": "Elder Taro", "title": "Homestead Speaker", "species": "Twi'lek", "specialty": "Frontier Barter" }
+        ]
+      },
+      "great_hyperspace_war": {
+        "leader": {
+          "name": "Gav & Jori Daragon's Hyperspace Explorers Guild",
+          "title": "Independent Astrogators & Merchants",
+          "species": "Human",
+          "reignNote": "Scouts of the Koros Trade Lanes",
+          "bio": "Independent hyperspace prospectors and merchant houses risking everything to chart profitable lanes between Core worlds and the unknown Rim."
+        },
+        "highCommand": [
+          { "name": "Aarrba the Hutt", "title": "Cinnagar Repair Dock Owner", "species": "Hutt", "specialty": "Starship Overhauls & Salvage" },
+          { "name": "Merchant Factor Teta", "title": "Koros Guild Steward", "species": "Human", "specialty": "Carbonite Trade" },
+          { "name": "Captain Korr", "title": "Free Freighter Skipper", "species": "Duros", "specialty": "Blockade Escort" }
+        ]
+      },
+      "mandalorian_wars": {
+        "leader": {
+          "name": "Outer Rim Free Port & Refugee Assembly",
+          "title": "Civic Mayors & Freighter Unions",
+          "species": "Multi-Species",
+          "reignNote": "Holding Free Worlds Together in Wartime",
+          "bio": "Local militias, medics, and independent haulers evacuating civilians from Mandalorian battlefronts and keeping frontier towns supplied."
+        },
+        "highCommand": [
+          { "name": "Administrator Dantooine", "title": "Agrarian Council Chair", "species": "Human", "specialty": "Food Supply & Shelters" },
+          { "name": "Gryph (Marn Hierogryph)", "title": "Resourceful Rim Hustler", "species": "Snivvian", "specialty": "Grey-Market Logistics" },
+          { "name": "Jarael", "title": "Arkanian Protector", "species": "Arkanian Offshoot", "specialty": "Refugee Defense" }
+        ]
+      },
+      "jedi_civil_war": {
+        "eraCapitalOverride": "Manaan (Ahto City)",
+        "leader": {
+          "name": "Ahto High Court & Neutral Port Compacts",
+          "title": "Selkath Neutrality Magistrates",
+          "species": "Selkath",
+          "reignNote": "Strict Neutrality Amidst Galactic Civil War",
+          "bio": "Enforced armed neutrality over Manaan's priceless kolto oceans, ensuring wounded beings across the galaxy received medicine regardless of banner."
+        },
+        "highCommand": [
+          { "name": "Judge Shelkar", "title": "Ahto City Magistrate", "species": "Selkath", "specialty": "Neutrality Enforcement" },
+          { "name": "Suvam Tan", "title": "Yavin Station Trader", "species": "Rodian", "specialty": "Rare Relics & Gear" },
+          { "name": "Mission Vao", "title": "Taris Undercity Survivor", "species": "Twi'lek", "specialty": "Street Craft & Slicing" }
+        ]
+      },
+      "old_republic": {
+        "leader": {
+          "name": "Free Spacer & Corellian Merchant Syndicate",
+          "title": "Independent Captains' Council",
+          "species": "Multi-Species",
+          "reignNote": "Thriving Between Two Superpowers",
+          "bio": "Independent haulers, shipyard engineers, and planetary mayors who keep civilian trade alive across the contested Cold War borders."
+        },
+        "highCommand": [
+          { "name": "Nico Okarr", "title": "Legendary Free Smuggler", "species": "Human", "specialty": "High-Speed Blockade Runs" },
+          { "name": "Hylo Visz", "title": "Blockade-Breaking Entrepreneur", "species": "Mirialan", "specialty": "Rim Supply Relief" },
+          { "name": "Portmaster Rian", "title": "Coronet City Dock Chief", "species": "Corellian Human", "specialty": "Civilian Fleet Charters" }
+        ]
+      },
+      "new_sith_wars": {
+        "leader": {
+          "name": "Free Worlds Sanctuary League",
+          "title": "Coalition of Neutral Civic Guilds",
+          "species": "Multi-Species",
+          "reignNote": "Keeping the Lights On During the Dark Age",
+          "bio": "Neighborhood watches, traveling med-ships, and stubborn independent farmers who preserved literacy, medicine, and honest commerce through centuries of war."
+        },
+        "highCommand": [
+          { "name": "Doctor Vael", "title": "Mercy Ship Captain", "species": "Ithorian", "specialty": "Field Hospitals & Agriculture" },
+          { "name": "Marshal Torin", "title": "Mid Rim Town Sheriff", "species": "Human", "specialty": "Anti-Raider Militia" },
+          { "name": "Guildmaster Sull", "title": "Free Freighter Broker", "species": "Sullustan", "specialty": "Safe Convoy Charts" }
+        ]
+      },
+      "high_republic": {
+        "leader": {
+          "name": "Byne Guild & Frontier Pioneers Assembly",
+          "title": "Independent Rim Shipping & Trade",
+          "species": "Multi-Species",
+          "reignNote": "Golden Age of Frontier Enterprise",
+          "bio": "Family-run freighter guilds and pioneer homesteads opening the Outer Rim's new trade lanes while navigating Nihil raiders on their own grit."
+        },
+        "highCommand": [
+          { "name": "Scover Byne", "title": "Byne Guild Matriarch", "species": "Human", "specialty": "Frontier Freight Contracts" },
+          { "name": "Leox Gyasi", "title": "Captain of the Vessel", "species": "Human", "specialty": "Unorthodox Rim Transport" },
+          { "name": "Maz Kanata", "title": "Host of Takodana Castle", "species": "Unknown", "specialty": "Neutral Spacer Haven" }
+        ]
+      },
+      "late_republic": {
+        "leader": {
+          "name": "Free Worlds Civic & Artisan Exchanges",
+          "title": "Planetary Mayors & Independent Guilds",
+          "species": "Multi-Species",
+          "reignNote": "Bustling Commerce Before the Storm",
+          "bio": "Artists, starship mechanics, moisture farmers, and regional traders striving to prosper before the Trade Federation and Clone Wars engulf the Rim."
+        },
+        "highCommand": [
+          { "name": "Dexter Jettster", "title": "CoCo Town Diner Owner", "species": "Besalisk", "specialty": "Outer Rim Lore & Contacts" },
+          { "name": "Maz Kanata", "title": "Takodana Sanctuary Keeper", "species": "Unknown", "specialty": "Neutral Trade Mediation" },
+          { "name": "Captain Panaka's Civic Guilds", "title": "Planetary Trade Wardens", "species": "Human", "specialty": "Local Security" }
+        ]
+      },
+      "clone_wars": {
+        "eraCapitalOverride": "Mandalore (Sundari) / Neutral Systems",
+        "leader": {
+          "name": "Duchess Satine Kryze & Council of Neutral Systems",
+          "title": "Chair of the Neutral Worlds",
+          "species": "Human",
+          "reignNote": "1,500 Worlds Refusing Both War Machines",
+          "bio": "Principled coalition of neutral planets defending civilian trade, humanitarian relief, and pacifist self-rule amidst the devastation of the Clone Wars."
+        },
+        "highCommand": [
+          { "name": "Hondo Ohnaka", "title": "Opportunistic Free Captain", "species": "Weequay", "specialty": "Profitable Wartime Salvage" },
+          { "name": "Cid", "title": "Ord Mantell Parlor Broker", "species": "Trandoshan", "specialty": "Freelance Job Contracting" },
+          { "name": "Maz Kanata", "title": "Keeper of Takodana", "species": "Unknown", "specialty": "Neutral Diplomacy" }
+        ]
+      },
+      "reign_of_empire": {
+        "eraCapitalOverride": "Ferrix / Bespin Free Ports",
+        "leader": {
+          "name": "Free Port Guilds & Daughters of Ferrix",
+          "title": "Working-Class Salvage & Civic Unions",
+          "species": "Multi-Species",
+          "reignNote": "Quiet Dignity Under Imperial Shadow",
+          "bio": "Tight-knit salvage communities, dockworkers, and independent spacers looking out for their neighbors while keeping Imperial inspectors at arm's length."
+        },
+        "highCommand": [
+          { "name": "Maarva Andor", "title": "Ferrix Community Elder", "species": "Human", "specialty": "Civic Solidarity & Salvage" },
+          { "name": "Brasso", "title": "Shipbreaking Foreman", "species": "Human", "specialty": "Heavy Dockyard Engineering" },
+          { "name": "Baron Administrator Ecclessis Figg's Heirs", "title": "Cloud City Stewards", "species": "Human", "specialty": "Autonomous Tibanna Trade" }
+        ]
+      },
+      "age_of_rebellion": {
+        "leader": {
+          "name": "Baron Administrator Lando Calrissian",
+          "title": "Administrator of Cloud City",
+          "species": "Human",
+          "reignNote": "Face of Independent Prosperity",
+          "bio": "Turned Bespin's floating Cloud City into a sleek, autonomous Tibanna gas haven striving to stay off the Empire's ledger."
+        },
+        "highCommand": [
+          { "name": "Lobot", "title": "Chief Administrative Aide", "species": "Human Cyborg", "specialty": "City Computer Network" },
+          { "name": "Maz Kanata", "title": "Neutral Host of Takodana", "species": "Unknown", "specialty": "Smuggler & Traveler Truce" },
+          { "name": "Hondo Ohnaka", "title": "Opportunistic Free Captain", "species": "Weequay", "specialty": "Profitable Ventures" }
+        ]
+      },
+      "new_republic": {
+        "leader": {
+          "name": "High Magistrate Greef Karga & Free Port Mayors",
+          "title": "Independent Rim Charter",
+          "species": "Multi-Species",
+          "reignNote": "Frontier Self-Rule",
+          "bio": "Autonomous Outer Rim trade worlds flourishing outside Core bureaucracy through local defense pacts and honest commerce."
+        },
+        "highCommand": [
+          { "name": "Marshal Cobb Vanth", "title": "Protector of Freetown", "species": "Human", "specialty": "Frontier Town Defense" },
+          { "name": "Peli Motto", "title": "Mos Eisley Hangar Chief", "species": "Human", "specialty": "Starship Salvage & Repairs" },
+          { "name": "Maz Kanata", "title": "Sanctuary Keeper", "species": "Unknown", "specialty": "Rimwide Intelligence" }
+        ]
+      },
+      "rise_of_first_order": {
+        "eraCapitalOverride": "Takodana / Colossus Platform (Castilon)",
+        "leader": {
+          "name": "Maz Kanata & Captain Imanuel Doza",
+          "title": "Keepers of the Free Havens",
+          "species": "Multi-Species",
+          "reignNote": "Independent Ports in a Shadow War",
+          "bio": "Independent sanctuary hosts, racing station captains, and civilian fleets who ultimately rally into the Citizens' Fleet when tyranny threatens every free world."
+        },
+        "highCommand": [
+          { "name": "Jarek Yeager", "title": "Colossus Chief Mechanic", "species": "Human", "specialty": "Starfighter Tuning & Mentorship" },
+          { "name": "Lando Calrissian", "title": "Elder Statesman of Free Pilots", "species": "Human", "specialty": "Rallying the Citizens' Fleet" },
+          { "name": "Babu Frik", "title": "Master Droidsmith of Kijimi", "species": "Anzellan", "specialty": "Encrypted Hardware Slicing" }
+        ]
+      },
+      "new_jedi_order": {
+        "leader": {
+          "name": "Talon Karrde & the Smugglers' Alliance",
+          "title": "Master Information Broker & Free Traders",
+          "species": "Human",
+          "reignNote": "Independent Intelligence & Commerce Network",
+          "bio": "Respected network of former smugglers, Corellian shipwrights, and mobile trade stations delivering critical intel and supplies to free worlds."
+        },
+        "highCommand": [
+          { "name": "Booster Terrik", "title": "Owner of the Errant Venture", "species": "Human", "specialty": "Mobile Star Destroyer Bazaar" },
+          { "name": "Shada D'ukal", "title": "Chief Lieutenant", "species": "Human", "specialty": "Tactical Security" },
+          { "name": "Lando Calrissian", "title": "Tendrando Arms Founder", "species": "Human", "specialty": "Civilian Tech & Droid Ventures" }
+        ]
+      },
+      "legacy_era": {
+        "eraCapitalOverride": "The Wheel Station",
+        "leader": {
+          "name": "Administrator Pol Temm",
+          "title": "Governor of The Wheel",
+          "species": "Twi'lek",
+          "reignNote": "Neutral Station Hub in a Fractured Galaxy",
+          "bio": "Preserves strict armed neutrality aboard the colossal Wheel space station, keeping one safe crossroads open for travelers, merchants, and exiles."
+        },
+        "highCommand": [
+          { "name": "Chak", "title": "Independent Freighter Captain", "species": "Wookiee", "specialty": "Rim Cargo & Smuggling" },
+          { "name": "Kee", "title": "Co-Pilot & Astrogator", "species": "Human", "specialty": "Imperial Blockade Evasion" },
+          { "name": "Station Security Chief", "title": "Wheel Peacekeeper", "species": "Ithorian", "specialty": "Zero-Weapons Concourse Law" }
+        ]
+      }
+    }
+  },
+  "chiss_ascendancy": {
+    "factionId": "chiss_ascendancy",
+    "motto": "First Strike Never; Victory Always",
+    "governmentType": "Aristocratic Syndicure & Nine Ruling Families",
+    "ideology": "Isolated deep within the navigational hazards of the Unknown Regions ('the Chaos'), the Ascendancy values cool intellect, disciplined defense, and strict non-aggression—never firing first, yet annihilating threats once engaged.",
+    "lawsAndJustice": "Guided by the Syndicure and the Aristocra of the Nine Ruling Families. Officers of the Expansionary Defense Fleet formally sever family ties while in uniform to preserve impartial duty.",
+    "dailyLife": "Inside geothermal crystal cities beneath Csilla's glaciers, citizens pursue disciplined scholarship, strategic arts, and family stewardship in quiet, orderly elegance.",
+    "capitalWorld": "Csilla",
+    "strongholds": ["Csilla", "Csaplar", "Naporar", "Rentor", "Copero"],
+    "signatureFleets": [
+      "Nightdragon Man-of-War & Heavy Cruisers",
+      "Clawcraft & Nssis-class Interceptors",
+      "Expansionary Defense Fleet Patrol Groups"
+    ],
+    "groundForces": [
+      "Chiss Expansionary Defense Force",
+      "Ruling Family Defense Phalanxes"
+    ],
+    "specialUnits": [
+      "Sky-Walkers (Force-Sensitive Navigators)",
+      "Chiss Intelligence & Tactical Analysts",
+      "House Mitth & House Nuruodo Strike Officers"
+    ],
+    "defaultLeadership": {
+      "leader": {
+        "name": "Supreme General Ba'kif",
+        "title": "Commander of the Expansionary Defense Fleet",
+        "species": "Chiss",
+        "reignNote": "Shield of the Ascendancy",
+        "bio": "Steadfast strategist balancing the rigid laws of the Nine Ruling Families against encroaching threats across the Chaos."
+      },
+      "highCommand": [
+        { "name": "Syndic Mitth'urf'ianico (Thurfian)", "title": "Mitth Family Patriarch", "species": "Chiss", "specialty": "Syndicure Politics" },
+        { "name": "Admiral Ar'alani", "title": "Fleet Admiral", "species": "Chiss", "specialty": "Deep-Space Interdiction" },
+        { "name": "Senior Captain Mitth'raw'nuruodo (Thrawn)", "title": "Tactical Prodigy", "species": "Chiss", "specialty": "Asymmetric Warfare" }
+      ]
+    },
+    "leadershipByEra": {
+      "old_republic": {
+        "leader": {
+          "name": "Aristocra Saganu",
+          "title": "Senior Aristocra of House Nuruodo",
+          "species": "Chiss",
+          "reignNote": "Guardian of the Imperial Treaty",
+          "bio": "Managed the Ascendancy's careful diplomatic pact with the Sith Empire, trading intelligence while keeping foreign fleets out of Csilla."
+        },
+        "highCommand": [
+          { "name": "General Hesker", "title": "Defense Force Commander", "species": "Chiss", "specialty": "Hoth & Rim Operations" },
+          { "name": "Syndic Zenta", "title": "Syndicure Envoy", "species": "Chiss", "specialty": "Foreign Treaties" },
+          { "name": "Captain Praven", "title": "Border Patrol Officer", "species": "Chiss", "specialty": "Unknown Regions Recon" }
+        ]
+      },
+      "high_republic": {
+        "leader": {
+          "name": "Supreme General Mitth'or'rudo",
+          "title": "Commander of the Expansionary Fleet",
+          "species": "Chiss",
+          "reignNote": "Charting the Outer Chaos",
+          "bio": "Oversaw the systematic mapping of deep Unknown Regions corridors using Sky-Walker navigators while monitoring the Republic's distant Starlight expansion."
+        },
+        "highCommand": [
+          { "name": "Syndic Chaf'ees'aklaio", "title": "House Chaf Envoy", "species": "Chiss", "specialty": "Foreign Contact Protocols" },
+          { "name": "Admiral Irizi'ar'al", "title": "Frontier Fleet Marshal", "species": "Chiss", "specialty": "Border Patrol Formations" },
+          { "name": "Chief Caregiver Ozyly", "title": "Sky-Walker Steward", "species": "Chiss", "specialty": "Third-Sight Navigation" }
+        ]
+      },
+      "late_republic": {
+        "leader": {
+          "name": "Supreme General Ba'kif",
+          "title": "Commander of the Defense Fleet",
+          "species": "Chiss",
+          "reignNote": "Preparing for Unseen Unknown Regions Threats",
+          "bio": "Mentored brilliant young tacticians like Mitth'raw'nuruodo while warning the Nine Ruling Families against complacency inside the Chaos."
+        },
+        "highCommand": [
+          { "name": "Syndic Mitth'urf'ianico (Thurfian)", "title": "House Mitth Patriarch", "species": "Chiss", "specialty": "Syndicure Jurisprudence" },
+          { "name": "Commodore Ar'alani", "title": "Rising Fleet Tactician", "species": "Chiss", "specialty": "Cruiser Interdiction" },
+          { "name": "Lieutenant Thrawn", "title": "Prodigy Officer", "species": "Chiss", "specialty": "Cultural & Tactical Analysis" }
+        ]
+      },
+      "clone_wars": {
+        "leader": {
+          "name": "Supreme General Ba'kif",
+          "title": "Supreme General, Expansionary Defense Fleet",
+          "species": "Chiss",
+          "reignNote": "Protector Against the Grysk",
+          "bio": "Quietly backed Senior Captain Thrawn's unorthodox missions to counter hidden Grysk subversion across the Chaos."
+        },
+        "highCommand": [
+          { "name": "Senior Captain Thrawn (Mitth'raw'nuruodo)", "title": "Commander of the Springhawk", "species": "Chiss", "specialty": "Unorthodox Victory" },
+          { "name": "Admiral Ar'alani", "title": "Commander of the Vigilant", "species": "Chiss", "specialty": "Fleet Coordination" },
+          { "name": "Caregiver Mitth'ali'astov (Thalias)", "title": "Sky-Walker Steward", "species": "Chiss", "specialty": "Chaos Navigation" }
+        ]
+      },
+      "reign_of_empire": {
+        "leader": {
+          "name": "Admiral Ar'alani",
+          "title": "Senior Commander of the Defense Fleet",
+          "species": "Chiss",
+          "reignNote": "Holding the Chaos While Thrawn Scouts the Empire",
+          "bio": "Commands the Ascendancy's frontline warships while Thrawn embeds inside the Galactic Empire to assess its threat and utility."
+        },
+        "highCommand": [
+          { "name": "Supreme General Ba'kif", "title": "Military Head", "species": "Chiss", "specialty": "Strategic Oversight" },
+          { "name": "Syndic Ziinda", "title": "Ruling Family Diplomat", "species": "Chiss", "specialty": "Internal Stability" },
+          { "name": "Commander Eli Vanto", "title": "Foreign Tactical Liaison", "species": "Human", "specialty": "Imperial Logistics" }
+        ]
+      },
+      "age_of_rebellion": {
+        "leader": {
+          "name": "Admiral Ar'alani",
+          "title": "Supreme Fleet Commander",
+          "species": "Chiss",
+          "reignNote": "Shadow War Against the Grysk Hegemony",
+          "bio": "Defends Csilla's borders against escalating Grysk raids while awaiting intelligence from Thrawn and Eli Vanto regarding the Galactic Civil War."
+        },
+        "highCommand": [
+          { "name": "Commander Eli Vanto", "title": "Expansionary Fleet Analyst", "species": "Human", "specialty": "Supply & Fleet Strategy" },
+          { "name": "Syndic Thurfian", "title": "House Mitth Elder", "species": "Chiss", "specialty": "Syndicure Governance" },
+          { "name": "Senior Captain Samakro", "title": "Cruiser Commander", "species": "Chiss", "specialty": "Precision Interdiction" }
+        ]
+      },
+      "new_republic": {
+        "leader": {
+          "name": "Aristocra Chaf'orm'bintrano & Empire of the Hand Liaison",
+          "title": "Senior Aristocra of the Syndicure",
+          "species": "Chiss",
+          "reignNote": "Cooperating With Nirauan Outposts",
+          "bio": "Maintains frosty independence from the New Republic while quietly coordinating Unknown Regions defense with Baron Soontir Fel and Imperial exiles on Nirauan."
+        },
+        "highCommand": [
+          { "name": "Baron Soontir Fel", "title": "Clawcraft Wing Commander", "species": "Human", "specialty": "Elite Starfighter Doctrine" },
+          { "name": "Admiral Voss Parck", "title": "Nirauan Liaison", "species": "Human", "specialty": "Border Defense Planning" },
+          { "name": "General Drask", "title": "House Nuruodo Strategist", "species": "Chiss", "specialty": "Chaos Containment" }
+        ]
+      },
+      "rise_of_first_order": {
+        "leader": {
+          "name": "Syndicure Defense Directorate",
+          "title": "Nine Ruling Families War Council",
+          "species": "Chiss",
+          "reignNote": "Guarding Csilla Against First Order Intrusion",
+          "bio": "Heightened border patrols across the Unknown Regions as First Order dreadnoughts and Star Destroyers secretly muster in neighboring deep-space sectors."
+        },
+        "highCommand": [
+          { "name": "Supreme Admiral Nuruodo", "title": "Defense Fleet Marshal", "species": "Chiss", "specialty": "Deep-Chaos Interdiction" },
+          { "name": "Aristocra Sabosen", "title": "Justice & Civic Lead", "species": "Chiss", "specialty": "Homefront Preparedness" },
+          { "name": "Captain Irizi", "title": "Stealth Recon Chief", "species": "Chiss", "specialty": "Monitoring First Order Shipyards" }
+        ]
+      },
+      "new_jedi_order": {
+        "leader": {
+          "name": "Aristocra Chaf'orm'bintrano (Formbi)",
+          "title": "Senior Aristocra of House Chaf",
+          "species": "Chiss",
+          "reignNote": "Bridge Between Csilla and the Known Galaxy",
+          "bio": "Guided the Ascendancy into cautious diplomatic cooperation with the Galactic Alliance and New Jedi Order."
+        },
+        "highCommand": [
+          { "name": "Baron Soontir Fel", "title": "Commander, Empire of the Hand Liaison", "species": "Human", "specialty": "Clawcraft Ace Tactics" },
+          { "name": "Colonel Jagged Fel", "title": "Vanguard Wing Leader", "species": "Human", "specialty": "Joint Coalition Strikes" },
+          { "name": "General Drask", "title": "House Nuruodo Strategist", "species": "Chiss", "specialty": "Border Defense" }
+        ]
+      },
+      "legacy_era": {
+        "leader": {
+          "name": "Aristocra Fehlaaur'aitel'loro",
+          "title": "Chiss Envoy & Senior Aristocra",
+          "species": "Chiss",
+          "reignNote": "Cool Strategist of the Legacy Era",
+          "bio": "Represents Chiss Ascendancy interests alongside the Fel Empire while preserving Csilla's ultimate autonomy during Darth Krayt's Sith coup."
+        },
+        "highCommand": [
+          { "name": "General Nuruodo", "title": "Ascendancy Border Marshal", "species": "Chiss", "specialty": "Clawcraft Defense Wings" },
+          { "name": "Syndic Mitth'raw'kora", "title": "House Mitth Diplomat", "species": "Chiss", "specialty": "Treaty Balancing" },
+          { "name": "Intelligence Director Chaf", "title": "Foreign Recon Chief", "species": "Chiss", "specialty": "Sith Threat Analysis" }
+        ]
+      }
+    }
+  },
+  "black_sun": {
+    "factionId": "black_sun",
+    "motto": "Wealth, Secrets, and Steel — The Vigos See All",
+    "governmentType": "Underlord & Nine-Vigo Syndicate Council",
+    "ideology": "The galaxy's oldest pan-galactic crime empire, blending legitimate shipping corporations with ruthless extortion, arms trafficking, and political bribery across Core and Rim alike.",
+    "lawsAndJustice": "Nine regional Vigos govern vast criminal territories under a single Underlord. Ambitious lieutenants advance by expanding revenue—or quietly eliminating rivals without disrupting profits.",
+    "dailyLife": "Operatives move smoothly between lavish Coruscant penthouses, Mustafar fortresses, and neon undercity gambling dens, balancing sharp business acumen with lethal street vigilance.",
+    "capitalWorld": "Mustafar / Coruscant Underworld",
+    "strongholds": ["Mustafar Fortress", "Coruscant Underworld", "Ord Mantell", "Falleen", "Dathomir Outposts"],
+    "signatureFleets": [
+      "StarViper-class Attack Platforms",
+      "Kihraxz & Rihkxyrk Assault Fighters",
+      "Armored Syndicate Bulk Cruisers"
+    ],
+    "groundForces": [
+      "Falleen & Mandallian Giant Enforcers",
+      "Black Sun Foot Soldiers"
+    ],
+    "specialUnits": [
+      "Human Replica Droid Assassins",
+      "Vigo Shadow Brokers",
+      "Elite StarViper Escort Wings"
+    ],
+    "defaultLeadership": {
+      "leader": {
+        "name": "Underlord of Black Sun",
+        "title": "Supreme Underlord",
+        "species": "Falleen",
+        "reignNote": "Master of the Nine Vigos",
+        "bio": "Directs Black Sun's vast web of legitimate shipping fronts and underworld empires from the shadows."
+      },
+      "highCommand": [
+        { "name": "First Vigo of the Core", "title": "Senior Vigo", "species": "Falleen", "specialty": "Senate Bribery & Trade" },
+        { "name": "Vigo of the Rim", "title": "Territorial Vigo", "species": "Nautolan", "specialty": "Arms & Spice Smuggling" },
+        { "name": "Chief Enforcer", "title": "Fortress Captain", "species": "Weequay", "specialty": "Turf Enforcement" }
+      ]
+    },
+    "leadershipByEra": {
+      "old_republic": {
+        "eraCapitalOverride": "Coruscant Underworld (Black Sun Territory)",
+        "leader": {
+          "name": "Underlord Daelor",
+          "title": "Coruscant Sector Underlord",
+          "species": "Human",
+          "reignNote": "Syndicate Warlord of the Lower Levels",
+          "bio": "Seized entire ruined districts of Coruscant following the Sacking of Coruscant, turning Black Sun into a heavily armed shadow state right beneath the Senate."
+        },
+        "highCommand": [
+          { "name": "Vigo Krel", "title": "Underworld Enforcer", "species": "Weequay", "specialty": "Turf Conquest" },
+          { "name": "Vigo Vess", "title": "Arms Smuggler", "species": "Twi'lek", "specialty": "Imperial Surplus Trafficking" },
+          { "name": "Captain Skarr", "title": "Blockade Raider", "species": "Nikto", "specialty": "Core Shipping Extortion" }
+        ]
+      },
+      "high_republic": {
+        "leader": {
+          "name": "Underlord Vexil",
+          "title": "Supreme Underlord of Black Sun",
+          "species": "Falleen",
+          "reignNote": "Architect of the Nine-Vigo Charter",
+          "bio": "Reorganized Black Sun into a polished network of legitimate shipping corporations and shadow Vigos rivaling the Nihil along the Rim."
+        },
+        "highCommand": [
+          { "name": "Vigo Thaal", "title": "Core Banking Liaison", "species": "Muun", "specialty": "Front-Company Laundering" },
+          { "name": "Vigo Orra", "title": "Mid Rim Syndicate Boss", "species": "Falleen", "specialty": "Diplomatic Bribery" },
+          { "name": "Enforcer Rax", "title": "Security Captain", "species": "Devaronian", "specialty": "Anti-Nihil Retaliation" }
+        ]
+      },
+      "late_republic": {
+        "leader": {
+          "name": "Alexi Garyn",
+          "title": "Supreme Underlord of Black Sun",
+          "species": "Human",
+          "reignNote": "Ruler Before the Shadow Hunter Purge",
+          "bio": "Directed Black Sun's vast pre-war empire from a fortified moon stronghold alongside nine powerful Vigos, earning the deadly attention of Darth Sidious."
+        },
+        "highCommand": [
+          { "name": "Mighella", "title": "Personal Bodyguard & Nightsister", "species": "Dathomirian", "specialty": "Shadow Magick & Protection" },
+          { "name": "Vigo Darnada", "title": "Senior Vigo", "species": "Dug", "specialty": "Outer Rim Arms Smuggling" },
+          { "name": "Vigo Sinya", "title": "Syndicate Spymaster", "species": "Twi'lek", "specialty": "Core Political Blackmail" }
+        ]
+      },
+      "clone_wars": {
+        "leader": {
+          "name": "Ziton Moj",
+          "title": "Leader of the Black Sun Ruling Council",
+          "species": "Falleen",
+          "reignNote": "Commander of Mustafar Fortress",
+          "bio": "Seized control of Black Sun after Maul purged the elder nobles on Mustafar, guiding the syndicate through the Clone Wars."
+        },
+        "highCommand": [
+          { "name": "Xomit Grunseit (Former)", "title": "Falleen Noble Line", "species": "Falleen", "specialty": "Syndicate Trade" },
+          { "name": "Gyuti", "title": "Vigo Lieutenant", "species": "Falleen", "specialty": "Ord Mantell Logistics" },
+          { "name": "Captain Rax", "title": "Fleet Enforcer", "species": "Falleen", "specialty": "Blockade Running" }
+        ]
+      },
+      "reign_of_empire": {
+        "leader": {
+          "name": "Prince Xizor",
+          "title": "Underlord of Black Sun & Head of Xizor Transport Systems",
+          "species": "Falleen",
+          "reignNote": "Third Most Powerful Being in the Empire",
+          "bio": "Brilliant Falleen aristocrat who built a legitimate shipping titan alongside the galaxy's mightiest criminal network, rivaling even Darth Vader at the Imperial Court."
+        },
+        "highCommand": [
+          { "name": "Guri", "title": "Chief Lieutenant & Assassin", "species": "Human Replica Droid", "specialty": "Silent Elimination & Intel" },
+          { "name": "Vigo Sprax", "title": "Senior Vigo", "species": "Human", "specialty": "Core Sector Finance" },
+          { "name": "Vigo Clezo", "title": "Arms Vigo", "species": "Twi'lek", "specialty": "Black Market Munitions" }
+        ]
+      },
+      "age_of_rebellion": {
+        "leader": {
+          "name": "Prince Xizor",
+          "title": "Supreme Underlord of Black Sun",
+          "species": "Falleen",
+          "reignNote": "Peak of Black Sun Influence",
+          "bio": "Manipulates Imperial contracts and Rebel supply needs from his Coruscant palace while plotting to eclipse Darth Vader."
+        },
+        "highCommand": [
+          { "name": "Guri", "title": "Personal Enforcer", "species": "Human Replica Droid", "specialty": "Close-Quarters Perfection" },
+          { "name": "Vigo Durk", "title": "Underworld Director", "species": "Falleen", "specialty": "Espionage" },
+          { "name": "Vigo Lonay", "title": "Shipping Baron", "species": "Human", "specialty": "Fleet Laundering" }
+        ]
+      },
+      "new_republic": {
+        "leader": {
+          "name": "Vigo Council (Post-Xizor)",
+          "title": "Interim Syndicate Directorate",
+          "species": "Multi-Species",
+          "reignNote": "Rebuilding After Xizor's Fall",
+          "bio": "Surviving Vigos competing to reunite Black Sun's shattered shipping monopolies across the Mid and Outer Rim."
+        },
+        "highCommand": [
+          { "name": "Yga", "title": "Syndicate Enforcer", "species": "Falleen", "specialty": "Turf Reclamation" },
+          { "name": "Czethros", "title": "Vigo Claimant", "species": "Human", "specialty": "Mercenary Contracts" },
+          { "name": "Savourin", "title": "Finance Broker", "species": "Neimoidian", "specialty": "Asset Recovery" }
+        ]
+      }
+    }
+  },
+  "corporate_sector_authority": {
+    "factionId": "corporate_sector_authority",
+    "motto": "Profit, Efficiency, and Autonomous Enterprise",
+    "governmentType": "Corporate Oligarchy (Direx Board)",
+    "ideology": "A self-governing corporate fiefdom encompassing thirty thousand Outer Rim star systems—dedicated solely to quarterly margins, resource extraction, and minimal galactic regulation.",
+    "lawsAndJustice": "Corporate bylaws replace constitutional rights. The Security Police (Espos) enforce workplace quotas, patent monopolies, and debt recovery with brisk industrial efficiency.",
+    "dailyLife": "Executives enjoy pristine luxury towers on Etti IV and Bonadan, while freight pilots, auditors, and dockworkers navigate corporate housing scrip, overtime bonuses, and company-store towns.",
+    "capitalWorld": "Etti IV",
+    "strongholds": ["Etti IV", "Bonadan", "Kalla VII", "Duroon", "Cantonica Ties"],
+    "signatureFleets": [
+      "Invincible-class Dreadnoughts & Victory-class Cruisers",
+      "IRD-A Starfighters & Picket Ships"
+    ],
+    "groundForces": [
+      "CSA Security Police (Espos)",
+      "Espo Walker & Striker Droid Patrols"
+    ],
+    "specialUnits": [
+      "CSA Corporate Auditors & Asset Recovery Teams",
+      "Espos Riot & Interdiction Squads",
+      "High-Security Stars' End Detention Wardens"
+    ],
+    "defaultLeadership": {
+      "leader": {
+        "name": "ExO of the Direx Board",
+        "title": "Executive Officer (ExO)",
+        "species": "Human",
+        "reignNote": "Chair of the Corporate Sector",
+        "bio": "Chief executive appointed by the megacorporations on the Direx Board to safeguard the Authority's sovereign trade charter."
+      },
+      "highCommand": [
+        { "name": "Prex of Operations", "title": "President-Executive", "species": "Human", "specialty": "Industrial Output & Shipping" },
+        { "name": "Viceprex of Security", "title": "Commander of the Espos", "species": "Human", "specialty": "Corporate Policing" },
+        { "name": "Auditor-General", "title": "Chief Comptroller", "species": "Muun", "specialty": "Credit Margins & Debt" }
+      ]
+    },
+    "leadershipByEra": {
+      "high_republic": {
+        "leader": {
+          "name": "Charter Chair Marlo Vane",
+          "title": "Founder of the Tingel Arm Consortium",
+          "species": "Human",
+          "reignNote": "Early Autonomous Trade Zone",
+          "bio": "Secured Republic Senate backing for a tax-advantaged free-enterprise zone in the Tingel Arm that would evolve into the Corporate Sector."
+        },
+        "highCommand": [
+          { "name": "Comptroller San", "title": "Banking Liaison", "species": "Muun", "specialty": "Frontier Venture Capital" },
+          { "name": "Director Orr", "title": "Bonadan Mining Chief", "species": "Human", "specialty": "Mineral Extraction" },
+          { "name": "Marshal Dax", "title": "Private Security Lead", "species": "Human", "specialty": "Anti-Pirate Patrols" }
+        ]
+      },
+      "late_republic": {
+        "leader": {
+          "name": "ExO Karrek",
+          "title": "Executive Officer of the Corporate Sector",
+          "species": "Human",
+          "reignNote": "Pre-War Deregulated Haven",
+          "bio": "Courted Kuat, TaggeCo, and Banking Clan investors to turn the Corporate Sector into an automated industrial powerhouse outside Senate oversight."
+        },
+        "highCommand": [
+          { "name": "Prex Odumin", "title": "Chief Operations Officer", "species": "Human", "specialty": "Trade Charter Expansion" },
+          { "name": "Viceprex Korr", "title": "Security Directorate", "species": "Human", "specialty": "Early Espo Regiments" },
+          { "name": "Auditor Drol", "title": "Tax Exemption Chief", "species": "Neimoidian", "specialty": "Tariff Loopholes" }
+        ]
+      },
+      "clone_wars": {
+        "leader": {
+          "name": "Direx Board War Consortium",
+          "title": "Neutral Corporate Directorate",
+          "species": "Multi-Species",
+          "reignNote": "Supplying Raw Materials to Every Front",
+          "bio": "Kept the Corporate Sector officially neutral while quietly billing both Republic shipyards and Separatist foundries for refined ores and hyperdrive parts."
+        },
+        "highCommand": [
+          { "name": "Prex Fasser", "title": "Wartime Logistics Chief", "species": "Human", "specialty": "Dual-Side Supply Contracts" },
+          { "name": "Viceprex Hirken", "title": "Border Interdiction Lead", "species": "Human", "specialty": "Neutrality Enforcement" },
+          { "name": "Auditor-General Nute", "title": "Finance Chair", "species": "Muun", "specialty": "War-Bond Arbitrage" }
+        ]
+      },
+      "reign_of_empire": {
+        "leader": {
+          "name": "ExO Chayd",
+          "title": "Executive Officer of the CSA",
+          "species": "Human",
+          "reignNote": "Imperial Charter Expansion",
+          "bio": "Negotiated an expanded autonomous charter with Emperor Palpatine, turning the Corporate Sector into an industrial juggernaut."
+        },
+        "highCommand": [
+          { "name": "Viceprex Mirkovig Hirken", "title": "Director of Stars' End", "species": "Human", "specialty": "Detention & Interrogation" },
+          { "name": "Prex Fasser", "title": "Chief of Logistics", "species": "Human", "specialty": "Bonadan Refineries" },
+          { "name": "Commander Gallandro", "title": "Contracted Gunslinger", "species": "Human", "specialty": "Asset Enforcement" }
+        ]
+      },
+      "age_of_rebellion": {
+        "leader": {
+          "name": "ExO of the Direx Board",
+          "title": "Executive Officer",
+          "species": "Human",
+          "reignNote": "Neutral Profiteering During Civil War",
+          "bio": "Supplies industrial alloys to Imperial contracts while turning a blind eye to profitable Rim smuggling that pays its Etti IV tariffs."
+        },
+        "highCommand": [
+          { "name": "Viceprex Hirken", "title": "Security Division Head", "species": "Human", "specialty": "Espos Crackdowns" },
+          { "name": "Prex Odumin", "title": "Territorial Administrator", "species": "Human", "specialty": "Trade Charter Diplomacy" },
+          { "name": "Chief Inspector Vane", "title": "Customs Enforcement", "species": "Sullustan", "specialty": "Tariff Seizures" }
+        ]
+      },
+      "new_republic": {
+        "leader": {
+          "name": "ExO Sienar-Tagge Nominee",
+          "title": "Executive Officer of the Direx Board",
+          "species": "Human",
+          "reignNote": "Defending Autonomous Margins Post-Endor",
+          "bio": "Reoriented Etti IV's vast shipyards and trade houses toward New Republic reconstruction loans while keeping corporate policing intact."
+        },
+        "highCommand": [
+          { "name": "Prex Odumin", "title": "Senior Charter Diplomat", "species": "Human", "specialty": "New Republic Trade Pacts" },
+          { "name": "Viceprex Rall", "title": "Espo Fleet Commander", "species": "Human", "specialty": "Anti-Warlord Border Defense" },
+          { "name": "Auditor-General Kess", "title": "Credit Comptroller", "species": "Muun", "specialty": "Galactic Currency Conversion" }
+        ]
+      },
+      "rise_of_first_order": {
+        "leader": {
+          "name": "Direx Board & Canto Bight Financiers",
+          "title": "Autonomous Corporate Syndicate",
+          "species": "Multi-Species",
+          "reignNote": "Arms Manufacturing for Cold War & Conflict",
+          "bio": "Operates sleek luxury resorts and hidden Rim munitions plants that profit handsomely from First Order rearmament and independent planetary defense budgets."
+        },
+        "highCommand": [
+          { "name": "Chief Broker Vex", "title": "Canto Bight Liaison", "species": "Human", "specialty": "Defense Contracting" },
+          { "name": "Viceprex Sol", "title": "Corporate Police Chief", "species": "Human", "specialty": "Executive Protection" },
+          { "name": "Prex Daro", "title": "Etti IV Dock Director", "species": "Sullustan", "specialty": "Bulk Freight Monopolies" }
+        ]
+      },
+      "new_jedi_order": {
+        "leader": {
+          "name": "ExO Rebuilding Consortium",
+          "title": "Chair of the Direx Board",
+          "species": "Human",
+          "reignNote": "Industrial Financiers of Galactic Reconstruction",
+          "bio": "Expanded the Authority's economic reach by financing post-war planetary rebuilding across the devastated Mid and Outer Rim at steep corporate terms."
+        },
+        "highCommand": [
+          { "name": "Prex Varro", "title": "Reconstruction Lead", "species": "Human", "specialty": "Orbital Yard Leases" },
+          { "name": "Viceprex Tal", "title": "Espo Security Marshal", "species": "Human", "specialty": "Asset Seizures" },
+          { "name": "Chief Auditor Pliss", "title": "Debt Syndicate Head", "species": "Muun", "specialty": "Sovereign World Mortgages" }
+        ]
+      }
+    }
+  },
+  "eternal_alliance": {
+    "factionId": "eternal_alliance",
+    "motto": "Beyond Light and Dark — One Throne Above the Galaxy",
+    "governmentType": "Imperial Eternal Throne / Coalition Alliance",
+    "ideology": "Born on the gilded spire-world of Zakuul in Wild Space, uniting technological perfection, an automated Eternal Fleet, and Force knights sworn to justice and destiny rather than Jedi or Sith dogma.",
+    "lawsAndJustice": "Zakuulan law prizes civic elegance and unwavering loyalty to the Throne; under the Alliance on Odessen, Republic and Imperial veterans serve side-by-side under a unified charter.",
+    "dailyLife": "Citizens in Zakuul's gleaming Spire enjoy automated luxury, grand sky-gardens, and artisan culture—while Old World refugees and Alliance commanders on Odessen train together in misty mountain fortresses.",
+    "capitalWorld": "Zakuul / Odessen",
+    "strongholds": ["Zakuul Spire", "Odessen Alliance Base", "Iokath", "Gravestone Anchorage"],
+    "signatureFleets": [
+      "Automated Eternal Fleet Battlecruisers",
+      "The Gravestone Super-Flagship",
+      "Zakuulan Sky-Interceptor Squadrons"
+    ],
+    "groundForces": [
+      "Skytrooper Droid Legions",
+      "Odessen Joint Republic-Imperial Veterans"
+    ],
+    "specialUnits": [
+      "Knights of Zakuul (Shield-and-Pike Force Order)",
+      "Scions of Zakuul (Prophetic Seers)",
+      "Horizon Guard"
+    ],
+    "defaultLeadership": {
+      "leader": {
+        "name": "Immortal Emperor Valkorion",
+        "title": "Sovereign of the Eternal Throne",
+        "species": "Human",
+        "reignNote": "Architect of Zakuul's Golden Spire",
+        "bio": "Built an advanced civilization in secret beyond Wild Space, wielding the unstoppable Eternal Fleet and the Knights of Zakuul."
+      },
+      "highCommand": [
+        { "name": "High Justice Arcann", "title": "Prince & Fleet Commander", "species": "Human", "specialty": "Conquest of the Core" },
+        { "name": "Empress Vaylin", "title": "High Commander of the Knights", "species": "Human", "specialty": "Raw Force Devastation" },
+        { "name": "Senya Tirall", "title": "Veteran Knight of Zakuul", "species": "Human", "specialty": "Honor & Martial Discipline" }
+      ]
+    },
+    "leadershipByEra": {
+      "dawn_of_jedi": {
+        "eraCapitalOverride": "Zakuul Swamps (Pre-Spire)",
+        "leader": {
+          "name": "First Seer of the Endless Swamp",
+          "title": "Keeper of the Old Ways of Zakuul",
+          "species": "Human",
+          "reignNote": "Ancient Wild Space Mystics",
+          "bio": "Guided early Zakuulan tribes through the treacherous bayous long before the Eternal Spire rose, honoring prophetic visions of destiny."
+        },
+        "highCommand": [
+          { "name": "Warden of the Marsh", "title": "Tribal Protector", "species": "Human", "specialty": "Wilderness Survival" },
+          { "name": "Oracle Vael", "title": "Early Scion Mystic", "species": "Human", "specialty": "Force Divination" },
+          { "name": "Scout Captain Tor", "title": "Wild Space Watcher", "species": "Human", "specialty": "Border Defense" }
+        ]
+      },
+      "mandalorian_wars": {
+        "eraCapitalOverride": "Zakuul Spire",
+        "leader": {
+          "name": "Immortal Emperor Valkorion (Rising Throne)",
+          "title": "Hidden Sovereign of Zakuul",
+          "species": "Human",
+          "reignNote": "Secretly Forging the Golden Spire",
+          "bio": "While the known galaxy bleeds in the Mandalorian Wars, Valkorion quietly transforms Zakuul into a gleaming utopia backed by ancient Iokath technology."
+        },
+        "highCommand": [
+          { "name": "First Knight-Captain", "title": "Founder of the Knights of Zakuul", "species": "Human", "specialty": "Shield-and-Pike Doctrine" },
+          { "name": "Heskal", "title": "Leader of the Scions", "species": "Human", "specialty": "Prophetic Guidance" },
+          { "name": "Chief Architect Korr", "title": "Spire Engineer", "species": "Human", "specialty": "Automated Infrastructure" }
+        ]
+      },
+      "old_republic": {
+        "eraCapitalOverride": "Zakuul / Odessen",
+        "leader": {
+          "name": "Emperor Valkorion (Challenged by the Alliance Commander)",
+          "title": "Immortal Emperor of Zakuul",
+          "species": "Human",
+          "reignNote": "War for the Eternal Throne",
+          "bio": "Unleashed the Eternal Fleet upon both the Galactic Republic and Sith Empire, forcing bitter enemies to unite in the Eternal Alliance on Odessen."
+        },
+        "highCommand": [
+          { "name": "Lana Beniko", "title": "Alliance Minister of Intelligence", "species": "Human", "specialty": "Pragmatic Strategy & Recon" },
+          { "name": "Theron Shan", "title": "SIS Spymaster", "species": "Human", "specialty": "Covert Infiltration" },
+          { "name": "Senya Tirall", "title": "Knight Liaison", "species": "Human", "specialty": "Zakuulan Combat & Diplomacy" }
+        ],
+        "eraNote": "The galaxy holds its breath as the gilded Eternal Fleet collides with Republic and Sith armadas."
+      },
+      "new_jedi_order": {
+        "eraCapitalOverride": "Odessen",
+        "leader": {
+          "name": "Archon of the Odessen Conclave",
+          "title": "Warden of the Wild Space Pact",
+          "species": "Human",
+          "reignNote": "Legacy Guardians of Zakuul & Odessen",
+          "bio": "Preserves ancient Zakuulan star-charts and Odessen's balanced Force traditions on the far rim of Wild Space."
+        },
+        "highCommand": [
+          { "name": "Knight-Captain Vaelen", "title": "Commander of the Pike Guard", "species": "Human", "specialty": "Balanced Force Defense" },
+          { "name": "Archivist Nira", "title": "Keeper of the Spire Vaults", "species": "Togruta", "specialty": "Ancient Iokath Lore" },
+          { "name": "Admiral Kor", "title": "Wild Space Patrol Chief", "species": "Chiss", "specialty": "Rim Navigation" }
+        ]
+      }
+    }
+  }
+}
