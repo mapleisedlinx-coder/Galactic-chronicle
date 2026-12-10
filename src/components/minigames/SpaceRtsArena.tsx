@@ -37,6 +37,7 @@ import {
   createSpaceRtsState,
   fireConcentratedFleetBarrage,
   fireIonCannonOverload,
+  getFlagshipUnit,
   getHardpointWorldPos,
   issueRtsAttackOrder,
   issueRtsMoveOrder,
@@ -45,8 +46,11 @@ import {
   RTS_WORLD_W,
   selectAllAlliedRtsUnits,
   selectRtsUnits,
+  setRtsFormation,
   setRtsPowerMode,
   stepSpaceRtsTick,
+  type FleetFormationId,
+  type SpaceRtsShipModuleModifiers,
   type SpaceRtsState,
   type SpaceRtsUnit,
   type SpaceRtsUnitClass,
@@ -73,11 +77,13 @@ import {
 export interface SpaceRtsArenaProps {
   lore?: ResolvedEraCombatLore;
   difficulty?: 'standard' | 'veteran' | 'elite';
+  rankTier?: number;
   unitDesignation?: string;
   enemyForceName?: string;
   attackBonus?: number;
   defenseBonus?: number;
   ionCooldownScale?: number;
+  shipModuleModifiers?: SpaceRtsShipModuleModifiers;
   canvasTestId?: string;
   externalQuickPlaySignal?: number;
   onStateChange?: (state: SpaceRtsState) => void;
@@ -138,11 +144,13 @@ function drawRtsEscortShip(
 export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
   lore: providedLore,
   difficulty = 'standard',
+  rankTier,
   unitDesignation = 'Allied Task Force',
   enemyForceName = 'Hostile Armada',
   attackBonus = 0,
   defenseBonus = 0,
   ionCooldownScale = 1,
+  shipModuleModifiers,
   canvasTestId = 'military-battlefield-canvas',
   externalQuickPlaySignal = 0,
   onStateChange,
@@ -154,12 +162,14 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
     () =>
       createSpaceRtsState(lore, {
         difficulty,
+        rankTier,
         attackBonus,
         defenseBonus,
         enemyForceName,
         ionCooldownScale,
+        shipModuleModifiers,
       }),
-    [lore, difficulty, attackBonus, defenseBonus, enemyForceName, ionCooldownScale]
+    [lore, difficulty, rankTier, attackBonus, defenseBonus, enemyForceName, ionCooldownScale, shipModuleModifiers]
   );
 
   // Live simulation runs in a ref at 60fps; HUD syncs cleanly at ~10Hz or immediately on commands
@@ -628,7 +638,7 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
             ctx,
             u.x,
             u.y,
-            1.14,
+            u.isDreadnought ? 1.38 : 1.14,
             u.side === 'allied',
             u.side === 'allied' ? lore.allied.capitalArchetype : lore.enemy.capitalArchetype,
             u.side === 'allied' ? lore.allied.boltColor : lore.enemy.boltColor,
@@ -863,7 +873,7 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
     syncHudNow(setRtsPowerMode(simRef.current, mode));
   };
 
-  const handleCallReinforcement = (unitClass: Exclude<SpaceRtsUnitClass, 'capital'>) => {
+  const handleCallReinforcement = (unitClass: SpaceRtsUnitClass) => {
     const res = callRtsReinforcement(simRef.current, unitClass, lore);
     if (!res.deployed) {
       playDatapadTone('alert');
@@ -884,8 +894,13 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
     syncHudNow(res.state);
   };
 
-  const alliedCap = hudState.units.find((u) => u.side === 'allied' && u.unitClass === 'capital');
-  const enemyCap = hudState.units.find((u) => u.side === 'enemy' && u.unitClass === 'capital');
+  const handleSetFormation = (formation: FleetFormationId) => {
+    playDatapadTone('nav');
+    syncHudNow(setRtsFormation(simRef.current, formation));
+  };
+
+  const alliedCap = getFlagshipUnit(hudState.units, 'allied');
+  const enemyCap = getFlagshipUnit(hudState.units, 'enemy');
   const alliedFleet = hudState.units.filter((u) => u.side === 'allied' && u.alive);
   const enemyCount = hudState.units.filter((u) => u.side === 'enemy' && u.alive).length;
 
@@ -901,6 +916,26 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
   return (
     <div className="space-y-2.5 w-full">
       <CombatClashCutIn banner={cutIn} onDismiss={() => setCutIn(null)} />
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#22344A] bg-[#0B1421] px-3 py-2 text-[11px] font-mono-tabular">
+        <span className="text-[#7DD3FC] font-bold">{hudState.echelonLabel}</span>
+        <div className="flex flex-wrap items-center gap-1">
+          {(['wedge', 'screen', 'broadside', 'swarm'] as FleetFormationId[]).map((form) => (
+            <button
+              key={form}
+              type="button"
+              data-testid={`space-rts-formation-${form}`}
+              onClick={() => handleSetFormation(form)}
+              className={`min-h-[30px] px-2.5 rounded border text-[10px] font-bold uppercase ${
+                hudState.formation === form
+                  ? 'border-[#38BDF8] bg-[#112A42] text-white'
+                  : 'border-[#233246] bg-[#0E1622] text-[#94A3B8]'
+              }`}
+            >
+              {form}
+            </button>
+          ))}
+        </div>
+      </div>
       {/* Live Dual Flagship Hull/Shield Telemetry */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <div
@@ -909,7 +944,7 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
         >
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-white truncate">
-              {lore.allied.capitalShip} · {unitDesignation}
+              {alliedCap?.name ?? lore.allied.capitalShip} · {unitDesignation}
             </span>
             <span className="font-mono-tabular text-[11px] text-[#7DD3FC] shrink-0">
               Hull {Math.ceil(alliedCap?.hp ?? 0)}/{alliedCap?.maxHp ?? 0}
@@ -948,7 +983,7 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
         >
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-[#FCA5A5] truncate">
-              {lore.enemy.capitalShip} · {enemyForceName}
+              {enemyCap?.name ?? lore.enemy.capitalShip} · {enemyForceName}
             </span>
             <span className="font-mono-tabular text-[11px] text-[#FCA5A5] shrink-0">
               Hull {Math.ceil(enemyCap?.hp ?? 0)}/{enemyCap?.maxHp ?? 0}
@@ -970,10 +1005,18 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[11px] text-[#94A3B8]">
             <span>
-              Hardpoints:{' '}
-              <strong className="text-[#FDE68A]">
-                {hudState.enemyHardpoints.filter((h) => !h.destroyed).length}/4
-              </strong>
+              {hudState.enemyHardpoints.length > 0 ? (
+                <>
+                  Hardpoints:{' '}
+                  <strong className="text-[#FDE68A]">
+                    {hudState.enemyHardpoints.filter((h) => !h.destroyed).length}/{hudState.enemyHardpoints.length}
+                  </strong>
+                </>
+              ) : (
+                <>
+                  Class: <strong className="text-[#FDE68A]">Skirmish</strong>
+                </>
+              )}
             </span>
             <span>
               Hostiles: <strong className="text-[#FCA5A5]">{enemyCount}</strong>
@@ -1128,29 +1171,35 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-            {hudState.enemyHardpoints.map((hp) => {
-              const active = hudState.focusedHardpointId === hp.id && !hp.destroyed;
-              return (
-                <button
-                  key={hp.id}
-                  type="button"
-                  disabled={hp.destroyed}
-                  onClick={() => handleSelectHardpoint(hp.id)}
-                  className={`min-h-[42px] px-2 py-1 rounded-lg border text-left font-mono-tabular text-[10px] ${
-                    hp.destroyed
-                      ? 'border-[#1B2534] bg-[#0A0F18] text-[#475569] line-through'
-                      : active
-                        ? 'border-[#FDE047] bg-[#241D0C] text-[#FDE68A]'
-                        : 'border-[#253549] bg-[#101824] text-[#CBD5E1]'
-                  }`}
-                >
-                  <div className="font-bold truncate">{hp.label}</div>
-                  <div>{hp.destroyed ? 'DESTROYED' : `${Math.ceil(hp.hp)}/${hp.maxHp}`}</div>
-                </button>
-              );
-            })}
-          </div>
+          {hudState.enemyHardpoints.length > 0 ? (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              {hudState.enemyHardpoints.map((hp) => {
+                const active = hudState.focusedHardpointId === hp.id && !hp.destroyed;
+                return (
+                  <button
+                    key={hp.id}
+                    type="button"
+                    disabled={hp.destroyed}
+                    onClick={() => handleSelectHardpoint(hp.id)}
+                    className={`min-h-[42px] px-2 py-1 rounded-lg border text-left font-mono-tabular text-[10px] ${
+                      hp.destroyed
+                        ? 'border-[#1B2534] bg-[#0A0F18] text-[#475569] line-through'
+                        : active
+                          ? 'border-[#FDE047] bg-[#241D0C] text-[#FDE68A]'
+                          : 'border-[#253549] bg-[#101824] text-[#CBD5E1]'
+                    }`}
+                  >
+                    <div className="font-bold truncate">{hp.label}</div>
+                    <div>{hp.destroyed ? 'DESTROYED' : `${Math.ceil(hp.hp)}/${hp.maxHp}`}</div>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="rounded-lg border border-[#1E2C3E] bg-[#101824] px-3 py-2 text-[11px] text-[#94A3B8]">
+              Skirmish engagement — destroy all hostile craft or tap ships directly to focus fire. Promote to Tier 9+ to command &amp; besiege multi-hardpoint Capital Warships.
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-1.5">
             <button

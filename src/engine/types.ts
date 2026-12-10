@@ -396,6 +396,12 @@ export interface RelationshipRecord {
   deceasedYear?: number;
   causeOfDeath?: string;
   lastAdvisedYear?: number;
+  detained?: boolean;
+  detentionReason?: string;
+  bailCost?: number;
+  addiction?: string | null;
+  academyId?: string | null;
+  isInLaw?: boolean;
 }
 
 export type FamilyStructureType =
@@ -1329,6 +1335,8 @@ export interface CharacterState {
   loreMastery?: LoreMasteryState;
   /** Tracked multi-year personal & high-tier galactic decision consequences */
   decisionRipples?: DecisionRippleRecord[];
+  /** BitLife Community-inspired Living Galaxy Overhaul state (Night Uni, Colleagues, Military Spec, Regime Decrees, Districts, Steward) */
+  livingOverhaul?: LivingGalaxyOverhaulState;
   chronicle: ChronicleEntry[];
 }
 
@@ -3547,10 +3555,71 @@ export interface EconomyHistoryPoint {
   netAnnual: number;
 }
 
+export type ShipModuleCategory = 'weapon' | 'shield';
+
+export interface ShipWeaponModuleDef {
+  id: string;
+  name: string;
+  manufacturer: string;
+  price: number;
+  subtitle: string;
+  effectSummary: string;
+  firepowerBonus: number;
+  spaceCombatBonus: number;
+  encounterCombatBonus: number;
+  ionDisableBonusPct: number;
+  hardpointBreachPct: number;
+  fleetPowerBonus: number;
+}
+
+export interface ShipShieldModuleDef {
+  id: string;
+  name: string;
+  manufacturer: string;
+  price: number;
+  subtitle: string;
+  effectSummary: string;
+  shieldCapacityBonus: number;
+  mitigationPct: number;
+  shieldRegenBonusPct: number;
+  hullIntegrityBonus: number;
+  smugglingEvadeBonus: number;
+  encounterChanceDelta: number;
+  heatDeltaOnRun: number;
+  annualHealthDelta: number;
+}
+
+export interface ShipModularLoadout {
+  weaponSlots: [string | null, string | null];
+  shieldSlots: [string | null, string | null];
+}
+
+export interface ActiveModularShipBonuses {
+  shipId: string | null;
+  weaponModules: ShipWeaponModuleDef[];
+  shieldModules: ShipShieldModuleDef[];
+  firepowerBonus: number;
+  spaceCombatBonus: number;
+  encounterCombatBonus: number;
+  ionDisableBonusPct: number;
+  hardpointBreachPct: number;
+  fleetPowerBonus: number;
+  shieldCapacityBonus: number;
+  mitigationPct: number;
+  shieldRegenBonusPct: number;
+  hullIntegrityBonus: number;
+  smugglingEvadeBonus: number;
+  encounterChanceDelta: number;
+  heatDeltaOnRun: number;
+  annualHealthDelta: number;
+}
+
 export interface FrontierCatalogData {
   cabinAmenities: CabinAmenityDef[];
   routeProfiles: HyperlaneRouteDef[];
   fleetFormations: FleetFormationDef[];
+  shipWeaponModules?: ShipWeaponModuleDef[];
+  shipShieldModules?: ShipShieldModuleDef[];
   crewBanterTemplates: string[];
   hyperspaceEncounters: HyperspaceEncounterDef[];
   smugglingTemplates: SmugglingContractTemplate[];
@@ -3564,6 +3633,8 @@ export interface FrontierState {
   cabinAmenityId: CabinAmenityId | null;
   selectedRouteId: HyperlaneRouteId;
   selectedFormationId: FleetFormationId;
+  ownedShipModules?: string[];
+  modularLoadoutsByShipId?: Record<string, ShipModularLoadout>;
   lastCrewBanterYear: number | null;
   lastBanterLine: string | null;
   pendingTransit: PendingHyperspaceTransit | null;
@@ -3704,6 +3775,7 @@ export interface MilitaryBattleSession {
   statBonusesSummary: string;
   playerAttackBonus: number;
   playerDefenseBonus: number;
+  rankTier?: number;
 }
 
 export interface MilitaryBattleCommitSummary {
@@ -4804,7 +4876,65 @@ export interface GalacticMarketPortfolio {
   lastTradeYear?: number;
 }
 
+export type MilitarySpecializationId =
+  | 'starfighter_ace'
+  | 'fleet_tactician'
+  | 'spec_ops_commando'
+  | 'combat_medic'
+  | 'naval_intelligence';
 
+export type PlanetaryDistrictId =
+  | 'upper_spire'
+  | 'civic_plaza'
+  | 'industrial_works'
+  | 'lower_underworld';
 
+export type RegimeDecreeId =
+  | 'declare_emergency_powers'
+  | 'suspend_elections'
+  | 'purge_political_rival'
+  | 'siphon_sector_treasury'
+  | 'proclaim_sovereign_mandate';
 
+export interface WorkColleagueRecord {
+  id: string;
+  name: string;
+  roleTitle: string;
+  personality: string;
+  affinity: number;
+  isRival: boolean;
+  romanced?: boolean;
+  lastInteractedYear?: number;
+}
+
+export interface NightUniversityEnrollment {
+  programId: string;
+  programName: string;
+  yearsCompleted: number;
+  yearsRequired: number;
+  salaryBonusPct: number;
+}
+
+export interface LivingGalaxyOverhaulState {
+  lastSpendTimeAllYear: number | null;
+  activeNightUniversity: NightUniversityEnrollment | null;
+  completedNightDegrees: string[];
+  nightDegreeSalaryBonusPct: number;
+  careerRaisePct: number;
+  lastRaiseRequestYear: number | null;
+  colleaguesJobId: string | null;
+  colleagues: WorkColleagueRecord[];
+  militarySpecializationId: MilitarySpecializationId | null;
+  lastCombatTherapyYear: number | null;
+  awolCount: number;
+  regimeAuthority: number;
+  regimeCoupRisk: number;
+  regimeTitle: string;
+  electionsSuspended: boolean;
+  enactedDecreeIds: RegimeDecreeId[];
+  lastDecreeYear: number | null;
+  currentDistrictId: PlanetaryDistrictId;
+  estateStewardEnabled: boolean;
+  lastPetBredYear: number | null;
+}
 

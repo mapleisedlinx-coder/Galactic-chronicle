@@ -46,7 +46,7 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
 
     return (
       <div
-        className="lg:hidden rounded-lg border border-white/[0.11] bg-[#11151B] overflow-hidden"
+        className="lg:hidden rounded-lg border border-[var(--theme-border,rgba(214,224,236,0.12))] bg-[var(--theme-surface,#11151B)] overflow-hidden transition-colors"
         data-testid="mobile-vitals-ribbon"
       >
         <div className="flex items-stretch">
@@ -110,9 +110,9 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
                 >
                   {stage.isYouth ? stage.shortLabel : heat > 10 ? `${heat}%` : `${stress}%`}
                 </div>
-                <div className="mt-1 h-1 w-full rounded-full bg-[#090B0E] overflow-hidden">
+                <div className="mt-1 h-1 w-full rounded-full bg-[var(--theme-canvas,#090B0E)] overflow-hidden">
                   <div
-                    className="h-full bg-[#D98A2B]"
+                    className="h-full bg-[var(--theme-accent,#D98A2B)]"
                     style={{
                       width: `${
                         stage.isYouth
@@ -127,7 +127,7 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
               {/* Actions Remaining */}
               <div className="min-w-0">
                 <div className="text-[9px] text-[#64748B] leading-none">AP</div>
-                <div className="text-xs font-bold leading-tight mt-0.5 text-[#D98A2B]">
+                <div className="text-xs font-bold leading-tight mt-0.5 text-[var(--theme-accent,#D98A2B)]">
                   {ap}/3
                 </div>
                 <div className="mt-1 flex items-center gap-0.5">
@@ -135,7 +135,7 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
                     <span
                       key={i}
                       className={`h-1 flex-1 rounded-full ${
-                        i < ap ? 'bg-[#D98A2B]' : 'bg-[#090B0E]'
+                        i < ap ? 'bg-[var(--theme-accent,#D98A2B)]' : 'bg-[var(--theme-canvas,#090B0E)]'
                       }`}
                     />
                   ))}
@@ -168,7 +168,7 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
         </div>
 
         {expanded && (
-          <div className="border-t border-white/[0.08] p-3 bg-[#0D1015]">
+          <div className="border-t border-white/[0.08] p-3 bg-[var(--theme-surface-alt,#0D1015)]">
             <VitalsSidebar
               state={state}
               catalog={catalog}

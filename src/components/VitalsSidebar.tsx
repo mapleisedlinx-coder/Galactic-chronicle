@@ -183,12 +183,12 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
       aria-label="Character vitals and dossier"
       className="relative overflow-hidden rounded-2xl border border-white/10 holo-glass p-4 sm:p-5 space-y-4"
     >
-      {/* Subtle reactive faction/Force top rim illumination */}
+      {/* Subtle reactive job/faction/Force top rim illumination */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-20 opacity-50"
+        className="pointer-events-none absolute inset-x-0 top-0 h-20 opacity-55"
         style={{
-          background: `radial-gradient(ellipse 90% 100% at 20% 0%, rgba(${atmosphere.accentRgb}, 0.24), transparent 72%)`,
+          background: `radial-gradient(ellipse 90% 100% at 20% 0%, rgba(var(--theme-accent-rgb, ${atmosphere.accentRgb}), 0.28), transparent 72%)`,
         }}
       />
 
@@ -199,10 +199,10 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
           onClick={() => setPortraitModalOpen(true)}
           aria-label={`Inspect ${state.name} portrait and holographic dossier`}
           data-testid="vitals-portrait-inspect-btn"
-          className="group relative shrink-0 rounded-2xl p-[2.5px] mt-0.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E]"
+          className="group relative shrink-0 rounded-2xl p-[2.5px] mt-0.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent,#E0A43E)]"
           style={{
-            background: `linear-gradient(135deg, ${atmosphere.portraitRingColor}EE, rgba(255,255,255,0.2) 52%, ${atmosphere.portraitRingColor}55)`,
-            boxShadow: `0 0 22px ${atmosphere.portraitGlowRgba}`,
+            background: `linear-gradient(135deg, var(--theme-accent, ${atmosphere.portraitRingColor}), rgba(255,255,255,0.2) 52%, rgba(var(--theme-accent-rgb, ${atmosphere.accentRgb}), 0.35))`,
+            boxShadow: `0 0 22px rgba(var(--theme-accent-rgb, ${atmosphere.accentRgb}), 0.32)`,
           }}
         >
           <div className="holo-portrait-frame rounded-[14px] bg-[#0B111A]">
@@ -248,8 +248,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
               {state.name}
             </h2>
             <span
-              className="font-mono-tabular text-xs font-semibold whitespace-nowrap shrink-0"
-              style={{ color: atmosphere.accentHex }}
+              className="font-mono-tabular text-xs font-semibold whitespace-nowrap shrink-0 text-[var(--theme-accent,#D98A2B)]"
             >
               {(state.generation ?? 1) > 1 ? `Gen ${state.generation} · ` : ''}Age {state.age}
             </span>
@@ -626,8 +625,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
             Innate Aptitude
           </span>
           <span
-            className="inline-flex items-center gap-1 font-mono-tabular text-[11px] shrink-0"
-            style={{ color: atmosphere.accentHex }}
+            className="inline-flex items-center gap-1 font-mono-tabular text-[11px] shrink-0 text-[var(--theme-accent,#D98A2B)]"
           >
             <span>{statProfile.archetypeName}</span>
             <ChevronDown
@@ -706,7 +704,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                 key={idx}
                 className={`h-2 w-4 rounded-sm transition-all ${
                   idx < state.actionsRemaining
-                    ? 'bg-gradient-to-b from-[#F4CA74] to-[#D9952B] shadow-[0_0_8px_rgba(224,164,62,0.45)]'
+                    ? 'bg-[var(--theme-accent,#D98A2B)] shadow-[0_0_8px_rgba(var(--theme-accent-rgb,217,138,43),0.45)]'
                     : 'bg-[#121B28] ring-1 ring-inset ring-white/[0.06]'
                 }`}
               />
@@ -728,7 +726,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                   disabled={!canAgeUp}
                   onClick={onAgeUp}
                   data-eligible-ageup={canAgeUp ? 'true' : 'false'}
-                  className={`flex-1 min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#F0C468] to-[#D6942B] px-3 py-3 text-sm font-bold text-[#0B0F14] shadow-[0_4px_18px_rgba(224,164,62,0.28)] hover:from-[#F6D282] hover:to-[#E0A23A] disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] ${
+                  className={`flex-1 min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--theme-accent,#D98A2B)] px-3 py-3 text-sm font-bold text-[#090B0E] shadow-[0_4px_18px_rgba(var(--theme-accent-rgb,217,138,43),0.28)] hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent,#D98A2B)] transition-all ${
                     canAgeUp ? 'btn-age-breathe' : ''
                   }`}
                 >
@@ -742,7 +740,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                     onClick={() => onFastForward(5)}
                     data-testid="fast-forward-5-btn"
                     title="Skip ahead up to 5 years (pauses automatically on events, promotions, or injuries)"
-                    className="min-h-[48px] px-3 inline-flex items-center justify-center gap-1 rounded-xl border border-white/15 bg-[#121B28]/80 text-xs font-bold text-[#E6EDF5] hover:border-[#E0A43E] hover:text-[#F4D18C] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
+                    className="min-h-[48px] px-3 inline-flex items-center justify-center gap-1 rounded-xl border border-[var(--theme-border,rgba(255,255,255,0.15))] bg-[var(--theme-surface-alt,#121B28)] text-xs font-bold text-[#E6EDF5] hover:border-[var(--theme-accent,#D98A2B)] hover:text-[var(--theme-accent,#D98A2B)] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
                   >
                     <FastForward className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>+5 Yrs</span>

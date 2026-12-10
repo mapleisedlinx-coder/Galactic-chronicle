@@ -59,25 +59,34 @@ export const GraphicsSettingsPanel: React.FC<GraphicsSettingsPanelProps> = ({
         <div className="min-w-0">
           <div className="text-xs font-bold text-white">Career Datapad Theme</div>
           <div className="text-[11px] text-[#94A6BA] leading-snug">
-            {prefs.jobThemeEnabled
+            {prefs.jobThemeEnabled && prefs.colorScheme === 'auto'
               ? activeJobThemeLabel
                 ? `Active: ${activeJobThemeLabel} (Auto adapts to job)`
                 : 'Adapts colors & console identity to your active job'
-              : 'Classic Datapad override active'}
+              : prefs.jobThemeEnabled && prefs.colorScheme !== 'auto'
+                ? 'Paused while a custom Color Scheme is selected (tap to reactivate)'
+                : 'Classic Datapad override active'}
           </div>
         </div>
         <button
           type="button"
           data-testid="toggle-job-theme-btn"
-          aria-pressed={prefs.jobThemeEnabled}
-          onClick={() => update({ jobThemeEnabled: !prefs.jobThemeEnabled })}
+          aria-pressed={prefs.jobThemeEnabled && prefs.colorScheme === 'auto'}
+          onClick={() => {
+            const turningOn = !(prefs.jobThemeEnabled && prefs.colorScheme === 'auto');
+            update(
+              turningOn
+                ? { jobThemeEnabled: true, colorScheme: 'auto', accentOverride: 'scheme' }
+                : { jobThemeEnabled: false }
+            );
+          }}
           className={`min-h-[40px] px-3 rounded-lg border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
-            prefs.jobThemeEnabled
+            prefs.jobThemeEnabled && prefs.colorScheme === 'auto'
               ? 'border-[var(--theme-accent,#E0A43E)] bg-white/[0.08] text-white'
               : 'border-white/15 bg-[#11151B] text-[#94A6BA] hover:text-white'
           }`}
         >
-          {prefs.jobThemeEnabled ? 'Auto (Job)' : 'Classic'}
+          {prefs.jobThemeEnabled && prefs.colorScheme === 'auto' ? 'Auto (Job)' : 'Classic'}
         </button>
       </div>
 

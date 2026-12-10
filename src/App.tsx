@@ -442,7 +442,19 @@ export default function App() {
   const burstTimerRef = useRef<number | null>(null);
   const scrollCacheRef = useRef<Record<string, number>>({});
   const prevPhaseRef = useRef<GamePhase | null>(null);
-  const swipeTouchRef = useRef<{ x: number; y: number; t: number; ignore: boolean } | null>(null);
+  const swipeTouchRef = useRef<{
+    x: number;
+    y: number;
+    lastX: number;
+    lastY: number;
+    t: number;
+    ignore: boolean;
+    pointerId?: number;
+  } | null>(null);
+  const [swipeHint, setSwipeHint] = useState<{
+    dir: 'next' | 'prev';
+    targetLabel: string;
+  } | null>(null);
 
   const triggerOutcomeBurst = useCallback(
     (burst: Omit<OutcomeBurstConfig, 'id'> | null) => {
@@ -2874,6 +2886,41 @@ export default function App() {
               : 'border-[#1E2937]';
 
   const activeAtmosphere = effectiveAtmosphere ?? atmosphere;
+  const isJobThemeActive = Boolean(
+    effectiveJobTheme &&
+      graphicsPrefs.colorScheme === 'auto' &&
+      effectiveJobTheme.id !== 'civilian_classic'
+  );
+
+  const stageTabLabels = getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)).tabLabels;
+
+  const commitTabSwipe = (dx: number, dy: number, elapsedMs: number) => {
+    setSwipeHint(null);
+    const dir = detectHorizontalSwipe(dx, dy, elapsedMs);
+    if (!dir) return;
+    const nextTab = getAdjacentTab(activeTab, dir);
+    if (nextTab) {
+      playDatapadTone('nav');
+      handleSwitchTab(nextTab);
+    }
+  };
+
+  const updateSwipeHint = (dx: number, dy: number) => {
+    const absX = Math.abs(dx);
+    const absY = Math.abs(dy);
+    if (absX >= 28 && absX > absY * 1.2) {
+      const dir: 'next' | 'prev' = dx < 0 ? 'next' : 'prev';
+      const nextTab = getAdjacentTab(activeTab, dir);
+      if (nextTab) {
+        const label = stageTabLabels[nextTab] ?? PRIMARY_TAB_LABELS[nextTab];
+        setSwipeHint((prev) =>
+          prev?.dir === dir && prev.targetLabel === label ? prev : { dir, targetLabel: label }
+        );
+        return;
+      }
+    }
+    setSwipeHint((prev) => (prev ? null : prev));
+  };
 
   return (
     <div
@@ -2881,7 +2928,7 @@ export default function App() {
       data-datapad-mode={datapadMode}
       data-theme-biome={activeAtmosphere.biomeName}
       data-color-scheme={graphicsPrefs.colorScheme}
-      data-job-theme={effectiveJobTheme?.id ?? 'classic'}
+      data-job-theme={isJobThemeActive && effectiveJobTheme ? effectiveJobTheme.id : 'classic'}
       style={themeStyle}
       className={`relative min-h-[100dvh] w-full text-[#E6EDF5] overflow-x-clip flex flex-col datapad-shell m-0 sm:m-2 rounded-none sm:rounded-2xl ${datapadModeClass}`}
     >
@@ -2897,7 +2944,16 @@ export default function App() {
       <div className="datapad-corner-bracket datapad-corner-br z-20" aria-hidden="true" />
 
       {/* Clean Andor Tactical Top Bar (≤52px height, passive telemetry + single Menu trigger on mobile) */}
-      <header className={`relative lg:sticky lg:top-0 z-30 android-top-bar border-b ${headerBorderClass} bg-[#0B0E12]/96 transition-colors`}>
+      <header
+        style={
+          isJobThemeActive && effectiveJobTheme
+            ? { borderTop: `2px solid ${effectiveJobTheme.accentHex}` }
+            : undefined
+        }
+        className={`relative lg:sticky lg:top-0 z-30 android-top-bar border-b ${
+          isJobThemeActive ? 'border-[var(--theme-accent-border,rgba(217,138,43,0.45))]' : headerBorderClass
+        } holo-glass-bar transition-colors`}
+      >
         <div className="mx-auto flex h-[52px] w-full max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6">
           <div className="flex items-center gap-2.5 min-w-0">
             <DatapadEmblem className="w-6 h-6 shrink-0 hidden sm:block" />
@@ -2946,13 +3002,13 @@ export default function App() {
                 </span>
               </div>
               <span className="font-mono-tabular text-[10px] text-[#96A3B3] truncate leading-tight">
-                <span className="text-[#D98A2B] font-semibold">
+                <span className="text-[var(--theme-accent,#D98A2B)] font-semibold">
                   {formatGalacticYear(state.currentYear)}
                 </span>
                 {' · '}
                 {state.credits.toLocaleString()} cr
                 <span className="hidden sm:inline"> · {currentEra?.name}</span>
-                {effectiveJobTheme && effectiveJobTheme.id !== 'civilian_classic' && (
+                {isJobThemeActive && effectiveJobTheme && (
                   <span
                     data-testid="header-job-theme-tag"
                     className="hidden md:inline font-semibold"
@@ -2986,9 +3042,9 @@ export default function App() {
                   setQuickJumpOpen(true);
                 }}
                 aria-label="Open Command Sheet"
-                className="min-h-[38px] px-3 inline-flex items-center justify-center gap-1.5 rounded-md border border-white/[0.14] bg-[#11151B] text-[#ECEFF4] hover:border-[#D98A2B] text-xs font-semibold whitespace-nowrap shrink-0"
+                className="min-h-[38px] px-3 inline-flex items-center justify-center gap-1.5 rounded-md border border-[var(--theme-border,rgba(255,255,255,0.14))] bg-[var(--theme-surface,#11151B)] text-[#ECEFF4] hover:border-[var(--theme-accent,#D98A2B)] text-xs font-semibold whitespace-nowrap shrink-0"
               >
-                <Search className="w-3.5 h-3.5 text-[#D98A2B] shrink-0" aria-hidden="true" />
+                <Search className="w-3.5 h-3.5 text-[var(--theme-accent,#D98A2B)] shrink-0" aria-hidden="true" />
                 <span>Commands</span>
               </button>
             </div>
@@ -3001,18 +3057,170 @@ export default function App() {
                 setPhase('paused');
               }}
               aria-label="Open Tactical System Menu"
-              className="min-h-[42px] px-3 inline-flex items-center justify-center gap-1.5 rounded-md border border-white/[0.14] bg-[#11151B] text-[#ECEFF4] hover:border-[#D98A2B] text-xs font-semibold whitespace-nowrap shrink-0"
+              className="min-h-[42px] px-3 inline-flex items-center justify-center gap-1.5 rounded-md border border-[var(--theme-border,rgba(255,255,255,0.14))] bg-[var(--theme-surface,#11151B)] text-[#ECEFF4] hover:border-[var(--theme-accent,#D98A2B)] text-xs font-semibold whitespace-nowrap shrink-0"
             >
-              <Menu className="w-4 h-4 text-[#D98A2B] shrink-0" aria-hidden="true" />
+              <Menu className="w-4 h-4 text-[var(--theme-accent,#D98A2B)] shrink-0" aria-hidden="true" />
               <span>Menu</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main Responsive Tactical Grid */}
-      <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-3 sm:px-6 pt-3 pb-28 lg:pb-8">
+      {/* Main Responsive Tactical Grid (Full-Viewport Touch & Pointer Horizontal Tab Swipe) */}
+      <main
+        data-testid="main-swipe-workspace"
+        className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-3 sm:px-6 pt-3 pb-28 lg:pb-8 touch-pan-y overscroll-x-contain"
+        onTouchStart={(e) => {
+          if (navPrefs.disableTabSwipe || e.touches.length !== 1) {
+            swipeTouchRef.current = null;
+            setSwipeHint(null);
+            return;
+          }
+          const ignore = shouldIgnoreTabSwipeTarget(e.target);
+          const t = e.touches[0];
+          swipeTouchRef.current = {
+            x: t.clientX,
+            y: t.clientY,
+            lastX: t.clientX,
+            lastY: t.clientY,
+            t: Date.now(),
+            ignore,
+          };
+        }}
+        onTouchMove={(e) => {
+          const start = swipeTouchRef.current;
+          if (!start || start.ignore || navPrefs.disableTabSwipe || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          start.lastX = t.clientX;
+          start.lastY = t.clientY;
+          updateSwipeHint(t.clientX - start.x, t.clientY - start.y);
+        }}
+        onTouchEnd={(e) => {
+          const start = swipeTouchRef.current;
+          swipeTouchRef.current = null;
+          if (navPrefs.disableTabSwipe || !start || start.ignore) {
+            setSwipeHint(null);
+            return;
+          }
+          const t = e.changedTouches[0];
+          const endX = t ? t.clientX : start.lastX;
+          const endY = t ? t.clientY : start.lastY;
+          commitTabSwipe(endX - start.x, endY - start.y, Date.now() - start.t);
+        }}
+        onTouchCancel={() => {
+          const start = swipeTouchRef.current;
+          swipeTouchRef.current = null;
+          if (navPrefs.disableTabSwipe || !start || start.ignore) {
+            setSwipeHint(null);
+            return;
+          }
+          commitTabSwipe(start.lastX - start.x, start.lastY - start.y, Date.now() - start.t);
+        }}
+        onPointerDown={(e) => {
+          if (e.pointerType === 'touch' || e.button !== 0 || navPrefs.disableTabSwipe) return;
+          const ignore = shouldIgnoreTabSwipeTarget(e.target);
+          swipeTouchRef.current = {
+            x: e.clientX,
+            y: e.clientY,
+            lastX: e.clientX,
+            lastY: e.clientY,
+            t: Date.now(),
+            ignore,
+            pointerId: e.pointerId,
+          };
+        }}
+        onPointerMove={(e) => {
+          const start = swipeTouchRef.current;
+          if (
+            e.pointerType === 'touch' ||
+            !start ||
+            start.ignore ||
+            start.pointerId !== e.pointerId ||
+            navPrefs.disableTabSwipe
+          ) {
+            return;
+          }
+          start.lastX = e.clientX;
+          start.lastY = e.clientY;
+          updateSwipeHint(e.clientX - start.x, e.clientY - start.y);
+        }}
+        onPointerUp={(e) => {
+          const start = swipeTouchRef.current;
+          if (e.pointerType === 'touch' || !start || start.pointerId !== e.pointerId) return;
+          swipeTouchRef.current = null;
+          if (navPrefs.disableTabSwipe || start.ignore) {
+            setSwipeHint(null);
+            return;
+          }
+          commitTabSwipe(e.clientX - start.x, e.clientY - start.y, Date.now() - start.t);
+        }}
+        onPointerCancel={(e) => {
+          const start = swipeTouchRef.current;
+          if (start && start.pointerId === e.pointerId) {
+            swipeTouchRef.current = null;
+            if (!navPrefs.disableTabSwipe && !start.ignore) {
+              commitTabSwipe(start.lastX - start.x, start.lastY - start.y, Date.now() - start.t);
+            } else {
+              setSwipeHint(null);
+            }
+          }
+        }}
+      >
+        {/* Live Edge Indicator While Swiping Between Primary Tabs */}
+        {swipeHint && (
+          <div
+            data-testid="tab-swipe-indicator"
+            aria-hidden="true"
+            className={`fixed top-1/2 -translate-y-1/2 z-50 pointer-events-none px-3 py-1.5 rounded-md border border-[var(--theme-accent,#D98A2B)] bg-[var(--theme-surface,#11151B)]/95 font-mono-tabular text-xs font-bold text-[var(--theme-accent,#D98A2B)] shadow-lg ${
+              swipeHint.dir === 'next' ? 'right-3' : 'left-3'
+            }`}
+          >
+            {swipeHint.dir === 'next'
+              ? `${swipeHint.targetLabel} →`
+              : `← ${swipeHint.targetLabel}`}
+          </div>
+        )}
+
         <AppUpdateBanner updater={appUpdater} className="mb-3" />
+
+        {/* Mobile & Desktop Career Terminal Identity Bar (Visible whenever an active Job UI Theme is running) */}
+        {isJobThemeActive && effectiveJobTheme && currentJob && (
+          <div
+            data-testid="career-terminal-strip"
+            className="mb-3 rounded-lg border border-[var(--theme-accent-border,rgba(217,138,43,0.45))] bg-[var(--theme-surface,#11151B)] px-3 py-1.5 flex items-center justify-between gap-2 transition-colors"
+            style={{
+              backgroundImage: `linear-gradient(90deg, rgba(${effectiveJobTheme.accentRgb}, 0.14) 0%, transparent 60%)`,
+            }}
+          >
+            <div className="min-w-0 flex items-center gap-2 font-mono-tabular">
+              <span
+                className="text-[10px] font-bold uppercase tracking-wider shrink-0"
+                style={{ color: effectiveJobTheme.accentHex }}
+              >
+                [{effectiveJobTheme.insigniaTag}]
+              </span>
+              <span className="text-[11px] font-semibold text-[#ECEFF4] truncate">
+                {effectiveJobTheme.terminalHeader}
+              </span>
+              <span className="hidden sm:inline text-[11px] text-[#96A3B3] truncate">
+                · {currentJob.title} · {effectiveJobTheme.deskSubtitle}
+              </span>
+            </div>
+            <button
+              type="button"
+              data-testid="career-terminal-classic-toggle"
+              onClick={() =>
+                handleChangeGraphicsPrefs({
+                  jobThemeEnabled: false,
+                })
+              }
+              className="min-h-[28px] px-2 rounded border border-white/15 bg-black/25 font-mono-tabular text-[10px] font-semibold text-[#CBD5E1] hover:text-white whitespace-nowrap shrink-0"
+            >
+              Classic UI
+            </button>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
           {/* Desktop Left Rail */}
           <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 lg:sticky lg:top-16">
@@ -3027,35 +3235,8 @@ export default function App() {
             />
           </aside>
 
-          {/* Center Primary Workspace (supports mobile horizontal swipe between 4 tabs) */}
-          <div
-            className="lg:col-span-8 xl:col-span-6 datapad-stack min-w-0"
-            onTouchStart={(e) => {
-              if (navPrefs.disableTabSwipe || e.touches.length !== 1) {
-                swipeTouchRef.current = null;
-                return;
-              }
-              const ignore = shouldIgnoreTabSwipeTarget(e.target);
-              const t = e.touches[0];
-              swipeTouchRef.current = { x: t.clientX, y: t.clientY, t: Date.now(), ignore };
-            }}
-            onTouchEnd={(e) => {
-              const start = swipeTouchRef.current;
-              swipeTouchRef.current = null;
-              if (navPrefs.disableTabSwipe || !start || start.ignore || e.changedTouches.length !== 1) return;
-              const t = e.changedTouches[0];
-              const dir = detectHorizontalSwipe(
-                t.clientX - start.x,
-                t.clientY - start.y,
-                Date.now() - start.t
-              );
-              if (!dir) return;
-              const nextTab = getAdjacentTab(activeTab, dir);
-              if (nextTab) {
-                handleSwitchTab(nextTab);
-              }
-            }}
-          >
+          {/* Center Primary Workspace */}
+          <div className="lg:col-span-8 xl:col-span-6 datapad-stack min-w-0">
             {/* Mobile Compact Collapsible Vitals Ribbon */}
             <TacticalVitalsRibbon
               state={state}
@@ -3070,28 +3251,28 @@ export default function App() {
             {/* Desktop 4-Tab Tactical Navigation */}
             <nav
               aria-label="Primary tactical sections"
-              className="hidden lg:grid grid-cols-4 gap-1 rounded-lg border border-white/[0.11] bg-[#0F1319] p-1"
+              className="hidden lg:grid grid-cols-4 gap-1 rounded-lg border border-[var(--theme-border,rgba(214,224,236,0.12))] bg-[var(--theme-surface-alt,#0F1319)] p-1 transition-colors"
             >
               {(
                 [
                   {
                     id: 'chronicle',
-                    label: getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)).tabLabels.chronicle,
+                    label: stageTabLabels.chronicle,
                     icon: BookOpen,
                   },
                   {
                     id: 'self',
-                    label: getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)).tabLabels.self,
+                    label: stageTabLabels.self,
                     icon: Heart,
                   },
                   {
                     id: 'path',
-                    label: getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)).tabLabels.path,
+                    label: stageTabLabels.path,
                     icon: Briefcase,
                   },
                   {
                     id: 'galaxy',
-                    label: getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)).tabLabels.galaxy,
+                    label: stageTabLabels.galaxy,
                     icon: Compass,
                   },
                 ] as Array<{ id: PrimaryTabId; label: string; icon: React.ComponentType<{ className?: string }> }>
@@ -3108,7 +3289,7 @@ export default function App() {
                     aria-current={active ? 'page' : undefined}
                     className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-md text-sm font-semibold transition-colors whitespace-nowrap ${
                       active
-                        ? 'bg-[#D98A2B] text-[#090B0E]'
+                        ? 'bg-[var(--theme-accent,#D98A2B)] text-[#090B0E]'
                         : 'text-[#96A3B3] hover:text-[#ECEFF4] hover:bg-white/[0.04]'
                     }`}
                   >
@@ -3122,7 +3303,7 @@ export default function App() {
                             ? 'text-[#090B0E]/75'
                             : badge.alert
                               ? 'text-[#F5A3A3]'
-                              : 'text-[#D98A2B]'
+                              : 'text-[var(--theme-accent,#D98A2B)]'
                         }`}
                       >
                         · {badge.label}
@@ -3571,9 +3752,9 @@ export default function App() {
           setQuickJumpOpen(true);
         }}
         aria-label="Open Quick Actions and Search"
-        className="lg:hidden fixed right-3 bottom-[70px] z-35 min-h-[42px] px-3 rounded-md border border-[#D98A2B]/55 bg-[#11151B]/95 text-[#ECEFF4] shadow-lg inline-flex items-center gap-1.5 text-xs font-bold hover:border-[#D98A2B]"
+        className="lg:hidden fixed right-3 bottom-[70px] z-35 min-h-[42px] px-3 rounded-md border border-[var(--theme-accent-border,rgba(217,138,43,0.55))] bg-[var(--theme-surface,#11151B)]/95 text-[#ECEFF4] shadow-lg inline-flex items-center gap-1.5 text-xs font-bold hover:border-[var(--theme-accent,#D98A2B)] transition-colors"
       >
-        <Search className="w-3.5 h-3.5 text-[#D98A2B]" aria-hidden="true" />
+        <Search className="w-3.5 h-3.5 text-[var(--theme-accent,#D98A2B)]" aria-hidden="true" />
         <span>Commands</span>
       </button>
 
@@ -3581,7 +3762,7 @@ export default function App() {
       <nav
         aria-label="Mobile navigation and age up"
         data-testid="mobile-bottom-dock"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-[60px] pb-safe border-t border-white/[0.12] bg-[#0B0E12]/96"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-[60px] pb-safe border-t border-[var(--theme-border,rgba(255,255,255,0.12))] holo-glass-bar transition-colors"
       >
         <div className="grid h-full grid-cols-5 items-center px-1.5 gap-1">
           {/* 1. Story / Chronicle */}
@@ -3592,7 +3773,7 @@ export default function App() {
             aria-current={activeTab === 'chronicle' ? 'page' : undefined}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
               activeTab === 'chronicle'
-                ? 'text-[#D98A2B]'
+                ? 'text-[var(--theme-accent,#D98A2B)]'
                 : unreadEventNotice === 'galactic'
                   ? 'text-[#F5A3A3]'
                   : 'text-[#8E9CAD]'
@@ -3604,7 +3785,7 @@ export default function App() {
                 <span
                   data-testid="mobile-tab-badge-chronicle"
                   className={`absolute -top-1.5 -right-3 font-mono-tabular text-[9px] font-bold leading-none ${
-                    tabBadges.chronicle.alert ? 'text-[#F5A3A3]' : 'text-[#D98A2B]'
+                    tabBadges.chronicle.alert ? 'text-[#F5A3A3]' : 'text-[var(--theme-accent,#D98A2B)]'
                   }`}
                 >
                   {tabBadges.chronicle.count > 9 ? '9+' : tabBadges.chronicle.count}
@@ -3612,9 +3793,7 @@ export default function App() {
               )}
             </span>
             <span className="whitespace-nowrap">
-              {unreadEventNotice
-                ? 'New'
-                : getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)).tabLabels.chronicle}
+              {unreadEventNotice ? 'New' : stageTabLabels.chronicle}
             </span>
           </button>
 
@@ -3625,7 +3804,7 @@ export default function App() {
             onClick={() => handleSwitchTab('self')}
             aria-current={activeTab === 'self' ? 'page' : undefined}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
-              activeTab === 'self' ? 'text-[#D98A2B]' : 'text-[#8E9CAD]'
+              activeTab === 'self' ? 'text-[var(--theme-accent,#D98A2B)]' : 'text-[#8E9CAD]'
             }`}
           >
             <span className="relative inline-flex items-center justify-center">
@@ -3634,16 +3813,14 @@ export default function App() {
                 <span
                   data-testid="mobile-tab-badge-self"
                   className={`absolute -top-1.5 -right-3 font-mono-tabular text-[9px] font-bold leading-none ${
-                    tabBadges.self.alert ? 'text-[#F5A3A3]' : 'text-[#D98A2B]'
+                    tabBadges.self.alert ? 'text-[#F5A3A3]' : 'text-[var(--theme-accent,#D98A2B)]'
                   }`}
                 >
                   {tabBadges.self.count > 9 ? '9+' : tabBadges.self.count}
                 </span>
               )}
             </span>
-            <span className="whitespace-nowrap">
-              {getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)).tabLabels.self}
-            </span>
+            <span className="whitespace-nowrap">{stageTabLabels.self}</span>
           </button>
 
           {/* 3. Center Hero CTA: +1 Year */}
@@ -3655,7 +3832,7 @@ export default function App() {
               aria-label="Advance 1 Year"
               data-testid="mobile-ageup-btn"
               data-eligible-ageup={state.alive && !turnBlocked ? 'true' : 'false'}
-              className={`w-full min-h-[48px] flex flex-col items-center justify-center rounded-md bg-[#D98A2B] text-[#090B0E] font-bold disabled:opacity-45 ${
+              className={`w-full min-h-[48px] flex flex-col items-center justify-center rounded-md bg-[var(--theme-accent,#D98A2B)] text-[#090B0E] font-bold disabled:opacity-45 ${
                 state.alive && !turnBlocked ? 'btn-age-breathe' : ''
               }`}
             >
@@ -3673,7 +3850,7 @@ export default function App() {
             onClick={() => handleSwitchTab('path')}
             aria-current={activeTab === 'path' ? 'page' : undefined}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
-              activeTab === 'path' ? 'text-[#D98A2B]' : 'text-[#8E9CAD]'
+              activeTab === 'path' ? 'text-[var(--theme-accent,#D98A2B)]' : 'text-[#8E9CAD]'
             }`}
           >
             <span className="relative inline-flex items-center justify-center">
@@ -3682,16 +3859,14 @@ export default function App() {
                 <span
                   data-testid="mobile-tab-badge-path"
                   className={`absolute -top-1.5 -right-3 font-mono-tabular text-[9px] font-bold leading-none ${
-                    tabBadges.path.alert ? 'text-[#F5A3A3]' : 'text-[#D98A2B]'
+                    tabBadges.path.alert ? 'text-[#F5A3A3]' : 'text-[var(--theme-accent,#D98A2B)]'
                   }`}
                 >
                   {tabBadges.path.count > 9 ? '9+' : tabBadges.path.count}
                 </span>
               )}
             </span>
-            <span className="whitespace-nowrap">
-              {getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)).tabLabels.path}
-            </span>
+            <span className="whitespace-nowrap">{stageTabLabels.path}</span>
           </button>
 
           {/* 5. Galaxy / World */}
@@ -3701,7 +3876,7 @@ export default function App() {
             onClick={() => handleSwitchTab('galaxy')}
             aria-current={activeTab === 'galaxy' ? 'page' : undefined}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
-              activeTab === 'galaxy' ? 'text-[#D98A2B]' : 'text-[#8E9CAD]'
+              activeTab === 'galaxy' ? 'text-[var(--theme-accent,#D98A2B)]' : 'text-[#8E9CAD]'
             }`}
           >
             <span className="relative inline-flex items-center justify-center">
@@ -3710,16 +3885,14 @@ export default function App() {
                 <span
                   data-testid="mobile-tab-badge-galaxy"
                   className={`absolute -top-1.5 -right-3 font-mono-tabular text-[9px] font-bold leading-none ${
-                    tabBadges.galaxy.alert ? 'text-[#F5A3A3]' : 'text-[#D98A2B]'
+                    tabBadges.galaxy.alert ? 'text-[#F5A3A3]' : 'text-[var(--theme-accent,#D98A2B)]'
                   }`}
                 >
                   {tabBadges.galaxy.count > 9 ? '9+' : tabBadges.galaxy.count}
                 </span>
               )}
             </span>
-            <span className="whitespace-nowrap">
-              {getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)).tabLabels.galaxy}
-            </span>
+            <span className="whitespace-nowrap">{stageTabLabels.galaxy}</span>
           </button>
         </div>
       </nav>

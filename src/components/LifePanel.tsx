@@ -33,6 +33,11 @@ import type {
   RelationshipInteractionType,
 } from '../engine/types';
 import {
+  DistrictAndStewardCard,
+  FamilyOverhaulBar,
+  PetBreedingCard,
+} from './LivingLifeOverhaulCards';
+import {
   ADOPTION_COST,
   ADULT_AGE,
   adoptPet,
@@ -1286,6 +1291,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
           onToggle={() => toggleSection('pets')}
         >
           <div className="p-4 sm:p-5 space-y-4">
+            <PetBreedingCard state={state} onCommitExpansionState={onCommitExpansionState} />
             {(state.ownedPets ?? []).length > 0 && (
               <div className="space-y-2">
                 <div className="font-mono-tabular text-xs uppercase text-[#4EBA87]">
@@ -1668,6 +1674,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
           onToggle={() => toggleSection('social')}
         >
           <div className="p-4 sm:p-5 space-y-4">
+            <FamilyOverhaulBar state={state} onCommitExpansionState={onCommitExpansionState} />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs text-[#94A3B8]">
                 Meet residents via Cantina Networking, Local Promenade, or Coruscant Opera Galas.
@@ -2382,11 +2389,14 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
 
       {/* 6.5 Everyday Rhythm, Local Table/Festivals & Hobbies Hub */}
       {isSectionVisible('daily') && onCommitExpansionState && (
-        <EverydayLifeHubSection
-          state={state}
-          catalog={catalog}
-          onRunExpansion={runExpansion}
-        />
+        <>
+          <DistrictAndStewardCard state={state} onCommitExpansionState={onCommitExpansionState} />
+          <EverydayLifeHubSection
+            state={state}
+            catalog={catalog}
+            onRunExpansion={runExpansion}
+          />
+        </>
       )}
 
       {/* 6.6 Multi-Year Personal & Family Story Arcs */}

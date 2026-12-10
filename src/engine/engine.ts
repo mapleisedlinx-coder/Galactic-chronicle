@@ -498,6 +498,7 @@ import {
   getActiveFleetFormation,
   getActiveFleetFormationBonuses,
   getActiveHyperspaceEncounterView,
+  getActiveModularShipBonuses,
   getActivePersonalArcView,
   getAuctionBidders,
   getAvailableSmugglingContracts,
@@ -511,9 +512,13 @@ import {
   getPersonalArcTemplates,
   getSeasonalAuctionLot,
   getShadowRelics,
+  getShipModularLoadout,
+  getShipShieldModules,
+  getShipWeaponModules,
   hostCrewLoungeEvening,
   initiateHyperspaceVoyage,
   installCabinAmenity,
+  installShipModularUpgrade,
   isFleetFormationUnlocked,
   renameFlagship,
   resolveHyperspaceEncounter,
@@ -523,6 +528,7 @@ import {
   settleArrivingSmugglingContracts,
   startPersonalStoryArc,
   tickFrontierYear,
+  unequipShipModularUpgrade,
 } from './frontier';
 import {
   LOADOUT_CATALOG,
@@ -877,6 +883,7 @@ export {
   getActiveFleetFormation,
   getActiveFleetFormationBonuses,
   getActiveHyperspaceEncounterView,
+  getActiveModularShipBonuses,
   getActivePersonalArcView,
   getAuctionBidders,
   getAvailableSmugglingContracts,
@@ -890,9 +897,13 @@ export {
   getPersonalArcTemplates,
   getSeasonalAuctionLot,
   getShadowRelics,
+  getShipModularLoadout,
+  getShipShieldModules,
+  getShipWeaponModules,
   hostCrewLoungeEvening,
   initiateHyperspaceVoyage,
   installCabinAmenity,
+  installShipModularUpgrade,
   isFleetFormationUnlocked,
   renameFlagship,
   resolveHyperspaceEncounter,
@@ -902,6 +913,7 @@ export {
   settleArrivingSmugglingContracts,
   startPersonalStoryArc,
   tickFrontierYear,
+  unequipShipModularUpgrade,
   getMythicSovereignActions,
   getSpouseCareerInfo,
   getSpouseHouseholdIncome,
@@ -1117,6 +1129,12 @@ export {
   retreatFromMilitaryBattle,
   rollWartimeSurpriseEngagement,
 } from './militaryCombat';
+import {
+  generateInLawsForSpouse,
+  getDistrictLivingCostMultiplier,
+  getOverhaulSalaryMultiplier,
+  tickLivingGalaxyOverhaulYear,
+} from './livingGalaxyOverhaul';
 export type {
   TransitionContinuationResolution,
   SubordinateDelegationTask,
@@ -2696,23 +2714,48 @@ export function createCharacter(
     era.speciesPool[Math.floor(rng() * era.speciesPool.length)] ??
     era.speciesPool[0];
 
-  const requestedHomeworld = options.homeworld?.trim();
-  const matchedPoolHomeworld = requestedHomeworld
-    ? species.homeworlds.find((w) => w.toLowerCase() === requestedHomeworld.toLowerCase())
-    : undefined;
-  const homeworld =
-    matchedPoolHomeworld ??
-    (requestedHomeworld && resolveHomeworldPlanet(catalog, requestedHomeworld)
-      ? resolveHomeworldPlanet(catalog, requestedHomeworld)!.name
-      : undefined) ??
-    species.homeworlds[Math.floor(rng() * species.homeworlds.length)] ??
-    species.homeworlds[0];
-
   const validFactions = getActiveFactionsForEra(catalog, era.id);
   const startingFaction =
     validFactions.find((f) => f.id === options.factionId) ??
     validFactions.find((f) => f.id === era.defaultFactionId) ??
     validFactions[0];
+
+  const requestedHomeworld = options.homeworld?.trim();
+  const matchedPoolHomeworld = requestedHomeworld
+    ? species.homeworlds.find((w) => w.toLowerCase() === requestedHomeworld.toLowerCase())
+    : undefined;
+
+  let factionHubHomeworld: string | undefined;
+  if (!requestedHomeworld && startingFaction.id !== 'independent_civilian') {
+    const facEntryJobs = (catalog.jobs ?? [])
+      .filter(
+        (j) =>
+          j.era.includes(era.id) &&
+          j.faction === startingFaction.id &&
+          j.rankTier <= 2
+      )
+      .sort((a, b) => a.rankTier - b.rankTier);
+    if (facEntryJobs.length > 0) {
+      const hasAnyPlanetFreeEntry = facEntryJobs.some(
+        (j) => getRequiredPlanetsForJob(j, catalog).length === 0
+      );
+      if (!hasAnyPlanetFreeEntry) {
+        const hubPlanets = getRequiredPlanetsForJob(facEntryJobs[0], catalog);
+        if (hubPlanets.length > 0) {
+          factionHubHomeworld = hubPlanets[0].name;
+        }
+      }
+    }
+  }
+
+  const homeworld =
+    matchedPoolHomeworld ??
+    (requestedHomeworld && resolveHomeworldPlanet(catalog, requestedHomeworld)
+      ? resolveHomeworldPlanet(catalog, requestedHomeworld)!.name
+      : undefined) ??
+    factionHubHomeworld ??
+    species.homeworlds[Math.floor(rng() * species.homeworlds.length)] ??
+    species.homeworlds[0];
 
   const forceSensitive =
     typeof options.forceSensitive === 'boolean'
@@ -3204,8 +3247,12 @@ export function checkJobEligibility(
   const faction = getFactionById(catalog, job.faction);
   const currentRep = state.factionRep[job.faction] ?? 0;
   const minRep = job.requirements.minFactionRep ?? job.requirements.reputation ?? -100;
-  if (currentRep < minRep) {
-    reasons.push(`Requires ${minRep}+ standing with ${faction?.shortName ?? job.faction}`);
+  const effectiveMinRep =
+    job.rankTier === 1 && job.faction === state.factionId && minRep <= 0
+      ? Math.min(minRep, -25)
+      : minRep;
+  if (currentRep < effectiveMinRep) {
+    reasons.push(`Requires ${effectiveMinRep}+ standing with ${faction?.shortName ?? job.faction}`);
   }
 
   if (job.faction !== state.factionId && job.faction !== 'independent_civilian') {
@@ -5607,6 +5654,12 @@ export function bondWithRelationship(
 
   const relationships = [...state.relationships];
   relationships[idx] = updatedRel;
+  if (canMarryNow) {
+    const inLaws = generateInLawsForSpouse(state, updatedRel);
+    if (inLaws.length > 0) {
+      relationships.push(...inLaws);
+    }
+  }
 
   const entry: ChronicleEntry = {
     id: makeLogId('bond', state.currentYear, state.age, state.chronicle.length + 1),
@@ -6564,8 +6617,9 @@ export function ageUpYear(
 
   const eduMultiplier = getEducationSalaryMultiplier(state, catalog);
   const tempSalaryMultiplier = getActiveTempSalaryMultiplier(state);
+  const overhaulSalaryMultiplier = getOverhaulSalaryMultiplier(state);
   const salaryEarned = activeJob
-    ? Math.max(0, Math.round(activeJob.salary * eduMultiplier * tempSalaryMultiplier))
+    ? Math.max(0, Math.round(activeJob.salary * eduMultiplier * tempSalaryMultiplier * overhaulSalaryMultiplier))
     : 0;
 
   // Endgame project annual income
@@ -6755,7 +6809,8 @@ export function ageUpYear(
     senateStipend;
   const planetLivingCost = currentPlanet ? currentPlanet.cost_of_living : era.costOfLivingBase;
   const eraAdjustedLivingCost = getEraAdjustedLivingCost(planetLivingCost, nextEraId);
-  const baseLivingCost = isNowAdult && !nextPrison ? eraAdjustedLivingCost : 0;
+  const districtCostMult = getDistrictLivingCostMultiplier(state);
+  const baseLivingCost = isNowAdult && !nextPrison ? Math.round(eraAdjustedLivingCost * districtCostMult) : 0;
   const taxAndInterest = calculateAnnualTaxAndInterest(
     { ...state, age: nextAge, credits },
     salaryEarned,
@@ -7308,6 +7363,7 @@ export function ageUpYear(
     nextState = advanceUnderworldRoutesOnAgeUp(nextState, catalog, rng);
     nextState = advanceCanonDivergencesOnAgeUp(nextState);
     nextState = advanceLivingCompanionsOnAgeUp(nextState);
+    nextState = tickLivingGalaxyOverhaulYear(nextState, catalog, rng);
   }
   if (!nextState.alive) {
     nextState = tryConsumeBloodOathShield(nextState);
@@ -10117,6 +10173,26 @@ export function continueAsChild(
       };
     })(),
     shipUpgradesByShipId: { ...(parentState.shipUpgradesByShipId ?? {}) },
+    frontier: (() => {
+      if (inheritance.starshipIds.length === 0 || !parentState.frontier) return undefined;
+      const inheritedLoadouts: Record<string, { weaponSlots: [string | null, string | null]; shieldSlots: [string | null, string | null] }> = {};
+      for (const sid of inheritance.starshipIds) {
+        const lo = parentState.frontier.modularLoadoutsByShipId?.[sid];
+        if (lo) {
+          inheritedLoadouts[sid] = {
+            weaponSlots: [lo.weaponSlots[0] ?? null, lo.weaponSlots[1] ?? null],
+            shieldSlots: [lo.shieldSlots[0] ?? null, lo.shieldSlots[1] ?? null],
+          };
+        }
+      }
+      return {
+        ...ensureFrontierState(parentState),
+        activeContracts: [],
+        pendingTransit: null,
+        activePersonalArcs: [],
+        modularLoadoutsByShipId: inheritedLoadouts,
+      };
+    })(),
     activeSieges: [...(parentState.activeSieges ?? [])],
     galacticState: parentState.galacticState
       ? {
@@ -11454,9 +11530,10 @@ export function getAnnualEconomyBreakdown(
   const currentPlanet = getCurrentPlanet(state, catalog);
   const eduMultiplier = getEducationSalaryMultiplier(state, catalog);
   const tempSalaryMultiplier = getActiveTempSalaryMultiplier(state);
+  const overhaulSalaryMultiplier = getOverhaulSalaryMultiplier(state);
 
   const salary = activeJob
-    ? Math.max(0, Math.round(activeJob.salary * eduMultiplier * tempSalaryMultiplier))
+    ? Math.max(0, Math.round(activeJob.salary * eduMultiplier * tempSalaryMultiplier * overhaulSalaryMultiplier))
     : 0;
   const pension = state.prison ? 0 : getAnnualPensionTotal(state);
   const cabinet = getDoctrineCabinetSummary(state, catalog);
@@ -11545,7 +11622,7 @@ export function getAnnualEconomyBreakdown(
 
   const livingCost =
     state.age >= ADULT_AGE && !state.prison
-      ? (currentPlanet?.cost_of_living ?? era?.costOfLivingBase ?? 1200)
+      ? Math.round((currentPlanet?.cost_of_living ?? era?.costOfLivingBase ?? 1200) * getDistrictLivingCostMultiplier(state))
       : 0;
   const effectiveUpkeep = state.prison ? 0 : assetUpkeep;
   const strongholdIncome = state.prison ? 0 : strongholdEco.income;

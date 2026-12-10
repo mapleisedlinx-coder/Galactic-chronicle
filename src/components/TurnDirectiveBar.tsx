@@ -14,9 +14,9 @@ const TONE_STYLES: Record<
   { border: string; kicker: string; btn: string }
 > = {
   amber: {
-    border: 'border-[#D98A2B]/40 bg-[#14171D]',
-    kicker: 'text-[#D98A2B]',
-    btn: 'bg-[#D98A2B] text-[#090B0E] hover:bg-[#E59B3E]',
+    border: 'border-[var(--theme-accent-border,rgba(217,138,43,0.45))] bg-[var(--theme-surface,#14171D)]',
+    kicker: 'text-[var(--theme-accent,#D98A2B)]',
+    btn: 'bg-[var(--theme-accent,#D98A2B)] text-[#090B0E] hover:brightness-110',
   },
   red: {
     border: 'border-[#DC4C4C]/55 bg-[#1D1215]',

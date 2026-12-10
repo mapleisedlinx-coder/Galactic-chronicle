@@ -688,9 +688,42 @@ export const TAB_SWIPE_IGNORE_SELECTOR =
 
 export function shouldIgnoreTabSwipeTarget(target: EventTarget | null): boolean {
   if (!target || typeof target !== 'object') return false;
-  const maybeEl = target as { closest?: (sel: string) => Element | null; tagName?: string };
-  if (typeof maybeEl.closest === 'function') {
-    return Boolean(maybeEl.closest(TAB_SWIPE_IGNORE_SELECTOR));
+  type SwipeCheckEl = {
+    closest?: (sel: string) => Element | null;
+    parentElement?: Element | null;
+    tagName?: string;
+    getAttribute?: (name: string) => string | null;
+    classList?: { contains?: (cls: string) => boolean };
+    scrollWidth?: number;
+    clientWidth?: number;
+  };
+  let current: SwipeCheckEl | null = target as SwipeCheckEl;
+  for (let depth = 0; depth < 6 && current; depth += 1) {
+    if (typeof current.closest !== 'function') return false;
+    const matched = current.closest(TAB_SWIPE_IGNORE_SELECTOR) as SwipeCheckEl | null;
+    if (!matched) return false;
+    // Allow swiping across decorative icons (Lucide <svg aria-hidden="true">)
+    const isDecorativeSvg =
+      typeof matched.tagName === 'string' &&
+      matched.tagName.toLowerCase() === 'svg' &&
+      typeof matched.getAttribute === 'function' &&
+      matched.getAttribute('aria-hidden') === 'true';
+    if (isDecorativeSvg) {
+      current = (matched.parentElement as SwipeCheckEl | null) ?? null;
+      continue;
+    }
+    // Only block .overflow-x-auto if the container actually overflows horizontally
+    const isNonOverflowingScrollBox =
+      typeof matched.scrollWidth === 'number' &&
+      typeof matched.clientWidth === 'number' &&
+      typeof matched.classList?.contains === 'function' &&
+      matched.classList.contains('overflow-x-auto') &&
+      matched.scrollWidth <= matched.clientWidth + 4;
+    if (isNonOverflowingScrollBox) {
+      current = (matched.parentElement as SwipeCheckEl | null) ?? null;
+      continue;
+    }
+    return true;
   }
   return false;
 }
@@ -700,11 +733,11 @@ export function detectHorizontalSwipe(
   dy: number,
   elapsedMs: number
 ): 'next' | 'prev' | null {
-  if (elapsedMs > 700) return null;
+  if (elapsedMs > 800) return null;
   const absX = Math.abs(dx);
   const absY = Math.abs(dy);
-  if (absX < 56) return null;
-  if (absX <= absY * 1.55) return null;
+  if (absX < 48) return null;
+  if (absX <= absY * 1.3) return null;
   return dx < 0 ? 'next' : 'prev';
 }
 

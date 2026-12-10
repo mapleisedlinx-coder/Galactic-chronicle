@@ -1,6 +1,7 @@
 import frontierContentJson from '../data/frontier_content.json';
 import { makeUniqueChronicleId } from './chronicleIds';
 import type {
+  ActiveModularShipBonuses,
   ActivePersonalArcRecord,
   ActiveSmugglingContract,
   AuctionBidderDef,
@@ -24,6 +25,10 @@ import type {
   PersonalArcTemplateDef,
   PlanetData,
   ShadowRelicDef,
+  ShipModularLoadout,
+  ShipModuleCategory,
+  ShipShieldModuleDef,
+  ShipWeaponModuleDef,
 } from './types';
 import { ensureDailyLifeState, getActiveRoommate, getHobbyMasteryRank } from './dailyLife';
 import { computePlanetMarketDemand } from './localMarketDemand';
@@ -43,6 +48,8 @@ const DEFAULT_FRONTIER_STATE: FrontierState = {
   cabinAmenityId: null,
   selectedRouteId: 'safe_core',
   selectedFormationId: 'solo_outrider',
+  ownedShipModules: [],
+  modularLoadoutsByShipId: {},
   lastCrewBanterYear: null,
   lastBanterLine: null,
   pendingTransit: null,
@@ -132,11 +139,25 @@ export function ensureFrontierState(state: CharacterState): FrontierState {
       ],
     };
   }
+  const normalizedLoadouts: Record<string, ShipModularLoadout> = {};
+  if (existing.modularLoadoutsByShipId && typeof existing.modularLoadoutsByShipId === 'object') {
+    for (const [sid, raw] of Object.entries(existing.modularLoadoutsByShipId)) {
+      if (!raw || typeof raw !== 'object') continue;
+      const w = Array.isArray(raw.weaponSlots) ? raw.weaponSlots : [null, null];
+      const s = Array.isArray(raw.shieldSlots) ? raw.shieldSlots : [null, null];
+      normalizedLoadouts[sid] = {
+        weaponSlots: [w[0] ?? null, w[1] ?? null],
+        shieldSlots: [s[0] ?? null, s[1] ?? null],
+      };
+    }
+  }
   return {
     flagshipName: existing.flagshipName?.trim() || DEFAULT_FRONTIER_STATE.flagshipName,
     cabinAmenityId: existing.cabinAmenityId ?? null,
     selectedRouteId: existing.selectedRouteId ?? 'safe_core',
     selectedFormationId: existing.selectedFormationId ?? 'solo_outrider',
+    ownedShipModules: Array.isArray(existing.ownedShipModules) ? existing.ownedShipModules : [],
+    modularLoadoutsByShipId: normalizedLoadouts,
     lastCrewBanterYear: existing.lastCrewBanterYear ?? null,
     lastBanterLine: existing.lastBanterLine ?? null,
     pendingTransit: existing.pendingTransit ?? null,
@@ -307,6 +328,279 @@ export function getActiveCabinAmenity(
 export function getMaxActiveContracts(state: CharacterState, catalog?: GameCatalog): number {
   const amenity = getActiveCabinAmenity(state, catalog);
   return 2 + (amenity?.cargoBonus ?? 0);
+}
+
+export function getShipWeaponModules(catalog?: GameCatalog): ShipWeaponModuleDef[] {
+  return getFrontierData(catalog)?.shipWeaponModules ?? [];
+}
+
+export function getShipShieldModules(catalog?: GameCatalog): ShipShieldModuleDef[] {
+  return getFrontierData(catalog)?.shipShieldModules ?? [];
+}
+
+function resolveModularTargetShipId(
+  state: CharacterState,
+  requestedShipId?: string | null
+): string | null {
+  const ownedIds = state.ownedStarshipIds ?? [];
+  if (ownedIds.length === 0) return null;
+  if (requestedShipId && ownedIds.includes(requestedShipId)) return requestedShipId;
+  const frontier = ensureFrontierState(state);
+  const loadouts = frontier.modularLoadoutsByShipId ?? {};
+  let bestId = ownedIds[0];
+  let bestCount = -1;
+  for (const sid of ownedIds) {
+    const lo = loadouts[sid];
+    const count = lo
+      ? lo.weaponSlots.filter(Boolean).length + lo.shieldSlots.filter(Boolean).length
+      : 0;
+    if (count > bestCount) {
+      bestCount = count;
+      bestId = sid;
+    }
+  }
+  return bestId;
+}
+
+export function getShipModularLoadout(
+  state: CharacterState,
+  shipId?: string | null
+): { shipId: string | null } & ShipModularLoadout {
+  const targetId = resolveModularTargetShipId(state, shipId);
+  const frontier = ensureFrontierState(state);
+  const existing = targetId ? frontier.modularLoadoutsByShipId?.[targetId] : undefined;
+  return {
+    shipId: targetId,
+    weaponSlots: existing ? [existing.weaponSlots[0] ?? null, existing.weaponSlots[1] ?? null] : [null, null],
+    shieldSlots: existing ? [existing.shieldSlots[0] ?? null, existing.shieldSlots[1] ?? null] : [null, null],
+  };
+}
+
+export function getActiveModularShipBonuses(
+  state: CharacterState,
+  catalog?: GameCatalog,
+  shipId?: string | null
+): ActiveModularShipBonuses {
+  const loadout = getShipModularLoadout(state, shipId);
+  const weaponCatalog = getShipWeaponModules(catalog);
+  const shieldCatalog = getShipShieldModules(catalog);
+  const weaponModules = loadout.weaponSlots
+    .map((id) => (id ? weaponCatalog.find((w) => w.id === id) ?? null : null))
+    .filter((w): w is ShipWeaponModuleDef => Boolean(w));
+  const shieldModules = loadout.shieldSlots
+    .map((id) => (id ? shieldCatalog.find((s) => s.id === id) ?? null : null))
+    .filter((s): s is ShipShieldModuleDef => Boolean(s));
+
+  const totals: ActiveModularShipBonuses = {
+    shipId: loadout.shipId,
+    weaponModules,
+    shieldModules,
+    firepowerBonus: 0,
+    spaceCombatBonus: 0,
+    encounterCombatBonus: 0,
+    ionDisableBonusPct: 0,
+    hardpointBreachPct: 0,
+    fleetPowerBonus: 0,
+    shieldCapacityBonus: 0,
+    mitigationPct: 0,
+    shieldRegenBonusPct: 0,
+    hullIntegrityBonus: 0,
+    smugglingEvadeBonus: 0,
+    encounterChanceDelta: 0,
+    heatDeltaOnRun: 0,
+    annualHealthDelta: 0,
+  };
+
+  for (const w of weaponModules) {
+    totals.firepowerBonus += w.firepowerBonus;
+    totals.spaceCombatBonus += w.spaceCombatBonus;
+    totals.encounterCombatBonus += w.encounterCombatBonus;
+    totals.ionDisableBonusPct += w.ionDisableBonusPct;
+    totals.hardpointBreachPct += w.hardpointBreachPct;
+    totals.fleetPowerBonus += w.fleetPowerBonus;
+  }
+
+  for (const s of shieldModules) {
+    totals.shieldCapacityBonus += s.shieldCapacityBonus;
+    totals.mitigationPct += s.mitigationPct;
+    totals.shieldRegenBonusPct += s.shieldRegenBonusPct;
+    totals.hullIntegrityBonus += s.hullIntegrityBonus;
+    totals.smugglingEvadeBonus += s.smugglingEvadeBonus;
+    totals.encounterChanceDelta += s.encounterChanceDelta;
+    totals.heatDeltaOnRun += s.heatDeltaOnRun;
+    totals.annualHealthDelta += s.annualHealthDelta;
+  }
+
+  return totals;
+}
+
+export function installShipModularUpgrade(
+  state: CharacterState,
+  shipId: string,
+  category: ShipModuleCategory,
+  moduleId: string,
+  slotIndex: 0 | 1,
+  catalog?: GameCatalog
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || state.prison) {
+    return { state, success: false, message: 'Cannot reconfigure ship hardpoints right now.' };
+  }
+  const gate = checkStarshipHomeAccess(state);
+  if (!gate.allowed) {
+    return { state, success: false, message: gate.reason! };
+  }
+  if (!(state.ownedStarshipIds ?? []).includes(shipId)) {
+    return {
+      state,
+      success: false,
+      message: 'Purchase a personal starship in the Shipyard before installing modular upgrades.',
+    };
+  }
+  if (slotIndex !== 0 && slotIndex !== 1) {
+    return { state, success: false, message: 'Invalid modular bay slot.' };
+  }
+
+  const mod =
+    category === 'weapon'
+      ? getShipWeaponModules(catalog).find((w) => w.id === moduleId)
+      : getShipShieldModules(catalog).find((s) => s.id === moduleId);
+  if (!mod) {
+    return { state, success: false, message: 'Modular starship component not found.' };
+  }
+
+  const frontier = ensureFrontierState(state);
+  const ownedModules = new Set(frontier.ownedShipModules ?? []);
+  const alreadyOwned = ownedModules.has(moduleId);
+
+  if (!alreadyOwned && state.credits < mod.price) {
+    return {
+      state,
+      success: false,
+      message: `Need ${mod.price.toLocaleString()} cr to acquire ${mod.name}.`,
+    };
+  }
+
+  const shipLoadout = frontier.modularLoadoutsByShipId?.[shipId] ?? {
+    weaponSlots: [null, null],
+    shieldSlots: [null, null],
+  };
+  const currentSlots: [string | null, string | null] =
+    category === 'weapon'
+      ? [shipLoadout.weaponSlots[0] ?? null, shipLoadout.weaponSlots[1] ?? null]
+      : [shipLoadout.shieldSlots[0] ?? null, shipLoadout.shieldSlots[1] ?? null];
+
+  if (currentSlots[slotIndex] === moduleId) {
+    return {
+      state,
+      success: true,
+      message: `${mod.name} is already mounted in ${category === 'weapon' ? 'Weapon' : 'Shield'} Bay ${slotIndex + 1}.`,
+    };
+  }
+
+  const otherIndex: 0 | 1 = slotIndex === 0 ? 1 : 0;
+  const displaced = currentSlots[slotIndex];
+  const nextSlots: [string | null, string | null] = [...currentSlots] as [string | null, string | null];
+  if (nextSlots[otherIndex] === moduleId) {
+    // Move / swap within the two bays cleanly
+    nextSlots[otherIndex] = displaced;
+  }
+  nextSlots[slotIndex] = moduleId;
+
+  const updatedShipLoadout: ShipModularLoadout =
+    category === 'weapon'
+      ? { weaponSlots: nextSlots, shieldSlots: [shipLoadout.shieldSlots[0] ?? null, shipLoadout.shieldSlots[1] ?? null] }
+      : { weaponSlots: [shipLoadout.weaponSlots[0] ?? null, shipLoadout.weaponSlots[1] ?? null], shieldSlots: nextSlots };
+
+  ownedModules.add(moduleId);
+  const nextCredits = alreadyOwned ? state.credits : state.credits - mod.price;
+  const shipObj = catalog?.starships.find((s) => s.id === shipId);
+  const shipLabel = shipObj?.name ?? frontier.flagshipName;
+  const bayLabel = `${category === 'weapon' ? 'Weapon' : 'Shield'} Bay ${slotIndex + 1}`;
+  const actionVerb = alreadyOwned ? 'Mounted' : 'Purchased & mounted';
+  const body = `${actionVerb} ${mod.name} into ${bayLabel} of ${shipLabel} (${mod.effectSummary})${alreadyOwned ? '.' : ` for ${mod.price.toLocaleString()} cr.`}`;
+
+  return {
+    state: {
+      ...state,
+      credits: nextCredits,
+      frontier: {
+        ...frontier,
+        ownedShipModules: Array.from(ownedModules),
+        modularLoadoutsByShipId: {
+          ...(frontier.modularLoadoutsByShipId ?? {}),
+          [shipId]: updatedShipLoadout,
+        },
+      },
+      chronicle: alreadyOwned
+        ? state.chronicle
+        : [
+            makeChronicle(state, 'ship_module', 'life', `Ship Armory: ${mod.name}`, body),
+            ...state.chronicle,
+          ].slice(0, 120),
+    },
+    success: true,
+    message: body,
+  };
+}
+
+export function unequipShipModularUpgrade(
+  state: CharacterState,
+  shipId: string,
+  category: ShipModuleCategory,
+  slotIndex: 0 | 1,
+  catalog?: GameCatalog
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || state.prison) {
+    return { state, success: false, message: 'Cannot reconfigure ship hardpoints right now.' };
+  }
+  const gate = checkStarshipHomeAccess(state);
+  if (!gate.allowed) {
+    return { state, success: false, message: gate.reason! };
+  }
+  if (!(state.ownedStarshipIds ?? []).includes(shipId)) {
+    return { state, success: false, message: 'You do not own this starship.' };
+  }
+  const frontier = ensureFrontierState(state);
+  const shipLoadout = frontier.modularLoadoutsByShipId?.[shipId];
+  if (!shipLoadout) {
+    return { state, success: false, message: 'No modules currently mounted in this bay.' };
+  }
+  const currentSlots: [string | null, string | null] =
+    category === 'weapon'
+      ? [shipLoadout.weaponSlots[0] ?? null, shipLoadout.weaponSlots[1] ?? null]
+      : [shipLoadout.shieldSlots[0] ?? null, shipLoadout.shieldSlots[1] ?? null];
+  const mountedId = currentSlots[slotIndex];
+  if (!mountedId) {
+    return { state, success: false, message: 'Selected bay is already empty.' };
+  }
+
+  const nextSlots: [string | null, string | null] = [...currentSlots] as [string | null, string | null];
+  nextSlots[slotIndex] = null;
+
+  const updatedShipLoadout: ShipModularLoadout =
+    category === 'weapon'
+      ? { weaponSlots: nextSlots, shieldSlots: [shipLoadout.shieldSlots[0] ?? null, shipLoadout.shieldSlots[1] ?? null] }
+      : { weaponSlots: [shipLoadout.weaponSlots[0] ?? null, shipLoadout.weaponSlots[1] ?? null], shieldSlots: nextSlots };
+
+  const modName =
+    (category === 'weapon'
+      ? getShipWeaponModules(catalog).find((w) => w.id === mountedId)?.name
+      : getShipShieldModules(catalog).find((s) => s.id === mountedId)?.name) ?? mountedId;
+
+  return {
+    state: {
+      ...state,
+      frontier: {
+        ...frontier,
+        modularLoadoutsByShipId: {
+          ...(frontier.modularLoadoutsByShipId ?? {}),
+          [shipId]: updatedShipLoadout,
+        },
+      },
+    },
+    success: true,
+    message: `Unmounted ${modName} from ${category === 'weapon' ? 'Weapon' : 'Shield'} Bay ${slotIndex + 1} (stored in your ship armory).`,
+  };
 }
 
 // ============================================================================
@@ -863,6 +1157,7 @@ export function initiateHyperspaceVoyage(
   const frontier = ensureFrontierState(state);
   const route = getHyperlaneRoutes(catalog).find((r) => r.id === routeId);
   const formationBonuses = getActiveFleetFormationBonuses(state, catalog);
+  const modularBonuses = getActiveModularShipBonuses(state, catalog);
   const hasContraband = frontier.activeContracts.some((c) => c.isContraband);
   const hasSmugglingBaffles = (state.ownedStarshipIds ?? []).some((sid) =>
     (state.shipUpgradesByShipId?.[sid] ?? []).includes('smuggling_baffles')
@@ -876,6 +1171,7 @@ export function initiateHyperspaceVoyage(
     Math.round(
       ((route?.encounterChance ?? 0.3) +
         formationBonuses.encounterChanceDelta +
+        modularBonuses.encounterChanceDelta +
         (hasContraband ? (hasSmugglingBaffles ? 0.05 : 0.15) : 0)) *
         100
     ),
@@ -914,7 +1210,10 @@ export function initiateHyperspaceVoyage(
     currentPlanetId: dest.id,
     credits: state.credits - fare,
     galactic_heat: clamp(
-      state.galactic_heat + (route?.heatDeltaOnRun ?? 0) + formationBonuses.heatDeltaOnRun,
+      state.galactic_heat +
+        (route?.heatDeltaOnRun ?? 0) +
+        formationBonuses.heatDeltaOnRun +
+        modularBonuses.heatDeltaOnRun,
       0,
       100
     ),
@@ -1012,12 +1311,14 @@ export function getActiveHyperspaceEncounterView(
               : statKey === 'charisma'
                 ? checkBonuses.charisma
                 : 0);
+        const modularBonuses = getActiveModularShipBonuses(state, catalog);
         let bonus = crewBonus;
         if (choice.usesSmugglerHold) {
           bonus +=
             (amenity?.smugglingEvadeBonus ?? 0) +
             (hasSmugglingBaffles ? 12 : 0) +
-            formationBonuses.smugglingEvadeBonus;
+            formationBonuses.smugglingEvadeBonus +
+            modularBonuses.smugglingEvadeBonus;
         }
         if (choice.usesDiplomacy) {
           bonus += (amenity?.transitDiplomacyBonus ?? 0) + formationBonuses.transitDiplomacyBonus;
@@ -1028,7 +1329,7 @@ export function getActiveHyperspaceEncounterView(
         if (statKey === 'intellect') bonus += formationBonuses.transitManeuverBonus;
         if (statKey === 'combat' && hasDeflectorPlating) bonus += 8;
         if (statKey === 'combat' && hasQuadTurrets) bonus += 10;
-        if (statKey === 'combat') bonus += formationBonuses.transitCombatBonus;
+        if (statKey === 'combat') bonus += formationBonuses.transitCombatBonus + modularBonuses.encounterCombatBonus;
         checkChancePct = clamp(54 + (statVal - choice.statCheck.threshold) * 2 + bonus, 20, 96);
       }
       return {
@@ -1753,16 +2054,22 @@ export function tickFrontierYear(
   const amenity = getActiveCabinAmenity(nextState, catalog);
   const ownsShip = (nextState.ownedStarshipIds ?? []).length > 0;
 
+  const modularBonuses = getActiveModularShipBonuses(nextState, catalog);
   const nextStats = { ...nextState.stats };
-  if (ownsShip && amenity && nextState.alive && !nextState.prison) {
-    if (amenity.annualMoraleDelta) {
-      nextStats.morale = clamp(nextStats.morale + amenity.annualMoraleDelta, 0, 100);
+  if (ownsShip && nextState.alive && !nextState.prison) {
+    if (amenity) {
+      if (amenity.annualMoraleDelta) {
+        nextStats.morale = clamp(nextStats.morale + amenity.annualMoraleDelta, 0, 100);
+      }
+      if (amenity.annualHealthDelta) {
+        nextStats.health = clamp(nextStats.health + amenity.annualHealthDelta, 1, 100);
+      }
+      if (amenity.id === 'tinker_bench') {
+        nextStats.intellect = clamp(nextStats.intellect + 2, 0, 100);
+      }
     }
-    if (amenity.annualHealthDelta) {
-      nextStats.health = clamp(nextStats.health + amenity.annualHealthDelta, 1, 100);
-    }
-    if (amenity.id === 'tinker_bench') {
-      nextStats.intellect = clamp(nextStats.intellect + 2, 0, 100);
+    if (modularBonuses.annualHealthDelta > 0) {
+      nextStats.health = clamp(nextStats.health + modularBonuses.annualHealthDelta, 1, 100);
     }
   }
 

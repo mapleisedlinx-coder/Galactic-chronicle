@@ -7,11 +7,12 @@ import {
   MessageSquare,
   Package,
   Rocket,
+  Shield,
   ShieldAlert,
   Sparkles,
   Wrench,
 } from 'lucide-react';
-import type { CharacterState, GameCatalog } from '../engine/types';
+import type { CharacterState, GameCatalog, ShipModuleCategory } from '../engine/types';
 import {
   abandonSmugglingContract,
   checkStarshipHomeAccess,
@@ -22,18 +23,24 @@ import {
   getActiveFleetFormation,
   getActiveFleetFormationBonuses,
   getActiveHyperspaceEncounterView,
+  getActiveModularShipBonuses,
   getCabinAmenities,
   getCrewBanterDispatch,
   getFleetFormations,
   getHyperlaneRoutes,
   getMaxActiveContracts,
+  getShipModularLoadout,
+  getShipShieldModules,
+  getShipWeaponModules,
   hostCrewLoungeEvening,
   installCabinAmenity,
+  installShipModularUpgrade,
   isFleetFormationUnlocked,
   renameFlagship,
   resolveHyperspaceEncounter,
   selectFleetFormation,
   selectHyperlaneRoute,
+  unequipShipModularUpgrade,
 } from '../engine/engine';
 import type { DatapadToneKind } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
@@ -69,8 +76,42 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
   const maxContracts = useMemo(() => getMaxActiveContracts(state, catalog), [state, catalog]);
   const starshipGate = useMemo(() => checkStarshipHomeAccess(state), [state]);
 
+  const weaponModules = useMemo(() => getShipWeaponModules(catalog), [catalog]);
+  const shieldModules = useMemo(() => getShipShieldModules(catalog), [catalog]);
+  const ownedShips = useMemo(
+    () =>
+      (state.ownedStarshipIds ?? [])
+        .map((sid) => catalog.starships.find((s) => s.id === sid))
+        .filter((s): s is NonNullable<typeof s> => Boolean(s)),
+    [state.ownedStarshipIds, catalog.starships]
+  );
+
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(frontier.flagshipName);
+  const [selectedShipId, setSelectedShipId] = useState<string>(
+    () => state.ownedStarshipIds?.[0] ?? ''
+  );
+  const [moduleTab, setModuleTab] = useState<ShipModuleCategory>('weapon');
+  const [targetWeaponSlot, setTargetWeaponSlot] = useState<0 | 1>(0);
+  const [targetShieldSlot, setTargetShieldSlot] = useState<0 | 1>(0);
+
+  const activeShipId =
+    ownedShips.find((s) => s.id === selectedShipId)?.id ??
+    ownedShips[0]?.id ??
+    state.ownedStarshipIds?.[0] ??
+    null;
+  const activeShipLoadout = useMemo(
+    () => getShipModularLoadout(state, activeShipId),
+    [state, activeShipId]
+  );
+  const activeShipBonuses = useMemo(
+    () => getActiveModularShipBonuses(state, catalog, activeShipId),
+    [state, catalog, activeShipId]
+  );
+  const ownedModuleSet = useMemo(
+    () => new Set(frontier.ownedShipModules ?? []),
+    [frontier.ownedShipModules]
+  );
 
   const ownsShip = (state.ownedStarshipIds ?? []).length > 0;
   const hasFleetUnits = fleetComplement > 0;
@@ -172,7 +213,278 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
           )}
         </div>
 
-        {/* 1. Fleet Formation Tactical Bonus Selector */}
+        {/* 1. Modular Starship Weapon & Shield Hardpoint Bays */}
+        <div
+          data-testid="ship-modular-upgrades"
+          className="space-y-3 pb-3 border-b border-[#1E2937]"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#ECEFF4]">
+              <Shield className="w-4 h-4 text-[#4EA8DE] shrink-0" aria-hidden="true" />
+              Modular Weapon &amp; Shield Bays
+            </span>
+            <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+              +{activeShipBonuses.firepowerBonus} Firepower · +{activeShipBonuses.shieldCapacityBonus} Shields · +{activeShipBonuses.mitigationPct}% Mitigation
+            </span>
+          </div>
+
+          {!ownsShip ? (
+            <p
+              data-testid="ship-modular-empty-state"
+              className="text-xs text-[#94A3B8]"
+            >
+              {starshipGate.allowed
+                ? 'Purchase any starship in the Shipyard below to unlock two modular Weapon Bays and two Shield Emitter Bays.'
+                : starshipGate.reason}
+            </p>
+          ) : (
+            <>
+              {ownedShips.length > 1 && (
+                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Select Starship">
+                  {ownedShips.map((ship) => {
+                    const selected = ship.id === activeShipId;
+                    return (
+                      <button
+                        key={ship.id}
+                        type="button"
+                        data-testid={`select-modular-ship-${ship.id}`}
+                        onClick={() => setSelectedShipId(ship.id)}
+                        className={`min-h-[40px] px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                          selected
+                            ? 'border-[#4EA8DE] bg-[#0F2133] text-white'
+                            : 'border-[#253142] bg-[#0D131B] text-[#94A3B8] hover:text-white'
+                        }`}
+                      >
+                        {ship.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Active Bay Loadout Slots (2 Weapon Bays + 2 Shield Bays) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                {([0, 1] as const).map((slotIdx) => {
+                  const mountedId = activeShipLoadout.weaponSlots[slotIdx];
+                  const mountedDef = mountedId
+                    ? weaponModules.find((w) => w.id === mountedId)
+                    : null;
+                  const isTarget = moduleTab === 'weapon' && targetWeaponSlot === slotIdx;
+                  return (
+                    <div
+                      key={`wep-bay-${slotIdx}`}
+                      className={`rounded-xl border p-2.5 flex items-center justify-between gap-2 ${
+                        isTarget
+                          ? 'border-[#D98A2B] bg-[#19140E]'
+                          : 'border-[#253142] bg-[#0D131B]'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        data-testid={`select-weapon-bay-${slotIdx}`}
+                        onClick={() => {
+                          setModuleTab('weapon');
+                          setTargetWeaponSlot(slotIdx);
+                        }}
+                        className="min-h-[44px] flex-1 min-w-0 text-left"
+                      >
+                        <div className="font-mono-tabular text-[10px] text-[#D98A2B]">
+                          Weapon Bay {slotIdx + 1} {isTarget ? '· Target' : ''}
+                        </div>
+                        <div className="text-xs font-semibold text-white truncate">
+                          {mountedDef ? mountedDef.name : 'Empty Hardpoint'}
+                        </div>
+                        {mountedDef && (
+                          <div className="font-mono-tabular text-[10px] text-[#94A3B8] truncate">
+                            {mountedDef.effectSummary}
+                          </div>
+                        )}
+                      </button>
+                      {mountedDef && activeShipId && (
+                        <button
+                          type="button"
+                          data-testid={`unequip-weapon-bay-${slotIdx}`}
+                          disabled={locked}
+                          onClick={() =>
+                            onRunExpansion(
+                              unequipShipModularUpgrade(state, activeShipId, 'weapon', slotIdx, catalog),
+                              'nav'
+                            )
+                          }
+                          className="min-h-[40px] px-2.5 rounded-lg border border-[#3B4657] bg-[#121923] text-[11px] font-semibold text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white disabled:opacity-45 whitespace-nowrap shrink-0"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+
+                {([0, 1] as const).map((slotIdx) => {
+                  const mountedId = activeShipLoadout.shieldSlots[slotIdx];
+                  const mountedDef = mountedId
+                    ? shieldModules.find((s) => s.id === mountedId)
+                    : null;
+                  const isTarget = moduleTab === 'shield' && targetShieldSlot === slotIdx;
+                  return (
+                    <div
+                      key={`shd-bay-${slotIdx}`}
+                      className={`rounded-xl border p-2.5 flex items-center justify-between gap-2 ${
+                        isTarget
+                          ? 'border-[#4EA8DE] bg-[#0F2133]'
+                          : 'border-[#253142] bg-[#0D131B]'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        data-testid={`select-shield-bay-${slotIdx}`}
+                        onClick={() => {
+                          setModuleTab('shield');
+                          setTargetShieldSlot(slotIdx);
+                        }}
+                        className="min-h-[44px] flex-1 min-w-0 text-left"
+                      >
+                        <div className="font-mono-tabular text-[10px] text-[#7DD3FC]">
+                          Shield Bay {slotIdx + 1} {isTarget ? '· Target' : ''}
+                        </div>
+                        <div className="text-xs font-semibold text-white truncate">
+                          {mountedDef ? mountedDef.name : 'Empty Emitter'}
+                        </div>
+                        {mountedDef && (
+                          <div className="font-mono-tabular text-[10px] text-[#94A3B8] truncate">
+                            {mountedDef.effectSummary}
+                          </div>
+                        )}
+                      </button>
+                      {mountedDef && activeShipId && (
+                        <button
+                          type="button"
+                          data-testid={`unequip-shield-bay-${slotIdx}`}
+                          disabled={locked}
+                          onClick={() =>
+                            onRunExpansion(
+                              unequipShipModularUpgrade(state, activeShipId, 'shield', slotIdx, catalog),
+                              'nav'
+                            )
+                          }
+                          className="min-h-[40px] px-2.5 rounded-lg border border-[#3B4657] bg-[#121923] text-[11px] font-semibold text-[#CBD5E1] hover:border-[#4EA8DE] hover:text-white disabled:opacity-45 whitespace-nowrap shrink-0"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Weapon / Shield Category Switcher */}
+              <div className="flex items-center gap-1 p-1 rounded-xl bg-[#0A0E14] border border-[#1E2937]">
+                <button
+                  type="button"
+                  data-testid="ship-module-tab-weapon"
+                  onClick={() => setModuleTab('weapon')}
+                  className={`flex-1 min-h-[44px] px-3 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                    moduleTab === 'weapon'
+                      ? 'bg-[#D98A2B] text-[#090B0E]'
+                      : 'text-[#CBD5E1] hover:text-white'
+                  }`}
+                >
+                  Weapon Systems ({weaponModules.length})
+                </button>
+                <button
+                  type="button"
+                  data-testid="ship-module-tab-shield"
+                  onClick={() => setModuleTab('shield')}
+                  className={`flex-1 min-h-[44px] px-3 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                    moduleTab === 'shield'
+                      ? 'bg-[#4EA8DE] text-[#090B0E]'
+                      : 'text-[#CBD5E1] hover:text-white'
+                  }`}
+                >
+                  Shield Arrays ({shieldModules.length})
+                </button>
+              </div>
+
+              {/* Module Armory Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                {(moduleTab === 'weapon' ? weaponModules : shieldModules).map((mod) => {
+                  const targetSlot = moduleTab === 'weapon' ? targetWeaponSlot : targetShieldSlot;
+                  const currentSlots =
+                    moduleTab === 'weapon'
+                      ? activeShipLoadout.weaponSlots
+                      : activeShipLoadout.shieldSlots;
+                  const mountedSlotIndex = currentSlots.findIndex((id) => id === mod.id);
+                  const mountedHere = mountedSlotIndex === targetSlot;
+                  const mountedOther = mountedSlotIndex !== -1 && mountedSlotIndex !== targetSlot;
+                  const owned = ownedModuleSet.has(mod.id);
+                  const disabled =
+                    locked || !activeShipId || mountedHere || (!owned && state.credits < mod.price);
+
+                  let statusText = `${mod.price.toLocaleString()} cr`;
+                  if (mountedHere) statusText = `Equipped · Bay ${targetSlot + 1}`;
+                  else if (mountedOther) statusText = `Move to Bay ${targetSlot + 1}`;
+                  else if (owned) statusText = `Owned · Fit Bay ${targetSlot + 1}`;
+
+                  return (
+                    <button
+                      key={mod.id}
+                      type="button"
+                      data-testid={`install-ship-module-${mod.id}`}
+                      disabled={disabled}
+                      onClick={() => {
+                        if (!activeShipId) return;
+                        onRunExpansion(
+                          installShipModularUpgrade(
+                            state,
+                            activeShipId,
+                            moduleTab,
+                            mod.id,
+                            targetSlot,
+                            catalog
+                          ),
+                          owned ? 'confirm' : 'credits'
+                        );
+                      }}
+                      className={`min-h-[48px] rounded-xl border p-3 text-left transition-colors ${
+                        mountedHere
+                          ? 'border-[#4EBA87] bg-[#10241C] text-white'
+                          : owned
+                            ? 'border-[#334A66] bg-[#101A26] text-white hover:border-[#D98A2B] disabled:opacity-50'
+                            : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:border-[#D98A2B] disabled:opacity-45'
+                      }`}
+                    >
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="text-xs font-bold text-white truncate">{mod.name}</span>
+                        <span
+                          className={`font-mono-tabular text-[11px] whitespace-nowrap shrink-0 ${
+                            mountedHere
+                              ? 'text-[#86EFAC] font-semibold'
+                              : owned
+                                ? 'text-[#7DD3FC] font-semibold'
+                                : 'text-[#D98A2B]'
+                          }`}
+                        >
+                          {statusText}
+                        </span>
+                      </div>
+                      <div className="font-mono-tabular text-[10px] text-[#94A3B8] mt-0.5">
+                        {mod.manufacturer}
+                      </div>
+                      <p className="text-[11px] text-[#94A3B8] mt-0.5 leading-snug">
+                        {mod.subtitle}
+                      </p>
+                      <div className="font-mono-tabular text-[10px] text-[#7DD3FC] mt-1">
+                        {mod.effectSummary}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* 2. Fleet Formation Tactical Bonus Selector */}
         <div data-testid="fleet-formation-selector" className="space-y-2.5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#ECEFF4]">

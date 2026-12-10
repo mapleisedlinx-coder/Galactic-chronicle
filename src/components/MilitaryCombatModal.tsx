@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { autoResolveMilitaryBattle } from '../engine/combatInteractive';
 import { getEraCombatLore } from '../engine/eraLoreProfile';
+import { getActiveModularShipBonuses } from '../engine/frontier';
 import {
   getCommandScaleLabel,
   retreatFromMilitaryBattle,
@@ -24,7 +25,10 @@ import {
   getSagaCombatBonuses,
   SAGA_EXPANSION_CATALOG,
 } from '../engine/sagaExpansionEngine';
-import type { SpaceRtsState } from '../engine/spaceRtsEngine';
+import {
+  getFlagshipUnit,
+  type SpaceRtsState,
+} from '../engine/spaceRtsEngine';
 import type {
   CharacterState,
   MilitaryBattleCommitSummary,
@@ -76,6 +80,11 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
 
   const sagaBonuses = useMemo(
     () => (characterState ? getSagaCombatBonuses(characterState) : null),
+    [characterState]
+  );
+
+  const modularShipBonuses = useMemo(
+    () => (characterState ? getActiveModularShipBonuses(characterState) : null),
     [characterState]
   );
 
@@ -160,8 +169,8 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
     const cur = sessionRef.current;
     if (cur.outcome !== 'ongoing') return;
 
-    const allyCap = result.state.units.find((u) => u.side === 'allied' && u.unitClass === 'capital');
-    const enemyCap = result.state.units.find((u) => u.side === 'enemy' && u.unitClass === 'capital');
+    const allyCap = getFlagshipUnit(result.state.units, 'allied');
+    const enemyCap = getFlagshipUnit(result.state.units, 'enemy');
     const allyRatio = allyCap && allyCap.maxHp > 0 ? Math.max(0, allyCap.hp / allyCap.maxHp) : 0;
     const enemyRatio = enemyCap && enemyCap.maxHp > 0 ? Math.max(0, enemyCap.hp / enemyCap.maxHp) : 0;
 
@@ -455,11 +464,16 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
               <SpaceRtsArena
                 lore={lore}
                 difficulty={session.deployment.difficulty}
+                rankTier={
+                  session.rankTier ??
+                  (session.scale === 'high_command' ? 14 : session.scale === 'officer' ? 7 : 2)
+                }
                 unitDesignation={session.unitDesignation}
                 enemyForceName={session.deployment.enemyForceName}
                 attackBonus={session.playerAttackBonus + (sagaBonuses?.rtsFleetAttackPct ?? 0)}
                 defenseBonus={session.playerDefenseBonus + (sagaBonuses?.rtsFleetDefensePct ?? 0)}
                 ionCooldownScale={sagaBonuses?.rtsIonCooldownScale ?? 1}
+                shipModuleModifiers={modularShipBonuses ?? undefined}
                 canvasTestId="military-battlefield-canvas"
                 externalQuickPlaySignal={quickPlaySignal}
                 onStateChange={setRtsLiveState}

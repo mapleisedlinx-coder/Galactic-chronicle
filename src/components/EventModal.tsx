@@ -594,19 +594,27 @@ export const PauseModal: React.FC<PauseModalProps> = ({
               <button
                 type="button"
                 data-testid="menu-toggle-job-theme-btn"
-                onClick={() =>
-                  onChangeGraphicsPrefs({
-                    ...graphicsPrefs,
-                    jobThemeEnabled: !graphicsPrefs.jobThemeEnabled,
-                  })
-                }
+                onClick={() => {
+                  const isCurrentlyActive =
+                    graphicsPrefs.jobThemeEnabled && graphicsPrefs.colorScheme === 'auto';
+                  onChangeGraphicsPrefs(
+                    isCurrentlyActive
+                      ? { ...graphicsPrefs, jobThemeEnabled: false }
+                      : {
+                          ...graphicsPrefs,
+                          jobThemeEnabled: true,
+                          colorScheme: 'auto',
+                          accentOverride: 'scheme',
+                        }
+                  );
+                }}
                 className={`col-span-2 min-h-[44px] rounded-md border text-xs font-semibold px-3 ${
-                  graphicsPrefs.jobThemeEnabled
-                    ? 'border-[var(--theme-accent,#D98A2B)] bg-white/[0.06] text-white'
+                  graphicsPrefs.jobThemeEnabled && graphicsPrefs.colorScheme === 'auto'
+                    ? 'border-[var(--theme-accent,#D98A2B)] bg-[var(--theme-accent-tint,rgba(217,138,43,0.16))] text-white'
                     : 'border-white/[0.12] bg-[#11151B] text-[#CBD5E1]'
                 }`}
               >
-                {graphicsPrefs.jobThemeEnabled
+                {graphicsPrefs.jobThemeEnabled && graphicsPrefs.colorScheme === 'auto'
                   ? `Job UI Theme: Auto${activeJobThemeLabel ? ` (${activeJobThemeLabel})` : ''}`
                   : 'Job UI Theme: Classic Datapad'}
               </button>

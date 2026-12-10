@@ -37,7 +37,7 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
   icon,
   open,
   onToggle,
-  borderClass = 'border-white/[0.11]',
+  borderClass = 'border-[var(--theme-border,rgba(214,224,236,0.12))]',
   bgClass = 'holo-glass',
   headerBgClass = '',
   compact = false,

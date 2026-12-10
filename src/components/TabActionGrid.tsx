@@ -46,10 +46,7 @@ export function TabActionGrid<T extends string>({
     <section
       aria-label={ariaLabel}
       data-testid={`${testIdPrefix}-grid`}
-      data-no-swipe="true"
-      onTouchStart={(e) => e.stopPropagation()}
-      onTouchEnd={(e) => e.stopPropagation()}
-      className="rounded-lg border border-white/[0.11] bg-[#0D1117] p-2 space-y-2"
+      className="rounded-lg border border-[var(--theme-border,rgba(214,224,236,0.12))] bg-[var(--theme-surface-alt,#0D1117)] p-2 space-y-2 transition-colors"
     >
       {(summary || rightSlot) && (
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
@@ -65,7 +62,7 @@ export function TabActionGrid<T extends string>({
       )}
 
       <div
-        role="tablist"
+        role="group"
         aria-label={ariaLabel}
         className={`grid ${GRID_COL_CLASSES[effectiveCols]} gap-1.5`}
       >
@@ -88,12 +85,12 @@ export function TabActionGrid<T extends string>({
                   onChange(item.id);
                 }
               }}
-              className={`relative min-h-[52px] px-2 py-2 rounded-md border flex flex-col items-center justify-center gap-1 text-center transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#D98A2B] ${
+              className={`relative min-h-[52px] px-2 py-2 rounded-md border flex flex-col items-center justify-center gap-1 text-center transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--theme-accent,#D98A2B)] ${
                 active
-                  ? 'border-[#D98A2B] bg-[#1A150E] text-[#ECEFF4]'
+                  ? 'border-[var(--theme-accent,#D98A2B)] bg-[var(--theme-accent-tint,rgba(217,138,43,0.16))] text-[#ECEFF4]'
                   : item.locked
-                    ? 'border-white/[0.06] bg-[#0B0E13] text-[#64748B] hover:border-white/[0.12] hover:text-[#96A3B3]'
-                    : 'border-white/[0.08] bg-[#11151B] text-[#96A3B3] hover:border-white/[0.18] hover:text-[#ECEFF4]'
+                    ? 'border-white/[0.06] bg-[var(--theme-canvas,#090B0E)] text-[#64748B] hover:border-white/[0.12] hover:text-[#96A3B3]'
+                    : 'border-[var(--theme-border,rgba(214,224,236,0.12))] bg-[var(--theme-surface,#11151B)] text-[#96A3B3] hover:border-[var(--theme-accent-border,rgba(217,138,43,0.5))] hover:text-[#ECEFF4]'
               }`}
             >
               {/* Top-right quiet tabular counter or urgent dot (zero pill clutter) */}
@@ -103,7 +100,7 @@ export function TabActionGrid<T extends string>({
                     item.alert
                       ? 'text-[#F5A3A3]'
                       : active
-                        ? 'text-[#D98A2B]'
+                        ? 'text-[var(--theme-accent,#D98A2B)]'
                         : 'text-[#8FA0B5]'
                   }`}
                 >
@@ -125,7 +122,7 @@ export function TabActionGrid<T extends string>({
                 aria-hidden="true"
                 className={`w-4 h-4 shrink-0 ${
                   active
-                    ? 'text-[#D98A2B]'
+                    ? 'text-[var(--theme-accent,#D98A2B)]'
                     : item.alert
                       ? 'text-[#F5A3A3]'
                       : item.locked

@@ -12,6 +12,7 @@ import {
 } from '../engine/engine';
 import { playDatapadTone } from '../engine/sound';
 import { computeTopArbitrageRoutes } from '../engine/tacticalFeedback';
+import { computeExchangePercentQuantity } from '../engine/livingGalaxyOverhaul';
 
 interface GalacticExchangeViewProps {
   state: CharacterState;
@@ -268,39 +269,63 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
                     )}
                   </div>
 
-                  <div className="grid grid-cols-4 gap-1.5 pt-1">
-                    <button
-                      type="button"
-                      disabled={!canBuy1}
-                      onClick={() => handleBuy(q.def.id, 1)}
-                      className="min-h-[44px] rounded-lg border border-[#2C425E] bg-[#132033] text-xs font-semibold text-white hover:border-[#E0A43E] disabled:opacity-35"
-                    >
-                      Buy 1
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!canBuy5}
-                      onClick={() => handleBuy(q.def.id, 5)}
-                      className="min-h-[44px] rounded-lg border border-[#2C425E] bg-[#132033] text-xs font-semibold text-white hover:border-[#E0A43E] disabled:opacity-35"
-                    >
-                      Buy 5
-                    </button>
-                    <button
-                      type="button"
-                      disabled={q.ownedUnits < 1}
-                      onClick={() => handleSell(q.def.id, 1)}
-                      className="min-h-[44px] rounded-lg border border-[#2A5344] bg-[#10241D] text-xs font-semibold text-[#6EE7B7] hover:border-[#6EE7B7] disabled:opacity-35"
-                    >
-                      Sell 1
-                    </button>
-                    <button
-                      type="button"
-                      disabled={q.ownedUnits < 1}
-                      onClick={() => handleSell(q.def.id, q.ownedUnits)}
-                      className="min-h-[44px] rounded-lg bg-[#E0A43E] text-[#090D12] text-xs font-bold disabled:opacity-35"
-                    >
-                      Sell All
-                    </button>
+                  <div className="space-y-1.5 pt-1">
+                    <div className="grid grid-cols-4 gap-1.5">
+                      <button
+                        type="button"
+                        disabled={!canBuy1}
+                        onClick={() => handleBuy(q.def.id, 1)}
+                        className="min-h-[44px] rounded-lg border border-[#2C425E] bg-[#132033] text-xs font-semibold text-white hover:border-[#E0A43E] disabled:opacity-35"
+                      >
+                        Buy 1
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!canBuy5}
+                        onClick={() => handleBuy(q.def.id, 5)}
+                        className="min-h-[44px] rounded-lg border border-[#2C425E] bg-[#132033] text-xs font-semibold text-white hover:border-[#E0A43E] disabled:opacity-35"
+                      >
+                        Buy 5
+                      </button>
+                      <button
+                        type="button"
+                        disabled={q.ownedUnits < 1}
+                        onClick={() => handleSell(q.def.id, 1)}
+                        className="min-h-[44px] rounded-lg border border-[#2A5344] bg-[#10241D] text-xs font-semibold text-[#6EE7B7] hover:border-[#6EE7B7] disabled:opacity-35"
+                      >
+                        Sell 1
+                      </button>
+                      <button
+                        type="button"
+                        disabled={q.ownedUnits < 1}
+                        onClick={() => handleSell(q.def.id, q.ownedUnits)}
+                        className="min-h-[44px] rounded-lg bg-[#E0A43E] text-[#090D12] text-xs font-bold disabled:opacity-35"
+                      >
+                        Sell All
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {([25, 50, 100] as const).map((pct) => {
+                        const qtyPct = computeExchangePercentQuantity(
+                          state.credits,
+                          q.unitPrice,
+                          freeSpace,
+                          pct
+                        );
+                        return (
+                          <button
+                            key={pct}
+                            type="button"
+                            data-testid={`exchange-buy-pct-${q.def.id}-${pct}`}
+                            disabled={qtyPct < 1 || !state.alive || Boolean(state.prison)}
+                            onClick={() => handleBuy(q.def.id, qtyPct)}
+                            className="min-h-[38px] rounded-lg border border-[#21344A] bg-[#0B1524] font-mono-tabular text-[11px] font-semibold text-[#7DD3FC] hover:border-[#38BDF8] disabled:opacity-35"
+                          >
+                            Buy {pct}% ({qtyPct})
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </article>
               );

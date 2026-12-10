@@ -29,7 +29,7 @@ import {
   checkRacingCircuitAccess,
 } from './ageAndRoleGates';
 import { getCrewPassiveBonuses } from './expandedSystems';
-import { getActiveFleetFormationBonuses } from './frontier';
+import { getActiveFleetFormationBonuses, getActiveModularShipBonuses } from './frontier';
 import {
   checkFactionRequisitionEligibility,
   computeFleetAggregateModifiers,
@@ -546,6 +546,7 @@ export function computeFleetCombatPower(state: CharacterState): number {
     if (upgs.includes('quad_turrets')) shipRefitBonus += 4;
   }
   const formationBonuses = getActiveFleetFormationBonuses(state);
+  const modularBonuses = getActiveModularShipBonuses(state);
   const agg = computeFleetAggregateModifiers(state);
   return Math.round(
     base +
@@ -555,6 +556,8 @@ export function computeFleetCombatPower(state: CharacterState): number {
       effIntellect * 0.15 +
       Math.min(12, shipRefitBonus) +
       formationBonuses.fleetCombatPowerBonus +
+      modularBonuses.fleetPowerBonus +
+      Math.round(modularBonuses.shieldCapacityBonus * 0.2) +
       agg.escortPowerTotal +
       agg.officerPowerTotal +
       agg.loadoutPowerTotal

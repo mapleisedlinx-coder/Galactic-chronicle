@@ -1,3 +1,4 @@
+import frontierContentJson from '../data/frontier_content.json';
 import { AGE_GATES, checkTradeCargoAccess } from './ageAndRoleGates';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import { applyScaledStatMods } from './statGrowth';
@@ -1651,6 +1652,8 @@ export function getEffectiveShipStats(
   cargoCapacity: number;
   combatRating: number;
   installedUpgrades: StarshipUpgradeId[];
+  modularFirepowerBonus: number;
+  modularShieldBonus: number;
 } {
   const installed = state.shipUpgradesByShipId?.[ship.id] ?? [];
   let hyperdrive = ship.hyperdrive_rating;
@@ -1663,16 +1666,39 @@ export function getEffectiveShipStats(
     }
   }
   const cargoCapacity = ship.cargo_capacity + (installed.includes('smuggling_baffles') ? 12 : 0);
+
+  const shipModular = state.frontier?.modularLoadoutsByShipId?.[ship.id];
+  const weaponModules = (frontierContentJson.shipWeaponModules ?? []) as Array<{
+    id: string;
+    firepowerBonus: number;
+  }>;
+  const shieldModules = (frontierContentJson.shipShieldModules ?? []) as Array<{
+    id: string;
+    shieldCapacityBonus: number;
+  }>;
+  const modularFirepowerBonus = (shipModular?.weaponSlots ?? []).reduce((sum, modId) => {
+    if (!modId) return sum;
+    return sum + (weaponModules.find((w) => w.id === modId)?.firepowerBonus ?? 0);
+  }, 0);
+  const modularShieldBonus = (shipModular?.shieldSlots ?? []).reduce((sum, modId) => {
+    if (!modId) return sum;
+    return sum + (shieldModules.find((s) => s.id === modId)?.shieldCapacityBonus ?? 0);
+  }, 0);
+
   const combatRating =
     ship.combat_rating +
     (installed.includes('deflector_plating') ? 12 : 0) +
-    (installed.includes('quad_turrets') ? 10 : 0);
+    (installed.includes('quad_turrets') ? 10 : 0) +
+    modularFirepowerBonus +
+    Math.round(modularShieldBonus * 0.25);
 
   return {
     hyperdriveRating: hyperdrive,
     cargoCapacity,
     combatRating,
     installedUpgrades: installed,
+    modularFirepowerBonus,
+    modularShieldBonus,
   };
 }
 

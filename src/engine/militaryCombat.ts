@@ -1,6 +1,8 @@
 import militaryCombatJson from '../data/military_combat.json';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { getCrewPassiveBonuses } from './expandedSystems';
+import { getActiveModularShipBonuses } from './frontier';
+import { getMilitarySpecializationCombatBonus } from './livingGalaxyOverhaul';
 import { ensureGalacticTimelineState } from './proceduralLoreEngine';
 import { getLoadoutCheckBonuses } from './sandboxFeatures';
 import { applyScaledStatMods } from './statGrowth';
@@ -452,24 +454,37 @@ export function createMilitaryBattleSession(
   const forceBonus = state.forceSensitive && state.forceLevel >= 25 ? Math.min(8, Math.floor(state.forceLevel / 15)) : 0;
   const rankBonus = Math.min(14, Math.floor(rankTier * 0.7));
 
+  const modularBonuses = deployment.theater === 'space' ? getActiveModularShipBonuses(state, catalog) : null;
+  const modularSpaceAtk = modularBonuses?.spaceCombatBonus ?? 0;
+  const modularSpaceDef = modularBonuses ? Math.round(modularBonuses.mitigationPct * 0.55) : 0;
+  const modularSpaceHull = modularBonuses?.hullIntegrityBonus ?? 0;
+
+  const specBonus = getMilitarySpecializationCombatBonus(state);
+  const specAtk = deployment.theater === 'space' ? specBonus.spaceAttackBonus : specBonus.groundAttackBonus;
+  const specDef = deployment.theater === 'space' ? specBonus.spaceDefenseBonus : specBonus.groundDefenseBonus;
+
   const playerAttackBonus = clamp(
-    Math.round((combatVal - 50) * 0.22 + (intellectVal - 50) * 0.1 + shipBonus * 0.6 + forceBonus + rankBonus * 0.5),
+    Math.round((combatVal - 50) * 0.22 + (intellectVal - 50) * 0.1 + shipBonus * 0.6 + forceBonus + rankBonus * 0.5 + specAtk + modularSpaceAtk),
     -8,
-    26
+    38
   );
   const playerDefenseBonus = clamp(
-    Math.round((intellectVal - 50) * 0.14 + (charismaVal - 50) * 0.1 + shipBonus * 0.5 + forceBonus * 0.5),
+    Math.round((intellectVal - 50) * 0.14 + (charismaVal - 50) * 0.1 + shipBonus * 0.5 + forceBonus * 0.5 + specDef + modularSpaceDef),
     -6,
-    18
+    28
   );
 
-  const playerMaxIntegrity = 100 + (deployment.theater === 'space' ? shipBonus : Math.min(10, Math.round(loadoutBonus.all + loadoutBonus.combat * 0.4)));
+  const playerMaxIntegrity = 100 + (deployment.theater === 'space' ? shipBonus + modularSpaceHull : Math.min(10, Math.round(loadoutBonus.all + loadoutBonus.combat * 0.4)));
   const firstIntent = pickEnemyIntent(deployment.theater, 1, rng);
 
   const bonusParts: string[] = [];
+  if (specBonus.specName) bonusParts.push(`${specBonus.specName}`);
   if (playerAttackBonus > 0) bonusParts.push(`+${playerAttackBonus} Firepower`);
   if (playerDefenseBonus > 0) bonusParts.push(`+${playerDefenseBonus}% Mitigation`);
   if (shipBonus > 0) bonusParts.push(`Ship & Refits +${shipBonus}`);
+  if (modularBonuses && (modularBonuses.weaponModules.length > 0 || modularBonuses.shieldModules.length > 0)) {
+    bonusParts.push(`Ship Bays +${modularSpaceAtk} Atk / +${modularBonuses.shieldCapacityBonus} Shd`);
+  }
   if (forceBonus > 0) bonusParts.push(`Force Reflex +${forceBonus}`);
   if (injuryPenalty > 0) bonusParts.push(`Injury -${injuryPenalty}`);
 
@@ -479,6 +494,7 @@ export function createMilitaryBattleSession(
     id: `battle_${deployment.id}_${state.currentYear}_${Math.floor(rng() * 100000)}`,
     theater: deployment.theater,
     scale,
+    rankTier,
     deployment,
     unitDesignation,
     round: 1,

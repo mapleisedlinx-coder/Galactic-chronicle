@@ -1,4 +1,5 @@
 import { makeUniqueChronicleId } from './chronicleIds';
+import { generateInLawsForSpouse } from './livingGalaxyOverhaul';
 import type {
   CharacterState,
   ChronicleEntry,
@@ -1261,6 +1262,13 @@ export function hostCulturalWedding(
     }
     return r;
   });
+  if (!isRenewal) {
+    const marriedRel = nextRelationships.find((r) => r.id === relationshipId);
+    if (marriedRel) {
+      const inLaws = generateInLawsForSpouse({ ...state, relationships: nextRelationships }, marriedRel);
+      if (inLaws.length > 0) nextRelationships.push(...inLaws);
+    }
+  }
 
   return {
     state: {

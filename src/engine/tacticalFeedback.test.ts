@@ -41,6 +41,21 @@ describe('Navigation swipe guard & planet bookmarks', () => {
     assert.equal(shouldIgnoreTabSwipeTarget(makeMockElement(['.overflow-x-auto'])), true);
     assert.equal(shouldIgnoreTabSwipeTarget(makeMockElement(['p'])), false);
     assert.equal(shouldIgnoreTabSwipeTarget(null), false);
+
+    // Decorative Lucide icons (<svg aria-hidden="true">) must not block horizontal tab swiping
+    const decorativeIcon = {
+      closest(selector: string) {
+        if (selector.includes('svg')) {
+          return {
+            tagName: 'svg',
+            getAttribute: (name: string) => (name === 'aria-hidden' ? 'true' : null),
+            parentElement: { closest: () => null },
+          };
+        }
+        return null;
+      },
+    } as unknown as EventTarget;
+    assert.equal(shouldIgnoreTabSwipeTarget(decorativeIcon), false);
   });
 
   it('persists Path sub-tabs, dedupes/caps recent planets at 6, and toggles bookmarks up to 8', () => {

@@ -30,6 +30,10 @@ import { CollapsibleSection } from './CollapsibleSection';
 import { SubTabBar, type SubTabItem } from './SubTabBar';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import { MobileJobBoardView } from '../ui.js';
+import {
+  CareerLifeDeskCard,
+  MilitaryAndRegimeOverhaulCard,
+} from './LivingCareerOverhaulCards';
 import type {
   CareerPathMilestone,
   CareerPathMilestoneTier,
@@ -2486,6 +2490,32 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
           )}
         </div>
       </div>
+
+      {/* BitLife Community Overhaul: Salary Renegotiation, Colleagues, Night Uni, Military 2.0 & Politics 2.0 */}
+      {onCommitExpansionState && state.age >= 16 && (
+        <CollapsibleSection
+          id="career-living-overhaul"
+          sectionKey="path_career_living_overhaul"
+          defaultOpen
+          testId="career-living-overhaul-section"
+          title="Career Desk 2.0 · Colleagues, Night University & Command"
+          subtitle="Renegotiate pay, interact with peers, study nights without quitting, pick Military Specialization, or issue Tier 12+ Regime Decrees"
+          icon={<Briefcase className="w-5 h-5 text-[#38BDF8]" aria-hidden="true" />}
+        >
+          <div className="p-4 sm:p-5 space-y-3">
+            <CareerLifeDeskCard
+              state={state}
+              catalog={catalog}
+              onCommitExpansionState={onCommitExpansionState}
+            />
+            <MilitaryAndRegimeOverhaulCard
+              state={state}
+              catalog={catalog}
+              onCommitExpansionState={onCommitExpansionState}
+            />
+          </div>
+        </CollapsibleSection>
+      )}
 
       {/* Business Owner Portfolio & Venue Operations Hub */}
       {businessPortfolio.isBusinessOwner && (

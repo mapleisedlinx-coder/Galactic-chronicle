@@ -458,9 +458,9 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                     ? 'text-[#F5A3A3]'
                     : 'text-[#6BA8D9]'
                 }
-                icon={<Globe2 className="w-4 h-4 text-[#6BA8D9]" aria-hidden="true" />}
-                borderClass="border-white/[0.11]"
-                bgClass="bg-[#11151B]"
+                icon={<Globe2 className="w-4 h-4 text-[var(--theme-secondary,#6BA8D9)]" aria-hidden="true" />}
+                borderClass="border-[var(--theme-border,rgba(214,224,236,0.12))]"
+                bgClass="holo-glass"
               >
                 <div className="px-3.5 py-3 space-y-2.5 text-xs">
                   <p className="text-[#B8C4D4] leading-relaxed">{eraClimate.activeConditionSummary}</p>
@@ -797,13 +797,13 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
               title="Life Chronicle"
               subtitle="Full year-by-year galactic log, decisions, and archive cross-links"
               meta={`${filteredEntries.length} ${filteredEntries.length === 1 ? 'entry' : 'entries'}`}
-              metaAccentClass="text-[#D98A2B]"
-              icon={<ScrollText className="w-4 h-4 text-[#D98A2B]" aria-hidden="true" />}
-              borderClass="border-white/[0.11]"
-              bgClass="bg-[#11151B]"
+              metaAccentClass="text-[var(--theme-accent,#D98A2B)]"
+              icon={<ScrollText className="w-4 h-4 text-[var(--theme-accent,#D98A2B)]" aria-hidden="true" />}
+              borderClass="border-[var(--theme-border,rgba(214,224,236,0.12))]"
+              bgClass="holo-glass"
             >
               {/* Export Row */}
-              <div className="px-3.5 py-2 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2 bg-[#0D1117]">
+              <div className="px-3.5 py-2 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2 bg-[var(--theme-surface-alt,#0D1117)]">
                 <span className="font-mono-tabular text-[11px] text-[#7D8B9D] truncate">
                   Story Engine: {storyDirector.name}
                 </span>
@@ -855,7 +855,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
               )}
 
               {/* Slim Text Filter Bar (No Pill Sandwiches) */}
-              <div className="px-3.5 py-2 border-b border-white/[0.08] bg-[#0D1117] flex items-center gap-1 overflow-x-auto">
+              <div className="px-3.5 py-2 border-b border-white/[0.08] bg-[var(--theme-surface-alt,#0D1117)] flex items-center gap-1 overflow-x-auto">
                 {CHRONICLE_FILTERS.map((f) => {
                   const active = logFilter === f.id;
                   return (
@@ -866,7 +866,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                       data-testid={`chronicle-filter-${f.id}`}
                       className={`min-h-[30px] rounded px-2.5 text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
                         active
-                          ? 'bg-[#D98A2B] text-[#090B0E]'
+                          ? 'bg-[var(--theme-accent,#D98A2B)] text-[#090B0E]'
                           : 'text-[#96A3B3] hover:text-[#ECEFF4] hover:bg-white/[0.04]'
                       }`}
                     >

@@ -426,16 +426,20 @@ export function applyGraphicsPrefsToDocument(
   const theme = resolveActiveThemeTokens(prefs, atmosphere, jobTheme);
   if (typeof document !== 'undefined' && document.documentElement) {
     const root = document.documentElement;
+    const isJobThemeActive =
+      prefs.colorScheme === 'auto' &&
+      prefs.jobThemeEnabled &&
+      Boolean(jobTheme) &&
+      jobTheme?.id !== 'civilian_classic';
+
     root.dataset.colorScheme = prefs.colorScheme;
     root.dataset.accentOverride = prefs.accentOverride;
     root.dataset.layoutDensity = prefs.layoutDensity;
     root.dataset.surfaceStyle = prefs.surfaceStyle;
     root.dataset.vfxQuality = prefs.vfxQuality;
-    root.dataset.jobTheme =
-      prefs.colorScheme === 'auto' && prefs.jobThemeEnabled && jobTheme
-        ? jobTheme.id
-        : 'classic';
-    root.dataset.starfield = prefs.starfieldEnabled && prefs.vfxQuality !== 'performance' ? 'true' : 'false';
+    root.dataset.jobTheme = isJobThemeActive && jobTheme ? jobTheme.id : 'classic';
+    root.dataset.starfield =
+      prefs.starfieldEnabled && prefs.vfxQuality !== 'performance' ? 'true' : 'false';
 
     root.style.setProperty('--theme-canvas', theme.canvasHex);
     root.style.setProperty('--theme-surface', theme.surfaceHex);
@@ -446,6 +450,8 @@ export function applyGraphicsPrefsToDocument(
     root.style.setProperty('--theme-border', theme.borderRgba);
     root.style.setProperty('--theme-accent', theme.accentHex);
     root.style.setProperty('--theme-accent-rgb', theme.accentRgb);
+    root.style.setProperty('--theme-accent-tint', `rgba(${theme.accentRgb}, 0.16)`);
+    root.style.setProperty('--theme-accent-border', `rgba(${theme.accentRgb}, 0.52)`);
     root.style.setProperty('--theme-secondary', theme.secondaryHex);
     root.style.setProperty('--theme-secondary-rgb', theme.secondaryRgb);
   }
