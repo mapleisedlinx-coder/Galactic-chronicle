@@ -1,0 +1,331 @@
+{
+  "childAcademies": [
+    {
+      "id": "force_creche",
+      "name": "Kyber Meditation & Force Creche",
+      "subtitle": "Structured focus & Force discipline for gifted youth",
+      "annualCost": 1400,
+      "minAge": 4,
+      "maxAge": 16,
+      "requiresForceSensitive": true,
+      "statBonuses": { "forceLevel": 6, "intellect": 3 },
+      "perkLabel": "Force Prodigy (+Force & Intellect)"
+    },
+    {
+      "id": "flight_academy",
+      "name": "Orbital Starfighter Youth Flight School",
+      "subtitle": "Simulator sorties, astrogation drills, and zero-G reflexes",
+      "annualCost": 1100,
+      "minAge": 6,
+      "maxAge": 16,
+      "requiresForceSensitive": false,
+      "statBonuses": { "combat": 5, "intellect": 3 },
+      "perkLabel": "Born Ace (+Combat & Astrogation)"
+    },
+    {
+      "id": "combat_camp",
+      "name": "Mandalorian & Sector Martial Academy",
+      "subtitle": "Tactical conditioning, unarmed defense, and endurance",
+      "annualCost": 950,
+      "minAge": 6,
+      "maxAge": 16,
+      "requiresForceSensitive": false,
+      "statBonuses": { "combat": 7, "charisma": 1 },
+      "perkLabel": "Battle-Tempered (+Combat)"
+    },
+    {
+      "id": "arts_conservatory",
+      "name": "Core Worlds Rhetoric & Holo-Arts Conservatory",
+      "subtitle": "Senatorial debate, music, etiquette, and cultural poise",
+      "annualCost": 1200,
+      "minAge": 5,
+      "maxAge": 16,
+      "requiresForceSensitive": false,
+      "statBonuses": { "charisma": 7, "intellect": 2 },
+      "perkLabel": "Silver-Tongued Orator (+Charisma)"
+    },
+    {
+      "id": "engineering_guild",
+      "name": "Hyperdrive & Droid Engineering Guild",
+      "subtitle": "Slicing, starship systems, and applied droidsmithing",
+      "annualCost": 1000,
+      "minAge": 6,
+      "maxAge": 16,
+      "requiresForceSensitive": false,
+      "statBonuses": { "intellect": 7, "combat": 1 },
+      "perkLabel": "Chief Mechanic (+Intellect)"
+    }
+  ],
+  "nightUniversityPrograms": [
+    {
+      "id": "galactic_economics",
+      "name": "Night Holo-MBA: Galactic Commerce & Finance",
+      "yearsRequired": 3,
+      "tuitionCost": 3800,
+      "annualStress": 9,
+      "salaryBonusPct": 16,
+      "statRewards": { "intellect": 6, "charisma": 5 },
+      "description": "Study InterGalactic Banking Clan trade law after shifts without quitting your job."
+    },
+    {
+      "id": "astrogation_engineering",
+      "name": "Night Holo-Degree: Hyperdrive & Naval Engineering",
+      "yearsRequired": 3,
+      "tuitionCost": 4200,
+      "annualStress": 10,
+      "salaryBonusPct": 18,
+      "statRewards": { "intellect": 9, "combat": 2 },
+      "description": "Evening Kuat & Corellian engineering coursework while maintaining your active career."
+    },
+    {
+      "id": "diplomatic_statecraft",
+      "name": "Night Holo-Degree: Senatorial Law & Statecraft",
+      "yearsRequired": 3,
+      "tuitionCost": 4000,
+      "annualStress": 8,
+      "salaryBonusPct": 16,
+      "statRewards": { "charisma": 9, "intellect": 4 },
+      "description": "Master galactic treaties and high-council procedure in evening holo-seminars."
+    },
+    {
+      "id": "tactical_war_college",
+      "name": "Night War College: Fleet & Ground Strategy",
+      "yearsRequired": 4,
+      "tuitionCost": 5200,
+      "annualStress": 12,
+      "salaryBonusPct": 22,
+      "statRewards": { "combat": 8, "intellect": 6 },
+      "description": "Advanced command-staff certification studied off-duty for rapid promotion ceilings."
+    }
+  ],
+  "militarySpecializations": [
+    {
+      "id": "starfighter_ace",
+      "name": "Starfighter Ace",
+      "subtitle": "High-G dogfighting & strike craft mastery",
+      "spaceAttackBonus": 8,
+      "spaceDefenseBonus": 5,
+      "groundAttackBonus": 2,
+      "groundDefenseBonus": 2,
+      "ionCooldownScale": 0.92,
+      "summary": "+8 Space Firepower · +5 Space Mitigation · Faster Ion Recharge"
+    },
+    {
+      "id": "fleet_tactician",
+      "name": "Fleet Tactician",
+      "subtitle": "Capital line coordination & orbital bombardment",
+      "spaceAttackBonus": 6,
+      "spaceDefenseBonus": 8,
+      "groundAttackBonus": 4,
+      "groundDefenseBonus": 3,
+      "ionCooldownScale": 0.84,
+      "summary": "+6 Space Firepower · +8 Fleet Shields · -16% Ion Cooldown"
+    },
+    {
+      "id": "spec_ops_commando",
+      "name": "Spec-Ops Commando",
+      "subtitle": "Elite ground breaching, flanking & demolitions",
+      "spaceAttackBonus": 2,
+      "spaceDefenseBonus": 2,
+      "groundAttackBonus": 10,
+      "groundDefenseBonus": 6,
+      "ionCooldownScale": 1.0,
+      "summary": "+10 Ground Firepower · +6 Ground Mitigation"
+    },
+    {
+      "id": "combat_medic",
+      "name": "Field Bacta Specialist",
+      "subtitle": "Trauma stabilization & squad survivability",
+      "spaceAttackBonus": 2,
+      "spaceDefenseBonus": 6,
+      "groundAttackBonus": 4,
+      "groundDefenseBonus": 10,
+      "ionCooldownScale": 0.95,
+      "summary": "+10 Ground Survival · +6 Fleet Survival · Free Therapy Discount"
+    },
+    {
+      "id": "naval_intelligence",
+      "name": "Naval Intelligence",
+      "subtitle": "Electronic warfare, counter-ambush & hardpoint intel",
+      "spaceAttackBonus": 7,
+      "spaceDefenseBonus": 6,
+      "groundAttackBonus": 6,
+      "groundDefenseBonus": 5,
+      "ionCooldownScale": 0.88,
+      "summary": "+7 Space / +6 Ground Attack · -12% Ion Cooldown"
+    }
+  ],
+  "regimeDecrees": [
+    {
+      "id": "declare_emergency_powers",
+      "title": "Invoke Emergency Executive Powers",
+      "subtitle": "Bypass regional assemblies and centralize wartime command",
+      "minTier": 12,
+      "costCredits": 6000,
+      "authorityDelta": 18,
+      "coupRiskDelta": 10,
+      "creditsGain": 0,
+      "factionRepDelta": 8,
+      "moraleDelta": 4,
+      "summary": "+18 Regime Authority · +8 Faction Standing · +10% Coup Risk"
+    },
+    {
+      "id": "suspend_elections",
+      "title": "Suspend Sector Elections",
+      "subtitle": "Indefinitely postpone provincial ballots under security decree",
+      "minTier": 13,
+      "costCredits": 8500,
+      "authorityDelta": 24,
+      "coupRiskDelta": 16,
+      "creditsGain": 12000,
+      "factionRepDelta": -4,
+      "moraleDelta": 2,
+      "summary": "+24 Authority · +12,000 cr Levy · +16% Coup Risk"
+    },
+    {
+      "id": "purge_political_rival",
+      "title": "Purge Dissident Rival Faction",
+      "subtitle": "Order internal security sweeps against ambitious subordinates",
+      "minTier": 13,
+      "costCredits": 5000,
+      "authorityDelta": 14,
+      "coupRiskDelta": -12,
+      "creditsGain": 0,
+      "factionRepDelta": -6,
+      "moraleDelta": -3,
+      "summary": "-12% Coup Risk · +14 Authority · -6 Popular Standing"
+    },
+    {
+      "id": "siphon_sector_treasury",
+      "title": "Divert Sector Treasury Reserve",
+      "subtitle": "Channel off-ledger infrastructure funds into your personal dynasty vault",
+      "minTier": 12,
+      "costCredits": 0,
+      "authorityDelta": -6,
+      "coupRiskDelta": 14,
+      "creditsGain": 48000,
+      "factionRepDelta": -8,
+      "moraleDelta": 5,
+      "summary": "+48,000 cr Personal Vault · +14% Scandal/Coup Risk"
+    },
+    {
+      "id": "proclaim_sovereign_mandate",
+      "title": "Proclaim Supreme Sovereign Mandate",
+      "subtitle": "Reorganize the ruling council into an absolute galactic mandate",
+      "minTier": 16,
+      "costCredits": 25000,
+      "authorityDelta": 35,
+      "coupRiskDelta": 22,
+      "creditsGain": 75000,
+      "factionRepDelta": 14,
+      "moraleDelta": 10,
+      "summary": "Absolute Regime State · +75,000 cr Imperial Tribute · High Rebellion Risk"
+    }
+  ],
+  "planetaryDistricts": [
+    {
+      "id": "upper_spire",
+      "name": "Upper Spire & Senatorial Promenade",
+      "moveCost": 2400,
+      "livingCostMult": 1.38,
+      "crimeRiskDelta": -12,
+      "annualMoraleDelta": 5,
+      "annualCharismaDelta": 2,
+      "description": "Sunlit skylanes, elite diplomatic salons, and tight security patrols."
+    },
+    {
+      "id": "civic_plaza",
+      "name": "Mid-Level Civic Concourse",
+      "moveCost": 650,
+      "livingCostMult": 1.0,
+      "crimeRiskDelta": 0,
+      "annualMoraleDelta": 1,
+      "annualCharismaDelta": 0,
+      "description": "Balanced commercial towers, guild halls, and busy mag-train hubs."
+    },
+    {
+      "id": "industrial_works",
+      "name": "Orbital Foundry & Industrial Works",
+      "moveCost": 400,
+      "livingCostMult": 0.78,
+      "crimeRiskDelta": 4,
+      "annualMoraleDelta": -1,
+      "annualCharismaDelta": 0,
+      "description": "Affordable working-class hab blocks near shipyards and droid factories."
+    },
+    {
+      "id": "lower_underworld",
+      "name": "Sub-Level 1313 & Shadow Markets",
+      "moveCost": 250,
+      "livingCostMult": 0.56,
+      "crimeRiskDelta": 14,
+      "annualMoraleDelta": -2,
+      "annualCharismaDelta": 0,
+      "description": "Cheap neon-lit warrens where smugglers, bounties, and spice deals thrive."
+    }
+  ],
+  "colleagueActions": [
+    {
+      "id": "train_together",
+      "label": "Drill / Collaborate",
+      "subtitle": "+Affinity · +Merit · +Stat",
+      "costCredits": 0
+    },
+    {
+      "id": "cantina_drink",
+      "label": "Cantina Drinks",
+      "subtitle": "120 cr · Big Bond + Morale",
+      "costCredits": 120
+    },
+    {
+      "id": "endorse_promotion",
+      "label": "Endorse to Command",
+      "subtitle": "Loyal Ally + Reputation",
+      "costCredits": 0
+    },
+    {
+      "id": "sabotage_rival",
+      "label": "Sabotage Rival",
+      "subtitle": "Risky · Boosts Own Merit",
+      "costCredits": 0
+    },
+    {
+      "id": "romance_colleague",
+      "label": "Ask Out (Romance)",
+      "subtitle": "Add to Personal Life Circle",
+      "costCredits": 180
+    }
+  ],
+  "colleagueFirstNames": [
+    "Kaelen", "Sora", "Dax", "Talia", "Brenn", "Vexa", "Orin", "Lyra",
+    "Torin", "Mira", "Renn", "Zara", "Cade", "Nyla", "Garik", "Serra",
+    "Jarek", "Fenn", "Kira", "Marek"
+  ],
+  "colleagueLastNames": [
+    "Voss", "Korr", "Tano", "Dameron", "Syndulla", "Kryze", "Pellaeon", "Antilles",
+    "Sloan", "Bane", "Drallig", "Ordo", "Hux", "Rieekan", "Krennic", "Fett",
+    "Organa-Vane", "Valorum", "Motti", "Calrissian"
+  ],
+  "colleaguePersonalities": [
+    "Ambitious", "Loyal", "By-the-Book", "Reckless", "Cunning", "Warmhearted"
+  ],
+  "npcAutonomousCareers": [
+    "Freighter Navigator", "HoloNet Producer", "Sector Med-Tech", "Cantina Bartender",
+    "Droid Repair Specialist", "Customs Inspector", "Starport Traffic Controller",
+    "Hyperdrive Machinist", "Diplomatic Attaché", "Corellian Broker", "Bounty Spotter",
+    "Archive Scholar", "Swoop Mechanic", "Orbital Dock Foreman"
+  ],
+  "npcDetentionReasons": [
+    "Unpaid customs docking tariffs",
+    "Cantina brawl with off-duty troopers",
+    "Caught transporting untaxed Corellian spiced rum",
+    "Suspected slicing into local municipal holo-records",
+    "Curfew violation during sector security sweep"
+  ],
+  "npcAddictionSubstances": [
+    "Glitterstim Spice",
+    "Death Sticks",
+    "Ryll Kor",
+    "Sabaac High-Stakes Wagering"
+  ]
+}
