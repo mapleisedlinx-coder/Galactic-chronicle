@@ -11,12 +11,14 @@ import {
   sellGalacticCommodity,
 } from '../engine/engine';
 import { playDatapadTone } from '../engine/sound';
+import { computeTopArbitrageRoutes } from '../engine/tacticalFeedback';
 
 interface GalacticExchangeViewProps {
   state: CharacterState;
   catalog: GameCatalog;
   inline?: boolean;
   onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
+  onTravelPlanet?: (planetId: string) => void;
   onOpenGalaxyMap?: () => void;
   onClose?: () => void;
   breadcrumbBar?: React.ReactNode;
@@ -27,6 +29,7 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
   catalog,
   inline = false,
   onCommitState,
+  onTravelPlanet,
   onOpenGalaxyMap,
   onClose,
   breadcrumbBar,
@@ -41,6 +44,10 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
   const portfolio = useMemo(() => ensureGalacticMarketPortfolio(state), [state]);
   const hold = useMemo(() => getCargoHoldCapacity(state), [state]);
   const quotes = useMemo(() => getGalacticMarketQuotes(state, catalog), [state, catalog]);
+  const topRoutes = useMemo(
+    () => computeTopArbitrageRoutes(state, catalog, 3),
+    [state, catalog]
+  );
 
   const handleBuy = (commodityId: string, qty: number) => {
     const res = buyGalacticCommodity(state, catalog, commodityId, qty);
@@ -147,6 +154,55 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
           <p className="text-xs text-[#94A3B8]">
             Buy commodities at local surplus ports and travel to Core, Industrial, or wartime siege worlds via the Galaxy Map to sell at high margins.
           </p>
+
+          {topRoutes.length > 0 && (
+            <div
+              data-testid="exchange-arbitrage-routes"
+              className="rounded-xl border border-[#22384F] bg-[#0D1623] p-3 space-y-2"
+            >
+              <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#7DD3FC]">
+                Top Profitable Trade Routes From {planet?.name ?? state.homeworld}
+              </div>
+              <div className="divide-y divide-[#1A293B]">
+                {topRoutes.map((route) => (
+                  <div
+                    key={`${route.commodityId}_${route.sellPlanetId}`}
+                    className="py-2 first:pt-0.5 last:pb-0 flex flex-wrap items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-white truncate">
+                        {route.commodityName}
+                        {route.ownedUnits > 0 ? (
+                          <span className="font-mono-tabular text-[11px] text-[#E0A43E] ml-1.5">
+                            ({route.ownedUnits} in hold)
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                        Buy {route.buyPrice.toLocaleString()} cr → Sell on{' '}
+                        <strong className="text-[#E6EDF5]">{route.sellPlanetName}</strong> ({route.sellPrice.toLocaleString()} cr) ·{' '}
+                        <span className="text-[#6EE7B7] font-semibold">
+                          +{route.profitPerUnit.toLocaleString()} cr/crate
+                        </span>
+                      </div>
+                    </div>
+                    {onTravelPlanet && (
+                      <button
+                        type="button"
+                        disabled={!route.canAffordJump || !state.alive || Boolean(state.prison)}
+                        onClick={() => onTravelPlanet(route.sellPlanetId)}
+                        className="min-h-[38px] px-3 rounded-lg border border-[#2B4360] bg-[#101C2C] text-[11px] font-semibold text-[#7DD3FC] hover:border-[#4EA8DE] disabled:opacity-40 whitespace-nowrap shrink-0"
+                      >
+                        {route.canAffordJump
+                          ? `Jump (${route.fare} cr)`
+                          : `Need ${route.fare} cr`}
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {quotes.map((q) => {
@@ -260,6 +316,7 @@ interface GalacticExchangeModalProps {
   state: CharacterState;
   catalog: GameCatalog;
   onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
+  onTravelPlanet?: (planetId: string) => void;
   onOpenGalaxyMap?: () => void;
   onClose: () => void;
   breadcrumbBar?: React.ReactNode;
@@ -270,6 +327,7 @@ export const GalacticExchangeModal: React.FC<GalacticExchangeModalProps> = ({
   state,
   catalog,
   onCommitState,
+  onTravelPlanet,
   onOpenGalaxyMap,
   onClose,
   breadcrumbBar,
@@ -290,6 +348,7 @@ export const GalacticExchangeModal: React.FC<GalacticExchangeModalProps> = ({
         state={state}
         catalog={catalog}
         onCommitState={onCommitState}
+        onTravelPlanet={onTravelPlanet}
         onOpenGalaxyMap={onOpenGalaxyMap}
         onClose={onClose}
         breadcrumbBar={breadcrumbBar}

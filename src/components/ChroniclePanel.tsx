@@ -420,6 +420,49 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
            ============================================================ */}
         {activeSubTab === 'feed' && (
           <div className="space-y-3">
+            {/* Compact Active Story Threads Strip (Clocks, Schemes & Arcs) */}
+            {state.alive &&
+              (activeClocks.length > 0 || activeSchemeCount > 0 || (state.activeStoryArcs?.length ?? 0) > 0) && (
+                <div
+                  data-testid="chronicle-story-threads-strip"
+                  className="rounded-lg border border-white/[0.11] bg-[#11151B] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2"
+                >
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#6BA8D9]">
+                      Living Story Threads · {storyDirector.name} ({storyEngine.pacingPhase})
+                    </div>
+                    <div className="font-mono-tabular text-xs text-[#CBD5E1] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      {activeClocks.length > 0 && (
+                        <span className={urgentClockCount > 0 ? 'text-[#FCA5A5] font-semibold' : 'text-[#F4D18C]'}>
+                          {activeClocks[0].title} ({activeClocks[0].segments}/{activeClocks[0].maxSegments})
+                          {activeClocks.length > 1 ? ` +${activeClocks.length - 1} more` : ''}
+                        </span>
+                      )}
+                      {activeSchemeCount > 0 && (
+                        <span className="text-[#96A3B3]">
+                          · {activeSchemeCount} NPC Scheme{activeSchemeCount === 1 ? '' : 's'}
+                        </span>
+                      )}
+                      {(state.activeStoryArcs?.length ?? 0) > 0 && (
+                        <span className="text-[#7DD3FC]">
+                          · {state.activeStoryArcs!.length} Story Arc{state.activeStoryArcs!.length === 1 ? '' : 's'}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  {onSelectAction && (
+                    <button
+                      type="button"
+                      data-testid="chronicle-open-story-threads-btn"
+                      onClick={() => onSelectAction('story_engine')}
+                      className="min-h-[38px] px-3 rounded-md border border-[#6BA8D9]/45 bg-[#101822] text-xs font-semibold text-[#A8D8FF] hover:border-[#6BA8D9] whitespace-nowrap shrink-0"
+                    >
+                      Story Engine
+                    </button>
+                  )}
+                </div>
+              )}
+
             {/* Compact Active Era / Faction Condition Strip (only when active) */}
             {state.alive &&
               state.activeTempEvent &&

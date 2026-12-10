@@ -653,12 +653,6 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
     };
   }, [activeGridCoord, gridCfg, gridColW, gridRowH]);
 
-  if (entries.length === 0) return null;
-
-  const viewBoxStr = buildViewBoxString(viewport);
-  const clampedScale = clampMapViewport(viewport).scale;
-  const invScale = 1 / Math.pow(clampedScale, 0.56);
-
   const searchNorm = searchQuery.trim().toLowerCase();
   const searchMatches = useMemo(() => {
     if (!searchNorm) return [];
@@ -676,6 +670,12 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
     () => new Set(searchMatches.map((e) => e.planet.id)),
     [searchMatches]
   );
+
+  if (entries.length === 0) return null;
+
+  const viewBoxStr = buildViewBoxString(viewport);
+  const clampedScale = clampMapViewport(viewport).scale;
+  const invScale = 1 / Math.pow(clampedScale, 0.56);
 
   const filterButtons: Array<{ id: GalaxyMapFilter; label: string }> = [
     { id: 'all', label: `All (${entries.length})` },
@@ -1048,6 +1048,10 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
     <div
       ref={viewportContainerRef}
       data-testid="holomap-viewport"
+      data-no-swipe="true"
+      onTouchStart={(e) => e.stopPropagation()}
+      onTouchMove={(e) => e.stopPropagation()}
+      onTouchEnd={(e) => e.stopPropagation()}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUpOrCancel}
@@ -2077,6 +2081,9 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
     return (
       <div
         data-testid="holomap-fullscreen-modal"
+        data-no-swipe="true"
+        onTouchStart={(e) => e.stopPropagation()}
+        onTouchEnd={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-label="Fullscreen Galactic Astrogation Map"
@@ -2192,7 +2199,12 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
   }
 
   return (
-    <div className="space-y-2.5">
+    <div
+      data-no-swipe="true"
+      onTouchStart={(e) => e.stopPropagation()}
+      onTouchEnd={(e) => e.stopPropagation()}
+      className="space-y-2.5"
+    >
       {renderModeAndLayerControls()}
       {renderFilterStrip()}
       {renderSvgCanvas(false)}

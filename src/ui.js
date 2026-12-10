@@ -161,10 +161,13 @@ export function buildJobRequirements(job, state, catalog) {
 
   const minAge = job.requirements?.minAge ?? job.requirements?.min_age ?? ADULT_AGE;
   if (minAge > 0) {
+    const ageMet = state.age >= minAge;
     reqs.push({
       id: 'age',
-      label: `Age ${minAge}+`,
-      met: state.age >= minAge,
+      label: ageMet
+        ? `Age ${minAge}+`
+        : `Age ${state.age}/${minAge} (${minAge - state.age} yr left)`,
+      met: ageMet,
     });
   }
 
@@ -189,28 +192,35 @@ export function buildJobRequirements(job, state, catalog) {
 
   const minRep = job.requirements?.minFactionRep ?? job.requirements?.reputation ?? 0;
   if (minRep > 0) {
-    const currentRep = state.factionRep?.[job.faction] ?? 0;
+    const currentRep = Math.round(state.factionRep?.[job.faction] ?? 0);
+    const repMet = currentRep >= minRep;
     reqs.push({
       id: 'rep',
-      label: `${fac?.shortName ?? job.faction} Standing ${minRep}+`,
-      met: currentRep >= minRep,
+      label: repMet
+        ? `${fac?.shortName ?? job.faction} Standing ${currentRep}/${minRep}`
+        : `${fac?.shortName ?? job.faction} Standing ${currentRep}/${minRep} (Need +${minRep - currentRep})`,
+      met: repMet,
     });
   }
 
   const minStats = job.requirements?.minStats ?? {};
   for (const [statKey, threshold] of Object.entries(minStats)) {
     if (typeof threshold === 'number') {
-      const currentVal = state.stats?.[statKey] ?? 0;
+      const currentVal = Math.round(state.stats?.[statKey] ?? 0);
+      const statMet = currentVal >= threshold;
       reqs.push({
         id: `stat_${statKey}`,
-        label: `${STAT_LABEL[statKey] ?? statKey} ${threshold}+`,
-        met: currentVal >= threshold,
+        label: statMet
+          ? `${STAT_LABEL[statKey] ?? statKey} ${currentVal}/${threshold}`
+          : `${STAT_LABEL[statKey] ?? statKey} ${currentVal}/${threshold} (Need +${threshold - currentVal})`,
+        met: statMet,
       });
     }
   }
 
   if (job.requirements?.force?.requiredSensitive) {
     const minFL = job.requirements.force.minForceLevel ?? 1;
+    const curFL = Math.round(state.forceLevel ?? 0);
     const alignList = job.requirements.force.allowedAlignment;
     const alignSuffix =
       Array.isArray(alignList) && alignList.length > 0
@@ -220,10 +230,15 @@ export function buildJobRequirements(job, state, catalog) {
       !Array.isArray(alignList) ||
       alignList.length === 0 ||
       alignList.includes(getForceAlignmentTag(state.forceAlignment ?? 0));
+    const flMet = Boolean(state.forceSensitive) && curFL >= minFL && alignMet;
     reqs.push({
       id: 'force',
-      label: `Force Sensitivity · Level ${minFL}+${alignSuffix}`,
-      met: Boolean(state.forceSensitive) && (state.forceLevel ?? 0) >= minFL && alignMet,
+      label: !state.forceSensitive
+        ? `Force Sensitivity Required · Lv ${minFL}+${alignSuffix}`
+        : curFL < minFL
+          ? `Force Lv ${curFL}/${minFL} (Need +${minFL - curFL})${alignSuffix}`
+          : `Force Lv ${curFL}/${minFL}${alignSuffix}`,
+      met: flMet,
     });
   }
 

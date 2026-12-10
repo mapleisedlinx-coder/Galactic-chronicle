@@ -113,6 +113,7 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
   return (
     <div
       data-testid="galaxy-map-panel"
+      data-no-swipe="true"
       className="rounded-xl border border-[#1E2937] bg-[#0B111A] overflow-hidden"
     >
       {/* Header */}

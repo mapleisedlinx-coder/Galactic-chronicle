@@ -419,6 +419,8 @@ interface PauseModalProps {
   updater?: AppUpdaterController;
   showAllUnlocked?: boolean;
   onToggleShowAllUnlocked?: () => void;
+  disableTabSwipe?: boolean;
+  onToggleDisableTabSwipe?: () => void;
   onOpenCommandSheet?: () => void;
   onOpenGuide?: () => void;
   onChangeGraphicsPrefs?: (next: GraphicsPreferences) => void;
@@ -440,6 +442,8 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   updater,
   showAllUnlocked = false,
   onToggleShowAllUnlocked,
+  disableTabSwipe = false,
+  onToggleDisableTabSwipe,
   onOpenCommandSheet,
   onOpenGuide,
   onChangeGraphicsPrefs,
@@ -570,6 +574,21 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                 }`}
               >
                 {showAllUnlocked ? 'Stage Filter: Off' : 'Stage Filter: Auto'}
+              </button>
+            )}
+
+            {onToggleDisableTabSwipe && (
+              <button
+                type="button"
+                data-testid="menu-toggle-tab-swipe-btn"
+                onClick={onToggleDisableTabSwipe}
+                className={`col-span-2 min-h-[44px] rounded-md border text-xs font-semibold px-3 ${
+                  disableTabSwipe
+                    ? 'border-[#D98A2B] bg-[#D98A2B]/15 text-[#F4D18C]'
+                    : 'border-white/[0.12] bg-[#11151B] text-[#CBD5E1]'
+                }`}
+              >
+                {disableTabSwipe ? 'Tab Swipe Gestures: Off (Tap Only)' : 'Tab Swipe Gestures: On'}
               </button>
             )}
           </div>

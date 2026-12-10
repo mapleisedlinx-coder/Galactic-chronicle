@@ -46,6 +46,9 @@ export function TabActionGrid<T extends string>({
     <section
       aria-label={ariaLabel}
       data-testid={`${testIdPrefix}-grid`}
+      data-no-swipe="true"
+      onTouchStart={(e) => e.stopPropagation()}
+      onTouchEnd={(e) => e.stopPropagation()}
       className="rounded-lg border border-white/[0.11] bg-[#0D1117] p-2 space-y-2"
     >
       {(summary || rightSlot) && (

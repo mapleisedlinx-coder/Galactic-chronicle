@@ -385,6 +385,9 @@ export interface NavigationPrefs {
   initialized?: boolean;
   lastSubTabs: Partial<Record<PrimaryTabId, string>>;
   showAllUnlocked?: boolean;
+  disableTabSwipe?: boolean;
+  recentPlanetIds?: string[];
+  bookmarkedPlanetIds?: string[];
 }
 
 export interface TabBadgeInfo {
@@ -430,11 +433,31 @@ function sanitizeSubTabs(raw: unknown): Partial<Record<PrimaryTabId, string>> {
   return out;
 }
 
+function sanitizeIdList(raw: unknown, maxLen: number): string[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of raw) {
+    if (typeof item === 'string') {
+      const trimmed = item.trim();
+      if (trimmed && !UNSAFE_KEYS.has(trimmed) && !seen.has(trimmed)) {
+        seen.add(trimmed);
+        out.push(trimmed);
+        if (out.length >= maxLen) break;
+      }
+    }
+  }
+  return out;
+}
+
 export function createDefaultNavigationPrefs(): NavigationPrefs {
   return {
     initialized: true,
     lastSubTabs: {},
     showAllUnlocked: false,
+    disableTabSwipe: false,
+    recentPlanetIds: [],
+    bookmarkedPlanetIds: [],
   };
 }
 
@@ -453,6 +476,9 @@ export function loadNavigationPrefs(): NavigationPrefs {
       initialized: true,
       lastSubTabs: sanitizeSubTabs(parsed.lastSubTabs),
       showAllUnlocked: Boolean(parsed.showAllUnlocked),
+      disableTabSwipe: Boolean(parsed.disableTabSwipe),
+      recentPlanetIds: sanitizeIdList(parsed.recentPlanetIds, 6),
+      bookmarkedPlanetIds: sanitizeIdList(parsed.bookmarkedPlanetIds, 8),
     };
   } catch {
     return createDefaultNavigationPrefs();
@@ -466,11 +492,42 @@ export function saveNavigationPrefs(prefs: NavigationPrefs): void {
       initialized: true,
       lastSubTabs: sanitizeSubTabs(prefs.lastSubTabs),
       showAllUnlocked: Boolean(prefs.showAllUnlocked),
+      disableTabSwipe: Boolean(prefs.disableTabSwipe),
+      recentPlanetIds: sanitizeIdList(prefs.recentPlanetIds, 6),
+      bookmarkedPlanetIds: sanitizeIdList(prefs.bookmarkedPlanetIds, 8),
     };
     window.localStorage.setItem(NAV_PREFS_STORAGE_KEY, JSON.stringify(payload));
   } catch {
     // Ignore storage quota / private mode restrictions
   }
+}
+
+export function recordRecentPlanet(
+  prefs: NavigationPrefs,
+  planetId: string
+): NavigationPrefs {
+  const trimmed = planetId.trim();
+  if (!trimmed || UNSAFE_KEYS.has(trimmed)) return prefs;
+  const existing = prefs.recentPlanetIds ?? [];
+  const nextList = [trimmed, ...existing.filter((id) => id !== trimmed)].slice(0, 6);
+  const next: NavigationPrefs = { ...prefs, recentPlanetIds: nextList };
+  saveNavigationPrefs(next);
+  return next;
+}
+
+export function toggleBookmarkedPlanet(
+  prefs: NavigationPrefs,
+  planetId: string
+): NavigationPrefs {
+  const trimmed = planetId.trim();
+  if (!trimmed || UNSAFE_KEYS.has(trimmed)) return prefs;
+  const existing = prefs.bookmarkedPlanetIds ?? [];
+  const nextList = existing.includes(trimmed)
+    ? existing.filter((id) => id !== trimmed)
+    : [trimmed, ...existing].slice(0, 8);
+  const next: NavigationPrefs = { ...prefs, bookmarkedPlanetIds: nextList };
+  saveNavigationPrefs(next);
+  return next;
 }
 
 export function saveLastSubTab(
@@ -624,6 +681,18 @@ export function buildBreadcrumbTrail(stack: NavFrame[], currentLabel: string): s
     crumbs.push(currentLabel);
   }
   return crumbs;
+}
+
+export const TAB_SWIPE_IGNORE_SELECTOR =
+  'input, select, textarea, pre, canvas, svg, [data-no-swipe], [role="tablist"], [role="slider"], .overflow-x-auto';
+
+export function shouldIgnoreTabSwipeTarget(target: EventTarget | null): boolean {
+  if (!target || typeof target !== 'object') return false;
+  const maybeEl = target as { closest?: (sel: string) => Element | null; tagName?: string };
+  if (typeof maybeEl.closest === 'function') {
+    return Boolean(maybeEl.closest(TAB_SWIPE_IGNORE_SELECTOR));
+  }
+  return false;
 }
 
 export function detectHorizontalSwipe(

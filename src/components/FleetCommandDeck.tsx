@@ -304,6 +304,43 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
                   unlock at Age 18.
                 </div>
               )}
+
+              {/* Instant Fleet Readiness & Drydock Repair Alert */}
+              {!ageLocked && repairQuote.totalCost > 0 && (
+                <div
+                  data-testid="fleet-repair-alert-strip"
+                  className="rounded-lg border border-[#D98A2B]/45 bg-[#1B150D] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5"
+                >
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="font-mono-tabular text-[11px] font-bold text-[#F4D18C] inline-flex items-center gap-1.5">
+                      <Wrench className="w-3.5 h-3.5 text-[#D98A2B] shrink-0" aria-hidden="true" />
+                      <span>
+                        Fleet Hull Damage · Readiness {fleet.readiness}%
+                        {repairQuote.damagedEscorts > 0
+                          ? ` · ${repairQuote.damagedEscorts} Damaged Escort${repairQuote.damagedEscorts === 1 ? '' : 's'}`
+                          : ''}
+                      </span>
+                    </div>
+                    <div className="font-mono-tabular text-[11px] text-[#C5A467]">
+                      {state.credits >= repairQuote.totalCost
+                        ? `Full drydock overhaul: ${repairQuote.totalCost.toLocaleString()} cr${repairQuote.discountPct > 0 ? ` (${repairQuote.discountPct}% officer discount)` : ''}`
+                        : `Overhaul costs ${repairQuote.totalCost.toLocaleString()} cr · Need +${(repairQuote.totalCost - state.credits).toLocaleString()} cr more`}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    data-testid="fleet-quick-repair-btn"
+                    disabled={locked || state.credits < repairQuote.totalCost}
+                    onClick={() =>
+                      commitFleetAction(onCommitState, repairFleetDrydock(state), 'confirm')
+                    }
+                    className="min-h-[40px] px-3 rounded-lg bg-[#D98A2B] text-[#090B0E] text-xs font-bold hover:bg-[#E59B3E] disabled:opacity-45 whitespace-nowrap shrink-0"
+                  >
+                    Repair All ({repairQuote.totalCost.toLocaleString()} cr)
+                  </button>
+                </div>
+              )}
+
               {/* Top Armada Summary Strip */}
               <div className="rounded-lg border border-white/[0.1] bg-[#0D131B] p-3.5 space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">

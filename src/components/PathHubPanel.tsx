@@ -86,6 +86,7 @@ interface PathHubPanelProps {
   requestedMode?: { mode: PathHubMode; subTab?: string; nonce: number } | null;
   careerSubTabRequest?: { tab: CareerSubTabId; nonce: number } | null;
   activitiesSubTabRequest?: { tab: ActivitiesSubTabId; nonce: number } | null;
+  activePathTile?: string;
   lastCareerSubTab?: CareerSubTabId;
   lastActivitiesSubTab?: ActivitiesSubTabId;
   onCareerSubTabChange?: (tab: CareerSubTabId) => void;
@@ -125,6 +126,9 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
       : 'jobs';
 
   const [activeTile, setActiveTile] = useState<PathTileId>(() => {
+    if (props.activePathTile) {
+      return normalizePathTile(props.activePathTile, undefined, defaultTile);
+    }
     if (requestedMode) {
       return normalizePathTile(requestedMode.subTab, requestedMode.mode, defaultTile);
     }

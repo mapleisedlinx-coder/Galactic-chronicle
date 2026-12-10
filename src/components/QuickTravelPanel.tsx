@@ -8,6 +8,7 @@ import {
   Rocket,
   Search,
   Sparkles,
+  Star,
   TrendingUp,
   X,
 } from 'lucide-react';
@@ -38,6 +39,10 @@ interface QuickTravelPanelProps {
   catalog: GameCatalog;
   onTravelPlanet: (planetId: string) => void;
   onScrollToShipyard?: () => void;
+  onOpenGalaxyMap?: () => void;
+  recentPlanetIds?: string[];
+  bookmarkedPlanetIds?: string[];
+  onToggleBookmarkPlanet?: (planetId: string) => void;
   embedded?: boolean;
 }
 
@@ -92,6 +97,10 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
   catalog,
   onTravelPlanet,
   onScrollToShipyard,
+  onOpenGalaxyMap,
+  recentPlanetIds = [],
+  bookmarkedPlanetIds = [],
+  onToggleBookmarkPlanet,
   embedded = false,
 }) => {
   const summary = useMemo(
@@ -158,17 +167,40 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
       .sort((a, b) => statusOrder[a.status] - statusOrder[b.status]);
   }, [summary.entries, mapFilter, flippedMap, besiegedIdSet, searchNorm]);
 
+  const marketDemandByPlanet = useMemo(
+    () => computeAllPlanetsMarketDemand(state, catalog),
+    [state, catalog]
+  );
+
+  const bookmarkedSet = useMemo(() => new Set(bookmarkedPlanetIds), [bookmarkedPlanetIds]);
+
+  const quickPins = useMemo(() => {
+    const byId = new Map(summary.entries.map((e) => [e.planet.id, e]));
+    const seen = new Set<string>();
+    const list: Array<{ id: string; name: string; bookmarked: boolean; isCurrent: boolean }> = [];
+    for (const id of bookmarkedPlanetIds) {
+      const entry = byId.get(id);
+      if (entry && !seen.has(id)) {
+        seen.add(id);
+        list.push({ id, name: entry.planet.name, bookmarked: true, isCurrent: entry.isHomeBase });
+      }
+    }
+    for (const id of recentPlanetIds) {
+      const entry = byId.get(id);
+      if (entry && !seen.has(id)) {
+        seen.add(id);
+        list.push({ id, name: entry.planet.name, bookmarked: false, isCurrent: entry.isHomeBase });
+      }
+    }
+    return list.slice(0, 8);
+  }, [summary.entries, bookmarkedPlanetIds, recentPlanetIds]);
+
   if (summary.entries.length === 0) return null;
 
   const visibleCards =
     mapFilter === 'all' && !showAllCards && !searchNorm
       ? filteredEntries.slice(0, 6)
       : filteredEntries;
-
-  const marketDemandByPlanet = useMemo(
-    () => computeAllPlanetsMarketDemand(state, catalog),
-    [state, catalog]
-  );
 
   const selectedColors = activeSelectedEntry
     ? getStatusColors(activeSelectedEntry.status)
@@ -191,6 +223,7 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
   return (
     <WrapperTag
       data-testid="quick-travel-panel"
+      data-no-swipe="true"
       className={
         embedded
           ? 'bg-[#0F1622] overflow-hidden'
@@ -312,17 +345,67 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
             </div>
           </div>
 
-          {(!summary.canReachUnknownRegions || summary.ownedStarships.length === 0) &&
-            onScrollToShipyard && (
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            {(!summary.canReachUnknownRegions || summary.ownedStarships.length === 0) &&
+              onScrollToShipyard && (
+                <button
+                  type="button"
+                  onClick={onScrollToShipyard}
+                  className="min-h-[38px] px-2.5 rounded-lg border border-[#E0A43E]/50 bg-[#231A0F] text-[11px] font-semibold text-[#F4D18C] hover:border-[#E0A43E] whitespace-nowrap shrink-0"
+                >
+                  Open Shipyard
+                </button>
+              )}
+            {onOpenGalaxyMap && (
               <button
                 type="button"
-                onClick={onScrollToShipyard}
-                className="min-h-[36px] px-2.5 rounded-lg border border-[#E0A43E]/50 bg-[#231A0F] text-[11px] font-semibold text-[#F4D18C] hover:border-[#E0A43E] whitespace-nowrap shrink-0"
+                data-testid="quick-travel-open-galaxy-map-btn"
+                onClick={onOpenGalaxyMap}
+                className="min-h-[38px] px-2.5 rounded-lg border border-[#284863] bg-[#0F1D2C] text-[11px] font-semibold text-[#9ED8FF] hover:border-[#4EA8DE] whitespace-nowrap shrink-0"
               >
-                Open Shipyard
+                Tactical Galaxy Map
               </button>
             )}
+          </div>
         </div>
+
+        {/* Bookmarked & Recent Worlds Quick-Pin Strip */}
+        {quickPins.length > 0 && (
+          <div
+            data-testid="quick-travel-pins-bar"
+            className="flex items-center gap-1.5 overflow-x-auto pb-0.5"
+          >
+            <span className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#7D91A8] shrink-0">
+              Pinned:
+            </span>
+            {quickPins.map((pin) => {
+              const isSelected = activeSelectedEntry?.planet.id === pin.id;
+              return (
+                <button
+                  key={pin.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedPlanetId(pin.id);
+                    setShowPlanetLore(false);
+                  }}
+                  className={`min-h-[34px] px-2.5 rounded-md border text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors ${
+                    isSelected
+                      ? 'border-[#D98A2B] bg-[#211A10] text-[#F4D18C]'
+                      : 'border-white/[0.1] bg-[#0B111B] text-[#CBD5E1] hover:border-[#4EA8DE]'
+                  }`}
+                >
+                  {pin.bookmarked && (
+                    <Star className="w-3 h-3 text-[#E0A43E] fill-[#E0A43E] shrink-0" aria-hidden="true" />
+                  )}
+                  <span>{pin.name}</span>
+                  {pin.isCurrent && (
+                    <span className="font-mono-tabular text-[9px] text-[#E0A43E]">Here</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Zoomable, Pannable Interactive Galactic Holomap */}
@@ -391,40 +474,68 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
               </div>
             </div>
 
-            {activeSelectedEntry.isHomeBase ? (
-              <span className="min-h-[44px] px-3.5 rounded-lg bg-[#241D11] border border-[#E0A43E]/50 text-xs font-semibold text-[#F5C96B] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
-                <Home className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                Current Home Base
-              </span>
-            ) : activeSelectedEntry.status === 'locked_ship' ? (
-              <button
-                type="button"
-                onClick={onScrollToShipyard}
-                className="min-h-[44px] px-4 rounded-lg border border-[#A84252] bg-[#2A1419] text-xs font-semibold text-[#F6B3BD] hover:bg-[#3A1A21] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-              >
-                <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                Needs Class ≤ {UNKNOWN_REGIONS_MAX_HYPERDRIVE} Ship
-              </button>
-            ) : (
-              <button
-                type="button"
-                data-testid="quick-travel-jump-btn"
-                disabled={!activeSelectedEntry.canJumpNow}
-                onClick={() => onTravelPlanet(activeSelectedEntry.planet.id)}
-                className={`min-h-[44px] px-4 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
-                  activeSelectedEntry.canJumpNow
-                    ? activeSelectedEntry.status === 'ship_direct'
-                      ? 'bg-[#4EA8DE] text-[#081018] hover:bg-[#70BEF0]'
-                      : 'bg-[#4EBA87] text-[#08130E] hover:bg-[#6AD0A0]'
-                    : 'bg-[#192330] text-[#64748B] cursor-not-allowed'
-                }`}
-              >
-                <Navigation className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                {activeSelectedEntry.canJumpNow
-                  ? `Quick-Jump (${activeSelectedEntry.fare} cr)`
-                  : activeSelectedEntry.lockReason ?? `Need ${activeSelectedEntry.fare} cr`}
-              </button>
-            )}
+            <div className="flex items-center gap-1.5 shrink-0">
+              {onToggleBookmarkPlanet && (
+                <button
+                  type="button"
+                  data-testid="quick-travel-bookmark-btn"
+                  aria-label={
+                    bookmarkedSet.has(activeSelectedEntry.planet.id)
+                      ? `Remove ${activeSelectedEntry.planet.name} bookmark`
+                      : `Bookmark ${activeSelectedEntry.planet.name}`
+                  }
+                  aria-pressed={bookmarkedSet.has(activeSelectedEntry.planet.id)}
+                  onClick={() => onToggleBookmarkPlanet(activeSelectedEntry.planet.id)}
+                  className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border transition-colors ${
+                    bookmarkedSet.has(activeSelectedEntry.planet.id)
+                      ? 'border-[#E0A43E] bg-[#241D11] text-[#F5C96B]'
+                      : 'border-white/[0.12] bg-[#0C131E] text-[#8FA0B5] hover:text-white'
+                  }`}
+                >
+                  <Star
+                    className={`w-4 h-4 ${
+                      bookmarkedSet.has(activeSelectedEntry.planet.id) ? 'fill-[#E0A43E]' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+              )}
+
+              {activeSelectedEntry.isHomeBase ? (
+                <span className="min-h-[44px] px-3.5 rounded-lg bg-[#241D11] border border-[#E0A43E]/50 text-xs font-semibold text-[#F5C96B] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                  <Home className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  Current Home Base
+                </span>
+              ) : activeSelectedEntry.status === 'locked_ship' ? (
+                <button
+                  type="button"
+                  onClick={onScrollToShipyard}
+                  className="min-h-[44px] px-4 rounded-lg border border-[#A84252] bg-[#2A1419] text-xs font-semibold text-[#F6B3BD] hover:bg-[#3A1A21] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                >
+                  <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  Needs Class ≤ {UNKNOWN_REGIONS_MAX_HYPERDRIVE} Ship
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  data-testid="quick-travel-jump-btn"
+                  disabled={!activeSelectedEntry.canJumpNow}
+                  onClick={() => onTravelPlanet(activeSelectedEntry.planet.id)}
+                  className={`min-h-[44px] px-4 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                    activeSelectedEntry.canJumpNow
+                      ? activeSelectedEntry.status === 'ship_direct'
+                        ? 'bg-[#4EA8DE] text-[#081018] hover:bg-[#70BEF0]'
+                        : 'bg-[#4EBA87] text-[#08130E] hover:bg-[#6AD0A0]'
+                      : 'bg-[#192330] text-[#64748B] cursor-not-allowed'
+                  }`}
+                >
+                  <Navigation className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  {activeSelectedEntry.canJumpNow
+                    ? `Quick-Jump (${activeSelectedEntry.fare} cr)`
+                    : activeSelectedEntry.lockReason ?? `Need ${activeSelectedEntry.fare} cr`}
+                </button>
+              )}
+            </div>
           </div>
 
           <p className="text-xs text-[#A8B8CA] leading-relaxed">
@@ -520,11 +631,20 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
             </div>
           )}
 
-          <div className="font-mono-tabular text-[11px] text-[#7D91A8]">
-            Route: {activeSelectedEntry.travelModeLabel} · Services:{' '}
-            {activeSelectedEntry.planet.available_services
-              .map((s) => s.replace(/_/g, ' '))
-              .join(', ')}
+          <div className="font-mono-tabular text-[11px] text-[#7D91A8] space-y-0.5">
+            <div>
+              Route: {activeSelectedEntry.travelModeLabel} · Services:{' '}
+              {activeSelectedEntry.planet.available_services
+                .map((s) => s.replace(/_/g, ' '))
+                .join(', ')}
+            </div>
+            {!activeSelectedEntry.isHomeBase && activeSelectedEntry.status !== 'locked_ship' && (
+              <div className={state.credits >= activeSelectedEntry.fare ? 'text-[#86EFAC]' : 'text-[#FCA5A5]'}>
+                {state.credits >= activeSelectedEntry.fare
+                  ? `Credits after jump: ${state.credits.toLocaleString()} cr → ${(state.credits - activeSelectedEntry.fare).toLocaleString()} cr`
+                  : `Credit shortfall: need +${(activeSelectedEntry.fare - state.credits).toLocaleString()} cr more (Balance: ${state.credits.toLocaleString()} cr)`}
+              </div>
+            )}
           </div>
           {selectedPlanetLore.length > 0 && (
             <div className="pt-1">

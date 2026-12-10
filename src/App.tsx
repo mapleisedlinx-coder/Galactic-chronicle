@@ -185,14 +185,18 @@ import {
   migrateLegacyTabId,
   popNavFrame,
   pushNavFrame,
+  recordRecentPlanet,
   saveLastSubTab,
   saveNavigationPrefs,
+  shouldIgnoreTabSwipeTarget,
+  toggleBookmarkedPlanet,
   type LegacyTabId,
   type NavFrame,
   type NavigationPrefs,
   type PrimaryTabId,
   type TurnDirective,
 } from './engine/navigation';
+import { formatFeedbackWithDeltas } from './engine/tacticalFeedback';
 import { TacticalVitalsRibbon } from './components/TacticalVitalsRibbon';
 import { TurnDirectiveBar } from './components/TurnDirectiveBar';
 import { PathHubPanel, type PathHubMode } from './components/PathHubPanel';
@@ -472,9 +476,24 @@ export default function App() {
     [triggerOutcomeBurst]
   );
 
-  const showFeedback = useCallback((msg: string) => {
-    setFeedback(msg);
-  }, []);
+  const lastActionDiffRef = useRef<{
+    before: CharacterState;
+    after: CharacterState;
+    ts: number;
+  } | null>(null);
+
+  const showFeedback = useCallback(
+    (msg: string) => {
+      const diff = lastActionDiffRef.current;
+      if (diff && Date.now() - diff.ts < 80) {
+        lastActionDiffRef.current = null;
+        setFeedback(formatFeedbackWithDeltas(msg, diff.before, diff.after, catalog));
+        return;
+      }
+      setFeedback(msg);
+    },
+    [catalog]
+  );
 
   /**
    * Dynamically fetches `data/transitions.json` + ONLY the matching
@@ -786,9 +805,15 @@ export default function App() {
 
   const commitState = useCallback(
     (next: CharacterState) => {
+      const prev = latestStateRef.current;
       const dedupedChronicle = dedupeChronicleEntries(next.chronicle);
       const safeNext =
         dedupedChronicle === next.chronicle ? next : { ...next, chronicle: dedupedChronicle };
+      if (prev && prev.id === safeNext.id && prev.age === safeNext.age) {
+        lastActionDiffRef.current = { before: prev, after: safeNext, ts: Date.now() };
+      } else {
+        lastActionDiffRef.current = null;
+      }
       latestStateRef.current = safeNext;
       setState(safeNext);
       setSavedState(safeNext);
@@ -1669,6 +1694,7 @@ export default function App() {
         playDatapadTone(fallback.success ? 'hyperspace' : 'alert');
         if (fallback.success) {
           commitState(fallback.state);
+          setNavPrefs((prev) => recordRecentPlanet(prev, planetId));
         }
         showFeedback(fallback.message);
         return;
@@ -1681,6 +1707,7 @@ export default function App() {
       );
       if (voyage.success) {
         commitState(voyage.state);
+        setNavPrefs((prev) => recordRecentPlanet(prev, planetId));
       }
       showFeedback(voyage.message);
     },
@@ -1919,6 +1946,20 @@ export default function App() {
     });
   }, []);
 
+  const handleToggleDisableTabSwipe = useCallback(() => {
+    playDatapadTone('nav');
+    setNavPrefs((prev) => {
+      const next: NavigationPrefs = { ...prev, disableTabSwipe: !prev.disableTabSwipe };
+      saveNavigationPrefs(next);
+      return next;
+    });
+  }, []);
+
+  const handleToggleBookmarkPlanet = useCallback((planetId: string) => {
+    playDatapadTone('tap');
+    setNavPrefs((prev) => toggleBookmarkedPlanet(prev, planetId));
+  }, []);
+
   const handleSwitchTab = useCallback(
     (
       tabInput: PrimaryTabId | LegacyTabId,
@@ -1946,13 +1987,21 @@ export default function App() {
         setInlineJumpLabel(null);
       }
       if (tabInput === 'career') {
-        setPathModeRequest({ mode: 'career', subTab: options?.targetSubTab, nonce: Date.now() });
+        const mapped = options?.targetSubTab ?? 'duty';
+        setPathModeRequest({ mode: 'career', subTab: mapped, nonce: Date.now() });
+        if (!options?.targetSubTab) {
+          setNavPrefs((prev) => saveLastSubTab(prev, 'path', mapped));
+        }
       } else if (tabInput === 'activities') {
-        setPathModeRequest({ mode: 'ops', subTab: options?.targetSubTab, nonce: Date.now() });
+        const mapped = options?.targetSubTab ?? 'planet';
+        setPathModeRequest({ mode: 'ops', subTab: mapped, nonce: Date.now() });
+        if (!options?.targetSubTab) {
+          setNavPrefs((prev) => saveLastSubTab(prev, 'path', mapped));
+        }
       }
       if (options?.targetSubTab) {
-        setNavPrefs((prev) => saveLastSubTab(prev, tab, options.targetSubTab!));
         if (tab === 'chronicle') {
+          setNavPrefs((prev) => saveLastSubTab(prev, tab, options.targetSubTab!));
           setChronicleSubTabRequest({ tab: options.targetSubTab as ChronicleSubTabId, nonce: Date.now() });
         } else if (
           tabInput === 'career' ||
@@ -1972,16 +2021,20 @@ export default function App() {
               : options.targetSubTab === 'market'
                 ? 'jobs'
                 : (options.targetSubTab as CareerSubTabId);
+          setNavPrefs((prev) => saveLastSubTab(prev, 'path', mappedCareerTab));
           setPathModeRequest({ mode: 'career', subTab: mappedCareerTab, nonce: Date.now() });
           setCareerSubTabRequest({ tab: mappedCareerTab, nonce: Date.now() });
           setLastCareerSubTab(mappedCareerTab);
         } else if (tabInput === 'activities' || tab === 'path') {
+          setNavPrefs((prev) => saveLastSubTab(prev, 'path', options.targetSubTab!));
           setPathModeRequest({ mode: 'ops', subTab: options.targetSubTab, nonce: Date.now() });
           setActivitiesSubTabRequest({ tab: options.targetSubTab as ActivitiesSubTabId, nonce: Date.now() });
           setLastActivitiesSubTab(options.targetSubTab as ActivitiesSubTabId);
         } else if (tab === 'galaxy') {
+          setNavPrefs((prev) => saveLastSubTab(prev, tab, options.targetSubTab!));
           setFactionsSubTabRequest({ tab: options.targetSubTab as FactionsSubTabId, nonce: Date.now() });
         } else if (tab === 'self') {
+          setNavPrefs((prev) => saveLastSubTab(prev, tab, options.targetSubTab!));
           setLifeSubTabRequest({ tab: options.targetSubTab as LifeSubTabId, nonce: Date.now() });
         }
       }
@@ -2086,8 +2139,13 @@ export default function App() {
   ]);
 
   const handleOpenTravel = useCallback(() => {
-    handleSwitchTab('life', { targetSubTab: 'travel' });
-  }, [handleSwitchTab]);
+    if (state && state.age < 17 && !navPrefs.showAllUnlocked) {
+      playDatapadTone('alert');
+      showFeedback('Interstellar travel unlocks at Age 17 (or disable Stage Filter in Menu).');
+      return;
+    }
+    handleSwitchTab('self', { targetSubTab: 'travel' });
+  }, [state, navPrefs.showAllUnlocked, handleSwitchTab, showFeedback]);
 
   const handleOpenVenues = useCallback(() => {
     handleSwitchTab('life', { targetSubTab: 'shop' });
@@ -2381,12 +2439,17 @@ export default function App() {
           handleJumpToLifeSection('trade_market', 'frontier-shadow-auction', true);
           break;
         case 'planet_travel':
+          if (state && state.age < 17 && !navPrefs.showAllUnlocked) {
+            playDatapadTone('alert');
+            showFeedback('Interstellar travel unlocks at Age 17 (or disable Stage Filter in Menu).');
+            break;
+          }
           setInlineJumpLabel(actionTitle);
-          handleJumpToLifeSection('travel_fleet', 'life-travel', true);
+          handleJumpToLifeSection('travel', 'life-travel', true);
           break;
         case 'ship_quarters':
           setInlineJumpLabel(actionTitle);
-          handleJumpToLifeSection('travel_fleet', 'frontier-starship-quarters', true);
+          handleJumpToLifeSection('ships', 'frontier-starship-quarters', true);
           break;
         case 'personal_stories':
           setInlineJumpLabel(actionTitle);
@@ -2932,21 +2995,18 @@ export default function App() {
           <div
             className="lg:col-span-8 xl:col-span-6 datapad-stack min-w-0"
             onTouchStart={(e) => {
-              if (e.touches.length !== 1) {
+              if (navPrefs.disableTabSwipe || e.touches.length !== 1) {
                 swipeTouchRef.current = null;
                 return;
               }
-              const target = e.target as HTMLElement | null;
-              const ignore = Boolean(
-                target?.closest('input, select, textarea, pre, canvas, [data-no-swipe], .overflow-x-auto')
-              );
+              const ignore = shouldIgnoreTabSwipeTarget(e.target);
               const t = e.touches[0];
               swipeTouchRef.current = { x: t.clientX, y: t.clientY, t: Date.now(), ignore };
             }}
             onTouchEnd={(e) => {
               const start = swipeTouchRef.current;
               swipeTouchRef.current = null;
-              if (!start || start.ignore || e.changedTouches.length !== 1) return;
+              if (navPrefs.disableTabSwipe || !start || start.ignore || e.changedTouches.length !== 1) return;
               const t = e.changedTouches[0];
               const dir = detectHorizontalSwipe(
                 t.clientX - start.x,
@@ -3146,7 +3206,22 @@ export default function App() {
                     getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)).visibleSelfSubTabs
                   }
                   onSubTabChange={handleLifeSubTabChange}
-                  onOpenGalaxyMap={() => handleSwitchTab('galaxy', { targetSubTab: 'holomap' })}
+                  onOpenGalaxyMap={() => {
+                    const frame: NavFrame = {
+                      kind: 'tab',
+                      tab: activeTab,
+                      subTab: navPrefs.lastSubTabs[activeTab],
+                      scrollY: typeof window !== 'undefined' ? window.scrollY : 0,
+                      label: PRIMARY_TAB_LABELS[activeTab],
+                    };
+                    setNavStack((prev) => pushNavFrame(prev, frame));
+                    setInlineJumpLabel('Galaxy Holomap');
+                    handleSwitchTab('galaxy', { preserveNavStack: true, targetSubTab: 'holomap' });
+                  }}
+                  recentPlanetIds={navPrefs.recentPlanetIds}
+                  bookmarkedPlanetIds={navPrefs.bookmarkedPlanetIds}
+                  onToggleBookmarkPlanet={handleToggleBookmarkPlanet}
+                  onMedbayTreat={handleMedbayTreat}
                   onPerformActivity={handlePerformActivity}
                   onBondRelationship={handleBondRelationship}
                   onCourtCompanion={handleCourtCompanion}
@@ -3175,6 +3250,7 @@ export default function App() {
                   requestedMode={pathModeRequest}
                   careerSubTabRequest={careerSubTabRequest}
                   activitiesSubTabRequest={activitiesSubTabRequest}
+                  activePathTile={navPrefs.lastSubTabs.path}
                   lastCareerSubTab={lastCareerSubTab}
                   lastActivitiesSubTab={lastActivitiesSubTab}
                   onCareerSubTabChange={(sub) => {
@@ -3818,7 +3894,14 @@ export default function App() {
             state={state}
             catalog={catalog}
             onCommitState={handleExpansionCommit}
-            onOpenGalaxyMap={() => handleSwitchTab('factions', { targetSubTab: 'galaxy_sieges' })}
+            onTravelPlanet={(planetId) => {
+              closeAllNavigationModals(true);
+              handleTravelPlanet(planetId);
+            }}
+            onOpenGalaxyMap={() => {
+              closeAllNavigationModals(false);
+              handleSwitchTab('galaxy', { targetSubTab: 'holomap' });
+            }}
             breadcrumbBar={renderModalBreadcrumb('Galactic Exchange')}
             onClose={() => closeAllNavigationModals(true)}
           />
@@ -4026,6 +4109,8 @@ export default function App() {
         updater={appUpdater}
         showAllUnlocked={Boolean(navPrefs.showAllUnlocked)}
         onToggleShowAllUnlocked={handleToggleShowAllUnlocked}
+        disableTabSwipe={Boolean(navPrefs.disableTabSwipe)}
+        onToggleDisableTabSwipe={handleToggleDisableTabSwipe}
         onOpenCommandSheet={() => setQuickJumpOpen(true)}
         onOpenGuide={() => setHolocronGuideOpen(true)}
         onChangeGraphicsPrefs={handleChangeGraphicsPrefs}

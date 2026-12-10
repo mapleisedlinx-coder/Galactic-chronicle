@@ -128,6 +128,11 @@ import {
   repayLoan,
   takeLoan,
 } from '../engine/engine';
+import {
+  computeCombatReadinessSummary,
+  computeRelationshipMilestoneInfo,
+  performFamilyCheckIn,
+} from '../engine/tacticalFeedback';
 import { type DatapadToneKind } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
 import { getCollapsiblePref, setCollapsiblePref } from '../engine/collapsiblePrefs';
@@ -172,6 +177,10 @@ interface LifePanelProps {
   visibleSubTabs?: LifeSubTabId[];
   onSubTabChange?: (tab: LifeSubTabId) => void;
   onOpenGalaxyMap?: () => void;
+  recentPlanetIds?: string[];
+  bookmarkedPlanetIds?: string[];
+  onToggleBookmarkPlanet?: (planetId: string) => void;
+  onMedbayTreat?: () => void;
   onPerformActivity: (activityId: string) => void;
   onBondRelationship: (relationshipId: string) => void;
   onCourtCompanion: (relationshipId: string) => void;
@@ -287,6 +296,10 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   visibleSubTabs,
   onSubTabChange,
   onOpenGalaxyMap,
+  recentPlanetIds,
+  bookmarkedPlanetIds,
+  onToggleBookmarkPlanet,
+  onMedbayTreat,
   onPerformActivity,
   onBondRelationship,
   onCourtCompanion,
@@ -448,6 +461,14 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   const livingAlmanac = useMemo(() => getPlanetaryLivingAlmanac(state, catalog), [state, catalog]);
   const activeRoommate = useMemo(() => getActiveRoommate(state), [state]);
   const housingRentInfo = useMemo(() => getEffectiveAnnualHousingCost(state), [state]);
+  const combatReadiness = useMemo(
+    () => computeCombatReadinessSummary(state, catalog),
+    [state, catalog]
+  );
+  const livingRelationshipsCount = useMemo(
+    () => state.relationships.filter((r) => r.alive !== false).length,
+    [state.relationships]
+  );
   const actionsLocked =
     !state.alive ||
     Boolean(state.prison) ||
@@ -788,6 +809,10 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
             catalog={catalog}
             onTravelPlanet={onTravelPlanet}
             onScrollToShipyard={eraStarships.length > 0 ? handleOpenShipyard : undefined}
+            onOpenGalaxyMap={onOpenGalaxyMap}
+            recentPlanetIds={recentPlanetIds}
+            bookmarkedPlanetIds={bookmarkedPlanetIds}
+            onToggleBookmarkPlanet={onToggleBookmarkPlanet}
           />
           {onCommitExpansionState && currentPlanet && (
             <div
@@ -956,6 +981,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
             onCommitState={(next, msg) => {
               onCommitExpansionState?.(next, msg ?? 'Commodities transaction completed.', 'credits');
             }}
+            onTravelPlanet={onTravelPlanet}
             onOpenGalaxyMap={onOpenGalaxyMap}
           />
         </div>
@@ -1647,6 +1673,18 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                 Meet residents via Cantina Networking, Local Promenade, or Coruscant Opera Galas.
               </span>
               <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {onCommitExpansionState && livingRelationshipsCount > 0 && (
+                  <button
+                    type="button"
+                    data-testid="family-checkin-btn"
+                    disabled={actionsLocked}
+                    onClick={() => runExpansion(performFamilyCheckIn(state), 'confirm')}
+                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E0A43E]/55 bg-[#20190F] px-3.5 text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
+                  >
+                    <Heart className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                    <span>Family Check-In (+4 All · 1 Act)</span>
+                  </button>
+                )}
                 {onCommitExpansionState && (
                   <button
                     type="button"
@@ -1810,7 +1848,9 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                     {HOUSING_TIERS.map((tier) => {
                       const active = (state.housingTierId ?? 'spacer_berth') === tier.id;
-                      const disabled = active || Boolean(state.prison) || state.credits < tier.minCreditsToLease;
+                      const shortfall = Math.max(0, tier.minCreditsToLease - state.credits);
+                      const disabled = active || Boolean(state.prison) || shortfall > 0;
+                      const rentDelta = tier.annualCost - housingRentInfo.effectiveCost;
                       return (
                         <button
                           key={tier.id}
@@ -1820,13 +1860,27 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                           className={`min-h-[44px] rounded-lg border p-2.5 text-left transition-colors ${
                             active
                               ? 'border-[#E0A43E] bg-[#1D180F] text-white'
-                              : 'border-[#253142] bg-[#111720] text-[#CBD5E1] hover:border-[#38BDF8] disabled:opacity-40'
+                              : 'border-[#253142] bg-[#111720] text-[#CBD5E1] hover:border-[#38BDF8] disabled:opacity-45'
                           }`}
                         >
-                          <div className="text-xs font-semibold truncate">{tier.name}</div>
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-xs font-semibold truncate">{tier.name}</span>
+                            {active && (
+                              <span className="font-mono-tabular text-[10px] text-[#E0A43E] shrink-0">Active</span>
+                            )}
+                          </div>
                           <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
                             {tier.annualCost === 0 ? 'Included' : `${tier.annualCost.toLocaleString()} cr/yr`} · {tier.annualMoraleDelta >= 0 ? `+${tier.annualMoraleDelta}` : tier.annualMoraleDelta} Morale
                           </div>
+                          {!active && (
+                            <div className={`font-mono-tabular text-[10px] mt-0.5 ${shortfall > 0 ? 'text-[#FCA5A5]' : rentDelta <= 0 ? 'text-[#86EFAC]' : 'text-[#F4D18C]'}`}>
+                              {shortfall > 0
+                                ? `Need +${shortfall.toLocaleString()} cr to lease`
+                                : rentDelta === 0
+                                  ? 'Same annual upkeep'
+                                  : `${rentDelta > 0 ? '+' : ''}${rentDelta.toLocaleString()} cr/yr upkeep`}
+                            </div>
+                          )}
                         </button>
                       );
                     })}
@@ -1966,6 +2020,27 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                               {isDeceased && rel.causeOfDeath ? ` · ${rel.causeOfDeath}` : ''}
                             </p>
                           )}
+                          {!isDeceased && (() => {
+                            const milestone = computeRelationshipMilestoneInfo(rel);
+                            return (
+                              <div className="pt-1 max-w-md space-y-1">
+                                <div className="flex items-center justify-between gap-2 font-mono-tabular text-[10px] text-[#94A3B8]">
+                                  <span className="text-[#CBD5E1] font-semibold">
+                                    Bond: {milestone.stageLabel} ({milestone.currentAffinity}/100)
+                                  </span>
+                                  {milestone.milestoneHint && (
+                                    <span className="truncate text-[#8FA0B5]">{milestone.milestoneHint}</span>
+                                  )}
+                                </div>
+                                <div className="h-1.5 rounded-full bg-[#182230] overflow-hidden">
+                                  <div
+                                    className="h-full bg-[#4EA8DE] transition-all"
+                                    style={{ width: `${milestone.progressPct}%` }}
+                                  />
+                                </div>
+                              </div>
+                            );
+                          })()}
                         </div>
 
                         {!isDeceased && (
@@ -2502,6 +2577,68 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
             })}
           </div>
         </CollapsibleSection>
+      )}
+
+      {/* 8.9 Combat & Force Readiness Strip (Gear Tile) */}
+      {activeTile === 'gear' && (
+        <section
+          data-testid="combat-readiness-strip"
+          className="rounded-xl border border-white/[0.11] bg-[#11151B] p-4 space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#D98A2B]">
+                Tactical Loadout &amp; Readiness
+              </div>
+              <div
+                className={`text-sm font-semibold ${
+                  combatReadiness.readinessTier === 'critical'
+                    ? 'text-[#FCA5A5]'
+                    : combatReadiness.readinessTier === 'caution'
+                      ? 'text-[#F4D18C]'
+                      : 'text-[#86EFAC]'
+                }`}
+              >
+                {combatReadiness.readinessLabel}
+              </div>
+            </div>
+            {combatReadiness.needsMedbay && onMedbayTreat && (
+              <button
+                type="button"
+                data-testid="gear-quick-medbay-btn"
+                disabled={!combatReadiness.canAffordMedbay}
+                onClick={onMedbayTreat}
+                className="min-h-[40px] px-3 rounded-lg border border-[#4EBA87]/60 bg-[#12261F] text-xs font-semibold text-[#86EFAC] hover:bg-[#19352B] disabled:opacity-45"
+              >
+                Emergency Bacta ({combatReadiness.medbayPatchCost} cr)
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono-tabular text-xs">
+            <div className="rounded-lg border border-white/[0.08] bg-[#0B0F14] px-2.5 py-2">
+              <div className="text-[10px] text-[#8FA0B5] uppercase">Combat</div>
+              <div className="text-sm font-bold text-white">{combatReadiness.effectiveCombat}</div>
+            </div>
+            <div className="rounded-lg border border-white/[0.08] bg-[#0B0F14] px-2.5 py-2">
+              <div className="text-[10px] text-[#8FA0B5] uppercase">Vitals</div>
+              <div className="text-sm font-bold text-white">{combatReadiness.health}/100</div>
+            </div>
+            <div className="rounded-lg border border-white/[0.08] bg-[#0B0F14] px-2.5 py-2">
+              <div className="text-[10px] text-[#8FA0B5] uppercase">Weapon</div>
+              <div className="text-[11px] font-semibold text-[#F4D18C] truncate">{combatReadiness.weaponLabel}</div>
+            </div>
+            <div className="rounded-lg border border-white/[0.08] bg-[#0B0F14] px-2.5 py-2">
+              <div className="text-[10px] text-[#8FA0B5] uppercase">
+                {state.forceSensitive ? 'Force' : 'Armor'}
+              </div>
+              <div className="text-[11px] font-semibold text-[#8CD1FF] truncate">
+                {state.forceSensitive
+                  ? `Lv.${combatReadiness.effectiveForce} · ${combatReadiness.forceAlignmentLabel}`
+                  : combatReadiness.armorLabel}
+              </div>
+            </div>
+          </div>
+        </section>
       )}
 
       {/* 9. Force Powers Grimoire (Force-Sensitive Characters Only) */}
@@ -3444,10 +3581,22 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                         </span>
                       </div>
                       <p className="text-xs text-[#B2A8AD] leading-relaxed">{crime.description}</p>
-                      <div className="font-mono-tabular text-[11px] text-[#9E8B90]">
-                        Check: {crime.stat[0].toUpperCase() + crime.stat.slice(1)} {crime.threshold}+ ·
-                        Sentence {crime.sentenceYears} yr{crime.sentenceYears === 1 ? '' : 's'} ·
-                        Lethality {Math.round(crime.deathChanceOnFail * 100)}%
+                      <div className="font-mono-tabular text-[11px] text-[#9E8B90] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        {(() => {
+                          const curStat = Math.round(state.stats[crime.stat as keyof typeof state.stats] ?? 0);
+                          const statGap = Math.max(0, crime.threshold - curStat);
+                          return (
+                            <span className={statGap === 0 ? 'text-[#86EFAC]' : 'text-[#F4D18C]'}>
+                              {crime.stat[0].toUpperCase() + crime.stat.slice(1)} {curStat}/{crime.threshold}
+                              {statGap > 0 ? ` (-${statGap})` : ' (Met)'}
+                            </span>
+                          );
+                        })()}
+                        <span>· Sentence {crime.sentenceYears} yr{crime.sentenceYears === 1 ? '' : 's'}</span>
+                        <span>· Lethality {Math.round(crime.deathChanceOnFail * 100)}%</span>
+                        {!check.eligible && !ageLocked && check.reasons.length > 0 && (
+                          <span className="text-[#FCA5A5]">· {check.reasons[0]}</span>
+                        )}
                       </div>
                     </div>
 
