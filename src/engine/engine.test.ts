@@ -167,7 +167,7 @@ test('all 11 per-era job & event files and transitions.json pass full cross-refe
     assert.equal(hydrated.jobs.length, ERA_JOB_COUNTS[era.id], `Era ${era.id} job count mismatch`);
     assert.ok(hydrated.events.length >= 6, `Era ${era.id} should have rich era-specific events`);
     if (era.id === 'clone_wars') {
-      assert.equal(hydrated.events.length, 46, 'Clone Wars must have 46 expanded branching events');
+      assert.equal(hydrated.events.length, 52, 'Clone Wars must have 52 expanded branching events');
     }
 
     totalJobs += hydrated.jobs.length;
@@ -208,7 +208,7 @@ test('all 11 per-era job & event files and transitions.json pass full cross-refe
   }
 
   assert.equal(totalJobs, TOTAL_PLAYABLE_JOBS);
-  assert.equal(totalJobs, 3465);
+  assert.equal(totalJobs, 4262);
 
   // Verify transitions.json covers all 7 fixed trigger years and valid target job IDs
   const cwHydrated = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
@@ -239,12 +239,12 @@ test('hydrateCatalogForEra fetches ONLY the requested era jobs & events plus sha
 
   const cw = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
   assert.equal(cw.jobs.length, ERA_JOB_COUNTS.clone_wars);
-  assert.equal(cw.events.length, 46);
+  assert.equal(cw.events.length, 52);
   assert.equal(cw.transitions.length, 7);
   assert.equal(cw.planets.length, 178);
-  assert.equal(cw.starships.length, 40);
+  assert.equal(cw.starships.length, 46);
   assert.equal(cw.forcePowers.length, 24);
-  assert.equal(cw.careerMilestones.length, 28);
+  assert.equal(cw.careerMilestones.length, 33);
   assert.equal(cw.activities.length, 32);
   assert.deepEqual(calls.sort(), [
     './data/activities.json',
@@ -698,7 +698,7 @@ test('Expansion Part A: planets travel, starship hangar & hyperdrive discount, a
   const gcwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'age_of_rebellion', { fetcher });
 
   assert.equal(gcwCatalog.planets.length, 178);
-  assert.equal(gcwCatalog.starships.length, 40);
+  assert.equal(gcwCatalog.starships.length, 46);
   assert.equal(gcwCatalog.forcePowers.length, 24);
   assert.equal(gcwCatalog.forcePowers.filter((p) => p.alignment === 'light').length, 8);
   assert.equal(gcwCatalog.forcePowers.filter((p) => p.alignment === 'dark').length, 9);
@@ -767,11 +767,11 @@ test('career_milestones.json validates all trigger job IDs across all 7 eras and
   }
 
   const empCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'reign_of_empire', { fetcher });
-  assert.equal(empCatalog.careerMilestones.length, 28);
-  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'military').length, 7);
-  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'civilian').length, 7);
+  assert.equal(empCatalog.careerMilestones.length, 33);
+  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'military').length, 9);
+  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'civilian').length, 9);
   assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'political').length, 7);
-  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'force').length, 7);
+  assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'force').length, 8);
 
   for (const ms of empCatalog.careerMilestones) {
     for (const jid of ms.trigger_job_ids) {
@@ -2669,12 +2669,12 @@ test('Active Career Operations, harder Duty Merit/Tenure gates, expanded Life ca
   } = await import('./engine');
 
   // 1. Expanded Life & Crime catalog counts
-  assert.equal(cwCatalog.life.assets.length, 105);
+  assert.equal(cwCatalog.life.assets.length, 130);
   assert.equal(cwCatalog.crimes.length, 28);
   assert.equal(cwCatalog.life.pets?.length, 18);
   assert.equal(cwCatalog.life.galacticMarket?.length, 16);
-  assert.equal(cwCatalog.life.endgameProjects?.length, 26);
-  assert.equal(cwCatalog.life.ribbons?.length, 43);
+  assert.equal(cwCatalog.life.endgameProjects?.length, 32);
+  assert.equal(cwCatalog.life.ribbons?.length, 55);
 
   // 2. Promotion blocks when Duty Merit or Tenure is insufficient for Tier 3
   let officer = createCharacter(
@@ -2753,7 +2753,7 @@ test('Late Republic era spans 49 BBY to 22 BBY (30-18 years before 19 BBY), hydr
   assert.equal(lrEra.endYear, -22, 'Should span through 37 BBY (18 years before 19 BBY) up to 22 BBY');
   assert.equal(lrEra.nextEraId, 'clone_wars');
   assert.equal(lrCatalog.jobs.length, ERA_JOB_COUNTS.late_republic);
-  assert.equal(lrCatalog.events.length, 23);
+  assert.equal(lrCatalog.events.length, 29);
 
   // Starting at default 49 BBY (30 years before 19 BBY)
   const char49 = createCharacter(lrCatalog, {

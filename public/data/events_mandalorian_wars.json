@@ -1639,5 +1639,452 @@
         }
       }
     ]
+  },
+  {
+    "id": "v314_mandalorian_wars_orbital_shipyard_trials",
+    "title": "Orbital Shipyard Prototype Flight Trials",
+    "category": "career",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "A chief shipwright at the orbital drydock ring invites you onto the flight deck to test-fly an experimental interceptor fitted with an overcharged Class-0.4 hyperdrive and prototype laser array.",
+    "choices": [
+      {
+        "id": "push_prototype_limits",
+        "label": "Push the Prototype Through Full Combat Maneuvers",
+        "risk_hint": "Combat 44+ check · Big credit bonus & combat edge",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "You thread the orbital gantry cranes at blistering speed and nail every target drone on the first pass. The shipyard syndicate awards you a test-pilot bonus and military commendation.",
+          "stat_changes": {
+            "combat": 6,
+            "intellect": 3,
+            "morale": 8
+          },
+          "credits_delta": 2800,
+          "reputation_delta": {
+            "independent_civilian": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A port stabilizer flares hot during a high-G roll, forcing an emergency tractor-beam capture back into the hangar bay.",
+          "stat_changes": {
+            "health": -10,
+            "morale": -4,
+            "combat": 2
+          },
+          "credits_delta": 400,
+          "reputation_delta": {},
+          "death_chance": 2
+        }
+      },
+      {
+        "id": "calibrate_telemetry_deck",
+        "label": "Lead Telemetry Diagnostics from the Gantry Control Deck",
+        "risk_hint": "Intellect 40+ check · Safe engineering prestige",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 40
+        },
+        "success_outcome": {
+          "text": "Your live capacitor adjustments prevent a reactor surge and shave two seconds off hyperdrive spool time. Shipwrights log your name on the drydock honor roll.",
+          "stat_changes": {
+            "intellect": 6,
+            "charisma": 3,
+            "morale": 6
+          },
+          "credits_delta": 1900,
+          "reputation_delta": {
+            "independent_civilian": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The sensor logs glitch mid-trial, leaving the shipyard engineers grumbling over a delayed launch window.",
+          "stat_changes": {
+            "intellect": 2,
+            "morale": -3
+          },
+          "credits_delta": 300,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "v314_mandalorian_wars_fleet_wargame_command",
+    "title": "Sector Fleet Command Bridge War-Games",
+    "category": "career",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "Officers gather around the glowing holographic galaxy table aboard a capital flagship for an annual live-fire fleet simulation. You are handed command of the flanking cruiser division.",
+    "choices": [
+      {
+        "id": "execute_pincer_flank",
+        "label": "Execute a Micro-Jump Pincer Flank",
+        "risk_hint": "Intellect 46+ check · High command merit",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Your simulated cruisers drop out of hyperspace behind the opposing carrier line, scoring a decisive tabletop victory that earns applause across the bridge.",
+          "stat_changes": {
+            "intellect": 6,
+            "combat": 4,
+            "charisma": 5,
+            "morale": 9
+          },
+          "credits_delta": 2400,
+          "reputation_delta": {
+            "independent_civilian": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "An opposing interdictor simulation traps your lead frigate, turning the exercise into a bruising tactical lesson.",
+          "stat_changes": {
+            "intellect": 3,
+            "morale": -4
+          },
+          "credits_delta": 500,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "rally_starfighter_screen",
+        "label": "Spearhead the Starfighter & Drop-Pod Screen",
+        "risk_hint": "Combat 44+ check · Officer valor boost",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Coordinated interceptor sweeps and orbital drop assaults overwhelm the simulated shield grid, earning you an official command citation.",
+          "stat_changes": {
+            "combat": 7,
+            "charisma": 4,
+            "morale": 8
+          },
+          "credits_delta": 2100,
+          "reputation_delta": {
+            "independent_civilian": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Heavy flak simulations shred two virtual squadrons before your transports break through, though the admirals praise your grit.",
+          "stat_changes": {
+            "combat": 3,
+            "morale": -2
+          },
+          "credits_delta": 600,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "v314_mandalorian_wars_droidsmith_heuristic_core",
+    "title": "Unwiped Heuristic Droid Core Breakthrough",
+    "category": "personal",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 12,
+    "prompt": "Inside a cluttered starport workshop, a salvaged astromech core begins projecting encrypted military star-charts and a self-optimizing cybernetic diagnostic schematic.",
+    "choices": [
+      {
+        "id": "decode_and_upgrade_core",
+        "label": "Decode the Heuristic Matrix & Upgrade the Core",
+        "risk_hint": "Intellect 42+ check · Major tech & credit reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "You stabilize the ancient heuristic pathways without wiping its memory, unlocking hyperlane shortcuts and patenting a lucrative cyber-calibration routine.",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 8
+          },
+          "credits_delta": 3200,
+          "reputation_delta": {
+            "independent_civilian": 7
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A feedback arc fries the workbench capacitor, singing your gloves before the droid powers down into safe mode.",
+          "stat_changes": {
+            "health": -6,
+            "intellect": 3,
+            "morale": -3
+          },
+          "credits_delta": -250,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "auction_to_guild",
+        "label": "Broker the Schematic to Licensed Droidsmiths",
+        "risk_hint": "Charisma 38+ check · Reliable credit windfall",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 38
+        },
+        "success_outcome": {
+          "text": "Two competing robotics houses bid fiercely over the encrypted core, leaving your datapad heavier by thousands of credits.",
+          "stat_changes": {
+            "charisma": 5,
+            "morale": 6
+          },
+          "credits_delta": 2600,
+          "reputation_delta": {
+            "independent_civilian": 5
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A sharp-eyed broker spots corrupted data sectors and talks your payout down to a modest salvage fee.",
+          "stat_changes": {
+            "charisma": 2
+          },
+          "credits_delta": 650,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "v314_mandalorian_wars_high_stakes_sabacc_invitational",
+    "title": "High-Stakes Sabacc Lounge Invitational",
+    "category": "underworld",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 11,
+    "prompt": "Beneath warm amber lanterns in a private Core cantina lounge, a syndicate captain slides an invitation chip across the octagonal holotable. The pot holds rare hyperdrive deeds and ingots.",
+    "choices": [
+      {
+        "id": "bluff_pure_sabacc",
+        "label": "Play Ice-Cold & Bluff for Pure Sabacc",
+        "risk_hint": "Charisma 45+ check · Huge credit payout",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 45
+        },
+        "success_outcome": {
+          "text": "Not a muscle twitches as the shift-field locks. Your opponent folds on the final round, sweeping a glittering stack of credits and lounge prestige into your pocket.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 10
+          },
+          "credits_delta": 4200,
+          "reputation_delta": {
+            "hutt_cartel": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A sudden card-shift flips your sylop into an Idiot’s Array bust, costing you your buy-in and a bruising blow to your pride.",
+          "stat_changes": {
+            "morale": -6
+          },
+          "credits_delta": -1200,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "read_tells_and_network",
+        "label": "Play Conservative & Network with Freighter Captains",
+        "risk_hint": "Intellect 38+ check · Safe profit & contacts",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 38
+        },
+        "success_outcome": {
+          "text": "You count odds patiently, walk away up a tidy purse, and trade encrypted comm-codes with three convoy captains.",
+          "stat_changes": {
+            "intellect": 4,
+            "charisma": 4,
+            "morale": 5
+          },
+          "credits_delta": 1650,
+          "reputation_delta": {
+            "independent_civilian": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The table runs cold all evening, though you leave with your credits mostly intact and a few useful spacer rumors.",
+          "stat_changes": {
+            "charisma": 2
+          },
+          "credits_delta": 200,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "v314_mandalorian_wars_ancient_vault_excavation",
+    "title": "Uncharted Rim Vault & Star-Map Discovery",
+    "category": "personal",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 11,
+    "prompt": "Survey drones uncover a sealed basalt chamber carved with pre-Republic star glyphs along a remote canyon ridge. Rival relic hunters are already descending on repulsor-skiffs.",
+    "choices": [
+      {
+        "id": "decipher_vault_seals",
+        "label": "Decipher the Glyph Locks & Recover the Star-Chart",
+        "risk_hint": "Intellect 44+ check · Relic knowledge & bounty",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "The stone iris parts with a resonant hum, revealing an intact alloy star-chart worth a fortune to Core archivists and hyperspace scouts.",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 9,
+            "forceLevel": 2
+          },
+          "credits_delta": 3600,
+          "reputation_delta": {
+            "independent_civilian": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A collapsing dust-trap forces a hurried retreat with only a handful of carved fragments.",
+          "stat_changes": {
+            "health": -8,
+            "intellect": 3
+          },
+          "credits_delta": 450,
+          "reputation_delta": {},
+          "death_chance": 1
+        }
+      },
+      {
+        "id": "hold_ridge_against_looters",
+        "label": "Secure the Perimeter Against Rival Relic Hunters",
+        "risk_hint": "Combat 42+ check · Combat renown & salvage share",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "Disciplined cover fire drives the rival skiffs back into the canyon mist, securing the entire dig site and a generous expedition share.",
+          "stat_changes": {
+            "combat": 6,
+            "morale": 7
+          },
+          "credits_delta": 2900,
+          "reputation_delta": {
+            "bounty_hunters_guild": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "A grazing stun bolt pins you down while the looters make off with the outer reliquary crates.",
+          "stat_changes": {
+            "health": -12,
+            "morale": -5
+          },
+          "credits_delta": -200,
+          "reputation_delta": {},
+          "death_chance": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "v314_mandalorian_wars_armored_convoy_ambush",
+    "title": "Armored Hyperlane Convoy Distress Beacon",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 11,
+    "prompt": "An urgent distress ping cuts across your datapad: pirates with ion-fitted gunships have trapped a heavily laden coaxium and bacta convoy right on the sector beacon edge.",
+    "choices": [
+      {
+        "id": "lead_escort_counterattack",
+        "label": "Coordinate the Escort Counterattack",
+        "risk_hint": "Combat 46+ check · Heroic salvage & standing",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Focusing fire on the lead pirate frigate breaks their formation. Grateful convoy captains transfer a hefty salvage reward and broadcast your valor across the HoloNet.",
+          "stat_changes": {
+            "combat": 7,
+            "charisma": 5,
+            "morale": 10
+          },
+          "credits_delta": 3900,
+          "reputation_delta": {
+            "independent_civilian": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "Heavy pirate ion bursts rattle your shields and force a tactical withdrawal before the convoy breaks free on its own.",
+          "stat_changes": {
+            "health": -12,
+            "combat": 3,
+            "morale": -4
+          },
+          "credits_delta": -400,
+          "reputation_delta": {},
+          "death_chance": 3
+        }
+      },
+      {
+        "id": "spoof_fleet_transponders",
+        "label": "Broadcast Spoofed Capital Cruiser Transponders",
+        "risk_hint": "Intellect 44+ check · Bloodless signals mastery",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "You flood the raiders’ scopes with phantom battlecruiser signatures. Believing a sector armada just reverted from hyperspace, the pirates scatter immediately.",
+          "stat_changes": {
+            "intellect": 7,
+            "charisma": 4,
+            "morale": 9
+          },
+          "credits_delta": 3100,
+          "reputation_delta": {
+            "independent_civilian": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The pirate slicer spots the ghost signature, forcing a tense sprint back into safe patrolled lanes.",
+          "stat_changes": {
+            "intellect": 2,
+            "morale": -3
+          },
+          "credits_delta": 300,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

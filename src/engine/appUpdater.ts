@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { CapacitorUpdater, type BundleInfo } from '@capgo/capacitor-updater';
 
+export const APP_VERSION = '3.1.4';
 export const APP_NATIVE_VERSION = 1;
 export const OTA_RELEASE_TAG = 'ota-latest';
 const UPDATER_PREFS_STORAGE_KEY = 'gc_updater_prefs_v1';
@@ -76,7 +77,7 @@ function getEnvString(key: string): string {
 }
 
 export function getLocalBuildInfo(): LocalBuildInfo {
-  const appVersion = getEnvString('VITE_APP_VERSION') || '2.0.0';
+  const appVersion = getEnvString('VITE_APP_VERSION') || APP_VERSION;
   const rawBuild = Number.parseInt(getEnvString('VITE_BUILD_NUMBER'), 10);
   const buildNumber = Number.isFinite(rawBuild) && rawBuild > 0 ? rawBuild : 0;
   const defaultUpdateRepo = normalizeGitHubRepoSlug(getEnvString('VITE_UPDATE_REPO')) ?? '';
@@ -141,7 +142,7 @@ export function extractBuildNumberFromVersionKey(versionKey: string | null | und
 }
 
 export function formatBuildKey(version: string, buildNumber: number): string {
-  const cleanVer = version.trim() || '2.0.0';
+  const cleanVer = version.trim() || APP_VERSION;
   return buildNumber > 0 ? `${cleanVer}-b${buildNumber}` : cleanVer;
 }
 

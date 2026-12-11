@@ -143,9 +143,9 @@ test('dynamic influence-based smuggling route control executes all 4 actions, up
     promotionMerit: 80,
   };
 
-  // Initial summary exposes all 8 data-driven smuggling corridors and recognizes Shadow Vigo status
+  // Initial summary exposes all 12 data-driven smuggling corridors and recognizes Shadow Vigo status
   const initSummary = getUnderworldSyndicateSummary(state, catalog);
-  assert.equal(initSummary.routes.length, 8);
+  assert.equal(initSummary.routes.length, 12);
   assert.equal(initSummary.currentRoleIsVigo, true);
   assert.equal(initSummary.currentRoleIsShadowVigo, true);
   assert.equal(initSummary.vigoLadder.length, 20);

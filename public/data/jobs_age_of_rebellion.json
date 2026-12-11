@@ -16475,5 +16475,2924 @@
       "factionRep": 10
     },
     "description": "Stand at Tier XX—the supreme, untouchable Shadow Vigo whose syndicate empire outlives empires, republics, and Jedi orders alike. (Rebellion · Black Sun Shadow Syndicate)."
+  },
+  {
+    "id": "v314_age_of_rebellion_imp_tie_t1",
+    "title": "Imperial TIE Flight Cadet",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Imperial TIE Interceptor Wing",
+    "salary": 3200,
+    "risk_level": 58,
+    "promotion_path": "v314_age_of_rebellion_imp_tie_t4",
+    "promotion_paths": [
+      "v314_age_of_rebellion_imp_tie_t4"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Skystrike / Carida Flight Academy",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 24,
+        "intellect": 20
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_imp_tie_t4",
+      "yearsRequired": 1,
+      "minFactionRep": 20,
+      "minPerformanceStats": {
+        "combat": 24,
+        "intellect": 20
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_imp_tie_t4"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.244,
+      "annualFatalityChance": 0.064,
+      "notes": "Unshielded high-speed TIE intercept sorties demanding razor reflexes."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Pilot twin-ion starfighters from Star Destroyer hangar racks on ruthless orbital security sweeps."
+  },
+  {
+    "id": "v314_age_of_rebellion_imp_tie_t4",
+    "title": "TIE Interceptor Squadron Leader",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Imperial TIE Interceptor Wing",
+    "salary": 9600,
+    "risk_level": 62,
+    "promotion_path": "v314_age_of_rebellion_imp_tie_t8",
+    "promotion_paths": [
+      "v314_age_of_rebellion_imp_tie_t8"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 26,
+      "reputation": 26,
+      "education": "Imperial Ace Qualification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 50,
+        "intellect": 36
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_imp_tie_t8",
+      "yearsRequired": 2,
+      "minFactionRep": 50,
+      "minPerformanceStats": {
+        "combat": 50,
+        "intellect": 36
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_imp_tie_t8"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.26,
+      "annualFatalityChance": 0.068,
+      "notes": "High-G duels against Rebel X-wing and A-wing strike squadrons."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "intellect": 4,
+      "charisma": 3,
+      "factionRep": 7
+    },
+    "description": "Fly dagger-winged TIE/IN interceptors at the tip of the spear, shattering insurgent bomber formations."
+  },
+  {
+    "id": "v314_age_of_rebellion_imp_tie_t8",
+    "title": "TIE Defender Wing Commander",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Imperial TIE Interceptor Wing",
+    "salary": 21500,
+    "risk_level": 52,
+    "promotion_path": "v314_age_of_rebellion_imp_tie_t12",
+    "promotion_paths": [
+      "v314_age_of_rebellion_imp_tie_t12"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 56,
+      "reputation": 56,
+      "education": "Lothal / Skystrike Elite Wing",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 68,
+        "intellect": 56,
+        "charisma": 48
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_imp_tie_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "combat": 68,
+        "intellect": 56,
+        "charisma": 48
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_imp_tie_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.218,
+      "annualFatalityChance": 0.057,
+      "notes": "Commanding shielded hyperdrive-equipped TIE/D Defender squadrons."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Lead the Empire’s most feared elite starfighter wing aboard a Sector Fleet flagship."
+  },
+  {
+    "id": "v314_age_of_rebellion_imp_tie_t12",
+    "title": "Imperial Starfighter High Marshal",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Imperial TIE Interceptor Wing",
+    "salary": 87000,
+    "risk_level": 36,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Imperial Naval High Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "intellect": 72,
+        "charisma": 68
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.151,
+      "annualFatalityChance": 0.04,
+      "notes": "Setting starfighter superiority doctrine across every Imperial Oversector."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 6,
+      "charisma": 7,
+      "factionRep": 9
+    },
+    "description": "Command the Imperial Starfighter Corps and direct Sienar Fleet Systems next-generation interceptor programs.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_age_of_rebellion_imp_cmd_t1",
+    "title": "Imperial Scout & Drop Trooper",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Imperial Death & Storm Commandos",
+    "salary": 3500,
+    "risk_level": 60,
+    "promotion_path": "v314_age_of_rebellion_imp_cmd_t5",
+    "promotion_paths": [
+      "v314_age_of_rebellion_imp_cmd_t5"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Carida Shock Trooper Corps",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 26,
+        "health": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_imp_cmd_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 28,
+      "minPerformanceStats": {
+        "combat": 26,
+        "health": 58
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_imp_cmd_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.252,
+      "annualFatalityChance": 0.066,
+      "notes": "Hostile terrain insertions and insurgent cell raids."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "factionRep": 5
+    },
+    "description": "Conduct deep-perimeter reconnaissance, orbital drop raids, and surgical anti-rebel strikes."
+  },
+  {
+    "id": "v314_age_of_rebellion_imp_cmd_t5",
+    "title": "Death Trooper Spec-Ops Sergeant",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Imperial Death & Storm Commandos",
+    "salary": 13200,
+    "risk_level": 64,
+    "promotion_path": "v314_age_of_rebellion_imp_cmd_t9",
+    "promotion_paths": [
+      "v314_age_of_rebellion_imp_cmd_t9"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 34,
+      "reputation": 34,
+      "education": "Scarif / Imperial Intelligence Guard",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 56,
+        "intellect": 42,
+        "health": 66
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_imp_cmd_t9",
+      "yearsRequired": 2,
+      "minFactionRep": 58,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 42,
+        "health": 66
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_imp_cmd_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.269,
+      "annualFatalityChance": 0.07,
+      "notes": "Classified security details and black-ops eliminations in dark plastoid."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "intellect": 4,
+      "charisma": 3,
+      "factionRep": 7
+    },
+    "description": "Serve in black-armored Death Trooper strike teams safeguarding Moff-tier assets and executing covert raids."
+  },
+  {
+    "id": "v314_age_of_rebellion_imp_cmd_t9",
+    "title": "Imperial Storm Commando Colonel",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Imperial Death & Storm Commandos",
+    "salary": 26800,
+    "risk_level": 52,
+    "promotion_path": "v314_age_of_rebellion_imp_cmd_t12",
+    "promotion_paths": [
+      "v314_age_of_rebellion_imp_cmd_t12"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "Imperial Special Missions Directorate",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 70,
+        "intellect": 58,
+        "charisma": 54
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_imp_cmd_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "combat": 70,
+        "intellect": 58,
+        "charisma": 54
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_imp_cmd_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.218,
+      "annualFatalityChance": 0.057,
+      "notes": "Commanding stealth-armored commando battalions behind enemy lines."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Deploy elite Storm Commando task forces to dismantle Rebel bases and rogue planetary militias."
+  },
+  {
+    "id": "v314_age_of_rebellion_imp_cmd_t12",
+    "title": "High Commander of Imperial SpecOps",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Imperial Death & Storm Commandos",
+    "salary": 88000,
+    "risk_level": 38,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Joint Chiefs of Imperial Security",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "intellect": 70,
+        "charisma": 68
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.042,
+      "notes": "Direct accountability to Imperial High Command."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Command all Death Trooper and Storm Commando regiments across the Galactic Empire.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_age_of_rebellion_imp_arm_t1",
+    "title": "AT-ST / AT-AT Walker Pilot",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Imperial AT-AT Armored Siege Corps",
+    "salary": 3100,
+    "risk_level": 50,
+    "promotion_path": "v314_age_of_rebellion_imp_arm_t5",
+    "promotion_paths": [
+      "v314_age_of_rebellion_imp_arm_t5"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Imperial Armor Academy",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 24,
+        "intellect": 20
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_imp_arm_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 26,
+      "minPerformanceStats": {
+        "combat": 24,
+        "intellect": 20
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_imp_arm_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.055,
+      "notes": "Advancing through heavy anti-armor artillery under hostile planetary skies."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Pilot towering Imperial assault walkers crushing planetary shield emplacements and entrenched garrisons."
+  },
+  {
+    "id": "v314_age_of_rebellion_imp_arm_t5",
+    "title": "Blizzard-Class Walker Captain",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Imperial AT-AT Armored Siege Corps",
+    "salary": 12800,
+    "risk_level": 52,
+    "promotion_path": "v314_age_of_rebellion_imp_arm_t10",
+    "promotion_paths": [
+      "v314_age_of_rebellion_imp_arm_t10"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Heavy Mechanized Assault Wing",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 54,
+        "intellect": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_imp_arm_t10",
+      "yearsRequired": 2,
+      "minFactionRep": 66,
+      "minPerformanceStats": {
+        "combat": 54,
+        "intellect": 44
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_imp_arm_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.218,
+      "annualFatalityChance": 0.057,
+      "notes": "Leading synchronized AT-AT battle lines across frozen and volcanic fronts."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Command an armored spearhead of heavy assault walkers delivering overwhelming firepower."
+  },
+  {
+    "id": "v314_age_of_rebellion_imp_arm_t10",
+    "title": "Imperial Armored Corps General",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Imperial AT-AT Armored Siege Corps",
+    "salary": 85000,
+    "risk_level": 38,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Imperial Army General Staff",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 70,
+        "intellect": 66,
+        "charisma": 60
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.042,
+      "notes": "Directing planetary invasions and orbital siege bombardments."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Lead Imperial Army armored legions enforcing order across defiant Mid Rim and Outer Rim strongholds.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_age_of_rebellion_imp_isb_t1",
+    "title": "ISB Signals Desk Analyst",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 1,
+    "rankLabel": "Tier I · ISB Signals & Counter-Insurgency",
+    "salary": 3600,
+    "risk_level": 28,
+    "promotion_path": "v314_age_of_rebellion_imp_isb_t5",
+    "promotion_paths": [
+      "v314_age_of_rebellion_imp_isb_t5"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Imperial Security Bureau Induction",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 30,
+        "charisma": 20
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_imp_isb_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 28,
+      "minPerformanceStats": {
+        "intellect": 30,
+        "charisma": 20
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_imp_isb_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.118,
+      "annualFatalityChance": 0.031,
+      "notes": "Auditing sector holo-traffic and hunting covert partisan cells."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 3,
+      "factionRep": 6
+    },
+    "description": "Track anomalous shipping manifests, rebel transmissions, and seditious funding across Imperial sectors."
+  },
+  {
+    "id": "v314_age_of_rebellion_imp_isb_t5",
+    "title": "ISB Tactical Supervisor",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 5,
+    "rankLabel": "Tier V · ISB Signals & Counter-Insurgency",
+    "salary": 13800,
+    "risk_level": 40,
+    "promotion_path": "v314_age_of_rebellion_imp_isb_t9",
+    "promotion_paths": [
+      "v314_age_of_rebellion_imp_isb_t9"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 34,
+      "reputation": 34,
+      "education": "Coruscant ISB Investigations Board",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 36,
+        "intellect": 56,
+        "charisma": 46
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_imp_isb_t9",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "combat": 36,
+        "intellect": 56,
+        "charisma": 46
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_imp_isb_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.168,
+      "annualFatalityChance": 0.044,
+      "notes": "Rivalries inside the ISB boardroom and violent rebel ambushes."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 6,
+      "combat": 3,
+      "factionRep": 7
+    },
+    "description": "Run sector-wide counter-insurgency sweeps with full authority to requisition Imperial garrisons and cruisers."
+  },
+  {
+    "id": "v314_age_of_rebellion_imp_isb_t9",
+    "title": "ISB Deputy Director of Operations",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · ISB Signals & Counter-Insurgency",
+    "salary": 28500,
+    "risk_level": 36,
+    "promotion_path": "v314_age_of_rebellion_imp_isb_t12",
+    "promotion_paths": [
+      "v314_age_of_rebellion_imp_isb_t12"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 66,
+      "reputation": 66,
+      "education": "Imperial Security Directorate",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 46,
+        "intellect": 72,
+        "charisma": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_imp_isb_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "combat": 46,
+        "intellect": 72,
+        "charisma": 64
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_imp_isb_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.151,
+      "annualFatalityChance": 0.04,
+      "notes": "High-level political intrigue and covert galactic suppression."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 6,
+      "factionRep": 8
+    },
+    "description": "Coordinate covert black-site interrogations, fleet traps, and counter-espionage networks empire-wide."
+  },
+  {
+    "id": "v314_age_of_rebellion_imp_isb_t12",
+    "title": "Director of Imperial Intelligence",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "galactic_empire",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · ISB Signals & Counter-Insurgency",
+    "salary": 92000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Imperial Ruling Council Clearance",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 52,
+        "intellect": 82,
+        "charisma": 74
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.143,
+      "annualFatalityChance": 0.037,
+      "notes": "Absolute oversight of Imperial espionage and internal surveillance."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 9
+    },
+    "description": "Command the Empire’s supreme intelligence apparatus, unmasking rebel command cells before they strike.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_age_of_rebellion_reb_sf_t1",
+    "title": "Alliance X-Wing / Y-Wing Rookie",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Alliance Starfighter Ace Wing",
+    "salary": 2600,
+    "risk_level": 62,
+    "promotion_path": "v314_age_of_rebellion_reb_sf_t4",
+    "promotion_paths": [
+      "v314_age_of_rebellion_reb_sf_t4"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Hidden Base Flight Briefings",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 24,
+        "intellect": 20
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_reb_sf_t4",
+      "yearsRequired": 1,
+      "minFactionRep": 20,
+      "minPerformanceStats": {
+        "combat": 24,
+        "intellect": 20
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_reb_sf_t4"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.26,
+      "annualFatalityChance": 0.068,
+      "notes": "Outnumbered hyperdrive hit-and-fade raids against Imperial patrols."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 6
+    },
+    "description": "Scramble from hidden jungle and asteroid bases in battered X-wings to raid Imperial supply convoys."
+  },
+  {
+    "id": "v314_age_of_rebellion_reb_sf_t4",
+    "title": "Alliance Squadron Flight Leader",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Alliance Starfighter Ace Wing",
+    "salary": 8200,
+    "risk_level": 64,
+    "promotion_path": "v314_age_of_rebellion_reb_sf_t8",
+    "promotion_paths": [
+      "v314_age_of_rebellion_reb_sf_t8"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 26,
+      "reputation": 26,
+      "education": "Rogue / Gold Wing Veteran",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 50,
+        "intellect": 38,
+        "charisma": 32
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_reb_sf_t8",
+      "yearsRequired": 2,
+      "minFactionRep": 50,
+      "minPerformanceStats": {
+        "combat": 50,
+        "intellect": 38,
+        "charisma": 32
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_reb_sf_t8"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.269,
+      "annualFatalityChance": 0.07,
+      "notes": "Leading proton-torpedo attack runs against Imperial Star Destroyers."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "intellect": 4,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Lead battle-hardened Rebel starfighter flights through impossible odds and orbital shield gates."
+  },
+  {
+    "id": "v314_age_of_rebellion_reb_sf_t8",
+    "title": "Alliance Wing Commander",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Alliance Starfighter Ace Wing",
+    "salary": 18500,
+    "risk_level": 54,
+    "promotion_path": "v314_age_of_rebellion_reb_sf_t12",
+    "promotion_paths": [
+      "v314_age_of_rebellion_reb_sf_t12"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 56,
+      "reputation": 56,
+      "education": "Alliance Fleet Starfighter Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 68,
+        "intellect": 56,
+        "charisma": 52
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_reb_sf_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 74,
+      "minPerformanceStats": {
+        "combat": 68,
+        "intellect": 56,
+        "charisma": 52
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_reb_sf_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.227,
+      "annualFatalityChance": 0.059,
+      "notes": "Orchestrating multi-wing fleet raids across the Galactic Civil War."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 6,
+      "factionRep": 8
+    },
+    "description": "Command X-wing, A-wing, and B-wing strike wings launching from Mon Calamari carriers."
+  },
+  {
+    "id": "v314_age_of_rebellion_reb_sf_t12",
+    "title": "General of Alliance Starfighter Command",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Alliance Starfighter Ace Wing",
+    "salary": 85000,
+    "risk_level": 40,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Alliance High Command Council",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "intellect": 70,
+        "charisma": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.168,
+      "annualFatalityChance": 0.044,
+      "notes": "Coordinating decisive fleet-wide starfighter offensives."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 6,
+      "charisma": 7,
+      "factionRep": 9
+    },
+    "description": "Sit on Alliance High Command planning legendary starfighter strikes that liberate entire star systems.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_age_of_rebellion_reb_sfp_t1",
+    "title": "Rebel Pathfinder Infiltrator",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Rebel SpecForce Pathfinders",
+    "salary": 2700,
+    "risk_level": 64,
+    "promotion_path": "v314_age_of_rebellion_reb_sfp_t5",
+    "promotion_paths": [
+      "v314_age_of_rebellion_reb_sfp_t5"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Alliance SpecForce Field Craft",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 26,
+        "health": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_reb_sfp_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 28,
+      "minPerformanceStats": {
+        "combat": 26,
+        "health": 58
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_reb_sfp_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.269,
+      "annualFatalityChance": 0.07,
+      "notes": "Deep-cover sabotage of Imperial fuel depots and shield bunkers."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "factionRep": 6
+    },
+    "description": "Slip past Imperial garrison checkpoints to plant thermal charges and rescue political prisoners."
+  },
+  {
+    "id": "v314_age_of_rebellion_reb_sfp_t5",
+    "title": "SpecForce Strike Captain",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Rebel SpecForce Pathfinders",
+    "salary": 11200,
+    "risk_level": 62,
+    "promotion_path": "v314_age_of_rebellion_reb_sfp_t10",
+    "promotion_paths": [
+      "v314_age_of_rebellion_reb_sfp_t10"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 34,
+      "reputation": 34,
+      "education": "Alliance Commando Leadership",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 56,
+        "intellect": 44,
+        "charisma": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_reb_sfp_t10",
+      "yearsRequired": 2,
+      "minFactionRep": 66,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 44,
+        "charisma": 38
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_reb_sfp_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.26,
+      "annualFatalityChance": 0.068,
+      "notes": "High-risk planetary raids against heavily guarded Imperial facilities."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "intellect": 4,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Command elite Rebel Pathfinder squads executing daring shield-bunker assaults and data heists."
+  },
+  {
+    "id": "v314_age_of_rebellion_reb_sfp_t10",
+    "title": "General of Alliance SpecForces",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "rebel_alliance",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Rebel SpecForce Pathfinders",
+    "salary": 85000,
+    "risk_level": 46,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Alliance War Council",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 74,
+        "intellect": 64,
+        "charisma": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.193,
+      "annualFatalityChance": 0.051,
+      "notes": "Leading galaxy-wide partisan uprisings and covert strike teams."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Direct all Rebel Pathfinder and urban commando strike brigades destabilizing Imperial rule.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_age_of_rebellion_mnd_sf_t1",
+    "title": "Mandalorian Fang-Wing Pilot",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Mandalorian Fang-Wing & Drop Corps",
+    "salary": 3400,
+    "risk_level": 58,
+    "promotion_path": "v314_age_of_rebellion_mnd_sf_t5",
+    "promotion_paths": [
+      "v314_age_of_rebellion_mnd_sf_t5"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Concord Dawn Flight Trials",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 26,
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_mnd_sf_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 28,
+      "minPerformanceStats": {
+        "combat": 26,
+        "intellect": 18
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_mnd_sf_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.244,
+      "annualFatalityChance": 0.064,
+      "notes": "Swivel-wing close-range dogfights and orbital drop escort runs."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Pilot agile Mandalorian Fang starfighters and Basilisk-lineage strike craft in clan warbands."
+  },
+  {
+    "id": "v314_age_of_rebellion_mnd_sf_t5",
+    "title": "Orbital Drop Supercommando",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Mandalorian Fang-Wing & Drop Corps",
+    "salary": 13800,
+    "risk_level": 62,
+    "promotion_path": "v314_age_of_rebellion_mnd_sf_t10",
+    "promotion_paths": [
+      "v314_age_of_rebellion_mnd_sf_t10"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 34,
+      "reputation": 34,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_mnd_sf_t10",
+      "yearsRequired": 2,
+      "minFactionRep": 68,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_mnd_sf_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.26,
+      "annualFatalityChance": 0.068,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Lead jetpack-equipped Mandalorian supercommandos breaching starship hulls and besieged citadels."
+  },
+  {
+    "id": "v314_age_of_rebellion_mnd_sf_t10",
+    "title": "Mandalorian War-Fleet Marshal",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Mandalorian Fang-Wing & Drop Corps",
+    "salary": 85000,
+    "risk_level": 46,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 74,
+      "reputation": 74,
+      "education": "Clan War Council",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "intellect": 62,
+        "charisma": 66
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.193,
+      "annualFatalityChance": 0.051,
+      "notes": "Leading unified clan armadas in honorable galactic warfare."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Command combined Mandalorian Gauntlet drop wings and beskar shock divisions across the stars.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_droid_t1",
+    "title": "Scrapyard Droid Tinkerer",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Droidsmith & Cybernetics Guild",
+    "salary": 2650,
+    "risk_level": 18,
+    "promotion_path": "v314_age_of_rebellion_spec_droid_t3",
+    "promotion_paths": [
+      "v314_age_of_rebellion_spec_droid_t3"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Apprentice Micro-Welder",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_spec_droid_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "intellect": 24
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_spec_droid_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.076,
+      "annualFatalityChance": 0.02,
+      "notes": "Volatile power-cell leaks and stubborn rogue pit droids."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 1,
+      "factionRep": 4
+    },
+    "description": "Salvage astromech motivators, patch servo-joints, and reprogram surplus labor droids for local starports."
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_droid_t3",
+    "title": "Licensed Droidsmith & Cyber-Tech",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Droidsmith & Cybernetics Guild",
+    "salary": 6900,
+    "risk_level": 20,
+    "promotion_path": "v314_age_of_rebellion_spec_droid_t6",
+    "promotion_paths": [
+      "v314_age_of_rebellion_spec_droid_t6"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "education": "Industrial Automaton Guild Cert",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_spec_droid_t6",
+      "yearsRequired": 2,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "intellect": 44
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_spec_droid_t6"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.084,
+      "annualFatalityChance": 0.022,
+      "notes": "High-precision neural calibration and custom combat-droid testing."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "health": 2,
+      "factionRep": 5
+    },
+    "description": "Run a bustling workshop crafting custom astromech cores, slicer droids, and precision bionic prosthetics."
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_droid_t6",
+    "title": "Senior Cybernetics Architect",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Droidsmith & Cybernetics Guild",
+    "salary": 15800,
+    "risk_level": 22,
+    "promotion_path": "v314_age_of_rebellion_spec_droid_t9",
+    "promotion_paths": [
+      "v314_age_of_rebellion_spec_droid_t9"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "Core Worlds Bio-Cybernetics Board",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 62,
+        "charisma": 36
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_spec_droid_t9",
+      "yearsRequired": 2,
+      "minFactionRep": 58,
+      "minPerformanceStats": {
+        "intellect": 62,
+        "charisma": 36
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_spec_droid_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.092,
+      "annualFatalityChance": 0.024,
+      "notes": "Corporate espionage from rival cybernetics megacorps."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "health": 3,
+      "charisma": 3,
+      "factionRep": 6
+    },
+    "description": "Design military-grade neural targeting implants, heuristic AI matrices, and life-saving cybernetic suites."
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_droid_t9",
+    "title": "Master Automaton Designer",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Droidsmith & Cybernetics Guild",
+    "salary": 27800,
+    "risk_level": 20,
+    "promotion_path": "v314_age_of_rebellion_spec_droid_t12",
+    "promotion_paths": [
+      "v314_age_of_rebellion_spec_droid_t12"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "Galactic Robotics Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 74,
+        "charisma": 52
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_spec_droid_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 52
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_spec_droid_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.084,
+      "annualFatalityChance": 0.022,
+      "notes": "High-stakes defense contracts and sentient droid ethics hearings."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "charisma": 5,
+      "factionRep": 7
+    },
+    "description": "Architect entire lines of flagship tactical droids, medical suites, and flagship cybernetic augmentations."
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_droid_t12",
+    "title": "Galactic Cyber-Industrial Magnate",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Droidsmith & Cybernetics Guild",
+    "salary": 93000,
+    "risk_level": 18,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Foundry Board Chairmanship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 68
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.076,
+      "annualFatalityChance": 0.02,
+      "notes": "Supply-chain sabotage and Senate robotics regulation battles."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 8
+    },
+    "description": "Own droid foundries and cybernetic institutes supplying navies, clinics, and explorers across the galaxy.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_arch_t1",
+    "title": "Rim Temple Field Excavator",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Galactic Archaeology & Relics",
+    "salary": 2500,
+    "risk_level": 34,
+    "promotion_path": "v314_age_of_rebellion_spec_arch_t3",
+    "promotion_paths": [
+      "v314_age_of_rebellion_spec_arch_t3"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Xeno-Archaeology Field Permit",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 24,
+        "health": 52
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_spec_arch_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "intellect": 24,
+        "health": 52
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_spec_arch_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.143,
+      "annualFatalityChance": 0.037,
+      "notes": "Collapsing ruins, ancient traps, and territorial relic looters."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Map forgotten Rakatan, Zeffo, and ancient hyperspace ruins across uncharted Outer Rim worlds."
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_arch_t3",
+    "title": "Xeno-Historian & Script Decipherer",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Galactic Archaeology & Relics",
+    "salary": 6600,
+    "risk_level": 30,
+    "promotion_path": "v314_age_of_rebellion_spec_arch_t6",
+    "promotion_paths": [
+      "v314_age_of_rebellion_spec_arch_t6"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "education": "Obroa-Skai / Coruscant Archives",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 44,
+        "charisma": 28
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_spec_arch_t6",
+      "yearsRequired": 2,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "intellect": 44,
+        "charisma": 28
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_spec_arch_t6"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.126,
+      "annualFatalityChance": 0.033,
+      "notes": "Rival treasure hunters intercepting translated star-maps."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 3,
+      "factionRep": 5
+    },
+    "description": "Translate ancient Sith, Jedi, and Pre-Republic stone tablets to locate lost star-vaults."
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_arch_t6",
+    "title": "Holocron & Relic Authenticator",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Galactic Archaeology & Relics",
+    "salary": 14900,
+    "risk_level": 36,
+    "promotion_path": "v314_age_of_rebellion_spec_arch_t9",
+    "promotion_paths": [
+      "v314_age_of_rebellion_spec_arch_t9"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "Galactic Museum Curatorial Chair",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 32,
+        "intellect": 62,
+        "charisma": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_spec_arch_t9",
+      "yearsRequired": 2,
+      "minFactionRep": 58,
+      "minPerformanceStats": {
+        "combat": 32,
+        "intellect": 62,
+        "charisma": 44
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_spec_arch_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.151,
+      "annualFatalityChance": 0.04,
+      "notes": "Black-market auction ambushes and cursed Force artifacts."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 5,
+      "combat": 2,
+      "factionRep": 6
+    },
+    "description": "Authenticate priceless galactic antiquities and lead heavily escorted digs into forbidden tombs."
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_arch_t9",
+    "title": "Expedition Director of Ancient Vaults",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Galactic Archaeology & Relics",
+    "salary": 26200,
+    "risk_level": 38,
+    "promotion_path": "v314_age_of_rebellion_spec_arch_t12",
+    "promotion_paths": [
+      "v314_age_of_rebellion_spec_arch_t12"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "Unknown Regions Survey Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 44,
+        "intellect": 74,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_spec_arch_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 74,
+        "charisma": 58
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_spec_arch_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.042,
+      "notes": "Deep-space hazards and rival faction relic strike teams."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 6,
+      "combat": 3,
+      "factionRep": 7
+    },
+    "description": "Mount capital-backed expeditions into the Unknown Regions recovering lost star-maps and legendary relics."
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_arch_t12",
+    "title": "Grand Galactic Archivist",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Galactic Archaeology & Relics",
+    "salary": 86000,
+    "risk_level": 22,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Supreme Curatorial Council",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.092,
+      "annualFatalityChance": 0.024,
+      "notes": "Guarding galaxy-altering historical secrets from warlords."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 8
+    },
+    "description": "Command the galaxy’s premier historical archives, funding expeditions and preserving millennia of lore.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_holo_t1",
+    "title": "Sector HoloNet Stringer",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · HoloNet Journalism & Media",
+    "salary": 2550,
+    "risk_level": 26,
+    "promotion_path": "v314_age_of_rebellion_spec_holo_t3",
+    "promotion_paths": [
+      "v314_age_of_rebellion_spec_holo_t3"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Holo-Cam Press Credential",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 22,
+        "charisma": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_spec_holo_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 14,
+      "minPerformanceStats": {
+        "intellect": 22,
+        "charisma": 24
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_spec_holo_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.109,
+      "annualFatalityChance": 0.029,
+      "notes": "Covering riots, smugglers, and tense spaceport standoffs."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 4,
+      "factionRep": 4
+    },
+    "description": "File breaking dispatches from crowded Rim spaceports and local planetary assemblies."
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_holo_t3",
+    "title": "Frontline War Correspondent",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · HoloNet Journalism & Media",
+    "salary": 7200,
+    "risk_level": 46,
+    "promotion_path": "v314_age_of_rebellion_spec_holo_t6",
+    "promotion_paths": [
+      "v314_age_of_rebellion_spec_holo_t6"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 20,
+      "reputation": 20,
+      "education": "Embedded Press Clearance",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 24,
+        "intellect": 38,
+        "charisma": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_spec_holo_t6",
+      "yearsRequired": 2,
+      "minFactionRep": 38,
+      "minPerformanceStats": {
+        "combat": 24,
+        "intellect": 38,
+        "charisma": 42
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_spec_holo_t6"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.193,
+      "annualFatalityChance": 0.051,
+      "notes": "Broadcasting live from orbital blockades and active siege zones."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "combat": 2,
+      "factionRep": 6
+    },
+    "description": "Embed with starfighter wings and planetary garrisons to broadcast unvarnished war coverage to billions."
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_holo_t6",
+    "title": "Core Worlds Investigative Anchor",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · HoloNet Journalism & Media",
+    "salary": 16400,
+    "risk_level": 30,
+    "promotion_path": "v314_age_of_rebellion_spec_holo_t9",
+    "promotion_paths": [
+      "v314_age_of_rebellion_spec_holo_t9"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 44,
+      "reputation": 44,
+      "education": "Galactic Press Guild Fellow",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 54,
+        "charisma": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_spec_holo_t9",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "intellect": 54,
+        "charisma": 62
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_spec_holo_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.126,
+      "annualFatalityChance": 0.033,
+      "notes": "Retaliation from corrupt senators and crime syndicates."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 5,
+      "factionRep": 7
+    },
+    "description": "Expose high-level corruption, interview heads of state, and command prime-time galactic viewership."
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_holo_t9",
+    "title": "Executive HoloNet News Director",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · HoloNet Journalism & Media",
+    "salary": 28400,
+    "risk_level": 24,
+    "promotion_path": "v314_age_of_rebellion_spec_holo_t12",
+    "promotion_paths": [
+      "v314_age_of_rebellion_spec_holo_t12"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 66,
+      "reputation": 66,
+      "education": "Interstellar Broadcast Board",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 66,
+        "charisma": 74
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_spec_holo_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 66,
+        "charisma": 74
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_spec_holo_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.101,
+      "annualFatalityChance": 0.026,
+      "notes": "State censorship threats and hostile corporate takeovers."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 8
+    },
+    "description": "Run sector-wide hyperwave news relays shaping galactic public opinion across thousands of star systems."
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_holo_t12",
+    "title": "Galactic HoloNet Media Baron",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · HoloNet Journalism & Media",
+    "salary": 94400,
+    "risk_level": 20,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Core Media Conglomerate Chair",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 76,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.084,
+      "annualFatalityChance": 0.022,
+      "notes": "Political leverage over entire star-sector elections."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 6,
+      "factionRep": 9
+    },
+    "description": "Own the galaxy’s dominant HoloNet news, drama, and hyperwave relay empire.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_cantina_t1",
+    "title": "Spaceport Tapcafe Server",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Cantina & Luxury Hospitality",
+    "salary": 2350,
+    "risk_level": 18,
+    "promotion_path": "v314_age_of_rebellion_spec_cantina_t3",
+    "promotion_paths": [
+      "v314_age_of_rebellion_spec_cantina_t3"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Spaceport Hospitality Permit",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_spec_cantina_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "charisma": 22
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_spec_cantina_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.076,
+      "annualFatalityChance": 0.02,
+      "notes": "Rowdy off-duty pilots and occasional blaster-drawn bar brawls."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 2,
+      "factionRep": 4
+    },
+    "description": "Pour Corellian spiced ale, pick up lucrative dockside rumors, and charm travelers from every corner of space."
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_cantina_t3",
+    "title": "Cantina & Sabacc Lounge Proprietor",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Cantina & Luxury Hospitality",
+    "salary": 7400,
+    "risk_level": 28,
+    "promotion_path": "v314_age_of_rebellion_spec_cantina_t6",
+    "promotion_paths": [
+      "v314_age_of_rebellion_spec_cantina_t6"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "education": "Licensed Gaming & Venue Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 34,
+        "charisma": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_spec_cantina_t6",
+      "yearsRequired": 2,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "intellect": 34,
+        "charisma": 42
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_spec_cantina_t6"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.118,
+      "annualFatalityChance": 0.031,
+      "notes": "Syndicate protection demands and high-stakes Sabacc disputes."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Operate a thriving spacer cantina featuring live jizz-wailer bands, private booths, and high-roller Sabacc tables."
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_cantina_t6",
+    "title": "Resort & Opera Patronage Director",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Cantina & Luxury Hospitality",
+    "salary": 17200,
+    "risk_level": 22,
+    "promotion_path": "v314_age_of_rebellion_spec_cantina_t9",
+    "promotion_paths": [
+      "v314_age_of_rebellion_spec_cantina_t9"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "Canto Bight / Core Hospitality Guild",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 48,
+        "charisma": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_spec_cantina_t9",
+      "yearsRequired": 2,
+      "minFactionRep": 58,
+      "minPerformanceStats": {
+        "intellect": 48,
+        "charisma": 62
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_spec_cantina_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.092,
+      "annualFatalityChance": 0.024,
+      "notes": "Catering to rival diplomats, admirals, and eccentric tycoons."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 5,
+      "factionRep": 6
+    },
+    "description": "Manage glittering Core Worlds casinos, opera galas, and cloud-city luxury resorts."
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_cantina_t9",
+    "title": "Starliner Casino Syndicate CEO",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Cantina & Luxury Hospitality",
+    "salary": 30500,
+    "risk_level": 24,
+    "promotion_path": "v314_age_of_rebellion_spec_cantina_t12",
+    "promotion_paths": [
+      "v314_age_of_rebellion_spec_cantina_t12"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "Galactic Leisure Conglomerate",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 62,
+        "charisma": 74
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_spec_cantina_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "intellect": 62,
+        "charisma": 74
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_spec_cantina_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.101,
+      "annualFatalityChance": 0.026,
+      "notes": "Pirate raids on luxury starliners and currency fluctuations."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 6,
+      "factionRep": 7
+    },
+    "description": "Own a fleet of gilded luxury cruise liners and exclusive planetary resorts across the Mid and Core Worlds."
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_cantina_t12",
+    "title": "Core Worlds Hospitality Mogul",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Cantina & Luxury Hospitality",
+    "salary": 97000,
+    "risk_level": 18,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Galactic Commerce Guild Seat",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.076,
+      "annualFatalityChance": 0.02,
+      "notes": "Hosting historic summits and secret peace negotiations."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 6,
+      "factionRep": 8
+    },
+    "description": "Command the galaxy’s premier hospitality empire where senators, spies, and legends gather.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_racer_t1",
+    "title": "Podracer Pit Repulsor Mechanic",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Swoop & Podracing Circuit",
+    "salary": 2500,
+    "risk_level": 28,
+    "promotion_path": "v314_age_of_rebellion_spec_racer_t3",
+    "promotion_paths": [
+      "v314_age_of_rebellion_spec_racer_t3"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Rim Circuit Pit Crew Pass",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 18,
+        "intellect": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_spec_racer_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "combat": 18,
+        "intellect": 22
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_spec_racer_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.118,
+      "annualFatalityChance": 0.031,
+      "notes": "Overheated turbine couplings and explosive fuel-line blowouts."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "combat": 4,
+      "factionRep": 4
+    },
+    "description": "Tune volatile twin-turbine podracers and stripped-down swoop bikes on gritty Outer Rim tracks."
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_racer_t3",
+    "title": "Outer Rim Swoop & Podrace Rookie",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Swoop & Podracing Circuit",
+    "salary": 7600,
+    "risk_level": 58,
+    "promotion_path": "v314_age_of_rebellion_spec_racer_t6",
+    "promotion_paths": [
+      "v314_age_of_rebellion_spec_racer_t6"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "education": "Galactic Circuit Racing License",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 42,
+        "charisma": 30,
+        "health": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_spec_racer_t6",
+      "yearsRequired": 2,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "combat": 42,
+        "charisma": 30,
+        "health": 58
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_spec_racer_t6"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.244,
+      "annualFatalityChance": 0.064,
+      "notes": "700-kph canyon hairpin turns and ruthless rival sabotage."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "charisma": 5,
+      "factionRep": 5
+    },
+    "description": "Rocket through canyon chicanes at lethal speeds, earning purse payouts and rabid fan followings."
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_racer_t6",
+    "title": "Boonta & Malastare Circuit Champion",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Swoop & Podracing Circuit",
+    "salary": 18600,
+    "risk_level": 56,
+    "promotion_path": "v314_age_of_rebellion_spec_racer_t9",
+    "promotion_paths": [
+      "v314_age_of_rebellion_spec_racer_t9"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "Grand Prix Apex Division",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 60,
+        "charisma": 52,
+        "health": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_spec_racer_t9",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "combat": 60,
+        "charisma": 52,
+        "health": 62
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_spec_racer_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.235,
+      "annualFatalityChance": 0.062,
+      "notes": "High-stakes Hutt wagers and deadly obstacle tracks."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "charisma": 7,
+      "factionRep": 7
+    },
+    "description": "Dominate marquee galactic grand prix events with custom-engineered turbines and lightning reflexes."
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_racer_t9",
+    "title": "Galactic Racing Icon & Team Owner",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Swoop & Podracing Circuit",
+    "salary": 31200,
+    "risk_level": 36,
+    "promotion_path": "v314_age_of_rebellion_spec_racer_t12",
+    "promotion_paths": [
+      "v314_age_of_rebellion_spec_racer_t12"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 66,
+      "reputation": 66,
+      "education": "Interstellar Motorsport Syndicate",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 70,
+        "intellect": 54,
+        "charisma": 68
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_spec_racer_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "combat": 70,
+        "intellect": 54,
+        "charisma": 68
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_spec_racer_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.151,
+      "annualFatalityChance": 0.04,
+      "notes": "Rival syndicate fixing plots and prototype engine trials."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "charisma": 8,
+      "intellect": 4,
+      "factionRep": 8
+    },
+    "description": "Field an elite championship racing stable sponsored by starship manufacturers and Core aristocrats."
+  },
+  {
+    "id": "v314_age_of_rebellion_spec_racer_t12",
+    "title": "Grand Commissioner of Galactic Racing",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Swoop & Podracing Circuit",
+    "salary": 92000,
+    "risk_level": 22,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Galactic Motorsport Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 72,
+        "intellect": 68,
+        "charisma": 80
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.092,
+      "annualFatalityChance": 0.024,
+      "notes": "Balancing Hutt circuits, Core tracks, and massive broadcast deals."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 6,
+      "factionRep": 9
+    },
+    "description": "Preside over the galaxy’s biggest racing circuits as an immortal icon of speed and spectacle.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_age_of_rebellion_force_shadow_t1",
+    "title": "Force Relic Seeker Initiate",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Force Shadow & Relic Wardens",
+    "salary": 2800,
+    "risk_level": 42,
+    "promotion_path": "v314_age_of_rebellion_force_shadow_t4",
+    "promotion_paths": [
+      "v314_age_of_rebellion_force_shadow_t4"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Vault & Shadow Meditations",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 22,
+        "intellect": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_force_shadow_t4",
+      "yearsRequired": 1,
+      "minFactionRep": 20,
+      "minPerformanceStats": {
+        "combat": 22,
+        "intellect": 24
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_force_shadow_t4"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.176,
+      "annualFatalityChance": 0.046,
+      "notes": "Tracking unstable kyber echoes and forbidden ruins."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "combat": 4,
+      "factionRep": 5
+    },
+    "description": "Use quiet Force perception to track lost holocrons, dangerous artifacts, and hidden dark-side nexuses."
+  },
+  {
+    "id": "v314_age_of_rebellion_force_shadow_t4",
+    "title": "Covert Force Sentinel",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Force Shadow & Relic Wardens",
+    "salary": 9600,
+    "risk_level": 52,
+    "promotion_path": "v314_age_of_rebellion_force_shadow_t8",
+    "promotion_paths": [
+      "v314_age_of_rebellion_force_shadow_t8"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 26,
+      "reputation": 26,
+      "education": "Shadow Watch Qualification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 44,
+        "intellect": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_force_shadow_t8",
+      "yearsRequired": 2,
+      "minFactionRep": 50,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 44
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_force_shadow_t8"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.218,
+      "annualFatalityChance": 0.057,
+      "notes": "Undercover investigations inside syndicate strongholds and hostile courts."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "combat": 5,
+      "factionRep": 6
+    },
+    "description": "Operate without robes or fanfare—blending Force stealth, slicing, and quiet blade mastery to neutralize hidden threats."
+  },
+  {
+    "id": "v314_age_of_rebellion_force_shadow_t8",
+    "title": "Shadow Investigator & Relic Warden",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Force Shadow & Relic Wardens",
+    "salary": 21000,
+    "risk_level": 56,
+    "promotion_path": "v314_age_of_rebellion_force_shadow_t12",
+    "promotion_paths": [
+      "v314_age_of_rebellion_force_shadow_t12"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 56,
+      "reputation": 56,
+      "education": "High Vault Shadow Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 62,
+        "intellect": 60
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_age_of_rebellion_force_shadow_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 60
+      },
+      "branchJobIds": [
+        "v314_age_of_rebellion_force_shadow_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.235,
+      "annualFatalityChance": 0.062,
+      "notes": "Duels against fallen adepts and ancient Sith/Dark-side guardians."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "combat": 6,
+      "factionRep": 8
+    },
+    "description": "Hunt galaxy-threatening artifacts and covert Force cults before their schemes ignite sector wars."
+  },
+  {
+    "id": "v314_age_of_rebellion_force_shadow_t12",
+    "title": "Master Keeper of the Shadow Vaults",
+    "era": [
+      "age_of_rebellion"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Force Shadow & Relic Wardens",
+    "salary": 85000,
+    "risk_level": 40,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Inner Sanctum Vault Seal",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 74,
+        "intellect": 76
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.168,
+      "annualFatalityChance": 0.044,
+      "notes": "Safeguarding the most perilous holocrons in galactic history."
+    },
+    "annualStatGrowth": {
+      "intellect": 9,
+      "combat": 5,
+      "factionRep": 9
+    },
+    "description": "Stand as supreme guardian of hidden Force vaults and covert sentinel networks across the stars.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
   }
 ]

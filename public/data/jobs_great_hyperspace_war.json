@@ -9594,5 +9594,3197 @@
       "factionRep": 10
     },
     "description": "Stand at Tier XX—the supreme, untouchable Shadow Vigo whose syndicate empire outlives empires, republics, and Jedi orders alike. (Hyperspace War · Hutt Kajidic Shadow Syndicate)."
+  },
+  {
+    "id": "v314_great_hyperspace_war_rep_sf_t1",
+    "title": "Republic Starfighter Cadet",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Republic Starfighter Corps",
+    "salary": 3100,
+    "risk_level": 46,
+    "promotion_path": "v314_great_hyperspace_war_rep_sf_t3",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_rep_sf_t3"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Prefsbelt / Anaxes Flight School",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 22,
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_rep_sf_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "combat": 22,
+        "intellect": 18
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_rep_sf_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.193,
+      "annualFatalityChance": 0.051,
+      "notes": "Orbital dogfight drills and escort runs along contested hyperlanes."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Fly patrol sorties in twin-ion interceptors defending Republic convoys and orbital defense stations."
+  },
+  {
+    "id": "v314_great_hyperspace_war_rep_sf_t3",
+    "title": "Republic Flight Lieutenant",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Republic Starfighter Corps",
+    "salary": 6800,
+    "risk_level": 54,
+    "promotion_path": "v314_great_hyperspace_war_rep_sf_t6",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_rep_sf_t6"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "education": "Starfighter Tactical Wing Cert",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 40,
+        "intellect": 30
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_rep_sf_t6",
+      "yearsRequired": 2,
+      "minFactionRep": 34,
+      "minPerformanceStats": {
+        "combat": 40,
+        "intellect": 30
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_rep_sf_t6"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.227,
+      "annualFatalityChance": 0.059,
+      "notes": "High-G interceptor engagements against enemy strike bombers."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 4,
+      "charisma": 2,
+      "factionRep": 6
+    },
+    "description": "Lead a four-ship flight element through capital flak screens and precision trench runs."
+  },
+  {
+    "id": "v314_great_hyperspace_war_rep_sf_t6",
+    "title": "Republic Squadron Commander",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Republic Starfighter Corps",
+    "salary": 14200,
+    "risk_level": 58,
+    "promotion_path": "v314_great_hyperspace_war_rep_sf_t9",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_rep_sf_t9"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "Anaxes War College — Air Group",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 58,
+        "intellect": 46,
+        "charisma": 36
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_rep_sf_t9",
+      "yearsRequired": 2,
+      "minFactionRep": 56,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 46,
+        "charisma": 36
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_rep_sf_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.244,
+      "annualFatalityChance": 0.064,
+      "notes": "Leading twelve-ship strike wings against enemy dreadnought shields."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Command an elite starfighter squadron launched directly from Republic carrier hangars."
+  },
+  {
+    "id": "v314_great_hyperspace_war_rep_sf_t9",
+    "title": "Republic Wing Group Captain",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Republic Starfighter Corps",
+    "salary": 24500,
+    "risk_level": 48,
+    "promotion_path": "v314_great_hyperspace_war_rep_sf_t12",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_rep_sf_t12"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 62,
+      "reputation": 62,
+      "education": "Fleet Air Wing Command Staff",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 68,
+        "intellect": 60,
+        "charisma": 52
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_rep_sf_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "combat": 68,
+        "intellect": 60,
+        "charisma": 52
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_rep_sf_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.202,
+      "annualFatalityChance": 0.053,
+      "notes": "Coordinating multi-squadron carrier strikes across sector battlegrounds."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Direct entire carrier starfighter wings across simultaneous planetary liberation offensives."
+  },
+  {
+    "id": "v314_great_hyperspace_war_rep_sf_t12",
+    "title": "Marshal of the Starfighter Corps",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Republic Starfighter Corps",
+    "salary": 85000,
+    "risk_level": 36,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Republic High Command Commission",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 76,
+        "intellect": 72,
+        "charisma": 68
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.151,
+      "annualFatalityChance": 0.04,
+      "notes": "Strategic starfighter doctrine and theater-wide fleet air superiority."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 6,
+      "charisma": 7,
+      "factionRep": 9
+    },
+    "description": "Serve at Republic High Command shaping starfighter procurement, ace doctrine, and galactic carrier fleets.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_great_hyperspace_war_rep_odst_t1",
+    "title": "Orbital Drop Shock Trooper",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Orbital Drop Shock Commandos",
+    "salary": 3400,
+    "risk_level": 62,
+    "promotion_path": "v314_great_hyperspace_war_rep_odst_t4",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_rep_odst_t4"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "High-Altitude Drop Qualification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 26,
+        "health": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_rep_odst_t4",
+      "yearsRequired": 1,
+      "minFactionRep": 18,
+      "minPerformanceStats": {
+        "combat": 26,
+        "health": 58
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_rep_odst_t4"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.26,
+      "annualFatalityChance": 0.068,
+      "notes": "Atmosphere drop-pod insertions into contested fortress zones."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "factionRep": 5
+    },
+    "description": "Drop from low orbit inside armored insertion pods to seize enemy anti-air batteries and shield generators."
+  },
+  {
+    "id": "v314_great_hyperspace_war_rep_odst_t4",
+    "title": "Drop Commando Squad Sergeant",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Orbital Drop Shock Commandos",
+    "salary": 8900,
+    "risk_level": 66,
+    "promotion_path": "v314_great_hyperspace_war_rep_odst_t8",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_rep_odst_t8"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "SpecOps Breaching Leadership",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 48,
+        "intellect": 32,
+        "health": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_rep_odst_t8",
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "combat": 48,
+        "intellect": 32,
+        "health": 62
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_rep_odst_t8"
+      ]
+    },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.277,
+      "annualFatalityChance": 0.073,
+      "notes": "Close-quarters demolitions behind enemy planetary defense lines."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "intellect": 3,
+      "charisma": 3,
+      "factionRep": 6
+    },
+    "description": "Lead a four-trooper drop squad executing silent night insertions and fortified bunker demolitions."
+  },
+  {
+    "id": "v314_great_hyperspace_war_rep_odst_t8",
+    "title": "SpecForce Assault Major",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Orbital Drop Shock Commandos",
+    "salary": 19800,
+    "risk_level": 56,
+    "promotion_path": "v314_great_hyperspace_war_rep_odst_t12",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_rep_odst_t12"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 54,
+      "reputation": 54,
+      "education": "Joint Special Operations Staff",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 66,
+        "intellect": 52,
+        "charisma": 46
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_rep_odst_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 74,
+      "minPerformanceStats": {
+        "combat": 66,
+        "intellect": 52,
+        "charisma": 46
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_rep_odst_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.235,
+      "annualFatalityChance": 0.062,
+      "notes": "Coordinating orbital shock raids and high-value VIP extractions."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Plan and spearhead battalion-scale orbital assaults against heavily defended Separatist or Sith citadels."
+  },
+  {
+    "id": "v314_great_hyperspace_war_rep_odst_t12",
+    "title": "Commander of Special Forces",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Orbital Drop Shock Commandos",
+    "salary": 85000,
+    "risk_level": 40,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Supreme Tactical Directorate",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "intellect": 68,
+        "charisma": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.168,
+      "annualFatalityChance": 0.044,
+      "notes": "Classified galactic strike campaigns and black-budget commandos."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Oversee every Republic orbital shock brigade and special operations strike group across the galaxy.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_great_hyperspace_war_rep_arm_t1",
+    "title": "Heavy Walker Gunner",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Armored & Siege Artillery Corps",
+    "salary": 2950,
+    "risk_level": 52,
+    "promotion_path": "v314_great_hyperspace_war_rep_arm_t4",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_rep_arm_t4"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Mechanized Armor Basic",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 24,
+        "intellect": 20
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_rep_arm_t4",
+      "yearsRequired": 1,
+      "minFactionRep": 16,
+      "minPerformanceStats": {
+        "combat": 24,
+        "intellect": 20
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_rep_arm_t4"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.218,
+      "annualFatalityChance": 0.057,
+      "notes": "Frontline heavy artillery duels against enemy armored columns."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Operate mass-driver cannons and heavy deflector arrays aboard Republic armored assault walkers."
+  },
+  {
+    "id": "v314_great_hyperspace_war_rep_arm_t4",
+    "title": "Armored Column Captain",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Armored & Siege Artillery Corps",
+    "salary": 8400,
+    "risk_level": 54,
+    "promotion_path": "v314_great_hyperspace_war_rep_arm_t8",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_rep_arm_t8"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 22,
+      "reputation": 22,
+      "education": "Siege Warfare Officer Course",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 46,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_rep_arm_t8",
+      "yearsRequired": 2,
+      "minFactionRep": 46,
+      "minPerformanceStats": {
+        "combat": 46,
+        "intellect": 38
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_rep_arm_t8"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.227,
+      "annualFatalityChance": 0.059,
+      "notes": "Breaking fortified planetary shield walls with synchronized walker barrages."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "charisma": 3,
+      "factionRep": 6
+    },
+    "description": "Command a mechanized company of assault walkers, repulsor tanks, and mobile shield artillery."
+  },
+  {
+    "id": "v314_great_hyperspace_war_rep_arm_t8",
+    "title": "Siege Division Brigadier",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Armored & Siege Artillery Corps",
+    "salary": 19200,
+    "risk_level": 44,
+    "promotion_path": "v314_great_hyperspace_war_rep_arm_t12",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_rep_arm_t12"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Coruscant Ground War College",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 62,
+        "intellect": 58,
+        "charisma": 50
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_rep_arm_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 74,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 58,
+        "charisma": 50
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_rep_arm_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.185,
+      "annualFatalityChance": 0.048,
+      "notes": "Campaign-scale planetary siege logistics and urban defense."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Direct combined-arms armored divisions crushing fortress worlds across the Mid and Outer Rim."
+  },
+  {
+    "id": "v314_great_hyperspace_war_rep_arm_t12",
+    "title": "High General of Ground Forces",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Armored & Siege Artillery Corps",
+    "salary": 85000,
+    "risk_level": 32,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 80,
+      "reputation": 80,
+      "education": "Republic Defense High Council",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 74,
+        "intellect": 72,
+        "charisma": 66
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.134,
+      "annualFatalityChance": 0.035,
+      "notes": "Directing galactic land theaters and planetary defense grids."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 6,
+      "charisma": 7,
+      "factionRep": 9
+    },
+    "description": "Command the Republic armored legions and planetary garrison armies from strategic theater headquarters.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_great_hyperspace_war_rep_sig_t1",
+    "title": "Military Signals Analyst",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Military Signals Intelligence",
+    "salary": 3300,
+    "risk_level": 30,
+    "promotion_path": "v314_great_hyperspace_war_rep_sig_t4",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_rep_sig_t4"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Holo-Cryptology Academy",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 28,
+        "charisma": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_rep_sig_t4",
+      "yearsRequired": 1,
+      "minFactionRep": 18,
+      "minPerformanceStats": {
+        "intellect": 28,
+        "charisma": 18
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_rep_sig_t4"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.126,
+      "annualFatalityChance": 0.033,
+      "notes": "Intercepting hostile fleet transponders and encrypted holo-bursts."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 3,
+      "factionRep": 5
+    },
+    "description": "Decode hostile battle-net transmissions, map hyperspace fleet movements, and expose espionage rings."
+  },
+  {
+    "id": "v314_great_hyperspace_war_rep_sig_t4",
+    "title": "Counter-Insurgency Case Officer",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Military Signals Intelligence",
+    "salary": 9200,
+    "risk_level": 44,
+    "promotion_path": "v314_great_hyperspace_war_rep_sig_t8",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_rep_sig_t8"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "Strategic Intelligence Directorate",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 32,
+        "intellect": 48,
+        "charisma": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_rep_sig_t8",
+      "yearsRequired": 2,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "combat": 32,
+        "intellect": 48,
+        "charisma": 38
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_rep_sig_t8"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.185,
+      "annualFatalityChance": 0.048,
+      "notes": "Running deep-cover informant networks on contested border worlds."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 5,
+      "combat": 3,
+      "factionRep": 7
+    },
+    "description": "Manage covert military assets, feed false fleet coordinates to enemy admirals, and neutralize saboteurs."
+  },
+  {
+    "id": "v314_great_hyperspace_war_rep_sig_t8",
+    "title": "Sector Intelligence Station Chief",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Military Signals Intelligence",
+    "salary": 20500,
+    "risk_level": 38,
+    "promotion_path": "v314_great_hyperspace_war_rep_sig_t12",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_rep_sig_t12"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 54,
+      "reputation": 54,
+      "education": "Joint Command Intelligence Staff",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 42,
+        "intellect": 66,
+        "charisma": 56
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_rep_sig_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "combat": 42,
+        "intellect": 66,
+        "charisma": 56
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_rep_sig_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.042,
+      "notes": "High-stakes shadow war against enemy spy masters and assassins."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 6,
+      "combat": 3,
+      "factionRep": 8
+    },
+    "description": "Direct all naval cryptology, electronic warfare, and covert reconnaissance across an entire galactic sector."
+  },
+  {
+    "id": "v314_great_hyperspace_war_rep_sig_t12",
+    "title": "Director of Military Intelligence",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Military Signals Intelligence",
+    "salary": 85000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Executive Defense Clearance",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 50,
+        "intellect": 80,
+        "charisma": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.143,
+      "annualFatalityChance": 0.037,
+      "notes": "Controlling the galaxy’s most guarded military secrets and black files."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 9
+    },
+    "description": "Brief supreme commanders and senators with decisive fleet intelligence that turns the tide of galactic wars.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_great_hyperspace_war_rep_log_t1",
+    "title": "Orbital Drydock Reactor Ensign",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Naval Shipwright & Fleet Logistics",
+    "salary": 3200,
+    "risk_level": 24,
+    "promotion_path": "v314_great_hyperspace_war_rep_log_t5",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_rep_log_t5"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Kuat / Corellia Naval Tech",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 26
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_rep_log_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 26,
+      "minPerformanceStats": {
+        "intellect": 26
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_rep_log_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.101,
+      "annualFatalityChance": 0.026,
+      "notes": "High-voltage hypermatter core tuning aboard orbital repair slips."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "combat": 2,
+      "factionRep": 5
+    },
+    "description": "Overhaul cruiser hyperdrives, calibrate deflector grids, and keep frontline warships battle-ready."
+  },
+  {
+    "id": "v314_great_hyperspace_war_rep_log_t5",
+    "title": "Chief Fleet Shipwright",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Naval Shipwright & Fleet Logistics",
+    "salary": 12400,
+    "risk_level": 26,
+    "promotion_path": "v314_great_hyperspace_war_rep_log_t9",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_rep_log_t9"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Capital Hull Architecture Cert",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 54,
+        "charisma": 36
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_rep_log_t9",
+      "yearsRequired": 2,
+      "minFactionRep": 58,
+      "minPerformanceStats": {
+        "intellect": 54,
+        "charisma": 36
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_rep_log_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.109,
+      "annualFatalityChance": 0.029,
+      "notes": "Emergency shipyard repairs under orbital bombardment threats."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 4,
+      "factionRep": 6
+    },
+    "description": "Lead thousands of droids and naval engineers refitting battlecruisers and carrier decks between campaigns."
+  },
+  {
+    "id": "v314_great_hyperspace_war_rep_log_t9",
+    "title": "Orbital Shipyard Commodore",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Naval Shipwright & Fleet Logistics",
+    "salary": 25600,
+    "risk_level": 24,
+    "promotion_path": "v314_great_hyperspace_war_rep_log_t12",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_rep_log_t12"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "Fleet Procurement Board",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 68,
+        "charisma": 56
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_rep_log_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "intellect": 68,
+        "charisma": 56
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_rep_log_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.101,
+      "annualFatalityChance": 0.026,
+      "notes": "Securing doonium, coaxium, and capital warship supply convoys."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 8
+    },
+    "description": "Command a ring of orbital shipyards pumping out starfighters, frigates, and heavy command cruisers."
+  },
+  {
+    "id": "v314_great_hyperspace_war_rep_log_t12",
+    "title": "Quartermaster Admiral of the Fleet",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Naval Shipwright & Fleet Logistics",
+    "salary": 86000,
+    "risk_level": 22,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Admiralty Logistics Directorate",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 68
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.092,
+      "annualFatalityChance": 0.024,
+      "notes": "Managing galactic wartime industrial output and hyperlane supply."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 7,
+      "factionRep": 9
+    },
+    "description": "Direct naval procurement, orbital shipyard rings, and armada logistics for the entire Republic Navy.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_great_hyperspace_war_sith_sf_t1",
+    "title": "Sith Interceptor Wing Pilot",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Sith Imperial Interceptor Armada",
+    "salary": 3100,
+    "risk_level": 58,
+    "promotion_path": "v314_great_hyperspace_war_sith_sf_t5",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_sith_sf_t5"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Dromund Kaas / Korriban Flight Cadre",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 24,
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_sith_sf_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 28,
+      "minPerformanceStats": {
+        "combat": 24,
+        "intellect": 18
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_sith_sf_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.244,
+      "annualFatalityChance": 0.064,
+      "notes": "Ruthless swarm assaults against Republic orbital defense lines."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Fly razor-winged Sith Empire interceptors screening dreadnought broadsides during conquest campaigns."
+  },
+  {
+    "id": "v314_great_hyperspace_war_sith_sf_t5",
+    "title": "Sith Squadron Overlord",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Sith Imperial Interceptor Armada",
+    "salary": 12900,
+    "risk_level": 60,
+    "promotion_path": "v314_great_hyperspace_war_sith_sf_t10",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_sith_sf_t10"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 34,
+      "reputation": 34,
+      "education": "Imperial Armada Ace Doctrine",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 56,
+        "intellect": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_sith_sf_t10",
+      "yearsRequired": 2,
+      "minFactionRep": 68,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 42
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_sith_sf_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.252,
+      "annualFatalityChance": 0.066,
+      "notes": "Leading lethal orbital dive-strikes and zero-mercy engagements."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "intellect": 4,
+      "charisma": 3,
+      "factionRep": 7
+    },
+    "description": "Command veteran Sith starfighter squadrons prized by Dark Council warlords for relentless aggression."
+  },
+  {
+    "id": "v314_great_hyperspace_war_sith_sf_t10",
+    "title": "Marshal of the Sith Starfighter Armada",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Sith Imperial Interceptor Armada",
+    "salary": 85000,
+    "risk_level": 42,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 74,
+      "reputation": 74,
+      "education": "Sphere of Defense Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 74,
+        "intellect": 64,
+        "charisma": 60
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.176,
+      "annualFatalityChance": 0.046,
+      "notes": "Surviving Sith court politics while dominating the space lanes."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Control the Sith Empire’s orbital strike wings and carrier assault doctrines across contested space.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_great_hyperspace_war_sith_shk_t1",
+    "title": "Imperial Shock Vanguard Trooper",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Sith Shock Trooper Vanguard",
+    "salary": 3200,
+    "risk_level": 62,
+    "promotion_path": "v314_great_hyperspace_war_sith_shk_t5",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_sith_shk_t5"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Kaas City Assault Garrison",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 26,
+        "health": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_sith_shk_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 28,
+      "minPerformanceStats": {
+        "combat": 26,
+        "health": 58
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_sith_shk_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.26,
+      "annualFatalityChance": 0.068,
+      "notes": "Orbital drop assaults into heavily fortified Republic cities."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "factionRep": 5
+    },
+    "description": "Spearhead Sith planetary invasions in heavy crimson-trimmed shock armor."
+  },
+  {
+    "id": "v314_great_hyperspace_war_sith_shk_t5",
+    "title": "Imperial Black-Ops Colonel",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Sith Shock Trooper Vanguard",
+    "salary": 13400,
+    "risk_level": 60,
+    "promotion_path": "v314_great_hyperspace_war_sith_shk_t10",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_sith_shk_t10"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 34,
+      "reputation": 34,
+      "education": "Imperial Intelligence Operations",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 56,
+        "intellect": 46
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_sith_shk_t10",
+      "yearsRequired": 2,
+      "minFactionRep": 68,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 46
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_sith_shk_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.252,
+      "annualFatalityChance": 0.066,
+      "notes": "Covert assassinations, fortress breaches, and siege warfare."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Direct elite non-Force Sith Empire strike troops capable of hunting Jedi generals and breaking sieges."
+  },
+  {
+    "id": "v314_great_hyperspace_war_sith_shk_t10",
+    "title": "Grand War-Marshal of the Vanguard",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Sith Shock Trooper Vanguard",
+    "salary": 85000,
+    "risk_level": 44,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 74,
+      "reputation": 74,
+      "education": "Imperial War Council",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 76,
+        "intellect": 66,
+        "charisma": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.185,
+      "annualFatalityChance": 0.048,
+      "notes": "Directing total planetary conquest operations."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Command the Sith Empire’s mechanized armies and orbital shock divisions on the galactic frontier.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_great_hyperspace_war_mnd_sf_t1",
+    "title": "Mandalorian Fang-Wing Pilot",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Mandalorian Fang-Wing & Drop Corps",
+    "salary": 3400,
+    "risk_level": 58,
+    "promotion_path": "v314_great_hyperspace_war_mnd_sf_t5",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_mnd_sf_t5"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Concord Dawn Flight Trials",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 26,
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_mnd_sf_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 28,
+      "minPerformanceStats": {
+        "combat": 26,
+        "intellect": 18
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_mnd_sf_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.244,
+      "annualFatalityChance": 0.064,
+      "notes": "Swivel-wing close-range dogfights and orbital drop escort runs."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Pilot agile Mandalorian Fang starfighters and Basilisk-lineage strike craft in clan warbands."
+  },
+  {
+    "id": "v314_great_hyperspace_war_mnd_sf_t5",
+    "title": "Orbital Drop Supercommando",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Mandalorian Fang-Wing & Drop Corps",
+    "salary": 13800,
+    "risk_level": 62,
+    "promotion_path": "v314_great_hyperspace_war_mnd_sf_t10",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_mnd_sf_t10"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 34,
+      "reputation": 34,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_mnd_sf_t10",
+      "yearsRequired": 2,
+      "minFactionRep": 68,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_mnd_sf_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.26,
+      "annualFatalityChance": 0.068,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Lead jetpack-equipped Mandalorian supercommandos breaching starship hulls and besieged citadels."
+  },
+  {
+    "id": "v314_great_hyperspace_war_mnd_sf_t10",
+    "title": "Mandalorian War-Fleet Marshal",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Mandalorian Fang-Wing & Drop Corps",
+    "salary": 85000,
+    "risk_level": 46,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 74,
+      "reputation": 74,
+      "education": "Clan War Council",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "intellect": 62,
+        "charisma": 66
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.193,
+      "annualFatalityChance": 0.051,
+      "notes": "Leading unified clan armadas in honorable galactic warfare."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Command combined Mandalorian Gauntlet drop wings and beskar shock divisions across the stars.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_droid_t1",
+    "title": "Scrapyard Droid Tinkerer",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Droidsmith & Cybernetics Guild",
+    "salary": 2650,
+    "risk_level": 18,
+    "promotion_path": "v314_great_hyperspace_war_spec_droid_t3",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_spec_droid_t3"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Apprentice Micro-Welder",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_spec_droid_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "intellect": 24
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_spec_droid_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.076,
+      "annualFatalityChance": 0.02,
+      "notes": "Volatile power-cell leaks and stubborn rogue pit droids."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 1,
+      "factionRep": 4
+    },
+    "description": "Salvage astromech motivators, patch servo-joints, and reprogram surplus labor droids for local starports."
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_droid_t3",
+    "title": "Licensed Droidsmith & Cyber-Tech",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Droidsmith & Cybernetics Guild",
+    "salary": 6900,
+    "risk_level": 20,
+    "promotion_path": "v314_great_hyperspace_war_spec_droid_t6",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_spec_droid_t6"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "education": "Industrial Automaton Guild Cert",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_spec_droid_t6",
+      "yearsRequired": 2,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "intellect": 44
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_spec_droid_t6"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.084,
+      "annualFatalityChance": 0.022,
+      "notes": "High-precision neural calibration and custom combat-droid testing."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "health": 2,
+      "factionRep": 5
+    },
+    "description": "Run a bustling workshop crafting custom astromech cores, slicer droids, and precision bionic prosthetics."
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_droid_t6",
+    "title": "Senior Cybernetics Architect",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Droidsmith & Cybernetics Guild",
+    "salary": 15800,
+    "risk_level": 22,
+    "promotion_path": "v314_great_hyperspace_war_spec_droid_t9",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_spec_droid_t9"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "Core Worlds Bio-Cybernetics Board",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 62,
+        "charisma": 36
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_spec_droid_t9",
+      "yearsRequired": 2,
+      "minFactionRep": 58,
+      "minPerformanceStats": {
+        "intellect": 62,
+        "charisma": 36
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_spec_droid_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.092,
+      "annualFatalityChance": 0.024,
+      "notes": "Corporate espionage from rival cybernetics megacorps."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "health": 3,
+      "charisma": 3,
+      "factionRep": 6
+    },
+    "description": "Design military-grade neural targeting implants, heuristic AI matrices, and life-saving cybernetic suites."
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_droid_t9",
+    "title": "Master Automaton Designer",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Droidsmith & Cybernetics Guild",
+    "salary": 27800,
+    "risk_level": 20,
+    "promotion_path": "v314_great_hyperspace_war_spec_droid_t12",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_spec_droid_t12"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "Galactic Robotics Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 74,
+        "charisma": 52
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_spec_droid_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 52
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_spec_droid_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.084,
+      "annualFatalityChance": 0.022,
+      "notes": "High-stakes defense contracts and sentient droid ethics hearings."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "charisma": 5,
+      "factionRep": 7
+    },
+    "description": "Architect entire lines of flagship tactical droids, medical suites, and flagship cybernetic augmentations."
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_droid_t12",
+    "title": "Galactic Cyber-Industrial Magnate",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Droidsmith & Cybernetics Guild",
+    "salary": 93000,
+    "risk_level": 18,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Foundry Board Chairmanship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 68
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.076,
+      "annualFatalityChance": 0.02,
+      "notes": "Supply-chain sabotage and Senate robotics regulation battles."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 8
+    },
+    "description": "Own droid foundries and cybernetic institutes supplying navies, clinics, and explorers across the galaxy.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_arch_t1",
+    "title": "Rim Temple Field Excavator",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Galactic Archaeology & Relics",
+    "salary": 2500,
+    "risk_level": 34,
+    "promotion_path": "v314_great_hyperspace_war_spec_arch_t3",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_spec_arch_t3"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Xeno-Archaeology Field Permit",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 24,
+        "health": 52
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_spec_arch_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "intellect": 24,
+        "health": 52
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_spec_arch_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.143,
+      "annualFatalityChance": 0.037,
+      "notes": "Collapsing ruins, ancient traps, and territorial relic looters."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Map forgotten Rakatan, Zeffo, and ancient hyperspace ruins across uncharted Outer Rim worlds."
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_arch_t3",
+    "title": "Xeno-Historian & Script Decipherer",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Galactic Archaeology & Relics",
+    "salary": 6600,
+    "risk_level": 30,
+    "promotion_path": "v314_great_hyperspace_war_spec_arch_t6",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_spec_arch_t6"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "education": "Obroa-Skai / Coruscant Archives",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 44,
+        "charisma": 28
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_spec_arch_t6",
+      "yearsRequired": 2,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "intellect": 44,
+        "charisma": 28
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_spec_arch_t6"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.126,
+      "annualFatalityChance": 0.033,
+      "notes": "Rival treasure hunters intercepting translated star-maps."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 3,
+      "factionRep": 5
+    },
+    "description": "Translate ancient Sith, Jedi, and Pre-Republic stone tablets to locate lost star-vaults."
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_arch_t6",
+    "title": "Holocron & Relic Authenticator",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Galactic Archaeology & Relics",
+    "salary": 14900,
+    "risk_level": 36,
+    "promotion_path": "v314_great_hyperspace_war_spec_arch_t9",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_spec_arch_t9"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "Galactic Museum Curatorial Chair",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 32,
+        "intellect": 62,
+        "charisma": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_spec_arch_t9",
+      "yearsRequired": 2,
+      "minFactionRep": 58,
+      "minPerformanceStats": {
+        "combat": 32,
+        "intellect": 62,
+        "charisma": 44
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_spec_arch_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.151,
+      "annualFatalityChance": 0.04,
+      "notes": "Black-market auction ambushes and cursed Force artifacts."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 5,
+      "combat": 2,
+      "factionRep": 6
+    },
+    "description": "Authenticate priceless galactic antiquities and lead heavily escorted digs into forbidden tombs."
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_arch_t9",
+    "title": "Expedition Director of Ancient Vaults",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Galactic Archaeology & Relics",
+    "salary": 26200,
+    "risk_level": 38,
+    "promotion_path": "v314_great_hyperspace_war_spec_arch_t12",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_spec_arch_t12"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "Unknown Regions Survey Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 44,
+        "intellect": 74,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_spec_arch_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 74,
+        "charisma": 58
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_spec_arch_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.042,
+      "notes": "Deep-space hazards and rival faction relic strike teams."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 6,
+      "combat": 3,
+      "factionRep": 7
+    },
+    "description": "Mount capital-backed expeditions into the Unknown Regions recovering lost star-maps and legendary relics."
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_arch_t12",
+    "title": "Grand Galactic Archivist",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Galactic Archaeology & Relics",
+    "salary": 86000,
+    "risk_level": 22,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Supreme Curatorial Council",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.092,
+      "annualFatalityChance": 0.024,
+      "notes": "Guarding galaxy-altering historical secrets from warlords."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 8
+    },
+    "description": "Command the galaxy’s premier historical archives, funding expeditions and preserving millennia of lore.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_holo_t1",
+    "title": "Sector HoloNet Stringer",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · HoloNet Journalism & Media",
+    "salary": 2550,
+    "risk_level": 26,
+    "promotion_path": "v314_great_hyperspace_war_spec_holo_t3",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_spec_holo_t3"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Holo-Cam Press Credential",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 22,
+        "charisma": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_spec_holo_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 14,
+      "minPerformanceStats": {
+        "intellect": 22,
+        "charisma": 24
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_spec_holo_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.109,
+      "annualFatalityChance": 0.029,
+      "notes": "Covering riots, smugglers, and tense spaceport standoffs."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 4,
+      "factionRep": 4
+    },
+    "description": "File breaking dispatches from crowded Rim spaceports and local planetary assemblies."
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_holo_t3",
+    "title": "Frontline War Correspondent",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · HoloNet Journalism & Media",
+    "salary": 7200,
+    "risk_level": 46,
+    "promotion_path": "v314_great_hyperspace_war_spec_holo_t6",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_spec_holo_t6"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 20,
+      "reputation": 20,
+      "education": "Embedded Press Clearance",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 24,
+        "intellect": 38,
+        "charisma": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_spec_holo_t6",
+      "yearsRequired": 2,
+      "minFactionRep": 38,
+      "minPerformanceStats": {
+        "combat": 24,
+        "intellect": 38,
+        "charisma": 42
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_spec_holo_t6"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.193,
+      "annualFatalityChance": 0.051,
+      "notes": "Broadcasting live from orbital blockades and active siege zones."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "combat": 2,
+      "factionRep": 6
+    },
+    "description": "Embed with starfighter wings and planetary garrisons to broadcast unvarnished war coverage to billions."
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_holo_t6",
+    "title": "Core Worlds Investigative Anchor",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · HoloNet Journalism & Media",
+    "salary": 16400,
+    "risk_level": 30,
+    "promotion_path": "v314_great_hyperspace_war_spec_holo_t9",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_spec_holo_t9"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 44,
+      "reputation": 44,
+      "education": "Galactic Press Guild Fellow",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 54,
+        "charisma": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_spec_holo_t9",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "intellect": 54,
+        "charisma": 62
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_spec_holo_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.126,
+      "annualFatalityChance": 0.033,
+      "notes": "Retaliation from corrupt senators and crime syndicates."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 5,
+      "factionRep": 7
+    },
+    "description": "Expose high-level corruption, interview heads of state, and command prime-time galactic viewership."
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_holo_t9",
+    "title": "Executive HoloNet News Director",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · HoloNet Journalism & Media",
+    "salary": 28400,
+    "risk_level": 24,
+    "promotion_path": "v314_great_hyperspace_war_spec_holo_t12",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_spec_holo_t12"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 66,
+      "reputation": 66,
+      "education": "Interstellar Broadcast Board",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 66,
+        "charisma": 74
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_spec_holo_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 66,
+        "charisma": 74
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_spec_holo_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.101,
+      "annualFatalityChance": 0.026,
+      "notes": "State censorship threats and hostile corporate takeovers."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 8
+    },
+    "description": "Run sector-wide hyperwave news relays shaping galactic public opinion across thousands of star systems."
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_holo_t12",
+    "title": "Galactic HoloNet Media Baron",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · HoloNet Journalism & Media",
+    "salary": 94400,
+    "risk_level": 20,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Core Media Conglomerate Chair",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 76,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.084,
+      "annualFatalityChance": 0.022,
+      "notes": "Political leverage over entire star-sector elections."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 6,
+      "factionRep": 9
+    },
+    "description": "Own the galaxy’s dominant HoloNet news, drama, and hyperwave relay empire.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_cantina_t1",
+    "title": "Spaceport Tapcafe Server",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Cantina & Luxury Hospitality",
+    "salary": 2350,
+    "risk_level": 18,
+    "promotion_path": "v314_great_hyperspace_war_spec_cantina_t3",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_spec_cantina_t3"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Spaceport Hospitality Permit",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_spec_cantina_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "charisma": 22
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_spec_cantina_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.076,
+      "annualFatalityChance": 0.02,
+      "notes": "Rowdy off-duty pilots and occasional blaster-drawn bar brawls."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 2,
+      "factionRep": 4
+    },
+    "description": "Pour Corellian spiced ale, pick up lucrative dockside rumors, and charm travelers from every corner of space."
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_cantina_t3",
+    "title": "Cantina & Sabacc Lounge Proprietor",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Cantina & Luxury Hospitality",
+    "salary": 7400,
+    "risk_level": 28,
+    "promotion_path": "v314_great_hyperspace_war_spec_cantina_t6",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_spec_cantina_t6"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "education": "Licensed Gaming & Venue Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 34,
+        "charisma": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_spec_cantina_t6",
+      "yearsRequired": 2,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "intellect": 34,
+        "charisma": 42
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_spec_cantina_t6"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.118,
+      "annualFatalityChance": 0.031,
+      "notes": "Syndicate protection demands and high-stakes Sabacc disputes."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Operate a thriving spacer cantina featuring live jizz-wailer bands, private booths, and high-roller Sabacc tables."
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_cantina_t6",
+    "title": "Resort & Opera Patronage Director",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Cantina & Luxury Hospitality",
+    "salary": 17200,
+    "risk_level": 22,
+    "promotion_path": "v314_great_hyperspace_war_spec_cantina_t9",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_spec_cantina_t9"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "Canto Bight / Core Hospitality Guild",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 48,
+        "charisma": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_spec_cantina_t9",
+      "yearsRequired": 2,
+      "minFactionRep": 58,
+      "minPerformanceStats": {
+        "intellect": 48,
+        "charisma": 62
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_spec_cantina_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.092,
+      "annualFatalityChance": 0.024,
+      "notes": "Catering to rival diplomats, admirals, and eccentric tycoons."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 5,
+      "factionRep": 6
+    },
+    "description": "Manage glittering Core Worlds casinos, opera galas, and cloud-city luxury resorts."
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_cantina_t9",
+    "title": "Starliner Casino Syndicate CEO",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Cantina & Luxury Hospitality",
+    "salary": 30500,
+    "risk_level": 24,
+    "promotion_path": "v314_great_hyperspace_war_spec_cantina_t12",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_spec_cantina_t12"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "Galactic Leisure Conglomerate",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 62,
+        "charisma": 74
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_spec_cantina_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "intellect": 62,
+        "charisma": 74
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_spec_cantina_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.101,
+      "annualFatalityChance": 0.026,
+      "notes": "Pirate raids on luxury starliners and currency fluctuations."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 6,
+      "factionRep": 7
+    },
+    "description": "Own a fleet of gilded luxury cruise liners and exclusive planetary resorts across the Mid and Core Worlds."
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_cantina_t12",
+    "title": "Core Worlds Hospitality Mogul",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Cantina & Luxury Hospitality",
+    "salary": 97000,
+    "risk_level": 18,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Galactic Commerce Guild Seat",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.076,
+      "annualFatalityChance": 0.02,
+      "notes": "Hosting historic summits and secret peace negotiations."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 6,
+      "factionRep": 8
+    },
+    "description": "Command the galaxy’s premier hospitality empire where senators, spies, and legends gather.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_racer_t1",
+    "title": "Podracer Pit Repulsor Mechanic",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Swoop & Podracing Circuit",
+    "salary": 2500,
+    "risk_level": 28,
+    "promotion_path": "v314_great_hyperspace_war_spec_racer_t3",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_spec_racer_t3"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Rim Circuit Pit Crew Pass",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 18,
+        "intellect": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_spec_racer_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "combat": 18,
+        "intellect": 22
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_spec_racer_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.118,
+      "annualFatalityChance": 0.031,
+      "notes": "Overheated turbine couplings and explosive fuel-line blowouts."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "combat": 4,
+      "factionRep": 4
+    },
+    "description": "Tune volatile twin-turbine podracers and stripped-down swoop bikes on gritty Outer Rim tracks."
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_racer_t3",
+    "title": "Outer Rim Swoop & Podrace Rookie",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Swoop & Podracing Circuit",
+    "salary": 7600,
+    "risk_level": 58,
+    "promotion_path": "v314_great_hyperspace_war_spec_racer_t6",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_spec_racer_t6"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "education": "Galactic Circuit Racing License",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 42,
+        "charisma": 30,
+        "health": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_spec_racer_t6",
+      "yearsRequired": 2,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "combat": 42,
+        "charisma": 30,
+        "health": 58
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_spec_racer_t6"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.244,
+      "annualFatalityChance": 0.064,
+      "notes": "700-kph canyon hairpin turns and ruthless rival sabotage."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "charisma": 5,
+      "factionRep": 5
+    },
+    "description": "Rocket through canyon chicanes at lethal speeds, earning purse payouts and rabid fan followings."
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_racer_t6",
+    "title": "Boonta & Malastare Circuit Champion",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Swoop & Podracing Circuit",
+    "salary": 18600,
+    "risk_level": 56,
+    "promotion_path": "v314_great_hyperspace_war_spec_racer_t9",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_spec_racer_t9"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "Grand Prix Apex Division",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 60,
+        "charisma": 52,
+        "health": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_spec_racer_t9",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "combat": 60,
+        "charisma": 52,
+        "health": 62
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_spec_racer_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.235,
+      "annualFatalityChance": 0.062,
+      "notes": "High-stakes Hutt wagers and deadly obstacle tracks."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "charisma": 7,
+      "factionRep": 7
+    },
+    "description": "Dominate marquee galactic grand prix events with custom-engineered turbines and lightning reflexes."
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_racer_t9",
+    "title": "Galactic Racing Icon & Team Owner",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Swoop & Podracing Circuit",
+    "salary": 31200,
+    "risk_level": 36,
+    "promotion_path": "v314_great_hyperspace_war_spec_racer_t12",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_spec_racer_t12"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 66,
+      "reputation": 66,
+      "education": "Interstellar Motorsport Syndicate",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 70,
+        "intellect": 54,
+        "charisma": 68
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_spec_racer_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "combat": 70,
+        "intellect": 54,
+        "charisma": 68
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_spec_racer_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.151,
+      "annualFatalityChance": 0.04,
+      "notes": "Rival syndicate fixing plots and prototype engine trials."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "charisma": 8,
+      "intellect": 4,
+      "factionRep": 8
+    },
+    "description": "Field an elite championship racing stable sponsored by starship manufacturers and Core aristocrats."
+  },
+  {
+    "id": "v314_great_hyperspace_war_spec_racer_t12",
+    "title": "Grand Commissioner of Galactic Racing",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Swoop & Podracing Circuit",
+    "salary": 92000,
+    "risk_level": 22,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Galactic Motorsport Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 72,
+        "intellect": 68,
+        "charisma": 80
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.092,
+      "annualFatalityChance": 0.024,
+      "notes": "Balancing Hutt circuits, Core tracks, and massive broadcast deals."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 6,
+      "factionRep": 9
+    },
+    "description": "Preside over the galaxy’s biggest racing circuits as an immortal icon of speed and spectacle.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_great_hyperspace_war_force_shadow_t1",
+    "title": "Force Relic Seeker Initiate",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Force Shadow & Relic Wardens",
+    "salary": 2800,
+    "risk_level": 42,
+    "promotion_path": "v314_great_hyperspace_war_force_shadow_t4",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_force_shadow_t4"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Vault & Shadow Meditations",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 22,
+        "intellect": 24
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 18
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_force_shadow_t4",
+      "yearsRequired": 1,
+      "minFactionRep": 20,
+      "minPerformanceStats": {
+        "combat": 22,
+        "intellect": 24
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_force_shadow_t4"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.176,
+      "annualFatalityChance": 0.046,
+      "notes": "Tracking unstable kyber echoes and forbidden ruins."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 6,
+      "intellect": 5,
+      "combat": 4,
+      "factionRep": 5
+    },
+    "description": "Use quiet Force perception to track lost holocrons, dangerous artifacts, and hidden dark-side nexuses."
+  },
+  {
+    "id": "v314_great_hyperspace_war_force_shadow_t4",
+    "title": "Covert Force Sentinel",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Force Shadow & Relic Wardens",
+    "salary": 9600,
+    "risk_level": 52,
+    "promotion_path": "v314_great_hyperspace_war_force_shadow_t8",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_force_shadow_t8"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 26,
+      "reputation": 26,
+      "education": "Shadow Watch Qualification",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 44,
+        "intellect": 44
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 40
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_force_shadow_t8",
+      "yearsRequired": 2,
+      "minFactionRep": 50,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 44
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_force_shadow_t8"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.218,
+      "annualFatalityChance": 0.057,
+      "notes": "Undercover investigations inside syndicate strongholds and hostile courts."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 7,
+      "intellect": 5,
+      "combat": 5,
+      "factionRep": 6
+    },
+    "description": "Operate without robes or fanfare—blending Force stealth, slicing, and quiet blade mastery to neutralize hidden threats."
+  },
+  {
+    "id": "v314_great_hyperspace_war_force_shadow_t8",
+    "title": "Shadow Investigator & Relic Warden",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Force Shadow & Relic Wardens",
+    "salary": 21000,
+    "risk_level": 56,
+    "promotion_path": "v314_great_hyperspace_war_force_shadow_t12",
+    "promotion_paths": [
+      "v314_great_hyperspace_war_force_shadow_t12"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 56,
+      "reputation": 56,
+      "education": "High Vault Shadow Charter",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 62,
+        "intellect": 60
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 62
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_great_hyperspace_war_force_shadow_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 60
+      },
+      "branchJobIds": [
+        "v314_great_hyperspace_war_force_shadow_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.235,
+      "annualFatalityChance": 0.062,
+      "notes": "Duels against fallen adepts and ancient Sith/Dark-side guardians."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 7,
+      "intellect": 6,
+      "combat": 6,
+      "factionRep": 8
+    },
+    "description": "Hunt galaxy-threatening artifacts and covert Force cults before their schemes ignite sector wars."
+  },
+  {
+    "id": "v314_great_hyperspace_war_force_shadow_t12",
+    "title": "Master Keeper of the Shadow Vaults",
+    "era": [
+      "great_hyperspace_war"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Force Shadow & Relic Wardens",
+    "salary": 85000,
+    "risk_level": 40,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Inner Sanctum Vault Seal",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 74,
+        "intellect": 76
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 80
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.168,
+      "annualFatalityChance": 0.044,
+      "notes": "Safeguarding the most perilous holocrons in galactic history."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 7,
+      "intellect": 7,
+      "combat": 5,
+      "factionRep": 9
+    },
+    "description": "Stand as supreme guardian of hidden Force vaults and covert sentinel networks across the stars.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
   }
 ]

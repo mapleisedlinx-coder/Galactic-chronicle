@@ -24,21 +24,21 @@ import type {
 } from './types';
 
 export const ERA_JOB_COUNTS: Record<string, number> = {
-  dawn_of_jedi: 142,
-  great_hyperspace_war: 181,
-  mandalorian_wars: 141,
-  jedi_civil_war: 181,
-  old_republic: 310,
-  new_sith_wars: 181,
-  high_republic: 257,
-  late_republic: 194,
-  clone_wars: 321,
-  reign_of_empire: 302,
-  age_of_rebellion: 311,
-  new_republic: 261,
-  new_jedi_order: 194,
-  rise_of_first_order: 272,
-  legacy_era: 217,
+  dawn_of_jedi: 195,
+  great_hyperspace_war: 240,
+  mandalorian_wars: 194,
+  jedi_civil_war: 240,
+  old_republic: 369,
+  new_sith_wars: 240,
+  high_republic: 310,
+  late_republic: 247,
+  clone_wars: 377,
+  reign_of_empire: 356,
+  age_of_rebellion: 365,
+  new_republic: 302,
+  new_jedi_order: 235,
+  rise_of_first_order: 316,
+  legacy_era: 276,
 };
 
 export const TOTAL_PLAYABLE_JOBS = Object.values(ERA_JOB_COUNTS).reduce(
@@ -47,21 +47,21 @@ export const TOTAL_PLAYABLE_JOBS = Object.values(ERA_JOB_COUNTS).reduce(
 );
 
 export const ERA_EVENT_COUNTS: Record<string, number> = {
-  dawn_of_jedi: 23,
-  great_hyperspace_war: 13,
-  old_republic: 22,
-  mandalorian_wars: 23,
-  jedi_civil_war: 13,
-  new_sith_wars: 11,
-  high_republic: 22,
-  late_republic: 23,
-  clone_wars: 46,
-  reign_of_empire: 27,
-  age_of_rebellion: 23,
-  new_republic: 22,
-  new_jedi_order: 23,
-  rise_of_first_order: 22,
-  legacy_era: 11,
+  dawn_of_jedi: 29,
+  great_hyperspace_war: 19,
+  old_republic: 28,
+  mandalorian_wars: 29,
+  jedi_civil_war: 19,
+  new_sith_wars: 17,
+  high_republic: 28,
+  late_republic: 29,
+  clone_wars: 52,
+  reign_of_empire: 33,
+  age_of_rebellion: 29,
+  new_republic: 28,
+  new_jedi_order: 29,
+  rise_of_first_order: 28,
+  legacy_era: 17,
 };
 
 export const TOTAL_PLAYABLE_EVENTS = Object.values(ERA_EVENT_COUNTS).reduce(

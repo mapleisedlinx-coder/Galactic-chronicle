@@ -18,7 +18,7 @@ export default defineConfig(() => {
           id: './',
           name: 'Galactic Chronicle',
           short_name: 'Chronicle',
-          description: 'A mobile-first, data-driven Star Wars life simulator datapad spanning 11 galactic eras from Dawn of the Jedi through the Late Republic to the New Jedi Order.',
+          description: 'A mobile-first, data-driven Star Wars life simulator datapad spanning 15 galactic eras with expanded military careers, five-pillar upgrades, and offline scene art.',
           theme_color: '#0B0F14',
           background_color: '#0B0F14',
           display: 'standalone',
@@ -47,7 +47,7 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          cacheId: 'galactic-chronicle-v5-opt',
+          cacheId: 'galactic-chronicle-v314',
           cleanupOutdatedCaches: true,
           clientsClaim: true,
           maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,

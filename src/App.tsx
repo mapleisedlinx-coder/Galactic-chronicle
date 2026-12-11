@@ -315,6 +315,11 @@ const HolocronGuideModal = lazy(() =>
     default: m.HolocronGuideModal,
   }))
 );
+const ReleaseBriefingModal = lazy(() =>
+  import('./components/ReleaseBriefingModal').then((m) => ({
+    default: m.ReleaseBriefingModal,
+  }))
+);
 const CareerPanel = lazy(() =>
   import('./components/CareerPanel').then((m) => ({ default: m.CareerPanel }))
 );
@@ -448,6 +453,7 @@ export default function App() {
   }>({ open: false, tab: 'mandalorian' });
   const [storyEngineModalOpen, setStoryEngineModalOpen] = useState(false);
   const [holocronGuideOpen, setHolocronGuideOpen] = useState(false);
+  const [releaseBriefingOpen, setReleaseBriefingOpen] = useState(false);
   const [activeConquestBattle, setActiveConquestBattle] = useState<{
     stage: 'orbital_blockade' | 'ground_assault';
     planetId: string;
@@ -2028,6 +2034,7 @@ export default function App() {
     setForceMandoModal((prev) => ({ ...prev, open: false }));
     setStoryEngineModalOpen(false);
     setHolocronGuideOpen(false);
+    setReleaseBriefingOpen(false);
     if (clearTrail) {
       setNavStack([]);
       setInlineJumpLabel(null);
@@ -2720,6 +2727,14 @@ export default function App() {
 
     return [
       {
+        id: 'jump-release-314',
+        label: "What's New in v3.1.4",
+        hint: 'Expanded military branches, 5-pillar upgrades, new artwork, and perks',
+        category: 'Version 3.1.4',
+        keywords: 'version 3.1.4 changelog patch notes release briefing military upgrades artwork',
+        action: () => setReleaseBriefingOpen(true),
+      },
+      {
         id: 'jump-galactic-hub',
         label: 'All Actions Quick Menu',
         hint: 'Browse all 29 major activities, battles, ships, and legacy options',
@@ -3054,6 +3069,12 @@ export default function App() {
       <div className="datapad-corner-bracket datapad-corner-tr z-20" aria-hidden="true" />
       <div className="datapad-corner-bracket datapad-corner-bl z-20" aria-hidden="true" />
       <div className="datapad-corner-bracket datapad-corner-br z-20" aria-hidden="true" />
+      <div className="datapad-holo-scan" aria-hidden="true">
+        <div className="datapad-holo-scan-stage">
+          <div className="datapad-holo-scan-beam" />
+          <div className="datapad-holo-scan-echo" />
+        </div>
+      </div>
       <div className="datapad-holo-scan" aria-hidden="true">
         <div className="datapad-holo-scan-stage">
           <div className="datapad-holo-scan-beam" />
@@ -4347,6 +4368,17 @@ export default function App() {
             onStartInteractiveTutorial={() => {
               closeAllNavigationModals(true);
               handleSwitchTab('chronicle');
+            }}
+          />
+        )}
+
+        {releaseBriefingOpen && (
+          <ReleaseBriefingModal
+            open={releaseBriefingOpen}
+            onClose={() => closeAllNavigationModals(true)}
+            onJumpToTab={(tab) => {
+              closeAllNavigationModals(true);
+              handleSwitchTab(tab);
             }}
           />
         )}

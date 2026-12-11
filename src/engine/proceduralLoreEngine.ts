@@ -208,11 +208,11 @@ export function getJobTrackInfo(
 ): { isTrackApex: boolean; maxTrackTier: number } {
   if (!job) return { isTrackApex: false, maxTrackTier: 1 };
   const branchIds =
-    job.promotionPath.branchJobIds && job.promotionPath.branchJobIds.length > 0
+    job.promotionPath?.branchJobIds && job.promotionPath.branchJobIds.length > 0
       ? job.promotionPath.branchJobIds
       : job.promotion_paths && job.promotion_paths.length > 0
         ? job.promotion_paths
-        : job.promotionPath.nextJobId
+        : job.promotionPath?.nextJobId
           ? [job.promotionPath.nextJobId]
           : [];
 
@@ -236,11 +236,11 @@ export function getJobTrackInfo(
     visited.add(curr.id);
     if (curr.rankTier > maxTier) maxTier = curr.rankTier;
     const nextIds =
-      curr.promotionPath.branchJobIds && curr.promotionPath.branchJobIds.length > 0
+      curr.promotionPath?.branchJobIds && curr.promotionPath.branchJobIds.length > 0
         ? curr.promotionPath.branchJobIds
         : curr.promotion_paths && curr.promotion_paths.length > 0
           ? curr.promotion_paths
-          : curr.promotionPath.nextJobId
+          : curr.promotionPath?.nextJobId
             ? [curr.promotionPath.nextJobId]
             : [];
     for (const nid of nextIds) {

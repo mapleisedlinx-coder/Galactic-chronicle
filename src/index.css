@@ -424,6 +424,11 @@ nav button[aria-current='page'] svg {
   opacity: 0.45;
 }
 
+:root[data-surface-style='minimal'] .datapad-shell::before,
+:root[data-surface-style='minimal'] .datapad-shell > .datapad-holo-scan {
+  opacity: 0.45;
+}
+
 /* Career Job-Reactive Datapad Shell & Visual Identities */
 :root[data-job-theme]:not([data-job-theme='classic']):not([data-job-theme='civilian_classic']) .datapad-shell {
   border-color: var(--theme-accent-border, rgba(217, 138, 43, 0.4));

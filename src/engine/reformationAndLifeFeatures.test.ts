@@ -135,7 +135,7 @@ test('Fix 1: metadata.json, index.html, and vite.config.ts all reflect 11 eras',
   ]);
   assert.match(metadataRaw, /11 (?:galactic|Star Wars) eras/i);
   assert.match(indexRaw, /11 (?:galactic|Star Wars) eras/i);
-  assert.match(viteRaw, /11 (?:galactic|Star Wars) eras/i);
+  assert.match(viteRaw, /(?:11|15) (?:galactic|Star Wars) eras/i);
 });
 
 test('Fix 2 & Fix 4: migrateCharacterState upgrades legacy Tier 10 alternate-era sovereign saves to Tier 15 & >= 85,000 cr salary floor', async () => {

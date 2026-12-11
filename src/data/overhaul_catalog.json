@@ -54,6 +54,28 @@
       "requiresForceSensitive": false,
       "statBonuses": { "intellect": 7, "combat": 1 },
       "perkLabel": "Chief Mechanic (+Intellect)"
+    },
+    {
+      "id": "naval_cadet_corps",
+      "name": "Junior Naval & Orbital Defense Cadets",
+      "subtitle": "Bridge watch drills, tactical formations, and military discipline",
+      "annualCost": 1050,
+      "minAge": 7,
+      "maxAge": 16,
+      "requiresForceSensitive": false,
+      "statBonuses": { "combat": 5, "charisma": 4 },
+      "perkLabel": "Officer Cadet (+Combat & Leadership)"
+    },
+    {
+      "id": "xeno_archive_fellowship",
+      "name": "Galactic Archaeology & Xeno-Lore Youth Guild",
+      "subtitle": "Ancient script translation, star-charts, and field digs",
+      "annualCost": 900,
+      "minAge": 6,
+      "maxAge": 16,
+      "requiresForceSensitive": false,
+      "statBonuses": { "intellect": 6, "charisma": 3 },
+      "perkLabel": "Relic Scholar (+Intellect & Charisma)"
     }
   ],
   "nightUniversityPrograms": [
@@ -96,6 +118,26 @@
       "salaryBonusPct": 22,
       "statRewards": { "combat": 8, "intellect": 6 },
       "description": "Advanced command-staff certification studied off-duty for rapid promotion ceilings."
+    },
+    {
+      "id": "cybernetics_droidsmith_mastery",
+      "name": "Night Holo-Degree: Cybernetics & Droid Architecture",
+      "yearsRequired": 3,
+      "tuitionCost": 4500,
+      "annualStress": 10,
+      "salaryBonusPct": 19,
+      "statRewards": { "intellect": 10, "health": 4 },
+      "description": "Master heuristic droid cores, bionic interfacing, and precision repulsor systems."
+    },
+    {
+      "id": "signals_counterintel_diploma",
+      "name": "Night Defense Institute: Signals & Electronic Warfare",
+      "yearsRequired": 3,
+      "tuitionCost": 4600,
+      "annualStress": 11,
+      "salaryBonusPct": 20,
+      "statRewards": { "intellect": 7, "combat": 6, "charisma": 3 },
+      "description": "Cryptographic warfare, orbital sensor jamming, and covert counter-insurgency doctrine."
     }
   ],
   "militarySpecializations": [
@@ -153,6 +195,50 @@
       "groundDefenseBonus": 5,
       "ionCooldownScale": 0.88,
       "summary": "+7 Space / +6 Ground Attack · -12% Ion Cooldown"
+    },
+    {
+      "id": "orbital_drop_trooper",
+      "name": "Orbital Drop Shock Trooper",
+      "subtitle": "High-altitude insertion pods & rapid beachhead shock assaults",
+      "spaceAttackBonus": 3,
+      "spaceDefenseBonus": 4,
+      "groundAttackBonus": 12,
+      "groundDefenseBonus": 8,
+      "ionCooldownScale": 0.96,
+      "summary": "+12 Ground Firepower · +8 Ground Armor · Rapid Orbital Breaching"
+    },
+    {
+      "id": "interceptor_wing_ace",
+      "name": "Interceptor Squadron Commander",
+      "subtitle": "Hyperspace ambush sorties & capital bridge torpedo runs",
+      "spaceAttackBonus": 12,
+      "spaceDefenseBonus": 7,
+      "groundAttackBonus": 3,
+      "groundDefenseBonus": 2,
+      "ionCooldownScale": 0.85,
+      "summary": "+12 Space Firepower · +7 Evade/Shields · -15% Ion Cooldown"
+    },
+    {
+      "id": "siege_armor_commander",
+      "name": "Armored & Siege Artillery Officer",
+      "subtitle": "Heavy walker spearheads, shield-cracking artillery & fortress defense",
+      "spaceAttackBonus": 4,
+      "spaceDefenseBonus": 5,
+      "groundAttackBonus": 11,
+      "groundDefenseBonus": 11,
+      "ionCooldownScale": 0.94,
+      "summary": "+11 Ground Attack · +11 Heavy Armor Mitigation · Siege Specialist"
+    },
+    {
+      "id": "electronic_warfare_signals",
+      "name": "Electronic Warfare & Signals Corps",
+      "subtitle": "Sensor spoofing, droid-net slicing & fleet-wide jamming arrays",
+      "spaceAttackBonus": 9,
+      "spaceDefenseBonus": 9,
+      "groundAttackBonus": 6,
+      "groundDefenseBonus": 7,
+      "ionCooldownScale": 0.78,
+      "summary": "+9 Space Attack/Defense · -22% Ion Cooldown · Anti-Ambush Mastery"
     }
   ],
   "regimeDecrees": [

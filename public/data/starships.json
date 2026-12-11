@@ -605,7 +605,7 @@
     ],
     "price": 450000,
     "annual_upkeep": 19000,
-    "hyperdrive_rating": 1.0,
+    "hyperdrive_rating": 1,
     "cargo_capacity": 520,
     "combat_rating": 99,
     "faction_restriction": null,
@@ -640,7 +640,7 @@
     ],
     "price": 175000,
     "annual_upkeep": 6800,
-    "hyperdrive_rating": 1.0,
+    "hyperdrive_rating": 1,
     "cargo_capacity": 210,
     "combat_rating": 91,
     "faction_restriction": null,
@@ -708,6 +708,118 @@
     "combat_rating": 100,
     "faction_restriction": null,
     "description": "Sleek sloped-hull apex warship of the Fel Empire and Galactic Triumvirate armed with axial proton-torpedo batteries."
+  },
+  {
+    "id": "ship_arc170_starfighter",
+    "name": "Incom/Subpro ARC-170 Heavy Starfighter",
+    "class": "Starfighter",
+    "eras": [
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion"
+    ],
+    "price": 36500,
+    "annual_upkeep": 1850,
+    "hyperdrive_rating": 1.5,
+    "cargo_capacity": 6,
+    "combat_rating": 88,
+    "faction_restriction": null,
+    "description": "Three-crew heavy reconnaissance starfighter armed with wing-mounted medium laser cannons, aft tail gun, and proton torpedoes."
+  },
+  {
+    "id": "ship_naboo_n1_starfighter",
+    "name": "Theed Palace N-1 Royal Starfighter",
+    "class": "Interceptor",
+    "eras": [
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "price": 31000,
+    "annual_upkeep": 1450,
+    "hyperdrive_rating": 1.2,
+    "cargo_capacity": 2,
+    "combat_rating": 82,
+    "faction_restriction": null,
+    "description": "Mirror-chromium patrol interceptor prized by ace pilots for blistering sublight acceleration and twin forward blasters."
+  },
+  {
+    "id": "ship_bwing_assault",
+    "name": "Slayn & Korpil A/SF-01 B-Wing Assault Fighter",
+    "class": "Starfighter",
+    "eras": [
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order"
+    ],
+    "price": 49000,
+    "annual_upkeep": 2350,
+    "hyperdrive_rating": 1.5,
+    "cargo_capacity": 8,
+    "combat_rating": 94,
+    "faction_restriction": null,
+    "description": "Gyro-stabilized heavy assault starfighter packing triple ion cannons, composite-beam hardpoints, and twin proton torpedo launchers."
+  },
+  {
+    "id": "ship_tie_phantom_stealth",
+    "name": "Sienar TIE/ph Phantom Stealth Fighter",
+    "class": "Stealth Fighter",
+    "eras": [
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "price": 138000,
+    "annual_upkeep": 5100,
+    "hyperdrive_rating": 1,
+    "cargo_capacity": 2,
+    "combat_rating": 96,
+    "faction_restriction": "galactic_empire",
+    "description": "Stygium-cloaked Imperial black-ops interceptor capable of vanishing from capital sensor arrays before unleashing five laser cannons."
+  },
+  {
+    "id": "ship_fang_protector",
+    "name": "Concord Dawn Fang-Class Protector Fighter",
+    "class": "Interceptor",
+    "eras": [
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order",
+      "legacy_era"
+    ],
+    "price": 44500,
+    "annual_upkeep": 2050,
+    "hyperdrive_rating": 1.2,
+    "cargo_capacity": 4,
+    "combat_rating": 90,
+    "faction_restriction": null,
+    "description": "Swivel-wing Mandalorian space-superiority dogfighter engineered for razor-tight turns and lethal head-on passes."
+  },
+  {
+    "id": "ship_dreadnought_heavy_cruiser",
+    "name": "Rendili Dreadnought-Class Heavy Cruiser",
+    "class": "Capital Ship",
+    "eras": [
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic"
+    ],
+    "price": 385000,
+    "annual_upkeep": 15800,
+    "hyperdrive_rating": 1.4,
+    "cargo_capacity": 520,
+    "combat_rating": 96,
+    "faction_restriction": null,
+    "description": "Indestructible 600-meter armored warhorse armed with twenty heavy turbolaser batteries and an internal starfighter bay."
   }
 ]
-

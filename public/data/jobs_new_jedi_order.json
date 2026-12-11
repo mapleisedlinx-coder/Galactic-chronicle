@@ -10375,5 +10375,2220 @@
       "factionRep": 10
     },
     "description": "Stand at Tier XX—the supreme, untouchable Shadow Vigo whose syndicate empire outlives empires, republics, and Jedi orders alike. (New Jedi Order · Hutt Kajidic Shadow Syndicate)."
+  },
+  {
+    "id": "v314_new_jedi_order_nr_sf_t1",
+    "title": "New Republic T-70 / E-Wing Pilot",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "new_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · New Republic Starfighter Defense",
+    "salary": 3300,
+    "risk_level": 46,
+    "promotion_path": "v314_new_jedi_order_nr_sf_t5",
+    "promotion_paths": [
+      "v314_new_jedi_order_nr_sf_t5"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Chandrila / Hosnian Flight Academy",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 24,
+        "intellect": 20
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_nr_sf_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 26,
+      "minPerformanceStats": {
+        "combat": 24,
+        "intellect": 20
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_nr_sf_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.193,
+      "annualFatalityChance": 0.051,
+      "notes": "Patrolling Rim hyperlanes against Imperial Remnant raiders and pirates."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Fly modernized New Republic starfighters defending trade lanes and newly liberated member worlds."
+  },
+  {
+    "id": "v314_new_jedi_order_nr_sf_t5",
+    "title": "New Republic Squadron Commander",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "new_republic",
+    "rankTier": 5,
+    "rankLabel": "Tier V · New Republic Starfighter Defense",
+    "salary": 13000,
+    "risk_level": 48,
+    "promotion_path": "v314_new_jedi_order_nr_sf_t10",
+    "promotion_paths": [
+      "v314_new_jedi_order_nr_sf_t10"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Defense Fleet Wing Staff",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 54,
+        "intellect": 46,
+        "charisma": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_nr_sf_t10",
+      "yearsRequired": 2,
+      "minFactionRep": 66,
+      "minPerformanceStats": {
+        "combat": 54,
+        "intellect": 46,
+        "charisma": 38
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_nr_sf_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.202,
+      "annualFatalityChance": 0.053,
+      "notes": "Rapid-response interceptions against rogue warlord fleets."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Lead a rapid-response starfighter squadron deployed from New Republic defense carriers."
+  },
+  {
+    "id": "v314_new_jedi_order_nr_sf_t10",
+    "title": "Marshal of Defense Starfighters",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "new_republic",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · New Republic Starfighter Defense",
+    "salary": 85000,
+    "risk_level": 34,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "New Republic Defense Council",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 72,
+        "intellect": 66,
+        "charisma": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.143,
+      "annualFatalityChance": 0.037,
+      "notes": "Maintaining galactic peace against emerging resurgent threats."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Shape New Republic starfighter readiness, carrier wings, and Rim rapid-response doctrines.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_new_jedi_order_nr_rng_t1",
+    "title": "New Republic Sector Ranger",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "new_republic",
+    "rankTier": 1,
+    "rankLabel": "Tier I · New Republic Orbital Rangers",
+    "salary": 3200,
+    "risk_level": 52,
+    "promotion_path": "v314_new_jedi_order_nr_rng_t5",
+    "promotion_paths": [
+      "v314_new_jedi_order_nr_rng_t5"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Rim Marshal & Drop Qualification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 26,
+        "intellect": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_nr_rng_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 28,
+      "minPerformanceStats": {
+        "combat": 26,
+        "intellect": 22
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_nr_rng_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.218,
+      "annualFatalityChance": 0.057,
+      "notes": "Hunting Imperial warlords and syndicate slavers in lawless sectors."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Enforce New Republic charters on the frontier with rapid-deployment gunships and tactical strike gear."
+  },
+  {
+    "id": "v314_new_jedi_order_nr_rng_t5",
+    "title": "Orbital Shock Marshal",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "new_republic",
+    "rankTier": 5,
+    "rankLabel": "Tier V · New Republic Orbital Rangers",
+    "salary": 12600,
+    "risk_level": 54,
+    "promotion_path": "v314_new_jedi_order_nr_rng_t10",
+    "promotion_paths": [
+      "v314_new_jedi_order_nr_rng_t10"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 34,
+      "reputation": 34,
+      "education": "Special Security Operations",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 54,
+        "intellect": 46,
+        "charisma": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_nr_rng_t10",
+      "yearsRequired": 2,
+      "minFactionRep": 66,
+      "minPerformanceStats": {
+        "combat": 54,
+        "intellect": 46,
+        "charisma": 42
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_nr_rng_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.227,
+      "annualFatalityChance": 0.059,
+      "notes": "Breaching warlord strongholds and rescuing besieged Rim colonies."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Command elite orbital-drop ranger companies neutralizing remnant fortresses and cartel warlords."
+  },
+  {
+    "id": "v314_new_jedi_order_nr_rng_t10",
+    "title": "Commander of Frontier Defense Corps",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "new_republic",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · New Republic Orbital Rangers",
+    "salary": 85000,
+    "risk_level": 38,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Senate Defense Directorate",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 72,
+        "intellect": 64,
+        "charisma": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.042,
+      "notes": "Coordinating Outer Rim security and military stabilization."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 6,
+      "charisma": 7,
+      "factionRep": 9
+    },
+    "description": "Lead the New Republic’s elite peacekeeping and rapid-deployment commandos across the frontier.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_new_jedi_order_res_sf_t1",
+    "title": "Resistance T-70 Starfighter Pilot",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Resistance Strike Wing & Commandos",
+    "salary": 2700,
+    "risk_level": 60,
+    "promotion_path": "v314_new_jedi_order_res_sf_t5",
+    "promotion_paths": [
+      "v314_new_jedi_order_res_sf_t5"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "D’Qar Strike Wing",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 24,
+        "intellect": 20
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_res_sf_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 28,
+      "minPerformanceStats": {
+        "combat": 24,
+        "intellect": 20
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_res_sf_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.252,
+      "annualFatalityChance": 0.066,
+      "notes": "Desperate defense sorties against overwhelming First Order armadas."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 6
+    },
+    "description": "Fly split-turbine T-70 X-wings defending hidden Resistance bases and civilian evacuation convoys."
+  },
+  {
+    "id": "v314_new_jedi_order_res_sf_t5",
+    "title": "Resistance Commando & Flight Captain",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Resistance Strike Wing & Commandos",
+    "salary": 11800,
+    "risk_level": 60,
+    "promotion_path": "v314_new_jedi_order_res_sf_t10",
+    "promotion_paths": [
+      "v314_new_jedi_order_res_sf_t10"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 34,
+      "reputation": 34,
+      "education": "Resistance Tactical Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 56,
+        "intellect": 44,
+        "charisma": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_res_sf_t10",
+      "yearsRequired": 2,
+      "minFactionRep": 66,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 44,
+        "charisma": 40
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_res_sf_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.252,
+      "annualFatalityChance": 0.066,
+      "notes": "Daring behind-the-lines sabotage and dreadnought strike runs."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 7
+    },
+    "description": "Lead elite Resistance strike flights and ground infiltration teams against First Order dreadnoughts."
+  },
+  {
+    "id": "v314_new_jedi_order_res_sf_t10",
+    "title": "Resistance Wing General",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Resistance Strike Wing & Commandos",
+    "salary": 85000,
+    "risk_level": 44,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Resistance High Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 74,
+        "intellect": 64,
+        "charisma": 66
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.185,
+      "annualFatalityChance": 0.048,
+      "notes": "Rallying free worlds into a galaxy-wide liberation armada."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 7,
+      "factionRep": 9
+    },
+    "description": "Command the Resistance starfighter wings and special operations strike groups.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_new_jedi_order_mnd_sf_t1",
+    "title": "Mandalorian Fang-Wing Pilot",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Mandalorian Fang-Wing & Drop Corps",
+    "salary": 3400,
+    "risk_level": 58,
+    "promotion_path": "v314_new_jedi_order_mnd_sf_t5",
+    "promotion_paths": [
+      "v314_new_jedi_order_mnd_sf_t5"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Concord Dawn Flight Trials",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 26,
+        "intellect": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_mnd_sf_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 28,
+      "minPerformanceStats": {
+        "combat": 26,
+        "intellect": 18
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_mnd_sf_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.244,
+      "annualFatalityChance": 0.064,
+      "notes": "Swivel-wing close-range dogfights and orbital drop escort runs."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 5
+    },
+    "description": "Pilot agile Mandalorian Fang starfighters and Basilisk-lineage strike craft in clan warbands."
+  },
+  {
+    "id": "v314_new_jedi_order_mnd_sf_t5",
+    "title": "Orbital Drop Supercommando",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Mandalorian Fang-Wing & Drop Corps",
+    "salary": 13800,
+    "risk_level": 62,
+    "promotion_path": "v314_new_jedi_order_mnd_sf_t10",
+    "promotion_paths": [
+      "v314_new_jedi_order_mnd_sf_t10"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 34,
+      "reputation": 34,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_mnd_sf_t10",
+      "yearsRequired": 2,
+      "minFactionRep": 68,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_mnd_sf_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.26,
+      "annualFatalityChance": 0.068,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Lead jetpack-equipped Mandalorian supercommandos breaching starship hulls and besieged citadels."
+  },
+  {
+    "id": "v314_new_jedi_order_mnd_sf_t10",
+    "title": "Mandalorian War-Fleet Marshal",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Mandalorian Fang-Wing & Drop Corps",
+    "salary": 85000,
+    "risk_level": 46,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 74,
+      "reputation": 74,
+      "education": "Clan War Council",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 78,
+        "intellect": 62,
+        "charisma": 66
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.193,
+      "annualFatalityChance": 0.051,
+      "notes": "Leading unified clan armadas in honorable galactic warfare."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Command combined Mandalorian Gauntlet drop wings and beskar shock divisions across the stars.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_new_jedi_order_spec_droid_t1",
+    "title": "Scrapyard Droid Tinkerer",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Droidsmith & Cybernetics Guild",
+    "salary": 2650,
+    "risk_level": 18,
+    "promotion_path": "v314_new_jedi_order_spec_droid_t3",
+    "promotion_paths": [
+      "v314_new_jedi_order_spec_droid_t3"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Apprentice Micro-Welder",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_spec_droid_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "intellect": 24
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_spec_droid_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.076,
+      "annualFatalityChance": 0.02,
+      "notes": "Volatile power-cell leaks and stubborn rogue pit droids."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 1,
+      "factionRep": 4
+    },
+    "description": "Salvage astromech motivators, patch servo-joints, and reprogram surplus labor droids for local starports."
+  },
+  {
+    "id": "v314_new_jedi_order_spec_droid_t3",
+    "title": "Licensed Droidsmith & Cyber-Tech",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Droidsmith & Cybernetics Guild",
+    "salary": 6900,
+    "risk_level": 20,
+    "promotion_path": "v314_new_jedi_order_spec_droid_t6",
+    "promotion_paths": [
+      "v314_new_jedi_order_spec_droid_t6"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "education": "Industrial Automaton Guild Cert",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_spec_droid_t6",
+      "yearsRequired": 2,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "intellect": 44
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_spec_droid_t6"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.084,
+      "annualFatalityChance": 0.022,
+      "notes": "High-precision neural calibration and custom combat-droid testing."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "health": 2,
+      "factionRep": 5
+    },
+    "description": "Run a bustling workshop crafting custom astromech cores, slicer droids, and precision bionic prosthetics."
+  },
+  {
+    "id": "v314_new_jedi_order_spec_droid_t6",
+    "title": "Senior Cybernetics Architect",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Droidsmith & Cybernetics Guild",
+    "salary": 15800,
+    "risk_level": 22,
+    "promotion_path": "v314_new_jedi_order_spec_droid_t9",
+    "promotion_paths": [
+      "v314_new_jedi_order_spec_droid_t9"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "Core Worlds Bio-Cybernetics Board",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 62,
+        "charisma": 36
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_spec_droid_t9",
+      "yearsRequired": 2,
+      "minFactionRep": 58,
+      "minPerformanceStats": {
+        "intellect": 62,
+        "charisma": 36
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_spec_droid_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.092,
+      "annualFatalityChance": 0.024,
+      "notes": "Corporate espionage from rival cybernetics megacorps."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "health": 3,
+      "charisma": 3,
+      "factionRep": 6
+    },
+    "description": "Design military-grade neural targeting implants, heuristic AI matrices, and life-saving cybernetic suites."
+  },
+  {
+    "id": "v314_new_jedi_order_spec_droid_t9",
+    "title": "Master Automaton Designer",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Droidsmith & Cybernetics Guild",
+    "salary": 27800,
+    "risk_level": 20,
+    "promotion_path": "v314_new_jedi_order_spec_droid_t12",
+    "promotion_paths": [
+      "v314_new_jedi_order_spec_droid_t12"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "Galactic Robotics Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 74,
+        "charisma": 52
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_spec_droid_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 52
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_spec_droid_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.084,
+      "annualFatalityChance": 0.022,
+      "notes": "High-stakes defense contracts and sentient droid ethics hearings."
+    },
+    "annualStatGrowth": {
+      "intellect": 8,
+      "charisma": 5,
+      "factionRep": 7
+    },
+    "description": "Architect entire lines of flagship tactical droids, medical suites, and flagship cybernetic augmentations."
+  },
+  {
+    "id": "v314_new_jedi_order_spec_droid_t12",
+    "title": "Galactic Cyber-Industrial Magnate",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Droidsmith & Cybernetics Guild",
+    "salary": 93000,
+    "risk_level": 18,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Foundry Board Chairmanship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 68
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.076,
+      "annualFatalityChance": 0.02,
+      "notes": "Supply-chain sabotage and Senate robotics regulation battles."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 8
+    },
+    "description": "Own droid foundries and cybernetic institutes supplying navies, clinics, and explorers across the galaxy.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_new_jedi_order_spec_arch_t1",
+    "title": "Rim Temple Field Excavator",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Galactic Archaeology & Relics",
+    "salary": 2500,
+    "risk_level": 34,
+    "promotion_path": "v314_new_jedi_order_spec_arch_t3",
+    "promotion_paths": [
+      "v314_new_jedi_order_spec_arch_t3"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Xeno-Archaeology Field Permit",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 24,
+        "health": 52
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_spec_arch_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "intellect": 24,
+        "health": 52
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_spec_arch_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.143,
+      "annualFatalityChance": 0.037,
+      "notes": "Collapsing ruins, ancient traps, and territorial relic looters."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "combat": 2,
+      "factionRep": 4
+    },
+    "description": "Map forgotten Rakatan, Zeffo, and ancient hyperspace ruins across uncharted Outer Rim worlds."
+  },
+  {
+    "id": "v314_new_jedi_order_spec_arch_t3",
+    "title": "Xeno-Historian & Script Decipherer",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Galactic Archaeology & Relics",
+    "salary": 6600,
+    "risk_level": 30,
+    "promotion_path": "v314_new_jedi_order_spec_arch_t6",
+    "promotion_paths": [
+      "v314_new_jedi_order_spec_arch_t6"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "education": "Obroa-Skai / Coruscant Archives",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 44,
+        "charisma": 28
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_spec_arch_t6",
+      "yearsRequired": 2,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "intellect": 44,
+        "charisma": 28
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_spec_arch_t6"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.126,
+      "annualFatalityChance": 0.033,
+      "notes": "Rival treasure hunters intercepting translated star-maps."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 3,
+      "factionRep": 5
+    },
+    "description": "Translate ancient Sith, Jedi, and Pre-Republic stone tablets to locate lost star-vaults."
+  },
+  {
+    "id": "v314_new_jedi_order_spec_arch_t6",
+    "title": "Holocron & Relic Authenticator",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Galactic Archaeology & Relics",
+    "salary": 14900,
+    "risk_level": 36,
+    "promotion_path": "v314_new_jedi_order_spec_arch_t9",
+    "promotion_paths": [
+      "v314_new_jedi_order_spec_arch_t9"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "Galactic Museum Curatorial Chair",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 32,
+        "intellect": 62,
+        "charisma": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_spec_arch_t9",
+      "yearsRequired": 2,
+      "minFactionRep": 58,
+      "minPerformanceStats": {
+        "combat": 32,
+        "intellect": 62,
+        "charisma": 44
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_spec_arch_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.151,
+      "annualFatalityChance": 0.04,
+      "notes": "Black-market auction ambushes and cursed Force artifacts."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 5,
+      "combat": 2,
+      "factionRep": 6
+    },
+    "description": "Authenticate priceless galactic antiquities and lead heavily escorted digs into forbidden tombs."
+  },
+  {
+    "id": "v314_new_jedi_order_spec_arch_t9",
+    "title": "Expedition Director of Ancient Vaults",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Galactic Archaeology & Relics",
+    "salary": 26200,
+    "risk_level": 38,
+    "promotion_path": "v314_new_jedi_order_spec_arch_t12",
+    "promotion_paths": [
+      "v314_new_jedi_order_spec_arch_t12"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "Unknown Regions Survey Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 44,
+        "intellect": 74,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_spec_arch_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 74,
+        "charisma": 58
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_spec_arch_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.042,
+      "notes": "Deep-space hazards and rival faction relic strike teams."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 6,
+      "combat": 3,
+      "factionRep": 7
+    },
+    "description": "Mount capital-backed expeditions into the Unknown Regions recovering lost star-maps and legendary relics."
+  },
+  {
+    "id": "v314_new_jedi_order_spec_arch_t12",
+    "title": "Grand Galactic Archivist",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Galactic Archaeology & Relics",
+    "salary": 86000,
+    "risk_level": 22,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Supreme Curatorial Council",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 84,
+        "charisma": 72
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.092,
+      "annualFatalityChance": 0.024,
+      "notes": "Guarding galaxy-altering historical secrets from warlords."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 7,
+      "factionRep": 8
+    },
+    "description": "Command the galaxy’s premier historical archives, funding expeditions and preserving millennia of lore.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_new_jedi_order_spec_holo_t1",
+    "title": "Sector HoloNet Stringer",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · HoloNet Journalism & Media",
+    "salary": 2550,
+    "risk_level": 26,
+    "promotion_path": "v314_new_jedi_order_spec_holo_t3",
+    "promotion_paths": [
+      "v314_new_jedi_order_spec_holo_t3"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Holo-Cam Press Credential",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 22,
+        "charisma": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_spec_holo_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 14,
+      "minPerformanceStats": {
+        "intellect": 22,
+        "charisma": 24
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_spec_holo_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.109,
+      "annualFatalityChance": 0.029,
+      "notes": "Covering riots, smugglers, and tense spaceport standoffs."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 4,
+      "factionRep": 4
+    },
+    "description": "File breaking dispatches from crowded Rim spaceports and local planetary assemblies."
+  },
+  {
+    "id": "v314_new_jedi_order_spec_holo_t3",
+    "title": "Frontline War Correspondent",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · HoloNet Journalism & Media",
+    "salary": 7200,
+    "risk_level": 46,
+    "promotion_path": "v314_new_jedi_order_spec_holo_t6",
+    "promotion_paths": [
+      "v314_new_jedi_order_spec_holo_t6"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 20,
+      "reputation": 20,
+      "education": "Embedded Press Clearance",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 24,
+        "intellect": 38,
+        "charisma": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_spec_holo_t6",
+      "yearsRequired": 2,
+      "minFactionRep": 38,
+      "minPerformanceStats": {
+        "combat": 24,
+        "intellect": 38,
+        "charisma": 42
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_spec_holo_t6"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.193,
+      "annualFatalityChance": 0.051,
+      "notes": "Broadcasting live from orbital blockades and active siege zones."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "combat": 2,
+      "factionRep": 6
+    },
+    "description": "Embed with starfighter wings and planetary garrisons to broadcast unvarnished war coverage to billions."
+  },
+  {
+    "id": "v314_new_jedi_order_spec_holo_t6",
+    "title": "Core Worlds Investigative Anchor",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · HoloNet Journalism & Media",
+    "salary": 16400,
+    "risk_level": 30,
+    "promotion_path": "v314_new_jedi_order_spec_holo_t9",
+    "promotion_paths": [
+      "v314_new_jedi_order_spec_holo_t9"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 44,
+      "reputation": 44,
+      "education": "Galactic Press Guild Fellow",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 54,
+        "charisma": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_spec_holo_t9",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "intellect": 54,
+        "charisma": 62
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_spec_holo_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.126,
+      "annualFatalityChance": 0.033,
+      "notes": "Retaliation from corrupt senators and crime syndicates."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 5,
+      "factionRep": 7
+    },
+    "description": "Expose high-level corruption, interview heads of state, and command prime-time galactic viewership."
+  },
+  {
+    "id": "v314_new_jedi_order_spec_holo_t9",
+    "title": "Executive HoloNet News Director",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · HoloNet Journalism & Media",
+    "salary": 28400,
+    "risk_level": 24,
+    "promotion_path": "v314_new_jedi_order_spec_holo_t12",
+    "promotion_paths": [
+      "v314_new_jedi_order_spec_holo_t12"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 66,
+      "reputation": 66,
+      "education": "Interstellar Broadcast Board",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 66,
+        "charisma": 74
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_spec_holo_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 78,
+      "minPerformanceStats": {
+        "intellect": 66,
+        "charisma": 74
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_spec_holo_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.101,
+      "annualFatalityChance": 0.026,
+      "notes": "State censorship threats and hostile corporate takeovers."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 8
+    },
+    "description": "Run sector-wide hyperwave news relays shaping galactic public opinion across thousands of star systems."
+  },
+  {
+    "id": "v314_new_jedi_order_spec_holo_t12",
+    "title": "Galactic HoloNet Media Baron",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · HoloNet Journalism & Media",
+    "salary": 94400,
+    "risk_level": 20,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 84,
+      "reputation": 84,
+      "education": "Core Media Conglomerate Chair",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 76,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.084,
+      "annualFatalityChance": 0.022,
+      "notes": "Political leverage over entire star-sector elections."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 6,
+      "factionRep": 9
+    },
+    "description": "Own the galaxy’s dominant HoloNet news, drama, and hyperwave relay empire.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_new_jedi_order_spec_cantina_t1",
+    "title": "Spaceport Tapcafe Server",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Cantina & Luxury Hospitality",
+    "salary": 2350,
+    "risk_level": 18,
+    "promotion_path": "v314_new_jedi_order_spec_cantina_t3",
+    "promotion_paths": [
+      "v314_new_jedi_order_spec_cantina_t3"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Spaceport Hospitality Permit",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_spec_cantina_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "charisma": 22
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_spec_cantina_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.076,
+      "annualFatalityChance": 0.02,
+      "notes": "Rowdy off-duty pilots and occasional blaster-drawn bar brawls."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 2,
+      "factionRep": 4
+    },
+    "description": "Pour Corellian spiced ale, pick up lucrative dockside rumors, and charm travelers from every corner of space."
+  },
+  {
+    "id": "v314_new_jedi_order_spec_cantina_t3",
+    "title": "Cantina & Sabacc Lounge Proprietor",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Cantina & Luxury Hospitality",
+    "salary": 7400,
+    "risk_level": 28,
+    "promotion_path": "v314_new_jedi_order_spec_cantina_t6",
+    "promotion_paths": [
+      "v314_new_jedi_order_spec_cantina_t6"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "education": "Licensed Gaming & Venue Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 34,
+        "charisma": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_spec_cantina_t6",
+      "yearsRequired": 2,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "intellect": 34,
+        "charisma": 42
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_spec_cantina_t6"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.118,
+      "annualFatalityChance": 0.031,
+      "notes": "Syndicate protection demands and high-stakes Sabacc disputes."
+    },
+    "annualStatGrowth": {
+      "charisma": 7,
+      "intellect": 4,
+      "factionRep": 5
+    },
+    "description": "Operate a thriving spacer cantina featuring live jizz-wailer bands, private booths, and high-roller Sabacc tables."
+  },
+  {
+    "id": "v314_new_jedi_order_spec_cantina_t6",
+    "title": "Resort & Opera Patronage Director",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Cantina & Luxury Hospitality",
+    "salary": 17200,
+    "risk_level": 22,
+    "promotion_path": "v314_new_jedi_order_spec_cantina_t9",
+    "promotion_paths": [
+      "v314_new_jedi_order_spec_cantina_t9"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "Canto Bight / Core Hospitality Guild",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 48,
+        "charisma": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_spec_cantina_t9",
+      "yearsRequired": 2,
+      "minFactionRep": 58,
+      "minPerformanceStats": {
+        "intellect": 48,
+        "charisma": 62
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_spec_cantina_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.092,
+      "annualFatalityChance": 0.024,
+      "notes": "Catering to rival diplomats, admirals, and eccentric tycoons."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 5,
+      "factionRep": 6
+    },
+    "description": "Manage glittering Core Worlds casinos, opera galas, and cloud-city luxury resorts."
+  },
+  {
+    "id": "v314_new_jedi_order_spec_cantina_t9",
+    "title": "Starliner Casino Syndicate CEO",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Cantina & Luxury Hospitality",
+    "salary": 30500,
+    "risk_level": 24,
+    "promotion_path": "v314_new_jedi_order_spec_cantina_t12",
+    "promotion_paths": [
+      "v314_new_jedi_order_spec_cantina_t12"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "Galactic Leisure Conglomerate",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 62,
+        "charisma": 74
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_spec_cantina_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "intellect": 62,
+        "charisma": 74
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_spec_cantina_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.101,
+      "annualFatalityChance": 0.026,
+      "notes": "Pirate raids on luxury starliners and currency fluctuations."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 6,
+      "factionRep": 7
+    },
+    "description": "Own a fleet of gilded luxury cruise liners and exclusive planetary resorts across the Mid and Core Worlds."
+  },
+  {
+    "id": "v314_new_jedi_order_spec_cantina_t12",
+    "title": "Core Worlds Hospitality Mogul",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Cantina & Luxury Hospitality",
+    "salary": 97000,
+    "risk_level": 18,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Galactic Commerce Guild Seat",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 72,
+        "charisma": 84
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.076,
+      "annualFatalityChance": 0.02,
+      "notes": "Hosting historic summits and secret peace negotiations."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 6,
+      "factionRep": 8
+    },
+    "description": "Command the galaxy’s premier hospitality empire where senators, spies, and legends gather.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_new_jedi_order_spec_racer_t1",
+    "title": "Podracer Pit Repulsor Mechanic",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Swoop & Podracing Circuit",
+    "salary": 2500,
+    "risk_level": 28,
+    "promotion_path": "v314_new_jedi_order_spec_racer_t3",
+    "promotion_paths": [
+      "v314_new_jedi_order_spec_racer_t3"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Rim Circuit Pit Crew Pass",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 18,
+        "intellect": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_spec_racer_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "combat": 18,
+        "intellect": 22
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_spec_racer_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.118,
+      "annualFatalityChance": 0.031,
+      "notes": "Overheated turbine couplings and explosive fuel-line blowouts."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "combat": 4,
+      "factionRep": 4
+    },
+    "description": "Tune volatile twin-turbine podracers and stripped-down swoop bikes on gritty Outer Rim tracks."
+  },
+  {
+    "id": "v314_new_jedi_order_spec_racer_t3",
+    "title": "Outer Rim Swoop & Podrace Rookie",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Swoop & Podracing Circuit",
+    "salary": 7600,
+    "risk_level": 58,
+    "promotion_path": "v314_new_jedi_order_spec_racer_t6",
+    "promotion_paths": [
+      "v314_new_jedi_order_spec_racer_t6"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 18,
+      "reputation": 18,
+      "education": "Galactic Circuit Racing License",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 42,
+        "charisma": 30,
+        "health": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_spec_racer_t6",
+      "yearsRequired": 2,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "combat": 42,
+        "charisma": 30,
+        "health": 58
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_spec_racer_t6"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.244,
+      "annualFatalityChance": 0.064,
+      "notes": "700-kph canyon hairpin turns and ruthless rival sabotage."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "charisma": 5,
+      "factionRep": 5
+    },
+    "description": "Rocket through canyon chicanes at lethal speeds, earning purse payouts and rabid fan followings."
+  },
+  {
+    "id": "v314_new_jedi_order_spec_racer_t6",
+    "title": "Boonta & Malastare Circuit Champion",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Swoop & Podracing Circuit",
+    "salary": 18600,
+    "risk_level": 56,
+    "promotion_path": "v314_new_jedi_order_spec_racer_t9",
+    "promotion_paths": [
+      "v314_new_jedi_order_spec_racer_t9"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "Grand Prix Apex Division",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 60,
+        "charisma": 52,
+        "health": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_spec_racer_t9",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "combat": 60,
+        "charisma": 52,
+        "health": 62
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_spec_racer_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.235,
+      "annualFatalityChance": 0.062,
+      "notes": "High-stakes Hutt wagers and deadly obstacle tracks."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "charisma": 7,
+      "factionRep": 7
+    },
+    "description": "Dominate marquee galactic grand prix events with custom-engineered turbines and lightning reflexes."
+  },
+  {
+    "id": "v314_new_jedi_order_spec_racer_t9",
+    "title": "Galactic Racing Icon & Team Owner",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Swoop & Podracing Circuit",
+    "salary": 31200,
+    "risk_level": 36,
+    "promotion_path": "v314_new_jedi_order_spec_racer_t12",
+    "promotion_paths": [
+      "v314_new_jedi_order_spec_racer_t12"
+    ],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 66,
+      "reputation": 66,
+      "education": "Interstellar Motorsport Syndicate",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 70,
+        "intellect": 54,
+        "charisma": 68
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_spec_racer_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "combat": 70,
+        "intellect": 54,
+        "charisma": 68
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_spec_racer_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.151,
+      "annualFatalityChance": 0.04,
+      "notes": "Rival syndicate fixing plots and prototype engine trials."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "charisma": 8,
+      "intellect": 4,
+      "factionRep": 8
+    },
+    "description": "Field an elite championship racing stable sponsored by starship manufacturers and Core aristocrats."
+  },
+  {
+    "id": "v314_new_jedi_order_spec_racer_t12",
+    "title": "Grand Commissioner of Galactic Racing",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Swoop & Podracing Circuit",
+    "salary": 92000,
+    "risk_level": 22,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Galactic Motorsport Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 72,
+        "intellect": 68,
+        "charisma": 80
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.092,
+      "annualFatalityChance": 0.024,
+      "notes": "Balancing Hutt circuits, Core tracks, and massive broadcast deals."
+    },
+    "annualStatGrowth": {
+      "charisma": 8,
+      "intellect": 6,
+      "factionRep": 9
+    },
+    "description": "Preside over the galaxy’s biggest racing circuits as an immortal icon of speed and spectacle.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
+  },
+  {
+    "id": "v314_new_jedi_order_force_shadow_t1",
+    "title": "Force Relic Seeker Initiate",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 1,
+    "rankLabel": "Tier I · Force Shadow & Relic Wardens",
+    "salary": 2800,
+    "risk_level": 42,
+    "promotion_path": "v314_new_jedi_order_force_shadow_t4",
+    "promotion_paths": [
+      "v314_new_jedi_order_force_shadow_t4"
+    ],
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "Vault & Shadow Meditations",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 22,
+        "intellect": 24
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 18
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_force_shadow_t4",
+      "yearsRequired": 1,
+      "minFactionRep": 20,
+      "minPerformanceStats": {
+        "combat": 22,
+        "intellect": 24
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_force_shadow_t4"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.176,
+      "annualFatalityChance": 0.046,
+      "notes": "Tracking unstable kyber echoes and forbidden ruins."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 6,
+      "intellect": 5,
+      "combat": 4,
+      "factionRep": 5
+    },
+    "description": "Use quiet Force perception to track lost holocrons, dangerous artifacts, and hidden dark-side nexuses."
+  },
+  {
+    "id": "v314_new_jedi_order_force_shadow_t4",
+    "title": "Covert Force Sentinel",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Force Shadow & Relic Wardens",
+    "salary": 9600,
+    "risk_level": 52,
+    "promotion_path": "v314_new_jedi_order_force_shadow_t8",
+    "promotion_paths": [
+      "v314_new_jedi_order_force_shadow_t8"
+    ],
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 26,
+      "reputation": 26,
+      "education": "Shadow Watch Qualification",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 44,
+        "intellect": 44
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 40
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_force_shadow_t8",
+      "yearsRequired": 2,
+      "minFactionRep": 50,
+      "minPerformanceStats": {
+        "combat": 44,
+        "intellect": 44
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_force_shadow_t8"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.218,
+      "annualFatalityChance": 0.057,
+      "notes": "Undercover investigations inside syndicate strongholds and hostile courts."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 7,
+      "intellect": 5,
+      "combat": 5,
+      "factionRep": 6
+    },
+    "description": "Operate without robes or fanfare—blending Force stealth, slicing, and quiet blade mastery to neutralize hidden threats."
+  },
+  {
+    "id": "v314_new_jedi_order_force_shadow_t8",
+    "title": "Shadow Investigator & Relic Warden",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Force Shadow & Relic Wardens",
+    "salary": 21000,
+    "risk_level": 56,
+    "promotion_path": "v314_new_jedi_order_force_shadow_t12",
+    "promotion_paths": [
+      "v314_new_jedi_order_force_shadow_t12"
+    ],
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 56,
+      "reputation": 56,
+      "education": "High Vault Shadow Charter",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 62,
+        "intellect": 60
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 62
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_force_shadow_t12",
+      "yearsRequired": 2,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 60
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_force_shadow_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.235,
+      "annualFatalityChance": 0.062,
+      "notes": "Duels against fallen adepts and ancient Sith/Dark-side guardians."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 7,
+      "intellect": 6,
+      "combat": 6,
+      "factionRep": 8
+    },
+    "description": "Hunt galaxy-threatening artifacts and covert Force cults before their schemes ignite sector wars."
+  },
+  {
+    "id": "v314_new_jedi_order_force_shadow_t12",
+    "title": "Master Keeper of the Shadow Vaults",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "jedi_order",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Force Shadow & Relic Wardens",
+    "salary": 85000,
+    "risk_level": 40,
+    "promotion_path": null,
+    "promotion_paths": [],
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Inner Sanctum Vault Seal",
+      "force_sensitivity": true,
+      "minStats": {
+        "combat": 74,
+        "intellect": 76
+      },
+      "force": {
+        "requiredSensitive": true,
+        "minForceLevel": 80
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.168,
+      "annualFatalityChance": 0.044,
+      "notes": "Safeguarding the most perilous holocrons in galactic history."
+    },
+    "annualStatGrowth": {
+      "forceLevel": 7,
+      "intellect": 7,
+      "combat": 5,
+      "factionRep": 9
+    },
+    "description": "Stand as supreme guardian of hidden Force vaults and covert sentinel networks across the stars.",
+    "promotionPath": {
+      "nextJobId": null,
+      "yearsRequired": 0,
+      "minFactionRep": 0,
+      "branchJobIds": []
+    }
   }
 ]

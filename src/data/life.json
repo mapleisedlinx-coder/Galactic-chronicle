@@ -2026,6 +2026,366 @@
         "health": 9
       },
       "description": "Glass-domed aquatic estate illuminated by bioluminescent Manaan reefs and private kolto spas."
+    },
+    {
+      "id": "cyber_neural_tac_processor",
+      "name": "Kuat Neural Battle-Tac Processor",
+      "type": "cybernetic",
+      "minAge": 18,
+      "price": 29500,
+      "annualUpkeep": 550,
+      "annualMoraleBonus": 4,
+      "statBonus": {
+        "intellect": 8,
+        "combat": 6
+      },
+      "description": "Cranial combat-telemetry implant linking directly to fleet holo-grids and starfighter targeting computers."
+    },
+    {
+      "id": "cyber_ocular_targeting_suite",
+      "name": "Multi-Spectrum Ocular Targeting Implant",
+      "type": "cybernetic",
+      "minAge": 16,
+      "price": 22000,
+      "annualUpkeep": 400,
+      "annualMoraleBonus": 3,
+      "statBonus": {
+        "combat": 7,
+        "intellect": 5
+      },
+      "description": "Thermal, micro-zoom, and rangefinder bionic optics prized by bounty hunters and starfighter aces."
+    },
+    {
+      "id": "cyber_adrenal_reflex_reg",
+      "name": "BioTech Adrenal Reflex Regulator",
+      "type": "cybernetic",
+      "minAge": 18,
+      "price": 33000,
+      "annualUpkeep": 650,
+      "annualMoraleBonus": 5,
+      "statBonus": {
+        "combat": 9,
+        "health": 6
+      },
+      "description": "Internal micro-regulator that spikes reaction speed during firefights while cushioning battlefield trauma."
+    },
+    {
+      "id": "cyber_cortical_slicer_jack",
+      "name": "ShadowNet Cortical Slicer Jack Mk-IV",
+      "type": "cybernetic",
+      "minAge": 16,
+      "price": 26000,
+      "annualUpkeep": 480,
+      "annualMoraleBonus": 4,
+      "statBonus": {
+        "intellect": 10,
+        "charisma": 3
+      },
+      "description": "Direct neural interface jack allowing instant decryption of military security vaults and financial ledgers."
+    },
+    {
+      "id": "gear_cortosis_officer_coat",
+      "name": "Cortosis-Weave Tactical Command Greatcoat",
+      "type": "cybernetic",
+      "minAge": 18,
+      "price": 36000,
+      "annualUpkeep": 450,
+      "annualMoraleBonus": 6,
+      "statBonus": {
+        "combat": 7,
+        "charisma": 7,
+        "health": 5
+      },
+      "description": "Immaculate Core-tailored officer greatcoat lined with flexible cortosis filaments that shrug off blaster fire."
+    },
+    {
+      "id": "gear_jet_thruster_harness",
+      "name": "JT-12 Mandalorian Vector Jetpack Rig",
+      "type": "cybernetic",
+      "minAge": 16,
+      "price": 31500,
+      "annualUpkeep": 600,
+      "annualMoraleBonus": 6,
+      "statBonus": {
+        "combat": 10,
+        "health": 3
+      },
+      "description": "High-thrust orbital drop jetpack with integrated anti-vehicle micro-missile pod."
+    },
+    {
+      "id": "cyber_subdermal_armor_weave",
+      "name": "Sub-Dermal Duraplast Armor Weave",
+      "type": "cybernetic",
+      "minAge": 18,
+      "price": 42000,
+      "annualUpkeep": 700,
+      "annualMoraleBonus": 4,
+      "statBonus": {
+        "health": 12,
+        "combat": 6
+      },
+      "description": "Invisible micro-laminated dermal reinforcement granting elite commando survivability in close combat."
+    },
+    {
+      "id": "gear_commando_carbine_kit",
+      "name": "Modular SpecForce Commando Carbine & HUD Kit",
+      "type": "cybernetic",
+      "minAge": 16,
+      "price": 24500,
+      "annualUpkeep": 380,
+      "annualMoraleBonus": 5,
+      "statBonus": {
+        "combat": 9,
+        "intellect": 3
+      },
+      "description": "Convertible sniper, anti-armor, and close-quarters blaster carbine paired with encrypted squad HUD."
+    },
+    {
+      "id": "estate_orbital_drydock_penthouse",
+      "name": "Orbital Shipyard Private Drydock & Penthouse",
+      "type": "housing",
+      "minAge": 20,
+      "price": 185000,
+      "annualUpkeep": 6200,
+      "annualMoraleBonus": 16,
+      "annualIncomeBonus": 9500,
+      "statBonus": {
+        "intellect": 5,
+        "charisma": 6
+      },
+      "description": "Private zero-G starship mooring slip attached to a panoramic luxury command suite above a major shipyard."
+    },
+    {
+      "id": "estate_beskar_citadel_vault",
+      "name": "Fortified Beskar Citadel & Dynasty Vault",
+      "type": "housing",
+      "minAge": 20,
+      "price": 240000,
+      "annualUpkeep": 7800,
+      "annualMoraleBonus": 18,
+      "annualIncomeBonus": 11000,
+      "statBonus": {
+        "combat": 8,
+        "health": 6
+      },
+      "description": "Ray-shielded mountain stronghold featuring a private armory, carbonite vault, and anti-orbital turbolaser towers."
+    },
+    {
+      "id": "estate_senatorial_spire_suite",
+      "name": "Core Worlds Senatorial Spire Residence",
+      "type": "housing",
+      "minAge": 18,
+      "price": 165000,
+      "annualUpkeep": 5800,
+      "annualMoraleBonus": 15,
+      "annualIncomeBonus": 7200,
+      "statBonus": {
+        "charisma": 9,
+        "intellect": 4
+      },
+      "description": "Glass-walled diplomatic residence overlooking the grand Senate skyline with private repulsor landing pad."
+    },
+    {
+      "id": "estate_underground_starfighter_hangar",
+      "name": "Subterranean Starfighter & SpecOps Bunker",
+      "type": "housing",
+      "minAge": 18,
+      "price": 128000,
+      "annualUpkeep": 4200,
+      "annualMoraleBonus": 12,
+      "annualIncomeBonus": 4800,
+      "statBonus": {
+        "combat": 7,
+        "intellect": 5
+      },
+      "description": "Hidden canyon hangar carved beneath basalt cliffs with concealed blast doors, fuel reserves, and briefing room."
+    },
+    {
+      "id": "estate_holocron_sanctum_archive",
+      "name": "Private Holocron Sanctum & Archive Estate",
+      "type": "housing",
+      "minAge": 18,
+      "price": 152000,
+      "annualUpkeep": 4600,
+      "annualMoraleBonus": 15,
+      "annualIncomeBonus": 5400,
+      "statBonus": {
+        "intellect": 9,
+        "forceLevel": 6
+      },
+      "description": "Serene stone sanctuary housing climate-sealed manuscript vaults, meditation pools, and ancient star-maps."
+    },
+    {
+      "id": "estate_cloud_sky_pavilion",
+      "name": "Tibanna Cloud-City Sky Pavilion",
+      "type": "housing",
+      "minAge": 20,
+      "price": 210000,
+      "annualUpkeep": 6900,
+      "annualMoraleBonus": 19,
+      "annualIncomeBonus": 12500,
+      "statBonus": {
+        "charisma": 8,
+        "health": 4
+      },
+      "description": "Floating sunset-lit luxury resort villa suspended high above gas-giant clouds with private tibanna royalties."
+    },
+    {
+      "id": "droid_bd_explorer_unit",
+      "name": "BD-Series Field Explorer & Slicer Droid",
+      "type": "droid",
+      "minAge": 12,
+      "price": 9800,
+      "annualUpkeep": 320,
+      "annualMoraleBonus": 9,
+      "statBonus": {
+        "intellect": 6,
+        "health": 5
+      },
+      "description": "Loyal shoulder-perched bipedal droid packing holo-map projectors, instant stim canisters, and overcharge scomp-links."
+    },
+    {
+      "id": "droid_k2_security_enforcer",
+      "name": "Reprogrammed KX-Series Strategic Enforcer Droid",
+      "type": "droid",
+      "minAge": 16,
+      "price": 28500,
+      "annualUpkeep": 900,
+      "annualMoraleBonus": 7,
+      "statBonus": {
+        "combat": 10,
+        "intellect": 5
+      },
+      "description": "Towering matte-black security droid with blunt sarcastic commentary, armored chassis, and lethal close-quarters strength."
+    },
+    {
+      "id": "droid_bx_commando_escort",
+      "name": "Upgraded BX-Series Commando Bodyguard Droid",
+      "type": "droid",
+      "minAge": 18,
+      "price": 34000,
+      "annualUpkeep": 1100,
+      "annualMoraleBonus": 6,
+      "statBonus": {
+        "combat": 12,
+        "health": 4
+      },
+      "description": "Acrobatic vibrosword-wielding commando droid refitted with heuristic combat subroutines and stealth plating."
+    },
+    {
+      "id": "droid_21b_surgical_suite",
+      "name": "2-1B Master Cyber-Surgical Medical Droid",
+      "type": "droid",
+      "minAge": 16,
+      "price": 21500,
+      "annualUpkeep": 750,
+      "annualMoraleBonus": 7,
+      "statBonus": {
+        "health": 12,
+        "intellect": 4
+      },
+      "description": "Hospital-grade surgical automaton equipped with precision cybernetic calibrators and bacta-infusion protocols."
+    },
+    {
+      "id": "droid_c1_rebel_astromech",
+      "name": "C1-Series Custom Combat Astromech",
+      "type": "droid",
+      "minAge": 12,
+      "price": 14200,
+      "annualUpkeep": 420,
+      "annualMoraleBonus": 8,
+      "statBonus": {
+        "intellect": 7,
+        "combat": 4
+      },
+      "description": "Feisty cobbled-together astromech equipped with electro-shock prods, rocket booster, and lightning-fast turret slicing."
+    },
+    {
+      "id": "droid_l3_protocol_navigator",
+      "name": "L3-Model Self-Modified Astrogation & Protocol Unit",
+      "type": "droid",
+      "minAge": 16,
+      "price": 24000,
+      "annualUpkeep": 620,
+      "annualMoraleBonus": 8,
+      "annualIncomeBonus": 2600,
+      "statBonus": {
+        "intellect": 9,
+        "charisma": 6
+      },
+      "description": "Fiercely independent protocol-navigator droid housing the galaxy’s fastest custom hyperlane calculation library."
+    },
+    {
+      "id": "biz_armored_convoy_wing",
+      "name": "Corellian Armored Bulk Freighter Convoy Wing",
+      "type": "starship",
+      "minAge": 18,
+      "price": 112000,
+      "annualUpkeep": 4800,
+      "annualMoraleBonus": 9,
+      "annualIncomeBonus": 19500,
+      "statBonus": {
+        "intellect": 4,
+        "charisma": 4
+      },
+      "description": "Three escorted bulk freighters running high-margin hyperlane contracts between Core shipyards and Rim colonies."
+    },
+    {
+      "id": "biz_luxury_starliner_franchise",
+      "name": "Core Worlds Luxury Starliner & Casino Franchise",
+      "type": "starship",
+      "minAge": 20,
+      "price": 168000,
+      "annualUpkeep": 7200,
+      "annualMoraleBonus": 14,
+      "annualIncomeBonus": 28500,
+      "statBonus": {
+        "charisma": 9
+      },
+      "description": "Gilded passenger starliner hosting Sabacc tournaments, diplomatic galas, and lucrative Core-to-Rim pleasure cruises."
+    },
+    {
+      "id": "biz_kuat_subcontract_tugs",
+      "name": "Orbital Shipyard Subcontracting & Salvage Fleet",
+      "type": "starship",
+      "minAge": 18,
+      "price": 94000,
+      "annualUpkeep": 3900,
+      "annualMoraleBonus": 7,
+      "annualIncomeBonus": 16800,
+      "statBonus": {
+        "intellect": 6,
+        "combat": 3
+      },
+      "description": "Heavy tractor-tugs and drydock repair skiffs servicing military battlecruisers and lucrative deep-space salvage claims."
+    },
+    {
+      "id": "biz_cantina_franchise_barge",
+      "name": "Outer Rim Mobile Cantina & Entertainment Barge",
+      "type": "vehicle",
+      "minAge": 18,
+      "price": 58000,
+      "annualUpkeep": 2400,
+      "annualMoraleBonus": 11,
+      "annualIncomeBonus": 11200,
+      "statBonus": {
+        "charisma": 7
+      },
+      "description": "Repulsor-borne cantina and Sabacc pavilion following podracing grand prix crowds and booming Rim trade fairs."
+    },
+    {
+      "id": "biz_droid_foundry_charter",
+      "name": "Independent Droid & Cybernetics Foundry Charter",
+      "type": "collectible",
+      "minAge": 18,
+      "price": 135000,
+      "annualUpkeep": 5100,
+      "annualMoraleBonus": 10,
+      "annualIncomeBonus": 23000,
+      "statBonus": {
+        "intellect": 9
+      },
+      "description": "Licensed automated assembly line producing astromechs, medical suites, and custom cybernetic rigs for galactic buyers."
     }
   ],
   "companionPool": [
@@ -3175,6 +3535,92 @@
         "morale": 20
       },
       "description": "Establish a unified galactic seat of power where Jedi, Alliance Admirals, and Imperial Knights govern as one."
+    },
+    {
+      "id": "end_orbital_starfighter_yard",
+      "name": "Commission Private Orbital Starfighter Shipyard",
+      "category": "Military",
+      "cost": 290000,
+      "minRankTier": 4,
+      "annualIncome": 34000,
+      "legacyPoints": 390,
+      "statBonus": {
+        "combat": 10,
+        "intellect": 12
+      },
+      "description": "Construct a sovereign orbital drydock ring manufacturing elite interceptor wings and hyperdrive refits."
+    },
+    {
+      "id": "end_cybernetics_conglomerate",
+      "name": "Found Galactic Cybernetics & Droid Conglomerate",
+      "category": "Commerce",
+      "cost": 245000,
+      "minRankTier": 3,
+      "annualIncome": 36500,
+      "legacyPoints": 360,
+      "statBonus": {
+        "intellect": 14,
+        "health": 8
+      },
+      "description": "Unite Rim droidsmith guilds and Core bio-labs into the galaxy’s foremost robotics and cybernetic powerhouse."
+    },
+    {
+      "id": "end_armored_convoy_syndicate",
+      "name": "Establish Armored Hyperlane Convoy Syndicate",
+      "category": "Commerce",
+      "cost": 215000,
+      "minRankTier": 3,
+      "annualIncome": 32000,
+      "legacyPoints": 330,
+      "statBonus": {
+        "charisma": 10,
+        "combat": 8
+      },
+      "description": "Field an armed merchant armada guaranteeing safe passage of coaxium, bacta, and beskar across war-torn sectors."
+    },
+    {
+      "id": "end_grand_war_college",
+      "name": "Endow Grand Galactic War College",
+      "category": "Military",
+      "cost": 270000,
+      "minRankTier": 5,
+      "annualIncome": 24000,
+      "legacyPoints": 420,
+      "statBonus": {
+        "combat": 12,
+        "charisma": 12,
+        "intellect": 10
+      },
+      "description": "Establish an immortal military academy training future starfighter marshals, drop commandos, and fleet admirals."
+    },
+    {
+      "id": "end_holonet_broadcast_network",
+      "name": "Launch Core-to-Rim HoloNet Broadcast Empire",
+      "category": "Civic",
+      "cost": 230000,
+      "minRankTier": 3,
+      "annualIncome": 33500,
+      "legacyPoints": 375,
+      "statBonus": {
+        "charisma": 15,
+        "intellect": 8
+      },
+      "description": "Build sovereign hyperwave relay buoys delivering news, opera, and sports across ten thousand star systems."
+    },
+    {
+      "id": "end_sovereign_deep_space_citadel",
+      "name": "Construct Deep-Space Sovereign Citadel",
+      "category": "Legacy",
+      "cost": 360000,
+      "minRankTier": 6,
+      "annualIncome": 41000,
+      "legacyPoints": 500,
+      "statBonus": {
+        "combat": 14,
+        "charisma": 12,
+        "intellect": 10
+      },
+      "description": "Anchor a shielded orbital bastion housing your dynasty vault, starfighter wings, and galactic archive forever."
     }
   ],
   "ribbons": [
@@ -3435,7 +3881,78 @@
       "name": "Keeper of the Holocron",
       "icon": "book",
       "description": "Record a Personal Holocron or collect 3+ ancient Force artifacts."
+    },
+    {
+      "id": "rib_starfighter_ace",
+      "name": "Starfighter Ace Cross",
+      "icon": "rocket",
+      "description": "Serve and excel in a galactic Starfighter Corps or Interceptor Wing."
+    },
+    {
+      "id": "rib_orbital_drop",
+      "name": "Orbital Drop Shock Star",
+      "icon": "shield",
+      "description": "Survive and command orbital drop commando or SpecForce assaults."
+    },
+    {
+      "id": "rib_siege_breaker",
+      "name": "Siege Breaker Clasp",
+      "icon": "flame",
+      "description": "Lead armored walker or heavy siege artillery divisions into victory."
+    },
+    {
+      "id": "rib_signals_cipher",
+      "name": "Signals Cryptology Cipher",
+      "icon": "zap",
+      "description": "Master military intelligence, signals warfare, or counter-insurgency."
+    },
+    {
+      "id": "rib_fleet_shipwright",
+      "name": "Master Fleet Shipwright Crest",
+      "icon": "building",
+      "description": "Direct orbital shipyards, naval logistics, or custom starship upgrades."
+    },
+    {
+      "id": "rib_master_droidsmith",
+      "name": "Master Droidsmith Seal",
+      "icon": "sparkles",
+      "description": "Build a reputation in droidsmithing, cybernetics, or custom droid fleets."
+    },
+    {
+      "id": "rib_grand_archivist",
+      "name": "Grand Archivist Laurel",
+      "icon": "book",
+      "description": "Uncover ancient galactic relics and preserve forgotten star-lore."
+    },
+    {
+      "id": "rib_holonet_truth",
+      "name": "HoloNet Truth Medallion",
+      "icon": "star",
+      "description": "Shape galactic opinion as a war correspondent or HoloNet director."
+    },
+    {
+      "id": "rib_hospitality_crown",
+      "name": "Hospitality Sovereign Crown",
+      "icon": "crown",
+      "description": "Build a thriving cantina, resort, or luxury starliner empire."
+    },
+    {
+      "id": "rib_boonta_legend",
+      "name": "Boonta Circuit Legend",
+      "icon": "award",
+      "description": "Dominate the high-speed swoop and podracing circuits of the galaxy."
+    },
+    {
+      "id": "rib_shadow_warden",
+      "name": "Shadow Vault Guardian",
+      "icon": "compass",
+      "description": "Walk the covert path of the Force Shadow and safeguard ancient vaults."
+    },
+    {
+      "id": "rib_vanguard_314",
+      "name": "Vanguard 3.1.4 Pioneer",
+      "icon": "medal",
+      "description": "Chart a galactic career and outfit upgrades in the Version 3.1.4 expansion."
     }
   ]
 }
-

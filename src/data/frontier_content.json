@@ -47,6 +47,54 @@
       "smugglingEvadeBonus": 6,
       "transitDiplomacyBonus": 6,
       "cargoBonus": 0
+    },
+    {
+      "id": "tactical_war_holotable",
+      "name": "Fleet Tactical War-Room Holotable",
+      "cost": 3400,
+      "subtitle": "Live sector battle projections, encrypted holo-links, and starfighter sortie planning terminals.",
+      "effectSummary": "+4 Morale/yr · +14% Transit Diplomacy · +8% Evade",
+      "annualMoraleDelta": 4,
+      "annualHealthDelta": 0,
+      "smugglingEvadeBonus": 8,
+      "transitDiplomacyBonus": 14,
+      "cargoBonus": 4
+    },
+    {
+      "id": "droid_cyber_workbench",
+      "name": "Droidsmith & Cybernetics Repair Bay",
+      "cost": 3800,
+      "subtitle": "Full diagnostic gantry, micro-laser bench, and spare heuristic droid cores.",
+      "effectSummary": "+3 Health/yr · +3 Morale/yr · +12% Evade",
+      "annualMoraleDelta": 3,
+      "annualHealthDelta": 3,
+      "smugglingEvadeBonus": 12,
+      "transitDiplomacyBonus": 6,
+      "cargoBonus": 6
+    },
+    {
+      "id": "armored_dynasty_vault",
+      "name": "Armored Dynasty Relic & Credit Vault",
+      "cost": 4600,
+      "subtitle": "Biometric beskar-lined vault preserving family heirlooms, holocrons, and bulk cargo reserves.",
+      "effectSummary": "+5 Morale/yr · +25 Cargo Cap · +10% Transit Diplomacy",
+      "annualMoraleDelta": 5,
+      "annualHealthDelta": 0,
+      "smugglingEvadeBonus": 4,
+      "transitDiplomacyBonus": 10,
+      "cargoBonus": 25
+    },
+    {
+      "id": "hydroponic_med_garden",
+      "name": "Hydroponic Bacta & Med-Garden Sanctuary",
+      "cost": 4100,
+      "subtitle": "Living botanical oxygen scrubbers and fresh bacta synthesis pods for long deep-space deployments.",
+      "effectSummary": "+6 Health/yr · +5 Morale/yr · +8% Crew Harmony",
+      "annualMoraleDelta": 5,
+      "annualHealthDelta": 6,
+      "smugglingEvadeBonus": 0,
+      "transitDiplomacyBonus": 8,
+      "cargoBonus": 0
     }
   ],
   "routeProfiles": [
@@ -54,7 +102,7 @@
       "id": "safe_core",
       "name": "Safe Core Hyperlane",
       "subtitle": "Patrolled beacon lanes with reliable astrogation and customs checkpoints.",
-      "fareMultiplier": 1.0,
+      "fareMultiplier": 1,
       "encounterChance": 0.25,
       "smugglingBonusPct": 0,
       "heatDeltaOnRun": -1
@@ -76,6 +124,33 @@
       "encounterChance": 0.8,
       "smugglingBonusPct": 28,
       "heatDeltaOnRun": 3
+    },
+    {
+      "id": "armored_convoy_escort",
+      "name": "Armored Military Convoy Escort",
+      "subtitle": "Travel inside a gunship-screened convoy corridor with heavy anti-pirate deterrence.",
+      "fareMultiplier": 1.35,
+      "encounterChance": 0.14,
+      "smugglingBonusPct": 5,
+      "heatDeltaOnRun": -2
+    },
+    {
+      "id": "diplomatic_fast_lane",
+      "name": "Core Diplomatic & Trade Fast-Lane",
+      "subtitle": "Priority beacon clearance through Core commercial checkpoints for high-margin cargo.",
+      "fareMultiplier": 1.25,
+      "encounterChance": 0.2,
+      "smugglingBonusPct": 14,
+      "heatDeltaOnRun": -1
+    },
+    {
+      "id": "ghost_transponder_bypass",
+      "name": "Ghost-Transponder Rim Bypass",
+      "subtitle": "Uncharted hyper-skips using forged military codes for massive black-market margins.",
+      "fareMultiplier": 0.85,
+      "encounterChance": 0.48,
+      "smugglingBonusPct": 38,
+      "heatDeltaOnRun": 3
     }
   ],
   "fleetFormations": [
@@ -88,7 +163,7 @@
       "minFleetUnits": 1,
       "fleetCombatPowerBonus": 4,
       "readinessDrainMultiplier": 0.95,
-      "fleetRewardMultiplier": 1.0,
+      "fleetRewardMultiplier": 1,
       "fuelFareMultiplier": 0.88,
       "encounterChanceDelta": -0.05,
       "smugglingPayoutBonusPct": 4,
@@ -108,8 +183,8 @@
       "fleetCombatPowerBonus": 10,
       "readinessDrainMultiplier": 0.85,
       "fleetRewardMultiplier": 1.05,
-      "fuelFareMultiplier": 1.0,
-      "encounterChanceDelta": 0.0,
+      "fuelFareMultiplier": 1,
+      "encounterChanceDelta": 0,
       "smugglingPayoutBonusPct": 0,
       "smugglingEvadeBonus": 0,
       "transitCombatBonus": 8,
@@ -165,7 +240,7 @@
       "fleetCombatPowerBonus": 18,
       "readinessDrainMultiplier": 0.95,
       "fleetRewardMultiplier": 1.15,
-      "fuelFareMultiplier": 1.0,
+      "fuelFareMultiplier": 1,
       "encounterChanceDelta": 0.04,
       "smugglingPayoutBonusPct": 6,
       "smugglingEvadeBonus": 4,
@@ -265,6 +340,76 @@
       "ionDisableBonusPct": 8,
       "hardpointBreachPct": 12,
       "fleetPowerBonus": 12
+    },
+    {
+      "id": "wep_heavy_ion_battery",
+      "name": "Borstel NK-7 Heavy Ion Cannon Battery",
+      "manufacturer": "Borstel Galactic Defense",
+      "price": 4200,
+      "subtitle": "Twin overcharged ion barrels engineered to short-circuit capital shields and disable blockade frigates.",
+      "effectSummary": "+11 Firepower · +18% Ion Disable · +9 Fleet Power",
+      "firepowerBonus": 11,
+      "spaceCombatBonus": 8,
+      "encounterCombatBonus": 10,
+      "ionDisableBonusPct": 18,
+      "hardpointBreachPct": 8,
+      "fleetPowerBonus": 9
+    },
+    {
+      "id": "wep_concussion_salvo_pod",
+      "name": "Krupx MG7-A Concussion & Proton Salvo Pod",
+      "manufacturer": "Krupx Munitions",
+      "price": 5400,
+      "subtitle": "Rapid-reload warhead bays unleashing synchronized torpedo spreads against heavy cruiser hulls.",
+      "effectSummary": "+15 Firepower · +14% Hardpoint Breach · +12 Fleet Power",
+      "firepowerBonus": 15,
+      "spaceCombatBonus": 11,
+      "encounterCombatBonus": 12,
+      "ionDisableBonusPct": 4,
+      "hardpointBreachPct": 14,
+      "fleetPowerBonus": 12
+    },
+    {
+      "id": "wep_repeating_turbolasers",
+      "name": "Kuat XX-10 Twin Repeating Turbolasers",
+      "manufacturer": "Kuat Drive Yards",
+      "price": 7800,
+      "subtitle": "Capital-grade twin turbolaser turrets stepped down for corvette and heavy gunship reactor grids.",
+      "effectSummary": "+19 Firepower · +14 Space Combat · +16 Fleet Power",
+      "firepowerBonus": 19,
+      "spaceCombatBonus": 14,
+      "encounterCombatBonus": 15,
+      "ionDisableBonusPct": 6,
+      "hardpointBreachPct": 16,
+      "fleetPowerBonus": 16
+    },
+    {
+      "id": "wep_seismic_charge_bay",
+      "name": "Aft Seismic Charge Deployment Bay",
+      "manufacturer": "Kuat Systems Engineering",
+      "price": 6200,
+      "subtitle": "Drops imploding sonic-wave charges that shatter pursuing interceptor squadrons in asteroid belts.",
+      "effectSummary": "+14 Firepower · +14% Transit Combat · +12% Breach",
+      "firepowerBonus": 14,
+      "spaceCombatBonus": 10,
+      "encounterCombatBonus": 14,
+      "ionDisableBonusPct": 10,
+      "hardpointBreachPct": 12,
+      "fleetPowerBonus": 11
+    },
+    {
+      "id": "wep_composite_proton_lance",
+      "name": "Slayn & Korpil Composite-Beam Proton Lance",
+      "manufacturer": "Slayn & Korpil",
+      "price": 9600,
+      "subtitle": "Converging quad-beam super-capacitor cannon capable of slicing through reinforced capital armor.",
+      "effectSummary": "+24 Firepower · +22% Hardpoint Breach · +20 Fleet Power",
+      "firepowerBonus": 24,
+      "spaceCombatBonus": 17,
+      "encounterCombatBonus": 18,
+      "ionDisableBonusPct": 8,
+      "hardpointBreachPct": 22,
+      "fleetPowerBonus": 20
     }
   ],
   "shipShieldModules": [
@@ -347,6 +492,86 @@
       "encounterChanceDelta": -0.1,
       "heatDeltaOnRun": -1,
       "annualHealthDelta": 0
+    },
+    {
+      "id": "shd_mon_cala_redundant",
+      "name": "Mon Calamari Redundant Backup Shield Grid",
+      "manufacturer": "Mon Calamari Shipyards",
+      "price": 5800,
+      "subtitle": "Layered organic-pattern emitter nodes that cycle backup shields online the instant primary arcs drop.",
+      "effectSummary": "+42 Shield Cap · +14% Mitigation · +18% Regen",
+      "shieldCapacityBonus": 42,
+      "mitigationPct": 14,
+      "shieldRegenBonusPct": 18,
+      "hullIntegrityBonus": 14,
+      "smugglingEvadeBonus": 6,
+      "encounterChanceDelta": 0,
+      "heatDeltaOnRun": 0,
+      "annualHealthDelta": 1
+    },
+    {
+      "id": "shd_stygium_stealth_hull",
+      "name": "Stygium-Coated Sensor-Absorbent Plating",
+      "manufacturer": "Sienar Advanced Projects",
+      "price": 7200,
+      "subtitle": "Dark gravitic-absorbent hull tiles that slash customs detection and deflect grazing flak.",
+      "effectSummary": "+26 Shield Cap · +18% Evade · -2 Heat/Run",
+      "shieldCapacityBonus": 26,
+      "mitigationPct": 10,
+      "shieldRegenBonusPct": 10,
+      "hullIntegrityBonus": 16,
+      "smugglingEvadeBonus": 18,
+      "encounterChanceDelta": -0.06,
+      "heatDeltaOnRun": -2,
+      "annualHealthDelta": 0
+    },
+    {
+      "id": "shd_beskar_bulkheads",
+      "name": "MandalMotors Reinforced Beskar-Steel Bulkheads",
+      "manufacturer": "MandalMotors",
+      "price": 8400,
+      "subtitle": "Heavy laminated hull ribs engineered to survive direct torpedo impacts and boarding breaches.",
+      "effectSummary": "+34 Shield Cap · +28 Hull Integrity · +15% Mitigation",
+      "shieldCapacityBonus": 34,
+      "mitigationPct": 15,
+      "shieldRegenBonusPct": 8,
+      "hullIntegrityBonus": 28,
+      "smugglingEvadeBonus": 5,
+      "encounterChanceDelta": 0,
+      "heatDeltaOnRun": 0,
+      "annualHealthDelta": 2
+    },
+    {
+      "id": "shd_rapid_capacitor_bank",
+      "name": "Corellian Overclocked Shield Capacitor Bank",
+      "manufacturer": "Corellian Engineering Corp.",
+      "price": 4900,
+      "subtitle": "High-discharge surge banks that snap depleted deflector arcs back to full strength mid-dogfight.",
+      "effectSummary": "+30 Shield Cap · +24% Shield Regen · +8% Evade",
+      "shieldCapacityBonus": 30,
+      "mitigationPct": 9,
+      "shieldRegenBonusPct": 24,
+      "hullIntegrityBonus": 10,
+      "smugglingEvadeBonus": 8,
+      "encounterChanceDelta": 0,
+      "heatDeltaOnRun": 0,
+      "annualHealthDelta": 0
+    },
+    {
+      "id": "shd_molecular_deflector",
+      "name": "Experimental Molecular Energy-Absorbing Shield",
+      "manufacturer": "Kuat / Chiss Research",
+      "price": 10800,
+      "subtitle": "Converts incoming laser kinetic energy directly back into shield regeneration and weapon capacitors.",
+      "effectSummary": "+52 Shield Cap · +18% Mitigation · +22% Regen",
+      "shieldCapacityBonus": 52,
+      "mitigationPct": 18,
+      "shieldRegenBonusPct": 22,
+      "hullIntegrityBonus": 20,
+      "smugglingEvadeBonus": 10,
+      "encounterChanceDelta": 0,
+      "heatDeltaOnRun": -1,
+      "annualHealthDelta": 1
     }
   ],
   "crewBanterTemplates": [
@@ -364,29 +589,55 @@
       "id": "enc_interdictor_sweep",
       "title": "Interdictor Customs Sweep",
       "category": "patrol",
-      "routes": ["safe_core", "rim_shortcut", "shadow_run"],
+      "routes": [
+        "safe_core",
+        "rim_shortcut",
+        "shadow_run"
+      ],
       "prompt": "Starlines collapse prematurely as a gravity-well picket cruiser pulls {ship} out of hyperspace en route to {planet}. A stern officer demands transponder logs and a full cargo telemetry scan.",
       "choices": [
         {
           "id": "bluff_manifest",
           "label": "Transmit Spoofed Diplomatic Manifest",
-          "statCheck": { "stat": "charisma", "threshold": 48 },
+          "statCheck": {
+            "stat": "charisma",
+            "threshold": 48
+          },
           "usesSmugglerHold": true,
           "usesDiplomacy": true,
           "successText": "Your forged clearance codes pass inspection cleanly. The picket commander waves {ship} back into hyperspace toward {planet}.",
           "failText": "An auxiliary scanner flags an inconsistency—you are slapped with an impound fine and fresh heat before breaking free.",
-          "successEffects": { "morale": 4, "reputation": 2, "heat": -2 },
-          "failEffects": { "credits": -320, "heat": 6, "morale": -3 }
+          "successEffects": {
+            "morale": 4,
+            "reputation": 2,
+            "heat": -2
+          },
+          "failEffects": {
+            "credits": -320,
+            "heat": 6,
+            "morale": -3
+          }
         },
         {
           "id": "microjump_slip",
           "label": "Punch Emergency Micro-Jump Around the Cone",
-          "statCheck": { "stat": "intellect", "threshold": 52 },
+          "statCheck": {
+            "stat": "intellect",
+            "threshold": 52
+          },
           "usesSmugglerHold": true,
           "successText": "You sling {ship} around the outer edge of the gravity shadow and snap back into hyperspace, leaving the patrol empty-handed!",
           "failText": "Turbolaser warning shots graze your rear shields as you scramble away, scorching a power coupling.",
-          "successEffects": { "credits": 180, "morale": 5, "heat": 2 },
-          "failEffects": { "health": -6, "credits": -240, "heat": 5 }
+          "successEffects": {
+            "credits": 180,
+            "morale": 5,
+            "heat": 2
+          },
+          "failEffects": {
+            "health": -6,
+            "credits": -240,
+            "heat": 5
+          }
         },
         {
           "id": "bribe_customs",
@@ -394,8 +645,13 @@
           "costCredits": 220,
           "successText": "A quiet credit chip changes hands over the docking tube. The inspector stamps {ship} clean and clears your corridor.",
           "failText": "The credit transfer clears slowly, costing you credits and peace of mind.",
-          "successEffects": { "heat": -3, "morale": 1 },
-          "failEffects": { "heat": 2 }
+          "successEffects": {
+            "heat": -3,
+            "morale": 1
+          },
+          "failEffects": {
+            "heat": 2
+          }
         }
       ]
     },
@@ -403,25 +659,44 @@
       "id": "enc_drifting_derelict",
       "title": "Drifting War-Era Frigate",
       "category": "salvage",
-      "routes": ["rim_shortcut", "shadow_run"],
+      "routes": [
+        "rim_shortcut",
+        "shadow_run"
+      ],
       "prompt": "Proximity sensors aboard {ship} ping a scorched, powerless escort frigate tumbling slowly along the slipstream to {planet}. Its auxiliary vault beacon still flickers.",
       "choices": [
         {
           "id": "salvage_vault",
           "label": "Dock & Crack the Auxiliary Vault",
-          "statCheck": { "stat": "intellect", "threshold": 46 },
+          "statCheck": {
+            "stat": "intellect",
+            "threshold": 46
+          },
           "successText": "You cut past a dead security bulkhead and haul out intact coaxium cells and pristine military optics!",
           "failText": "An old security stun-arc shorts your cutting torch, leaving you bruised and empty-handed.",
-          "successEffects": { "credits": 620, "intellect": 2, "morale": 4 },
-          "failEffects": { "health": -7, "morale": -2 }
+          "successEffects": {
+            "credits": 620,
+            "intellect": 2,
+            "morale": 4
+          },
+          "failEffects": {
+            "health": -7,
+            "morale": -2
+          }
         },
         {
           "id": "recover_blackbox",
           "label": "Download Flight Recorder & Honor the Fallen",
           "successText": "You pull the ship's memorial logs and broadcast them to Sector Rescue. Families and archivists wire a grateful finder's stipend.",
           "failText": "You record the coordinates and continue safely on course.",
-          "successEffects": { "credits": 240, "reputation": 4, "morale": 5 },
-          "failEffects": { "morale": 2 }
+          "successEffects": {
+            "credits": 240,
+            "reputation": 4,
+            "morale": 5
+          },
+          "failEffects": {
+            "morale": 2
+          }
         }
       ]
     },
@@ -429,27 +704,52 @@
       "id": "enc_pirate_toll",
       "title": "Weequay Raider Toll Blockade",
       "category": "pirates",
-      "routes": ["rim_shortcut", "shadow_run"],
+      "routes": [
+        "rim_shortcut",
+        "shadow_run"
+      ],
       "prompt": "Three patched-up starfighters drop out of an asteroid wake ahead of {ship}, painting your hull with target locks on the approach to {planet}. Their captain laughs over open comms: 'Pay the lane tax or lose your engines.'",
       "choices": [
         {
           "id": "outfly_raiders",
           "label": "Run Defensive Evasion & Counter-Fire",
-          "statCheck": { "stat": "combat", "threshold": 50 },
+          "statCheck": {
+            "stat": "combat",
+            "threshold": 50
+          },
           "successText": "You corkscrew through the debris belt, clip the lead raider's stabilizer, and scoop up their dropped cargo pod!",
           "failText": "Laser cannons rattle {ship}'s hull plates before you jump clear, forcing emergency field repairs.",
-          "successEffects": { "credits": 480, "combat": 2, "morale": 5, "reputation": 3 },
-          "failEffects": { "health": -9, "credits": -260, "morale": -3 }
+          "successEffects": {
+            "credits": 480,
+            "combat": 2,
+            "morale": 5,
+            "reputation": 3
+          },
+          "failEffects": {
+            "health": -9,
+            "credits": -260,
+            "morale": -3
+          }
         },
         {
           "id": "parley_syndicate",
           "label": "Parley Under Cantina Code",
-          "statCheck": { "stat": "charisma", "threshold": 45 },
+          "statCheck": {
+            "stat": "charisma",
+            "threshold": 45
+          },
           "usesDiplomacy": true,
           "successText": "You drop a few Rim cantina names and trade a crate of rations for safe passage—and a tip on hot prices on {planet}.",
           "failText": "The raiders laugh off your bluff and skim 250 credits before breaking lock.",
-          "successEffects": { "credits": 140, "charisma": 1, "morale": 3 },
-          "failEffects": { "credits": -250, "morale": -2 }
+          "successEffects": {
+            "credits": 140,
+            "charisma": 1,
+            "morale": 3
+          },
+          "failEffects": {
+            "credits": -250,
+            "morale": -2
+          }
         },
         {
           "id": "pay_toll",
@@ -457,8 +757,12 @@
           "costCredits": 260,
           "successText": "The raiders tip their wings and peel off. {ship} arrives at {planet} without a scratch.",
           "failText": "You pay the toll and move on.",
-          "successEffects": { "morale": -1 },
-          "failEffects": { "morale": -1 }
+          "successEffects": {
+            "morale": -1
+          },
+          "failEffects": {
+            "morale": -1
+          }
         }
       ]
     },
@@ -466,7 +770,11 @@
       "id": "enc_stowaway_courier",
       "title": "Stowaway in the Maintenance Crawlway",
       "category": "story",
-      "routes": ["safe_core", "rim_shortcut", "shadow_run"],
+      "routes": [
+        "safe_core",
+        "rim_shortcut",
+        "shadow_run"
+      ],
       "prompt": "Mid-jump to {planet}, {crew} catches a nervous young courier hiding behind {ship}'s coolant coils clutching a sealed datarod. 'Please—drop me at {planet}'s lower docks and I'll pay double standard fare!'",
       "choices": [
         {
@@ -474,16 +782,29 @@
           "label": "Give Them a Bunk & Quiet Passage",
           "successText": "You share a warm meal in the galley and slip them past customs at {planet}. They hand over a generous credit stick and lifelong gratitude.",
           "failText": "They slip into the crowd on arrival.",
-          "successEffects": { "credits": 420, "morale": 6, "reputation": 3, "heat": 2 },
-          "failEffects": { "morale": 2 }
+          "successEffects": {
+            "credits": 420,
+            "morale": 6,
+            "reputation": 3,
+            "heat": 2
+          },
+          "failEffects": {
+            "morale": 2
+          }
         },
         {
           "id": "report_authorities",
           "label": "Alert Planetary Port Security on Arrival",
           "successText": "Port authorities meet {ship} at the docking bay and issue a standard compliance bounty while clearing your heat record.",
           "failText": "Security logs your report with a nod.",
-          "successEffects": { "credits": 280, "heat": -5, "morale": -2 },
-          "failEffects": { "heat": -2 }
+          "successEffects": {
+            "credits": 280,
+            "heat": -5,
+            "morale": -2
+          },
+          "failEffects": {
+            "heat": -2
+          }
         }
       ]
     },
@@ -491,25 +812,45 @@
       "id": "enc_distress_beacon",
       "title": "Outer Rim Medical Shuttle Distress",
       "category": "rescue",
-      "routes": ["safe_core", "rim_shortcut"],
+      "routes": [
+        "safe_core",
+        "rim_shortcut"
+      ],
       "prompt": "A crackling emergency frequency cuts across {ship}'s cockpit: a civilian medical hopper bound for {planet} has lost its hyperdrive motivator near a radiation drift.",
       "choices": [
         {
           "id": "tow_and_repair",
           "label": "Rig a Spare Coupling & Tow Them In",
-          "statCheck": { "stat": "intellect", "threshold": 42 },
+          "statCheck": {
+            "stat": "intellect",
+            "threshold": 42
+          },
           "successText": "You splice a bypass relay and escort the shuttle safely to {planet}. Local HoloNet feeds praise your seamanship!",
           "failText": "The tow burns through extra fuel cells, though everyone reaches port alive.",
-          "successEffects": { "credits": 380, "reputation": 6, "morale": 6, "heat": -3 },
-          "failEffects": { "credits": -100, "reputation": 3, "morale": 2 }
+          "successEffects": {
+            "credits": 380,
+            "reputation": 6,
+            "morale": 6,
+            "heat": -3
+          },
+          "failEffects": {
+            "credits": -100,
+            "reputation": 3,
+            "morale": 2
+          }
         },
         {
           "id": "relay_beacon",
           "label": "Relay Coordinates to Sector Rescue & Stay on Schedule",
           "successText": "You boost their signal on a clean hyper-relay and keep {ship} on tight schedule for {planet}.",
           "failText": "You continue toward port.",
-          "successEffects": { "morale": 1, "reputation": 1 },
-          "failEffects": { "morale": 0 }
+          "successEffects": {
+            "morale": 1,
+            "reputation": 1
+          },
+          "failEffects": {
+            "morale": 0
+          }
         }
       ]
     },
@@ -517,25 +858,42 @@
       "id": "enc_gravity_eddy",
       "title": "Hyperlane Solar Flare & Eddy",
       "category": "hazard",
-      "routes": ["rim_shortcut", "shadow_run"],
+      "routes": [
+        "rim_shortcut",
+        "shadow_run"
+      ],
       "prompt": "A sudden stellar flare twists the hyperspace corridor into {planet}, rattling {ship}'s bulkheads and scrambling the navicomputer.",
       "choices": [
         {
           "id": "manual_astrogate",
           "label": "Plot a Manual Vector Through the Eddy",
-          "statCheck": { "stat": "intellect", "threshold": 48 },
+          "statCheck": {
+            "stat": "intellect",
+            "threshold": 48
+          },
           "successText": "You ride the gravitational sling like a seasoned Corellian pilot, shaving hours off the jump and saving fuel!",
           "failText": "Turbulence jolts the cabin and drains shield capacitors before you stabilize.",
-          "successEffects": { "credits": 220, "intellect": 2, "morale": 4 },
-          "failEffects": { "health": -5, "morale": -3 }
+          "successEffects": {
+            "credits": 220,
+            "intellect": 2,
+            "morale": 4
+          },
+          "failEffects": {
+            "health": -5,
+            "morale": -3
+          }
         },
         {
           "id": "drop_cool_down",
           "label": "Drop to Sublight & Wait Out the Flare",
           "successText": "Patience pays off—{ship} coasts safely past the flare while the crew plays a relaxed round of Sabacc.",
           "failText": "You arrive calmly behind schedule.",
-          "successEffects": { "morale": 3 },
-          "failEffects": { "morale": 1 }
+          "successEffects": {
+            "morale": 3
+          },
+          "failEffects": {
+            "morale": 1
+          }
         }
       ]
     }
@@ -605,7 +963,9 @@
       "maxValuation": 4200,
       "legacyPoints": 18,
       "bonusSummary": "+5 Combat · +3 Annual Rep · Heirloom Grade",
-      "statBonus": { "combat": 5 },
+      "statBonus": {
+        "combat": 5
+      },
       "lore": "Pure beskar steel stamped with an ancestral foundry mark—impervious to blaster fire and coveted across every era."
     },
     {
@@ -616,7 +976,10 @@
       "maxValuation": 5200,
       "legacyPoints": 22,
       "bonusSummary": "+6 Force (or +5 Intellect) · +6 Morale",
-      "statBonus": { "intellect": 5, "morale": 6 },
+      "statBonus": {
+        "intellect": 5,
+        "morale": 6
+      },
       "lore": "A living crystal fragment humming softly in a velvet stasis case, whispering of frozen cavern shrines."
     },
     {
@@ -627,7 +990,9 @@
       "maxValuation": 3100,
       "legacyPoints": 14,
       "bonusSummary": "+5 Charisma · +15% Sabacc Payouts",
-      "statBonus": { "charisma": 5 },
+      "statBonus": {
+        "charisma": 5
+      },
       "lore": "Balanced durasteel Sabacc tiles inlaid with gold foil—rumored to have won a freighter on Cloud City."
     },
     {
@@ -638,7 +1003,9 @@
       "maxValuation": 4800,
       "legacyPoints": 20,
       "bonusSummary": "+6 Intellect · +10% Hyperspace Astrogation",
-      "statBonus": { "intellect": 6 },
+      "statBonus": {
+        "intellect": 6
+      },
       "lore": "An enigmatic star-chart sphere etched with forgotten hyperlanes predating the Old Republic."
     },
     {
@@ -649,7 +1016,10 @@
       "maxValuation": 3600,
       "legacyPoints": 16,
       "bonusSummary": "+4 Combat · +4 Charisma",
-      "statBonus": { "combat": 4, "charisma": 4 },
+      "statBonus": {
+        "combat": 4,
+        "charisma": 4
+      },
       "lore": "A weathered clan crest worn by Outer Rim marshals and legendary bounty trackers."
     },
     {
@@ -660,7 +1030,10 @@
       "maxValuation": 4500,
       "legacyPoints": 19,
       "bonusSummary": "+4 Intellect · +5 Morale · Boosts Legacy Score",
-      "statBonus": { "intellect": 4, "morale": 5 },
+      "statBonus": {
+        "intellect": 4,
+        "morale": 5
+      },
       "lore": "An ornate Jedi-era data reliquary built to preserve family chronicles across centuries."
     },
     {
@@ -671,7 +1044,10 @@
       "maxValuation": 4900,
       "legacyPoints": 21,
       "bonusSummary": "+5 Intellect · +4 Combat · Deep Space Prestige",
-      "statBonus": { "intellect": 5, "combat": 4 },
+      "statBonus": {
+        "intellect": 5,
+        "combat": 4
+      },
       "lore": "A rare crystalline star-plotter smuggled out of the Ascendancy border worlds."
     }
   ],
@@ -724,17 +1100,33 @@
               "costCredits": 350,
               "successText": "You back {npc}'s dream. Together you scrub down the bar counter and hang warm lanterns above the booth!",
               "failText": "Funds were tight, yet the deposit holds.",
-              "successEffects": { "morale": 6, "npcAffinity": 14, "reputation": 3 },
-              "failEffects": { "morale": 2 }
+              "successEffects": {
+                "morale": 6,
+                "npcAffinity": 14,
+                "reputation": 3
+              },
+              "failEffects": {
+                "morale": 2
+              }
             },
             {
               "id": "negotiate_landlord",
               "label": "Haggle Down the Deposit via Local Contacts",
-              "statCheck": { "stat": "charisma", "threshold": 45 },
+              "statCheck": {
+                "stat": "charisma",
+                "threshold": 45
+              },
               "successText": "You charm the landlord into a zero-deposit trial month—{npc} is ecstatic!",
               "failText": "The landlord refuses to budge, forcing {npc} to take a smaller counter space.",
-              "successEffects": { "charisma": 2, "morale": 5, "npcAffinity": 12 },
-              "failEffects": { "morale": -2, "npcAffinity": 4 }
+              "successEffects": {
+                "charisma": 2,
+                "morale": 5,
+                "npcAffinity": 12
+              },
+              "failEffects": {
+                "morale": -2,
+                "npcAffinity": 4
+              }
             }
           ]
         },
@@ -746,20 +1138,42 @@
             {
               "id": "stand_ground",
               "label": "Stand Shoulder-to-Shoulder & Push Them Out",
-              "statCheck": { "stat": "combat", "threshold": 48 },
+              "statCheck": {
+                "stat": "combat",
+                "threshold": 48
+              },
               "successText": "Word spreads fast across {planet}: nobody shakes down your block. Regulars pack the taproom in solidarity!",
               "failText": "A tense scuffle breaks two tables before local constables arrive, rattling nerves.",
-              "successEffects": { "combat": 2, "reputation": 5, "npcAffinity": 14, "morale": 5 },
-              "failEffects": { "health": -6, "credits": -200, "npcAffinity": 8 }
+              "successEffects": {
+                "combat": 2,
+                "reputation": 5,
+                "npcAffinity": 14,
+                "morale": 5
+              },
+              "failEffects": {
+                "health": -6,
+                "credits": -200,
+                "npcAffinity": 8
+              }
             },
             {
               "id": "broker_truce",
               "label": "Cut a Clever Supply Deal With the Fixer",
-              "statCheck": { "stat": "intellect", "threshold": 46 },
+              "statCheck": {
+                "stat": "intellect",
+                "threshold": 46
+              },
               "successText": "You turn the collectors into paying wholesale suppliers—protecting {npc}'s margins cleanly.",
               "failText": "The deal costs a modest tribute, keeping the doors open.",
-              "successEffects": { "credits": 280, "intellect": 2, "npcAffinity": 10 },
-              "failEffects": { "credits": -180, "npcAffinity": 6 }
+              "successEffects": {
+                "credits": 280,
+                "intellect": 2,
+                "npcAffinity": 10
+              },
+              "failEffects": {
+                "credits": -180,
+                "npcAffinity": 6
+              }
             }
           ]
         },
@@ -773,8 +1187,15 @@
               "label": "Toast the Neighborhood & Take Your Partner Dividend",
               "successText": "The crowd roars as {npc} names the house drink after you! You pocket a crisp opening-year dividend and a lifelong bond.",
               "failText": "You celebrate a warm night together.",
-              "successEffects": { "credits": 1150, "morale": 12, "reputation": 8, "npcAffinity": 18 },
-              "failEffects": { "morale": 8 }
+              "successEffects": {
+                "credits": 1150,
+                "morale": 12,
+                "reputation": 8,
+                "npcAffinity": 18
+              },
+              "failEffects": {
+                "morale": 8
+              }
             }
           ]
         }
@@ -795,19 +1216,34 @@
             {
               "id": "audit_ledger",
               "label": "Audit the Contract & Expose Forged Interest",
-              "statCheck": { "stat": "intellect", "threshold": 46 },
+              "statCheck": {
+                "stat": "intellect",
+                "threshold": 46
+              },
               "successText": "You uncover tampered compound clauses and slash the claim in half! {npc} breathes easier for the first time in weeks.",
               "failText": "The broker's lawyer stonewalls your audit, though you buy extra time.",
-              "successEffects": { "intellect": 2, "morale": 4, "npcAffinity": 12 },
-              "failEffects": { "morale": -2, "npcAffinity": 6 }
+              "successEffects": {
+                "intellect": 2,
+                "morale": 4,
+                "npcAffinity": 12
+              },
+              "failEffects": {
+                "morale": -2,
+                "npcAffinity": 6
+              }
             },
             {
               "id": "reassure_family",
               "label": "Promise to Handle the Broker Personally",
               "successText": "You take the datapad out of {npc}'s hands and swear the family name stays untouchable.",
               "failText": "You stand by your family.",
-              "successEffects": { "morale": 5, "npcAffinity": 14 },
-              "failEffects": { "npcAffinity": 8 }
+              "successEffects": {
+                "morale": 5,
+                "npcAffinity": 14
+              },
+              "failEffects": {
+                "npcAffinity": 8
+              }
             }
           ]
         },
@@ -822,17 +1258,36 @@
               "costCredits": 600,
               "successText": "The collector deletes the file in front of you and hands over the original family freight seal.",
               "failText": "The payment clears and the file closes.",
-              "successEffects": { "morale": 7, "reputation": 4, "npcAffinity": 16, "heat": -2 },
-              "failEffects": { "morale": 2 }
+              "successEffects": {
+                "morale": 7,
+                "reputation": 4,
+                "npcAffinity": 16,
+                "heat": -2
+              },
+              "failEffects": {
+                "morale": 2
+              }
             },
             {
               "id": "bluff_sector_audit",
               "label": "Threaten to Leak Syndicate Dock Logs to Port Command",
-              "statCheck": { "stat": "charisma", "threshold": 52 },
+              "statCheck": {
+                "stat": "charisma",
+                "threshold": 52
+              },
               "successText": "Your icy bluff lands squarely—the broker shreds the debt and backs out of the booth!",
               "failText": "The collector calls your bluff, raising heat in the district before settling for a steep compromise.",
-              "successEffects": { "charisma": 3, "reputation": 6, "npcAffinity": 16, "credits": 200 },
-              "failEffects": { "credits": -450, "heat": 6, "npcAffinity": 6 }
+              "successEffects": {
+                "charisma": 3,
+                "reputation": 6,
+                "npcAffinity": 16,
+                "credits": 200
+              },
+              "failEffects": {
+                "credits": -450,
+                "heat": 6,
+                "npcAffinity": 6
+              }
             }
           ]
         },
@@ -846,8 +1301,15 @@
               "label": "Accept the Family Keepsake & Toast Your Roots",
               "successText": "{npc} gifts you a hidden cache of pre-war republic coins and a hand-drawn star chart—binding your generation together.",
               "failText": "You share a warm family evening.",
-              "successEffects": { "credits": 950, "morale": 14, "reputation": 5, "npcAffinity": 20 },
-              "failEffects": { "morale": 8 }
+              "successEffects": {
+                "credits": 950,
+                "morale": 14,
+                "reputation": 5,
+                "npcAffinity": 20
+              },
+              "failEffects": {
+                "morale": 8
+              }
             }
           ]
         }
@@ -870,17 +1332,32 @@
               "label": "Hear {npc} Out & Plan the Retrieval Together",
               "successText": "Your calm trust melts {npc}'s worry. Together you plot coordinates and pack travel cloaks.",
               "failText": "You agree to look into the signal.",
-              "successEffects": { "morale": 6, "npcAffinity": 14 },
-              "failEffects": { "npcAffinity": 6 }
+              "successEffects": {
+                "morale": 6,
+                "npcAffinity": 14
+              },
+              "failEffects": {
+                "npcAffinity": 6
+              }
             },
             {
               "id": "trace_ping_source",
               "label": "Decrypt Who Triggered the Beacon First",
-              "statCheck": { "stat": "intellect", "threshold": 48 },
+              "statCheck": {
+                "stat": "intellect",
+                "threshold": 48
+              },
               "successText": "You unmask a greedy salvage hunter snooping near the vault—giving you a huge head start!",
               "failText": "The signal bounces off three Outer Rim relays before going cold.",
-              "successEffects": { "intellect": 2, "morale": 5, "npcAffinity": 12 },
-              "failEffects": { "morale": -1, "npcAffinity": 6 }
+              "successEffects": {
+                "intellect": 2,
+                "morale": 5,
+                "npcAffinity": 12
+              },
+              "failEffects": {
+                "morale": -1,
+                "npcAffinity": 6
+              }
             }
           ]
         },
@@ -892,20 +1369,40 @@
             {
               "id": "disarm_salvager",
               "label": "Outdraw & Disarm the Intruder",
-              "statCheck": { "stat": "combat", "threshold": 48 },
+              "statCheck": {
+                "stat": "combat",
+                "threshold": 48
+              },
               "successText": "One crisp stun blast sends the thief running. {npc} grabs the lockbox and pulls you into a fierce embrace!",
               "failText": "The thief flees with a decoy pouch while you take a glancing graze—but the true keepsake is safe.",
-              "successEffects": { "combat": 2, "morale": 8, "npcAffinity": 16 },
-              "failEffects": { "health": -5, "npcAffinity": 10 }
+              "successEffects": {
+                "combat": 2,
+                "morale": 8,
+                "npcAffinity": 16
+              },
+              "failEffects": {
+                "health": -5,
+                "npcAffinity": 10
+              }
             },
             {
               "id": "outsmart_salvager",
               "label": "Cut the Bay Power & Slip Out Through Cargo",
-              "statCheck": { "stat": "charisma", "threshold": 46 },
+              "statCheck": {
+                "stat": "charisma",
+                "threshold": 46
+              },
               "successText": "You bluff bay security into locking the intruder inside while you and {npc} stroll out cleanly!",
               "failText": "You escape safely after dropping a small bribe to the dock droid.",
-              "successEffects": { "charisma": 2, "morale": 8, "npcAffinity": 15 },
-              "failEffects": { "credits": -150, "npcAffinity": 10 }
+              "successEffects": {
+                "charisma": 2,
+                "morale": 8,
+                "npcAffinity": 15
+              },
+              "failEffects": {
+                "credits": -150,
+                "npcAffinity": 10
+              }
             }
           ]
         },
@@ -919,8 +1416,15 @@
               "label": "Invest the Bonds Into Your Shared Future",
               "successText": "You and {npc} laugh until dawn—closer than ever, with a tidy windfall backing your life together.",
               "failText": "You celebrate a quiet night under the stars.",
-              "successEffects": { "credits": 1250, "morale": 15, "npcAffinity": 20, "reputation": 4 },
-              "failEffects": { "morale": 8 }
+              "successEffects": {
+                "credits": 1250,
+                "morale": 15,
+                "npcAffinity": 20,
+                "reputation": 4
+              },
+              "failEffects": {
+                "morale": 8
+              }
             }
           ]
         }
@@ -941,20 +1445,38 @@
             {
               "id": "accept_publicly",
               "label": "Accept the Challenge & Raise the Crowd's Pulse",
-              "statCheck": { "stat": "charisma", "threshold": 45 },
+              "statCheck": {
+                "stat": "charisma",
+                "threshold": 45
+              },
               "successText": "The cantina erupts in cheers—bookies swing the odds in your favor before a single card is dealt!",
               "failText": "{npc} gets the louder laugh, though everyone watches closely for the rematch.",
-              "successEffects": { "charisma": 2, "reputation": 5, "morale": 5 },
-              "failEffects": { "morale": -2, "reputation": 1 }
+              "successEffects": {
+                "charisma": 2,
+                "reputation": 5,
+                "morale": 5
+              },
+              "failEffects": {
+                "morale": -2,
+                "reputation": 1
+              }
             },
             {
               "id": "study_tells",
               "label": "Stay Silent & Study {npc}'s Breathing and Tells",
-              "statCheck": { "stat": "intellect", "threshold": 45 },
+              "statCheck": {
+                "stat": "intellect",
+                "threshold": 45
+              },
               "successText": "You spot {npc} tapping their ring whenever they hold a negative Sabacc card—gold dust for the finale.",
               "failText": "{npc} keeps a stoic poker face, leaving little to read.",
-              "successEffects": { "intellect": 2, "morale": 4 },
-              "failEffects": { "morale": 1 }
+              "successEffects": {
+                "intellect": 2,
+                "morale": 4
+              },
+              "failEffects": {
+                "morale": 1
+              }
             }
           ]
         },
@@ -966,20 +1488,40 @@
             {
               "id": "swap_glasses",
               "label": "Swap the Glasses Mid-Toast",
-              "statCheck": { "stat": "intellect", "threshold": 50 },
+              "statCheck": {
+                "stat": "intellect",
+                "threshold": 50
+              },
               "successText": "The fixer bolts for the door empty-handed while the bartender quietly comp's your tab!",
               "failText": "You catch the trick late and spill the tray—narrowly avoiding a blackout.",
-              "successEffects": { "credits": 300, "reputation": 5, "morale": 6 },
-              "failEffects": { "health": -4, "morale": -2 }
+              "successEffects": {
+                "credits": 300,
+                "reputation": 5,
+                "morale": 6
+              },
+              "failEffects": {
+                "health": -4,
+                "morale": -2
+              }
             },
             {
               "id": "confront_fixer",
               "label": "Pin the Fixer's Wrist & Warn {npc} Off",
-              "statCheck": { "stat": "combat", "threshold": 50 },
+              "statCheck": {
+                "stat": "combat",
+                "threshold": 50
+              },
               "successText": "Your steely grip sends a chill across the room—{npc} realizes dirty tricks won't save them.",
               "failText": "Bouncers break up the scuffle, leaving everyone on edge.",
-              "successEffects": { "combat": 2, "reputation": 6, "morale": 5 },
-              "failEffects": { "heat": 3, "morale": -2 }
+              "successEffects": {
+                "combat": 2,
+                "reputation": 6,
+                "morale": 5
+              },
+              "failEffects": {
+                "heat": 3,
+                "morale": -2
+              }
             }
           ]
         },
@@ -991,11 +1533,22 @@
             {
               "id": "showdown_call",
               "label": "Call the Shift & Reveal Your Hand",
-              "statCheck": { "stat": "charisma", "threshold": 50 },
+              "statCheck": {
+                "stat": "charisma",
+                "threshold": 50
+              },
               "successText": "Pure Sabacc! The cantina roars as {npc} tips their hat in reluctant respect and slides the championship pot across the felt.",
               "failText": "You split a razor-close side pot—winning the crowd's respect even as {npc} slips into the night.",
-              "successEffects": { "credits": 1500, "reputation": 10, "morale": 12 },
-              "failEffects": { "credits": 400, "reputation": 4, "morale": 4 }
+              "successEffects": {
+                "credits": 1500,
+                "reputation": 10,
+                "morale": 12
+              },
+              "failEffects": {
+                "credits": 400,
+                "reputation": 4,
+                "morale": 4
+              }
             }
           ]
         }
@@ -1018,17 +1571,32 @@
               "label": "Back {npc} Without Hesitation",
               "successText": "Relief washes over {npc}. The entire crew rallies around the nav-console to plan the extraction.",
               "failText": "You agree to run the rescue.",
-              "successEffects": { "morale": 8, "reputation": 5 },
-              "failEffects": { "morale": 4 }
+              "successEffects": {
+                "morale": 8,
+                "reputation": 5
+              },
+              "failEffects": {
+                "morale": 4
+              }
             },
             {
               "id": "plan_stealth_cover",
               "label": "Demand a Waterproof Transponder Cover First",
-              "statCheck": { "stat": "intellect", "threshold": 46 },
+              "statCheck": {
+                "stat": "intellect",
+                "threshold": 46
+              },
               "successText": "You forge an immaculate medical relief permit, keeping both the refugees and your ship off watchlists.",
               "failText": "The cover is thin, yet {npc} appreciates your discipline.",
-              "successEffects": { "intellect": 2, "heat": -2, "morale": 5 },
-              "failEffects": { "heat": 2, "morale": 2 }
+              "successEffects": {
+                "intellect": 2,
+                "heat": -2,
+                "morale": 5
+              },
+              "failEffects": {
+                "heat": 2,
+                "morale": 2
+              }
             }
           ]
         },
@@ -1040,20 +1608,41 @@
             {
               "id": "hot_launch",
               "label": "Punch Repulsors & Outrun the Patrol Cutters",
-              "statCheck": { "stat": "combat", "threshold": 48 },
+              "statCheck": {
+                "stat": "combat",
+                "threshold": 48
+              },
               "successText": "You skim the cloud tops and snap into hyperspace cleanly—the cargo bay erupts in cheers!",
               "failText": "A flak burst scorches your port baffle before you jump clear, costing repair credits.",
-              "successEffects": { "combat": 2, "morale": 8, "reputation": 7 },
-              "failEffects": { "credits": -250, "heat": 4, "morale": 4 }
+              "successEffects": {
+                "combat": 2,
+                "morale": 8,
+                "reputation": 7
+              },
+              "failEffects": {
+                "credits": -250,
+                "heat": 4,
+                "morale": 4
+              }
             },
             {
               "id": "talk_past_tower",
               "label": "Bluff Flight Control Over Priority Medical Channel",
-              "statCheck": { "stat": "charisma", "threshold": 48 },
+              "statCheck": {
+                "stat": "charisma",
+                "threshold": 48
+              },
               "successText": "Flight control clears your departure lane without a single shot fired!",
               "failText": "Tower security flags your hull ID before you leap out of system.",
-              "successEffects": { "charisma": 2, "morale": 8, "reputation": 6 },
-              "failEffects": { "heat": 5, "morale": 3 }
+              "successEffects": {
+                "charisma": 2,
+                "morale": 8,
+                "reputation": 6
+              },
+              "failEffects": {
+                "heat": 5,
+                "morale": 3
+              }
             }
           ]
         },
@@ -1067,8 +1656,14 @@
               "label": "Raise a Glass to the Crew & Your Ship",
               "successText": "Grateful community leaders pool a generous thank-you grant for ship fuel and parts, and your crew's loyalty becomes unbreakable.",
               "failText": "Your ship feels truly like home.",
-              "successEffects": { "credits": 1100, "morale": 14, "reputation": 10 },
-              "failEffects": { "morale": 8 }
+              "successEffects": {
+                "credits": 1100,
+                "morale": 14,
+                "reputation": 10
+              },
+              "failEffects": {
+                "morale": 8
+              }
             }
           ]
         }

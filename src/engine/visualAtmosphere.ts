@@ -32,6 +32,8 @@ import activityCoruscantOpera from '../assets/images/activity_coruscant_opera_17
 import activityPodraceArena from '../assets/images/activity_podrace_arena_1797008381982.jpg';
 import activityHolonetArchives from '../assets/images/activity_holonet_archives_1797008385113.jpg';
 import activityMilitaryOps from '../assets/images/activity_military_ops_1797008394126.jpg';
+import sceneOrbitalShipyards from '../assets/images/scene_orbital_shipyards_1797013679246.jpg';
+import sceneFleetCommandBridge from '../assets/images/scene_fleet_command_bridge_1797013682160.jpg';
 
 export const CINEMATIC_SCENES = {
   careersBridge: hubCareersBridge,
@@ -55,6 +57,8 @@ export const CINEMATIC_SCENES = {
   activityPodrace: activityPodraceArena,
   activityArchives: activityHolonetArchives,
   activityMilitaryOps: activityMilitaryOps,
+  orbitalShipyards: sceneOrbitalShipyards,
+  fleetCommandBridge: sceneFleetCommandBridge,
 } as const;
 
 export interface ActivitySceneVisual {
@@ -110,9 +114,9 @@ const ACTIVITY_SCENE_VISUALS: Record<
     label: 'Force Sanctum & Kata Hall',
   },
   spaceport_hangar: {
-    imageUrl: hubLifeHangar,
-    accentHex: '#94A3B8',
-    label: 'Spaceport & Drydock',
+    imageUrl: sceneOrbitalShipyards,
+    accentHex: '#56CCF2',
+    label: 'Orbital Shipyards & Hangar',
   },
   ground_assault: {
     imageUrl: sceneGroundWar,
@@ -215,7 +219,9 @@ export function resolveAnimatedSceneImageUrl(
     case 'ground_war_assault':
       return CINEMATIC_SCENES.groundWarAssault;
     case 'career_command_hall':
-      return CINEMATIC_SCENES.careersBridge;
+      return CINEMATIC_SCENES.fleetCommandBridge;
+    case 'orbital_shipyards':
+      return CINEMATIC_SCENES.orbitalShipyards;
     case 'career_charter_spire':
       return CINEMATIC_SCENES.careerCharterSpire;
     case 'career_senate_chamber':
@@ -398,6 +404,12 @@ export function getEventSceneImage(
   if (/(cantina|sabacc|bazaar|market|tavern|smuggl|black market|spice|broker|auction|exchange|bar brawl|gambl)/i.test(text)) {
     return CINEMATIC_SCENES.cantinaBazaar;
   }
+  if (/(shipyard|drydock|starfighter|hangar|prototype|hyperdrive|interceptor|shipwright)/i.test(text)) {
+    return CINEMATIC_SCENES.orbitalShipyards;
+  }
+  if (/(command bridge|war-game|wargame|flagship|commendation|admiral|armada)/i.test(text)) {
+    return CINEMATIC_SCENES.fleetCommandBridge;
+  }
   if (/(fleet|war room|tactical|blockade|dreadnought|briefing|deployment|offensive)/i.test(text)) {
     return CINEMATIC_SCENES.activityMilitaryOps;
   }
@@ -409,7 +421,7 @@ export function getEventSceneImage(
     case 'galactic':
       return CINEMATIC_SCENES.eventGalactic;
     case 'career':
-      return CINEMATIC_SCENES.careersBridge;
+      return CINEMATIC_SCENES.fleetCommandBridge;
     case 'faction':
       return eraBannerImage || CINEMATIC_SCENES.eventGalactic;
     case 'personal':

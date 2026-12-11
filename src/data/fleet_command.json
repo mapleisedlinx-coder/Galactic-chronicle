@@ -15,7 +15,12 @@
       "maxWingmen": 6,
       "basePower": 58,
       "escortPower": 14,
-      "eraIds": ["dawn_of_jedi", "old_republic", "mandalorian_wars", "high_republic"],
+      "eraIds": [
+        "dawn_of_jedi",
+        "old_republic",
+        "mandalorian_wars",
+        "high_republic"
+      ],
       "capturable": true,
       "roleTag": "Strike Wing",
       "flavor": "Ancient Republic heavy strike fighters forged to hold the Outer Rim frontier."
@@ -33,7 +38,12 @@
       "maxWingmen": 4,
       "basePower": 64,
       "escortPower": 18,
-      "eraIds": ["dawn_of_jedi", "old_republic", "mandalorian_wars", "high_republic"],
+      "eraIds": [
+        "dawn_of_jedi",
+        "old_republic",
+        "mandalorian_wars",
+        "high_republic"
+      ],
       "capturable": true,
       "roleTag": "Fast Escort",
       "flavor": "Agile Corellian-built patrol corvette designed to screen cruisers from Sith interceptors."
@@ -51,7 +61,12 @@
       "maxWingmen": 6,
       "basePower": 64,
       "escortPower": 15,
-      "eraIds": ["high_republic", "late_republic", "clone_wars", "new_republic"],
+      "eraIds": [
+        "high_republic",
+        "late_republic",
+        "clone_wars",
+        "new_republic"
+      ],
       "capturable": true,
       "roleTag": "Interceptor Wing",
       "flavor": "Chromium-plated precision interceptors prized for speed and diplomatic escort."
@@ -69,7 +84,11 @@
       "maxWingmen": 8,
       "basePower": 74,
       "escortPower": 18,
-      "eraIds": ["late_republic", "clone_wars", "reign_of_empire"],
+      "eraIds": [
+        "late_republic",
+        "clone_wars",
+        "reign_of_empire"
+      ],
       "capturable": true,
       "roleTag": "Heavy Fighter",
       "flavor": "Three-crew heavy Republic fighters equipped with long-range hyperdrives and tail gunners."
@@ -87,7 +106,14 @@
       "maxWingmen": 8,
       "basePower": 78,
       "escortPower": 19,
-      "eraIds": ["reign_of_empire", "galactic_civil_war", "age_of_rebellion", "new_republic", "rise_of_first_order", "new_jedi_order"],
+      "eraIds": [
+        "reign_of_empire",
+        "galactic_civil_war",
+        "age_of_rebellion",
+        "new_republic",
+        "rise_of_first_order",
+        "new_jedi_order"
+      ],
       "capturable": true,
       "roleTag": "Space Superiority",
       "flavor": "Iconic S-foil space superiority wing capable of proton torpedo trench runs."
@@ -105,7 +131,13 @@
       "maxWingmen": 8,
       "basePower": 76,
       "escortPower": 18,
-      "eraIds": ["reign_of_empire", "galactic_civil_war", "age_of_rebellion", "new_republic", "rise_of_first_order"],
+      "eraIds": [
+        "reign_of_empire",
+        "galactic_civil_war",
+        "age_of_rebellion",
+        "new_republic",
+        "rise_of_first_order"
+      ],
       "capturable": true,
       "roleTag": "Pursuit Wing",
       "flavor": "Dagger-winged Imperial pursuit fighters with four wingtip laser cannons."
@@ -123,7 +155,16 @@
       "maxWingmen": 6,
       "basePower": 72,
       "escortPower": 21,
-      "eraIds": ["late_republic", "clone_wars", "reign_of_empire", "galactic_civil_war", "age_of_rebellion", "new_republic", "rise_of_first_order", "new_jedi_order"],
+      "eraIds": [
+        "late_republic",
+        "clone_wars",
+        "reign_of_empire",
+        "galactic_civil_war",
+        "age_of_rebellion",
+        "new_republic",
+        "rise_of_first_order",
+        "new_jedi_order"
+      ],
       "capturable": true,
       "roleTag": "Blockade Runner",
       "flavor": "Eleven sublight ion turbines and dual turbolaser batteries built to punch past orbital pickets."
@@ -141,7 +182,13 @@
       "maxWingmen": 6,
       "basePower": 76,
       "escortPower": 23,
-      "eraIds": ["reign_of_empire", "galactic_civil_war", "age_of_rebellion", "new_republic", "rise_of_first_order"],
+      "eraIds": [
+        "reign_of_empire",
+        "galactic_civil_war",
+        "age_of_rebellion",
+        "new_republic",
+        "rise_of_first_order"
+      ],
       "capturable": true,
       "roleTag": "Picket Corvette",
       "flavor": "Kuat anti-starfighter corvette bristling with dual heavy laser cannons and ion ordnance."
@@ -159,7 +206,13 @@
       "maxWingmen": 8,
       "basePower": 80,
       "escortPower": 26,
-      "eraIds": ["late_republic", "clone_wars", "reign_of_empire", "galactic_civil_war", "age_of_rebellion"],
+      "eraIds": [
+        "late_republic",
+        "clone_wars",
+        "reign_of_empire",
+        "galactic_civil_war",
+        "age_of_rebellion"
+      ],
       "capturable": true,
       "roleTag": "Long-Range Frigate",
       "flavor": "Skeletal Banking Clan frigate housing twin prow-mounted heavy turbolasers and HoloNet relays."
@@ -177,7 +230,14 @@
       "maxWingmen": 8,
       "basePower": 82,
       "escortPower": 27,
-      "eraIds": ["reign_of_empire", "galactic_civil_war", "age_of_rebellion", "new_republic", "rise_of_first_order", "new_jedi_order"],
+      "eraIds": [
+        "reign_of_empire",
+        "galactic_civil_war",
+        "age_of_rebellion",
+        "new_republic",
+        "rise_of_first_order",
+        "new_jedi_order"
+      ],
       "capturable": true,
       "roleTag": "Escort Frigate",
       "flavor": "Versatile medical and convoy-screen frigate with rapid-tracking laser batteries."
@@ -195,7 +255,14 @@
       "maxWingmen": 8,
       "basePower": 86,
       "escortPower": 30,
-      "eraIds": ["clone_wars", "reign_of_empire", "galactic_civil_war", "age_of_rebellion", "new_republic", "rise_of_first_order"],
+      "eraIds": [
+        "clone_wars",
+        "reign_of_empire",
+        "galactic_civil_war",
+        "age_of_rebellion",
+        "new_republic",
+        "rise_of_first_order"
+      ],
       "capturable": true,
       "roleTag": "Command Cruiser",
       "flavor": "Forked-prow sector patrol cruiser combining cruiser firepower with corvette agility."
@@ -213,7 +280,14 @@
       "maxWingmen": 12,
       "basePower": 85,
       "escortPower": 31,
-      "eraIds": ["reign_of_empire", "galactic_civil_war", "age_of_rebellion", "new_republic", "rise_of_first_order", "new_jedi_order"],
+      "eraIds": [
+        "reign_of_empire",
+        "galactic_civil_war",
+        "age_of_rebellion",
+        "new_republic",
+        "rise_of_first_order",
+        "new_jedi_order"
+      ],
       "capturable": true,
       "roleTag": "Flight Carrier",
       "flavor": "Four massive ventral hangar bays capable of launching full starfighter wings on jump exit."
@@ -231,7 +305,11 @@
       "maxWingmen": 10,
       "basePower": 88,
       "escortPower": 32,
-      "eraIds": ["late_republic", "clone_wars", "reign_of_empire"],
+      "eraIds": [
+        "late_republic",
+        "clone_wars",
+        "reign_of_empire"
+      ],
       "capturable": true,
       "roleTag": "Planetary Assault",
       "flavor": "Armored Rothana landing cruiser engineered to shatter planetary shields and deploy legions."
@@ -249,7 +327,12 @@
       "maxWingmen": 10,
       "basePower": 84,
       "escortPower": 33,
-      "eraIds": ["dawn_of_jedi", "old_republic", "mandalorian_wars", "high_republic"],
+      "eraIds": [
+        "dawn_of_jedi",
+        "old_republic",
+        "mandalorian_wars",
+        "high_republic"
+      ],
       "capturable": true,
       "roleTag": "Capital Cruiser",
       "flavor": "Venerable Republic cruiser hull capable of anchoring an entire sector battle group."
@@ -267,7 +350,11 @@
       "maxWingmen": 12,
       "basePower": 92,
       "escortPower": 38,
-      "eraIds": ["late_republic", "clone_wars", "reign_of_empire"],
+      "eraIds": [
+        "late_republic",
+        "clone_wars",
+        "reign_of_empire"
+      ],
       "capturable": true,
       "roleTag": "Carrier Destroyer",
       "flavor": "Dorsal flight-deck Republic carrier launching squadrons into contested planetary orbits."
@@ -285,7 +372,13 @@
       "maxWingmen": 12,
       "basePower": 95,
       "escortPower": 40,
-      "eraIds": ["galactic_civil_war", "age_of_rebellion", "new_republic", "rise_of_first_order", "new_jedi_order"],
+      "eraIds": [
+        "galactic_civil_war",
+        "age_of_rebellion",
+        "new_republic",
+        "rise_of_first_order",
+        "new_jedi_order"
+      ],
       "capturable": true,
       "roleTag": "Shield Flagship",
       "flavor": "Organic-hulled Mon Cala flagship renowned for redundant deflector shields."
@@ -303,7 +396,13 @@
       "maxWingmen": 12,
       "basePower": 98,
       "escortPower": 42,
-      "eraIds": ["reign_of_empire", "galactic_civil_war", "age_of_rebellion", "new_republic", "rise_of_first_order"],
+      "eraIds": [
+        "reign_of_empire",
+        "galactic_civil_war",
+        "age_of_rebellion",
+        "new_republic",
+        "rise_of_first_order"
+      ],
       "capturable": true,
       "roleTag": "Line-of-Battle",
       "flavor": "Wedge-shaped 1,600-meter symbol of sector supremacy bristling with heavy turbolasers."
@@ -321,10 +420,110 @@
       "maxWingmen": 14,
       "basePower": 106,
       "escortPower": 46,
-      "eraIds": ["rise_of_first_order", "new_jedi_order"],
+      "eraIds": [
+        "rise_of_first_order",
+        "new_jedi_order"
+      ],
       "capturable": true,
       "roleTag": "Dreadnought",
       "flavor": "Next-generation Kuat-Entralla battlecruiser built with kyber-enhanced turbolaser batteries."
+    },
+    {
+      "id": "arc170_heavy_wing",
+      "name": "ARC-170 Heavy Reconnaissance Wing",
+      "category": "starfighter_squadron",
+      "shipClass": "starfighter_squadron",
+      "canBeFlagship": true,
+      "cost": 26000,
+      "requisitionCost": 9500,
+      "requisitionRepMin": 35,
+      "annualUpkeep": 1700,
+      "maxWingmen": 8,
+      "basePower": 74,
+      "escortPower": 20,
+      "eraIds": [
+        "clone_wars",
+        "reign_of_empire",
+        "age_of_rebellion"
+      ],
+      "capturable": true,
+      "roleTag": "Heavy Strike Wing",
+      "flavor": "Long-range three-seat heavy starfighters built for deep-space capital ship strikes."
+    },
+    {
+      "id": "bwing_assault_squadron",
+      "name": "B-Wing Heavy Assault Squadron",
+      "category": "starfighter_squadron",
+      "shipClass": "starfighter_squadron",
+      "canBeFlagship": true,
+      "cost": 34000,
+      "requisitionCost": 12000,
+      "requisitionRepMin": 42,
+      "annualUpkeep": 2100,
+      "maxWingmen": 8,
+      "basePower": 84,
+      "escortPower": 24,
+      "eraIds": [
+        "reign_of_empire",
+        "age_of_rebellion",
+        "new_republic",
+        "rise_of_first_order",
+        "new_jedi_order"
+      ],
+      "capturable": true,
+      "roleTag": "Anti-Capital Wing",
+      "flavor": "Gyro-stabilized blockade-breakers capable of stripping a Star Destroyer’s shields alone."
+    },
+    {
+      "id": "dreadnought_heavy_cruiser_hull",
+      "name": "Rendili Dreadnought-Class Heavy Cruiser",
+      "category": "cruiser",
+      "shipClass": "cruiser",
+      "canBeFlagship": true,
+      "cost": 128000,
+      "requisitionCost": 48000,
+      "requisitionRepMin": 58,
+      "annualUpkeep": 6200,
+      "maxWingmen": 10,
+      "basePower": 118,
+      "escortPower": 38,
+      "eraIds": [
+        "high_republic",
+        "late_republic",
+        "clone_wars",
+        "reign_of_empire",
+        "age_of_rebellion",
+        "new_republic"
+      ],
+      "capturable": true,
+      "roleTag": "Heavy Line Cruiser",
+      "flavor": "Thick-hulled workhorse cruiser famed for absorbing punishing broadsides without flinching."
+    },
+    {
+      "id": "interdictor_gravity_cruiser",
+      "name": "Immobilizer-418 Interdictor Cruiser",
+      "category": "cruiser",
+      "shipClass": "cruiser",
+      "canBeFlagship": true,
+      "cost": 162000,
+      "requisitionCost": 62000,
+      "requisitionRepMin": 66,
+      "annualUpkeep": 7800,
+      "maxWingmen": 10,
+      "basePower": 126,
+      "escortPower": 42,
+      "eraIds": [
+        "old_republic",
+        "clone_wars",
+        "reign_of_empire",
+        "age_of_rebellion",
+        "new_republic",
+        "rise_of_first_order",
+        "legacy_era"
+      ],
+      "capturable": true,
+      "roleTag": "Gravity-Well Interdictor",
+      "flavor": "Four gravity-well domes rip hostile armadas out of hyperspace straight into your kill zone."
     }
   ],
   "loadouts": [
@@ -334,10 +533,10 @@
       "name": "XX-9 Heavy Turbolaser Arrays",
       "cost": 14000,
       "combatPowerBonus": 14,
-      "readinessDrainMultiplier": 1.0,
+      "readinessDrainMultiplier": 1,
       "captureChanceBonus": 0,
       "tacticalEdgeBonus": 6,
-      "patrolIncomeMultiplier": 1.0,
+      "patrolIncomeMultiplier": 1,
       "extraWingmenCap": 0,
       "summary": "+14 Armada Power · +6 Battle Edge"
     },
@@ -350,7 +549,7 @@
       "readinessDrainMultiplier": 0.95,
       "captureChanceBonus": 22,
       "tacticalEdgeBonus": 4,
-      "patrolIncomeMultiplier": 1.0,
+      "patrolIncomeMultiplier": 1,
       "extraWingmenCap": 0,
       "summary": "+8 Power · +22% Prize Capture Chance"
     },
@@ -360,7 +559,7 @@
       "name": "MG7-A Proton Torpedo Salvos",
       "cost": 16500,
       "combatPowerBonus": 12,
-      "readinessDrainMultiplier": 1.0,
+      "readinessDrainMultiplier": 1,
       "captureChanceBonus": 5,
       "tacticalEdgeBonus": 10,
       "patrolIncomeMultiplier": 1.05,
@@ -376,7 +575,7 @@
       "readinessDrainMultiplier": 0.78,
       "captureChanceBonus": 0,
       "tacticalEdgeBonus": 5,
-      "patrolIncomeMultiplier": 1.0,
+      "patrolIncomeMultiplier": 1,
       "extraWingmenCap": 0,
       "summary": "+9 Power · -22% Readiness & Hull Wear"
     },
@@ -389,7 +588,7 @@
       "readinessDrainMultiplier": 0.84,
       "captureChanceBonus": 4,
       "tacticalEdgeBonus": 3,
-      "patrolIncomeMultiplier": 1.0,
+      "patrolIncomeMultiplier": 1,
       "extraWingmenCap": 0,
       "summary": "+7 Power · -16% Wear · +4% Boarding Cover"
     },
@@ -415,7 +614,7 @@
       "readinessDrainMultiplier": 0.94,
       "captureChanceBonus": 4,
       "tacticalEdgeBonus": 4,
-      "patrolIncomeMultiplier": 1.0,
+      "patrolIncomeMultiplier": 1,
       "extraWingmenCap": 2,
       "summary": "+10 Power · +2 Max Squadron Pilots"
     },
@@ -444,6 +643,58 @@
       "patrolIncomeMultiplier": 1.1,
       "extraWingmenCap": 0,
       "summary": "+6 Power · +18% Capture · +10% Salvage"
+    },
+    {
+      "id": "class04_fleet_hyperdrive",
+      "slot": "engines",
+      "name": "Class-0.4 Synchronized Fleet Hyperdrive",
+      "cost": 22000,
+      "combatPowerBonus": 10,
+      "readinessDrainMultiplier": 0.82,
+      "captureChanceBonus": 6,
+      "tacticalEdgeBonus": 10,
+      "patrolIncomeMultiplier": 1.18,
+      "extraWingmenCap": 0,
+      "summary": "+10 Battle Edge · +18% Patrol Income · -18% Readiness Drain"
+    },
+    {
+      "id": "stygium_ew_jammer_suite",
+      "slot": "sensors",
+      "name": "Stygium Electronic Warfare & Jammer Array",
+      "cost": 24500,
+      "combatPowerBonus": 12,
+      "readinessDrainMultiplier": 0.88,
+      "captureChanceBonus": 12,
+      "tacticalEdgeBonus": 12,
+      "patrolIncomeMultiplier": 1.08,
+      "extraWingmenCap": 0,
+      "summary": "+12 Power · +12 Battle Edge · +12% Enemy Ship Capture"
+    },
+    {
+      "id": "orbital_drop_launch_pods",
+      "slot": "hangar",
+      "name": "Orbital Drop Shock Pod Launch Rack",
+      "cost": 21000,
+      "combatPowerBonus": 15,
+      "readinessDrainMultiplier": 0.92,
+      "captureChanceBonus": 10,
+      "tacticalEdgeBonus": 8,
+      "patrolIncomeMultiplier": 1.12,
+      "extraWingmenCap": 2,
+      "summary": "+15 Power · +2 Max Wingmen · +10% Capture Rate"
+    },
+    {
+      "id": "mon_cala_layered_shields",
+      "slot": "shields",
+      "name": "Mon Calamari Layered Backup Shields",
+      "cost": 26000,
+      "combatPowerBonus": 18,
+      "readinessDrainMultiplier": 0.78,
+      "captureChanceBonus": 4,
+      "tacticalEdgeBonus": 9,
+      "patrolIncomeMultiplier": 1.05,
+      "extraWingmenCap": 0,
+      "summary": "+18 Armada Power · -22% Readiness Drain · +9 Battle Edge"
     }
   ],
   "officerTemplates": [
@@ -453,8 +704,20 @@
       "roleLabel": "Executive Tactician",
       "traitName": "Marg Sabl Strategist",
       "species": "Chiss",
-      "firstNames": ["Thrawnos", "Ar'alani", "Vurawn", "Mitth'oru", "Ba'kif"],
-      "lastNames": ["Nuruodo", "Inrokini", "Sabosen", "Kardas", "Vek"],
+      "firstNames": [
+        "Thrawnos",
+        "Ar'alani",
+        "Vurawn",
+        "Mitth'oru",
+        "Ba'kif"
+      ],
+      "lastNames": [
+        "Nuruodo",
+        "Inrokini",
+        "Sabosen",
+        "Kardas",
+        "Vek"
+      ],
       "hireCost": 7500,
       "annualSalary": 1200,
       "combatPowerBonus": 9,
@@ -471,8 +734,20 @@
       "roleLabel": "Executive Tactician",
       "traitName": "Fleet Coordination Master",
       "species": "Mon Calamari",
-      "firstNames": ["Gial", "Raddus", "Nammo", "Verrack", "Aftab"],
-      "lastNames": ["Ackbar-Korr", "Dac", "Bantam", "Mek", "Sulan"],
+      "firstNames": [
+        "Gial",
+        "Raddus",
+        "Nammo",
+        "Verrack",
+        "Aftab"
+      ],
+      "lastNames": [
+        "Ackbar-Korr",
+        "Dac",
+        "Bantam",
+        "Mek",
+        "Sulan"
+      ],
       "hireCost": 6800,
       "annualSalary": 1100,
       "combatPowerBonus": 8,
@@ -489,8 +764,20 @@
       "roleLabel": "Wing Commander",
       "traitName": "Trench-Run Ace",
       "species": "Human (Corellian)",
-      "firstNames": ["Garven", "Corran", "Tycho", "Hera", "Poe"],
-      "lastNames": ["Dreis", "Horn", "Celchu", "Antilles-Vane", "Kessler"],
+      "firstNames": [
+        "Garven",
+        "Corran",
+        "Tycho",
+        "Hera",
+        "Poe"
+      ],
+      "lastNames": [
+        "Dreis",
+        "Horn",
+        "Celchu",
+        "Antilles-Vane",
+        "Kessler"
+      ],
       "hireCost": 6200,
       "annualSalary": 1000,
       "combatPowerBonus": 10,
@@ -507,8 +794,20 @@
       "roleLabel": "Wing Commander",
       "traitName": "Squadron Evasion Lead",
       "species": "Twi'lek",
-      "firstNames": ["Nera", "Kalen", "Vela", "Tann", "Rylos"],
-      "lastNames": ["Syndulla-Kor", "Taa", "Secura-Val", "Olan", "Nara"],
+      "firstNames": [
+        "Nera",
+        "Kalen",
+        "Vela",
+        "Tann",
+        "Rylos"
+      ],
+      "lastNames": [
+        "Syndulla-Kor",
+        "Taa",
+        "Secura-Val",
+        "Olan",
+        "Nara"
+      ],
       "hireCost": 5800,
       "annualSalary": 950,
       "combatPowerBonus": 8,
@@ -525,8 +824,20 @@
       "roleLabel": "Chief Engineer",
       "traitName": "SoroSuub Drydock Savant",
       "species": "Sullustan",
-      "firstNames": ["Nien", "Ten", "Sian", "Darin", "Kolo"],
-      "lastNames": ["Nunb-Korr", "Tevv", "Jeen", "Bekk", "Marn"],
+      "firstNames": [
+        "Nien",
+        "Ten",
+        "Sian",
+        "Darin",
+        "Kolo"
+      ],
+      "lastNames": [
+        "Nunb-Korr",
+        "Tevv",
+        "Jeen",
+        "Bekk",
+        "Marn"
+      ],
       "hireCost": 6000,
       "annualSalary": 950,
       "combatPowerBonus": 4,
@@ -543,8 +854,20 @@
       "roleLabel": "Chief Engineer",
       "traitName": "Hyperdrive & Reactor Tuner",
       "species": "Duros",
-      "firstNames": ["Shriv", "Cadus", "Lira", "Orin", "Jace"],
-      "lastNames": ["Suurgav", "Bane-Vex", "Duro", "Trell", "Voss"],
+      "firstNames": [
+        "Shriv",
+        "Cadus",
+        "Lira",
+        "Orin",
+        "Jace"
+      ],
+      "lastNames": [
+        "Suurgav",
+        "Bane-Vex",
+        "Duro",
+        "Trell",
+        "Voss"
+      ],
       "hireCost": 6400,
       "annualSalary": 1000,
       "combatPowerBonus": 6,
@@ -561,8 +884,20 @@
       "roleLabel": "Boarding & Gunnery Captain",
       "traitName": "Ion Breach Specialist",
       "species": "Mandalorian",
-      "firstNames": ["Fenn", "Bo-Taren", "Cander", "Tor", "Ketsu"],
-      "lastNames": ["Rau-Kast", "Kryze-Ordo", "Vizsla", "Wren", "Skirata"],
+      "firstNames": [
+        "Fenn",
+        "Bo-Taren",
+        "Cander",
+        "Tor",
+        "Ketsu"
+      ],
+      "lastNames": [
+        "Rau-Kast",
+        "Kryze-Ordo",
+        "Vizsla",
+        "Wren",
+        "Skirata"
+      ],
       "hireCost": 7200,
       "annualSalary": 1150,
       "combatPowerBonus": 9,
@@ -579,8 +914,20 @@
       "roleLabel": "Boarding & Gunnery Captain",
       "traitName": "Heavy Broadside Master",
       "species": "Zabrak",
-      "firstNames": ["Eeth", "Rax", "Sora", "Kael", "Vex"],
-      "lastNames": ["Koth-Vane", "Dorn", "Talon", "Brax", "Zor"],
+      "firstNames": [
+        "Eeth",
+        "Rax",
+        "Sora",
+        "Kael",
+        "Vex"
+      ],
+      "lastNames": [
+        "Koth-Vane",
+        "Dorn",
+        "Talon",
+        "Brax",
+        "Zor"
+      ],
       "hireCost": 6600,
       "annualSalary": 1050,
       "combatPowerBonus": 11,
@@ -707,8 +1054,18 @@
       "repReward": 15,
       "salvageValue": 14000,
       "readinessCost": 26,
-      "enemyCallsigns": ["Crimson Claw", "Dread Maurader", "Rancor's Maw", "Black Sun Sovereign"],
-      "enemyCommanders": ["Captain Vane", "Warlord Skar", "Corsair Baroness Lyra", "Dread Pirate Hondo-Vex"]
+      "enemyCallsigns": [
+        "Crimson Claw",
+        "Dread Maurader",
+        "Rancor's Maw",
+        "Black Sun Sovereign"
+      ],
+      "enemyCommanders": [
+        "Captain Vane",
+        "Warlord Skar",
+        "Corsair Baroness Lyra",
+        "Dread Pirate Hondo-Vex"
+      ]
     },
     {
       "id": "planetary_blockade_assault",
@@ -720,8 +1077,18 @@
       "repReward": 22,
       "salvageValue": 21000,
       "readinessCost": 34,
-      "enemyCallsigns": ["Iron Bulwark", "Blockade Hammer", "Sovereign Spear", "Bastion Gate"],
-      "enemyCommanders": ["Commodore Trench-Vane", "Rear Admiral Piett-Kor", "Marshal Vorik", "Commander Halcyon"]
+      "enemyCallsigns": [
+        "Iron Bulwark",
+        "Blockade Hammer",
+        "Sovereign Spear",
+        "Bastion Gate"
+      ],
+      "enemyCommanders": [
+        "Commodore Trench-Vane",
+        "Rear Admiral Piett-Kor",
+        "Marshal Vorik",
+        "Commander Halcyon"
+      ]
     },
     {
       "id": "orbital_shipyard_raid",
@@ -733,8 +1100,18 @@
       "repReward": 24,
       "salvageValue": 26000,
       "readinessCost": 36,
-      "enemyCallsigns": ["Forge Sentinel", "Kuat Hammer", "Bilbringi Warden", "Fondor Spire"],
-      "enemyCommanders": ["Dockmaster Orson", "Admiral Sloane-Var", "Director Kren-Voss", "General Kalani-IX"]
+      "enemyCallsigns": [
+        "Forge Sentinel",
+        "Kuat Hammer",
+        "Bilbringi Warden",
+        "Fondor Spire"
+      ],
+      "enemyCommanders": [
+        "Dockmaster Orson",
+        "Admiral Sloane-Var",
+        "Director Kren-Voss",
+        "General Kalani-IX"
+      ]
     },
     {
       "id": "contested_sector_siege",
@@ -746,8 +1123,18 @@
       "repReward": 32,
       "salvageValue": 34000,
       "readinessCost": 42,
-      "enemyCallsigns": ["Dominator", "Devastator Prime", "Malevolence-II", "Eclipse Vanguard"],
-      "enemyCommanders": ["Grand Admiral Savit", "Fleet Admiral Rae", "Sith Lord Malgus-Vane", "High Admiral Pelleon"]
+      "enemyCallsigns": [
+        "Dominator",
+        "Devastator Prime",
+        "Malevolence-II",
+        "Eclipse Vanguard"
+      ],
+      "enemyCommanders": [
+        "Grand Admiral Savit",
+        "Fleet Admiral Rae",
+        "Sith Lord Malgus-Vane",
+        "High Admiral Pelleon"
+      ]
     }
   ]
 }

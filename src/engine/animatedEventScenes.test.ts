@@ -74,19 +74,36 @@ test('resolveGalacticOrCareerEventScene animates only Galactic and Career events
   assert.equal(careerForce.sceneKey, 'career_force_sanctum');
   assert.equal(careerForce.vfxPreset, 'kyber');
 
-  const personalEvent = resolveGalacticOrCareerEventScene({
+  const shipyardCareer = resolveGalacticOrCareerEventScene({
+    category: 'career',
+    title: 'Orbital Shipyard Drydock Trials',
+    prompt: 'Test a new prototype flight frame in the orbital hangar bay.',
+  });
+  assert.ok(shipyardCareer);
+  assert.equal(shipyardCareer.sceneKey, 'orbital_shipyards');
+
+  const cantinaEvent = resolveGalacticOrCareerEventScene({
     category: 'personal',
     title: 'Cantina Reunion',
     prompt: 'An old friend buys you a Corellian ale.',
   });
-  assert.equal(personalEvent, null);
+  assert.ok(cantinaEvent);
+  assert.equal(cantinaEvent.sceneKey, 'cantina_bazaar');
 
   const underworldEvent = resolveGalacticOrCareerEventScene({
     category: 'underworld',
     title: 'Spice Smuggler Ambush',
     prompt: 'Hutt enforcers block the docking bay.',
   });
-  assert.equal(underworldEvent, null);
+  assert.ok(underworldEvent);
+  assert.equal(underworldEvent.sceneKey, 'cantina_bazaar');
+
+  const quietPersonalEvent = resolveGalacticOrCareerEventScene({
+    category: 'personal',
+    title: 'Quiet Family Dinner',
+    prompt: 'You spend an unhurried evening catching up at home.',
+  });
+  assert.equal(quietPersonalEvent, null);
 });
 
 test('resolveMilitaryBattleScene selects space vs ground theater artwork and victory ceremony tone', () => {

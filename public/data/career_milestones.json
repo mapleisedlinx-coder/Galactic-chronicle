@@ -2210,5 +2210,618 @@
         "extra_reputation": {}
       }
     ]
+  },
+  {
+    "id": "ms_v314_starfighter_ace_wing",
+    "path": "military",
+    "title": "Ace Starfighter Squadron Pennant",
+    "min_rank_tier": 3,
+    "trigger_job_ids": [
+      "v314_dawn_of_jedi_rep_sf_t3",
+      "v314_dawn_of_jedi_rep_sf_t6",
+      "v314_dawn_of_jedi_rep_sf_t9",
+      "v314_dawn_of_jedi_mnd_sf_t5",
+      "v314_great_hyperspace_war_rep_sf_t3",
+      "v314_great_hyperspace_war_rep_sf_t6",
+      "v314_great_hyperspace_war_rep_sf_t9",
+      "v314_great_hyperspace_war_sith_sf_t5",
+      "v314_great_hyperspace_war_mnd_sf_t5",
+      "v314_mandalorian_wars_rep_sf_t3",
+      "v314_mandalorian_wars_rep_sf_t6",
+      "v314_mandalorian_wars_rep_sf_t9",
+      "v314_mandalorian_wars_mnd_sf_t5",
+      "v314_jedi_civil_war_rep_sf_t3",
+      "v314_jedi_civil_war_rep_sf_t6",
+      "v314_jedi_civil_war_rep_sf_t9",
+      "v314_jedi_civil_war_sith_sf_t5",
+      "v314_jedi_civil_war_mnd_sf_t5",
+      "v314_old_republic_rep_sf_t3",
+      "v314_old_republic_rep_sf_t6",
+      "v314_old_republic_rep_sf_t9",
+      "v314_old_republic_sith_sf_t5",
+      "v314_old_republic_mnd_sf_t5",
+      "v314_new_sith_wars_rep_sf_t3",
+      "v314_new_sith_wars_rep_sf_t6",
+      "v314_new_sith_wars_rep_sf_t9",
+      "v314_new_sith_wars_sith_sf_t5",
+      "v314_new_sith_wars_mnd_sf_t5",
+      "v314_high_republic_rep_sf_t3",
+      "v314_high_republic_rep_sf_t6",
+      "v314_high_republic_rep_sf_t9",
+      "v314_high_republic_mnd_sf_t5",
+      "v314_late_republic_rep_sf_t3",
+      "v314_late_republic_rep_sf_t6",
+      "v314_late_republic_rep_sf_t9",
+      "v314_late_republic_mnd_sf_t5",
+      "v314_clone_wars_rep_sf_t3",
+      "v314_clone_wars_rep_sf_t6",
+      "v314_clone_wars_rep_sf_t9",
+      "v314_clone_wars_mnd_sf_t5",
+      "v314_reign_of_empire_imp_tie_t4",
+      "v314_reign_of_empire_imp_tie_t8",
+      "v314_reign_of_empire_reb_sf_t4",
+      "v314_reign_of_empire_reb_sf_t8",
+      "v314_reign_of_empire_mnd_sf_t5",
+      "v314_age_of_rebellion_imp_tie_t4",
+      "v314_age_of_rebellion_imp_tie_t8",
+      "v314_age_of_rebellion_reb_sf_t4",
+      "v314_age_of_rebellion_reb_sf_t8",
+      "v314_age_of_rebellion_mnd_sf_t5",
+      "v314_new_republic_nr_sf_t5",
+      "v314_new_republic_fo_sf_t5",
+      "v314_new_republic_mnd_sf_t5",
+      "v314_rise_of_first_order_nr_sf_t5",
+      "v314_rise_of_first_order_fo_sf_t5",
+      "v314_rise_of_first_order_res_sf_t5",
+      "v314_rise_of_first_order_mnd_sf_t5",
+      "v314_new_jedi_order_nr_sf_t5",
+      "v314_new_jedi_order_res_sf_t5",
+      "v314_new_jedi_order_mnd_sf_t5",
+      "v314_legacy_era_imp_tie_t4",
+      "v314_legacy_era_imp_tie_t8",
+      "v314_legacy_era_nr_sf_t5",
+      "v314_legacy_era_sith_sf_t5",
+      "v314_legacy_era_mnd_sf_t5"
+    ],
+    "eras": [
+      "dawn_of_jedi",
+      "great_hyperspace_war",
+      "mandalorian_wars",
+      "jedi_civil_war",
+      "old_republic",
+      "new_sith_wars",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order",
+      "legacy_era"
+    ],
+    "required_faction_ids": [],
+    "event_headline": "Starfighter Wing Ace Commendation Awarded",
+    "narrative": "Across the orbital hangar deck, your wingmen snap to attention as Command pins the gilded Starfighter Ace Wings onto your flight jacket and authorizes custom interceptor tuning privileges.",
+    "reward": {
+      "reward_type": "command_perk",
+      "item_id": "perk_starfighter_ace_wings",
+      "item_name": "Gilded Starfighter Ace Wings & Custom Interceptor Tuning",
+      "item_description": "Permanent ace-wing flight clearance granting superior space combat telemetry and annual flight-pay bonuses.",
+      "grant_starship_id": null,
+      "credits_bonus": 9500,
+      "annual_stipend": 3200,
+      "stat_bonuses": {
+        "combat": 7,
+        "intellect": 4,
+        "morale": 10
+      },
+      "reputation_bonuses": {
+        "independent_civilian": 10
+      },
+      "passive_bonus": {
+        "type": "combat_check",
+        "value": 9,
+        "summary": "+9 Combat on starfighter & naval ops; +3,200 cr/yr Ace stipend"
+      }
+    },
+    "choices": [
+      {
+        "id": "ace_custom_hull_livery",
+        "label": "Paint Your Custom Ace Squadron Livery",
+        "outcome_text": "Your squadron’s unmistakable stripe flashes across orbital newsfeeds, boosting morale across the entire carrier wing.",
+        "extra_credits": 0,
+        "extra_stats": {
+          "charisma": 5,
+          "morale": 6
+        },
+        "extra_reputation": {
+          "independent_civilian": 6
+        }
+      },
+      {
+        "id": "ace_overclock_lasers",
+        "label": "Invest Stipend in Overclocked Wingtip Lasers",
+        "outcome_text": "Drydock armorers install precision-calibrated targeting capacitors on your personal interceptor.",
+        "extra_credits": -1500,
+        "extra_stats": {
+          "combat": 6,
+          "intellect": 3
+        },
+        "extra_reputation": {}
+      }
+    ]
+  },
+  {
+    "id": "ms_v314_orbital_drop_citation",
+    "path": "military",
+    "title": "Orbital Drop Shock Commando Citation",
+    "min_rank_tier": 4,
+    "trigger_job_ids": [
+      "v314_dawn_of_jedi_rep_odst_t4",
+      "v314_dawn_of_jedi_rep_odst_t8",
+      "v314_great_hyperspace_war_rep_odst_t4",
+      "v314_great_hyperspace_war_rep_odst_t8",
+      "v314_great_hyperspace_war_sith_shk_t5",
+      "v314_mandalorian_wars_rep_odst_t4",
+      "v314_mandalorian_wars_rep_odst_t8",
+      "v314_jedi_civil_war_rep_odst_t4",
+      "v314_jedi_civil_war_rep_odst_t8",
+      "v314_jedi_civil_war_sith_shk_t5",
+      "v314_old_republic_rep_odst_t4",
+      "v314_old_republic_rep_odst_t8",
+      "v314_old_republic_sith_shk_t5",
+      "v314_new_sith_wars_rep_odst_t4",
+      "v314_new_sith_wars_rep_odst_t8",
+      "v314_new_sith_wars_sith_shk_t5",
+      "v314_high_republic_rep_odst_t4",
+      "v314_high_republic_rep_odst_t8",
+      "v314_late_republic_rep_odst_t4",
+      "v314_late_republic_rep_odst_t8",
+      "v314_clone_wars_rep_odst_t4",
+      "v314_clone_wars_rep_odst_t8",
+      "v314_reign_of_empire_imp_cmd_t5",
+      "v314_reign_of_empire_imp_cmd_t9",
+      "v314_reign_of_empire_reb_sfp_t5",
+      "v314_age_of_rebellion_imp_cmd_t5",
+      "v314_age_of_rebellion_imp_cmd_t9",
+      "v314_age_of_rebellion_reb_sfp_t5",
+      "v314_new_republic_nr_rng_t5",
+      "v314_rise_of_first_order_nr_rng_t5",
+      "v314_new_jedi_order_nr_rng_t5",
+      "v314_legacy_era_imp_cmd_t5",
+      "v314_legacy_era_imp_cmd_t9",
+      "v314_legacy_era_nr_rng_t5",
+      "v314_legacy_era_sith_shk_t5"
+    ],
+    "eras": [
+      "dawn_of_jedi",
+      "great_hyperspace_war",
+      "mandalorian_wars",
+      "jedi_civil_war",
+      "old_republic",
+      "new_sith_wars",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order",
+      "legacy_era"
+    ],
+    "required_faction_ids": [],
+    "event_headline": "Special Forces Orbital Drop Valor Citation",
+    "narrative": "After surviving ten contested atmospheric drop-pod insertions, High Command awards you the Obsidian Drop Star and permanent priority access to SpecForce experimental breaching kits.",
+    "reward": {
+      "reward_type": "command_perk",
+      "item_id": "perk_orbital_drop_star",
+      "item_name": "Obsidian Orbital Drop Star & SpecOps Armory Key",
+      "item_description": "Elite commando decoration conferring heavy ground-assault resilience and hazard stipend.",
+      "grant_starship_id": null,
+      "credits_bonus": 10500,
+      "annual_stipend": 3400,
+      "stat_bonuses": {
+        "combat": 8,
+        "health": 6,
+        "morale": 9
+      },
+      "reputation_bonuses": {
+        "independent_civilian": 8
+      },
+      "passive_bonus": {
+        "type": "combat_check",
+        "value": 10,
+        "summary": "+10 Ground & Commando Assault checks; +3,400 cr/yr hazard pay"
+      }
+    },
+    "choices": [
+      {
+        "id": "drop_share_with_squad",
+        "label": "Toast Your Drop Squad in the Hangar Mess",
+        "outcome_text": "Unbreakable unit cohesion makes your shock battalion the most loyal force in the theater.",
+        "extra_credits": -500,
+        "extra_stats": {
+          "charisma": 6,
+          "morale": 8
+        },
+        "extra_reputation": {
+          "independent_civilian": 6
+        }
+      },
+      {
+        "id": "drop_reinforce_armor",
+        "label": "Commission Reinforced Beskar-Lined Drop Plates",
+        "outcome_text": "Your armor absorbs glancing flak and close-range blaster bolts with ease.",
+        "extra_credits": -1800,
+        "extra_stats": {
+          "health": 7,
+          "combat": 5
+        },
+        "extra_reputation": {}
+      }
+    ]
+  },
+  {
+    "id": "ms_v314_droidsmith_charter",
+    "path": "civilian",
+    "title": "Master Droidsmith & Cybernetics Patent",
+    "min_rank_tier": 3,
+    "trigger_job_ids": [
+      "v314_dawn_of_jedi_spec_droid_t3",
+      "v314_dawn_of_jedi_spec_droid_t6",
+      "v314_dawn_of_jedi_spec_droid_t9",
+      "v314_great_hyperspace_war_spec_droid_t3",
+      "v314_great_hyperspace_war_spec_droid_t6",
+      "v314_great_hyperspace_war_spec_droid_t9",
+      "v314_mandalorian_wars_spec_droid_t3",
+      "v314_mandalorian_wars_spec_droid_t6",
+      "v314_mandalorian_wars_spec_droid_t9",
+      "v314_jedi_civil_war_spec_droid_t3",
+      "v314_jedi_civil_war_spec_droid_t6",
+      "v314_jedi_civil_war_spec_droid_t9",
+      "v314_old_republic_spec_droid_t3",
+      "v314_old_republic_spec_droid_t6",
+      "v314_old_republic_spec_droid_t9",
+      "v314_new_sith_wars_spec_droid_t3",
+      "v314_new_sith_wars_spec_droid_t6",
+      "v314_new_sith_wars_spec_droid_t9",
+      "v314_high_republic_spec_droid_t3",
+      "v314_high_republic_spec_droid_t6",
+      "v314_high_republic_spec_droid_t9",
+      "v314_late_republic_spec_droid_t3",
+      "v314_late_republic_spec_droid_t6",
+      "v314_late_republic_spec_droid_t9",
+      "v314_clone_wars_spec_droid_t3",
+      "v314_clone_wars_spec_droid_t6",
+      "v314_clone_wars_spec_droid_t9",
+      "v314_reign_of_empire_spec_droid_t3",
+      "v314_reign_of_empire_spec_droid_t6",
+      "v314_reign_of_empire_spec_droid_t9",
+      "v314_age_of_rebellion_spec_droid_t3",
+      "v314_age_of_rebellion_spec_droid_t6",
+      "v314_age_of_rebellion_spec_droid_t9",
+      "v314_new_republic_spec_droid_t3",
+      "v314_new_republic_spec_droid_t6",
+      "v314_new_republic_spec_droid_t9",
+      "v314_rise_of_first_order_spec_droid_t3",
+      "v314_rise_of_first_order_spec_droid_t6",
+      "v314_rise_of_first_order_spec_droid_t9",
+      "v314_new_jedi_order_spec_droid_t3",
+      "v314_new_jedi_order_spec_droid_t6",
+      "v314_new_jedi_order_spec_droid_t9",
+      "v314_legacy_era_spec_droid_t3",
+      "v314_legacy_era_spec_droid_t6",
+      "v314_legacy_era_spec_droid_t9"
+    ],
+    "eras": [
+      "dawn_of_jedi",
+      "great_hyperspace_war",
+      "mandalorian_wars",
+      "jedi_civil_war",
+      "old_republic",
+      "new_sith_wars",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order",
+      "legacy_era"
+    ],
+    "required_faction_ids": [],
+    "event_headline": "Galactic Droidsmith Guild Master Patent Approved",
+    "narrative": "Your breakthrough self-healing heuristic droid core passes Core Worlds certification, generating automatic galactic licensing royalties and establishing your name among the top cybernetic engineers.",
+    "reward": {
+      "reward_type": "guild_charter",
+      "item_id": "perk_master_droidsmith_patent",
+      "item_name": "Master Droidsmith Heuristic Core Patent",
+      "item_description": "Royalty-bearing galactic engineering patent boosting intellect and annual passive income.",
+      "grant_starship_id": null,
+      "credits_bonus": 11000,
+      "annual_stipend": 4500,
+      "stat_bonuses": {
+        "intellect": 9,
+        "health": 4,
+        "morale": 8
+      },
+      "reputation_bonuses": {
+        "independent_civilian": 12
+      },
+      "passive_bonus": {
+        "type": "intellect_check",
+        "value": 9,
+        "summary": "+9 Tech & Cybernetics checks; +4,500 cr/yr patent royalties"
+      }
+    },
+    "choices": [
+      {
+        "id": "droid_open_academy",
+        "label": "License Open-Source Schematics to Rim Med-Bays",
+        "outcome_text": "Frontier clinics hail your generosity as droid-assisted surgeries save thousands.",
+        "extra_credits": 0,
+        "extra_stats": {
+          "charisma": 6,
+          "morale": 8
+        },
+        "extra_reputation": {
+          "independent_civilian": 10
+        }
+      },
+      {
+        "id": "droid_exclusive_core",
+        "label": "Lock Exclusive Core Manufacturing Royalties",
+        "outcome_text": "Industrial Automaton and Core shipyards pay premium upfront licensing fees.",
+        "extra_credits": 6500,
+        "extra_stats": {
+          "intellect": 4
+        },
+        "extra_reputation": {}
+      }
+    ]
+  },
+  {
+    "id": "ms_v314_archivist_fellowship",
+    "path": "civilian",
+    "title": "Galactic Archivist Relic Fellowship",
+    "min_rank_tier": 3,
+    "trigger_job_ids": [
+      "v314_dawn_of_jedi_spec_arch_t3",
+      "v314_dawn_of_jedi_spec_arch_t6",
+      "v314_dawn_of_jedi_spec_arch_t9",
+      "v314_great_hyperspace_war_spec_arch_t3",
+      "v314_great_hyperspace_war_spec_arch_t6",
+      "v314_great_hyperspace_war_spec_arch_t9",
+      "v314_mandalorian_wars_spec_arch_t3",
+      "v314_mandalorian_wars_spec_arch_t6",
+      "v314_mandalorian_wars_spec_arch_t9",
+      "v314_jedi_civil_war_spec_arch_t3",
+      "v314_jedi_civil_war_spec_arch_t6",
+      "v314_jedi_civil_war_spec_arch_t9",
+      "v314_old_republic_spec_arch_t3",
+      "v314_old_republic_spec_arch_t6",
+      "v314_old_republic_spec_arch_t9",
+      "v314_new_sith_wars_spec_arch_t3",
+      "v314_new_sith_wars_spec_arch_t6",
+      "v314_new_sith_wars_spec_arch_t9",
+      "v314_high_republic_spec_arch_t3",
+      "v314_high_republic_spec_arch_t6",
+      "v314_high_republic_spec_arch_t9",
+      "v314_late_republic_spec_arch_t3",
+      "v314_late_republic_spec_arch_t6",
+      "v314_late_republic_spec_arch_t9",
+      "v314_clone_wars_spec_arch_t3",
+      "v314_clone_wars_spec_arch_t6",
+      "v314_clone_wars_spec_arch_t9",
+      "v314_reign_of_empire_spec_arch_t3",
+      "v314_reign_of_empire_spec_arch_t6",
+      "v314_reign_of_empire_spec_arch_t9",
+      "v314_age_of_rebellion_spec_arch_t3",
+      "v314_age_of_rebellion_spec_arch_t6",
+      "v314_age_of_rebellion_spec_arch_t9",
+      "v314_new_republic_spec_arch_t3",
+      "v314_new_republic_spec_arch_t6",
+      "v314_new_republic_spec_arch_t9",
+      "v314_rise_of_first_order_spec_arch_t3",
+      "v314_rise_of_first_order_spec_arch_t6",
+      "v314_rise_of_first_order_spec_arch_t9",
+      "v314_new_jedi_order_spec_arch_t3",
+      "v314_new_jedi_order_spec_arch_t6",
+      "v314_new_jedi_order_spec_arch_t9",
+      "v314_legacy_era_spec_arch_t3",
+      "v314_legacy_era_spec_arch_t6",
+      "v314_legacy_era_spec_arch_t9"
+    ],
+    "eras": [
+      "dawn_of_jedi",
+      "great_hyperspace_war",
+      "mandalorian_wars",
+      "jedi_civil_war",
+      "old_republic",
+      "new_sith_wars",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order",
+      "legacy_era"
+    ],
+    "required_faction_ids": [],
+    "event_headline": "Obroa-Skai Curatorial Fellowship Bestowed",
+    "narrative": "Your landmark translation of pre-Republic hyperlane obelisks earns lifetime curatorial endowment from the Great Archives, funding future expeditions into uncharted space.",
+    "reward": {
+      "reward_type": "guild_charter",
+      "item_id": "perk_grand_archivist_seal",
+      "item_name": "Great Archives Lifetime Curatorial Seal",
+      "item_description": "Permanent research grant and unrestricted access to sealed star-charts and holocron vaults.",
+      "grant_starship_id": null,
+      "credits_bonus": 9200,
+      "annual_stipend": 3600,
+      "stat_bonuses": {
+        "intellect": 8,
+        "charisma": 6,
+        "morale": 9
+      },
+      "reputation_bonuses": {
+        "independent_civilian": 12
+      },
+      "passive_bonus": {
+        "type": "intellect_check",
+        "value": 8,
+        "summary": "+8 Lore & Excavation checks; +3,600 cr/yr research endowment"
+      }
+    },
+    "choices": [
+      {
+        "id": "arch_public_exhibit",
+        "label": "Curate a Galaxy-Wide HoloNet Exhibition",
+        "outcome_text": "Billions tune in to your holographic reconstruction of lost ancient worlds.",
+        "extra_credits": 2000,
+        "extra_stats": {
+          "charisma": 6,
+          "morale": 6
+        },
+        "extra_reputation": {
+          "independent_civilian": 8
+        }
+      },
+      {
+        "id": "arch_private_vault",
+        "label": "Catalog Restricted Star-Maps for Private Study",
+        "outcome_text": "You preserve sensitive hyperspace coordinates in your personal encrypted holocron.",
+        "extra_credits": 0,
+        "extra_stats": {
+          "intellect": 7,
+          "forceLevel": 3
+        },
+        "extra_reputation": {}
+      }
+    ]
+  },
+  {
+    "id": "ms_v314_shadow_vault_key",
+    "path": "force",
+    "title": "Keeper of the Shadow Vault Key",
+    "min_rank_tier": 4,
+    "trigger_job_ids": [
+      "v314_dawn_of_jedi_force_shadow_t4",
+      "v314_dawn_of_jedi_force_shadow_t8",
+      "v314_dawn_of_jedi_force_shadow_t12",
+      "v314_great_hyperspace_war_force_shadow_t4",
+      "v314_great_hyperspace_war_force_shadow_t8",
+      "v314_great_hyperspace_war_force_shadow_t12",
+      "v314_mandalorian_wars_force_shadow_t4",
+      "v314_mandalorian_wars_force_shadow_t8",
+      "v314_mandalorian_wars_force_shadow_t12",
+      "v314_jedi_civil_war_force_shadow_t4",
+      "v314_jedi_civil_war_force_shadow_t8",
+      "v314_jedi_civil_war_force_shadow_t12",
+      "v314_old_republic_force_shadow_t4",
+      "v314_old_republic_force_shadow_t8",
+      "v314_old_republic_force_shadow_t12",
+      "v314_new_sith_wars_force_shadow_t4",
+      "v314_new_sith_wars_force_shadow_t8",
+      "v314_new_sith_wars_force_shadow_t12",
+      "v314_high_republic_force_shadow_t4",
+      "v314_high_republic_force_shadow_t8",
+      "v314_high_republic_force_shadow_t12",
+      "v314_late_republic_force_shadow_t4",
+      "v314_late_republic_force_shadow_t8",
+      "v314_late_republic_force_shadow_t12",
+      "v314_clone_wars_force_shadow_t4",
+      "v314_clone_wars_force_shadow_t8",
+      "v314_clone_wars_force_shadow_t12",
+      "v314_reign_of_empire_force_shadow_t4",
+      "v314_reign_of_empire_force_shadow_t8",
+      "v314_reign_of_empire_force_shadow_t12",
+      "v314_age_of_rebellion_force_shadow_t4",
+      "v314_age_of_rebellion_force_shadow_t8",
+      "v314_age_of_rebellion_force_shadow_t12",
+      "v314_new_republic_force_shadow_t4",
+      "v314_new_republic_force_shadow_t8",
+      "v314_new_republic_force_shadow_t12",
+      "v314_rise_of_first_order_force_shadow_t4",
+      "v314_rise_of_first_order_force_shadow_t8",
+      "v314_rise_of_first_order_force_shadow_t12",
+      "v314_new_jedi_order_force_shadow_t4",
+      "v314_new_jedi_order_force_shadow_t8",
+      "v314_new_jedi_order_force_shadow_t12",
+      "v314_legacy_era_force_shadow_t4",
+      "v314_legacy_era_force_shadow_t8",
+      "v314_legacy_era_force_shadow_t12"
+    ],
+    "eras": [
+      "dawn_of_jedi",
+      "great_hyperspace_war",
+      "mandalorian_wars",
+      "jedi_civil_war",
+      "old_republic",
+      "new_sith_wars",
+      "high_republic",
+      "late_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "new_jedi_order",
+      "legacy_era"
+    ],
+    "required_faction_ids": [],
+    "event_headline": "Inner Sanctum Shadow Vault Seal Granted",
+    "narrative": "For quietly neutralizing dangerous relics without igniting panic across the Core, the Vault Wardens entrust you with a crystalline Shadow Key that opens hidden Force sanctuaries.",
+    "reward": {
+      "reward_type": "force_relic",
+      "item_id": "perk_shadow_vault_key",
+      "item_name": "Crystalline Shadow Vault Key",
+      "item_description": "Attuned kyber-cipher relic elevating Force perception, stealth operations, and temple stipends.",
+      "grant_starship_id": null,
+      "credits_bonus": 8500,
+      "annual_stipend": 3000,
+      "stat_bonuses": {
+        "forceLevel": 9,
+        "intellect": 6,
+        "combat": 5,
+        "morale": 8
+      },
+      "reputation_bonuses": {
+        "independent_civilian": 6
+      },
+      "passive_bonus": {
+        "type": "force_check",
+        "value": 10,
+        "summary": "+10 Force & Shadow Investigation checks; +3,000 cr/yr vault stipend"
+      }
+    },
+    "choices": [
+      {
+        "id": "shadow_balance_oath",
+        "label": "Swear the Quiet Vigilance Oath",
+        "outcome_text": "Your mind settles into razor-calm focus—invisible to hostile Force sensors.",
+        "extra_credits": 0,
+        "extra_stats": {
+          "forceLevel": 6,
+          "intellect": 4
+        },
+        "extra_reputation": {}
+      },
+      {
+        "id": "shadow_armory_attune",
+        "label": "Attune Your Blade to the Vault Resonance",
+        "outcome_text": "Your combat stance sharpens with silent, lethal precision.",
+        "extra_credits": 0,
+        "extra_stats": {
+          "combat": 6,
+          "forceLevel": 4
+        },
+        "extra_reputation": {}
+      }
+    ]
   }
 ]

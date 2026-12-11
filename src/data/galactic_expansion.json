@@ -111,6 +111,70 @@
       "reactionLight": "Statement: Master's sudden charity is statistically baffling to my targeting subroutines.",
       "reactionDark": "Exclamation: Magnificent brutality, Master! Shall I ready the carbonite rig?",
       "reactionNeutral": "Query: When do we resume eliminating high-value targets, Master?"
+    },
+    {
+      "id": "droid_r9_tactical_astro",
+      "name": "R9-X9 Tactical Astromech",
+      "role": "Starfighter Fire-Control & Slicer",
+      "species": "Astromech Droid",
+      "alignment": "pragmatic",
+      "hireCost": 2600,
+      "annualUpkeep": 210,
+      "bonusType": "convoy_safety",
+      "bonusValue": 20,
+      "bonusLabel": "+20% Convoy Safety & Lock-On Telemetry",
+      "bio": "Military-spec red-trimmed astromech loaded with carrier battle-nets and hyper-accurate missile evasion tables.",
+      "reactionLight": "R9 chirps a crisp victory fanfare across the cockpit comms.",
+      "reactionDark": "R9 calculates collateral casualties and silently locks forward cannons.",
+      "reactionNeutral": "R9 optimizes shield harmonics and updates tactical star-charts."
+    },
+    {
+      "id": "droid_t88_tactical",
+      "name": "T-88 Reprogrammed Tactical Droid",
+      "role": "Fleet Strategy & Siege Analyst",
+      "species": "Tactical Droid",
+      "alignment": "neutral",
+      "hireCost": 3400,
+      "annualUpkeep": 280,
+      "bonusType": "combat",
+      "bonusValue": 16,
+      "bonusLabel": "+16 Tactical Combat & Fleet Efficiency",
+      "bio": "Decommissioned Separatist-lineage command droid refitted with civilian loyalty limiters and ruthless battlefield math.",
+      "reactionLight": "T-88 remarks that mercy carries a 14.2% strategic morale dividend.",
+      "reactionDark": "T-88 applauds the ruthless efficiency of your orbital doctrine.",
+      "reactionNeutral": "T-88 recomputes fleet flank probabilities to six decimal places."
+    },
+    {
+      "id": "droid_md44_cyber_medic",
+      "name": "MD-44 Field Cyber-Surgeon Droid",
+      "role": "Trauma Bacta & Implant Specialist",
+      "species": "Medical Droid",
+      "alignment": "light",
+      "hireCost": 2900,
+      "annualUpkeep": 240,
+      "bonusType": "health",
+      "bonusValue": 14,
+      "bonusLabel": "+14 Field Recovery & Implant Stability",
+      "bio": "Calm, meticulous combat-medic automaton that keeps wounded officers alive through impossible sieges.",
+      "reactionLight": "MD-44 approves of minimizing civilian trauma in the theater.",
+      "reactionDark": "MD-44 warns that sustained rage elevates cortisol and implant drift.",
+      "reactionNeutral": "MD-44 calibrates bacta injectors and checks vital telemetry."
+    },
+    {
+      "id": "droid_v4n_protocol_spy",
+      "name": "V-4N Diplomatic & Signals Protocol Droid",
+      "role": "6-Million-Language Envoy & Cipher Unit",
+      "species": "Protocol Droid",
+      "alignment": "pragmatic",
+      "hireCost": 3100,
+      "annualUpkeep": 250,
+      "bonusType": "diplomacy",
+      "bonusValue": 18,
+      "bonusLabel": "+18 Senate Diplomacy & Trade Negotiation",
+      "bio": "Brushed-platinum protocol unit concealing a military-grade cryptographic receiver inside its vocabulator chassis.",
+      "reactionLight": "V-4N notes that honorable treaties yield 31% longer trade stability.",
+      "reactionDark": "V-4N discreetly encrypts your blackmail dossier in seven dialects.",
+      "reactionNeutral": "V-4N translates regional customs charters and prepares your brief."
     }
   ],
   "crewActions": [
@@ -140,10 +204,34 @@
     }
   ],
   "sabaccStakes": [
-    { "id": "cantina_low", "label": "Backroom Ante", "wager": 150, "opponentTitle": "Outer Rim Freighter Pilot", "aiSkill": 1 },
-    { "id": "cantina_mid", "label": "High-Roller Table", "wager": 500, "opponentTitle": "Hutt Cartel Pit Boss", "aiSkill": 2 },
-    { "id": "cantina_vip", "label": "Canto Bight VIP", "wager": 1500, "opponentTitle": "Corellian Sabacc Shark", "aiSkill": 3 },
-    { "id": "cantina_syndicate", "label": "Crimson Syndicate Pot", "wager": 4000, "opponentTitle": "Pyke Syndicate Envoy", "aiSkill": 4 }
+    {
+      "id": "cantina_low",
+      "label": "Backroom Ante",
+      "wager": 150,
+      "opponentTitle": "Outer Rim Freighter Pilot",
+      "aiSkill": 1
+    },
+    {
+      "id": "cantina_mid",
+      "label": "High-Roller Table",
+      "wager": 500,
+      "opponentTitle": "Hutt Cartel Pit Boss",
+      "aiSkill": 2
+    },
+    {
+      "id": "cantina_vip",
+      "label": "Canto Bight VIP",
+      "wager": 1500,
+      "opponentTitle": "Corellian Sabacc Shark",
+      "aiSkill": 3
+    },
+    {
+      "id": "cantina_syndicate",
+      "label": "Crimson Syndicate Pot",
+      "wager": 4000,
+      "opponentTitle": "Pyke Syndicate Envoy",
+      "aiSkill": 4
+    }
   ],
   "rumorLeads": [
     {
@@ -185,33 +273,266 @@
   ],
   "forgeCatalog": {
     "kyberCrystals": [
-      { "id": "kyber_blue", "name": "Ilum Guardian Blue", "hex": "#38BDF8", "glowHex": "#7DD3FC", "originPlanet": "Ilum (G-7)", "cost": 1400, "duelBonus": 8, "combatBonus": 6, "alignmentTag": "light", "lore": "Classic Jedi Guardian crystal resonating with steady discipline." },
-      { "id": "kyber_green", "name": "Consular Emerald", "hex": "#4EBA87", "glowHex": "#86EFAC", "originPlanet": "Dantooine (L-4)", "cost": 1600, "duelBonus": 10, "combatBonus": 5, "alignmentTag": "light", "lore": "Attuned to Force harmony and extended Force Pool endurance." },
-      { "id": "kyber_yellow", "name": "Sentinel Gold", "hex": "#E0A43E", "glowHex": "#FDE68A", "originPlanet": "Lothal (U-7)", "cost": 1800, "duelBonus": 9, "combatBonus": 8, "alignmentTag": "balanced", "lore": "Favored by Temple Guards and pragmatic Force investigators." },
-      { "id": "kyber_purple", "name": "Hurrikaine Amethyst", "hex": "#A855F7", "glowHex": "#D8B4FE", "originPlanet": "Hurrikaine (T-4)", "cost": 2800, "duelBonus": 13, "combatBonus": 10, "alignmentTag": "balanced", "lore": "Rare violet crystal channeling controlled aggression and Vaapad mastery." },
-      { "id": "kyber_white", "name": "Purified Ahsoka White", "hex": "#E2E8F0", "glowHex": "#FFFFFF", "originPlanet": "Jedha (H-10)", "cost": 3200, "duelBonus": 14, "combatBonus": 9, "alignmentTag": "light", "lore": "Healed from a bled crimson crystal—radiates serene independence." },
-      { "id": "kyber_orange", "name": "Krayt Hearth Amber", "hex": "#FB923C", "glowHex": "#FED7AA", "originPlanet": "Tatooine (R-16)", "cost": 2200, "duelBonus": 11, "combatBonus": 9, "alignmentTag": "balanced", "lore": "High-heat frontier crystal prized by mercenary blades and gray adepts." },
-      { "id": "kyber_crimson", "name": "Bled Sith Crimson", "hex": "#EF4444", "glowHex": "#FCA5A5", "originPlanet": "Korriban (R-5)", "cost": 2400, "duelBonus": 14, "combatBonus": 11, "alignmentTag": "dark", "lore": "Bent to its wielder's will through dark passion; overwhelming strike output." },
-      { "id": "kyber_darksaber", "name": "Obsidian Darksaber Core", "hex": "#94A3B8", "glowHex": "#F8FAFC", "originPlanet": "Mandalore (O-7)", "cost": 5200, "duelBonus": 18, "combatBonus": 15, "alignmentTag": "balanced", "lore": "Flat black-core plasma edge crackling with Mandalorian leadership authority." }
+      {
+        "id": "kyber_blue",
+        "name": "Ilum Guardian Blue",
+        "hex": "#38BDF8",
+        "glowHex": "#7DD3FC",
+        "originPlanet": "Ilum (G-7)",
+        "cost": 1400,
+        "duelBonus": 8,
+        "combatBonus": 6,
+        "alignmentTag": "light",
+        "lore": "Classic Jedi Guardian crystal resonating with steady discipline."
+      },
+      {
+        "id": "kyber_green",
+        "name": "Consular Emerald",
+        "hex": "#4EBA87",
+        "glowHex": "#86EFAC",
+        "originPlanet": "Dantooine (L-4)",
+        "cost": 1600,
+        "duelBonus": 10,
+        "combatBonus": 5,
+        "alignmentTag": "light",
+        "lore": "Attuned to Force harmony and extended Force Pool endurance."
+      },
+      {
+        "id": "kyber_yellow",
+        "name": "Sentinel Gold",
+        "hex": "#E0A43E",
+        "glowHex": "#FDE68A",
+        "originPlanet": "Lothal (U-7)",
+        "cost": 1800,
+        "duelBonus": 9,
+        "combatBonus": 8,
+        "alignmentTag": "balanced",
+        "lore": "Favored by Temple Guards and pragmatic Force investigators."
+      },
+      {
+        "id": "kyber_purple",
+        "name": "Hurrikaine Amethyst",
+        "hex": "#A855F7",
+        "glowHex": "#D8B4FE",
+        "originPlanet": "Hurrikaine (T-4)",
+        "cost": 2800,
+        "duelBonus": 13,
+        "combatBonus": 10,
+        "alignmentTag": "balanced",
+        "lore": "Rare violet crystal channeling controlled aggression and Vaapad mastery."
+      },
+      {
+        "id": "kyber_white",
+        "name": "Purified Ahsoka White",
+        "hex": "#E2E8F0",
+        "glowHex": "#FFFFFF",
+        "originPlanet": "Jedha (H-10)",
+        "cost": 3200,
+        "duelBonus": 14,
+        "combatBonus": 9,
+        "alignmentTag": "light",
+        "lore": "Healed from a bled crimson crystal—radiates serene independence."
+      },
+      {
+        "id": "kyber_orange",
+        "name": "Krayt Hearth Amber",
+        "hex": "#FB923C",
+        "glowHex": "#FED7AA",
+        "originPlanet": "Tatooine (R-16)",
+        "cost": 2200,
+        "duelBonus": 11,
+        "combatBonus": 9,
+        "alignmentTag": "balanced",
+        "lore": "High-heat frontier crystal prized by mercenary blades and gray adepts."
+      },
+      {
+        "id": "kyber_crimson",
+        "name": "Bled Sith Crimson",
+        "hex": "#EF4444",
+        "glowHex": "#FCA5A5",
+        "originPlanet": "Korriban (R-5)",
+        "cost": 2400,
+        "duelBonus": 14,
+        "combatBonus": 11,
+        "alignmentTag": "dark",
+        "lore": "Bent to its wielder's will through dark passion; overwhelming strike output."
+      },
+      {
+        "id": "kyber_darksaber",
+        "name": "Obsidian Darksaber Core",
+        "hex": "#94A3B8",
+        "glowHex": "#F8FAFC",
+        "originPlanet": "Mandalore (O-7)",
+        "cost": 5200,
+        "duelBonus": 18,
+        "combatBonus": 15,
+        "alignmentTag": "balanced",
+        "lore": "Flat black-core plasma edge crackling with Mandalorian leadership authority."
+      },
+      {
+        "id": "kyber_corusca_amber",
+        "name": "Corusca Amber Forge Crystal",
+        "hex": "#F59E0B",
+        "glowHex": "#FDE68A",
+        "originPlanet": "Yavin Prime (P-6)",
+        "cost": 2400,
+        "duelBonus": 11,
+        "combatBonus": 9,
+        "alignmentTag": "neutral",
+        "lore": "Forged in gas-giant core pressure—channels blistering kinetic strikes through a golden-amber blade."
+      },
+      {
+        "id": "kyber_solari_gold",
+        "name": "Solari Radiant Gold Crystal",
+        "hex": "#FBBF24",
+        "glowHex": "#FEF08A",
+        "originPlanet": "Ossus (R-6)",
+        "cost": 2900,
+        "duelBonus": 13,
+        "combatBonus": 10,
+        "alignmentTag": "light",
+        "lore": "Legendary Light-side crystal revered by ancient Jedi Masters for widening defensive saber deflection arcs."
+      },
+      {
+        "id": "kyber_dantari_teal",
+        "name": "Dantari Ocean-Teal Crystal",
+        "hex": "#2DD4BF",
+        "glowHex": "#99F6E4",
+        "originPlanet": "Dantooine (L-4)",
+        "cost": 2200,
+        "duelBonus": 10,
+        "combatBonus": 8,
+        "alignmentTag": "neutral",
+        "lore": "Rare Dantooine cave crystal that recycles Force expenditure during prolonged multi-round duels."
+      }
     ],
     "hiltForms": [
-      { "id": "single", "name": "Standard Single Hilt", "cost": 600, "duelBonus": 4, "combatBonus": 4, "intimidation": 4, "summary": "Balanced grip ideal for every lightsaber form." },
-      { "id": "curved_hilt", "name": "Makashi Curved Hilt", "cost": 1200, "duelBonus": 9, "combatBonus": 5, "intimidation": 6, "summary": "Angled duelist grip increasing parry angles and blade-to-blade precision." },
-      { "id": "dual_blade", "name": "Double-Bladed Saberstaff", "cost": 1800, "duelBonus": 10, "combatBonus": 11, "intimidation": 12, "summary": "Twin emitters for relentless momentum against multiple foes." },
-      { "id": "crossguard", "name": "High Republic Crossguard", "cost": 2100, "duelBonus": 12, "combatBonus": 10, "intimidation": 13, "summary": "Side-vented plasma quillons delivering crushing heavy strikes." },
-      { "id": "shoto_pair", "name": "Twin Jar'Kai Shotos", "cost": 1600, "duelBonus": 11, "combatBonus": 8, "intimidation": 8, "summary": "Matched off-hand blades built for blistering counter-flurry speed." }
+      {
+        "id": "single",
+        "name": "Standard Single Hilt",
+        "cost": 600,
+        "duelBonus": 4,
+        "combatBonus": 4,
+        "intimidation": 4,
+        "summary": "Balanced grip ideal for every lightsaber form."
+      },
+      {
+        "id": "curved_hilt",
+        "name": "Makashi Curved Hilt",
+        "cost": 1200,
+        "duelBonus": 9,
+        "combatBonus": 5,
+        "intimidation": 6,
+        "summary": "Angled duelist grip increasing parry angles and blade-to-blade precision."
+      },
+      {
+        "id": "dual_blade",
+        "name": "Double-Bladed Saberstaff",
+        "cost": 1800,
+        "duelBonus": 10,
+        "combatBonus": 11,
+        "intimidation": 12,
+        "summary": "Twin emitters for relentless momentum against multiple foes."
+      },
+      {
+        "id": "crossguard",
+        "name": "High Republic Crossguard",
+        "cost": 2100,
+        "duelBonus": 12,
+        "combatBonus": 10,
+        "intimidation": 13,
+        "summary": "Side-vented plasma quillons delivering crushing heavy strikes."
+      },
+      {
+        "id": "shoto_pair",
+        "name": "Twin Jar'Kai Shotos",
+        "cost": 1600,
+        "duelBonus": 11,
+        "combatBonus": 8,
+        "intimidation": 8,
+        "summary": "Matched off-hand blades built for blistering counter-flurry speed."
+      }
     ],
     "emitters": [
-      { "id": "shrouded_guard", "name": "Beskar-Shrouded Emitter", "cost": 550, "duelBonus": 4, "combatBonus": 5 },
-      { "id": "overcharged_lens", "name": "Overcharged Focusing Lens", "cost": 950, "duelBonus": 7, "combatBonus": 7 },
-      { "id": "ancient_filigree", "name": "High Republic Electrum Crown", "cost": 1350, "duelBonus": 9, "combatBonus": 6 },
-      { "id": "sith_barbed", "name": "Serrated Cortosis Shroud", "cost": 1500, "duelBonus": 10, "combatBonus": 9 }
+      {
+        "id": "shrouded_guard",
+        "name": "Beskar-Shrouded Emitter",
+        "cost": 550,
+        "duelBonus": 4,
+        "combatBonus": 5
+      },
+      {
+        "id": "overcharged_lens",
+        "name": "Overcharged Focusing Lens",
+        "cost": 950,
+        "duelBonus": 7,
+        "combatBonus": 7
+      },
+      {
+        "id": "ancient_filigree",
+        "name": "High Republic Electrum Crown",
+        "cost": 1350,
+        "duelBonus": 9,
+        "combatBonus": 6
+      },
+      {
+        "id": "sith_barbed",
+        "name": "Serrated Cortosis Shroud",
+        "cost": 1500,
+        "duelBonus": 10,
+        "combatBonus": 9
+      }
     ],
     "powerCells": [
-      { "id": "diatium_cell", "name": "Diatium Standard Cell", "cost": 400, "duelBonus": 3, "combatBonus": 3 },
-      { "id": "bifurcating_ignition", "name": "Bifurcating Waterproof Pulse", "cost": 850, "duelBonus": 6, "combatBonus": 6 },
-      { "id": "solari_capacitor", "name": "Solari Harmonic Matrix", "cost": 1400, "duelBonus": 9, "combatBonus": 7 },
-      { "id": "unstable_vent", "name": "Unstable Crackle Matrix", "cost": 1650, "duelBonus": 11, "combatBonus": 10 }
+      {
+        "id": "diatium_cell",
+        "name": "Diatium Standard Cell",
+        "cost": 400,
+        "duelBonus": 3,
+        "combatBonus": 3
+      },
+      {
+        "id": "bifurcating_ignition",
+        "name": "Bifurcating Waterproof Pulse",
+        "cost": 850,
+        "duelBonus": 6,
+        "combatBonus": 6
+      },
+      {
+        "id": "solari_capacitor",
+        "name": "Solari Harmonic Matrix",
+        "cost": 1400,
+        "duelBonus": 9,
+        "combatBonus": 7
+      },
+      {
+        "id": "unstable_vent",
+        "name": "Unstable Crackle Matrix",
+        "cost": 1650,
+        "duelBonus": 11,
+        "combatBonus": 10
+      },
+      {
+        "id": "overcharged_diatium_mil",
+        "name": "Overcharged Military Diatium Cell",
+        "cost": 1150,
+        "duelBonus": 7,
+        "combatBonus": 6
+      },
+      {
+        "id": "dual_phase_flux_cell",
+        "name": "Dual-Phase Flux Capacitor Cell",
+        "cost": 1650,
+        "duelBonus": 9,
+        "combatBonus": 8
+      },
+      {
+        "id": "ossus_resonance_cell",
+        "name": "Ancient Ossus Harmonic Power Cell",
+        "cost": 2400,
+        "duelBonus": 12,
+        "combatBonus": 10
+      }
     ],
     "nonForceBlueprints": [
       {
@@ -246,6 +567,50 @@
         "intimidation": 11,
         "accentHex": "#38BDF8",
         "summary": "Retrofit starship turret module boosting orbital fleet engagements and convoy defense."
+      },
+      {
+        "id": "beskar_vibro_halberd",
+        "category": "melee_weapon",
+        "name": "Beskar-Tipped Honor Vibro-Halberd",
+        "cost": 5200,
+        "combatBonus": 18,
+        "duelBonus": 14,
+        "intimidation": 16,
+        "accentHex": "#E0A43E",
+        "summary": "Balanced polearm capable of parrying lightsabers and cleaving heavy battle-droid armor."
+      },
+      {
+        "id": "westar35_twin_masterwork",
+        "category": "blaster_weapon",
+        "name": "Westar-35 Twin Masterwork Blasters",
+        "cost": 4600,
+        "combatBonus": 17,
+        "duelBonus": 13,
+        "intimidation": 12,
+        "accentHex": "#38BDF8",
+        "summary": "Dallorian-alloy twin sidearms prized by Mandalorian commanders for blistering fire rates and zero overheat."
+      },
+      {
+        "id": "amban_phase_disruptor",
+        "category": "blaster_weapon",
+        "name": "Amban Phase-Pulse Disruptor Rifle",
+        "cost": 6400,
+        "combatBonus": 22,
+        "duelBonus": 15,
+        "intimidation": 20,
+        "accentHex": "#F59E0B",
+        "summary": "Long-range bounty hunter disruptor rifle doubling as an electrified close-quarters shock pike."
+      },
+      {
+        "id": "phrik_electrostaff_guard",
+        "category": "melee_weapon",
+        "name": "Phrik-Core Electrostaff Vanguard Pike",
+        "cost": 5800,
+        "combatBonus": 19,
+        "duelBonus": 16,
+        "intimidation": 17,
+        "accentHex": "#C084FC",
+        "summary": "Twin-tipped electromagnetic shock staff forged of lightsaber-proof phrik alloy for elite duelists."
       }
     ]
   },
@@ -378,12 +743,88 @@
     }
   ],
   "duelOpponents": [
-    { "id": "sith_acolyte", "name": "Sith Marauder Vael", "title": "Korriban Blade", "eras": ["dawn_of_jedi", "old_republic", "mandalorian_wars"], "maxHp": 95, "attack": 20, "rewardCredits": 2200, "alignmentFlavor": "dark" },
-    { "id": "nihil_raider_champ", "name": "Nihil Tempest Duelist", "title": "Path Zealot", "eras": ["high_republic", "late_republic"], "maxHp": 100, "attack": 21, "rewardCredits": 2400, "alignmentFlavor": "dark" },
-    { "id": "sep_assassin", "name": "Dark Acolyte Sev'rance", "title": "Separatist Shadow", "eras": ["clone_wars"], "maxHp": 115, "attack": 24, "rewardCredits": 3100, "alignmentFlavor": "dark" },
-    { "id": "imperial_inquisitor", "name": "Seventh Brother Inquisitor", "title": "Imperial Jedi Hunter", "eras": ["reign_of_empire", "age_of_rebellion"], "maxHp": 125, "attack": 26, "rewardCredits": 3600, "alignmentFlavor": "dark" },
-    { "id": "jedi_watchman", "name": "Jedi Sentinel Korr-En", "title": "Sector Watchman", "eras": ["old_republic", "high_republic", "clone_wars", "new_republic", "new_jedi_order"], "maxHp": 118, "attack": 23, "rewardCredits": 3000, "alignmentFlavor": "light" },
-    { "id": "knight_of_ren", "name": "Knight of Ren Vicrul", "title": "First Order Reaper", "eras": ["rise_of_first_order", "new_republic", "new_jedi_order"], "maxHp": 128, "attack": 27, "rewardCredits": 4000, "alignmentFlavor": "dark" }
+    {
+      "id": "sith_acolyte",
+      "name": "Sith Marauder Vael",
+      "title": "Korriban Blade",
+      "eras": [
+        "dawn_of_jedi",
+        "old_republic",
+        "mandalorian_wars"
+      ],
+      "maxHp": 95,
+      "attack": 20,
+      "rewardCredits": 2200,
+      "alignmentFlavor": "dark"
+    },
+    {
+      "id": "nihil_raider_champ",
+      "name": "Nihil Tempest Duelist",
+      "title": "Path Zealot",
+      "eras": [
+        "high_republic",
+        "late_republic"
+      ],
+      "maxHp": 100,
+      "attack": 21,
+      "rewardCredits": 2400,
+      "alignmentFlavor": "dark"
+    },
+    {
+      "id": "sep_assassin",
+      "name": "Dark Acolyte Sev'rance",
+      "title": "Separatist Shadow",
+      "eras": [
+        "clone_wars"
+      ],
+      "maxHp": 115,
+      "attack": 24,
+      "rewardCredits": 3100,
+      "alignmentFlavor": "dark"
+    },
+    {
+      "id": "imperial_inquisitor",
+      "name": "Seventh Brother Inquisitor",
+      "title": "Imperial Jedi Hunter",
+      "eras": [
+        "reign_of_empire",
+        "age_of_rebellion"
+      ],
+      "maxHp": 125,
+      "attack": 26,
+      "rewardCredits": 3600,
+      "alignmentFlavor": "dark"
+    },
+    {
+      "id": "jedi_watchman",
+      "name": "Jedi Sentinel Korr-En",
+      "title": "Sector Watchman",
+      "eras": [
+        "old_republic",
+        "high_republic",
+        "clone_wars",
+        "new_republic",
+        "new_jedi_order"
+      ],
+      "maxHp": 118,
+      "attack": 23,
+      "rewardCredits": 3000,
+      "alignmentFlavor": "light"
+    },
+    {
+      "id": "knight_of_ren",
+      "name": "Knight of Ren Vicrul",
+      "title": "First Order Reaper",
+      "eras": [
+        "rise_of_first_order",
+        "new_republic",
+        "new_jedi_order"
+      ],
+      "maxHp": 128,
+      "attack": 27,
+      "rewardCredits": 4000,
+      "alignmentFlavor": "dark"
+    }
   ],
   "bountyContracts": [
     {

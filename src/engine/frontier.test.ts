@@ -91,7 +91,7 @@ test('Starship Quarters: flagship naming, cabin amenities, crew banter, and annu
   assert.equal(ensureFrontierState(state).flagshipName, 'Starlight Drifter');
 
   // Install Smuggler's Hold -> expands max smuggling contracts from 2 to 3
-  assert.equal(getCabinAmenities(catalog).length, 4);
+  assert.equal(getCabinAmenities(catalog).length, 8);
   const installed = installCabinAmenity(state, 'smuggler_hold', catalog);
   assert.equal(installed.success, true);
   state = installed.state;
@@ -149,7 +149,7 @@ test('Hyperlane Routes, Hyperspace Encounters, and Live Smuggling Contract Settl
   state = installCabinAmenity(state, 'smuggler_hold', catalog).state;
 
   // Select Shadow Run route -> discounted fare & contraband bonus
-  assert.equal(getHyperlaneRoutes(catalog).length, 3);
+  assert.equal(getHyperlaneRoutes(catalog).length, 6);
   const routeRes = selectHyperlaneRoute(state, 'shadow_run', catalog);
   assert.equal(routeRes.success, true);
   state = routeRes.state;

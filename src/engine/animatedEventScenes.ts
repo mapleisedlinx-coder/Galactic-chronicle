@@ -5,6 +5,7 @@ export type AnimatedSceneKey =
   | 'era_transition_dawn'
   | 'ground_war_assault'
   | 'career_command_hall'
+  | 'orbital_shipyards'
   | 'career_charter_spire'
   | 'career_senate_chamber'
   | 'career_force_sanctum'
@@ -180,6 +181,17 @@ export function resolveGalacticOrCareerEventScene(event: {
         scrimTone: 'gold',
         fallbackGradient: FALLBACK_GRADIENTS.gold,
         altLabel: 'Galactic senate towers glowing beneath ceremonial golden light',
+      };
+    }
+    if (/(shipyard|drydock|hangar|shipwright|prototype flight)/i.test(combined)) {
+      return {
+        animated: true,
+        sceneKey: 'orbital_shipyards',
+        motionPreset: 'ken-burns-pan-right',
+        vfxPreset: 'tactical',
+        scrimTone: 'kyber',
+        fallbackGradient: FALLBACK_GRADIENTS.kyber,
+        altLabel: 'Orbital shipyard drydock and starfighter hangar deck above a sunlit world',
       };
     }
     if (MILITARY_CAREER_REGEX.test(combined)) {

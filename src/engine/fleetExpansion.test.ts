@@ -62,7 +62,7 @@ test('Fleet Expansion: data catalog, flagship purchase/requisition, task force e
 
   const data = getFleetCatalogData();
   assert.ok(data.hulls.length >= 15, 'Expected rich era-authentic hull catalog');
-  assert.equal(getFleetLoadouts().length, 9, 'Expected 9 modular subsystems across 3 bays');
+  assert.equal(getFleetLoadouts().length, 13, 'Expected 13 modular subsystems across 3 bays');
   assert.equal(getFleetPatrolDirectives().length, 5, 'Expected 5 patrol directives');
   assert.equal(getFleetQuickSorties().length, 5, 'Expected 5 quick sorties');
   assert.equal(getFleetTacticalTheaters().length, 4, 'Expected 4 tactical battle theaters');

@@ -72,6 +72,7 @@ import {
 import { playDatapadTone } from '../engine/sound';
 import { CharacterAvatar } from './CharacterAvatar';
 import { DatapadEmblem, EraBackdropImage } from './DatapadEmblem';
+import { APP_VERSION } from '../engine/appUpdater';
 import { MusicPlayerControl } from './MusicPlayerControl';
 import { PWAInstallButton } from './PWAInstall';
 
@@ -80,6 +81,9 @@ const HallOfFameModal = lazy(() =>
 );
 const HolocronGuideModal = lazy(() =>
   import('./HolocronGuideModal').then((m) => ({ default: m.HolocronGuideModal }))
+);
+const ReleaseBriefingModal = lazy(() =>
+  import('./ReleaseBriefingModal').then((m) => ({ default: m.ReleaseBriefingModal }))
 );
 
 const TITLE_BG_SRC = './src/assets/images/title_bg_1795898379941.jpg';
@@ -109,6 +113,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 }) => {
   const [viewMode, setViewMode] = useState<TitleViewMode>('landing');
   const [slotsOpen, setSlotsOpen] = useState(false);
+  const [releaseNotesOpen, setReleaseNotesOpen] = useState(false);
 
   const [selectedEraId, setSelectedEraId] = useState<string>(catalog.eras[0]?.id ?? 'clone_wars');
   const [startingYear, setStartingYear] = useState<number>(catalog.eras[0]?.startYear ?? -22);
@@ -668,6 +673,17 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             >
               Field Guide
             </button>
+            <button
+              type="button"
+              data-testid="title-release-notes-btn"
+              onClick={() => {
+                playDatapadTone('nav');
+                setReleaseNotesOpen(true);
+              }}
+              className="text-[#D98A2B] hover:text-[#F4D18C] transition-colors font-mono-tabular whitespace-nowrap shrink-0"
+            >
+              What&apos;s New v{APP_VERSION}
+            </button>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -687,7 +703,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <div className="lg:col-span-7 space-y-6">
               <div className="space-y-3">
                 <div className="font-mono-tabular text-xs text-[#D98A2B] tracking-[0.08em]">
-                  STAR WARS LIFE SIMULATOR · {catalog.eras.length} ERAS · {TOTAL_CHARTED_WORLDS}+ WORLDS
+                  STAR WARS LIFE SIMULATOR · v{APP_VERSION} · {catalog.eras.length} ERAS · {TOTAL_CHARTED_WORLDS}+ WORLDS
                 </div>
                 <h1 className="font-display text-4xl sm:text-6xl font-bold tracking-tight text-[#ECEFF4] leading-[1.03] [text-wrap:balance]">
                   Chart a Life Across a Galaxy at War
@@ -777,14 +793,14 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               </div>
 
               {/* Clean Mobile Utility Strip */}
-              <div className="grid grid-cols-3 gap-2 pt-1 md:hidden">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 md:hidden">
                 <button
                   type="button"
                   onClick={() => {
                     playDatapadTone('nav');
                     setSlotsOpen(true);
                   }}
-                  className="min-h-[44px] rounded-md border border-white/[0.1] bg-[#11151B] px-2 text-xs font-semibold text-[#CBD5E1] inline-flex items-center justify-center gap-1.5"
+                  className="min-h-[44px] rounded-md border border-white/[0.1] bg-[#11151B] px-2 text-xs font-semibold text-[#CBD5E1] inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
                 >
                   <FolderOpen className="w-3.5 h-3.5 text-[#96A3B3]" aria-hidden="true" />
                   <span>Slots ({populatedSlotCount})</span>
@@ -796,7 +812,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     setHallOfFameEntries(loadHallOfFame());
                     setHallOfFameOpen(true);
                   }}
-                  className="min-h-[44px] rounded-md border border-white/[0.1] bg-[#11151B] px-2 text-xs font-semibold text-[#CBD5E1] inline-flex items-center justify-center gap-1.5"
+                  className="min-h-[44px] rounded-md border border-white/[0.1] bg-[#11151B] px-2 text-xs font-semibold text-[#CBD5E1] inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
                 >
                   <Trophy className="w-3.5 h-3.5 text-[#D98A2B]" aria-hidden="true" />
                   <span>Legacy</span>
@@ -807,10 +823,21 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     playDatapadTone('nav');
                     setGuideOpen(true);
                   }}
-                  className="min-h-[44px] rounded-md border border-white/[0.1] bg-[#11151B] px-2 text-xs font-semibold text-[#CBD5E1] inline-flex items-center justify-center gap-1.5"
+                  className="min-h-[44px] rounded-md border border-white/[0.1] bg-[#11151B] px-2 text-xs font-semibold text-[#CBD5E1] inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
                 >
                   <HelpCircle className="w-3.5 h-3.5 text-[#6BA8D9]" aria-hidden="true" />
                   <span>Guide</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="title-release-notes-mobile-btn"
+                  onClick={() => {
+                    playDatapadTone('nav');
+                    setReleaseNotesOpen(true);
+                  }}
+                  className="min-h-[44px] rounded-md border border-[#D98A2B]/45 bg-[#11151B] px-2 text-xs font-semibold text-[#F4D18C] inline-flex items-center justify-center gap-1.5 font-mono-tabular whitespace-nowrap"
+                >
+                  <span>v{APP_VERSION} Notes</span>
                 </button>
               </div>
             </div>
@@ -1742,6 +1769,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             open={guideOpen}
             onClose={() => setGuideOpen(false)}
             catalog={catalog}
+          />
+        </Suspense>
+      )}
+
+      {releaseNotesOpen && (
+        <Suspense fallback={null}>
+          <ReleaseBriefingModal
+            open={releaseNotesOpen}
+            onClose={() => setReleaseNotesOpen(false)}
           />
         </Suspense>
       )}

@@ -39,6 +39,36 @@
       "plateHex": "#B47B2B",
       "sheenHex": "#FDE68A",
       "summary": "Ceremonial sovereign-grade beskar inlaid with electrum clan filigree."
+    },
+    {
+      "id": "cortosis_shadow_weave",
+      "name": "Cortosis-Weave Shadow Alloy",
+      "cost": 24500,
+      "combatBonus": 12,
+      "defenseBonus": 15,
+      "plateHex": "#334155",
+      "sheenHex": "#93C5FD",
+      "summary": "Rare cortosis-laced plates capable of disrupting energy blades and dispersing heavy blaster bolts."
+    },
+    {
+      "id": "phrik_command_plate",
+      "name": "Phrik-Reinforced Command Plate",
+      "cost": 34000,
+      "combatBonus": 15,
+      "defenseBonus": 18,
+      "plateHex": "#475569",
+      "sheenHex": "#38BDF8",
+      "summary": "Featherlight Alderaanian phrik-metal plating prized by elite shock commandos and fleet marshals."
+    },
+    {
+      "id": "neocrusader_forged_beskar",
+      "name": "Ancient Neo-Crusader War Beskar",
+      "cost": 48000,
+      "combatBonus": 18,
+      "defenseBonus": 22,
+      "plateHex": "#92400E",
+      "sheenHex": "#FBBF24",
+      "summary": "Heirloom battle-forged beskar annealed in traditional clan crucibles for unmatched duel durability."
     }
   ],
   "clanSignets": [
@@ -81,6 +111,30 @@
       "charismaBonus": 8,
       "accentHex": "#E07A3E",
       "summary": "Marks sovereign syndicate authority across every smuggling corridor."
+    },
+    {
+      "id": "kryze_royal_crest",
+      "name": "House Kryze Sovereign Owl",
+      "cost": 5200,
+      "charismaBonus": 7,
+      "accentHex": "#60A5FA",
+      "summary": "Prestigious noble signet commanding authority in diplomatic halls and aerial assault wings."
+    },
+    {
+      "id": "vizsla_darksaber_sigil",
+      "name": "Clan Vizsla Obsidian Blade Sigil",
+      "cost": 6800,
+      "charismaBonus": 9,
+      "accentHex": "#F43F5E",
+      "summary": "Ancient warrior crest symbolizing relentless duel mastery and martial command."
+    },
+    {
+      "id": "vanguard_valor_star",
+      "name": "Galactic Vanguard Valor Star",
+      "cost": 4800,
+      "charismaBonus": 6,
+      "accentHex": "#4EBA87",
+      "summary": "Earned by decorated fleet aces and orbital shock officers across multiple campaigns."
     }
   ],
   "tacticalModules": [
@@ -111,6 +165,34 @@
       "cost": 12000,
       "showdownBonus": 11,
       "summary": "Projects a curved energy barrier capable of parrying blaster volleys and sabers."
+    },
+    {
+      "id": "neural_targeting_hud",
+      "name": "Neural Multi-Spectrum Targeting Visor",
+      "cost": 10500,
+      "showdownBonus": 11,
+      "summary": "Links optical telemetry directly into blaster and melee reflexes for pinpoint strike accuracy."
+    },
+    {
+      "id": "wrist_fibercord_whip",
+      "name": "Durasteel Fibercord & Grapple Rig",
+      "cost": 7200,
+      "showdownBonus": 8,
+      "summary": "Ensnares fleeing bounties and neutralizes lightsaber lunge momentum in close combat."
+    },
+    {
+      "id": "repulsor_burst_vambrace",
+      "name": "Kinetic Repulsor-Burst Vambrace",
+      "cost": 11500,
+      "showdownBonus": 12,
+      "summary": "Projects a concussive kinetic shockwave engineered to stagger Force adepts and armored brutes."
+    },
+    {
+      "id": "cryoban_micro_projector",
+      "name": "CryoBan Sub-Zero Micro-Projector",
+      "cost": 9200,
+      "showdownBonus": 9,
+      "summary": "Flash-freezes enemy weapon actuators and slows pursuing bounty squads."
     }
   ],
   "starshipDeckModules": [
@@ -163,6 +245,56 @@
       "heatReduction": 2,
       "showdownBonus": 14,
       "summary": "Heavy gunnery wells shred interceptors during blockade runs and cartel raids."
+    },
+    {
+      "id": "class_04_military_hyperdrive",
+      "name": "Class 0.4 Experimental Military Hyperdrive",
+      "deckZone": "Engineering Core",
+      "cost": 28000,
+      "smugglingYieldBonusPct": 20,
+      "heatReduction": 12,
+      "showdownBonus": 16,
+      "summary": "Shatters Core-to-Rim transit times and slips cleanly through Interdictor gravity fringes."
+    },
+    {
+      "id": "stygium_cloaking_baffles",
+      "name": "Stygium Stealth Sensor-Baffle Hull",
+      "deckZone": "Outer Hull & Baffles",
+      "cost": 32000,
+      "smugglingYieldBonusPct": 16,
+      "heatReduction": 20,
+      "showdownBonus": 15,
+      "summary": "Absorbs orbital targeting scans and thermal signatures during covert insertions and smuggling runs."
+    },
+    {
+      "id": "tactical_fleet_holotable",
+      "name": "C3I Fleet Tactical Holotable & Comms",
+      "deckZone": "Command Bridge",
+      "cost": 22500,
+      "smugglingYieldBonusPct": 10,
+      "heatReduction": 6,
+      "showdownBonus": 14,
+      "summary": "Coordinates wingmen, escort cruisers, and planetary orbital strikes with real-time battle telemetry."
+    },
+    {
+      "id": "micro_hangar_launch_bay",
+      "name": "Auxiliary Starfighter Micro-Hangar Bay",
+      "deckZone": "Ventral Hangar",
+      "cost": 29500,
+      "smugglingYieldBonusPct": 14,
+      "heatReduction": 4,
+      "showdownBonus": 17,
+      "summary": "Launches an automated interceptor escort or fast shuttle straight from your ship’s belly."
+    },
+    {
+      "id": "automated_astromech_bay",
+      "name": "Automated Astromech & Hull Repair Bay",
+      "deckZone": "Engineering Deck",
+      "cost": 19500,
+      "smugglingYieldBonusPct": 8,
+      "heatReduction": 4,
+      "showdownBonus": 12,
+      "summary": "Deploys rail-mounted repair droids mid-battle to weld hull breaches and stabilize shields."
     }
   ],
   "curatedShadowRivals": [

@@ -1,0 +1,88 @@
+{
+  "version": "3.1.4",
+  "codename": "Vanguard Armada & Frontier Works",
+  "releasedLabel": "Version 3.1.4",
+  "summary": "Expanded military service branches and specialist careers across all 15 eras, deep upgrades across starships, cybernetics, strongholds, droids, and trade convoys, new bundled scene artwork, and fresh galactic events and commendations.",
+  "highlights": [
+    {
+      "id": "v314_military_branches",
+      "category": "careers",
+      "title": "Five Expanded Military Service Branches",
+      "metric": "+150 Military Ranks",
+      "summary": "Enlist and rise across Starfighter Interceptor Wings, Orbital Drop Shock Commandos, Armored & Siege Artillery, Military Signals Intelligence, and Naval Shipwright Logistics across all 15 Star Wars eras.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v314_specialist_careers",
+      "category": "careers",
+      "title": "New Civilian & Specialist Career Ladders",
+      "metric": "6 New Tracks",
+      "summary": "Build a legacy as a Droidsmith & Cybernetics Engineer, Galactic Archaeologist & Holocron Hunter, HoloNet War Correspondent, Cantina & Resort Magnate, Swoop/Podracing Circuit Champion, or Force Shadow.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v314_military_specs",
+      "category": "careers",
+      "title": "Four New Military Specializations & Perks",
+      "metric": "9 Total Specs",
+      "summary": "Qualify for Orbital Drop Shock Trooper, Interceptor Squadron Ace, Siege Armor Commander, and Electronic Warfare & Signals doctrines in the Military Operations Desk.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v314_starship_upgrades",
+      "category": "upgrades",
+      "title": "Starship Weapons, Hyperdrives & Drydock Hulls",
+      "metric": "+20 Ship Upgrades",
+      "summary": "Commission iconic warships including the ARC-170, B-Wing, TIE Phantom, Naboo N-1, and Dreadnought Heavy Cruiser, and fit Class-0.4 Military Hyperdrives, Heavy Ion Arrays, Cloaking Baffles, and Deck Modules.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v314_cyber_gear",
+      "category": "upgrades",
+      "title": "Cybernetic Implants, Beskar Forge & Battle Gear",
+      "metric": "+18 Gear & Implants",
+      "summary": "Install neural tactical processors, optical targeting suites, reflex adrenal boosters, Phrik/Cortosis-weave armor alloys, and custom non-Force masterwork weapons.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v314_strongholds_estates",
+      "category": "upgrades",
+      "title": "Stronghold Wings, Vaults & Planetary Estates",
+      "metric": "+10 Estates & Projects",
+      "summary": "Expand your holdings with Orbital Drydock Estates, Beskar Citadel Vaults, Senatorial Spire Residences, and high-yield Sovereign Megaprojects.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v314_droids_companions",
+      "category": "upgrades",
+      "title": "Personal Droids & Protocol Modules",
+      "metric": "+10 Droids & Crew",
+      "summary": "Acquire tactical BX commando droids, K-2SO security enforcers, BD-series explorer droids, 2-1B surgical suites, and specialized astromech/protocol upgrades.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v314_business_convoys",
+      "category": "upgrades",
+      "title": "Business Empire & Armored Trade Convoys",
+      "metric": "+10 Trade Upgrades",
+      "summary": "Unlock Corellian Armored Convoy Escorts, Kuat Subcontracting Yards, Luxury Cantina Franchises, and High-Yield Hyperspace Smuggling & Commercial Corridors.",
+      "jumpTarget": "factions"
+    },
+    {
+      "id": "v314_scene_artwork",
+      "category": "artwork",
+      "title": "New Bundled Scene Art & Holographic Blueprints",
+      "metric": "Offline-Ready Art",
+      "summary": "New cinematic Orbital Shipyards & Starfighter Hangar and Fleet Command Bridge & Commendation Hall illustrations wired into careers, upgrades, operations, and events—plus bespoke holographic SVG schematics.",
+      "jumpTarget": "activities"
+    },
+    {
+      "id": "v314_events_perks",
+      "category": "events",
+      "title": "New Era Events, Career Perks & Medal Ribbons",
+      "metric": "+20 Events & Ribbons",
+      "summary": "Face orbital shipyard inspections, military war-games, sabacc high-stakes showdowns, droid workshop breakthroughs, and unlock 12 new commendation ribbons and career milestones.",
+      "jumpTarget": "chronicle"
+    }
+  ]
+}

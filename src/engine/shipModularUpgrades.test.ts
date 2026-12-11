@@ -51,8 +51,8 @@ test('Ship Modular Upgrades: data catalog, gating, bay equip/swap/unequip, and a
 
   const weapons = getShipWeaponModules(catalog);
   const shields = getShipShieldModules(catalog);
-  assert.equal(weapons.length, 5, 'Expected 5 data-driven weapon bay modules');
-  assert.equal(shields.length, 5, 'Expected 5 data-driven shield bay modules');
+  assert.equal(weapons.length, 10, 'Expected 10 data-driven weapon bay modules');
+  assert.equal(shields.length, 10, 'Expected 10 data-driven shield bay modules');
 
   // 1. Youth (< 16) cannot access ship hardpoint bays
   let kid = createCharacter(
