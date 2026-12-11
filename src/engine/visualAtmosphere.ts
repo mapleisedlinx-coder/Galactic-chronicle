@@ -22,18 +22,18 @@ import sceneGroundWar from '../assets/images/era_clone_wars_1795898382835.jpg';
 import sceneCharterSpire from '../assets/images/era_high_republic_1795899566823.jpg';
 import sceneSenateChamber from '../assets/images/era_late_republic_1796146397498.jpg';
 
-import biomeDesertDunes from '../assets/images/biome_desert_dunes_1797007228161.jpg';
-import biomeOceanIce from '../assets/images/biome_ocean_ice_1797007229397.jpg';
-import biomeForestCanopy from '../assets/images/biome_forest_canopy_1797007228208.jpg';
-import biomeVolcanicForge from '../assets/images/biome_volcanic_forge_1797007230078.jpg';
-import sceneCantinaBazaar from '../assets/images/scene_cantina_bazaar_1797007229897.jpg';
-import sceneMedbaySanctum from '../assets/images/scene_medbay_sanctum_1797007231033.jpg';
-import activityCoruscantOpera from '../assets/images/activity_coruscant_opera_1797008380652.jpg';
-import activityPodraceArena from '../assets/images/activity_podrace_arena_1797008381982.jpg';
-import activityHolonetArchives from '../assets/images/activity_holonet_archives_1797008385113.jpg';
-import activityMilitaryOps from '../assets/images/activity_military_ops_1797008394126.jpg';
-import sceneOrbitalShipyards from '../assets/images/scene_orbital_shipyards_1797013679246.jpg';
-import sceneFleetCommandBridge from '../assets/images/scene_fleet_command_bridge_1797013682160.jpg';
+import biomeDesertDunes from '../assets/images/biome_desert_dunes_1797007228161.webp';
+import biomeOceanIce from '../assets/images/biome_ocean_ice_1797007229397.webp';
+import biomeForestCanopy from '../assets/images/biome_forest_canopy_1797007228208.webp';
+import biomeVolcanicForge from '../assets/images/biome_volcanic_forge_1797007230078.webp';
+import sceneCantinaBazaar from '../assets/images/scene_cantina_bazaar_1797007229897.webp';
+import sceneMedbaySanctum from '../assets/images/scene_medbay_sanctum_1797007231033.webp';
+import activityCoruscantOpera from '../assets/images/activity_coruscant_opera_1797008380652.webp';
+import activityPodraceArena from '../assets/images/activity_podrace_arena_1797008381982.webp';
+import activityHolonetArchives from '../assets/images/activity_holonet_archives_1797008385113.webp';
+import activityMilitaryOps from '../assets/images/activity_military_ops_1797008394126.webp';
+import sceneOrbitalShipyards from '../assets/images/scene_orbital_shipyards_1797013679246.webp';
+import sceneFleetCommandBridge from '../assets/images/scene_fleet_command_bridge_1797013682160.webp';
 
 export const CINEMATIC_SCENES = {
   careersBridge: hubCareersBridge,

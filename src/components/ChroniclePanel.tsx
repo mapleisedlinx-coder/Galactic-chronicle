@@ -70,6 +70,7 @@ import { playDatapadTone } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import { AnnualRoutineStrip } from './AnnualRoutineStrip';
+import { ChronicleStatusBoard } from './ChronicleStatusBoard';
 
 const StoryExportReaderModal = lazy(() =>
   import('./StoryExportReaderModal').then((m) => ({ default: m.StoryExportReaderModal }))
@@ -457,6 +458,17 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                 }
                 onRunRoutineAndAdvance={onRunRoutineAndAdvance}
                 onCommitExpansionState={onCommitExpansionState}
+              />
+            )}
+
+            {/* Unified Chronicle Status Board: Fate Dice, 4-Slot Progress Clocks, Creed Stress, Galactic Director & Star NPCs */}
+            {state.alive && !state.prison && onCommitExpansionState && (
+              <ChronicleStatusBoard
+                state={state}
+                catalog={catalog}
+                onCommitState={(next, msg) =>
+                  onCommitExpansionState(next, msg ?? 'Chronicle updated.')
+                }
               />
             )}
 

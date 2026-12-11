@@ -1,0 +1,260 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { BASE_CATALOG } from './catalog';
+import { createCharacter } from './engine';
+import {
+  adoptTransformationArc,
+  advanceProgressClock,
+  applyCreedStress,
+  applyFailForwardComplication,
+  assignFateDie,
+  ensureChronicleSystems,
+  evaluateChoiceCreedImpact,
+  getAllHolocronConcepts,
+  getBlueOptionsForEvent,
+  getFleetLogisticsReport,
+  getGalacticDirectorProfiles,
+  getHolocronConcept,
+  getStarNpcsSummary,
+  recordNemesisEncounter,
+  resolveBlueOption,
+  resolveBreakingPoint,
+  restoreFleetCombatReadiness,
+  rollAnnualFateDice,
+  setGalacticDirectorProfile,
+  tickChronicleSystemsOnAgeUp,
+  toggleFleetMothball,
+  triggerClockBreakthrough,
+} from './chronicleSystems';
+import type { EventData } from './types';
+
+function fixedRng(val: number): () => number {
+  return () => val;
+}
+
+test('Annual Fate Dice enforces 2-die minimum floor at low health and resolves 3-tier outcomes', () => {
+  const hero = createCharacter(
+    BASE_CATALOG,
+    { name: 'Cassian', eraId: 'age_of_rebellion', factionId: 'rebel_alliance', startingAge: 24 },
+    fixedRng(0.5)
+  );
+
+  // Critical low vitality must still roll >= 2 dice (guardrail against unwinnable death spirals)
+  const lowDice = rollAnnualFateDice(
+    { ...hero, stats: { ...hero.stats, health: 1, morale: 1 } },
+    fixedRng(0.1)
+  );
+  assert.equal(lowDice.length, 2);
+
+  // High vitality rolls up to 5 dice
+  const highDice = rollAnnualFateDice(
+    { ...hero, stats: { ...hero.stats, health: 98, morale: 95 } },
+    fixedRng(0.95)
+  );
+  assert.equal(highDice.length, 5);
+  assert.equal(highDice[0].value, 6);
+
+  // Assign a high die (6) to Career Thrust -> Clean Success + Project clock +2
+  const stateWithHighDice = {
+    ...hero,
+    chronicleSystems: { ...ensureChronicleSystems(hero), fateDice: highDice },
+  };
+  const assignRes = assignFateDie(stateWithHighDice, highDice[0].id, 'career_thrust', BASE_CATALOG);
+  assert.equal(assignRes.success, true);
+  assert.equal(assignRes.outcomeTier, 'clean_success');
+  const projectClock = assignRes.state.chronicleSystems?.clocks.find((c) => c.slot === 'project');
+  assert.ok(projectClock && projectClock.filled >= 2);
+});
+
+test('4-Slot Progress Clocks enforce Cowan 4-chunk cap, Breakthrough Accelerators, and auto-archiving', () => {
+  let hero = createCharacter(
+    BASE_CATALOG,
+    { name: 'Ahsoka', eraId: 'clone_wars', factionId: 'galactic_republic', startingAge: 20 },
+    fixedRng(0.5)
+  );
+  const sys = ensureChronicleSystems(hero, BASE_CATALOG);
+  assert.equal(sys.clocks.length, 4);
+
+  // Breakthrough Accelerator jumps matched clock +2 wedges
+  const bt = triggerClockBreakthrough(hero, 'Starfighter combat training drill', 'short_arc');
+  assert.equal(bt.triggered, true);
+  hero = bt.state;
+  const shortClock = hero.chronicleSystems!.clocks.find((c) => c.slot === 'short_arc')!;
+  assert.equal(shortClock.filled, 2);
+
+  // Completing the 4-segment short arc archives it and rotates in a fresh clock while keeping count === 4
+  const done = advanceProgressClock(hero, 'short_arc', 2, 'Duel Mastery');
+  assert.ok(done.completedClock);
+  assert.equal(done.completedClock!.outcome, 'completed');
+  assert.equal(done.state.chronicleSystems!.clocks.length, 4);
+  assert.equal(done.state.chronicleSystems!.archivedClocks.length, 1);
+});
+
+test('Creed Stress transparently previews dissonant choices and triggers high-friction Breaking Points', () => {
+  let hero = createCharacter(
+    BASE_CATALOG,
+    { name: 'Obi-Wan', eraId: 'clone_wars', factionId: 'jedi_order', startingAge: 28 },
+    fixedRng(0.5)
+  );
+  hero = { ...hero, credits: 5000 };
+
+  const preview = evaluateChoiceCreedImpact(hero, 'Execute the surrendered prisoner ruthlessly');
+  assert.equal(preview.polarity, 'dissonant');
+  assert.ok(preview.stressDelta > 0);
+
+  // Push across Stress Tier 1 (35+) -> Breaking Point triggered
+  const stressed = applyCreedStress(hero, 42, 'Ruthless choice');
+  assert.equal(stressed.triggeredBreakingPoint, true);
+  assert.equal(stressed.state.chronicleSystems!.pendingBreakingPoint, true);
+
+  // Resolve with Temple Meditation (spends 1 Fate Die, clears stress)
+  const beforeUnused = stressed.state.chronicleSystems!.fateDice.filter((d) => !d.used).length;
+  const resolved = resolveBreakingPoint(stressed.state, 'bp_temple_meditation');
+  assert.equal(resolved.success, true);
+  assert.equal(resolved.state.chronicleSystems!.pendingBreakingPoint, false);
+  const afterUnused = resolved.state.chronicleSystems!.fateDice.filter((d) => !d.used).length;
+  assert.equal(afterUnused, beforeUnused - 1);
+});
+
+test('FTL Build-Reactive Blue Options & Fail-Forward complications connect inventory and clocks', () => {
+  const hero = createCharacter(
+    BASE_CATALOG,
+    {
+      name: 'Din Djarin',
+      eraId: 'new_republic',
+      factionId: 'mandalorians',
+      startingAge: 28,
+      forceSensitive: true,
+    },
+    fixedRng(0.5)
+  );
+  const gearedHero = {
+    ...hero,
+    ownedStarshipIds: ['ship_razor_crest'],
+    ownedAssetIds: ['astromech_droid_unit', 'mandalorian_beskar_plate'],
+    learnedForcePowerIds: ['fp_mind_trick'],
+  };
+
+  const sampleEvent: EventData = {
+    id: 'evt_test_blockade',
+    title: 'Imperial Checkpoint Blockade',
+    category: 'galactic',
+    prompt: 'Customs frigates lock tractor beams onto your hull.',
+    eras: ['new_republic'],
+    weight: 10,
+    choices: [{ id: 'c1', label: 'Bluff through', effects: {} }],
+  };
+
+  const blues = getBlueOptionsForEvent(gearedHero, sampleEvent, BASE_CATALOG);
+  assert.ok(blues.length >= 1 && blues.length <= 2);
+
+  const blueRes = resolveBlueOption(gearedHero, sampleEvent, blues[0]);
+  assert.ok(blueRes.state.credits > gearedHero.credits);
+  assert.equal(blueRes.state.chronicleSystems!.blueOptionsUsedCount, 1);
+
+  // Fail-Forward complication awards +1 Intellect and ticks Threat clock instead of dead-ending
+  const ff = applyFailForwardComplication(gearedHero, sampleEvent.title, 'intellect');
+  assert.equal(ff.state.stats.intellect, Math.min(100, gearedHero.stats.intellect + 1));
+  assert.equal(ff.state.chronicleSystems!.failForwardCount, 1);
+});
+
+test('Galactic Director sawtooth pacing guarantees Relief Years across profiles', () => {
+  assert.equal(getGalacticDirectorProfiles().length, 3);
+  let hero = createCharacter(
+    BASE_CATALOG,
+    { name: 'Mon Mothma', eraId: 'age_of_rebellion', factionId: 'rebel_alliance', startingAge: 30 },
+    fixedRng(0.5)
+  );
+  hero = setGalacticDirectorProfile(hero, 'galactic_weaver');
+
+  let sawReliefYear = false;
+  for (let i = 0; i < 6; i++) {
+    hero = { ...hero, currentYear: hero.currentYear + 1, age: hero.age + 1 };
+    hero = tickChronicleSystemsOnAgeUp(hero, BASE_CATALOG, fixedRng(0.5));
+    if (hero.chronicleSystems?.directorPhase === 'relief') {
+      sawReliefYear = true;
+      break;
+    }
+  }
+  assert.equal(sawReliefYear, true, 'Expected Galactic Director to insert a deliberate Relief Year');
+});
+
+test('Fleet Combat Readiness & Peacetime Mothballing cuts upkeep 85% with transparent mobilization', () => {
+  let hero = createCharacter(
+    BASE_CATALOG,
+    { name: 'Thrawn', eraId: 'age_of_rebellion', factionId: 'galactic_empire', startingAge: 34 },
+    fixedRng(0.5)
+  );
+  hero = {
+    ...hero,
+    credits: 50000,
+    fleetCommand: {
+      hullId: 'isd_chimaera',
+      hullName: 'Imperial II Star Destroyer',
+      callsign: 'Chimaera',
+      category: 'capital_flagship',
+      wingmenCount: 4,
+      maxWingmen: 6,
+      upgradeLevel: 2,
+      readiness: 72,
+      annualUpkeep: 8000,
+      missionsCompleted: 3,
+      eraCommissioned: 'age_of_rebellion',
+    },
+  };
+
+  const before = getFleetLogisticsReport(hero);
+  assert.equal(before.mothballed, false);
+  assert.ok(before.baseAnnualUpkeep >= 8000);
+
+  // Mothball slashes upkeep by 85%
+  const moth = toggleFleetMothball(hero);
+  assert.equal(moth.success, true);
+  const during = getFleetLogisticsReport(moth.state);
+  assert.equal(during.mothballed, true);
+  assert.ok(during.effectiveAnnualUpkeep <= Math.round(during.baseAnnualUpkeep * 0.16));
+
+  // Mobilizing charges clear fee and restores 100% CR
+  const mob = toggleFleetMothball(moth.state);
+  assert.equal(mob.success, true);
+  assert.equal(mob.state.chronicleSystems!.fleetLogistics.mothballed, false);
+  assert.equal(mob.state.chronicleSystems!.fleetLogistics.combatReadiness, 100);
+
+  // Refitting degraded CR works cleanly
+  const degraded = {
+    ...mob.state,
+    fleetCommand: { ...mob.state.fleetCommand!, readiness: 60 },
+    chronicleSystems: {
+      ...mob.state.chronicleSystems!,
+      fleetLogistics: { ...mob.state.chronicleSystems!.fleetLogistics, combatReadiness: 60 },
+    },
+  };
+  const refit = restoreFleetCombatReadiness(degraded);
+  assert.equal(refit.success, true);
+  assert.equal(refit.state.chronicleSystems!.fleetLogistics.combatReadiness, 100);
+});
+
+test('Nemesis Memory Ledger, Transformation Arcs, and Nested Holocron Concept Dictionary integrity', () => {
+  let hero = createCharacter(
+    BASE_CATALOG,
+    { name: 'Cal Kestis', eraId: 'reign_of_empire', factionId: 'independent_civilian', startingAge: 23 },
+    fixedRng(0.5)
+  );
+  hero = recordNemesisEncounter(hero, 'Ninth Sister', 'galactic_empire', 'scarred_by_saber');
+  const stars = getStarNpcsSummary(hero);
+  assert.ok(stars.some((s) => s.name === 'Ninth Sister' && s.kind === 'nemesis'));
+  assert.ok(stars.length <= 6);
+
+  const arcRes = adoptTransformationArc(hero, 'cybernetic_optic');
+  assert.equal(arcRes.success, true);
+  assert.equal(arcRes.state.chronicleSystems!.scarsAndTransformations.length, 1);
+
+  // Every nested concept relatedTerm must resolve to a valid Holocron concept
+  const concepts = getAllHolocronConcepts();
+  assert.ok(concepts.length >= 10);
+  for (const c of concepts) {
+    for (const rel of c.relatedTerms) {
+      assert.ok(getHolocronConcept(rel), `Concept ${c.id} links to missing concept ${rel}`);
+    }
+  }
+});

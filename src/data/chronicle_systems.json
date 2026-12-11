@@ -1,0 +1,478 @@
+{
+  "fateDieSlots": [
+    {
+      "id": "career_thrust",
+      "label": "Career Thrust",
+      "shortLabel": "Career",
+      "description": "Commit a Fate Die to high-visibility duty, accelerating promotion merit, salary bonus, and project clocks.",
+      "primaryStat": "intellect",
+      "clockSlot": "project"
+    },
+    {
+      "id": "mastery_drill",
+      "label": "Mastery & Training",
+      "shortLabel": "Mastery",
+      "description": "Channel a Fate Die into lightsaber forms, starfighter drills, or technical study to push your short-term arc.",
+      "primaryStat": "combat",
+      "clockSlot": "short_arc"
+    },
+    {
+      "id": "faction_leverage",
+      "label": "Faction & Star Allies",
+      "shortLabel": "Allies",
+      "description": "Invest a Fate Die in your Star NPC circle and faction standing, unlocking Blue Option synergies and lowering threats.",
+      "primaryStat": "charisma",
+      "clockSlot": "galactic"
+    },
+    {
+      "id": "counter_threat",
+      "label": "Counter-Threat Sweep",
+      "shortLabel": "Counter",
+      "description": "Use a Fate Die to burn down an advancing Personal Threat clock, scrub Imperial/Syndicate heat, or outflank a Nemesis.",
+      "primaryStat": "combat",
+      "clockSlot": "threat"
+    },
+    {
+      "id": "convoy_venture",
+      "label": "Convoy & Credit Run",
+      "shortLabel": "Venture",
+      "description": "Commit a Fate Die to a high-margin Outer Rim cargo or intelligence run to fund fleet upkeep and upgrades.",
+      "primaryStat": "charisma",
+      "clockSlot": "project"
+    }
+  ],
+  "clockTemplates": {
+    "short_arc": [
+      {
+        "id": "clk_short_tactical_doctrine",
+        "title": "Master Combat & Flight Form",
+        "segments": 4,
+        "breakthroughKeywords": ["combat", "duel", "starfighter", "training", "drill", "lightsaber"],
+        "rewardSummary": "+8 Combat, +5 Morale, +1,800 cr commendation stipend"
+      },
+      {
+        "id": "clk_short_holonet_dossier",
+        "title": "Decrypt Sector Intelligence Dossier",
+        "segments": 4,
+        "breakthroughKeywords": ["intel", "slicing", "senate", "archive", "diplomacy", "spy"],
+        "rewardSummary": "+8 Intellect, +6 Charisma, +10 Faction Standing"
+      },
+      {
+        "id": "clk_short_outer_rim_charter",
+        "title": "Secure Outer Rim Trade Charter",
+        "segments": 4,
+        "breakthroughKeywords": ["trade", "smuggl", "convoy", "cantina", "sabacc", "credit"],
+        "rewardSummary": "+6,500 cr charter dividend, +6 Charisma, -6 Heat"
+      }
+    ],
+    "project": [
+      {
+        "id": "clk_proj_stronghold_outpost",
+        "title": "Fortify Outer Rim Stronghold",
+        "segments": 6,
+        "breakthroughKeywords": ["stronghold", "shipyard", "upgrade", "droid", "beskar", "fleet"],
+        "rewardSummary": "+12,000 cr asset valuation, +8 Faction Rep, +10% Fleet Readiness"
+      },
+      {
+        "id": "clk_proj_command_promotion",
+        "title": "Assemble High-Command Dossier",
+        "segments": 6,
+        "breakthroughKeywords": ["career", "promotion", "operation", "command", "mission", "officer"],
+        "rewardSummary": "+28 Duty Merit, +12 Faction Rep, +6,000 cr bonus"
+      },
+      {
+        "id": "clk_proj_kyber_synthesis",
+        "title": "Attune Ancient Holocron Vault",
+        "segments": 6,
+        "breakthroughKeywords": ["force", "kyber", "holocron", "temple", "relic", "meditation"],
+        "rewardSummary": "+10 Intellect, +12 Force Power/Morale, +8,000 cr relic grant"
+      }
+    ],
+    "threat": [
+      {
+        "id": "clk_threat_pursuit",
+        "title": "Hunter & Inquisitor Pursuit",
+        "segments": 6,
+        "breakthroughKeywords": ["heat", "bounty", "inquisitor", "ambush", "complication", "trace"],
+        "rewardSummary": "If filled: Nemesis ambush escalates (+14 Stress, -10 Health or -4,500 cr escape cost)"
+      },
+      {
+        "id": "clk_threat_audit",
+        "title": "Sector Security & Syndicate Trace",
+        "segments": 6,
+        "breakthroughKeywords": ["smuggl", "heist", "syndicate", "bribe", "black market", "trace"],
+        "rewardSummary": "If filled: Dockside lockdown (-3,500 cr fine, +10 Stress, +12 Heat)"
+      }
+    ],
+    "galactic": [
+      {
+        "id": "clk_gal_escalation",
+        "title": "Galactic Flashpoint Escalation",
+        "segments": 8,
+        "breakthroughKeywords": ["galactic", "war", "senate", "blockade", "fleet", "era"],
+        "rewardSummary": "Triggers major Galactic Flashpoint opportunity (+15 Faction Rep & historic Chronicle milestone)"
+      },
+      {
+        "id": "clk_gal_coalition",
+        "title": "Sector Coalition Alignment",
+        "segments": 8,
+        "breakthroughKeywords": ["alliance", "treaty", "diplomacy", "senate", "coalition", "peace"],
+        "rewardSummary": "Unlocks Coalition Charter (+14 Faction Rep, +10,000 cr treaty stipend, -10 Stress)"
+      }
+    ]
+  },
+  "creedTraits": [
+    {
+      "id": "jedi_compassionate",
+      "name": "Jedi Compassionate",
+      "shortLabel": "Compassionate",
+      "description": "Protects the vulnerable and favors mercy over cruelty. Ruthless, greedy, or civilian-harming choices build Creed Stress.",
+      "resonantTags": ["mercy", "protect", "diplomacy", "heal", "help", "defend", "rescue", "peace", "light"],
+      "dissonantTags": ["execute", "extort", "betray", "torture", "slaughter", "bribe", "ruthless", "dark", "exploit"],
+      "factions": ["jedi_order", "galactic_republic", "rebel_alliance", "new_republic", "resistance"]
+    },
+    {
+      "id": "mandalorian_honor",
+      "name": "Mandalorian Honor",
+      "shortLabel": "Iron Honor",
+      "description": "Keeps oaths, respects worthy foes, and stands firm in battle. Cowardice, betrayal, or abandoning allies triggers Creed Stress.",
+      "resonantTags": ["fight", "duel", "honor", "defend", "stand", "protect", "escort", "vanguard", "beskar"],
+      "dissonantTags": ["flee", "betray", "surrender", "abandon", "deceive", "frame", "coward"],
+      "factions": ["mandalorians", "bounty_hunters_guild"]
+    },
+    {
+      "id": "pragmatic_mercenary",
+      "name": "Pragmatic Mercenary",
+      "shortLabel": "Pragmatic",
+      "description": "Values survival, leverage, and fair payment. Unpaid charity or suicidal heroics without leverage create Creed Stress.",
+      "resonantTags": ["negotiate", "contract", "credits", "profit", "smuggl", "trade", "leverage", "tactical"],
+      "dissonantTags": ["donate", "sacrifice", "surrender", "unpaid", "martyr"],
+      "factions": ["independent_civilian", "bounty_hunters_guild", "hutt_cartel", "black_sun", "pyke_syndicate", "crimson_dawn"]
+    },
+    {
+      "id": "sith_ambition",
+      "name": "Sith Ambition",
+      "shortLabel": "Ambition",
+      "description": "Seeks dominance, strength, and decisive control. Yielding authority or showing timid hesitation generates Creed Stress.",
+      "resonantTags": ["seize", "dominate", "crush", "strike", "command", "dark", "power", "intimidate"],
+      "dissonantTags": ["yield", "apologize", "surrender", "mercy", "submit", "retreat"],
+      "factions": ["sith_empire", "galactic_empire", "first_order", "cis_separatists"]
+    },
+    {
+      "id": "republic_duty",
+      "name": "Civic & Military Duty",
+      "shortLabel": "Sworn Duty",
+      "description": "Upholds chain of command, law, and sector stability. Black-market corruption or dereliction of duty causes Creed Stress.",
+      "resonantTags": ["order", "patrol", "report", "protocol", "senate", "fleet", "duty", "discipline"],
+      "dissonantTags": ["smuggl", "bribe", "black market", "desert", "sabotage", "embezzle"],
+      "factions": ["galactic_republic", "galactic_empire", "new_republic", "chiss_ascendancy", "corporate_sector_authority", "eternal_alliance"]
+    },
+    {
+      "id": "smugglers_code",
+      "name": "Outer Rim Code",
+      "shortLabel": "Free Spacer",
+      "description": "Never sells out the crew and hates Imperial red tape. Bootlicking authoritarian crackdowns raises Creed Stress.",
+      "resonantTags": ["evade", "smuggl", "crew", "cantina", "sabacc", "improvise", "hyperdrive", "outfly"],
+      "dissonantTags": ["report", "inform", "comply", "snitch", "submit", "hand over"],
+      "factions": ["independent_civilian", "rebel_alliance", "resistance", "crimson_dawn", "hutt_cartel"]
+    }
+  ],
+  "breakingPointChoices": [
+    {
+      "id": "bp_temple_meditation",
+      "title": "Silent Sanctuary Meditation",
+      "costLabel": "Costs 1 unused Fate Die (or -6 Morale if none left)",
+      "effectSummary": "Clears -34 Creed Stress, +4 Intellect, restores inner composure without external scandal.",
+      "stressDelta": -34,
+      "fateDieCost": 1,
+      "creditsCost": 0,
+      "heatDelta": 0,
+      "alignmentDelta": 4,
+      "permanentTrait": null
+    },
+    {
+      "id": "bp_cantina_excess",
+      "title": "High-Stakes Cantina Blowout",
+      "costLabel": "Costs 1,600 cr & +8 Galactic Heat",
+      "effectSummary": "Clears -38 Creed Stress and +6 Morale, but draws loud spacer rumors across the sector.",
+      "stressDelta": -38,
+      "fateDieCost": 0,
+      "creditsCost": 1600,
+      "heatDelta": 8,
+      "alignmentDelta": 0,
+      "permanentTrait": null
+    },
+    {
+      "id": "bp_dark_catharsis",
+      "title": "Unleashed Catharsis",
+      "costLabel": "Shifts -12 Alignment (Dark) & +1 Threat Clock wedge",
+      "effectSummary": "Clears -42 Creed Stress and grants +5 Combat / +4 Force Power, embracing cold fury.",
+      "stressDelta": -42,
+      "fateDieCost": 0,
+      "creditsCost": 0,
+      "heatDelta": 4,
+      "alignmentDelta": -12,
+      "permanentTrait": "Merciless"
+    },
+    {
+      "id": "bp_hardened_resolve",
+      "title": "Steel Your Nerves (Adopt Scarred Trait)",
+      "costLabel": "Permanent Trait: Hardened (+15% Stress resistance, -3 Charisma)",
+      "effectSummary": "Clears -30 Creed Stress and permanently hardens your psyche against future shocks.",
+      "stressDelta": -30,
+      "fateDieCost": 0,
+      "creditsCost": 0,
+      "heatDelta": 0,
+      "alignmentDelta": 0,
+      "permanentTrait": "Hardened"
+    }
+  ],
+  "directorProfiles": [
+    {
+      "id": "chronicle_classic",
+      "name": "Chronicle Classic",
+      "tagline": "Structured sawtooth arcs with deliberate relief years",
+      "description": "Builds galactic pressure over 4–5 years tied to your Progress Clocks and Rivals, then guarantees 1–2 Relief Years for family, training, and recovery.",
+      "pressureYearsBeforeRelief": 4,
+      "reliefDurationYears": 2,
+      "threatMultiplier": 1.0
+    },
+    {
+      "id": "outer_rim_chaos",
+      "name": "Outer Rim Chaos",
+      "tagline": "High-variance converging threats & bigger bounties",
+      "description": "Rivals, syndicate clocks, and blockades converge rapidly for high-stakes survivalists—rewarding bold plays with +25% bonus credits and merit.",
+      "pressureYearsBeforeRelief": 6,
+      "reliefDurationYears": 1,
+      "threatMultiplier": 1.35
+    },
+    {
+      "id": "galactic_weaver",
+      "name": "Galactic Weaver",
+      "tagline": "Character drama, Star NPCs, and canon divergence focus",
+      "description": "Prioritizes companion arcs, political intrigue, and timeline divergences over lethal spikes, with gentler stress buildup and longer breathing room.",
+      "pressureYearsBeforeRelief": 3,
+      "reliefDurationYears": 2,
+      "threatMultiplier": 0.78
+    }
+  ],
+  "blueOptionTemplates": [
+    {
+      "id": "blue_astromech_slice",
+      "badge": "Astromech Co-Pilot",
+      "requirementType": "droid_or_ship",
+      "label": "[Astromech Co-Pilot] Override local lockouts & slip clean through telemetry",
+      "description": "Your linked droid unit spoofs sector transponders in milliseconds—turning a risky encounter into a guaranteed clean victory.",
+      "creditsBonus": 1400,
+      "repBonus": 5,
+      "clockBreakthrough": "project",
+      "stressDelta": -4
+    },
+    {
+      "id": "blue_force_mind_trick",
+      "badge": "Force Mastery",
+      "requirementType": "force_power",
+      "label": "[Force Insight] Cloud hostile intent & redirect the standoff effortlessly",
+      "description": "Your attuned Force disciplines read intent before blasters clear holsters, resolving the scene with calm authority.",
+      "creditsBonus": 900,
+      "repBonus": 7,
+      "clockBreakthrough": "short_arc",
+      "stressDelta": -6
+    },
+    {
+      "id": "blue_beskar_vanguard",
+      "badge": "Beskar Armor",
+      "requirementType": "beskar_armor",
+      "label": "[Forged Beskar] Walk straight through blaster fire and dictate terms",
+      "description": "Deflecting bolts off pure Mandalorian iron breaks enemy morale on the spot and cements your fearsome reputation.",
+      "creditsBonus": 1800,
+      "repBonus": 8,
+      "clockBreakthrough": "threat",
+      "stressDelta": -5
+    },
+    {
+      "id": "blue_starship_evasion",
+      "badge": "Starship Vector",
+      "requirementType": "starship_or_module",
+      "label": "[Custom Hyperdrive & Hull] Execute a micro-jump bypass around the trap",
+      "description": "Your upgraded ship systems punch out of the gravity well ahead of patrol interceptors—zero hull damage, full cargo intact.",
+      "creditsBonus": 2100,
+      "repBonus": 5,
+      "clockBreakthrough": "project",
+      "stressDelta": -4
+    },
+    {
+      "id": "blue_companion_flank",
+      "badge": "Star Companion",
+      "requirementType": "living_companion",
+      "label": "[Star Ally Synergy] Trigger a pre-planned crossfire & diplomatic cover",
+      "description": "Your trusted Star Companion intercepts the rival flank right on cue, proving that loyalty beats brute force.",
+      "creditsBonus": 1200,
+      "repBonus": 6,
+      "clockBreakthrough": "galactic",
+      "stressDelta": -7
+    },
+    {
+      "id": "blue_syndicate_seal",
+      "badge": "Underworld Seal",
+      "requirementType": "underworld_rank",
+      "label": "[Syndicate Marker] Flash a high-table cipher and claim safe passage",
+      "description": "Your standing in the shadow networks forces local enforcers to stand down and pay tribute instead of opening fire.",
+      "creditsBonus": 2600,
+      "repBonus": 6,
+      "clockBreakthrough": "threat",
+      "stressDelta": -3
+    }
+  ],
+  "nemesisTags": [
+    {
+      "id": "scarred_by_saber",
+      "label": "Scarred By Your Blade",
+      "adaptation": "Wears cortosis vambraces and anticipates aggressive strikes."
+    },
+    {
+      "id": "outmaneuvered_senate",
+      "label": "Outmaneuvered In Chamber",
+      "adaptation": "Maintains shadow lobbyists and blackmail dossiers against your faction."
+    },
+    {
+      "id": "claimed_bounty",
+      "label": "Collected Your Bounty",
+      "adaptation": "Tracks your transponder signatures across Outer Rim starports."
+    },
+    {
+      "id": "broken_blockade",
+      "label": "Humiliated At Blockade",
+      "adaptation": "Upgraded interdictor grav-wells to punish bold hyperspace runs."
+    },
+    {
+      "id": "exposed_cell",
+      "label": "Burned Covert Network",
+      "adaptation": "Rotates encrypted holo-keys weekly to counter your intelligence agents."
+    }
+  ],
+  "transformationArcs": [
+    {
+      "id": "cybernetic_optic",
+      "title": "Tactical Cybernetic Optic",
+      "scarOrigin": "Orbital shrapnel & precision targeting wound",
+      "bonusSummary": "+5 Intellect, +4 Combat, reveals tactical odds clearly"
+    },
+    {
+      "id": "beskar_graft",
+      "title": "Beskar Shoulder Pauldron Graft",
+      "scarOrigin": "Survived a lethal bounty ambush",
+      "bonusSummary": "+6 Combat, +5 Faction Respect, unlocks Beskar intimidation"
+    },
+    {
+      "id": "force_echo_mark",
+      "title": "Kyber Resonance Scar",
+      "scarOrigin": "Close contact with a fractured holocron or Force nexus",
+      "bonusSummary": "+6 Force Attunement, -10% Creed Stress buildup"
+    },
+    {
+      "id": "command_scar",
+      "title": "Bridge Veteran Brow Scar",
+      "scarOrigin": "Held the flagship bridge under heavy turbolaser fire",
+      "bonusSummary": "+5 Charisma, +6% Fleet Combat Readiness floor"
+    }
+  ],
+  "concepts": {
+    "fate_dice": {
+      "id": "fate_dice",
+      "title": "Annual Fate Dice",
+      "badge": "Turn Loop",
+      "summary": "At the start of every galactic year, you roll 2 to 5 six-sided Fate Dice based on Health and Morale (always floored at 2 dice so you never enter an unwinnable death spiral).",
+      "details": "Assign high dice (5–6) to Guarantee Clean Successes and +2 Breakthrough wedges on Progress Clocks. Mid dice (3–4) yield Success-at-a-Cost, while low dice (1–2) trigger Fail-Forward Complications that still move your story forward.",
+      "relatedTerms": ["progress_clocks", "fail_forward", "creed_stress"]
+    },
+    "progress_clocks": {
+      "id": "progress_clocks",
+      "title": "4-Slot Progress Clocks",
+      "badge": "Pacing",
+      "summary": "Your HUD tracks at most 4 simultaneous segmented arcs—honoring human working memory while staggering short, medium, threat, and galactic milestones.",
+      "details": "Slot 1 is a 2–4 year Personal Arc; Slot 2 is a 6-segment Career/Stronghold Project; Slot 3 is an active Personal Threat; Slot 4 tracks an Era Galactic Flashpoint. Completing any clock grants permanent rewards and auto-archives to your Chronicle.",
+      "relatedTerms": ["breakthrough_accelerator", "fate_dice", "galactic_director"]
+    },
+    "breakthrough_accelerator": {
+      "id": "breakthrough_accelerator",
+      "title": "Breakthrough Accelerators",
+      "badge": "Synergy",
+      "summary": "Performing a world action, Blue Option, or high Fate Die roll that matches a clock's theme immediately jumps it forward by +2 wedges.",
+      "details": "Instead of grinding passively year after year, smart builds chain operations, Blue Options, and Star Allies to snap staggered clocks shut in dramatic bursts.",
+      "relatedTerms": ["progress_clocks", "blue_options", "fate_dice"]
+    },
+    "creed_stress": {
+      "id": "creed_stress",
+      "title": "Creed & Persona Stress",
+      "badge": "Roleplay",
+      "summary": "Your character holds 2–3 defining Creed Traits. You are always free to act against your Creed, but dissonant choices transparently preview Stress buildup.",
+      "details": "Acting in harmony with your Creed relieves small amounts of Stress. Pushing past Stress Tiers 1–3 (35 / 65 / 90) triggers a high-friction Breaking Point with meaningful strategic trade-offs.",
+      "relatedTerms": ["breaking_point", "fate_dice", "star_npcs"]
+    },
+    "breaking_point": {
+      "id": "breaking_point",
+      "title": "Breaking Point",
+      "badge": "Crisis",
+      "summary": "Crossing Stress Tier thresholds (35, 65, or 90) forces a memorable coping choice—never a spammy zero-cost reset.",
+      "details": "Choose between Silent Meditation (costs a Fate Die), Cantina Blowout (credits + Heat), Unleashed Catharsis (Dark alignment + power), or adopting a permanent Hardened trait.",
+      "relatedTerms": ["creed_stress", "fate_dice", "galactic_director"]
+    },
+    "blue_options": {
+      "id": "blue_options",
+      "title": "Build-Reactive Blue Options",
+      "badge": "Build Payoff",
+      "summary": "Blue Options appear inside Event Modals whenever your owned starships, droids, Force powers, Beskar armor, or Star Companions directly counter the crisis.",
+      "details": "Inspired by FTL, Blue Options turn your long-term investments across every subsystem into deterministic, high-yield solutions that trigger Clock Breakthroughs and lower Stress.",
+      "relatedTerms": ["fail_forward", "breakthrough_accelerator", "star_npcs"]
+    },
+    "fail_forward": {
+      "id": "fail_forward",
+      "title": "Fail-Forward Outcomes",
+      "badge": "Narrative",
+      "summary": "Failed checks never dead-end with 'Nothing happens.' They resolve across Clean Success, Success-at-a-Cost, or Dramatic Complication.",
+      "details": "A botched slice or ambush still cracks the lead or buys escape, while ticking a Personal Threat Clock or introducing a rival hook—without randomly destroying core gear on minor checks.",
+      "relatedTerms": ["blue_options", "progress_clocks", "galactic_director"]
+    },
+    "galactic_director": {
+      "id": "galactic_director",
+      "title": "The Galactic Director",
+      "badge": "Storyteller",
+      "summary": "A stateful sawtooth AI storyteller that computes a Threat & Drama Budget from your wealth, fleet power, notoriety, and active Progress Clocks.",
+      "details": "Switch anytime between Chronicle Classic, Outer Rim Chaos, and Galactic Weaver. Rather than firing disconnected disasters, the Director ties crises to your active clocks and rivals, then guarantees Relief Years to breathe.",
+      "relatedTerms": ["relief_year", "progress_clocks", "star_npcs"]
+    },
+    "relief_year": {
+      "id": "relief_year",
+      "title": "Relief Years",
+      "badge": "Flow Pacing",
+      "summary": "After 3–6 consecutive pressure years, the Galactic Director intentionally inserts 1–2 Relief Years of calmer diplomacy, mentorship, and recovery.",
+      "details": "Relief Years lower Threat Clock escalation, ease Creed Stress, and create breathing room to mothball fleets, train allies, and prepare for the next sawtooth surge.",
+      "relatedTerms": ["galactic_director", "mothball_drydock", "creed_stress"]
+    },
+    "star_npcs": {
+      "id": "star_npcs",
+      "title": "Star NPCs & Memory Ledger",
+      "badge": "Relatedness",
+      "summary": "Spotlights 4–6 prominent allies and recurring Nemeses with persistent encounter tags, visual scars, and non-decaying ally synergies.",
+      "details": "Allies unlock Blue Options and steady morale without arbitrary relationship decay. Surviving Nemeses remember how you beat them and return adapted, while your own severe wounds heal statistically yet leave optional Transformation Arcs.",
+      "relatedTerms": ["blue_options", "creed_stress", "galactic_director"]
+    },
+    "combat_readiness": {
+      "id": "combat_readiness",
+      "title": "Fleet Combat Readiness (CR)",
+      "badge": "Logistics",
+      "summary": "Active capital ships and squadrons track Combat Readiness from 0% to 100%, representing hull calibration, fuel reserves, and crew sharpness.",
+      "details": "Heavy sorties drain CR and require refit credits to restore. Keeping fleets on active patrol costs annual stock-proportional upkeep—making wartime mobilization a meaningful economic decision.",
+      "relatedTerms": ["mothball_drydock", "galactic_director", "relief_year"]
+    },
+    "mothball_drydock": {
+      "id": "mothball_drydock",
+      "title": "Peacetime Drydock & Mothballing",
+      "badge": "Economy",
+      "summary": "One-tap toggle in Fleet Command that parks capital warships in low-cost orbital drydock, cutting annual maintenance by 85%.",
+      "details": "During peacetime or diplomatic Relief Years, fly your nimble personal starship while mothballing heavy cruisers. When war erupts, pay a transparent Mobilization fee to restore full Combat Readiness.",
+      "relatedTerms": ["combat_readiness", "relief_year", "galactic_director"]
+    }
+  }
+}

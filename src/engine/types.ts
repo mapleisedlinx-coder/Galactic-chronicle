@@ -1341,7 +1341,94 @@ export interface CharacterState {
   pinnedCareerGoal?: PinnedCareerGoal | null;
   /** Configurable annual turn automation preferences executed via Run Routine +1 Yr */
   annualRoutine?: AnnualRoutineConfig;
+  /** Interlocking Chronicle Systems: Annual Fate Dice, 4-Slot Progress Clocks, Creed Stress, Galactic Director, Memory Ledger, and Fleet Logistics */
+  chronicleSystems?: ChronicleSystemsState;
   chronicle: ChronicleEntry[];
+}
+
+export type GalacticDirectorProfileId =
+  | 'chronicle_classic'
+  | 'outer_rim_chaos'
+  | 'galactic_weaver';
+
+export type ProgressClockSlotType = 'short_arc' | 'project' | 'threat' | 'galactic';
+
+export interface FateDie {
+  id: string;
+  value: number;
+  used: boolean;
+  assignedSlotId?: string | null;
+  outcomeTier?: 'clean_success' | 'cost_success' | 'complication' | null;
+}
+
+export interface ProgressClock {
+  id: string;
+  templateId: string;
+  slot: ProgressClockSlotType;
+  title: string;
+  filled: number;
+  segments: number;
+  breakthroughKeywords: string[];
+  rewardSummary: string;
+  startedYear: number;
+  lastUpdatedYear: number;
+}
+
+export interface ArchivedClockRecord {
+  id: string;
+  title: string;
+  slot: ProgressClockSlotType;
+  completedYear: number;
+  outcome: 'completed' | 'triggered' | 'retired';
+  summary: string;
+}
+
+export interface NemesisMemoryEntry {
+  id: string;
+  name: string;
+  factionId: string;
+  tags: string[];
+  encounters: number;
+  lastSeenYear: number;
+  adaptationNote: string;
+}
+
+export interface CharacterScarRecord {
+  id: string;
+  arcId: string;
+  title: string;
+  acquiredYear: number;
+  origin: string;
+  bonusSummary: string;
+}
+
+export interface FleetLogisticsState {
+  combatReadiness: number;
+  mothballed: boolean;
+  lastUpkeepPaid: number;
+  lastMobilizedYear: number | null;
+}
+
+export interface ChronicleSystemsState {
+  fateDice: FateDie[];
+  fateDiceRolledYear: number;
+  clocks: ProgressClock[];
+  archivedClocks: ArchivedClockRecord[];
+  creedTraitIds: string[];
+  creedStress: number;
+  stressTier: 0 | 1 | 2 | 3;
+  pendingBreakingPoint: boolean;
+  permanentStressTraits: string[];
+  directorProfileId: GalacticDirectorProfileId;
+  directorPhase: 'pressure' | 'relief';
+  consecutivePressureYears: number;
+  reliefYearsRemaining: number;
+  threatBudget: number;
+  nemesisLedger: NemesisMemoryEntry[];
+  scarsAndTransformations: CharacterScarRecord[];
+  fleetLogistics: FleetLogisticsState;
+  blueOptionsUsedCount: number;
+  failForwardCount: number;
 }
 
 export interface PinnedCareerGoal {

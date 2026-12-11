@@ -51,12 +51,19 @@ import { AnimatedEventScene } from './AnimatedEventScene';
 import { MusicPlayerControl } from './MusicPlayerControl';
 import { PWAInstallButton } from './PWAInstall';
 import { FactionCrestSvg, RankInsigniaPlaqueSvg } from './FactionAndRankSvg';
+import {
+  evaluateChoiceCreedImpact,
+  getBlueOptionsForEvent,
+  type BlueOptionMatch,
+} from '../engine/chronicleSystems';
+import { ConceptToken } from './HolocronConceptPopover';
 
 interface EventModalProps {
   event: EventData;
   state: CharacterState;
   catalog?: GameCatalog;
   onChoose: (choiceId: string) => void;
+  onChooseBlueOption?: (blueOption: BlueOptionMatch) => void;
 }
 
 const EVENT_VISUAL_THEME: Record<
@@ -113,9 +120,20 @@ const EVENT_VISUAL_THEME: Record<
   },
 };
 
-export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, onChoose }) => {
+export const EventModal: React.FC<EventModalProps> = ({
+  event,
+  state,
+  catalog,
+  onChoose,
+  onChooseBlueOption,
+}) => {
   const [loreExpanded, setLoreExpanded] = useState(false);
   const [sceneFailed, setSceneFailed] = useState(false);
+
+  const blueOptions = useMemo(
+    () => (catalog && onChooseBlueOption ? getBlueOptionsForEvent(state, event, catalog) : []),
+    [catalog, onChooseBlueOption, state, event]
+  );
 
   const matchedLore = useMemo(
     () => (catalog ? getLoreForEvent(event, state, catalog) : null),
@@ -302,6 +320,44 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
         )}
 
         <div className="space-y-2.5 pt-1">
+          {blueOptions.length > 0 && onChooseBlueOption && (
+            <div data-testid="event-blue-options" className="space-y-2 pb-1">
+              <div className="flex items-center justify-between text-[11px] font-mono text-sky-300">
+                <span className="inline-flex items-center gap-1.5 uppercase tracking-[0.14em]">
+                  <Sparkles className="w-3.5 h-3.5 text-sky-400" />
+                  <ConceptToken termId="blue_options" label="Build-Reactive Blue Options" />
+                </span>
+                <span className="text-sky-400/80">Deterministic Payoff</span>
+              </div>
+              {blueOptions.map((blue) => (
+                <button
+                  key={blue.id}
+                  type="button"
+                  data-testid={`blue-option-${blue.id}`}
+                  onClick={() => onChooseBlueOption(blue)}
+                  className="w-full min-h-[54px] text-left rounded-xl border border-sky-400/65 bg-sky-950/35 hover:border-sky-300 hover:bg-sky-900/45 p-4 transition-all active:scale-[0.98]"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="text-sm font-semibold text-sky-100">{blue.label}</span>
+                    <span className="font-mono-tabular text-[11px] font-semibold text-sky-300">
+                      Unlocked via {blue.sourceName}
+                    </span>
+                  </div>
+                  <div className="text-xs text-sky-200/80 mt-1 leading-snug">{blue.description}</div>
+                  <div className="font-mono-tabular text-[11px] mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-emerald-300">
+                    <span>+{blue.creditsBonus.toLocaleString()} cr</span>
+                    <span className="text-slate-500">·</span>
+                    <span>+{blue.repBonus} Faction Rep</span>
+                    <span className="text-slate-500">·</span>
+                    <span className="text-sky-300">Clock Breakthrough (+2)</span>
+                    <span className="text-slate-500">·</span>
+                    <span>{blue.stressDelta} Creed Stress</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+
           {event.choices.map((choice, idx) => {
             const check = checkEventChoiceAvailable(state, choice, catalog);
             const preview = getEventChoiceOutcomePreview(state, choice, catalog, event);
@@ -311,6 +367,10 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
                 ? evaluateStatCheck(state, choice.stat_check, catalog)
                 : null;
             const stressPreview = evaluateChoiceStressPreview(state, event, choice);
+            const creedImpact = evaluateChoiceCreedImpact(
+              state,
+              `${choice.label} ${choice.risk_hint ?? choice.riskHint ?? ''}`
+            );
             const hint = choice.risk_hint ?? choice.riskHint ?? '';
 
             const previewTokens: Array<{ text: string; tone: string }> = [];
@@ -320,7 +380,12 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
                 tone: 'text-[#56CCF2]',
               });
             }
-            if (stressPreview.stressDelta !== 0 && stressPreview.label) {
+            if (creedImpact.stressDelta !== 0 && creedImpact.matchingTraitName) {
+              previewTokens.push({
+                text: `${creedImpact.stressDelta > 0 ? '+' : ''}${creedImpact.stressDelta} Creed Stress (${creedImpact.matchingTraitName})${creedImpact.willTriggerBreakingPoint ? ' · Breaking Point!' : ''}`,
+                tone: creedImpact.stressDelta > 0 ? 'text-[#FCA5A5]' : 'text-[#86EFAC]',
+              });
+            } else if (stressPreview.stressDelta !== 0 && stressPreview.label) {
               previewTokens.push({
                 text: stressPreview.label,
                 tone: stressPreview.stressDelta > 0 ? 'text-[#FCA5A5]' : 'text-[#86EFAC]',
@@ -389,7 +454,19 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
                       }`}
                     >
                       {formatStatCheckLabel(choice.stat_check)} ({statCheckResult.current}) ·{' '}
-                      {preview.statCheck.passed ? 'Pass 100%' : `Odds ${preview.statCheck.oddsPct}%`}
+                      {preview.statCheck.passed ? (
+                        'Pass 100%'
+                      ) : (
+                        <>
+                          Odds {preview.statCheck.oddsPct}% ·{' '}
+                          <ConceptToken
+                            termId="fail_forward"
+                            label="Fail-Forward"
+                            asSpan
+                            className="text-amber-300 border-amber-400/60"
+                          />
+                        </>
+                      )}
                     </span>
                   )}
                 </div>

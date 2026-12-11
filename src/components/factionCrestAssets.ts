@@ -12,8 +12,8 @@ import resistanceCrest from '../assets/factions/resistance.svg';
 import mandaloriansCrest from '../assets/factions/mandalorians.svg';
 import huttCartelCrest from '../assets/factions/hutt_cartel.svg';
 import crimsonDawnCrest from '../assets/factions/crimson_dawn.svg';
-import pykeSyndicateCrest from '../assets/factions/pyke_syndicate.jpg';
-import bountyHuntersGuildCrest from '../assets/factions/bounty_hunters_guild.png';
+import pykeSyndicateCrest from '../assets/factions/pyke_syndicate.svg';
+import bountyHuntersGuildCrest from '../assets/factions/bounty_hunters_guild.svg';
 import independentCivilianCrest from '../assets/factions/independent_civilian.svg';
 import chissAscendancyCrest from '../assets/factions/chiss_ascendancy.svg';
 import blackSunCrest from '../assets/factions/black_sun.svg';
@@ -44,8 +44,8 @@ export const LOCAL_FACTION_CREST_ASSETS: Record<FactionCrestKey, LocalFactionCre
   mandalorians: { src: mandaloriansCrest, treatment: 'invert_mono' },
   hutt_cartel: { src: huttCartelCrest, treatment: 'dark_color_boost' },
   crimson_dawn: { src: crimsonDawnCrest, treatment: 'dark_color_boost' },
-  pyke_syndicate: { src: pykeSyndicateCrest, treatment: 'photo_cover' },
-  bounty_hunters_guild: { src: bountyHuntersGuildCrest, treatment: 'photo_cover' },
+  pyke_syndicate: { src: pykeSyndicateCrest, treatment: 'native' },
+  bounty_hunters_guild: { src: bountyHuntersGuildCrest, treatment: 'native' },
   independent_civilian: { src: independentCivilianCrest, treatment: 'invert_mono' },
   chiss_ascendancy: { src: chissAscendancyCrest, treatment: 'native' },
   black_sun: { src: blackSunCrest, treatment: 'invert_mono' },

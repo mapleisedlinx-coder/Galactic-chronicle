@@ -64,6 +64,12 @@ import type {
   FleetOfficerRole,
   GameCatalog,
 } from '../engine/types';
+import {
+  getFleetLogisticsReport,
+  restoreFleetCombatReadiness,
+  toggleFleetMothball,
+} from '../engine/chronicleSystems';
+import { ConceptToken } from './HolocronConceptPopover';
 
 type FleetDeckSubView = 'ops' | 'armada' | 'officers' | 'drydock';
 
@@ -121,6 +127,7 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
     const fleetPower = useMemo(() => computeFleetCombatPower(state), [state]);
     const agg = useMemo(() => computeFleetAggregateModifiers(state), [state]);
     const repairQuote = useMemo(() => computeFleetRepairCost(state), [state]);
+    const logistics = useMemo(() => getFleetLogisticsReport(state), [state]);
     const formations = useMemo(() => getFleetFormations(catalog), [catalog]);
     const activeFormation = useMemo(() => getActiveFleetFormation(state, catalog), [state, catalog]);
     const formationBonuses = useMemo(
@@ -338,6 +345,100 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
                   >
                     Repair All ({repairQuote.totalCost.toLocaleString()} cr)
                   </button>
+                </div>
+              )}
+
+              {/* Operational Logistics, Combat Readiness & Peacetime Mothballing (Starsector Loop) */}
+              {!ageLocked && (
+                <div
+                  data-testid="fleet-logistics-mothball-card"
+                  className={`rounded-lg border px-3.5 py-3 space-y-2.5 ${
+                    logistics.mothballed
+                      ? 'border-sky-400/45 bg-sky-950/25'
+                      : 'border-white/[0.1] bg-[#0D141F]'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+                        <ConceptToken
+                          termId="combat_readiness"
+                          label={`Combat Readiness ${logistics.combatReadiness}%`}
+                          className="font-bold"
+                        />
+                        <span className="text-slate-500">·</span>
+                        <span
+                          className={`font-mono-tabular text-[11px] font-semibold ${
+                            logistics.mothballed
+                              ? 'text-sky-300'
+                              : logistics.combatReadiness >= 75
+                                ? 'text-emerald-300'
+                                : 'text-amber-300'
+                          }`}
+                        >
+                          {logistics.readinessLabel}
+                        </span>
+                      </div>
+                      <div className="font-mono-tabular text-[11px] text-slate-400">
+                        Annual Upkeep:{' '}
+                        <span className="text-slate-100 font-semibold">
+                          {logistics.effectiveAnnualUpkeep.toLocaleString()} cr/yr
+                        </span>
+                        {logistics.mothballed && (
+                          <span className="text-emerald-300 ml-1.5">
+                            (-85% saved from {logistics.baseAnnualUpkeep.toLocaleString()} cr/yr)
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {!logistics.mothballed && logistics.combatReadiness < 100 && (
+                        <button
+                          type="button"
+                          data-testid="fleet-refit-cr-btn"
+                          disabled={locked || state.credits < logistics.refitToFullCost}
+                          onClick={() =>
+                            commitFleetAction(
+                              onCommitState,
+                              restoreFleetCombatReadiness(state),
+                              'confirm'
+                            )
+                          }
+                          className="min-h-[44px] px-3 rounded-lg border border-amber-400/50 bg-amber-950/35 text-amber-200 text-xs font-semibold hover:border-amber-300 disabled:opacity-45 active:scale-[0.97]"
+                        >
+                          Refit CR ({logistics.refitToFullCost.toLocaleString()} cr)
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        data-testid="fleet-mothball-toggle-btn"
+                        disabled={
+                          locked ||
+                          (logistics.mothballed && state.credits < logistics.mobilizationCost)
+                        }
+                        onClick={() =>
+                          commitFleetAction(onCommitState, toggleFleetMothball(state), 'confirm')
+                        }
+                        className={`min-h-[44px] px-3 rounded-lg text-xs font-bold transition-colors active:scale-[0.97] disabled:opacity-45 whitespace-nowrap ${
+                          logistics.mothballed
+                            ? 'bg-sky-400 text-slate-950 hover:bg-sky-300'
+                            : 'border border-sky-400/50 bg-sky-950/40 text-sky-200 hover:border-sky-300'
+                        }`}
+                      >
+                        {logistics.mothballed
+                          ? `Mobilize Fleet (${logistics.mobilizationCost.toLocaleString()} cr)`
+                          : 'Mothball in Drydock (-85%)'}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                    <span>
+                      Park capital hulls in{' '}
+                      <ConceptToken termId="mothball_drydock" label="Orbital Drydock" /> during
+                      peacetime Relief Years while flying your personal starship.
+                    </span>
+                  </div>
                 </div>
               )}
 

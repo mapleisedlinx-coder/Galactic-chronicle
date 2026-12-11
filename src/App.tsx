@@ -19,6 +19,15 @@ import {
 import { BASE_CATALOG } from './engine/catalog';
 import { dedupeChronicleEntries } from './engine/chronicleIds';
 import {
+  applyCreedStress,
+  applyFailForwardComplication,
+  evaluateChoiceCreedImpact,
+  resolveBlueOption,
+  triggerClockBreakthrough,
+  type BlueOptionMatch,
+} from './engine/chronicleSystems';
+import { HolocronConceptSheet } from './components/HolocronConceptPopover';
+import {
   adoptFoundling,
   ageUpYear,
   applyForJob,
@@ -1397,30 +1406,67 @@ export default function App() {
     (choiceId: string) => {
       if (!state) return;
       const eventObj = getEventById(catalog, state.pendingEventId);
+      const chosenOption = eventObj?.choices.find((c) => c.id === choiceId);
       const result = resolveEventChoice(state, choiceId, catalog);
       if (result.success) {
+        let nextState = result.state;
+        let finalSummary = result.message;
+
+        // Apply Creed Stress impact transparently previewed on choice
+        if (chosenOption) {
+          const creedImpact = evaluateChoiceCreedImpact(
+            state,
+            `${chosenOption.label} ${chosenOption.risk_hint ?? chosenOption.riskHint ?? ''}`
+          );
+          if (creedImpact.stressDelta !== 0) {
+            nextState = applyCreedStress(
+              nextState,
+              creedImpact.stressDelta,
+              eventObj?.title ?? chosenOption.label
+            ).state;
+          }
+          // Fail-Forward complication on missed stat check vs Breakthrough Accelerator on strong success
+          if (chosenOption.stat_check && /fail|missed|fell short|caught|ambush/i.test(result.message)) {
+            const ff = applyFailForwardComplication(
+              nextState,
+              eventObj?.title ?? 'Galactic Incident',
+              chosenOption.stat_check.stat
+            );
+            nextState = ff.state;
+            finalSummary = `${finalSummary} ${ff.note}`;
+          } else {
+            const bt = triggerClockBreakthrough(
+              nextState,
+              `${eventObj?.title ?? ''} ${chosenOption.label}`
+            );
+            if (bt.triggered) {
+              nextState = bt.state;
+            }
+          }
+        }
+
         playDatapadTone(
-          !result.state.alive
+          !nextState.alive
             ? 'hazard'
-            : result.state.prison && !state.prison
+            : nextState.prison && !state.prison
               ? 'crime'
               : 'confirm'
         );
-        triggerBurstFromDiff(state, result.state, {
+        triggerBurstFromDiff(state, nextState, {
           source: 'event',
           category: eventObj?.category,
         });
-        const matchedLore = eventObj ? getLoreForEvent(eventObj, result.state, catalog) : null;
+        const matchedLore = eventObj ? getLoreForEvent(eventObj, nextState, catalog) : null;
         const kind = eventObj?.category === 'galactic' ? 'galactic' : 'character';
         const signal = computeStateEventDeltas(
           state,
-          result.state,
+          nextState,
           {
             kind,
             source: 'random_event',
             category: eventObj?.category ?? 'personal',
             title: eventObj?.title ?? 'Event Resolved',
-            summary: result.message,
+            summary: finalSummary,
             matchedLoreId: matchedLore?.id,
           },
           catalog
@@ -1430,10 +1476,41 @@ export default function App() {
         if (activeTab !== 'chronicle') {
           setUnreadEventNotice(kind);
         }
-        commitState(result.state);
+        commitState(nextState);
       }
     },
     [state, catalog, activeTab, commitState, triggerBurstFromDiff]
+  );
+
+  const handleResolveBlueOption = useCallback(
+    (blueOption: BlueOptionMatch) => {
+      if (!state) return;
+      const eventObj = getEventById(catalog, state.pendingEventId);
+      if (!eventObj) return;
+      const { state: nextState, outcomeMessage } = resolveBlueOption(state, eventObj, blueOption);
+      playDatapadTone('confirm');
+      triggerBurstFromDiff(state, nextState, {
+        source: 'event',
+        category: eventObj.category,
+      });
+      const kind = eventObj.category === 'galactic' ? 'galactic' : 'character';
+      const signal = computeStateEventDeltas(
+        state,
+        nextState,
+        {
+          kind,
+          source: 'random_event',
+          category: eventObj.category ?? 'personal',
+          title: `${eventObj.title} · Blue Option`,
+          summary: outcomeMessage,
+        },
+        catalog
+      );
+      setActiveEventSignal(signal);
+      setFeedback(outcomeMessage);
+      commitState(nextState);
+    },
+    [state, catalog, commitState, triggerBurstFromDiff]
   );
 
   const handleApplyJob = useCallback(
@@ -4061,6 +4138,7 @@ export default function App() {
             state={state}
             catalog={catalog}
             onChoose={handleResolveEvent}
+            onChooseBlueOption={handleResolveBlueOption}
           />
         )}
 
@@ -4504,6 +4582,9 @@ export default function App() {
 
       {/* Non-Blocking Choice Outcome Burst Overlay */}
       <OutcomeBurstOverlay burst={activeBurst} />
+
+      {/* Tap-to-Inspect Nested Holocron Concept Tooltip Sheet */}
+      <HolocronConceptSheet />
 
       {/* Offline Mode Banner */}
       <OfflineIndicator />

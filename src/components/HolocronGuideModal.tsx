@@ -20,6 +20,8 @@ import {
   resetAndStartTutorial,
   type TutorialProgressState,
 } from './HolocronTutorialCoach';
+import { getAllHolocronConcepts } from '../engine/chronicleSystems';
+import { ConceptToken } from './HolocronConceptPopover';
 
 const HOLOCRON_BANNER_SRC = './src/assets/images/scene_holocron_tutorial_1796596831056.jpg';
 
@@ -299,6 +301,19 @@ export const HolocronGuideModal: React.FC<HolocronGuideModalProps> = ({
             <span className="text-[11px] text-[#7DD3FC]">
               Coach Progress: {tutorialState.completedStepIds.length}/{TUTORIAL_STEPS.length} Steps
             </span>
+          </div>
+
+          {/* Interactive Tap-to-Inspect Nested Concept Index */}
+          <div className="rounded-xl border border-sky-500/30 bg-[#0B1522] p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-sky-300">
+              <span>Tap-to-Inspect Core Systems (3-Level Nested Codex)</span>
+              <span className="text-slate-400">Tap any term</span>
+            </div>
+            <div className="flex flex-wrap gap-x-3 gap-y-2 text-xs">
+              {getAllHolocronConcepts().map((c) => (
+                <ConceptToken key={c.id} termId={c.id} label={c.title} />
+              ))}
+            </div>
           </div>
 
           {/* Search & Category Tabs */}

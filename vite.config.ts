@@ -62,18 +62,20 @@ export default defineConfig(() => {
                 expiration: {
                   maxEntries: 64,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
+                  purgeOnQuotaError: true,
                 },
                 cacheableResponse: { statuses: [0, 200] },
               },
             },
             {
               urlPattern: /\/data\/.*\.json$/i,
-              handler: 'StaleWhileRevalidate',
+              handler: 'CacheFirst',
               options: {
                 cacheName: 'galactic-chronicle-data-cache',
                 expiration: {
                   maxEntries: 60,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
+                  purgeOnQuotaError: true,
                 },
                 cacheableResponse: { statuses: [0, 200] },
               },

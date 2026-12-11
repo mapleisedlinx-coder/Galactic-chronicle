@@ -1,0 +1,120 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { BASE_CATALOG } from './catalog';
+import { createCharacter } from './engine';
+import { ensureChronicleSystems } from './chronicleSystems';
+import {
+  ACTIVE_SAVE_SLOT_KEY,
+  LEGACY_SAVE_STORAGE_KEY,
+  MAX_SAVE_SLOTS,
+  deleteSaveSlot,
+  exportCharacterSaveJson,
+  getActiveSaveSlotId,
+  listSaveSlots,
+  loadRawStateFromSlot,
+  parseImportedSaveJson,
+  saveCharacterToSlot,
+  setActiveSaveSlotId,
+} from './saveSlots';
+
+function installMockLocalStorage() {
+  const store = new Map<string, string>();
+  const g = globalThis as unknown as { window?: unknown };
+  const prevWindow = g.window;
+  g.window = {
+    localStorage: {
+      getItem: (k: string) => (store.has(k) ? store.get(k)! : null),
+      setItem: (k: string, v: string) => store.set(k, String(v)),
+      removeItem: (k: string) => store.delete(k),
+      clear: () => store.clear(),
+    },
+  };
+  return {
+    store,
+    restore: () => {
+      if (prevWindow === undefined) delete g.window;
+      else g.window = prevWindow;
+    },
+  };
+}
+
+test('saveSlots supports multi-slot save/load/delete, active slot tracking, and legacy slot_1 fallback', () => {
+  const env = installMockLocalStorage();
+  try {
+    const hero1 = createCharacter(
+      BASE_CATALOG,
+      { name: 'Revana', eraId: 'jedi_civil_war', factionId: 'jedi_order', startingAge: 22 },
+      () => 0.4
+    );
+    const hero2 = createCharacter(
+      BASE_CATALOG,
+      { name: 'Thane Kyrell', eraId: 'age_of_rebellion', factionId: 'galactic_empire', startingAge: 25 },
+      () => 0.6
+    );
+    const heroWithSystems = {
+      ...hero2,
+      chronicleSystems: ensureChronicleSystems(hero2, BASE_CATALOG, () => 0.5),
+    };
+
+    assert.equal(getActiveSaveSlotId(), 'slot_1');
+    saveCharacterToSlot(hero1, 'slot_1');
+    saveCharacterToSlot(heroWithSystems, 'slot_2');
+    assert.equal(getActiveSaveSlotId(), 'slot_2');
+
+    const slots = listSaveSlots(BASE_CATALOG);
+    assert.equal(slots.length, MAX_SAVE_SLOTS);
+    assert.equal(slots[0].isEmpty, false);
+    assert.equal(slots[0].characterName, 'Revana');
+    assert.equal(slots[1].isEmpty, false);
+    assert.equal(slots[1].characterName, 'Thane Kyrell');
+    assert.equal(slots[2].isEmpty, true);
+
+    const loaded2 = loadRawStateFromSlot('slot_2');
+    assert.ok(loaded2);
+    assert.equal(loaded2!.chronicleSystems?.clocks.length, 4);
+
+    // Deleting active slot removes it cleanly
+    deleteSaveSlot('slot_2');
+    assert.equal(loadRawStateFromSlot('slot_2'), null);
+
+    // Legacy single-slot fallback populates slot_1 when slot map is absent
+    env.store.clear();
+    env.store.set(LEGACY_SAVE_STORAGE_KEY, JSON.stringify(hero1));
+    setActiveSaveSlotId('slot_1');
+    assert.equal(env.store.get(ACTIVE_SAVE_SLOT_KEY), 'slot_1');
+    const legacyLoaded = loadRawStateFromSlot('slot_1');
+    assert.ok(legacyLoaded);
+    assert.equal(legacyLoaded!.name, 'Revana');
+  } finally {
+    env.restore();
+  }
+});
+
+test('saveSlots export/import round-trips intact saves and rejects corrupted or polluted payloads', () => {
+  const hero = createCharacter(
+    BASE_CATALOG,
+    { name: 'Satele Shan', eraId: 'old_republic', factionId: 'jedi_order', startingAge: 26 },
+    () => 0.5
+  );
+  const exported = exportCharacterSaveJson(hero);
+  const imported = parseImportedSaveJson(exported);
+  assert.equal(imported.success, true);
+  assert.equal(imported.state?.name, 'Satele Shan');
+
+  // Prototype pollution keys are stripped safely
+  const polluted = JSON.stringify({
+    format: 'galactic-chronicle-save',
+    state: {
+      ...hero,
+      __proto__: { hacked: true },
+    },
+  });
+  const sanitized = parseImportedSaveJson(polluted);
+  assert.equal(sanitized.success, true);
+  assert.equal(({} as Record<string, unknown>).hacked, undefined);
+
+  // Invalid/corrupted inputs fail gracefully with error messages
+  assert.equal(parseImportedSaveJson('').success, false);
+  assert.equal(parseImportedSaveJson('{bad json').success, false);
+  assert.equal(parseImportedSaveJson(JSON.stringify({ name: '', age: -5 })).success, false);
+});

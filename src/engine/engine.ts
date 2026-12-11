@@ -15,6 +15,7 @@ import {
   recordLivingMemory,
   tickStoryEngineYear,
 } from './storyEngine';
+import { tickChronicleSystemsOnAgeUp } from './chronicleSystems';
 import { getAnnualYouthClubProgression } from './youthEngine';
 import {
   GALACTIC_CANON_IMPACT_MIN_TIER,
@@ -7471,6 +7472,8 @@ export function ageUpYear(
         pendingProceduralEvent: seStep.emergentEvent,
       };
     }
+    // Interlocking Chronicle Systems annual tick (Annual Fate Dice, Sawtooth Galactic Director, Relief Years, Fleet Logistics)
+    nextState = tickChronicleSystemsOnAgeUp(nextState, catalog, rng);
   }
 
   // Run automatic Age-Up Promotion Check after stats, tenure, and era/faction event resolve

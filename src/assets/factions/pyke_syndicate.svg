@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="pykeViolet" x1="20" y1="12" x2="108" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2A8FF"/>
+      <stop offset="50%" stop-color="#9B5DE5"/>
+      <stop offset="100%" stop-color="#4A1F7A"/>
+    </linearGradient>
+  </defs>
+  <polygon points="64,10 110,37 110,91 64,118 18,91 18,37" stroke="url(#pykeViolet)" stroke-width="5" fill="rgba(155,93,229,0.12)"/>
+  <polygon points="64,22 98,42 98,86 64,106 30,86 30,42" stroke="url(#pykeViolet)" stroke-width="2" stroke-opacity="0.7"/>
+  <path d="M64 30L86 60L64 98L42 60L64 30Z" stroke="url(#pykeViolet)" stroke-width="4" fill="rgba(226,168,255,0.18)"/>
+  <path d="M51 56H77L69 66H59L51 56Z" fill="#E2A8FF"/>
+  <path d="M64 72L73 84H55L64 72Z" fill="url(#pykeViolet)"/>
+</svg>
