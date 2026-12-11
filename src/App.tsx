@@ -3054,6 +3054,12 @@ export default function App() {
       <div className="datapad-corner-bracket datapad-corner-tr z-20" aria-hidden="true" />
       <div className="datapad-corner-bracket datapad-corner-bl z-20" aria-hidden="true" />
       <div className="datapad-corner-bracket datapad-corner-br z-20" aria-hidden="true" />
+      <div className="datapad-holo-scan" aria-hidden="true">
+        <div className="datapad-holo-scan-stage">
+          <div className="datapad-holo-scan-beam" />
+          <div className="datapad-holo-scan-echo" />
+        </div>
+      </div>
 
       {/* Clean Andor Tactical Top Bar (≤52px height, passive telemetry + single Menu trigger on mobile) */}
       <header
